@@ -1070,6 +1070,8 @@
   "Diary.Offer.FoodQuestion": "Dini Notize zeiged: {0} isch guet gange, meischtens mit {1} g oder meh pro Portion. Bis zu welere Mängi pro Portion als okay zele?",
   "Diary.Offer.FoodSaved": "Gspeicheret: {0} bis {1} g pro Portion zellt jetzt als okay. Ändere chasch das jederziit bi de Person under „Eigeti Erfahrig“.",
   "Diary.Offer.HowFood": "Bi ere Zuetat zellt d mittleri Mängi pro Portion vo dene Mahlziite, abgrundet.",
+  "Diary.Offer.Logged": "Dini Mahlziite: {0} bis {1} g",
+  "Diary.Offer.LoggedSingle": "Dini Mahlziite: jedes Mal {0} g",
   "Diary.Hints.Fine": "Ohni Beschwärde debii",
   "Diary.Hints.FineCount.one": "{0} Mahlziit, nie Beschwärde",
   "Diary.Hints.FineCount.other": "{0} Mahlziite, nie Beschwärde",

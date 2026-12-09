@@ -1075,6 +1075,8 @@
   "Diary.Offer.FoodQuestion": "Deine Notizen zeigen: {0} ging gut, meist mit {1} g oder mehr pro Portion. Bis zu welcher Menge pro Portion als okay zählen?",
   "Diary.Offer.FoodSaved": "Gespeichert: {0} bis {1} g pro Portion zählt jetzt als okay. Ändern kannst du das jederzeit bei der Person unter „Eigene Erfahrung“.",
   "Diary.Offer.HowFood": "Bei einer Zutat zählt die mittlere Menge dieser Mahlzeiten pro Portion, abgerundet.",
+  "Diary.Offer.Logged": "Deine Mahlzeiten: {0} bis {1} g",
+  "Diary.Offer.LoggedSingle": "Deine Mahlzeiten: jedes Mal {0} g",
   "Diary.Hints.Fine": "Ohne Beschwerden dabei",
   "Diary.Hints.FineCount.one": "{0} Mahlzeit, nie Beschwerden",
   "Diary.Hints.FineCount.other": "{0} Mahlzeiten, nie Beschwerden",

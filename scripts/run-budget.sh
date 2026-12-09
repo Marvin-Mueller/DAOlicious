@@ -4,9 +4,10 @@
 # one line, for example:
 #   usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
 #   fired_60m=1/2 fired_24h=41/44 review_active=no finish_only=yes fire=yes
-# factor: allowed pace / measured rate (1 = on pace or slower); it scales the 60-minute
-#   fired-run limit and max_parallel. new_work=no: the weekly usage cap is reached, start no new backlog work.
-# finish_only=yes: fire only hand-backs and reviews (no fan-out, successor or idea agent);
+# factor: 1 below the weekly usage cap (100 % minus the reserve), 0 at the cap; there is no
+#   pacing towards the reset (Marvin 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
+# finish_only=yes (3/4 of the daily fires used, or less than 3 points below the usage cap):
+#   fire only hand-backs and reviews (no fan-out, successor or idea agent);
 #   "idea" is refused then.
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument an active review run also blocks.
@@ -102,16 +103,16 @@ usage_line=$(jq -r --argjson now "$now" --arg u "$usage_arg" --arg r "$resets_ar
       | (100 - $reserve) as $cap
       | (if $reset == null then null else ([($reset - $now) / 3600, 0.5] | max) end) as $hours
       | (if $hours == null then null else (($cap - $cur.pct) / $hours) end) as $pace
-      | (if $cur.pct >= $cap then 0
-         elif $rate == null or $pace == null or $rate <= 0 then 1
-         else ([1, $pace / $rate] | min) end) as $factor
-      | "\($cur.pct) \($rate // "?") \($pace // "?") \($factor)"
+      # Full speed until the reserve (Marvin 2026-12-09): no pacing towards the reset,
+      # only a stop at the cap. rate and pace are printed for information.
+      | (if $cur.pct >= $cap then 0 else 1 end) as $factor
+      | "\($cur.pct) \($rate // "?") \($pace // "?") \($factor) \($cap - $cur.pct)"
     end' <<<"$comments")
 
 usage_info="usage=unknown"
 factor=1
 if [ "$usage_line" != "unknown" ]; then
-  read -r u_pct u_rate u_pace factor <<<"$usage_line"
+  read -r u_pct u_rate u_pace factor headroom <<<"$usage_line"
   fmt() { [ "$1" = "?" ] && echo "?" || awk -v x="$1" 'BEGIN { printf "%.1f", x }'; }
   usage_info="usage=$(awk -v x="$u_pct" 'BEGIN { printf "%.0f", x }')% rate=$(fmt "$u_rate")%/h pace=$(fmt "$u_pace")%/h factor=$(awk -v x="$factor" 'BEGIN { printf "%.2f", x }')"
 fi
@@ -132,7 +133,8 @@ review_active=$(jq -r --argjson now "$now" --arg own "$own_run" '
 
 finish_only=no
 [ $((fired_day * 4)) -lt $((max_day * 3)) ] || finish_only=yes
-awk -v f="$factor" 'BEGIN { exit !(f < 0.5) }' && finish_only=yes
+# Close to the reserve: finish what is open instead of starting runs that cannot finish.
+[ -n "${headroom:-}" ] && awk -v h="$headroom" 'BEGIN { exit !(h < 3) }' && finish_only=yes
 
 fire=yes
 [ "$fired_hour" -lt "$max_hour" ] || fire=no

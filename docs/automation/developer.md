@@ -271,8 +271,8 @@ normal column by date). The conflict brake there blocks fan-out and successors.
 
 - **Fan-out** (once per run, right after reserving a backlog entry in 4a): fire as many
   developer runs as the triage's `fanout_now=<n>` says (0 means none). The script already
-  applied every limit: free parallel slots (`max_parallel` minus runs in progress, scaled
-  down when usage runs ahead), the fan-out threshold of free entries, the open-PR limit,
+  applied every limit: free parallel slots (`max_parallel` minus runs in progress, 0 at
+  the weekly usage cap), the fan-out threshold of free entries, the open-PR limit,
   the fires left this hour, "Max fan-out per run", `finish_only` and the conflict brake.
   Before each fire, reserve one of the triage's `next:` entries (not your own; track rule
   of 4a) with an `auto-fanout` ledger comment

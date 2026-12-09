@@ -1075,6 +1075,8 @@
   "Diary.Offer.FoodQuestion": "Tus notas muestran: {0} te sentó bien, casi siempre con {1} g o más por ración. ¿Hasta qué cantidad por ración contarlo como aceptable?",
   "Diary.Offer.FoodSaved": "Guardado: {0} hasta {1} g por ración cuenta ahora como aceptable. Puedes cambiarlo cuando quieras en la página de la persona, en «Experiencia propia».",
   "Diary.Offer.HowFood": "Para un ingrediente cuenta la cantidad media por ración de esas comidas, redondeada hacia abajo.",
+  "Diary.Offer.Logged": "Tus comidas: de {0} a {1} g",
+  "Diary.Offer.LoggedSingle": "Tus comidas: {0} g cada vez",
   "Diary.Hints.Fine": "Sin molestias después",
   "Diary.Hints.FineCount.one": "{0} comida, nunca molestias",
   "Diary.Hints.FineCount.other": "{0} comidas, nunca molestias",
