@@ -272,16 +272,16 @@ Butter zum Ausbraten                   => Milk ; -
 200 ml Rotwein                         => Alcohol, Salicylates, Sulphites ; - ; H=Avoid
 2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods ; H=Avoid
 250 g Kirschtomaten                    => Nightshades, GrassPollenFoods ; - ; H=Avoid
-2 TL Trockenhefe                       => - ; - ; H=Avoid
+2 TL Trockenhefe                       => - ; - ; H=WellTolerated
 # --- staples rated by the list's group entry (histamine-staple-aliases) ---
 500 g Weizenmehl Type 405              => Gluten, Fructans ; - ; H=WellTolerated
 300 g Rinderhackfleisch                => MammalMeat, Meat ; - ; H=Uncertain
 400 g Hackfleisch                      => Meat ; MammalMeat, Pork ; H=Uncertain
 300 g Hähnchenbrust                    => Meat ; - ; H=WellTolerated
 1 l Vollmilch                          => Milk ; - ; H=WellTolerated
-4 Knoblauchzehen, gehackt              => Fructans ; - ; H=WellTolerated
+4 Knoblauchzehen, gehackt              => Fructans ; - ; H=Uncertain
 1 EL Kakaobohnen                       => Nickel ; - ; H=Avoid
-2 Vanilleschoten                       => - ; - ; H=WellTolerated
+2 Vanilleschoten                       => - ; - ; H=Uncertain
 200 g Lachsfilet                       => Fish ; -
 
 # --- fructose and sorbitol (stage 3, only clearly high sources) ---
@@ -623,6 +623,13 @@ Pfeffer, abschmecken und probieren                 => - ; -
 150 g Ziegen-Frischkäse (z. B. Formaggini), zerbröckelt => Milk ; -
 1 Bund Maggikraut                                  => - ; -
 500 g Eglifilets ohne Haut                         => Fish ; -
+# --- full SIGHI food list (spices, pepper kinds); H= is checked only where the full list is present ---
+1 Prise Pfeffer aus der Mühle                      => - ; - ; H=Avoid
+1 Msp. Muskatnuss                                  => - ; - ; H=Uncertain
+1 TL Zimt                                          => Salicylates ; - ; H=WellTolerated
+1 TL Kreuzkümmel, gemahlen                         => MugwortPollenFoods, Salicylates ; - ; H=Avoid
+1 TL rosa Pfeffer                                  => - ; - ; H=WellTolerated
+500 g Schweinsbraten                               => MammalMeat, Meat, Pork ; - ; H=Uncertain
 #
 # --- kb-top-unknowns: checked spices are whole words only ---
 Salz und Pfeffer                       => - ; -

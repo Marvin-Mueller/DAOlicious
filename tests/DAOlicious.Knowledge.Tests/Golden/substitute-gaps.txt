@@ -483,10 +483,7 @@ Gos bohne
 Gos borlotti
 Gos butterbohne
 Gos cannellini
-Gos cashew
 Gos cashewbutter
-Gos cashewnuesse
-Gos cashewnuss
 Gos dal
 Gos dhal
 Gos erbse
@@ -498,7 +495,6 @@ Gos kichererbsenmehl
 Gos linse
 Gos linsenhack
 Gos linsenmehl
-Gos pistazie
 Gos sojabohne
 Gos sojamehl
 

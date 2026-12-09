@@ -2,7 +2,7 @@
 
 | Abbr. | Source | Used for |
 |---|---|---|
-| SIGHI | Schweizerische Interessengemeinschaft Histamin-Intoleranz (Swiss Interest Group Histamine Intolerance), food list (not in the public domain, private only) | histamine class and mechanisms (`data/sighi-cache.json`) |
+| SIGHI | Schweizerische Interessengemeinschaft Histamin-Intoleranz (Swiss Interest Group Histamine Intolerance): the food compatibility list (German edition, version 2024-08-29, levels 0 to 3), the 4-page leaflet "histaminarme Ernährung" (2021) and the older full list (2014, English edition); not in the public domain, private only | histamine class and mechanisms (`data/sighi-cache.json`). The 2024 list wins wherever it names a food; the leaflet keeps the foods the 2024 list does not name, also through a group entry ("Getreide (alle Arten)", "Gemüse (alle übrigen)"); the 2014 list fills only what both leave out. Level 0 → well tolerated, 1 → uncertain, 2 and 3 → avoid; "?" and "-" stay a gap. The conversion lives in DAOlicious-data |
 | EU | Regulation (EU) No 1169/2011, Annex II | the 14 major allergens and their boundaries (e.g. oats count as cereals containing gluten; tree nuts = almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia; pine nuts are seeds and not on the list, so they are an own trait) |
 | EUK | Commission Notice 2017/C 428/01 | interpretation of allergen labelling |
 | DZG | Deutsche Zöliakie Gesellschaft (German Celiac Society), cereal list | gluten-free: buckwheat, millet, corn, rice, quinoa, amaranth, teff; baking powder rarely with wheat starch |
@@ -68,7 +68,9 @@ last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
 pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white, mint and
 spices the list does not name stay out on purpose.
-Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Every new
+Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
+pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
+(`NotPepper`). Every new
 case goes with `H=` into the golden set, which runs through the real parser
 (`traits-golden.canonical.tsv`, regenerate with `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py`).
 

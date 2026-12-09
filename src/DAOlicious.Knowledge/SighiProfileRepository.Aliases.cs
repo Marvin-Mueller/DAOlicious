@@ -116,6 +116,29 @@ public sealed partial class SighiProfileRepository
             ("kotelette", ["kotelett", "schweinskotelett"]),
             ("speck", ["speckwürfeli", "specktranche"]),
             ("salami", ["chorizo"]),
+            // Everyday names the full SIGHI food list pass added (pork cuts, minced meat by animal,
+            // pasta and dough kinds, biscuits, offal, mushrooms, nuts, animal fats, black tea kinds).
+            ("schweinefleisch frisch", ["schweinsmedaillon", "schwein", "schweinsfilet", "schweinefilet", "schweinsbraten", "schweinebraten", "schweinenacken", "schweinshals", "schweinebauch", "schweinsplätzli", "schweineschnitzel", "schweinsschnitzel", "schweinsgeschnetzeltes", "schweinsvoressen", "schweinsragout"]),
+            ("rindfleisch frisch", ["roastbeef", "rindsfilet", "rindsvoressen", "rindsragout", "rindsgulasch"]),
+            ("innereien", ["nierli", "kalbsnierli", "niere", "kutteln"]),
+            ("kochschinken", ["hinterschinken"]),
+            ("thunfisch", ["thon"]),
+            ("mozzarella", ["mozzarella-perlen", "mozzarellaperlen", "mozzarellakugeln"]),
+            ("konfitüre", ["apfelgelee"]),
+            ("säfte verträglich", ["cassissaft"]),
+            ("sauerrahm", ["schmand"]),
+            ("getreide", ["weizen", "roggen", "gerste", "graupen", "rollgerste", "griess", "grieß", "weizengriess", "hartweizengriess", "dunst", "weizenmehl type 405", "weizenmehl type 550", "weizenmehl type 1050", "mehl type 405", "weichweizenmehl", "kuchenmehl", "pizzamehl"]),
+            ("backwaren", ["butterkeks", "keks", "löffelbiskuit", "zwieback", "biskuit", "guetzli", "butterguetzli", "biskuitboden", "tortenboden", "tortilla", "weizentortilla", "blätterteig", "strudelteig", "kuchenteig", "mürbeteig"]),
+            ("teigwaren", ["bandnudel", "eiernudel", "mie-nudel", "mienudel", "lasagneblatt", "lasagneblätter", "spätzli", "knöpfli", "pastateig", "fettuccine", "orecchiette"]),
+            ("küchenkräuter", ["oreganoblättchen", "oreganoblätter"]),
+            ("gemüse allgemein", ["lauchzwiebel"]),
+            ("walnuss", ["baumnusshälfte", "walnusskern", "walnusshälfte"]),
+            ("nüsse", ["mandelstift", "mandelsplitter", "mandelmehl", "mandelmus", "mandelkern", "rauchmandel", "haselnusskern", "haselnussmus"]),
+            ("pilze", ["shiitake", "austernpilz", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
+            ("tierische fette", ["butterschmalz", "bratbutter", "ghee"]),
+            ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
+            ("mate-tee", ["mate", "mate tee"]),
+            ("hackfleisch vorverpackt", ["rinderhackfleisch", "rindshackfleisch", "schweinehackfleisch", "schweinshackfleisch", "kalbshackfleisch", "putenhackfleisch"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
@@ -157,7 +180,7 @@ public sealed partial class SighiProfileRepository
             words.RemoveAt(words.Count - 1);
         }
 
-        if (words.Count == 0 || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal))))
+        if (words.Count == 0 || IsNotPepper(words) || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal))))
         {
             return null;
         }

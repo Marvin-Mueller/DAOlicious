@@ -55,7 +55,9 @@ public class SubstitutionAuditTests
             return;
         }
 
-        var removed = original.Contains & ~(own.Contains | own.MayContain);
+        // Seeds for nuts make no nickel claim (sources.md, SEED): the rest load keeps the nickel.
+        var unclaimed = fixes.SubstituteKey is "sonnenblumenkerne" or "kürbiskerne" ? FoodTraits.Nickel : FoodTraits.None;
+        var removed = original.Contains & ~(own.Contains | own.MayContain) & ~unclaimed;
         Assert.Equal(removed, removed & fixes.Traits);
         if (original.Lactose.Load != LactoseLoad.None && own.Lactose.Load == LactoseLoad.None)
         {
