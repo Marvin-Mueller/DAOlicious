@@ -174,9 +174,10 @@ away with the labels `auto` and `auto:in-progress` (plus `auto:core` for a core 
 entry. If your push is rejected because `auto/<slug>` already exists, a parallel run beat
 you: take the next free entry.
 
-**Fan out:** right after your draft PR is open, fire one more developer run (section 8,
-"fan-out") if there is still work for it. That way several features are built in
-parallel instead of one after the other.
+**Fan out:** right after your draft PR is open, fire the number of developer runs the
+triage printed as `fanout_now=<n>` (section 8, "fan-out"), each with its own reserved
+entry. This is not optional: it is how the pipeline keeps several features in parallel,
+and the hourly run is the one that refills it after a quiet spell.
 
 **Stacked:** if the entry builds on a PR that is still open (e.g. stage 2 on stage 1),
 branch off that PR's branch, PR with `base` = its branch, label `auto:stacked`, in the body
@@ -268,23 +269,28 @@ is used (limits.md rule 5); hand-backs and reviews get the rest.
 Thresholds below come from the throughput limits in [limits.md](limits.md) (boost or
 normal column by date). The conflict brake there blocks fan-out and successors.
 
-- **Fan-out** (at most once per run, right after reserving a backlog entry in 4a): fire
-  one developer run if at least the fan-out threshold of more free entries remain (4a) and
-  fewer open auto PRs carry `auto:in-progress` than `max_parallel` from the usage budget
-  (0.1a; it is "Max developer runs in parallel", scaled down when usage runs ahead).
-  Before firing, reserve the next free entry for it (track rule of 4a, counting your own
-  just-opened draft) with an `auto-fanout` ledger comment
-  (entries with an unexpired `auto-fanout` comment are not free for anyone else). A run
+- **Fan-out** (once per run, right after reserving a backlog entry in 4a): fire as many
+  developer runs as the triage's `fanout_now=<n>` says (0 means none). The script already
+  applied every limit: free parallel slots (`max_parallel` minus runs in progress, scaled
+  down when usage runs ahead), the fan-out threshold of free entries, the open-PR limit,
+  the fires left this hour, "Max fan-out per run", `finish_only` and the conflict brake.
+  Before each fire, reserve one of the triage's `next:` entries (not your own; track rule
+  of 4a) with an `auto-fanout` ledger comment
+  (entries with an unexpired `auto-fanout` comment are not free for anyone else), then
+  write the `auto-fire` comment and fire. A run
   that starts takes an unexpired, untaken `auto-fanout` entry first (4a, before the
   normal order) and marks it taken; expired ones are free again.
-- **Successor** (once, at the very end of the run): fire one developer run if you stopped
-  because of the 90-minute, 3-task or context rule (stop rule or the 80,000-token limit
-  for a new entry) **and** `scripts/auto-triage.py dev` still says `work=yes`.
+- **Successor** (mandatory last step of every run that reserved an entry or worked on a
+  PR, whatever made it stop): run `scripts/auto-triage.py dev --end` (same
+  `--usage`/`--resets-at`). On `successor=yes` fire one developer run; on
+  `successor=no` do not. Exceptions, never fire: you stopped because of
+  `.automation-paused`, a repeating error or `auto:needs-human`.
 - **Never fire** a developer run when your run neither reserved an entry nor worked on a
   PR (an idle run never starts a successor or a fan-out, whatever the reason), nor when you
-  stopped because nothing applies, because of the open-PR limit, the conflict brake,
+  stopped because of the open-PR limit, the conflict brake,
   `.automation-paused`, a repeating error or `auto:needs-human`. Idle runs end the chain;
-  the hourly run restarts it.
+  the hourly run restarts it (it reserves an entry, so its `fanout_now` refills the
+  parallel slots).
 - **At the open-PR limit, help the review instead:** if you stop because of the open-PR
   limit and at least **3** PRs with `auto:review-requested` have no active lock, fire the
   scheduled task "DAOlicious review agent" once (without text, only if no review run is
@@ -304,6 +310,10 @@ competes with all other PRs for them. Use local `scripts/check.sh` while the PR 
 and only set it to "ready" when it is green; "ready" starts the full CI run.
 
 ## Wrap-up
+
+Before the final message, check that section 8 is done: the fan-out from `fanout_now`
+after reserving, and `scripts/auto-triage.py dev --end` as the very last step. A run that
+skips it ends the chain, and the pipeline then idles until the next full hour.
 
 Marvin does not want to be spammed: no progress reports, no questions. Report once at the
 end of the whole run, for all tasks together. Your last message is a report only when
