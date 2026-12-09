@@ -75,24 +75,33 @@ public static class SubstituteWorked
     public static IEndpointRouteBuilder MapSubstituteWorked(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost("/rezept/ersatz-geklappt", (IFormCollection form, IRecipeQuery recipes, SubstituteExperienceStore experience, TimeProvider time) =>
-        {
-            var id = form["recipeId"].ToString();
-            if (recipes.GetById(id) is not { } recipe)
+            PostForRecipe(form, recipes, Anchor, (id, recipe, original, substitute) =>
             {
-                return Results.LocalRedirect("/");
-            }
-
-            var original = form["original"].ToString();
-            var substitute = form["substitute"].ToString();
-            if (form["worked"].ToString() is "true" or "false" && Belongs(recipe, original, substitute))
-            {
-                var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-                _ = experience.Set(original, substitute, id, on, form["worked"] == "true");
-            }
-
-            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#" + Anchor);
-        });
+                if (form["worked"].ToString() is "true" or "false" && Belongs(recipe, original, substitute))
+                {
+                    var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+                    _ = experience.Set(original, substitute, id, on, form["worked"] == "true");
+                }
+            }));
         return app;
+    }
+
+    /// <summary>
+    /// The shared frame of the substitute form posts: reads <c>recipeId</c>, <c>original</c> and
+    /// <c>substitute</c>, hands them to <paramref name="store"/> when the recipe exists, and goes
+    /// back to the recipe page at <paramref name="anchor"/> (home when the recipe is gone).
+    /// </summary>
+    internal static IResult PostForRecipe(
+        IFormCollection form, IRecipeQuery recipes, string anchor, Action<string, RecipeDetail, string, string> store)
+    {
+        var id = form["recipeId"].ToString();
+        if (recipes.GetById(id) is not { } recipe)
+        {
+            return Results.LocalRedirect("/");
+        }
+
+        store(id, recipe, form["original"].ToString(), form["substitute"].ToString().Trim());
+        return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#" + anchor);
     }
 
     private static IReadOnlyList<SubstitutionDto> Candidates(FlaggedIngredientDto flag) =>

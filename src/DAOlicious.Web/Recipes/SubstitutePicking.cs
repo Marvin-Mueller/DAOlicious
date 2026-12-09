@@ -19,24 +19,15 @@ public static class SubstitutePicking
     public static IEndpointRouteBuilder MapSubstitutePick(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost("/rezept/ersatz-waehlen", (IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks) =>
-        {
-            var id = form["recipeId"].ToString();
-            if (recipes.GetById(id) is not { } recipe)
+            SubstituteWorked.PostForRecipe(form, recipes, Anchor, (id, recipe, original, substitute) =>
             {
-                return Results.LocalRedirect("/");
-            }
-
-            var original = form["original"].ToString();
-            var substitute = form["substitute"].ToString().Trim();
-            if (substitute.Length == 0
-                ? recipe.Flags.Any(f => string.Equals(SubstituteRanking.OriginalKey(f), original, StringComparison.OrdinalIgnoreCase))
-                : SubstituteWorked.Belongs(recipe, original, substitute))
-            {
-                _ = picks.Set(id, original, substitute);
-            }
-
-            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id) + "#" + Anchor);
-        });
+                if (substitute.Length == 0
+                    ? recipe.Flags.Any(f => string.Equals(SubstituteRanking.OriginalKey(f), original, StringComparison.OrdinalIgnoreCase))
+                    : SubstituteWorked.Belongs(recipe, original, substitute))
+                {
+                    _ = picks.Set(id, original, substitute);
+                }
+            }));
         return app;
     }
 }
