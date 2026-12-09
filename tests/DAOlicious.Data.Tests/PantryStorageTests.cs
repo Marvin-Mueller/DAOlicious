@@ -61,4 +61,23 @@ public sealed class PantryStorageTests
         Assert.Equal(0, PantryStorage.For(Item("Milch", Today.AddDays(1)), Rules, Today)!.DaysOpen);
         Assert.Null(PantryStorage.For(Item("Milchreis", Today.AddDays(-30), Freezer.Key("r1")), Rules, Today));
     }
+
+    [Fact]
+    public void OpenTooLong_NamesOnlyItemsPastTheirRule_LongestOverFirst()
+    {
+        PantryItem[] items =
+        [
+            Item("Milch", Today.AddDays(-6), "a"),      // 1 day over
+            Item("Halbrahm", Today.AddDays(-9), "b"),   // 6 days over
+            Item("Sauerrahm", Today.AddDays(-14), "c"), // last day, not over
+            Item("Vollmilch", Today.AddDays(-4), "d"),  // soon, not over
+            Item("Karotten", Today.AddDays(-30), "e"),  // no rule
+            Item("Rahm", null, "f"),                    // closed
+        ];
+
+        var over = PantryStorage.OpenTooLong(items, Rules, Today);
+
+        Assert.Equal(["Halbrahm", "Milch"], over.Select(i => i.Name));
+        Assert.Empty(PantryStorage.OpenTooLong(items, [], Today));
+    }
 }
