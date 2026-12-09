@@ -741,7 +741,6 @@ Milk butterschmalz
 Milk camembert
 Milk creme double
 Milk crepe
-Milk feta
 Milk fondue
 Milk fontina
 Milk ghee
@@ -752,7 +751,6 @@ Milk hollandaise
 Milk huettenkaese
 Milk kondensmilch
 Milk manchego
-Milk mascarpone
 Milk milchschokolade
 Milk molke
 Milk nussbutter
@@ -764,7 +762,6 @@ Milk pfannkuchen
 Milk provolone
 Milk raclette
 Milk raita
-Milk ricotta
 Milk roquefort
 Milk sauce hollandaise
 Milk sbrinz
@@ -773,7 +770,6 @@ Milk schafsjoghurt
 Milk schafskaese
 Milk schafsmilch
 Milk schichtkaese
-Milk schmand
 Milk semmelknoedel
 Milk skyr
 Milk taleggio

@@ -62,7 +62,7 @@ else
                                         <span class="shop-item__qty">@amount</span>
                                     }
                                     <span class="pantry-item__since">@Since(item)</span>
-                                    <PantryOpenedHint Hint="PantryStorage.For(item, _rules, _today)" />
+                                    <PantryOpenedHint Hint="PantryStorage.For(item, _rules, _today)" Frozen="FreezerStorage.For(item, _freezer, _today)" />
                                 </span>
                                 <Icon Name="chevron-right" Class="pantry-item__chevron" />
                             </button>
@@ -88,7 +88,7 @@ else
     </div>
     @foreach (var item in _items)
     {
-        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" Rule="PantryStorage.RuleFor(item.Name, _rules)" Staple="_staples.GetValueOrDefault(item.Key)" />
+        <PantryItemSheet Item="item" SheetId="@SheetId(item)" Today="_today" Rule="Freezer.IsDish(item) ? null : PantryStorage.RuleFor(item.Name, _rules)" FreezerRule="Freezer.IsDish(item) ? FreezerStorage.RuleFor(item.Name, _freezer) : null" Staple="_staples.GetValueOrDefault(item.Key)" />
     }
     @foreach (var staple in _absent)
     {
@@ -106,6 +106,7 @@ else
     private int _opened;
     private DateOnly _today;
     private IReadOnlyList<StorageRule> _rules = [];
+    private IReadOnlyList<FreezerRule> _freezer = [];
     private Dictionary<PantryItem, string> _sheetIds = new(ReferenceEqualityComparer.Instance);
 
     protected override void OnInitialized()
@@ -115,6 +116,7 @@ else
         var staples = Staples.All();
         _staples = staples.ToDictionary(s => s.Key, StringComparer.Ordinal);
         _rules = _items.Count > 0 ? StorageRules.All() : [];
+        _freezer = _items.Any(Freezer.IsDish) ? StorageRules.Freezer() : [];
         _groups = Restock.Shelf(_items, staples);
         _absent = [.. _groups.SelectMany(g => g.Absent)];
         _absentIds = _absent.Select((s, i) => (s.Key, Id: "pantry-absent-" + i.ToString(CultureInfo.InvariantCulture)))
