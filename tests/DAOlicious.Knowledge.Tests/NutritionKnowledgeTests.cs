@@ -17,7 +17,12 @@ public sealed class NutritionKnowledgeTests
 
     [Theory]
     [InlineData("kartoffel", "kartoffel-roh")]
-    [InlineData("festkochende kartoffel", null)] // words before the head are not a compound
+    [InlineData("festkochende kartoffel", "kartoffel-roh")] // adjective before the food: its last word
+    [InlineData("rote zwiebeln", "zwiebel")]
+    [InlineData("saure sahne", null)] // counter-entry for the whole name: another food
+    [InlineData("getrocknete tomaten", null)]
+    [InlineData("salz und pfeffer", null)] // "und" is no adjective: stays whole (negligible entry, no food)
+    [InlineData("kartoffel mit schale", null)] // words after the food: never guessed
     [InlineData("süsskartoffel", null)] // counter-entry: no potato
     [InlineData("mandelmehl", null)]
     [InlineData("kokosmehl", null)]
@@ -29,7 +34,6 @@ public sealed class NutritionKnowledgeTests
     [InlineData("kokosmilch", "kokosmilch")] // longest key wins over "milch"
     [InlineData("buttermilch", null)] // "milch" is word-only: no guess
     [InlineData("erdnussbutter", null)] // "butter" is word-only
-    [InlineData("saure sahne", null)]
     [InlineData("laktosefreie milch", "milch-35")]
     [InlineData("", null)]
     public void Match_FindsTheFoodOrNothing(string name, string? food) =>
@@ -60,7 +64,10 @@ public sealed class NutritionKnowledgeTests
     [InlineData("knoblauch", "2", "Zehen", "8")]
     [InlineData("kartoffel", null, "g", null)]
     [InlineData("kartoffel", "0", "g", null)]
-    [InlineData("sahne", "1", "Becher", null)]
+    [InlineData("sahne", "1", "Becher", "200")]
+    [InlineData("tomate", "2", "Dose", "800")]
+    [InlineData("butter", "1", "Würfel", "250")]
+    [InlineData("sahne", "1", "Tasse", null)]
     public void Grams_ConvertsKnownUnitsOnly(string name, string? amount, string? unit, string? grams)
     {
         var entry = Demo.Match(name)!;

@@ -16,34 +16,56 @@
 //   listed, never lowers the coverage.
 // Piece weights are rounded edible-portion weights of a medium piece (to be sourced with the
 // BLS import).
+// Package units ("becher", "wuerfel", "dose", "bund", "knolle", "packung") are the label weight
+// of the usual retail pack in Germany and Switzerland: Becher Sahne/Rahm and Crème fraîche
+// 200 g, Becher or Packung Magerquark 250 g, Würfel Butter 250 g, Dose Tomaten 400 g (the
+// whole can, as recipes use it), Dose Kokosmilch 400 ml. A Bund Frühlingszwiebeln is about 8
+// stalks of the 15 g piece weight (120 g), a Knolle Knoblauch the 40 g bulb of a bare count.
+// Packs that differ too much between countries (Becher Joghurt 150 or 180 g, Tasse) get none.
+// A multi-word name nothing matches as a whole is tried by its last word when every word
+// before it looks like an adjective ("weiche butter" -> butter, "rote zwiebeln" -> zwiebel);
+// a counter-entry for the whole name keeps a really different food out ("saure sahne",
+// "getrocknete tomaten", "gekochter reis").
 {
   "entries": [
     { "key": "kartoffel", "mode": "suffix", "food": "kartoffel-roh", "units": { "": 150 } },
     { "key": "suesskartoffel", "mode": "word" },
     { "key": "reis", "mode": "word", "food": "reis-roh", "density": 0.85 },
+    { "key": "gekochter reis", "mode": "word" },
     { "key": "basmatireis", "mode": "word", "food": "reis-roh", "density": 0.85 },
     { "key": "jasminreis", "mode": "word", "food": "reis-roh", "density": 0.85 },
     { "key": "langkornreis", "mode": "word", "food": "reis-roh", "density": 0.85 },
     { "key": "risottoreis", "mode": "word", "food": "reis-roh", "density": 0.85 },
     { "key": "teigwaren", "mode": "word", "food": "teigwaren-roh" },
     { "key": "nudel", "mode": "word", "food": "teigwaren-roh" },
+    { "key": "gekochte nudel", "mode": "word" },
     { "key": "bandnudel", "mode": "word", "food": "teigwaren-roh" },
     { "key": "spiralnudel", "mode": "word", "food": "teigwaren-roh" },
     { "key": "spaghetti", "mode": "word", "food": "teigwaren-roh" },
     { "key": "penne", "mode": "word", "food": "teigwaren-roh" },
     { "key": "mehl", "mode": "word", "food": "weizenmehl", "density": 0.55 },
     { "key": "weizenmehl", "mode": "word", "food": "weizenmehl", "density": 0.55 },
-    { "key": "butter", "mode": "word", "food": "butter", "density": 0.91 },
-    { "key": "sahne", "mode": "word", "food": "sahne-30" },
-    { "key": "schlagsahne", "mode": "word", "food": "sahne-30" },
-    { "key": "rahm", "mode": "word", "food": "sahne-30" },
-    { "key": "vollrahm", "mode": "word", "food": "sahne-30" },
-    { "key": "creme fraiche", "mode": "word", "food": "creme-fraiche" },
+    { "key": "butter", "mode": "word", "food": "butter", "density": 0.91, "units": { "würfel": 250 } },
+    { "key": "geklaerte butter", "mode": "word" },
+    { "key": "vegane butter", "mode": "word" },
+    { "key": "sahne", "mode": "word", "food": "sahne-30", "units": { "becher": 200 } },
+    { "key": "saure sahne", "mode": "word" },
+    { "key": "pflanzliche sahne", "mode": "word" },
+    { "key": "vegane sahne", "mode": "word" },
+    { "key": "schlagsahne", "mode": "word", "food": "sahne-30", "units": { "becher": 200 } },
+    { "key": "rahm", "mode": "word", "food": "sahne-30", "units": { "becher": 200 } },
+    { "key": "saurer rahm", "mode": "word" },
+    { "key": "vollrahm", "mode": "word", "food": "sahne-30", "units": { "becher": 200 } },
+    { "key": "creme fraiche", "mode": "word", "food": "creme-fraiche", "units": { "becher": 200 } },
     { "key": "milch", "mode": "word", "food": "milch-35", "density": 1.03 },
+    { "key": "fettarme milch", "mode": "word" },
+    { "key": "entrahmte milch", "mode": "word" },
     { "key": "vollmilch", "mode": "word", "food": "milch-35", "density": 1.03 },
     { "key": "joghurt", "mode": "word", "food": "joghurt-35" },
+    { "key": "fettarmer joghurt", "mode": "word" },
+    { "key": "griechischer joghurt", "mode": "word" },
     { "key": "naturjoghurt", "mode": "word", "food": "joghurt-35" },
-    { "key": "magerquark", "mode": "word", "food": "magerquark" },
+    { "key": "magerquark", "mode": "word", "food": "magerquark", "units": { "becher": 250, "packung": 250 } },
     { "key": "gouda", "mode": "word", "food": "gouda-jung" },
     { "key": "junger gouda", "mode": "word", "food": "gouda-jung" },
     { "key": "parmesan", "mode": "word", "food": "hartkaese", "density": 0.4 },
@@ -51,20 +73,23 @@
     { "key": "ei", "mode": "word", "food": "ei", "units": { "": 55 } },
     { "key": "eier", "mode": "word", "food": "ei", "units": { "": 55 } },
     { "key": "haehnchenschenkel", "mode": "word", "food": "haehnchenschenkel", "units": { "": 180 } },
-    { "key": "knoblauch", "mode": "word", "food": "knoblauch", "units": { "zehe": 4, "zehen": 4, "": 40 } },
+    { "key": "knoblauch", "mode": "word", "food": "knoblauch", "units": { "zehe": 4, "zehen": 4, "": 40, "knolle": 40 } },
     { "key": "knoblauchzehe", "mode": "word", "food": "knoblauch", "units": { "": 4, "zehe": 4 } },
     { "key": "zwiebel", "mode": "suffix", "food": "zwiebel", "units": { "": 80 } },
-    { "key": "fruehlingszwiebel", "mode": "word", "food": "zwiebel", "units": { "": 15 } },
-    { "key": "tomate", "mode": "suffix", "food": "tomate", "units": { "": 100 } },
+    { "key": "fruehlingszwiebel", "mode": "word", "food": "zwiebel", "units": { "": 15, "bund": 120 } },
+    { "key": "tomate", "mode": "suffix", "food": "tomate", "units": { "": 100, "dose": 400 } },
+    { "key": "getrocknete tomate", "mode": "word" },
+    { "key": "passierte tomate", "mode": "word" },
     { "key": "gemuese allgemein", "mode": "word", "food": "gemuese-gemischt" },
     { "key": "pflanzenoel", "mode": "word", "food": "rapsoel", "density": 0.92 },
     { "key": "rapsoel", "mode": "word", "food": "rapsoel", "density": 0.92 },
-    { "key": "kokosmilch", "mode": "word", "food": "kokosmilch" },
+    { "key": "kokosmilch", "mode": "word", "food": "kokosmilch", "units": { "dose": 400 } },
     { "key": "haferdrink", "mode": "word", "food": "haferdrink", "density": 1.03 },
     { "key": "sojadrink", "mode": "word", "food": "sojadrink", "density": 1.03 },
     { "key": "zucker", "mode": "word", "food": "zucker", "density": 0.85 },
     { "key": "salz", "mode": "word", "food": "salz", "density": 1.2, "negligible": "without-amount" },
     { "key": "pfeffer", "mode": "word", "negligible": "always" },
+    { "key": "salz und pfeffer", "mode": "word", "negligible": "always" },
     { "key": "wasser", "mode": "word", "negligible": "always" }
   ]
 }

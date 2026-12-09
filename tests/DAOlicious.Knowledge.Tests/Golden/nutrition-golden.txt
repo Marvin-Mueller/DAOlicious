@@ -72,6 +72,27 @@
 2 Frühlingszwiebeln                    => zwiebel ; 30
 4 Tomaten                              => tomate ; 400
 #
+# --- adjective before the food: counted by the last word ---
+30 g weiche Butter                     => butter ; 30
+50 g kalte Butter                      => butter ; 50
+2 EL geriebener Parmesan               => hartkaese ; 12
+1 rote Zwiebel                         => zwiebel ; 80
+2 rote Zwiebeln                        => zwiebel ; 160
+#
+# --- package units through the pack weight ---
+1 Würfel Butter                        => butter ; 250
+1 Becher Sahne                         => sahne-30 ; 200
+1 Becher Schlagsahne                   => sahne-30 ; 200
+1 Becher Rahm                          => sahne-30 ; 200
+1 Becher Crème fraîche                 => creme-fraiche ; 200
+1 Becher Magerquark                    => magerquark ; 250
+1 Dose Tomaten                         => tomate ; 400
+2 Dosen Tomaten                        => tomate ; 800
+1 Dose stückige Tomaten                => tomate ; 400
+1 Dose Kokosmilch                      => kokosmilch ; 400
+1 Bund Frühlingszwiebeln               => zwiebel ; 120
+1 Knolle Knoblauch                     => knoblauch ; 40
+#
 # --- negligible: listed, never lowers the coverage ---
 Salz                                   => negligible
 1 Prise Salz                           => negligible
@@ -80,6 +101,7 @@ Pfeffer                                => negligible
 1 TL Pfeffer                           => negligible
 500 ml Wasser                          => negligible
 Wasser                                 => negligible
+Salz und Pfeffer                       => negligible
 #
 # --- not counted on purpose: another food, never guessed ---
 500 g Süßkartoffeln                    => not counted
@@ -89,21 +111,15 @@ Wasser                                 => negligible
 1 Päckchen Vanillezucker               => not counted
 2 Karotten                             => not counted
 1 Zucchini                             => not counted
+200 g saure Sahne                      => not counted
+100 g getrocknete Tomaten              => not counted
+500 g passierte Tomaten                => not counted
+200 g gekochter Reis                   => not counted
+200 ml fettarme Milch                  => not counted
+1 Becher Joghurt                       => not counted
 #
 # --- gap: pinned until the mapping or the parser learns them ---
 # gap: the grade stays in the name ("weizenmehl type 405")
 250 g Weizenmehl Type 405              => not counted
-# gap: an adjective stays in the name ("weiche butter", "rote zwiebel")
-30 g weiche Butter                     => not counted
-2 EL geriebener Parmesan               => not counted
-1 rote Zwiebel                         => not counted
-# gap: package units without a weight in the mapping
-1 Würfel Butter                        => not counted
-1 Becher Sahne                         => not counted
-1 Dose Tomaten                         => not counted
-1 Dose Kokosmilch                      => not counted
-1 Bund Frühlingszwiebeln               => not counted
-1 Knolle Knoblauch                     => not counted
+# gap: a cup differs too much between countries to get a weight
 1 Tasse Reis                           => not counted
-# gap: two ingredients on one line
-Salz und Pfeffer                       => not counted
