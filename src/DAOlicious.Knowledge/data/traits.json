@@ -125,7 +125,10 @@
         { "toDisplay": "Speisestärke", "context": "Sauce", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "ratio": 0.5, "note": "Zum Binden: halbe Menge, kalt anrühren." },
         { "toDisplay": "Glutenfreie Mehlmischung", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Fructans"], "note": "Backverhalten anders; Mischungen mit Bindemittel nehmen." } ] },
     // gluten-free flours and starches (swallow "mehl")
-    { "key": "buchweizenmehl",      "match": "part", "contains": ["Nickel"] },
+    // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
+    { "key": "buchweizenmehl",      "match": "part", "contains": ["Nickel"],
+      "alternatives": [
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "reismehl",            "match": "part" },
     { "key": "maismehl",            "match": "part" },
     { "key": "kartoffelmehl",       "match": "part",   "contains": ["Nightshades"] },
@@ -231,7 +234,10 @@
     { "key": "udon",        "match": "part",   "contains": ["Gluten", "Fructans"] },
     { "key": "ramen",       "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Egg"] },
     { "key": "mie",         "match": "word",   "contains": ["Gluten", "Fructans"], "may": ["Egg"] },
-    { "key": "soba",        "match": "part",   "contains": ["Nickel"], "may": ["Gluten"], "note": "Buckwheat noodles, often mixed with wheat flour" },
+    // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
+    { "key": "soba",        "match": "part",   "contains": ["Nickel"], "may": ["Gluten"], "note": "Buckwheat noodles, often mixed with wheat flour",
+      "alternatives": [
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Nickel"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "knoedel",     "match": "part",   "may": ["Gluten", "Egg", "Milk", "Fructans"] },
     { "key": "semmelknoedel", "match": "part", "contains": ["Gluten", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "kloesse",     "match": "part",   "may": ["Gluten", "Egg", "Fructans"] },
@@ -401,9 +407,13 @@
       "alternatives": [
         { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." },
         { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
-    { "key": "shoyu",       "match": "part",   "contains": ["Soy", "Gluten", "Nickel"] },
-    { "key": "tamari",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
-    { "key": "kecap",       "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
+    { "key": "shoyu",       "match": "part",   "contains": ["Soy", "Gluten", "Nickel"], "alternativesOf": "sojasauce" },
+    { "key": "tamari",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"],
+      "alternatives": [
+        { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
+    { "key": "kecap",       "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"],
+      "alternatives": [
+        { "toDisplay": "Kokos-Aminos", "toCanonical": "kokosaminos", "context": "Any", "quality": "Noticeable", "fixes": ["Soy", "Gluten", "Nickel"], "note": "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; für Kecap Manis mit etwas braunem Zucker süssen. Vergoren wie Sojasauce, hilft also nicht bei Histamin." } ] },
     { "key": "tofu",        "match": "part", "protein": true, "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "tempeh",      "match": "part", "protein": true, "contains": ["Soy", "Nickel"] },
     { "key": "edamame",     "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"] },
@@ -430,7 +440,10 @@
     { "key": "kokosnussmilch", "match": "part" },
     { "key": "mandelmilch", "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
     { "key": "cashewmilch", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Gos"] },
-    { "key": "hafermilch",  "match": "part",   "contains": ["Gluten", "Nickel"] },
+    // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
+    { "key": "hafermilch",  "match": "part",   "contains": ["Gluten", "Nickel"],
+      "alternatives": [
+        { "toDisplay": "Reisdrink", "toCanonical": "reismilch", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Nickel"], "note": "Dünner und süsser als Haferdrink; Reis erlauben Low-Nickel-Diäten. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "reismilch",   "match": "part" },
     { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
     { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten"] },
@@ -624,14 +637,17 @@
     { "key": "fondue",      "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet", "Alcohol"], "lactose": "Low" },
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
+    { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "alternativesOf": "schokolade" },
     { "key": "puddingpulver","match": "part",  "lactose": "None", "note": "Starch and flavoring; milk is only added during preparation (checked, kb-top-unknowns)" },
-    { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High" },
     // White chocolate is cocoa butter, milk and sugar: no cocoa solids, so no nickel
     { "key": "weisse schokolade", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
     { "key": "weisse kuvertuere", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
-    { "key": "schokolade",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low" },
-    { "key": "schoko",      "match": "prefix", "contains": ["Nickel"], "may": ["Milk", "Soy"] },
-    { "key": "kuvertuere",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"] },
+    // Low-nickel swap (nickel-salicylate-swaps, sources.md NI). White chocolate has no cocoa solids.
+    { "key": "schokolade",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Weisse Schokolade", "toCanonical": "weisse schokolade", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "notWhenDefining": true, "note": "Ohne Kakaomasse, also ohne den Nickel aus dem Kakao; schmeckt süsser und nach Vanille statt nach Schokolade. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "schoko",      "match": "prefix", "contains": ["Nickel"], "may": ["Milk", "Soy"], "alternativesOf": "schokolade" },
+    { "key": "kuvertuere",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"], "alternativesOf": "schokolade" },
     { "key": "kakao",       "match": "part",   "contains": ["Nickel"] },
     { "key": "nougat",      "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Soy"] },
     { "key": "nutella",     "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Milk", "Soy", "Nickel"], "lactose": "Low" },
@@ -745,7 +761,10 @@
     // Foods low-nickel diets agree on. Soy, nuts, peanuts, lupin, oats, buckwheat and cocoa
     // carry "Nickel" in their own entries above, pulses in the legumes section below; here the rest. Content varies with soil and
     // cookware, so only foods that are high in every source.
-    { "key": "vollkorn",    "match": "part",   "contains": ["Nickel"] },
+    // Low-nickel swap (nickel-salicylate-swaps, sources.md NI). Refined grain instead of whole grain.
+    { "key": "vollkorn",    "match": "part",   "contains": ["Nickel"],
+      "alternatives": [
+        { "toDisplay": "Helle Sorte (Weissmehl, Reis, Nudeln)", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Weissmehl, weisser Reis oder helle Nudeln: Low-Nickel-Diäten erlauben sie, Vollkorn nur in kleinen Mengen; weniger Ballaststoffe. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "dose",        "match": "word",   "contains": ["Nickel"], "note": "Canned food: low-nickel diets advise avoiding it, nickel leaches from the can; a label never states it [NI]" },
     { "key": "dosen",       "match": "prefix", "contains": ["Nickel"] },
     { "key": "konserve",    "match": "part",   "contains": ["Nickel"] },
@@ -1353,13 +1372,16 @@
     { "key": "dill",        "match": "prefix", "contains": ["MugwortPollenFoods"], "may": ["Salicylates"], "note": "High when dried" },
     { "key": "minz",        "match": "part",   "contains": ["Salicylates"], "note": "Minze, Minzblätter, Pfefferminztee" },
     { "key": "tomatenmark", "match": "part",   "contains": ["Nightshades", "Salicylates", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "himbeer",     "match": "part",   "contains": ["Salicylates"] },
-    { "key": "erdbeer",     "match": "part",   "contains": ["Salicylates"] },
-    { "key": "heidelbeer",  "match": "part",   "contains": ["Salicylates"] },
-    { "key": "blaubeer",    "match": "part",   "contains": ["Salicylates"] },
-    { "key": "johannisbeer","match": "part",   "contains": ["Salicylates"] },
-    { "key": "preiselbeer", "match": "part",   "contains": ["Salicylates"] },
-    { "key": "cranberr",    "match": "part",   "contains": ["Salicylates"] },
+    // Low-salicylate swap (nickel-salicylate-swaps, sources.md SAL). Peeled pear is low in every source.
+    { "key": "himbeer",     "match": "part",   "contains": ["Salicylates"],
+      "alternatives": [
+        { "toDisplay": "Birne (geschält)", "toCanonical": "birne", "context": "Any", "quality": "Noticeable", "fixes": ["Salicylates"], "notWhenDefining": true, "note": "Geschälte Birne gilt in allen Listen als salicylatarm; gewürfelt oder als Mus statt der Beeren, schmeckt milder. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "erdbeer",     "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    { "key": "heidelbeer",  "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    { "key": "blaubeer",    "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    { "key": "johannisbeer","match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    { "key": "preiselbeer", "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    { "key": "cranberr",    "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "schwarztee",  "match": "part",   "contains": ["Salicylates"] },
     { "key": "gruentee",    "match": "part",   "contains": ["Salicylates"] },
     { "key": "matcha",      "match": "part",   "contains": ["Salicylates"] },
@@ -1528,13 +1550,22 @@
     { "key": "andenbeere",  "match": "part",   "contains": ["Nightshades"] },
 
     // ======================= Alcohol =======================
-    { "key": "wein",        "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    // Low-salicylate swap (nickel-salicylate-swaps, sources.md SAL).
+    { "key": "wein",        "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"],
+      "alternatives": [
+        { "toDisplay": "Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates"], "note": "Gibt der Sauce Flüssigkeit und Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "wein",        "match": "suffix", "contains": ["Alcohol", "Sulphites", "Salicylates"],
-      "alternatives": [ { "toDisplay": "Traubensaft", "toCanonical": "traubensaft", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden." } ] },
+      "alternatives": [
+        { "toDisplay": "Traubensaft", "toCanonical": "traubensaft", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Gibt Frucht und Farbe; nach Geschmack mit etwas Säure abrunden." },
+        { "toDisplay": "Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates"], "note": "Gibt der Sauce Flüssigkeit und Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weisswein",   "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"],
-      "alternatives": [ { "toDisplay": "Heller Traubensaft", "toCanonical": "traubensaft", "context": "Any", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Heller Saft statt Wein, damit die Sauce hell bleibt; mit einem Schuss Wasser verdünnen und nach Geschmack mit etwas Säure abrunden." } ] },
+      "alternatives": [
+        { "toDisplay": "Heller Traubensaft", "toCanonical": "traubensaft", "context": "Any", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Heller Saft statt Wein, damit die Sauce hell bleibt; mit einem Schuss Wasser verdünnen und nach Geschmack mit etwas Säure abrunden." },
+        { "toDisplay": "Helle Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates"], "note": "Hält die Sauce hell und gibt Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weisswein",   "match": "suffix", "contains": ["Alcohol", "Sulphites", "Salicylates"],
-      "alternatives": [ { "toDisplay": "Heller Traubensaft", "toCanonical": "traubensaft", "context": "Any", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Heller Saft statt Wein, damit die Sauce hell bleibt; mit einem Schuss Wasser verdünnen und nach Geschmack mit etwas Säure abrunden." } ] },
+      "alternatives": [
+        { "toDisplay": "Heller Traubensaft", "toCanonical": "traubensaft", "context": "Any", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Histamine"], "note": "Heller Saft statt Wein, damit die Sauce hell bleibt; mit einem Schuss Wasser verdünnen und nach Geschmack mit etwas Säure abrunden." },
+        { "toDisplay": "Helle Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates"], "note": "Hält die Sauce hell und gibt Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weinbrand",   "match": "part",   "contains": ["Alcohol"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
     { "key": "weinblatt",   "match": "part" },
