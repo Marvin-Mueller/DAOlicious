@@ -7,16 +7,18 @@
 @inject DAOlicious.Web.Guests.VoteGuests VoteGuests
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
+@inject DAOlicious.Web.Diary.DiaryStore Diary
 @inject ILoggerFactory Logs
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
    tonight (Thawing), and fish or meat for the next days that wants buying fresh. Reads the
    stored plan, the pantry and the flags only; hidden when there is nothing to say. With no dinner planned
-   and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md). *@
+   and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
+   "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row). *@
 @if (_today.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
-    <section class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
+    <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
             <h2 id="today-card-heading" class="today-card__title"><Icon Name="calendar" />@T["Today.Title"]</h2>
             <a href="/woche" class="today-card__more">@T["Plan.Open"]</a>
@@ -26,12 +28,28 @@
             <ul class="list today-card__list">
                 @foreach (var meal in _today)
                 {
-                    <li>
+                    <li class="today-card__row">
                         <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="today-card__meal" data-offline-keep="">
                             <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
                             <span class="plan-meal__title row__title">@meal.Title</span>
                             <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
                         </a>
+                        @if (meal.Cooked == CookedState.Open)
+                        {
+                            <form class="today-card__cooked" method="post" action="@DAOlicious.Web.Diary.DiaryCooked.Path" data-enhance>
+                                <AntiforgeryToken />
+                                <input type="hidden" name="mealId" value="@meal.Entry.Id" />
+                                <button type="submit" class="btn btn--secondary" data-testid="today-cooked" aria-label="@T["Today.Cooked.Label", meal.Title]">
+                                    <Icon Name="check" />@T["Today.Cooked"]
+                                </button>
+                            </form>
+                        }
+                        else if (meal.Cooked == CookedState.Logged)
+                        {
+                            <a class="today-card__logged" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath" data-testid="today-logged">
+                                <Icon Name="check" />@T["Today.Cooked.Done"]
+                            </a>
+                        }
                     </li>
                 }
             </ul>
@@ -59,7 +77,10 @@
 }
 
 @code {
-    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party);
+    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked);
+
+    // Nobody whose diary this request may see eats it (no button), someone still owes the entry, or all logged.
+    private enum CookedState { None, Open, Logged }
 
     private sealed record FreshReminder(string Day, IReadOnlyList<string> Items);
 
@@ -91,9 +112,10 @@
         {
             var party = Audiences.Resolve(entry.AudienceKey);
             var recipe = recipes.GetById(entry.RecipeId, language);
+            var cooked = Cooked(entry, today);
             return recipe is null
-                ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label)
-                : new TodayMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label);
+                ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label, cooked)
+                : new TodayMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, cooked);
         })];
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.
@@ -116,6 +138,14 @@
             .Where(names => names.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)];
         _loadError = recipes.Failed;
+    }
+
+    private CookedState Cooked(PlannedMeal meal, DateOnly today)
+    {
+        var party = DAOlicious.Web.Diary.DiaryCooked.Party(HttpContext, Audiences, meal);
+        return party.Count == 0 ? CookedState.None
+            : DAOlicious.Web.Diary.DiaryCooked.Open(party, Diary.For, meal.RecipeId, today, Audiences.LocalDate).Count > 0 ? CookedState.Open
+            : CookedState.Logged;
     }
 
     // "morgen" or the plain weekday as it reads inside a sentence ("für Donnerstag", "para el jueves").
