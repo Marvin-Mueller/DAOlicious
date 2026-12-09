@@ -1,4 +1,4 @@
-"""Tests for llm_role.py and its wiring into _build_recipe_dict.
+"""Tests for llm_role.py and its wiring into build_recipe_dict.
 
 No live API calls: the Anthropic client is replaced by a recording fake.
 """
@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import anthropic
 import httpx2
 
-from daolicious_ingest.importer import _build_recipe_dict
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.llm_role import (
     ClaudeRoleClassifier,
     RecipeContext,
@@ -195,7 +195,7 @@ class TestDefaultRoleClassifier:
         assert isinstance(clf, ClaudeRoleClassifier)
 
 
-# ─── Wiring into _build_recipe_dict ──────────────────────────────────────────
+# ─── Wiring into build_recipe_dict ──────────────────────────────────────────
 
 
 class RecordingClassifier:
@@ -221,7 +221,7 @@ def test_build_recipe_dict_only_asks_about_borderline_and_applies_answer():
         ["Hackfleisch anbraten.", "Hackfleisch köcheln."],
     )
     clf = RecordingClassifier({"hackfleisch": "defining"})
-    result = _build_recipe_dict("u", "id", raw, clf)
+    result = build_recipe_dict("u", "id", raw, clf)
 
     names = [i["canonical_name"] for i in result["ingredients"]]
     assert "hackfleisch" in names, names
@@ -233,7 +233,7 @@ def test_build_recipe_dict_only_asks_about_borderline_and_applies_answer():
 def test_build_recipe_dict_skips_classifier_when_nothing_is_borderline():
     raw = _raw("Tomatensuppe", ["1 kg Tomaten", "1 Prise Salz"], ["Kochen."])
     clf = RecordingClassifier({})
-    _build_recipe_dict("u", "id", raw, clf)
+    build_recipe_dict("u", "id", raw, clf)
     assert clf.asked == []
 
 
@@ -285,7 +285,7 @@ def test_llm_role_only_changes_the_borderline_line():
         ["Hackfleisch anbraten.", "Hackfleisch köcheln."],
     )
     clf = RecordingClassifier({"hackfleisch": "defining"})
-    result = _build_recipe_dict("u", "id", raw, clf)
+    result = build_recipe_dict("u", "id", raw, clf)
     roles = [i["role"] for i in result["ingredients"]]
     assert roles[0] == "defining"
     assert roles[2] != "defining"

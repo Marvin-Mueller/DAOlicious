@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from daolicious_ingest import departments, techniques, variant_store
-from daolicious_ingest.importer import _build_recipe_dict
+from daolicious_ingest.recipe_build import build_recipe_dict, stored_roles
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.llm_translate import RecipeSource
 from daolicious_ingest.llm_variant import (
@@ -121,7 +121,11 @@ def swaps_for(row: dict[str, Any], picks: dict[int, str]) -> tuple[Swap, ...]:
 def variant_input(
     row: dict[str, Any], variant: WrittenVariant, classifier: RoleClassifier | None
 ) -> dict[str, Any]:
-    """Scorer input of a variant, built like an import (roles with the same classifier)."""
+    """Scorer input of a variant, built like an import (roles with the same classifier).
+
+    Lines the variant did not touch keep the base's stored role (``recipe_build``), so a
+    changed title or step never flips them.
+    """
     raw = {
         "title": row["title"],
         "source_url": row["source_url"],
@@ -130,7 +134,8 @@ def variant_input(
         "servings": row["servings"],
         **dict(zip(_TIME_KEYS, variant.times, strict=True)),
     }
-    return _build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
+    kept = stored_roles(row.get("ingredients_json"))
+    return build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier, kept)
 
 
 def rate(

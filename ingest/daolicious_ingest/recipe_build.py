@@ -1,0 +1,153 @@
+"""recipe_build.py -- Turn raw recipe lines into the scorer-ready dict (roles, contexts).
+
+Shared by every path that rates a recipe: link import, batch pipeline, drafts and edits,
+re-rating and written variants. Ingest only (ADR 0011); nothing here runs at request time.
+
+Kept roles (``kept_roles``): when a stored recipe is edited, the lines the person did not
+touch keep the structural role they were stored with. Otherwise an unrelated edit (title,
+times, one other line) would run role detection again and could flip a role set by hand or
+by the LLM tie-breaker, and with it Red to Yellow (finding of #405).
+"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from daolicious_ingest.cooking_context import detect_context
+from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
+from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.structural_role import (
+    assign_role,
+    build_ingredient_signals,
+    is_borderline,
+)
+
+KeptRoles = Mapping[str, Sequence[str]]
+"""Stored role per exact ingredient line text; a line that occurs twice has two entries."""
+
+
+def stored_roles(ingredients_json: str | None) -> dict[str, list[str]]:
+    """Roles of a stored recipe's lines, keyed by the line text as stored (``raw``).
+
+    Lines without text or role are left out; broken JSON gives no kept roles at all.
+    """
+    try:
+        items = json.loads(ingredients_json or "[]")
+    except json.JSONDecodeError:
+        return {}
+    kept: defaultdict[str, list[str]] = defaultdict(list)
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        raw = str(item.get("raw") or "").strip()
+        role = item.get("role")
+        if raw and isinstance(role, str) and role:
+            kept[raw].append(role)
+    return dict(kept)
+
+
+def build_recipe_dict(
+    url: str,
+    recipe_id: str,
+    raw_recipe: dict[str, Any],
+    role_classifier: RoleClassifier | None = None,
+    kept_roles: KeptRoles | None = None,
+) -> dict[str, Any]:
+    """Parse ingredients, assign roles + cooking contexts, build the scorer-ready dict.
+
+    Parameters
+    ----------
+    url:
+        The original recipe URL (used as fallback for source_url).
+    recipe_id:
+        Pre-computed stable ID (e.g. ``chefkoch-<digits>``).
+    raw_recipe:
+        Dict as returned by the scrape function (title, source_url,
+        ingredients, instructions keys).
+    role_classifier:
+        Optional LLM tie-breaker (see ``llm_role``). Asked once, only about
+        ingredients whose heuristic score is borderline; ``None`` keeps the
+        pure heuristic.
+    kept_roles:
+        Roles of the stored version (``stored_roles``). A line whose text is unchanged
+        takes its stored role, in order for repeated lines, and is never sent to the
+        tie-breaker. ``None`` (import, re-rating) detects every role afresh.
+
+    Returns
+    -------
+    dict[str, Any]
+        Recipe dict suitable for passing to the score function.
+    """
+    raw_ingredient_lines: list[str] = raw_recipe.get("ingredients", [])
+    parsed = [parse_ingredient(line) for line in raw_ingredient_lines]
+    recipe_title: str = raw_recipe.get("title", "")
+
+    total_amount = sum(p.amount for p in parsed if p.amount is not None) or 1.0
+    total_ingredients = len(parsed)
+
+    instructions: list[str] = raw_recipe.get("instructions", [])
+    instructions_text = " ".join(instructions).lower() if instructions else ""
+
+    remaining = {raw: list(roles) for raw, roles in (kept_roles or {}).items()}
+    ingredient_dicts = []
+    borderline_names: list[str] = []
+    borderline_indices: list[int] = []
+    for idx, p in enumerate(parsed):
+        cooking_context = detect_context(p.raw, p.name, instructions)
+        kept = remaining.get(p.raw.strip())
+        if kept:
+            role = kept.pop(0)
+        else:
+            signals = build_ingredient_signals(
+                p, idx, total_ingredients, total_amount, recipe_title, instructions_text
+            )
+            role = assign_role(signals)
+            if p.name and is_borderline(signals):
+                borderline_indices.append(idx)
+                if p.name not in borderline_names:
+                    borderline_names.append(p.name)
+        ingredient_dicts.append(
+            {
+                "raw": p.raw,
+                "canonical_name": p.name,
+                "amount": p.amount,
+                "unit": p.unit,
+                "role": role,
+                "context": cooking_context,
+            }
+        )
+
+    if role_classifier is not None and borderline_names:
+        context = RecipeContext(
+            title=recipe_title,
+            ingredient_lines=raw_ingredient_lines,
+            instructions=instructions,
+        )
+        llm_roles = role_classifier.classify(context, borderline_names)
+        # Only the borderline lines change; a second, clear-cut line with the
+        # same ingredient (e.g. butter for the pan) keeps its heuristic role.
+        for idx in borderline_indices:
+            llm_role = llm_roles.get(parsed[idx].name)
+            if llm_role is not None:
+                ingredient_dicts[idx]["role"] = llm_role
+
+    return {
+        "id": recipe_id,
+        "title": recipe_title,
+        "source_url": raw_recipe.get("source_url", url),
+        "ingredients": ingredient_dicts,
+        "instructions": instructions,
+        # Preparation times (minutes) carried through from the scraper; absent
+        # values stay None.  See scrape_chefkoch.extract_preparation_times.
+        "prep_time_minutes": raw_recipe.get("prep_time_minutes"),
+        "cook_time_minutes": raw_recipe.get("cook_time_minutes"),
+        "rest_time_minutes": raw_recipe.get("rest_time_minutes"),
+        "total_time_minutes": raw_recipe.get("total_time_minutes"),
+        # Portions the amounts are for (servings.py); None = unknown, no scaling.
+        "servings": raw_recipe.get("servings"),
+        # Source image URL; the actual download happens in import_url.
+        "image_url": raw_recipe.get("image_url"),
+    }

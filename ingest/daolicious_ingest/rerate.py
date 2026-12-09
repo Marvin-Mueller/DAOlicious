@@ -39,7 +39,7 @@ from typing import Any
 
 from daolicious_ingest import servings, write_variant
 from daolicious_ingest import translate_recipes as translation
-from daolicious_ingest.importer import _build_recipe_dict
+from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.rules_stamp import current_stamp
@@ -133,7 +133,7 @@ def _scorer_input(row: dict[str, Any], classifier: RoleClassifier | None) -> dic
         # The scorer needs the portions for the dose per serving (ADR 0028).
         "servings": row["servings"],
     }
-    return _build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
+    return build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
 
 
 def _merge(row: dict[str, Any], scorer_in: dict[str, Any], enriched: dict[str, Any]) -> None:
