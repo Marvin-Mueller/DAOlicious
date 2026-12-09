@@ -82,6 +82,28 @@ public static class Restock
                .. others.Count == staples.Count ? [staple with { Below = below }] : Array.Empty<Staple>()];
     }
 
+    /// <summary>
+    /// "Zu Hause" with the staples that are not at home (docs/plans/restock.md point 4): the
+    /// pantry's departments (<see cref="Pantry.ByDepartment"/>) plus every department that only
+    /// holds an absent staple, each with its absent staples by name at the end. Staples never
+    /// count as "at home" anywhere else.
+    /// </summary>
+    public static IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items, IReadOnlyList<Staple> Absent)> Shelf(
+        IReadOnlyList<PantryItem> pantry, IReadOnlyList<Staple> staples)
+    {
+        ArgumentNullException.ThrowIfNull(pantry);
+        ArgumentNullException.ThrowIfNull(staples);
+        var home = pantry.Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
+        var compare = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("de-CH"), ignoreCase: true);
+        var absent = staples.Where(s => !home.Contains(s.Key))
+            .GroupBy(s => ShoppingDepartments.Normalize(s.Department))
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<Staple>)[.. g.OrderBy(s => s.Name, compare)], StringComparer.Ordinal);
+        var groups = Pantry.ByDepartment(pantry).ToDictionary(g => g.Department, g => g.Items, StringComparer.Ordinal);
+        return [.. groups.Keys.Union(absent.Keys)
+            .OrderBy(d => ShoppingDepartments.Rank(d))
+            .Select(d => (d, groups.GetValueOrDefault(d) ?? [], absent.GetValueOrDefault(d) ?? []))];
+    }
+
     private static PantryItem? Row(IReadOnlyList<PantryItem> pantry, string key) => pantry.FirstOrDefault(p => p.Key == key);
 
     private static double? AmountIn(PantryItem row, string? unit) =>

@@ -1,0 +1,41 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* Sheet of a muted "Nicht da" row on "Zu Hause" (wish 47b part 2, docs/plans/restock.md point 4):
+   a staple that is not at home. "Auf die Liste" when no open line has it; the switch takes it off
+   the staples (sent on change, explicit state), and the row goes away. *@
+<div id="@SheetId" popover class="sheet pantry-sheet" aria-labelledby="@(SheetId)-title">
+    <div class="sheet__head">
+        <h2 id="@(SheetId)-title" class="sheet__title">@Staple.Name</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <p class="hint">@(OnList ? T["Pantry.Absent.OnList"] : T["Pantry.Absent"])</p>
+    @if (!OnList)
+    {
+        <form method="post" data-enhance data-close-sheet action="@StapleEndpoints.ToListPath">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Staple.Key" />
+            <button type="submit" class="btn btn--primary btn--block"><Icon Name="plus" />@T["Pantry.Absent.ToList"]</button>
+        </form>
+    }
+    <form method="post" data-enhance data-autosubmit data-close-sheet action="@StapleEndpoints.StaplePath">
+        <AntiforgeryToken />
+        <input type="hidden" name="name" value="@Staple.Name" />
+        <input type="hidden" name="department" value="@Staple.Department" />
+        <input type="hidden" name="back" value="@StapleEndpoints.BackHome" />
+        <label class="toggle" for="@(SheetId)-staple">
+            <span class="toggle__text"><span>@T["Pantry.Staple"]</span><span class="toggle__hint">@T["Pantry.Staple.Hint"]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="@(SheetId)-staple" name="staple" value="1" checked data-staple-switch />
+        </label>
+    </form>
+</div>
+
+@code {
+    /// <summary>The staple that is not at home.</summary>
+    [Parameter, EditorRequired] public Staple Staple { get; set; } = default!;
+
+    /// <summary>Id of the sheet, the target of the muted row.</summary>
+    [Parameter, EditorRequired] public string SheetId { get; set; } = "";
+
+    /// <summary>True when an open line on the list already has the item.</summary>
+    [Parameter] public bool OnList { get; set; }
+}

@@ -74,4 +74,20 @@ public sealed class RestockTests
         Assert.Same(full, Restock.Set(full, Cream, on: true));
         Assert.Equal("dairy", Restock.Set(full, full[0] with { Department = "dairy" }, on: true)[0].Department);
     }
+    [Fact]
+    public void Shelf_PutsAbsentStaplesAtTheEndOfTheirDepartment_AndAddsDepartmentsOnlyTheyHold()
+    {
+        var oil = new Staple("RAPSOEL", "Rapsöl", "pantry");
+        var butter = new PantryItem("BUTTER", "Butter", [], "dairy", Day);
+
+        var shelf = Restock.Shelf([butter, Row(Cream)], [Cream, Milk, oil]);
+
+        var (_, dairyItems, dairyAbsent) = Assert.Single(shelf, g => g.Department == "dairy");
+        Assert.Equal(["Butter", "Hafercreme"], dairyItems.Select(i => i.Name));
+        Assert.Equal([Milk], dairyAbsent);
+        var (_, pantryItems, pantryAbsent) = Assert.Single(shelf, g => g.Department == "pantry");
+        Assert.Empty(pantryItems);
+        Assert.Equal([oil], pantryAbsent);
+        Assert.Empty(Restock.Shelf([], []));
+    }
 }
