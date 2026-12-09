@@ -372,11 +372,11 @@ else
 
     private sealed record CookScreen(int Step, int Part, int PartCount, string Text, string? Note, IReadOnlyList<string> Parts);
 
-    /// <summary>"How was it?" on the last screen, only for today's people who still owe the yes/no or the stars.</summary>
+    /// <summary>"How was it?" on the last screen, only for today's people who still owe the yes/no or the stars, and open substitutes.</summary>
     private RenderFragment AskTried() => __builder =>
     {
-        <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" Ratings="_ratings" OnlyOpen="true" />
-        <RecipeSubstituteWorked RecipeId="@_recipe!.Id" Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" OnlyOpen="true" />
+        <RecipeTried RecipeId="@_recipe!.Id" People="_cooking" Cooking="_cooking" Tried="_tried" Ratings="_ratings" OnlyOpen="true"
+                     Audience="_settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
     };
 
     /// <summary>Reads the screen aloud with a voice on the device (js/cook-voice.js shows it only then, docs/features/voice-in-cooking-mode.md).</summary>

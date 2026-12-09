@@ -1502,7 +1502,7 @@
   "Swap.Context.Searing": "para sofreír",
   "Swap.ReplaceWith": "Sustituir por",
   "Swap.Worked": "¿Funcionó el sustituto?",
-  "Swap.Worked.Hint": "Sabor y cocina, no si sentó bien. Los sustitutos que os funcionan salen primero, el semáforo no cambia.",
+  "Swap.Worked.Hint": "Sabor y cocina, no si sentó bien. Los sustitutos que os funcionan salen primero.",
   "Swap.Worked.Row": "{0} en lugar de {1}",
   "Swap.Worked.Question": "¿Funcionó {0}?",
   "Swap.Worked.Yes.State": "Funcionó",
