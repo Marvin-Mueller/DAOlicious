@@ -25,16 +25,20 @@ public sealed class ShoppingSync(
     public const int MaxChanges = 500;
 
     /// <summary>
-    /// Adds the own lines (each once), then sets the ticked state per line key; the last word
-    /// per line wins and lines removed meanwhile are skipped. Then sets the staples switched on
-    /// the device, in the order they were switched.
+    /// Adds the own lines (each once), then sets the ticked state and the market per line key;
+    /// the last word per line wins and lines removed meanwhile are skipped. Then sets the staples
+    /// switched on the device, in the order they were switched.
     /// </summary>
     /// <param name="done">Line key and its state as the device last saw it.</param>
     /// <param name="own">Own lines typed in on the device.</param>
     /// <param name="addedBy">Account name shown on new lines.</param>
     /// <param name="staple">"Immer im Haus" states set on the device; none from older devices.</param>
+    /// <param name="markets">
+    /// Line key and the market it was moved to (null or empty: anywhere, 48b2). The caller keeps
+    /// only the household's favourite markets; devices that never moved a line send none.
+    /// </param>
     public void Apply(IReadOnlyCollection<(string Key, bool Done)> done, IReadOnlyCollection<OfflineOwnLine> own, string? addedBy,
-        IReadOnlyCollection<OfflineStaple>? staple = null)
+        IReadOnlyCollection<OfflineStaple>? staple = null, IReadOnlyCollection<(string Key, string? MarketId)>? markets = null)
     {
         ArgumentNullException.ThrowIfNull(done);
         ArgumentNullException.ThrowIfNull(own);
@@ -58,6 +62,10 @@ public sealed class ShoppingSync(
         }
 
         list.SetDone(done);
+        if (markets is { Count: > 0 })
+        {
+            _ = list.SetLineMarkets(markets);
+        }
 
         // Same rule as the online switch: switching on keeps a threshold set at home, so a
         // replayed "on" changes nothing; a later "off" wins.
