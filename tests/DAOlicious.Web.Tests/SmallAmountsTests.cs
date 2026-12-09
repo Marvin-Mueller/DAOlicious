@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Small amounts are fine" (ADR 0028): saved with the person, used for the verdict and named under "Why?".</summary>
+/// <summary>
+/// "Small amounts are fine" (ADR 0028): saved with the person, used for the verdict and named under "Why?".
+/// Also the sibling per-trait switch "avoid traces too" (ADR 0032 item 6), saved the same way.
+/// </summary>
 public sealed class SmallAmountsTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-small-" + Guid.NewGuid().ToString("N"));
@@ -65,6 +68,20 @@ public sealed class SmallAmountsTests : IDisposable
         Assert.Equal(FoodTraits.Fructose, Standard().Settings.SmallAmountsFine);
         var page = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
         Assert.Contains("id=\"smallFine-Fructose\" name=\"smallFine-Fructose\" value=\"true\" checked", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SaveProfile_KeepsTracesToo_OnlyForAnAvoidedTrait()
+    {
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+
+        Assert.Equal(HttpStatusCode.Redirect, await Save(client,
+            new("avoid", "TreeNuts"), new("tracesToo-TreeNuts", "true"), new("tracesToo-Peanut", "true")));
+
+        Assert.Equal(FoodTraits.TreeNuts, Standard().Settings.TracesToo);
+        var page = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
+        Assert.Contains("id=\"tracesToo-TreeNuts\" name=\"tracesToo-TreeNuts\" value=\"true\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("id=\"tracesToo-Peanut\" name=\"tracesToo-Peanut\" value=\"true\" />", page, StringComparison.Ordinal);
     }
 
     [Fact]

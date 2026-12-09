@@ -244,6 +244,14 @@ public sealed record IntoleranceSettings(
     public FoodTraits SmallAmountsFine { get; init; }
 
     /// <summary>
+    /// Avoided traits where traces count too (ADR 0032 item 6, ADR 0029 item 2): a scanned product
+    /// whose "may contain" list names one of them is unsuitable for this person. Only counts for
+    /// traits in <see cref="EffectiveAvoid"/>; a family covers its members (nuts cover hazelnut).
+    /// Recipes have no "may contain" list, so their verdict never changes.
+    /// </summary>
+    public FoodTraits TracesToo { get; init; }
+
+    /// <summary>
     /// Whether the person tolerates this ingredient by their own experience, at this amount:
     /// a word with an amount (<see cref="ToleratedUpTo"/>) only covers a line whose grams per
     /// serving are known and at most that amount; unknown grams always count (docs/features/personal-thresholds.md rule 6).
