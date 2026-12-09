@@ -1716,7 +1716,7 @@
   "Verdict.Red": "Passt nid",
   "Verdict.Red.Explanation": "E tragendi Zuetat passt nid u lat sech nid ersetze.",
   "Verdict.Uncertain": "Unsicher",
-  "Verdict.Uncertain.Explanation": "Zu dene Zuetate hei mir ke Date. Prüef se sälber.",
+  "Verdict.Uncertain.Explanation": "Zu dene Zuetate hei mir ke Date.",
   "Verdict.Uncertain.Lines": "{0}: ke Date",
   "Verdict.Yellow": "Mit Aapassig",
   "Verdict.Yellow.Explanation": "Passt mit chlyne Aapassige.",
