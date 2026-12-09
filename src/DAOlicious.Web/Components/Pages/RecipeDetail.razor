@@ -191,9 +191,9 @@ else
         @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
         <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
 
-        @if (_adapted is { } adapted)
+        @if (_adapted is not null || _own is not null)
         {
-            <RecipeAdaptSwitch Adapted="adapted" ShowAdapted="ShowAdapted" Party="@T.Text(_audience.Label)" />
+            <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="Version" Party="@T.Text(_audience.Label)" />
             @if (ShowAdapted)
             {
                 <RecipeWrittenVariant RecipeId="@Id" State="_written" />
@@ -216,6 +216,10 @@ else
             <form method="post" data-enhance action="/einkauf/rezept" class="shop-cta">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                @if (Version == Recipes.RecipeVersion.Original)
+                {
+                    <input type="hidden" name="fassung" value="@Version" />
+                }
                 <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
                     <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
                 </button>
@@ -289,6 +293,10 @@ else
                     <input type="hidden" name="recipeId" value="@_recipe.Id" />
                     <button type="submit" class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Recipe.Delete"]</button>
                 </form>
+                @if (_own is not null)
+                {
+                    <RecipeOwnVersionDelete RecipeId="@_recipe.Id" />
+                }
             </div>
         }
         </div>
@@ -373,14 +381,14 @@ else
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
-    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, _adapted is not null && !ShowAdapted)}";
+    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, Version)}";
 
     protected override void OnParametersSet()
     {
         try
         {
             _audience  = Audiences.Resolve(HttpContext);
-            var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
+            var stored = LoadText(ShowOriginal ? ContentLanguage.Original : T.Language.Content);
             // Verdict and "why?" flags are evaluated for the chosen people (no scoring).
             _recipe    = stored?.EvaluatedFor(_audience.Settings);
             _extras    = Extras.Get(Id);
@@ -395,7 +403,7 @@ else
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
-            var priced = ShowOriginal && !T.Language.Content.IsOriginal ? RecipeQuery.GetById(Id, T.Language.Content) : stored;
+            var priced = ShowOriginal && !T.Language.Content.IsOriginal ? Recipes.RecipeVersion.Load(RecipeQuery, Id, T.Language.Content, Version) : stored;
             _cost      = priced is null ? null : DAOlicious.Web.Shopping.ShoppingCost.ForRecipe(priced, _audience, _extras.Servings, Prices.All());
             _loadError = false;
         }

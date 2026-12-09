@@ -173,8 +173,10 @@ public sealed class RecipeShareTextTests
     [Fact]
     public void Query_CarriesTheChosenVersionToCookingMode()
     {
-        Assert.Equal("", RecipeAdaptSwitch.Query(untranslated: false, asWritten: false));
-        Assert.Equal("?fassung=original", RecipeAdaptSwitch.Query(untranslated: false, asWritten: true));
-        Assert.Equal("?original=1&fassung=original", RecipeAdaptSwitch.Query(untranslated: true, asWritten: true));
+        Assert.Equal("", RecipeAdaptSwitch.Query(untranslated: false, version: null));
+        Assert.Equal("", RecipeAdaptSwitch.Query(untranslated: false, version: "x"));
+        Assert.Equal("?fassung=original", RecipeAdaptSwitch.Query(untranslated: false, version: "original"));
+        Assert.Equal("?fassung=unsere", RecipeAdaptSwitch.Query(untranslated: false, version: "unsere"));
+        Assert.Equal("?original=1&fassung=original", RecipeAdaptSwitch.Query(untranslated: true, version: "original"));
     }
 }

@@ -22,9 +22,15 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
     public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => inner.Query(filter);
 
     /// <inheritdoc />
-    public RecipeDetail? GetById(string id, ContentLanguage? language = null)
+    public RecipeDetail? GetById(string id, ContentLanguage? language = null) =>
+        Ranked(inner.GetById(id, language), language, () => inner.GetById(id));
+
+    /// <inheritdoc />
+    public RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) =>
+        Ranked(inner.GetOriginal(id, language), language, () => inner.GetOriginal(id));
+
+    private RecipeDetail? Ranked(RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
     {
-        var detail = inner.GetById(id, language);
         if (detail?.Flags.Any(f => f.Alternatives is { Count: > 1 }) != true)
         {
             return detail;
@@ -36,7 +42,7 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
             return detail;
         }
 
-        var german = language?.IsOriginal != false ? detail : inner.GetById(id);
+        var german = language?.IsOriginal != false ? detail : germanText();
         return german is null ? detail : SubstituteRanking.Apply(detail, SubstituteRanking.Orders(german, experience.Balance()));
     }
 
