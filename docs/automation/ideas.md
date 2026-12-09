@@ -76,7 +76,8 @@ auto PR are reserved.
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
 | `substitute-gaps-test` | **Substitute gaps visible**: a test lists every trait and intolerance whose flagged knowledge-base entries have no substitute in `substitutions.json` or `traits.json` alternatives, against an allow-list of deliberate gaps with a reason (fish as the main ingredient, egg in an omelette), so a missing swap fails CI instead of going unnoticed (core source C3: egg, nuts, sesame, soy and plant dairy have none today) | 1 | 2 | 1 | 0 | 5.0 |  |
-| `accuracy-audit` | **Accuracy audit on real recipes**: first run of core source C1 by hand: about 100 recipes from the supported portals (robots.txt, rate limit, nothing third-party committed), count unmatched lines, unknown ingredients, wrong canonical names, doubtful flags and roles; fix the small ones in the knowledge base with sources, start `docs/knowledge-base/accuracy-audits.md` with method and numbers, larger findings as ideas for later | 4 | 2 | 2 | 0 | 4.0 | Marvin |
+| `either-or-lines` | **"A oder B" lines**: rate both alternatives of a line such as "Rapsöl oder Olivenöl" or "Rahm oder Milch" and split "Salz, Pfeffer" into two names, so neither hides a flag (accuracy audit 2026-12-09: 8 of 100 recipes) | 2 | 2 | 1 | 1 | 3.0 |  |
+| `hidden-sauce-histamine` | **Histamine in sauces and spreads**: pesto (aged cheese), sweet chili sauce (chili), tapenade (olives, anchovies) and hummus take the histamine of their defining ingredient through `hidden-ingredients.json`, each with a source (accuracy audit 2026-12-09) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `unknown-lines-verdict` | **Unknown lines cap Green**: stage 2 of [plans/unknown-lines.md](../plans/unknown-lines.md): a defining or supporting line on none of our lists caps Green at Yellow with "check yourself", after the plan's coverage gate (idea from #395) | 3 | 2 | 1 | 1 | 3.5 | `unknown-lines-coverage` |
 | `unknown-lines-coverage` | **How much we know, counted**: stage 1b of [plans/unknown-lines.md](../plans/unknown-lines.md): the ingest writes a `knowledge_coverage` row into `ingest_meta` after each import or re-rate (lines, lines per gap kind, recipes with a gap) and `/ops/status` shows it, the gate for `unknown-lines-verdict` (feature map: stage 1 done in #435, this row was missing) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `swap-word-variants` | **Swaps for word variants**: compound and spelling variants (`Magerquark`, `Naturjoghurt`, `jogurt`, `huettenkaese`, `Vollei`, `Hühnerei`) inherit the substitutes of their main entry, and the lactose-free quark and yoghurt swaps move onto the trait word parts, so they are not lost on a compound name (ideas from #441, #443, #444) | 2 | 2 | 1 | 1 | 3.0 |  |
@@ -225,12 +226,13 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Needs Marvin
 
-- 2026-12-09 · **Recipe portals for the accuracy audit**: `accuracy-audit` needs about 100 real recipes, but the cloud sessions' network policy blocks the recipe portals (CONNECT 403 for chefkoch.de, fooby.ch, bettybossi.ch). Either allow these hosts in the cloud environment's network settings (no cost, read-only, rate-limited by the ingest) or run the audit through the browser extension by hand; until then the row depends on Marvin.
+- 2026-12-09 · **Full SIGHI food list for spices**: the histamine list in DAOlicious-data comes from the 4-page SIGHI summary, which does not name pepper (in half of all recipes), nutmeg, cinnamon, caraway, sesame or baking powder; they stay "not on the histamine list". Only the full SIGHI food list can rate them (it must not be guessed); if Marvin has it, add it to DAOlicious-data (accuracy audit 2026-12-09).
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under Marvin's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on Marvin's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). Marvin decided 2026-12-08: later; 18a–18f run without it.
 
 ## Done
 
+- Accuracy audit 1: 100 Fooby and Betty Bossi recipes, false beer and Maggi flags, egli fish, everyday names on the histamine list, Swiss units (PR_NUMBER)
 - Upload the recipe DB to Fly via a script (#3)
 - LLM decides borderline cases of the structural role at import (#4, review fixes #7)
 - Browser extension talks to the online app (#5)

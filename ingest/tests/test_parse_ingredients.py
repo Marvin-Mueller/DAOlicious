@@ -291,3 +291,36 @@ def test_mixed_numbers_and_slash_fractions(line: str, amount: float, unit: str |
     parsed = parse_ingredient(line)
     assert parsed.amount == amount
     assert parsed.unit == unit
+
+
+@pytest.mark.parametrize(
+    ("line", "name", "unit"),
+    [
+        # Swiss portals (accuracy audit 2026-12-09)
+        ("3 Zweiglein Thymian", "thymian", "zweig"),
+        ("2 Päckli Strudelteige", "strudelteige", "packung"),
+        ("2 Briefchen Safran", "safran", "packung"),
+        ("3 cm Ingwer", "ingwer", "cm"),
+        ("100 g Bratspeck in Tranchen", "bratspeck", "g"),
+        ("500 g Eglifilets ohne Haut", "eglifilets", "g"),
+        ("50 g gesalzene, geröstete Pistazien", "geröstete pistazien", "g"),
+        ("300 g Rüebli , in Würfeli", "rüebli", "g"),
+        # a lower-case line keeps its first part: no noun follows
+        ("tomate, gewürfelt", "tomate", None),
+    ],
+)
+def test_swiss_units_and_cut_qualifiers(line: str, name: str, unit: str | None) -> None:
+    parsed = parse_ingredient(line)
+    assert parsed.name == name
+    assert parsed.unit == unit
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("1 Bundzwiebel mit dem Grün , fein geschnitten", "bundzwiebel"),
+        ("Pfeffer aus der Mühle", "pfeffer"),
+    ],
+)
+def test_serving_qualifiers_at_the_end(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name

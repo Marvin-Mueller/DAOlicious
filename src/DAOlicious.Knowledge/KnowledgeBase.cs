@@ -83,12 +83,14 @@ public sealed class KnowledgeBase(
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
         // alcohol trait ("Rotwein", "Kirschwasser") takes that entry. Otherwise the head of
         // the compound ("Gemüsebrühe" → "Brühe"). Fish goes by the fish, not by the cut:
-        // "Lachsfilet" would otherwise take the meat entry "Filet".
+        // "Lachsfilet" would otherwise take the meat entry "Filet". Last, an everyday name the
+        // list covers through one of its own entries ("Olivenöl" → "Pflanzenöle").
         var histamine = sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
-            ?? sighi.HistamineOfCompoundHead(canonicalName);
+            ?? sighi.HistamineOfCompoundHead(canonicalName)
+            ?? sighi.HistamineOfCommonName(canonicalName);
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark").
         var lactose = match.LactoseFree ? LactoseLoad.None : sighi.ExactLactoseOf(canonicalName) ?? match.Lactose;
         return (match, histamine, lactose);

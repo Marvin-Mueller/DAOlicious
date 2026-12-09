@@ -606,3 +606,11 @@ Butter zum Ausbraten                   => Milk ; -
 1 TL Kümmel                            => MugwortPollenFoods ; -
 2 EL Apfeldicksaft                     => Fructose, Sorbitol ; -
 1 Gurke                                => - ; -
+# --- accuracy audit 2026-12-09 (Swiss portals): preparation words and examples ---
+800 g kleine Frühkartoffeln , längs halbiert       => Nightshades ; -
+500 g Zwetschgen , halbiert                        => Sorbitol, BirchPollenFoods ; -
+4 weisse Chicorée , längs halbiert                 => - ; -
+Pfeffer, abschmecken und probieren                 => - ; -
+150 g Ziegen-Frischkäse (z. B. Formaggini), zerbröckelt => Milk ; -
+1 Bund Maggikraut                                  => - ; -
+500 g Eglifilets ohne Haut                         => Fish ; -

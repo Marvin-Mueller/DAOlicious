@@ -1,0 +1,124 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge;
+
+/// <summary>
+/// Everyday recipe names the SIGHI food list covers only through one of its own entries
+/// (accuracy audit 2026-12-09, docs/knowledge-base/accuracy-audits.md): "Olivenöl" is one of
+/// the list's "Pflanzenöle", "Zitronensaft" one of its "Zitrusfrüchte", "Schnittlauch" one of
+/// its "Küchenkräuter (frisch oder getrocknet)", "Rüebli" one of "Gemüse (alle übrigen, frisch
+/// oder tiefgekühlt)". Swiss names point to the listed food ("Vollrahm" → "Sahne (Rahm)").
+/// Only names whose list entry is evident from the entry's own wording; spices the list does
+/// not name (pepper, nutmeg, cinnamon) stay a histamine gap. Histamine only.
+/// </summary>
+public sealed partial class SighiProfileRepository
+{
+    private static readonly Dictionary<string, string> CommonNameAliases = BuildCommonNameAliases();
+
+    /// <summary>Words that change what the food is: "eingelegte Zwiebeln" are pickles, not fresh vegetables.</summary>
+    private static readonly string[] ProcessedMarkers = ["eingelegt", "mariniert", "fermentiert", "geräuchert", "sauer", "saure"];
+
+    /// <summary>Trailing words that only describe the kind ("Joghurt nature").</summary>
+    private static readonly string[] TrailingKindWords = ["nature", "natur"];
+
+    private static readonly string[] PluralEndings = ["n", "s", "e"];
+
+    private static Dictionary<string, string> BuildCommonNameAliases()
+    {
+        var groups = new (string Target, string[] Names)[]
+        {
+            ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
+            ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm"]),
+            ("pasteurisierte milch", ["milch", "vollmilch", "halbfettmilch", "magermilch"]),
+            ("angesäuerte buttermilch", ["buttermilch"]),
+            ("joghurt", ["jogurt"]),
+            ("butter", ["butterflöckli", "butterflocken"]),
+            ("ziegenfrischkäse", ["ziegen-frischkäse"]),
+            ("ei", ["eier", "eigelb", "eiweiss", "eiklar"]),
+            ("knoblauch", ["knoblauchzehe"]),
+            ("getreide", ["mehl", "weissmehl", "halbweissmehl", "ruchmehl", "vollkornmehl", "dinkelmehl",
+                "weizenmehl", "roggenmehl", "zopfmehl", "knöpflimehl", "spätzlimehl", "couscous", "bulgur"]),
+            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel"]),
+            ("maisstärke", ["maizena"]),
+            ("erbse", ["erbsli"]),
+            ("teigwaren", ["pasta", "nudel", "spaghetti", "penne", "hörnli", "cannelloni"]),
+            ("pflanzenöl", ["öl", "olivenöl", "rapsöl", "sonnenblumenöl", "sesamöl", "maiskeimöl", "distelöl",
+                "traubenkernöl", "bratöl", "speiseöl"]),
+            ("zitrusfrucht", ["zitrone", "zitronensaft", "zitronenschale", "zitronenzeste", "limette", "limettensaft",
+                "limettenschale", "clementine", "mandarine"]),
+            ("küchenkräuter", ["kräuter", "petersilie", "schnittlauch", "basilikum", "basilikumblätter", "rosmarin",
+                "rosmarinnadeln", "thymian", "thymianblättchen", "salbei", "salbeiblätter", "koriander",
+                "korianderblättchen", "dill", "minze", "pfefferminze", "zitronenmelisse", "oregano", "majoran",
+                "estragon", "kerbel", "liebstöckel", "lorbeer", "lorbeerblatt", "bärlauch"]),
+            ("gemüse allgemein", ["zwiebel", "schalotte", "bundzwiebel", "frühlingszwiebel", "lauch", "rüebli",
+                "bundrüebli", "karotte", "möhre", "fenchel", "zucchini", "zucchetti", "kohlrabi", "sellerie",
+                "knollensellerie", "stangensellerie", "blumenkohl", "broccoli", "brokkoli", "kabis", "weisskabis",
+                "rotkabis", "wirz", "federkohl", "grünkohl", "rosenkohl", "chinakohl", "pak-choi", "pak choi",
+                "radiesli", "radieschen", "rettich", "gurke", "salatgurke", "kürbis", "kefe", "zuckerschote",
+                "spargel", "mangold", "rande", "pastinake", "süsskartoffel", "rucola", "nüsslisalat", "kopfsalat",
+                "eisbergsalat", "lattich", "chicorée"]),
+            ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
+            ("walnuss", ["baumnuss", "baumnusskern"]),
+            ("nüsse", ["haselnuss", "mandel", "mandelblättchen", "mandelstifte", "pistazie", "pekannuss", "paranuss"]),
+            ("apfel", ["äpfel"]),
+            ("kokosnuss", ["kokosraspel", "kokosflocken"]),
+            ("agavendicksaft", ["agavensirup"]),
+            ("hähnchenschenkel", ["pouletschenkel", "poulet-unterschenkel", "poulet-oberschenkel"]),
+            ("geflügelfleisch frisch", ["poulet", "pouletbrust", "pouletbrüstli", "pouletfleisch"]),
+            ("hackfleisch vorverpackt", ["hackfleisch"]),
+            ("kotelette", ["kotelett", "schweinskotelett"]),
+            ("speck", ["speckwürfeli", "specktranche"]),
+            ("salami", ["chorizo"]),
+            ("schaffleisch", ["lamm", "lammfleisch", "lammrack"]),
+            ("sojasauce", ["teriyaki-sauce", "teriyakisauce", "teriyaki"]),
+        };
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (target, names) in groups)
+        {
+            foreach (var name in names)
+            {
+                map.Add(name, target);
+            }
+        }
+
+        return map;
+    }
+
+    /// <summary>
+    /// The SIGHI key of an everyday name: the whole name, else its last word ("rote Zwiebeln",
+    /// "glattblättrige Petersilie", "Bio-Zitrone") with simple plural endings, unless the name
+    /// says the food was pickled, marinated or smoked. Null when none applies (exposed for tests).
+    /// </summary>
+    public string? CommonNameKey(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = Normalize(canonicalName);
+        if (Known(name) is { } whole)
+        {
+            return whole;
+        }
+
+        var words = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).ToList();
+        while (words.Count > 1 && TrailingKindWords.Contains(words[^1], StringComparer.Ordinal))
+        {
+            words.RemoveAt(words.Count - 1);
+        }
+
+        return words.Count == 0 || words.Any(w => ProcessedMarkers.Any(m => w.StartsWith(m, StringComparison.Ordinal)))
+            ? null
+            : Known(words[^1]);
+    }
+
+    private string? Known(string word)
+    {
+        // Simple plural endings: "Zwiebeln", "Chilis", "Eigelbe".
+        string[] forms = [word, .. PluralEndings.Where(ending => word.Length > 4 && word.EndsWith(ending, StringComparison.Ordinal)).Select(_ => word[..^1])];
+        return forms
+            .Select(f => _sighiIndex.ContainsKey(f) ? f : CommonNameAliases.GetValueOrDefault(f) ?? HistamineAliases.GetValueOrDefault(f))
+            .FirstOrDefault(k => k is not null && _sighiIndex.ContainsKey(k));
+    }
+
+    /// <summary>Histamine profile of an everyday name (see <see cref="CommonNameKey"/>), or null.</summary>
+    public HistamineProfile? HistamineOfCommonName(string canonicalName) =>
+        CommonNameKey(canonicalName) is { } key ? MapHistamine(_sighiIndex[key]) : null;
+}

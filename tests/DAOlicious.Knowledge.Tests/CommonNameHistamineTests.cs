@@ -1,0 +1,53 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>Everyday recipe names the SIGHI list covers through one of its own entries (accuracy audit 2026-12-09).</summary>
+public sealed class CommonNameHistamineTests
+{
+    private const string SighiJson = """
+        [
+          { "name": "Pflanzenöle", "canonical_name": "pflanzenöl", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Zitrusfrüchte", "canonical_name": "zitrusfrucht", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Gemüse (alle übrigen)", "canonical_name": "gemüse allgemein", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sahne (Rahm)", "canonical_name": "sahne", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sauerrahm", "canonical_name": "sauerrahm", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Joghurt", "canonical_name": "joghurt", "category": "Dairy", "class": "Uncertain", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Eier (Huhn)", "canonical_name": "ei", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Sojasauce", "canonical_name": "sojasauce", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
+        ]
+        """;
+
+    private readonly SighiProfileRepository _sut = SighiProfileRepository.LoadFromJsonStrings(SighiJson, "[]");
+
+    [Theory]
+    [InlineData("olivenöl", "pflanzenöl")]
+    [InlineData("rapsöl oder olivenöl", "pflanzenöl")]
+    [InlineData("zitronensaft", "zitrusfrucht")]
+    [InlineData("bio-zitrone", "zitrusfrucht")]
+    [InlineData("limetten", "zitrusfrucht")]
+    [InlineData("rote zwiebeln", "gemüse allgemein")]
+    [InlineData("rüebli", "gemüse allgemein")]
+    [InlineData("vollrahm", "sahne")]
+    [InlineData("saurer halbrahm", "sauerrahm")]
+    [InlineData("joghurt nature", "joghurt")]
+    [InlineData("griechischer jogurt nature", "joghurt")]
+    [InlineData("frische eiweisse", "ei")]
+    [InlineData("eigelbe", "ei")]
+    [InlineData("speckwürfeli", "speck")]
+    [InlineData("teriyaki-sauce", "sojasauce")]
+    public void EverydayName_FindsTheListEntry(string name, string key) =>
+        Assert.Equal(key, _sut.CommonNameKey(name));
+
+    [Theory]
+    [InlineData("eingelegte zwiebeln")] // pickles, not fresh vegetables
+    [InlineData("pfeffer")] // not named by the list
+    [InlineData("zitronengras")]
+    [InlineData("kondensmilch")] // only whole words count
+    public void OtherNames_StayUnknown(string name) => Assert.Null(_sut.CommonNameKey(name));
+
+    [Fact]
+    public void CitrusJuice_CarriesTheListRating() =>
+        Assert.Equal(ToleranceClass.Avoid, _sut.HistamineOfCommonName("zitronensaft")?.Class);
+}
