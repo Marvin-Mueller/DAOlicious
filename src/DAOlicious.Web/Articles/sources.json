@@ -56,6 +56,14 @@
     "url": "https://www.gov.uk/government/publications/precautionary-allergen-labelling/precautionary-allergen-labelling"
   },
   {
+    "id": "allergyuk-tree-nuts",
+    "author": "Allergy UK",
+    "title": "Tree nut allergy",
+    "publisher": "Allergy UK",
+    "year": 2021,
+    "url": "https://www.allergyuk.org/resources/tree-nut-allergy/"
+  },
+  {
     "id": "monash-fodmap-steps",
     "author": "Monash University",
     "title": "The 3 steps of the FODMAP diet",

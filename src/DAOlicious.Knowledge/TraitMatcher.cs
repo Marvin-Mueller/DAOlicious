@@ -48,7 +48,11 @@ public sealed record TraitEntry(
     LactoseLoad? Lactose,
     IReadOnlyList<TraitAlternative> Alternatives,
     /// <summary>true = names a non-pork animal species ("Rind", "Huhn"): cancels "may be pork or mammal meat".</summary>
-    bool Species = false);
+    bool Species = false,
+    /// <summary>true = a bare meat cut or dish ("Brust", "Steak"): a fish or plant protein right before it is no meat.</summary>
+    bool Cut = false,
+    /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
+    bool Protein = false);
 
 /// <summary>
 /// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
@@ -148,7 +152,7 @@ public sealed partial class TraitMatcher
                 may,
                 e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-                e.Species);
+                e.Species, e.Cut, e.Protein);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -172,7 +176,7 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = FindLongestMatches(text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text), text);
         if (found.Count == 0)
         {
             return TraitMatch.Empty;

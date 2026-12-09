@@ -1,0 +1,70 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@inject ShoppingProductStore Products
+@inject ShoppingPriceStore Prices
+@* Suggested market per line (48c, docs/plans/multi-market-trip.md) below the trip card, while
+   two or more markets are on the trip: for lines not yet placed at one of them, the market the
+   household's own data points to, with its reason (usual product, a lower last price, a
+   drugstore or organic shop for free-from items). Folded by default, so it never pushes the list
+   down, and open again after a take from it; each suggestion is taken by tap, or all at once.
+   Never a stock claim. *@
+@if (_suggestions.Count > 0)
+{
+    <details id="shop-suggest" class="shop-suggest" data-tour="shop-suggest" open="@Expanded">
+        <summary class="shop-suggest__summary">
+            <span>@T.Plural("Shopping.Suggest.Title", _suggestions.Count)</span>
+            <Icon Name="chevron-down" />
+        </summary>
+        <ul class="shop-suggest__list">
+            @foreach (var suggestion in _suggestions)
+            {
+                <li class="shop-suggest__item">
+                    <span class="shop-suggest__body">
+                        <span class="shop-suggest__name">@T["Shopping.Suggest.Line", suggestion.Name, suggestion.Market.Name]</span>
+                        <span class="shop-suggest__why">@Why(suggestion)</span>
+                    </span>
+                    <form method="post" data-enhance action="@ShoppingMarketEndpoints.SuggestPath">
+                        <AntiforgeryToken />
+                        <button type="submit" name="key" value="@suggestion.Key" class="btn btn--secondary btn--sm">@T["Shopping.Suggest.Take"]<span class="visually-hidden"> (@suggestion.Name)</span></button>
+                    </form>
+                </li>
+            }
+        </ul>
+        @if (_suggestions.Count > 1)
+        {
+            <form method="post" data-enhance action="@ShoppingMarketEndpoints.SuggestPath" class="shop-suggest__all">
+                <AntiforgeryToken />
+                <button type="submit" name="all" value="1" class="btn btn--primary btn--sm">@T["Shopping.Suggest.TakeAll"]</button>
+            </form>
+        }
+    </details>
+}
+
+@code {
+    /// <summary>The open lines of the list.</summary>
+    [Parameter] public IReadOnlyList<ShoppingLine> Open { get; set; } = [];
+
+    /// <summary>The trip's markets, the current one first.</summary>
+    [Parameter] public IReadOnlyList<Market> Trip { get; set; } = [];
+
+    /// <summary>Open on render: the page comes back from a take out of this block.</summary>
+    [Parameter] public bool Expanded { get; set; }
+
+    private IReadOnlyList<MarketSuggestion> _suggestions = [];
+
+    protected override void OnParametersSet() =>
+        _suggestions = Trip.Count < 2 || Open.Count == 0 ? [] : MarketSuggestions.For(Open, Trip, Products.All(), Prices.ByItem());
+
+    // The reason in the person's words: "Unser Produkt: aha! Milch", "Zuletzt 1.90 dort statt 2.40".
+    private string Why(MarketSuggestion suggestion) => suggestion.Reason switch
+    {
+        MarketSuggestionReason.Usual => T["Shopping.Suggest.Usual", suggestion.Product ?? ""],
+        MarketSuggestionReason.Cheaper when suggestion.Instead is { } instead =>
+            T["Shopping.Suggest.Cheaper", Amount(suggestion.Price!), Amount(instead)],
+        MarketSuggestionReason.Cheaper => T["Shopping.Suggest.PaidThere", Amount(suggestion.Price!)],
+        _ when MarketKinds.Of(suggestion.Market) == MarketKinds.Drugstore => T["Shopping.Suggest.Drugstore"],
+        _ => T["Shopping.Suggest.Organic"],
+    };
+
+    private string Amount(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
+}
