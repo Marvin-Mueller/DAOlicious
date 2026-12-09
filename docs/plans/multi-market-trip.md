@@ -183,13 +183,16 @@ files `multi-market/trip-*.png`, `sections-*.png`, `sheet-*.png`.
   yet on the list, so "Egal wo" chosen on the list stays), share text and print by market; spot
   on the market list. "Wo kaufen?" only appears with two or more markets on the trip. Form field
   `step` (not `action`: a control named `action` shadows `form.action` and breaks enhanced posts).
-- **48b2 offline market move:** `marketKey[i]` / `market[i]` in the sync post (point 7), split
-  off 48b; until then moving a line to another market needs a connection, like the trip.
+- **48b2 offline market move:** *built 2026-12-09:* `marketKey[i]` / `market[i]` in the sync
+  post (point 7, `ShoppingListStore.SetLineMarkets`); js/offline.js keeps the move in
+  localStorage (`dao-shop-market`), the item sheet shows it pressed, the line changes section
+  once the sync is through. "Immer dort kaufen" is hidden offline (the product memory needs a
+  connection). The native API's outbox does not carry it yet (18c).
 - **48c** suggestions from own data (*built 2026-12-09:* `MarketSuggestions` ranks, per open
   line not yet placed at a trip market, the market of the household's product (11c), a lower
   last paid price than at the stop it would be bought at (#159; no comparison without a price
   there or across different pack sizes), then a drugstore or organic shop on the trip for
-  substitutes and free-from names; `ShopMarketSuggest` under the trip card, folded, "Übernehmen"
+  free-from items (by name); `ShopMarketSuggest` under the trip card, folded, "Übernehmen"
   per line or "Alle übernehmen", `POST /einkauf/markt-vorschlag` computes them again), **48d** route and totals per market, **48e** kind of
   shop (*built 2026-12-08:* the ingest writes `kind` = supermarket, drugstore or organic per
   market from its chain list, `markets.py` `kind_of`; older files fall back by chain key in

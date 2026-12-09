@@ -135,6 +135,17 @@ public sealed class IngredientCatalogTests
     }
 
     [Fact]
+    public void Build_SkipsGapFlagsOfUnparsedLines()
+    {
+        // An unparsed line's gap flag carries its raw text ("etwas") as display name (ADR 0070).
+        var unparsed = new FlaggedIngredientDto(
+            "etwas", "Garnish", "WellTolerated", [], false, "None", null, CanonicalName: "", Gap: "unknown");
+        var index = IngredientCatalog.Build([([unparsed with { CanonicalName = null }, unparsed], [], false)]);
+
+        Assert.Empty(index);
+    }
+
+    [Fact]
     public void Build_PrefersTheFlagOfACurrentRow_AndMarksLegacyOnlyIngredients()
     {
         var oldRich = Tomato with { Alternatives = [LactoseFreeCream, LactoseFreeCream] };

@@ -9,7 +9,12 @@
 //    soon as the server is reachable. The last word per line wins (replaying is harmless);
 //  - keeps own lines typed in without a connection (with an id made on the device, so a
 //    replay adds them once, and the department picked in the form) and sends them along
-//    with the ticks.
+//    with the ticks;
+//  - moves a line to another market ("Wo kaufen?" in the item sheet, 48b2) without a
+//    connection: the line's market waits as an explicit state (line -> market id, '' =
+//    anywhere) and goes along with the ticks; the sections follow once it is through;
+//  - keeps "Immer im Haus" switched in the list's item sheet without a connection as an
+//    explicit state per line key (wish 47b part 3) and sends it with the next sync.
 // Everything works without it: no service worker means the app simply needs a connection.
 (() => {
     const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
@@ -74,23 +79,35 @@
     const tickPath = '/einkauf/abhaken';
     const syncPath = '/einkauf/abgleich';
     const ownPath = '/einkauf/eigener';
+    const marketPath = '/einkauf/zeile-markt';
     const storeKey = 'dao-shop-pending';
     const ownKey = 'dao-shop-own';
+    const marketKey = 'dao-shop-market';
+    const staplePath = '/einkauf/immer-im-haus';
+    const stapleKey = 'dao-shop-staples';
     const maxNameLength = 80; // ShoppingListStore.MaxNameLength
     const syncDelayMs = 400;
     // Online, a tick is normally through well within this: only then is "not synced yet"
     // worth saying. Offline, or after a failed send, the hint shows right away.
     const quietMs = 4000;
 
-    const readPending = () => {
-        try { return JSON.parse(localStorage.getItem(storeKey) ?? '{}') ?? {}; } catch { return {}; }
-    };
-    const writePending = pending => {
+    // Line -> state maps in localStorage: the ticks (line -> done) and the markets (line -> id).
+    const readMap = name => {
         try {
-            if (Object.keys(pending).length) localStorage.setItem(storeKey, JSON.stringify(pending));
-            else localStorage.removeItem(storeKey);
+            const map = JSON.parse(localStorage.getItem(name) ?? '{}');
+            return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
+        } catch { return {}; }
+    };
+    const writeMap = (name, map) => {
+        try {
+            if (Object.keys(map).length) localStorage.setItem(name, JSON.stringify(map));
+            else localStorage.removeItem(name);
         } catch { /* storage full or blocked: the change stays on screen only */ }
     };
+    const readPending = () => readMap(storeKey);
+    const writePending = pending => writeMap(storeKey, pending);
+    const readMarkets = () => readMap(marketKey);
+    const writeMarkets = markets => writeMap(marketKey, markets);
 
     const readOwn = () => {
         try {
@@ -104,7 +121,22 @@
             else localStorage.removeItem(ownKey);
         } catch { /* storage full or blocked: the line is not kept */ }
     };
-    const hasPending = () => Object.keys(readPending()).length > 0 || readOwn().length > 0;
+    // Staples switched offline: line key -> { name, department, on }; the last switch wins.
+    const readStaples = () => {
+        try {
+            const staples = JSON.parse(localStorage.getItem(stapleKey) ?? '{}') ?? {};
+            return Object.fromEntries(Object.entries(staples).filter(([, s]) => s && typeof s.name === 'string' && typeof s.on === 'boolean'));
+        } catch { return {}; }
+    };
+    const writeStaples = staples => {
+        try {
+            if (Object.keys(staples).length) localStorage.setItem(stapleKey, JSON.stringify(staples));
+            else localStorage.removeItem(stapleKey);
+        } catch { /* storage full or blocked: the switch is not kept */ }
+    };
+
+    const hasPending = () => Object.keys(readPending()).length > 0 || readOwn().length > 0
+        || Object.keys(readMarkets()).length > 0 || Object.keys(readStaples()).length > 0;
 
     const newId = () => crypto.randomUUID?.()
         ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
@@ -152,8 +184,34 @@
             button.classList.toggle('shop-item--done', done);
             button.setAttribute('aria-pressed', String(done));
         }
+        // A line moved offline: its sheet opener carries the new market, so the item sheet
+        // shows it pressed (js/shop-move.js); the line moves section once the sync is through.
+        const markets = readMarkets();
+        for (const opener of $$('[data-move-key]:not(input)')) {
+            const key = opener.dataset.moveKey;
+            opener.dataset.serverMarket ??= opener.dataset.moveMarket ?? '';
+            const market = key in markets ? markets[key] : opener.dataset.serverMarket;
+            if (market) opener.dataset.moveMarket = market;
+            else delete opener.dataset.moveMarket;
+        }
         showOwn();
+        showStaples();
         showWaiting();
+    };
+
+    // The item sheet's switch (js/shop-move.js reads data-staple-keys when it opens) shows the
+    // staples switched on this device on top of the ones the page was rendered with.
+    const showStaples = () => {
+        const staples = readStaples();
+        for (const form of $$(`form[action="${staplePath}"][data-staple-keys]`)) {
+            const server = form.dataset.serverStapleKeys ??= form.dataset.stapleKeys ?? '';
+            const keys = new Set(server.split('|').filter(Boolean));
+            for (const [key, { on }] of Object.entries(staples)) {
+                if (on) keys.add(key);
+                else keys.delete(key);
+            }
+            form.dataset.stapleKeys = [...keys].join('|');
+        }
     };
 
     // The "not synced yet" hint: only for changes that really stay on the device.
@@ -180,7 +238,7 @@
         return token(new DOMParser().parseFromString(await res.text(), 'text/html'));
     };
 
-    const send = (pending, own, antiforgery) => {
+    const send = (pending, own, markets, staples, antiforgery) => {
         const body = new FormData();
         body.append('__RequestVerificationToken', antiforgery);
         for (const [key, done] of Object.entries(pending)) {
@@ -192,6 +250,15 @@
             body.append('ownName', name);
             body.append('ownDepartment', typeof department === 'string' ? department : ''); // '' = automatic
         }
+        for (const [key, market] of Object.entries(markets)) {
+            body.append('marketKey', key);
+            body.append('market', typeof market === 'string' ? market : ''); // '' = anywhere
+        }
+        for (const { name, department, on } of Object.values(staples)) {
+            body.append('stapleName', name);
+            body.append('stapleDepartment', typeof department === 'string' ? department : '');
+            body.append('stapleOn', String(on));
+        }
         return fetch(syncPath, { method: 'POST', body, credentials: 'same-origin' });
     };
 
@@ -202,19 +269,27 @@
     const sync = async () => {
         const pending = readPending();
         const own = readOwn();
-        if (syncing || !navigator.onLine || (!Object.keys(pending).length && !own.length)) return;
+        const markets = readMarkets();
+        const staples = readStaples();
+        if (syncing || !navigator.onLine || !hasPending()) return;
         syncing = true;
         let sent = false;
         try {
-            let res = await send(pending, own, token(document));
-            if (res.status === 400) res = await send(pending, own, await freshToken());
+            let res = await send(pending, own, markets, staples, token(document));
+            if (res.status === 400) res = await send(pending, own, markets, staples, await freshToken());
             if (res.ok) {
                 // Drop what was sent, unless the line was tapped again meanwhile.
                 const now = readPending();
                 for (const [key, done] of Object.entries(pending)) if (now[key] === done) delete now[key];
                 writePending(now);
+                const nowMarkets = readMarkets();
+                for (const [key, market] of Object.entries(markets)) if (nowMarkets[key] === market) delete nowMarkets[key];
+                writeMarkets(nowMarkets);
                 const sentIds = new Set(own.map(o => o.id));
                 writeOwn(readOwn().filter(o => !sentIds.has(o.id)));
+                const nowStaples = readStaples();
+                for (const [key, { on }] of Object.entries(staples)) if (nowStaples[key]?.on === on) delete nowStaples[key];
+                writeStaples(nowStaples);
                 sent = true;
             }
         } catch {
@@ -261,6 +336,40 @@
         writeOwn([...readOwn(), { id: newId(), name, department }]);
         input.value = '';
         if (form.elements.department) form.elements.department.value = ''; // back to automatic, like after a save online
+        applyPending();
+    }, true);
+
+    // A line moved to another market without a connection waits on the device (48b2); online,
+    // the form posts as usual and the page shows the new sections right away.
+    window.addEventListener('submit', e => {
+        const form = e.target;
+        if (navigator.onLine || !(form instanceof HTMLFormElement) || form.getAttribute('action') !== marketPath) return;
+        const key = form.elements.key?.value;
+        const chip = e.submitter;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!key || !chip || chip.name !== 'market') return;
+        writeMarkets({ ...readMarkets(), [key]: chip.value });
+        applyPending();
+        form.closest('[popover]')?.hidePopover?.();
+    }, true);
+
+    // "Immer im Haus" in the list's item sheet without a connection: kept as an explicit state,
+    // the switch stays as set and the sheet closes, as it does after a post online.
+    window.addEventListener('submit', e => {
+        const form = e.target;
+        if (navigator.onLine || !(form instanceof HTMLFormElement) || form.getAttribute('action') !== staplePath
+            || !form.hasAttribute('data-staple-keys')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const key = form.elements.key?.value ?? '';
+        const name = (form.elements.name?.value ?? '').trim().slice(0, maxNameLength);
+        if (key && name) {
+            const staples = readStaples();
+            delete staples[key]; // re-added last: the order of the switches is kept
+            writeStaples({ ...staples, [key]: { name, department: form.elements.department?.value ?? '', on: form.elements.staple?.checked === true } });
+        }
+        try { form.closest('[popover]')?.hidePopover(); } catch { /* no popover support */ }
         applyPending();
     }, true);
 

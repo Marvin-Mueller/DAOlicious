@@ -87,25 +87,50 @@ public sealed partial class ShoppingListStore
     public bool SetLineMarket(string key, string? marketId)
     {
         ArgumentNullException.ThrowIfNull(key);
-        var market = string.IsNullOrWhiteSpace(marketId) ? null : marketId.Trim();
-        var found = false;
+        return SetLineMarkets([(key, marketId)]) > 0;
+    }
+
+    /// <summary>
+    /// Sets the market of several lines at once (explicit states from the offline sync, plan
+    /// point 7): the last word per line wins, keys no entry has are skipped, so a replay changes
+    /// nothing. Returns how many of the keys were found. Favourites are the caller's check.
+    /// </summary>
+    public int SetLineMarkets(IReadOnlyCollection<(string Key, string? MarketId)> changes)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        var wanted = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var (key, marketId) in changes)
+        {
+            if (!string.IsNullOrEmpty(key))
+            {
+                wanted[key] = string.IsNullOrWhiteSpace(marketId) ? null : marketId.Trim();
+            }
+        }
+
+        if (wanted.Count == 0)
+        {
+            return 0;
+        }
+
+        var found = new HashSet<string>(StringComparer.Ordinal);
         Change(all =>
         {
             for (var i = 0; i < all.Count; i++)
             {
-                if (ShoppingList.KeyOf(all[i].Name) != key)
+                var key = ShoppingList.KeyOf(all[i].Name);
+                if (!wanted.TryGetValue(key, out var market))
                 {
                     continue;
                 }
 
-                found = true;
+                _ = found.Add(key);
                 if (all[i].MarketId != market)
                 {
                     all[i] = all[i] with { MarketId = market };
                 }
             }
         });
-        return found;
+        return found.Count;
     }
 
     /// <summary>

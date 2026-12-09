@@ -38,7 +38,9 @@ public static class RecipeEvaluation
             CanonicalName: dto.CanonicalName,
             Doses: ParseDoses(dto.Doses),
             // A negative or zero amount is no amount: it would lift a "tolerated up to" line.
-            Grams: dto.Grams is > 0m ? dto.Grams : null);
+            Grams: dto.Grams is > 0m ? dto.Grams : null,
+            // A gap name this app does not know reads as "unknown": never silently "known".
+            Gap: dto.Gap is null ? KnowledgeGap.None : ParseOr(dto.Gap, KnowledgeGap.Unknown));
     }
 
     /// <summary>
@@ -231,6 +233,8 @@ public static class RecipeEvaluation
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
         IReadOnlyList<FlaggedIngredientDto> small =
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(ToDomain(f), audience))];
+        IReadOnlyList<FlaggedIngredientDto> gaps =
+            [.. detail.Flags.Where(f => f.Gap is not null && KnowledgeGapRule.CountsForAny(ToDomain(f), audience))];
         return detail with
         {
             Verdict = verdict,
@@ -238,6 +242,7 @@ public static class RecipeEvaluation
             Flags = relevant,
             ToleratedFlags = tolerated,
             SmallAmountFlags = small,
+            GapFlags = gaps,
             ChosenCandidates = ChosenCandidates(detail.Flags, audience),
         };
     }

@@ -39,14 +39,15 @@
         }
 
         // "Wo kaufen?" (ShopLineMarket, 48b): the line's market is pressed ("" = anywhere);
-        // "Immer dort kaufen" only when the item has a product whose market it can change.
+        // "Immer dort kaufen" only when the item has a product whose market it can change, and
+        // only online: a move made offline waits on the device (js/offline.js), the product does not.
         const where = opener.dataset.moveMarket ?? '';
         sheet.querySelectorAll('[data-line-market]').forEach(chip => {
             chip.setAttribute('aria-pressed', chip.dataset.lineMarket === where ? 'true' : 'false');
         });
         const always = sheet.querySelector('[data-line-market-always]');
         if (always) {
-            always.hidden = !opener.dataset.product;
+            always.hidden = !opener.dataset.product || !navigator.onLine;
             always.querySelector('input').checked = false;
         }
 

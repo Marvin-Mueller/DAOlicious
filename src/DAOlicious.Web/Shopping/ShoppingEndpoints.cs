@@ -99,18 +99,28 @@ public static class ShoppingEndpoints
         // Explicit states (key[i] -> done[i] = "true"/"false"), so a change sent twice after a
         // flaky connection does not flip back, and own lines typed in offline (ownId[i] ->
         // ownName[i], optional ownDepartment[i] as picked in the form) with an id from the device,
-        // so they are added once. Called by script, therefore no redirect.
+        // so they are added once; lines moved to another market (marketKey[i] -> market[i], empty =
+        // anywhere, 48b2), markets that are no longer favourites skipped; "Immer im Haus" switched
+        // in the item sheet (stapleName[i], stapleDepartment[i], stapleOn[i] = "true"/"false", wish
+        // 47b part 3). Called by script, therefore no redirect.
         _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
-            ShoppingAisleMemory memory, TimeProvider time) =>
+            ShoppingAisleMemory memory, MarketStore favourites, StapleStore staples, TimeProvider time) =>
         {
             var keys = form["key"];
             var done = form["done"];
             var ownIds = form["ownId"];
             var ownNames = form["ownName"];
             var ownDepartments = form["ownDepartment"];
+            var marketKeys = form["marketKey"];
+            var markets = form["market"];
+            var stapleNames = form["stapleName"];
+            var stapleDepartments = form["stapleDepartment"];
+            var stapleOn = form["stapleOn"];
             if (keys.Count != done.Count || ownIds.Count != ownNames.Count
                 || (ownDepartments.Count != 0 && ownDepartments.Count != ownIds.Count)
-                || keys.Count + ownIds.Count > MaxSyncChanges)
+                || marketKeys.Count != markets.Count
+                || stapleNames.Count != stapleOn.Count || stapleDepartments.Count != stapleNames.Count
+                || keys.Count + ownIds.Count + marketKeys.Count + stapleNames.Count > MaxSyncChanges)
             {
                 return Results.BadRequest();
             }
@@ -118,9 +128,14 @@ public static class ShoppingEndpoints
             // Phones from before the department was sent leave it out: then every line is guessed.
             OfflineOwnLine[] own = [.. ownIds.Select((id, i) => new OfflineOwnLine(
                 id ?? "", ownNames[i] ?? "", ownDepartments.Count == 0 ? null : ownDepartments[i]))];
-            new ShoppingSync(list, departments, memory, time).Apply(
+            IReadOnlySet<string> allowed = marketKeys.Count == 0 ? new HashSet<string>() : favourites.FavouriteIds();
+            (string, string?)[] moves = [.. marketKeys.Zip(markets, (k, m) => (k ?? "", m?.Trim() ?? ""))
+                .Where(move => move.Item2.Length == 0 || allowed.Contains(move.Item2))];
+            OfflineStaple[] staple = [.. stapleNames.Select((name, i) => new OfflineStaple(
+                name ?? "", stapleDepartments[i], string.Equals(stapleOn[i], "true", StringComparison.Ordinal)))];
+            new ShoppingSync(list, departments, memory, staples, time).Apply(
                 [.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))],
-                own, Accounts.SignedIn.Account(ctx)?.Name);
+                own, Accounts.SignedIn.Account(ctx)?.Name, staple, moves);
             return Results.NoContent();
         });
 
