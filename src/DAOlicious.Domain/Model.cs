@@ -69,6 +69,13 @@ public sealed record Substitution(
     public SubstitutionFixes? Fixes { get; init; }
 
     /// <summary>
+    /// Ingest only: true = replaces the ingredient only where it is not the defining part of
+    /// the dish (flaxseed binds a cake batter but cannot carry a quiche or an omelette), so the
+    /// scorer drops it for a <see cref="StructuralRole.Defining"/> line.
+    /// </summary>
+    public bool NotWhenDefining { get; init; }
+
+    /// <summary>
     /// Load the substitute still carries (computed during ingest, persisted).
     /// null = legacy substitution from before ADR 0007: treated as solving the problem.
     /// </summary>

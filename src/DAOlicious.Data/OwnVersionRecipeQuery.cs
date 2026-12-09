@@ -60,7 +60,7 @@ public static class OwnVersions
         ArgumentNullException.ThrowIfNull(original);
         var lines = own.Changes.Count(c => LineKinds.Contains(c.Kind, StringComparer.Ordinal));
         var steps = own.Changes.Count(c => StepKinds.Contains(c.Kind, StringComparer.Ordinal));
-        var sameLines = lines == 0 && own.Ingredients.Count == original.Ingredients.Count;
+        var sameLines = SameLines(own, original.Ingredients.Count);
         var sameSteps = steps == 0 && own.Instructions.Count == original.Instructions.Count;
         return own.On(original) with
         {
@@ -72,7 +72,32 @@ public static class OwnVersions
             Own = new OwnVersionNote(
                 lines,
                 steps,
-                own.Title is { } title && !string.Equals(title, original.Title, StringComparison.Ordinal) ? original.Title : null),
+                own.Title is { } title && !string.Equals(title, original.Title, StringComparison.Ordinal) ? original.Title : null,
+                OriginalChanged(own, original)),
         };
+    }
+
+    /// <summary>
+    /// True when our version keeps the original's ingredient lines as they are (none changed,
+    /// added or removed), so values keyed by the original's lines (season masks) still fit.
+    /// </summary>
+    public static bool SameLines(StoredVariant own, int originalLines)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        return own.Ingredients.Count == originalLines
+            && !own.Changes.Any(c => LineKinds.Contains(c.Kind, StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// True when the original's stored text hash differs from the one our version was made from:
+    /// two stored strings compared, nothing computed (ADR 0001). False while either is unknown.
+    /// </summary>
+    public static bool OriginalChanged(StoredVariant own, RecipeDetail original)
+    {
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(original);
+        return own.SourceHash.Length > 0
+            && original.SourceHash is { Length: > 0 } current
+            && !string.Equals(own.SourceHash, current, StringComparison.Ordinal);
     }
 }

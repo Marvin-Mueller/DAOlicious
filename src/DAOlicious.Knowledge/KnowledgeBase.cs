@@ -120,6 +120,7 @@ public sealed class KnowledgeBase(
                 Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
                     a.ToCanonical ?? SubstituteKey(a.ToDisplay)),
                 Ratio = a.Ratio,
+                NotWhenDefining = a.NotWhenDefining,
             });
 
         var labelCheck = match.MayContain == FoodTraits.None

@@ -33,7 +33,7 @@ public sealed partial class SqliteRecipeQuery
         Verdict StoredVerdict,
         bool StoredUnfixableCore,
         IReadOnlyList<FlaggedIngredientDto> Flags,
-        IReadOnlyList<RecipeIngredientDto> Ingredients,
+        RecipeIngredientDto[] Ingredients,
         IReadOnlyList<FlaggedIngredientDto> DefaultRelevant,
         bool Legacy,
         string? ImagePath,
@@ -45,7 +45,8 @@ public sealed partial class SqliteRecipeQuery
         FoodTraits? Traits,
         string[] MainNames,
         RecipeScores? Scores,
-        RecipeSeason? Season);
+        RecipeSeason? Season,
+        bool HasOwnTitle = false);
 
     private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
 

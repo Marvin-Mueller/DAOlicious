@@ -69,6 +69,7 @@ public sealed class RecipeScorer(
             var content = doses?.Lookup(ingredient.CanonicalName, ingredient.RawText);
             var candidates = substitutions
                 .FindAll(ingredient.CanonicalName, ingredient.RawText, ingredient.Context)
+                .Where(s => !(s.NotWhenDefining && ingredient.Role == StructuralRole.Defining))
                 .Select(s => s with { Remaining = RemainingLoad(s, load) })
                 .ToList();
 
