@@ -267,7 +267,7 @@ def _fake_score(recipe: dict) -> dict:
                 "alternatives": [{"to_display": "Kürbis"}],
             }
         ],
-        "unknown_ingredients": ["e 211"],
+        "unknown_ingredients": ["e211"],
         "flags_version": 4,
     }
 
@@ -307,7 +307,7 @@ def test_import_rates_every_line_as_load_bearing_and_stores_the_row(tmp_path):
     flag = json.loads(flags)[0]
     assert flag["suggested_substitution"] is None
     assert flag["alternatives"] == []
-    assert json.loads(unknown) == ["e 211"]
+    assert json.loads(unknown) == ["e211"]
     assert json.loads(traces) == ["Celery"]
 
 

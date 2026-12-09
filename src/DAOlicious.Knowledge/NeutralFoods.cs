@@ -31,6 +31,9 @@ public sealed class NeutralFoods
     /// <summary>Number of entries.</summary>
     public int Count => _names.Count;
 
+    /// <summary>The checked names, for consistency checks against the other lists.</summary>
+    public IReadOnlyCollection<string> Names => _names;
+
     /// <summary>Whether the canonical name is a checked neutral food (exact name, case ignored).</summary>
     public bool Contains(string canonicalName)
     {
