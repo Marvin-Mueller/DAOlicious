@@ -4,11 +4,11 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Shopping together (wish 42b, docs/plans/shopping-together.md point 4): the split of the current trip between the
-/// people shopping along, in <c>shopping-together.json</c> next to the trip. Household-wide like
-/// the trip; every change bumps the list version, so open lists reload with it. It ends with
-/// "Beenden", when the list is emptied, when the trip's market changes or ends, and on its own
-/// after <see cref="TogetherLifetime"/>.
+/// Shopping together (wishes 42b and 42c, docs/features/shopping-together.md): the split of the current trip between
+/// the people shopping along, in <c>shopping-together.json</c> next to the trip. Household-wide
+/// like the trip; every change bumps the list version, so open lists reload with it. It ends
+/// with "Beenden", when the list is emptied, when the trip ends, when the current market
+/// changes under a split by department, and on its own after <see cref="TogetherLifetime"/>.
 /// </summary>
 public sealed partial class ShoppingListStore
 {
@@ -36,8 +36,9 @@ public sealed partial class ShoppingListStore
     /// <summary>
     /// Starts (or replaces) the split for the current trip. Needs a chosen market and at least
     /// <see cref="MinShoppersTogether"/> parts; returns false otherwise and changes nothing.
+    /// <paramref name="byMarket"/>: the parts are markets of the trip (42c), not departments.
     /// </summary>
-    public bool StartTogether(IReadOnlyList<ShoppingPart> parts, DateTimeOffset now)
+    public bool StartTogether(IReadOnlyList<ShoppingPart> parts, DateTimeOffset now, bool byMarket = false)
     {
         ArgumentNullException.ThrowIfNull(parts);
         lock (_gate)
@@ -47,17 +48,18 @@ public sealed partial class ShoppingListStore
                 return false;
             }
 
-            TogetherFile.Save([new ShoppingTogether(now, [.. parts])]);
+            TogetherFile.Save([new ShoppingTogether(now, [.. parts], byMarket)]);
             Bump();
             return true;
         }
     }
 
     /// <summary>
-    /// Moves a department to the next person (<see cref="ShoppingSplit.Move"/>), as a tap on its
+    /// Moves a department, or a market in a split by market, to the next person
+    /// (<see cref="ShoppingSplit.Move"/>, <see cref="ShoppingSplit.MoveMarket"/>), as a tap on its
     /// chip does. Without a running split nothing changes.
     /// </summary>
-    public void MoveTogether(string? department, IReadOnlyList<string>? walkingOrder, DateTimeOffset now)
+    public void MoveTogether(string? key, IReadOnlyList<string>? walkingOrder, DateTimeOffset now)
     {
         lock (_gate)
         {
@@ -66,7 +68,9 @@ public sealed partial class ShoppingListStore
                 return;
             }
 
-            var moved = ShoppingSplit.Move(running.Parts, department, walkingOrder);
+            var moved = running.ByMarket
+                ? ShoppingSplit.MoveMarket(running.Parts, key, TripMarketIds())
+                : ShoppingSplit.Move(running.Parts, key, walkingOrder);
             if (ReferenceEquals(moved, running.Parts))
             {
                 return;
@@ -99,6 +103,14 @@ public sealed partial class ShoppingListStore
         return true;
     }
 
+    /// <summary>
+    /// Whether a change of the current market ends the stored split (call inside the lock): a
+    /// split by department belongs to one market; a split by market spans the whole trip and
+    /// ends only with it (<paramref name="tripEnds"/>).
+    /// </summary>
+    private bool TogetherEndsWithMarket(bool tripEnds) =>
+        tripEnds || TogetherFile.Load(t => t is not null)?.FirstOrDefault() is not { ByMarket: true };
+
     private ShoppingTogether? Running(DateTimeOffset now) =>
         TogetherFile.Load(t => t?.Parts is { Count: >= MinShoppersTogether })?.FirstOrDefault() is { } t
             && now - t.StartedAt < TogetherLifetime && now >= t.StartedAt
@@ -109,4 +121,5 @@ public sealed partial class ShoppingListStore
 /// <summary>The split of a trip between the people shopping along (<c>shopping-together.json</c>).</summary>
 /// <param name="StartedAt">When "Los geht's" was tapped; the split ends on its own after <see cref="ShoppingListStore.TogetherLifetime"/>.</param>
 /// <param name="Parts">One part per person, in the order they were picked.</param>
-public sealed record ShoppingTogether(DateTimeOffset StartedAt, IReadOnlyList<ShoppingPart> Parts);
+/// <param name="ByMarket">The parts are markets of the trip (42c, <see cref="ShoppingPart.Markets"/>), not departments.</param>
+public sealed record ShoppingTogether(DateTimeOffset StartedAt, IReadOnlyList<ShoppingPart> Parts, bool ByMarket = false);

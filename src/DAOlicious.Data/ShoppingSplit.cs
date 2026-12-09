@@ -1,12 +1,16 @@
 namespace DAOlicious.Data;
 
-/// <summary>One person's part of a shared trip in one market: the departments they walk (docs/plans/shopping-together.md).</summary>
+/// <summary>
+/// One person's part of a shared trip (docs/features/shopping-together.md): the departments they walk in one
+/// market (42b), or the markets they go to when the trip spans several (42c).
+/// </summary>
 /// <param name="PersonId">Id of the person (profile) who shops this part.</param>
-/// <param name="Departments">Department keys of this part, in walking order (<see cref="ShoppingDepartments"/>).</param>
-public sealed record ShoppingPart(string PersonId, IReadOnlyList<string> Departments);
+/// <param name="Departments">Department keys of this part, in walking order (<see cref="ShoppingDepartments"/>); empty in a split by market.</param>
+/// <param name="Markets">Market ids of this part, in trip order; null in a split by department.</param>
+public sealed record ShoppingPart(string PersonId, IReadOnlyList<string> Departments, IReadOnlyList<string>? Markets = null);
 
 /// <summary>
-/// Splits a trip in one market between the people shopping along (wish 42b, docs/plans/shopping-together.md point 2).
+/// Splits a trip between the people shopping along (wishes 42b and 42c, docs/features/shopping-together.md).
 /// Parts are departments, because the list is grouped by them: each person walks one contiguous
 /// stretch of the store in its walking order, balanced by open line count. Pure and
 /// deterministic: same input, same split; ties go to the earlier person.
@@ -65,16 +69,96 @@ public static class ShoppingSplit
     }
 
     /// <summary>
+    /// The suggested split when the trip spans several markets (wish 42c): parts are markets,
+    /// cut in trip order into one contiguous run per person, balanced by open line count, exactly
+    /// as <see cref="Suggest"/> cuts departments. The first person (who started) gets the current
+    /// market, so lines bought anywhere, which join it, stay with them.
+    /// </summary>
+    /// <param name="people">Person ids in the order they were picked (this device's person first).</param>
+    /// <param name="openByMarket">Market id and its open line count, in trip order, markets without open lines left out.</param>
+    public static IReadOnlyList<ShoppingPart> SuggestMarkets(
+        IReadOnlyList<string> people, IReadOnlyList<(string Market, int Open)> openByMarket) =>
+        [.. Suggest(people, openByMarket).Select(p => new ShoppingPart(p.PersonId, [], p.Departments))];
+
+    /// <summary>
+    /// Whether a trip splits by market (wish 42c): at least two of its markets have open lines.
+    /// With one market, or all open lines in one of them, the split is by department in that market.
+    /// </summary>
+    public static bool ByMarket(IReadOnlyList<(string Market, int Open)> openByMarket)
+    {
+        ArgumentNullException.ThrowIfNull(openByMarket);
+        return openByMarket.Where(m => m.Open > 0).Select(m => m.Market).Distinct(StringComparer.Ordinal).Count() >= 2;
+    }
+
+    /// <summary>
+    /// Moves <paramref name="market"/> to the next person in a split by market, as a tap on its
+    /// chip does; the receiving part keeps trip order (<paramref name="trip"/>). Same rules as
+    /// <see cref="Move"/>.
+    /// </summary>
+    public static IReadOnlyList<ShoppingPart> MoveMarket(IReadOnlyList<ShoppingPart> parts, string? market, IReadOnlyList<string> trip)
+    {
+        ArgumentNullException.ThrowIfNull(trip);
+        return MoveKey(parts, market, p => p.Markets ?? [], (p, keys) => p with
+        {
+            Markets = [.. keys.Distinct(StringComparer.Ordinal).OrderBy(k => TripRank(k, trip)).ThenBy(k => k, StringComparer.Ordinal)],
+        });
+    }
+
+    /// <summary>
+    /// Who goes to <paramref name="market"/> in a split by market. A market nobody has (added to
+    /// the trip after the start) belongs to the first person, who started; null without parts.
+    /// </summary>
+    public static string? MarketOwner(IReadOnlyList<ShoppingPart> parts, string? market)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        return parts.FirstOrDefault(p => market is not null && (p.Markets ?? []).Contains(market, StringComparer.Ordinal))?.PersonId
+            ?? (parts.Count > 0 ? parts[0].PersonId : null);
+    }
+
+    /// <summary>
+    /// The markets the part at <paramref name="index"/> shows on the trip card: its markets that
+    /// are still on the trip, in trip order; the first part also takes the trip's markets nobody has.
+    /// </summary>
+    public static IReadOnlyList<string> MarketsOf(IReadOnlyList<ShoppingPart> parts, int index, IReadOnlyList<string> trip)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentNullException.ThrowIfNull(trip);
+        return index < 0 || index >= parts.Count ? []
+            : [.. trip.Where(m => MarketOwner(parts, m) == parts[index].PersonId)];
+    }
+
+    private static int TripRank(string market, IReadOnlyList<string> trip)
+    {
+        for (var i = 0; i < trip.Count; i++)
+        {
+            if (string.Equals(trip[i], market, StringComparison.Ordinal))
+            {
+                return i;
+            }
+        }
+
+        return int.MaxValue;
+    }
+
+    /// <summary>
     /// Moves <paramref name="department"/> to the next person (the last person's goes to the
     /// first), as a tap on its chip in the sheet does. The receiving part keeps walking order
     /// (<paramref name="walkingOrder"/>, null: the default order). A department nobody has goes
     /// to the first person; an unknown or blank key or no parts changes nothing.
     /// </summary>
     public static IReadOnlyList<ShoppingPart> Move(
-        IReadOnlyList<ShoppingPart> parts, string? department, IReadOnlyList<string>? walkingOrder = null)
+        IReadOnlyList<ShoppingPart> parts, string? department, IReadOnlyList<string>? walkingOrder = null) =>
+        MoveKey(parts, department, p => p.Departments, (p, keys) => p with { Departments = InOrder(keys, walkingOrder) });
+
+    /// <summary>The move of one key (department or market) to the next part, shared by <see cref="Move"/> and <see cref="MoveMarket"/>.</summary>
+    private static IReadOnlyList<ShoppingPart> MoveKey(
+        IReadOnlyList<ShoppingPart> parts,
+        string? key,
+        Func<ShoppingPart, IReadOnlyList<string>> keysOf,
+        Func<ShoppingPart, List<string>, ShoppingPart> withKeys)
     {
         ArgumentNullException.ThrowIfNull(parts);
-        if (parts.Count == 0 || string.IsNullOrWhiteSpace(department))
+        if (parts.Count == 0 || string.IsNullOrWhiteSpace(key))
         {
             return parts;
         }
@@ -82,7 +166,7 @@ public static class ShoppingSplit
         var from = -1;
         for (var i = 0; i < parts.Count; i++)
         {
-            if (parts[i].Departments.Contains(department, StringComparer.Ordinal))
+            if (keysOf(parts[i]).Contains(key, StringComparer.Ordinal))
             {
                 from = i;
                 break;
@@ -90,16 +174,13 @@ public static class ShoppingSplit
         }
 
         var to = from < 0 ? 0 : (from + 1) % parts.Count;
-        return to == from ? parts : [.. parts.Select((part, i) => Moved(part, i, from, to, department, walkingOrder))];
-    }
-
-    private static ShoppingPart Moved(ShoppingPart part, int index, int from, int to, string department, IReadOnlyList<string>? walkingOrder) =>
-        index switch
+        return to == from ? parts : [.. parts.Select((part, i) => i switch
         {
-            _ when index == from => part with { Departments = [.. part.Departments.Where(d => d != department)] },
-            _ when index == to => part with { Departments = InOrder([.. part.Departments, department], walkingOrder) },
+            _ when i == from => withKeys(part, [.. keysOf(part).Where(k => k != key)]),
+            _ when i == to => withKeys(part, [.. keysOf(part), key]),
             _ => part,
-        };
+        })];
+    }
 
     /// <summary>The person whose part holds <paramref name="department"/>; null when nobody has it.</summary>
     public static string? OwnerOf(IReadOnlyList<ShoppingPart> parts, string? department)
