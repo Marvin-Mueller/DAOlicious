@@ -32,7 +32,7 @@
                         <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="today-card__meal" data-offline-keep="">
                             <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
                             <span class="plan-meal__title row__title">@meal.Title</span>
-                            <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                            <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
                         </a>
                         @if (meal.Cooked == CookedState.Open)
                         {
@@ -77,7 +77,13 @@
 }
 
 @code {
-    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked);
+    private static TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked)
+    {
+        var rated = recipe.EvaluatedFor(party.Settings);
+        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, rated.Uncertain);
+    }
+
+    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool Uncertain = false);
 
     // Nobody whose diary this request may see eats it (no button), someone still owes the entry, or all logged.
     private enum CookedState { None, Open, Logged }
@@ -115,7 +121,7 @@
             var cooked = Cooked(entry, today);
             return recipe is null
                 ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label, cooked)
-                : new TodayMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, cooked);
+                : Rated(entry, recipe, party, cooked);
         })];
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive.

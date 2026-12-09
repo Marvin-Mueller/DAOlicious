@@ -102,10 +102,11 @@ public static class RecipeEvaluation
     }
 
     /// <summary>
-    /// Evaluates persisted flags for the audience and returns verdict, unfixable-core marker
-    /// and the flags that are relevant for this audience (original order).
+    /// Evaluates persisted flags for the audience and returns verdict, unfixable-core marker,
+    /// the flags that are relevant for this audience (original order) and whether the verdict is
+    /// Yellow only because of lines no list knows (ADR 0071).
     /// </summary>
-    public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags) Evaluate(
+    public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags, bool Uncertain) Evaluate(
         IReadOnlyList<FlaggedIngredientDto> flags,
         IReadOnlyList<IntoleranceSettings> audience)
     {
@@ -113,7 +114,7 @@ public static class RecipeEvaluation
         ArgumentNullException.ThrowIfNull(audience);
 
         var domain = flags.Select(ToDomain).ToList();
-        var assessment = VerdictRule.Evaluate(domain, audience);
+        var assessment = KnowledgeGapRule.EvaluateRecipe(domain, audience);
         var relevant = new List<FlaggedIngredientDto>();
         for (var i = 0; i < flags.Count; i++)
         {
@@ -125,7 +126,7 @@ public static class RecipeEvaluation
             relevant.Add(flags[i] with { SuggestedSubstitution = ChosenSubstitution(flags[i], domain[i], audience) });
         }
 
-        return (assessment.Verdict, assessment.HasUnfixableCore, relevant);
+        return (assessment.Verdict, assessment.HasUnfixableCore, relevant, assessment.Uncertain);
     }
 
     /// <summary>
@@ -133,7 +134,7 @@ public static class RecipeEvaluation
     /// plus the recipe lines someone does not tolerate by their own experience although ingest
     /// did not flag them (<see cref="WithOwnExperience"/>).
     /// </summary>
-    public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags) Evaluate(
+    public static (Verdict Verdict, bool HasUnfixableCore, IReadOnlyList<FlaggedIngredientDto> Flags, bool Uncertain) Evaluate(
         IReadOnlyList<FlaggedIngredientDto> flags,
         IReadOnlyList<RecipeIngredientDto> ingredients,
         IReadOnlyList<IntoleranceSettings> audience) =>
@@ -228,7 +229,7 @@ public static class RecipeEvaluation
     public static RecipeDetail EvaluatedFor(this RecipeDetail detail, IReadOnlyList<IntoleranceSettings> audience)
     {
         ArgumentNullException.ThrowIfNull(detail);
-        var (verdict, unfixable, relevant) = Evaluate(detail.Flags, detail.Ingredients, audience);
+        var (verdict, unfixable, relevant, uncertain) = Evaluate(detail.Flags, detail.Ingredients, audience);
         IReadOnlyList<FlaggedIngredientDto> tolerated =
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
         IReadOnlyList<FlaggedIngredientDto> small =
@@ -239,6 +240,7 @@ public static class RecipeEvaluation
         {
             Verdict = verdict,
             HasUnfixableCore = unfixable,
+            Uncertain = uncertain,
             Flags = relevant,
             ToleratedFlags = tolerated,
             SmallAmountFlags = small,

@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// Which rating lists do not know a recipe line (ADR 0070, docs/plans/unknown-lines.md): decided
+/// Which rating lists do not know a recipe line (ADR 0070, docs/features/unknown-lines.md): decided
 /// in one place, <see cref="KnowledgeBase.GapOf"/>, and stored by the scorer as gap flags.
 /// </summary>
 public class KnowledgeGapTests

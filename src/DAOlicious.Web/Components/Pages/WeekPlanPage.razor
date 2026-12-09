@@ -154,7 +154,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                             <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
                                 <span class="plan-meal__slot">@SlotLabel(meal.Entry)</span>
                                 <span class="plan-meal__title row__title">@meal.Title</span>
-                                <PlanMealMeta Verdict="meal.Verdict" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                                <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
                                 @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
                                 {
                                     <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />
@@ -261,6 +261,9 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 
     private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, LeftoverRole? Leftover)
     {
+        /// <summary>Yellow only because of lines no list knows: "Unsicher" (ADR 0071).</summary>
+        public bool Uncertain { get; init; }
+
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
         public IReadOnlyList<string> Fresh { get; init; } = [];
 
@@ -313,10 +316,12 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             var party = Audiences.Resolve(entry.AudienceKey);
             var recipe = recipes.GetById(entry.RecipeId, language);
             var leftover = leftovers.TryGetValue(entry.Id, out var role) ? role : (LeftoverRole?)null;
-            return recipe is null
+            var rated = recipe?.EvaluatedFor(party.Settings);
+            return recipe is null || rated is null
                 ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label, leftover)
-                : new ShownMeal(entry, recipe.Title, recipe.EvaluatedFor(party.Settings).Verdict, party.Label, leftover)
+                : new ShownMeal(entry, recipe.Title, rated.Verdict, party.Label, leftover)
                 {
+                    Uncertain = rated.Uncertain,
                     Fresh = party.Settings.Any(p => p.HistamineActive) ? FreshBuying.Items(recipe) : [],
                     Detail = recipe,
                 };

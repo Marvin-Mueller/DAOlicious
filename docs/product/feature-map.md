@@ -81,7 +81,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Traffic light with reasons ("Why yellow?") | ✅ | |
-| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | 🟡 M | design (`unknown-lines-fit`, [plans/unknown-lines.md](../plans/unknown-lines.md), ADR 0070, #395); stage 1 `unknown-lines`: gap flags (flags version 7) named in "Why?"; stage 1b `unknown-lines-coverage`: coverage count on `/ops/status`; `unknown-lines-verdict` next, after the gate |
+| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | ✅ | [features/unknown-lines.md](../features/unknown-lines.md), ADR 0070, ADR 0074; gap flags (flags version 7, #435), coverage count on `/ops/status` (#467), a recipe with an unchecked line is yellow "Unsicher" with the line named (Marvin 2026-12-09) |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d); ADR 0034 |
 | Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | ✅ M | ask under "Adapted" on the recipe page (with a Claude key), review once, take or drop; recipe page, print, cooking mode and share text show the taken version; German text only; ADR 0034 addendum, [features/written-version.md](../features/written-version.md) |

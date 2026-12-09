@@ -5,7 +5,7 @@
 @if (Fits)
 {
     <span class="row__title">@Title</span>
-    <PlanMealMeta Verdict="Verdict" LoadError="LoadError" Party="Party" ShowParty="ShowParty" />
+    <PlanMealMeta Verdict="Verdict" Uncertain="Uncertain" LoadError="LoadError" Party="Party" ShowParty="ShowParty" />
 }
 else
 {
@@ -22,6 +22,9 @@ else
 
     /// <summary>The traffic light shown next to the title.</summary>
     [Parameter] public Verdict? Verdict { get; set; }
+
+    /// <summary>Yellow only because of lines no list knows: "Unsicher" (ADR 0071).</summary>
+    [Parameter] public bool Uncertain { get; set; }
 
     /// <summary>The recipe DB could not be read.</summary>
     [Parameter] public bool LoadError { get; set; }

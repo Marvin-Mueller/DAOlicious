@@ -1,0 +1,46 @@
+# Say what we do not know: lines no list knows
+
+> How the feature works and why. From the plan `unknown-lines` (#395, stages 1, 1b and 2:
+> #435, #467 and the "Unsicher" PR); decisions in [ADR 0070](../adr/0070-knowledge-gaps-as-flags.md)
+> and [ADR 0074](../adr/0074-unknown-lines-make-a-recipe-uncertain.md).
+
+## What people see
+- A recipe that would be Green but has a line no list knows, for someone of "Today for",
+  is Yellow with the label **„Unsicher“** (not „Mit Anpassung“: there is nothing to replace).
+  The list row names the lines ("Pfeffer: keine Daten"); the recipe page says "Zu diesen
+  Zutaten haben wir keine Daten. Prüfe sie selbst." and lists them in the quiet "Why?" group
+  (`RecipeGaps`). Week plan, Today card, votes and cooking mode show the same label.
+- A recipe that is Yellow or Red by the lists stays so and keeps its label; the gap lines are
+  still named under "Why?". A gap never makes a recipe Red.
+- "Vertrage ich" on an unknown line lifts it for that person (own experience comes first).
+
+## Two kinds of gap (decided at ingest, `KnowledgeBase.GapOf`)
+- **Unknown:** no list knows the line at all (no histamine entry, no trait entry that states
+  something, not in `neutral.json`), or the parser found no canonical name. Counts for anyone
+  with any setting (histamine, lactose or an avoided trait).
+- **Histamine:** a trait entry knows the line (allergens and lactose checked), the histamine
+  list does not, also not through a synonym or a common name. Counts only with histamine on.
+
+Lactose and traits have no gap of their own: dairy is matched by trait patterns with a
+lactose fallback, and trait patterns catch every word that carries a trait.
+
+## Rules
+- Stored as a field `gap` on the flag (flags version 7, no schema change); a pure gap flag
+  has an empty load, so an older app image rates it as before (ADR 0070).
+- The runtime only compares: `KnowledgeGapRule.Counts` per person, `EvaluateRecipe` for the
+  verdict (ADR 0074). Every role counts, a garnish too. In a group one person is enough.
+- Recipes only. Scanned products keep their own "not sure" answer (ADR 0032, same `GapOf`);
+  menu dishes keep their own "likely" uncertainty (ADR 0033).
+- Coverage: after every re-rate (each app start) and batch import the ingest writes
+  `knowledge_coverage` into `ingest_meta` (`coverage.py`): lines per gap kind, recipes with a
+  gap, Green recipes with a gap, the 50 most frequent gap names (canonical names only).
+  `/ops/status` shows it as `knowledgeCoverage`; the idea agent turns the top names into
+  knowledge-base rows with a source. That list, not a gate, keeps "Unsicher" rare.
+
+## Rejected
+- Unknown counts as Red: hides recipes for a missing list entry.
+- An LLM guesses the load of an unknown line: health data without a source.
+- The nutrition table counts as "known": it has values, not a rating.
+- A separate `unknown_json` column per recipe, or computing gaps at runtime (ADR 0070).
+- „Mit Anpassung“ with a step „Selbst prüfen“ and a coverage gate (the plan's stage 2):
+  Marvin, 2026-12-09, there is no adjustment to make (ADR 0074).

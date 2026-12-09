@@ -164,6 +164,10 @@ else
                     {
                         <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
                     }
+                    else if (recipe.Unchecked is { Count: > 0 } unknown)
+                    {
+                        <span class="row__flags">@T.Unchecked(unknown)</span>
+                    }
                     @* "Tolerated it?" per person: experience next to the traffic light, never part of it. *@
                     @if (RecipeTriedList.Marks(_extras.GetValueOrDefault(recipe.Id), _audience.People) is { Count: > 0 } marks)
                     {

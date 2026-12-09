@@ -71,6 +71,7 @@ public sealed partial class SqliteRecipeQuery
             Flags = own.Flags,
             Ingredients = lines,
             DefaultRelevant = RecipeEvaluation.Evaluate(own.Flags, [IntoleranceSettings.Default]).Flags,
+            DefaultUncertain = own.Verdict == Verdict.Yellow && RecipeEvaluation.Evaluate(own.Flags, [IntoleranceSettings.Default]).Uncertain,
             Legacy = own.HasLegacyFlags,
             TotalTime = own.TotalTimeMinutes ?? prepAndCook ?? row.TotalTime,
             SearchNames = search,

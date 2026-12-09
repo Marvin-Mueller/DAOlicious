@@ -4,7 +4,7 @@ namespace DAOlicious.Data.Tests;
 
 /// <summary>
 /// Stored knowledge gaps (flags_version 7, ADR 0070): read leniently, named for the people they
-/// matter to, and never a verdict reason in stage 1 (docs/plans/unknown-lines.md).
+/// matter to, and a Green with a gap that counts is Yellow "uncertain" (ADR 0071).
 /// </summary>
 public sealed class GapFlagsReadTests
 {
@@ -35,7 +35,7 @@ public sealed class GapFlagsReadTests
     }
 
     [Fact]
-    public void EvaluatedFor_NamesTheGapsThatCount_AndKeepsTheVerdict()
+    public void EvaluatedFor_NamesTheGapsThatCount_AndKeepsAListVerdict()
     {
         var detail = new RecipeDetail("r1", "Suppe", "https://example.com", Verdict.Red, true, [],
             [Tomato, Gap("unknown"), Gap("histamine", "zatar")], []);
@@ -44,11 +44,40 @@ public sealed class GapFlagsReadTests
         var forGluten = detail.EvaluatedFor([GlutenOnly]);
 
         Assert.Equal(Verdict.Red, forHistamine.Verdict);
+        Assert.False(forHistamine.Uncertain);
         Assert.Equal(["sumach", "zatar"], forHistamine.GapFlags!.Select(f => f.CanonicalName));
         Assert.Equal(["tomate"], forHistamine.Flags.Select(f => f.CanonicalName));
-        Assert.Equal(Verdict.Green, forGluten.Verdict);
+        Assert.Equal(Verdict.Yellow, forGluten.Verdict);
+        Assert.True(forGluten.Uncertain);
         Assert.Equal(["sumach"], forGluten.GapFlags!.Select(f => f.CanonicalName));
         Assert.Empty(forGluten.Flags);
+    }
+
+    [Fact]
+    public void EvaluatedFor_AGapThatCountsForNobody_StaysGreen()
+    {
+        // A histamine gap does not count for someone who only avoids gluten.
+        var detail = new RecipeDetail("r1", "Suppe", "https://example.com", Verdict.Green, false, [], [Gap("histamine", "zatar")], []);
+
+        var rated = detail.EvaluatedFor([GlutenOnly]);
+
+        Assert.Equal(Verdict.Green, rated.Verdict);
+        Assert.False(rated.Uncertain);
+        Assert.Empty(rated.GapFlags!);
+    }
+
+    [Fact]
+    public void Evaluate_AGapAndARealSwap_IsAdjustedNotUncertain()
+    {
+        var cream = new FlaggedIngredientDto("Sahne", "Supporting", "WellTolerated", [], false, "High",
+            new SubstitutionDto("Laktosefreie Sahne", "Any", "Good", ""), CanonicalName: "sahne");
+        IntoleranceSettings[] lactose = [new(false, true, false)];
+
+        var (verdict, _, relevant, uncertain) = RecipeEvaluation.Evaluate([cream, Gap("unknown")], lactose);
+
+        Assert.Equal(Verdict.Yellow, verdict);
+        Assert.False(uncertain);
+        Assert.Equal(["sahne"], relevant.Select(f => f.CanonicalName));
     }
 
     [Fact]
