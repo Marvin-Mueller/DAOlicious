@@ -1,0 +1,1153 @@
+# Substitute gaps: knowledge-base entries that carry a trait or high lactose, but no
+# substitute fixes it (core source C3). Checked by SubstituteGapTests: a new entry without
+# a swap fails CI until it gets one or is listed here; a gap that a new swap closes must be
+# removed from this list, so it always shows the real gaps.
+#
+# Format: "## deliberate: <reason>" (no sensible swap exists) or "## open: <reason>" (a swap
+# is still missing), then one line "<Trait> <key>" per gap. <Trait> is a FoodTraits name or
+# "Lactose" (high load from lactose.json or the trait fallback); <key> is the traits.json key
+# or the lactose.json name. Histamine is not checked here: the full SIGHI list is private.
+
+## deliberate: The fish, shellfish or mollusc is the dish itself; a recipe without it is another recipe.
+Crustaceans crevette
+Crustaceans gamba
+Crustaceans garnele
+Crustaceans hummer
+Crustaceans kaisergranat
+Crustaceans krabbe
+Crustaceans krabben
+Crustaceans krebs
+Crustaceans languste
+Crustaceans langustine
+Crustaceans prawn
+Crustaceans scampi
+Crustaceans shrimp
+Fish aal
+Fish anchovi
+Fish barsch
+Fish brasse
+Fish dorade
+Fish dorsch
+Fish egli
+Fish felchen
+Fish fisch
+Fish fisch filetstreifen
+Fish fischfiletstreifen
+Fish forelle
+Fish hecht
+Fish heilbutt
+Fish hering
+Fish kabeljau
+Fish karpfen
+Fish kaviar
+Fish lachs
+Fish lachs filetstreifen
+Fish lachsfiletstreifen
+Fish lachsforelle
+Fish lachssteak
+Fish loup de mer
+Fish makrele
+Fish matjes
+Fish pangasius
+Fish raeucheraal
+Fish rogen
+Fish rollmops
+Fish saibling
+Fish sardelle
+Fish sardine
+Fish scholle
+Fish schwertfisch
+Fish seehecht
+Fish seelachs
+Fish seezunge
+Fish skrei
+Fish sprotte
+Fish steinbutt
+Fish thunfisch
+Fish thunfischsteak
+Fish tilapia
+Fish waller
+Fish wels
+Fish wolfsbarsch
+Fish zander
+Molluscs auster
+Molluscs calamar
+Molluscs kalmar
+Molluscs krake
+Molluscs muschel
+Molluscs oktopus
+Molluscs pulpo
+Molluscs schnecke
+Molluscs sepia
+Molluscs tintenfisch
+Molluscs vongole
+Molluscs weinbergschnecke
+
+## deliberate: The egg is the dish itself (fried, scrambled, quail or duck egg); a swap would be another dish.
+Egg entenei
+Egg ruehrei
+Egg spiegelei
+Egg wachtelei
+
+## deliberate: The cut, offal or bone is the dish itself; a plant swap would be another recipe.
+Meat braten
+Meat carpaccio
+Meat innereien
+Meat knochen
+Meat kotelett
+Meat kutteln
+Meat leber
+Meat markknochen
+Meat nierchen
+Meat niere
+Meat ochsenschwanz
+Meat roulade
+Meat steak
+Meat tatar
+
+## open: No substitute fixes Alcohol for these entries yet.
+Alcohol alkohol
+Alcohol amaretto
+Alcohol apfelbrand
+Alcohol apfelschnaps
+Alcohol aprikosenbrand
+Alcohol aprikosenschnaps
+Alcohol bier
+Alcohol birnenbrand
+Alcohol birnengeist
+Alcohol birnenschnaps
+Alcohol brandy
+Alcohol calvados
+Alcohol champagner
+Alcohol cidre
+Alcohol cognac
+Alcohol eierlikoer
+Alcohol gin
+Alcohol grappa
+Alcohol kirsch
+Alcohol kirschbrand
+Alcohol kirschgeist
+Alcohol kirschschnaps
+Alcohol kirschwasser
+Alcohol likoer
+Alcohol madeira
+Alcohol marillenbrand
+Alcohol marillenschnaps
+Alcohol marsala
+Alcohol martini
+Alcohol met
+Alcohol mirin
+Alcohol obstbrand
+Alcohol obstler
+Alcohol ouzo
+Alcohol pastis
+Alcohol pflaumenbrand
+Alcohol pflaumenschnaps
+Alcohol portwein
+Alcohol prosecco
+Alcohol reiswein
+Alcohol rum
+Alcohol sake
+Alcohol schnaps
+Alcohol sekt
+Alcohol shaoxing
+Alcohol sherry
+Alcohol tequila
+Alcohol vodka
+Alcohol wein
+Alcohol weinbrand
+Alcohol wermut
+Alcohol whiskey
+Alcohol whisky
+Alcohol wodka
+Alcohol zwetschenwasser
+Alcohol zwetschgenbrand
+Alcohol zwetschgenschnaps
+Alcohol zwetschgenwasser
+
+## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
+Almond mandel
+Almond mandelbutter
+Almond mandelmehl
+Almond mandelmilch
+Almond mandeloel
+Almond marzipan
+
+## open: No substitute fixes AnimalRennet for these entries yet.
+AnimalRennet grana
+AnimalRennet gruyere
+AnimalRennet parmigiano
+AnimalRennet pecorino
+AnimalRennet sbrinz
+
+## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
+BrazilNut para
+BrazilNut paranuesse
+BrazilNut paranuss
+
+## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
+Cashew cashew
+Cashew cashewbutter
+Cashew cashewmilch
+Cashew cashewnuesse
+Cashew cashewnuss
+
+## open: No substitute fixes Celery for these entries yet.
+Celery bleichsellerie
+Celery sellerie
+Celery selleriestange
+Celery stangen sellerie
+Celery stangensellerie
+Celery staudensellerie
+Celery suppengemuese
+Celery suppengruen
+
+## open: No substitute fixes Crustaceans for these entries yet.
+Crustaceans frutti
+Crustaceans meeresfruechte
+
+## open: No substitute fixes Egg for these entries yet (backlog egg-swaps).
+Egg aioli
+Egg amarettini
+Egg baiser
+Egg bearnaise
+Egg biskuit
+Egg crepe
+Egg ei
+Egg eidotter
+Egg eier
+Egg eierlikoer
+Egg eierteigwaren
+Egg eigelb
+Egg eiklar
+Egg eischnee
+Egg eiweiss
+Egg grana
+Egg hollandaise
+Egg huehnerei
+Egg knoepfle
+Egg loeffelbiskuit
+Egg maultasche
+Egg mayo
+Egg mayonnaise
+Egg meringue
+Egg pfannkuchen
+Egg remoulade
+Egg sauce hollandaise
+Egg schenkeli
+Egg semmelknoedel
+Egg spaetzle
+Egg tortellini
+Egg tortelloni
+Egg vollei
+
+## open: No substitute fixes Fish for these entries yet.
+Fish bonito
+Fish dashi
+Fish fischfond
+Fish fischstaebchen
+Fish surimi
+Fish worcester
+
+## open: No substitute fixes Fructans for these entries yet.
+Fructans aioli
+Fructans artischocke
+Fructans baguette
+Fructans biskuit
+Fructans brezel
+Fructans broesel
+Fructans butterkeks
+Fructans cannelloni
+Fructans ciabatta
+Fructans conchiglie
+Fructans cracker
+Fructans crepe
+Fructans croutons
+Fructans dinkel
+Fructans eierteigwaren
+Fructans einkorn
+Fructans emmer
+Fructans farfalle
+Fructans fettuccine
+Fructans fladenbrot
+Fructans flammkuchen
+Fructans fusilli
+Fructans gerste
+Fructans gersten
+Fructans graupen
+Fructans gruenkern
+Fructans inulin
+Fructans kamut
+Fructans keks
+Fructans khorasan
+Fructans knoepfle
+Fructans lasagne
+Fructans laugen
+Fructans lebkuchen
+Fructans linguine
+Fructans loeffelbiskuit
+Fructans maccheroni
+Fructans makkaroni
+Fructans maultasche
+Fructans mehlschwitze
+Fructans mie
+Fructans naan
+Fructans orecchiette
+Fructans orzo
+Fructans panko
+Fructans pappardelle
+Fructans pfannkuchen
+Fructans pita
+Fructans pumpernickel
+Fructans ramen
+Fructans ravioli
+Fructans rigatoni
+Fructans roggen
+Fructans roux
+Fructans schenkeli
+Fructans semmel
+Fructans semmelknoedel
+Fructans spaetzle
+Fructans spaghettini
+Fructans spekulatius
+Fructans tagliatelle
+Fructans teig
+Fructans toast
+Fructans topinambur
+Fructans tortellini
+Fructans tortelloni
+Fructans tortilla
+Fructans triticale
+Fructans udon
+Fructans waffel
+Fructans weizen
+Fructans wrap
+Fructans wraps
+Fructans zichorie
+Fructans zwieback
+
+## open: No substitute fixes Fructose for these entries yet.
+Fructose aepfel
+Fructose apfel
+Fructose birne
+Fructose dattel
+Fructose feige
+Fructose feigen getrocknet
+Fructose fruktoseglukose
+Fructose getrocknete feige
+Fructose getrocknete feigen
+Fructose korinthe
+Fructose mango
+Fructose rosine
+Fructose spargel
+Fructose studentenfutter
+Fructose suessmost
+Fructose sultanine
+Fructose trockenfeige
+Fructose trockenfruecht
+Fructose trockenobst
+Fructose wassermelone
+
+## open: No substitute fixes Gluten for these entries yet.
+Gluten baguette
+Gluten bechamel
+Gluten biskuit
+Gluten brezel
+Gluten broesel
+Gluten butterkeks
+Gluten cannelloni
+Gluten ciabatta
+Gluten conchiglie
+Gluten cracker
+Gluten crepe
+Gluten croutons
+Gluten dinkel
+Gluten dinkelmilch
+Gluten dinkelsauerteig
+Gluten eierteigwaren
+Gluten einkorn
+Gluten emmer
+Gluten farfalle
+Gluten fettuccine
+Gluten fischstaebchen
+Gluten fladenbrot
+Gluten flammkuchen
+Gluten frikadelle
+Gluten fusilli
+Gluten gerste
+Gluten gersten
+Gluten gnocchi
+Gluten granola
+Gluten graupen
+Gluten gruenkern
+Gluten hafermilch
+Gluten hafersahne
+Gluten kamut
+Gluten keks
+Gluten khorasan
+Gluten knoepfle
+Gluten krokette
+Gluten lasagne
+Gluten laugen
+Gluten lebkuchen
+Gluten linguine
+Gluten loeffelbiskuit
+Gluten maccheroni
+Gluten maggi
+Gluten makkaroni
+Gluten malz
+Gluten maultasche
+Gluten mehlschwitze
+Gluten mie
+Gluten muesli
+Gluten naan
+Gluten oblate
+Gluten orecchiette
+Gluten orzo
+Gluten panko
+Gluten pappardelle
+Gluten pfannkuchen
+Gluten pita
+Gluten pumpernickel
+Gluten ramen
+Gluten ravioli
+Gluten rigatoni
+Gluten roggen
+Gluten roux
+Gluten schenkeli
+Gluten schupfnudel
+Gluten seitan
+Gluten semmel
+Gluten semmelknoedel
+Gluten shoyu
+Gluten spaetzle
+Gluten spaghettini
+Gluten spekulatius
+Gluten suppenwuerze
+Gluten tagliatelle
+Gluten teig
+Gluten teriyaki
+Gluten toast
+Gluten tortellini
+Gluten tortelloni
+Gluten tortilla
+Gluten triticale
+Gluten udon
+Gluten waffel
+Gluten weizen
+Gluten weizenstaerke
+Gluten wrap
+Gluten wraps
+Gluten zwieback
+
+## open: No substitute fixes Gos for these entries yet.
+Gos bohne
+Gos borlotti
+Gos butterbohne
+Gos cannellini
+Gos cashew
+Gos cashewbutter
+Gos cashewnuesse
+Gos cashewnuss
+Gos dal
+Gos dhal
+Gos erbse
+Gos erbsenmehl
+Gos falafel
+Gos hummus
+Gos kichererbse
+Gos kichererbsenmehl
+Gos linse
+Gos linsenhack
+Gos linsenmehl
+Gos pistazie
+Gos sojabohne
+Gos sojamehl
+
+## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
+Hazelnut gianduja
+Hazelnut haselnuesse
+Hazelnut haselnuss
+Hazelnut haselnussmehl
+Hazelnut haselnussoel
+Hazelnut nutella
+
+## open: No substitute fixes Honey for these entries yet.
+Honey met
+
+## open: No substitute fixes Lactose for these entries yet (backlog plant-dairy-swaps).
+Lactose bechamel
+Lactose burrata
+Lactose creme double
+Lactose crepe
+Lactose huettenkaese
+Lactose jogurt
+Lactose milchschokolade
+Lactose paneer
+Lactose pfannkuchen
+Lactose raita
+Lactose schafsjoghurt
+Lactose schafsmilch
+Lactose schichtkaese
+Lactose semmelknoedel
+Lactose skyr
+Lactose tzatziki
+Lactose weisse kuvertuere
+Lactose weisse schokolade
+
+## open: No substitute fixes Legumes for these entries yet.
+Legumes bockshornklee
+Legumes bohne
+Legumes bohnensprosse
+Legumes borlotti
+Legumes brechbohne
+Legumes buschbohne
+Legumes butterbohne
+Legumes cannellini
+Legumes dal
+Legumes dhal
+Legumes erbse
+Legumes erbsenhack
+Legumes erbsenmehl
+Legumes erbsenmilch
+Legumes falafel
+Legumes gruene bohne
+Legumes gruene bohnen
+Legumes hummus
+Legumes kefe
+Legumes keniabohne
+Legumes kichererbse
+Legumes kichererbsenmehl
+Legumes linse
+Legumes linsenhack
+Legumes linsenmehl
+Legumes methi
+Legumes prinzessbohne
+Legumes speckbohne
+Legumes stangenbohne
+Legumes wachsbohne
+Legumes zuckerschote
+
+## open: No substitute fixes Lupin for these entries yet.
+Lupin lupine
+Lupin lupinen
+Lupin lupinenmehl
+
+## open: No substitute fixes Macadamia for these entries yet (backlog nut-sesame-soy-swaps).
+Macadamia macadamia
+Macadamia macadamianuesse
+Macadamia macadamianuss
+Macadamia macadamiaoel
+
+## open: No substitute fixes Mannitol for these entries yet.
+Mannitol bleichsellerie
+Mannitol blumenkohl
+Mannitol champignon
+Mannitol kaiserschote
+Mannitol kefe
+Mannitol mannit
+Mannitol pilz
+Mannitol selleriestange
+Mannitol shiitake
+Mannitol stangen sellerie
+Mannitol stangensellerie
+Mannitol staudensellerie
+Mannitol zuckererbse
+Mannitol zuckerschote
+
+## open: No substitute fixes Meat for these entries yet.
+Meat aspik
+Meat aufschnitt
+Meat bacon
+Meat beef
+Meat bierschinken
+Meat bratenfond
+Meat bratensaft
+Meat bratensauce
+Meat bratensosse
+Meat bresaola
+Meat buendnerfleisch
+Meat bulette
+Meat cabanossi
+Meat cervelat
+Meat cevapcici
+Meat chorizo
+Meat doener
+Meat ente
+Meat fasan
+Meat fleischkaese
+Meat frikadelle
+Meat gaense
+Meat gans
+Meat gefluegelschinken
+Meat goetterspeise
+Meat griebenschmalz
+Meat guanciale
+Meat hackbaell
+Meat hackepeter
+Meat hammel
+Meat hase
+Meat hasen
+Meat hirsch
+Meat hirschschinken
+Meat kalb
+Meat kalbs
+Meat kaninchen
+Meat kasseler
+Meat kassler
+Meat lachsschinken
+Meat lamm
+Meat lammfleisch
+Meat landjaeger
+Meat lardo
+Meat leberkaese
+Meat mett
+Meat milchlamm
+Meat mortadella
+Meat nduja
+Meat ochse
+Meat pancetta
+Meat pastrami
+Meat pferd
+Meat prosciutto
+Meat putenschinken
+Meat putenspeck
+Meat reh
+Meat rind
+Meat rinder
+Meat rinderschinken
+Meat salami
+Meat salsiccia
+Meat schaf
+Meat schinken
+Meat schmalz
+Meat schwein
+Meat talg
+Meat taube
+Meat tierische fette
+Meat wachtel
+Meat wildfleisch
+Meat wildfond
+Meat wildgulasch
+Meat wildschwein
+Meat zicklein
+Meat ziegenfleisch
+
+## open: No substitute fixes Milk for these entries yet (backlog plant-dairy-swaps).
+Milk appenzeller
+Milk bearnaise
+Milk bechamel
+Milk brie
+Milk burrata
+Milk butterkeks
+Milk butterschmalz
+Milk camembert
+Milk cheddar
+Milk creme double
+Milk crepe
+Milk edamer
+Milk emmentaler
+Milk feta
+Milk fondue
+Milk fontina
+Milk frischkaese
+Milk ghee
+Milk gorgonzola
+Milk gouda
+Milk grana
+Milk gruyere
+Milk halloumi
+Milk hollandaise
+Milk huettenkaese
+Milk joghurt
+Milk jogurt
+Milk kaese
+Milk kefir
+Milk kondensmilch
+Milk manchego
+Milk mascarpone
+Milk milchschokolade
+Milk molke
+Milk mozzarella
+Milk nussbutter
+Milk nutella
+Milk paneer
+Milk parmigiano
+Milk pecorino
+Milk pfannkuchen
+Milk provolone
+Milk quark
+Milk raclette
+Milk raita
+Milk ricotta
+Milk roquefort
+Milk sauce hollandaise
+Milk sbrinz
+Milk schafkaese
+Milk schafsjoghurt
+Milk schafskaese
+Milk schafsmilch
+Milk schichtkaese
+Milk schmand
+Milk semmelknoedel
+Milk skyr
+Milk taleggio
+Milk tilsiter
+Milk tzatziki
+Milk weisse kuvertuere
+Milk weisse schokolade
+
+## open: No substitute fixes Molluscs for these entries yet.
+Molluscs austernsauce
+Molluscs frutti
+Molluscs meeresfruechte
+
+## open: No substitute fixes Mustard for these entries yet.
+Mustard dijon
+Mustard senf
+
+## open: No substitute fixes Nickel for these entries yet.
+Nickel baumnuesse
+Nickel baumnuss
+Nickel bohne
+Nickel borlotti
+Nickel brechbohne
+Nickel buchweizen
+Nickel buchweizenmehl
+Nickel buschbohne
+Nickel butterbohne
+Nickel cannellini
+Nickel cashew
+Nickel cashewbutter
+Nickel cashewmilch
+Nickel cashewnuesse
+Nickel cashewnuss
+Nickel dal
+Nickel dhal
+Nickel dose
+Nickel dosen
+Nickel dukkah
+Nickel edamame
+Nickel erbse
+Nickel erbsenhack
+Nickel erbsenmehl
+Nickel erbsenmilch
+Nickel erdnuesse
+Nickel erdnuss
+Nickel erdnussbutter
+Nickel falafel
+Nickel gianduja
+Nickel granola
+Nickel gruene bohne
+Nickel gruene bohnen
+Nickel hafer
+Nickel hafermilch
+Nickel hafersahne
+Nickel haselnuesse
+Nickel haselnuss
+Nickel haselnussmehl
+Nickel hoisin
+Nickel hummus
+Nickel kakao
+Nickel kakaobohne
+Nickel kecap
+Nickel kichererbsenmehl
+Nickel konserve
+Nickel krokant
+Nickel kuvertuere
+Nickel linse
+Nickel linsenhack
+Nickel linsenmehl
+Nickel lupine
+Nickel lupinen
+Nickel lupinenmehl
+Nickel macadamia
+Nickel macadamianuesse
+Nickel macadamianuss
+Nickel mandel
+Nickel mandelbutter
+Nickel mandelmehl
+Nickel mandelmilch
+Nickel marzipan
+Nickel milchschokolade
+Nickel miso
+Nickel muesli
+Nickel nougat
+Nickel nuesse
+Nickel nuss
+Nickel nussmischung
+Nickel nutella
+Nickel para
+Nickel paranuesse
+Nickel paranuss
+Nickel pecan
+Nickel pecannuesse
+Nickel pecannuss
+Nickel pekan
+Nickel pekannuesse
+Nickel pekannuss
+Nickel pistazie
+Nickel schoko
+Nickel schokobohne
+Nickel schokolade
+Nickel schokoladenbohne
+Nickel shoyu
+Nickel soba
+Nickel soja
+Nickel soja geschnetzeltes
+Nickel sojabohne
+Nickel sojafleisch
+Nickel sojageschnetzeltes
+Nickel sojagranulat
+Nickel sojahack
+Nickel sojajoghurt
+Nickel sojamehl
+Nickel sojamilch
+Nickel sojasahne
+Nickel sojasauce
+Nickel sojaschnetzel
+Nickel sojasosse
+Nickel sojawuerstchen
+Nickel sojawurst
+Nickel speckbohne
+Nickel stangenbohne
+Nickel studentenfutter
+Nickel tamari
+Nickel tempeh
+Nickel teriyaki
+Nickel tofu
+Nickel tofu filetstreifen
+Nickel tofu geschnetzeltes
+Nickel tofufiletstreifen
+Nickel tofugeschnetzeltes
+Nickel tofuhack
+Nickel tofuschnitzel
+Nickel tofusteak
+Nickel tofuwuerstchen
+Nickel tofuwurst
+Nickel vollkorn
+Nickel wachsbohne
+Nickel walnuesse
+Nickel walnuss
+
+## open: No substitute fixes Nightshades for these entries yet.
+Nightshades ajvar
+Nightshades andenbeere
+Nightshades bocksdorn
+Nightshades cayenne
+Nightshades chili
+Nightshades chiliflocken
+Nightshades chilipulver
+Nightshades chilli
+Nightshades chipotle
+Nightshades chorizo
+Nightshades datteltomate
+Nightshades edelsuess
+Nightshades eierfrucht
+Nightshades erdaepfel
+Nightshades espelette
+Nightshades fleischtomate
+Nightshades gochugaru
+Nightshades gochujang
+Nightshades goji
+Nightshades habanero
+Nightshades harissa
+Nightshades jalapeno
+Nightshades kapstachelbeere
+Nightshades kartoffelmehl
+Nightshades ketchup
+Nightshades kirschpaprika
+Nightshades kirschtomate
+Nightshades ochsenherz
+Nightshades paprika
+Nightshades paprikapulver
+Nightshades peperonata
+Nightshades peperoncin
+Nightshades peperoni
+Nightshades pfefferoni
+Nightshades pfefferschote
+Nightshades pflaumentomate
+Nightshades physalis
+Nightshades pimenton
+Nightshades pimiento
+Nightshades piri piri
+Nightshades piripiri
+Nightshades pommes
+Nightshades pomodor
+Nightshades pul biber
+Nightshades pulbiber
+Nightshades roesti
+Nightshades rosenscharf
+Nightshades sambal
+Nightshades sriracha
+Nightshades tabasco
+Nightshades tamarillo
+Nightshades tomatenmark
+Nightshades tomatillo
+
+## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
+Peanut erdnuesse
+Peanut erdnuss
+Peanut erdnussbutter
+Peanut erdnussoel
+
+## open: No substitute fixes Pecan for these entries yet (backlog nut-sesame-soy-swaps).
+Pecan pecan
+Pecan pecannuesse
+Pecan pecannuss
+Pecan pekan
+Pecan pekannuesse
+Pecan pekannuss
+
+## open: No substitute fixes PineNuts for these entries yet.
+PineNuts pignolen
+PineNuts pignoli
+PineNuts pignolien
+PineNuts pinien nuesse
+PineNuts pinien nuss
+PineNuts piniennuesse
+PineNuts piniennuss
+PineNuts pinoli
+PineNuts zedernnuesse
+PineNuts zedernnuss
+PineNuts zedernuesse
+PineNuts zedernuss
+PineNuts zirbelnuesse
+PineNuts zirbelnuss
+PineNuts zirbennuesse
+PineNuts zirbennuss
+
+## open: No substitute fixes Pistachio for these entries yet (backlog nut-sesame-soy-swaps).
+Pistachio pistazie
+Pistachio pistazienoel
+
+## open: No substitute fixes Pork for these entries yet.
+Pork bacon
+Pork cabanossi
+Pork chorizo
+Pork griebenschmalz
+Pork guanciale
+Pork hackepeter
+Pork kasseler
+Pork kassler
+Pork lachsschinken
+Pork lardo
+Pork mett
+Pork mortadella
+Pork nduja
+Pork pancetta
+Pork prosciutto
+Pork salsiccia
+Pork schinken
+Pork schwein
+Pork wildschwein
+
+## open: No substitute fixes Salicylates for these entries yet.
+Salicylates anis
+Salicylates apfelminze
+Salicylates aprikosen getrocknet
+Salicylates backpflaume
+Salicylates blaubeer
+Salicylates bockshornklee
+Salicylates brombeere
+Salicylates cayenne
+Salicylates chiliflocken
+Salicylates chilipulver
+Salicylates cranberr
+Salicylates cumin
+Salicylates curcuma
+Salicylates currypulver
+Salicylates dattel
+Salicylates doerrpflaume
+Salicylates edelsuess
+Salicylates erdbeer
+Salicylates feigen getrocknet
+Salicylates garam masala
+Salicylates getrocknete aprikose
+Salicylates getrocknete feige
+Salicylates getrocknete feigen
+Salicylates getrocknete pflaume
+Salicylates getrocknete pflaumen
+Salicylates gruener tee
+Salicylates gruentee
+Salicylates heidelbeer
+Salicylates himbeer
+Salicylates johannisbeer
+Salicylates korinthe
+Salicylates kreuzkuemmel
+Salicylates kurkuma
+Salicylates madeira
+Salicylates marsala
+Salicylates matcha
+Salicylates met
+Salicylates minz
+Salicylates oregano
+Salicylates paprikapulver
+Salicylates pflaumen getrocknet
+Salicylates piment
+Salicylates portwein
+Salicylates preiselbeer
+Salicylates prosecco
+Salicylates provence
+Salicylates rosenscharf
+Salicylates rosine
+Salicylates schwarzer tee
+Salicylates schwarztee
+Salicylates sekt
+Salicylates sherry
+Salicylates softaprikose
+Salicylates sternanis
+Salicylates sultanine
+Salicylates tomatenmark
+Salicylates traubensaft
+Salicylates trockenaprikose
+Salicylates trockenfeige
+Salicylates trockenfruecht
+Salicylates trockenobst
+Salicylates trockenpflaume
+Salicylates wein
+Salicylates weinbeere
+Salicylates weintraube
+Salicylates weisswein
+Salicylates wermut
+Salicylates worcester
+Salicylates zimt
+
+## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
+Sesame dukkah
+Sesame gomasio
+Sesame halva
+Sesame halwa
+Sesame sesam
+Sesame tahin
+
+## open: No substitute fixes Sorbitol for these entries yet.
+Sorbitol aepfel
+Sorbitol apfel
+Sorbitol aprikose
+Sorbitol aprikosen getrocknet
+Sorbitol avocado
+Sorbitol backpflaume
+Sorbitol birne
+Sorbitol brombeere
+Sorbitol doerrpflaume
+Sorbitol getrocknete aprikose
+Sorbitol getrocknete pflaume
+Sorbitol getrocknete pflaumen
+Sorbitol marille
+Sorbitol nektarine
+Sorbitol pfirsich
+Sorbitol pflaume
+Sorbitol pflaumen getrocknet
+Sorbitol softaprikose
+Sorbitol sorbit
+Sorbitol suessmost
+Sorbitol trockenaprikose
+Sorbitol trockenfruecht
+Sorbitol trockenobst
+Sorbitol trockenpflaume
+Sorbitol zwetsch
+
+## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
+Soy edamame
+Soy hoisin
+Soy kecap
+Soy miso
+Soy nutella
+Soy shoyu
+Soy soja
+Soy soja geschnetzeltes
+Soy sojabohne
+Soy sojabohnenoel
+Soy sojafleisch
+Soy sojageschnetzeltes
+Soy sojagranulat
+Soy sojahack
+Soy sojajoghurt
+Soy sojalecithin
+Soy sojamehl
+Soy sojamilch
+Soy sojaoel
+Soy sojasahne
+Soy sojasauce
+Soy sojaschnetzel
+Soy sojasosse
+Soy sojawuerstchen
+Soy sojawurst
+Soy tamari
+Soy tempeh
+Soy teriyaki
+Soy tofu
+Soy tofu filetstreifen
+Soy tofu geschnetzeltes
+Soy tofufiletstreifen
+Soy tofugeschnetzeltes
+Soy tofuhack
+Soy tofuschnitzel
+Soy tofusteak
+Soy tofuwuerstchen
+Soy tofuwurst
+
+## open: No substitute fixes Sulphites for these entries yet.
+Sulphites champagner
+Sulphites madeira
+Sulphites marsala
+Sulphites portwein
+Sulphites prosecco
+Sulphites sekt
+Sulphites sherry
+Sulphites wein
+
+## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
+TreeNuts baumnuesse
+TreeNuts baumnuss
+TreeNuts cashew
+TreeNuts cashewbutter
+TreeNuts cashewmilch
+TreeNuts cashewnuesse
+TreeNuts cashewnuss
+TreeNuts dukkah
+TreeNuts gianduja
+TreeNuts haselnuesse
+TreeNuts haselnuss
+TreeNuts haselnussmehl
+TreeNuts haselnussoel
+TreeNuts krokant
+TreeNuts macadamia
+TreeNuts macadamianuesse
+TreeNuts macadamianuss
+TreeNuts macadamiaoel
+TreeNuts mandel
+TreeNuts mandelbutter
+TreeNuts mandelmehl
+TreeNuts mandelmilch
+TreeNuts mandeloel
+TreeNuts marzipan
+TreeNuts nougat
+TreeNuts nuesse
+TreeNuts nuss
+TreeNuts nussmischung
+TreeNuts nussoel
+TreeNuts nutella
+TreeNuts para
+TreeNuts paranuesse
+TreeNuts paranuss
+TreeNuts pecan
+TreeNuts pecannuesse
+TreeNuts pecannuss
+TreeNuts pekan
+TreeNuts pekannuesse
+TreeNuts pekannuss
+TreeNuts pistazie
+TreeNuts pistazienoel
+TreeNuts studentenfutter
+TreeNuts walnuesse
+TreeNuts walnuss
+TreeNuts walnussoel
+
+## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
+Walnut baumnuesse
+Walnut baumnuss
+Walnut walnuesse
+Walnut walnuss
+Walnut walnussoel
