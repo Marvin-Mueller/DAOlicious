@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Chain chips on the markets page (scripts/e2e.sh seeds two Migros and one Coop nearby):
+// Chain chips on the markets page (scripts/e2e.sh seeds two Migros, one Coop and one dm nearby):
 // tapping a chain narrows the list, "All" brings everything back. The choice is a cookie
 // of this browser, so both profiles can tap through it.
 
@@ -10,8 +10,11 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
   await page.goto('/einkauf/maerkte');
   const chips = page.getByRole('group', { name: 'Ketten' });
   const rows = page.locator('section[aria-labelledby="markets-near-heading"] .market__name');
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(4);
   await expect(chips.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
+  // Two kinds of shop nearby (wish 48e): the chips are grouped under the kind's name.
+  await expect(chips.getByRole('group', { name: 'Supermärkte' }).getByRole('button')).toHaveText(['Migros', 'Coop']);
+  await expect(chips.getByRole('group', { name: 'Drogerien' }).getByRole('button')).toHaveText(['dm']);
 
   await afterPost(page, () => chips.getByRole('button', { name: 'Coop' }).click());
   await expect(rows).toHaveText(['Coop Musterstrasse']);
@@ -30,6 +33,6 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
   await expect(chips.getByRole('button', { name: 'Migros' })).toHaveAttribute('aria-pressed', 'true');
 
   await afterPost(page, () => chips.getByRole('button', { name: 'Alle' }).click());
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(4);
   await expect(chips.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
 });

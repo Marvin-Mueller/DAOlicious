@@ -9,3 +9,8 @@
     color: var(--color-text-2);
 }
 .market-chains .hint { margin: 0; }
+
+/* Grouped by kind of shop (wish 48e): a quiet label above each kind's chips. */
+.market-chains__groups { display: grid; gap: var(--space-3); }
+.market-chains__kind { display: grid; gap: var(--space-1); }
+.market-chains__kind-label { margin: 0; font-size: var(--text-xs); color: var(--color-text-2); }

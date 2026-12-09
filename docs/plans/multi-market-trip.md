@@ -178,7 +178,10 @@ files `multi-market/trip-*.png`, `sections-*.png`, `sheet-*.png`.
 - **48b `line-market`:** field, sections, item sheet chips, ordered trip, share and print,
   offline state; tour on "Wo kaufen?" (`tour:` in the fragment). Changelog fragment `new`.
 - **48c** suggestions from own data, **48d** route and totals per market, **48e** kind of
-  shop, **48f** own shops; **42c** shopping together by market. Each reads `MarketId` and the
+  shop (*built 2026-12-08:* the ingest writes `kind` = supermarket, drugstore or organic per
+  market from its chain list, `markets.py` `kind_of`; older files fall back by chain key in
+  `MarketKinds`; the chain chips on `/einkauf/maerkte` are grouped by kind when more than one
+  kind is nearby), **48f** own shops; **42c** shopping together by market. Each reads `MarketId` and the
   trip list; none adds its own market field.
 
 ### Test strategy (for 48b)
