@@ -232,7 +232,7 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Done
 
-- Accuracy audit 1: 100 Fooby and Betty Bossi recipes, false beer and Maggi flags, egli fish, everyday names on the histamine list, Swiss units (PR_NUMBER)
+- Accuracy audit 1: 100 Fooby and Betty Bossi recipes, false beer and Maggi flags, egli fish, everyday names on the histamine list, Swiss units (#471)
 - Upload the recipe DB to Fly via a script (#3)
 - LLM decides borderline cases of the structural role at import (#4, review fixes #7)
 - Browser extension talks to the online app (#5)
