@@ -1,0 +1,33 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* The substitute sheets of the cooking mode (docs/features/substitutes.md): the same SubstituteSheet as on the
+   recipe page, rendered once into the cooking page, so a line on any screen opens it offline and
+   running timers keep running. The lines' openers point at Id(flag). *@
+@foreach (var (flag, sub, id) in Sheets(Flags))
+{
+    <SubstituteSheet Flag="flag" Sub="sub" People="People" Id="@id" />
+}
+
+@code {
+    private const string Prefix = "cook-swap";
+
+    /// <summary>The flags of the evaluated recipe; only those with a substitute get a sheet.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>The people of "Today for", for whom the sheet says whether a candidate fits.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>Sheet id of a flag's substitute, or null when the flag has none to open (no swap, label check only).</summary>
+    public static string? Id(FlaggedIngredientDto? flag) =>
+        flag is not null && FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sub
+            ? SubstituteText.SheetId(Prefix, flag, sub)
+            : null;
+
+    /// <summary>One sheet per id: two flags with the same ingredient and substitute share it.</summary>
+    public static IEnumerable<(FlaggedIngredientDto Flag, SubstitutionDto Sub, string Id)> Sheets(IReadOnlyList<FlaggedIngredientDto> flags) =>
+        flags.Select(f => (Flag: f, Id: Id(f)))
+             .Where(x => x.Id is not null)
+             .DistinctBy(x => x.Id)
+             .Select(x => (x.Flag, x.Flag.SuggestedSubstitution!, x.Id!));
+}
