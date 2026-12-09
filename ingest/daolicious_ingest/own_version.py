@@ -1,4 +1,4 @@
-"""own_version.py -- A household's own version of a recipe (wish 43b, docs/plans/our-version.md).
+"""own_version.py -- A household's own version of a recipe (wish 43b, docs/features/our-version.md).
 
 Editing a recipe from elsewhere (a link, a portal, the extension, a social post) keeps the
 original: the edit is stored as a row of ``recipe_variants`` with ``base = own:<household>``

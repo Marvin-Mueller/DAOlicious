@@ -9,9 +9,10 @@ from typing import Any
 import pytest
 
 from daolicious_ingest import import_draft, own_version
+from daolicious_ingest.llm_variant import Change, WrittenVariant
 from daolicious_ingest.own_version import UnknownRecipeError, diff_lines
 from daolicious_ingest.write_db import add_membership, create_schema, upsert_recipe
-from daolicious_ingest.write_variant import refresh_variants, stale_variants
+from daolicious_ingest.write_variant import refresh_variants, stale_variants, write_variant
 
 NOW = "2026-12-09T10:00:00+00:00"
 LINES = ["500 g Kartoffeln", "200 ml Sahne", "1 Prise Salz"]
@@ -249,3 +250,76 @@ def test_saving_the_original_text_unchanged_keeps_no_own_version(db):
     assert len(_rows(db)) == 1
     _save(db, ingredients=list(LINES))
     assert _rows(db) == []
+
+
+# ─── Written variants on top of our version (stage 4) ────────────────────────
+
+
+class _OwnWriter:
+    """Swaps the named line for its substitute and keeps the rest of the text."""
+
+    def __init__(self) -> None:
+        self.sources: list[Any] = []
+
+    def write(self, source: Any) -> Any:
+        self.sources.append(source)
+        swapped = {s.line: s.substitute for s in source.swaps}
+        lines = tuple(
+            (f"200 ml {swapped[i]}" if i in swapped else line, i)
+            for i, line in enumerate(source.recipe.ingredient_lines)
+        )
+        changes = tuple(Change("ingredient", i, "Passt so.") for i in swapped)
+        return WrittenVariant(lines, source.recipe.instructions, source.times, changes)
+
+
+def _write_on(db: str, picks: dict[int, str], base: str = "own:home") -> tuple[str, _OwnWriter]:
+    writer = _OwnWriter()
+    result = write_variant(db, "gratin", picks, writer=writer, score_fn=_score, base=base)
+    return result, writer
+
+
+def test_a_variant_on_our_version_adapts_our_lines_and_keeps_its_base(db):
+    _save(db, title="Unser Gratin", ingredients=[*LINES, "Muskat"])
+    result, writer = _write_on(db, {3: "Zimt"})
+    assert result == "written"
+    source = writer.sources[0]
+    assert source.recipe.title == "Unser Gratin"
+    assert source.recipe.ingredient_lines[3] == "Muskat"
+    assert source.swaps[0].line == 3
+    rows = {(r["base"], r["concerns"]): r for r in _rows(db)}
+    ours, adapted = rows[("own:home", "")], rows[("own:home", "3=Zimt")]
+    assert adapted["source_hash"] == source.recipe.source_hash()
+    assert adapted["source_hash"] != ours["source_hash"]
+    assert [i["raw"] for i in json.loads(adapted["ingredients_json"])][3] == "200 ml Zimt"
+    assert adapted["nutrition_json"] is None
+
+
+def test_a_variant_on_our_version_needs_our_version_and_a_known_base(db):
+    assert _write_on(db, {1: "Hafersahne"})[0] == "missing"
+    _save(db)
+    assert _write_on(db, {1: "Hafersahne"}, base="own:h2")[0] == "missing"
+    with pytest.raises(ValueError, match="base"):
+        _write_on(db, {1: "Hafersahne"}, base="own:../x")
+    assert [r["base"] for r in _rows(db)] == ["own:home"]
+
+
+def test_a_variant_on_our_version_survives_a_changed_original_and_rerates_on_our_lines(db):
+    _save(db, ingredients=[*LINES, "Muskat"])
+    assert _write_on(db, {3: "Zimt"})[0] == "written"
+    conn = sqlite3.connect(db)
+    upsert_recipe(
+        conn, _recipe(title="Gratin (neu)", ingredients=[{"raw": "1 kg Kartoffeln"}]), NOW
+    )
+    conn.commit()
+    seen: list[dict[str, Any]] = []
+
+    def many(recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        seen.extend(recipes)
+        return [_score(r) for r in recipes]
+
+    assert refresh_variants(conn, "new-stamp", many) == (0, 2)
+    conn.commit()
+    conn.close()
+    assert len(_rows(db)) == 2
+    adapted = next(r for r in seen if [i["raw"] for i in r["ingredients"]][3] == "200 ml Zimt")
+    assert adapted["ingredients"][0]["raw"] == "500 g Kartoffeln"

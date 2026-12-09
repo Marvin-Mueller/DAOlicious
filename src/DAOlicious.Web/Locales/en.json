@@ -1902,7 +1902,7 @@
   "Privacy.Export.Button": "Download everything",
   "Privacy.Restore": "Bring it back",
   "Privacy.Restore.Open": "Restore from a ZIP file",
-  "Privacy.Restore.Text": "Bring back people, groups, shopping list, week plan, markets and notes from a \"Download everything\" ZIP file, for example after a move. This replaces the current data of this household; the old data stays saved on the server. Missing recipes with a link are imported again, your own recipes are saved again from their text, and diary entries you may see are added back.",
+  "Privacy.Restore.Text": "Bring back people, groups, shopping list, week plan, markets and notes from a \"Download everything\" ZIP file, for example after a move. This replaces the current data of this household; the old data stays saved on the server. Missing recipes with a link are imported again, your own recipes are saved again from their text, and diary entries you may see are added back. Your own versions of recipes are saved again afterwards.",
   "Privacy.Restore.File": "ZIP file",
   "Privacy.Restore.Confirm": "Replace the current data",
   "Privacy.Restore.Confirm.Hint": "For everyone in the household, not only for you.",

@@ -13,13 +13,14 @@ the app keeps the derived view of stage 15b.
 CLI::
 
     python -m daolicious_ingest.write_variant --db data/recipes.db \\
-        --recipe yellow-kartoffelgratin --swap 2=Hafersahne
+        --recipe yellow-kartoffelgratin --swap 2=Hafersahne [--base own:<household>]
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
@@ -61,6 +62,9 @@ _KEY_SEPARATORS = ("|", "=")
 #: until the stamp changes (same rule as recipes in rerate.py).
 _FAILED_PREFIX = "variant_failed:"
 
+#: An own version's base as the app passes it: ``own:`` and a household id.
+_OWN_BASE = re.compile(re.escape(variant_store.OWN_PREFIX) + r"[A-Za-z0-9_-]+")
+
 
 def swaps_key(swaps: Sequence[Swap]) -> str:
     """What a variant resolves, as stored in ``recipe_variants.concerns``: ``line=substitute``
@@ -73,8 +77,15 @@ def swaps_key(swaps: Sequence[Swap]) -> str:
     return "|".join(f"{s.line}={s.substitute}" for s in sorted(swaps, key=lambda s: s.line))
 
 
-def read_base(conn: sqlite3.Connection, recipe_id: str) -> dict[str, Any] | None:
-    """The stored recipe a variant is written from, or None when it does not exist."""
+def read_base(
+    conn: sqlite3.Connection, recipe_id: str, base: str = BASE_ORIGINAL
+) -> dict[str, Any] | None:
+    """The stored text a variant is written from, or None when it does not exist.
+
+    *base* ``original`` is the recipe row; ``own:<household>`` is that household's own version
+    (wish 43b) laid over the recipe row: its lines, steps and times, and its title and servings
+    where it has them. None when the household keeps no own version of the recipe.
+    """
     conn.row_factory = sqlite3.Row
     try:
         row = conn.execute(
@@ -83,9 +94,24 @@ def read_base(conn: sqlite3.Connection, recipe_id: str) -> dict[str, Any] | None
             + " FROM recipes WHERE id = ?",
             (recipe_id,),
         ).fetchone()
+        own = (
+            conn.execute(
+                "SELECT title, servings, ingredients_json, instructions_json, "
+                + ", ".join(_TIME_KEYS)
+                + " FROM recipe_variants WHERE recipe_id = ? AND base = ? AND concerns = ?",
+                (recipe_id, base, variant_store.OWN_CONCERNS),
+            ).fetchone()
+            if row is not None and variant_store.is_own_base(base)
+            else None
+        )
     finally:
         conn.row_factory = None
-    return dict(row) if row is not None else None
+    if row is None or (variant_store.is_own_base(base) and own is None):
+        return None
+    if own is None:
+        return dict(row)
+    overrides = {key: own[key] for key in own.keys() if own[key] is not None}  # noqa: SIM118
+    return {**dict(row), **overrides}
 
 
 def base_source(row: dict[str, Any]) -> RecipeSource:
@@ -200,15 +226,16 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
             json.dumps(techniques.tag(list(variant.instructions)), ensure_ascii=False),
             title,
             servings,
-            _own_nutrition(base, enriched),
+            _own_nutrition(base, concerns, enriched),
         ),
     )
 
 
-def _own_nutrition(base: str, enriched: dict[str, Any]) -> str | None:
+def _own_nutrition(base: str, concerns: str, enriched: dict[str, Any]) -> str | None:
     """An own version's nutrition values from the scorer; NULL for adapted variants."""
     nutrition = enriched.get("nutrition")
-    if not variant_store.is_own_base(base) or nutrition is None:
+    own = variant_store.is_own_base(base) and concerns == variant_store.OWN_CONCERNS
+    if not own or nutrition is None:
         return None
     return json.dumps(nutrition, ensure_ascii=False)
 
@@ -293,7 +320,10 @@ def refresh_variants(
         failed_key = _FAILED_PREFIX + f"{row['recipe_id']}|{row['base']}|{row['concerns']}"
         if _failed_under(conn, failed_key, stamp):
             continue
-        base_row = read_base(conn, row["recipe_id"])
+        # An adapted text on top of an own version is rated on that version's lines; the own
+        # version itself on the original's, with its own title and servings.
+        on_own = variant_store.is_own_base(row["base"]) and row["concerns"]
+        base_row = read_base(conn, row["recipe_id"], row["base"] if on_own else BASE_ORIGINAL)
         if base_row is None:
             continue
         base_row = _with_own_overrides(base_row, row)
@@ -375,18 +405,23 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     score_fn: ScoreFn | None = None,
     now_fn: Callable[[], str] | None = None,
     role_classifier: RoleClassifier | None = None,
+    base: str = BASE_ORIGINAL,
 ) -> str:
     """Write, rate and store one variant. Returns ``written``, ``missing``, ``off`` or ``failed``.
 
+    *base* ``own:<household>`` writes on top of that household's own version (wish 43b): the
+    swaps name its lines, and ``missing`` means it keeps none (any more).
     Never raises for LLM problems: without a writer or with an answer that does not fit the
     recipe nothing is stored and the app keeps its derived view.
     """
     if not picks:
         raise ValueError("A variant needs at least one swap.")
+    if base != BASE_ORIGINAL and not _OWN_BASE.fullmatch(base):
+        raise ValueError(f"Unknown variant base {base!r}.")
     conn = connect(db_path)
     try:
         create_schema(conn)
-        row = read_base(conn, recipe_id)
+        row = read_base(conn, recipe_id, base)
         if row is None:
             return "missing"
         writer = writer if writer is not None else default_writer(db_path)
@@ -411,6 +446,7 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
             enriched=enriched,
             source_hash=recipe.source_hash(),
             written_at=written_at,
+            base=base,
         )
         conn.commit()
         return "written"
@@ -440,8 +476,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--swap", action="append", type=_parse_swap, required=True, help="LINE=SUBSTITUTE"
     )
+    parser.add_argument(
+        "--base",
+        default=BASE_ORIGINAL,
+        help="original (default) or own:<household> to adapt that household's own version",
+    )
     args = parser.parse_args(argv)
-    result = write_variant(args.db, args.recipe, dict(args.swap))
+    result = write_variant(args.db, args.recipe, dict(args.swap), base=args.base)
     _log.info("Variant of %s: %s", args.recipe, result)
     print(result)
 

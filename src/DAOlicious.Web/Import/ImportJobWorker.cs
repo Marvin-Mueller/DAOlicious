@@ -77,7 +77,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.RateMenu => await importer.RateMenuAsync(
                     DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
-                ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, ct).ConfigureAwait(false),
+                ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, job.VariantBase, ct).ConfigureAwait(false),
                 ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, job.HouseholdId, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
             };

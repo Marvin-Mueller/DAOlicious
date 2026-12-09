@@ -84,6 +84,45 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
         Assert.False(Directory.Exists(_drafts.Root));
     }
 
+    [Fact]
+    public void OurVersionFromTheExport_IsSavedAgainAfterItsRecipe()
+    {
+        var ours = new RecipeDetail("chefkoch-1", "Unser Gratin", "https://www.chefkoch.de/rezepte/1/gratin.html", Verdict.Green, false,
+            [new("500 g Kartoffeln", "kartoffel", 500, "g", "Defining"), new("200 ml Hafersahne", "hafersahne", 200, "ml", "Supporting")],
+            [], ["Schneiden.", "Backen."], CookTimeMinutes: 45, Servings: 2)
+        { Own = new OwnVersionNote(1, 0) };
+        var restored = RoundTrip(ours);
+        var empty = new FakeRecipeQuery();
+
+        var counts = DataRestoreEndpoints.QueueMissing(restored, empty, _jobs, _drafts);
+        var queuedOurs = DataRestoreEndpoints.QueueOurs(restored, empty, _jobs, _drafts);
+
+        Assert.Equal((1, 0, 0), counts);
+        Assert.Equal(1, queuedOurs);
+        Assert.Equal([ImportJobKind.Recipe, ImportJobKind.SaveDraft], _jobs.Recent(10).OrderBy(j => j.EnqueuedAt).Select(j => j.Kind));
+        var draft = JsonNode.Parse(File.ReadAllText(Assert.Single(Directory.GetFiles(_drafts.Root, "draft.json", SearchOption.AllDirectories))))!;
+        Assert.Equal(DraftStore.OwnVersionKind, (string?)draft["source_kind"]);
+        Assert.Equal("chefkoch-1", (string?)draft["id"]);
+        Assert.Equal("Unser Gratin", (string?)draft["title"]);
+        Assert.Equal(["500 g Kartoffeln", "200 ml Hafersahne"], draft["ingredients"]!.AsArray().Select(n => (string?)n));
+        Assert.Equal(2, (int?)draft["servings"]);
+        Assert.Equal(45, (int?)draft["cook_time_minutes"]);
+    }
+
+    [Fact]
+    public void OurVersionThatIsStillThere_OrWithoutText_IsLeftAlone()
+    {
+        var kept = new RecipeDetail("chefkoch-1", "Unser Gratin", "https://x.example/1", Verdict.Green, false, [], [], []) { Own = new OwnVersionNote(1, 0) };
+        _query.Setup("chefkoch-1", kept);
+        var withOurs = new RestoreRecipe("chefkoch-1", "https://x.example/1", Ours: new OwnVersionExport("Unser Gratin", 2, null, null, null, ["1 Kartoffel"], []));
+        var noText = new RestoreRecipe("chefkoch-2", "https://x.example/2", Ours: new OwnVersionExport(" ", 2, null, null, null, ["1 Kartoffel"], []));
+
+        var queued = DataRestoreEndpoints.QueueOurs(new RestoreResult(null, 1, [withOurs, noText]), _query, _jobs, _drafts);
+
+        Assert.Equal(0, queued);
+        Assert.Empty(_jobs.Recent(10));
+    }
+
     /// <summary>Through the real export and restore, so the field names of both sides must match.</summary>
     private RestoreResult RoundTrip(RecipeDetail recipe)
     {

@@ -179,7 +179,8 @@ public enum RestoreProblem
 
 /// <summary>
 /// One recipe from <c>recipes.json</c> (<see cref="RecipeExport"/>), as far as a restore
-/// needs it: the link for a new import, else the text to store an own recipe again.
+/// needs it: the link for a new import, else the text to store an own recipe again, and the
+/// household's own version of it (<see cref="Ours"/>, wish 43b) to save on top again.
 /// </summary>
 public sealed record RestoreRecipe(
     string Id,
@@ -190,7 +191,8 @@ public sealed record RestoreRecipe(
     int? Servings = null,
     int? PrepTimeMinutes = null,
     int? CookTimeMinutes = null,
-    int? TotalTimeMinutes = null)
+    int? TotalTimeMinutes = null,
+    OwnVersionExport? Ours = null)
 {
     /// <summary>Largest id the ingest accepts for a given recipe id.</summary>
     private const int MaxIdLength = 80;
@@ -202,8 +204,27 @@ public sealed record RestoreRecipe(
     public bool CanBeStoredFromText =>
         !string.IsNullOrWhiteSpace(Title)
         && Ingredients?.Any(i => !string.IsNullOrWhiteSpace(i)) == true
-        && Id is { Length: > 0 and <= MaxIdLength }
+        && HasStorableId;
+
+    /// <summary>True when <see cref="Ours"/> is enough to save our version again: a title and at least one ingredient.</summary>
+    public bool CanRestoreOurs =>
+        Ours is { } ours
+        && !string.IsNullOrWhiteSpace(ours.Title)
+        && ours.Ingredients?.Any(i => !string.IsNullOrWhiteSpace(i)) == true
+        && HasStorableId;
+
+    private bool HasStorableId =>
+        Id is { Length: > 0 and <= MaxIdLength }
         && Id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+    /// <summary>Our version as a ready draft for the same recipe id (saved as our version again, not as the recipe).</summary>
+    public RecipeEdit OursDraft()
+    {
+        var ours = Ours ?? throw new InvalidOperationException("No own version to restore.");
+        return new(
+            Id, ours.Title.Trim(), ours.Ingredients ?? [], ours.Instructions ?? [],
+            ours.PrepTimeMinutes, ours.CookTimeMinutes, null, ours.TotalTimeMinutes, SourceUrl, ours.Servings);
+    }
 
     /// <summary>The recipe as a ready draft that keeps its id (so its favourite mark, note and categories from <c>recipe-extras.json</c> still belong to it).</summary>
     public RecipeEdit ToDraft() => new(

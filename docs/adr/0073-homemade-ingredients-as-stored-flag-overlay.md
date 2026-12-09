@@ -25,7 +25,7 @@ line is our recipe X" is per household, but the flags of a recipe row are shared
    `verdict`, `links_stamp`; key recipe and household) holds the flags of a recipe for a
    household that links at least one of its lines. Only recipes with a linked line get a row.
    The runtime reads the row in place of `recipes.flags_json` for that household, as it reads
-   an own version first (`own:<household>` rows, plans/our-version.md); `VerdictRule` is
+   an own version first (`own:<household>` rows, features/our-version.md); `VerdictRule` is
    unchanged. An own version is rated with the household's links directly and needs no overlay.
 3. **The merge rule is pure domain code, run by the ingest CLI.** For a linked line, the
    line's own flags from the knowledge base (load, "may contain", knowledge gaps) are dropped

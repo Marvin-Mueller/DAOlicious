@@ -78,7 +78,8 @@ public sealed record ImportJob(
     string? Barcode = null,
     string? HouseholdId = null,
     string? VariantOf = null,
-    string? Swaps = null)
+    string? Swaps = null,
+    string? VariantBase = null)
 {
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example
