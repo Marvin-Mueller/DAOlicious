@@ -52,6 +52,7 @@ case goes with `H=` into the golden set, which runs through the real parser
 | VA | Varney J. et al. (2017), "FODMAPs: food composition, defining cutoff values and international application", J Gastroenterol Hepatol 32 Suppl 1:53–61 (PMID 28244665); the per-serving cut-offs as cited in later reviews: excess fructose < 0.15 g, total oligosaccharides < 0.3 g, polyols < 0.4 g (quoted e.g. in Ispiryan et al. 2020, Eur Food Res Technol, doi:10.1007/s00217-020-03633-6) | thresholds per serving: fructose 0.15 g; sorbitol 0.2 g, half the polyol cut-off, because mannitol may come on top; fructans 0.15 g, half the oligosaccharide cut-off, because GOS may come on top (conservative). Only the published group cut-offs, never per-food values from the Monash app |
 | FDC | USDA FoodData Central, SR Legacy (public domain, CC0) | excess fructose (fructose minus glucose) per 100 g and typical piece and spoon weights: honey (FDC 169640), apple (NDB 09003), pear (NDB 09252); weights only: garlic clove 3 g (NDB 11215), wheat flour cup 125 g (NDB 20081); fruit pieces: apricot 35 g (NDB 09021), plum 66 g (NDB 09279), peach medium 150 g (NDB 09236), nectarine 142 g (NDB 09191), mango without refuse 336 g (NDB 09176), Medjool date pitted 24 g (FDC 168191), prune pitted 9.5 g (NDB 09291). Rounded up |
 | FDA-RF | U.S. Food and Drug Administration, "Raw Fruits Poster" (nutrition labeling of the 20 most frequently eaten raw fruits, public domain) | sweet cherries 21 per 140 g (7 g each, rounded up); cross-check for peach (147 g) and nectarine (140 g) |
+| NID-5 | nidirect (Northern Ireland government), "Fruit and vegetables": "One 30g portion could be three dried apricots" | piece weight of a whole dried apricot: 10 g |
 | MU07 | Muir J.G. et al. (2007), "Fructan and free fructose content of common Australian vegetables and fruit", J Agric Food Chem 55(16):6619–27 (PMID 17625872): garlic, artichoke, shallots, leek bulb and onions 1.2–17.4 g fructans/100 g fresh weight | fructans in garlic: the top of the range, 17.4 g/100 g (conservative) |
 | BLS | Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut, 2025, DOI 10.25826/Data20251217-134202-0, CC BY 4.0; columns SORTL (sorbitol), FRUS and GLUS | sorbitol per 100 g: apple, pear, cherries, plums, dried plums, apricots, dried apricots, peach, nectarine, blackberries; excess fructose (FRUS minus GLUS): mango, watermelon, dates (dried), raisins, currants. Rounded up to 0.1 g; BLS codes in the `source` field of each entry |
 | LI20 | Liljebo T., Störsrud S., Andreasson A. (2020), "Presence of FODMAPs in commonly eaten foods: extension of a database", BMC Nutrition 6:47 (doi:10.1186/s40795-020-00374-3, open access) | fructans in wheat flour: 1.3 g/100 g |
@@ -63,8 +64,10 @@ case goes with `H=` into the golden set, which runs through the real parser
   (no excess fructose in BLS), dried figs (fructose and glucose equal). Agave syrup is not in
   BLS and stays "unknown" (a spoon is far above the threshold anyway). BLS has no piece
   weights; those come from FDC and FDA-RF, so a bare count ("4 Aprikosen") is classed for
-  apricots, plums, prunes, peach, nectarine, cherries, mango and dates. Dried apricots have
-  only half-fruit weights there and stay "unknown" for a bare count.
+  apricots, plums, prunes, peach, nectarine, cherries, mango and dates. FDC weighs dried
+  apricots only as halves; a whole one weighs 10 g after NID-5. Fruit halves written as one
+  word ("4 Aprikosenhälften", "Pfirsichhälften", also Marillen and Nektarinen) keep the
+  compound as their name and get their own entries with half the piece weight.
 - The ingest strips qualifiers ("Aprikosen, getrocknet" becomes `aprikose`), so a raw line
   marked dried (`driedMarkers` in `trait-doses.json`) never takes the fresh value: it takes
   the entry `getrocknete <name>` when there is one, otherwise it stays "unknown". A candied

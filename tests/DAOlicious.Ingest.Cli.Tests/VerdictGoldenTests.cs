@@ -214,7 +214,7 @@ public sealed class VerdictGoldenTests
     private static FlaggedIngredientDto[] RuntimeFlags(RecipeOutputDto output) =>
         JsonSerializer.Deserialize<FlaggedIngredientDto[]>(JsonSerializer.Serialize(output.Flags, CliOptions), CliOptions)!;
 
-    private static KnowledgeBase DemoKnowledge()
+    internal static KnowledgeBase DemoKnowledge()
     {
         var root = RepoRoot(AppContext.BaseDirectory);
         return KnowledgeBase.Create(SighiProfileRepository.LoadFromFiles(
