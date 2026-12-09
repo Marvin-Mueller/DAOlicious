@@ -77,12 +77,12 @@ public static class DataRestoreEndpoints
             }
 
             var (queued, own, missing) = QueueMissing(result, recipes, jobs, drafts);
-            var ours = QueueOurs(result, recipes, jobs, drafts);
+            var (ours, oursSkipped) = QueueOurs(result, recipes, jobs, drafts);
             // Diary entries only for people this account may see; the people were just restored.
             var visible = Diary.DiaryAccess.Visible(context, people.GetAll()).Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
             var entries = diary.Restore(result.Diary ?? [], visible, time.GetUtcNow());
             DataRestoreMarker.LogRestored(logger, result.Files, queued, own, missing, entries);
-            DataRestoreMarker.LogOursQueued(logger, ours);
+            DataRestoreMarker.LogOursQueued(logger, ours, oursSkipped);
             return Results.LocalRedirect(
                 $"/datenschutz?{ResultKey}=ok&rezepte={queued}&eigene={own}&fehlen={missing}&{DiaryKey}={entries}#privacy-restore");
         }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
@@ -141,29 +141,51 @@ public static class DataRestoreEndpoints
     /// For every listed recipe with our version (<c>ours</c>, wish 43b) that the household does
     /// not keep yet: saves it again as our version, after the recipe itself. The queue runs one
     /// job after the other, so call this after <see cref="QueueMissing"/>: the import of the
-    /// original is done before our version is saved on top. Returns how many were queued.
+    /// original is done before our version is saved on top. Only for recipes that will be there
+    /// under the same id (<see cref="ComesBackUnderSameId"/>); the others are counted as skipped.
     /// </summary>
-    public static int QueueOurs(RestoreResult result, IRecipeQuery recipes, IImportJobScheduler jobs, DraftStore drafts)
+    public static (int Queued, int Skipped) QueueOurs(RestoreResult result, IRecipeQuery recipes, IImportJobScheduler jobs, DraftStore drafts)
     {
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentNullException.ThrowIfNull(drafts);
 
-        var queued = 0;
+        int queued = 0, skipped = 0;
         HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (var recipe in result.Recipes.Where(r => r.CanRestoreOurs && seen.Add(r.Id)))
         {
-            if (recipes.GetById(recipe.Id) is { Own: not null })
+            var current = recipes.GetById(recipe.Id);
+            if (current is { Own: not null })
             {
                 continue;
             }
 
-            _ = jobs.EnqueueSaveDraft(drafts.CreateOwnVersion(recipe.OursDraft()));
+            if (current is null && !ComesBackUnderSameId(recipe))
+            {
+                skipped++;
+                continue;
+            }
+
+            _ = jobs.EnqueueSaveDraft(drafts.CreateOwnVersion(recipe.OursDraft(current?.RestTimeMinutes)));
             queued++;
         }
 
-        return queued;
+        return (queued, skipped);
+    }
+
+    /// <summary>
+    /// True when <see cref="QueueMissing"/> brings a missing recipe back under its old id: stored
+    /// again from its text (same id), or imported from its link when the old id is the one the
+    /// ingest derives from a link (<c>web-…</c> or <c>chefkoch-…</c>, <c>recipe_id_for_url</c>).
+    /// Ids of other origins may come back under another id, so our version has nothing to sit on.
+    /// </summary>
+    internal static bool ComesBackUnderSameId(RestoreRecipe recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null
+            ? recipe.Id.StartsWith("web-", StringComparison.Ordinal) || recipe.Id.StartsWith("chefkoch-", StringComparison.Ordinal)
+            : recipe.CanBeStoredFromText;
     }
 
     private static IResult Back(string code) => Results.LocalRedirect($"/datenschutz?{ResultKey}={code}#privacy-restore");
@@ -178,6 +200,6 @@ public sealed partial class DataRestoreMarker
     [LoggerMessage(Level = LogLevel.Information, Message = "Data restored: {Files} files, {Queued} recipes queued, {Own} own recipes stored again, {Missing} recipes missing, {DiaryEntries} diary entries added")]
     internal static partial void LogRestored(ILogger logger, int files, int queued, int own, int missing, int diaryEntries);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Data restore: {Ours} own versions queued to be saved again")]
-    internal static partial void LogOursQueued(ILogger logger, int ours);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Data restore: {Ours} own versions queued to be saved again, {Skipped} skipped (their recipe does not come back under the same id)")]
+    internal static partial void LogOursQueued(ILogger logger, int ours, int skipped);
 }

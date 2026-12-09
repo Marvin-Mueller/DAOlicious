@@ -59,7 +59,7 @@ public sealed partial class PythonRecipeImporter
         return args;
     }
 
-    /// <summary><c>own:</c> and a household id of letters, digits, <c>-</c> and <c>_</c> (<c>_OWN_BASE</c> in <c>write_variant.py</c>).</summary>
+    /// <summary><c>own:</c> and a household id of letters, digits, <c>-</c> and <c>_</c> (<c>OWN_BASE</c> in <c>variant_base.py</c>).</summary>
     private static bool IsOwnBase(string value) =>
         value.StartsWith(DAOlicious.Data.StoredVariant.OwnPrefix, StringComparison.Ordinal)
         && value.Length > DAOlicious.Data.StoredVariant.OwnPrefix.Length

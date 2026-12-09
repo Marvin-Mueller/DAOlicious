@@ -21,6 +21,9 @@ TIME_KEYS: tuple[str, ...] = (
     "total_time_minutes",
 )
 
+#: Columns an own version leaves to the recipe row when it stores none.
+_FALLBACK_KEYS = frozenset({"title", "servings"})
+
 #: An own version's base as the app passes it: ``own:`` and a household id.
 OWN_BASE = re.compile(re.escape(variant_store.OWN_PREFIX) + r"[A-Za-z0-9_-]+")
 
@@ -31,8 +34,8 @@ def read_base(
     """The stored text a variant is written from, or None when it does not exist.
 
     *base* ``original`` is the recipe row; ``own:<household>`` is that household's own version
-    (wish 43b) laid over the recipe row: its lines, steps and times, and its title and servings
-    where it has them. None when the household keeps no own version of the recipe.
+    (wish 43b) laid over the recipe row: its lines, steps and times as stored (an empty time
+    stays empty), and its title and servings where it has them. None when the household keeps no own version of the recipe.
     """
     conn.row_factory = sqlite3.Row
     try:
@@ -58,7 +61,13 @@ def read_base(
         return None
     if own is None:
         return dict(row)
-    overrides = {key: own[key] for key in own.keys() if own[key] is not None}  # noqa: SIM118
+    # Lines, steps and times as our version stores them, NULL included (OwnVersions.Apply shows
+    # them so); only title and servings fall back to the recipe row.
+    overrides = {
+        key: own[key]
+        for key in own.keys()  # noqa: SIM118
+        if own[key] is not None or key not in _FALLBACK_KEYS
+    }
     return {**dict(row), **overrides}
 
 

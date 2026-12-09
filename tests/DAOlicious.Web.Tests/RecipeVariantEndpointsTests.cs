@@ -65,6 +65,34 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Fact]
+    public async Task WrittenVersion_OnOurVersion_IsReviewedAndShownOnOurText()
+    {
+        var id = "gratin-ours-" + Guid.NewGuid().ToString("N")[..6];
+        const string ours = "own:" + Household.HouseholdRegistry.HomeId;
+        _query.Setup(id, _query.GetById("gratin")! with { Id = id, Title = "Unser Gratin", Instructions = ["Sahne erhitzen.", "Unser Schritt.", "Backen."], Own = new OwnVersionNote(1, 0) });
+        var sahne = new VariantLine(new("200 ml Laktosefreie Sahne", "laktosefreie sahne", 200, "ml", "Supporting"), 0);
+        _query.WrittenVariants[id] =
+        [
+            new(ours, "", Verdict.Yellow, [], [], ["Sahne erhitzen.", "Unser Schritt.", "Backen."], [], null, null, null, null, false, "own", "2026-12-08T10:00:00Z"),
+            new(ours, "0=Laktosefreie Sahne", Verdict.Green, [sahne], [], ["Laktosefreie Sahne nur leicht erwärmen.", "Unser Schritt.", "Backen."],
+                [new("step", 0, "Laktosefreie Sahne flockt beim Kochen leichter aus.")], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
+        ];
+
+        Assert.Contains("Neue angepasste Fassung: einmal prüfen", await RecipePageAsync(id), StringComparison.Ordinal);
+        _ = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
+            new() { ["recipeId"] = id, ["key"] = ours + "|0=Laktosefreie Sahne", ["answer"] = "ja" });
+
+        var accepted = await RecipePageAsync(id);
+        Assert.Contains("Laktosefreie Sahne nur leicht erwärmen.", accepted, StringComparison.Ordinal);
+        Assert.Contains("Unser Schritt.", accepted, StringComparison.Ordinal);
+        var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen", UriKind.Relative)));
+        Assert.Contains("nur leicht erwärmen", cook, StringComparison.Ordinal);
+        // Our version as written keeps our text without the written swaps.
+        var asWritten = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=unsere", UriKind.Relative)));
+        Assert.DoesNotContain("nur leicht erwärmen", asWritten, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task WrittenVersion_AnswerForAnotherKey_ChangesNothing()
     {
         var id = SeedVariantRecipe("gratin-key-" + Guid.NewGuid().ToString("N")[..6]);

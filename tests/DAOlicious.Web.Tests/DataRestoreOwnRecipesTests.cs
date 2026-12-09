@@ -89,7 +89,7 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
     {
         var ours = new RecipeDetail("chefkoch-1", "Unser Gratin", "https://www.chefkoch.de/rezepte/1/gratin.html", Verdict.Green, false,
             [new("500 g Kartoffeln", "kartoffel", 500, "g", "Defining"), new("200 ml Hafersahne", "hafersahne", 200, "ml", "Supporting")],
-            [], ["Schneiden.", "Backen."], CookTimeMinutes: 45, Servings: 2)
+            [], ["Schneiden.", "Backen."], CookTimeMinutes: 45, RestTimeMinutes: 10, Servings: 2)
         { Own = new OwnVersionNote(1, 0) };
         var restored = RoundTrip(ours);
         var empty = new FakeRecipeQuery();
@@ -98,7 +98,7 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
         var queuedOurs = DataRestoreEndpoints.QueueOurs(restored, empty, _jobs, _drafts);
 
         Assert.Equal((1, 0, 0), counts);
-        Assert.Equal(1, queuedOurs);
+        Assert.Equal((1, 0), queuedOurs);
         Assert.Equal([ImportJobKind.Recipe, ImportJobKind.SaveDraft], _jobs.Recent(10).OrderBy(j => j.EnqueuedAt).Select(j => j.Kind));
         var draft = JsonNode.Parse(File.ReadAllText(Assert.Single(Directory.GetFiles(_drafts.Root, "draft.json", SearchOption.AllDirectories))))!;
         Assert.Equal(DraftStore.OwnVersionKind, (string?)draft["source_kind"]);
@@ -107,6 +107,35 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
         Assert.Equal(["500 g Kartoffeln", "200 ml Hafersahne"], draft["ingredients"]!.AsArray().Select(n => (string?)n));
         Assert.Equal(2, (int?)draft["servings"]);
         Assert.Equal(45, (int?)draft["cook_time_minutes"]);
+        Assert.Equal(10, (int?)draft["rest_time_minutes"]);
+    }
+
+    [Fact]
+    public void OurVersionFromAnOlderZip_KeepsTheOriginalsRestTime()
+    {
+        var original = new RecipeDetail("chefkoch-3", "Gratin", "https://www.chefkoch.de/rezepte/3/gratin.html", Verdict.Green, false, [], [], [], RestTimeMinutes: 20);
+        _query.Setup("chefkoch-3", original);
+        var older = new RestoreRecipe("chefkoch-3", original.SourceUrl, Ours: new OwnVersionExport("Unser Gratin", 2, null, 45, null, ["1 Kartoffel"], []));
+
+        var queued = DataRestoreEndpoints.QueueOurs(new RestoreResult(null, 1, [older]), _query, _jobs, _drafts);
+
+        Assert.Equal((1, 0), queued);
+        var draft = JsonNode.Parse(File.ReadAllText(Assert.Single(Directory.GetFiles(_drafts.Root, "draft.json", SearchOption.AllDirectories))))!;
+        Assert.Equal(20, (int?)draft["rest_time_minutes"]);
+    }
+
+    [Fact]
+    public void OurVersionWhoseRecipeDoesNotComeBackUnderItsId_IsSkippedAndCounted()
+    {
+        var ours = new OwnVersionExport("Unser Gratin", 2, null, null, null, ["1 Kartoffel"], []);
+        var noLinkNoText = new RestoreRecipe("web-0000000000000001", null, Ours: ours);
+        var otherId = new RestoreRecipe("ext-7", "https://www.chefkoch.de/rezepte/7/gratin.html", Ours: ours);
+        var fromText = new RestoreRecipe("own-1", null, "Gratin", ["1 Kartoffel"], Ours: ours);
+
+        var queued = DataRestoreEndpoints.QueueOurs(new RestoreResult(null, 3, [noLinkNoText, otherId, fromText]), new FakeRecipeQuery(), _jobs, _drafts);
+
+        Assert.Equal((1, 2), queued);
+        _ = Assert.Single(_jobs.Recent(10));
     }
 
     [Fact]
@@ -119,7 +148,7 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
 
         var queued = DataRestoreEndpoints.QueueOurs(new RestoreResult(null, 1, [withOurs, noText]), _query, _jobs, _drafts);
 
-        Assert.Equal(0, queued);
+        Assert.Equal((0, 0), queued);
         Assert.Empty(_jobs.Recent(10));
     }
 

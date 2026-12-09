@@ -217,13 +217,17 @@ public sealed record RestoreRecipe(
         Id is { Length: > 0 and <= MaxIdLength }
         && Id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
-    /// <summary>Our version as a ready draft for the same recipe id (saved as our version again, not as the recipe).</summary>
-    public RecipeEdit OursDraft()
+    /// <summary>
+    /// Our version as a ready draft for the same recipe id (saved as our version again, not as the
+    /// recipe). ZIPs from before the rest time was exported carry none: then the original's
+    /// <paramref name="originalRestTime"/> keeps it, so the restore invents no change.
+    /// </summary>
+    public RecipeEdit OursDraft(int? originalRestTime = null)
     {
         var ours = Ours ?? throw new InvalidOperationException("No own version to restore.");
         return new(
             Id, ours.Title.Trim(), ours.Ingredients ?? [], ours.Instructions ?? [],
-            ours.PrepTimeMinutes, ours.CookTimeMinutes, null, ours.TotalTimeMinutes, SourceUrl, ours.Servings);
+            ours.PrepTimeMinutes, ours.CookTimeMinutes, ours.RestTimeMinutes ?? originalRestTime, ours.TotalTimeMinutes, SourceUrl, ours.Servings);
     }
 
     /// <summary>The recipe as a ready draft that keeps its id (so its favourite mark, note and categories from <c>recipe-extras.json</c> still belong to it).</summary>

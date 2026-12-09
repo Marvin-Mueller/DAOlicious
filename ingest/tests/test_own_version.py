@@ -323,3 +323,34 @@ def test_a_variant_on_our_version_survives_a_changed_original_and_rerates_on_our
     assert len(_rows(db)) == 2
     adapted = next(r for r in seen if [i["raw"] for i in r["ingredients"]][3] == "200 ml Zimt")
     assert adapted["ingredients"][0]["raw"] == "500 g Kartoffeln"
+
+
+def test_a_variant_on_our_version_keeps_our_cleared_time_and_the_original_title(db):
+    _save(db, cook_time_minutes=None)
+    _, writer = _write_on(db, {1: "Hafersahne"})
+    source = writer.sources[0]
+    assert source.times[1] is None  # cook time cleared in our version, not the original's 40
+    assert source.recipe.title == "Kartoffelgratin"
+
+
+class _DeletingWriter(_OwnWriter):
+    """Deletes our version while the text is being written, like a tap on "delete" meanwhile."""
+
+    def __init__(self, db: str) -> None:
+        super().__init__()
+        self.db = db
+
+    def write(self, source: Any) -> Any:
+        conn = sqlite3.connect(self.db)
+        conn.execute("DELETE FROM recipe_variants WHERE base = 'own:home'")
+        conn.commit()
+        conn.close()
+        return super().write(source)
+
+
+def test_a_variant_whose_own_version_was_deleted_meanwhile_is_not_stored(db):
+    _save(db)
+    writer = _DeletingWriter(db)
+    result = write_variant(db, "gratin", {1: "Zimt"}, writer=writer, score_fn=_score, base="own:home")
+    assert result == "missing"
+    assert _rows(db) == []

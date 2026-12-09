@@ -371,6 +371,8 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
     try:
         create_schema(conn)
         row = read_base(conn, recipe_id, base)
+        # No write lock while the LLM writes: the app may change or delete our version meanwhile.
+        conn.commit()
         if row is None:
             return "missing"
         writer = writer if writer is not None else default_writer(db_path)
@@ -387,6 +389,14 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
         )
         enriched = rate(row, variant, score_fn or score_recipe, classifier)
         written_at = (now_fn or _now)()
+        if conn.in_transaction:
+            conn.commit()
+        # The LLM call takes a while: our version may have been deleted meanwhile. Check again
+        # under the write lock, so no orphan row lands on a base that is gone.
+        conn.execute("BEGIN IMMEDIATE")
+        if variant_store.is_own_base(base) and not _own_exists(conn, recipe_id, base):
+            conn.rollback()
+            return "missing"
         upsert_variant(
             conn,
             recipe_id=recipe_id,
@@ -401,6 +411,17 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
         return "written"
     finally:
         conn.close()
+
+
+def _own_exists(conn: sqlite3.Connection, recipe_id: str, base: str) -> bool:
+    """Whether the household still keeps the own version *base* of the recipe."""
+    return (
+        conn.execute(
+            "SELECT 1 FROM recipe_variants WHERE recipe_id = ? AND base = ? AND concerns = ?",
+            (recipe_id, base, variant_store.OWN_CONCERNS),
+        ).fetchone()
+        is not None
+    )
 
 
 def _now() -> str:
