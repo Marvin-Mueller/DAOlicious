@@ -1410,7 +1410,7 @@
   "Shopping.More": "More",
   "Shopping.NoSubstitute": "no substitute known",
   "Shopping.Offline.Pending": "Not synced yet",
-  "Shopping.Offline.Pending.Text": "What you tick off or add without a connection stays saved here and syncs as soon as you are back online.",
+  "Shopping.Offline.Pending.Text": "What you tick off, add or move without a connection stays saved here and syncs as soon as you are back online.",
   "Shopping.Offline.Queued": "Added without a connection",
   "Shopping.Offline.Queued.Note": "Goes on the list as soon as you are online",
   "Shopping.OldRated.one": "One recipe came onto the list with an old rating ({1}). A substitute may be missing or an ingredient may appear twice. Open the recipe and tap “Add to shopping list” to bring in the current rating.",
