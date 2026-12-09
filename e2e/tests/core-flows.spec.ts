@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // Core flows. Selectors use URLs and structure rather than wording, so text and
 // translation changes do not break them. When a flow changes on purpose, adjust
@@ -221,12 +221,16 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
 });
 
 test('Edit recipe and re-score', async ({ page }, testInfo) => {
-  // Title and times only. Saving re-scores the recipe, and the ingest's heuristics replace the
-  // hand-set roles of the seed: on the Shakshuka the tomato stopped being load-bearing, so the
-  // plain-language spec, running later in parallel, saw Yellow instead of Red. The desktop run
-  // therefore edits a recipe no desktop spec reads a role or verdict from.
-  const id = testInfo.project.name === 'handy' ? 'yellow-kartoffelgratin' : 'yellow-kartoffelstock';
+  // Title and times only. A demo recipe counts as one from elsewhere, so the edit becomes our
+  // version (wish 43b) and the test deletes it again at the end. Saving re-scores with the
+  // ingest's heuristics instead of the seed's hand-set roles (on the Shakshuka the tomato stopped
+  // being load-bearing, plain-language then saw Yellow), and our version replaces the switch the
+  // adapted-recipe spec reads on the gratin. So it runs once, on the phone, on the potato mash:
+  // no other spec of the shared household reads its roles, verdict or switch.
+  test.skip(testInfo.project.name !== 'handy', 'one run edits the shared demo recipe');
+  const id = 'yellow-kartoffelstock';
   await page.goto(`/recipe/${id}`);
+  const before = await page.locator('h1').innerText();
   await page.locator(`a[href="/recipe/${id}/bearbeiten"]`).click();
 
   const title = page.locator('input[name="Form.Title"]');
@@ -238,6 +242,11 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
 
   await expect(page).toHaveURL(new RegExp(`/recipe/${id}$`), { timeout: 20_000 });
   await expect(page.locator('h1')).toHaveText(changed);
+
+  const remove = page.locator('details.recipe__own-delete');
+  await remove.locator('summary').click();
+  await afterPost(page, () => remove.getByRole('button', { name: 'Ja, unsere Fassung löschen' }).click());
+  await expect(page.locator('h1')).toHaveText(before);
 });
 
 test('First visit: "no medical promise" once, then the tour, neither comes back', async ({ page }) => {

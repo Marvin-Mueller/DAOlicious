@@ -36,7 +36,7 @@ else if (_recipe is null)
 else
 {
     @* Full path: with <base href="/"> a bare "#schritt-1" would point to the start page. *@
-    var query = RecipeAdaptSwitch.Query(ShowOriginal, AsWritten);
+    var query = RecipeAdaptSwitch.Query(ShowOriginal, RecipeVersion.Normalize(VersionRaw));
     var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
     var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/kochen{query}";
     var marks = IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags);
@@ -221,11 +221,11 @@ else
 
     private bool ShowOriginal => OriginalRaw == "1";
 
-    // "?fassung=original": the recipe as written, as chosen on the recipe page (ADR 0034, 15d).
+    // "?fassung=original|unsere": a text as written, as chosen on the recipe page (ADR 0034, 15d, wish 43b).
     [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
 
-    private bool AsWritten => VersionRaw == "original";
+    private bool AsWritten => RecipeVersion.AsWritten(VersionRaw);
 
     // The adapted view the recipe page showed; null = as written (nothing to adapt, Red, or chosen).
     private AdaptedRecipe? _adapted;
@@ -251,7 +251,7 @@ else
         try
         {
             var audience = Audiences.Resolve(HttpContext);
-            var stored = RecipeQuery.GetById(Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content);
+            var stored = RecipeVersion.Load(RecipeQuery, Id, ShowOriginal ? ContentLanguage.Original : T.Language.Content, VersionRaw);
             // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
             _recipe = stored?.EvaluatedFor(audience.Settings);
             var extras = _extras = Extras.Get(Id);
@@ -259,7 +259,8 @@ else
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
-            if (_adapted is not null
+            // Written versions adapt the original's text, never our version (wish 43b).
+            if (_adapted is not null && stored?.Own is null
                 && RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, audience, Jobs, Reading, Services.CurrentHousehold().Id) is { } written
                 && RecipeVariantEndpoints.AcceptedVersion(written, Id, RecipeQuery, audience) is { } version)
             {

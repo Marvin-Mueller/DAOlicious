@@ -65,7 +65,7 @@ else if (_uses.Count > 0)
     /// <summary>"1" when cooking in the original language (query <c>original</c>).</summary>
     [Parameter] public string? Original { get; set; }
 
-    /// <summary>"original" when cooking the recipe as written (query <c>fassung</c>).</summary>
+    /// <summary>"original" or "unsere" when cooking a text as written (query <c>fassung</c>, <see cref="RecipeVersion"/>).</summary>
     [Parameter] public string? Version { get; set; }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
@@ -78,7 +78,7 @@ else if (_uses.Count > 0)
 
     protected override void OnParametersSet()
     {
-        var recipe = RecipeQuery.GetById(RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content);
+        var recipe = RecipeVersion.Load(RecipeQuery, RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content, Version);
         _uses = recipe is null
             ? []
             : PantryCookedEndpoints.Uses(

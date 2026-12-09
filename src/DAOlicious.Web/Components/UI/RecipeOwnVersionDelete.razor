@@ -1,0 +1,18 @@
+@using DAOlicious.Web.Recipes
+
+@* "Unsere Fassung löschen" next to edit and delete (wish 43b): the original shows again, so it
+   asks once before (the same inline confirmation as discarding a draft). *@
+<details class="confirm recipe__own-delete">
+    <summary class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Recipe.DeleteOurs"]</summary>
+    <p class="hint">@T["Recipe.DeleteOurs.Text"]</p>
+    <form method="post" action="@OwnVersionEndpoints.DeletePath" data-enhance>
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <button type="submit" class="btn btn--secondary btn--danger">@T["Recipe.DeleteOurs.Confirm"]</button>
+    </form>
+</details>
+
+@code {
+    /// <summary>The recipe whose own version goes.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+}

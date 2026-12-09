@@ -30,7 +30,7 @@ public static class PantryCookedEndpoints
         ArgumentNullException.ThrowIfNull(audience);
         var recipe = stored.EvaluatedFor(audience.Settings);
         var factor = Portions.Factor(servings ?? recipe.Servings, audience.Portions);
-        var adapted = version == "original" ? null : AdaptedRecipe.For(recipe, factor);
+        var adapted = RecipeVersion.AsWritten(version) ? null : AdaptedRecipe.For(recipe, factor);
         return Pantry.Cooked(recipe, factor, adapted);
     }
 
