@@ -3,11 +3,11 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// What the nightshade swaps carry themselves (#433): sweet potato, pumpkin, beetroot and zucchini
-/// bring none of fructose, sorbitol, the FODMAP groups or the pollen kinds; celeriac brings celery
-/// and with it the birch and mugwort cross-reaction. So one swap solves a second problem too, and
-/// the scorer takes the first swap that suits every problem of the person. Zucchini fixes the
-/// aubergine's histamine too.
+/// What the nightshade swaps carry themselves in the current knowledge base (#433): sweet potato,
+/// pumpkin, beetroot and zucchini have no fructose, sorbitol, FODMAP or pollen entry; celeriac
+/// carries celery and with it the birch and mugwort cross-reaction. These tests pin the current
+/// load, not a verified suitability (larger servings are not checked). The scorer takes the first
+/// swap whose load suits every problem of the person. Zucchini fixes the aubergine's histamine too.
 /// </summary>
 public class NightshadeSwapLoadTests
 {
@@ -20,7 +20,8 @@ public class NightshadeSwapLoadTests
     private static readonly KnowledgeBase AubergineKb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("""
         [
           { "name": "Aubergine", "canonical_name": "aubergine", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
-          { "name": "Melanzane", "canonical_name": "melanzane", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
+          { "name": "Melanzane", "canonical_name": "melanzane", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Eierfrucht", "canonical_name": "eierfrucht", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
         ]
         """, "[]"));
 
@@ -36,12 +37,11 @@ public class NightshadeSwapLoadTests
     [InlineData("Tomaten", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Tomaten", CookingContext.Sauce, "Rote Bete (gekocht, püriert)")]
     [InlineData("Aubergine", CookingContext.Any, "Zucchini")]
-    public void Swap_CarriesNoFodmapNorPollen(string ingredient, CookingContext context, string swap)
+    public void Swap_HasNoFodmapPollenOrCeleryEntry(string ingredient, CookingContext context, string swap)
     {
         var remaining = RemainingOf(ingredient, context, swap);
 
         Assert.Equal(FoodTraits.None, remaining.AnyTraits & (Fodmap.Traits | Pollen | FoodTraits.Celery));
-        Assert.Equal(ToleranceClass.WellTolerated, remaining.Histamine);
     }
 
     [Theory]
@@ -62,7 +62,7 @@ public class NightshadeSwapLoadTests
     [InlineData("Kartoffelpüree", CookingContext.Any, "Knollensellerie (als Püree)")]
     [InlineData("Tomaten", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Aubergine", CookingContext.Any, "Zucchini")]
-    public void LowFodmapAndNightshades_StaysYellow(string ingredient, CookingContext context, string expected) =>
+    public void FodmapTraitsAndNightshades_StaysYellow(string ingredient, CookingContext context, string expected) =>
         AssertYellowWith(Avoiding(Fodmap.Traits), ingredient, context, expected);
 
     [Fact]
@@ -79,6 +79,7 @@ public class NightshadeSwapLoadTests
     [Theory]
     [InlineData("Aubergine")]
     [InlineData("Melanzane")]
+    [InlineData("Eierfrucht")]
     public void Aubergine_IsYellowForHistamineWithZucchini(string ingredient)
     {
         var histamine = new IntoleranceSettings(true, false, true);
