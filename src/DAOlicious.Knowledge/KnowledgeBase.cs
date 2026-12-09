@@ -11,9 +11,13 @@ public sealed class KnowledgeBase(
     SighiProfileRepository sighi,
     TraitMatcher traits,
     SubstitutionRepository substitutions,
-    NeutralFoods? neutralFoods = null) : IIntoleranceProfileLookup, ISubstitutionLookup
+    NeutralFoods? neutralFoods = null,
+    ENumbers? eNumbers = null) : IIntoleranceProfileLookup, ISubstitutionLookup
 {
     private readonly NeutralFoods neutral = neutralFoods ?? NeutralFoods.Embedded;
+
+    /// <summary>A label line written as an E number ("e330") is looked up under its name ("citronensäure").</summary>
+    private readonly ENumbers additives = eNumbers ?? ENumbers.Embedded;
 
     /// <summary>Note of the automatic "check label" candidate.</summary>
     public const string LabelCheckNote = "Je nach Produkt. Beim Kauf auf das Etikett achten.";
@@ -29,7 +33,7 @@ public sealed class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var (match, histamine, lactose) = Lookup(canonicalName, rawText);
+        var (match, histamine, lactose) = Lookup(additives.Resolve(canonicalName), rawText);
         var known = histamine is not null || lactose is not null
             || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
         return !known ? null : new IntoleranceProfile(
@@ -55,6 +59,7 @@ public sealed class KnowledgeBase(
             return KnowledgeGap.Unknown;
         }
 
+        canonicalName = additives.Resolve(canonicalName);
         if (neutral.Contains(canonicalName))
         {
             return KnowledgeGap.None;
@@ -96,7 +101,7 @@ public sealed class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
-        string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(canonicalName);
+        string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(additives.Resolve(canonicalName));
 
     /// <inheritdoc />
     public Substitution? Find(string canonicalName, CookingContext context) =>
@@ -109,6 +114,14 @@ public sealed class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = additives.Resolve(canonicalName);
+        return name == canonicalName
+            ? FindAllOf(canonicalName, rawText, context)
+            : [.. FindAllOf(name, rawText, context).Select(s => s with { FromCanonical = canonicalName })];
+    }
+
+    private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
+    {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.

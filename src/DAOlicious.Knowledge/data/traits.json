@@ -305,12 +305,19 @@
     // Word variants inherit the alternatives of "ei" (alternativesOf), so the swaps are written once.
     { "key": "eier",        "match": "prefix", "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "eigelb",      "match": "part",   "contains": ["Egg"] },
-    { "key": "eiweiss",     "match": "part",   "contains": ["Egg"] },
-    { "key": "eiklar",      "match": "part",   "contains": ["Egg"] },
+    // Beaten egg white: aquafaba whips to the same foam, so it may stand in even where the white
+    // defines the dish (meringue, mousse, macarons): no "notWhenDefining", the dish turns Yellow,
+    // not Red. Baked (meringue, sponge folding) and raw (mousse, whipped toppings) only; an
+    // egg-white omelette (Searing) keeps no swap. 2 EL per white: King Arthur Baking (sources.md, EGG).
+    { "key": "eiweiss",     "match": "part",   "contains": ["Egg"],
+      "alternatives": [
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "EL" }, { "from": ["g"], "per": 30, "amount": 2, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "note": "Pro Eiweiss 2 EL Flüssigkeit aus der Kichererbsendose, mit einer Prise Weinstein steif schlagen; das dauert länger als Eischnee. Trägt Baiser und luftige Teige; das Gebäck wird etwas weicher." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "EL" }, { "from": ["g"], "per": 30, "amount": 2, "unit": "EL" } ], "context": "RawTopping", "quality": "Noticeable", "fixes": ["Egg"], "note": "Pro Eiweiss 2 EL Flüssigkeit aus der Kichererbsendose, mit einer Prise Weinstein steif schlagen; das dauert länger als Eischnee. Trägt Mousse und Schaum; nicht lange stehen lassen." } ] },
+    { "key": "eiklar",      "match": "part",   "contains": ["Egg"], "alternativesOf": "eiweiss" },
     { "key": "eidotter",    "match": "part",   "contains": ["Egg"] },
     { "key": "eiweisspulver", "match": "part", "may": ["Egg", "Milk", "Soy"], "note": "Mostly whey, soy or egg protein" },
     { "key": "proteinpulver", "match": "part", "may": ["Egg", "Milk", "Soy"] },
-    { "key": "eischnee",    "match": "part",   "contains": ["Egg"] },
+    { "key": "eischnee",    "match": "part",   "contains": ["Egg"], "alternativesOf": "eiweiss" },
     { "key": "vollei",      "match": "part",   "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "huehnerei",   "match": "part",   "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "wachtelei",   "match": "part",   "contains": ["Egg"] },
@@ -419,6 +426,7 @@
         { "toDisplay": "Sojadrink", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral, schäumt und bindet ähnlich wie Milch." },
         { "toDisplay": "Mandeldrink", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Dünner und nussig." } ] },
     { "key": "milchreis",   "match": "part",   "note": "Rice variety (short grain), without milk" },
+    { "key": "milchsaeure", "match": "part",   "note": "Lactic acid (E 270), an acid made by fermentation, not milk; not in Annex II [EU]" },
     // Same traits as "milch", but as the longer match they take over the head: a plain
     // plant drink 1:1 does not replace the acid of buttermilk or the thick, sweet
     // condensed milk (substitute audit). Their substitutes are in substitutions.json.
@@ -623,8 +631,8 @@
     { "key": "fondue",      "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet", "Alcohol"], "lactose": "Low" },
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
-    { "key": "puddingpulver","match": "part",  "note": "Starch and flavoring; milk is only added during preparation" },
     { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "alternativesOf": "schokolade" },
+    { "key": "puddingpulver","match": "part",  "lactose": "None", "note": "Starch and flavoring; milk is only added during preparation (checked, kb-top-unknowns)" },
     // White chocolate is cocoa butter, milk and sugar: no cocoa solids, so no nickel
     { "key": "weisse schokolade", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
     { "key": "weisse kuvertuere", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
@@ -1343,6 +1351,18 @@
     { "key": "schwarzer tee","match": "word",  "contains": ["Salicylates"] },
     { "key": "gruener tee", "match": "word",   "contains": ["Salicylates"] },
     { "key": "tee loeffel", "match": "word",   "note": "Tee-Löffel is a spoon, not tea" },
+    // Checked spices without an allergen (kb-top-unknowns, ADR 0070): no EU allergen [EU], no
+    // lactose, not a nightshade [SOL] (black pepper is Piperaceae, ginger Zingiberaceae).
+    // "lactose": "None" states that, so the line is known for allergens and lactose; the
+    // histamine list names neither, so it stays a histamine gap. Salicylates: not in the
+    // [SAL] block above, which takes only foods high in every source. Whole words only: "Cayennepfeffer" is chili,
+    // "Pfefferminze" is mint, "Ingwerkekse" are biscuits.
+    { "key": "pfeffer",     "match": "word",   "lactose": "None", "note": "Black, white or green pepper" },
+    { "key": "pfefferkorn", "match": "word",   "lactose": "None" },
+    { "key": "pfefferkoerner","match": "word", "lactose": "None" },
+    { "key": "ingwer",      "match": "word",   "lactose": "None", "note": "Fresh or ground ginger" },
+    { "key": "ingwerwurzel","match": "word",   "lactose": "None" },
+    { "key": "ingwerpulver","match": "word",   "lactose": "None" },
     // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %
     // fructose is "Fruktose-Glukose-Sirup" (excess fructose), with less it is
     // "Glukose-Fruktose-Sirup" (up to 50 %, depends on the product). Isoglucose is the
