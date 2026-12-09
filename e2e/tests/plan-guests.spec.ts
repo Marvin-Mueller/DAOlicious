@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { expectAccessibleInBothSchemes } from './axe';
 
 // Cooking for guests (docs/features/guests.md): the host makes a link for a meal on the week plan, a guest
 // without an account answers it, joins the party of the dish and can withdraw again. Day
@@ -42,6 +43,8 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await guest.goto(link);
   await expect(guest.locator('h1')).toHaveText('Du bist zum Essen eingeladen');
   await expect(guest.locator('a[href^="/recipe"]')).toHaveCount(0);
+  // The form only a link opens: the accessibility gate checks it here (a11y.spec.ts).
+  await expectAccessibleInBothSchemes(guest);
   await guest.getByLabel('Dein Name').fill('Lena');
   await guest.locator('label[for="guest-histamine"]').click();
   await guest.locator('label[for="guest-consent"]').click();
