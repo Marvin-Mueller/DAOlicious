@@ -14,8 +14,8 @@ public sealed class NutrientGapsTests
 
     private static DateTimeOffset On(int month, int day, int hour = 12) => new(2026, month, day, hour, 0, 0, Zone);
 
-    private static DiaryEntry Meal(DateTimeOffset at, decimal? fibre) =>
-        new("", "kim", at, DiaryKind.Meal, Title: "Essen", Nutrition: fibre is { } f ? new MealNutrition(new Nutrients(500, 10, 2, 50, 5, f, 20, 1)) : null);
+    private static DiaryEntry Meal(DateTimeOffset at, decimal? fibre, decimal? calcium = null) =>
+        new("", "kim", at, DiaryKind.Meal, Title: "Essen", Nutrition: fibre is { } f ? new MealNutrition(new Nutrients(500, 10, 2, 50, 5, f, 20, 1, calcium)) : null);
 
     private static DiaryEntry Phase(DateTimeOffset at, DietPhase phase, EliminationDiet diet = EliminationDiet.LowFodmap) =>
         new("", "kim", at, DiaryKind.Phase, Phase: phase, Diet: diet);
@@ -157,5 +157,41 @@ public sealed class NutrientGapsTests
 
         Assert.Equal(["y", "z"], picked.Select(r => r.Id));
         Assert.Empty(GapRecipes.Pick([Recipe("x", Verdict.Green, 1m)], GapNutrient.Fibre));
+    }
+
+    [Fact]
+    public void Calcium_IsAGapOfItsOwn_AfterFibre()
+    {
+        List<DiaryEntry> entries = [Phase(On(11, 30, 8), DietPhase.Avoidance)];
+        entries.AddRange(Enumerable.Range(0, 6).Select(i => Meal(On(11, 10 + i), 8m, 400m)));
+        entries.AddRange(Enumerable.Range(0, 4).Select(i => Meal(On(11, 30).AddDays(i), 4m, 150m)));
+
+        Assert.Equal(
+            [new NutrientGap(GapNutrient.Fibre, 8m, 4m, 6, 4), new NutrientGap(GapNutrient.Calcium, 400m, 150m, 6, 4)],
+            NutrientGaps.For(entries, Today, Local));
+    }
+
+    [Fact]
+    public void MealsWithoutCalcium_DoNotCountForCalcium_ButDoForFibre()
+    {
+        List<DiaryEntry> entries = [Phase(On(11, 30, 8), DietPhase.Avoidance)];
+        entries.AddRange(Enumerable.Range(0, 6).Select(i => Meal(On(11, 10 + i), 8m, i < 3 ? 400m : null)));
+        entries.AddRange(Enumerable.Range(0, 4).Select(i => Meal(On(11, 30).AddDays(i), 4m, 100m)));
+
+        var gap = Assert.Single(NutrientGaps.For(entries, Today, Local));
+        Assert.Equal(GapNutrient.Fibre, gap.Nutrient);
+    }
+
+    [Fact]
+    public void Recipes_ForCalcium_NeedTheReferenceShare_AndAKnownValue()
+    {
+        static (string, string, Verdict, MealNutrition?) Dish(string id, decimal? calcium)
+        {
+            return (id, "Rezept " + id, Verdict.Green, new MealNutrition(new Nutrients(400, 10, 2, 40, 4, 1, 15, 1, calcium)));
+        }
+
+        var picked = GapRecipes.Pick([Dish("a", 310m), Dish("b", 119m), Dish("c", null), Dish("d", 120m)], GapNutrient.Calcium);
+
+        Assert.Equal(["a", "d"], picked.Select(r => r.Id));
     }
 }

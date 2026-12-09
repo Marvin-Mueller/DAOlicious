@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data;
 
-/// <summary>Reads <c>nutrition_json</c> (v1, ADR 0031) into the domain's stored nutrition.</summary>
+/// <summary>Reads <c>nutrition_json</c> (v1, and v2 with calcium as the ninth value; ADR 0031) into the domain's stored nutrition.</summary>
 public sealed partial class SqliteRecipeQuery
 {
     /// <summary>The stored nutrition, or null when absent, of an unknown version or malformed.</summary>
@@ -18,7 +18,7 @@ public sealed partial class SqliteRecipeQuery
         try
         {
             var raw = JsonSerializer.Deserialize<NutritionJson>(json);
-            return raw is not { Version: 1, Lines: { } lines }
+            return raw is not { Version: 1 or 2, Lines: { } lines }
                 ? null
                 : new StoredNutrition(
                 raw.Coverage,

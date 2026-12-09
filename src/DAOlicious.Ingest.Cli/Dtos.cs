@@ -150,7 +150,7 @@ public sealed record LoadOutputDto(
     [property: JsonPropertyName("may_contain")] IReadOnlyList<string> MayContain);
 
 /// <summary>
-/// Nutrition of a recipe, version 1 of <c>nutrition_json</c> (ADR 0031): values for the recipe's
+/// Nutrition of a recipe, version 2 of <c>nutrition_json</c> (ADR 0031; v2 adds calcium): values for the recipe's
 /// own servings (the runtime divides by the <c>servings</c> column), coverage = counted lines /
 /// lines that are not negligible.
 /// </summary>
@@ -180,7 +180,8 @@ public sealed record DishScoreOutputDto(
 
 /// <summary>
 /// A counted line: index into the ingredients, grams, the eight values (kcal, fat, saturates,
-/// carbohydrate, sugars, fibre, protein, salt). A flagged line names its flag and one vector per
+/// carbohydrate, sugars, fibre, protein, salt) and calcium in mg as a ninth when the food table
+/// has it (v2). A flagged line names its flag and one vector per
 /// candidate in the flag's <c>alternatives</c> order (null = that substitute is not counted).
 /// </summary>
 public sealed record NutritionLineOutputDto(

@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>The eight-value nutrient set (ADR 0031).</summary>
+/// <summary>The eight-value nutrient set (ADR 0031) with calcium as an optional ninth (wish 44b).</summary>
 public sealed class NutrientsTests
 {
     private static readonly Nutrients Potato = new(70, 0.1m, 0, 15.6m, 0.8m, 2.1m, 2.0m, 0);
@@ -31,4 +31,27 @@ public sealed class NutrientsTests
 
     [Fact]
     public void Zero_IsTheNeutralElement() => Assert.Equal(Potato, Potato + Nutrients.Zero);
+
+    [Fact]
+    public void Calcium_IsTheNinthValue_WhenKnown()
+    {
+        var milk = Potato with { Calcium = 120.04m };
+
+        Assert.Equal(Nutrients.CountWithCalcium, milk.ToArray().Count);
+        Assert.Equal(120.0m, milk.ToArray()[^1]);
+        Assert.Equal(Nutrients.Count, Potato.ToArray().Count);
+        Assert.Equal(milk with { Calcium = 120.0m }, Nutrients.FromArray(milk.ToArray()));
+        Assert.Null(Nutrients.FromArray(Potato.ToArray()).Calcium);
+    }
+
+    [Fact]
+    public void Calcium_ScalesAndSums_AndStaysUnknownOnceOneSideLacksIt()
+    {
+        var milk = Potato with { Calcium = 120m };
+
+        Assert.Equal(240m, milk.ForGrams(200).Calcium);
+        Assert.Equal(240m, (milk + milk).Calcium);
+        Assert.Equal(120m, (Nutrients.Zero + milk).Calcium);
+        Assert.Null((milk + Potato).Calcium);
+    }
 }

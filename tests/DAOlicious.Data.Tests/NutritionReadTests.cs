@@ -59,7 +59,9 @@ public sealed class NutritionReadTests : IDisposable
             VALUES ('gratin', 'Gratin', 'manual', 1, 0, @ingredients, @flags, '2026-12-08', 4, @nutrition),
                    ('plain', 'Ohne Werte', 'manual', 0, 0, @ingredients, '[]', '2026-12-08', 4, NULL),
                    ('broken', 'Kaputt', 'manual', 0, 0, @ingredients, '[]', '2026-12-08', 4, '{"v":1,"lines":[{"i":0,"g":1,"n":[1,2]}]}'),
-                   ('future', 'Neuer', 'manual', 0, 0, @ingredients, '[]', '2026-12-08', 4, '{"v":2,"lines":[]}');
+                   ('future', 'Neuer', 'manual', 0, 0, @ingredients, '[]', '2026-12-08', 4, '{"v":3,"lines":[]}'),
+                   ('calcium', 'Mit Calcium', 'manual', 0, 0, @ingredients, '[]', '2026-12-08', 4,
+                    '{"v":2,"coverage":1,"lines":[{"i":0,"g":800,"n":[616,0.8,0.2,132,6.4,16,16,0,48]},{"i":1,"g":200,"n":[584,60,38,6.4,6.4,0,4.8,0.2,150]}],"skipped":[],"negligible":[2]}');
             """;
         _ = cmd.Parameters.AddWithValue("@ingredients", Ingredients);
         _ = cmd.Parameters.AddWithValue("@flags", Flags);
@@ -117,6 +119,16 @@ public sealed class NutritionReadTests : IDisposable
         Assert.Equal([0], RecipeEvaluation.ChosenCandidates(_query.GetById("gratin")!.Flags, [LactoseOnly]));
         Assert.Equal([1], RecipeEvaluation.ChosenCandidates(_query.GetById("gratin")!.Flags, [MilkAllergy]));
         Assert.Equal([null], RecipeEvaluation.ChosenCandidates(_query.GetById("gratin")!.Flags, [NoLimits]));
+    }
+
+    [Fact]
+    public void Version2_ReadsCalcium_AndVersion1_LeavesItUnknown()
+    {
+        var calcium = _query.GetById("calcium")!.EvaluatedFor([NoLimits]).NutritionPerServing(4)!;
+
+        Assert.Equal((48m + 150m) / 4, calcium.Values.Calcium);
+        Assert.Equal((616m + 584m) / 4, calcium.Values.EnergyKcal);
+        Assert.Null(For(NoLimits).Values.Calcium);
     }
 
     [Theory]
