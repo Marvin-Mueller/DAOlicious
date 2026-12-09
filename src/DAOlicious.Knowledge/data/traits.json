@@ -39,6 +39,8 @@
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
   //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
   //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
+  //          Toasted pumpkin seeds for whole nuts on top (RawTopping) and pumpkin seed butter
+  //          as a second seed butter: Kids With Food Allergies, Consumer Reports (see sources.md)
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
@@ -376,8 +378,10 @@
     { "key": "worcester",   "match": "prefix", "contains": ["Fish", "Salicylates"], "may": ["Gluten", "Sulphites"], "note": "Contains anchovies" },
 
     // ======================= Peanuts [EU] =======================
-    { "key": "erdnuss",     "match": "part",   "contains": ["Peanut", "Nickel"] },
-    { "key": "erdnuesse",   "match": "part",   "contains": ["Peanut", "Nickel"] },
+    { "key": "erdnuss",     "match": "part",   "contains": ["Peanut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Peanut"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "erdnuesse",   "match": "part",   "contains": ["Peanut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Peanut"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "satay",       "match": "part",   "may": ["Peanut"] },
 
     // ======================= Soy [EU] =======================
@@ -530,7 +534,9 @@
     { "key": "ghee",        "match": "part",   "contains": ["Milk"], "lactose": "Low" },
     { "key": "nussbutter",  "match": "word",   "contains": ["Milk"], "lactose": "Low", "note": "Brown butter (beurre noisette)" },
     { "key": "erdnussbutter","match": "part",  "contains": ["Peanut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut"], "note": "Streicht und bindet ähnlich, schmeckt nach Kernen statt nach Erdnuss; Etikett prüfen, ob Spuren von Erdnüssen ausgeschlossen sind." } ] },
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut"], "note": "Streicht und bindet ähnlich, schmeckt nach Kernen statt nach Erdnuss; Etikett prüfen, ob Spuren von Erdnüssen ausgeschlossen sind." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "kakaobutter", "match": "part" },
     { "key": "sheabutter",  "match": "part" },
     { "key": "mandelbutter","match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
@@ -612,41 +618,70 @@
 
     // ======================= Tree nuts [EU] =======================
     // Almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia.
-    { "key": "nuss",        "match": "part",   "contains": ["TreeNuts", "Nickel"] },
-    { "key": "nuesse",      "match": "part",   "contains": ["TreeNuts", "Nickel"] },
-    { "key": "nussmischung","match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Peanut"] },
+    { "key": "nuss",        "match": "part",   "contains": ["TreeNuts", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "nuesse",      "match": "part",   "contains": ["TreeNuts", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "nussmischung","match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Peanut"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "studentenfutter", "match": "part", "contains": ["TreeNuts", "Fructose", "Nickel"], "may": ["Peanut", "Sulphites"] },
     { "key": "haselnuss",   "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "haselnuesse", "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
-    { "key": "walnuss",     "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"] },
-    { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"] },
-    { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "note": "Swiss word for walnut" },
-    { "key": "cashew",      "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"] },
-    { "key": "pekan",       "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"] },
-    { "key": "pecan",       "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"] },
-    { "key": "paranuss",    "match": "part",   "contains": ["TreeNuts", "BrazilNut", "Nickel"] },
-    { "key": "pistazie",    "match": "part",   "contains": ["TreeNuts", "Pistachio", "Gos", "Nickel"] },
-    { "key": "macadamia",   "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"] },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "walnuss",     "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "note": "Swiss word for walnut",
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "cashew",      "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pekan",       "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pecan",       "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "paranuss",    "match": "part",   "contains": ["TreeNuts", "BrazilNut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pistazie",    "match": "part",   "contains": ["TreeNuts", "Pistachio", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "macadamia",   "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "mandel",      "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"],
-      "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "marzipan",    "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
     { "key": "krokant",     "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Peanut"] },
     // A single nut names its sub-trait too (wish 10a); entries that name no single nut
     // ("Nüsse", "Nussmischung", "Krokant") make every single nut "depends on the product"
     // when loaded (TreeNutKinds.Normalize), so they need no list here.
-    { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"] },
-    { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"] },
-    { "key": "cashewnuesse",  "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"] },
-    { "key": "pekannuss",     "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"] },
-    { "key": "pekannuesse",   "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"] },
-    { "key": "pecannuss",     "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"] },
-    { "key": "pecannuesse",   "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"] },
-    { "key": "paranuesse",  "match": "part",   "contains": ["TreeNuts", "BrazilNut", "Nickel"] },
-    { "key": "para",        "match": "word",   "contains": ["TreeNuts", "BrazilNut", "Nickel"], "note": "\"Para-Nüsse\" (the hyphen splits the word)" },
-    { "key": "macadamianuss", "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"] },
-    { "key": "macadamianuesse","match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"] },
+    { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "cashewnuesse",  "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pekannuss",     "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pekannuesse",   "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pecannuss",     "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "pecannuesse",   "match": "part",   "contains": ["TreeNuts", "Pecan", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "paranuesse",  "match": "part",   "contains": ["TreeNuts", "BrazilNut", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "para",        "match": "word",   "contains": ["TreeNuts", "BrazilNut", "Nickel"], "note": "\"Para-Nüsse\" (the hyphen splits the word)",
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "macadamianuss", "match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "macadamianuesse","match": "part",   "contains": ["TreeNuts", "Macadamia", "Nickel"],
+      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "gianduja",    "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Soy"] },
     { "key": "pesto",       "match": "part",   "may": ["TreeNuts", "PineNuts", "Milk", "AnimalRennet"], "lactose": "Low", "note": "Pesto genovese: pine nuts, often cashew; Parmesan/Pecorino" },
     { "key": "praline",     "match": "part",   "may": ["TreeNuts", "Milk", "Peanut", "Soy", "Nickel"] },
@@ -745,9 +780,13 @@
     // ======================= Sesame [EU] =======================
     { "key": "sesam",       "match": "part",   "contains": ["Sesame"] },
     { "key": "tahin",       "match": "part",   "contains": ["Sesame"],
-      "alternatives": [ { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." } ] },
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "tahini",      "match": "part",   "contains": ["Sesame"],
-      "alternatives": [ { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." } ] },
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
     { "key": "hummus",      "match": "part",   "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },

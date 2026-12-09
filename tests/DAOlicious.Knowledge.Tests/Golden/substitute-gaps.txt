@@ -232,17 +232,9 @@ BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
 BirchPollenFoods zwetsch
 
-## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
-BrazilNut para
-BrazilNut paranuesse
-BrazilNut paranuss
-
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
-Cashew cashew
 Cashew cashewbutter
 Cashew cashewmilch
-Cashew cashewnuesse
-Cashew cashewnuss
 
 ## open: No substitute fixes Celery for these entries yet.
 Celery bleichsellerie
@@ -589,9 +581,6 @@ Lupin lupinen
 Lupin lupinenmehl
 
 ## open: No substitute fixes Macadamia for these entries yet (backlog nut-sesame-soy-swaps).
-Macadamia macadamia
-Macadamia macadamianuesse
-Macadamia macadamianuss
 Macadamia macadamiaoel
 
 ## open: No substitute fixes MammalMeat for these entries yet (alpha-gal: poultry or fish would fit many of them).
@@ -988,17 +977,7 @@ Nightshades tomatenmark
 Nightshades tomatillo
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
-Peanut erdnuesse
-Peanut erdnuss
 Peanut erdnussoel
-
-## open: No substitute fixes Pecan for these entries yet (backlog nut-sesame-soy-swaps).
-Pecan pecan
-Pecan pecannuesse
-Pecan pecannuss
-Pecan pekan
-Pecan pekannuesse
-Pecan pekannuss
 
 ## open: No substitute fixes PineNuts for these entries yet.
 PineNuts pignolen
@@ -1019,7 +998,6 @@ PineNuts zirbennuesse
 PineNuts zirbennuss
 
 ## open: No substitute fixes Pistachio for these entries yet (backlog nut-sesame-soy-swaps).
-Pistachio pistazie
 Pistachio pistazienoel
 
 ## open: No substitute fixes Pork for these entries yet.
@@ -1193,50 +1171,23 @@ Sulphites sherry
 Sulphites wein
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
-TreeNuts baumnuesse
-TreeNuts baumnuss
-TreeNuts cashew
 TreeNuts cashewbutter
 TreeNuts cashewmilch
-TreeNuts cashewnuesse
-TreeNuts cashewnuss
 TreeNuts dukkah
 TreeNuts gianduja
 TreeNuts haselnussoel
 TreeNuts krokant
-TreeNuts macadamia
-TreeNuts macadamianuesse
-TreeNuts macadamianuss
 TreeNuts macadamiaoel
 TreeNuts mandelbutter
 TreeNuts mandelmilch
 TreeNuts mandeloel
 TreeNuts marzipan
 TreeNuts nougat
-TreeNuts nuesse
-TreeNuts nuss
-TreeNuts nussmischung
 TreeNuts nussoel
 TreeNuts nutella
-TreeNuts para
-TreeNuts paranuesse
-TreeNuts paranuss
-TreeNuts pecan
-TreeNuts pecannuesse
-TreeNuts pecannuss
-TreeNuts pekan
-TreeNuts pekannuesse
-TreeNuts pekannuss
-TreeNuts pistazie
 TreeNuts pistazienoel
 TreeNuts studentenfutter
-TreeNuts walnuesse
-TreeNuts walnuss
 TreeNuts walnussoel
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
-Walnut baumnuesse
-Walnut baumnuss
-Walnut walnuesse
-Walnut walnuss
 Walnut walnussoel
