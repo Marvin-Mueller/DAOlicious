@@ -31,8 +31,6 @@ Fish dorsch
 Fish egli
 Fish felchen
 Fish fisch
-Fish fisch filetstreifen
-Fish fischfiletstreifen
 Fish forelle
 Fish hecht
 Fish heilbutt
@@ -41,10 +39,7 @@ Fish kabeljau
 Fish karpfen
 Fish kaviar
 Fish lachs
-Fish lachs filetstreifen
-Fish lachsfiletstreifen
 Fish lachsforelle
-Fish lachssteak
 Fish loup de mer
 Fish makrele
 Fish matjes
@@ -64,7 +59,6 @@ Fish skrei
 Fish sprotte
 Fish steinbutt
 Fish thunfisch
-Fish thunfischsteak
 Fish tilapia
 Fish waller
 Fish wels
@@ -183,9 +177,7 @@ Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
-Almond mandel
 Almond mandelbutter
-Almond mandelmehl
 Almond mandelmilch
 Almond mandeloel
 Almond marzipan
@@ -481,9 +473,6 @@ Gos sojamehl
 
 ## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
 Hazelnut gianduja
-Hazelnut haselnuesse
-Hazelnut haselnuss
-Hazelnut haselnussmehl
 Hazelnut haselnussoel
 Hazelnut nutella
 
@@ -849,19 +838,15 @@ Nickel schokoladenbohne
 Nickel shoyu
 Nickel soba
 Nickel soja
-Nickel soja geschnetzeltes
 Nickel sojabohne
 Nickel sojafleisch
-Nickel sojageschnetzeltes
 Nickel sojagranulat
 Nickel sojahack
 Nickel sojajoghurt
 Nickel sojamehl
 Nickel sojamilch
 Nickel sojasahne
-Nickel sojasauce
 Nickel sojaschnetzel
-Nickel sojasosse
 Nickel sojawuerstchen
 Nickel sojawurst
 Nickel speckbohne
@@ -871,13 +856,8 @@ Nickel tamari
 Nickel tempeh
 Nickel teriyaki
 Nickel tofu
-Nickel tofu filetstreifen
-Nickel tofu geschnetzeltes
-Nickel tofufiletstreifen
-Nickel tofugeschnetzeltes
 Nickel tofuhack
 Nickel tofuschnitzel
-Nickel tofusteak
 Nickel tofuwuerstchen
 Nickel tofuwurst
 Nickel vollkorn
@@ -943,7 +923,6 @@ Nightshades tomatillo
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnuesse
 Peanut erdnuss
-Peanut erdnussbutter
 Peanut erdnussoel
 
 ## open: No substitute fixes Pecan for these entries yet (backlog nut-sesame-soy-swaps).
@@ -1074,7 +1053,6 @@ Sesame gomasio
 Sesame halva
 Sesame halwa
 Sesame sesam
-Sesame tahin
 
 ## open: No substitute fixes Sorbitol for these entries yet.
 Sorbitol aepfel
@@ -1111,11 +1089,9 @@ Soy miso
 Soy nutella
 Soy shoyu
 Soy soja
-Soy soja geschnetzeltes
 Soy sojabohne
 Soy sojabohnenoel
 Soy sojafleisch
-Soy sojageschnetzeltes
 Soy sojagranulat
 Soy sojahack
 Soy sojajoghurt
@@ -1124,22 +1100,15 @@ Soy sojamehl
 Soy sojamilch
 Soy sojaoel
 Soy sojasahne
-Soy sojasauce
 Soy sojaschnetzel
-Soy sojasosse
 Soy sojawuerstchen
 Soy sojawurst
 Soy tamari
 Soy tempeh
 Soy teriyaki
 Soy tofu
-Soy tofu filetstreifen
-Soy tofu geschnetzeltes
-Soy tofufiletstreifen
-Soy tofugeschnetzeltes
 Soy tofuhack
 Soy tofuschnitzel
-Soy tofusteak
 Soy tofuwuerstchen
 Soy tofuwurst
 
@@ -1163,18 +1132,13 @@ TreeNuts cashewnuesse
 TreeNuts cashewnuss
 TreeNuts dukkah
 TreeNuts gianduja
-TreeNuts haselnuesse
-TreeNuts haselnuss
-TreeNuts haselnussmehl
 TreeNuts haselnussoel
 TreeNuts krokant
 TreeNuts macadamia
 TreeNuts macadamianuesse
 TreeNuts macadamianuss
 TreeNuts macadamiaoel
-TreeNuts mandel
 TreeNuts mandelbutter
-TreeNuts mandelmehl
 TreeNuts mandelmilch
 TreeNuts mandeloel
 TreeNuts marzipan
