@@ -48,6 +48,9 @@ public sealed class HiddenIngredientsTests
     [InlineData("Fischknusperli mit A\u00efoli", "fried", "Weizenmehl,Ei,Paniermehl,Butter,Knoblauch")]
     [InlineData("Spargel mit Sauce Hollandaise", "vegetables", "Butter,Ei")]
     [InlineData("Falafel with tahini dressing", null, "Tahin,Knoblauch")]
+    [InlineData("Entrecôte mit Béarnaise", null, "Ei,Butter")]
+    [InlineData("Souvlaki mit Zaziki", null, "Joghurt,Knoblauch")]
+    [InlineData("Fischknusperli mit Remoulade", "fried", "Weizenmehl,Ei,Paniermehl,Butter,Senf")]
     public void For_AddsTheComponentsOfTheDishName_WhateverTheType(string dish, string? type, string expected) =>
         Assert.Equal((expected ?? "").Split(','), Embedded.For(dish, type, []));
 
@@ -62,6 +65,9 @@ public sealed class HiddenIngredientsTests
     [InlineData("Patatas con allioli", "aioli")]
     [InlineData("Huevos con salsa holandesa", "hollandaise")]
     [InlineData("Tahinisauce", "")]
+    [InlineData("Steak con salsa bearnesa", "bearnaise")]
+    [InlineData("Gurkentzatziki", "tzatziki")]
+    [InlineData("Remouladensauce", "")]
     public void ComponentsNamedIn_UsesTheWordRulesOfTypes(string dish, string expected) =>
         Assert.Equal((expected ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries), Embedded.ComponentsNamedIn(dish).Select(c => c.Type));
 
