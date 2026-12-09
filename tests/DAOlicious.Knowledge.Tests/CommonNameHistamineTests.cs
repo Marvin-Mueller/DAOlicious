@@ -58,6 +58,8 @@ public sealed class CommonNameHistamineTests
     [InlineData("kokos-milch")]
     [InlineData("soja joghurt")]
     [InlineData("kokos-joghurt")]
+    [InlineData("pfefferminze")] // the full list rates mint on its own, never as a kitchen herb
+    [InlineData("minze")]
     public void OtherNames_StayUnknown(string name) => Assert.Null(_sut.CommonNameKey(name));
 
     [Fact]

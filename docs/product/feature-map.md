@@ -81,7 +81,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Traffic light with reasons ("Why yellow?") | ✅ | |
-| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | 🟡 M | design (`unknown-lines-fit`, [plans/unknown-lines.md](../plans/unknown-lines.md), ADR 0070, #395); stage 1 `unknown-lines`: gap flags (flags version 7) named in "Why?"; stage 1b `unknown-lines-coverage`: coverage count on `/ops/status`; `unknown-lines-verdict` next, after the gate |
+| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | ✅ | [features/unknown-lines.md](../features/unknown-lines.md), ADR 0070, ADR 0074; gap flags (flags version 7, #435), coverage count on `/ops/status` (#467), a recipe with an unchecked line is yellow "Ungeprüft" with the line named (Marvin 2026-12-09) |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d); ADR 0034 |
 | Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | ✅ M | ask under "Adapted" on the recipe page (with a Claude key), review once, take or drop; recipe page, print, cooking mode and share text show the taken version; German text only; ADR 0034 addendum, [features/written-version.md](../features/written-version.md) |
@@ -146,6 +146,7 @@ other gaps).
 | Meal prep: "Vorkochen" sheet in the plan row, later days and freezer portions eat from one batch, bought once, histamine storage hints (wish 24b, [features/meal-prep.md](../features/meal-prep.md)) | ✅ | `meal-prep-plan` |
 | Freezer: batch portions go into "Zu Hause" as dish rows, frozen dishes first when picking a day, planned from the freezer buys nothing, "Herausgenommen" takes portions out (wish 24c, [features/meal-prep.md](../features/meal-prep.md) point 5) | ✅ | `meal-prep-freezer`; storage-time rows with sources and "too long in the freezer" next |
 | "Today at a glance" card on the recipe list (today's dishes, party, what to buy fresh) | ✅ | #177 |
+| Reminders: one opt-in push a day per device with the today card's thaw and buy-fresh lines, at a chosen hour (Settings → App → Erinnerungen) | ✅ M | wishes 30a, 30b, ADR 0049, [plans/reminders.md](../plans/reminders.md); "opened too long" and "from the freezer" kinds come with their stages |
 | Shopping list from recipes, follows "Today for", substitute instead of original | ✅ M | `/einkauf` |
 | Shopping list grouped by store department in a default walking order | ✅ | ADR 0024, `ingest/daolicious_ingest/departments.json`; own walking order per market (`market-walk-orders.json`); department choice for own entries (#125), move a line to another aisle (#149), remembered for the next add (`shopping-aisles.json`) |
 | Shop together: split the list between the people shopping along, by department in one market or by market across several | ✅ | wishes 42b and 42c, [features/shopping-together.md](../features/shopping-together.md), `ShoppingSplit`, `shopping-together.json`; not yet: "Nur meinen Teil", owner on department headings, who ticked it |

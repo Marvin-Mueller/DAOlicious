@@ -54,7 +54,13 @@ public class FlagsContractV3Tests
     public void TraitOnlyIngredient_IsFlagged_ButDefaultVerdictStaysGreen()
     {
         // Default settings (histamine + lactose) do not avoid meat: still green, flag stored for others.
-        var json = Process(new IngredientInputDto("400 g Hähnchenschenkel", "hähnchenschenkel", 400, "g", "defining"));
+        // The histamine list must know the line, or it would be uncertain for histamine (ADR 0074).
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+            """[{"name":"Hähnchenschenkel","canonical_name":"hähnchenschenkel","category":"MeatEggs","class":"WellTolerated","mechanisms":[],"freshness_dependent":false}]""",
+            "[]"));
+        var output = new IngestProcessor(kb, kb).Process(new RecipeInputDto("r1", "Test", "https://example.org/r1",
+            [new IngredientInputDto("400 g Hähnchenschenkel", "hähnchenschenkel", 400, "g", "defining")]));
+        var json = JsonNode.Parse(JsonSerializer.Serialize(output, Options))!;
 
         Assert.Equal((int)Verdict.Green, json["verdict"]!.GetValue<int>());
         Assert.Equal("Meat", json["flags"]![0]!["contains"]![0]!.GetValue<string>());

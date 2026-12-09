@@ -45,7 +45,7 @@ public sealed class OwnExperienceTests
         ];
         var person = IntoleranceSettings.Default with { NotTolerated = ["Knoblauch"] };
 
-        var (verdict, _, relevant) = RecipeEvaluation.Evaluate([], lines, [person]);
+        var (verdict, _, relevant, _) = RecipeEvaluation.Evaluate([], lines, [person]);
 
         Assert.Equal(Verdict.Red, verdict);
         Assert.Equal(2, relevant.Count);
@@ -81,7 +81,7 @@ public sealed class OwnExperienceTests
         var fine = new IntoleranceSettings(false, true, true);
 
         Assert.Equal(Verdict.Green, RecipeEvaluation.Evaluate([], lines, [fine]).Verdict);
-        var (verdict, unfixable, relevant) = RecipeEvaluation.Evaluate([], lines, [fine, reacts]);
+        var (verdict, unfixable, relevant, _) = RecipeEvaluation.Evaluate([], lines, [fine, reacts]);
         Assert.Equal(Verdict.Yellow, verdict);
         Assert.False(unfixable);
         Assert.True(RecipeEvaluation.ConcernsFor(Assert.Single(relevant), [reacts]).Personal);

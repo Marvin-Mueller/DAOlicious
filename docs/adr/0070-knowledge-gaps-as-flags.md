@@ -1,11 +1,11 @@
 # 0070. Knowledge gaps are stored as flags, not as a separate list
 
-- Status: accepted
+- Status: accepted, amended by [ADR 0074](0074-unknown-lines-make-a-recipe-uncertain.md) (gaps make a recipe "Ungeprüft")
 - Date: 2026-12-09
 
 ## Context
 The scorer stores only lines the knowledge base knows to be a potential problem; a line no
-list knows counts as harmless without a trace (plan: [unknown-lines](../plans/unknown-lines.md)).
+list knows counts as harmless without a trace (feature: [unknown-lines](../features/unknown-lines.md)).
 To say "we do not know this line" per person, the ingest has to store which lines are gaps,
 and the runtime has to compare them with a person's settings (ADR 0001: no lookup at runtime).
 Products already store their unknown names in a separate column `products.unknown_json`

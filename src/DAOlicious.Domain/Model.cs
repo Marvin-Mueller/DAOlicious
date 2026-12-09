@@ -183,7 +183,12 @@ public sealed record RecipeAssessment(
     Verdict Verdict,
     /// <summary>true = at least one Defining ingredient is problematic and cannot be replaced.</summary>
     bool HasUnfixableCore,
-    IReadOnlyList<FlaggedIngredient> Flags);
+    IReadOnlyList<FlaggedIngredient> Flags,
+    /// <summary>
+    /// true = Yellow only because a line is on none of the lists that count for the audience
+    /// (ADR 0074): nothing to replace, the cook checks the named lines ("Ungeprüft").
+    /// </summary>
+    bool Uncertain = false);
 
 /// <summary>Recipe with embedded assessment (for two fixed users, BRIEF §5).</summary>
 public sealed record Recipe(

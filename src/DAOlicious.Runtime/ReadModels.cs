@@ -42,7 +42,16 @@ public sealed record RecipeListItem(
     /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
     RecipeSeason? Season = null,
     /// <summary>Lines the chosen party cooks with a marked substitute (real swaps only, no label checks); null or empty = none.</summary>
-    IReadOnlyList<LineSwap>? Swaps = null);
+    IReadOnlyList<LineSwap>? Swaps = null,
+    /// <summary>
+    /// Names of the lines no list knows when they alone make the recipe Yellow (ADR 0074: shown as
+    /// "Ungeprüft", with these names); null or empty = the verdict is not uncertain.
+    /// </summary>
+    IReadOnlyList<string>? Unchecked = null)
+{
+    /// <summary>Yellow only because of lines no list knows (ADR 0074).</summary>
+    public bool Uncertain => Unchecked is { Count: > 0 };
+}
 
 /// <summary>
 /// One line of a list recipe that is cooked with a substitute for the chosen party, so "Cook with
@@ -90,10 +99,15 @@ public sealed record RecipeDetail(
     IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null,
     /// <summary>
     /// After evaluation for an audience: lines a rating list does not know whose gap counts for
-    /// someone in it (ADR 0070), in recipe order; null before evaluation. Named in "why?", never
-    /// a verdict reason (stage 1).
+    /// someone in it (ADR 0070), in recipe order; null before evaluation. Named in "why?"; they
+    /// keep a recipe from being Green (<see cref="Uncertain"/>, ADR 0074).
     /// </summary>
     IReadOnlyList<FlaggedIngredientDto>? GapFlags = null,
+    /// <summary>
+    /// After evaluation: Yellow only because of <see cref="GapFlags"/> (ADR 0074), shown as
+    /// "Ungeprüft" instead of "Mit Anpassung": there is nothing to replace, only to check.
+    /// </summary>
+    bool Uncertain = false,
     /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
     StoredNutrition? Nutrition = null,
     /// <summary>

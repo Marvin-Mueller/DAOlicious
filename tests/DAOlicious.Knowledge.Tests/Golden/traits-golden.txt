@@ -130,7 +130,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 Prise Salz                           => - ; -
 #
 # --- meat, poultry, pork ---
-500 g Hackfleisch, gemischt            => Meat ; MammalMeat, Pork
+500 g Hackfleisch, gemischt            => MammalMeat, Meat ; Pork
 500 g Rinderhack                       => MammalMeat, Meat ; -
 2 Zwiebeln, gehackt                    => Fructans ; -
 1 Bund Petersilie, gehackt             => MugwortPollenFoods ; -
@@ -603,6 +603,8 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Sonnenblumenkernmus               => - ; -
 2 EL Kokos-Aminos                      => - ; -
 2 EL Kokosaminos                       => - ; -
+3 EL Kürbiskerne, geröstet            => - ; -
+3 EL Kürbiskernmus                     => - ; -
 2 EL Tahini                            => Sesame ; -
 
 # --- pollen food syndrome (ADR 0071): kinds only where every source lists the food ---
@@ -628,3 +630,11 @@ Pfeffer, abschmecken und probieren                 => - ; -
 1 TL Kreuzkümmel, gemahlen                         => MugwortPollenFoods, Salicylates ; - ; H=Avoid
 1 TL rosa Pfeffer                                  => - ; - ; H=WellTolerated
 500 g Schweinsbraten                               => MammalMeat, Meat, Pork ; - ; H=Uncertain
+#
+# --- kb-top-unknowns: checked spices are whole words only ---
+Salz und Pfeffer                       => - ; -
+1 TL Pfefferkörner                     => - ; -
+1 Stück Ingwer                         => - ; -
+1 TL Ingwerpulver                      => - ; -
+200 g Ingwerkekse                      => Gluten, Fructans ; Egg, Milk, Soy
+1 Bund Pfefferminze                    => Salicylates ; -

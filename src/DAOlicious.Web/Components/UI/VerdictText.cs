@@ -23,6 +23,24 @@ public static class VerdictText
         };
     }
 
+    /// <summary>
+    /// Short label, with "Ungeprüft" for a Yellow that only comes from lines no list knows
+    /// (ADR 0074): same colour as Yellow, but nothing to replace.
+    /// </summary>
+    public static string Label(this Texts t, Verdict v, bool uncertain)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return uncertain && v == Verdict.Yellow ? t["Verdict.Uncertain"] : t.Label(v);
+    }
+
+    /// <summary>"Pfeffer: keine Daten": the lines behind an uncertain verdict.</summary>
+    public static string Unchecked(this Texts t, IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(names);
+        return t["Verdict.Uncertain.Lines", string.Join(", ", names)];
+    }
+
     /// <summary>CSS modifier: ok / warn / stop.</summary>
     public static string Tone(Verdict v) => v switch
     {

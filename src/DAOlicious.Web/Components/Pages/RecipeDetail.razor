@@ -88,9 +88,14 @@ else
 
         <section id="@SubstitutePicking.Anchor" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
-                <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict)
+                <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
             </p>
-            @if (flags.Count == 0)
+            @if (_recipe.Uncertain)
+            {
+                @* Nothing to replace: the lines no list knows, named right below (ADR 0074). *@
+                <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
+            }
+            else if (flags.Count == 0)
             {
                 <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0)</p>
             }
@@ -155,11 +160,11 @@ else
             @if (_perPerson.Count > 1)
             {
                 <ul class="people" aria-label="@T["Recipe.PerPerson"]">
-                    @foreach (var (name, verdict) in _perPerson)
+                    @foreach (var (name, verdict, uncertain) in _perPerson)
                     {
                         <li class="people__item">
                             <span>@name</span>
-                            <VerdictBadge Verdict="verdict" />
+                            <VerdictBadge Verdict="verdict" Uncertain="uncertain" />
                         </li>
                     }
                 </ul>
@@ -361,7 +366,7 @@ else
     private string? MediaProblem { get; set; }
 
     private ActiveAudience _audience = null!;
-    private List<(string Name, Verdict Verdict)> _perPerson = [];
+    private List<(string Name, Verdict Verdict, bool Uncertain)> _perPerson = [];
     private List<(TasteNote Note, string Line)> _tastes = [];
     private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
 
@@ -396,7 +401,8 @@ else
             _extras    = Extras.Get(Id);
             _perPerson = stored is null
                 ? []
-                : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings]).Verdict))];
+                : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings])))
+                    .Select(p => (p.Name, p.Item2.Verdict, p.Item2.Uncertain))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;

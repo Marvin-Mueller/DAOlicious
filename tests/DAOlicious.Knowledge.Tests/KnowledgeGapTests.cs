@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// Which rating lists do not know a recipe line (ADR 0070, docs/plans/unknown-lines.md): decided
+/// Which rating lists do not know a recipe line (ADR 0070, docs/features/unknown-lines.md): decided
 /// in one place, <see cref="KnowledgeBase.GapOf"/>, and stored by the scorer as gap flags.
 /// </summary>
 public class KnowledgeGapTests
@@ -35,12 +35,17 @@ public class KnowledgeGapTests
     [InlineData("e300", "E 300")]
     [InlineData("kohlensäure", "Kohlensäure")]
     [InlineData("jodsalz mit fluorid", "Jodsalz mit Fluorid")]
+    [InlineData("speisestärke", "1 EL Speisestärke")]
     public void Known_OnEveryAxis_IsNoGap(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
 
     [Theory]
     [InlineData("weizenmehl", "Weizenmehl")] // trait entry (gluten), no histamine entry
     [InlineData("frischmilch", "Frischmilch")] // lactose entry, no histamine entry
+    [InlineData("pfeffer", "Salz und Pfeffer")] // checked spice: no allergen, not on the histamine list
+    [InlineData("salz und pfeffer", "Salz und Pfeffer")]
+    [InlineData("ingwer", "1 Stück Ingwer")]
+    [InlineData("vanillepuddingpulver", "1 Pck. Vanillepuddingpulver")]
     public void KnownForAllergensOrLactose_ButNotOnTheHistamineList_IsAHistamineGap(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
 
@@ -54,6 +59,39 @@ public class KnowledgeGapTests
     [InlineData("aroma", "Aroma")] // composition not on the label
     public void NoListKnowsIt_OrNoName_IsUnknown(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("olivenöl")] // "vegetable oils"
+    [InlineData("zitronensaft")] // "citrus fruits"
+    [InlineData("zucchini")] // "all other vegetables"
+    [InlineData("pak choi")]
+    [InlineData("basilikum")] // "kitchen herbs, fresh or dried"
+    [InlineData("lorbeerblätter")]
+    [InlineData("gelierzucker 2:1")] // head "zucker", the ratio is no word
+    public void GroupEntriesOfTheHistamineList_KnowTheFood(string canonical)
+    {
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(GroupFixture, "[]"));
+
+        Assert.Equal(KnowledgeGap.None, kb.GapOf(canonical, canonical));
+    }
+
+    [Fact]
+    public void Lemon_TakesTheCitrusRating()
+    {
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(GroupFixture, "[]"));
+
+        Assert.Equal(ToleranceClass.Avoid, kb.LookupProfile("zitrone", "1 Zitrone")?.Histamine.Class);
+    }
+
+    private const string GroupFixture = """
+        [
+          { "name": "Pflanzenöle", "canonical_name": "pflanzenöl", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Zitrusfrüchte", "canonical_name": "zitrusfrucht", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Gemüse (alle übrigen)", "canonical_name": "gemüse allgemein", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Küchenkräuter", "canonical_name": "küchenkräuter", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Zucker", "canonical_name": "zucker", "category": "Sweets", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """;
 
     [Fact]
     public void NeutralFoods_StateNoTraitOrLactose_InTheOtherLists()
