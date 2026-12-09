@@ -29,3 +29,19 @@
 }
 .today-card__none { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
 .today-card__fresh { margin: 0; }
+/* "Cooked" sits at the end of a dish row: the dish stays the big tap target, the button or the
+   quiet "In the diary" state follows it on the same line (DiaryCooked). */
+.today-card__row { display: flex; align-items: flex-start; gap: var(--space-2); }
+.today-card__row > .today-card__meal { flex: 1; min-width: 0; }
+.today-card__cooked { margin: 0; flex: none; }
+.today-card__logged {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+    text-decoration: none;
+}
+.today-card__logged svg { width: 1rem; height: 1rem; color: var(--color-accent); }
