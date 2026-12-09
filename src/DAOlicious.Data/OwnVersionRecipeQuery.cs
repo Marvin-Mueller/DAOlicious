@@ -9,6 +9,9 @@ namespace DAOlicious.Data;
 /// <param name="inner">The household's recipe query (its <see cref="IRecipeQuery.Variants"/> returns only its own rows).</param>
 public sealed class OwnVersionRecipeQuery(IRecipeQuery inner) : IRecipeQuery
 {
+    /// <summary>The query it reads from.</summary>
+    public IRecipeQuery Inner => inner;
+
     /// <inheritdoc />
     public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => inner.Query(filter);
 
@@ -63,22 +66,27 @@ public static class OwnVersions
     /// <paramref name="own"/> as the recipe detail on top of the German, unevaluated
     /// <paramref name="original"/>, with <see cref="RecipeDetail.Own"/> naming what changed.
     /// Values keyed by the original's lines or steps stay only where they still fit: nutrition
-    /// (per original line and flag) only when our version brings its own, step pictures and
-    /// techniques only while the step count is unchanged.
+    /// (per original line and flag) only when our version brings its own, the season while no
+    /// ingredient line changed, step pictures, techniques and step tags while no step changed.
     /// </summary>
     public static RecipeDetail Apply(StoredVariant own, RecipeDetail original)
     {
         ArgumentNullException.ThrowIfNull(own);
         ArgumentNullException.ThrowIfNull(original);
-        var sameSteps = own.Instructions.Count == original.Instructions.Count;
+        var lines = own.Changes.Count(c => LineKinds.Contains(c.Kind, StringComparer.Ordinal));
+        var steps = own.Changes.Count(c => StepKinds.Contains(c.Kind, StringComparer.Ordinal));
+        var sameLines = lines == 0 && own.Ingredients.Count == original.Ingredients.Count;
+        var sameSteps = steps == 0 && own.Instructions.Count == original.Instructions.Count;
         return own.On(original) with
         {
             Nutrition = own.Nutrition,
+            Season = sameLines ? original.Season : null,
             Techniques = sameSteps ? original.Techniques : null,
             StepMedia = sameSteps ? original.StepMedia : null,
+            StepTags = sameSteps ? original.StepTags : null,
             Own = new OwnVersionNote(
-                own.Changes.Count(c => LineKinds.Contains(c.Kind, StringComparer.Ordinal)),
-                own.Changes.Count(c => StepKinds.Contains(c.Kind, StringComparer.Ordinal)),
+                lines,
+                steps,
                 own.Title is { } title && !string.Equals(title, original.Title, StringComparison.Ordinal) ? original.Title : null),
         };
     }

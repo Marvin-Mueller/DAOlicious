@@ -193,7 +193,7 @@ else
 
         @if (_adapted is not null || _own is not null)
         {
-            <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="Version" Party="@T.Text(_audience.Label)" />
+            <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
             @if (ShowAdapted)
             {
                 <RecipeWrittenVariant RecipeId="@Id" State="_written" />

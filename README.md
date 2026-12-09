@@ -51,6 +51,9 @@ and that is often lacking in histamine intolerance, where the project started.
   serving, suggested from the diary).
 - **The adapted recipe.** Switch between *Original* and *Adapted*: the substitutes go
   into the ingredient lines with scaled amounts and are named in the steps.
+- **Our version.** Edit a recipe from the web the way you really cook it and keep it as
+  *Our version*: rated like any recipe, followed by cooking mode, plan and shopping list,
+  with the original one tap away.
 - **Cooking for.** Pick who is eating today, add a guest in one tap, and every list,
   amount and substitute follows the strictest verdict at the table. Children get an age
   group and count as part of a portion, so amounts fit a family. Guests can also fill

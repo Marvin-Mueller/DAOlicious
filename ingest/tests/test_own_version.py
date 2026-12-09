@@ -244,3 +244,10 @@ def test_a_draft_of_kind_own_goes_to_our_version_and_keeps_the_recipe_row(db, tm
     assert import_draft.main([str(draft), "--db", db, "--household", "h2"]) == 0
     assert [r["base"] for r in _rows(db)] == ["own:h2"]
     assert _recipe_row(db) == before
+
+
+def test_saving_the_original_text_unchanged_keeps_no_own_version(db):
+    _save(db)
+    assert len(_rows(db)) == 1
+    _save(db, ingredients=list(LINES))
+    assert _rows(db) == []

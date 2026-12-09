@@ -246,7 +246,15 @@ Benefit: edits stop being destructive, shared recipes become editable per househ
 | Stage | What | State |
 |---|---|---|
 | 1 | Data and ingest: schema 11 (`recipe_variants.title`, `nutrition_json`, `servings`), `variant_store.py` (table, keep `own:*` rows on re-import), `own_version.py` (save from the edit form's draft with a line and step diff, delete), re-rating own rows from their lines; readers: `Variants` returns `original` rows and the request household's `own:<id>` only, `StoredVariant.On` takes our title, servings and values, `WrittenVariants.Pick` never picks rows on an own base; a household that lets go of a recipe takes its own version along | done (#366) |
-| 2 | Web: edit page "Als unsere Fassung speichern" for recipes from elsewhere (job calling `own_version save`), the switch "Original · Unsere" / "Unsere · Angepasst" with summary, "Original ansehen" and "changed since", `?fassung=unsere\|original` through cooking mode, print, share, shopping list and plan, list row title and verdict from our version, "Unsere Fassung löschen" with confirmation (`own_version delete`), help answer, tour step, texts in five locales, changelog, feature map, README line, phone E2E | in progress |
+| 2 | Web: the household's base text everywhere (`OwnVersionRecipeQuery`: `GetById` returns our version, `GetOriginal` the original), edit page "Als unsere Fassung speichern" for recipes from elsewhere (draft `source_kind: own`, which `import_draft` hands to `own_version save`; saving the original's text unchanged removes ours), the switch "Original · Unsere" / "Unsere · Angepasst" with summary and "Original ansehen", `?fassung=unsere\|original` through cooking mode, print, share, the shopping list and the pantry, "Unsere Fassung löschen" with confirmation (a runtime command like delete, ADR 0013), help answer, News spot on "Bearbeiten", texts in five locales, changelog, feature map, README line, phone E2E | this PR |
+| 3 | List row title and verdict from our version (the list query reads the household's own row), "Das Original wurde seither geändert." (store the original's hash on the recipe row at ingest), written variants on top of our version (`write_variant` on `own:<id>`, `WrittenVariants.Pick` by base), our version in the export | open |
+
+Notes for stage 3 (from stage 2):
+- Our version's nutrition values come from the scorer at save (`nutrition_json`); season masks,
+  step pictures, techniques and step tags of the original stay only while no line (season) or
+  step changed (`OwnVersions.Apply`).
+- Deleting our version is a runtime command (`IRecipeCommands.DeleteOwnVersion`), not an ingest
+  job: it rates nothing, like deleting a recipe (ADR 0013).
 
 Notes for stage 2:
 - Changes of an own version carry the reason `own` (worded by the app) and two extra kinds,
