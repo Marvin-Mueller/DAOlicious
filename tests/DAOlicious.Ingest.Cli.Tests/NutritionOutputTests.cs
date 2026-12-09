@@ -42,7 +42,7 @@ public sealed class NutritionOutputTests
         using var json = JsonDocument.Parse(JsonSerializer.Serialize(output));
         var nutrition = json.RootElement.GetProperty("nutrition");
 
-        Assert.Equal(1, nutrition.GetProperty("v").GetInt32());
+        Assert.Equal(2, nutrition.GetProperty("v").GetInt32());
         Assert.Equal(0.67m, nutrition.GetProperty("coverage").GetDecimal());
         Assert.Equal([3], nutrition.GetProperty("skipped").EnumerateArray().Select(e => e.GetInt32()));
         Assert.Equal([2], nutrition.GetProperty("negligible").EnumerateArray().Select(e => e.GetInt32()));
@@ -50,7 +50,8 @@ public sealed class NutritionOutputTests
         var lines = nutrition.GetProperty("lines").EnumerateArray().ToList();
         Assert.Equal(2, lines.Count);
         Assert.Equal(0, lines[0].GetProperty("i").GetInt32());
-        Assert.Equal(8, lines[0].GetProperty("n").GetArrayLength());
+        // The demo table knows calcium for every food: eight declared values plus calcium (v2).
+        Assert.Equal(9, lines[0].GetProperty("n").GetArrayLength());
 
         // A flagged line's swaps line up with its flag's alternatives: the cream carries the
         // lactose flag, the potatoes the nightshade flag.

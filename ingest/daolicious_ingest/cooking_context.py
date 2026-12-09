@@ -12,7 +12,7 @@ Returns one of these literals (mirrors ``DAOlicious.Domain.CookingContext``):
     'any'         — no clear context; the scorer falls back to context-free substitutions.
     'searing'     — frying / searing / sweating in a pan.
     'baking'      — oven baking, doughs and batters, greasing a tin.
-    'raw_topping' — sprinkled, drizzled or served raw on top.
+    'raw_topping' — sprinkled, drizzled, whipped or served raw on top.
     'sauce'       — sauce, dressing or liquid base (deglazing, simmering, binding).
 
 Signals (in priority order)
@@ -20,7 +20,9 @@ Signals (in priority order)
 1. Usage hint in the ingredient line itself ("Butter zum Anbraten",
    "Parmesan zum Bestreuen", "Butter für die Form").  Authors state the purpose
    explicitly, so a hint is decisive.
-2. Instruction sentences that mention the ingredient.  Each sentence is checked
+2. Whipping in the clause that names the ingredient ("Sahne steif schlagen"):
+   whipped means served raw, so this is decisive too.
+3. Instruction sentences that mention the ingredient.  Each sentence is checked
    for context keywords; the context with the most hits wins.
 
 Conservative by design: no signal, or a tie between contexts, yields 'any'.
@@ -71,7 +73,7 @@ _LINE_HINTS: tuple[tuple[str, re.Pattern[str]], ...] = (
         RAW_TOPPING,
         re.compile(
             _FOR + r"(?:bestreuen|garnieren|garnitur|deko|dekoration|dekorieren|verzieren|"
-            r"servieren|beträufeln|topping|darüberstreuen|überstreuen|bestäuben)\b"
+            r"servieren|beträufeln|topping|darüberstreuen|überstreuen|bestäuben|aufschlagen)\b"
         ),
     ),
     (
@@ -145,12 +147,25 @@ _INSTRUCTION_KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
 }
 
+# Whipping ("Sahne steif schlagen") is decisive like a line hint: whipped cream is served raw,
+# so it needs a whippable substitute, never a cooking cream (#401). Checked only in the clause
+# that names the ingredient ("Eier unterrühren, Sahne steif schlagen" whips the cream, not the
+# eggs). Deliberately NOT plain "schlagen": butter and eggs are beaten "schaumig" for batters.
+# Only creams are whipped: "Butter schaumig aufschlagen" (cake batter) and "Eier aufschlagen"
+# (cracking eggs) use the same verb, so the signal applies only to these names and compounds
+# ending in "sahne"/"rahm" (plant creams like "Hafersahne"), never to sour cream.
+_WHIP = re.compile(r"(?<!\w)(?:halb)?steif|(?<!\w)auf(?:ge)?schlagen")
+_WHIPPABLE = re.compile(r"(?:sahne|rahm)$")
+_NOT_WHIPPABLE = re.compile(r"sauer|saure|schmand")
+
 _KEYWORD_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     context: tuple(re.compile(r"(?<!\w)" + re.escape(k)) for k in keywords)
     for context, keywords in _INSTRUCTION_KEYWORDS.items()
 }
 
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
+# Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
+_CLAUSE_SPLIT = re.compile(r",\s*")
 
 
 # ─── Public API ──────────────────────────────────────────────────────────────
@@ -196,6 +211,9 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
     mention = re.compile(r"(?<!\w)" + re.escape(name) + r"(?:e|n|en|s|es|er)?(?!\w)")
 
+    if _is_cream(name) and _is_whipped(mention, instructions):
+        return RAW_TOPPING
+
     counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
     for sentence in _sentences(instructions):
         if not mention.search(sentence):
@@ -212,6 +230,18 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
 
 # ─── Internal helpers ────────────────────────────────────────────────────────
+
+
+def _is_cream(name: str) -> bool:
+    return bool(_WHIPPABLE.search(name)) and not _NOT_WHIPPABLE.search(name)
+
+
+def _is_whipped(mention: re.Pattern[str], instructions: Sequence[str]) -> bool:
+    return any(
+        mention.search(clause) and _WHIP.search(clause)
+        for sentence in _sentences(instructions)
+        for clause in _CLAUSE_SPLIT.split(sentence)
+    )
 
 
 def _sentences(instructions: Sequence[str]) -> list[str]:

@@ -400,7 +400,24 @@
         // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
         { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
         { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
-        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." },
+        // Cooking creams do not whip: whipped or raw cream gets a whippable plant cream instead.
+        { "toDisplay": "Soja-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
+    // Whipping cream is mostly whipped: the whippable plant creams apply in any context, the cooking creams in sauces and bakes (#401).
+    { "key": "schlagsahne", "match": "part", "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
+        // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." },
+        // Cooking creams do not whip: whipped or raw cream gets a whippable plant cream instead.
+        { "toDisplay": "Soja-Schlagcreme", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
     { "key": "sahnesteif",  "match": "part" },
     { "key": "kokossahne",  "match": "part" },
     { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel"] },
@@ -408,6 +425,41 @@
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".
     { "key": "rahm",        "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
+        // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." },
+        // Cooking creams do not whip: whipped or raw cream gets a whippable plant cream instead.
+        { "toDisplay": "Soja-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
+    // Swiss word for whipping cream: same alternatives as "schlagsahne".
+    { "key": "schlagrahm", "match": "part", "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
+        // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." },
+        // Cooking creams do not whip: whipped or raw cream gets a whippable plant cream instead.
+        { "toDisplay": "Soja-Schlagcreme", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
+    // Sour cream: soured, never whipped, so only the cooking creams of "sahne"/"rahm" and none of the
+    // whippable creams (a sour cream topping is no whipped cream).
+    { "key": "sauerrahm",   "match": "part",   "contains": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },
+        // Plant cooking creams also bake (gratin, casserole): without these a vegan gratin turned red (#69).
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
+    { "key": "saure sahne", "match": "word",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bindet in Saucen, kocht nicht aus." },
         { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack." },

@@ -5,6 +5,9 @@ public enum GapNutrient
 {
     /// <summary>Dietary fibre in grams (left out with wheat, rye and legumes).</summary>
     Fibre = 0,
+
+    /// <summary>Calcium in milligrams (left out with milk products).</summary>
+    Calcium = 1,
 }
 
 /// <summary>
@@ -38,16 +41,18 @@ public static class NutrientGaps
     public const decimal GapBelow = 0.75m;
 
     /// <summary>The nutrients watched, in display order.</summary>
-    public static readonly IReadOnlyList<GapNutrient> Watched = [GapNutrient.Fibre];
+    public static readonly IReadOnlyList<GapNutrient> Watched = [GapNutrient.Fibre, GapNutrient.Calcium];
 
     /// <summary>
     /// Least amount per serving for a recipe to be named as bringing more of a nutrient: 15 % of
     /// the daily reference. Fibre: 3.75 g of the EFSA adequate intake of 25 g a day for adults
-    /// (EFSA Journal 2010;8(3):1462).
+    /// (EFSA Journal 2010;8(3):1462). Calcium: 120 mg of the nutrient reference value of 800 mg
+    /// (EU 1169/2011, annex XIII part A).
     /// </summary>
     public static decimal MinPerServing(GapNutrient nutrient) => nutrient switch
     {
         GapNutrient.Fibre => 3.75m,
+        GapNutrient.Calcium => 120m,
         _ => throw new ArgumentOutOfRangeException(nameof(nutrient), nutrient, null),
     };
 
@@ -58,6 +63,7 @@ public static class NutrientGaps
         return nutrient switch
         {
             GapNutrient.Fibre => values.Fibre,
+            GapNutrient.Calcium => values.Calcium,
             _ => null,
         };
     }

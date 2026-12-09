@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 public sealed partial class DiaryEndpointTests
 {
     /// <summary>A phase that began two weeks before this week's Monday, with fibre-rich meals before it.</summary>
-    private void SeedPhase(decimal fibreLastWeek)
+    private void SeedPhase(decimal fibreLastWeek, decimal? calciumBefore = null, decimal? calciumLastWeek = null)
     {
         var now = DateTimeOffset.UtcNow;
         var monday = DiaryNutrition.MondayOf(DateOnly.FromDateTime(now.UtcDateTime));
@@ -16,19 +16,19 @@ public sealed partial class DiaryEndpointTests
         _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, Noon(start).AddHours(-4), DiaryKind.Phase, Phase: DietPhase.Avoidance, Diet: EliminationDiet.LowFodmap), now);
         for (var i = 1; i <= 6; i++)
         {
-            _ = Diary.Add(FibreMeal(Noon(start.AddDays(-i)), 8m), now);
+            _ = Diary.Add(FibreMeal(Noon(start.AddDays(-i)), 8m, calciumBefore), now);
         }
 
         for (var i = 0; i < 4; i++)
         {
-            _ = Diary.Add(FibreMeal(Noon(monday.AddDays(-7 + i)), fibreLastWeek), now);
+            _ = Diary.Add(FibreMeal(Noon(monday.AddDays(-7 + i)), fibreLastWeek, calciumLastWeek), now);
         }
     }
 
     private static DateTimeOffset Noon(DateOnly day) => new(day.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
 
-    private static DiaryEntry FibreMeal(DateTimeOffset at, decimal fibre) =>
-        new("", ProfileStore.DefaultId, at, DiaryKind.Meal, Title: "Essen", Nutrition: new MealNutrition(new Nutrients(500, 10, 2, 50, 5, fibre, 20, 1)));
+    private static DiaryEntry FibreMeal(DateTimeOffset at, decimal fibre, decimal? calcium) =>
+        new("", ProfileStore.DefaultId, at, DiaryKind.Meal, Title: "Essen", Nutrition: new MealNutrition(new Nutrients(500, 10, 2, 50, 5, fibre, 20, 1, calcium)));
 
     [Fact]
     public async Task Gap_ShowsInThePhaseCard_WithASuitableRecipe_NeverARedOne()
@@ -54,5 +54,17 @@ public sealed partial class DiaryEndpointTests
 
         Assert.Contains("data-tour=\"diary-phase\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("data-nutrient-gap", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CalciumGap_HasItsOwnBlock_InMilligrams()
+    {
+        SeedPhase(8m, calciumBefore: 400m, calciumLastWeek: 100m);
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains("Calcium letzte Woche", page, StringComparison.Ordinal);
+        Assert.Contains("im Schnitt 100 mg pro Mahlzeit, vor dem Start 400 mg.", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ballaststoffe letzte Woche", page, StringComparison.Ordinal);
     }
 }
