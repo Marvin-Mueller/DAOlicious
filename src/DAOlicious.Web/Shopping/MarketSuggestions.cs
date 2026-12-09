@@ -3,7 +3,7 @@ using DAOlicious.Data;
 
 namespace DAOlicious.Web.Shopping;
 
-/// <summary>Why a market is suggested for a line (48c, docs/plans/multi-market-trip.md).</summary>
+/// <summary>Why a market is suggested for a line (48c, docs/features/multi-market-trip.md).</summary>
 public enum MarketSuggestionReason
 {
     /// <summary>The household's product for the item is bought there (11c).</summary>

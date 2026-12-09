@@ -2,7 +2,7 @@ using DAOlicious.Data;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>One section per market of the trip (48b, docs/plans/multi-market-trip.md point 4).</summary>
+/// <summary>One section per market of the trip (48b, docs/features/multi-market-trip.md point 4).</summary>
 public sealed class ShoppingSectionsTests
 {
     private static ShoppingLine Line(string name, string department, string? market = null, bool done = false) =>

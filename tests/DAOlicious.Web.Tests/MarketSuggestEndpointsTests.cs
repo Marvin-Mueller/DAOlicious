@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Suggested market per line through the page and the form post (48c, docs/plans/multi-market-trip.md).</summary>
+/// <summary>Suggested market per line through the page and the form post (48c, docs/features/multi-market-trip.md).</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]

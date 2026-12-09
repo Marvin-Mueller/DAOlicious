@@ -57,7 +57,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     /// <summary>
     /// Id of the favourite market item <paramref name="key"/> (merge key) is usually bought at:
     /// the market of its newest product, matched by the market's current name (48b,
-    /// docs/plans/multi-market-trip.md point 2); null without one or when that market is not
+    /// docs/features/multi-market-trip.md point 2); null without one or when that market is not
     /// among <paramref name="favourites"/>.
     /// </summary>
     public string? UsualMarketId(string key, IReadOnlyList<Market> favourites)
