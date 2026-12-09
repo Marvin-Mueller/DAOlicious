@@ -17,7 +17,7 @@ test('Edit: a recipe gets its cookbook, the recipe page shows it', async ({ page
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page).toHaveURL(/\/recipe\/yellow-kartoffelgratin$/, { timeout: 60_000 });
-  await expect(page.locator('[data-recipe-book]')).toHaveText('Aus «Einfach kochen», S. 42');
+  await expect(page.locator('[data-recipe-book]')).toHaveText('Aus „Einfach kochen“, S. 42');
   await expectNoHorizontalScroll(page);
 
   await page.goto('/recipe/yellow-kartoffelgratin/bearbeiten');

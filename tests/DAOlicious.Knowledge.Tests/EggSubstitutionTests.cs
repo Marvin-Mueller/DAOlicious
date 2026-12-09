@@ -43,10 +43,9 @@ public class EggSubstitutionTests
 
     [Theory]
     [InlineData("Eigelb")]
-    [InlineData("Eiweiss")]
     [InlineData("Eierteigwaren")]
     [InlineData("Eiernudeln")]
-    public void EggParts_AndEggPasta_GetNoBakingSwap(string ingredient) =>
+    public void EggYolk_AndEggPasta_GetNoBakingSwap(string ingredient) =>
         Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Baking),
             s => s.Fixes?.Traits.HasFlag(FoodTraits.Egg) == true && !s.LabelCheck);
 

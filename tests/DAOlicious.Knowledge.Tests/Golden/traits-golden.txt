@@ -273,6 +273,13 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods ; H=Avoid
 250 g Kirschtomaten                    => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 TL Trockenhefe                       => - ; - ; H=Avoid
+# --- staples rated by the list's group entry (histamine-staple-aliases) ---
+500 g Weizenmehl Type 405              => Gluten, Fructans ; - ; H=WellTolerated
+300 g Rinderhackfleisch                => MammalMeat, Meat ; - ; H=Uncertain
+400 g Hackfleisch                      => Meat ; MammalMeat, Pork ; H=Uncertain
+300 g Hähnchenbrust                    => Meat ; - ; H=WellTolerated
+1 l Vollmilch                          => Milk ; - ; H=WellTolerated
+4 Knoblauchzehen, gehackt              => Fructans ; - ; H=WellTolerated
 1 EL Kakaobohnen                       => Nickel ; - ; H=Avoid
 2 Vanilleschoten                       => - ; - ; H=WellTolerated
 200 g Lachsfilet                       => Fish ; -
@@ -606,3 +613,11 @@ Butter zum Ausbraten                   => Milk ; -
 1 TL Kümmel                            => MugwortPollenFoods ; -
 2 EL Apfeldicksaft                     => Fructose, Sorbitol ; -
 1 Gurke                                => - ; -
+#
+# --- kb-top-unknowns: checked spices are whole words only ---
+Salz und Pfeffer                       => - ; -
+1 TL Pfefferkörner                     => - ; -
+1 Stück Ingwer                         => - ; -
+1 TL Ingwerpulver                      => - ; -
+200 g Ingwerkekse                      => Gluten, Fructans ; Egg, Milk, Soy
+1 Bund Pfefferminze                    => Salicylates ; -
