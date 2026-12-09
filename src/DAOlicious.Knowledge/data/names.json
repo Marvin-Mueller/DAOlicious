@@ -98,9 +98,9 @@
     "en": "Banana",
     "es": "Plátano"
   },
-  "Bindet gut in Saucen, leicht kokosiger Eigengeschmack; auch histaminfrei.": {
-    "en": "Binds sauces well, slight coconut taste; also free of histamine.",
-    "es": "Liga bien las salsas, con un ligero sabor a coco; tampoco tiene histamina."
+  "Bindet gut in Saucen, leicht kokosiger Eigengeschmack.": {
+    "en": "Binds sauces well, slight coconut taste.",
+    "es": "Liga bien las salsas, con un ligero sabor a coco."
   },
   "Bio-Pangasius": {
     "en": "Organic pangasius",
@@ -932,9 +932,9 @@
     "en": "Lychee",
     "es": "Lichi"
   },
-  "Löst Laktose; ersetzt zugleich die rohe durch pasteurisierte Milch (histaminärmer), Charakter leicht anders.": {
-    "en": "Solves the lactose and swaps raw for pasteurised milk (less histamine); slightly different character.",
-    "es": "Resuelve la lactosa y cambia la leche cruda por pasteurizada (menos histamina); carácter algo distinto."
+  "Löst Laktose, Charakter leicht anders.": {
+    "en": "Solves the lactose; slightly different character.",
+    "es": "Resuelve la lactosa; carácter algo distinto."
   },
   "Macadamianüsse": {
     "en": "Macadamia nuts",
@@ -2655,5 +2655,1178 @@
   "Magnesiumdiglutamat (E 625)": {
     "en": "Magnesium diglutamate (E 625)",
     "es": "Diglutamato magnésico (E 625)"
+  },
+  // Names from the German SIGHI food list (2024).
+  "Acerola": {
+    "en": "Acerola",
+    "es": "Acerola"
+  },
+  "Ackersalat": {
+    "en": "Lamb's lettuce",
+    "es": "Canónigos"
+  },
+  "Agar-Agar (E 406)": {
+    "en": "Agar (E 406)",
+    "es": "Agar-agar (E 406)"
+  },
+  "Algen und Algenbestandteile": {
+    "en": "Seaweed and seaweed extracts",
+    "es": "Algas y derivados de algas"
+  },
+  "Alginat (E 405)": {
+    "en": "Alginate (E 405)",
+    "es": "Alginato (E 405)"
+  },
+  "Alginsäure (E 400)": {
+    "en": "Alginic acid (E 400)",
+    "es": "Ácido algínico (E 400)"
+  },
+  "Alkoholhaltige Getränke": {
+    "en": "Alcoholic drinks",
+    "es": "Bebidas alcohólicas"
+  },
+  "Allurarot AC (E 129)": {
+    "en": "Allura red AC (E 129)",
+    "es": "Rojo allura AC (E 129)"
+  },
+  "Ammoniumalginat (E 403)": {
+    "en": "Ammonium alginate (E 403)",
+    "es": "Alginato de amonio (E 403)"
+  },
+  "Ammoniumcarbonat (E 503)": {
+    "en": "Ammonium carbonate (E 503)",
+    "es": "Carbonato de amonio (E 503)"
+  },
+  "Ammoniumcitrat (E 380)": {
+    "en": "Ammonium citrate (E 380)",
+    "es": "Citrato de amonio (E 380)"
+  },
+  "Anchovis": {
+    "en": "Anchovies",
+    "es": "Anchoas"
+  },
+  "Andenbeere": {
+    "en": "Cape gooseberry",
+    "es": "Uchuva"
+  },
+  "Anistee": {
+    "en": "Anise tea",
+    "es": "Infusión de anís"
+  },
+  "Anthocyane (E 163)": {
+    "en": "Anthocyanins (E 163)",
+    "es": "Antocianos (E 163)"
+  },
+  "Apfelsäure (E 296)": {
+    "en": "Malic acid (E 296)",
+    "es": "Ácido málico (E 296)"
+  },
+  "Arugula": {
+    "en": "Rocket",
+    "es": "Rúcula"
+  },
+  "Ascorbylpalmitat (E 304)": {
+    "en": "Ascorbyl palmitate (E 304)",
+    "es": "Palmitato de ascorbilo (E 304)"
+  },
+  "Austern": {
+    "en": "Oysters",
+    "es": "Ostras"
+  },
+  "Backhefe": {
+    "en": "Baker's yeast",
+    "es": "Levadura de panadería"
+  },
+  "Baumnuss": {
+    "en": "Walnut",
+    "es": "Nuez"
+  },
+  "Baumnussöl": {
+    "en": "Walnut oil",
+    "es": "Aceite de nuez"
+  },
+  "Betanin (E 162)": {
+    "en": "Beetroot red (E 162)",
+    "es": "Rojo de remolacha (E 162)"
+  },
+  "Bienenwachs (E 901)": {
+    "en": "Beeswax (E 901)",
+    "es": "Cera de abejas (E 901)"
+  },
+  "Bierhefe": {
+    "en": "Brewer's yeast",
+    "es": "Levadura de cerveza"
+  },
+  "Birkenzucker": {
+    "en": "Birch sugar (xylitol)",
+    "es": "Azúcar de abedul (xilitol)"
+  },
+  "Bixin (E 160b)": {
+    "en": "Annatto (E 160b)",
+    "es": "Achiote (E 160b)"
+  },
+  "Blattsalate": {
+    "en": "Leaf lettuces",
+    "es": "Lechugas de hoja"
+  },
+  "Blattsellerie": {
+    "en": "Leaf celery",
+    "es": "Apio de hoja"
+  },
+  "Blauschimmelkäse": {
+    "en": "Blue cheese",
+    "es": "Queso azul"
+  },
+  "Bocksdorn-Beeren": {
+    "en": "Goji berries",
+    "es": "Bayas de goji"
+  },
+  "Bohnen allgemein": {
+    "en": "Beans (general)",
+    "es": "Judías (en general)"
+  },
+  "Borlotti-Bohnen": {
+    "en": "Borlotti beans",
+    "es": "Judías borlotti"
+  },
+  "Braun FK (E 154)": {
+    "en": "Brown FK (E 154)",
+    "es": "Marrón FK (E 154)"
+  },
+  "Braun HT (E 155)": {
+    "en": "Brown HT (E 155)",
+    "es": "Marrón HT (E 155)"
+  },
+  "Braunalgen": {
+    "en": "Brown seaweed",
+    "es": "Algas pardas"
+  },
+  "Brillantschwarz BN (E 151)": {
+    "en": "Brilliant black BN (E 151)",
+    "es": "Negro brillante BN (E 151)"
+  },
+  "Brot": {
+    "en": "Bread",
+    "es": "Pan"
+  },
+  "Brüsseler Kohl": {
+    "en": "Brussels sprouts",
+    "es": "Coles de Bruselas"
+  },
+  "Bulgur": {
+    "en": "Bulgur",
+    "es": "Bulgur"
+  },
+  "Butylhydroxyanisol (E 320)": {
+    "en": "Butylated hydroxyanisole (E 320)",
+    "es": "Butilhidroxianisol (E 320)"
+  },
+  "Butylhydroxytoluol (E 321)": {
+    "en": "Butylated hydroxytoluene (E 321)",
+    "es": "Butilhidroxitolueno (E 321)"
+  },
+  "Bärlauch": {
+    "en": "Wild garlic",
+    "es": "Ajo de oso"
+  },
+  "Calcium": {
+    "en": "Calcium",
+    "es": "Calcio"
+  },
+  "Calciumacetat (E 262)": {
+    "en": "Calcium acetate (E 262)",
+    "es": "Acetato de calcio (E 262)"
+  },
+  "Calciumacetat (E 263)": {
+    "en": "Calcium acetate (E 263)",
+    "es": "Acetato de calcio (E 263)"
+  },
+  "Calciumalginat (E 404)": {
+    "en": "Calcium alginate (E 404)",
+    "es": "Alginato de calcio (E 404)"
+  },
+  "Calciumascorbat (E 302)": {
+    "en": "Calcium ascorbate (E 302)",
+    "es": "Ascorbato de calcio (E 302)"
+  },
+  "Calciumcarbonat (E 170)": {
+    "en": "Calcium carbonate (E 170)",
+    "es": "Carbonato de calcio (E 170)"
+  },
+  "Calciumcitrat (E 333)": {
+    "en": "Calcium citrate (E 333)",
+    "es": "Citrato de calcio (E 333)"
+  },
+  "Calciumlactat (E 327)": {
+    "en": "Calcium lactate (E 327)",
+    "es": "Lactato de calcio (E 327)"
+  },
+  "Calciumphosphate (E 340)": {
+    "en": "Calcium phosphates (E 340)",
+    "es": "Fosfatos de calcio (E 340)"
+  },
+  "Calciumpolyphosphat (E 452)": {
+    "en": "Calcium polyphosphate (E 452)",
+    "es": "Polifosfato de calcio (E 452)"
+  },
+  "Camembert": {
+    "en": "Camembert",
+    "es": "Camembert"
+  },
+  "Capsanthin (E 160c)": {
+    "en": "Paprika extract (E 160c)",
+    "es": "Extracto de pimentón (E 160c)"
+  },
+  "Carambola": {
+    "en": "Star fruit",
+    "es": "Carambola"
+  },
+  "Caramel": {
+    "en": "Caramel",
+    "es": "Caramelo"
+  },
+  "Carotine (E 160a)": {
+    "en": "Carotenes (E 160a)",
+    "es": "Carotenos (E 160a)"
+  },
+  "Cellulose (E 460)": {
+    "en": "Cellulose (E 460)",
+    "es": "Celulosa (E 460)"
+  },
+  "Celluloseethylether (E 462)": {
+    "en": "Ethyl cellulose (E 462)",
+    "es": "Etilcelulosa (E 462)"
+  },
+  "Cellulosemethylether (E 461)": {
+    "en": "Methyl cellulose (E 461)",
+    "es": "Metilcelulosa (E 461)"
+  },
+  "Chlorophylle (E 140)": {
+    "en": "Chlorophylls (E 140)",
+    "es": "Clorofilas (E 140)"
+  },
+  "Colagetränke": {
+    "en": "Cola drinks",
+    "es": "Bebidas de cola"
+  },
+  "Cranberry Nektar": {
+    "en": "Cranberry nectar",
+    "es": "Néctar de arándano rojo"
+  },
+  "Datteln getrocknet": {
+    "en": "Dried dates",
+    "es": "Dátiles secos"
+  },
+  "Distelöl": {
+    "en": "Safflower oil",
+    "es": "Aceite de cártamo"
+  },
+  "Dodecylgallat (E 312)": {
+    "en": "Dodecyl gallate (E 312)",
+    "es": "Galato de dodecilo (E 312)"
+  },
+  "Drachenfrucht": {
+    "en": "Dragon fruit",
+    "es": "Pitahaya"
+  },
+  "E 141": {
+    "en": "E 141",
+    "es": "E 141"
+  },
+  "E 175": {
+    "en": "E 175",
+    "es": "E 175"
+  },
+  "E 180": {
+    "en": "E 180",
+    "es": "E 180"
+  },
+  "E 341": {
+    "en": "E 341",
+    "es": "E 341"
+  },
+  "Echte Salbei": {
+    "en": "Common sage",
+    "es": "Salvia común"
+  },
+  "Echter Buchweizen": {
+    "en": "Buckwheat",
+    "es": "Trigo sarraceno"
+  },
+  "Echter Kerbel": {
+    "en": "Chervil",
+    "es": "Perifollo"
+  },
+  "Echter Kümmel": {
+    "en": "Caraway",
+    "es": "Alcaravea"
+  },
+  "Edelkastanien": {
+    "en": "Sweet chestnuts",
+    "es": "Castañas"
+  },
+  "Edelschimmelkäse": {
+    "en": "Mould-ripened cheese",
+    "es": "Queso con moho noble"
+  },
+  "Eier": {
+    "en": "Eggs",
+    "es": "Huevos"
+  },
+  "Einkorn": {
+    "en": "Einkorn",
+    "es": "Escanda menor"
+  },
+  "Eisengluconat (E 579)": {
+    "en": "Ferrous gluconate (E 579)",
+    "es": "Gluconato ferroso (E 579)"
+  },
+  "Eisenkraut-Tee": {
+    "en": "Verbena tea",
+    "es": "Infusión de verbena"
+  },
+  "Eisenoxide (E 172)": {
+    "en": "Iron oxides (E 172)",
+    "es": "Óxidos de hierro (E 172)"
+  },
+  "Emmer": {
+    "en": "Emmer",
+    "es": "Farro"
+  },
+  "Energy-Drinks": {
+    "en": "Energy drinks",
+    "es": "Bebidas energéticas"
+  },
+  "Essigsäure (E 260)": {
+    "en": "Acetic acid (E 260)",
+    "es": "Ácido acético (E 260)"
+  },
+  "Esskastanien": {
+    "en": "Chestnuts",
+    "es": "Castañas"
+  },
+  "Ethanol": {
+    "en": "Ethanol",
+    "es": "Etanol"
+  },
+  "Ethyl Methylcellulose (E 465)": {
+    "en": "Ethyl methyl cellulose (E 465)",
+    "es": "Etilmetilcelulosa (E 465)"
+  },
+  "Fencheltee": {
+    "en": "Fennel tea",
+    "es": "Infusión de hinojo"
+  },
+  "Flohsamen": {
+    "en": "Psyllium",
+    "es": "Psilio"
+  },
+  "Folsäure": {
+    "en": "Folic acid",
+    "es": "Ácido fólico"
+  },
+  "Garten-Senfrauke": {
+    "en": "Rocket",
+    "es": "Rúcula"
+  },
+  "Gartenerbsen": {
+    "en": "Garden peas",
+    "es": "Guisantes"
+  },
+  "Gemeiner Steinpilz": {
+    "en": "Porcini",
+    "es": "Boletus"
+  },
+  "Gemüse-Eibisch": {
+    "en": "Okra",
+    "es": "Okra"
+  },
+  "Gerber-Sumach": {
+    "en": "Sumac",
+    "es": "Zumaque"
+  },
+  "Gerste": {
+    "en": "Barley",
+    "es": "Cebada"
+  },
+  "Gerstenmalzmehl": {
+    "en": "Barley malt flour",
+    "es": "Harina de malta de cebada"
+  },
+  "Gewürznelken": {
+    "en": "Cloves",
+    "es": "Clavos de olor"
+  },
+  "Gluten": {
+    "en": "Gluten",
+    "es": "Gluten"
+  },
+  "Glycerin (E 422)": {
+    "en": "Glycerol (E 422)",
+    "es": "Glicerol (E 422)"
+  },
+  "Golden Delicious": {
+    "en": "Golden Delicious apple",
+    "es": "Manzana Golden Delicious"
+  },
+  "Grossfrüchtige Moosbeere": {
+    "en": "Cranberry",
+    "es": "Arándano rojo"
+  },
+  "Grünalgen": {
+    "en": "Green seaweed",
+    "es": "Algas verdes"
+  },
+  "Grüne Minze": {
+    "en": "Spearmint",
+    "es": "Hierbabuena"
+  },
+  "Guanosinmonophosphat (E 626)": {
+    "en": "Guanosine monophosphate (E 626)",
+    "es": "Guanosín monofosfato (E 626)"
+  },
+  "Guaraná": {
+    "en": "Guarana",
+    "es": "Guaraná"
+  },
+  "Gummi arabicum (E 414)": {
+    "en": "Gum arabic (E 414)",
+    "es": "Goma arábiga (E 414)"
+  },
+  "Gurkenkraut": {
+    "en": "Dill",
+    "es": "Eneldo"
+  },
+  "Hafer-Drink": {
+    "en": "Oat drink",
+    "es": "Bebida de avena"
+  },
+  "Hanfproteinpulver": {
+    "en": "Hemp protein powder",
+    "es": "Proteína de cáñamo en polvo"
+  },
+  "Haselnuss": {
+    "en": "Hazelnut",
+    "es": "Avellana"
+  },
+  "Herbstrübe": {
+    "en": "Turnip",
+    "es": "Nabo"
+  },
+  "Hexamethylentetramin (E 239)": {
+    "en": "Hexamine (E 239)",
+    "es": "Hexametilentetramina (E 239)"
+  },
+  "Holler": {
+    "en": "Elderberries",
+    "es": "Bayas de saúco"
+  },
+  "Holunderbeeren": {
+    "en": "Elderberries",
+    "es": "Bayas de saúco"
+  },
+  "Hydroxypropylcellulose (E 463)": {
+    "en": "Hydroxypropyl cellulose (E 463)",
+    "es": "Hidroxipropilcelulosa (E 463)"
+  },
+  "Hydroxypropylmethylcellulose (E 464)": {
+    "en": "Hydroxypropyl methyl cellulose (E 464)",
+    "es": "Hidroxipropilmetilcelulosa (E 464)"
+  },
+  "Invertase (E 1103)": {
+    "en": "Invertase (E 1103)",
+    "es": "Invertasa (E 1103)"
+  },
+  "Invertzucker": {
+    "en": "Invert sugar",
+    "es": "Azúcar invertido"
+  },
+  "Iod": {
+    "en": "Iodine",
+    "es": "Yodo"
+  },
+  "Isoascorbinsäure (E 315)": {
+    "en": "Erythorbic acid (E 315)",
+    "es": "Ácido eritórbico (E 315)"
+  },
+  "Isomalt": {
+    "en": "Isomalt",
+    "es": "Isomalt"
+  },
+  "Jodsalz": {
+    "en": "Iodised salt",
+    "es": "Sal yodada"
+  },
+  "Joghurt nature": {
+    "en": "Plain yoghurt",
+    "es": "Yogur natural"
+  },
+  "Johannisbrot": {
+    "en": "Carob",
+    "es": "Algarroba"
+  },
+  "Jostabeeren": {
+    "en": "Jostaberries",
+    "es": "Bayas josta"
+  },
+  "KAMUT": {
+    "en": "Kamut (khorasan wheat)",
+    "es": "Kamut (trigo khorasan)"
+  },
+  "Kaiserschote": {
+    "en": "Snow peas",
+    "es": "Tirabeques"
+  },
+  "Kakaogetränke": {
+    "en": "Cocoa drinks",
+    "es": "Bebidas de cacao"
+  },
+  "Kaktusfeigen": {
+    "en": "Prickly pears",
+    "es": "Higos chumbos"
+  },
+  "Kaliumacetat (E 261)": {
+    "en": "Potassium acetate (E 261)",
+    "es": "Acetato de potasio (E 261)"
+  },
+  "Kaliumcarbonat (E 501)": {
+    "en": "Potassium carbonate (E 501)",
+    "es": "Carbonato de potasio (E 501)"
+  },
+  "Kaliumcitrat (E 332)": {
+    "en": "Potassium citrate (E 332)",
+    "es": "Citrato de potasio (E 332)"
+  },
+  "Kaliumiodat": {
+    "en": "Potassium iodate",
+    "es": "Yodato de potasio"
+  },
+  "Kaliumiodid": {
+    "en": "Potassium iodide",
+    "es": "Yoduro de potasio"
+  },
+  "Kaliumlactat (E 326)": {
+    "en": "Potassium lactate (E 326)",
+    "es": "Lactato de potasio (E 326)"
+  },
+  "Kaliumphosphate (E 340)": {
+    "en": "Potassium phosphates (E 340)",
+    "es": "Fosfatos de potasio (E 340)"
+  },
+  "Kaliumpolyphosphat (E 452)": {
+    "en": "Potassium polyphosphate (E 452)",
+    "es": "Polifosfato de potasio (E 452)"
+  },
+  "Kamillentee": {
+    "en": "Chamomile tea",
+    "es": "Infusión de manzanilla"
+  },
+  "Kapstachelbeere": {
+    "en": "Cape gooseberry",
+    "es": "Uchuva"
+  },
+  "Karambole": {
+    "en": "Star fruit",
+    "es": "Carambola"
+  },
+  "Karamell": {
+    "en": "Caramel",
+    "es": "Caramelo"
+  },
+  "Karaya (E 416)": {
+    "en": "Karaya gum (E 416)",
+    "es": "Goma karaya (E 416)"
+  },
+  "Kardamom": {
+    "en": "Cardamom",
+    "es": "Cardamomo"
+  },
+  "Kefen": {
+    "en": "Snow peas",
+    "es": "Tirabeques"
+  },
+  "Kerbel": {
+    "en": "Chervil",
+    "es": "Perifollo"
+  },
+  "Kiefelerbse": {
+    "en": "Snow peas",
+    "es": "Tirabeques"
+  },
+  "Kimchi": {
+    "en": "Kimchi",
+    "es": "Kimchi"
+  },
+  "Kleesorten": {
+    "en": "Clover species",
+    "es": "Variedades de trébol"
+  },
+  "Kohlendioxid gasförmig (E 290)": {
+    "en": "Carbon dioxide (E 290)",
+    "es": "Dióxido de carbono (E 290)"
+  },
+  "Kohlrabi": {
+    "en": "Kohlrabi",
+    "es": "Colinabo"
+  },
+  "Kohlsorten": {
+    "en": "Cabbages",
+    "es": "Coles"
+  },
+  "Kohlsprossen": {
+    "en": "Brussels sprouts",
+    "es": "Coles de Bruselas"
+  },
+  "Kombu-Algen": {
+    "en": "Kombu",
+    "es": "Kombu"
+  },
+  "Koriander": {
+    "en": "Coriander",
+    "es": "Cilantro"
+  },
+  "Kranbeere": {
+    "en": "Cranberry",
+    "es": "Arándano rojo"
+  },
+  "Krause Minze": {
+    "en": "Spearmint",
+    "es": "Hierbabuena"
+  },
+  "Krevetten": {
+    "en": "Prawns",
+    "es": "Gambas"
+  },
+  "Kräuterteemischungen aus Heilkräutern": {
+    "en": "Medicinal herb tea blends",
+    "es": "Mezclas de infusiones medicinales"
+  },
+  "Käsezubereitungen": {
+    "en": "Cheese preparations",
+    "es": "Preparados de queso"
+  },
+  "Kümmeltee": {
+    "en": "Caraway tea",
+    "es": "Infusión de alcaravea"
+  },
+  "Künstliche Süssstoffe": {
+    "en": "Artificial sweeteners",
+    "es": "Edulcorantes artificiales"
+  },
+  "Kürbiskerne": {
+    "en": "Pumpkin seeds",
+    "es": "Pipas de calabaza"
+  },
+  "Kürbiskernöl": {
+    "en": "Pumpkin seed oil",
+    "es": "Aceite de pipas de calabaza"
+  },
+  "Langusten": {
+    "en": "Spiny lobsters",
+    "es": "Langostas"
+  },
+  "Lecithine (E 322)": {
+    "en": "Lecithins (E 322)",
+    "es": "Lecitinas (E 322)"
+  },
+  "Leinsamen": {
+    "en": "Linseed",
+    "es": "Linaza"
+  },
+  "Leinöl": {
+    "en": "Linseed oil",
+    "es": "Aceite de linaza"
+  },
+  "Limonadengetränke": {
+    "en": "Lemonades",
+    "es": "Limonadas"
+  },
+  "Limone": {
+    "en": "Lemon",
+    "es": "Limón"
+  },
+  "Litholrubin BK (E 180)": {
+    "en": "Litholrubine BK (E 180)",
+    "es": "Litolrubina BK (E 180)"
+  },
+  "Lorbeerblätter": {
+    "en": "Bay leaves",
+    "es": "Hojas de laurel"
+  },
+  "Macadamia-Nuss": {
+    "en": "Macadamia nut",
+    "es": "Nuez de macadamia"
+  },
+  "Magnesiumcarbonat (E 504)": {
+    "en": "Magnesium carbonate (E 504)",
+    "es": "Carbonato de magnesio (E 504)"
+  },
+  "Maiskeimöl": {
+    "en": "Corn oil",
+    "es": "Aceite de maíz"
+  },
+  "Maltose": {
+    "en": "Maltose",
+    "es": "Maltosa"
+  },
+  "Malzzucker": {
+    "en": "Malt sugar",
+    "es": "Azúcar de malta"
+  },
+  "Mandeln": {
+    "en": "Almonds",
+    "es": "Almendras"
+  },
+  "Mangold": {
+    "en": "Chard",
+    "es": "Acelgas"
+  },
+  "Mannit (E 421)": {
+    "en": "Mannitol (E 421)",
+    "es": "Manitol (E 421)"
+  },
+  "Marille": {
+    "en": "Apricot",
+    "es": "Albaricoque"
+  },
+  "Marokkanische Minze": {
+    "en": "Moroccan mint",
+    "es": "Menta marroquí"
+  },
+  "Mate Tee": {
+    "en": "Mate tea",
+    "es": "Mate"
+  },
+  "Meeresalgen": {
+    "en": "Seaweed",
+    "es": "Algas marinas"
+  },
+  "Melonen": {
+    "en": "Melons",
+    "es": "Melones"
+  },
+  "Melonenbirne": {
+    "en": "Pepino melon",
+    "es": "Pepino dulce"
+  },
+  "Menthol": {
+    "en": "Menthol",
+    "es": "Mentol"
+  },
+  "Milchsäure (E 270)": {
+    "en": "Lactic acid (E 270)",
+    "es": "Ácido láctico (E 270)"
+  },
+  "Milde Zwiebeln der Cevennen": {
+    "en": "Mild Cévennes onions",
+    "es": "Cebollas dulces de las Cevenas"
+  },
+  "Mineralwasser mit Kohlensäure": {
+    "en": "Sparkling mineral water",
+    "es": "Agua mineral con gas"
+  },
+  "Nachtkerzenöl": {
+    "en": "Evening primrose oil",
+    "es": "Aceite de onagra"
+  },
+  "Nanaminze": {
+    "en": "Nana mint",
+    "es": "Menta nana"
+  },
+  "Natriumacetat (E 262)": {
+    "en": "Sodium acetate (E 262)",
+    "es": "Acetato de sodio (E 262)"
+  },
+  "Natriumalginat (E 401)": {
+    "en": "Sodium alginate (E 401)",
+    "es": "Alginato de sodio (E 401)"
+  },
+  "Natriumalginat (E 402)": {
+    "en": "Sodium alginate (E 402)",
+    "es": "Alginato de sodio (E 402)"
+  },
+  "Natriumascorbat (E 301)": {
+    "en": "Sodium ascorbate (E 301)",
+    "es": "Ascorbato de sodio (E 301)"
+  },
+  "Natriumcalciumpolyphosphat (E 452)": {
+    "en": "Sodium calcium polyphosphate (E 452)",
+    "es": "Polifosfato de sodio y calcio (E 452)"
+  },
+  "Natriumcarbonat (E 500)": {
+    "en": "Sodium carbonate (E 500)",
+    "es": "Carbonato de sodio (E 500)"
+  },
+  "Natriumcitrat (E 331)": {
+    "en": "Sodium citrate (E 331)",
+    "es": "Citrato de sodio (E 331)"
+  },
+  "Natriumisoascorbat (E 316)": {
+    "en": "Sodium erythorbate (E 316)",
+    "es": "Eritorbato de sodio (E 316)"
+  },
+  "Natriumlactat (E 325)": {
+    "en": "Sodium lactate (E 325)",
+    "es": "Lactato de sodio (E 325)"
+  },
+  "Natriumpolyphosphat (E 452)": {
+    "en": "Sodium polyphosphate (E 452)",
+    "es": "Polifosfato de sodio (E 452)"
+  },
+  "Natron": {
+    "en": "Baking soda",
+    "es": "Bicarbonato de sodio"
+  },
+  "Nori-Algen": {
+    "en": "Nori",
+    "es": "Nori"
+  },
+  "Octylgallat (E 311)": {
+    "en": "Octyl gallate (E 311)",
+    "es": "Galato de octilo (E 311)"
+  },
+  "Orangenschale": {
+    "en": "Orange peel",
+    "es": "Piel de naranja"
+  },
+  "Palmfett": {
+    "en": "Palm fat",
+    "es": "Grasa de palma"
+  },
+  "Palmöl": {
+    "en": "Palm oil",
+    "es": "Aceite de palma"
+  },
+  "Paranuss": {
+    "en": "Brazil nut",
+    "es": "Nuez de Brasil"
+  },
+  "Pastinaken": {
+    "en": "Parsnips",
+    "es": "Chirivías"
+  },
+  "Pekannuss": {
+    "en": "Pecan",
+    "es": "Nuez pecana"
+  },
+  "Peruanische Blasenkirsche": {
+    "en": "Cape gooseberry",
+    "es": "Uchuva"
+  },
+  "Pflanzenkohle (E 153)": {
+    "en": "Vegetable carbon (E 153)",
+    "es": "Carbón vegetal (E 153)"
+  },
+  "Pflaumen-Arten": {
+    "en": "Plums",
+    "es": "Ciruelas"
+  },
+  "Pinienkerne": {
+    "en": "Pine nuts",
+    "es": "Piñones"
+  },
+  "Pistazie": {
+    "en": "Pistachio",
+    "es": "Pistacho"
+  },
+  "Polyvinylpolypyrrolidon (E 1202)": {
+    "en": "Polyvinylpolypyrrolidone (E 1202)",
+    "es": "Polivinilpolipirrolidona (E 1202)"
+  },
+  "Povidon (E 1201)": {
+    "en": "Povidone (E 1201)",
+    "es": "Povidona (E 1201)"
+  },
+  "Propylgallat (E 310)": {
+    "en": "Propyl gallate (E 310)",
+    "es": "Galato de propilo (E 310)"
+  },
+  "Quendel": {
+    "en": "Thyme",
+    "es": "Tomillo"
+  },
+  "Quitten": {
+    "en": "Quinces",
+    "es": "Membrillos"
+  },
+  "Reishi": {
+    "en": "Reishi",
+    "es": "Reishi"
+  },
+  "Reiswaffeln": {
+    "en": "Rice cakes",
+    "es": "Tortitas de arroz"
+  },
+  "Rhum": {
+    "en": "Rum",
+    "es": "Ron"
+  },
+  "Rice Crispies": {
+    "en": "Rice crispies",
+    "es": "Arroz inflado"
+  },
+  "Roggen": {
+    "en": "Rye",
+    "es": "Centeno"
+  },
+  "Rohmilchprodukte": {
+    "en": "Raw milk products",
+    "es": "Productos de leche cruda"
+  },
+  "Rotalgen": {
+    "en": "Red seaweed",
+    "es": "Algas rojas"
+  },
+  "Rote Ribisel": {
+    "en": "Redcurrant",
+    "es": "Grosella roja"
+  },
+  "Räbe": {
+    "en": "Turnip",
+    "es": "Nabo"
+  },
+  "Saccharose": {
+    "en": "Sucrose",
+    "es": "Sacarosa"
+  },
+  "Salicylat": {
+    "en": "Salicylate",
+    "es": "Salicilato"
+  },
+  "Salzsäure (E 507)": {
+    "en": "Hydrochloric acid (E 507)",
+    "es": "Ácido clorhídrico (E 507)"
+  },
+  "Sardellen-Konserven": {
+    "en": "Canned anchovies",
+    "es": "Anchoas en conserva"
+  },
+  "Sauermolke": {
+    "en": "Acid whey",
+    "es": "Suero ácido"
+  },
+  "Sauerrahmbutter": {
+    "en": "Cultured butter",
+    "es": "Mantequilla de nata ácida"
+  },
+  "Schabzigerklee": {
+    "en": "Blue fenugreek",
+    "es": "Trébol azul"
+  },
+  "Schilcherwein": {
+    "en": "Schilcher wine",
+    "es": "Vino Schilcher"
+  },
+  "Schmalblättrige Ölweide": {
+    "en": "Russian olive",
+    "es": "Árbol del paraíso"
+  },
+  "Schmalblättriger Doppelsame": {
+    "en": "Wild rocket",
+    "es": "Rúcula silvestre"
+  },
+  "Schokoladengetränke": {
+    "en": "Chocolate drinks",
+    "es": "Bebidas de chocolate"
+  },
+  "Schwarze Ribisel": {
+    "en": "Blackcurrant",
+    "es": "Grosella negra"
+  },
+  "Schweineschmalz": {
+    "en": "Lard",
+    "es": "Manteca de cerdo"
+  },
+  "Schweinsbohne": {
+    "en": "Broad bean",
+    "es": "Haba"
+  },
+  "Seeforelle": {
+    "en": "Lake trout",
+    "es": "Trucha de lago"
+  },
+  "Seetang": {
+    "en": "Seaweed",
+    "es": "Algas marinas"
+  },
+  "Seifenkrautextrakt": {
+    "en": "Soapwort extract",
+    "es": "Extracto de saponaria"
+  },
+  "Seitan": {
+    "en": "Seitan",
+    "es": "Seitán"
+  },
+  "Sojaöl": {
+    "en": "Soybean oil",
+    "es": "Aceite de soja"
+  },
+  "Sonnenblumenöl": {
+    "en": "Sunflower oil",
+    "es": "Aceite de girasol"
+  },
+  "Sorbit": {
+    "en": "Sorbitol",
+    "es": "Sorbitol"
+  },
+  "Spalterbsen": {
+    "en": "Split peas",
+    "es": "Guisantes partidos"
+  },
+  "Spanische Nüssli": {
+    "en": "Peanuts",
+    "es": "Cacahuetes"
+  },
+  "Speer-Minze": {
+    "en": "Spearmint",
+    "es": "Hierbabuena"
+  },
+  "Speiserübe": {
+    "en": "Turnip",
+    "es": "Nabo"
+  },
+  "Spirulina": {
+    "en": "Spirulina",
+    "es": "Espirulina"
+  },
+  "Sprossenkohl": {
+    "en": "Brussels sprouts",
+    "es": "Coles de Bruselas"
+  },
+  "Stachelbeeren": {
+    "en": "Gooseberries",
+    "es": "Uvas espinas"
+  },
+  "Steviosid (E 960)": {
+    "en": "Steviol glycosides (E 960)",
+    "es": "Glucósidos de esteviol (E 960)"
+  },
+  "Sucralose (E 955)": {
+    "en": "Sucralose (E 955)",
+    "es": "Sucralosa (E 955)"
+  },
+  "Süssrahm": {
+    "en": "Sweet cream",
+    "es": "Nata dulce"
+  },
+  "Süßmolke": {
+    "en": "Sweet whey",
+    "es": "Suero dulce"
+  },
+  "Süßrahmbutter": {
+    "en": "Sweet cream butter",
+    "es": "Mantequilla de nata dulce"
+  },
+  "Tannenschoss": {
+    "en": "Fir tips",
+    "es": "Brotes de abeto"
+  },
+  "Tapioka": {
+    "en": "Tapioca",
+    "es": "Tapioca"
+  },
+  "Titandioxid (E 171)": {
+    "en": "Titanium dioxide (E 171)",
+    "es": "Dióxido de titanio (E 171)"
+  },
+  "Tocopherol (E 306)": {
+    "en": "Tocopherol (E 306)",
+    "es": "Tocoferol (E 306)"
+  },
+  "Topinambur": {
+    "en": "Jerusalem artichoke",
+    "es": "Tupinambo"
+  },
+  "Traganth (E 413)": {
+    "en": "Tragacanth (E 413)",
+    "es": "Tragacanto (E 413)"
+  },
+  "Tropea-Zwiebel": {
+    "en": "Tropea onion",
+    "es": "Cebolla de Tropea"
+  },
+  "Vitamin E (E 307)": {
+    "en": "Vitamin E (E 307)",
+    "es": "Vitamina E (E 307)"
+  },
+  "Vitamin E (E 308)": {
+    "en": "Vitamin E (E 308)",
+    "es": "Vitamina E (E 308)"
+  },
+  "Vitamin E (E 309)": {
+    "en": "Vitamin E (E 309)",
+    "es": "Vitamina E (E 309)"
+  },
+  "Vogerlsalat": {
+    "en": "Lamb's lettuce",
+    "es": "Canónigos"
+  },
+  "Wacholderbeeren": {
+    "en": "Juniper berries",
+    "es": "Bayas de enebro"
+  },
+  "Wachteleier": {
+    "en": "Quail eggs",
+    "es": "Huevos de codorniz"
+  },
+  "Wakame-Algen": {
+    "en": "Wakame",
+    "es": "Wakame"
+  },
+  "Wasserkefir": {
+    "en": "Water kefir",
+    "es": "Kéfir de agua"
+  },
+  "Wassermelone": {
+    "en": "Watermelon",
+    "es": "Sandía"
+  },
+  "Wein": {
+    "en": "Wine",
+    "es": "Vino"
+  },
+  "Weinsäure (E 334)": {
+    "en": "Tartaric acid (E 334)",
+    "es": "Ácido tartárico (E 334)"
+  },
+  "Weizen": {
+    "en": "Wheat",
+    "es": "Trigo"
+  },
+  "Wildbret": {
+    "en": "Game",
+    "es": "Carne de caza"
+  },
+  "Wilde Rauke": {
+    "en": "Wild rocket",
+    "es": "Rúcula silvestre"
+  },
+  "Wurstwaren": {
+    "en": "Sausages and cold cuts",
+    "es": "Embutidos"
+  },
+  "Würze": {
+    "en": "Liquid seasoning",
+    "es": "Condimento líquido"
+  },
+  "Würzsellerie": {
+    "en": "Leaf celery",
+    "es": "Apio de hoja"
+  },
+  "Xanthan (E 415)": {
+    "en": "Xanthan gum (E 415)",
+    "es": "Goma xantana (E 415)"
+  },
+  "Zinkacetat (E 650)": {
+    "en": "Zinc acetate (E 650)",
+    "es": "Acetato de zinc (E 650)"
+  },
+  "gebrannter Zucker": {
+    "en": "Burnt sugar",
+    "es": "Azúcar quemado"
+  },
+  "Ährige Minze": {
+    "en": "Spearmint",
+    "es": "Hierbabuena"
   }
 }

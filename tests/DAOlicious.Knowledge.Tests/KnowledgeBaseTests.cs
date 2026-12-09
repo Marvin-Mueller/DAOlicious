@@ -88,7 +88,8 @@ public class KnowledgeBaseTests
         var coconut = flag.Candidates.Single(c => c.ToDisplay.StartsWith("Kokosmilch", StringComparison.Ordinal));
 
         Assert.Equal(ToleranceClass.Uncertain, lactoseFree.Remaining!.Histamine);
-        Assert.Equal(ToleranceClass.WellTolerated, coconut.Remaining!.Histamine);
+        // SIGHI rates coconut milk "1" since the 2024 list, so the swap no longer claims histamine.
+        Assert.Equal(ToleranceClass.Uncertain, coconut.Remaining!.Histamine);
         Assert.Equal(FoodTraits.None, coconut.Remaining.Contains);
     }
 

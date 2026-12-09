@@ -27,6 +27,7 @@ the numbers can be compared. Run by the idea agent as core source C1
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-09 | 100 (50 Fooby, 50 Betty Bossi) | 1087 | 0 | 271 lines unknown, 375 not on the histamine list; after the fixes 138 and 105 | 4 of 50; after the fixes 1 of 50 | 6 false (beer in "halbiert" 5, Maggi in "Formaggini" 1), 1 missed allergen (fish in "Eglifilets") | 2 (soy sauce in teriyaki sauce, aged cheese in pesto) | First run, details below |
 | 2026-12-09 (b) | 80 Betty Bossi (other sample) | 851 | not counted | 89 lines unknown, 82 not on the histamine list; with the full SIGHI list 34 and 41 | not counted | not counted | not counted | Histamine coverage only, details below |
+| 2026-12-09 (c) | same 80 Betty Bossi recipes | 851 | not counted | with the German 2024 list on top: 32 unknown, 35 not on the histamine list | not counted | not counted | not counted | Histamine coverage only, details below |
 
 ## 2026-12-09: first run
 
@@ -91,3 +92,18 @@ paste, pepper), 1 Green → Yellow.
   stock powder, sugar decorations): a gap until hidden ingredients cover them.
 - Role: "wenig Pfeffer" became defining because the title names "rosa Pfeffer".
 
+## 2026-12-09 (c): German SIGHI list 2024
+
+**Sample.** The same 80 Betty Bossi recipes as run (b), scored with the real ingest before and
+after, nothing stored.
+
+**Change.** The private histamine list now also carries SIGHI's current German food
+compatibility list (version 2024-08-29) and ranks it first: 1203 → 1934 entries. It changes 19
+leaflet ratings and 17 ratings from the 2014 list, for example yeast (avoid → well tolerated),
+garlic and coconut (well tolerated → uncertain) and mushrooms (uncertain → avoid). Coconut milk is
+therefore no longer offered as a histamine fix for cream, and lactose-free milk no longer as one
+for raw milk (raw milk is now rated well tolerated).
+
+**Result.** Gap lines 75 → 67 (unknown 34 → 32, not on the histamine list 41 → 35). Five recipes
+went from "with adjustment" to "does not fit" and one from "fits" to "with adjustment", all
+through the new list (same code before and after).
