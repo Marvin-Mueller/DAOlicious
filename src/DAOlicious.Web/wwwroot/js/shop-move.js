@@ -29,7 +29,21 @@
             const option = where === null ? null
                 : where === '' ? market.querySelector('option[value=""]')
                 : [...market.options].find(o => o.dataset.marketName === where);
-            market.value = option ? option.value : market.dataset.initial;
+            // Without a product, the market the line is bought at (48b) comes first, else the trip's.
+            const line = opener.dataset.moveMarket ? market.querySelector(`option[value="${CSS.escape(opener.dataset.moveMarket)}"]`) : null;
+            market.value = option ? option.value : (line ? line.value : market.dataset.initial);
+        }
+
+        // "Wo kaufen?" (ShopLineMarket, 48b): the line's market is pressed ("" = anywhere);
+        // "Immer dort kaufen" only when the item has a product whose market it can change.
+        const where = opener.dataset.moveMarket ?? '';
+        sheet.querySelectorAll('[data-line-market]').forEach(chip => {
+            chip.setAttribute('aria-pressed', chip.dataset.lineMarket === where ? 'true' : 'false');
+        });
+        const always = sheet.querySelector('[data-line-market-always]');
+        if (always) {
+            always.hidden = !opener.dataset.product;
+            always.querySelector('input').checked = false;
         }
 
         // A department remembered for this item: name it and offer to forget it.

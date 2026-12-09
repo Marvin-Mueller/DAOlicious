@@ -55,6 +55,20 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         products is not null && products.TryGetValue(ShoppingList.KeyOf(name ?? ""), out var product) ? product : null;
 
     /// <summary>
+    /// Id of the favourite market item <paramref name="key"/> (merge key) is usually bought at:
+    /// the market of its newest product, matched by the market's current name (48b,
+    /// docs/plans/multi-market-trip.md point 2); null without one or when that market is not
+    /// among <paramref name="favourites"/>.
+    /// </summary>
+    public string? UsualMarketId(string key, IReadOnlyList<Market> favourites)
+    {
+        ArgumentNullException.ThrowIfNull(favourites);
+        return All().TryGetValue(key, out var product) && product.Market is { } name
+            ? favourites.FirstOrDefault(m => ShoppingPriceStore.SameMarket(m.Name, name))?.Id
+            : null;
+    }
+
+    /// <summary>
     /// Sets the product of item <paramref name="name"/> at <paramref name="market"/> (null or
     /// empty = any market); an empty <paramref name="product"/> removes that entry. Overlong
     /// or empty names are ignored. <paramref name="barcode"/> comes from a scan (wish 13e) and

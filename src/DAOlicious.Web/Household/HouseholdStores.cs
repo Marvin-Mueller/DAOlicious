@@ -48,9 +48,14 @@ public sealed class HouseholdStores
         People = new ProfileStore(
             folder.PathOf(profilesFileName), gate, () => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), local).DateTime));
         Groups = new GroupStore(folder.PathOf(GroupsFileName), gate);
-        ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate);
-        Aisles = new ShoppingAisleMemory(folder);
         Products = new ShoppingProductStore(folder);
+        Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
+        // A new line starts at the market its item is usually bought at (48b, 11c's memory).
+        ShoppingList = new ShoppingListStore(folder.PathOf(ShoppingListStore.FileName), gate)
+        {
+            UsualMarket = key => Products.UsualMarketId(key, Markets.Favourites()),
+        };
+        Aisles = new ShoppingAisleMemory(folder);
         Staples = new StapleStore(folder);
         Pantry = new PantryStore(folder, Staples, ShoppingList);
         Diary = new DiaryStore(folder.PathOf(DiaryStore.FileName), gate);
@@ -58,7 +63,6 @@ public sealed class HouseholdStores
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
         Occasions = new OccasionStore(folder);
-        Markets = new MarketStore(folder.PathOf(MarketStore.FileName), folder.PathOf(MarketStore.FavouritesFileName), gate);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
         ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate);
