@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The stored split of a trip between people shopping along (wish 42b, docs/plans/shopping-together.md point 4).</summary>
+/// <summary>The stored split of a trip between people shopping along (wishes 42b and 42c, docs/features/shopping-together.md).</summary>
 public sealed class ShoppingTogetherStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);
@@ -122,5 +122,41 @@ public sealed class ShoppingTogetherStoreTests : IDisposable
         var open = ShoppingTogetherEndpoints.OpenByDepartment(store, ["dairy", "produce"]);
 
         Assert.Equal([("dairy", 2), ("produce", 1), ("bakery", 1)], open);
+    }
+
+    private static readonly ShoppingPart[] TwoMarkets = [new("tom", [], ["node/7"]), new("ana", [], ["node/8"])];
+
+    [Fact]
+    public void A_split_by_market_moves_markets_and_outlives_a_change_of_the_current_market()
+    {
+        var store = NewStore();
+        store.ChooseTrip("node/7");
+        store.AddTripStop("node/8");
+        Assert.True(store.StartTogether(TwoMarkets, Noon, byMarket: true));
+
+        store.MakeTripStopCurrent("node/8"); // "Jetzt hier": each of them is somewhere else anyway
+        var split = store.Together(Noon);
+        Assert.NotNull(split);
+        Assert.True(split.ByMarket);
+
+        store.MoveTogether("node/8", null, Noon);
+        Assert.Equal(["node/8", "node/7"], store.Together(Noon)!.Parts[0].Markets);
+
+        store.RemoveTripStop("node/7");
+        store.RemoveTripStop("node/8"); // the trip ends, so does the split
+        Assert.Null(store.Together(Noon));
+    }
+
+    [Fact]
+    public void A_split_by_department_still_ends_when_the_current_market_changes()
+    {
+        var store = NewStore();
+        store.ChooseTrip("node/7");
+        store.AddTripStop("node/8");
+        _ = store.StartTogether(TwoParts, Noon);
+
+        store.MakeTripStopCurrent("node/8");
+
+        Assert.Null(store.Together(Noon));
     }
 }

@@ -40,6 +40,7 @@
 .market-section + .market-section { margin-top: var(--space-6); }
 .market-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .market-section__title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); }
+.market-section__owner { margin-left: var(--space-1); font-weight: var(--weight-regular); color: var(--color-text-2); }
 .market-section__count { font-size: var(--text-sm); color: var(--color-text-2); white-space: nowrap; }
 .market-section__off { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
 .market-section__off .hint { margin: 0; }

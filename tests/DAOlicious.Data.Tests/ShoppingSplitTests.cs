@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Splitting a trip in one market between people by departments (wish 42b, docs/plans/shopping-together.md).</summary>
+/// <summary>Splitting a trip between people by departments (wish 42b) or by market (42c), docs/features/shopping-together.md.</summary>
 public sealed class ShoppingSplitTests
 {
     private static string Show(IReadOnlyList<ShoppingPart> parts) =>
@@ -147,6 +147,62 @@ public sealed class ShoppingSplitTests
     }
 
     /// <summary>Brute force: the smallest largest part over every way to cut the loads into runs.</summary>
+    private static string ShowMarkets(IReadOnlyList<ShoppingPart> parts) =>
+        string.Join(" | ", parts.Select(p => $"{p.PersonId}: {string.Join(",", p.Markets ?? [])}"));
+
+    [Fact]
+    public void Markets_are_cut_in_trip_order_and_the_starter_keeps_the_current_market()
+    {
+        var parts = ShoppingSplit.SuggestMarkets(["tom", "ana"], [("migros", 6), ("asia", 3), ("drug", 2)]);
+
+        Assert.Equal("tom: migros | ana: asia,drug", ShowMarkets(parts));
+        Assert.All(parts, p => Assert.Empty(p.Departments));
+    }
+
+    [Fact]
+    public void A_split_by_market_needs_open_lines_in_two_markets()
+    {
+        Assert.True(ShoppingSplit.ByMarket([("migros", 2), ("asia", 1)]));
+        Assert.False(ShoppingSplit.ByMarket([("migros", 2), ("asia", 0)]));
+        Assert.False(ShoppingSplit.ByMarket([("migros", 2), ("migros", 1)]));
+        Assert.False(ShoppingSplit.ByMarket([]));
+    }
+
+    [Fact]
+    public void A_tap_moves_a_market_to_the_next_person_in_trip_order()
+    {
+        IReadOnlyList<ShoppingPart> parts = [new("tom", [], ["migros", "drug"]), new("ana", [], ["asia"])];
+        string[] trip = ["migros", "asia", "drug"];
+
+        var moved = ShoppingSplit.MoveMarket(parts, "drug", trip);
+
+        Assert.Equal("tom: migros | ana: asia,drug", ShowMarkets(moved));
+        Assert.Equal("tom: drug,asia,migros | ana: ", ShowMarkets(ShoppingSplit.MoveMarket(parts, "asia", ["drug", "asia", "migros"])));
+        Assert.Same(parts, ShoppingSplit.MoveMarket(parts, "", trip));
+    }
+
+    [Fact]
+    public void A_market_added_after_the_start_belongs_to_the_starter()
+    {
+        IReadOnlyList<ShoppingPart> parts = [new("tom", [], ["migros"]), new("ana", [], ["asia"])];
+        string[] trip = ["migros", "asia", "farm"];
+
+        Assert.Equal("tom", ShoppingSplit.MarketOwner(parts, "farm"));
+        Assert.Equal("ana", ShoppingSplit.MarketOwner(parts, "asia"));
+        Assert.Equal(["migros", "farm"], ShoppingSplit.MarketsOf(parts, 0, trip));
+        Assert.Equal(["asia"], ShoppingSplit.MarketsOf(parts, 1, trip));
+        Assert.Empty(ShoppingSplit.MarketsOf(parts, 2, trip));
+        Assert.Null(ShoppingSplit.MarketOwner([], "farm"));
+    }
+
+    [Fact]
+    public void A_market_taken_off_the_trip_no_longer_shows()
+    {
+        IReadOnlyList<ShoppingPart> parts = [new("tom", [], ["migros"]), new("ana", [], ["asia", "drug"])];
+
+        Assert.Equal(["asia"], ShoppingSplit.MarketsOf(parts, 1, ["migros", "asia"]));
+    }
+
     private static int Best(int[] loads, int people)
     {
         if (loads.Length == 0)
