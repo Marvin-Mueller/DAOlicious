@@ -78,7 +78,18 @@ public class TraitDoseRepositoryTests
     [InlineData(500, "g", "Aprikosen", 4, DoseClass.Large)] // a tart: 125 g apricot, 1 g sorbitol per serving
     [InlineData(10, "g", "Brombeeren", 4, DoseClass.Small)] // 2.5 g berries, 0.12 g sorbitol per serving
     [InlineData(50, "g", "Brombeeren", 4, DoseClass.Large)] // 12.5 g berries, 0.6 g sorbitol per serving
-    [InlineData(4, "", "Aprikosen", 4, DoseClass.Unknown)] // no piece weight
+    [InlineData(2, "", "Aprikosen", 4, DoseClass.Small)] // 17.5 g apricot, 0.14 g sorbitol per serving
+    [InlineData(4, "", "Aprikosen", 4, DoseClass.Large)] // 35 g apricot, 0.28 g sorbitol per serving
+    [InlineData(1, "Stück", "Aprikose", 2, DoseClass.Small)]
+    [InlineData(1, "", "Zwetschge", 4, DoseClass.Large)] // 16.5 g plum, 0.45 g sorbitol per serving
+    [InlineData(1, "", "Pfirsich", 8, DoseClass.Small)] // 18.75 g peach, 0.17 g sorbitol per serving
+    [InlineData(1, "", "Nektarine", 4, DoseClass.Large)]
+    [InlineData(10, "", "Kirschen", 4, DoseClass.Large)] // 17.5 g cherries, 0.30 g sorbitol per serving
+    [InlineData(2, "", "Kirschen", 4, DoseClass.Small)] // 3.5 g cherries, 0.06 g sorbitol per serving
+    [InlineData(1, "", "Dörrpflaume", 4, DoseClass.Small)] // 2.5 g prune, 0.17 g sorbitol per serving
+    [InlineData(4, "", "Backpflaumen", 4, DoseClass.Large)]
+    [InlineData(4, "", "Trockenaprikosen", 4, DoseClass.Unknown)] // no piece weight for dried apricots
+    [InlineData(4, "Bund", "Aprikosen", 4, DoseClass.Unknown)] // unknown unit
     public void Embedded_Sorbitol_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
         var classes = TraitDoseRule.Classify(
@@ -117,6 +128,10 @@ public class TraitDoseRepositoryTests
     [InlineData(5, "g", "Rosinen", 4, DoseClass.Small)] // 1.25 g raisins, 0.05 g excess fructose per serving
     [InlineData(50, "g", "Rosinen", 4, DoseClass.Large)] // 12.5 g raisins, 0.49 g per serving
     [InlineData(400, "g", "Mango", 4, DoseClass.Large)]
+    [InlineData(1, "", "Mango", 4, DoseClass.Large)] // 84 g mango, 1.7 g excess fructose per serving
+    [InlineData(1, "", "Dattel", 4, DoseClass.Large)] // 6 g date, 0.32 g per serving
+    [InlineData(1, "", "Dattel", 10, DoseClass.Small)] // 2.4 g date, 0.13 g per serving
+    [InlineData(4, "", "Rosinen", 4, DoseClass.Unknown)] // a bare count of raisins has no weight
     public void Embedded_Fructose_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
         var classes = TraitDoseRule.Classify(
