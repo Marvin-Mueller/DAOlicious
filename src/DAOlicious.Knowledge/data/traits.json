@@ -691,7 +691,8 @@
     { "key": "dose",        "match": "word",   "contains": ["Nickel"], "note": "Canned food: low-nickel diets advise avoiding it, nickel leaches from the can; a label never states it [NI]" },
     { "key": "dosen",       "match": "prefix", "contains": ["Nickel"] },
     { "key": "konserve",    "match": "part",   "contains": ["Nickel"] },
-    // Over-matches: refined oils (nickel stays in the press cake)
+    // Over-matches: refined oils (nickel stays in the press cake). The nut stays: refined oil keeps
+    // hardly any nut protein, cold-pressed can keep enough, and a label rarely says which (allergens article).
     { "key": "walnussoel",  "match": "part",   "contains": ["TreeNuts", "Walnut"] },
     { "key": "haselnussoel","match": "part",   "contains": ["TreeNuts", "Hazelnut"] },
     { "key": "mandeloel",   "match": "part",   "contains": ["TreeNuts", "Almond"] },
