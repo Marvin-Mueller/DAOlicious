@@ -51,7 +51,11 @@ Keep the groups and comment headers in the files.
    the substitute is found). If it affects traffic lights, add a case to
    `tests/DAOlicious.Domain.Tests/RecipeScorerTests.cs` or an example to
    `ingest/sample_recipes/`.
-4. `scripts/check.sh dotnet python`.
+4. `scripts/check.sh dotnet python`. A change that moves a traffic light shows up in the
+   verdict golden set `tests/DAOlicious.Ingest.Cli.Tests/Golden/verdicts-golden.json`
+   (own recipes, rated per audience and per single trait): check every diff by hand, then
+   regenerate with `DAO_UPDATE_GOLDEN=1 dotnet test tests/DAOlicious.Ingest.Cli.Tests`.
+   A new trait needs a golden recipe it changes (`GoldenSet_CoversEveryTrait`).
 5. Mention it in user-friendly words in a new changelog fragment `changelog.d/<slug>.md`
    with `kind: improved` or `fixed` ("Oat milk is now suggested as a substitute for
    milk", plus German and Spanish; format in `changelog.d/README.md`).
