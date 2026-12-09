@@ -1,0 +1,94 @@
+@page "/profile/erinnerungen"
+@using DAOlicious.Data
+@using DAOlicious.Web.Reminders
+@inject ReminderStore Reminders
+@inject PushKeys Keys
+@inject AudienceResolver Audiences
+
+@* The daily reminder for this device (docs/plans/reminders.md, design point 7), opened from
+   Settings → App. js/reminders.js asks the browser for permission, subscribes and posts the form
+   with the subscription on every change; the server keeps it in reminders.json and the device's
+   id in a cookie, so this page renders the state without a flicker. Which device notice shows
+   (home screen on iPhone, blocked, not supported) only the browser knows, so the script reveals
+   it. *@
+<div class="narrow">
+<SettingsSubpageHeader Title="@T["Reminders.Title"]" Lead="@T["Reminders.Lead"]" />
+
+@if (_person is null)
+{
+    <Notice>@T["Reminders.NeedsAccount"]</Notice>
+}
+else if (!Keys.IsConfigured)
+{
+    <Notice>@T["Reminders.NotYet"]</Notice>
+}
+else
+{
+    <form class="reminders" method="post" action="@ReminderEndpoints.SavePath" data-enhance data-reminders data-key="@Keys.PublicKey" data-on="@(_mine is null ? "false" : "true")">
+        <AntiforgeryToken />
+        <div data-reminders-device="homescreen" hidden><Notice>@T["Reminders.HomeScreen"]</Notice></div>
+        <div data-reminders-device="blocked" hidden><Notice Kind="warn">@T["Reminders.Blocked"]</Notice></div>
+        <div data-reminders-device="unsupported" hidden><Notice>@T["Reminders.Unsupported"]</Notice></div>
+        <div data-reminders-error hidden><Notice Kind="error">@T["Reminders.Error"]</Notice></div>
+
+        <section class="section reminders__controls" data-reminders-controls>
+            <label class="toggle" for="reminders-on">
+                <span class="toggle__text"><span>@T["Reminders.On"]</span></span>
+                <input type="checkbox" role="switch" class="switch reminders__on" id="reminders-on" name="on" value="true" checked="@(_mine is not null)" data-testid="reminders-on" />
+            </label>
+
+            <div class="reminders__details">
+                <fieldset class="reminders__hour">
+                    <legend class="settings__label">@T["Reminders.Hour"]</legend>
+                    <div class="segmented segmented--fill segmented--radio">
+                        @foreach (var hour in ReminderHours.Choices)
+                        {
+                            <label class="segmented__item">
+                                <input type="radio" name="hour" value="@hour" checked="@(hour == _hour)" class="visually-hidden" />@T["Reminders.HourValue", hour]
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+
+                <fieldset class="reminders__kinds">
+                    <legend class="section__title">@T["Reminders.Kinds"]</legend>
+                    @foreach (var kind in Kinds)
+                    {
+                        <label class="toggle" for="@($"reminders-{kind}")">
+                            <span class="toggle__text">
+                                <span>@ReminderText.KindName(kind, T)</span>
+                                <span class="toggle__hint">@ReminderText.KindExample(kind, T)</span>
+                            </span>
+                            <input type="checkbox" role="switch" class="switch" id="@($"reminders-{kind}")" name="kind" value="@kind" checked="@_kinds.Contains(kind)" />
+                        </label>
+                    }
+                </fieldset>
+            </div>
+            <p class="hint">@T["Reminders.ForYou", _person]</p>
+        </section>
+    </form>
+}
+</div>
+
+@code {
+    private static readonly ReminderKind[] Kinds = [ReminderKind.Fresh, ReminderKind.Thaw];
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _person;
+    private ReminderSubscription? _mine;
+    private int _hour = ReminderHours.Default;
+    private IReadOnlyList<ReminderKind> _kinds = Kinds;
+
+    protected override void OnInitialized()
+    {
+        var personId = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
+        _person = Audiences.People.FirstOrDefault(p => p.Id == personId)?.Name;
+        _mine = ReminderEndpoints.OfDevice(HttpContext, Reminders);
+        if (_mine is not null)
+        {
+            _hour = _mine.Hour;
+            _kinds = _mine.Kinds;
+        }
+    }
+}
