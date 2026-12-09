@@ -3,7 +3,9 @@
 // openstreetmap.org. Markers come from data-markets (rendered by the server); a marker's
 // popup has the favourite switch (it submits the row's form below the map) and directions.
 // Moving the map shows "Search this area", which posts the map centre (rounded to about
-// 1 km, like the location) and a radius covering the visible map.
+// 1 km, like the location) and a radius covering the visible map. A tap on the map itself
+// (not on a pin) offers "Add your own shop here": it fills the place of the own-shop sheet
+// (MarketOwnAdd.razor, wish 48f) and opens it.
 (() => {
     const SWISS = [[45.8, 5.95], [47.85, 10.5]];
     const VIEW_KEY = 'dao-market-map-view';
@@ -52,10 +54,33 @@
         route.textContent = el.dataset.textRoute;
         route.insertAdjacentHTML('beforeend', EXTERNAL); // static markup
         // The switch submits the row's form; without a row (no list rendered) leave it out.
-        if (row?.querySelector('form')) actions.append(fav);
+        // An own shop is deleted when taken off: that goes through the row's confirm step.
+        if (!m.own && row?.querySelector('form')) actions.append(fav);
         actions.append(route);
         box.append(name, meta, actions);
         return box;
+    };
+
+    // "Add your own shop here": the place goes into the sheet's form, then the sheet opens.
+    const ownHere = (el, latlng) => {
+        const sheet = document.querySelector('[data-market-own]');
+        const form = sheet?.querySelector('form');
+        if (!form) return null;
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'btn btn--secondary market-pop__own';
+        add.textContent = el.dataset.textOwn;
+        add.addEventListener('click', () => {
+            const c = latlng.wrap();
+            form.elements.lat.value = c.lat.toFixed(5);
+            form.elements.lon.value = c.lng.toFixed(5);
+            sheet.querySelector('[data-market-own-place]').hidden = true;
+            sheet.querySelector('[data-market-own-placed]').hidden = false;
+            map?.closePopup();
+            sheet.showPopover();
+            form.elements.name.focus();
+        });
+        return add;
     };
 
     const init = async () => {
@@ -100,6 +125,11 @@
         if (view && view.loadedAt === loadedAt) map.setView(view.center, view.zoom);
         else if (found.length || points.length) map.fitBounds(found.length ? found : points, { padding: [24, 24], maxZoom: 15 });
         else map.fitBounds(SWISS);
+
+        map.on('click', e => {
+            const add = ownHere(el, e.latlng);
+            if (add) L.popup({ closeButton: false, maxWidth: 240 }).setLatLng(e.latlng).setContent(add).openOn(map);
+        });
 
         // An open popup covers the search button's place: hide it meanwhile.
         map.on('popupopen', () => el.classList.add('market-map--popup'));

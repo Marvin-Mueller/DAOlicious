@@ -1,0 +1,15 @@
+/* Own shops (wish 48f): the "Add your own shop" entry below the household's markets, its
+   sheet, the remove step on an own shop's row and the map's "Add your own shop here". */
+.market-own { margin-bottom: var(--space-6); }
+.market-own .hint { margin-top: var(--space-2); }
+.market-own__form { display: grid; gap: var(--space-4); }
+.market-own__form .field { margin: 0; }
+.market-own__form fieldset { border: 0; padding: 0; min-width: 0; }
+.market-own__place { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
+
+/* The trash stays visible while the confirm button shows, so a second tap cancels. */
+.market__own-remove { display: flex; flex-direction: column; align-items: flex-end; }
+.market__own-remove[open] > summary { display: inline-flex; color: var(--color-text); }
+.market__own-remove > form { margin-top: var(--space-1); }
+
+.market-pop__own { min-height: var(--tap-min); padding-inline: var(--space-3); }

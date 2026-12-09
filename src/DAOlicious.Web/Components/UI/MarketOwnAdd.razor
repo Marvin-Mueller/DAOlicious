@@ -1,0 +1,60 @@
+@* "Add your own shop" (wish 48f): a shop the chain search does not find (an Asian shop, a
+   farm shop, a health-food store) becomes one of the household's markets. The sheet takes a
+   name, an optional address and the kind of shop; a tap on the map (js/market-map.js) fills
+   the place and opens this sheet. Without a place the shop stays off the map and its route
+   link searches the address. *@
+<div class="market-own" data-tour="market-own">
+    @if (Full)
+    {
+        <p class="hint">@T["Markets.Own.Full", OwnMarket.MaxPerHousehold]</p>
+    }
+    else
+    {
+        <button type="button" class="btn btn--secondary market-own__open" popovertarget="market-own-sheet">
+            <Icon Name="plus" />@T["Markets.Own.Add"]
+        </button>
+        <p class="hint">@T["Markets.Own.Hint"]</p>
+        <div id="market-own-sheet" popover class="sheet" aria-labelledby="market-own-title" data-market-own>
+            <div class="sheet__head">
+                <h2 id="market-own-title" class="sheet__title">@T["Markets.Own.Title"]</h2>
+                <button type="button" class="btn btn--quiet" popovertarget="market-own-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+            </div>
+            <form method="post" data-enhance action="/einkauf/maerkte/eigener" class="market-own__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="lat" value="" />
+                <input type="hidden" name="lon" value="" />
+                <div class="field">
+                    <label for="market-own-name" class="field__label">@T["Markets.Own.Name"]</label>
+                    <input id="market-own-name" name="name" class="input" required maxlength="@OwnMarket.MaxName"
+                           autocomplete="off" placeholder="@T["Markets.Own.Name.Placeholder"]" />
+                </div>
+                <div class="field">
+                    <label for="market-own-address" class="field__label">@T["Markets.Own.Address"]</label>
+                    <input id="market-own-address" name="address" class="input" maxlength="@OwnMarket.MaxAddress"
+                           autocomplete="street-address" />
+                </div>
+                <fieldset class="field">
+                    <legend class="field__label">@T["Markets.Own.Kind"]</legend>
+                    <div class="segmented segmented--fill segmented--radio">
+                        @foreach (var kind in MarketKinds.Order)
+                        {
+                            <label class="segmented__item">
+                                <input type="radio" name="kind" value="@kind" checked="@(kind == MarketKinds.Supermarket)" class="visually-hidden" />@T[$"Markets.Own.Kind.{kind}"]
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <p class="hint market-own__place" data-market-own-place>@T["Markets.Own.Place.None"]</p>
+                <p class="hint market-own__place" data-market-own-placed hidden><Icon Name="locate" />@T["Markets.Own.Place.Set"]</p>
+                <div class="sheet__actions">
+                    <button type="submit" class="btn btn--primary btn--block">@T["Markets.Own.Save"]</button>
+                </div>
+            </form>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Whether the household already has the most own shops allowed.</summary>
+    [Parameter] public bool Full { get; set; }
+}
