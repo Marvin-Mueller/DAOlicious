@@ -20,8 +20,11 @@ public sealed record RecipeNutrition(
     IReadOnlyList<int> Negligible,
     NutritionScores? Scores = null)
 {
-    /// <summary>Version of the stored shape.</summary>
-    public const int Version = 1;
+    /// <summary>
+    /// Version of the stored shape: 2 = a vector may carry calcium (mg) as its ninth value
+    /// (wish 44b); version 1 vectors have only the eight declared values.
+    /// </summary>
+    public const int Version = 2;
 }
 
 /// <summary>
