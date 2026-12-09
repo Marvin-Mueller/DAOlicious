@@ -77,9 +77,9 @@
         }
         @if (_openTooLong.Count > 0)
         {
-            <p class="plan-hint today-card__fresh" data-testid="today-opened">
+            <p class="plan-hint today-card__hint" data-testid="today-opened">
                 <Icon Name="clock" />
-                <span>@T["Today.OpenTooLong", string.Join(", ", _openTooLong)] <a href="@DAOlicious.Web.Shopping.PantryEndpoints.PagePath">@T["Pantry.Title"]</a></span>
+                <span>@T["Today.OpenTooLong", OpenTooLongNames()] <a href="@DAOlicious.Web.Shopping.PantryEndpoints.PagePath">@T["Pantry.Title"]</a></span>
             </p>
         }
     </section>
@@ -98,6 +98,15 @@
     private List<string> _thaw = [];
     private List<string> _openTooLong = [];
     private bool _loadError;
+
+    // At most three names, longest open first; the rest as "and N more", so the line stays short.
+    private const int OpenTooLongShown = 3;
+    private string OpenTooLongNames()
+    {
+        var names = string.Join(", ", _openTooLong.Take(OpenTooLongShown));
+        var more = _openTooLong.Count - OpenTooLongShown;
+        return more > 0 ? $"{names} {T["Today.OpenTooLong.More", more]}" : names;
+    }
     private DishVote? _vote;
     private bool _offerVote;
 
