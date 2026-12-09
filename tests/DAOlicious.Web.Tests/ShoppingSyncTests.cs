@@ -60,6 +60,35 @@ public sealed class ShoppingSyncStoreTests : IDisposable
     }
 
     [Fact]
+    public void SetLineMarkets_LastWordWins_SkipsUnknownLines_AndIsSafeToReplay()
+    {
+        _ = _store.AddOwn("Reisnudeln");
+        _ = _store.AddOwn("Brot");
+        (string, string?)[] changes = [
+            (ShoppingList.KeyOf("Reisnudeln"), "node/1"),
+            (ShoppingList.KeyOf("Reisnudeln"), "way/2"),
+            (ShoppingList.KeyOf("Weg"), "node/1"),
+            ("", "node/1"),
+        ];
+
+        Assert.Equal(1, _store.SetLineMarkets(changes));
+        Assert.Equal(1, _store.SetLineMarkets(changes));
+
+        Assert.Equal(["way/2", null], _store.GetAll().Select(e => e.MarketId));
+    }
+
+    [Fact]
+    public void SetLineMarkets_EmptyMarket_MeansAnywhere()
+    {
+        _ = _store.AddOwn("Reisnudeln");
+        _ = _store.SetLineMarket(ShoppingList.KeyOf("Reisnudeln"), "node/1");
+
+        _ = _store.SetLineMarkets([(ShoppingList.KeyOf("Reisnudeln"), " ")]);
+
+        Assert.Null(Assert.Single(_store.GetAll()).MarketId);
+    }
+
+    [Fact]
     public void AddOwnOffline_AddsEachDeviceIdOnce()
     {
         (string, string)[] items = [("3f2b9c1e-0000-4000-8000-000000000001", "  Brot  "), ("3f2b9c1e-0000-4000-8000-000000000002", "Milch")];

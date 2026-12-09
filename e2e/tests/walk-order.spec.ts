@@ -117,7 +117,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
 
 // One trip, several markets (48b, docs/plans/multi-market-trip.md): in the same file as the
 // walking order, so the trip is never shared with another test at the same time.
-test('Several markets: a second stop, a line moved there, "Jetzt hier" swaps the order', async ({ page }, info) => {
+test('Several markets: a second stop, a line moved there (also offline), "Jetzt hier" swaps the order', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
   const second = 'dm Beispielgasse';
   // The markets page draws a map: its tiles stay local.
@@ -150,6 +150,26 @@ test('Several markets: a second stop, a line moved there, "Jetzt hier" swaps the
   const section = page.locator('.market-section', { has: page.locator('.market-section__title', { hasText: second }) });
   await expect(section.locator('.shop-item__name', { hasText: own })).toBeVisible();
   await expectNoHorizontalScroll(page);
+
+  // Offline (48b2): moving the line back to "Egal wo" waits on the phone, the sheet shows the
+  // new choice, and once online the move syncs and the list is one section again.
+  await context.setOffline(true);
+  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await expect(sheet.getByRole('button', { name: second })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Egal wo' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator('[data-shop-pending]')).toBeVisible();
+  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await expect(sheet.getByRole('button', { name: 'Egal wo' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await context.setOffline(false);
+  await expect(page.locator('[data-shop-pending]')).toBeHidden();
+  await expect(page.locator('.market-section')).toHaveCount(0);
+  await expect(page.locator('.shop-item__name', { hasText: own })).toBeVisible();
+  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await afterPost(page, () => sheet.getByRole('button', { name: second }).click());
+  await expect(section.locator('.shop-item__name', { hasText: own })).toBeVisible();
 
   // "Jetzt hier": the second market becomes the current one; the lines bought anywhere move on
   // with you, so everything is bought there and the list is one section again.
