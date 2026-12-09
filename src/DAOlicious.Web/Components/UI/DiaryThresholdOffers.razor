@@ -58,7 +58,7 @@
                     var amountId = $"offer-amount-{index}";
                     <div class="upto__row diary-offer__amount">
                         <label for="@amountId" class="upto__word">@T["People.UpTo.Label"]</label>
-                        <ToleratedAmountStepper Word="@offer.Food!" Id="@amountId" Name="grams" Grams="offer.UpToGrams" Required />
+                        <ToleratedAmountStepper Word="@(offer.Food!)" Id="@amountId" Name="grams" Grams="offer.UpToGrams" Required />
                     </div>
                 }
                 <div class="diary-offer__actions">
