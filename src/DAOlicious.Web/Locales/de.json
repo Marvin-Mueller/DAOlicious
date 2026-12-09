@@ -841,6 +841,7 @@
   "Today.Title": "Heute",
   "Today.Nothing": "Heute ist nichts geplant.",
   "Today.Fresh": "Für {0}: {1}. Erst am Kochtag frisch kaufen oder tiefgekühlt.",
+  "Today.Thaw": "Für morgen: {0} heute Abend im Kühlschrank auftauen lassen, nicht bei Zimmertemperatur.",
   "Vote.Offer": "Heute Abend ist noch nichts geplant.",
   "Vote.Start": "Gemeinsam wählen",
   "Vote.TooFew": "Zu wenig passende Rezepte für eine Wahl. Plane das Abendessen im Wochenplan.",

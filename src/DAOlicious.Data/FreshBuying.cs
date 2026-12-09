@@ -16,13 +16,24 @@ public static class FreshBuying
     /// duplicates, at most <see cref="MaxNames"/>. Pass the recipe as read from the DB (not
     /// evaluated): with "fish and meat really fresh" on, evaluation drops exactly these flags.
     /// </summary>
-    public static IReadOnlyList<string> Items(RecipeDetail recipe)
+    public static IReadOnlyList<string> Items(RecipeDetail recipe) => Items(recipe, []);
+
+    /// <summary>
+    /// As <see cref="Items(RecipeDetail)"/>, without the ingredients already frozen at home
+    /// (<see cref="Thawing.FrozenAtHome"/>): those are not bought, they want thawing instead.
+    /// </summary>
+    public static IReadOnlyList<string> Items(RecipeDetail recipe, IReadOnlyList<PantryItem> pantry)
     {
         ArgumentNullException.ThrowIfNull(recipe);
-        return [.. recipe.Flags
-            .Where(f => f.FreshnessDependent && !string.IsNullOrWhiteSpace(f.DisplayName))
-            .Select(f => f.DisplayName.Trim())
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(MaxNames)];
+        ArgumentNullException.ThrowIfNull(pantry);
+        return Names(Flags(recipe).Where(f => !Thawing.IsFrozenAtHome(f, pantry)));
     }
+
+    /// <summary>The recipe's freshness-dependent flags with a name, in recipe order.</summary>
+    internal static IEnumerable<FlaggedIngredientDto> Flags(RecipeDetail recipe) =>
+        recipe.Flags.Where(f => f.FreshnessDependent && !string.IsNullOrWhiteSpace(f.DisplayName));
+
+    /// <summary>Trimmed display names without duplicates, at most <see cref="MaxNames"/>.</summary>
+    internal static IReadOnlyList<string> Names(IEnumerable<FlaggedIngredientDto> flags) =>
+        [.. flags.Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Take(MaxNames)];
 }
