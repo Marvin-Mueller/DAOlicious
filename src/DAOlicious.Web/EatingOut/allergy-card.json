@@ -84,7 +84,9 @@
     "food.Erdnuss": "Erdnüsse",
     "food.Mozzarella": "Mozzarella",
     "food.Tomate": "Tomate",
-    "food.Pinienkerne": "Pinienkerne"
+    "food.Pinienkerne": "Pinienkerne",
+    "food.Knoblauch": "Knoblauch",
+    "food.Tahin": "Tahin (Sesampaste)"
   },
   "en": {
     "reviewed": true,
@@ -171,7 +173,9 @@
     "food.Erdnuss": "peanuts",
     "food.Mozzarella": "mozzarella",
     "food.Tomate": "tomato",
-    "food.Pinienkerne": "pine nuts"
+    "food.Pinienkerne": "pine nuts",
+    "food.Knoblauch": "garlic",
+    "food.Tahin": "tahini (sesame paste)"
   },
   "es": {
     "reviewed": false,
@@ -258,7 +262,9 @@
     "food.Erdnuss": "cacahuetes",
     "food.Mozzarella": "mozzarella",
     "food.Tomate": "tomate",
-    "food.Pinienkerne": "piñones"
+    "food.Pinienkerne": "piñones",
+    "food.Knoblauch": "ajo",
+    "food.Tahin": "tahini (pasta de sésamo)"
   },
   "fr": {
     "reviewed": false,
@@ -345,7 +351,9 @@
     "food.Erdnuss": "des arachides",
     "food.Mozzarella": "de la mozzarella",
     "food.Tomate": "de la tomate",
-    "food.Pinienkerne": "des pignons de pin"
+    "food.Pinienkerne": "des pignons de pin",
+    "food.Knoblauch": "de l'ail",
+    "food.Tahin": "du tahini (purée de sésame)"
   },
   "it": {
     "reviewed": false,
@@ -432,7 +440,9 @@
     "food.Erdnuss": "arachidi",
     "food.Mozzarella": "mozzarella",
     "food.Tomate": "pomodoro",
-    "food.Pinienkerne": "pinoli"
+    "food.Pinienkerne": "pinoli",
+    "food.Knoblauch": "aglio",
+    "food.Tahin": "tahina (crema di sesamo)"
   },
   "pt": {
     "reviewed": false,
@@ -519,6 +529,8 @@
     "food.Erdnuss": "amendoins",
     "food.Mozzarella": "mozarela",
     "food.Tomate": "tomate",
-    "food.Pinienkerne": "pinhões"
+    "food.Pinienkerne": "pinhões",
+    "food.Knoblauch": "alho",
+    "food.Tahin": "tahine (pasta de sésamo)"
   }
 }
