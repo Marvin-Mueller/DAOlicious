@@ -14,7 +14,7 @@ What exists today:
   "Today for" the verdict and the substitute (`SwapTarget`), no page of its own.
 - **The stored flag** (`FlaggedIngredientDto`, written at ingest): `SuggestedSubstitution`
   and all candidates in order (`Alternatives`), each `SubstitutionDto` with context,
-  quality, note, product hint, ratio (ADR 0034), the load it still carries (`Remaining`)
+  quality, note, product hint, ratio (ADR 0034), own unit per original unit (`units`), the load it still carries (`Remaining`)
   and its translations. `RecipeEvaluation` picks, per party, the first candidate that works
   for everyone; the adapted view (ADR 0034), the shopping list and the cooking mode show that
   one.
@@ -43,7 +43,8 @@ may change.
    knowledge-base lookup, CLAUDE.md), in this order:
    - title "Hafersahne statt Sahne";
    - **amount:** the ratio as words ("halb so viel", ADR 0034); without a ratio
-     "gleiche Menge" (the data contract says a missing ratio is 1:1);
+     "gleiche Menge" (the data contract says a missing ratio is 1:1); a substitute with its own
+     unit (`perUnit` in traits.json, `units` in the flags) reads "¾ TL statt 6 Blatt";
    - **where it works:** the context ("überall", "zum Backen", "zum Anbraten", "in Saucen",
      "als Topping"). "Not for" shows only what the data says: a context other than "Any" reads
      "nur zum Backen", and the curated note (e.g. "nicht zum Aufschlagen"). No derived
@@ -54,9 +55,9 @@ may change.
      "why" rows;
    - the **product hint** and the **note**;
    - **other substitutes** for this ingredient (`Alternatives`), each with one word whether
-     it works for the party, so "what instead of parmesan?" has more than one answer. They
-     are information only: choosing another substitute for a recipe is a later wish
-     ("Ideas for later" in the plan);
+     it works for the party, so "what instead of parmesan?" has more than one answer. On the
+     recipe page, each one that fits the whole party can be picked for that recipe
+     (decision 7);
    - **your experience** (decision 4), only when there is any.
    A row without data is left out, never filled with a placeholder.
 3. **"Hat der Ersatz geklappt?" is a household answer next to "Vertragen?".** In the
@@ -89,6 +90,22 @@ may change.
    glossary in `docs/design/README.md` gets the row "Ersatz hat geklappt" (don't say
    "vertragen", "bewährt" for it): the dish worked with the substitute; tolerance stays
    "vertragen".
+
+7. **Another substitute for one recipe** (picked in the sheet, kept per recipe). Under "Andere
+   Möglichkeiten", a candidate that fits everyone of the party gets "Für dieses Rezept
+   nehmen"; the sheet of a picked substitute says "Für dieses Rezept gewählt." with "Wieder
+   den Vorschlag nehmen". Stored in `SubstitutePickStore` (`substitute-picks.json`, household
+   folder, in `DataFiles`): recipe id, original key, substitute's German name; one pick per
+   recipe and ingredient. The pick works like the ranking of decision 5, only stronger: the
+   reader (`RankedRecipeQuery`) puts the picked candidate first for that recipe, before the
+   household's balance, so the adapted view, the shopping list, the cooking mode and the
+   nutrition note follow it, and a written variant (ADR 0034) is found by the new swaps like
+   any other. It never decides tolerance: a party the pick does not fit (a guest with a milk
+   allergy and a picked lactose-free cream) gets the next candidate that fits, and the verdict
+   stays the same by construction. Only the recipe page offers the pick (the sheet knows the
+   recipe there); the cooking mode and "Check an ingredient" keep the sheet as information.
+   Rejected: a pick per person (the dish is cooked once for the table) and a written variant
+   per pick (a derived view already shows the substitute; writing stays on request, 15c).
 
 ## Consequences
 - 36b: one sheet component, `SwapTarget` gains an optional sheet trigger, texts in all

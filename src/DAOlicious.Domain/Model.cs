@@ -99,6 +99,24 @@ public sealed record Substitution(
     /// scales the line with it.
     /// </summary>
     public double? Ratio { get; init; }
+
+    /// <summary>
+    /// The substitute in its own unit for originals measured in a given unit ("6 Blatt
+    /// Gelatine" → "¾ TL Agar-Agar"); empty = the original's unit with <see cref="Ratio"/>.
+    /// From the knowledge base, persisted in the flags.
+    /// </summary>
+    public IReadOnlyList<UnitSwap> Units { get; init; } = [];
+}
+
+/// <summary>
+/// A substitute measured in another unit than the original: <see cref="Per"/> of the original
+/// in one of the units <see cref="From"/> take <see cref="Amount"/> <see cref="Unit"/> of the
+/// substitute ("6 Blatt" → "0.75 TL").
+/// </summary>
+public sealed record UnitSwap(IReadOnlyList<string> From, double Per, double Amount, string Unit)
+{
+    /// <summary>Amount of the substitute per one unit of the original.</summary>
+    public double Ratio => Amount / Per;
 }
 
 /// <summary>
@@ -242,6 +260,14 @@ public sealed record IntoleranceSettings(
     /// longer counts for that trait; an unknown amount always does.
     /// </summary>
     public FoodTraits SmallAmountsFine { get; init; }
+
+    /// <summary>
+    /// Avoided traits where traces count too (ADR 0032 item 6, ADR 0029 item 2): a scanned product
+    /// whose "may contain" list names one of them is unsuitable for this person. Only counts for
+    /// traits in <see cref="EffectiveAvoid"/>; a family covers its members (nuts cover hazelnut).
+    /// Recipes have no "may contain" list, so their verdict never changes.
+    /// </summary>
+    public FoodTraits TracesToo { get; init; }
 
     /// <summary>
     /// Whether the person tolerates this ingredient by their own experience, at this amount:

@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Recipes;
@@ -26,6 +27,6 @@ public static class AdaptedPlainText
         ArgumentNullException.ThrowIfNull(segments);
         return string.Concat(segments.Select(s => s.Substitute is not { } sub
             ? s.Text
-            : $"{s.Text} → {sub}" + (s.HasRatio ? " " + t["Adapted.StepRatio", s.Ratio.ToString("0.##", t.Language.Culture)] : "")));
+            : $"{s.Text} → {sub}" + (t.StepNote(s) is { } note ? " " + note : "")));
     }
 }

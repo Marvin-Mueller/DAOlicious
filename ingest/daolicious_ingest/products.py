@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from daolicious_ingest.label_names import additive_name
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.product_doses import serving_grams
 
@@ -354,7 +355,7 @@ def _line(part: str, *, nested: bool) -> ProductLine | None:
         raw = " ".join(raw.split())
     if not raw or raw.isdigit():
         return None
-    name = parse_ingredient(raw).name or raw.lower()
+    name = additive_name(parse_ingredient(raw).name or raw.lower())
     return ProductLine(raw=raw, canonical_name=name, percent=percent, nested=nested)
 
 

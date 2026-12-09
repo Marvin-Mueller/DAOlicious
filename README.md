@@ -39,7 +39,8 @@ and that is often lacking in histamine intolerance, where the project started.
   (tomato in shakshuka) and cannot sensibly be replaced.
 - **Every verdict explains itself.** Each problematic ingredient is listed with the
   reason, a substitute and where to find it in the shop; one tap on the substitute shows
-  how much to use, where it works and the other options. No black box. Short articles with
+  how much to use, where it works and the other options. Lines we know nothing about are
+  named too, instead of passing silently. No black box. Short articles with
   public sources explain the background ("why matured foods?", "what is DAO?", "how much
   lactose is fine?", allergens and "may contain", FODMAP, salicylates, nickel), one tap
   behind the reasons and listed in the help, plus a first cooking course path ("low-histamine

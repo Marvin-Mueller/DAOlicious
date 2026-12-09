@@ -29,12 +29,40 @@ public static class SubstituteText
         ArgumentNullException.ThrowIfNull(sub);
         return sub.Ratio switch
         {
+            _ when sub.Units is [var unit, ..] => t.InUnit(unit),
             null => t["Swap.Sheet.Amount.Same"],
             var r when Math.Abs(r.Value - 1) < 0.01 => t["Swap.Sheet.Amount.Same"],
             var r when Math.Abs(r.Value - 0.5) < 0.01 => t["Swap.Sheet.Amount.Half"],
             var r when Math.Abs(r.Value - (1.0 / 3)) < 0.01 => t["Swap.Sheet.Amount.Third"],
             var r when Math.Abs(r.Value - 2) < 0.01 => t["Swap.Sheet.Amount.Double"],
             var r => t["Swap.Sheet.Amount.Times", r.Value.ToString("0.##", t.Language.Culture)],
+        };
+    }
+
+    /// <summary>A substitute in its own unit: "¾ TL statt 6 Blatt".</summary>
+    public static string InUnit(this Texts t, UnitSwapDto unit)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(unit);
+        var from = unit.From[0];
+        return t["Swap.Sheet.Amount.Unit",
+            Portions.FormatAmount(unit.Amount, unit.Unit), unit.Unit, Portions.FormatAmount(unit.Per, from), from];
+    }
+
+    /// <summary>
+    /// What a step adds after a substitute, because an amount written in the step stays the
+    /// original's: "(¾ TL statt 6 Blatt)" for its own unit, "(Menge × 0,5)" for a ratio, else null.
+    /// </summary>
+    public static string? StepNote(this Texts t, AdaptedSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(segment);
+        return segment switch
+        {
+            { Substitute: null } => null,
+            { InUnit: { } unit } => $"({t.InUnit(unit)})",
+            { HasRatio: true } => t["Adapted.StepRatio", segment.Ratio.ToString("0.##", t.Language.Culture)],
+            _ => null,
         };
     }
 

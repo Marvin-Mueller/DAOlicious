@@ -75,8 +75,10 @@ public static partial class Pantry
             var unit = string.IsNullOrWhiteSpace(line.Unit) ? null : line.Unit.Trim();
             var swap = adapted?.LineAt(i) is { } changed ? adapted.Swaps.FirstOrDefault(s => s.Original == changed.Original) : null;
             var name = swap?.Substitute ?? ShoppingList.NameOf(line);
-            var amount = Portions.Scale(line.Amount, unit, factor * (swap?.Ratio ?? 1.0));
-            entries.Add(new ShoppingEntry("", name, amount, unit, null, [], false, recipe.Id, recipe.Title, false));
+            // A substitute in its own unit ("¾ TL Agar-Agar" for "6 Blatt Gelatine") is used in that unit.
+            var measure = swap?.MeasureFor(unit) ?? new SubstituteMeasure(1.0, unit, null);
+            var amount = Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio);
+            entries.Add(new ShoppingEntry("", name, amount, measure.Unit, null, [], false, recipe.Id, recipe.Title, false));
         }
 
         return entries;

@@ -312,6 +312,7 @@ The "Say" and "Don't say" columns are the German UI words.
 | Nährwerte, „Nährwerte pro Person“ | Nährstoffe, Makros, Kalorien (as a heading) | nutrition values of one serving; always per person, never per recipe or per party (ADR 0031) |
 | vom Tag | RI, Referenzwert, Tagesbedarf | share of the reference intake for one day (EU 1169/2011), a neutral number, never coloured |
 | Nutri-Score-Methode; short „Nutri B“ in the list badge, „Nutri-Score“ as the name of the choice | offizieller Nutri-Score, Nutri-Score-Logo or its colours, gesund/ungesund | the letter computed with the Nutri-Score method; never presented as the official label |
+| Selbst gemacht, „Selbst gemacht für …“ | Grundrezept, Basisrezept, Unterrezept, verknüpftes Rezept | a household recipe that stands in for an ingredient (stock, pesto) in every recipe; not „Grundzutaten“, which are salt, oil and flour ([plans/base-recipes-fit.md](../plans/base-recipes-fit.md)) |
 | Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
 | Texte: Normal / Einfach | Leichte Sprache, Plain Mode | the device setting for plain language ([plans/display-settings.md](../plans/display-settings.md), point 4) |
 

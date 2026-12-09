@@ -24,7 +24,8 @@ public sealed partial class TraitMatcher
             fixes.Contains("Histamine"),
             fixes.Contains("Lactose"),
             SubstitutionRatio.Parse(raw.Ratio, key, raw.ToDisplay),
-            raw.NotWhenDefining ?? false);
+            raw.NotWhenDefining ?? false,
+            SubstitutionUnits.Parse(raw.PerUnit, key, raw.ToDisplay));
     }
 
     /// <summary>Parses a list of trait names; fail-fast on unknown names.</summary>
@@ -84,5 +85,6 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("note")] string? Note,
         [property: JsonPropertyName("fixes")] List<string>? Fixes,
         [property: JsonPropertyName("ratio")] double? Ratio = null,
-        [property: JsonPropertyName("notWhenDefining")] bool? NotWhenDefining = null);
+        [property: JsonPropertyName("notWhenDefining")] bool? NotWhenDefining = null,
+        [property: JsonPropertyName("perUnit")] List<SubstitutionUnits.Raw>? PerUnit = null);
 }

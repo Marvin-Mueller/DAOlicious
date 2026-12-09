@@ -1,4 +1,5 @@
 import { test, expect, afterPost } from './fixtures';
+import { expectAccessibleInBothSchemes } from './axe';
 import type { Page } from '@playwright/test';
 
 // Signing out sends Clear-Site-Data, which removes the service worker mid-request; a favicon
@@ -86,6 +87,8 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await guest.goto(link);
   expect(await guest.evaluate(() => typeof PublicKeyCredential.prototype.toJSON)).toBe('undefined');
   await expect(guest.locator('#invite-name')).toHaveValue('Robin');
+  // The invitation form only a valid link opens: the accessibility gate checks it here (a11y.spec.ts).
+  await expectAccessibleInBothSchemes(guest);
   await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
   // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
   await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?willkommen=1/);

@@ -9,7 +9,8 @@
 @* The answer for a scanned product (ADR 0032, items 4, 6 and 10): the same verdict panel and
    "why" rows as a recipe, for the people of "Today for". Never Green on missing data: a list
    that is missing, not German or has an unrecognised line says "not sure" and what is missing.
-   "May contain" is its own line and never changes the light. A line that is only a small amount
+   "May contain" is its own line; it makes the light Red only for someone who avoids that
+   allergen even as a trace (then it is a "why" row instead). A line that is only a small amount
    per serving by the label order, for someone who takes small amounts, makes it Yellow with that
    line as the reason (13d). Every answer names the source and its date and asks to check the label. *@
 <div class="scan-answer">
@@ -22,9 +23,9 @@
         <p class="scan-answer__for">@T["Scan.For", T.Text(Audience.Label)]</p>
     </header>
 
-    @if (_answer.AvoidedTraces != FoodTraits.None)
+    @if ((_answer.AvoidedTraces & ~_answer.CountedTraces) is var shownTraces && shownTraces != FoodTraits.None)
     {
-        <p class="scan-answer__traces"><Icon Name="alert" />@T["Scan.Traces", T.TraitNames(_answer.AvoidedTraces)]</p>
+        <p class="scan-answer__traces"><Icon Name="alert" />@T["Scan.Traces", T.TraitNames(shownTraces)]</p>
     }
 
     @if (_answer.Verdict is { } verdict)
@@ -33,7 +34,7 @@
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@(_answer.Lifted.Count > 0 ? T["Scan.Small.Label"] : T.Label(verdict))
             </p>
-            @if (_reasons.Count == 0)
+            @if (_reasons.Count == 0 && _answer.CountedTraces == FoodTraits.None)
             {
                 <p class="verdict-panel__text">@T["Scan.Green"]</p>
             }
@@ -45,6 +46,14 @@
             else
             {
                 <ul class="why" aria-label="@T["Recipe.Why"]">
+                    @if (_answer.CountedTraces != FoodTraits.None)
+                    {
+                        @* Someone avoids these allergens even as traces (ADR 0032 item 6). *@
+                        <li class="why__item why__item--stop" data-scan-traces>
+                            <p class="why__head"><strong>@T["Scan.Traces", T.TraitNames(_answer.CountedTraces)]</strong></p>
+                            <p class="why__reason">@T["Scan.Traces.Counted.Reason"]</p>
+                        </li>
+                    }
                     @foreach (var flag in _reasons)
                     {
                         <li class="why__item why__item--stop">
