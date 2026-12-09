@@ -57,6 +57,10 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
 | 18g `native-distribution` | TestFlight and Play internal testing; Marvin's account decision |
 
+## 18c `native-app-core`: build plan
+
+Status: in progress (automatic, 2026-12-09). Details follow in this PR.
+
 ## Test strategy
 
 Docs only: links and the ADR list are checked by the docs checks in CI. For later stages
