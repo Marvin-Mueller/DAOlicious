@@ -58,6 +58,15 @@ public sealed class FlagTextTests
     }
 
     [Fact]
+    public void Reason_MayBePork_StillSaysMayBeMammalMeat()
+    {
+        var mince = De.Reason(Flag(), new Concerns(false, false, FoodTraits.None, FoodTraits.Meat | FoodTraits.MammalMeat | FoodTraits.Pork));
+
+        Assert.Contains("Schweinefleisch", mince, StringComparison.Ordinal);
+        Assert.Contains("Säugetierfleisch", mince, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Reason_SaysAlmondsNotNutsAndAlmonds()
     {
         var text = De.Reason(Flag(), new Concerns(false, false, FoodTraits.TreeNuts | FoodTraits.Almond, FoodTraits.None));

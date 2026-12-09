@@ -48,6 +48,11 @@ public static class MeatKinds
             mayContain |= FoodTraits.MammalMeat;
         }
 
+        if (mayContain.HasFlag(FoodTraits.MammalMeat))
+        {
+            mayContain |= FoodTraits.Meat;
+        }
+
         var anyMeat = (contains | mayContain).HasFlag(FoodTraits.Meat);
         if (anyMeat && !namesSpecies && !(contains | mayContain).HasFlag(FoodTraits.MammalMeat))
         {

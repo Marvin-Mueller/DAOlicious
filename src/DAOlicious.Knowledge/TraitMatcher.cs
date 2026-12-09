@@ -197,13 +197,16 @@ public sealed partial class TraitMatcher
 
         var matched = found.ConvertAll(f => f.Entry);
         var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
-        var may = found.Aggregate(FoodTraits.None, (all, f) => all | Own(f.Entry, MayOf(f, found, text)));
-        if (matched.Any(e => e.Species))
+        // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
+        // pork" or "might be mammal meat" of the head word does not apply. Only within the part
+        // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
+        // still be pork or beef (alpha-gal must not be hidden by a neighbour).
+        var named = NamedBySpecies(found, SegmentStarts(text, canonicalContent, rawContent));
+        var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
-            // "Rindfleisch", "Hähnchenschnitzel": the species is named, so the generic
-            // "might be pork" or "might be mammal meat" of the head word does not apply.
-            may &= ~MeatKinds.All;
-        }
+            var own = MayOf(f, found, text);
+            return all | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+        });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
 
@@ -213,9 +216,7 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}"))
-            .Aggregate(FoodTraits.None, (all, f) => all | TreeNutKinds.WithKinds(
-                (f.Entry.Contains & TreeNutKinds.All) != FoodTraits.None ? f.Entry.Contains & ~FoodTraits.TreeNuts : f.Entry.Contains));
+        var excluded = Excludes(FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}")));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;

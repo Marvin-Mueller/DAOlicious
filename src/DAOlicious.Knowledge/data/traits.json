@@ -236,7 +236,7 @@
     { "key": "roux",        "match": "word",   "contains": ["Gluten", "Fructans"], "may": ["Milk"] },
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"],
       "alternatives": [ { "toDisplay": "Glutenfreies Bier", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Löst nur das Gluten, der Alkohol bleibt." } ] },
-    { "key": "bierschinken","match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "bierschinken","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
 
     // ======================= Crustaceans [EU] =======================
     { "key": "garnele",     "match": "part",   "contains": ["Crustaceans"] },
@@ -502,8 +502,8 @@
     { "key": "frischkaese", "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "huettenkaese","match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "High" },
     { "key": "schichtkaese","match": "part",   "contains": ["Milk"], "lactose": "High" },
-    { "key": "leberkaese",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
-    { "key": "fleischkaese","match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "leberkaese",  "match": "part",   "contains": ["Meat"], "may": ["Pork"], "note": "Sausage meat, not cheese" },
+    { "key": "fleischkaese","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "parmesan",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "Parmigiano Reggiano PDO: calf rennet required [PDO]",
       "alternatives": [
         { "toDisplay": "Vegetarischer Hartkäse (mikrobielles Lab)", "toCanonical": "hartkäse", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Italienischer Hartkäse ohne tierisches Lab." },
@@ -947,6 +947,14 @@
     { "key": "gans",        "match": "word",   "contains": ["Meat"], "species": true },
     { "key": "gaense",      "match": "prefix", "contains": ["Meat"], "species": true },
     { "key": "steak",       "match": "part",   "contains": ["Meat"] },
+    // Beef cuts name their species [AGS].
+    { "key": "rumpsteak",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "entrecote",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "ribeye",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "rib eye",     "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "tafelspitz",  "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "roastbeef",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "t bone",      "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "thunfischsteak","match": "part", "contains": ["Fish"] },
     { "key": "lachssteak",  "match": "part",   "contains": ["Fish"] },
     { "key": "blumenkohlsteak","match": "part" },
@@ -980,7 +988,7 @@
     { "key": "bratenfond",  "match": "part",   "contains": ["Meat"] },
     { "key": "bratensauce", "match": "part",   "contains": ["Meat"], "may": ["Gluten"] },
     { "key": "bratensosse", "match": "part",   "contains": ["Meat"], "may": ["Gluten"] },
-    { "key": "cevapcici",   "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "cevapcici",   "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "goetterspeise","match": "part",  "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Traditionally made with gelatine" },
     { "key": "bratwurst",   "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
@@ -995,7 +1003,8 @@
     { "key": "ochsenschwanz","match": "part",  "contains": ["Meat", "MammalMeat"] },
     { "key": "carpaccio",   "match": "part",   "contains": ["Meat"] },
     { "key": "tatar",       "match": "word",   "contains": ["Meat"] },
-    { "key": "gelatine",    "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Fish"], "note": "From pork or beef skin/bones [PV]",
+    { "key": "fischgelatine","match": "part",  "contains": ["Fish"] },
+    { "key": "gelatine",    "match": "part",   "contains": ["Meat"], "may": ["Pork", "Fish"], "note": "From pork or beef skin/bones [PV]",
       "alternatives": [ { "toDisplay": "Agar-Agar", "context": "Any", "quality": "Acceptable", "fixes": ["Meat", "Pork", "Fish"], "note": "Etwa 1 g Agar-Agar statt 6 Blatt Gelatine; muss kurz aufkochen." } ] },
     { "key": "aspik",       "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
     { "key": "schmalz",     "match": "part",   "contains": ["Meat"], "may": ["Pork"] },

@@ -36,6 +36,12 @@ public class MammalMeatTests
     }
 
     [Fact]
+    public void Normalize_MayBeMammalMeat_MayBeMeat() =>
+        Assert.Equal(
+            (FoodTraits.Gluten, FoodTraits.Meat | FoodTraits.MammalMeat),
+            MeatKinds.Normalize(FoodTraits.Gluten, FoodTraits.MammalMeat, namesSpecies: false));
+
+    [Fact]
     public void Normalize_PoultrySpecies_StaysPlainMeat()
     {
         Assert.Equal((FoodTraits.Meat, FoodTraits.None), MeatKinds.Normalize(FoodTraits.Meat, FoodTraits.None, namesSpecies: true));

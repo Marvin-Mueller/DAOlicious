@@ -37,8 +37,10 @@ public class MammalMeatMatcherTests
     [InlineData("lammkeule")]
     [InlineData("hirschragout")]
     [InlineData("speck")]
-    [InlineData("gelatine")]
     [InlineData("kalbsfond")]
+    [InlineData("rumpsteak")]
+    [InlineData("tafelspitz")]
+    [InlineData("roastbeef")]
     [InlineData("kaninchen")]
     public void Mammals_ContainMammalMeat(string text) =>
         Assert.True(Matcher.Match(text).Contains.HasFlag(FoodTraits.MammalMeat), text);
@@ -60,6 +62,9 @@ public class MammalMeatMatcherTests
     [InlineData("hackfleisch")]
     [InlineData("bruehe")]
     [InlineData("bratwurst")]
+    [InlineData("gelatine")]
+    [InlineData("leberkaese")]
+    [InlineData("cevapcici")]
     public void MeatWithoutSpecies_MayBeMammalMeat(string text)
     {
         var match = Matcher.Match(text);
@@ -82,4 +87,53 @@ public class MammalMeatMatcherTests
         Assert.Equal(MeatKinds.All, poultry.FixesTraits);
         Assert.True(hack.Alternatives[1].FixesTraits.HasFlag(FoodTraits.MammalMeat), "a meat-free substitute fixes mammal meat too");
     }
+
+    [Theory]
+    [InlineData("Hackfleisch (ohne Schwein)")]
+    [InlineData("Wurst ohne Schweinefleisch")]
+    public void WithoutPork_KeepsMammalMeatGuess(string text)
+    {
+        var match = Matcher.Match(text);
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.Pork), text);
+        Assert.True(match.MayContain.HasFlag(FoodTraits.MammalMeat), text);
+    }
+
+    [Theory]
+    [InlineData("Hähnchenbrust und Hackfleisch")]
+    [InlineData("Putenbrust, Wiener Würstchen")]
+    public void SpeciesWord_SettlesOnlyItsOwnPartOfTheLine(string text) =>
+        Assert.True(Matcher.Match(text).MayContain.HasFlag(FoodTraits.MammalMeat), text);
+
+    [Theory]
+    [InlineData("Hackfleisch vom Rind")]
+    [InlineData("Hackfleisch (Rind)")]
+    public void SpeciesWord_SettlesTheGuessOfItsHeadWord(string text) =>
+        Assert.False(Matcher.Match(text).MayContain.HasFlag(FoodTraits.Pork), text);
+
+    [Fact]
+    public void SpeciesWord_InRawText_SettlesTheCanonicalName() =>
+        Assert.False(Matcher.Match("Hackfleisch", "500 g Hackfleisch vom Rind").MayContain.HasFlag(FoodTraits.Pork));
+
+    [Theory]
+    [InlineData("Brühe ohne Fleisch")]
+    [InlineData("Maultaschen ohne Fleisch")]
+    public void WithoutMeat_ExcludesEveryKindOfMeat(string text)
+    {
+        var match = Matcher.Match(text);
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & (FoodTraits.Meat | MeatKinds.All));
+    }
+
+    [Theory]
+    [InlineData("Putenleberkäse")]
+    [InlineData("Geflügel-Cevapcici")]
+    [InlineData("Fischgelatine")]
+    public void PoultryOrFishVersions_AreNoMammalMeat(string text)
+    {
+        var match = Matcher.Match(text);
+        Assert.False((match.Contains | match.MayContain).HasFlag(FoodTraits.MammalMeat), text);
+    }
+
+    [Fact]
+    public void MayBeMammalMeat_MayBeMeatToo() =>
+        Assert.True(Matcher.Match("Maultaschen").MayContain.HasFlag(FoodTraits.Meat));
 }
