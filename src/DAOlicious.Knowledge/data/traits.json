@@ -1149,6 +1149,10 @@
     // No substitutes for fruit: it usually carries the dish; Red/Yellow stays honest.
     { "key": "apfel",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "aepfel",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    // Boiled-down fruit syrups: sugar, next to no protein, so no pollen cross-reaction [GGA].
+    { "key": "apfeldicksaft", "match": "part", "contains": ["Fructose", "Sorbitol"] },
+    { "key": "birnendicksaft", "match": "part", "contains": ["Fructose", "Sorbitol"] },
+    { "key": "birnel",      "match": "word",   "contains": ["Fructose", "Sorbitol"], "note": "Pear syrup brand" },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },

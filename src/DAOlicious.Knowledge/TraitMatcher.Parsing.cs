@@ -43,10 +43,10 @@ public sealed partial class TraitMatcher
     /// Pollen kinds the entry marks as heat labile (ADR 0071). Only pollen kinds the entry
     /// carries: a typo would otherwise lift a food in stage 2 that the data never meant.
     /// </summary>
-    private static FoodTraits HeatLabile(EntryRaw entry, FoodTraits carried)
+    private static FoodTraits HeatLabile(EntryRaw entry, (FoodTraits Contains, FoodTraits MayContain) carried)
     {
         var labile = ParseTraits(entry.HeatLabile, entry.Key);
-        return (labile & ~(carried & PollenKinds.Kinds)) == FoodTraits.None
+        return (labile & ~((carried.Contains | carried.MayContain) & PollenKinds.Kinds)) == FoodTraits.None
             ? labile
             : throw new InvalidOperationException($"heatLabile of '{entry.Key}' names a trait that is no pollen kind of the entry.");
     }

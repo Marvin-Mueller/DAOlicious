@@ -146,7 +146,7 @@ public sealed partial class TraitMatcher
             // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
             // Likewise pork and mammal meat under "meat" (MeatKinds).
             var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
-            var (contains, may) = PollenKinds.Normalize(MeatKinds.Normalize(nutContains, nutMay, e.Species));
+            var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
             return new TraitEntry(
                 Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
                 ParseMode(e.Match, e.Key),
@@ -154,7 +154,7 @@ public sealed partial class TraitMatcher
                 may,
                 e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-                e.Species, e.Cut, e.Protein, HeatLabile(e, contains | may));
+                e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)));
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
