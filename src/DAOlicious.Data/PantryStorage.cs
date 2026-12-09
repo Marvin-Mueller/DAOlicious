@@ -72,35 +72,55 @@ public static class PantryStorage
     }
 }
 
-/// <summary>Read side of the <c>storage_rules</c> table (written only by the ingest).</summary>
+/// <summary>Read side of the <c>storage_rules</c> and <c>freezer_rules</c> tables (written only by the ingest).</summary>
 public interface IStorageRules
 {
     /// <summary>Every rule in match order; empty for a file without the table (older DB).</summary>
     IReadOnlyList<StorageRule> All();
+
+    /// <summary>Every freezer rule in match order; empty for a file without the table (older DB).</summary>
+    IReadOnlyList<FreezerRule> Freezer();
 }
 
 /// <summary>SQLite implementation of <see cref="IStorageRules"/> over <c>recipes.db</c>.</summary>
 public sealed class SqliteStorageRules(string connectionString) : IStorageRules
 {
     /// <inheritdoc />
-    public IReadOnlyList<StorageRule> All()
+    public IReadOnlyList<StorageRule> All() => Read(
+        "storage_rules",
+        "SELECT id, words_json, unless_json, opened_days, source, source_url FROM storage_rules ORDER BY position",
+        (id, words, unless, days, source, url) =>
+        new StorageRule(id, words, unless, days, source, url));
+
+    /// <inheritdoc />
+    public IReadOnlyList<FreezerRule> Freezer() => Read(
+        "freezer_rules",
+        "SELECT id, words_json, unless_json, frozen_months, source, source_url FROM freezer_rules ORDER BY position",
+        (id, words, unless, months, source, url) =>
+        new FreezerRule(id, words, unless, months, source, url));
+
+    /// <summary>Both tables share their shape (id, words, unless, one number, source); empty without the table (older DB).</summary>
+    private List<T> Read<T>(string table, string query, Func<string, string[], string[], int, string, string, T> create)
     {
         using var conn = new SqliteConnection(connectionString);
         conn.Open();
         using var exists = conn.CreateCommand();
-        exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'storage_rules'";
+        exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = $table";
+        _ = exists.Parameters.AddWithValue("$table", table);
         if (exists.ExecuteScalar() is null)
         {
             return [];
         }
 
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, words_json, unless_json, opened_days, source, source_url FROM storage_rules ORDER BY position";
+#pragma warning disable CA2100 // one of the two constant queries above, no user input
+        cmd.CommandText = query;
+#pragma warning restore CA2100
         using var reader = cmd.ExecuteReader();
-        List<StorageRule> rules = [];
+        List<T> rules = [];
         while (reader.Read())
         {
-            rules.Add(new StorageRule(
+            rules.Add(create(
                 reader.GetString(0), Words(reader.GetString(1)), Words(reader.GetString(2)),
                 reader.GetInt32(3), reader.GetString(4), reader.GetString(5)));
         }
