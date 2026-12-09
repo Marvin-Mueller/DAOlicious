@@ -126,7 +126,7 @@ _CUT_QUALIFIER_RE = re.compile(
     re.IGNORECASE,
 )
 # A first comma part of lower-case adjectives only, before a noun: "gesalzene, geröstete Pistazien"
-_ADJECTIVE_RE = re.compile(r"^(?:[a-zäöüß]+(?:e|en|er|es|em)\s*)+$")
+_ADJECTIVE_RE = re.compile(r"[a-zäöüß]+(?:e|en|er|es|em)")  # one word, fullmatch
 _NOUN_RE = re.compile(r"[A-ZÄÖÜ]")
 
 # --- Plural -> Singular normalization ----------------------------------------
@@ -304,7 +304,9 @@ def _skip_adjective_parts(text: str) -> str:
     """Drop leading comma parts of adjectives before a noun ("gesalzene, geröstete Pistazien")."""
     while "," in text:
         first, rest = text.split(",", 1)
-        if not (_ADJECTIVE_RE.match(first.strip()) and _NOUN_RE.search(rest.split(",", 1)[0])):
+        words = first.split()
+        adjectives = bool(words) and all(_ADJECTIVE_RE.fullmatch(w) for w in words)
+        if not (adjectives and _NOUN_RE.search(rest.split(",", 1)[0])):
             break
         text = rest.strip()
     return text
