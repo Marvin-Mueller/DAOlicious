@@ -76,7 +76,7 @@ public class KnowledgeBaseTests
         Assert.Equal(FoodTraits.Milk, byName["Laktosefreie Milch"].Remaining!.Contains);
         Assert.Equal(LactoseLoad.None, byName["Laktosefreie Milch"].Remaining!.Lactose);
         Assert.True(byName["Haferdrink"].Remaining!.Contains.HasFlag(FoodTraits.Gluten));
-        Assert.Equal(FoodTraits.Soy | FoodTraits.Nickel, byName["Sojadrink"].Remaining!.Contains);
+        Assert.Equal(FoodTraits.Soy | FoodTraits.Nickel | FoodTraits.BirchPollenFoods, byName["Sojadrink"].Remaining!.Contains);
         Assert.Equal("Laktosefreie Milch", flag.Candidates[0].ToDisplay);
     }
 
@@ -160,7 +160,7 @@ public class KnowledgeBaseTests
     {
         var flag = FlagFor("2 EL Tomatenmark", "tomatenmark");
 
-        Assert.Equal(FoodTraits.Salicylates | FoodTraits.Nightshades, flag.Contains);
+        Assert.Equal(FoodTraits.Salicylates | FoodTraits.Nightshades | FoodTraits.GrassPollenFoods, flag.Contains);
         Assert.Equal(FoodTraits.None, flag.MayContain);
     }
 
@@ -235,7 +235,7 @@ public class KnowledgeBaseTests
     {
         var own = Kb.LookupProfile("apfelmus", "Apfelmus")!;
 
-        Assert.Equal(FoodTraits.Fructose | FoodTraits.Sorbitol, own.Contains);
+        Assert.Equal(FoodTraits.Fructose | FoodTraits.Sorbitol | FoodTraits.BirchPollenFoods, own.Contains);
     }
 
     [Fact]

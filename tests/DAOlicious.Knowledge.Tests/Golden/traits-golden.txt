@@ -7,7 +7,7 @@
 400 g Hähnchenschenkel                 => Meat ; -
 200 g Basmatireis                      => - ; -
 1 TL Pflanzenöl                        => - ; -
-4 Tomaten                              => Nightshades ; -
+4 Tomaten                              => Nightshades, GrassPollenFoods ; -
 3 Eier                                 => Egg ; -
 800 g Kartoffeln                       => Nightshades ; -
 200 ml Sahne                           => Milk ; -
@@ -21,14 +21,14 @@
 120 g Mehl                             => Gluten, Fructans ; -
 40 g Kakaopulver                       => Nickel ; -
 Fett (für die Formen)                  => - ; Milk
-2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten, Fructans
+2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
 1.5 EL Sojasauce                       => Gluten, Soy, Nickel ; -
 2 EL Mirin                             => Alcohol ; -
 100 g Mie-Nudeln (instant)             => Gluten, Fructans ; Egg
 1 Hähnchenbrustfilet(s)                => Meat ; -
 300 g Bandnudeln                       => Gluten, Fructans ; Egg
 n. B. Butterschmalz (zum Braten)       => Milk ; -
-1 TL Gemüsebrühepulver                 => - ; Celery, Gluten, Fructans
+1 TL Gemüsebrühepulver                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
 1 TL, gehäuft Vanillezucker            => - ; -
 1 TL, gestr. Backpulver                => - ; Gluten
 Fett und Paniermehl für die Form       => Gluten, Fructans ; Milk
@@ -46,16 +46,16 @@ Fett und Paniermehl für die Form       => Gluten, Fructans ; Milk
 200 g saure Sahne                      => Milk ; -
 250 g Weizenmehl Type 550              => Gluten, Fructans ; -
 2 g Frischhefe                         => - ; -
-400 g Tomaten, stückige                => Nightshades ; - ; H=Avoid
+400 g Tomaten, stückige                => Nightshades, GrassPollenFoods ; - ; H=Avoid
 250 g Salsiccia                        => MammalMeat, Meat, Pork ; -
 2 Kugeln Mozzarella                    => Milk ; AnimalRennet
 2 Zweig/e Basilikum                    => - ; -
 250 g Schweinehackfleisch              => MammalMeat, Meat, Pork ; -
-1 EL Fenchelsamen                      => - ; -
-50 g Knollensellerie (gewürfelt)       => Celery ; -
-2 EL Tomatenmark                       => Nightshades, Salicylates ; - ; H=Avoid
+1 EL Fenchelsamen                      => MugwortPollenFoods ; -
+50 g Knollensellerie (gewürfelt)       => Celery, BirchPollenFoods, MugwortPollenFoods ; -
+2 EL Tomatenmark                       => Nightshades, Salicylates, GrassPollenFoods ; - ; H=Avoid
 0.7 Liter Rotwein                      => Alcohol, Salicylates, Sulphites ; -
-300 ml Rinderbrühe                     => MammalMeat, Meat ; Celery, Gluten, Fructans
+300 ml Rinderbrühe                     => MammalMeat, Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
 1 kg Rindfleisch (gewürfelt)           => MammalMeat, Meat ; -
 2 Lorbeerblätter                       => - ; -
 evtl. Saucenbinder                     => - ; Gluten, Milk
@@ -109,10 +109,10 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Sahnesteif                        => - ; -
 250 ml Schlagrahm                      => Milk ; -
 2 EL Sauerrahm                         => Milk ; -
-200 ml Soja-Schlagcreme                => Soy, Nickel ; -
+200 ml Soja-Schlagcreme                => Soy, Nickel, BirchPollenFoods ; -
 200 ml Hafer-Schlagcreme               => Gluten, Nickel ; -
 100 g Kakaobutter                      => - ; -
-3 EL Erdnussbutter                     => Peanut, Nickel ; - ; H=Avoid
+3 EL Erdnussbutter                     => Peanut, Nickel, GrassPollenFoods ; - ; H=Avoid
 200 g Butterbohnen                     => Legumes, Gos, Nickel ; -
 1 Butternutkürbis                      => - ; -
 200 g Milchreis                        => - ; -
@@ -133,7 +133,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 500 g Hackfleisch, gemischt            => Meat ; MammalMeat, Pork
 500 g Rinderhack                       => MammalMeat, Meat ; -
 2 Zwiebeln, gehackt                    => Fructans ; -
-1 Bund Petersilie, gehackt             => - ; -
+1 Bund Petersilie, gehackt             => MugwortPollenFoods ; -
 100 g Speck, gewürfelt                 => MammalMeat, Meat, Pork ; -
 100 g Putenspeck                       => Meat ; -
 150 g Kochschinken                     => MammalMeat, Meat, Pork ; -
@@ -145,19 +145,19 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 Suppenhuhn                           => Meat ; -
 2 Entenbrüste                          => Meat ; -
 600 g Lammkeule                        => MammalMeat, Meat ; -
-2 Fleischtomaten                       => Nightshades ; -
-1 Mango, das Fruchtfleisch             => Fructose ; -
+2 Fleischtomaten                       => Nightshades, GrassPollenFoods ; -
+1 Mango, das Fruchtfleisch             => Fructose, MugwortPollenFoods ; -
 6 Blatt Gelatine                       => Meat ; Fish, MammalMeat, Pork
 2 EL Schweineschmalz                   => MammalMeat, Meat, Pork ; -
-1 Glas Kalbsfond                       => MammalMeat, Meat ; Celery
-500 ml Gemüsefond                      => - ; Celery
-1 l Brühe                              => - ; Celery, Gluten, MammalMeat, Meat, Fructans
+1 Glas Kalbsfond                       => MammalMeat, Meat ; Celery, BirchPollenFoods, MugwortPollenFoods
+500 ml Gemüsefond                      => - ; Celery, BirchPollenFoods, MugwortPollenFoods
+1 l Brühe                              => - ; Celery, Gluten, MammalMeat, Meat, Fructans, BirchPollenFoods, MugwortPollenFoods
 4 Scheiben Leberkäse                   => Meat ; MammalMeat, Pork
 1 Stück Parmesanrinde                  => AnimalRennet, Milk ; -
 1 Zimtstange                           => Salicylates ; -
 500 g Rinderbraten                     => MammalMeat, Meat ; -
 Öl zum Braten                          => - ; -
-200 g Räuchertofu                      => Soy, Nickel ; -
+200 g Räuchertofu                      => Soy, Nickel, BirchPollenFoods ; -
 200 g veganes Hack                     => - ; -
 400 g Hackfleisch (oder vegane Alternative) => Meat ; MammalMeat, Pork
 4 Serrano-Chilis                       => Nightshades ; -
@@ -174,34 +174,34 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 4 Sardellenfilets                      => Fish ; -
 1 TL Fischgewürz                       => - ; -
 100 g Shrimps                          => Crustaceans ; -
-2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard, Nightshades, Salicylates
+2 EL rote Currypaste                   => - ; Celery, Crustaceans, Fish, Mustard, Nightshades, Salicylates, BirchPollenFoods, MugwortPollenFoods
 #
 # --- nuts, peanuts, seeds ---
-100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts, Nickel ; -
+100 g gemahlene Haselnüsse             => Hazelnut, TreeNuts, Nickel, BirchPollenFoods ; -
 50 g Walnusskerne                      => TreeNuts, Walnut, Nickel ; -
 100 g Cashewkerne                      => Cashew, TreeNuts, Gos, Nickel ; -
 50 g Pistazien                         => Pistachio, TreeNuts, Gos, Nickel ; -
-100 g Erdnüsse, geröstet               => Peanut, Nickel ; -
+100 g Erdnüsse, geröstet               => Peanut, Nickel, GrassPollenFoods ; -
 1 Prise Muskatnuss                     => - ; -
 2 Msp. Muskatnuss, gerieben            => - ; -
 50 g Kokosraspel                       => - ; -
 50 g Pinienkerne                       => PineNuts ; -
 200 g Marzipanrohmasse                 => Almond, TreeNuts, Nickel ; -
-1 Glas Pesto                           => - ; AllNutKinds, AnimalRennet, Milk, PineNuts, TreeNuts
+1 Glas Pesto                           => - ; AllNutKinds, AnimalRennet, Milk, PineNuts, TreeNuts, BirchPollenFoods
 2 EL Tahin                             => Sesame ; -
 1 EL Sesamöl                           => Sesame ; -
 1 EL Senf, mittelscharf                => Mustard ; -
 2 TL Dijonsenf                         => Mustard ; -
-1 TL Currypulver                       => Salicylates ; Celery, Legumes, Mustard, Nightshades
+1 TL Currypulver                       => Salicylates ; Celery, Legumes, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
 1 Mandarine                            => - ; -
 1 Erdmandel                            => - ; -
 #
 # --- soy, lupin, celery ---
-400 g Tofu                             => Soy, Nickel ; -
+400 g Tofu                             => Soy, Nickel, BirchPollenFoods ; -
 2 EL Misopaste                         => Soy, Nickel ; Gluten
-100 g Edamame                          => Soy, Nickel ; Gos
-1 Bund Suppengrün                      => Celery ; -
-2 Stangen Staudensellerie              => Celery, Mannitol ; -
+100 g Edamame                          => Soy, Nickel, BirchPollenFoods ; Gos
+1 Bund Suppengrün                      => Celery, BirchPollenFoods, MugwortPollenFoods ; -
+2 Stangen Staudensellerie              => Celery, Mannitol, BirchPollenFoods, MugwortPollenFoods ; -
 100 g Lupinenmehl                      => Lupin, Nickel ; -
 #
 # --- alcohol, sulfites, honey ---
@@ -212,7 +212,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 4 EL Balsamico                         => - ; Sulphites
 50 g Rosinen                           => Fructose, Salicylates ; Sulphites
 2 cl Rum                               => Alcohol ; -
-2 EL Amaretto                          => Alcohol ; AllNutKinds, TreeNuts
+2 EL Amaretto                          => Alcohol ; AllNutKinds, TreeNuts, BirchPollenFoods
 1 TL Vanilleextrakt                    => - ; Alcohol
 2 EL Honig                             => Fructose, Honey, Salicylates ; -
 1 Honigmelone                          => - ; -
@@ -225,7 +225,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 kg Kartoffeln, festkochend           => Nightshades ; -
 1 Packung Rahmspinat                   => Milk ; -
 2 Pekannüsse                           => Pecan, TreeNuts, Nickel ; -
-100 g Studentenfutter                  => Fructose, TreeNuts, Nickel ; AllNutKinds, Peanut, Sulphites
+100 g Studentenfutter                  => Fructose, TreeNuts, Nickel ; AllNutKinds, Peanut, Sulphites, BirchPollenFoods, GrassPollenFoods
 1 Tüte Tortilla-Chips                  => - ; -
 200 g Kroketten                        => Gluten ; Egg, Milk, Fructans, Nightshades
 250 g Tzatziki                         => Milk ; Fructans
@@ -242,7 +242,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 1 EL Mayonnaise, vegan                 => - ; Mustard
 2 EL Senfkörner                        => Mustard ; -
 1 EL Kapern                            => - ; -
-2 EL Ketchup                           => Nightshades ; -
+2 EL Ketchup                           => Nightshades, GrassPollenFoods ; -
 1 Pck. Hefe                            => - ; -
 200 g Sauerkraut                       => - ; -
 1 Pck. Kartoffelpüree-Pulver           => Nightshades ; Milk, Sulphites
@@ -256,46 +256,46 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Öl zum Anbraten                   => - ; -
 Butter zum Ausbraten                   => Milk ; -
 1 EL Rapsöl zum Braten                 => - ; -
-200 g Sojahack                         => Soy, Nickel ; -
-150 g Sojagranulat                     => Soy, Nickel ; -
-200 g Tofu (statt Hähnchen)            => Soy, Nickel ; -
+200 g Sojahack                         => Soy, Nickel, BirchPollenFoods ; -
+150 g Sojagranulat                     => Soy, Nickel, BirchPollenFoods ; -
+200 g Tofu (statt Hähnchen)            => Soy, Nickel, BirchPollenFoods ; -
 2 EL Tamari ohne Weizen                => Soy, Nickel ; -
 2 EL Tamari                            => Soy, Nickel ; Gluten
 200 ml Haferdrink                      => Gluten, Nickel ; - ; H=Uncertain
-200 ml Sojadrink                       => Soy, Nickel ; - ; H=Avoid
-200 g Soja-Kochcreme                   => Soy, Nickel ; - ; H=Avoid
+200 ml Sojadrink                       => Soy, Nickel, BirchPollenFoods ; - ; H=Avoid
+200 g Soja-Kochcreme                   => Soy, Nickel, BirchPollenFoods ; - ; H=Avoid
 200 ml Mandeldrink                     => Almond, TreeNuts, Nickel ; - ; H=WellTolerated
 250 g eifreie Nudeln                   => Gluten, Fructans ; -
 100 g Leicht & Cremig                  => - ; -
 50 g Parmesan                          => AnimalRennet, Milk ; - ; H=Avoid
 100 g Feta                             => Milk ; AnimalRennet ; H=Uncertain
 200 ml Rotwein                         => Alcohol, Salicylates, Sulphites ; - ; H=Avoid
-2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans ; H=Avoid
-250 g Kirschtomaten                    => Nightshades ; - ; H=Avoid
+2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods ; H=Avoid
+250 g Kirschtomaten                    => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 TL Trockenhefe                       => - ; - ; H=Avoid
 1 EL Kakaobohnen                       => Nickel ; - ; H=Avoid
 2 Vanilleschoten                       => - ; - ; H=WellTolerated
 200 g Lachsfilet                       => Fish ; -
 
 # --- fructose and sorbitol (stage 3, only clearly high sources) ---
-2 Äpfel                                => Fructose, Sorbitol ; -
-200 ml Apfelsaft                       => Fructose, Sorbitol ; -
+2 Äpfel                                => Fructose, Sorbitol, BirchPollenFoods ; -
+200 ml Apfelsaft                       => Fructose, Sorbitol, BirchPollenFoods ; -
 2 EL Apfelessig                        => - ; -
-3 Birnen, reif                         => Fructose, Sorbitol ; -
+3 Birnen, reif                         => Fructose, Sorbitol, BirchPollenFoods ; -
 300 g Mangold                          => - ; -
 1 Wassermelone                         => Fructose ; -
-250 g Kirschen                         => Fructose, Sorbitol ; -
+250 g Kirschen                         => Fructose, Sorbitol, BirchPollenFoods ; -
 2 cl Kirschwasser                      => Alcohol ; -
-200 g Datteltomaten                    => Nightshades ; -
+200 g Datteltomaten                    => Nightshades, GrassPollenFoods ; -
 100 g Datteln, entsteint               => Fructose, Salicylates ; -
 80 g Rosinen (Sultaninen)              => Fructose, Salicylates ; Sulphites
 500 g grüner Spargel                   => Fructose ; -
 3 EL Agavendicksaft                    => Fructose ; -
-500 g Zwetschgen                       => Sorbitol ; -
-4 Aprikosen                            => Sorbitol ; -
-2 Pfirsiche                            => Sorbitol ; -
+500 g Zwetschgen                       => Sorbitol, BirchPollenFoods ; -
+4 Aprikosen                            => Sorbitol, BirchPollenFoods ; -
+2 Pfirsiche                            => Sorbitol, BirchPollenFoods ; -
 1 reife Avocado                        => Sorbitol ; -
-2 EL Ketchup, fruktosefrei             => Nightshades ; -
+2 EL Ketchup, fruktosefrei             => Nightshades, GrassPollenFoods ; -
 3 EL Sirup (fruchtzuckerfrei)          => - ; -
 100 g Schokolade, sorbitfrei           => Nickel ; Milk, Soy
 50 g Fruktose                          => Fructose ; -
@@ -305,7 +305,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 cl Zwetschgenwasser                  => Alcohol ; -
 2 cl Marillenschnaps                   => Alcohol ; -
 2 cl Birnenbrand                       => Alcohol ; -
-100 g Trockenobst                      => Fructose, Salicylates, Sorbitol ; Sulphites
+100 g Trockenobst                      => Fructose, Salicylates, Sorbitol ; Sulphites, BirchPollenFoods
 2 EL Avocadoöl                         => - ; -
 1 TL Aprikosenkernöl                   => - ; -
 2 Stiele Apfelminze                    => Salicylates ; -
@@ -317,16 +317,16 @@ Butter zum Ausbraten                   => Milk ; -
 # --- Salicylates [SAL]: only foods high in every source, counterexamples included ---
 1 TL Paprika, rosenscharf              => Nightshades, Salicylates ; -
 1 TL Kurkuma                           => Salicylates ; -
-1 TL gemahlener Kreuzkümmel            => Salicylates ; -
+1 TL gemahlener Kreuzkümmel            => Salicylates, MugwortPollenFoods ; -
 1 TL Chiliflocken                      => Nightshades, Salicylates ; -
 2 Sternanis                            => Salicylates ; -
-1 TL Anissamen                         => Salicylates ; -
+1 TL Anissamen                         => Salicylates, MugwortPollenFoods ; -
 1 TL getrockneter Oregano              => Salicylates ; -
 2 TL Kräuter der Provence              => Salicylates ; -
 1 TL Garam Masala                      => Salicylates ; -
 2 Zweige Thymian                       => - ; Salicylates
 1 Zweig Rosmarin                       => - ; Salicylates
-1 Bund Dill                            => - ; Salicylates
+1 Bund Dill                            => MugwortPollenFoods ; Salicylates
 1 Handvoll frische Minze               => Salicylates ; -
 250 g Himbeeren                        => Salicylates ; -
 500 g Erdbeeren                        => Salicylates ; -
@@ -335,7 +335,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 Beutel Schwarztee                    => Salicylates ; -
 250 ml Tee                             => - ; Salicylates
 2 rote Paprika                         => Nightshades ; -
-400 g passierte Tomaten                => Nightshades ; -
+400 g passierte Tomaten                => Nightshades, GrassPollenFoods ; -
 1 Zweig Zitronenmelisse               => - ; -
 2 TL Teelöffel Zucker                  => - ; -
 4 Minzblätter                          => Salicylates ; -
@@ -353,13 +353,13 @@ Butter zum Ausbraten                   => Milk ; -
 200 ml Prosecco                        => Alcohol, Salicylates, Sulphites ; -
 2 cl Wermut                            => Alcohol, Salicylates ; -
 100 ml Met                             => Alcohol, Honey, Salicylates ; -
-150 g Backpflaumen                     => Salicylates, Sorbitol ; Sulphites
-100 g Trockenpflaumen                  => Salicylates, Sorbitol ; Sulphites
-100 g getrocknete Pflaumen             => Salicylates, Sorbitol ; Sulphites
+150 g Backpflaumen                     => Salicylates, Sorbitol, BirchPollenFoods ; Sulphites
+100 g Trockenpflaumen                  => Salicylates, Sorbitol, BirchPollenFoods ; Sulphites
+100 g getrocknete Pflaumen             => Salicylates, Sorbitol, BirchPollenFoods ; Sulphites
 100 g getrocknete Feigen               => Fructose, Salicylates ; Sulphites
 200 ml Traubensaft                     => Salicylates ; -
-2 Currywürste                          => Meat ; Celery, Legumes, MammalMeat, Mustard, Nightshades, Pork, Salicylates
-2 EL Curryketchup                      => Nightshades ; Celery, Legumes, Mustard, Salicylates
+2 Currywürste                          => Meat ; Celery, Legumes, MammalMeat, Mustard, Nightshades, Pork, Salicylates, BirchPollenFoods, MugwortPollenFoods
+2 EL Curryketchup                      => Nightshades, GrassPollenFoods ; Celery, Legumes, Mustard, Salicylates, BirchPollenFoods, MugwortPollenFoods
 # --- hidden fructose in processed ingredients (wish 7a) ---
 100 g Fruktose-Glukose-Sirup           => Fructose ; -
 2 EL Glukose-Fruktose-Sirup            => - ; Fructose
@@ -371,7 +371,7 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Apfeldicksaft                     => Fructose, Sorbitol ; -
 2 EL Birnendicksaft                    => Fructose, Sorbitol ; -
 2 EL Birnel                            => Fructose, Sorbitol ; -
-1 EL Apfelsaftkonzentrat               => Fructose, Sorbitol ; -
+1 EL Apfelsaftkonzentrat               => Fructose, Sorbitol, BirchPollenFoods ; -
 200 ml Süssmost                        => Fructose, Sorbitol ; -
 100 ml Fruchtsaft                      => - ; Fructose, Sorbitol
 2 EL Fruchtsüße                        => - ; Fructose, Sorbitol
@@ -395,8 +395,8 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Ajvar                             => Nightshades ; -
 1 Aubergine                            => Nightshades ; -
 2 Melanzani                            => Nightshades ; -
-500 g passierte Tomaten                => Nightshades ; -
-1 Dose Pelati                          => Nickel, Nightshades ; -
+500 g passierte Tomaten                => Nightshades, GrassPollenFoods ; -
+1 Dose Pelati                          => Nickel, Nightshades, GrassPollenFoods ; -
 3 Tomatillos                           => Nightshades ; -
 1 kg mehligkochende Härdöpfel          => Nightshades ; -
 400 g Rösti                            => Nightshades ; -
@@ -406,7 +406,7 @@ Butter zum Ausbraten                   => Milk ; -
 1 EL Gochujang                         => Nightshades ; -
 200 g Kimchi                           => - ; Nightshades
 1 TL Ras el Hanout                     => - ; Nightshades
-1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades
+1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
 500 g Süßkartoffeln                    => - ; -
 1 TL schwarzer Pfeffer                 => - ; -
 1 TL Piment, gemahlen                  => Salicylates ; -
@@ -424,7 +424,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 Tamarillos                           => Nightshades ; -
 3 EL BBQ-Sauce                         => - ; Nightshades
 100 ml Barbecuesauce                   => - ; Nightshades
-200 ml Pizzasauce                      => - ; Nightshades
+200 ml Pizzasauce                      => - ; Nightshades, GrassPollenFoods
 3 EL Cocktailsauce                     => - ; Nightshades
 1 Pck. Taco-Gewürz                     => - ; Nightshades
 1 EL Fajita-Gewürz                     => - ; Nightshades
@@ -432,11 +432,11 @@ Butter zum Ausbraten                   => Milk ; -
 2 Stiele Currykraut                    => - ; -
 
 # --- single tree nuts (wish 10a): a named nut flags only itself; generic nuts may be any ---
-100 g gehackte Nüsse                   => TreeNuts, Nickel ; AllNutKinds
+100 g gehackte Nüsse                   => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
 50 g Paranüsse                         => BrazilNut, TreeNuts, Nickel ; -
 30 g Macadamianüsse                    => Macadamia, TreeNuts, Nickel ; -
 100 g Baumnüsse, gehackt               => TreeNuts, Walnut, Nickel ; -
-200 g Nussmischung                     => TreeNuts, Nickel ; AllNutKinds, Peanut
+200 g Nussmischung                     => TreeNuts, Nickel ; AllNutKinds, Peanut, BirchPollenFoods, GrassPollenFoods
 1 EL Walnussöl                         => TreeNuts, Walnut ; -
 30 g Pinienkerne, geröstet               => PineNuts ; -
 200 g Maronen                          => - ; -
@@ -446,7 +446,7 @@ Butter zum Ausbraten                   => Milk ; -
 50 g Pekan-Nüsse                       => Pecan, TreeNuts, Nickel ; -
 50 g Para-Nüsse                        => BrazilNut, TreeNuts, Nickel ; -
 100 g nussfreie Schokolade             => Nickel ; Milk, Soy
-200 g gemischte Nüsse (ohne Mandeln)   => TreeNuts, Nickel ; BrazilNut, Cashew, Hazelnut, Macadamia, Pecan, Pistachio, Walnut
+200 g gemischte Nüsse (ohne Mandeln)   => TreeNuts, Nickel ; BrazilNut, Cashew, Hazelnut, Macadamia, Pecan, Pistachio, Walnut, BirchPollenFoods
 
 # --- legumes (wish 10c): soy, peanut, lupin keep their own trait only ---
 1 Dose Kidneybohnen                    => Legumes, Gos, Nickel ; -
@@ -465,8 +465,8 @@ Butter zum Ausbraten                   => Milk ; -
 1 Tonkabohne                           => - ; -
 2 EL Kaffeebohnen                      => - ; -
 100 g Geleebohnen                      => - ; -
-200 g Sojabohnen                       => Soy, Gos, Nickel ; -
-50 g Erdnüsse                          => Peanut, Nickel ; -
+200 g Sojabohnen                       => Soy, Gos, Nickel, BirchPollenFoods ; -
+50 g Erdnüsse                          => Peanut, Nickel, GrassPollenFoods ; -
 1 Linsensuppe (Dose)                   => Legumes, Gos, Nickel ; -
 # --- FODMAP groups: fructans, GOS, mannitol [FOD] (2026-12-08) ---
 3 Knoblauchzehen                       => Fructans ; -
@@ -491,11 +491,11 @@ Butter zum Ausbraten                   => Milk ; -
 500 g Gnocchi                          => Gluten ; Egg, Fructans, Nightshades
 1 Knoblauch-Baguette, glutenfrei       => Fructans ; -
 1 glutenfreies Zwiebelbrot             => Fructans ; Milk, Soy, Lupin, Sesame
-1 l glutenfreie Gemüsebrühe            => - ; Celery, Fructans
+1 l glutenfreie Gemüsebrühe            => - ; Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
 200 g Wachsbohnen                      => Legumes, Nickel ; -
 150 g Zuckererbsen                     => Mannitol ; -
-2 Selleriestangen                      => Celery, Mannitol ; -
-2 Stangen Sellerie                     => Celery, Mannitol ; -
+2 Selleriestangen                      => Celery, Mannitol, BirchPollenFoods, MugwortPollenFoods ; -
+2 Stangen Sellerie                     => Celery, Mannitol, BirchPollenFoods, MugwortPollenFoods ; -
 2 Lauchstangen                         => Fructans ; -
 1 Porreestange                         => Fructans ; -
 1 Knoblauchknolle                      => Fructans ; -
@@ -511,23 +511,23 @@ Butter zum Ausbraten                   => Milk ; -
 1 Vanilleschote                        => - ; -
 300 g Vollkornmehl                     => Fructans, Gluten, Nickel ; -
 200 g Buchweizen                       => Nickel ; -
-200 g Tofu, natur                      => Soy, Nickel ; -
+200 g Tofu, natur                      => Soy, Nickel, BirchPollenFoods ; -
 50 g gemahlene Mandeln                 => Almond, Nickel, TreeNuts ; -
-2 EL Erdnussbutter                     => Peanut, Nickel ; -
+2 EL Erdnussbutter                     => Peanut, Nickel, GrassPollenFoods ; -
 2 EL Walnussöl                         => TreeNuts, Walnut ; -
 200 ml Kokosmilch                      => - ; -
-1 Dose Tomaten, gehackt                => Nickel, Nightshades ; -
+1 Dose Tomaten, gehackt                => Nickel, Nightshades, GrassPollenFoods ; -
 # --- nickel review (#199): shared traits survive an "ohne" aside, swallowing entries ---
 200 g Vollkornbrot ohne Nüsse          => Fructans, Gluten, Nickel ; Lupin, Milk, Sesame, Soy
 100 g Zartbitterschokolade (ohne Soja) => Nickel ; Milk
-80 g Müsli ohne Nüsse                  => Gluten, Nickel ; Peanut, Milk, Soy, Fructose
+80 g Müsli ohne Nüsse                  => Gluten, Nickel ; Peanut, Milk, Soy, Fructose, GrassPollenFoods
 200 g Speckbohnen                      => Legumes, Nickel ; -
 200 ml Erbsenmilch                     => Legumes, Nickel ; -
 2 EL Hoisinsauce                       => Soy, Nickel ; Gluten, Sesame
 200 g Sobanudeln                       => Fructans, Gluten, Nickel ; Egg
 1 TL Sojalecithin                      => Soy ; -
 2 EL Margarine, sojafrei               => - ; Milk
-1 EL Nussöl                            => TreeNuts ; AllNutKinds
+1 EL Nussöl                            => TreeNuts ; AllNutKinds, BirchPollenFoods
 1 EL Pistazienöl                       => Pistachio, TreeNuts ; -
 1 EL Sojabohnenöl                      => Soy ; -
 50 g Espressobohnen                    => - ; -
@@ -561,13 +561,13 @@ Butter zum Ausbraten                   => Milk ; -
 1 Entenbrust                           => Meat ; -
 200 g Lachsfiletstreifen               => Fish ; -
 200 g Lachs-Filetstreifen              => Fish ; -
-250 g Tofu-Filetstreifen               => Soy, Nickel ; -
+250 g Tofu-Filetstreifen               => Soy, Nickel, BirchPollenFoods ; -
 400 g Gemüse-Geschnetzeltes            => - ; -
 400 g Gemüsegeschnetzeltes             => - ; -
 300 g Pilzgeschnetzeltes               => - ; -
-200 g Soja-Geschnetzeltes              => Soy, Nickel ; -
-200 g Sojageschnetzeltes               => Soy, Nickel ; -
-250 g Tofu-Geschnetzeltes              => Soy, Nickel ; -
+200 g Soja-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
+200 g Sojageschnetzeltes               => Soy, Nickel, BirchPollenFoods ; -
+250 g Tofu-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
 300 g Veggie-Geschnetzeltes            => - ; -
 12 Schenkeli                           => Gluten, Fructans, Egg ; Milk
 
@@ -576,20 +576,20 @@ Butter zum Ausbraten                   => Milk ; -
 2 Thunfischsteaks                      => Fish ; -
 2 Lachssteaks                          => Fish ; -
 4 Kabeljau-Steaks                      => Fish ; -
-400 g Tofusteak                        => Soy, Nickel ; -
+400 g Tofusteak                        => Soy, Nickel, BirchPollenFoods ; -
 200 g Seitan-Geschnetzeltes            => Gluten ; -
 300 g Tempeh-Gulasch                   => Soy, Nickel ; -
 250 g Lupinenschnitzel                 => Lupin, Nickel ; -
 200 g Garnelen-Spiesse                 => Crustaceans ; -
 300 g Lachs und Hähnchenbrust          => Fish, Meat ; -
 400 g Pilz-Rahmschnitzel               => Mannitol, Meat, Milk ; MammalMeat, Pork
-2 Tofu-Würstchen und 2 Schnitzel       => Soy, Nickel, Meat ; MammalMeat, Pork
+2 Tofu-Würstchen und 2 Schnitzel       => Soy, Nickel, Meat, BirchPollenFoods ; MammalMeat, Pork
 
 # --- plant dairy alternatives (plant-dairy-swaps): no milk, the base depends on the product ---
 250 g Pflanzenbutter                   => - ; Soy
 200 g Pflanzenquark                    => - ; Soy, Gluten
-150 g Pflanzenfrischkäse               => - ; TreeNuts, AllNutKinds, Soy, Gluten
-100 g Pflanzenkäse, gerieben           => - ; TreeNuts, AllNutKinds, Soy
+150 g Pflanzenfrischkäse               => - ; TreeNuts, AllNutKinds, Soy, Gluten, BirchPollenFoods
+100 g Pflanzenkäse, gerieben           => - ; TreeNuts, AllNutKinds, Soy, BirchPollenFoods
 
 # --- seed and coconut swaps for nuts, peanut, sesame and soy (SEED) ---
 100 g Sonnenblumenkerne, gemahlen      => - ; -
@@ -597,3 +597,12 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Kokos-Aminos                      => - ; -
 2 EL Kokosaminos                       => - ; -
 2 EL Tahini                            => Sesame ; -
+
+# --- pollen food syndrome (ADR 0071): kinds only where every source lists the food ---
+3 Karotten                             => BirchPollenFoods, MugwortPollenFoods ; -
+200 g Rüebli, geraffelt                => BirchPollenFoods, MugwortPollenFoods ; -
+1 EL Apfelessig                        => - ; -
+1 TL Koriandersamen, gemahlen          => MugwortPollenFoods ; -
+1 TL Kümmel                            => MugwortPollenFoods ; -
+2 EL Apfeldicksaft                     => Fructose, Sorbitol ; -
+1 Gurke                                => - ; -

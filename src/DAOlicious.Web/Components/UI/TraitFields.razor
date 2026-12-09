@@ -59,8 +59,8 @@
                     @Chips(own, null)
                     @foreach (var parent in families)
                     {
-                        <div class="traits__family" data-trait-family>
-                            <p class="hint traits__family-hint">@T["People.Allergies.SingleNuts"]</p>
+                        <div class="traits__family" data-trait-family="@parent">
+                            <p class="hint traits__family-hint">@(parent == FoodTraits.PollenFoods ? T["People.Allergies.PollenKinds"] : T["People.Allergies.SingleNuts"])</p>
                             @Chips(TraitText.Members(parent).Where(Offered), null)
                         </div>
                     }

@@ -42,6 +42,12 @@ public enum ImportJobKind
     /// ADR 0034, wish 15c stage 2): <c>daolicious_ingest.write_variant</c>.
     /// </summary>
     Variant = 10,
+
+    /// <summary>Read a product label photo into an ingredient list to check (ADR 0032 addendum 2026-12-09).</summary>
+    ExtractLabel = 11,
+
+    /// <summary>Rate and store the checked list of a label photo as the product of its barcode.</summary>
+    SaveLabel = 12,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -104,6 +110,8 @@ public sealed record ImportJob(
         ImportJobKind.ExtractReceipt => new TextRef("Receipt.File.Reading"),
         ImportJobKind.MatchPlate => new TextRef("Diary.Plate.Reading"),
         ImportJobKind.Variant => new TextRef("Recipe.Variant.Job"),
+        ImportJobKind.ExtractLabel => new TextRef("Scan.Label.Reading"),
+        ImportJobKind.SaveLabel => new TextRef("Scan.Label.Saving"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };

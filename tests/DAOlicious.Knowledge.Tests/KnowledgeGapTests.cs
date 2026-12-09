@@ -12,7 +12,7 @@ public class KnowledgeGapTests
         [
           { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Brühe", "canonical_name": "brühe", "category": "Spices", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
-          { "name": "Karotte", "canonical_name": "karotte", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
@@ -24,7 +24,7 @@ public class KnowledgeGapTests
     [Theory]
     [InlineData("tomate", "Tomaten")] // exact histamine entry
     [InlineData("gemüsebrühe", "Gemüsebrühe")] // head of the compound
-    [InlineData("karotte", "Karotten")] // on the list as well tolerated
+    [InlineData("gurke", "Gurken")] // on the list as well tolerated
     [InlineData("salz", "Salz")] // checked neutral food
     [InlineData("Wasser", "Wasser")] // neutral, case ignored
     [InlineData("glukosesirup", "Glukosesirup")] // label basics: sugars, starches, simple additives
@@ -104,7 +104,7 @@ public class KnowledgeGapTests
     public void Scorer_AddsNoFlag_ForKnownUnproblematicOrNeutralLines() =>
         Assert.Empty(Scorer.CollectFlags(
         [
-            new RecipeIngredient("2 Karotten", "karotte", null, StructuralRole.Defining, CookingContext.Any),
+            new RecipeIngredient("1 Gurke", "gurke", null, StructuralRole.Defining, CookingContext.Any),
             new RecipeIngredient("Salz", "salz", null, StructuralRole.Supporting, CookingContext.Any),
         ]));
 
@@ -114,7 +114,7 @@ public class KnowledgeGapTests
         var flags = Scorer.CollectFlags(
         [
             new RecipeIngredient("1 TL Sumach", "sumach", null, StructuralRole.Defining, CookingContext.Any),
-            new RecipeIngredient("2 Karotten", "karotte", null, StructuralRole.Defining, CookingContext.Any),
+            new RecipeIngredient("1 Gurke", "gurke", null, StructuralRole.Defining, CookingContext.Any),
         ]);
         var strict = new IntoleranceSettings(true, true, true, AvoidLowLactose: true, Avoid: FoodTraits.Gluten);
 
