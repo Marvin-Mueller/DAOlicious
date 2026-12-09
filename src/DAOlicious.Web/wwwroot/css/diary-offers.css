@@ -8,3 +8,5 @@
 .diary-offer__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .diary-offer__actions .btn { min-height: 44px; }
 .diary-offers > .hint { margin: 0; }
+/* The ingredient offer's amount: the person page's stepper row, set before "Ja, zählen" (#389). */
+.diary-offer__amount { font-size: var(--text-sm); }

@@ -182,7 +182,7 @@ test('Diary: low FODMAP starts, tests a group and its result changes the setting
   }
 });
 
-test('Diary: an ingredient offer is accepted with its amount, shows on the person and is undone', async ({ page }, testInfo) => {
+test('Diary: an ingredient offer is accepted with the amount set in it, shows on the person and is undone', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'one person is enough; the phone is where it is used');
   // The pasta has 75 g crème fraîche per serving: lactose for a person with the lactose axis on.
   const { personId, post } = await ownPerson(page, `Menge ${Date.now() % 100000}`, { lactose: 'true' });
@@ -194,12 +194,17 @@ test('Diary: an ingredient offer is accepted with its amount, shows on the perso
 
     await page.goto(`/tagebuch?person=${personId}`);
     const offers = page.locator('.diary-offers');
-    await expect(offers).toContainText('crème fraîche bis 75 g');
+    await expect(offers).toContainText('mit 75 g oder mehr pro Portion');
     await expect(offers).toContainText('mittlere Menge');
+    const amount = offers.getByLabel('Menge pro Portion');
+    await expect(amount).toHaveValue('75');
     await expectNoHorizontalScroll(page);
 
+    // The amount is set right in the offer: minus steps down by 5 g before "Ja, zählen".
+    await offers.getByRole('button', { name: 'crème fraîche: weniger' }).click();
+    await expect(amount).toHaveValue('70');
     await offers.getByRole('button', { name: 'Ja, zählen' }).click();
-    await expect(offers.getByRole('status')).toContainText('bis 75 g pro Portion zählt jetzt als okay');
+    await expect(offers.getByRole('status')).toContainText('bis 70 g pro Portion zählt jetzt als okay');
     await offers.getByRole('button', { name: 'Rückgängig' }).click();
     await expect(page.getByText('Zurückgenommen.')).toBeVisible();
 
@@ -207,6 +212,7 @@ test('Diary: an ingredient offer is accepted with its amount, shows on the perso
     await expect(offers.getByRole('status')).toBeVisible();
     await page.goto(`/profile/person/${personId}`);
     await expect(page.locator('.chip-input__chip', { hasText: 'crème fraîche · bis 75 g' })).toBeVisible();
+    await expect(page.getByTestId('tolerated-amounts').getByLabel('crème fraîche', { exact: true })).toHaveValue('75');
   } finally {
     await post('/profile/loeschen', { id: personId });
   }
