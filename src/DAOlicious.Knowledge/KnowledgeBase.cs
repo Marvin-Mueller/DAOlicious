@@ -29,6 +29,15 @@ public sealed class KnowledgeBase(
     /// <inheritdoc />
     public IntoleranceProfile? LookupProfile(string canonicalName) => LookupProfile(canonicalName, string.Empty);
 
+    /// <summary>
+    /// The knowledge base for one recipe whose title names a single meat species: generic cuts
+    /// and mince in its lines take that species. Null when the title names none.
+    /// </summary>
+    public RecipeTitleKnowledge? ForTitle(string title) =>
+        traits.SpeciesOfTitle(title ?? string.Empty) is { } species
+            ? new RecipeTitleKnowledge(this, traits, species)
+            : null;
+
     /// <inheritdoc />
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {

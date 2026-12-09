@@ -57,6 +57,8 @@
   //   cut       true = a bare meat cut or dish ("brust", "steak", "geschnetzeltes"): right
   //             after fish, seafood or a "protein" word in the same or the previous word it
   //             is not meat ("Lachsfiletstreifen", "Tofu-Geschnetzeltes")
+  //   byTitle   true = generic meat ("hackfleisch") that, like a cut, takes the one species the
+  //             recipe title names ("Rinds-Hackbraten"): settled at ingest (TraitMatcher.Species)
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
@@ -895,7 +897,7 @@
     { "key": "schokoladenbohne", "match": "part", "contains": ["Nickel"], "may": ["Milk", "Soy"] },
 
     // ======================= Meat and poultry [PV] =======================
-    { "key": "fleisch",     "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "fleisch",     "match": "part", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Seitan", "toCanonical": "seitan", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Faserig und herzhaft, enthält aber Gluten." } ] },
@@ -922,22 +924,27 @@
     { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten"] },
     { "key": "gemueseschnitzel","match": "part", "may": ["Gluten", "Egg", "Milk"] },
-    { "key": "hackfleisch", "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "hackfleisch", "match": "part", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
-    { "key": "hack",        "match": "word",   "contains": ["Meat"], "may": ["Pork"],
+    // Mixed mince is beef and pork (or veal): certainly mammal meat, and never the one species
+    // of a title, so it has no byTitle.
+    { "key": "gemischtes hackfleisch", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
+    { "key": "hackfleisch gemischt", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
+    { "key": "gemischtes hack", "match": "word", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "alternativesOf": "hackfleisch" },
+    { "key": "hack",        "match": "word", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
-    { "key": "hack",        "match": "suffix", "contains": ["Meat"],
+    { "key": "hack",        "match": "suffix", "byTitle": true, "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
         { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
-    { "key": "gehacktes",   "match": "word",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "gehacktes",   "match": "word", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Magerer als Rind oder Schwein: etwas Öl dazugeben und kräftig würzen." },
         { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
@@ -1117,7 +1124,7 @@
         { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten." } ] },
     { "key": "doener",      "match": "part",   "contains": ["Meat"] },
     { "key": "roulade",     "match": "part",   "contains": ["Meat"] },
-    { "key": "braten",      "match": "suffix", "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "braten",      "match": "suffix", "byTitle": true, "contains": ["Meat"], "may": ["Pork"] },
     { "key": "bratensaft",  "match": "part",   "contains": ["Meat"] },
     { "key": "bratenfond",  "match": "part",   "contains": ["Meat"] },
     { "key": "bratensauce", "match": "part",   "contains": ["Meat"], "may": ["Gluten"] },
@@ -1127,7 +1134,7 @@
     { "key": "bratwurst",   "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
-    { "key": "leber",       "match": "part",   "contains": ["Meat"] },
+    { "key": "leber",       "match": "part", "byTitle": true,   "contains": ["Meat"] },
     { "key": "niere",       "match": "word",   "contains": ["Meat"] },
     { "key": "nierchen",    "match": "part",   "contains": ["Meat"] },
     { "key": "kutteln",     "match": "part",   "contains": ["Meat", "MammalMeat"] },
