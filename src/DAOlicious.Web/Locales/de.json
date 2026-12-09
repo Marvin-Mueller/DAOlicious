@@ -1717,6 +1717,8 @@
   "Why.Releases.Plain": "lässt den Körper Histamin freisetzen",
   "Why.Salicylates": "Salicylatwerte schwanken je nach Sorte und Reife",
   "Why.Salicylates.Plain": "wie viel Salicylat drin ist, hängt von Sorte und Reife ab",
+  "Why.Fodmap": "FODMAP-Werte weichen zwischen den Tabellen ab und schwanken mit Sorte und Reife",
+  "Why.Fodmap.Plain": "wie viel FODMAP drin ist, sagen die Tabellen verschieden, und es hängt von Sorte und Reife ab",
   "Why.Short.Label": "Etikett prüfen",
   "Why.Short.NoSwap": "Kein Ersatz",
   "Why.Short.Omit": "Weglassen",

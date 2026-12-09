@@ -1717,6 +1717,8 @@
   "Why.Releases.Plain": "makes your body release histamine",
   "Why.Salicylates": "salicylate levels vary with variety and ripeness",
   "Why.Salicylates.Plain": "how much salicylate is in it depends on variety and ripeness",
+  "Why.Fodmap": "FODMAP values differ between the published tables and vary with variety and ripeness",
+  "Why.Fodmap.Plain": "the tables disagree on how much FODMAP is in it, and it depends on variety and ripeness",
   "Why.Short.Label": "Check the label",
   "Why.Short.NoSwap": "No substitute",
   "Why.Short.Omit": "Leave out",
