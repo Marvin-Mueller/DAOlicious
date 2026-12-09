@@ -54,15 +54,9 @@ public sealed record TraitEntry(
     /// <summary>true = a bare meat cut or dish ("Brust", "Steak"): a fish or plant protein right before it is no meat.</summary>
     bool Cut = false,
     /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
-    bool Protein = false);
-
-/// <summary>
-/// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
-/// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
-/// has no fructans either, the garlic in "Knoblauch-Baguette, glutenfrei" still does.
-/// </summary>
-public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
-    FoodTraits RemovesAlong = FoodTraits.None);
+    bool Protein = false,
+    /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
+    FoodTraits HeatLabile = FoodTraits.None);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
@@ -154,7 +148,7 @@ public sealed partial class TraitMatcher
                 may,
                 e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-                e.Species, e.Cut, e.Protein);
+                e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)));
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -229,7 +223,7 @@ public sealed partial class TraitMatcher
 
         contains &= ~removes;
         may &= ~(removes | excluded | contains);
-        (contains, may) = TreeNutKinds.Normalize(contains, may, removes);
+        (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],

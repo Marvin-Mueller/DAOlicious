@@ -3,6 +3,14 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
+/// <summary>
+/// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
+/// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
+/// has no fructans either, the garlic in "Knoblauch-Baguette, glutenfrei" still does.
+/// </summary>
+public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
+    FoodTraits RemovesAlong = FoodTraits.None);
+
 /// <summary>Parsing of traits.json (fail-fast on unknown names).</summary>
 public sealed partial class TraitMatcher
 {
@@ -40,6 +48,18 @@ public sealed partial class TraitMatcher
         return result;
     }
 
+    /// <summary>
+    /// Pollen kinds the entry marks as heat labile (ADR 0071). Only pollen kinds the entry
+    /// carries: a typo would otherwise lift a food in stage 2 that the data never meant.
+    /// </summary>
+    private static FoodTraits HeatLabile(EntryRaw entry, (FoodTraits Contains, FoodTraits MayContain) carried)
+    {
+        var labile = ParseTraits(entry.HeatLabile, entry.Key);
+        return (labile & ~((carried.Contains | carried.MayContain) & PollenKinds.Kinds)) == FoodTraits.None
+            ? labile
+            : throw new InvalidOperationException($"heatLabile of '{entry.Key}' names a trait that is no pollen kind of the entry.");
+    }
+
     private static TraitMatchMode ParseMode(string? mode, string? key) =>
         ParseEnum<TraitMatchMode>(mode ?? "part", key);
 
@@ -75,7 +95,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("alternatives")] List<AlternativeRaw>? Alternatives,
         [property: JsonPropertyName("species")] bool Species = false,
         [property: JsonPropertyName("cut")] bool Cut = false,
-        [property: JsonPropertyName("protein")] bool Protein = false);
+        [property: JsonPropertyName("protein")] bool Protein = false,
+        [property: JsonPropertyName("heatLabile")] List<string>? HeatLabile = null);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,
