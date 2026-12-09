@@ -1,5 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
+@using DAOlicious.Web.Articles
 @inject IIngredientCatalog Catalog
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
@@ -39,6 +40,7 @@
         {
             <SubstituteSheet Flag="_advice[0].Advice.Flag" Sub="sub" People="Audience.People" Id="@SubstituteText.SheetId("check", _advice[0].Advice.Flag, sub)" />
         }
+        <ArticleLinks Topics="@ArticleTopics.ForAdvice(_advice.Select(a => a.Advice))" />
         <p class="hint ingredient-check__hint">@T["Ingredient.Hint"]</p>
     </section>
 }
