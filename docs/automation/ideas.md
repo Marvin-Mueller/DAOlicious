@@ -219,7 +219,6 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Needs Marvin
 
-- 2026-12-09 · **The full SIGHI food list**: `sighi-cache.json` holds 240 entries from the four-page SIGHI leaflet; most spices are not on it, so they stay histamine gaps (live coverage before #471: 44 of 134 lines; #471 covers onion, carrot and herbs through the leaflet's group entries). If Marvin has the longer SIGHI food compatibility list (classes 0 to 3), adding it to `DAOlicious-data` would close most of them; the network policy blocks histaminintoleranz.ch for agents. Spices the leaflet does not name (pepper, in half of all recipes, nutmeg, cinnamon, caraway, sesame, baking powder) need it too; they must not be guessed (accuracy audit 2026-12-09, #471).
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under Marvin's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on Marvin's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). Marvin decided 2026-12-08: later; 18a–18f run without it.
 

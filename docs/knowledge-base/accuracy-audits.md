@@ -26,6 +26,8 @@ the numbers can be compared. Run by the idea agent as core source C1
 | Date | Recipes | Lines | No canonical name | Unknown to the KB | Wrong name (sample) | Doubtful flags | Missed hidden | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-09 | 100 (50 Fooby, 50 Betty Bossi) | 1087 | 0 | 271 lines unknown, 375 not on the histamine list; after the fixes 138 and 105 | 4 of 50; after the fixes 1 of 50 | 6 false (beer in "halbiert" 5, Maggi in "Formaggini" 1), 1 missed allergen (fish in "Eglifilets") | 2 (soy sauce in teriyaki sauce, aged cheese in pesto) | First run, details below |
+| 2026-12-09 (b) | 80 Betty Bossi (other sample) | 851 | not counted | 89 lines unknown, 82 not on the histamine list; with the full SIGHI list 34 and 41 | not counted | not counted | not counted | Histamine coverage only, details below |
+| 2026-12-09 (c) | same 80 Betty Bossi recipes | 851 | not counted | with the German 2024 list on top: 32 unknown, 35 not on the histamine list | not counted | not counted | not counted | Histamine coverage only, details below |
 
 ## 2026-12-09: first run
 
@@ -67,3 +69,45 @@ table; mint and seed oils other than rapeseed, sunflower and corn were taken out
   chili sauce, tapenade, hummus.
 - Roles were not counted by hand in this run; the next run should sample 50 defining and
   garnish lines.
+
+## 2026-12-09 (b): full SIGHI food list
+
+**Sample.** 80 recipes drawn at random (fixed seed) from the Betty Bossi recipe sitemap, read
+3 s apart, scored with the real ingest before and after, nothing stored. Only the histamine
+coverage was counted.
+
+**Change.** The private histamine list now also carries the full SIGHI food compatibility
+list (2014) where the 4-page leaflet is silent: 240 → 1203 entries (spices, additives, single
+meats, fruits and vegetables). The leaflet wins wherever it rates a food, also through a
+group entry, so onion, wheat flour or pork keep the leaflet's rating; 40 names where the two
+lists differ were left to the leaflet. More everyday names point to the leaflet's entries
+(pork cuts, minced meat, pasta, doughs, black tea, offal).
+
+**Effect** (same code, old and new list). Lines with a gap 171 → 75 of 851 (unknown 89 → 34,
+not on the histamine list 82 → 41). Verdicts with the default settings: 7 of 80 changed, 6
+Yellow → Red (rhubarb and plums uncertain and defining, chickpea flour, liquorice, green curry
+paste, pepper), 1 Green → Yellow.
+
+**Left for later.**
+- Not on either list: cloves, capers, lemongrass, star anise, pine nuts, cress; stay a gap.
+- Products and doughs with ingredients that vary (bread, pizza dough, mayonnaise, ready
+  stock powder, sugar decorations): a gap until hidden ingredients cover them.
+- Role: "wenig Pfeffer" became defining because the title names "rosa Pfeffer".
+
+## 2026-12-09 (c): German SIGHI list 2024
+
+**Sample.** The same 80 Betty Bossi recipes as run (b), scored with the real ingest before and
+after, nothing stored.
+
+**Change.** The private histamine list now also carries SIGHI's current German food
+compatibility list (version 2024-08-29) and ranks it first: 1203 → 1932 entries. It changes 16
+leaflet ratings and 16 ratings from the 2014 list, for example yeast (avoid → well tolerated),
+garlic (well tolerated → uncertain) and mushrooms (uncertain → avoid). Two rows stay out for now:
+coconut (incl. coconut milk) and lactose-free milk, which the 2024 list rates "1". The swaps
+"coconut milk for crème fraîche or cream" and "lactose-free milk for raw milk" claim a histamine
+fix, and the demo recipe and its E2E tests rely on the first; both need rework before those rows
+can come in.
+
+**Result.** Gap lines 75 → 67 (unknown 34 → 32, not on the histamine list 41 → 35). Five recipes
+went from "with adjustment" to "does not fit" and one from "fits" to "with adjustment", all
+through the new list (same code before and after).

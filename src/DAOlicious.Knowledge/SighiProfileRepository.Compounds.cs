@@ -9,11 +9,20 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] NonHeadEndings = ["pulver", "paste", "konzentrat", "granulat", "würfel", "wuerfel"];
 
     /// <summary>
+    /// Spices called pepper that are none (allspice, Sichuan, pink peppercorns, long pepper): the
+    /// full list rates only black and white pepper, so these stay a gap, also as "rosa Pfeffer".
+    /// </summary>
+    private static readonly string[] NotPepper = ["jamaikapfeffer", "szechuanpfeffer", "sichuanpfeffer", "rosapfeffer", "langpfeffer"];
+
+    private static bool IsNotPepper(IEnumerable<string> words) =>
+        NotPepper.Any(e => string.Concat(words).Contains(e, StringComparison.Ordinal));
+
+    /// <summary>
     /// Word endings whose head looks like a listed ingredient but is something else
     /// ("Vanillebohne" is no legume, "Butterschmalz" contains no malt).
     /// </summary>
     private static readonly string[] CompoundExceptions =
-        ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz"];
+        ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", .. NotPepper];
 
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
@@ -80,7 +89,7 @@ public sealed partial class SighiProfileRepository
             word.EndsWith('n', StringComparison.Ordinal) || word.EndsWith('s', StringComparison.Ordinal) ? word[..^1] : word,
             word.EndsWith("nüsse", StringComparison.Ordinal) ? word[..^5] + "nuss" : word,
         ];
-        return forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
+        return IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
             ? null
             : forms.FirstOrDefault(_sighiIndex.ContainsKey) ?? _sighiIndex.Keys
             .Where(k => k.Length >= 4 && !k.Contains(' ', StringComparison.Ordinal)
