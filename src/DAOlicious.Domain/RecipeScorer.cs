@@ -86,7 +86,10 @@ public sealed class RecipeScorer(
                 Alternatives: candidates,
                 CanonicalName: ingredient.CanonicalName,
                 Grams: RoundGrams(TraitDoseRule.GramsPerServing(ingredient.Amount, servings, content)),
-                Gap: gap));
+                Gap: gap,
+                // The heat state only matters for a line with a pollen kind (ADR 0071).
+                Heat: (load.AnyTraits & PollenKinds.Kinds) == FoodTraits.None ? HeatState.Unknown : ingredient.Heat,
+                HeatLabile: profile.HeatLabile & load.AnyTraits & PollenKinds.Kinds));
             doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, content));
         }
 

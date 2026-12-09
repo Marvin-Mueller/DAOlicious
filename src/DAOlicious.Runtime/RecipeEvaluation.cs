@@ -40,8 +40,19 @@ public static class RecipeEvaluation
             // A negative or zero amount is no amount: it would lift a "tolerated up to" line.
             Grams: dto.Grams is > 0m ? dto.Grams : null,
             // A gap name this app does not know reads as "unknown": never silently "known".
-            Gap: dto.Gap is null ? KnowledgeGap.None : ParseOr(dto.Gap, KnowledgeGap.Unknown));
+            Gap: dto.Gap is null ? KnowledgeGap.None : ParseOr(dto.Gap, KnowledgeGap.Unknown),
+            // Only the exact word "heated" lifts anything: every other value counts as raw.
+            Heat: ParseHeat(dto.Heat),
+            HeatLabile: ParseTraits(dto.HeatLabile) & PollenKinds.Kinds);
     }
+
+    /// <summary>Stored heat state; only the exact words count, anything else reads as unknown (raw).</summary>
+    private static HeatState ParseHeat(string? heat) => heat?.Trim().ToUpperInvariant() switch
+    {
+        "HEATED" => HeatState.Heated,
+        "RAW" => HeatState.Raw,
+        _ => HeatState.Unknown,
+    };
 
     /// <summary>
     /// Stored amount classes; an unknown trait name is dropped and an unknown class reads as
@@ -233,6 +244,8 @@ public static class RecipeEvaluation
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedByOwnExperience(ToDomain(f), audience))];
         IReadOnlyList<FlaggedIngredientDto> small =
             [.. detail.Flags.Where(f => VerdictRule.IsLiftedBySmallAmount(ToDomain(f), audience))];
+        IReadOnlyList<FlaggedIngredientDto> cooked =
+            [.. detail.Flags.Where(f => VerdictRule.IsLiftedByCooking(ToDomain(f), audience))];
         IReadOnlyList<FlaggedIngredientDto> gaps =
             [.. detail.Flags.Where(f => f.Gap is not null && KnowledgeGapRule.CountsForAny(ToDomain(f), audience))];
         return detail with
@@ -242,6 +255,7 @@ public static class RecipeEvaluation
             Flags = relevant,
             ToleratedFlags = tolerated,
             SmallAmountFlags = small,
+            CookedFlags = cooked,
             GapFlags = gaps,
             ChosenCandidates = ChosenCandidates(detail.Flags, audience),
         };

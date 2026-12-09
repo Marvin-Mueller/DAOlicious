@@ -38,6 +38,7 @@ public sealed class KnowledgeBase(
         {
             Contains = match.Contains,
             MayContain = match.MayContain,
+            HeatLabile = match.HeatLabile,
         };
     }
 

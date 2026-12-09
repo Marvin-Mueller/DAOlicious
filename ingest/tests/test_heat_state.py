@@ -1,0 +1,95 @@
+"""Tests for heat_state.py -- raw or heated per recipe line (ADR 0071)."""
+
+import pytest
+
+from daolicious_ingest.cooking_context import ANY, BAKING, RAW_TOPPING, SAUCE, SEARING, detect_context
+from daolicious_ingest.heat_state import ALL_HEAT_STATES, HEATED, RAW, UNKNOWN, detect_heat
+
+
+def _heat(raw: str, name: str, steps: list[str]) -> str:
+    return detect_heat(raw, name, detect_context(raw, name, steps), steps)
+
+
+def test_apple_in_a_baked_cake_is_heated() -> None:
+    steps = ["Äpfel schälen und in Spalten schneiden.", "Den Teig in die Form geben, Äpfel darauf verteilen und 40 Minuten backen."]
+    assert _heat("3 Äpfel", "apfel", steps) == HEATED
+
+
+def test_apple_in_a_muesli_is_unknown() -> None:
+    steps = ["Haferflocken mit Joghurt mischen.", "Apfel reiben und unterheben."]
+    assert _heat("1 Apfel", "apfel", steps) == UNKNOWN
+
+
+def test_garnish_on_a_baked_cake_is_raw() -> None:
+    steps = ["Teig in die Form geben und 30 Minuten backen.", "Den Kuchen mit Apfelscheiben garnieren."]
+    assert _heat("1 Apfel zum Garnieren", "apfel", steps) == RAW
+
+
+def test_fresh_fruit_after_baking_on_a_tart_is_raw() -> None:
+    steps = ["Den Boden 20 Minuten backen.", "Nach dem Backen die Kirschen auf dem Boden verteilen."]
+    assert _heat("200 g Kirschen", "kirsche", steps) == RAW
+
+
+def test_baking_context_without_garnish_is_heated() -> None:
+    assert detect_heat("200 g Kirschen", "kirsche", BAKING, []) == HEATED
+
+
+def test_searing_context_is_heated() -> None:
+    assert detect_heat("1 Tomate", "tomate", SEARING, []) == HEATED
+
+
+def test_raw_topping_context_is_raw() -> None:
+    assert detect_heat("1 Tomate", "tomate", RAW_TOPPING, []) == RAW
+
+
+def test_apple_in_a_dressing_stays_unknown_although_the_context_is_sauce() -> None:
+    steps = ["Für das Dressing Essig, Öl und den geriebenen Apfel verrühren."]
+    assert detect_context("1 Apfel", "apfel", steps) == SAUCE
+    assert _heat("1 Apfel", "apfel", steps) == UNKNOWN
+
+
+def test_dill_in_a_dip_stays_unknown() -> None:
+    steps = ["Joghurt mit Dill zu einem Dip verrühren."]
+    assert _heat("1 Bund Dill", "dill", steps) == UNKNOWN
+
+
+def test_tomato_simmered_in_a_sauce_is_heated() -> None:
+    steps = ["Zwiebeln andünsten.", "Die Tomaten dazugeben und 20 Minuten köcheln lassen."]
+    assert _heat("400 g Tomaten", "tomate", steps) == HEATED
+
+
+def test_one_step_without_heat_keeps_it_unknown() -> None:
+    steps = ["Die Tomaten 20 Minuten köcheln lassen.", "Mit frischen Tomaten mischen."]
+    assert detect_heat("4 Tomaten", "tomate", ANY, steps) == UNKNOWN
+
+
+@pytest.mark.parametrize("raw", ["2 rohe Äpfel", "1 Apfel, roh gerieben"])
+def test_raw_in_the_line_wins_over_baking(raw: str) -> None:
+    assert detect_heat(raw, "apfel", BAKING, ["Alles backen."]) == RAW
+
+
+def test_rohrzucker_is_no_raw_sign() -> None:
+    assert detect_heat("Äpfel mit Rohrzucker", "apfel", BAKING, []) == HEATED
+
+
+def test_no_steps_naming_it_is_unknown() -> None:
+    assert detect_heat("1 Apfel", "apfel", ANY, ["Alles 10 Minuten kochen."]) == UNKNOWN
+
+
+def test_always_one_of_the_states() -> None:
+    assert detect_heat("", "", ANY, []) in ALL_HEAT_STATES
+
+
+def test_apple_slices_on_top_of_a_baked_cake_stay_unknown() -> None:
+    steps = ["Äpfel in den Teig geben und backen.", "Den Kuchen mit Apfelspalten belegen."]
+    assert detect_heat("3 Äpfel", "apfel", ANY, steps) == UNKNOWN
+
+
+def test_peeling_alone_is_no_raw_use() -> None:
+    steps = ["Birnen schälen und würfeln.", "Die Birnen mit Zucker 10 Minuten dünsten."]
+    assert detect_heat("2 Birnen", "birne", ANY, steps) == HEATED
+
+
+def test_grating_and_folding_in_is_a_raw_use() -> None:
+    steps = ["Birnen reiben und unterheben.", "Den Rest 10 Minuten kochen."]
+    assert detect_heat("2 Birnen", "birne", ANY, steps) == UNKNOWN

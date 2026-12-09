@@ -14,7 +14,9 @@ flags with the profile, as for amount classes (ADR 0028).
 ## Decision
 1. **Ingest decides the heat state.** For every flagged line that carries a heat-labile trait
    (`TraitHeatRule.HeatLabile`: the pollen traits), the scorer stores `heat` in the flag
-   (`flags_json`, `"heat": "heated"`, `"raw"` or `"unknown"`); left out otherwise. The input
+   (`flags_json`, `"heat": "heated"`, `"raw"` or `"unknown"`), together with `heat_labile`, the
+   pollen kinds of the line that cooking removes (so the runtime never asks the knowledge
+   base); both left out otherwise. The input
    is the cooking context of the line and the steps, decided in the ingest next to the
    context (`cooking_context.py`). Only the `Baking` and `Searing` contexts count as heated
    on their own; `Sauce` also covers dressings, dips and marinades and is decided by the

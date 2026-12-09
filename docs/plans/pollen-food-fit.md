@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 0 | `pollen-food-fit` | This plan and ADR 0071 | merged |
 | 1 | `pollen-traits` | Four traits (family "Pollen allergy" with birch, grass, mugwort), knowledge-base entries with sources, picker entries, golden lines, article `pollen`. Always "avoid": cooked lines count too. | built (see "Stage 1 as built") |
-| 2 | `pollen-cooked-ok` | Heat state per flag at ingest (flags version bump), strictness "Cooked is fine" in the picker, `VerdictRule` lifts heated lines, "Why?" text, re-rating | open, after stage 1 |
+| 2 | `pollen-cooked-ok` | Heat state per flag at ingest (flags version bump), strictness "Cooked is fine" in the picker, `VerdictRule` lifts heated lines, "Why?" text, re-rating | built (see "Stage 2 as built") |
 | 3 | `pollen-cooked-swaps` | Substitutes that turn a raw line into a cooked one (stewed apple for raw apple in a muesli, blanched carrot in a salad), marked as noticeable | idea, after stage 2 |
 
 ## Stage 1 as built
@@ -37,6 +37,30 @@ Where stage 1 differs from the design below, this section wins:
 - **Picker:** the hint sits on the parent chip only; chips name the pollen ("Birkenpollen"),
   reasons name the cross-allergens ("enthält Birkenpollen-Kreuzallergene").
 - The knowledge article came forward from stage 2 (every trait needs one).
+
+## Stage 2 as built
+
+Where stage 2 differs from the design below, this section wins:
+
+- **Heat state:** `ingest/daolicious_ingest/heat_state.py` decides `heated`, `raw` or `unknown`
+  for every line (rules as designed: raw signs first, then `raw_topping`, then `baking` and
+  `searing`, else every step naming the food must heat it). A step that only prepares the food
+  ("Äpfel schälen und in Spalten schneiden") counts neither way, so an apple cake whose first
+  step peels the apples still reads as heated; "reiben und unterheben" is a use, not preparation.
+  Steps match the name, its head word, the umlaut plural ("Äpfel") and compounds starting with
+  it ("Apfelspalten"), which only ever add steps that must heat it.
+- **Flag fields:** besides `heat`, a flag stores `heat_labile` (the pollen kinds of the line
+  cooking removes), so the runtime never reads the knowledge base. A kind is labile for a line
+  only when every matched entry that brings it marks it labile (apple next to hazelnut stays
+  stable). Flags version 8.
+- **Strictness:** switches "<pollen>: Gekocht geht" under the allergy chips, the same pattern
+  as "small amounts" and "traces" (one row per chosen pollen chip), instead of a segmented
+  control: a third pattern for the same kind of per-trait option would be a bolt-on. The parent
+  chip's switch covers its kinds. Guests get no switch (rated strictly).
+- **"Why?":** a lifted line is listed under its own heading "Gekocht" with "Laut Liste zu meiden,
+  hier aber gekocht: für euch ok.", the sibling of the small-amount list.
+- **Products:** heated product categories (compote, jam) are not marked yet; product lines stay
+  `unknown`.
 
 ## Problem and benefit
 

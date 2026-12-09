@@ -26,6 +26,9 @@ public sealed record IntoleranceProfile(HistamineProfile Histamine, LactoseProfi
     /// <summary>Traits that depend on the product (e.g. gluten in stock cubes): check the label.</summary>
     public FoodTraits MayContain { get; init; }
 
+    /// <summary>Pollen kinds of the ingredient whose cross-reaction cooking removes (ADR 0071); the rest is heat stable.</summary>
+    public FoodTraits HeatLabile { get; init; }
+
     /// <summary>The profile as a load on every axis.</summary>
     public IngredientLoad ToLoad() =>
         new(Histamine.Class, Histamine.FreshnessDependent, Lactose.Load, Contains, MayContain & ~Contains);
@@ -55,7 +58,9 @@ public sealed record RecipeIngredient(
     string CanonicalName,
     Quantity? Amount,
     StructuralRole Role,
-    CookingContext Context = CookingContext.Any);
+    CookingContext Context = CookingContext.Any,
+    /// <summary>Raw or heated on the plate (ADR 0071, ingest); unknown counts as raw.</summary>
+    HeatState Heat = HeatState.Unknown);
 
 /// <summary>Suggested substitution for a problematic ingredient.</summary>
 public sealed record Substitution(
@@ -156,7 +161,14 @@ public sealed record FlaggedIngredient(
     /// Which rating lists do not know this line (ADR 0070, flags_version 7). A flag with a gap and
     /// an empty load is a pure gap flag: problematic for nobody by the lists.
     /// </summary>
-    KnowledgeGap Gap = KnowledgeGap.None)
+    KnowledgeGap Gap = KnowledgeGap.None,
+    /// <summary>
+    /// Raw or heated on the plate (ADR 0071, flags_version 8); only decided for a line with a
+    /// pollen trait. Unknown counts as raw.
+    /// </summary>
+    HeatState Heat = HeatState.Unknown,
+    /// <summary>Pollen kinds of this line whose cross-reaction cooking removes (ADR 0071); the rest is heat stable.</summary>
+    FoodTraits HeatLabile = FoodTraits.None)
 {
     /// <summary>The intrinsic load of the flagged ingredient.</summary>
     public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
@@ -165,6 +177,9 @@ public sealed record FlaggedIngredient(
     public FoodTraits SmallDose => (Doses ?? new Dictionary<FoodTraits, DoseClass>())
         .Where(d => d.Value == DoseClass.Small)
         .Aggregate(FoodTraits.None, (all, d) => all | d.Key);
+
+    /// <summary>Pollen kinds cooking took away on this line: heat labile and heated by every step.</summary>
+    public FoodTraits CookedAway => Heat == HeatState.Heated ? HeatLabile : FoodTraits.None;
 
     /// <summary>Candidates for the runtime choice; falls back to the single suggestion.</summary>
     public IReadOnlyList<Substitution> Candidates =>
@@ -268,6 +283,13 @@ public sealed record IntoleranceSettings(
     /// Recipes have no "may contain" list, so their verdict never changes.
     /// </summary>
     public FoodTraits TracesToo { get; init; }
+
+    /// <summary>
+    /// Avoided pollen traits where cooked food is fine for this person (ADR 0071; only
+    /// <see cref="TraitHeatRule.HeatLabile"/> counts, the parent covers its kinds). A line the ingest
+    /// found heated then no longer counts for a heat-labile kind of its food; raw or unknown always does.
+    /// </summary>
+    public FoodTraits CookedFine { get; init; }
 
     /// <summary>
     /// Whether the person tolerates this ingredient by their own experience, at this amount:
