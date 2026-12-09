@@ -63,6 +63,9 @@ public static class TraitText
         [FoodTraits.Nickel] = new TextRef("People.Allergies.Nickel.Hint"),
         [FoodTraits.PineNuts] = new TextRef("People.Allergies.PineNuts.Hint"),
 
+        // Salicylate tables disagree far more than the SIGHI list; say so once, where the trait is chosen.
+        [FoodTraits.Salicylates] = new TextRef("People.Allergies.Salicylates.Hint"),
+
         // Most people with a pine-nut allergy tick the common "nuts" chip and never open "All".
         [FoodTraits.TreeNuts] = new TextRef("People.Allergies.TreeNuts.Hint"),
     };
