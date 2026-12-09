@@ -221,8 +221,11 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
 });
 
 test('Edit recipe and re-score', async ({ page }, testInfo) => {
-  // Title and times only: the verdict other tests rely on stays the same.
-  const id = testInfo.project.name === 'handy' ? 'yellow-kartoffelgratin' : 'red-shakshuka';
+  // Title and times only. Saving re-scores the recipe, and the ingest's heuristics replace the
+  // hand-set roles of the seed: on the Shakshuka the tomato stopped being load-bearing, so the
+  // plain-language spec, running later in parallel, saw Yellow instead of Red. The desktop run
+  // therefore edits a recipe no desktop spec reads a role or verdict from.
+  const id = testInfo.project.name === 'handy' ? 'yellow-kartoffelgratin' : 'yellow-kartoffelstock';
   await page.goto(`/recipe/${id}`);
   await page.locator(`a[href="/recipe/${id}/bearbeiten"]`).click();
 
