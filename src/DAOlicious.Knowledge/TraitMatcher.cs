@@ -58,14 +58,6 @@ public sealed record TraitEntry(
     /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
     FoodTraits HeatLabile = FoodTraits.None);
 
-/// <summary>
-/// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
-/// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
-/// has no fructans either, the garlic in "Knoblauch-Baguette, glutenfrei" still does.
-/// </summary>
-public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
-    FoodTraits RemovesAlong = FoodTraits.None);
-
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
     FoodTraits Contains,

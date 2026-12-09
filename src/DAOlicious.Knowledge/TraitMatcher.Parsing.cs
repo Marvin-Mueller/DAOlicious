@@ -3,6 +3,14 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
+/// <summary>
+/// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
+/// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
+/// has no fructans either, the garlic in "Knoblauch-Baguette, glutenfrei" still does.
+/// </summary>
+public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
+    FoodTraits RemovesAlong = FoodTraits.None);
+
 /// <summary>Parsing of traits.json (fail-fast on unknown names).</summary>
 public sealed partial class TraitMatcher
 {
