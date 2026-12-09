@@ -11,14 +11,8 @@
    id in a cookie, so this page renders the state without a flicker. Which device notice shows
    (home screen on iPhone, blocked, not supported) only the browser knows, so the script reveals
    it. *@
-<PageTitle>@T["Page.Title", T["Reminders.Title"]]</PageTitle>
-
 <div class="narrow">
-<a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
-<header class="page-header">
-    <h1 class="page-title">@T["Reminders.Title"]</h1>
-    <p class="page-subtitle">@T["Reminders.Lead"]</p>
-</header>
+<SettingsSubpageHeader Title="@T["Reminders.Title"]" Lead="@T["Reminders.Lead"]" />
 
 @if (_person is null)
 {

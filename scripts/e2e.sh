@@ -49,6 +49,9 @@ export DAOLICIOUS_PRODUCT_API_URL="http://127.0.0.1:9/{code}.json"
 # The app runs the ingest for imports and edits with the same Python as the seed.
 # The seasonal marks (ADR 0039) test a fixed month, so specs do not depend on the calendar:
 # July, when Swiss potatoes and tomatoes are fresh.
+# A throwaway push key, so the reminder settings work (no push service is ever called: the
+# specs stand in for the browser's push subscription).
+VAPID_PRIVATE_KEY="$(openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 -w0)" \
 ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$data/recipes.db" Daolicious__SeasonMonth=7 \
   Daolicious__Ingest__PythonPath="$(command -v "$py")" \
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$port" \
