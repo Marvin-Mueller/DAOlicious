@@ -1486,5 +1486,53 @@
   "Kurz rösten wie Pinienkerne; etwas kräftiger im Geschmack.": {
     "en": "Toast briefly like pine nuts; a little stronger in taste.",
     "es": "Tostar brevemente como los piñones; de sabor algo más intenso."
+  },
+  "Pflanzliche Quark-Alternative": {
+    "en": "Plant-based quark alternative",
+    "es": "Alternativa vegetal al quark"
+  },
+  "Etwas weicher und milder als Quark; für Dips, Füllungen und Cremes gut.": {
+    "en": "A little softer and milder than quark; good for dips, fillings and creams.",
+    "es": "Algo más blanda y suave que el quark; buena para salsas para untar, rellenos y cremas."
+  },
+  "Sojajoghurt (natur)": {
+    "en": "Plain soy yoghurt",
+    "es": "Yogur de soja natural"
+  },
+  "Ähnlich cremig und säuerlich wie Joghurt.": {
+    "en": "Creamy and tangy, much like yoghurt.",
+    "es": "Cremoso y ácido, parecido al yogur."
+  },
+  "Sojajoghurt, mit Sojadrink verdünnt": {
+    "en": "Plain soy yoghurt thinned with soy drink",
+    "es": "Yogur de soja natural diluido con bebida de soja"
+  },
+  "Mit etwas Sojadrink glatt rühren, bis er trinkdick ist; weniger prickelnd als Kefir.": {
+    "en": "Stir smooth with a little soy drink until it is drinkable; less fizzy than kefir.",
+    "es": "Remover con un poco de bebida de soja hasta que se pueda beber; menos burbujeante que el kéfir."
+  },
+  "Pflanzenbutter (Block)": {
+    "en": "Plant butter (block)",
+    "es": "Mantequilla vegetal (en bloque)"
+  },
+  "Schmilzt, bräunt und streicht sich ähnlich wie Butter; Menge 1:1.": {
+    "en": "Melts, browns and spreads much like butter; swap 1:1.",
+    "es": "Se derrite, se dora y se unta casi como la mantequilla; cantidad 1:1."
+  },
+  "Pflanzlicher Reibkäse": {
+    "en": "Plant-based grated cheese",
+    "es": "Queso rallado vegetal"
+  },
+  "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder.": {
+    "en": "Melts in the oven but hardly strings and tastes milder.",
+    "es": "Se funde en el horno, pero apenas hace hebras y sabe más suave."
+  },
+  "Pflanzlicher Frischkäse": {
+    "en": "Plant-based cream cheese",
+    "es": "Queso crema vegetal"
+  },
+  "Streicht und bindet ähnlich, schmeckt etwas milder.": {
+    "en": "Spreads and binds much the same, tastes a little milder.",
+    "es": "Se unta y liga de forma parecida, sabe algo más suave."
   }
 }

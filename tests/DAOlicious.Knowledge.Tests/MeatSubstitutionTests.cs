@@ -36,10 +36,24 @@ public class MeatSubstitutionTests
     {
         var first = Enum.GetValues<CookingContext>()
             .SelectMany(c => Kb.FindAll(ingredient, ingredient, c))
-            .FirstOrDefault(s => !s.LabelCheck);
+            .FirstOrDefault(s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Meat) == true);
 
         Assert.NotNull(first);
         Assert.Equal(expected, first.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("Rinderhack")]
+    [InlineData("Hackfleisch")]
+    [InlineData("Gehacktes")]
+    public void Mince_OffersPoultryMince_ForMammalMeat(string ingredient)
+    {
+        var poultry = Kb.FindAll(ingredient, ingredient, CookingContext.Any)
+            .FirstOrDefault(s => s.ToDisplay == "Geflügelhack (Pute oder Poulet)");
+
+        Assert.NotNull(poultry);
+        Assert.False(poultry.Fixes!.Traits.HasFlag(FoodTraits.Meat));
+        Assert.True(poultry.Fixes.Traits.HasFlag(FoodTraits.MammalMeat));
     }
 
     [Theory]

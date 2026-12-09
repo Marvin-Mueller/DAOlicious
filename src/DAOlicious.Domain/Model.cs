@@ -133,7 +133,12 @@ public sealed record FlaggedIngredient(
     /// amount, servings or unit conversion, older rows). Compared with a person's "tolerated up
     /// to" amount at runtime; an unknown amount never counts as small.
     /// </summary>
-    decimal? Grams = null)
+    decimal? Grams = null,
+    /// <summary>
+    /// Which rating lists do not know this line (ADR 0070, flags_version 7). A flag with a gap and
+    /// an empty load is a pure gap flag: problematic for nobody by the lists.
+    /// </summary>
+    KnowledgeGap Gap = KnowledgeGap.None)
 {
     /// <summary>The intrinsic load of the flagged ingredient.</summary>
     public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
@@ -390,6 +395,13 @@ public interface IIntoleranceProfileLookup
 
     /// <summary>Returns the display name for the given canonical name.</summary>
     string DisplayName(string canonicalName);
+
+    /// <summary>
+    /// Which rating lists do not know the line (ADR 0070). Default: a line without any profile is
+    /// unknown; lookups that know their lists apart (the knowledge base) also name histamine gaps.
+    /// </summary>
+    KnowledgeGap GapOf(string canonicalName, string rawText) =>
+        LookupProfile(canonicalName, rawText) is null ? KnowledgeGap.Unknown : KnowledgeGap.None;
 }
 
 /// <summary>Look up substitutions from the curated substitution knowledge base.</summary>

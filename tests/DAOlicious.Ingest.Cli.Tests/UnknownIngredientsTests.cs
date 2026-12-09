@@ -60,4 +60,41 @@ public sealed class UnknownIngredientsTests
         Assert.Null(result.UnknownIngredients);
         Assert.DoesNotContain("unknown_ingredients", JsonSerializer.Serialize(result), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void UnknownLines_AreStoredAsGapFlags_WithTheirKind()
+    {
+        var result = new IngestProcessor(new MilkOnlyLookup(), new NoSubstitutions()).Process(Input(false));
+
+        var json = JsonSerializer.Serialize(result);
+        Assert.Equal(RecipeOutputDto.CurrentFlagsVersion, result.FlagsVersion);
+        Assert.Equal(7, RecipeOutputDto.CurrentFlagsVersion);
+        Assert.Equal(["e 211", "wasser", "e 211"], result.Flags.Where(f => f.Gap == "unknown").Select(f => f.CanonicalName));
+        Assert.Null(Assert.Single(result.Flags, f => f.CanonicalName == "milch").Gap);
+        Assert.Contains("\"gap\":\"unknown\"", json, StringComparison.Ordinal);
+        // Known lines leave the field out: three gap lines, three "gap" keys.
+        Assert.Equal(3, json.Split("\"gap\"").Length - 1);
+    }
+
+    [Fact]
+    public void ReportUnknown_NamesALine_OnlyATraitlessGuardEntryKnows()
+    {
+        // "drink" and "brotaufstrich" only stop a wrong match; a product with such a line must
+        // stay "not sure", never Green for a milk- or nut-allergic person (#435 review).
+        var knowledge = VerdictGoldenTests.DemoKnowledge();
+        var result = new IngestProcessor(knowledge, knowledge).Process(new RecipeInputDto(
+            Id: "product-1", Title: "Drink", SourceUrl: "manual",
+            Ingredients:
+            [
+                Line("Proteindrink", "proteindrink"),
+                Line("Brotaufstrich", "brotaufstrich"),
+                Line("Salz", "salz"),
+            ])
+        { ReportUnknown = true });
+
+        Assert.Equal(["proteindrink", "brotaufstrich"], result.UnknownIngredients);
+    }
+
+    private static IngredientInputDto Line(string raw, string canonical) =>
+        new(raw, canonical, null, null, "defining");
 }

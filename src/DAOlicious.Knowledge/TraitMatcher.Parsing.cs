@@ -13,7 +13,7 @@ public sealed partial class TraitMatcher
     private static TraitAlternative ParseAlternative(AlternativeRaw raw, string? key)
     {
         var fixes = raw.Fixes ?? throw new InvalidOperationException($"Alternative for '{key}' without fixes.");
-        var traits = TreeNutKinds.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key));
+        var traits = MeatKinds.WithKinds(TreeNutKinds.WithKinds(ParseTraits([.. fixes.Where(f => f is not "Histamine" and not "Lactose")], key)));
         return new TraitAlternative(
             raw.ToDisplay ?? throw new InvalidOperationException($"Alternative for '{key}' without toDisplay."),
             raw.ToCanonical,

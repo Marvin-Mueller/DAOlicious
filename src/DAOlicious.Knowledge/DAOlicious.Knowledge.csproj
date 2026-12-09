@@ -20,6 +20,7 @@
     <EmbeddedResource Include="data\trait-doses.json" />
     <EmbeddedResource Include="data\hidden-ingredients.json" />
     <EmbeddedResource Include="data\seasons.json" />
+    <EmbeddedResource Include="data\neutral.json" />
   </ItemGroup>
 
   <PropertyGroup>

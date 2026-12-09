@@ -17,8 +17,8 @@ public sealed class SqliteIngredientCatalogTests : IDisposable
             CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT, flags_json TEXT, ingredients_json TEXT, flags_version INTEGER);
             INSERT INTO recipes VALUES
               ('old', 'Alt', '[]', '[{"raw":"Weizenmehl","canonical_name":"weizenmehl","role":"Supporting"}]', 3),
-              ('new', 'Neu', '[]', '[{"raw":"Reis","canonical_name":"reis","role":"Supporting"}]', 6),
-              ('gone', 'Weg', '[]', '[{"raw":"Quinoa","canonical_name":"quinoa","role":"Supporting"}]', 6);
+              ('new', 'Neu', '[]', '[{"raw":"Reis","canonical_name":"reis","role":"Supporting"}]', 7),
+              ('gone', 'Weg', '[]', '[{"raw":"Quinoa","canonical_name":"quinoa","role":"Supporting"}]', 7);
             """);
     }
 

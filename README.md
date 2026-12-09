@@ -45,7 +45,7 @@ and that is often lacking in histamine intolerance, where the project started.
   behind the reasons and listed in the help, plus a first cooking course path ("low-histamine
   cooking: the basics") that ticks off as you cook.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork and alcohol,
+  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork, red meat (alpha-gal) and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).

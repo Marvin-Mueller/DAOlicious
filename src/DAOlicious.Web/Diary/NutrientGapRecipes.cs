@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Diary;
 public sealed record NutrientGapView(NutrientGap Gap, IReadOnlyList<GapRecipe> Recipes);
 
 /// <summary>
-/// Gathers the recipes a nutrient gap names (wish 44b, docs/plans/nutrient-gaps.md point 5): every
+/// Gathers the recipes a nutrient gap names (wish 44b, docs/features/nutrient-gaps.md point 5): every
 /// recipe of the collection evaluated for the person alone, with one serving as the recipe page
 /// shows it for them (their substitutes, the household's servings correction first). Only reads
 /// stored values; the choice itself is <see cref="GapRecipes"/>. Runs only when there is a gap.

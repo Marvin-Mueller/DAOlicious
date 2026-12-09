@@ -99,18 +99,24 @@ public static class ShoppingEndpoints
         // Explicit states (key[i] -> done[i] = "true"/"false"), so a change sent twice after a
         // flaky connection does not flip back, and own lines typed in offline (ownId[i] ->
         // ownName[i], optional ownDepartment[i] as picked in the form) with an id from the device,
-        // so they are added once. Called by script, therefore no redirect.
+        // so they are added once; "Immer im Haus" switched in the item sheet (stapleName[i],
+        // stapleDepartment[i], stapleOn[i] = "true"/"false", wish 47b part 3). Called by script,
+        // therefore no redirect.
         _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
-            ShoppingAisleMemory memory, TimeProvider time) =>
+            ShoppingAisleMemory memory, StapleStore staples, TimeProvider time) =>
         {
             var keys = form["key"];
             var done = form["done"];
             var ownIds = form["ownId"];
             var ownNames = form["ownName"];
             var ownDepartments = form["ownDepartment"];
+            var stapleNames = form["stapleName"];
+            var stapleDepartments = form["stapleDepartment"];
+            var stapleOn = form["stapleOn"];
             if (keys.Count != done.Count || ownIds.Count != ownNames.Count
                 || (ownDepartments.Count != 0 && ownDepartments.Count != ownIds.Count)
-                || keys.Count + ownIds.Count > MaxSyncChanges)
+                || stapleNames.Count != stapleOn.Count || stapleDepartments.Count != stapleNames.Count
+                || keys.Count + ownIds.Count + stapleNames.Count > MaxSyncChanges)
             {
                 return Results.BadRequest();
             }
@@ -118,9 +124,11 @@ public static class ShoppingEndpoints
             // Phones from before the department was sent leave it out: then every line is guessed.
             OfflineOwnLine[] own = [.. ownIds.Select((id, i) => new OfflineOwnLine(
                 id ?? "", ownNames[i] ?? "", ownDepartments.Count == 0 ? null : ownDepartments[i]))];
-            new ShoppingSync(list, departments, memory, time).Apply(
+            OfflineStaple[] staple = [.. stapleNames.Select((name, i) => new OfflineStaple(
+                name ?? "", stapleDepartments[i], string.Equals(stapleOn[i], "true", StringComparison.Ordinal)))];
+            new ShoppingSync(list, departments, memory, staples, time).Apply(
                 [.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))],
-                own, Accounts.SignedIn.Account(ctx)?.Name);
+                own, Accounts.SignedIn.Account(ctx)?.Name, staple);
             return Results.NoContent();
         });
 
