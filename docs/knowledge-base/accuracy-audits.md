@@ -51,11 +51,13 @@ the next run reads them through the browser extension or a home connection.
   "gesalzene, geröstete Pistazien" lost its noun to the comma rule.
 
 **Fixed in the same PR.** Guard words for "halbier", "probier", "formaggi" and
-"maggikraut"; "egli" as a prefix; an alias table of everyday names to the list's own entries
-(`SighiProfileRepository.CommonNames.cs`, whole name or last word); Swiss units and endings
-in the parser. Effect on the same 100 recipes with the default settings: 11 verdicts changed.
+"maggikraut"; "egli" as a prefix; everyday and Swiss names in the one histamine alias table
+(`SighiProfileRepository.Aliases.cs`, whole name, or the last word of a longer name); Swiss
+units and endings in the parser. Effect on the same 100 recipes with the default settings: 11 verdicts changed.
 Two recipes were wrongly Red (now Yellow), seven were wrongly Green (now Yellow: lemon,
 lime, bacon, nuts), one Green and one Yellow are now Red (clementines and bacon carry the dish).
+These numbers were measured before the staple aliases of #477 and #481 merged into the same
+table; mint and seed oils other than rapeseed, sunflower and corn were taken out of it then.
 
 **Left for later** (rows in [ideas.md](../automation/ideas.md)):
 - Spices the histamine list we have does not name: pepper (50 lines), nutmeg, cinnamon,

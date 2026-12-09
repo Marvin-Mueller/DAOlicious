@@ -4,10 +4,9 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge;
 
 /// <summary>
-/// Everyday staples the SIGHI list rates only under a group entry: flour and noodles under
-/// "Getreide" and "Teigwaren", plain milk under "pasteurisierte Milch", fresh and minced meat,
-/// neutral oils and fats. Only where the list's own group entry covers the food; nut, seed and
-/// olive oils, processed meat and generic "Fett" stay out on purpose.
+/// Staples by the SIGHI entry that covers them: the whole name through the alias table
+/// (SighiProfileRepository.Aliases.cs), else a part word after the food in one compound word
+/// ("Knoblauch|zehen", "Hähnchen|brustfilet", "Rinder|hack"). Processed meat stays out.
 /// </summary>
 public sealed partial class SighiProfileRepository
 {
@@ -16,81 +15,6 @@ public sealed partial class SighiProfileRepository
     private const string FreshPork = "schweinefleisch frisch";
     private const string FreshMutton = "schaffleisch";
     private const string MincedMeat = "hackfleisch vorverpackt";
-
-    /// <summary>Whole names of staples → the SIGHI group entry that covers them.</summary>
-    private static readonly Dictionary<string, string> StapleAliases = new(StringComparer.Ordinal)
-    {
-        // Grain flours (wheat, spelt, rye); buckwheat, rice and legume flours are not "Getreide" here.
-        ["mehl"] = "getreide",
-        ["weizenmehl"] = "getreide",
-        ["dinkelmehl"] = "getreide",
-        ["roggenmehl"] = "getreide",
-        ["vollkornmehl"] = "getreide",
-        ["weizenvollkornmehl"] = "getreide",
-        ["dinkelvollkornmehl"] = "getreide",
-        ["weissmehl"] = "getreide",
-        ["weißmehl"] = "getreide",
-        ["halbweissmehl"] = "getreide",
-        ["ruchmehl"] = "getreide",
-        ["zopfmehl"] = "getreide",
-        // Wheat noodles; glass, rice, soba and potato noodles are no "Teigwaren" of grain.
-        ["nudeln"] = "teigwaren",
-        ["bandnudeln"] = "teigwaren",
-        ["eiernudeln"] = "teigwaren",
-        ["mie-nudeln"] = "teigwaren",
-        ["mie nudeln"] = "teigwaren",
-        ["mienudeln"] = "teigwaren",
-        ["vollkornnudeln"] = "teigwaren",
-        ["spiralnudeln"] = "teigwaren",
-        ["spaghetti"] = "teigwaren",
-        ["penne"] = "teigwaren",
-        ["fusilli"] = "teigwaren",
-        ["farfalle"] = "teigwaren",
-        ["rigatoni"] = "teigwaren",
-        ["makkaroni"] = "teigwaren",
-        ["maccheroni"] = "teigwaren",
-        ["tagliatelle"] = "teigwaren",
-        ["linguine"] = "teigwaren",
-        ["lasagneplatten"] = "teigwaren",
-        ["hörnli"] = "teigwaren",
-        // Shop milk is pasteurised or UHT (raw milk is its own entry, "Rohmilch").
-        ["milch"] = "pasteurisierte milch",
-        ["vollmilch"] = "pasteurisierte milch",
-        ["frischmilch"] = "pasteurisierte milch",
-        ["fettarme milch"] = "pasteurisierte milch",
-        ["magermilch"] = "pasteurisierte milch",
-        ["laktosefreie milch"] = "pasteurisierte milch",
-        // Fresh meat by animal; freshness flag comes with the entry.
-        ["rindfleisch"] = FreshBeef,
-        ["schweinefleisch"] = FreshPork,
-        ["hähnchenfleisch"] = FreshPoultry,
-        ["hühnerfleisch"] = FreshPoultry,
-        ["putenfleisch"] = FreshPoultry,
-        ["geflügel"] = FreshPoultry,
-        ["hähnchen"] = FreshPoultry,
-        ["hühnchen"] = FreshPoultry,
-        ["huhn"] = FreshPoultry,
-        ["suppenhuhn"] = FreshPoultry,
-        ["poulet"] = FreshPoultry,
-        ["lammfleisch"] = FreshMutton,
-        ["hackfleisch"] = MincedMeat,
-        ["hack"] = MincedMeat,
-        ["gemischtes hackfleisch"] = MincedMeat,
-        ["hackfleisch gemischt"] = MincedMeat,
-        // Neutral oils and plain fats (nut oils differ: "Walnussöl" is its own entry).
-        ["öl"] = "pflanzenöl",
-        ["speiseöl"] = "pflanzenöl",
-        ["neutrales öl"] = "pflanzenöl",
-        ["bratöl"] = "pflanzenöl",
-        ["rapsöl"] = "pflanzenöl",
-        ["sonnenblumenöl"] = "pflanzenöl",
-        ["margarine"] = "pflanzliche fette",
-        ["kokosfett"] = "pflanzliche fette",
-        ["schweineschmalz"] = "tierische fette",
-        ["gänseschmalz"] = "tierische fette",
-        ["schmalz"] = "tierische fette",
-        ["rindertalg"] = "tierische fette",
-    };
 
     /// <summary>Animal word at the start of a meat cut ("Hähnchen|brustfilet", "Rinder|hack").</summary>
     private static readonly Dictionary<string, string> MeatStems = new(StringComparer.Ordinal)
@@ -139,7 +63,7 @@ public sealed partial class SighiProfileRepository
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         var name = FlourGrade().Replace(Normalize(canonicalName), string.Empty);
-        if (StapleAliases.TryGetValue(name, out var alias))
+        if (HistamineAliases.TryGetValue(name, out var alias))
         {
             return alias;
         }

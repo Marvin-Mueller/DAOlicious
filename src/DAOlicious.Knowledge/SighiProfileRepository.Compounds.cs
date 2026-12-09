@@ -15,105 +15,23 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] CompoundExceptions =
         ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz"];
 
-    /// <summary>
-    /// Names the SIGHI list files under a generic entry: aged cheeses by type
-    /// ("Parmesan" → "Hartkäse"), tomato and peanut products whose head word is something else
-    /// ("Tomatenmark", "Erdnussbutter"), soy sauce under other spellings. Histamine only; display name and lactose stay the ingredient's.
-    /// </summary>
-    private static readonly Dictionary<string, string> HistamineAliases = new(StringComparer.Ordinal)
-    {
-        ["parmesan"] = "hartkäse",
-        ["parmigiano"] = "hartkäse",
-        ["parmigiano reggiano"] = "hartkäse",
-        ["grana padano"] = "hartkäse",
-        ["pecorino"] = "hartkäse",
-        ["bergkäse"] = "hartkäse",
-        ["emmentaler"] = "hartkäse",
-        ["gruyère"] = "hartkäse",
-        ["gruyere"] = "hartkäse",
-        ["greyerzer"] = "hartkäse",
-        ["sbrinz"] = "hartkäse",
-        ["appenzeller"] = "hartkäse",
-        ["cheddar"] = "hartkäse",
-        ["manchego"] = "hartkäse",
-        ["gouda"] = "gereifter käse",
-        ["mittelalter gouda"] = "gereifter käse",
-        ["edamer"] = "halbhartkäse",
-        ["tilsiter"] = "halbhartkäse",
-        ["raclettekäse"] = "halbhartkäse",
-        ["camembert"] = "weichkäse gereift",
-        ["brie"] = "weichkäse gereift",
-        ["gorgonzola"] = "schimmelkäse",
-        ["roquefort"] = "schimmelkäse",
-        ["feta"] = "fetakäse",
-        ["schafskäse"] = "fetakäse",
-        ["tomatenmark"] = "tomatenpüree",
-        ["tomatenpassata"] = "tomatenpüree",
-        ["passata"] = "tomatenpüree",
-        ["erdnussbutter"] = "erdnuss",
-        ["erdnussmus"] = "erdnuss",
-        ["kakaobohne"] = "kakao",
-        ["kakaobohnen"] = "kakao",
-        ["kakaonibs"] = "kakao",
-        // Soy sauce under its other spellings and names: all brewed (fermented) like the
-        // listed "Sojasauce" (substitute audit: "Sojasoße" used to look histamine-free).
-        ["sojasoße"] = "sojasauce",
-        ["sojasosse"] = "sojasauce",
-        ["soja-sauce"] = "sojasauce",
-        ["shoyu"] = "sojasauce",
-        ["tamari"] = "sojasauce",
-        ["kecap manis"] = "sojasauce",
-        // Foods the list rates only through its own group entry ("all other vegetables",
-        // "kitchen herbs, fresh or dried", "citrus fruits", "vegetable oils"): named here so a
-        // recipe line is known instead of a knowledge gap (kb-top-unknowns, ADR 0070). Only
-        // foods the list does not name on their own; a listed food keeps its own entry.
-        ["olivenöl"] = "pflanzenöl",
-        ["zitrone"] = "zitrusfrucht",
-        ["zitronensaft"] = "zitrusfrucht",
-        ["zitronenschale"] = "zitrusfrucht",
-        ["zitronenabrieb"] = "zitrusfrucht",
-        ["limette"] = "zitrusfrucht",
-        ["limettensaft"] = "zitrusfrucht",
-        ["zucchini"] = "gemüse allgemein",
-        ["pak choi"] = "gemüse allgemein",
-        ["pak choy"] = "gemüse allgemein",
-        ["pak-choi"] = "gemüse allgemein",
-        ["basilikum"] = "küchenkräuter",
-        ["majoran"] = "küchenkräuter",
-        ["lorbeerblatt"] = "küchenkräuter",
-        ["lorbeerblätter"] = "küchenkräuter",
-        ["lorbeer"] = "küchenkräuter",
-        ["thymian"] = "küchenkräuter",
-        ["rosmarin"] = "küchenkräuter",
-        ["oregano"] = "küchenkräuter",
-        ["salbei"] = "küchenkräuter",
-        ["estragon"] = "küchenkräuter",
-        ["dill"] = "küchenkräuter",
-        ["petersilie"] = "küchenkräuter",
-        ["schnittlauch"] = "küchenkräuter",
-        ["kerbel"] = "küchenkräuter",
-        ["bohnenkraut"] = "küchenkräuter",
-        ["liebstöckel"] = "küchenkräuter",
-    };
-
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
 
     private static readonly string[] PlantProductForms = ["drink", "kochcreme", "cuisine", "sahne", "creme", "schlagcreme"];
 
     /// <summary>
-    /// Histamine profile via a known alias: aged cheeses by type, plant drinks and creams by
-    /// their base ("Sojadrink", "Hafer-Kochcreme" → "Sojamilch", "Hafermilch"), everyday staples
-    /// by the group entry that covers them ("Weizenmehl Type 405" → "Getreide",
-    /// "Knoblauchzehen" → "Knoblauch", "Hähnchenbrust" → fresh poultry). null when none applies.
+    /// Histamine profile via a known alias (the one table in SighiProfileRepository.Aliases.cs,
+    /// whole name, flour grade dropped: "Weizenmehl Type 405" → "Getreide"), a part word after
+    /// the food ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrust" → fresh poultry), or a plant
+    /// drink or cream by its base ("Sojadrink", "Hafer-Kochcreme" → "Sojamilch", "Hafermilch").
+    /// null when none applies.
     /// </summary>
     public HistamineProfile? HistamineOfAlias(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         var name = Normalize(canonicalName);
-        return HistamineAliases.TryGetValue(name, out var alias) && _sighiIndex.TryGetValue(alias, out var entry)
-            ? MapHistamine(entry)
-            : PlantDrinkHistamine(name) ?? StapleHistamine(name);
+        return StapleHistamine(name) ?? PlantDrinkHistamine(name);
     }
 
     private HistamineProfile? PlantDrinkHistamine(string name)
