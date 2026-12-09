@@ -21,6 +21,7 @@
     <EmbeddedResource Include="data\hidden-ingredients.json" />
     <EmbeddedResource Include="data\seasons.json" />
     <EmbeddedResource Include="data\neutral.json" />
+    <EmbeddedResource Include="data\e-numbers.json" />
   </ItemGroup>
 
   <PropertyGroup>
