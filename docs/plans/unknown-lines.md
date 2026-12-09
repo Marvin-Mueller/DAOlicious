@@ -1,6 +1,6 @@
 # Say what we do not know: unknown recipe lines
 
-- Status: plan (stage `unknown-lines-fit`), 2026-12-09, automatic (core track, core source C4)
+- Status: stage 1 built, 2026-12-09, automatic (core track, core source C4)
 - Decision: [ADR 0070](../adr/0070-knowledge-gaps-as-flags.md)
 - Extends: [ADR 0007](../adr/0007-diets-and-allergens.md) (traits), [ADR 0019](../adr/0019-re-rating-after-updates.md)
   (re-rating), [ADR 0032](../adr/0032-products-as-one-line-per-ingredient-recipes.md) (products are
@@ -11,8 +11,9 @@
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `unknown-lines-fit` | This plan and ADR 0070 | this PR |
-| 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, coverage count in `/ops/status`, help text. **No verdict changes.** | open |
-| 2 | `unknown-lines-verdict` | A gap that counts for a person caps Green at Yellow with the step "Selbst prüfen", once the coverage gate below holds | open, after stage 1 and the gate |
+| 1 | `unknown-lines` | Ingest marks gaps per line, flags version 7, the "why" panel names them, help text. **No verdict changes.** | this PR |
+| 1b | `unknown-lines-coverage` | Coverage count in `ingest_meta`, shown by `/ops/status` (design step 5) | open, after stage 1 |
+| 2 | `unknown-lines-verdict` | A gap that counts for a person caps Green at Yellow with the step "Selbst prüfen", once the coverage gate below holds | open, after stage 1b and the gate |
 
 ## Problem
 
@@ -29,8 +30,8 @@ Two kinds of gap matter:
 - **Unknown:** no rating list knows the line at all (no histamine entry, no lactose entry, no
   trait, no hidden-ingredient entry). It could carry anything: histamine, lactose or an
   allergen. Relevant for every person with any setting.
-- **Not on the histamine list:** a trait or lactose entry knows the line (so allergens and
-  lactose were checked), but the histamine list (SIGHI) does not name it, also not through a
+- **Not on the histamine list:** a trait entry that states traits or lactose knows the line
+  (so allergens and lactose were checked), but the histamine list (SIGHI) does not name it, also not through a
   synonym. Relevant only for people with histamine switched on. This is common for spices and
   herbs (the histamine cache has about 240 entries), so it is its own kind: it must not make a
   recipe Yellow for a person who only avoids gluten.
@@ -95,7 +96,8 @@ ask. And the most frequent missing names become the work list for the knowledge 
    histamine entry: the trait flag carries `Gap = Histamine`). No substitution candidates
    for a pure gap flag.
 2. "Known" is decided by the knowledge base in one place (`KnowledgeBase.GapOf(canonical,
-   raw)`): a histamine entry (SIGHI, synonyms, umlaut fallback), a lactose entry, a trait match,
+   raw)`): a histamine entry (SIGHI, synonyms, umlaut fallback), a trait entry that states
+   something (trait-less guard entries such as "drink" and a lactose value alone do not count),
    a hidden-ingredient entry, or the new small list `neutral.json` of checked foods that carry
    nothing to rate (water, ice cubes; each entry with its reason, maintained with the skill
    `maintain-knowledge-base`). A neutral food is known for every axis.
@@ -113,6 +115,9 @@ ask. And the most frequent missing names become the work list for the knowledge 
    names into knowledge-base rows with a source.
 6. Products: `IngestProcessor.UnknownNames` uses the same `GapOf` (only `Unknown` counts for
    products, as today), so a neutral food stops making a product "not sure".
+6a. Menus (eating out, ADR 0033) keep no load-less gap flags in stage 1: a dish has its own
+   uncertainty ("likely" lines); a flag with a load keeps its `gap` field. "Hidden-ingredient
+   entry" in step 2 turned out not to apply: hidden ingredients are dish types, not foods.
 
 ### Runtime
 

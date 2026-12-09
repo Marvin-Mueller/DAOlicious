@@ -15,6 +15,7 @@ description: Add or correct ingredients, lactose load or substitutes in the DAOl
 | `src/DAOlicious.Knowledge/data/substitutions.json` | Substitute per `fromCanonical` with `context`, `quality`, `note`, **`fixes`** (required) | own data |
 | `src/DAOlicious.Knowledge/data/traits.json` | Traits per word part: 14 EU allergens, meat, pork, honey, rennet, alcohol; `contains`/`may`, lactose fallback, substitute (ADR 0007) | own data, sources in `docs/knowledge-base/sources.md` |
 | `src/DAOlicious.Knowledge/data/nutrition-foods.json` | Ingredient → food in the nutrition table, piece weights and densities, negligible seasonings (ADR 0031); unmatched names stay "not counted", never guessed | own data |
+| `src/DAOlicious.Knowledge/data/neutral.json` | Checked foods that carry nothing to rate (water, salt), each with its reason: never a knowledge gap (ADR 0070). A name merely missing from a list does **not** belong here; give it a real entry with a source | own data |
 | `data/nutrition-demo.json` | Demo excerpt of the food table (rounded typical values, **not** BLS figures); production reads `data/nutrition-cache.json` (BLS 4.0, private data repo) | demo only |
 | `ingest/daolicious_ingest/parse_ingredients.py` | Plural→singular table, normalization to `canonicalName` | code |
 

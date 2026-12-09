@@ -21,6 +21,7 @@ public sealed partial class DiaryEndpointTests
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains("Tag 1", page, StringComparison.Ordinal);
         Assert.Contains("Weiter zur Testphase", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-fodmap-watch", page, StringComparison.Ordinal);
 
         _ = await PostAsync("/tagebuch/phase", ("personId", ProfileStore.DefaultId), ("phase", "Testing"));
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));

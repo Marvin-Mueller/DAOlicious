@@ -1,4 +1,4 @@
-// Mock-up of restocking the basics (docs/plans/restock.md, plan docs/plans/restock.md).
+// Mock-up of restocking the basics (docs/features/restock.md).
 // Not shipped code: it rewrites the live "Zu Hause" page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), add a few
 // items on /einkauf/zuhause (e.g. "Hafercreme", "Laktosefreie Milch", "Reisnudeln"), open it at

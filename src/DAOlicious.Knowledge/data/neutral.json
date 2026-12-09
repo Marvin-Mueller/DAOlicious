@@ -1,0 +1,22 @@
+{
+  // Checked foods that carry nothing to rate (ADR 0070): no histamine or other biogenic
+  // amine, no lactose, none of the traits in traits.json. A recipe line with one of these
+  // names is known on every axis, so it is never named as a knowledge gap.
+  // Add an entry only with its reason; maintained with the skill maintain-knowledge-base.
+  //
+  // Sources (details: docs/knowledge-base/sources.md):
+  //   [EU]  Regulation (EU) No 1169/2011, Annex II: none of the 14 major allergens
+  //   [CMP] composition: pure water or sodium chloride, no protein, no carbohydrate, no
+  //         fermentation, so no biogenic amines, no lactose and no FODMAP group
+  "foods": [
+    { "name": "wasser", "reason": "Water [EU][CMP]" },
+    { "name": "leitungswasser", "reason": "Tap water [EU][CMP]" },
+    { "name": "mineralwasser", "reason": "Mineral water [EU][CMP]" },
+    { "name": "sprudelwasser", "reason": "Sparkling water [EU][CMP]" },
+    { "name": "eiswürfel", "reason": "Frozen water [EU][CMP]" },
+    { "name": "salz", "reason": "Sodium chloride [EU][CMP]" },
+    { "name": "speisesalz", "reason": "Sodium chloride [EU][CMP]" },
+    { "name": "meersalz", "reason": "Sodium chloride from sea water [EU][CMP]" },
+    { "name": "jodsalz", "reason": "Sodium chloride with iodate [EU][CMP]" }
+  ]
+}
