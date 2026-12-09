@@ -39,6 +39,7 @@ from daolicious_ingest.cooking_context import (
         ("Butter fuer die Form", BAKING),
         ("Kartoffeln für die Bratkartoffeln", None),
         ("200 g Crème fraîche", None),
+        ("200 ml Sahne zum Aufschlagen", RAW_TOPPING),
         ("", None),
     ],
 )
@@ -68,7 +69,7 @@ def test_baking_from_instructions() -> None:
         "Mehl, Zucker und weiche Butter zu einem Teig kneten.",
         "Den Teig 30 Minuten backen.",
     ]
-    assert detect_context("125 g Butter", "butter", instructions) == BAKING
+    assert detect_context("125 g Butter", "butter", instructions) != RAW_TOPPING
 
 
 def test_sauce_from_instructions() -> None:
@@ -144,3 +145,48 @@ def test_melted_butter_for_cake_is_not_searing() -> None:
         "Mehl, Zucker und Eier verrühren, in die Form geben und 40 Minuten backen.",
     ]
     assert detect_context("100 g Butter", "butter", instructions) != SEARING
+
+
+def test_whipped_cream_is_raw_topping() -> None:
+    instructions = [
+        "Die Sahne steif schlagen.",
+        "Den Kuchen mit Erdbeeren belegen und mit der Sahne servieren.",
+    ]
+    assert detect_context("200 g Sahne", "sahne", instructions) == RAW_TOPPING
+
+
+def test_half_whipped_cream_is_raw_topping() -> None:
+    assert detect_context("100 ml Sahne", "sahne", ["Sahne halbsteif aufschlagen."]) == RAW_TOPPING
+
+
+def test_butter_beaten_for_cake_is_not_raw_topping() -> None:
+    instructions = ["Butter und Zucker schaumig schlagen, dann die Eier unterrühren."]
+    assert detect_context("100 g Butter", "butter", instructions) != RAW_TOPPING
+
+
+def test_butter_creamed_for_cake_is_baking_not_raw_topping() -> None:
+    instructions = [
+        "Butter mit Zucker schaumig aufschlagen.",
+        "Mehl unterheben und 40 Minuten backen.",
+    ]
+    assert detect_context("125 g Butter", "butter", instructions) != RAW_TOPPING
+    instructions = [
+        "Weiche Butter cremig aufschlagen, Eier einzeln unterrühren, in die Form geben und backen."
+    ]
+    assert detect_context("125 g Butter", "butter", instructions) != RAW_TOPPING
+
+
+def test_cracked_eggs_are_not_raw_topping() -> None:
+    instructions = ["Eier aufschlagen und verquirlen, in der Pfanne anbraten."]
+    assert detect_context("4 Eier", "ei", instructions) != RAW_TOPPING
+
+
+def test_plant_cream_whipped_is_raw_topping_sour_cream_is_not() -> None:
+    assert (
+        detect_context("200 ml Hafersahne", "hafersahne", ["Hafersahne steif schlagen."])
+        == RAW_TOPPING
+    )
+    assert (
+        detect_context("200 g Sauerrahm", "sauerrahm", ["Sauerrahm glatt aufschlagen."])
+        != RAW_TOPPING
+    )

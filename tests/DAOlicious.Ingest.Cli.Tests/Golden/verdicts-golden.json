@@ -1836,7 +1836,7 @@
           "amount": 200,
           "unit": "ml",
           "role": "supporting",
-          "context": "sauce"
+          "context": "raw_topping"
         }
       ],
       "expected": {
@@ -1847,9 +1847,9 @@
         "lactose": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
         "lactose-strict": "Red: Schokolade (no substitute), Sahne (Rahm) → Laktosefreie Sahne",
         "vegetarian": "Green",
-        "vegan": "Yellow: Schokolade (check label), Eier (Huhn) (omit), Sahne (Rahm) → Hafer-Kochcreme",
+        "vegan": "Yellow: Schokolade (check label), Eier (Huhn) (omit), Sahne (Rahm) → Soja-Schlagcreme",
         "gluten": "Green",
-        "default+vegan": "Yellow: Schokolade (check label), Eier (Huhn) (omit), Sahne (Rahm) → Hafer-Kochcreme",
+        "default+vegan": "Yellow: Schokolade (check label), Eier (Huhn) (omit), Sahne (Rahm) → Soja-Schlagcreme",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
         "household": "Yellow: Sahne (Rahm) → Laktosefreie Sahne"
@@ -1857,7 +1857,7 @@
       "avoid": {
         "Egg": "Yellow: Eier (Huhn) (omit)",
         "Soy": "Yellow: Schokolade (check label)",
-        "Milk": "Yellow: Schokolade (check label), Sahne (Rahm) → Hafer-Kochcreme",
+        "Milk": "Yellow: Schokolade (check label), Sahne (Rahm) → Soja-Schlagcreme",
         "Nickel": "Red: Schokolade (no substitute)",
         "Legumes": "Yellow: Schokolade (check label)"
       }

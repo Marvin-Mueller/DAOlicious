@@ -7,7 +7,7 @@
 |---|---|---|
 | 44a | Design (this plan, mock-up) | done (#356) |
 | 44b stage 1 | Fibre: `NutrientGaps` and `GapRecipes` (Domain), `NutrientGapRecipes` and the `DiaryNutrientGap` block in the phase card, help answer | built (`auto/nutrient-gaps`) |
-| 44b stage 2 | Calcium: `nutrition_json` v2 with calcium as the ninth value (point 2, `change-schema`), then `GapNutrient.Calcium` with its reference (120 mg) in the same block | next |
+| 44b stage 2 | Calcium: `nutrition_json` v2 with calcium as the ninth value (point 2, `change-schema`), then `GapNutrient.Calcium` with its reference (120 mg) in the same block | built (`auto/nutrient-gaps-calcium`; BLS column `CA` added by the data repo's converter) |
 | 44b stage 3 | The sourced reminder at the start of low FODMAP (point 7), only once the wording is checked against a source | open |
 
 Stage 1 ships fibre alone because fibre is already stored per line (ADR 0031): it needs no

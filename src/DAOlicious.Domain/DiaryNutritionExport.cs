@@ -91,7 +91,7 @@ public static class DiaryNutritionExport
     private static IEnumerable<string> Values(Nutrients? values) =>
         values is null
             ? Enumerable.Repeat("", Nutrients.Count)
-            : values.ToArray().Select(v => v.ToString("0.#", CultureInfo.InvariantCulture));
+            : values.ToArray().Take(Nutrients.Count).Select(v => v.ToString("0.#", CultureInfo.InvariantCulture));
 
     private static string Csv(IReadOnlyList<string> header, int columns, IEnumerable<IReadOnlyList<string>> rows)
     {

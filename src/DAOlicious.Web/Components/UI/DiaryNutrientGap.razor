@@ -1,3 +1,4 @@
+@using DAOlicious.Domain
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Recipes
 
@@ -6,9 +7,12 @@
    without a medical claim: numbers only, no notice colour, and the dietitian line at the end. *@
 @foreach (var view in Gaps)
 {
+    var calcium = view.Gap.Nutrient == GapNutrient.Calcium;
     <div class="diary-gap" data-nutrient-gap>
-        <h3 class="diary-hints__title">@T["Diary.Gap.Title.Fibre"]</h3>
-        <p class="hint">@T["Diary.Gap.Compare.Fibre", Shown(view.Gap.LastWeek), Shown(view.Gap.Before)]</p>
+        <h3 class="diary-hints__title">@(calcium ? T["Diary.Gap.Title.Calcium"] : T["Diary.Gap.Title.Fibre"])</h3>
+        <p class="hint">@(calcium
+            ? T["Diary.Gap.Compare.Calcium", Shown(view.Gap.LastWeek), Shown(view.Gap.Before)]
+            : T["Diary.Gap.Compare.Fibre", Shown(view.Gap.LastWeek), Shown(view.Gap.Before)])</p>
         @if (view.Recipes.Count > 0)
         {
             <p class="hint">@T["Diary.Gap.Recipes"]</p>
@@ -17,7 +21,7 @@
                 {
                     <li class="diary-hint diary-gap__recipe">
                         <a class="diary-hint__name" href="@RecipeEndpoints.RecipePath(recipe.Id)">@recipe.Title</a>
-                        <span class="diary-hint__count">@T["Diary.Gap.PerServing.Fibre", Shown(recipe.Amount)]</span>
+                        <span class="diary-hint__count">@(calcium ? T["Diary.Gap.PerServing.Calcium", Shown(recipe.Amount)] : T["Diary.Gap.PerServing.Fibre", Shown(recipe.Amount)])</span>
                     </li>
                 }
             </ul>
@@ -26,7 +30,11 @@
         {
             <p class="hint">@T["Diary.Gap.NoRecipe"]</p>
         }
-        <p class="hint">@T["Diary.Gap.Note"]</p>
+        @* The closing line once, under the last block: fibre and calcium share it. *@
+        @if (ReferenceEquals(view, Gaps[^1]))
+        {
+            <p class="hint">@T["Diary.Gap.Note"]</p>
+        }
     </div>
 }
 
@@ -34,7 +42,7 @@
     /// <summary>The gaps with their recipes; nothing renders when empty.</summary>
     [Parameter] public IReadOnlyList<NutrientGapView> Gaps { get; set; } = [];
 
-    // Grams with one decimal below 10, whole above, no trailing zero ("5 g", "4.5 g"); the
+    // One decimal below 10, whole above, no trailing zero ("5 g", "4.5 g", "310 mg"); the
     // culture of the UI language formats them.
     private static double Shown(decimal amount) =>
         (double)Math.Round(amount, amount < 10m ? 1 : 0, MidpointRounding.AwayFromZero);
