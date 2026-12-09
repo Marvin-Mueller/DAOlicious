@@ -33,4 +33,17 @@ public sealed class SubstitutionRatioTests
 
         Assert.Equal(0.5, starch.Ratio);
     }
+
+    [Theory]
+    [InlineData("hackfleisch", "500 g Hackfleisch", "Sojahack (Sojagranulat)", 0.33)]
+    [InlineData("hackfleisch", "500 g Hackfleisch", "Rote Linsen", 0.4)]
+    [InlineData("rindergulasch", "600 g Rindergulasch", "Sojaschnetzel", 0.33)]
+    public void DrySubstitutesForMeat_AreWeighedDry(string canonical, string line, string substitute, double ratio)
+    {
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
+
+        var sub = kb.FindAll(canonical, line, CookingContext.Sauce).First(s => s.ToDisplay == substitute);
+
+        Assert.Equal(ratio, sub.Ratio);
+    }
 }

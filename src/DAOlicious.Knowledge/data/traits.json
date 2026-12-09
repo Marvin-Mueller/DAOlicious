@@ -775,20 +775,20 @@
     { "key": "gemueseschnitzel","match": "part", "may": ["Gluten", "Egg", "Milk"] },
     { "key": "hackfleisch", "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Saucen (Bolognese, Chili) gut; kräftig würzen." },
-        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Andere Textur, sämig." } ] },
+        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
+        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
     { "key": "hack",        "match": "word",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Saucen (Bolognese, Chili) gut; kräftig würzen." },
-        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Andere Textur, sämig." } ] },
+        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
+        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
     { "key": "hack",        "match": "suffix", "contains": ["Meat"],
       "alternatives": [
-        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Saucen (Bolognese, Chili) gut; kräftig würzen." },
-        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Andere Textur, sämig." } ] },
+        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
+        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
     { "key": "gehacktes",   "match": "word",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Saucen (Bolognese, Chili) gut; kräftig würzen." },
-        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Andere Textur, sämig." } ] },
+        { "toDisplay": "Sojahack (Sojagranulat)", "toCanonical": "soja", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Hackmenge, in heisser Brühe quellen lassen; in Saucen (Bolognese, Chili) gut, kräftig würzen." },
+        { "toDisplay": "Rote Linsen", "toCanonical": "linse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.4, "note": "Trocken knapp die halbe Hackmenge; andere Textur, sämig." } ] },
     { "key": "hackepeter",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "hackbaell",   "match": "prefix", "contains": ["Meat"], "may": ["Pork"] },
     { "key": "frikadelle",  "match": "part",   "contains": ["Meat", "Gluten"], "may": ["Pork", "Egg"] },
@@ -949,10 +949,10 @@
     { "key": "kotelett",    "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "gulasch",     "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Trocken kaufen, in Brühe einweichen, dann scharf anbraten." } ] },
+        { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten." } ] },
     { "key": "geschnetzeltes","match": "part", "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Trocken kaufen, in Brühe einweichen, dann scharf anbraten." } ] },
+        { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten." } ] },
     // Plant-based "Geschnetzeltes": the longer words swallow the meat dish.
     { "key": "gemuesegeschnetzeltes", "match": "part" },
     { "key": "gemuese geschnetzeltes", "match": "part" },
@@ -964,7 +964,7 @@
     { "key": "tofu geschnetzeltes", "match": "part", "contains": ["Soy", "Nickel"] },
     { "key": "gyros",       "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
-        { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Trocken kaufen, in Brühe einweichen, dann scharf anbraten." } ] },
+        { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "ratio": 0.33, "note": "Trocken ein Drittel der Fleischmenge; in Brühe einweichen, dann scharf anbraten." } ] },
     { "key": "doener",      "match": "part",   "contains": ["Meat"] },
     { "key": "roulade",     "match": "part",   "contains": ["Meat"] },
     { "key": "braten",      "match": "suffix", "contains": ["Meat"], "may": ["Pork"] },

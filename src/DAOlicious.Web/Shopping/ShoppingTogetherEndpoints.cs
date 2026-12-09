@@ -5,8 +5,10 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Gemeinsam einkaufen" on the trip card (wish 42b, docs/plans/shopping-together.md): start a split of the trip in
-/// one market between the people shopping along, move a department to the next person, end it.
+/// "Gemeinsam einkaufen" on the trip card (wishes 42b and 42c, docs/features/shopping-together.md): start a split of
+/// the trip between the people shopping along (by department in one market, by market when
+/// open lines wait in several of the trip's markets), move a department or market to the next
+/// person, end it.
 /// Plain form posts that patch the shopping list in place; the stored split bumps the list
 /// version, so the other phones reload with it.
 /// </summary>
@@ -28,11 +30,16 @@ public static class ShoppingTogetherEndpoints
     public static IEndpointRouteBuilder MapShoppingTogetherEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(StartPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, ProfileStore people,
-            MarketWalkOrderStore walks, TimeProvider time) =>
+            MarketWalkOrderStore walks, MarketStore markets, TimeProvider time) =>
         {
             var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
             var picked = Shoppers(form["person"].Select(p => p ?? ""), SignedIn.Account(ctx)?.ProfileId, known);
-            if (list.TripMarketId() is { } market)
+            var byMarket = OpenByMarket(list, walks, markets);
+            if (ShoppingSplit.ByMarket(byMarket))
+            {
+                _ = list.StartTogether(ShoppingSplit.SuggestMarkets(picked, byMarket), time.GetUtcNow(), byMarket: true);
+            }
+            else if (list.TripMarketId() is { } market)
             {
                 _ = list.StartTogether(ShoppingSplit.Suggest(picked, OpenByDepartment(list, walks.For(market))), time.GetUtcNow());
             }
@@ -42,7 +49,8 @@ public static class ShoppingTogetherEndpoints
 
         _ = app.MapPost(MovePath, (IFormCollection form, ShoppingListStore list, MarketWalkOrderStore walks, TimeProvider time) =>
         {
-            list.MoveTogether(form["department"].ToString(), walks.For(list.TripMarketId()), time.GetUtcNow());
+            var key = form["market"].ToString() is { Length: > 0 } market ? market : form["department"].ToString();
+            list.MoveTogether(key, walks.For(list.TripMarketId()), time.GetUtcNow());
             return Results.LocalRedirect(Back);
         });
 
@@ -57,7 +65,7 @@ public static class ShoppingTogetherEndpoints
 
     /// <summary>
     /// The people picked in the sheet that are people of the household, each once, this device's
-    /// person first (docs/plans/shopping-together.md point 5), the others in the order picked.
+    /// person first (docs/features/shopping-together.md), the others in the order picked.
     /// </summary>
     public static IReadOnlyList<string> Shoppers(IEnumerable<string> picked, string? me, IReadOnlySet<string> known)
     {
@@ -70,6 +78,23 @@ public static class ShoppingTogetherEndpoints
         }
 
         return people;
+    }
+
+    /// <summary>
+    /// Open lines per market of the trip, in trip order, as the list's market sections count them
+    /// (48b: lines bought anywhere join the current market; markets without open lines left out).
+    /// </summary>
+    public static IReadOnlyList<(string Market, int Open)> OpenByMarket(ShoppingListStore list, MarketWalkOrderStore walks, MarketStore markets)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        ArgumentNullException.ThrowIfNull(walks);
+        ArgumentNullException.ThrowIfNull(markets);
+        var favourites = markets.FavouriteIds();
+        var trip = list.TripMarketIds().Where(favourites.Contains).ToList();
+        var open = ShoppingList.Merge(list.GetAll()).Where(l => !l.Done).ToList();
+        return [.. ShoppingSections.Build(open, trip, walks.For, favourites)
+            .Where(s => s.OnTrip && s.MarketId is not null && s.Open > 0)
+            .Select(s => (s.MarketId!, s.Open))];
     }
 
     /// <summary>Open lines per department in the walk through the trip's market.</summary>

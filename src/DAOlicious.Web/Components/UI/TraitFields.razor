@@ -136,9 +136,9 @@
                 </label>
             }
         </div>
-        @foreach (var trait in list.Where(t => TraitText.Hint(t) is not null))
+        @foreach (var (hint, carriers) in TraitText.HintsFor(list))
         {
-            <p class="hint traits__hint" data-trait-hint="@trait">@T.Text(TraitText.Hint(trait)!)</p>
+            <p class="hint traits__hint" data-trait-hint="@string.Join(' ', carriers)">@T.Text(hint)</p>
         }
     };
 }

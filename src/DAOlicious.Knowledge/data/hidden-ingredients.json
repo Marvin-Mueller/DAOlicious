@@ -29,6 +29,10 @@
     { "type": "pizza", "keywords": ["pizza", "flammkuchen"], "likely": ["Mozzarella", "Tomate", "Weizenmehl"] }
   ],
   "components": [
-    { "type": "pesto", "keywords": ["pesto"], "likely": ["Pinienkerne", "Parmesan"] }
+    { "type": "pesto", "keywords": ["pesto"], "likely": ["Pinienkerne", "Parmesan"] },
+    { "type": "pistou", "keywords": ["pistou"], "likely": ["Knoblauch", "Parmesan"] },
+    { "type": "aioli", "keywords": ["aioli", "allioli", "alioli"], "likely": ["Knoblauch", "Ei"] },
+    { "type": "hollandaise", "keywords": ["hollandaise", "holandesa", "olandese"], "likely": ["Ei", "Butter"] },
+    { "type": "tahini", "keywords": ["tahini", "tahin", "tahina"], "likely": ["Tahin", "Knoblauch"] }
   ]
 }

@@ -19,7 +19,7 @@ What exists today:
 - **Prices** paid per item and market (#159, receipts 11a, `ShoppingPriceStore`, market
   **name**), the trip cost (#166).
 - Share as text, print, Bring! and the offline sync (ADR 0017) all read the one list.
-- Shopping together ([plans/shopping-together.md](shopping-together.md)) splits the trip by department today and by market in 42c.
+- Shopping together ([features/shopping-together.md](../features/shopping-together.md)) splits the trip by department in one market and by market when open lines wait in several (42c).
 
 ## Design
 1. **A line may carry a market; empty means "anywhere".** `ShoppingEntry.MarketId` (favourite
