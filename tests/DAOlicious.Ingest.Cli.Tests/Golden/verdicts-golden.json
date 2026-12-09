@@ -64,6 +64,146 @@
       }
     },
     {
+      "id": "shakshuka-from-text",
+      "title": "Shakshuka",
+      "servings": 2,
+      "lines": [
+        "800 g Tomaten",
+        "4 Eier",
+        "1 Zwiebel",
+        "2 EL Olivenöl"
+      ],
+      "instructions": [
+        "Zwiebel im Olivenöl anbraten.",
+        "Tomaten dazugeben und 10 Minuten zu einer dicken Sauce einkochen.",
+        "Mulden formen, Eier hineinschlagen und zugedeckt stocken lassen."
+      ],
+      "ingredients": [
+        {
+          "raw": "800 g Tomaten",
+          "canonical_name": "tomate",
+          "amount": 800,
+          "unit": "g",
+          "role": "defining",
+          "context": "any"
+        },
+        {
+          "raw": "4 Eier",
+          "canonical_name": "ei",
+          "amount": 4,
+          "unit": null,
+          "role": "supporting",
+          "context": "any"
+        },
+        {
+          "raw": "1 Zwiebel",
+          "canonical_name": "zwiebel",
+          "amount": 1,
+          "unit": null,
+          "role": "supporting",
+          "context": "searing"
+        },
+        {
+          "raw": "2 EL Olivenöl",
+          "canonical_name": "olivenöl",
+          "amount": 2,
+          "unit": "el",
+          "role": "garnish",
+          "context": "searing"
+        }
+      ],
+      "expected": {
+        "default": "Red: Tomate (no substitute)",
+        "histamine": "Red: Tomate (no substitute)",
+        "histamine-not-fresh": "Red: Tomate (no substitute)",
+        "histamine-avoid-only": "Red: Tomate (no substitute)",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Yellow: Eier (Huhn) (omit)",
+        "gluten": "Green",
+        "default+vegan": "Red: Tomate (no substitute), Eier (Huhn) (omit)",
+        "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün",
+        "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
+        "household": "Red: Tomate (no substitute)"
+      },
+      "avoid": {
+        "Egg": "Yellow: Eier (Huhn) (omit)",
+        "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
+        "Nightshades": "Red: Tomate (no substitute)"
+      }
+    },
+    {
+      "id": "spaghetti-pomodoro",
+      "title": "Spaghetti al pomodoro",
+      "servings": 4,
+      "lines": [
+        "800 g Tomaten",
+        "400 g Spaghetti",
+        "2 EL Olivenöl",
+        "1 Zwiebel"
+      ],
+      "instructions": [
+        "Zwiebel im Olivenöl andünsten.",
+        "Tomaten dazugeben und 20 Minuten zu einer Sauce einkochen.",
+        "Mit den gekochten Spaghetti servieren."
+      ],
+      "ingredients": [
+        {
+          "raw": "800 g Tomaten",
+          "canonical_name": "tomate",
+          "amount": 800,
+          "unit": "g",
+          "role": "defining",
+          "context": "sauce"
+        },
+        {
+          "raw": "400 g Spaghetti",
+          "canonical_name": "spaghetti",
+          "amount": 400,
+          "unit": "g",
+          "role": "defining",
+          "context": "any"
+        },
+        {
+          "raw": "2 EL Olivenöl",
+          "canonical_name": "olivenöl",
+          "amount": 2,
+          "unit": "el",
+          "role": "supporting",
+          "context": "searing"
+        },
+        {
+          "raw": "1 Zwiebel",
+          "canonical_name": "zwiebel",
+          "amount": 1,
+          "unit": null,
+          "role": "garnish",
+          "context": "searing"
+        }
+      ],
+      "expected": {
+        "default": "Yellow: Tomate → Kürbis (püriert)",
+        "histamine": "Yellow: Tomate → Kürbis (püriert)",
+        "histamine-not-fresh": "Yellow: Tomate → Kürbis (püriert)",
+        "histamine-avoid-only": "Yellow: Tomate → Kürbis (püriert)",
+        "lactose": "Green",
+        "lactose-strict": "Green",
+        "vegetarian": "Green",
+        "vegan": "Green",
+        "gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
+        "default+vegan": "Yellow: Tomate → Kürbis (püriert)",
+        "fructans-small-fine": "Yellow: Spaghetti → Glutenfreie Spaghetti, Zwiebel → Frühlingszwiebelgrün",
+        "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
+        "household": "Yellow: Tomate → Kürbis (püriert), Spaghetti → Glutenfreie Spaghetti"
+      },
+      "avoid": {
+        "Gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
+        "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti, Zwiebel → Frühlingszwiebelgrün",
+        "Nightshades": "Yellow: Tomate → Kürbis (püriert)"
+      }
+    },
+    {
       "id": "pasta-sahnesauce",
       "ingredients": [
         {

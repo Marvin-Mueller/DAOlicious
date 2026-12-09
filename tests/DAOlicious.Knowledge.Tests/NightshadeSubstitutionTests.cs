@@ -4,17 +4,28 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// Nightshades that carry a dish (tomato sauce, potatoes, aubergine) get a noticeable swap, so
-/// such recipes turn Yellow instead of Red for who avoids nightshades. The swaps fix only the
-/// nightshade trait: histamine verdicts stay as they were.
+/// such recipes turn Yellow instead of Red for who avoids nightshades. The tomato sauce bases
+/// (pumpkin, beetroot) fix the tomato's histamine too; a tomato line outside a sauce keeps it.
 /// </summary>
 public class NightshadeSubstitutionTests
 {
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+    /// <summary>
+    /// Histamine cases must not depend on which SIGHI list is present: the demo excerpt has no
+    /// passata, the full list does (CI runs with the excerpt).
+    /// </summary>
+    private static readonly KnowledgeBase HistamineKb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("""
+        [
+          { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent", "HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Passata", "canonical_name": "passata", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent", "HistamineLiberator"], "freshness_dependent": false }
+        ]
+        """, "[]"));
+
     private static readonly IntoleranceSettings Nightshades = new IntoleranceSettings(false, false, true) with { Avoid = FoodTraits.Nightshades };
 
     [Theory]
     [InlineData("Tomaten", CookingContext.Sauce, "Kürbis (püriert)")]
-    [InlineData("Passata", CookingContext.Any, "Kürbis (püriert)")]
+    [InlineData("Passata", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Pelati", CookingContext.Sauce, "Kürbis (püriert)")]
     [InlineData("Kartoffeln", CookingContext.Any, "Süsskartoffel")]
     [InlineData("mehligkochende Kartoffeln", CookingContext.Baking, "Süsskartoffel")]
@@ -61,12 +72,36 @@ public class NightshadeSubstitutionTests
         Assert.Equal("Süsskartoffel", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
     }
 
+    [Theory]
+    [InlineData("800 g Tomaten", "Tomaten", CookingContext.Sauce)]
+    [InlineData("500 g Passata", "Passata", CookingContext.Sauce)]
+    public void TomatoSauceBase_IsYellowForHistamine(string raw, string canonical, CookingContext context)
+    {
+        var histamine = new IntoleranceSettings(true, false, true);
+        var line = new RecipeIngredient(raw, canonical, null, StructuralRole.Defining, context);
+
+        var assessment = new RecipeScorer(HistamineKb, HistamineKb).Score([line], histamine);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        var swap = assessment.Flags.Single().SuggestedSubstitution;
+        Assert.Equal("Kürbis (püriert)", swap?.ToDisplay);
+        Assert.True(swap!.Fixes!.Histamine);
+    }
+
+    [Fact]
+    public void TomatoSauce_IsYellowForHistamineAndNightshadesTogether()
+    {
+        var both = new IntoleranceSettings(true, false, true) with { Avoid = FoodTraits.Nightshades };
+        Assert.Equal(Verdict.Yellow, Score(both, Sauce()).Verdict);
+    }
+
     [Fact]
     public void Shakshuka_StaysRedForHistamine()
     {
-        // The pumpkin swap fixes the nightshade trait only; the tomato's histamine stays.
-        var histamine = new IntoleranceSettings(true, false, true) with { Avoid = FoodTraits.Nightshades };
-        Assert.Equal(Verdict.Red, Score(histamine, Sauce()).Verdict);
+        // Tomatoes that carry a dish outside a sauce (shakshuka) get no swap: still Red.
+        var histamine = new IntoleranceSettings(true, false, true);
+        var shakshuka = new RecipeIngredient("800 g Tomaten", "Tomaten", null, StructuralRole.Defining, CookingContext.Any);
+        Assert.Equal(Verdict.Red, Score(histamine, shakshuka).Verdict);
     }
 
     private static RecipeIngredient Sauce() =>
