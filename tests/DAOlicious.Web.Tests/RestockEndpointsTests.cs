@@ -44,4 +44,61 @@ public sealed partial class ShoppingEndpointsTests
 
         Assert.Empty(Staples.All());
     }
+    [Fact]
+    public async Task Staple_FromTheListSheet_IsSetByName_AndOnKeepsAThresholdSetEarlier()
+    {
+        var resp = await PostAsync(ShoppingEndpoints.PagePath, StapleEndpoints.StaplePath,
+            new() { ["name"] = "Reisnudeln", ["department"] = "pantry", ["staple"] = "1" });
+        Assert.Equal(ShoppingEndpoints.PagePath, resp.Headers.Location?.OriginalString);
+        Assert.Equal(new Staple("REISNUDELN", "Reisnudeln", "pantry"), Assert.Single(Staples.All()));
+
+        _ = Staples.Set("Milch", "dairy", on: true, below: 1, unit: "l");
+        _ = await PostAsync(ShoppingEndpoints.PagePath, StapleEndpoints.StaplePath, new() { ["name"] = "Milch", ["department"] = "dairy", ["staple"] = "1" });
+        Assert.Equal(new PantryAmount(1, "l"), Assert.Single(Staples.All(), s => s.Name == "Milch").Below);
+
+        _ = _list.AddOwn("Reisnudeln");
+        var list = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(ShoppingEndpoints.PagePath, UriKind.Relative)));
+        Assert.Contains("data-staple-keys=\"REISNUDELN|MILCH\"", list, StringComparison.Ordinal);
+
+        _ = await PostAsync(ShoppingEndpoints.PagePath, StapleEndpoints.StaplePath, new() { ["name"] = "Reisnudeln", ["department"] = "pantry" });
+        Assert.Equal("Milch", Assert.Single(Staples.All()).Name);
+    }
+
+    [Fact]
+    public async Task AbsentStaple_ShowsMutedOnZuHause_AndGoesOnTheListOnce()
+    {
+        _ = Staples.Set("Hafercreme", "dairy", on: true);
+        var home = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(PantryEndpoints.PagePath, UriKind.Relative)));
+        Assert.Contains("data-absent-staple", home, StringComparison.Ordinal);
+        Assert.Contains("Nicht da", home, StringComparison.Ordinal);
+        Assert.Contains("Auf die Liste", home, StringComparison.Ordinal);
+
+        var key = ShoppingList.KeyOf("Hafercreme");
+        var resp = await PostAsync(PantryEndpoints.PagePath, StapleEndpoints.ToListPath, new() { ["key"] = key });
+        _ = await PostAsync(PantryEndpoints.PagePath, StapleEndpoints.ToListPath, new() { ["key"] = key });
+        Assert.Equal(PantryEndpoints.PagePath, resp.Headers.Location?.OriginalString);
+        Assert.Equal(Restock.Batch, Assert.Single(_list.GetAll()).Batch);
+
+        home = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(PantryEndpoints.PagePath, UriKind.Relative)));
+        Assert.Contains("Nicht da · steht auf der Liste", home, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Auf die Liste", home, StringComparison.Ordinal);
+
+        _ = await PostAsync(PantryEndpoints.PagePath, StapleEndpoints.StaplePath,
+            new() { ["name"] = "Hafercreme", ["department"] = "dairy", ["back"] = StapleEndpoints.BackHome });
+        Assert.Empty(Staples.All());
+    }
+
+    [Fact]
+    public async Task Cooked_AStapleRunsOut_TheNoticeSaysItIsOnTheListAgain()
+    {
+        _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
+        _ = Staples.Set("Laktosefreie Sahne", "dairy", on: true);
+
+        _ = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath,
+            new() { ["recipeId"] = "gratin", ["schritt"] = "3", ["leer"] = "LAKTOSEFREIE SAHNE" });
+
+        Assert.Equal(Restock.Batch, Assert.Single(_list.GetAll(), e => e.Name == "Laktosefreie Sahne").Batch);
+        var done = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?{PantryCookedEndpoints.DoneParam}=1", UriKind.Relative)));
+        Assert.Contains("Laktosefreie Sahne steht wieder auf der Liste.", done, StringComparison.Ordinal);
+    }
 }

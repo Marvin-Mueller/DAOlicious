@@ -20,6 +20,10 @@
         // "Our product" (ShopItemProduct): the line's name and the product it shows now, with
         // its market; without one the field is empty and the trip's market stays preselected.
         sheet.querySelectorAll('[data-move-name-field]').forEach(name => { name.value = opener.dataset.moveName ?? ''; });
+        sheet.querySelectorAll('[data-move-department-field]').forEach(d => { d.value = opener.dataset.moveDepartment ?? ''; });
+        // "Immer im Haus" (ShopItemStaple, 47b): on when the line's key is one of the staples.
+        const staple = sheet.querySelector('[data-staple-field]');
+        if (staple) staple.checked = (staple.form?.dataset.stapleKeys ?? '').split('|').includes(opener.dataset.moveKey);
         const product = sheet.querySelector('[data-product-field]');
         if (product) product.value = opener.dataset.product ?? '';
         const market = sheet.querySelector('[data-product-market-field]');

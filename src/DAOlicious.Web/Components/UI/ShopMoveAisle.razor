@@ -5,7 +5,8 @@
    what the household remembers per item: the department ("Move to another aisle": a tap moves
    the line, the page re-renders in place and the sheet closes; the departments follow the
    walking order of the chosen market; a remembered department can be forgotten) and, above
-   it, the product the household buys for it (ShopItemProduct, wish 11c). *@
+   it, the product the household buys for it (ShopItemProduct, wish 11c) and whether it is
+   always at home (ShopItemStaple, wish 47b). *@
 <div id="@SheetId" popover class="sheet shop-move" aria-labelledby="shop-move-title">
     <div class="sheet__head">
         <h2 id="shop-move-title" class="sheet__title" data-move-title="{0}">@T["Shopping.Item.TitlePlain"]</h2>
@@ -14,6 +15,7 @@
     <ShopLineMarket Trip="Trip" />
     @* The product first: one short form; the long department list below moves the line on tap. *@
     <ShopItemProduct Markets="Markets" TripMarketId="@TripMarketId" />
+    <ShopItemStaple />
     <h3 class="shop-move__label">@T["Shopping.Item.Aisle"]</h3>
     <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.MovePath" class="shop-move__form">
         <AntiforgeryToken />
