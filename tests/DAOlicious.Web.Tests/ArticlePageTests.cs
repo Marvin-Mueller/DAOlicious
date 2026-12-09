@@ -80,7 +80,7 @@ public sealed class ArticlePageTests : IDisposable
     {
         var html = await Get($"/recipe/{TestData.ValidId}");
 
-        var more = html.IndexOf("class=\"verdict-panel__more\"", StringComparison.Ordinal);
+        var more = html.IndexOf("verdict-panel__more\"", StringComparison.Ordinal);
         Assert.True(more >= 0);
         var line = html[more..html.IndexOf("</p>", more, StringComparison.Ordinal)];
         Assert.Contains($"href=\"/wissen/histamine-in-food?returnUrl=%2Frecipe%2F{TestData.ValidId}\"", line, StringComparison.Ordinal);
@@ -94,6 +94,35 @@ public sealed class ArticlePageTests : IDisposable
         var html = await Get("/recipe/gruen");
 
         Assert.DoesNotContain("verdict-panel__more", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PersonPage_LinksTheBackgroundOfTheirSettings_AfterTheForm()
+    {
+        var html = await Get($"/profile/person/{ProfileStore.DefaultId}");
+
+        var line = Line(html, "person-form__articles");
+        Assert.Contains("histamine-in-food?returnUrl=%2Fprofile%2Fperson%2Fstandard", line, StringComparison.Ordinal);
+        Assert.Contains("/wissen/lactose", line, StringComparison.Ordinal);
+        // After the form: a tap on a link must never drop unsaved changes.
+        Assert.True(html.IndexOf("person-form__articles", StringComparison.Ordinal) > html.IndexOf("</form>", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task KitchenCard_LinksTheBackgroundOfTheParty()
+    {
+        var html = await Get("/auswaerts");
+
+        var line = Line(html, "eat__articles");
+        Assert.Contains("/wissen/histamine-in-food?returnUrl=%2Fauswaerts", line, StringComparison.Ordinal);
+        Assert.Contains("/wissen/lactose", line, StringComparison.Ordinal);
+    }
+
+    private static string Line(string html, string cssClass)
+    {
+        var start = html.IndexOf(cssClass + "\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"no {cssClass} line");
+        return html[start..html.IndexOf("</p>", start, StringComparison.Ordinal)];
     }
 
     private Task<string> Get(string url) => _client.GetStringAsync(new Uri(url, UriKind.Relative));

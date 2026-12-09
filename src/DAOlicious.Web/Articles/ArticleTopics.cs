@@ -119,6 +119,42 @@ public static partial class ArticleTopics
             .Distinct()];
     }
 
+    /// <summary>
+    /// Topics of the ingredient check ("Check an ingredient"), one answer per person in their
+    /// order: the reasons of a problematic answer, own experience for one lifted by it.
+    /// </summary>
+    public static IReadOnlyList<string> ForAdvice(IEnumerable<IngredientAdvice> answers)
+    {
+        ArgumentNullException.ThrowIfNull(answers);
+        return [.. answers.SelectMany(a => a switch
+            {
+                { Concerns: { } concerns } => For(a.Flag, concerns),
+                { OwnExperience: true } => [Personal],
+                _ => [],
+            })
+            .Distinct()];
+    }
+
+    /// <summary>
+    /// Topics of what these people avoid, as set in their settings (person page, kitchen card):
+    /// histamine, lactose, every single trait they ticked (not the traits a diet implies: a
+    /// vegan is not pointed to the allergen article), own experience and small amounts. Pure.
+    /// </summary>
+    public static IReadOnlyList<string> ForSettings(IEnumerable<IntoleranceSettings> people)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        var list = people.ToList();
+        var avoid = list.Aggregate(FoodTraits.None, (all, s) => all | s.Avoid);
+        return [.. (list.Any(s => s.HistamineActive) ? [Histamine] : Array.Empty<string>())
+            .Concat(list.Any(s => s.LactoseActive) ? [Lactose] : [])
+            .Concat(Enum.GetValues<FoodTraits>()
+                .Where(f => long.IsPow2((long)f) && avoid.HasFlag(f))
+                .Select(f => TraitPrefix + f))
+            .Concat(list.Any(s => s.Tolerated is { Count: > 0 } || s.NotTolerated is { Count: > 0 }) ? [Personal] : [])
+            .Concat(list.Any(s => s.SmallAmountsFine != FoodTraits.None) ? [SmallAmounts] : [])
+            .Distinct()];
+    }
+
     /// <summary>Link to an article that comes back to <paramref name="returnUrl"/> (a local path).</summary>
     public static string Href(string id, string? returnUrl) =>
         string.IsNullOrEmpty(returnUrl)
