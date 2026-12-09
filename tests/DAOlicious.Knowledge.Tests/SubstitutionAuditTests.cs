@@ -104,8 +104,16 @@ public class SubstitutionAuditTests
     [InlineData("hüttenkäse", "huettenkaese")]
     [InlineData("frischkäse", "frischkaese")]
     [InlineData("gruyère", "gruyere")]
-    public void SpellingVariants_OfferTheSameSubstitutes(string spelled, string variant) =>
-        Assert.Equal(AllOf(spelled).Select(s => $"{s.ToDisplay}/{s.Context}"), AllOf(variant).Select(s => $"{s.ToDisplay}/{s.Context}"));
+    public void SpellingVariants_OfferTheSameSubstitutes(string spelled, string variant)
+    {
+        // The "check the label" candidate keeps the ingredient's own spelling, so compare it by kind only.
+        static IEnumerable<string> Shown(string from)
+        {
+            return AllOf(from).Select(s => s.LabelCheck ? $"label-check/{s.Context}" : $"{s.ToDisplay}/{s.Context}");
+        }
+
+        Assert.Equal(Shown(spelled), Shown(variant));
+    }
 
     [Fact]
     public void RawMilk_SubstituteIsLookedUpAsMilk()
