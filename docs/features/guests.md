@@ -45,7 +45,11 @@ with consent, for one meal, and for that data to disappear afterwards.
    remembers each dish's original party key (`partyBefore: { plannedMealId: key }`); when
    the last guest is withdrawn or deleted, a dish whose party is still "original plus
    guests" gets its original key back, so a group or `alle` keeps following later changes
-   to the household. A dish whose party the host changed by hand in between keeps that. A guest is
+   to the household. A dish whose party the host changed by hand in between keeps that.
+   A dish planned for that meal after the guests answered (by hand, "Fill the week", the
+   freezer, the app or a vote) or moved into it is seated the same way (`GuestHost.Plan`,
+   `GuestHost.Move`); planning a dish again is the host's new choice of its own party. A dish
+   moved out of the meal takes its own party back and joins the guests of its new meal. A guest is
    never a diary subject and has no settings page of their own.
 5. **The form shows nothing of the household.** Host's first name, date and meal, the
    fields (name, histamine and lactose switches, the grouped allergy and diet picker

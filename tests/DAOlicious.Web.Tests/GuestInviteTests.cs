@@ -245,6 +245,59 @@ public sealed class GuestInviteTests : IDisposable
         Assert.Null(Host().Answer(invite, _robin.Id, "Hacked", Histamine, [], keep: false, "hash"));
     }
 
+    [Fact]
+    public void DishPlannedByHand_AfterGuestsAnswered_SeatsThemToo_AndGivesItsPartyBackWhenTheyLeave()
+    {
+        var (invite, _) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+        var host = Host();
+        var lena = host.Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
+
+        Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", AudienceResolver.AllKey, Day));
+        Assert.True(host.Plan(Day, MealSlot.Lunch, "r2", "Suppe", _marvin.Id, Day));
+
+        Assert.Equal($"{_marvin.Id},{_robin.Id},{lena.Id}", _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
+        Assert.Equal(_marvin.Id, _plan.GetAll().Single(m => m.RecipeId == "r2").AudienceKey);
+
+        Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
+        Assert.Equal(AudienceResolver.AllKey, _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
+    }
+
+    [Fact]
+    public void PlanningTheSameDishAgain_IsTheHostsNewChoice_AndKeepsTheGuests()
+    {
+        var (invite, _) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+        var host = Host();
+        var lena = host.Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
+        Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", AudienceResolver.AllKey, Day));
+
+        Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", _marvin.Id, Day));
+
+        Assert.Equal($"{_marvin.Id},{lena.Id}", _plan.GetAll().Single().AudienceKey);
+        Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
+        Assert.Equal(_marvin.Id, _plan.GetAll().Single().AudienceKey);
+    }
+
+    [Fact]
+    public void MovingADish_LeavesTheOldGuestsBehind_AndTakesTheNewOnesAlong()
+    {
+        var (dinner, _) = _invites.Open(Day, MealSlot.Dinner, "Robin", "de");
+        var (lunch, _) = _invites.Open(Day.AddDays(1), MealSlot.Lunch, "Robin", "de");
+        var host = Host();
+        var lena = host.Answer(dinner, null, "Lena", Histamine, [], keep: false, "a")!;
+        var tom = host.Answer(lunch, null, "Tom", IntoleranceSettings.Default, [], keep: false, "b")!;
+        Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", AudienceResolver.AllKey, Day));
+        var dish = _plan.GetAll().Single();
+
+        Assert.Equal(PlanMoveResult.Moved, host.Move(dish.Id, Day.AddDays(1), MealSlot.Lunch, Day).Result);
+
+        Assert.Equal($"{_marvin.Id},{_robin.Id},{tom.Id}", _plan.GetAll().Single().AudienceKey);
+        Assert.Empty(_invites.For(Day, MealSlot.Dinner)!.Parties);
+        Assert.Equal([lena.Id], _invites.For(Day, MealSlot.Dinner)!.Answers);
+
+        Assert.Equal(PlanMoveResult.Moved, host.Move(dish.Id, Day.AddDays(2), MealSlot.Dinner, Day).Result);
+        Assert.Equal(AudienceResolver.AllKey, _plan.GetAll().Single().AudienceKey);
+    }
+
     [Theory]
     [InlineData("alle", "alle", 0, "alle")]
     [InlineData("alle", "alle", 1, "a,b,g1")]
