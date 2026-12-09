@@ -81,6 +81,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Traffic light with reasons ("Why yellow?") | ✅ | |
+| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | ⬜ M | design (`unknown-lines-fit`, [plans/unknown-lines.md](../plans/unknown-lines.md), ADR 0070); `unknown-lines` next |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d); ADR 0034 |
 | Written variant where a substitute cooks differently (steps, amounts, times), on request, reviewed once | ✅ M | ask under "Adapted" on the recipe page (with a Claude key), review once, take or drop; recipe page, print, cooking mode and share text show the taken version; German text only; ADR 0034 addendum, [features/written-version.md](../features/written-version.md) |
@@ -94,7 +95,7 @@ other gaps).
 | Pine nuts (seeds, not under "nuts") | ✅ M | own trait in "Other", hint that "nuts" does not cover them, pesto "check the label", sunflower seeds as substitute |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`) |
 | Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201) |
-| Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" says the data is less certain than SIGHI (wish 9a, #198) |
+| Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" and a note under the chip say the data is less certain than SIGHI (wish 9a, #198) |
 | Grouped allergy picker with search | ✅ M | groups and six common chips on the person page (wish 10d, #221) |
 | Product scanner (barcode in the shop, answer per person) | ✅ M | design ADR 0032 (#217), products from Open Food Facts at import (13b, #235), camera sheet (13c, #240), small amounts late on the label (13d, #252), scan to tick off and keep as our product (13e, #254) |
 | Add guests quickly (just for today, no settings page) | ✅ | guest count (− / +) under "Today for", counts for amounts only; a guest with an intolerance via "More" |

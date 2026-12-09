@@ -8,6 +8,8 @@
 // keywords: words of the dish name in the menu languages (de, en, fr, it, es, pt), matched as a
 // whole word or the end of a compound, longest first; only used when the vision call named no
 // known type (that type wins). likely: German canonical names.
+// components: sauces and toppings named in the dish name ("Gnocchi al pesto"), matched by keyword
+// on every dish, whatever its type, and added after the type's likely ingredients.
 {
   "version": 1,
   "types": [
@@ -25,5 +27,8 @@
     { "type": "dessert", "keywords": ["dessert", "kuchen", "torte", "cake", "tarte", "tiramisu", "mousse", "panna cotta", "crème brûlée", "creme brulee", "glace", "gelato", "eiscreme", "glacé"], "likely": ["Rahm", "Milch", "Ei", "Zucker"] },
     { "type": "asian-stir-fry", "keywords": ["wok", "curry", "stir fry", "stir-fry", "pad thai", "teriyaki"], "likely": ["Sojasauce", "Fischsauce", "Erdnuss"] },
     { "type": "pizza", "keywords": ["pizza", "flammkuchen"], "likely": ["Mozzarella", "Tomate", "Weizenmehl"] }
+  ],
+  "components": [
+    { "type": "pesto", "keywords": ["pesto"], "likely": ["Pinienkerne", "Parmesan"] }
   ]
 }

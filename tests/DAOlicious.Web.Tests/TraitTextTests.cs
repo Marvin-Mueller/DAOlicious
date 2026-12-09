@@ -91,6 +91,14 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void Salicylates_CarryTheirCertaintyHint()
+    {
+        // Less certain data than the histamine list: one quiet line under the chip (idea from #198).
+        Assert.Contains(FoodTraits.Salicylates, TraitText.Choices);
+        Assert.Equal("People.Allergies.Salicylates.Hint", TraitText.Hint(FoodTraits.Salicylates)?.Key);
+    }
+
+    [Fact]
     public void Catalogue_GroupTitles_ExistInEveryLanguage()
     {
         foreach (var lang in UiLanguage.All)

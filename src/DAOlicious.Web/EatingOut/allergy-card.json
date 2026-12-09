@@ -83,7 +83,8 @@
     "food.Fischsauce": "Fischsauce",
     "food.Erdnuss": "Erdnüsse",
     "food.Mozzarella": "Mozzarella",
-    "food.Tomate": "Tomate"
+    "food.Tomate": "Tomate",
+    "food.Pinienkerne": "Pinienkerne"
   },
   "en": {
     "reviewed": true,
@@ -169,7 +170,8 @@
     "food.Fischsauce": "fish sauce",
     "food.Erdnuss": "peanuts",
     "food.Mozzarella": "mozzarella",
-    "food.Tomate": "tomato"
+    "food.Tomate": "tomato",
+    "food.Pinienkerne": "pine nuts"
   },
   "es": {
     "reviewed": false,
@@ -255,7 +257,8 @@
     "food.Fischsauce": "salsa de pescado",
     "food.Erdnuss": "cacahuetes",
     "food.Mozzarella": "mozzarella",
-    "food.Tomate": "tomate"
+    "food.Tomate": "tomate",
+    "food.Pinienkerne": "piñones"
   },
   "fr": {
     "reviewed": false,
@@ -341,7 +344,8 @@
     "food.Fischsauce": "de la sauce de poisson",
     "food.Erdnuss": "des arachides",
     "food.Mozzarella": "de la mozzarella",
-    "food.Tomate": "de la tomate"
+    "food.Tomate": "de la tomate",
+    "food.Pinienkerne": "des pignons de pin"
   },
   "it": {
     "reviewed": false,
@@ -427,7 +431,8 @@
     "food.Fischsauce": "salsa di pesce",
     "food.Erdnuss": "arachidi",
     "food.Mozzarella": "mozzarella",
-    "food.Tomate": "pomodoro"
+    "food.Tomate": "pomodoro",
+    "food.Pinienkerne": "pinoli"
   },
   "pt": {
     "reviewed": false,
@@ -513,6 +518,7 @@
     "food.Fischsauce": "molho de peixe",
     "food.Erdnuss": "amendoins",
     "food.Mozzarella": "mozarela",
-    "food.Tomate": "tomate"
+    "food.Tomate": "tomate",
+    "food.Pinienkerne": "pinhões"
   }
 }

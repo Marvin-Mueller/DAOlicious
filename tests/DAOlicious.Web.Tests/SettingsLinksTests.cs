@@ -78,7 +78,7 @@ public sealed class SettingsLinksTests : IDisposable
 
         Assert.Contains("href=\"/profile\" class=\"topbar__me\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/profile\"", tabbar, StringComparison.Ordinal);
-        Assert.Contains("href=\"/auswaerts\"", tabbar, StringComparison.Ordinal);
+        Assert.Contains("href=\"/auswaerts/speisekarte\"", tabbar, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -20,18 +20,26 @@ public sealed class HiddenIngredients
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    private HiddenIngredients(IReadOnlyList<DishType> types)
+    private HiddenIngredients(IReadOnlyList<DishType> types, IReadOnlyList<DishType> components)
     {
         Types = types;
+        Components = components;
     }
 
     /// <summary>All dish types, in file order.</summary>
     public IReadOnlyList<DishType> Types { get; }
 
     /// <summary>
+    /// Sauces and toppings a dish name can name on any type of dish ("Gnocchi al pesto"), in
+    /// file order. Never a dish type of the reader; matched only by keyword.
+    /// </summary>
+    public IReadOnlyList<DishType> Components { get; }
+
+    /// <summary>
     /// Likely ingredients of a dish, in order, without duplicates and without what the menu
     /// already describes. The type the reader chose wins; only without a known type do the
-    /// keywords of the dish name decide (<see cref="TypesNamedIn"/>).
+    /// keywords of the dish name decide (<see cref="TypesNamedIn"/>). Components the dish name
+    /// names (<see cref="ComponentsNamedIn"/>) add theirs after that, whatever the type.
     /// </summary>
     /// <param name="dishName">Dish name as on the menu, any language.</param>
     /// <param name="type">Dish type the reader chose, or null.</param>
@@ -43,6 +51,7 @@ public sealed class HiddenIngredients
         var seen = new HashSet<string>(described.Select(TraitMatcher.Fold), StringComparer.Ordinal);
         var chosen = Types.Where(t => string.Equals(t.Type, type, StringComparison.OrdinalIgnoreCase)).ToList();
         return [.. (chosen.Count > 0 ? chosen : TypesNamedIn(dishName))
+            .Concat(ComponentsNamedIn(dishName))
             .SelectMany(t => t.Likely)
             .Where(l => seen.Add(TraitMatcher.Fold(l)))];
     }
@@ -53,7 +62,12 @@ public sealed class HiddenIngredients
     /// never inside a word ("Tortellini" is no "Torte", "Saucisse" no "Sauce"); per word the
     /// longest matching keyword wins ("Flammkuchen" is pizza, not "Kuchen").
     /// </summary>
-    public IReadOnlyList<DishType> TypesNamedIn(string dishName)
+    public IReadOnlyList<DishType> TypesNamedIn(string dishName) => NamedIn(Types, dishName);
+
+    /// <summary>The components a dish name names, in file order; same word rules as <see cref="TypesNamedIn"/>.</summary>
+    public IReadOnlyList<DishType> ComponentsNamedIn(string dishName) => NamedIn(Components, dishName);
+
+    private static List<DishType> NamedIn(IReadOnlyList<DishType> types, string dishName)
     {
         ArgumentNullException.ThrowIfNull(dishName);
         var name = TraitMatcher.Fold(dishName);
@@ -61,7 +75,7 @@ public sealed class HiddenIngredients
 
         // Phrases first; their words are then used up, so "sauce demi-glace" is a sauce, not a "glace".
         var rest = $" {name} ";
-        foreach (var type in Types)
+        foreach (var type in types)
         {
             foreach (var phrase in type.Keywords.Where(k => k.Contains(' ', StringComparison.Ordinal)))
             {
@@ -79,7 +93,7 @@ public sealed class HiddenIngredients
 
         foreach (var word in rest.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
-            var best = Types
+            var best = types
                 .SelectMany(t => t.Keywords.Where(k => !k.Contains(' ', StringComparison.Ordinal) && EndsWord(word, k)).Select(k => (Type: t, k.Length)))
                 .OrderByDescending(m => m.Length)
                 .FirstOrDefault();
@@ -89,7 +103,7 @@ public sealed class HiddenIngredients
             }
         }
 
-        return [.. Types.Where(named.Contains)];
+        return [.. types.Where(named.Contains)];
     }
 
     private static readonly string[] PluralEndings = ["", "s", "e", "n", "en", "es", "i"];
@@ -107,7 +121,7 @@ public sealed class HiddenIngredients
         return LoadFromJson(reader.ReadToEnd());
     }
 
-    /// <summary>Parses hidden-ingredients.json; fail-fast on a wrong version, empty or duplicate types.</summary>
+    /// <summary>Parses hidden-ingredients.json; fail-fast on a wrong version, empty or duplicate types and components.</summary>
     public static HiddenIngredients LoadFromJson(string json)
     {
         var raw = JsonSerializer.Deserialize<FileRaw>(json, JsonOptions)
@@ -118,25 +132,31 @@ public sealed class HiddenIngredients
         }
 
         var types = new List<DishType>();
-        foreach (var t in raw.Types ?? [])
+        var components = new List<DishType>();
+        Parse(raw.Types, types, [], "Dish type");
+        Parse(raw.Components, components, types, "Component");
+        return new HiddenIngredients(types, components);
+    }
+
+    private static void Parse(List<TypeRaw>? entries, List<DishType> into, IReadOnlyCollection<DishType> taken, string what)
+    {
+        foreach (var t in entries ?? [])
         {
-            var type = string.IsNullOrWhiteSpace(t.Type) ? throw new InvalidOperationException("Dish type without a name.") : t.Type.Trim();
-            if (types.Any(x => x.Type == type))
+            var type = string.IsNullOrWhiteSpace(t.Type) ? throw new InvalidOperationException($"{what} without a name.") : t.Type.Trim();
+            if (taken.Concat(into).Any(x => x.Type == type))
             {
-                throw new InvalidOperationException($"Dish type '{type}' is listed twice.");
+                throw new InvalidOperationException($"{what} '{type}' is listed twice.");
             }
 
             var keywords = (t.Keywords ?? []).Select(TraitMatcher.Fold).Where(k => k.Length > 0).ToList();
             var likely = (t.Likely ?? []).Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()).ToList();
             if (keywords.Count == 0 || likely.Count == 0)
             {
-                throw new InvalidOperationException($"Dish type '{type}' needs keywords and likely ingredients.");
+                throw new InvalidOperationException($"{what} '{type}' needs keywords and likely ingredients.");
             }
 
-            types.Add(new DishType(type, keywords, likely));
+            into.Add(new DishType(type, keywords, likely));
         }
-
-        return new HiddenIngredients(types);
     }
 
     private sealed class FileRaw
@@ -144,6 +164,8 @@ public sealed class HiddenIngredients
         public int Version { get; set; }
 
         public List<TypeRaw>? Types { get; set; }
+
+        public List<TypeRaw>? Components { get; set; }
     }
 
     private sealed class TypeRaw

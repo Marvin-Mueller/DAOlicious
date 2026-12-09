@@ -86,6 +86,7 @@ Briefly, with a reason.
 - [0039 Seasonal and regional: calendar in the knowledge base, month masks stored at ingest](0039-seasonal-calendar-as-stored-month-masks.md)
 - [0041 Knowledge articles: content files, linked from the stored reasons](0041-knowledge-articles-as-content-files.md)
 - [0049 Reminders: web push woken by a scheduled workflow, no extra machine or library](0049-reminders-one-daily-digest.md)
+- [0070 Knowledge gaps are stored as flags, not as a separate list](0070-knowledge-gaps-as-flags.md)
 
 ## Numbers moved out (2026-12-08)
 
