@@ -90,9 +90,10 @@ public sealed record RecipeOutputDto(
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
     /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007);
     /// 5 = flags carry the amount class per dose-sensitive trait (<c>doses</c>, ADR 0028);
-    /// 6 = flags carry the grams of the food per serving (<c>grams</c>, docs/features/personal-thresholds.md).
+    /// 6 = flags carry the grams of the food per serving (<c>grams</c>, docs/features/personal-thresholds.md);
+    /// 7 = lines a rating list does not know are flags too, with <c>gap</c> (ADR 0070).
     /// </summary>
-    public const int CurrentFlagsVersion = 6;
+    public const int CurrentFlagsVersion = 7;
 }
 
 /// <summary>
@@ -119,7 +120,10 @@ public sealed record FlagOutputDto(
     IReadOnlyDictionary<string, string>? Doses = null,
     // Grams of the food per serving (docs/features/personal-thresholds.md); left out when they cannot be known.
     [property: JsonPropertyName("grams"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    decimal? Grams = null);
+    decimal? Grams = null,
+    // Which rating lists do not know the line: "unknown" or "histamine" (ADR 0070); left out when all do.
+    [property: JsonPropertyName("gap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? Gap = null);
 
 /// <summary>
 /// Substitution DTO for the output. <c>remaining</c> is the load the substitute still carries

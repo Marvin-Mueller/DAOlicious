@@ -34,7 +34,8 @@ public sealed class RecipeScorer(
     /// <summary>
     /// Collects every ingredient that is problematic for <em>at least some</em> intolerance
     /// settings (histamine not well tolerated, or any lactose), with its full justification
-    /// (load, structural role, substitution). This is the person-independent part that ingest
+    /// (load, structural role, substitution), plus every line a rating list does not know
+    /// (<see cref="FlaggedIngredient.Gap"/>, ADR 0070). This is the person-independent part that ingest
     /// persists; the per-person verdict is derived from it by <see cref="VerdictRule"/>.
     /// </summary>
     /// <param name="ingredients">The recipe lines.</param>
@@ -48,9 +49,18 @@ public sealed class RecipeScorer(
         foreach (var ingredient in ingredients)
         {
             var profile = profiles.LookupProfile(ingredient.CanonicalName, ingredient.RawText);
+            var gap = profiles.GapOf(ingredient.CanonicalName, ingredient.RawText);
             if (profile is null || !VerdictRule.IsCandidate(profile))
             {
-                continue; // Unknown or unproblematic ingredient: no flag, green contribution
+                // Unproblematic ingredient: no flag, green contribution. A line some list does
+                // not know is kept as a load-less gap flag, so "why?" can name it (ADR 0070).
+                if (gap != KnowledgeGap.None)
+                {
+                    flags.Add(GapFlag(ingredient, gap));
+                    doseLines.Add(new DoseLine(FoodTraits.None, ingredient.Amount, null));
+                }
+
+                continue;
             }
 
             // The cooking context (determined during ingest) only steers which
@@ -74,7 +84,8 @@ public sealed class RecipeScorer(
                 MayContain: load.MayContain,
                 Alternatives: candidates,
                 CanonicalName: ingredient.CanonicalName,
-                Grams: RoundGrams(TraitDoseRule.GramsPerServing(ingredient.Amount, servings, content))));
+                Grams: RoundGrams(TraitDoseRule.GramsPerServing(ingredient.Amount, servings, content)),
+                Gap: gap));
             doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, content));
         }
 
@@ -87,6 +98,24 @@ public sealed class RecipeScorer(
         var classes = TraitDoseRule.ClassifyRecipe(doseLines, servings, doses.Thresholds);
         return [.. flags.Select((flag, i) => flag with { Doses = classes[i] })];
     }
+
+    /// <summary>
+    /// A line with a knowledge gap and no known load: an empty load (problematic for nobody by
+    /// the lists), no substitute. A line the parser could not name keeps its raw text as name.
+    /// </summary>
+    private FlaggedIngredient GapFlag(RecipeIngredient ingredient, KnowledgeGap gap) =>
+        new(
+            DisplayName: string.IsNullOrWhiteSpace(ingredient.CanonicalName)
+                ? ingredient.RawText.Trim()
+                : profiles.DisplayName(ingredient.CanonicalName),
+            Role: ingredient.Role,
+            HistamineClass: ToleranceClass.WellTolerated,
+            Mechanisms: HistamineMechanisms.None,
+            FreshnessDependent: false,
+            Lactose: LactoseLoad.None,
+            SuggestedSubstitution: null,
+            CanonicalName: ingredient.CanonicalName,
+            Gap: gap);
 
     /// <summary>Grams per serving as stored (one decimal); null stays unknown.</summary>
     public static decimal? RoundGrams(decimal? grams) =>
