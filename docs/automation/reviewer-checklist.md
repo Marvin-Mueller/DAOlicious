@@ -71,7 +71,11 @@ Review skeptically and independently of the developer:
   phone profile and checks the result the person sees: blocking. In the visual review,
   use every new control yourself (tap, then check the state: value, open sheet, focus,
   scroll), not only screenshots of the initial state.
-- Additionally use the skill `code-review` (level `high`) on the PR.
+- Additionally use the skill `code-review` (level `medium`) on the PR, once per PR and
+  before the visual review, when the PR changes code (`src/`, `ingest/`, `extension/`,
+  `scripts/`, `e2e/`, `tests/`). Skip it for PRs that only change docs, changelog,
+  locale texts, knowledge-base JSON or `ideas.md`: your own checklist pass covers those.
+  A re-review round only runs it again when the new commits change code.
 - If needed, check out the branch and run the tests locally (`scripts/check.sh`).
 - **Visual review (mandatory for every PR that changes `src/DAOlicious.Web/Components/`,
   `wwwroot/` or visible texts):** check out the branch, start the app with demo data
