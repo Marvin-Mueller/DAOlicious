@@ -120,6 +120,19 @@ jobs:
             flyctl secrets unset ANTHROPIC_API_KEY --stage --app "$FLY_APP"
           fi
 
+      - name: Create the reminders' push key (first time only)
+        if: steps.check.outputs.ready == 'true'
+        # ADR 0049: the VAPID key pair for web push is made here once and lives only as a Fly
+        # secret (the app derives the public key from it). Never printed, never stored elsewhere.
+        # A new key would silently end every device's subscription, so an existing one is kept.
+        run: |
+          if ! flyctl secrets list --app "$FLY_APP" | grep -qw VAPID_PRIVATE_KEY; then
+            key=$(openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 -w0)
+            echo "::add-mask::$key"
+            printf 'VAPID_PRIVATE_KEY=%s\n' "$key" | flyctl secrets import --stage --app "$FLY_APP"
+            echo "Push key created as a staged Fly secret."
+          fi
+
       - name: Remember running image (for rollback)
         id: previous
         if: steps.check.outputs.ready == 'true'

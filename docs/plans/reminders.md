@@ -52,12 +52,11 @@ the decision:
    That one hour is the quiet-hours rule: nothing else is ever sent.
 5. **How the sleeping machine wakes: a scheduled workflow knocks.** A GitHub Actions
    workflow in the public code repo (free minutes) calls `POST /ops/erinnerungen` every
-   30 minutes with its own token. The call wakes the suspended machine (auto start), the app
+   30 minutes with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
    sends what is due for the hours that have passed today and goes back to sleep. No second
    machine, no always-on machine, no change to `fly.toml`. The workflow file is a protected
-   path and the token is a new secret, so 30b is built in two parts: the app side by the
-   automation, the workflow and both secrets by Marvin (or a manual thread with his
-   go-ahead).
+   path and the key is a new secret, so 30b was built in a manual thread with Marvin's
+   go-ahead (2026-12-09): the deploy creates the key once as a Fly secret.
 6. **Sending without a new library.** Web push (RFC 8030), message encryption (RFC 8291,
    `aes128gcm`) and VAPID (RFC 8292) need ECDH P-256, HKDF, AES-GCM and ES256, all in .NET's
    `System.Security.Cryptography`. A small `WebPushSender` in `Web/Reminders/` (tested with
@@ -77,9 +76,9 @@ the decision:
    the push services as processors of that signal (30b, same PR).
 
 ## Consequences
-- 30b needs from Marvin: a VAPID key pair as Fly secrets and a reminder token as a Fly secret
-  and a GitHub Actions secret, plus the workflow file. The idea table marks 30b with
-  "Marvin" already.
+- 30b needed from Marvin only his go-ahead for the VAPID key (given 2026-12-09): the deploy
+  creates it once as the Fly secret `VAPID_PRIVATE_KEY`, the workflow `reminders.yml` reuses
+  `SITE_PASSWORD`.
 - `reminders.json` joins `DataFiles`, `deploy/restore-data.sh` and the household isolation
   checks (17d).
 - The today card and the push share `ReminderDigest`; adding a kind later is one rule, one
@@ -160,8 +159,9 @@ Walked the recipe list (today card), the week plan and Settings with demo data.
   blocked: how to allow it in the browser; unsupported: says so, nothing else shown); switch
   "Auf diesem Handy erinnern"; hour as `.segmented` 7 · 12 · 17 · 20 Uhr; "Woran?" with one
   checkbox per kind and an example line; kinds whose data does not exist yet are shown
-  disabled with "Kommt mit …" so the person sees what is coming, or left out (30b decides
-  after a visual check; the mock-up shows them disabled). A last hint says it applies to this
+  disabled with "Kommt mit …" so the person sees what is coming, or left out (30b decided:
+  left out, two rows read calmer than two working and two greyed ones; the mock-up shows
+  them disabled). A last hint says it applies to this
   person on this device.
 - **Today card** (state `push`): quiet "Auch als Erinnerung" bell link, only where push is
   supported and this device has no subscription; the notification shows "Für morgen" or
@@ -171,8 +171,8 @@ Walked the recipe list (today card), the week plan and Settings with demo data.
 
 | Stage | What it builds | Needs |
 |---|---|---|
-| 30b part 1 (automation) | `ReminderDigest` (fresh, thaw when merged), today card uses it, `reminders.json` + store, settings page and row, subscribe/unsubscribe in the service worker, `WebPushSender` with RFC 8291 test values, `POST /ops/erinnerungen` (inactive without the secrets: answers 503 and logs once) | nothing from Marvin |
-| 30b part 2 (Marvin or a manual thread) | VAPID key pair and wake token as Fly secrets, the token as an Actions secret, workflow `reminders.yml` (cron every 30 min) | Marvin: two new secrets, one protected workflow file |
+| 30b part 1 (done 2026-12-09) | `ReminderDigest` (fresh, thaw when merged), today card uses it, `reminders.json` + store, settings page and row, subscribe/unsubscribe in the service worker, `WebPushSender` with RFC 8291 test values, `POST /ops/erinnerungen` (inactive without the secrets: answers 503 and logs once) | nothing from Marvin |
+| 30b part 2 (done 2026-12-09, same PR) | VAPID key pair created by `deploy.yml` as a Fly secret, workflow `reminders.yml` (every 30 min, `SITE_PASSWORD`) | Marvin's go-ahead (given) |
 | later | kinds `opened` (with 20d) and `freezer` (with 24c) | their stages |
 
 ### Visual check (mock-up)

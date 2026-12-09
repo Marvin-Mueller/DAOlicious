@@ -271,7 +271,8 @@ The UI is German; the examples below are the German UI strings, with English glo
 
 **Glossary**
 
-The "Say" and "Don't say" columns are the German UI words.
+The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails on the unambiguous "Don't say" words in `de.json` and
+`de-CH.json` (exceptions there by key) and on Swiss «…» quotes: German texts quote with „…“.
 
 | Say | Don't say | Meaning |
 |---|---|---|

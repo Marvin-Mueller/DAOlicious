@@ -19,6 +19,68 @@ async function virtualAuthenticator(page: Page) {
   return { cdp, authenticatorId };
 }
 
+// The daily reminder (ADR 0049) for the signed-in person. Headless Chromium has no push service,
+// so the browser's subscription is played by a stand-in kept in localStorage (it survives reloads);
+// everything after it, the form posts and the stored state, is the real app.
+async function remindersOnThisDevice(page: Page) {
+  await page.addInitScript(() => {
+    const key = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
+    const sub = {
+      endpoint: 'https://web.push.apple.com/e2e-device',
+      toJSON: () => ({ endpoint: sub.endpoint, keys: { p256dh: key, auth: 'BTBZMqHH6r4Tts7J_aSIgg' } }),
+      unsubscribe: async () => { localStorage.removeItem('e2e-push'); return true; },
+    };
+    const pushManager = {
+      getSubscription: async () => (localStorage.getItem('e2e-push') ? sub : null),
+      subscribe: async () => { localStorage.setItem('e2e-push', '1'); return sub; },
+    };
+    const reg = { pushManager };
+    Object.defineProperty(window, 'PushManager', { value: function PushManager() {}, configurable: true });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { getRegistration: async () => reg, register: async () => reg, ready: Promise.resolve(reg), addEventListener() {}, controller: null },
+      configurable: true,
+    });
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted', configurable: true });
+    Notification.requestPermission = async () => 'granted';
+  });
+
+  await page.goto('/profile');
+  const row = page.getByTestId('reminders-row');
+  await expect(row).toContainText('Aus');
+  await row.click();
+  await expect(page).toHaveURL(/\/profile\/erinnerungen$/);
+  const on = page.getByTestId('reminders-on');
+  await expect(on).not.toBeChecked();
+  await expect(page.getByText('Um wie viel Uhr?')).toBeHidden();
+
+  // On: the hour and the kinds appear, and the device is remembered.
+  const saved = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  await page.locator('label[for="reminders-on"]').click();
+  expect((await saved).status()).toBe(200);
+  await expect(page.getByText('Um wie viel Uhr?')).toBeVisible();
+  const hour = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  await page.locator('.reminders__hour label', { hasText: '20' }).click();
+  expect((await hour).status()).toBe(200);
+  const kind = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  await page.locator('label[for="reminders-Thaw"]').click();
+  expect((await kind).status()).toBe(200);
+  await page.reload();
+  await expect(on).toBeChecked();
+  await expect(page.locator('.reminders__hour input[value="20"]')).toBeChecked();
+  await expect(page.locator('#reminders-Thaw')).not.toBeChecked();
+  await expect(page.locator('#reminders-Fresh')).toBeChecked();
+  await page.goto('/profile');
+  await expect(row).toContainText('20 Uhr');
+
+  // Off again: the server forgets the device.
+  await row.click();
+  const off = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  await page.locator('label[for="reminders-on"]').click();
+  expect((await off).status()).toBe(200);
+  await page.goto('/profile');
+  await expect(row).toContainText('Aus');
+}
+
 test('Set up, invite, sign out and sign in again with passkeys', async ({ page, browser }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'one account file per server run');
   const first = await virtualAuthenticator(page);
@@ -46,6 +108,9 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('form[action="/konto/person"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/profile\/person\/standard\?person=1/);
   await expect(page.locator('.page-subtitle')).toBeVisible(); // "Das bist du"
+
+  await remindersOnThisDevice(page);
+  await page.goto('/profile/person/standard');
   await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
 
   // The agent key for cloud checks (ADR 0038): shown once, then only "active since", deletable.

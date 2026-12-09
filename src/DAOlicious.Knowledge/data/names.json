@@ -1109,6 +1109,14 @@
     "en": "Per egg, about 60 g unsweetened apple purée. Keeps cakes, muffins and batters moist, but binds little and adds some sweetness.",
     "es": "Por huevo, unos 60 g de puré de manzana sin azúcar. Mantiene jugosos bizcochos, magdalenas y masas, pero liga poco y endulza un poco."
   },
+  "Pro Eiweiss 2 EL Flüssigkeit aus der Kichererbsendose, mit einer Prise Weinstein steif schlagen; das dauert länger als Eischnee. Trägt Baiser und luftige Teige; das Gebäck wird etwas weicher.": {
+    "en": "Per egg white, 2 tbsp of the liquid from a can of chickpeas, whipped stiff with a pinch of cream of tartar; it takes longer than egg white. Carries meringue and airy batters; the result is a little softer.",
+    "es": "Por clara, 2 cucharadas del líquido de una lata de garbanzos, montadas a punto de nieve con una pizca de cremor tártaro; tarda más que la clara. Sostiene merengues y masas aireadas; el resultado queda algo más blando."
+  },
+  "Pro Eiweiss 2 EL Flüssigkeit aus der Kichererbsendose, mit einer Prise Weinstein steif schlagen; das dauert länger als Eischnee. Trägt Mousse und Schaum; nicht lange stehen lassen.": {
+    "en": "Per egg white, 2 tbsp of the liquid from a can of chickpeas, whipped stiff with a pinch of cream of tartar; it takes longer than egg white. Carries mousse and foams; do not let it stand for long.",
+    "es": "Por clara, 2 cucharadas del líquido de una lata de garbanzos, montadas a punto de nieve con una pizca de cremor tártaro; tarda más que la clara. Sostiene mousses y espumas; no lo dejes reposar mucho."
+  },
   "Putenbrust": {
     "en": "Turkey breast",
     "es": "Pechuga de pavo",
@@ -1570,5 +1578,73 @@
   "Weniger fett und etwas säuerlicher als Mascarpone; zum Verfeinern oder als Klecks obendrauf.": {
     "en": "Less rich and a little tangier than mascarpone; to finish a dish or as a dollop on top.",
     "es": "Menos graso y algo más ácido que el mascarpone; para terminar un plato o como cucharada por encima."
+  },
+  "Helle Sorte (Weissmehl, Reis, Nudeln)": {
+    "en": "Refined kind (white flour, rice, pasta)",
+    "es": "Versión refinada (harina blanca, arroz, pasta)"
+  },
+  "Weissmehl, weisser Reis oder helle Nudeln: Low-Nickel-Diäten erlauben sie, Vollkorn nur in kleinen Mengen; weniger Ballaststoffe. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "White flour, white rice or plain pasta: low-nickel diets allow them, wholegrain only in small amounts; less fibre. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Harina blanca, arroz blanco o pasta normal: las dietas bajas en níquel los permiten, lo integral solo en poca cantidad; menos fibra. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Ohne Kakaomasse, also ohne den Nickel aus dem Kakao; schmeckt süsser und nach Vanille statt nach Schokolade. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "No cocoa solids, so none of the nickel from cocoa; sweeter and tastes of vanilla rather than chocolate. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Sin pasta de cacao, así que sin el níquel del cacao; más dulce y sabe a vainilla en vez de a chocolate. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Reisdrink": {
+    "en": "Rice drink",
+    "es": "Bebida de arroz"
+  },
+  "Dünner und süsser als Haferdrink; Reis erlauben Low-Nickel-Diäten. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Thinner and sweeter than oat drink; low-nickel diets allow rice. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Más líquida y dulce que la bebida de avena; las dietas bajas en níquel permiten el arroz. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Reismehl": {
+    "en": "Rice flour",
+    "es": "Harina de arroz"
+  },
+  "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Gluten-free like buckwheat, but without its nutty taste; the dough turns out a little more crumbly. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Sin gluten como el trigo sarraceno, pero sin su sabor a nuez; la masa queda algo más quebradiza. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Reisnudeln": {
+    "en": "Rice noodles",
+    "es": "Fideos de arroz"
+  },
+  "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Without buckwheat and wheat; finer and without the nutty taste, cook for less time. Nickel levels vary widely; this list is less certain than the histamine list.",
+    "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Kokos-Aminos": {
+    "en": "Coconut aminos",
+    "es": "Aminos de coco"
+  },
+  "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; milder, leicht süsslich und weniger salzig. Vergoren wie Sojasauce, hilft also nicht bei Histamin.": {
+    "en": "Seasoning sauce made from fermented coconut blossom sap, without soy or wheat; milder, slightly sweet and less salty. Fermented like soy sauce, so it does not help with histamine.",
+    "es": "Salsa de condimento de savia fermentada de flor de coco, sin soja ni trigo; más suave, algo dulce y menos salada. Fermentada como la salsa de soja, así que no ayuda con la histamina."
+  },
+  "Würzsauce aus vergorenem Kokosblütensaft, ohne Soja und Weizen; für Kecap Manis mit etwas braunem Zucker süssen. Vergoren wie Sojasauce, hilft also nicht bei Histamin.": {
+    "en": "Seasoning sauce made from fermented coconut blossom sap, without soy or wheat; for kecap manis, sweeten with a little brown sugar. Fermented like soy sauce, so it does not help with histamine.",
+    "es": "Salsa de condimento de savia fermentada de flor de coco, sin soja ni trigo; para kecap manis, endulzar con un poco de azúcar moreno. Fermentada como la salsa de soja, así que no ayuda con la histamina."
+  },
+  "Birne (geschält)": {
+    "en": "Pear (peeled)",
+    "es": "Pera (pelada)"
+  },
+  "Geschälte Birne gilt in allen Listen als salicylatarm; gewürfelt oder als Mus statt der Beeren, schmeckt milder. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Every list counts peeled pear as low in salicylates; diced or as a purée instead of the berries, tastes milder. Salicylate levels vary widely; this list is less certain than the histamine list.",
+    "es": "Todas las listas cuentan la pera pelada como baja en salicilatos; en dados o en puré en vez de las bayas, sabe más suave. Salicilatos: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Gibt der Sauce Flüssigkeit und Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Gives the sauce liquid and flavour, but no acidity; use a plain stock without herbs. Salicylate levels vary widely; this list is less certain than the histamine list.",
+    "es": "Da líquido y sabor a la salsa, pero no acidez; usar un caldo sencillo sin hierbas. Salicilatos: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Helle Brühe": {
+    "en": "Light stock",
+    "es": "Caldo claro"
+  },
+  "Hält die Sauce hell und gibt Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
+    "en": "Keeps the sauce light and adds flavour, but no acidity; use a plain stock without herbs. Salicylate levels vary widely; this list is less certain than the histamine list.",
+    "es": "Mantiene la salsa clara y da sabor, pero no acidez; usar un caldo sencillo sin hierbas. Salicilatos: los valores varían mucho; esta lista es menos segura que la de histamina."
   }
 }

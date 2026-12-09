@@ -96,9 +96,8 @@ public class KnowledgeBaseTests
     public void Wine_Substitute_GrapeJuiceSolvesAlcoholAndHistamine()
     {
         var flag = FlagFor("200 ml Rotwein", "rotwein", CookingContext.Sauce);
-        var juice = Assert.Single(flag.Candidates);
+        var juice = Assert.Single(flag.Candidates, c => c.ToDisplay == "Traubensaft");
 
-        Assert.Equal("Traubensaft", juice.ToDisplay);
         // Grapes are high in salicylates too, so the juice does not solve that trait.
         Assert.Equal(FoodTraits.Salicylates, juice.Remaining!.Contains);
         Assert.Equal(ToleranceClass.WellTolerated, juice.Remaining.Histamine);
