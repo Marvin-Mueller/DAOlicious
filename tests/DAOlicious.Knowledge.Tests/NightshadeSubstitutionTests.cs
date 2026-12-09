@@ -10,6 +10,17 @@ namespace DAOlicious.Knowledge.Tests;
 public class NightshadeSubstitutionTests
 {
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+    /// <summary>
+    /// Histamine cases must not depend on which SIGHI list is present: the demo excerpt has no
+    /// passata, the full list does (CI runs with the excerpt).
+    /// </summary>
+    private static readonly KnowledgeBase HistamineKb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("""
+        [
+          { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent", "HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Passata", "canonical_name": "passata", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HighHistamineContent", "HistamineLiberator"], "freshness_dependent": false }
+        ]
+        """, "[]"));
+
     private static readonly IntoleranceSettings Nightshades = new IntoleranceSettings(false, false, true) with { Avoid = FoodTraits.Nightshades };
 
     [Theory]
@@ -69,7 +80,7 @@ public class NightshadeSubstitutionTests
         var histamine = new IntoleranceSettings(true, false, true);
         var line = new RecipeIngredient(raw, canonical, null, StructuralRole.Defining, context);
 
-        var assessment = Score(histamine, line);
+        var assessment = new RecipeScorer(HistamineKb, HistamineKb).Score([line], histamine);
 
         Assert.Equal(Verdict.Yellow, assessment.Verdict);
         var swap = assessment.Flags.Single().SuggestedSubstitution;
