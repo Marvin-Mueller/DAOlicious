@@ -274,7 +274,6 @@ Egg eischnee
 Egg eiweiss
 Egg grana
 Egg hollandaise
-Egg huehnerei
 Egg knoepfle
 Egg loeffelbiskuit
 Egg maultasche
@@ -289,7 +288,6 @@ Egg semmelknoedel
 Egg spaetzle
 Egg tortellini
 Egg tortelloni
-Egg vollei
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -540,14 +538,12 @@ Lactose bechamel
 Lactose burrata
 Lactose creme double
 Lactose crepe
-Lactose huettenkaese
 Lactose milchschokolade
 Lactose paneer
 Lactose pfannkuchen
 Lactose raita
 Lactose schafsjoghurt
 Lactose schafsmilch
-Lactose schichtkaese
 Lactose semmelknoedel
 Lactose skyr
 Lactose tzatziki

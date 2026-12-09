@@ -291,17 +291,13 @@
     // ======================= Eggs [EU] =======================
     { "key": "ei",          "match": "word",   "contains": ["Egg"],
       // Baking only and only where the egg is not the defining part (omelette, quiche, sponge, meringue stay Red).
-      // Amounts per egg: University of Wisconsin-Madison Extension, Illinois Extension (sources.md, EGG); "perUnit" gives them in the substitute's own unit for eggs counted in pieces.
+      // Amounts per egg: University of Wisconsin-Madison Extension, Illinois Extension (sources.md, EGG); "perUnit" gives them in the substitute's own unit for eggs counted in pieces, or in grams at about 50 g per egg without shell ("100 g Vollei").
       "alternatives": [
-        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 1, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
-        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 3, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
-        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 60, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
-    { "key": "eier",        "match": "prefix", "contains": ["Egg"],
-      // Same as "ei".
-      "alternatives": [
-        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 1, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
-        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 3, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
-        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 60, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
+        { "toDisplay": "Gemahlene Leinsamen mit Wasser", "toCanonical": "leinsamen", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 1, "unit": "EL" }, { "from": ["g"], "per": 50, "amount": 1, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 1 EL gemahlene Leinsamen mit 3 EL Wasser verrühren und 5 bis 10 Minuten quellen lassen. Bindet Rührteig, Kekse und Brot; das Gebäck wird etwas kompakter." },
+        { "toDisplay": "Aquafaba (Kichererbsenwasser)", "toCanonical": "kichererbsenwasser", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 3, "unit": "EL" }, { "from": ["g"], "per": 50, "amount": 3, "unit": "EL" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei 3 EL Flüssigkeit aus der Kichererbsendose, kurz aufgeschlagen. Gut für Brownies und Kekse; nach dem Backen schmeckt man sie kaum." },
+        { "toDisplay": "Apfelmus (ungesüsst)", "toCanonical": "apfelmus", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 60, "unit": "g" }, { "from": ["g"], "per": 50, "amount": 60, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["Egg"], "notWhenDefining": true, "note": "Pro Ei etwa 60 g ungesüsstes Apfelmus. Hält Kuchen, Muffins und Rührteig saftig, bindet aber wenig und süsst leicht." } ] },
+    // Word variants inherit the alternatives of "ei" (alternativesOf), so the swaps are written once.
+    { "key": "eier",        "match": "prefix", "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "eigelb",      "match": "part",   "contains": ["Egg"] },
     { "key": "eiweiss",     "match": "part",   "contains": ["Egg"] },
     { "key": "eiklar",      "match": "part",   "contains": ["Egg"] },
@@ -309,8 +305,8 @@
     { "key": "eiweisspulver", "match": "part", "may": ["Egg", "Milk", "Soy"], "note": "Mostly whey, soy or egg protein" },
     { "key": "proteinpulver", "match": "part", "may": ["Egg", "Milk", "Soy"] },
     { "key": "eischnee",    "match": "part",   "contains": ["Egg"] },
-    { "key": "vollei",      "match": "part",   "contains": ["Egg"] },
-    { "key": "huehnerei",   "match": "part",   "contains": ["Egg"] },
+    { "key": "vollei",      "match": "part",   "contains": ["Egg"], "alternativesOf": "ei" },
+    { "key": "huehnerei",   "match": "part",   "contains": ["Egg"], "alternativesOf": "ei" },
     { "key": "wachtelei",   "match": "part",   "contains": ["Egg"] },
     { "key": "entenei",     "match": "part",   "contains": ["Egg"] },
     { "key": "ruehrei",     "match": "part",   "contains": ["Egg"] },
@@ -516,11 +512,11 @@
     { "key": "joghurt",     "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Ähnlich cremig und säuerlich wie Joghurt." } ] },
-    { "key": "jogurt",      "match": "part",   "contains": ["Milk"], "lactose": "High",
-      "alternatives": [
-        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Ähnlich cremig und säuerlich wie Joghurt." } ] },
+    // Spelling variant: the swaps of "joghurt", also its curated lactose-free yoghurt.
+    { "key": "jogurt",      "match": "part",   "contains": ["Milk"], "lactose": "High", "alternativesOf": "joghurt" },
     { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "kokosjoghurt","match": "part" },
+    { "key": "kokosquark",  "match": "part" },
     { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
     { "key": "raita",       "match": "word",   "contains": ["Milk"], "lactose": "High" },
     { "key": "kefir",       "match": "part",   "contains": ["Milk"], "lactose": "High",

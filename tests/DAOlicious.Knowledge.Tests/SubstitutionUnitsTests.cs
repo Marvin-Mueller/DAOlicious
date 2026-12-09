@@ -27,9 +27,10 @@ public sealed class SubstitutionUnitsTests
     {
         var sub = Kb.FindAll("eier", "2 Eier", CookingContext.Baking).First(s => s.ToDisplay == substitute);
 
-        var perEgg = Assert.Single(sub.Units);
+        var perEgg = Assert.Single(sub.Units, u => u.From.Contains("Stück"));
         Assert.Equal((1.0, amount, unit), (perEgg.Per, perEgg.Amount, perEgg.Unit));
-        Assert.Contains("Stück", perEgg.From);
+        var perGrams = Assert.Single(sub.Units, u => u.From.Contains("g")); // "100 g Vollei": about 50 g per egg
+        Assert.Equal((50.0, amount, unit), (perGrams.Per, perGrams.Amount, perGrams.Unit));
     }
 
     [Fact]
