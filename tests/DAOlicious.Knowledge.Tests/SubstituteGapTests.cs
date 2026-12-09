@@ -64,7 +64,7 @@ public class SubstituteGapTests
     /// <summary>A gap the test must find, so the check itself cannot go blind.</summary>
     [Theory]
     [InlineData("Fish lachs")]
-    [InlineData("Egg ei")]
+    [InlineData("Egg spiegelei")]
     public void KnownGap_IsFound(string gap)
     {
         Assert.Contains(gap, ActualGaps());

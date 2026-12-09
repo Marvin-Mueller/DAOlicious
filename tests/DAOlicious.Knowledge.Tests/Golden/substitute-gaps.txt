@@ -229,9 +229,7 @@ Egg baiser
 Egg bearnaise
 Egg biskuit
 Egg crepe
-Egg ei
 Egg eidotter
-Egg eier
 Egg eierlikoer
 Egg eierteigwaren
 Egg eigelb
