@@ -21,6 +21,12 @@ public interface IRecipeQuery
     RecipeDetail? GetById(string id, ContentLanguage? language = null);
 
     /// <summary>
+    /// The recipe's original text, also when the household keeps its own version of it (wish 43b,
+    /// docs/plans/our-version.md), where <see cref="GetById"/> returns that version instead.
+    /// </summary>
+    RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => GetById(id, language);
+
+    /// <summary>
     /// Canonical ingredient names that occur in the recipes, for suggestions when a person
     /// lists what they do not like. At most <paramref name="max"/>, the most frequent ones,
     /// sorted alphabetically.

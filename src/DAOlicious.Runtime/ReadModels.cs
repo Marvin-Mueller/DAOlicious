@@ -94,7 +94,18 @@ public sealed record RecipeDetail(
     /// <summary>Picture and video link per step, stored at ingest (step_media_json, docs/features/step-media.md); empty = none or an older row.</summary>
     IReadOnlyList<StepMedia>? StepMedia = null,
     /// <summary>Tags per step from ingest (step_tags_json, docs/plans/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
-    StepTags? StepTags = null);
+    StepTags? StepTags = null,
+    /// <summary>
+    /// Set when this is the household's own version of the recipe (wish 43b, docs/plans/our-version.md):
+    /// what it changed against the original. Null for the original text.
+    /// </summary>
+    OwnVersionNote? Own = null);
+
+/// <summary>What a household's own version changed against the original (wish 43b), for the switch's summary.</summary>
+/// <param name="ChangedLines">Ingredient lines changed, added or removed.</param>
+/// <param name="ChangedSteps">Steps changed, added or removed.</param>
+/// <param name="OriginalTitle">The original's title, when our version renamed the dish; null otherwise.</param>
+public sealed record OwnVersionNote(int ChangedLines, int ChangedSteps, string? OriginalTitle = null);
 
 /// <summary>
 /// Ingredient from the DB (ingredients_json column, snake_case contract from Dtos.cs).
