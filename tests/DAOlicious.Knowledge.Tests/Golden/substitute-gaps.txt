@@ -261,9 +261,6 @@ Egg eidotter
 Egg eierlikoer
 Egg eierteigwaren
 Egg eigelb
-Egg eiklar
-Egg eischnee
-Egg eiweiss
 Egg grana
 Egg hollandaise
 Egg knoepfle
