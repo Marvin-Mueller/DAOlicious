@@ -65,7 +65,7 @@ public sealed class RecipeEditTests : IDisposable
 
         Assert.Equal(new DAOlicious.Web.Recipes.BookReference("Einfach kochen", null, "42"), _host.Extras.Get("gratin").Book);
         var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
-        Assert.Contains("Aus «Einfach kochen», S. 42", page, StringComparison.Ordinal);
+        Assert.Contains("Aus „Einfach kochen“, S. 42", page, StringComparison.Ordinal);
         var edit = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/bearbeiten", UriKind.Relative));
         Assert.Contains("name=\"Form.BookTitle\" value=\"Einfach kochen\"", edit, StringComparison.Ordinal);
         Assert.Contains("<option value=\"Einfach kochen\">", edit, StringComparison.Ordinal);

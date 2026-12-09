@@ -37,8 +37,8 @@ public sealed class BookReferenceTests : IDisposable
     [Fact]
     public void Display_NamesBook_Author_AndPage_AsFarAsKnown()
     {
-        Assert.Equal("Aus «Einfach kochen» von Ana Beispiel, S. 42", new BookReference("Einfach kochen", "Ana Beispiel", "42").Display(German));
-        Assert.Equal("Aus «Einfach kochen», S. 42–43", new BookReference("Einfach kochen", Page: "42–43").Display(German));
+        Assert.Equal("Aus „Einfach kochen“ von Ana Beispiel, S. 42", new BookReference("Einfach kochen", "Ana Beispiel", "42").Display(German));
+        Assert.Equal("Aus „Einfach kochen“, S. 42–43", new BookReference("Einfach kochen", Page: "42–43").Display(German));
         Assert.Equal("From “Easy cooking” by Ana Example", new BookReference("Easy cooking", "Ana Example").Display(Texts.For(UiLanguage.Find("en")!)));
     }
 
@@ -64,7 +64,7 @@ public sealed class BookReferenceTests : IDisposable
 
         var text = German.RecipeShare(recipe, "alle", book: new BookReference("Einfach kochen", Page: "42"));
 
-        Assert.Contains("Aus «Einfach kochen», S. 42. Die Zubereitung steht im Buch.", text, StringComparison.Ordinal);
+        Assert.Contains("Aus „Einfach kochen“, S. 42. Die Zubereitung steht im Buch.", text, StringComparison.Ordinal);
         Assert.DoesNotContain("Schälen.", text, StringComparison.Ordinal);
         Assert.Contains("1 kg Kartoffeln", text, StringComparison.Ordinal);
     }
