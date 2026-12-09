@@ -61,4 +61,16 @@ public static class MeatKinds
 
         return (contains, mayContain & ~contains);
     }
+
+    /// <summary>
+    /// Settles a generic meat line to the species its recipe names (the title, at ingest):
+    /// <paramref name="species"/> is the kinds of that meat (none for poultry, mammal meat for
+    /// beef or lamb, both for pork). What the line "may be" of the kinds is then decided.
+    /// </summary>
+    public static (FoodTraits Contains, FoodTraits MayContain) Settle(
+        FoodTraits contains, FoodTraits mayContain, FoodTraits species)
+    {
+        var kinds = species & All;
+        return (contains | kinds, mayContain & ~All);
+    }
 }
