@@ -140,6 +140,75 @@ public sealed class OwnVersionReadTests : IDisposable
         Assert.Equal(1L, Count("SELECT COUNT(*) FROM recipes"));
     }
 
+    [Fact]
+    public void OwnVersionQuery_ShowsOurVersionAndStillReadsTheOriginal()
+    {
+        var query = new OwnVersionRecipeQuery(new SqliteRecipeQuery(Cs, "home"));
+
+        var ours = query.GetById("gratin")!;
+        var original = query.GetOriginal("gratin")!;
+
+        Assert.Equal("Unser Gratin", ours.Title);
+        Assert.Equal(["200 ml Hafersahne", "Muskat"], ours.Ingredients.Select(i => i.RawText));
+        Assert.Equal(new OwnVersionNote(1, 1, "Gratin"), ours.Own);
+        Assert.Equal("Gratin", original.Title);
+        Assert.Null(original.Own);
+        Assert.Equal(["200 ml Sahne"], original.Ingredients.Select(i => i.RawText));
+    }
+
+    [Fact]
+    public void OwnVersionQuery_WithoutOurVersion_ReturnsTheOriginal()
+    {
+        _connection.Execute("INSERT INTO recipe_households VALUES ('gratin', 'family-3', 'x')");
+
+        var detail = new OwnVersionRecipeQuery(new SqliteRecipeQuery(Cs, "family-3")).GetById("gratin")!;
+
+        Assert.Equal("Gratin", detail.Title);
+        Assert.Null(detail.Own);
+    }
+
+    [Fact]
+    public void OwnVersionQuery_KeepsStepValuesOnlyWhileTheStepsStillFit()
+    {
+        var own = Assert.Single(new SqliteRecipeQuery(Cs, "home").Variants("gratin"), v => v.IsOwnVersion);
+        var original = new SqliteRecipeQuery(Cs, "home").GetById("gratin")! with
+        {
+            Instructions = ["Sahne erhitzen.", "Backen."],
+            StepMedia = [new StepMedia("https://example.org/1.jpg", null)],
+            Nutrition = new StoredNutrition(1m, [], [], []),
+        };
+
+        var detail = OwnVersions.Apply(own, original);
+
+        Assert.Null(detail.StepMedia);
+        Assert.Null(detail.Techniques);
+        // The original's values are keyed by its lines and flags: not shown for our text.
+        Assert.Null(detail.Nutrition);
+    }
+
+    [Fact]
+    public void DeleteOwnVersion_RemovesOnlyTheHouseholdsOwnRow()
+    {
+        Assert.True(new SqliteRecipeCommands(Cs, "home").DeleteOwnVersion("gratin"));
+        Assert.False(new SqliteRecipeCommands(Cs, "home").DeleteOwnVersion("gratin"));
+
+        Assert.Equal(0L, Count("SELECT COUNT(*) FROM recipe_variants WHERE base = 'own:home'"));
+        Assert.Equal(1L, Count("SELECT COUNT(*) FROM recipe_variants WHERE base = 'own:family-2'"));
+        Assert.Equal(1L, Count("SELECT COUNT(*) FROM recipe_variants WHERE base = 'original'"));
+    }
+
+    [Theory]
+    [InlineData("web", true)]
+    [InlineData("chefkoch", true)]
+    [InlineData("social", true)]
+    [InlineData(null, true)]
+    [InlineData("photo", false)]
+    [InlineData("text", false)]
+    [InlineData("edited", false)]
+    [InlineData("generated", false)]
+    public void KeepsOriginal_OnlyForTextsFromElsewhere(string? origin, bool keeps) =>
+        Assert.Equal(keeps, OwnVersions.KeepsOriginal(origin));
+
     private long Count(string sql)
     {
         using var cmd = _connection.CreateCommand();

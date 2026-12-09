@@ -8,7 +8,7 @@ public static class CookingAddress
 {
     /// <summary>
     /// <c>/recipe/{id}/kochen?…#schritt-{screen}</c>: <c>original=1</c> for the original
-    /// language, <c>fassung=original</c> for the recipe as written, plus one optional
+    /// language, <c>fassung=original|unsere</c> for a text as written (<see cref="RecipeVersion"/>), plus one optional
     /// <paramref name="extra"/> query pair (the value is escaped).
     /// </summary>
     public static string For(string recipeId, string? original, string? version, int screen, (string Key, string Value)? extra = null)
@@ -19,9 +19,9 @@ public static class CookingAddress
             query.Add("original=1");
         }
 
-        if (version == "original")
+        if (RecipeVersion.Normalize(version) is { } shown)
         {
-            query.Add($"{Components.UI.RecipeAdaptSwitch.Param}=original");
+            query.Add($"{Components.UI.RecipeAdaptSwitch.Param}={shown}");
         }
 
         if (extra is var (key, value))
