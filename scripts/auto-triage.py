@@ -356,7 +356,7 @@ def stuck_alert_posted(pr: dict) -> bool:
 def idea(passthrough: list[str]) -> list[str]:
     b = budget("idea", passthrough)
     if b.get("new_work") == "no" or b.get("finish_only") == "yes":
-        print("usage runs ahead: the backlog can wait")
+        print("near the weekly usage cap or daily fire budget: the backlog can wait")
         return []
     prs = open_prs()
     ideas_open = [p for p in prs if p["head"]["ref"].startswith("auto/ideas-")]
