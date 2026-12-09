@@ -1,0 +1,40 @@
+@using DAOlicious.Data
+@* Lines a rating list does not know (ADR 0070, docs/plans/unknown-lines.md stage 1): named under
+   "Why?" for the people they matter to, so Green never hides a line nobody checked. A quiet group
+   below the reasons; it never changes the verdict. *@
+
+@if (Unknown.Count > 0 || Histamine.Count > 0)
+{
+    <ul class="why why--gaps" aria-label="@T["Recipe.WhyGaps"]" data-testid="why-gaps">
+        @if (Unknown.Count > 0)
+        {
+            <li class="why__item why__item--gap">
+                <p class="why__head"><strong>@Names(Unknown)</strong></p>
+                <p class="why__reason">@T["Why.Gap.Unknown"]</p>
+            </li>
+        }
+        @if (Histamine.Count > 0)
+        {
+            <li class="why__item why__item--gap">
+                <p class="why__head"><strong>@Names(Histamine)</strong></p>
+                <p class="why__reason">@T["Why.Gap.Histamine"]</p>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    /// <summary>The gap flags that count for the shown party (<see cref="RecipeDetail.GapFlags"/>).</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    // A gap name this app does not know reads as unknown (as in RecipeEvaluation.ToDomain).
+    private List<FlaggedIngredientDto> Histamine => [.. Flags.Where(IsHistamine)];
+
+    private List<FlaggedIngredientDto> Unknown => [.. Flags.Where(f => !IsHistamine(f))];
+
+    private static bool IsHistamine(FlaggedIngredientDto flag) =>
+        string.Equals(flag.Gap, "histamine", StringComparison.OrdinalIgnoreCase);
+
+    private static string Names(IEnumerable<FlaggedIngredientDto> flags) =>
+        string.Join(", ", flags.Select(f => f.DisplayName.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
+}

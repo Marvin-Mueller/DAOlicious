@@ -146,6 +146,7 @@ else
                 </ul>
             }
             <RecipeSmallAmounts Flags="small" />
+            <RecipeGaps Flags="_recipe.GapFlags ?? []" />
             <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Audience="_audience.Settings" />
             <p class="verdict-panel__audience">
                 @* The "Today for" chips right below already show who it is rated for. *@
