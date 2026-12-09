@@ -1,9 +1,13 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery Recipes
+@inject SubstitutePickStore Picks
 
 @* All about one substitute (docs/features/substitutes.md, wish 36b): opened from its name in the "why" rows and in
    "Check an ingredient". Only what the stored flag carries; a fact without data is left out.
-   Server-rendered like every sheet, so it opens without JavaScript. *@
+   Server-rendered like every sheet, so it opens without JavaScript. With a recipe, another
+   candidate that fits the party can be kept for that recipe (decision 7); plain form posts. *@
 <div id="@Id" popover class="sheet swap-sheet" aria-labelledby="@($"{Id}-title")" data-testid="swap-sheet">
     <div class="sheet__head">
         <h2 id="@($"{Id}-title")" class="sheet__title">@T["Swap.Sheet.Title", Sub.ToDisplay, Flag.DisplayName]</h2>
@@ -37,6 +41,17 @@
     {
         <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product</span></p>
     }
+    @if (_pick?.IsPicked(Flag, Sub) == true)
+    {
+        <form class="swap-sheet__picked" method="post" action="/rezept/ersatz-waehlen" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@_pick.RecipeId" />
+            <input type="hidden" name="original" value="@_pick.Original" />
+            <input type="hidden" name="substitute" value="" />
+            <span>@T["Swap.Sheet.Picked"]</span>
+            <button type="submit" class="btn btn--quiet" data-testid="swap-unpick">@T["Swap.Sheet.Unpick"]</button>
+        </form>
+    }
     @if (Others.Count > 0)
     {
         <h3 class="swap-sheet__group">@T["Swap.Sheet.Others"]</h3>
@@ -54,6 +69,16 @@
                     @if (T.Fit(Flag, other, People, chosen: false) is { } fit)
                     {
                         <span class="swap-sheet__fit">@fit</span>
+                    }
+                    @if (PickKey(other) is { } key)
+                    {
+                        <form method="post" action="/rezept/ersatz-waehlen" data-enhance>
+                            <AntiforgeryToken />
+                            <input type="hidden" name="recipeId" value="@_pick!.RecipeId" />
+                            <input type="hidden" name="original" value="@_pick.Original" />
+                            <input type="hidden" name="substitute" value="@key" />
+                            <button type="submit" class="btn btn--secondary swap-sheet__pick" data-testid="swap-pick">@T["Swap.Sheet.Pick"]<span class="visually-hidden">: @other.ToDisplay</span></button>
+                        </form>
                     }
                 </li>
             }
@@ -73,6 +98,22 @@
 
     /// <summary>Sheet id (<see cref="SubstituteText.SheetId"/>), the same the opener points at.</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>
+    /// The recipe the sheet belongs to; with it, a candidate that fits the party can be picked for
+    /// this recipe. Null (cooking mode, "Check an ingredient") = information only.
+    /// </summary>
+    [Parameter] public string? RecipeId { get; set; }
+
+    private SubstitutePickView? _pick;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() =>
+        _pick = RecipeId is { Length: > 0 } id ? SubstitutePickView.For(id, Flag, Recipes, Picks) : null;
+
+    /// <summary>The stored key to post for a candidate that fits everyone of the party; null = no button.</summary>
+    private string? PickKey(SubstitutionDto other) =>
+        _pick is not null && SubstituteFit.For(Flag, other, [.. People.Select(p => p.Settings)]).FitsAll ? _pick.KeyOf(Flag, other) : null;
 
     /// <summary>The flag's other stored candidates, in the knowledge base's order.</summary>
     private IReadOnlyList<SubstitutionDto> Others =>

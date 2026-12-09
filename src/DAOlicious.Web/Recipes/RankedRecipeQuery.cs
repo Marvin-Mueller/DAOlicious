@@ -4,7 +4,8 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// The household's recipe reader with its substitute experience applied (wish 36c, docs/features/substitutes.md
-/// decision 5): every recipe detail comes with each flag's substitutes in the household's order,
+/// decision 5) and its picks for single recipes in front (decision 7): every recipe detail comes
+/// with each flag's substitutes in the household's order,
 /// so every page and endpoint that evaluates it (recipe page, adapted view, shopping list,
 /// cooking mode, diary nutrition) picks the same substitute. The order is read from the German
 /// detail (the stored keys) and applied to the one in the asked language. Lists, ingredient
@@ -13,30 +14,31 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 /// <param name="inner">The household's recipe DB.</param>
 /// <param name="experience">The household's answers to "Hat der Ersatz geklappt?".</param>
-public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceStore experience) : RecipeQueryDecorator(inner)
+/// <param name="picks">The substitutes the household picked for single recipes (decision 7); null = none.</param>
+public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceStore experience, SubstitutePickStore? picks = null) : RecipeQueryDecorator(inner)
 {
     /// <inheritdoc />
     public override RecipeDetail? GetById(string id, ContentLanguage? language = null) =>
-        Ranked(Inner.GetById(id, language), language, () => Inner.GetById(id));
+        Ranked(id, Inner.GetById(id, language), language, () => Inner.GetById(id));
 
     /// <inheritdoc />
     public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) =>
-        Ranked(Inner.GetOriginal(id, language), language, () => Inner.GetOriginal(id));
+        Ranked(id, Inner.GetOriginal(id, language), language, () => Inner.GetOriginal(id));
 
-    private RecipeDetail? Ranked(RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
+    private RecipeDetail? Ranked(string id, RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
     {
         if (detail?.Flags.Any(f => f.Alternatives is { Count: > 1 }) != true)
         {
             return detail;
         }
 
-        var answers = experience.All();
-        if (answers.Count == 0)
+        var pick = picks?.PickFor(id);
+        if (pick is null && experience.All().Count == 0)
         {
             return detail;
         }
 
         var german = language?.IsOriginal != false ? detail : germanText();
-        return german is null ? detail : SubstituteRanking.Apply(detail, SubstituteRanking.Orders(german, experience.Balance()));
+        return german is null ? detail : SubstituteRanking.Apply(detail, SubstituteRanking.Orders(german, experience.Balance(), pick));
     }
 }

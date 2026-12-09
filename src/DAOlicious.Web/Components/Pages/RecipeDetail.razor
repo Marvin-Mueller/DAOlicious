@@ -86,7 +86,7 @@ else
 
         <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@DoneParams" />
 
-        <section class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
+        <section id="@SubstitutePicking.Anchor" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict)
             </p>
@@ -113,7 +113,7 @@ else
                             </p>
                             @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sheetSub)
                             {
-                                <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" />
+                                <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" RecipeId="@Id" />
                             }
                             <p class="why__reason">
                                 @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
