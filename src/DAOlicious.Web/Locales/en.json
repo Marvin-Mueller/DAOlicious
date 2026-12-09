@@ -839,6 +839,7 @@
   "Today.Title": "Today",
   "Today.Nothing": "Nothing planned for today.",
   "Today.Fresh": "For {0}: {1}. Buy fresh on the cooking day or frozen.",
+  "Today.Thaw": "For tomorrow: thaw {0} in the fridge tonight, not at room temperature.",
   "Vote.Offer": "Nothing is planned for tonight yet.",
   "Vote.Start": "Choose together",
   "Vote.TooFew": "Too few suitable recipes for a vote. Plan dinner in the week plan.",
