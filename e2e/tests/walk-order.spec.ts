@@ -113,3 +113,56 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await page.locator('form[action="/profile/loeschen"] button').click();
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });
+
+// One trip, several markets (48b, docs/plans/multi-market-trip.md): in the same file as the
+// walking order, so the trip is never shared with another test at the same time.
+test('Several markets: a second stop, a line moved there, "Jetzt hier" swaps the order', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  const second = 'dm Beispielgasse';
+  // The markets page draws a map: its tiles stay local.
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
+
+  // A second favourite market (one of the made-up nearby ones), removed again at the end.
+  await page.goto('/einkauf/maerkte');
+  await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
+
+  await page.goto('/einkauf');
+  const own = `Mehrmarkt-Test ${Date.now()}`;
+  await page.locator('#shop-add-name').fill(own);
+  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
+
+  // The trip card names the next stop; with nothing to buy there yet the list stays as it was.
+  const stops = page.locator('.trip-stops');
+  await expect(stops.locator('.trip-stop__name')).toHaveText(second);
+  await expect(page.locator('.market-section')).toHaveCount(0);
+
+  // "Wo kaufen?" in the item sheet moves the line to the second market's section.
+  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  const sheet = page.locator('#shop-move');
+  await expect(sheet.getByRole('button', { name: 'Egal wo' })).toHaveAttribute('aria-pressed', 'true');
+  await afterPost(page, () => sheet.getByRole('button', { name: second }).click());
+  await expect(sheet).toBeHidden();
+  // Now each market has its own section, the current one first.
+  await expect(page.locator('.market-section__title').first()).toHaveText(market);
+  const section = page.locator('.market-section', { has: page.locator('.market-section__title', { hasText: second }) });
+  await expect(section.locator('.shop-item__name', { hasText: own })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  // "Jetzt hier": the second market becomes the current one; the lines bought anywhere move on
+  // with you, so everything is bought there and the list is one section again.
+  await afterPost(page, () => stops.getByRole('button', { name: `Jetzt hier (${second})` }).click());
+  await expect(page.locator('.trip-market .market__name').first()).toHaveText(second);
+  await expect(stops.locator('.trip-stop__name')).toHaveText(market);
+  await expect(page.locator('.market-section')).toHaveCount(0);
+  await expect(page.locator('.shop-item__name', { hasText: own })).toBeVisible();
+
+  // Clean up: end the trip stop by stop, tick the line off and remove the second favourite.
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
+  await expect(stops).toBeHidden();
+  await afterPost(page, () => page.locator('.shop-item', { hasText: own }).click());
+  await page.goto('/einkauf/maerkte');
+  await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
+});

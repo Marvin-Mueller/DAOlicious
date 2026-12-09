@@ -12,7 +12,7 @@
             <p class="hint">@T["Shopping.Trip.Suggested"]</p>
         }
         <ul class="list">
-            @foreach (var market in Markets.Where(m => m.Id != Chosen?.Id))
+            @foreach (var market in Markets.Where(m => m.Id != Chosen?.Id && !OnTrip.Contains(m.Id)))
             {
                 <li>
                     <MarketRow Market="market" IsFavourite="@(!Suggested)" ShowHints="@ShowHints"
@@ -24,6 +24,15 @@
                                 @* The visible text starts the accessible name (WCAG 2.5.3), the market name follows hidden. *@
                                 <button type="submit" class="btn btn--secondary btn--sm market__trip">@(market.Id == Last ? T["Shopping.Trip.Again"] : T["Shopping.Trip.Choose"])<span class="visually-hidden"> (@market.Name)</span></button>
                             </form>
+                            @if (Chosen is not null && !Suggested)
+                            {
+                                @* 48b: one more stop on this trip, after the ones already on it. *@
+                                <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="id" value="@market.Id" />
+                                    <button type="submit" name="step" value="add" class="btn btn--quiet btn--sm market__trip" data-tour="shop-also">@T["Shopping.Trip.Also"]<span class="visually-hidden"> (@market.Name)</span></button>
+                                </form>
+                            }
                         </Actions>
                     </MarketRow>
                 </li>
@@ -49,6 +58,9 @@
 
     /// <summary>The market chosen for this trip, shown on top of the list instead of here.</summary>
     [Parameter] public Market? Chosen { get; set; }
+
+    /// <summary>Ids of the trip's other stops (48b), shown on the trip card instead of here.</summary>
+    [Parameter] public IReadOnlyCollection<string> OnTrip { get; set; } = [];
 
     /// <summary>The market of the last trip ("Wieder hier einkaufen").</summary>
     [Parameter] public string? Last { get; set; }

@@ -113,7 +113,17 @@
 else
 {
     @TripCard()
-    @if (_open.Count > 0 && _groups.Count > 1)
+    @if (_sections.Count > 1)
+    {
+        @* Several markets (48b): one section per market in trip order, each in its walking order. *@
+        <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
+            @for (var i = 0; i < _sections.Count; i++)
+            {
+                <ShopMarketSection Section="_sections[i]" Index="i" Name="@MarketName(_sections[i].MarketId)" Line="LineRow" />
+            }
+        </div>
+    }
+    else if (_open.Count > 0 && _groups.Count > 1)
     {
         @* In the store's walking order: one short heading per department (ADR 0024). *@
         <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
@@ -181,7 +191,7 @@ else
 }
 @if (_open.Count > 0)
 {
-    <ShopMoveAisle WalkOrder="_walkOrder" Markets="_favourites" TripMarketId="@(_favourites.Any(m => m.Id == _trip?.Id) ? _trip!.Id : null)" />
+    <ShopMoveAisle WalkOrder="_walkOrder" Markets="_favourites" Trip="_tripMarkets" TripMarketId="@(_favourites.Any(m => m.Id == _trip?.Id) ? _trip!.Id : null)" />
 }
 
 @code {
@@ -189,6 +199,9 @@ else
     private List<ShoppingLine> _open = [];
     private List<ShoppingLine> _done = [];
     private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> _groups = [];
+    private IReadOnlyList<Market> _tripMarkets = [];
+    private IReadOnlyList<ShoppingSection> _sections = [];
+    private string? MarketName(string? id) => _favourites.FirstOrDefault(m => m.Id == id)?.Name;
     private List<(string Id, string Title, int? Portions)> _recipes = [];
     private List<string> _oldRated = [];
     private string _text = "";
@@ -265,7 +278,11 @@ else
             .Where(e => e.FromOldRating && e.RecipeId is not null)
             .Select(e => e.RecipeTitle ?? e.RecipeId!)
             .Distinct()];
-        _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_lines);
+        // 48b: the trip's markets (favourites only) and one section per market of the open lines.
+        _tripMarkets = [.. Store.TripMarketIds().Select(id => favourites.FirstOrDefault(m => m.Id == id)).OfType<Market>()];
+        _sections = ShoppingSections.Build(_open, [.. _tripMarkets.Select(m => m.Id)], WalkOrders.For,
+            favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal));
+        _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_sections, MarketName);
         _marketNotes = MarketNotes.ByMarket();
         // "Added by" only helps when several people sign in (ADR 0015).
         _showAddedBy = HttpContext?.RequestServices.CurrentAccounts().Count > 1;
@@ -285,14 +302,14 @@ else
     {
         @if (_trip is not null)
         {
-            <TripMarketCard Market="_trip" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
+            <TripMarketCard Market="_trip" Next="@([.. _tripMarkets.Skip(1)])" Open="@(_sections.Where(x => x.MarketId is not null).ToDictionary(x => x.MarketId!, x => x.Open))" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
         }
     };
 
     // Reachable with an empty list too: choosing markets does not need anything to buy.
     private RenderFragment MarketsSection() => __builder =>
     {
-        <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" />
+        <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" OnTrip="@([.. _tripMarkets.Select(m => m.Id)])" />
     };
 
     // Sharing in one sheet: the system share sheet (WhatsApp, Messages, Mail, ...) or copying,
@@ -360,7 +377,7 @@ else
             <div class="shop-row">
                 @CheckRow(line)
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
-                        data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department"
+                        data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department" data-move-market="@line.MarketId"
                         data-move-remembered="@Remembered.GetValueOrDefault(line.Key)"
                         data-product="@ShoppingProductStore.For(_products, line.Name)?.Product"
                         data-product-market="@ShoppingProductStore.For(_products, line.Name)?.Market"

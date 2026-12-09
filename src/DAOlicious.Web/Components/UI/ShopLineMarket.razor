@@ -1,0 +1,32 @@
+@using DAOlicious.Web.Shopping
+@* "Wo kaufen?" in the item sheet (48b, docs/plans/multi-market-trip.md point 5): with two or
+   more markets on the trip, the trip's markets and "Egal wo" as chips; a tap moves the line to
+   that market's section and closes the sheet, like a department tap. js/shop-move.js marks the
+   line's market and shows "Immer dort kaufen" only when the item has a product (11c), whose
+   market it then changes. *@
+@if (Trip.Count > 1)
+{
+    <section class="shop-where" aria-labelledby="shop-where-title" data-tour="shop-where">
+        <h3 id="shop-where-title" class="shop-move__label">@T["Shopping.Where"]</h3>
+        <form method="post" data-enhance data-close-sheet action="@ShoppingMarketEndpoints.LineMarketPath" class="shop-where__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="" data-move-key />
+            <div class="shop-where__chips" role="group" aria-labelledby="shop-where-title">
+                @foreach (var market in Trip)
+                {
+                    <button type="submit" name="market" value="@market.Id" class="chip" aria-pressed="false" data-line-market="@market.Id">@market.Name</button>
+                }
+                <button type="submit" name="market" value="" class="chip" aria-pressed="false" data-line-market="">@T["Shopping.Where.Anywhere"]</button>
+            </div>
+            <label class="shop-where__always" data-line-market-always hidden>
+                <input type="checkbox" name="always" value="1" />
+                <span>@T["Shopping.Where.Always"]</span>
+            </label>
+        </form>
+    </section>
+}
+
+@code {
+    /// <summary>The trip's markets, the current one first.</summary>
+    [Parameter] public IReadOnlyList<Market> Trip { get; set; } = [];
+}

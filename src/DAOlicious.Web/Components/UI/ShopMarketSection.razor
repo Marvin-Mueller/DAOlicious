@@ -1,0 +1,64 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@* One market's part of the shopping list when the trip spans several markets (48b,
+   docs/plans/multi-market-trip.md point 4): the market's name with its open count, then its
+   lines by department in that market's walking order. A market that carries lines but is not
+   on the trip says so and offers to add it. *@
+<section class="market-section" aria-labelledby="@HeadId">
+    <div class="market-section__head">
+        <h2 id="@HeadId" class="market-section__title">@(Name ?? T["Shopping.Where.Anywhere"])</h2>
+        <span class="market-section__count">@T.Plural("Shopping.Open", Section.Open)</span>
+    </div>
+    @if (!Section.OnTrip && Section.MarketId is { } id)
+    {
+        <div class="market-section__off">
+            <p class="hint">@T["Shopping.Trip.NotOnIt"]</p>
+            <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@id" />
+                <input type="hidden" name="step" value="add" />
+                <button type="submit" class="btn btn--secondary btn--sm">@T["Shopping.Trip.AddStop"]<span class="visually-hidden"> (@Name)</span></button>
+            </form>
+        </div>
+    }
+    @if (Section.Groups.Count > 1)
+    {
+        @foreach (var (department, lines) in Section.Groups)
+        {
+            <section class="shop-group" aria-labelledby="@HeadId-@department">
+                <h3 id="@HeadId-@department" class="shop-group__title">@T.DepartmentName(department)</h3>
+                <ul class="list shop-list">
+                    @foreach (var line in lines)
+                    {
+                        <li>@Line(line)</li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+    else
+    {
+        <ul class="list shop-list">
+            @foreach (var line in Section.Lines)
+            {
+                <li>@Line(line)</li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    /// <summary>The section to show (open lines only).</summary>
+    [Parameter, EditorRequired] public ShoppingSection Section { get; set; } = default!;
+
+    /// <summary>The market's name; null for lines bought anywhere.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    /// <summary>Position on the page, for unique ids.</summary>
+    [Parameter] public int Index { get; set; }
+
+    /// <summary>One line of the list, as the page draws it.</summary>
+    [Parameter, EditorRequired] public RenderFragment<ShoppingLine> Line { get; set; } = default!;
+
+    private string HeadId => $"shop-market-{Index}";
+}

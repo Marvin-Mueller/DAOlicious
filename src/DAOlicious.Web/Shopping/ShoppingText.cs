@@ -68,4 +68,20 @@ public static class ShoppingText
             });
         return string.Join('\n', rows);
     }
+
+    /// <summary>
+    /// Share text by market (48b, docs/plans/multi-market-trip.md point 6): with one section the
+    /// plain list as before; with several, each market's name as a heading over its lines.
+    /// <paramref name="name"/> gives a market's name (null for lines bought anywhere).
+    /// </summary>
+    public static string ShoppingShareText(this Texts t, IReadOnlyList<ShoppingSection> sections, Func<string?, string?> name)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(sections);
+        ArgumentNullException.ThrowIfNull(name);
+
+        return sections.Count == 1
+            ? t.ShoppingShareText(sections[0].Lines)
+            : string.Join("\n\n", sections.Select(s => (name(s.MarketId) ?? t["Shopping.Where.Anywhere"]) + ":\n" + t.ShoppingShareText(s.Lines)));
+    }
 }

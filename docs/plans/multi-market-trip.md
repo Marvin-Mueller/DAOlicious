@@ -31,10 +31,10 @@ What exists today:
    product entry with a market, if that market is a favourite), else empty. Never a guess:
    no stock, shelf or price claim (48c adds suggestions from the household's own data, shown
    with their reason, accepted by tap).
-3. **The trip is an ordered list of markets.** `shopping-trip.json` holds
-   `{ "markets": ["id1", "id2"] }`; the old single-id format is read as a one-element list
-   (no migration step). "Hier einkaufen" puts a market first (where you are now), "Auch hier"
-   appends it. The first market is the **current** one: the trip card shows it exactly as
+3. **The trip is an ordered list of markets.** `shopping-trip.json` keeps its record and adds
+   `next: ["id2", …]` after the current `marketId`; the old single-id format is read as a
+   one-element list (no migration step). "Hier einkaufen" replaces the current market (later
+   stops stay, so the single-market trip behaves as before), "Auch hier" appends it. The first market is the **current** one: the trip card shows it exactly as
    today (status, notes, own-brand lines, walking order, route); the next stops follow under
    "Danach", numbered, each with its status, open count, "Jetzt hier" (moves it first) and a
    way to take it off the trip.
@@ -175,8 +175,16 @@ Screens (mock-up on the demo list with the E2E favourite market, light and dark)
 files `multi-market/trip-*.png`, `sections-*.png`, `sheet-*.png`.
 
 ### Stages
-- **48b `line-market`:** field, sections, item sheet chips, ordered trip, share and print,
-  offline state; tour on "Wo kaufen?" (`tour:` in the fragment). Changelog fragment `new`.
+- **48b `line-market`:** *built 2026-12-09 (#385):* field, sections (`ShopMarketSection`),
+  "Wo kaufen?" chips with "Unser Produkt immer dort kaufen" (`ShopLineMarket`; shown only when
+  the item has a product, because 11c remembers a market per product: it moves that product to
+  the market), ordered trip with "Danach" (`TripNextStops`) and "Auch hier" (`TripMarkets`),
+  new lines start at the item's usual market (`ShoppingListStore.UsualMarket`, only for items not
+  yet on the list, so "Egal wo" chosen on the list stays), share text and print by market; spot
+  on the market list. "Wo kaufen?" only appears with two or more markets on the trip. Form field
+  `step` (not `action`: a control named `action` shadows `form.action` and breaks enhanced posts).
+- **48b2 offline market move:** `marketKey[i]` / `market[i]` in the sync post (point 7), split
+  off 48b; until then moving a line to another market needs a connection, like the trip.
 - **48c** suggestions from own data, **48d** route and totals per market, **48e** kind of
   shop (*built 2026-12-08:* the ingest writes `kind` = supermarket, drugstore or organic per
   market from its chain list, `markets.py` `kind_of`; older files fall back by chain key in
