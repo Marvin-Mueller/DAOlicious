@@ -151,7 +151,12 @@ _INSTRUCTION_KEYWORDS: dict[str, tuple[str, ...]] = {
 # so it needs a whippable substitute, never a cooking cream (#401). Checked only in the clause
 # that names the ingredient ("Eier unterrühren, Sahne steif schlagen" whips the cream, not the
 # eggs). Deliberately NOT plain "schlagen": butter and eggs are beaten "schaumig" for batters.
+# Only creams are whipped: "Butter schaumig aufschlagen" (cake batter) and "Eier aufschlagen"
+# (cracking eggs) use the same verb, so the signal applies only to these names and compounds
+# ending in "sahne"/"rahm" (plant creams like "Hafersahne"), never to sour cream.
 _WHIP = re.compile(r"(?<!\w)(?:halb)?steif|(?<!\w)auf(?:ge)?schlagen")
+_WHIPPABLE = re.compile(r"(?:sahne|rahm)$")
+_NOT_WHIPPABLE = re.compile(r"sauer|saure|schmand")
 
 _KEYWORD_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
     context: tuple(re.compile(r"(?<!\w)" + re.escape(k)) for k in keywords)
@@ -206,7 +211,7 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
     mention = re.compile(r"(?<!\w)" + re.escape(name) + r"(?:e|n|en|s|es|er)?(?!\w)")
 
-    if _is_whipped(mention, instructions):
+    if _is_cream(name) and _is_whipped(mention, instructions):
         return RAW_TOPPING
 
     counts: dict[str, int] = dict.fromkeys(_KEYWORD_PATTERNS, 0)
@@ -225,6 +230,10 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
 
 # ─── Internal helpers ────────────────────────────────────────────────────────
+
+
+def _is_cream(name: str) -> bool:
+    return bool(_WHIPPABLE.search(name)) and not _NOT_WHIPPABLE.search(name)
 
 
 def _is_whipped(mention: re.Pattern[str], instructions: Sequence[str]) -> bool:
