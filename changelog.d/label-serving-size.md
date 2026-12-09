@@ -1,5 +1,6 @@
 ---
 kind: improved
+spot: /einkauf shop-scan
 ---
 
 ## en

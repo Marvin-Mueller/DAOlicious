@@ -65,7 +65,15 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "ingredients_text": {"type": "string"},
         "trace_traits": {"type": "array", "items": {"type": "string", "enum": TRACE_TRAIT_NAMES}},
     },
-    "required": ["label", "name", "brand", "quantity", "serving_size", "ingredients_text", "trace_traits"],
+    "required": [
+        "label",
+        "name",
+        "brand",
+        "quantity",
+        "serving_size",
+        "ingredients_text",
+        "trace_traits",
+    ],
     "additionalProperties": False,
 }
 
