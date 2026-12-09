@@ -46,6 +46,23 @@ public static class PantryStorage
             : null;
     }
 
+    /// <summary>
+    /// Opened items past their rule's days, longest over first (then by name): what the today card names
+    /// ("Opened too long", docs/features/pantry.md point 5). Items on their last days ("soon") stay on the
+    /// pantry row only, so the card speaks up once a guide value has passed.
+    /// </summary>
+    public static IReadOnlyList<PantryItem> OpenTooLong(IEnumerable<PantryItem> items, IReadOnlyList<StorageRule> rules, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(rules);
+        return rules.Count == 0 ? [] : [.. items
+            .Select(item => (Item: item, Hint: For(item, rules, today)))
+            .Where(x => x.Hint is { TooLong: true })
+            .OrderByDescending(x => x.Hint!.DaysOpen - x.Hint.Rule.OpenedDays)
+            .ThenBy(x => x.Item.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(x => x.Item)];
+    }
+
     /// <summary>The first rule for <paramref name="name"/>: a word matches and no unless word does; null when none fits.</summary>
     public static StorageRule? RuleFor(string? name, IReadOnlyList<StorageRule> rules)
     {
