@@ -1,3 +1,4 @@
+using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Web.Shopping;
 
@@ -22,6 +23,44 @@ public sealed partial class MarketEndpointsTests
 
         _ = await PostAsync(ShoppingMarketEndpoints.LineMarketPath, new() { ["key"] = key, ["market"] = "" });
         Assert.Null(Assert.Single(_list.GetAll()).MarketId);
+    }
+
+    [Fact]
+    public async Task A_line_moved_offline_syncs_with_the_ticks_for_favourite_markets_only()
+    {
+        await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
+        _markets.ToggleFavourite("node/1");
+        _ = _list.AddOwn("Reisnudeln");
+        _ = _list.AddOwn("Brot");
+        _ = _list.SetLineMarket(ShoppingList.KeyOf("Brot"), "node/1");
+        KeyValuePair<string, string>[] fields = [
+            new("key", ShoppingList.KeyOf("Brot")), new("done", "true"),
+            new("marketKey", ShoppingList.KeyOf("Reisnudeln")), new("market", "node/1"),
+            new("marketKey", ShoppingList.KeyOf("Brot")), new("market", ""),
+            new("marketKey", ShoppingList.KeyOf("Weg")), new("market", "node/1"),
+        ];
+
+        var first = await PostFieldsAsync(ShoppingEndpoints.SyncPath, fields);
+        var again = await PostFieldsAsync(ShoppingEndpoints.SyncPath, fields);
+        var notFavourite = await PostFieldsAsync(ShoppingEndpoints.SyncPath,
+            [new("marketKey", ShoppingList.KeyOf("Reisnudeln")), new("market", "way/2")]);
+
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, notFavourite.StatusCode);
+        var all = _list.GetAll();
+        Assert.Equal(["node/1", null], all.Select(e => e.MarketId));
+        Assert.Equal([false, true], all.Select(e => e.Done));
+    }
+
+    [Fact]
+    public async Task An_offline_market_move_without_its_market_is_rejected()
+    {
+        _ = _list.AddOwn("Reisnudeln");
+
+        var resp = await PostFieldsAsync(ShoppingEndpoints.SyncPath, [new("marketKey", ShoppingList.KeyOf("Reisnudeln"))]);
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
     }
 
     [Fact]
