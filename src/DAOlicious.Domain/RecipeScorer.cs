@@ -146,7 +146,12 @@ public sealed class RecipeScorer(
             return rest;
         }
 
+        // A pollen cross-reaction belongs to the food itself (ADR 0071): a known other food
+        // replaces it and brings only its own, so no "fixes" list has to name the pollen kinds.
         var own = profiles.LookupProfile(fixes.SubstituteKey, substitution.ToDisplay);
-        return own is null ? rest : rest.Combine(own.ToLoad());
+        return own is null
+            ? rest
+            : (rest with { Contains = rest.Contains & ~PollenKinds.All, MayContain = rest.MayContain & ~PollenKinds.All })
+                .Combine(own.ToLoad());
     }
 }

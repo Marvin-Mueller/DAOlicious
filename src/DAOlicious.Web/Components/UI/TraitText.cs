@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, single nuts, pine nuts, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
+/// Names of diets and food traits (allergens, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -34,6 +34,13 @@ public static class TraitText
     ];
 
     /// <summary>
+    /// The three pollen kinds (ADR 0071): members of the family <see cref="FoodTraits.PollenFoods"/>,
+    /// for people who know which pollen they react to. "Pollen allergy" still covers them all.
+    /// </summary>
+    public static readonly FoodTraits[] PollenKindsInOrder =
+        [FoodTraits.BirchPollenFoods, FoodTraits.GrassPollenFoods, FoodTraits.MugwortPollenFoods];
+
+    /// <summary>
     /// The catalogue of the picker (ADR 0029): every selectable trait in exactly one group, in
     /// display order. Members of a family (<see cref="Members"/>) follow their parent and are not
     /// listed here. New traits get one entry here; no page keeps its own list.
@@ -49,7 +56,7 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PineNuts, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.PineNuts, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -72,6 +79,10 @@ public static class TraitText
         [FoodTraits.PineNuts] = new TextRef("People.Allergies.PineNuts.Hint"),
         [FoodTraits.MammalMeat] = new TextRef("People.Allergies.MammalMeat.Hint"),
 
+        // What the pollen traits are for, and that cooked food counts for now. On the parent only:
+        // its kinds sit right below it, so a second copy under them would repeat it.
+        [FoodTraits.PollenFoods] = new TextRef("People.Allergies.Pollen.Hint"),
+
         // Salicylate tables disagree far more than the SIGHI list; say so once, where the trait is chosen.
         [FoodTraits.Salicylates] = new TextRef("People.Allergies.Salicylates.Hint"),
 
@@ -88,7 +99,12 @@ public static class TraitText
 
     /// <summary>Members of a family parent, shown indented under it (empty for any other trait).</summary>
     public static IReadOnlyList<FoodTraits> Members(FoodTraits parent) =>
-        parent == FoodTraits.TreeNuts ? SingleNuts : [];
+        (parent == FoodTraits.TreeNuts, parent == FoodTraits.PollenFoods) switch
+        {
+            (true, _) => SingleNuts,
+            (_, true) => PollenKindsInOrder,
+            _ => [],
+        };
 
     /// <summary>Every trait a person can tick, in catalogue order (parents before their members).</summary>
     public static readonly FoodTraits[] Choices =
@@ -162,6 +178,10 @@ public static class TraitText
             FoodTraits.Legumes => t["Trait.Legumes"],
             FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.PineNuts => t["Trait.PineNuts"],
+            FoodTraits.PollenFoods => t["Trait.PollenFoods"],
+            FoodTraits.BirchPollenFoods => t["Trait.BirchPollenFoods"],
+            FoodTraits.GrassPollenFoods => t["Trait.GrassPollenFoods"],
+            FoodTraits.MugwortPollenFoods => t["Trait.MugwortPollenFoods"],
             FoodTraits.None => "",
             _ => trait.ToString(),
         };
@@ -175,11 +195,22 @@ public static class TraitText
     public static string TraitName(this Texts t, FoodTraits trait)
     {
         ArgumentNullException.ThrowIfNull(t);
-        var name = t.TraitWord(trait);
+        // A pollen trait reads "contains birch pollen cross-allergens" in a reason, but its chip
+        // names the pollen the person knows from the allergy test.
+        var name = PollenNames.TryGetValue(trait, out var chip) ? t.Text(chip) : t.TraitWord(trait);
         return name.Length == 0
             ? name
             : string.Concat(name[..1].ToUpper(t.Language.Culture), name.AsSpan(1));
     }
+
+    /// <summary>Chip names of the pollen traits (see <see cref="TraitName"/>).</summary>
+    private static readonly Dictionary<FoodTraits, TextRef> PollenNames = new()
+    {
+        [FoodTraits.PollenFoods] = new TextRef("Trait.PollenFoods.Name"),
+        [FoodTraits.BirchPollenFoods] = new TextRef("Trait.BirchPollenFoods.Name"),
+        [FoodTraits.GrassPollenFoods] = new TextRef("Trait.GrassPollenFoods.Name"),
+        [FoodTraits.MugwortPollenFoods] = new TextRef("Trait.MugwortPollenFoods.Name"),
+    };
 
     /// <summary>Several traits as one list in display order ("Gluten, Ei").</summary>
     public static string TraitNames(this Texts t, FoodTraits traits) =>

@@ -3,7 +3,7 @@
   // Traits per ingredient (ADR 0007): 14 EU allergens + diet (meat, pork,
   // honey, animal rennet, alcohol) + mammal meat (alpha-gal, [AGS]) + fructose, sorbitol and salicylates + nickel + legumes + the
   // FODMAP groups fructans, GOS and mannitol + the eight single tree nuts under TreeNuts
-  // (wish 10a) + pine nuts. Own curated data.
+  // (wish 10a) + pine nuts + the pollen food syndrome kinds (ADR 0071). Own curated data.
   //
   // Sources (details: docs/knowledge-base/sources.md):
   //   [EU]   Regulation (EU) No 1169/2011, Annex II (14 major allergens)
@@ -33,6 +33,10 @@
   //          elimination diet food lists; only foods "high"/"very high" in every source
   //   [EGG]  Egg substitutes in baking, amounts per egg: UW-Madison Extension and
   //          Illinois Extension (see sources.md)
+  //   [EAACI] Werfel et al. 2015 (Allergy 70:1079), position paper on pollen-related food allergy
+  //   [AWMF] S2k guideline 061-031 (2022), food allergy management
+  //   [GGA]  gesundheit.gv.at "Kreuzallergie"     [DAK] DAK "Kreuzallergie" table
+  //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
   //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
   //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
   //
@@ -52,6 +56,7 @@
   //             after fish, seafood or a "protein" word in the same or the previous word it
   //             is not meat ("Lachsfiletstreifen", "Tofu-Geschnetzeltes")
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
+  //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
   // Longest match wins: an entry without traits neutralizes shorter
   // word parts (e.g. "buchweizen" swallows "weizen", "kokosmilch" swallows "milch").
@@ -142,7 +147,7 @@
       "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
     { "key": "haselnussmehl",       "match": "part", "contains": ["TreeNuts", "Hazelnut", "Nickel"],
       "alternatives": [ { "toDisplay": "Gemahlene Sonnenblumenkerne", "toCanonical": "sonnenblumenkerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; etwas kräftiger im Geschmack. Mit Natron im Teig färbt sich das Gebäck innen manchmal grünlich, das ist harmlos." } ] },
-    { "key": "sojamehl",            "match": "part", "contains": ["Soy", "Gos", "Nickel"] },
+    { "key": "sojamehl",            "match": "part", "contains": ["Soy", "Gos", "Nickel", "BirchPollenFoods"] },
     { "key": "lupinenmehl",         "match": "part", "contains": ["Lupin", "Nickel"] },
     { "key": "paniermehl",  "match": "part",   "contains": ["Gluten", "Fructans"],
       "alternatives": [ { "toDisplay": "Glutenfreies Paniermehl", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Gibt es fertig; oder gemahlene Cornflakes ohne Malz." } ] },
@@ -380,7 +385,7 @@
     { "key": "satay",       "match": "part",   "may": ["Peanut"] },
 
     // ======================= Soy [EU] =======================
-    { "key": "soja",        "match": "part", "protein": true, "contains": ["Soy", "Nickel"] },
+    { "key": "soja",        "match": "part", "protein": true, "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "sojasauce",   "match": "part",   "contains": ["Soy", "Gluten", "Nickel"], "note": "Usually brewed with wheat",
       "alternatives": [
         { "toDisplay": "Tamari ohne Weizen", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Etikett prüfen: als glutenfrei gekennzeichnet." },
@@ -392,10 +397,10 @@
     { "key": "shoyu",       "match": "part",   "contains": ["Soy", "Gluten", "Nickel"] },
     { "key": "tamari",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
     { "key": "kecap",       "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
-    { "key": "tofu",        "match": "part", "protein": true, "contains": ["Soy", "Nickel"] },
+    { "key": "tofu",        "match": "part", "protein": true, "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "tempeh",      "match": "part", "protein": true, "contains": ["Soy", "Nickel"] },
-    { "key": "edamame",     "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gos"] },
-    { "key": "sojabohne",   "match": "part",   "contains": ["Soy", "Gos", "Nickel"], "note": "Swallows \"bohne\": soy covers legumes at runtime; whole soybeans are high in GOS [FOD]" },
+    { "key": "edamame",     "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"] },
+    { "key": "sojabohne",   "match": "part",   "contains": ["Soy", "Gos", "Nickel", "BirchPollenFoods"], "note": "Swallows \"bohne\": soy covers legumes at runtime; whole soybeans are high in GOS [FOD]" },
     { "key": "miso",        "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
     { "key": "hoisin",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten", "Sesame"] },
     { "key": "teriyaki",    "match": "part",   "contains": ["Soy", "Gluten", "Nickel"], "may": ["Alcohol", "Sesame"] },
@@ -419,7 +424,7 @@
     { "key": "cashewmilch", "match": "part",   "contains": ["TreeNuts", "Cashew", "Nickel"], "may": ["Gos"] },
     { "key": "hafermilch",  "match": "part",   "contains": ["Gluten", "Nickel"] },
     { "key": "reismilch",   "match": "part" },
-    { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
+    { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
     { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten"] },
     { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "pflanzenmilch", "match": "part" },
@@ -451,7 +456,7 @@
         { "toDisplay": "Kokos-Schlagcreme", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
     { "key": "sahnesteif",  "match": "part" },
     { "key": "kokossahne",  "match": "part" },
-    { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel"] },
+    { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "hafersahne",  "match": "part",   "contains": ["Gluten", "Nickel"] },
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".
@@ -514,7 +519,7 @@
     { "key": "jogurt",      "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Ähnlich cremig und säuerlich wie Joghurt." } ] },
-    { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel"] },
+    { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "kokosjoghurt","match": "part" },
     { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
     { "key": "raita",       "match": "word",   "contains": ["Milk"], "lactose": "High" },
@@ -754,12 +759,12 @@
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
 
     // ======================= Sulfites [EU] (> 10 mg/kg) =======================
-    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "getrocknete aprikose", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
+    { "key": "trockenobst", "match": "part",   "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenfruecht","match": "part", "contains": ["Fructose", "Sorbitol", "Salicylates"], "may": ["Sulphites", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "softaprikose", "match": "part",  "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "aprikosen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenaprikose", "match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "getrocknete aprikose", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "rosine",      "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "sultanine",   "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "korinthe",    "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
@@ -819,14 +824,14 @@
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Seitan", "toCanonical": "seitan", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Faserig und herzhaft, enthält aber Gluten." } ] },
     { "key": "fruchtfleisch","match": "part" },
-    { "key": "fleischtomate","match": "part",  "contains": ["Nightshades"] },
+    { "key": "fleischtomate","match": "part",  "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "kuerbisfleisch","match": "part" },
     { "key": "kokosfleisch","match": "part" },
-    { "key": "sojafleisch", "match": "part",   "contains": ["Soy", "Nickel"] },
+    { "key": "sojafleisch", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     // Plant-based mince: the longer word swallows the meat suffix "hack".
-    { "key": "sojahack",    "match": "part",   "contains": ["Soy", "Nickel"] },
-    { "key": "sojagranulat","match": "part",   "contains": ["Soy", "Nickel"] },
-    { "key": "tofuhack",    "match": "part",   "contains": ["Soy", "Nickel"] },
+    { "key": "sojahack",    "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "sojagranulat","match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "tofuhack",    "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "linsenhack",  "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "erbsenhack",  "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten"] },
@@ -834,12 +839,12 @@
     { "key": "gemuesehack", "match": "part" },
     { "key": "fleischersatz","match": "part",  "may": ["Soy", "Gluten", "Egg"] },
     // Plant-based sausage and strips: the longer words swallow "wurst" and "schnitzel".
-    { "key": "sojawurst",   "match": "part",   "contains": ["Soy", "Nickel"] },
-    { "key": "tofuwurst",   "match": "part",   "contains": ["Soy", "Nickel"] },
+    { "key": "sojawurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "tofuwurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "veggiewurst", "match": "part",   "may": ["Soy", "Gluten", "Egg"] },
     { "key": "gemuesewurst","match": "part" },
-    { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel"] },
-    { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
+    { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten"] },
     { "key": "gemueseschnitzel","match": "part", "may": ["Gluten", "Egg", "Milk"] },
     { "key": "hackfleisch", "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
@@ -1097,8 +1102,8 @@
     { "key": "teewurst",    "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
-    { "key": "sojawuerstchen", "match": "part", "contains": ["Soy", "Nickel"] },
-    { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel"] },
+    { "key": "sojawuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Egg"] },
     { "key": "brotaufstrich", "match": "part" },
     { "key": "salami",      "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
@@ -1115,6 +1120,23 @@
     { "key": "bresaola",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "buendnerfleisch","match": "part","contains": ["Meat", "MammalMeat"] },
 
+    // ======================= Pollen food syndrome [EAACI][AWMF][GGA][DAK] =======================
+    // Cross-reactions of a pollen allergy (ADR 0071, plan pollen-food-fit). Only foods every
+    // source lists for that pollen (GGA names no mugwort foods, so mugwort follows EAACI, AWMF
+    // and DAK). Celery, hazelnut and peanut get their kinds from their allergen trait
+    // (PollenKinds), fruit, soy and tomato in their own entries above.
+    // "heatLabile" names the kinds cooking removes; the default is heat stable, so carrot, soy,
+    // celery and the umbellifer spices stay flagged when cooked (stage 2 uses it).
+    { "key": "karotte",     "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "moehre",      "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "mohrruebe",   "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"] },
+    { "key": "rueebli",     "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "note": "Carrot (Switzerland)" },
+    { "key": "ruebli",      "match": "part",   "contains": ["BirchPollenFoods", "MugwortPollenFoods"], "note": "Carrot (Switzerland)" },
+    { "key": "fenchel",     "match": "part",   "contains": ["MugwortPollenFoods"], "note": "Bulb and seed, both umbellifers" },
+    { "key": "koriander",   "match": "part",   "contains": ["MugwortPollenFoods"] },
+    { "key": "kuemmel",     "match": "part",   "contains": ["MugwortPollenFoods"], "note": "Caraway; cumin is kreuzkuemmel" },
+    { "key": "petersil",    "match": "part",   "contains": ["MugwortPollenFoods"] },
+
     // ======================= Honey [PV] =======================
     { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
       "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose", "Salicylates"], "note": "Gleiche Menge, etwas flüssiger." } ] },
@@ -1125,8 +1147,8 @@
     // Only clearly high sources: excess free fructose (more fructose than glucose) and
     // sorbitol. Fruit with balanced sugars (banana, berries, citrus) is not flagged.
     // No substitutes for fruit: it usually carries the dish; Red/Yellow stays honest.
-    { "key": "apfel",       "match": "part",   "contains": ["Fructose", "Sorbitol"] },
-    { "key": "aepfel",      "match": "part",   "contains": ["Fructose", "Sorbitol"] },
+    { "key": "apfel",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "aepfel",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
@@ -1136,28 +1158,28 @@
         { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
         { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
     { "key": "erdaepfel",   "match": "part",   "contains": ["Nightshades"] },
-    { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol"] },
-    { "key": "mango",       "match": "part",   "contains": ["Fructose"] },
+    { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "mango",       "match": "part",   "contains": ["Fructose", "MugwortPollenFoods"] },
     { "key": "mangold",     "match": "part",   "note": "Chard" },
     { "key": "wassermelone","match": "part",   "contains": ["Fructose"] },
     // Bare "Kirsch" is the Swiss cherry spirit (fondue); listed before the fruit entry
     // because of equal length the earlier entry wins.
     { "key": "kirsch",      "match": "word",   "contains": ["Alcohol"], "note": "Cherry spirit" },
-    { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol"] },
+    { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "kirschpaprika","match": "part",  "contains": ["Nightshades"], "note": "Cherry pepper" },
     // Over-matches without the fruit sugars: oils, herbs, vinegar.
     { "key": "avocadooel",  "match": "part" },
     { "key": "aprikosenkernoel","match": "part" },
     { "key": "apfelminze",  "match": "part",   "contains": ["Salicylates"], "note": "Apple mint (herb)" },
     { "key": "apfelbalsam", "match": "part",   "may": ["Sulphites"], "note": "Vinegar: the sugar is fermented" },
-    { "key": "kirschtomate","match": "part", "contains": ["Nightshades"] },
+    { "key": "kirschtomate","match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "feige",       "match": "part",   "contains": ["Fructose"] },
     { "key": "trockenfeige","match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "getrocknete feige", "match": "word", "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "getrocknete feigen", "match": "word", "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "feigen getrocknet", "match": "word", "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "dattel",      "match": "part",   "contains": ["Fructose", "Salicylates"] },
-    { "key": "datteltomate","match": "part", "contains": ["Nightshades"] },
+    { "key": "datteltomate","match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "spargel",     "match": "part",   "contains": ["Fructose"] },
     { "key": "agave",       "match": "part",   "contains": ["Fructose"],
       "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Fructose"], "note": "Gleiche Menge, etwas würziger." } ] },
@@ -1173,20 +1195,20 @@
       "alternatives": [ { "toDisplay": "Traubenzucker", "context": "Any", "quality": "Acceptable", "fixes": ["Fructose"], "note": "Etwas weniger süss: nach Geschmack mehr nehmen." } ] },
     { "key": "fruchtzucker","match": "part",   "contains": ["Fructose"],
       "alternatives": [ { "toDisplay": "Traubenzucker", "context": "Any", "quality": "Acceptable", "fixes": ["Fructose"], "note": "Etwas weniger süss: nach Geschmack mehr nehmen." } ] },
-    { "key": "pflaume",     "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "pflaume",     "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     // Dried plums (prunes) are high in salicylates [SAL]; fresh plums are not in every source.
-    { "key": "backpflaume", "match": "part",   "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "trockenpflaume","match": "part", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "doerrpflaume","match": "part",   "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "getrocknete pflaume", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "getrocknete pflaumen", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "pflaumen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates"], "may": ["Sulphites"] },
-    { "key": "pflaumentomate","match": "part", "contains": ["Nightshades"] },
-    { "key": "zwetsch",     "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "aprikose",    "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "marille",     "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "pfirsich",    "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "backpflaume", "match": "part",   "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "trockenpflaume","match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "doerrpflaume","match": "part",   "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "getrocknete pflaume", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "getrocknete pflaumen", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "pflaumen getrocknet", "match": "word", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "pflaumentomate","match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "zwetsch",     "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "aprikose",    "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "marille",     "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "pfirsich",    "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol", "Salicylates"] },
     { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
@@ -1250,8 +1272,8 @@
     { "key": "zimt",        "match": "part",   "contains": ["Salicylates"] },
     { "key": "kurkuma",     "match": "part",   "contains": ["Salicylates"] },
     { "key": "curcuma",     "match": "part",   "contains": ["Salicylates"] },
-    { "key": "kreuzkuemmel","match": "part",   "contains": ["Salicylates"] },
-    { "key": "cumin",       "match": "part",   "contains": ["Salicylates"] },
+    { "key": "kreuzkuemmel","match": "part",   "contains": ["Salicylates", "MugwortPollenFoods"] },
+    { "key": "cumin",       "match": "part",   "contains": ["Salicylates", "MugwortPollenFoods"] },
     { "key": "garam masala","match": "word",   "contains": ["Salicylates"] },
     { "key": "paprikapulver","match": "part",  "contains": ["Nightshades", "Salicylates"] },
     { "key": "edelsuess",   "match": "part",   "contains": ["Nightshades", "Salicylates"], "note": "Paprika powder grade" },
@@ -1259,16 +1281,16 @@
     { "key": "chilipulver", "match": "part",   "contains": ["Nightshades", "Salicylates"] },
     { "key": "chiliflocken","match": "part",   "contains": ["Nightshades", "Salicylates"] },
     { "key": "piment",      "match": "part",   "contains": ["Salicylates"] },
-    { "key": "anis",        "match": "prefix", "contains": ["Salicylates"] },
+    { "key": "anis",        "match": "prefix", "contains": ["Salicylates", "MugwortPollenFoods"] },
     { "key": "sternanis",   "match": "part",   "contains": ["Salicylates"] },
     { "key": "oregano",     "match": "part",   "contains": ["Salicylates"] },
     { "key": "provence",    "match": "word",   "contains": ["Salicylates"], "note": "Herbes de Provence, dried" },
     { "key": "thymian",     "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
     { "key": "rosmarin",    "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
     { "key": "estragon",    "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
-    { "key": "dill",        "match": "prefix", "may": ["Salicylates"], "note": "High when dried" },
+    { "key": "dill",        "match": "prefix", "contains": ["MugwortPollenFoods"], "may": ["Salicylates"], "note": "High when dried" },
     { "key": "minz",        "match": "part",   "contains": ["Salicylates"], "note": "Minze, Minzblätter, Pfefferminztee" },
-    { "key": "tomatenmark", "match": "part",   "contains": ["Nightshades", "Salicylates"] },
+    { "key": "tomatenmark", "match": "part",   "contains": ["Nightshades", "Salicylates", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "himbeer",     "match": "part",   "contains": ["Salicylates"] },
     { "key": "erdbeer",     "match": "part",   "contains": ["Salicylates"] },
     { "key": "heidelbeer",  "match": "part",   "contains": ["Salicylates"] },
@@ -1324,23 +1346,23 @@
     // are cooked in (shakshuka) the context Any, so it never gets a sauce swap; passata
     // counts as a sauce otherwise (cooking_context.py). No swap for paprika: the entry also
     // catches paprika powder, where a vegetable would be wrong.
-    { "key": "tomate",      "match": "part",   "contains": ["Nightshades"],
+    { "key": "tomate",      "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
       "alternatives": [
         { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
         { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
-    { "key": "pomodor",     "match": "part",   "contains": ["Nightshades"] },
-    { "key": "passata",     "match": "part",   "contains": ["Nightshades"],
+    { "key": "pomodor",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "passata",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
       "alternatives": [
         { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
         { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
-    { "key": "pelati",      "match": "part",   "contains": ["Nightshades"],
+    { "key": "pelati",      "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
       "alternatives": [
         { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
         { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
-    { "key": "ketchup",     "match": "part",   "contains": ["Nightshades"] },
-    { "key": "sugo",        "match": "word",   "may": ["Nightshades"], "note": "Mostly tomato sauce" },
-    { "key": "salsa",       "match": "word",   "may": ["Nightshades"] },
+    { "key": "ketchup",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "sugo",        "match": "word",   "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "note": "Mostly tomato sauce" },
+    { "key": "salsa",       "match": "word",   "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "kartoffel",   "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
         { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Süsser und weicher, gart schneller." },
@@ -1399,7 +1421,7 @@
     { "key": "barbecue",    "match": "part",   "may": ["Nightshades"], "note": "Barbecue sauce or rub: usually tomato or paprika" },
     { "key": "bbq",         "match": "word",   "may": ["Nightshades"] },
     { "key": "bbqsauce",    "match": "part",   "may": ["Nightshades"] },
-    { "key": "pizzasauce",  "match": "part",   "may": ["Nightshades"] },
+    { "key": "pizzasauce",  "match": "part",   "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "pizza sauce", "match": "word",   "may": ["Nightshades"] },
     { "key": "cocktailsauce","match": "part",  "may": ["Nightshades"] },
     { "key": "cocktail sauce","match": "word", "may": ["Nightshades"] },

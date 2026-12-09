@@ -39,6 +39,18 @@ public sealed partial class TraitMatcher
         return result;
     }
 
+    /// <summary>
+    /// Pollen kinds the entry marks as heat labile (ADR 0071). Only pollen kinds the entry
+    /// carries: a typo would otherwise lift a food in stage 2 that the data never meant.
+    /// </summary>
+    private static FoodTraits HeatLabile(EntryRaw entry, FoodTraits carried)
+    {
+        var labile = ParseTraits(entry.HeatLabile, entry.Key);
+        return (labile & ~(carried & PollenKinds.Kinds)) == FoodTraits.None
+            ? labile
+            : throw new InvalidOperationException($"heatLabile of '{entry.Key}' names a trait that is no pollen kind of the entry.");
+    }
+
     private static TraitMatchMode ParseMode(string? mode, string? key) =>
         ParseEnum<TraitMatchMode>(mode ?? "part", key);
 
@@ -74,7 +86,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("alternatives")] List<AlternativeRaw>? Alternatives,
         [property: JsonPropertyName("species")] bool Species = false,
         [property: JsonPropertyName("cut")] bool Cut = false,
-        [property: JsonPropertyName("protein")] bool Protein = false);
+        [property: JsonPropertyName("protein")] bool Protein = false,
+        [property: JsonPropertyName("heatLabile")] List<string>? HeatLabile = null);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

@@ -52,7 +52,9 @@ public sealed record TraitEntry(
     /// <summary>true = a bare meat cut or dish ("Brust", "Steak"): a fish or plant protein right before it is no meat.</summary>
     bool Cut = false,
     /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
-    bool Protein = false);
+    bool Protein = false,
+    /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
+    FoodTraits HeatLabile = FoodTraits.None);
 
 /// <summary>
 /// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
@@ -144,7 +146,7 @@ public sealed partial class TraitMatcher
             // Single tree nuts sit under "nuts": "Mandel" is nuts too, "Nüsse" may be any nut.
             // Likewise pork and mammal meat under "meat" (MeatKinds).
             var (nutContains, nutMay) = TreeNutKinds.Normalize(ParseTraits(e.Contains, e.Key), ParseTraits(e.May, e.Key));
-            var (contains, may) = MeatKinds.Normalize(nutContains, nutMay, e.Species);
+            var (contains, may) = PollenKinds.Normalize(MeatKinds.Normalize(nutContains, nutMay, e.Species));
             return new TraitEntry(
                 Fold(e.Key ?? throw new InvalidOperationException("Trait entry without key.")),
                 ParseMode(e.Match, e.Key),
@@ -152,7 +154,7 @@ public sealed partial class TraitMatcher
                 may,
                 e.Lactose is null ? null : ParseEnum<LactoseLoad>(e.Lactose, e.Key),
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
-                e.Species, e.Cut, e.Protein);
+                e.Species, e.Cut, e.Protein, HeatLabile(e, contains | may));
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -227,7 +229,7 @@ public sealed partial class TraitMatcher
 
         contains &= ~removes;
         may &= ~(removes | excluded | contains);
-        (contains, may) = TreeNutKinds.Normalize(contains, may, removes);
+        (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
