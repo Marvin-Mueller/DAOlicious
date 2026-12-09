@@ -300,17 +300,17 @@
         "histamine-not-fresh": "Green",
         "histamine-avoid-only": "Green",
         "lactose": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
-        "lactose-strict": "Yellow: Sahne (Rahm) → Laktosefreie Sahne, Junger Gouda (omit), Butter → Laktosefreie Butter",
+        "lactose-strict": "Yellow: Sahne (Rahm) → Laktosefreie Sahne, Junger Gouda → Pflanzlicher Reibkäse, Butter → Laktosefreie Butter",
         "vegetarian": "Yellow: Junger Gouda (check label)",
-        "vegan": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit), Butter (omit)",
+        "vegan": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda → Pflanzlicher Reibkäse, Butter → Pflanzenbutter (Block)",
         "gluten": "Green",
-        "default+vegan": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit), Butter (omit)",
+        "default+vegan": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda → Pflanzlicher Reibkäse, Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Sahne (Rahm) → Laktosefreie Sahne",
         "household": "Yellow: Sahne (Rahm) → Laktosefreie Sahne, Junger Gouda (check label)"
       },
       "avoid": {
-        "Milk": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit), Butter (omit)",
+        "Milk": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda → Pflanzlicher Reibkäse, Butter → Pflanzenbutter (Block)",
         "AnimalRennet": "Yellow: Junger Gouda (check label)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
       }
@@ -440,15 +440,15 @@
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
-        "vegan": "Yellow: Milch → Haferdrink, Butter (omit)",
+        "vegan": "Yellow: Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "gluten": "Green",
-        "default+vegan": "Yellow: Milch → Haferdrink, Butter (omit)",
+        "default+vegan": "Yellow: Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Milch → Laktosefreie Milch",
         "household": "Yellow: Milch → Laktosefreie Milch"
       },
       "avoid": {
-        "Milk": "Yellow: Milch → Haferdrink, Butter (omit)"
+        "Milk": "Yellow: Milch → Haferdrink, Butter → Pflanzenbutter (Block)"
       }
     },
     {
@@ -1106,16 +1106,16 @@
         "lactose": "Green",
         "lactose-strict": "Red: Parmesan (no substitute), Butter → Laktosefreie Butter",
         "vegetarian": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
-        "vegan": "Red: Parmesan (no substitute), Butter (omit)",
+        "vegan": "Red: Parmesan (no substitute), Butter → Pflanzenbutter (Block)",
         "gluten": "Yellow: Gemüsebrühe (check label)",
-        "default+vegan": "Red: Parmesan (no substitute), Butter (omit)",
+        "default+vegan": "Red: Parmesan (no substitute), Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Yellow: Gemüsebrühe (check label)",
         "own-experience": "Green",
         "household": "Yellow: Gemüsebrühe (check label), Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)"
       },
       "avoid": {
         "Gluten": "Yellow: Gemüsebrühe (check label)",
-        "Milk": "Red: Parmesan (no substitute), Butter (omit)",
+        "Milk": "Red: Parmesan (no substitute), Butter → Pflanzenbutter (Block)",
         "Celery": "Yellow: Gemüsebrühe (check label)",
         "Sulphites": "Yellow: Trockener weißwein → Heller Traubensaft",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
@@ -1189,9 +1189,9 @@
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
-        "vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter (omit)",
+        "vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
-        "default+vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter (omit)",
+        "default+vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "own-experience": "Yellow: Milch → Laktosefreie Milch",
         "household": "Yellow: Mehl → Glutenfreie Mehlmischung, Milch → Laktosefreie Milch"
@@ -1199,7 +1199,7 @@
       "avoid": {
         "Gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Egg": "Yellow: Eier (Huhn) (omit)",
-        "Milk": "Yellow: Milch → Haferdrink, Butter (omit)",
+        "Milk": "Yellow: Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "Lupin": "Red: Lupinenmehl (no substitute)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Red: Lupinenmehl (no substitute)",
@@ -1349,7 +1349,8 @@
         "Meat": "Yellow: Speck → Räuchertofu",
         "Pork": "Yellow: Speck → Räuchertofu",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
-        "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti"
+        "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti",
+        "MammalMeat": "Yellow: Speck → Räuchertofu"
       }
     },
     {
@@ -1399,15 +1400,15 @@
         "lactose": "Yellow: Joghurt → Laktosefreier Joghurt",
         "lactose-strict": "Yellow: Joghurt → Laktosefreier Joghurt",
         "vegetarian": "Green",
-        "vegan": "Red: Joghurt (no substitute), Honig → Ahornsirup",
+        "vegan": "Yellow: Joghurt → Sojajoghurt (natur), Honig → Ahornsirup",
         "gluten": "Green",
-        "default+vegan": "Red: Joghurt (no substitute), Honig → Ahornsirup",
+        "default+vegan": "Yellow: Joghurt → Sojajoghurt (natur), Honig → Ahornsirup",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Joghurt → Laktosefreier Joghurt",
         "household": "Red: Joghurt → Laktosefreier Joghurt, Walnusskerne (no substitute)"
       },
       "avoid": {
-        "Milk": "Red: Joghurt (no substitute)",
+        "Milk": "Yellow: Joghurt → Sojajoghurt (natur)",
         "TreeNuts": "Red: Walnusskerne (no substitute)",
         "Honey": "Yellow: Honig → Ahornsirup",
         "Fructose": "Yellow: Honig → Ahornsirup",
@@ -1495,7 +1496,8 @@
         "Alcohol": "Red: Bier (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Salicylates": "Yellow: Paprikapulver (omit)",
-        "Nightshades": "Yellow: Paprikapulver (omit)"
+        "Nightshades": "Yellow: Paprikapulver (omit)",
+        "MammalMeat": "Yellow: Rindfleisch → Fester Tofu"
       }
     },
     {
@@ -1544,15 +1546,15 @@
         "lactose": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch",
         "vegetarian": "Green",
-        "vegan": "Yellow: Joghurt (omit), Milch → Haferdrink",
+        "vegan": "Yellow: Joghurt → Sojajoghurt (natur), Milch → Haferdrink",
         "gluten": "Green",
-        "default+vegan": "Yellow: Joghurt (omit), Milch → Haferdrink",
+        "default+vegan": "Yellow: Joghurt → Sojajoghurt (natur), Milch → Haferdrink",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch",
         "household": "Yellow: Joghurt → Laktosefreier Joghurt, Milch → Laktosefreie Milch"
       },
       "avoid": {
-        "Milk": "Yellow: Joghurt (omit), Milch → Haferdrink",
+        "Milk": "Yellow: Joghurt → Sojajoghurt (natur), Milch → Haferdrink",
         "Fructose": "Red: Mango (no substitute)"
       }
     },
@@ -1631,9 +1633,9 @@
         "lactose": "Green",
         "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
         "vegetarian": "Green",
-        "vegan": "Yellow: Butter → Pflanzliche Margarine, Eier (Huhn) (omit)",
+        "vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
         "gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
-        "default+vegan": "Yellow: Butter → Pflanzliche Margarine, Eier (Huhn) (omit)",
+        "default+vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
         "fructans-small-fine": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "own-experience": "Green",
         "household": "Red: Mehl → Glutenfreie Mehlmischung, Mandelblättchen (no substitute)"
@@ -1641,7 +1643,7 @@
       "avoid": {
         "Gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Egg": "Yellow: Eier (Huhn) (omit)",
-        "Milk": "Yellow: Butter → Pflanzliche Margarine",
+        "Milk": "Yellow: Butter → Pflanzenbutter (Block)",
         "TreeNuts": "Red: Mandelblättchen (no substitute)",
         "Fructose": "Red: Apfel (no substitute)",
         "Sorbitol": "Red: Apfel (no substitute)",
@@ -1936,7 +1938,8 @@
         "Meat": "Yellow: Rinderhack (omit)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Spaghetti → Glutenfreie Spaghetti",
         "Salicylates": "Yellow: Tomatenmark (omit)",
-        "Nightshades": "Yellow: Tomatenmark (omit)"
+        "Nightshades": "Yellow: Tomatenmark (omit)",
+        "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)"
       }
     },
     {
@@ -2067,9 +2070,9 @@
         "lactose": "Green",
         "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
         "vegetarian": "Green",
-        "vegan": "Yellow: Butter (omit), Eier (Huhn) (omit)",
+        "vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
         "gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
-        "default+vegan": "Yellow: Butter (omit), Eier (Huhn) (omit)",
+        "default+vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
         "fructans-small-fine": "Green",
         "own-experience": "Green",
         "household": "Yellow: Gemahlene haselnüsse (omit), Mehl → Glutenfreie Mehlmischung"
@@ -2077,7 +2080,7 @@
       "avoid": {
         "Gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Egg": "Yellow: Eier (Huhn) (omit)",
-        "Milk": "Yellow: Butter (omit)",
+        "Milk": "Yellow: Butter → Pflanzenbutter (Block)",
         "TreeNuts": "Yellow: Gemahlene haselnüsse (omit)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Yellow: Gemahlene haselnüsse (omit)",
@@ -2644,22 +2647,22 @@
         }
       ],
       "expected": {
-        "default": "Yellow: Magerquark (omit)",
+        "default": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "histamine": "Green",
         "histamine-not-fresh": "Green",
         "histamine-avoid-only": "Green",
-        "lactose": "Yellow: Magerquark (omit)",
-        "lactose-strict": "Yellow: Magerquark (omit)",
+        "lactose": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
+        "lactose-strict": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "vegetarian": "Green",
-        "vegan": "Yellow: Magerquark (omit)",
+        "vegan": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "gluten": "Green",
-        "default+vegan": "Yellow: Magerquark (omit)",
+        "default+vegan": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "fructans-small-fine": "Green",
-        "own-experience": "Yellow: Magerquark (omit)",
+        "own-experience": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "household": "Yellow: Magerquark (omit)"
       },
       "avoid": {
-        "Milk": "Yellow: Magerquark (omit)",
+        "Milk": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
         "Salicylates": "Yellow: Himbeere (omit)"
       }
     },
@@ -2710,16 +2713,16 @@
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
-        "vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter (omit)",
+        "vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "gluten": "Green",
-        "default+vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter (omit)",
+        "default+vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Milch → Laktosefreie Milch",
         "household": "Yellow: Milch → Laktosefreie Milch"
       },
       "avoid": {
         "Egg": "Yellow: Eier (Huhn) (omit)",
-        "Milk": "Yellow: Milch → Haferdrink, Butter (omit)"
+        "Milk": "Yellow: Milch → Haferdrink, Butter → Pflanzenbutter (Block)"
       }
     },
     {

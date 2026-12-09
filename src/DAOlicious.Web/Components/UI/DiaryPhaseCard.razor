@@ -38,6 +38,11 @@ else
             <p class="hint">@(IsFodmap
                 ? T["Diary.Fodmap.AvoidanceWeeks", FodmapPhases.AvoidanceWeeks.From, FodmapPhases.AvoidanceWeeks.To]
                 : T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To])</p>
+            @if (IsFodmap)
+            {
+                @* The sourced reminder before any counting is possible (docs/features/nutrient-gaps.md point 7, source MON-N). *@
+                <p class="hint" data-fodmap-watch>@T["Diary.Fodmap.Watch"]</p>
+            }
         }
         <DiaryNutrientGap Gaps="Gaps" />
         @if (IsFodmap && Current.Phase != DietPhase.Avoidance)

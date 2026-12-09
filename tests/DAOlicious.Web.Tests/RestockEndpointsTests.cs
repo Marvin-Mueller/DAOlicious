@@ -101,4 +101,46 @@ public sealed partial class ShoppingEndpointsTests
         var done = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?{PantryCookedEndpoints.DoneParam}=1", UriKind.Relative)));
         Assert.Contains("Laktosefreie Sahne steht wieder auf der Liste.", done, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Staple_SwitchedOffline_ComesWithTheSync_AndAReplayChangesNothing()
+    {
+        _ = Staples.Set("Milch", "dairy", on: true, below: 1, unit: "l");
+        Dictionary<string, string> on = new() { ["stapleName"] = "Hafercreme", ["stapleDepartment"] = "dairy", ["stapleOn"] = "true" };
+
+        var resp = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.SyncPath, on);
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.SyncPath, on);
+        // A replayed "on" keeps the threshold set at home.
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.SyncPath,
+            new() { ["stapleName"] = "Milch", ["stapleDepartment"] = "", ["stapleOn"] = "true" });
+
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+        Assert.Equal(["Milch", "Hafercreme"], Staples.All().Select(s => s.Name));
+        Assert.Equal(new PantryAmount(1, "l"), Staples.All()[0].Below);
+        Assert.Equal("dairy", Staples.All()[1].Department);
+
+        _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.SyncPath,
+            new() { ["stapleName"] = "Milch", ["stapleDepartment"] = "dairy", ["stapleOn"] = "false" });
+        Assert.Equal("Hafercreme", Assert.Single(Staples.All()).Name);
+    }
+
+    [Fact]
+    public async Task Staple_SyncWithMismatchedFields_IsRejected()
+    {
+        var resp = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.SyncPath,
+            new() { ["stapleName"] = "Hafercreme", ["stapleOn"] = "true" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
+        Assert.Empty(Staples.All());
+    }
+
+    [Fact]
+    public async Task ListSheet_CarriesTheLineKey_ForTheOfflineSwitch()
+    {
+        _ = _list.AddOwn("Reisnudeln");
+
+        var list = await _client.GetStringAsync(new Uri(ShoppingEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Matches("action=\"/einkauf/immer-im-haus\"[^>]*>[\\s\\S]*?name=\"key\"[^>]*data-move-key", list);
+    }
 }

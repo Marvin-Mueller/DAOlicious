@@ -573,8 +573,7 @@ ones.
   hint "Calcium is low this week" with recipes from the household that cover it and suit
   the person. Reference intake from the same published source as 12; wording without
   medical claim, with the dietitian note. Counting only.
-- **Design (44a):** [plans/nutrient-gaps.md](nutrient-gaps.md),
-  plan [nutrient-gaps.md](nutrient-gaps.md):
+- **Live (44a, 44b):** [features/nutrient-gaps.md](../features/nutrient-gaps.md):
   fibre and calcium, last week's meals against the person's own weeks before the phase, a
   quiet block in the phase card with up to three suitable recipes.
 
@@ -607,8 +606,7 @@ ones.
   pantry (20) says one is running low or was used up in cooking, it goes onto the shopping
   list automatically (a quiet line "restock"), and into the daily reminder (30) only if
   the person opted in.
-- **Design (47a):** [plans/restock.md](restock.md), plan
-  [restock.md](restock.md): `staples.json`
+- **Live (47a, 47b):** [features/restock.md](../features/restock.md): `staples.json`
   per household (item keys), marked in the two item sheets, a restock line is added when a
   pantry change crosses into "used up" or below "Nachkaufen ab", never on a timer.
 

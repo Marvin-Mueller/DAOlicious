@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain;
 
-/// <summary>A nutrient the diary watches during an elimination phase (wish 44, docs/plans/nutrient-gaps.md point 1).</summary>
+/// <summary>A nutrient the diary watches during an elimination phase (wish 44, docs/features/nutrient-gaps.md point 1).</summary>
 public enum GapNutrient
 {
     /// <summary>Dietary fibre in grams (left out with wheat, rye and legumes).</summary>
@@ -22,7 +22,7 @@ public enum GapNutrient
 public sealed record NutrientGap(GapNutrient Nutrient, decimal Before, decimal LastWeek, int MealsBefore, int MealsLastWeek);
 
 /// <summary>
-/// Nutrient gaps during an elimination phase (wish 44b, docs/plans/nutrient-gaps.md point 3): compares
+/// Nutrient gaps during an elimination phase (wish 44b, docs/features/nutrient-gaps.md point 3): compares
 /// the person with their own meals before the phase, never with a daily target, because most
 /// people log only some meals. Pure: it only reads the entries and their stored snapshots.
 /// </summary>
@@ -148,7 +148,7 @@ public static class NutrientGaps
 public sealed record GapRecipe(string Id, string Title, Verdict Verdict, decimal Amount);
 
 /// <summary>
-/// Which recipes a gap names (docs/plans/nutrient-gaps.md point 5): Green before Yellow, never Red,
+/// Which recipes a gap names (docs/features/nutrient-gaps.md point 5): Green before Yellow, never Red,
 /// at least <see cref="NutrientGaps.MinPerServing"/>, most first, ties by title, at most three. Pure.
 /// </summary>
 public static class GapRecipes

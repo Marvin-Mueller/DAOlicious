@@ -162,3 +162,19 @@ public enum DoseClass
     /// <summary>At or above the threshold per serving.</summary>
     Large = 2,
 }
+
+/// <summary>
+/// Which rating lists do not know a recipe line (ADR 0070), decided at ingest. Stored on the
+/// line's flag; the runtime only compares it with a person's settings.
+/// </summary>
+public enum KnowledgeGap
+{
+    /// <summary>Every list that matters knows the line.</summary>
+    None = 0,
+
+    /// <summary>No rating list knows the line at all: it could carry anything.</summary>
+    Unknown = 1,
+
+    /// <summary>Allergens and lactose were checked, but the histamine list does not name the line.</summary>
+    Histamine = 2,
+}

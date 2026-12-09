@@ -70,7 +70,7 @@ tabs, ADR 0025).
   The later consolidation plan of the tab (Ready entry `consolidate-shopping`) takes this
   switch as given.
 - Meal prep (24) and restock (47) build on this file: frozen portions are pantry rows with
-  a frozen date; "staples low" reads the same rows.
+  a frozen date; "staples low" reads the same rows ([restock.md](restock.md)).
 - A new household file means backup, export and restore (ADR 0027, `DataExport`) include
   `pantry.json`, and the household isolation checks (17d) cover it.
 - The ingest gets one more knowledge file to export; the runtime stays a lookup.

@@ -21,12 +21,15 @@ public sealed partial class DiaryEndpointTests
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains("Low FODMAP: Karenzphase", page, StringComparison.Ordinal);
         Assert.Contains("Empfohlen sind 2 bis 6 Wochen.", page, StringComparison.Ordinal);
+        Assert.Contains("data-fodmap-watch", page, StringComparison.Ordinal);
+        Assert.Contains("Laktosefreie Milchprodukte zählen weiter.", page, StringComparison.Ordinal);
 
         _ = await PostAsync("/tagebuch/phase", ("personId", ProfileStore.DefaultId), ("phase", "Testing"), ("diet", "LowFodmap"));
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains("name=\"testGroup\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"test\"", page, StringComparison.Ordinal);
         Assert.Contains("data-fodmap-groups", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-fodmap-watch", page, StringComparison.Ordinal);
 
         _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Glas Milch"), ("testGroup", "Lactose"));
         Assert.Contains(Diary.For(ProfileStore.DefaultId), e => e is { Kind: DiaryKind.Meal, IsTest: true, TestGroup: FodmapGroup.Lactose });

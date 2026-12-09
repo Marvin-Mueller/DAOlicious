@@ -88,6 +88,12 @@ public sealed record RecipeDetail(
     IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
     /// <summary>Flags that count by the list but are only a small amount, which the party takes (ADR 0028).</summary>
     IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null,
+    /// <summary>
+    /// After evaluation for an audience: lines a rating list does not know whose gap counts for
+    /// someone in it (ADR 0070), in recipe order; null before evaluation. Named in "why?", never
+    /// a verdict reason (stage 1).
+    /// </summary>
+    IReadOnlyList<FlaggedIngredientDto>? GapFlags = null,
     /// <summary>Stored nutrient values per line (nutrition_json, ADR 0031); null = not computed.</summary>
     StoredNutrition? Nutrition = null,
     /// <summary>
@@ -174,7 +180,12 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Amount class per dose-sensitive trait ("Fructose" → "small", flags_version 5); null = none decided.</summary>
     IReadOnlyDictionary<string, string>? Doses = null,
     /// <summary>Grams of the food per serving (flags_version 6, docs/features/personal-thresholds.md); null = unknown.</summary>
-    decimal? Grams = null);
+    decimal? Grams = null,
+    /// <summary>
+    /// Which rating lists do not know the line ("unknown", "histamine", flags_version 7, ADR 0070);
+    /// null = all do. A gap flag without a load is problematic for nobody by the lists.
+    /// </summary>
+    string? Gap = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

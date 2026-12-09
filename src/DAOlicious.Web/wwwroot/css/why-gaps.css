@@ -1,0 +1,8 @@
+/* Lines no rating list knows (ADR 0070): a quiet group under "Why?", a hollow dot instead of a
+   verdict colour, because it is a note, not a reason for the traffic light. */
+.why--gaps { padding-top: var(--space-3); border-top: 1px solid var(--color-line); }
+.why__item--gap::before {
+    background: transparent;
+    border: 1.5px solid var(--color-text-2);
+    box-sizing: border-box;
+}
