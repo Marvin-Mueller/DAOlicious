@@ -1,0 +1,85 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Seeds and coconut aminos for nuts, peanut, sesame and soy (sources.md, SEED): ground
+/// sunflower seeds for ground almonds and hazelnuts in baking, sunflower seed butter for
+/// peanut butter and tahini, coconut aminos for soy sauce. Coconut aminos are fermented, so
+/// they never fix histamine.
+/// </summary>
+public class SeedSubstitutionTests
+{
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+
+    [Theory]
+    [InlineData("gemahlene Mandeln", "mandel")]
+    [InlineData("Mandelmehl", "mandelmehl")]
+    [InlineData("gemahlene Haselnüsse", "haselnuss")]
+    [InlineData("Haselnussmehl", "haselnussmehl")]
+    public void GroundNutsInBaking_GetSunflowerSeeds(string text, string canonical)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Baking), s => !s.LabelCheck);
+
+        Assert.Equal("Gemahlene Sonnenblumenkerne", swap.ToDisplay);
+        Assert.Equal(SubstitutionQuality.Noticeable, swap.Quality);
+        Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.TreeNuts));
+        Assert.False(swap.Fixes.Traits.HasFlag(FoodTraits.Nickel));
+        Assert.False(swap.Fixes.Histamine);
+        Assert.True(swap.NotWhenDefining);
+    }
+
+    [Theory]
+    [InlineData(CookingContext.Any)]
+    [InlineData(CookingContext.RawTopping)]
+    [InlineData(CookingContext.Sauce)]
+    public void NutsOutsideBaking_GetNoSeedSwap(CookingContext context) =>
+        Assert.DoesNotContain(Kb.FindAll("mandel", "gemahlene Mandeln", context), s => s.ToDisplay == "Gemahlene Sonnenblumenkerne");
+
+    [Theory]
+    [InlineData("tahin", "Tahin", FoodTraits.Sesame)]
+    [InlineData("tahini", "Tahini", FoodTraits.Sesame)]
+    [InlineData("erdnussbutter", "Erdnussbutter", FoodTraits.Peanut)]
+    public void SeedButter_ReplacesPeanutButterAndTahini(string canonical, string text, FoodTraits fixes)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => !s.LabelCheck);
+
+        Assert.Equal("Sonnenblumenkernmus", swap.ToDisplay);
+        Assert.Equal(fixes, swap.Fixes!.Traits);
+    }
+
+    [Theory]
+    [InlineData("sojasauce", "Sojasauce")]
+    [InlineData("sojasoße", "Sojasoße")]
+    public void SoySauce_GetsCoconutAminos_WithoutHistamineFix(string canonical, string text)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Kokos-Aminos");
+
+        Assert.Equal(FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Nickel, swap.Fixes!.Traits);
+        Assert.False(swap.Fixes.Histamine);
+    }
+
+    [Fact]
+    public void SoySauce_IsYellowForSoyAllergy()
+    {
+        var settings = new IntoleranceSettings(false, false, false) with { Avoid = FoodTraits.Soy };
+        var line = new RecipeIngredient("2 EL Sojasauce", "Sojasauce", null, StructuralRole.Supporting, CookingContext.Sauce);
+
+        var assessment = new RecipeScorer(Kb, Kb).Score([line], settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Kokos-Aminos", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Fact]
+    public void AlmondCake_IsYellowForTreeNutAllergy_ButNotWhenTheNutDefinesIt()
+    {
+        var settings = new IntoleranceSettings(false, false, false) with { Avoid = FoodTraits.TreeNuts };
+        Assert.Equal(Verdict.Yellow, Almonds(StructuralRole.Supporting, settings).Verdict);
+        Assert.Equal(Verdict.Red, Almonds(StructuralRole.Defining, settings).Verdict);
+    }
+
+    private static RecipeAssessment Almonds(StructuralRole role, IntoleranceSettings settings) =>
+        new RecipeScorer(Kb, Kb).Score(
+            [new RecipeIngredient("100 g gemahlene Mandeln", "mandel", null, role, CookingContext.Baking)], settings);
+}
