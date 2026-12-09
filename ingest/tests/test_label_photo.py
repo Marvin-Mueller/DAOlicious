@@ -41,7 +41,7 @@ class FakeClient:
         self._answer = answer
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
-    def _create(self, **kwargs: Any) -> Any:  # noqa: ANN401 -- duck-typed response
+    def _create(self, **kwargs: Any) -> Any:
         self.requests.append(kwargs)
         block = SimpleNamespace(type="text", text=json.dumps(self._answer))
         return SimpleNamespace(stop_reason="end_turn", content=[block])

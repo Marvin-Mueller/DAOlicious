@@ -31,6 +31,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.product_doses import grams_per_serving
@@ -254,8 +255,7 @@ def import_label(
     or a label without an ingredient list; then nothing is written.
     """
     barcode = normalise_barcode(code)
-    with open(label_path, encoding="utf-8") as handle:
-        label = json.load(handle)
+    label = json.loads(Path(label_path).read_text(encoding="utf-8"))
     ingredients = str(label.get("ingredients") or "").strip()
     if not ingredients:
         raise ValueError("the label has no ingredient list")
@@ -285,7 +285,7 @@ def _keeps_stored(row: dict[str, Any], kept: dict[str, Any]) -> bool:
     """Whether a fresh Open Food Facts answer must leave the stored row alone."""
     if row["state"] == STATE_NOT_FOUND:
         return True
-    return kept["source"] == SOURCE_LABEL and row["state"] != STATE_OK
+    return bool(kept["source"] == SOURCE_LABEL and row["state"] != STATE_OK)
 
 
 def _stored_answer(conn: sqlite3.Connection, barcode: str) -> dict[str, Any] | None:
