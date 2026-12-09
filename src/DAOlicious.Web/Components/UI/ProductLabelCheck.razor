@@ -1,0 +1,57 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Shopping
+@* Checking a read label (scanner-label-photo): what the ingest read from the photo, as plain
+   fields to compare with the package. Nothing is rated before "Save and check": the person
+   confirms the list, so reading errors never reach the light unseen (ADR 0011, rejected
+   alternative "rating a photo directly"). Brand and size go along as read. *@
+<form method="post" action="@ProductLabelEndpoints.SavePath" data-enhance class="scan-label">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@DraftId" />
+    <input type="hidden" name="brand" value="@Label.Brand" />
+    <input type="hidden" name="quantity" value="@Label.Quantity" />
+    <p class="scan-label__lead">@T["Scan.Label.Check"]</p>
+    @if (Label.Ingredients.Length == 0)
+    {
+        <Notice Kind="warn">@T["Scan.Label.NoList"]</Notice>
+    }
+    else if (Problem == "list")
+    {
+        <Notice Kind="error">@T["Scan.Label.ListMissing"]</Notice>
+    }
+    <div class="field">
+        <label for="label-name">@T["Scan.Label.Name"]</label>
+        <input id="label-name" name="name" class="input" maxlength="@DraftStore.MaxLabelField" value="@Label.Name" />
+    </div>
+    <div class="field">
+        <label for="label-list">@T["Scan.Label.List"]</label>
+        <textarea id="label-list" name="ingredients" class="input input--area" rows="7" required
+                  maxlength="@DraftStore.MaxLabelIngredients" aria-describedby="label-list-hint">@Label.Ingredients</textarea>
+        <p id="label-list-hint" class="hint">@T["Scan.Label.List.Hint"]</p>
+    </div>
+    <fieldset class="scan-label__traces">
+        <legend>@T["Scan.Label.Traces"]</legend>
+        <div class="chip-choices">
+            @foreach (var trait in ProductLabelEndpoints.TraceTraits)
+            {
+                <label class="chip">
+                    <input type="checkbox" name="traces" value="@trait" checked="@Label.Traces.Contains(trait.ToString())" class="visually-hidden" />
+                    <Icon Name="check" Class="chip__check" />@T.TraitName(trait)
+                </label>
+            }
+        </div>
+    </fieldset>
+    <button type="submit" class="btn btn--primary btn--block">@T["Scan.Label.Save"]</button>
+</form>
+<ProductLabelPhoto Barcode="@Label.Barcode" Again />
+
+@code {
+    /// <summary>What was read from the photo.</summary>
+    [Parameter, EditorRequired] public ProductLabel Label { get; set; } = null!;
+
+    /// <summary>The label folder the text is saved to.</summary>
+    [Parameter, EditorRequired] public string DraftId { get; set; } = "";
+
+    /// <summary>Problem code of the last save ("list": the list was empty).</summary>
+    [Parameter] public string? Problem { get; set; }
+}

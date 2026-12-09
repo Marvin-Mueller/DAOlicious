@@ -70,13 +70,14 @@ public sealed partial class ImportJobWorker(
             outcome = job.Kind switch
             {
                 ImportJobKind.Reevaluate => await importer.ReevaluateAsync(progress, ct).ConfigureAwait(false),
-                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
+                ImportJobKind.ExtractDraft or ImportJobKind.ExtractReceipt or ImportJobKind.MatchPlate or ImportJobKind.ExtractLabel => await ExtractAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.SaveDraft => await importer.SaveDraftAsync(
                     DraftsOf(scope, job).DraftFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false),
                 ImportJobKind.ReadMenu => await ReadMenuAsync(DraftsOf(scope, job), importer, job.DraftId!, ct).ConfigureAwait(false),
                 ImportJobKind.RateMenu => await importer.RateMenuAsync(
                     DraftsOf(scope, job).FolderOf(job.DraftId!), ct).ConfigureAwait(false),
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
+                ImportJobKind.SaveLabel => await SaveLabelAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, ct).ConfigureAwait(false),
                 ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, job.HouseholdId, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
@@ -140,6 +141,20 @@ public sealed partial class ImportJobWorker(
     {
         var outcome = await importer.ExtractDraftAsync(drafts.FolderOf(draftId), ct).ConfigureAwait(false);
         drafts.DeleteInputs(draftId);
+        return outcome;
+    }
+
+    /// <summary>Stores the checked list of a label photo for the household, then drops the folder: the label row holds it now.</summary>
+    private static async Task<ImportOutcome> SaveLabelAsync(
+        DraftStore drafts, IRecipeImporter importer, ImportJob job, CancellationToken ct)
+    {
+        var outcome = await importer.SaveProductLabelAsync(
+            job.Barcode ?? string.Empty, drafts.LabelFileOf(job.DraftId!), job.HouseholdId, ct).ConfigureAwait(false);
+        if (outcome.IsSuccess)
+        {
+            drafts.DeleteLabel(job.DraftId);
+        }
+
         return outcome;
     }
 

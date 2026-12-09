@@ -5,6 +5,7 @@
 @inject ShoppingListStore List
 @inject ShoppingProductStore Kept
 @inject MarketStore Markets
+@inject DAOlicious.Web.Import.DraftReading Reading
 @* The answer for a scanned product (ADR 0032, items 4, 6 and 10): the same verdict panel and
    "why" rows as a recipe, for the people of "Today for". Never Green on missing data: a list
    that is missing, not German or has an unrecognised line says "not sure" and what is missing.
@@ -99,9 +100,15 @@
         <Notice Kind="warn" Title="@T["Scan.Unsure"]">@UnsureText</Notice>
     }
 
+    @if (Reading.Enabled && _answer.State is ProductState.NotFound or ProductState.NoIngredients or ProductState.OtherLanguage)
+    {
+        @* No usable list at Open Food Facts: read it from the package instead (scanner-label-photo). *@
+        <ProductLabelPhoto Barcode="@Product.Barcode" Problem="@LabelProblem" />
+    }
+
     @if (_answer.State != ProductState.NotFound)
     {
-        <p class="scan-answer__source">@T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)]</p>
+        <p class="scan-answer__source">@SourceText</p>
     }
 
     @if (Named)
@@ -147,6 +154,14 @@
 
     /// <summary>Who the answer is for ("Today for").</summary>
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    /// <summary>A problem with the last label photo (scanner-label-photo), shown at its button.</summary>
+    [Parameter] public string? LabelProblem { get; set; }
+
+    /// <summary>Where the list comes from and how old it is: Open Food Facts, or the household's checked label photo.</summary>
+    private string SourceText => Product.FromLabel
+        ? T["Scan.Source.Label", Product.DataDate.ToString("d", T.Language.Culture)]
+        : T["Scan.Source", Product.DataDate.ToString("d", T.Language.Culture)];
 
     /// <summary>1 right after the product was put away at home (wish 20c).</summary>
     [SupplyParameterFromQuery(Name = PantryEndpoints.StockedParam)] private int? Stocked { get; set; }

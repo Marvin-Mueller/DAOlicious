@@ -5,6 +5,8 @@
 @using DAOlicious.Web.Shopping
 @inject IProductQuery Products
 @inject IImportJobScheduler Jobs
+@inject DraftStore Drafts
+@inject DraftReading Reading
 @* "Check a product" on the shopping list (wish 13c, ADR 0032): one sheet with three steps.
    1. Camera and number field: js/scanner.js reads the barcode on the phone (native
       BarcodeDetector, else the self-hosted reader in /lib/barcode/) and submits the form;
@@ -12,6 +14,9 @@
    2. Lookup: an unknown barcode runs as a product job in the import queue; the sheet re-renders
       in place (data-autorefresh) until the job is done.
    3. Answer for "Today for" (ProductScanAnswer), with "Next product" back to step 1.
+   For a product without a usable list, the answer offers a label photo (ProductLabelPhoto): it is
+   read as a job like the lookup (?etikett=…), checked here (ProductLabelCheck) and saved by a
+   second job; then the answer shows the rated product.
    The step comes from the address (?scan=…), so the result survives a reload. *@
 <div id="@SheetId" popover class="sheet scan" aria-labelledby="scan-title" data-scan-sheet
      data-open="@(Scan is null ? null : "")">
@@ -20,23 +25,42 @@
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Scan.Close"]</button>
     </div>
 
-    @if (_product is not null)
-    {
-        <ProductScanAnswer Product="_product" Audience="Audience" />
-    }
-    else if (_job is { IsFinished: false })
+    @if (_job is { IsFinished: false })
     {
         <div class="scan__lookup" aria-live="polite" data-autorefresh="1500">
             <p class="scan__code">@_barcode</p>
-            <progress class="progress" aria-label="@T["Scan.Looking"]"></progress>
-            <p class="hint">@T["Scan.Looking"]</p>
+            <progress class="progress" aria-label="@WaitText"></progress>
+            <p class="hint">@WaitText</p>
         </div>
+    }
+    else if (_label is not null)
+    {
+        <ProductLabelCheck Label="@_label" DraftId="@(Label!)" Problem="@LabelProblem" />
+    }
+    else if (_labelFailed)
+    {
+        @* The photo could not be read: say so and offer another photo. *@
+        <Notice Kind="error" Title="@T["Scan.Label.Failed"]">@T["Scan.Label.Failed.Text"]</Notice>
+        <ProductLabelPhoto Barcode="@(_barcode!)" Again />
+    }
+    else if (_product is not null)
+    {
+        @if (_job is { Kind: ImportJobKind.SaveLabel, State: ImportJobState.Failed })
+        {
+            <Notice Kind="error" Title="@T["Scan.Label.Failed"]">@T["Scan.Label.SaveFailed"]</Notice>
+        }
+        <ProductScanAnswer Product="_product" Audience="Audience" LabelProblem="@LabelProblem" />
     }
     else
     {
         @if (_job is { IsFinished: true })
         {
             <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+        }
+        @if (Reading.Enabled && _barcode is not null && (_job is { IsFinished: true } || LabelProblem is not null))
+        {
+            @* Open Food Facts not reachable: the package itself still answers (scanner-label-photo). *@
+            <ProductLabelPhoto Barcode="@_barcode" Problem="@LabelProblem" />
         }
         else if (Busy)
         {
@@ -92,9 +116,25 @@
     /// <summary>Who the answer is for ("Today for").</summary>
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
 
+    /// <summary>The label folder whose photo is read or whose text is checked (scanner-label-photo).</summary>
+    [SupplyParameterFromQuery(Name = ProductLabelEndpoints.LabelParam)] private string? Label { get; set; }
+
+    /// <summary>A problem with the last label photo or the checked text.</summary>
+    [SupplyParameterFromQuery(Name = ProductLabelEndpoints.ProblemParam)] private string? LabelProblem { get; set; }
+
     private string? _barcode;
     private ProductReadModel? _product;
     private ImportJob? _job;
+    private ProductLabel? _label;
+    private bool _labelFailed;
+
+    /// <summary>What the sheet waits for: the lookup, reading the photo or rating the checked list.</summary>
+    private string WaitText => _job?.Kind switch
+    {
+        ImportJobKind.ExtractLabel => T["Scan.Label.Reading"],
+        ImportJobKind.SaveLabel => T["Scan.Label.Saving"],
+        _ => T["Scan.Looking"],
+    };
 
     /// <summary>What the number field shows: a wrong number to fix, or the barcode of a lookup to retry.</summary>
     private string? TypedValue => Invalid ?? _barcode;
@@ -104,5 +144,9 @@
         _barcode = Gtin.Normalise(Scan);
         _product = _barcode is null ? null : Products.Find(_barcode);
         _job = Job is { } id && _barcode is not null ? Jobs.Find(id) : null;
+        // Only a label folder of this very barcode counts (the address could name another).
+        var ownLabel = _barcode is not null && Drafts.LabelBarcodeOf(Label) == _barcode;
+        _label = ownLabel ? Drafts.LabelOf(Label) : null;
+        _labelFailed = ownLabel && _label is null;
     }
 }
