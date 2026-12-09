@@ -291,9 +291,7 @@ def _is_whipped(
     )
 
 
-def _is_whipped_egg_white(
-    name: str, mention: re.Pattern[str], instructions: Sequence[str]
-) -> bool:
+def _is_whipped_egg_white(name: str, mention: re.Pattern[str], instructions: Sequence[str]) -> bool:
     if not _EGG_WHITE.search(name):
         return False
     return name.startswith("eischnee") or _is_whipped(mention, instructions, _EGG_WHITE_WHIP)
