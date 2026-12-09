@@ -111,6 +111,16 @@ public sealed class ShoppingPriceStore(string filePath, Lock? gate = null)
         }
     }
 
+    /// <summary>Every stored price per normalised item name (one per market), newest first; for the market suggestions (48c).</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> ByItem()
+    {
+        lock (_gate)
+        {
+            return Load().GroupBy(p => p.Item, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => (IReadOnlyList<PaidPrice>)[.. g.OrderByDescending(p => p.At)], StringComparer.Ordinal);
+        }
+    }
+
     /// <summary>Same market (case-insensitive) or, both unset, no market.</summary>
     public static bool SameMarket(string? a, string? b) =>
         string.Equals(a?.Trim() ?? "", b?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);
