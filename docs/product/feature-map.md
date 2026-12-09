@@ -94,6 +94,7 @@ other gaps).
 | Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More" |
 | Pine nuts (seeds, not under "nuts") | ✅ M | own trait in "Other", hint that "nuts" does not cover them, pesto "check the label", sunflower seeds as substitute |
 | Red meat allergy (alpha-gal: mammal meat, offal, gelatine) | ✅ M | own trait in "Other" (`MeatKinds`: pork is mammal meat, meat without a species "depends on the product"), poultry mince as substitute for mince, dairy not flagged (hint, article `alpha-gal`) |
+| Pollen allergy (birch, grass, mugwort pollen food syndrome) | 🟡 | stage 1 of `docs/plans/pollen-food-fit.md` (ADR 0071): family "kind unknown" with three kinds in "Other", only foods every source lists, celery/hazelnut/peanut bring their kind (`PollenKinds`), a substitute takes the cross-reaction away, cooked counts for now (stage 2: "cooked is fine"), article `pollen` |
 | Legumes | ✅ M | trait under "More"; avoiding legumes also avoids soy, peanut and lupin (`TraitFamilies`) |
 | Nightshades (tomato, potato, pepper, aubergine, chilli) | ✅ M | avoidable trait under "More" (wish 10b, #201); noticeable swaps for tomato sauce, potato, aubergine |
 | Salicylates (foods high in every source) | ✅ M | trait under "More"; "why?" and a note under the chip say the data is less certain than SIGHI (wish 9a, #198) |
