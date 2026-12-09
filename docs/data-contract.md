@@ -36,6 +36,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 8 | `storage_rules`: how long an opened, refrigerated food keeps (`id`, `position` = match order, `words_json`, `unless_json`, `opened_days`, `source`, `source_url`; [features/pantry.md](features/pantry.md) point 5, wish 20d), replaced from `ingest/daolicious_ingest/storage_rules.json` on every ingest run; a file without the table shows no opened hint |
 | 9 | `recipes.step_media_json`: picture and video link per stored step, aligned with `instructions_json` (`[{"image": "/recipe-images/<id>-s1.jpg", "video": "https://…"}]`, either may be null; [features/step-media.md](features/step-media.md), wish 41b, `step_media.py`); NULL = the page had none, or an older row. Re-rating keeps it, a re-import refreshes it |
 | 10 | `recipes.step_tags_json`: tags per stored step, one list per step parallel to `instructions_json` (`[["kids"], []]`, [plans/kids.md](plans/kids.md) point 5, wish 26b, `kids_steps.py`); NULL = not tagged yet. Written variants carry no step tags |
+| 11 | `recipe_variants.title`, `recipe_variants.nutrition_json`, `recipe_variants.servings`: a household's own version of a recipe (row with `base = own:<household>`, empty `concerns`; [plans/our-version.md](plans/our-version.md), wish 43b, `own_version.py`); NULL = the base's title, values and servings. Re-imports keep `own:*` rows; changes add the kinds `removed_ingredient` and `removed_step` (index in the original) |
 
 ## Rules
 

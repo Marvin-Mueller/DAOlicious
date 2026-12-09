@@ -12,9 +12,12 @@ public sealed record VariantLine(RecipeIngredientDto Line, int Replaces)
 }
 
 /// <summary>One listed change of a written variant, with its reason for the household.</summary>
-/// <param name="Kind"><c>ingredient</c>, <c>new_ingredient</c>, <c>step</c> or <c>time</c>.</param>
-/// <param name="Where">Ingredient index (ingredient kinds), step index (<c>step</c>) or -1 (<c>time</c>).</param>
-/// <param name="Reason">One sentence a home cook understands, written at ingest.</param>
+/// <param name="Kind"><c>ingredient</c>, <c>new_ingredient</c>, <c>step</c> or <c>time</c>; an own version
+/// (wish 43b) also lists <c>removed_ingredient</c> and <c>removed_step</c>.</param>
+/// <param name="Where">Ingredient index (ingredient kinds), step index (<c>step</c>) or -1 (<c>time</c>); for the
+/// removed kinds the index in the original.</param>
+/// <param name="Reason">One sentence a home cook understands, written at ingest; <c>own</c> for an own
+/// version's changes (the household's edit, worded by the app).</param>
 public sealed record VariantChange(string Kind, int Where, string Reason);
 
 /// <summary>
@@ -22,6 +25,9 @@ public sealed record VariantChange(string Kind, int Where, string Reason);
 /// <c>recipe_variants</c>, keyed by the swaps it resolves: its own lines, steps, times and flags, rated like any recipe,
 /// plus every change with its reason. The runtime only reads it and evaluates its flags for a
 /// party with the same <see cref="RecipeEvaluation"/> as the original; it never writes one.
+/// A household's own version (wish 43b, docs/plans/our-version.md) is a row of the same table
+/// with <see cref="Base"/> <c>own:&lt;household&gt;</c> and an empty <see cref="SwapKey"/>; it may
+/// carry its own <see cref="Title"/>, <see cref="Servings"/> and <see cref="Nutrition"/>.
 /// </summary>
 public sealed record StoredVariant(
     string Base,
@@ -37,8 +43,23 @@ public sealed record StoredVariant(
     int? TotalTimeMinutes,
     bool HasLegacyFlags,
     string SourceHash,
-    string WrittenAt)
+    string WrittenAt,
+    string? Title = null,
+    int? Servings = null,
+    StoredNutrition? Nutrition = null)
 {
+    /// <summary>Base of variants written on top of the recipe's own text.</summary>
+    public const string OriginalBase = "original";
+
+    /// <summary>Prefix of an own version's base: <c>own:&lt;household&gt;</c>.</summary>
+    public const string OwnPrefix = "own:";
+
+    /// <summary>The base of <paramref name="household"/>'s own version (<c>own_base</c> in <c>variant_store.py</c>).</summary>
+    public static string OwnBase(string household) => OwnPrefix + household;
+
+    /// <summary>True for a household's own version itself (not an adapted text on top of it).</summary>
+    public bool IsOwnVersion => Base.StartsWith(OwnPrefix, StringComparison.Ordinal) && SwapKey.Length == 0;
+
     /// <summary>Key of the household's review answer in recipe extras: <c>base|swaps</c>.</summary>
     public string Key => Base + "|" + SwapKey;
 
@@ -64,6 +85,11 @@ public sealed record StoredVariant(
         ArgumentNullException.ThrowIfNull(original);
         return original with
         {
+            Title = Title ?? original.Title,
+            Servings = Servings ?? original.Servings,
+            // An own version's values once the ingest computed them (wish 43b); until then, and for
+            // adapted texts, the original's.
+            Nutrition = Nutrition ?? original.Nutrition,
             Verdict = Verdict,
             HasUnfixableCore = Verdict == Verdict.Red,
             Ingredients = [.. Ingredients.Select(l => l.Line)],
