@@ -85,6 +85,7 @@ and that is often lacking in histamine intolerance, where the project started.
   tab then knows what is in the cupboard, how much is left and since when a pack is open.
   After cooking, "What is used up?" takes out what the recipe used. A product scanned in the shop goes in straight from its answer, with its package size, and
   "Cook with what's at home" lists the recipes the pantry covers, with what is still missing.
+  Basics you always keep (oil, rice, lactose-free milk) go back on the list when they run out.
 - **Check a product in the shop.** Scan the barcode (or type the number) and see whether
   it suits everyone you cook for and why, from the label's ingredients at Open Food Facts;
   an ingredient the app does not know makes it "not sure", never green. A scanned product
@@ -99,7 +100,7 @@ and that is often lacking in histamine intolerance, where the project started.
   and "How was it?" at the end (tolerated it, and one to five
   stars per person; sort by "Most stars"). Hands busy? Say "next" or
   "start timer", or let it read the step aloud; recognition runs only on the device.
-- **Eating out.** A kitchen card for the restaurant staff in six languages: what to
+- **Eating out.** An allergy card for the restaurant staff in six languages: what to
   leave out and what to ask, for everyone at the table, full screen and offline, and
   shared as an image, as text or on paper; below it, the words packs in that language
   print for what to avoid, for the shop abroad. A photographed menu, checked once, marks
