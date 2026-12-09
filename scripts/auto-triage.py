@@ -121,13 +121,35 @@ def rows(section: str, text: str) -> list[tuple[str, str, list[str]]]:
     return result
 
 
-def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list[str]]:
-    """Free entries in build order (wishes, then Ready), free Ready rows, fan-out reservations."""
+def core_due(open_prs: list[dict], closed: list[dict]) -> tuple[bool, int, int]:
+    """Whether the core track is due (developer.md 4a): fewer than 7 of the last 10 merged
+    feature PRs plus fresh drafts carry `auto:core`. Returns (due, core count, counted)."""
+
+    def feature(pr: dict) -> bool:
+        ref = pr["head"]["ref"]
+        return "auto" in labels(pr) and not ref.startswith(("auto/ideas-", "auto/fix-"))
+
+    merged = sorted(
+        (pr for pr in closed if pr.get("merged_at") and feature(pr)),
+        key=lambda pr: pr["merged_at"],
+        reverse=True,
+    )[:10]
+    fresh = [pr for pr in open_prs if pr["draft"] and feature(pr) and age_min(pr["created_at"]) < 120]
+    counted = merged + fresh
+    core = sum(1 for pr in counted if "auto:core" in labels(pr))
+    # 7 of 10 is the target; scaled when more than 10 PRs are counted.
+    return core * 10 < 7 * max(len(counted), 10), core, len(counted)
+
+
+def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list[str], str]:
+    """Free entries in build order (due track first: core track, or wishes then Ready),
+    free core and Ready rows, fan-out reservations and a line about the track."""
     text = IDEAS.read_text(encoding="utf-8")
     wishes = rows("Marvin's wishes", text)
+    core = rows("Core track", text)
     ready = rows("Ready", text)
     in_progress = text.split("## In progress", 1)[1].split("\n## ", 1)[0]
-    pending = {slug for slug, _, _ in wishes + ready}
+    pending = {slug for slug, _, _ in wishes + core + ready}
 
     open_branches = {pr["head"]["ref"] for pr in open_prs}
     closed = api(f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100")
@@ -155,9 +177,13 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
             for d in deps
         )
 
-    ordered = [(s, line) for s, line, d in wishes + ready if free(s, d)]
-    ready_free = sum(1 for s, _, d in ready if free(s, d))
-    return ordered, ready_free, sorted(s for s in reserved if f"auto/{s}" not in open_branches)
+    due, core_count, counted = core_due(open_prs, closed)  # type: ignore[arg-type]
+    breadth = wishes + ready
+    order = core + breadth if due else breadth + core
+    ordered = [(s, line) for s, line, d in order if free(s, d)]
+    ready_free = sum(1 for s, _, d in core + ready if free(s, d))
+    track = f"track={'core' if due else 'breadth'} (auto:core {core_count} of last {counted})"
+    return ordered, ready_free, sorted(s for s in reserved if f"auto/{s}" not in open_branches), track
 
 
 def ledger_comments(minutes: int) -> list[dict]:
@@ -215,7 +241,8 @@ def dev(passthrough: list[str]) -> list[str]:
         for i in api(f"repos/{DATA_REPO}/issues?labels=feedback&state=open&per_page=50")  # type: ignore[union-attr]
         if "pull_request" not in i and "auto:needs-human" not in {x["name"] for x in i["labels"]}
     ]
-    entries, ready_free, fanouts = free_entries(prs)
+    entries, ready_free, fanouts, track = free_entries(prs)
+    print(track)
     for slug in fanouts:
         work.append(f"fanout reservation: {slug}")
         print(f"fanout: {slug}")

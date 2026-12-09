@@ -62,6 +62,7 @@ playbook it needs:
 | `auto:changes-requested` | reviewer has findings or there is a conflict; the reviewer fires the developer right away |
 | `auto:in-progress` | a developer run is working on it right now (lock, expires after 2 h) |
 | `auto:stacked` | stacked PR, its base is another open PR |
+| `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
 | `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), Marvin decides |
 
 

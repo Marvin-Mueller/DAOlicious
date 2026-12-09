@@ -39,8 +39,38 @@ set, makes an issue a must-take entry.
 
 ## 2. Collect ideas (one source per run, in turn)
 
-Which source is next is noted under "Recent idea runs" in `ideas.md`; take the
-next one in this order:
+**Core first (Marvin, 2026-12-08).** The app's reason to exist is the precise rating per
+person with substitutes; for a while the backlog grew in breadth (budget, courses, votes)
+faster than in the core. Sources therefore alternate: if the last run under "Recent idea runs"
+used a general source (1 to 7), take the next **core source** (C1 to C4); otherwise the next
+general source. The scheduled checks of sources 5 to 7 run when due either way.
+
+Core sources, in turn:
+- **C1 Accuracy audit:** run parsing, canonical names and the trait and histamine matching
+  over about 100 recipes from the supported portals (respect robots.txt, rate-limit, keep
+  nothing third-party in the repo: no texts, only canonical names and counts) and over the
+  golden sets. Count lines without a canonical name, ingredients the knowledge base does not
+  know, wrong canonical names, flags that look wrong against the sources, missed hidden
+  ingredients (stock, pesto, spice mixes) and wrong structural roles. Note the numbers in
+  [`docs/knowledge-base/accuracy-audits.md`](../knowledge-base/accuracy-audits.md) so the
+  next audit can compare; every finding becomes a core row (knowledge-base fixes with a
+  source are effort 1).
+- **C2 Missing intolerances and allergens:** compare what a person can choose with what
+  households in Switzerland, Germany and Austria commonly avoid (clinic leaflets, allergy
+  societies, `more-intolerances.md`): e.g. pollen-related food allergies that matter only
+  raw, cross-reactions, histamine liberators and DAO blockers, sulphite sensitivity. Only
+  with a citable source; medical limits as in `more-intolerances.md`.
+- **C3 Substitute quality:** walk `substitutions.json`: does `fixes` cover what the
+  substitute replaces, does the substitute carry a trait it should avoid, does it suit the
+  cooking context (whipping, baking, sauce, raw), is there a ratio with a source, which flagged
+  ingredients have no substitute at all although cooking allows one, what household
+  learning (`SubstituteExperienceStore`) and "not tolerated" answers say.
+- **C4 Uncertainty and transparency:** where is the app unsure (unknown lines, "may
+  contain", freshness, unknown amounts, less certain lists such as salicylates and nickel)
+  and does the verdict and its "why" say so honestly? Never Green on missing data where the
+  ingredient could matter.
+
+General sources, in turn:
 1. **Feature map gaps:** ⬜/🟡 rows and what is missing according to the guiding principle
    "breadth with guidance".
 2. **UX walkthrough:** start the app with demo data (skill `check-ui`) and play through the
@@ -128,17 +158,33 @@ Every idea gets four values:
 | A | Effort (1 = one run, 3 = several days, 5 = big, better split up) | 1 to 5 |
 | R | Risk (domain, data, cost, architecture) | 0 to 2 |
 
-**Score = (N + U) ÷ (A + R)**, to one decimal place. Highest score first.
+U in detail: **2** = changes what the rating detects, flags or substitutes, or how sure it
+is (knowledge base, matcher, traits, substitutes, verdict rule, uncertainty, golden sets);
+**1** = shows or applies the per-person rating in another place (why lines, menus, scanner
+answers, shopping substitutes); **0** = unrelated to the rating.
+
+**Score = (N + 2·U) ÷ (A + R)**, to one decimal place (U counts double since 2026-12-08, so
+the unique selling point outranks convenience). Highest score first.
 Effort 4 to 5: break it into steps, each step its own row. If one
 step depends on another, name the slug in the column "Depends on" (it is then built
-stacked). Marvin's wishes are **always** above all others, in his order,
-the score there is for information only.
+stacked).
+
+**Track:** a row with U = 2, or a row that guards quality (tests, golden sets, accessibility
+gate, drift checks), goes into the table "Core track"; everything else into "Ready" (breadth).
+Marvin's wishes stay in his order at the top of the breadth track; the score there is for
+information only. Developers split their work about 70 % core, 30 % breadth (developer.md
+4a).
 
 ## 4. Maintain the backlog
 
 In `ideas.md`:
-- insert new rows into "Ready" and sort the table by score; every row
-  has a unique slug (it becomes the branch `auto/<slug>`);
+- insert new rows into "Core track" or "Ready" (section 3) and sort each table by score;
+  every row has a unique slug (it becomes the branch `auto/<slug>`);
+- **keep the core track healthy:** it is healthy when it has at least 10 free rows and an
+  accuracy audit (C1) ran in the last 14 days with its findings entered. Until then, enter
+  no new breadth idea into "Ready" except a follow-up stage that finishes a feature already
+  started; park the others under "Parked breadth ideas" with one line each (nothing is
+  dropped, they move to "Ready" once the core track is healthy);
 - move merged entries to "Done" (with PR number), check the feature map status;
 - when a feature's last stage is merged and its plan is still in `docs/plans/`, add a row
   `cleanup-plan-<feature>` (score 3, effort 1): delete the plan after moving what lasts into

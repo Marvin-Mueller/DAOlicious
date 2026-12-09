@@ -90,6 +90,28 @@ public sealed class RoadmapTests : IDisposable
         Assert.Equal(new Uri("https://github.com/owner/app/pull/26"), backlog.InProgress[0].Url);
     }
 
+    [Fact]
+    public void Parser_ReadsTheCoreTrackBeforeReady()
+    {
+        const string markdown = """
+            ## Core track (about 70 % of the feature work)
+
+            | Slug | Idea | N | U | A | R | Score | Depends on |
+            |---|---|---|---|---|---|---|---|
+            | `golden` | **Golden recipes for every trait**: more | 3 | 2 | 2 | 0 | 3.5 | |
+
+            ## Ready (breadth track after Marvin's wishes, sorted by score)
+
+            | Slug | Idea | N | U | A | R | Score | Depends on |
+            |---|---|---|---|---|---|---|---|
+            | `notes` | **Notes in the week plan**: more | 2 | 0 | 1 | 0 | 2.0 | |
+            """;
+
+        var backlog = BacklogParser.Parse(markdown, Repo);
+
+        Assert.Equal(["golden", "notes"], backlog.Ideas.Select(i => i.Slug));
+    }
+
     [Theory]
     [InlineData("Plan the week: meals per day", "Plan the week")]
     [InlineData("Sign in with passkeys, manage access", "Sign in with passkeys")]

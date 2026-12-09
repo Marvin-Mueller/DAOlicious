@@ -19,7 +19,7 @@ anything. To end the boost early, set the date to the past.
 | Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
 | Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
-| Fire the idea agent when free "Ready" entries drop below | 3 | 24 (2 × parallel) |
+| Fire the idea agent when free "Core track" and "Ready" entries drop below | 3 | 24 (2 × parallel) |
 | Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
 | Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
 | Weekly Claude usage kept free for Marvin (%, "Weekly usage budget" below) | 10 | 10 |

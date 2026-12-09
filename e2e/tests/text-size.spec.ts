@@ -56,7 +56,7 @@ test.describe('with "Sehr gross" at 320 px', () => {
   test('The tab bar shows icons only, each link keeps its name', async ({ page }) => {
     await page.goto('/');
     const tabs = page.getByRole('navigation', { name: 'Hauptnavigation' });
-    for (const name of ['Rezepte', 'Woche', 'Einkauf', 'Tagebuch', 'Einstellungen']) {
+    for (const name of ['Rezepte', 'Woche', 'Einkauf', 'Auswärts', 'Tagebuch']) {
       await expect(tabs.getByRole('link', { name })).toBeVisible();
     }
     const overflow = await tabs.evaluate(el => el.scrollWidth - el.clientWidth);
