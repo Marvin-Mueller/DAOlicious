@@ -142,6 +142,34 @@ public sealed class RecipeDbContractTests : IDisposable
     }
 
     [Fact]
+    public void ReadSide_ReadsTheSourceOfAProduct_AndOpenFoodFactsWithoutTheColumn()
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("""
+                INSERT INTO products (barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
+                    traces_json, coverage, lactose_free, flags_version, rules_stamp, source_modified, fetched_at, source)
+                VALUES ('7610000000001', 'Sauce', '', '', 'ok', '[]', '[]', '[]', '[]', 1, 0, 7, 's',
+                    '2026-11-30T08:00:00+00:00', '2026-12-09T07:00:00+00:00', 'label')
+                """);
+        }
+
+        var label = new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001");
+        Assert.True(label?.FromLabel);
+        Assert.Equal(new DateTimeOffset(2026, 12, 9, 7, 0, 0, TimeSpan.Zero), label?.DataDate);
+
+        // A file from before schema 12: the same row without the column is from Open Food Facts.
+        using (var conn = Open())
+        {
+            conn.Execute("ALTER TABLE products DROP COLUMN source");
+        }
+
+        Assert.False(new SqliteProductQuery($"Data Source={Db};Pooling=False").Find("7610000000001")?.FromLabel);
+    }
+
+    [Fact]
     public void ProductQuery_OnADatabaseWithoutProducts_FindsNothing()
     {
         using (var conn = Open())

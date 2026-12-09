@@ -126,6 +126,27 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     }
 
     /// <inheritdoc />
+    public async Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(barcode);
+        ArgumentNullException.ThrowIfNull(labelFile);
+        if (barcode.Length is < 8 or > 14 || !barcode.All(char.IsAsciiDigit))
+        {
+            return ImportOutcome.Invalid(new TextRef("Scan.Invalid"));
+        }
+
+        var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
+        return await RunPipelineAsync(
+            pythonPath,
+            workingDir,
+            ["-m", "daolicious_ingest.product_import", barcode, "--label", labelFile, "--db", dbPath],
+            timeoutSeconds: _options.ProductTimeoutSeconds,
+            successFallback: new TextRef("Scan.Found"),
+            progress: null,
+            ct).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct) =>
         RunMenuAsync(["--dir", draftFolder], _options.MenuReadTimeoutSeconds, new TextRef("Menu.Ready"), ct);
 

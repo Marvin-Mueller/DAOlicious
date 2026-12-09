@@ -18,7 +18,11 @@ namespace DAOlicious.Data;
 /// <param name="Traces">Trait names of the "may contain" list.</param>
 /// <param name="LactoseFree">True when a lactose-free claim was recognised.</param>
 /// <param name="SourceModified">Last change at Open Food Facts; null when unknown.</param>
-/// <param name="FetchedAt">When the ingest fetched it.</param>
+/// <param name="FetchedAt">When the ingest fetched it (for a label photo: when the checked list was saved).</param>
+/// <param name="FromLabel">
+/// True when the list comes from the household's own label photo, checked by a person, instead of
+/// Open Food Facts (schema 12, ADR 0032 addendum 2026-12-09).
+/// </param>
 public sealed record ProductReadModel(
     string Barcode,
     string Name,
@@ -31,7 +35,8 @@ public sealed record ProductReadModel(
     IReadOnlyList<string> Traces,
     bool LactoseFree,
     DateTimeOffset? SourceModified,
-    DateTimeOffset FetchedAt)
+    DateTimeOffset FetchedAt,
+    bool FromLabel = false)
 {
     /// <summary>The domain facts the answer is computed from.</summary>
     public ProductFacts Facts => new(
@@ -41,8 +46,8 @@ public sealed record ProductReadModel(
         Unknown,
         RecipeEvaluation.ParseTraits(Traces));
 
-    /// <summary>The date the shown data is from: the product's last change, else the fetch.</summary>
-    public DateTimeOffset DataDate => SourceModified ?? FetchedAt;
+    /// <summary>The date the shown data is from: the product's last change, else the fetch or save.</summary>
+    public DateTimeOffset DataDate => FromLabel ? FetchedAt : SourceModified ?? FetchedAt;
 }
 
 /// <summary>Read side of the <c>products</c> table (written only by the ingest).</summary>
@@ -91,9 +96,11 @@ public sealed class SqliteProductQuery(string connectionString) : IProductQuery
         }
 
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = """
+        // A file from before schema 12 has no source column: every row is from Open Food Facts.
+        var source = HasSourceColumn(conn) ? "source" : "'off'";
+        cmd.CommandText = $"""
             SELECT barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,
-                   traces_json, lactose_free, source_modified, fetched_at
+                   traces_json, lactose_free, source_modified, fetched_at, {source}
             FROM products WHERE barcode = $barcode
             """;
         _ = cmd.Parameters.AddWithValue("$barcode", barcode);
@@ -110,8 +117,12 @@ public sealed class SqliteProductQuery(string connectionString) : IProductQuery
             ReadStrings(reader.GetString(8)),
             reader.GetInt32(9) != 0,
             reader.IsDBNull(10) ? null : ParseDate(reader.GetString(10)),
-            ParseDate(reader.GetString(11)) ?? DateTimeOffset.MinValue);
+            ParseDate(reader.GetString(11)) ?? DateTimeOffset.MinValue,
+            !reader.IsDBNull(12) && reader.GetString(12) == LabelSource);
     }
+
+    /// <summary>The <c>source</c> value of a row from the household's own label photo.</summary>
+    internal const string LabelSource = "label";
 
     /// <summary>The contract's state words; anything unexpected counts as "no list" (never Green).</summary>
     internal static ProductState ParseState(string state) => state switch
@@ -126,6 +137,13 @@ public sealed class SqliteProductQuery(string connectionString) : IProductQuery
     {
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'";
+        return cmd.ExecuteScalar() is not null;
+    }
+
+    private static bool HasSourceColumn(SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT 1 FROM pragma_table_info('products') WHERE name = 'source'";
         return cmd.ExecuteScalar() is not null;
     }
 
