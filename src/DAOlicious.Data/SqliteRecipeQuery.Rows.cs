@@ -177,4 +177,26 @@ public sealed partial class SqliteRecipeQuery
         [.. relevant
             .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
             .Select(f => RecipeTranslations.Localize(f, language).DisplayName)];
+
+    /// <summary>
+    /// The real swaps among the party's relevant flags (no label checks), by line: what
+    /// "Cook with what I have" looks for at home instead of the original. Kept in the original
+    /// language, like the canonical names and the pantry rows it is compared with.
+    /// </summary>
+    private static LineSwap[]? Swaps(IEnumerable<FlaggedIngredientDto> relevant)
+    {
+        LineSwap[] swaps = [.. relevant
+            .Where(f => !string.IsNullOrWhiteSpace(f.CanonicalName)
+                && f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
+            .Select(f => new LineSwap(f.CanonicalName!.Trim(), WithoutBrackets(f.SuggestedSubstitution!.ToDisplay)))
+            .Where(s => s.Substitute.Length > 0)];
+        return swaps.Length == 0 ? null : swaps;
+    }
+
+    /// <summary>"Kokosmilch (Dose)" as "Kokosmilch".</summary>
+    private static string WithoutBrackets(string name)
+    {
+        var bracket = name.IndexOf('(', StringComparison.Ordinal);
+        return (bracket >= 0 ? name[..bracket] : name).Trim();
+    }
 }
