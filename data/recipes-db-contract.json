@@ -1,6 +1,6 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 12,
+  "schemaVersion": 13,
   "flagsVersion": 7,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
@@ -15,7 +15,8 @@
     "9": "fcd7ddd2e4e3cf343744f97e2549d418a3c3c6177919aad429c6a486668945f9",
     "10": "846ebf3ba669742e2ec7396d80ff75057d8551ba49cf2d18dbf9bb8eedbdb40d",
     "11": "3ffd5123b9dca8973cd1bbdaa6086d3f381cfe3554f3f174a1149d8ea1ca6438",
-    "12": "42e843938f7969be94940b492cdf24a1047167030fd517d7569aeaab5fcabb2a"
+    "12": "42e843938f7969be94940b492cdf24a1047167030fd517d7569aeaab5fcabb2a",
+    "13": "ccd1fe71dc8e59b9eb200bd2b775ee7e112696e10b5dea5985f7e7a767e84447"
   },
   "tables": {
     "recipes": [
@@ -74,6 +75,23 @@
       { "name": "rules_stamp", "type": "TEXT" },
       { "name": "source_modified", "type": "TEXT" },
       { "name": "fetched_at", "type": "TEXT" }
+    ],
+    "product_labels": [
+      { "name": "household_id", "type": "TEXT" },
+      { "name": "barcode", "type": "TEXT" },
+      { "name": "name", "type": "TEXT" },
+      { "name": "brand", "type": "TEXT" },
+      { "name": "quantity", "type": "TEXT" },
+      { "name": "state", "type": "TEXT" },
+      { "name": "lines_json", "type": "TEXT" },
+      { "name": "flags_json", "type": "TEXT" },
+      { "name": "unknown_json", "type": "TEXT" },
+      { "name": "traces_json", "type": "TEXT" },
+      { "name": "coverage", "type": "REAL" },
+      { "name": "lactose_free", "type": "INTEGER" },
+      { "name": "flags_version", "type": "INTEGER" },
+      { "name": "rules_stamp", "type": "TEXT" },
+      { "name": "saved_at", "type": "TEXT" }
     ],
     "recipe_variants": [
       { "name": "recipe_id", "type": "TEXT" },

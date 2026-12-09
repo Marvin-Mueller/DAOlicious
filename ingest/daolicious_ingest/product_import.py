@@ -8,9 +8,15 @@ writes one row into ``products``. The runtime only reads that row.
 
 Network and scorer are injectable, so tests never touch either.
 
+A product without a usable list at Open Food Facts can come from a household's own label
+photo instead (``label_extract.py``): the checked text is rated the same way and stored in
+``product_labels`` for that household only (ADR 0032 addendum 2026-12-09).
+
 CLI::
 
     python -m daolicious_ingest.product_import <barcode> --db data/recipes.db
+    python -m daolicious_ingest.product_import <barcode> --label <label.json> --db data/recipes.db \
+        [--household <id>]
 """
 
 from __future__ import annotations
@@ -26,12 +32,14 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.product_doses import grams_per_serving
 from daolicious_ingest.products import (
     STATE_NOT_FOUND,
     STATE_OK,
+    TRACE_TAGS,
     ParsedProduct,
     lookup_code,
     normalise_barcode,
@@ -39,7 +47,7 @@ from daolicious_ingest.products import (
 )
 from daolicious_ingest.rules_stamp import current_stamp
 from daolicious_ingest.score_bridge import score_recipe
-from daolicious_ingest.write_db import connect, create_schema
+from daolicious_ingest.write_db import HOME_HOUSEHOLD, connect, create_schema
 
 log = logging.getLogger(__name__)
 
@@ -159,6 +167,24 @@ def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[s
     return row
 
 
+def _rated_values(row: dict[str, Any]) -> tuple[Any, ...]:
+    """Name to rules stamp of a rated row, shared by ``products`` and ``product_labels``."""
+    return (
+        row["name"],
+        row["brand"],
+        row["quantity"],
+        row["state"],
+        json.dumps(row["lines"], ensure_ascii=False),
+        json.dumps(row["flags"], ensure_ascii=False),
+        json.dumps(row["unknown"], ensure_ascii=False),
+        json.dumps(row["traces"], ensure_ascii=False),
+        row["coverage"],
+        1 if row["lactose_free"] else 0,
+        row["flags_version"],
+        current_stamp(),
+    )
+
+
 def upsert_product(conn: sqlite3.Connection, row: dict[str, Any], fetched_at: str) -> None:
     """Write one product row (INSERT OR REPLACE). Commit is the caller's job."""
     conn.execute(
@@ -169,23 +195,7 @@ def upsert_product(conn: sqlite3.Connection, row: dict[str, Any], fetched_at: st
             source_modified, fetched_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (
-            row["barcode"],
-            row["name"],
-            row["brand"],
-            row["quantity"],
-            row["state"],
-            json.dumps(row["lines"], ensure_ascii=False),
-            json.dumps(row["flags"], ensure_ascii=False),
-            json.dumps(row["unknown"], ensure_ascii=False),
-            json.dumps(row["traces"], ensure_ascii=False),
-            row["coverage"],
-            1 if row["lactose_free"] else 0,
-            row["flags_version"],
-            current_stamp(),
-            row["source_modified"],
-            fetched_at,
-        ),
+        (row["barcode"], *_rated_values(row), row["source_modified"], fetched_at),
     )
 
 
@@ -226,6 +236,83 @@ def import_product(  # noqa: PLR0913 -- distinct injection points, like pipeline
     return row
 
 
+def import_label(  # noqa: PLR0913 -- distinct injection points, like import_product
+    code: str,
+    label_path: str,
+    db_path: str,
+    *,
+    household: str = HOME_HOUSEHOLD,
+    score: ScoreFn = score_recipe,
+    now: Callable[[], str] | None = None,
+) -> dict[str, Any]:
+    """Rate and store the checked text of a label photo (``label.json``); returns the row.
+
+    The text goes through the same parser as an Open Food Facts answer (German list, traces,
+    lactose-free claim), so both sources rate alike. It is stored for ``household`` only
+    (``product_labels``): one household's label never becomes another's answer. Raises
+    ValueError for an invalid barcode, a label without an ingredient list or a barcode Open
+    Food Facts already has a German list for; then nothing is written.
+    """
+    barcode = normalise_barcode(code)
+    label = json.loads(Path(label_path).read_text(encoding="utf-8"))
+    ingredients = str(label.get("ingredients") or "").strip()
+    if not ingredients:
+        raise ValueError("the label has no ingredient list")
+    traces = {str(t) for t in label.get("traces") or []}
+    payload = {
+        "status": 1,
+        "product": {
+            "product_name_de": str(label.get("name") or "").strip(),
+            "brands": str(label.get("brand") or "").strip(),
+            "quantity": str(label.get("quantity") or "").strip(),
+            "ingredients_text_de": ingredients,
+            "traces_tags": [tag for tag, trait in TRACE_TAGS.items() if trait in traces],
+        },
+    }
+    row = rate_product(parse_product(barcode, payload), score=score)
+    conn = connect(db_path)
+    try:
+        if has_german_list(conn, barcode):
+            # The scan sheet offers the photo only without a German list; a stale sheet or a
+            # hand-made request must not put free text next to a rated Open Food Facts list.
+            raise ValueError("Open Food Facts has a German list for this product")
+        create_schema(conn)
+        upsert_label(conn, row, household, (now or _utc_now)())
+        conn.commit()
+    finally:
+        conn.close()
+    return row
+
+
+def has_german_list(conn: sqlite3.Connection, barcode: str) -> bool:
+    """Whether the stored Open Food Facts row of ``barcode`` is rated from a German list."""
+    exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'"
+    ).fetchone()
+    return bool(
+        exists
+        and conn.execute(
+            "SELECT 1 FROM products WHERE barcode = ? AND state = ?", (barcode, STATE_OK)
+        ).fetchone()
+    )
+
+
+def upsert_label(
+    conn: sqlite3.Connection, row: dict[str, Any], household: str, saved_at: str
+) -> None:
+    """Insert or replace the household's label row of a product (schema 13)."""
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO product_labels (
+            household_id, barcode, name, brand, quantity, state, lines_json, flags_json,
+            unknown_json, traces_json, coverage, lactose_free, flags_version, rules_stamp,
+            saved_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (household, row["barcode"], *_rated_values(row), saved_at),
+    )
+
+
 def _stored_answer(conn: sqlite3.Connection, barcode: str) -> dict[str, Any] | None:
     """State and coverage of a stored row that is more than "not found", else None."""
     found = conn.execute(
@@ -249,10 +336,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="DAOlicious: one product from Open Food Facts")
     parser.add_argument("barcode", help="EAN-8, UPC-A, EAN-13 or GTIN-14")
     parser.add_argument("--db", default="data/recipes.db", help="Path to the SQLite database")
+    parser.add_argument("--label", help="Checked label.json of a label photo instead of a lookup")
+    parser.add_argument(
+        "--household", default=HOME_HOUSEHOLD, help="Household the label photo belongs to"
+    )
     args = parser.parse_args(argv)
     try:
-        row = import_product(args.barcode, args.db)
-    except (ValueError, ProductFetchError) as error:
+        if args.label:
+            row = import_label(args.barcode, args.label, args.db, household=args.household)
+        else:
+            row = import_product(args.barcode, args.db)
+    except (ValueError, OSError, json.JSONDecodeError, ProductFetchError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     print(f"Done: {row['barcode']} -> {row['state']}, coverage={row['coverage']}")

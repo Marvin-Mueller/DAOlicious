@@ -55,19 +55,10 @@ public sealed record TraitEntry(
     bool Cut = false,
     /// <summary>true = a plant protein ("Tofu", "Seitan") that makes a following cut meat-free, like fish does.</summary>
     bool Protein = false,
-    /// <summary>
-    /// Key of the main entry this word variant inherits its substitutes from ("vollei" → "ei"):
-    /// its alternatives here and its curated substitutions.json entries in <see cref="KnowledgeBase"/>.
-    /// </summary>
+    /// <summary>Pollen kinds whose cross-reaction cooking removes for this food (ADR 0071); the rest stays heat stable.</summary>
+    FoodTraits HeatLabile = FoodTraits.None,
+    /// <summary>Key of the main entry this word variant inherits its swaps from ("vollei" → "ei"), see <see cref="KnowledgeBase"/>.</summary>
     string? AlternativesOf = null);
-
-/// <summary>
-/// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
-/// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
-/// has no fructans either, the garlic in "Knoblauch-Baguette, glutenfrei" still does.
-/// </summary>
-public sealed record TraitQualifier(string Key, TraitMatchMode Mode, FoodTraits Removes, bool RemovesLactose,
-    FoodTraits RemovesAlong = FoodTraits.None);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
@@ -202,7 +193,7 @@ public sealed partial class TraitMatcher
 
         contains &= ~removes;
         may &= ~(removes | excluded | contains);
-        (contains, may) = TreeNutKinds.Normalize(contains, may, removes);
+        (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],

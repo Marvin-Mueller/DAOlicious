@@ -60,7 +60,9 @@
       "avoid": {
         "Egg": "Red: Eier (Huhn) (no substitute)",
         "Fructans": "Yellow: Knoblauch frisch → Knoblauchöl",
-        "Nightshades": "Red: Tomate (no substitute)"
+        "Nightshades": "Red: Tomate (no substitute)",
+        "PollenFoods": "Red: Tomate (no substitute)",
+        "GrassPollenFoods": "Red: Tomate (no substitute)"
       }
     },
     {
@@ -130,7 +132,9 @@
       "avoid": {
         "Egg": "Yellow: Eier (Huhn) (omit)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
-        "Nightshades": "Red: Tomate (no substitute)"
+        "Nightshades": "Red: Tomate (no substitute)",
+        "PollenFoods": "Red: Tomate (no substitute)",
+        "GrassPollenFoods": "Red: Tomate (no substitute)"
       }
     },
     {
@@ -200,7 +204,9 @@
       "avoid": {
         "Gluten": "Yellow: Spaghetti → Glutenfreie Spaghetti",
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti, Zwiebel → Frühlingszwiebelgrün",
-        "Nightshades": "Yellow: Tomate → Kürbis (püriert)"
+        "Nightshades": "Yellow: Tomate → Kürbis (püriert)",
+        "PollenFoods": "Yellow: Tomate → Kürbis (püriert)",
+        "GrassPollenFoods": "Yellow: Tomate → Kürbis (püriert)"
       }
     },
     {
@@ -576,7 +582,9 @@
         "Sulphites": "Yellow: Trockener weißwein → Heller Traubensaft",
         "Alcohol": "Yellow: Trockener weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Knoblauchzehen → Knoblauchöl",
-        "Salicylates": "Yellow: Trockener weißwein (omit)"
+        "Salicylates": "Yellow: Trockener weißwein (omit)",
+        "PollenFoods": "Yellow: Petersilie (omit)",
+        "MugwortPollenFoods": "Yellow: Petersilie (omit)"
       }
     },
     {
@@ -646,7 +654,9 @@
       "avoid": {
         "Fish": "Red: Lachsfilet (no substitute)",
         "Salicylates": "Yellow: Dill (check label)",
-        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel",
+        "PollenFoods": "Yellow: Dill (omit)",
+        "MugwortPollenFoods": "Yellow: Dill (omit)"
       }
     },
     {
@@ -730,7 +740,11 @@
         "Sesame": "Yellow: Sesamöl (omit)",
         "Fructans": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
         "Nickel": "Red: Erdnussbutter (no substitute), Sojasauce → Kokos-Aminos",
-        "Legumes": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Kokos-Aminos"
+        "Legumes": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Kokos-Aminos",
+        "PollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Karotte (omit)",
+        "BirchPollenFoods": "Yellow: Karotte (omit)",
+        "GrassPollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
+        "MugwortPollenFoods": "Yellow: Karotte (omit)"
       }
     },
     {
@@ -800,7 +814,9 @@
       "avoid": {
         "Soy": "Red: Tofu (no substitute)",
         "Nickel": "Red: Tofu (no substitute)",
-        "Legumes": "Red: Tofu (no substitute)"
+        "Legumes": "Red: Tofu (no substitute)",
+        "PollenFoods": "Red: Tofu (no substitute)",
+        "BirchPollenFoods": "Red: Tofu (no substitute)"
       }
     },
     {
@@ -878,7 +894,10 @@
       "avoid": {
         "Celery": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
         "Mannitol": "Yellow: Staudensellerie (omit)",
-        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel"
+        "Nightshades": "Yellow: Kartoffeln → Süsskartoffel",
+        "PollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
+        "BirchPollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
+        "MugwortPollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (omit)"
       }
     },
     {
@@ -1121,7 +1140,10 @@
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "Alcohol": "Yellow: Trockener weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Gemüsebrühe (check label)",
-        "Salicylates": "Yellow: Trockener weißwein (omit)"
+        "Salicylates": "Yellow: Trockener weißwein (omit)",
+        "PollenFoods": "Yellow: Gemüsebrühe (check label)",
+        "BirchPollenFoods": "Yellow: Gemüsebrühe (check label)",
+        "MugwortPollenFoods": "Yellow: Gemüsebrühe (check label)"
       }
     },
     {
@@ -1555,7 +1577,9 @@
       },
       "avoid": {
         "Milk": "Yellow: Joghurt → Sojajoghurt (natur), Milch → Haferdrink",
-        "Fructose": "Red: Mango (no substitute)"
+        "Fructose": "Red: Mango (no substitute)",
+        "PollenFoods": "Red: Mango (no substitute)",
+        "MugwortPollenFoods": "Red: Mango (no substitute)"
       }
     },
     {
@@ -1649,7 +1673,9 @@
         "Sorbitol": "Red: Apfel (no substitute)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Red: Mandelblättchen (no substitute)",
-        "Almond": "Red: Mandelblättchen (no substitute)"
+        "Almond": "Red: Mandelblättchen (no substitute)",
+        "PollenFoods": "Red: Apfel (no substitute)",
+        "BirchPollenFoods": "Red: Apfel (no substitute)"
       }
     },
     {
@@ -1718,7 +1744,9 @@
       "avoid": {
         "Fructose": "Red: Birne (no substitute)",
         "Sorbitol": "Red: Birne (no substitute)",
-        "Salicylates": "Red: Zimtstange (no substitute)"
+        "Salicylates": "Red: Zimtstange (no substitute)",
+        "PollenFoods": "Red: Birne (no substitute)",
+        "BirchPollenFoods": "Red: Birne (no substitute)"
       }
     },
     {
@@ -1939,6 +1967,8 @@
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün, Spaghetti → Glutenfreie Spaghetti",
         "Salicylates": "Yellow: Tomatenmark (omit)",
         "Nightshades": "Yellow: Tomatenmark (omit)",
+        "PollenFoods": "Yellow: Tomatenmark (omit)",
+        "GrassPollenFoods": "Yellow: Tomatenmark (omit)",
         "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)"
       }
     },
@@ -2084,7 +2114,9 @@
         "TreeNuts": "Yellow: Gemahlene haselnüsse (omit)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Yellow: Gemahlene haselnüsse (omit)",
-        "Hazelnut": "Yellow: Gemahlene haselnüsse (omit)"
+        "Hazelnut": "Yellow: Gemahlene haselnüsse (omit)",
+        "PollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
+        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse (omit)"
       }
     },
     {
@@ -2170,7 +2202,10 @@
         "Nickel": "Red: Cashewkerne (no substitute)",
         "Cashew": "Red: Cashewkerne (no substitute)",
         "Legumes": "Yellow: Currypulver (check label)",
-        "Nightshades": "Yellow: Currypulver (check label)"
+        "Nightshades": "Yellow: Currypulver (check label)",
+        "PollenFoods": "Yellow: Currypulver (check label)",
+        "BirchPollenFoods": "Yellow: Currypulver (check label)",
+        "MugwortPollenFoods": "Yellow: Currypulver (check label)"
       }
     },
     {
@@ -2536,7 +2571,9 @@
         "household": "Red: Tomate (no substitute)"
       },
       "avoid": {
-        "Nightshades": "Red: Tomate (no substitute)"
+        "Nightshades": "Red: Tomate (no substitute)",
+        "PollenFoods": "Red: Tomate (no substitute)",
+        "GrassPollenFoods": "Red: Tomate (no substitute)"
       }
     },
     {
@@ -2604,7 +2641,10 @@
         "household": "Green"
       },
       "avoid": {
-        "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl"
+        "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl",
+        "PollenFoods": "Red: Karotte (no substitute)",
+        "BirchPollenFoods": "Red: Karotte (no substitute)",
+        "MugwortPollenFoods": "Red: Karotte (no substitute)"
       }
     },
     {

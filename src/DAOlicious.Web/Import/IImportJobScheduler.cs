@@ -41,6 +41,12 @@ public interface IImportJobScheduler
     /// </summary>
     ImportJob EnqueueProduct(string barcode);
 
+    /// <summary>Queues reading a label photo folder (<see cref="DraftStore.CreateLabelAsync"/>).</summary>
+    ImportJob EnqueueExtractLabel(string draftId);
+
+    /// <summary>Queues rating and storing the checked list of a label folder for its barcode.</summary>
+    ImportJob EnqueueSaveLabel(string draftId, string barcode);
+
     /// <summary>Queues reading a menu photo draft (wish 14c).</summary>
     ImportJob EnqueueReadMenu(string draftId);
 

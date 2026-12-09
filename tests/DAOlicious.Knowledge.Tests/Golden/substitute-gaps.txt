@@ -188,6 +188,50 @@ AnimalRennet parmigiano
 AnimalRennet pecorino
 AnimalRennet sbrinz
 
+## open: No substitute fixes BirchPollenFoods for these entries yet (raw fruit and carrot: stage 3 pollen-cooked-swaps; soy: a plant drink without soy).
+BirchPollenFoods aepfel
+BirchPollenFoods apfel
+BirchPollenFoods aprikose
+BirchPollenFoods aprikosen getrocknet
+BirchPollenFoods backpflaume
+BirchPollenFoods birne
+BirchPollenFoods doerrpflaume
+BirchPollenFoods edamame
+BirchPollenFoods getrocknete aprikose
+BirchPollenFoods getrocknete pflaume
+BirchPollenFoods getrocknete pflaumen
+BirchPollenFoods karotte
+BirchPollenFoods marille
+BirchPollenFoods moehre
+BirchPollenFoods mohrruebe
+BirchPollenFoods nektarine
+BirchPollenFoods pfirsich
+BirchPollenFoods pflaume
+BirchPollenFoods pflaumen getrocknet
+BirchPollenFoods ruebli
+BirchPollenFoods rueebli
+BirchPollenFoods softaprikose
+BirchPollenFoods soja
+BirchPollenFoods sojabohne
+BirchPollenFoods sojafleisch
+BirchPollenFoods sojagranulat
+BirchPollenFoods sojahack
+BirchPollenFoods sojajoghurt
+BirchPollenFoods sojamehl
+BirchPollenFoods sojamilch
+BirchPollenFoods sojasahne
+BirchPollenFoods sojaschnetzel
+BirchPollenFoods sojawuerstchen
+BirchPollenFoods sojawurst
+BirchPollenFoods tofu
+BirchPollenFoods tofuhack
+BirchPollenFoods tofuschnitzel
+BirchPollenFoods tofuwuerstchen
+BirchPollenFoods tofuwurst
+BirchPollenFoods trockenaprikose
+BirchPollenFoods trockenpflaume
+BirchPollenFoods zwetsch
+
 ## open: No substitute fixes BrazilNut for these entries yet (backlog nut-sesame-soy-swaps).
 BrazilNut para
 BrazilNut paranuesse
@@ -334,7 +378,10 @@ Fructans zwieback
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
 Fructose apfel
+Fructose apfeldicksaft
 Fructose birne
+Fructose birnel
+Fructose birnendicksaft
 Fructose dattel
 Fructose feige
 Fructose feigen getrocknet
@@ -468,6 +515,15 @@ Gos linsenmehl
 Gos pistazie
 Gos sojabohne
 Gos sojamehl
+
+## open: No substitute fixes GrassPollenFoods for these entries yet (tomato products outside a sauce).
+GrassPollenFoods datteltomate
+GrassPollenFoods fleischtomate
+GrassPollenFoods ketchup
+GrassPollenFoods kirschtomate
+GrassPollenFoods pflaumentomate
+GrassPollenFoods pomodor
+GrassPollenFoods tomatenmark
 
 ## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
 Hazelnut gianduja
@@ -741,6 +797,22 @@ Milk weisse schokolade
 Molluscs austernsauce
 Molluscs frutti
 Molluscs meeresfruechte
+
+## open: No substitute fixes MugwortPollenFoods for these entries yet (spices and herbs: leaving them out is often the swap).
+MugwortPollenFoods anis
+MugwortPollenFoods cumin
+MugwortPollenFoods dill
+MugwortPollenFoods fenchel
+MugwortPollenFoods karotte
+MugwortPollenFoods koriander
+MugwortPollenFoods kreuzkuemmel
+MugwortPollenFoods kuemmel
+MugwortPollenFoods mango
+MugwortPollenFoods moehre
+MugwortPollenFoods mohrruebe
+MugwortPollenFoods petersil
+MugwortPollenFoods ruebli
+MugwortPollenFoods rueebli
 
 ## open: No substitute fixes Mustard for these entries yet.
 Mustard dijon
@@ -1053,11 +1125,14 @@ Sesame sesam
 ## open: No substitute fixes Sorbitol for these entries yet.
 Sorbitol aepfel
 Sorbitol apfel
+Sorbitol apfeldicksaft
 Sorbitol aprikose
 Sorbitol aprikosen getrocknet
 Sorbitol avocado
 Sorbitol backpflaume
 Sorbitol birne
+Sorbitol birnel
+Sorbitol birnendicksaft
 Sorbitol brombeere
 Sorbitol doerrpflaume
 Sorbitol getrocknete aprikose

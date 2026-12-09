@@ -21,7 +21,8 @@ The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
 ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
 (``generate_draft``, wish 28c). A folder with ``kind.txt`` = ``receipt`` is a
 receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
-``receipt.json``. On success ``draft.json`` is written next to the inputs and
+``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
+ADR 0032) and writes ``label.json``. On success ``draft.json`` is written next to the inputs and
 ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
 """
 
@@ -361,6 +362,10 @@ def main(argv: list[str] | None = None) -> int:
             from daolicious_ingest.receipt_extract import extract_receipt  # noqa: PLC0415
 
             extract_receipt(folder, client=default_client(), model=model)
+        elif kind == "label":
+            from daolicious_ingest.label_extract import extract_label  # noqa: PLC0415 -- as above
+
+            extract_label(folder, client=default_client(), model=model)
         elif kind == "plate":
             from daolicious_ingest.plate_photo import match_plate  # noqa: PLC0415 -- as above
 
