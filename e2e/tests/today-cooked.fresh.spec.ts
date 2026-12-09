@@ -1,0 +1,43 @@
+import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+
+// "Gekocht" on the Today card (feature map, diary row): one tap logs today's dish in the diary of
+// its party; the row then says "Im Tagebuch". Fresh household (*.fresh.spec.ts): the diary and the plan
+// of the shared demo household are read by other specs.
+test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+
+  const gratin = '/recipe/yellow-kartoffelgratin';
+  await page.goto(gratin);
+  const title = (await page.locator('h1').first().innerText()).trim();
+  await page.locator('.plan-cta > summary').click();
+  const day = page.locator('form[action="/woche/planen"] select[name=day]');
+  const today = (await day.locator('option').first().getAttribute('value'))!;
+  await day.selectOption(today);
+  await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Dinner');
+  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+
+  await page.goto('/');
+  const row = page.getByTestId('today-card').locator('.today-card__row', { has: page.locator(`a[href="${gratin}"]`) });
+  const cooked = row.getByTestId('today-cooked');
+  await expect(cooked).toHaveText('Gekocht');
+  await expectNoHorizontalScroll(page);
+
+  await afterPost(page, () => cooked.click());
+  await expect(row.getByTestId('today-logged')).toHaveText('Im Tagebuch');
+  await expect(row.getByTestId('today-cooked')).toHaveCount(0);
+  await expect(row.locator(`a[href="${gratin}"]`)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  await row.getByTestId('today-logged').click();
+  await expect(page.locator('.diary-item__title', { hasText: title }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+
+  // Tidy up: remove the dinner again (the diary entry stays, like a meal a person logged).
+  await page.goto(`/woche?ab=${today}`);
+  const meal = page
+    .locator('.plan-day', { has: page.locator(`a[href*="tag=${today}"]`) })
+    .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) });
+  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
+  await expect(meal).toHaveCount(0);
+});

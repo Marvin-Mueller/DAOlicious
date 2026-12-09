@@ -2,7 +2,8 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // What is in the freezer (wish 24c): a batch cooked today puts its freezer portion into
-// "At home", "+" on tomorrow offers the frozen dish first, and "Taken out" takes it out again.
+// "At home", "+" on tomorrow offers the frozen dish first, the "Today" card says to thaw it in
+// the fridge tonight, and "Taken out" takes it out again.
 // Runs in the second household of scripts/e2e.sh (project "handy-fresh"), so the pantry and
 // the week plan are not shared with pantry.spec.ts or the meal-prep specs; it tidies up.
 
@@ -60,11 +61,20 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await expect(page).toHaveURL(/\/woche/);
   const frozen = mealOn(page, tomorrow);
   await expect(frozen).toContainText('Aus dem Tiefkühler: Nichts zu kochen oder einzukaufen.');
+
+  // The "Today" card says to thaw it in the fridge tonight (histamine-sensitive party), until it is taken out.
+  await page.goto('/');
+  const thaw = page.getByTestId('today-thaw');
+  await expect(thaw).toHaveText(`Für morgen: ${title} heute Abend im Kühlschrank auftauen lassen, nicht bei Zimmertemperatur.`);
+  await expectNoHorizontalScroll(page);
+  await page.goto(`/woche?ab=${today}`);
   await afterPost(page, () => frozen.getByRole('button', { name: `${title}: aus dem Tiefkühler genommen` }).click());
   await expect(mealOn(page, tomorrow)).toContainText('Herausgenommen: Im Kühlschrank auftauen lassen');
 
   await page.goto('/einkauf/zuhause');
   await expect(page.getByRole('button', { name: `${title}: Menge, geöffnet, aufgebraucht` })).toHaveCount(0);
+  await page.goto('/');
+  await expect(page.getByTestId('today-thaw')).toHaveCount(0);
 
   // Tidy up: remove both meals.
   for (const d of [today, tomorrow]) {
