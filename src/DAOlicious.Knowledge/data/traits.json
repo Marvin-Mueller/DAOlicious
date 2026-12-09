@@ -824,33 +824,43 @@
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    // Meat cuts: the species in front brings "meat", the cut at the end of the word is the head
-    // and supplies the substitute ("Hähnchenbrustfilet", "Putenbrust"). Compound fillets
-    // carry the species themselves, because as the longer match they displace the species.
-    { "key": "brust",       "match": "part",
+    // Meat cuts: the cut at the end of the word is the head and supplies the substitute
+    // ("Hähnchenbrustfilet", "Putenbrust"). A bare cut ("Brustfilet", "Keulen") is meat
+    // without a named species, so it carries "meat" itself, but not "might be pork": these
+    // cuts mostly come from poultry, lamb or game. Compound fillets carry the species
+    // themselves, because as the longer match they displace the species.
+    { "key": "brust",       "match": "part", "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    { "key": "brustfilet",  "match": "part",
+    { "key": "brustfilet",  "match": "part", "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    { "key": "schenkel",    "match": "part",
+    { "key": "schenkel",    "match": "part", "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    { "key": "keule",       "match": "part",
+    { "key": "keule",       "match": "part", "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    { "key": "oberkeule",   "match": "part",
+    { "key": "oberkeule",   "match": "part", "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
-    { "key": "filetstreifen", "match": "part",
+    { "key": "filetstreifen", "match": "part", "contains": ["Meat"],
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
+    // Not meat: Swiss carnival pastry, fish and plant-based strips.
+    { "key": "schenkeli",   "match": "part",   "contains": ["Gluten", "Fructans", "Egg"], "may": ["Milk"], "note": "Swiss fried pastry" },
+    { "key": "fischfiletstreifen", "match": "part", "contains": ["Fish"] },
+    { "key": "fisch filetstreifen", "match": "part", "contains": ["Fish"] },
+    { "key": "lachsfiletstreifen", "match": "part", "contains": ["Fish"] },
+    { "key": "lachs filetstreifen", "match": "part", "contains": ["Fish"] },
+    { "key": "tofufiletstreifen", "match": "part", "contains": ["Soy", "Nickel"] },
+    { "key": "tofu filetstreifen", "match": "part", "contains": ["Soy", "Nickel"] },
     { "key": "haehnchenfilet", "match": "part", "contains": ["Meat"], "species": true,
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
@@ -891,6 +901,15 @@
     { "key": "geschnetzeltes","match": "part", "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Trocken kaufen, in Brühe einweichen, dann scharf anbraten." } ] },
+    // Plant-based "Geschnetzeltes": the longer words swallow the meat dish.
+    { "key": "gemuesegeschnetzeltes", "match": "part" },
+    { "key": "gemuese geschnetzeltes", "match": "part" },
+    { "key": "pilzgeschnetzeltes", "match": "part" },
+    { "key": "pilz geschnetzeltes", "match": "part" },
+    { "key": "sojageschnetzeltes", "match": "part", "contains": ["Soy", "Nickel"] },
+    { "key": "soja geschnetzeltes", "match": "part", "contains": ["Soy", "Nickel"] },
+    { "key": "tofugeschnetzeltes", "match": "part", "contains": ["Soy", "Nickel"] },
+    { "key": "tofu geschnetzeltes", "match": "part", "contains": ["Soy", "Nickel"] },
     { "key": "gyros",       "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Sojaschnetzel", "toCanonical": "sojaschnetzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Trocken kaufen, in Brühe einweichen, dann scharf anbraten." } ] },
