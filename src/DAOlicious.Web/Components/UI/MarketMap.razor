@@ -2,7 +2,8 @@
 
 @* Map of the loaded markets (ADR 0020). Leaflet and the OpenStreetMap tiles are loaded by
    js/market-map.js only on this page; without JavaScript the lists below are the page.
-   "Search this area" posts the map centre and a radius that covers the visible map. *@
+   "Search this area" posts the map centre and a radius that covers the visible map. A tap on
+   the map itself offers "Add your own shop here" (wish 48f, MarketOwnAdd). *@
 @* Leaflet's stylesheet lives in the page itself: enhanced navigation keeps the head in
    sync with the server's and would drop a link added there by script. *@
 <link rel="stylesheet" href="@Assets["lib/leaflet/leaflet.css"]" />
@@ -10,6 +11,7 @@
      data-leaflet-js="@Assets["lib/leaflet/leaflet.js"]"
      data-text-favourite="@T["Markets.Map.Favourite"]"
      data-text-route="@T["Markets.Route"]" data-text-tiles="@T["Markets.Map.Tiles"]"
+     data-text-own="@T["Markets.Own.Here"]"
      data-max-radius="@MarketRadius.MaxM">
     <div class="market-map__canvas" role="region" aria-label="@T["Markets.Map.Label"]"></div>
     <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-map__search" data-busy-timeout="95000" hidden>
@@ -40,7 +42,8 @@
         {
             var favIds = Favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
             var foundIds = Markets.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
-            var all = Favourites.Concat(Markets.Where(m => !favIds.Contains(m.Id)));
+            // Own shops added by address only have no place on the map (wish 48f).
+            var all = Favourites.Concat(Markets.Where(m => !favIds.Contains(m.Id))).Where(OwnMarket.HasPlace);
             return JsonSerializer.Serialize(all.Select(m => new
             {
                 m.Id,
@@ -50,6 +53,7 @@
                 m.Lon,
                 Fav = favIds.Contains(m.Id),
                 Found = foundIds.Contains(m.Id), // part of the last search: the map fits these
+                Own = OwnMarket.IsOwn(m), // removing it deletes it: the popup leaves the switch to the row
 
                 Row = MarketRow.DomId(m.Id),
             }), JsonOptions);

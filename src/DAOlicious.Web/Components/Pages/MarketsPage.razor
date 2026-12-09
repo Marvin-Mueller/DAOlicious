@@ -19,6 +19,14 @@ else if (ErrorCode == "warten")
 {
     <Notice Kind="info" Title="@T["Markets.Error.Wait"]">@T["Markets.Error.Wait.Text"]</Notice>
 }
+else if (ErrorCode == "eigener")
+{
+    <Notice Kind="warn" Title="@T["Markets.Own.Error"]">@T["Markets.Own.Error.Text"]</Notice>
+}
+else if (ErrorCode == "eigene-voll")
+{
+    <Notice Kind="info" Title="@T["Markets.Own.Error.Full"]">@T["Markets.Own.Full", OwnMarket.MaxPerHousehold]</Notice>
+}
 else if (ErrorCode == "ort")
 {
     <Notice Kind="warn" Title="@T["Markets.GeoError"]">@T["Markets.GeoError.Text"]</Notice>
@@ -57,6 +65,8 @@ else if (ErrorCode == "ort")
                 </ul>
             </section>
         }
+
+        <MarketOwnAdd Full="@(_favourites.Count(OwnMarket.IsOwn) >= OwnMarket.MaxPerHousehold)" />
 
         @if (_others.Count > 0)
         {
