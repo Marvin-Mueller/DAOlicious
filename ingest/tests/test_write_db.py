@@ -124,6 +124,7 @@ class TestCreateSchema:
             "techniques_json",
             "step_media_json",
             "step_tags_json",
+            "source_hash",
         }
         assert expected == columns, f"Fehlende/extra Spalten: {columns ^ expected}"
 
@@ -577,3 +578,39 @@ class TestSeasonJson:
         create_schema(db_conn)
         row = db_conn.execute("SELECT id, season_json FROM recipes").fetchone()
         assert row == ("old", None)
+
+
+class TestSourceHash:
+    """recipes.source_hash: the text's hash, so the app can say "the original was changed since"."""
+
+    def test_upsert_stores_the_hash_own_versions_compare_with(self, db_conn):
+        from daolicious_ingest.variant_store import source_hash
+        from daolicious_ingest.write_variant import base_source
+
+        create_schema(db_conn)
+        upsert_recipe(db_conn, dict(SAMPLE_RECIPE), SAMPLE_INGESTED_AT)
+        db_conn.row_factory = sqlite3.Row
+        row = db_conn.execute("SELECT * FROM recipes WHERE id = 'chefkoch-12345'").fetchone()
+        assert row["source_hash"] == source_hash(SAMPLE_RECIPE)
+        # The hash an own version stores for the text it was made from (own_version.py).
+        assert row["source_hash"] == base_source(dict(row)).source_hash()
+
+    def test_changed_text_changes_the_hash(self, db_conn):
+        create_schema(db_conn)
+        upsert_recipe(db_conn, dict(SAMPLE_RECIPE), SAMPLE_INGESTED_AT)
+        (before,) = db_conn.execute("SELECT source_hash FROM recipes").fetchone()
+        upsert_recipe(
+            db_conn, {**SAMPLE_RECIPE, "instructions": ["Alles zusammen kochen."]}, SAMPLE_INGESTED_AT
+        )
+        (after,) = db_conn.execute("SELECT source_hash FROM recipes").fetchone()
+        assert before != after
+
+    def test_older_rows_are_backfilled_from_their_stored_text(self, db_conn):
+        from daolicious_ingest.variant_store import source_hash
+
+        create_schema(db_conn)
+        upsert_recipe(db_conn, dict(SAMPLE_RECIPE), SAMPLE_INGESTED_AT)
+        db_conn.execute("UPDATE recipes SET source_hash = NULL")
+        create_schema(db_conn)
+        (stored,) = db_conn.execute("SELECT source_hash FROM recipes").fetchone()
+        assert stored == source_hash(SAMPLE_RECIPE)

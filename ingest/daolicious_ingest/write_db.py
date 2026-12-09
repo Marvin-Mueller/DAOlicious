@@ -32,7 +32,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 
 def connect(db_path: str) -> sqlite3.Connection:
@@ -88,6 +88,10 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     ("step_media_json", "TEXT"),
     # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
     ("step_tags_json", "TEXT"),
+    # source_hash: hash of the recipe's text (title, raw lines, steps; variant_store.source_hash),
+    # so the app can say an own version was made from an older text (docs/plans/our-version.md
+    # point 5) by comparing two stored strings; NULL = older row until the next start backfills it.
+    ("source_hash", "TEXT"),
 )
 
 
@@ -129,7 +133,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             season_json         TEXT,
             techniques_json     TEXT,
             step_media_json     TEXT,
-            step_tags_json      TEXT
+            step_tags_json      TEXT,
+            source_hash         TEXT
         )
     """)
     conn.execute("""
@@ -147,6 +152,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
             # column and column_type are fixed literals from _NULLABLE_COLUMNS, never input.
             conn.execute(f"ALTER TABLE recipes ADD COLUMN {column} {column_type}")
     _backfill_tags(conn)
+    _backfill_source_hash(conn)
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
     # last completed for (rerate.py). The app never reads it.
@@ -300,10 +306,11 @@ def upsert_recipe(
             season_json,
             techniques_json,
             step_media_json,
-            step_tags_json
+            step_tags_json,
+            source_hash
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                   COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?),
-                  ?, ?, ?, ?, ?, ?, ?)
+                  ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             enriched_recipe["id"],
@@ -341,6 +348,7 @@ def upsert_recipe(
                     enriched_recipe.get("ingredients", []),
                 )
             ),
+            variant_store.source_hash(enriched_recipe),
         ),
     )
     variant_store.drop_stale(conn, enriched_recipe)
@@ -372,6 +380,27 @@ def _tags(enriched_recipe: dict[str, Any]) -> list[str]:
         names,
         [str(c) for c in enriched_recipe.get("source_categories", []) or []],
     )
+
+
+def _backfill_source_hash(conn: sqlite3.Connection) -> None:
+    """Older rows get the hash of their stored text, so "changed since" works without a re-import."""
+    rows = conn.execute(
+        "SELECT id, title, ingredients_json, instructions_json FROM recipes WHERE source_hash IS NULL"
+    ).fetchall()
+    for recipe_id, title, ingredients_json, instructions_json in rows:
+        try:
+            recipe = {
+                "title": title or "",
+                "ingredients": json.loads(ingredients_json or "[]"),
+                "instructions": json.loads(instructions_json or "[]"),
+            }
+        except json.JSONDecodeError:
+            # Unreadable text: no hash, the app then never says "changed since" for it.
+            continue
+        conn.execute(
+            "UPDATE recipes SET source_hash = ? WHERE id = ?",
+            (variant_store.source_hash(recipe), recipe_id),
+        )
 
 
 def _backfill_tags(conn: sqlite3.Connection) -> None:
