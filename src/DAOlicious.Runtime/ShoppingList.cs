@@ -152,11 +152,12 @@ public static class ShoppingList
             if (flagIndex >= 0)
             {
                 var (dto, domain) = unusedFlags[flagIndex];
-                // A substitute used in another amount (ratio, ADR 0034) is bought in that amount,
-                // scaled in one go like the adapted line on the recipe page.
-                double? AmountAt(double ratio)
+                // A substitute used in another amount (ratio, ADR 0034) or its own unit is bought
+                // that way, scaled in one go like the adapted line on the recipe page.
+                (double? Amount, string? Unit) AmountAt(SubstitutionDto chosen)
                 {
-                    return DAOlicious.Data.Portions.Scale(line.Amount, Clean(line.Unit), factor * ratio);
+                    var measure = chosen.MeasureFor(Clean(line.Unit));
+                    return (DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio), measure.Unit);
                 }
 
                 entries.AddRange(Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
@@ -194,7 +195,7 @@ public static class ShoppingList
     /// </summary>
     private static List<ShoppingEntry> Apply(
         ShoppingEntry entry, FlaggedIngredientDto dto, FlaggedIngredient domain, IReadOnlyList<ShoppingPerson> audience, Func<string> newId,
-        Func<double, double?>? amountAt = null)
+        Func<SubstitutionDto, (double? Amount, string? Unit)>? amountAt = null)
     {
         var affected = audience
             .Where(p => VerdictRule.IsProblematicForAny(domain, [p.Settings]))
@@ -229,13 +230,15 @@ public static class ShoppingList
     /// <summary>The entry bought as the substitute instead of the original, for the given people.</summary>
     private static ShoppingEntry Swapped(
         ShoppingEntry entry, FlaggedIngredientDto dto, SubstitutionDto chosen, IReadOnlyList<string> forPeople,
-        Func<double, double?>? amountAt = null)
+        Func<SubstitutionDto, (double? Amount, string? Unit)>? amountAt = null)
     {
         var substitute = chosen.ToDisplay;
+        var (amount, unit) = amountAt is not null ? amountAt(chosen) : (entry.Amount, entry.Unit);
         return entry with
         {
             Name = substitute.Trim(),
-            Amount = chosen.Ratio is > 0 and var ratio && amountAt is not null ? amountAt(ratio) : entry.Amount,
+            Amount = amount,
+            Unit = unit,
             Replaces = dto.DisplayName.Trim(),
             ForPeople = forPeople,
             Basic = false, // a substitute is bought on purpose
