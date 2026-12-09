@@ -720,17 +720,17 @@
         "default+vegan": "Yellow: Mie-nudeln (check label)",
         "fructans-small-fine": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
         "own-experience": "Green",
-        "household": "Red: Mie-nudeln → Glutenfreie Nudeln, Erdnussbutter (no substitute), Sojasauce → Tamari ohne Weizen"
+        "household": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
       },
       "avoid": {
         "Gluten": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
         "Egg": "Yellow: Mie-nudeln (check label)",
-        "Peanut": "Red: Erdnussbutter (no substitute)",
-        "Soy": "Yellow: Sojasauce (omit)",
+        "Peanut": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
+        "Soy": "Yellow: Sojasauce → Kokos-Aminos",
         "Sesame": "Yellow: Sesamöl (omit)",
         "Fructans": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
-        "Nickel": "Red: Erdnussbutter (no substitute), Sojasauce (omit)",
-        "Legumes": "Red: Erdnussbutter (no substitute), Sojasauce (omit)"
+        "Nickel": "Red: Erdnussbutter (no substitute), Sojasauce → Kokos-Aminos",
+        "Legumes": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Kokos-Aminos"
       }
     },
     {
@@ -1033,7 +1033,7 @@
         "household": "Green"
       },
       "avoid": {
-        "Sesame": "Yellow: Tahin (omit)",
+        "Sesame": "Yellow: Tahin → Sonnenblumenkernmus",
         "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl",
         "Gos": "Yellow: Kichererbse (omit)",
         "Nickel": "Yellow: Kichererbse (omit)",
