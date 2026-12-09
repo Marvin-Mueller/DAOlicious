@@ -74,7 +74,7 @@ lime, bacon, nuts), one Green and one Yellow are now Red (clementines and bacon 
 coverage was counted.
 
 **Change.** The private histamine list now also carries the full SIGHI food compatibility
-list (2014) where the 4-page leaflet is silent: 240 → 1204 entries (spices, additives, single
+list (2014) where the 4-page leaflet is silent: 240 → 1202 entries (spices, additives, single
 meats, fruits and vegetables). The leaflet wins wherever it rates a food, also through a
 group entry, so onion, wheat flour or pork keep the leaflet's rating; 40 names where the two
 lists differ were left to the leaflet. More everyday names point to the leaflet's entries
