@@ -78,8 +78,9 @@ public static class DataExport
     }
 
     /// <summary>
-    /// Every recipe (red ones too) in its German original, as people read it. Recipes in the
-    /// trash (deleted, still restorable) are left out, as on the list.
+    /// Every recipe (red ones too) in its German original, as people read it, with the household's
+    /// own version next to it where it keeps one (<see cref="RecipeExport.Ours"/>, wish 43b).
+    /// Recipes in the trash (deleted, still restorable) are left out, as on the list.
     /// </summary>
     public static IReadOnlyList<RecipeExport> Recipes(IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras)
     {
@@ -87,11 +88,11 @@ public static class DataExport
         ArgumentNullException.ThrowIfNull(extras);
         return [.. recipes.Query(new RecipeFilter(HideRed: false))
             .Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))
-            .Select(r => recipes.GetById(r.Id))
-            .OfType<RecipeDetail>()
-            .OrderBy(r => r.Title, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(r => r.Id, StringComparer.Ordinal)
-            .Select(RecipeExport.From)];
+            .Select(r => (Original: recipes.GetOriginal(r.Id), Shown: recipes.GetById(r.Id)))
+            .Where(r => r.Original is not null)
+            .OrderBy(r => r.Original!.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(r => r.Original!.Id, StringComparer.Ordinal)
+            .Select(r => RecipeExport.From(r.Original!) with { Ours = r.Shown is { Own: not null } own ? OwnVersionExport.From(own) : null })];
     }
 
     private static void AddJson<T>(ZipArchive zip, string name, T value, JsonSerializerOptions? options = null)
@@ -135,6 +136,9 @@ public sealed record RecipeExport(
     IReadOnlyList<string> Instructions,
     string Verdict)
 {
+    /// <summary>The household's own version of the recipe (wish 43b); null when it keeps none.</summary>
+    public OwnVersionExport? Ours { get; init; }
+
     /// <summary>Maps the stored recipe; the verdict is the stored default one (green/yellow/red).</summary>
     public static RecipeExport From(RecipeDetail r)
     {
@@ -158,5 +162,25 @@ public sealed record RecipeExport(
                 Domain.Verdict.Red => "red",
                 _ => "unknown",
             });
+    }
+}
+
+/// <summary>A household's own version in the export (wish 43b): its text as the household cooks it.</summary>
+public sealed record OwnVersionExport(
+    string Title,
+    int? Servings,
+    int? PrepTimeMinutes,
+    int? CookTimeMinutes,
+    int? TotalTimeMinutes,
+    IReadOnlyList<string> Ingredients,
+    IReadOnlyList<string> Instructions)
+{
+    /// <summary>Maps our version as read (<see cref="IRecipeQuery.GetById"/> with an own version).</summary>
+    public static OwnVersionExport From(RecipeDetail ours)
+    {
+        ArgumentNullException.ThrowIfNull(ours);
+        return new(
+            ours.Title, ours.Servings, ours.PrepTimeMinutes, ours.CookTimeMinutes, ours.TotalTimeMinutes,
+            [.. ours.Ingredients.Select(i => i.RawText)], ours.Instructions);
     }
 }

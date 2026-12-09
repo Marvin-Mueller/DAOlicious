@@ -50,7 +50,7 @@ from daolicious_ingest.write_db import connect, create_schema
 
 log = logging.getLogger(__name__)
 
-#: Values of ``products.source`` (schema 12).
+#: Values of ``products.source`` (schema 13).
 SOURCE_OFF = "off"
 SOURCE_LABEL = "label"
 

@@ -21,7 +21,7 @@ namespace DAOlicious.Data;
 /// <param name="FetchedAt">When the ingest fetched it (for a label photo: when the checked list was saved).</param>
 /// <param name="FromLabel">
 /// True when the list comes from the household's own label photo, checked by a person, instead of
-/// Open Food Facts (schema 12, ADR 0032 addendum 2026-12-09).
+/// Open Food Facts (schema 13, ADR 0032 addendum 2026-12-09).
 /// </param>
 public sealed record ProductReadModel(
     string Barcode,
@@ -96,7 +96,7 @@ public sealed class SqliteProductQuery(string connectionString) : IProductQuery
         }
 
         using var cmd = conn.CreateCommand();
-        // A file from before schema 12 has no source column: every row is from Open Food Facts.
+        // A file from before schema 13 has no source column: every row is from Open Food Facts.
         var source = HasSourceColumn(conn) ? "source" : "'off'";
         cmd.CommandText = $"""
             SELECT barcode, name, brand, quantity, state, lines_json, flags_json, unknown_json,

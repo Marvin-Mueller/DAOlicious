@@ -160,7 +160,7 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.True(label?.FromLabel);
         Assert.Equal(new DateTimeOffset(2026, 12, 9, 7, 0, 0, TimeSpan.Zero), label?.DataDate);
 
-        // A file from before schema 12: the same row without the column is from Open Food Facts.
+        // A file from before schema 13: the same row without the column is from Open Food Facts.
         using (var conn = Open())
         {
             conn.Execute("ALTER TABLE products DROP COLUMN source");

@@ -149,7 +149,7 @@ must never be better than the data behind it (no medical promise).
   printed and the "may contain" allergens. The photo is deleted once read. Nothing is rated
   before a person has checked and saved the text in the scan sheet; then `product_import
   --label` rates it exactly like an Open Food Facts list (same splitting, same scorer, same
-  lactose-free claim rules) and stores the row with `source` = `label` (schema 12).
+  lactose-free claim rules) and stores the row with `source` = `label` (schema 13).
 - **The answer names its source:** a `label` row says "From your label photo" with the save
   date instead of "Daten: Open Food Facts".
 - **Refresh:** the 30-day refresh still asks Open Food Facts; it replaces a `label` row only
