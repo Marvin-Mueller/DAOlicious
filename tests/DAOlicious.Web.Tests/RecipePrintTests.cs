@@ -63,7 +63,7 @@ public sealed partial class RecipePrintTests : IDisposable
     {
         var html = await PageAsync(TestData.MakeDetail("gratin", Verdict.Green));
 
-        Assert.Matches("<button type=\"button\" class=\"btn btn--quiet\" data-print hidden", html);
+        Assert.Matches("<button type=\"button\" class=\"more-row\" data-print hidden", html);
         Assert.Contains("js/print", html, StringComparison.Ordinal);
         Assert.Contains("css/print", html, StringComparison.Ordinal);
     }
