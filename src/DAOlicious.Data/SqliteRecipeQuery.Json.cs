@@ -103,7 +103,9 @@ public sealed partial class SqliteRecipeQuery
                     f.DisplayNames,
                     f.Doses,
                     f.Grams,
-                    string.IsNullOrWhiteSpace(f.Gap) ? null : f.Gap))];
+                    string.IsNullOrWhiteSpace(f.Gap) ? null : f.Gap,
+                    string.IsNullOrWhiteSpace(f.Heat) ? null : f.Heat,
+                    f.HeatLabile is { Length: > 0 } labile ? labile : null))];
         }
         catch (JsonException ex)
         {
@@ -181,6 +183,10 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("grams")] public decimal? Grams { get; set; }
 
         [JsonPropertyName("gap")] public string? Gap { get; set; }
+
+        [JsonPropertyName("heat")] public string? Heat { get; set; }
+
+        [JsonPropertyName("heat_labile")] public string[]? HeatLabile { get; set; }
     }
 
     private sealed class SubstitutionJson

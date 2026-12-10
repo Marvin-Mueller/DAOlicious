@@ -14,7 +14,7 @@ public static class RecipeDbSchema
     public const int KnownVersion = 14;
 
     /// <summary>Newest <c>flags_json</c> format this read side understands (<c>RecipeOutputDto.CurrentFlagsVersion</c>).</summary>
-    public const int FlagsVersion = 7;
+    public const int FlagsVersion = 8;
 
     /// <summary>
     /// Schema version stamped in the file: 0 = from before the version existed, null = the
