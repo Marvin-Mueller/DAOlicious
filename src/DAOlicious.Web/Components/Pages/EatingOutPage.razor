@@ -2,28 +2,22 @@
 @using DAOlicious.Web.EatingOut
 @inject AudienceResolver Audiences
 
-@* Eating out (wish 14b, ADR 0033): the kitchen card for "Today for" (or one person from
-   their settings page) in the restaurant's language. The sentences are fixed, reviewed
-   templates; nothing is generated. Lives under the Recipes tab, kept offline by the
-   service worker because restaurants often have no signal. *@
+@* Eating out (wish 14b, ADR 0033): the allergy card in the restaurant's language. It starts
+   with the signed-in person (Marvin, 2026-12-10: in a restaurant you show your own card);
+   "For" adds others for this card only, each with a part of their own. The sentences are
+   fixed, reviewed templates; nothing is generated. Kept offline by the service worker,
+   because restaurants often have no signal. *@
 <PageTitle>@T["Page.Title", T["EatingOut.Title"]]</PageTitle>
 
 <div class="narrow">
 @* A tab of its own: back only when opened from a person's page. *@
-@if (_person is not null)
+@if (_origin is not null)
 {
-    <a href="/profile/person/@Uri.EscapeDataString(_person.Id)" class="back-link"><Icon Name="chevron-left" />@_person.Name</a>
+    <a href="/profile/person/@Uri.EscapeDataString(_origin.Id)" class="back-link"><Icon Name="chevron-left" />@_origin.Name</a>
 }
-<EatingOutTabs Subtitle="@T["EatingOut.Subtitle"]" ShowTabs="@(_person is null)" />
+<EatingOutTabs Subtitle="@T["EatingOut.Subtitle"]" ShowTabs="@(_origin is null)" />
 
-@if (_person is null)
-{
-    <AudiencePicker LabelId="eat-audience" ShowEatingOut="false" />
-}
-else
-{
-    <p class="hint eat__for">@T["EatingOut.ForPerson", _person.Name] <a href="/auswaerts@(LanguageQuery)">@T["EatingOut.ForToday"]</a></p>
-}
+<CardPartyPicker Chosen="_chosen" Me="_me" Origin="@_origin?.Id" Language="@LanguageParam" />
 
 <nav class="eat__languages" aria-label="@T["EatingOut.Language"]" data-tour="kitchen-card-language">
     <p class="audience__label" aria-hidden="true">@T["EatingOut.Language"]</p>
@@ -58,15 +52,22 @@ else
         </button>
         <h2 id="kitchen-card-title" class="allergy-card__title">@_card.Language["title"]</h2>
         <p class="allergy-card__intro">@_card.Intro</p>
-        @if (_card.Avoid.Count > 0)
+        @if (_card.Parts.Count > 0)
         {
             <h3 class="allergy-card__heading">@_card.Language["avoid.heading"]</h3>
-            <ul class="allergy-card__list">
-                @foreach (var line in _card.Avoid)
+            @foreach (var part in _card.Parts)
+            {
+                @if (part.Name is { } name)
                 {
-                    <li>@line</li>
+                    <h4 class="allergy-card__person">@name</h4>
                 }
-            </ul>
+                <ul class="allergy-card__list">
+                    @foreach (var line in part.Avoid)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            }
         }
         @if (_card.Ask.Count > 0)
         {
@@ -108,26 +109,51 @@ else
     /// <summary>Card language code ("fr"); default the UI language if offered, else English.</summary>
     [SupplyParameterFromQuery(Name = "sprache")] private string? LanguageParam { get; set; }
 
-    /// <summary>One person only (opened from their settings page) instead of "Today for".</summary>
+    /// <summary>Opened from this person's settings page: their card first, and a way back.</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
+
+    /// <summary>The people the card is for (person ids, repeated); empty means the default.</summary>
+    [SupplyParameterFromQuery(Name = "fuer")] private string[]? ForParam { get; set; }
+
+    /// <summary>A chip tapped in the "For" sheet: adds or removes that person.</summary>
+    [SupplyParameterFromQuery(Name = "tippen")] private string? ToggleParam { get; set; }
 
     private static AllergyCardTemplates Templates => AllergyCardTemplates.Shared;
 
-    private PersonProfile? _person;
+    private PersonProfile? _origin;
+    private PersonProfile? _me;
+    private IReadOnlyList<PersonProfile> _chosen = [];
     private KitchenCard _card = null!;
     private IReadOnlyList<IntoleranceSettings> _party = [];
 
     protected override void OnParametersSet()
     {
-        _person = PersonParam is null
-            ? null
-            : Audiences.People.FirstOrDefault(p => string.Equals(p.Id, PersonParam, StringComparison.Ordinal));
-        _party = _person is not null ? [_person.Settings] : Audiences.Resolve(HttpContext).Settings;
-        _card = KitchenCard.For(_party, Templates.Pick(CardLanguageMemory.Choose(HttpContext, LanguageParam, Templates), T.Language.BaseLanguage));
+        var people = Audiences.People;
+        PersonProfile? Known(string? id) => people.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.Ordinal));
+        _origin = Known(PersonParam);
+        _me = Known(DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext));
+
+        _chosen = CardParty.Choose(people, ForParam, ToggleParam, _origin, _me, Audiences.Resolve(HttpContext).People);
+        _party = [.. _chosen.Select(p => p.Settings)];
+        _card = KitchenCard.For([.. _chosen.Select(p => new CardPerson(p.Name, p.Settings))],
+            Templates.Pick(CardLanguageMemory.Choose(HttpContext, LanguageParam, Templates), T.Language.BaseLanguage));
     }
 
-    private string LanguageQuery => LanguageParam is null ? "" : $"?sprache={Uri.EscapeDataString(_card.Language.Code)}";
+    // The language chips keep who the card is for.
+    private string Link(string code)
+    {
+        var query = new List<string>();
+        if (_origin is not null)
+        {
+            query.Add($"person={Uri.EscapeDataString(_origin.Id)}");
+        }
 
-    private string Link(string code) =>
-        _person is null ? $"/auswaerts?sprache={code}" : $"/auswaerts?person={Uri.EscapeDataString(_person.Id)}&sprache={code}";
+        if (ForParam is { Length: > 0 } || ToggleParam is not null)
+        {
+            query.AddRange(_chosen.Select(p => $"fuer={Uri.EscapeDataString(p.Id)}"));
+        }
+
+        query.Add($"sprache={code}");
+        return "/auswaerts?" + string.Join("&", query);
+    }
 }
