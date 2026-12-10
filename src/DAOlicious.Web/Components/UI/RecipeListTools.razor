@@ -119,13 +119,13 @@
         [RecipeSort.Fit, .. OffersSeason || View.Sort == RecipeSort.Season ? [RecipeSort.Season] : Array.Empty<RecipeSort>(),
          RecipeSort.Time, RecipeSort.Newest, RecipeSort.Stars, RecipeSort.Title];
 
-    private string SortLabel(RecipeSort sort) => T[sort switch
+    private string SortLabel(RecipeSort sort) => sort switch
     {
-        RecipeSort.Title => "Home.Sort.Title",
-        RecipeSort.Time => "Home.Sort.Time",
-        RecipeSort.Newest => "Home.Sort.Newest",
-        RecipeSort.Stars => "Home.Sort.Stars",
-        RecipeSort.Season => "Home.Sort.Season",
-        RecipeSort.Fit or _ => "Home.Sort.Fit",
-    }];
+        RecipeSort.Title => T["Home.Sort.Title"],
+        RecipeSort.Time => T["Home.Sort.Time"],
+        RecipeSort.Newest => T["Home.Sort.Newest"],
+        RecipeSort.Stars => T["Home.Sort.Stars"],
+        RecipeSort.Season => T["Home.Sort.Season"],
+        RecipeSort.Fit or _ => T["Home.Sort.Fit"],
+    };
 }
