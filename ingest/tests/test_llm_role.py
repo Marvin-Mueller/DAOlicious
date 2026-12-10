@@ -213,11 +213,12 @@ def _raw(title, ingredients, instructions):
 
 
 def test_build_recipe_dict_only_asks_about_borderline_and_applies_answer():
-    # "hackfleisch": 300 of 1000 g (rel 0.3) and in every step -> score 3.5, borderline.
+    # "hackfleisch": 300 of 1610 g (rel 0.19) and in every step -> score 3.5, borderline.
+    # "tomaten": most of the grams but in no step -> clearly supporting, never asked.
     # "salz": tiny, last -> clearly garnish, never asked.
     raw = _raw(
         "Bolognese",
-        ["300 g Hackfleisch", "690 g Wasser", "10 g Salz"],
+        ["300 g Hackfleisch", "1300 g Tomaten", "10 g Salz"],
         ["Hackfleisch anbraten.", "Hackfleisch köcheln."],
     )
     clf = RecordingClassifier({"hackfleisch": "defining"})

@@ -165,6 +165,34 @@ public sealed partial class SighiProfileRepository
             ("avocado", ["guacamole", "guacamol"]),
             ("aubergine", ["baba ganoush", "baba ghanoush", "baba ganouj", "baba ghanouj", "babaganoush"]),
             ("hackfleisch vorverpackt", ["rinderhackfleisch", "rindshackfleisch", "schweinehackfleisch", "schweinshackfleisch", "kalbshackfleisch", "putenhackfleisch"]),
+            // Names of the accuracy audit 2026-12-10, each under the list entry whose wording covers it.
+            // Salsiz is an air-dried raw sausage and Rippli are cured, smoked pork ribs (Kulinarisches
+            // Erbe der Schweiz); paneer is an unripened acid-set fresh cheese (Codex Alimentarius,
+            // CXS 221-2001 unripened cheese); German "Weichkäse" is a ripened cheese group
+            // (Käseverordnung, Anlage 1); miso is fermented soybean paste; kumquats are citrus fruits
+            // (Citrus japonica) and candied peel is citrus peel; nori is the alga Pyropia; coriander
+            // and fennel seeds are the spices of the same plants; most wasabi pastes are horseradish
+            // (product labels), real wasabi a close relative; garam masala is built on black pepper
+            // and cloves (product labels of the common brands). Juices take their fruit's rating, as
+            // the list does for its own juices.
+            ("salami", ["salsiz", "salsizli"]),
+            ("geräuchertes fleisch", ["rippli", "geräuchertes rippli", "geräucherte rippli", "rauchrippli",
+                "schweinsrippli geräuchert"]),
+            ("frischkäse", ["paneer"]),
+            ("weichkäse gereift", ["weichkäse"]),
+            ("sojaprodukte", ["miso", "misopaste", "miso-paste"]),
+            ("zitrusfrucht", ["kumquat", "zitronat", "orangeat"]),
+            ("nori-algen", ["nori", "noriblatt", "noriblätter", "nori-alge", "noriblätter geröstet"]),
+            ("gewürzkoriander", ["koriandersamen", "korianderkörner", "koriandersaat"]),
+            ("fenchel", ["fenchelsamen", "fenchelsaat", "fenchelkörner"]),
+            ("kardamom", ["kardamomkapsel", "kardamomkapseln", "kardamomsamen"]),
+            ("gewürznelken", ["nelke", "gewürznelke", "nelkenpulver"]),
+            ("meerrettich", ["wasabi", "wasabipaste", "wasabi-paste"]),
+            ("scharfe gewürze", ["garam masala"]),
+            ("birne", ["birnensaft"]),
+            ("karotte", ["karottensaft", "rüeblisaft", "möhrensaft"]),
+            ("eiweiß", ["eiweisse", "eiweiße"]),
+            ("küchenkräuter", ["kresse", "gartenkresse"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)

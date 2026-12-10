@@ -39,6 +39,7 @@
 | SRC | Regulation (EU) No 1169/2011, Art. 21 with Annex II: a starch from a cereal containing gluten names the cereal ("Weizenstärke"), so a bare "Stärke" or "modifizierte Stärke" is none | `neutral.json`: starch, modified starch |
 | ADD | Regulation (EU) No 231/2012: a food additive of one defined compound with a purity specification, no protein, no carbohydrate | `neutral.json`: carbon dioxide (E 290), sodium carbonates (E 500), ascorbic acid (E 300). Not citric acid or other additives that histamine lists judge differently, not flavourings |
 | ENR | Regulation (EC) No 1333/2008, Annex II: Union list of food additives with their E numbers and names | `e-numbers.json`: the name of each common E number ("e330" → citronensäure, E 14xx → modifizierte stärke), so a label line in either spelling finds the same entry; the table only names, the lists of the name judge |
+| SPX | REWE "Gewürzlexikon: Lebkuchengewürz" (rewe.de/gewuerzlexikon/lebkuchengewuerz, read 2026-12-10) and the ingredient lists of retail mixes (Ostmann, Kotányi, Just Spices): ground cinnamon, clove, allspice, anise, coriander, cardamom, nutmeg and ginger, no flour | `traits.json`: "lebkuchengewuerz" is a spice mix (salicylates from cinnamon and clove; anise and coriander as "depends on the product" for mugwort pollen), not the gluten of "lebkuchen" |
 
 ## Rules for new entries (`traits.json`)
 - "Contains" only if the product practically does not exist without the trait;
@@ -83,14 +84,23 @@ Swiss names of listed foods ("Vollrahm" → "Sahne") and sauces and spreads by t
 that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce,
 harissa, sambal and gochujang → "Scharfe Gewürze", tzatziki and raita → "Joghurt", guacamole →
 "Avocado", baba ganoush → "Aubergine"; recipe sources in the code comment; ajvar stays a gap
-because it is made with or without aubergine); a part word after the food in one
+because it is made with or without aubergine), and the names of the accuracy audit
+2026-12-10 under the entry whose wording covers them (Salsiz → "Salami", Rippli → "Geräuchertes
+Fleisch", paneer → "Frischkäse", miso → "Sojaprodukte", kumquat and candied peel →
+"Zitrusfrüchte", nori → "Nori-Algen", wasabi → "Meerrettich", garam masala → "Scharfe Gewürze",
+seeds and pods of listed spices, pear and carrot juice → their fruit; sources in the code
+comment); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
-pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white, mint and
-spices the list does not name stay out on purpose.
+pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white under "Ei", mint and
+spices the list does not name stay out on purpose; so do mayonnaise and mango chutney (the kind
+of vinegar decides, and it varies by product), buckwheat flour (the list rates unhulled buckwheat
+and the plant differently), peanut oil (the list rates soy oil milder than soy, so an oil does not
+simply take its seed's rating) and gingerbread spice. Lemongrass, saffron, capers and passion
+fruit are checked for allergens only.
 A line that joins several foods with "und" or "&" ("Salz und Pfeffer", "Tomaten und Gurken")
 stays one line but is rated by every food it names (`JoinedFoods`): the worst histamine class,
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the

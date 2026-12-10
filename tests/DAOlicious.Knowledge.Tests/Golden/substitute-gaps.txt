@@ -187,25 +187,17 @@ AnimalRennet parmigiano
 AnimalRennet pecorino
 AnimalRennet sbrinz
 
-## open: No substitute fixes BirchPollenFoods for these entries yet (raw fruit and carrot: stage 3 pollen-cooked-swaps; soy: a plant drink without soy).
-BirchPollenFoods aepfel
-BirchPollenFoods apfel
-BirchPollenFoods aprikose
+## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
 BirchPollenFoods aprikosen getrocknet
 BirchPollenFoods backpflaume
-BirchPollenFoods birne
 BirchPollenFoods doerrpflaume
 BirchPollenFoods edamame
 BirchPollenFoods getrocknete aprikose
 BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
 BirchPollenFoods karotte
-BirchPollenFoods marille
 BirchPollenFoods moehre
 BirchPollenFoods mohrruebe
-BirchPollenFoods nektarine
-BirchPollenFoods pfirsich
-BirchPollenFoods pflaume
 BirchPollenFoods pflaumen getrocknet
 BirchPollenFoods ruebli
 BirchPollenFoods rueebli
@@ -294,6 +286,7 @@ Fructans baguette
 Fructans biskuit
 Fructans brezel
 Fructans broesel
+Fructans butterguetzli
 Fructans butterkeks
 Fructans cannelloni
 Fructans ciabatta
@@ -314,6 +307,7 @@ Fructans gerste
 Fructans gersten
 Fructans graupen
 Fructans gruenkern
+Fructans guetzli
 Fructans inulin
 Fructans kamut
 Fructans keks
@@ -395,6 +389,7 @@ Gluten bechamel
 Gluten biskuit
 Gluten brezel
 Gluten broesel
+Gluten butterguetzli
 Gluten butterkeks
 Gluten cannelloni
 Gluten ciabatta
@@ -421,6 +416,7 @@ Gluten gnocchi
 Gluten granola
 Gluten graupen
 Gluten gruenkern
+Gluten guetzli
 Gluten hafersahne
 Gluten kamut
 Gluten keks
@@ -599,6 +595,7 @@ MammalMeat kalbs
 MammalMeat kaninchen
 MammalMeat kasseler
 MammalMeat kassler
+MammalMeat rippli
 MammalMeat lachsschinken
 MammalMeat lamm
 MammalMeat lammfleisch
@@ -685,6 +682,7 @@ Meat kalbs
 Meat kaninchen
 Meat kasseler
 Meat kassler
+Meat rippli
 Meat lachsschinken
 Meat lamm
 Meat lammfleisch
@@ -707,6 +705,8 @@ Meat rind
 Meat rinder
 Meat rinderschinken
 Meat salami
+MammalMeat salsiz
+Meat salsiz
 Meat salsiccia
 Meat schaf
 Meat schinken
@@ -729,6 +729,7 @@ Milk bearnaise
 Milk bechamel
 Milk brie
 Milk burrata
+Milk butterguetzli
 Milk butterkeks
 Milk butterschmalz
 Milk camembert
@@ -995,6 +996,7 @@ Pork guanciale
 Pork hackepeter
 Pork kasseler
 Pork kassler
+Pork rippli
 Pork lachsschinken
 Pork lardo
 Pork mett
@@ -1035,6 +1037,7 @@ Salicylates gruentee
 Salicylates korinthe
 Salicylates kreuzkuemmel
 Salicylates kurkuma
+Salicylates lebkuchengewuerz
 Salicylates madeira
 Salicylates marsala
 Salicylates matcha

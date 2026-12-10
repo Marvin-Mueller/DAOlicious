@@ -46,4 +46,14 @@ public class HeatOutputTests
 
     [Fact]
     public void FlagsVersion_Is8() => Assert.Equal(8, RecipeOutputDto.CurrentFlagsVersion);
+
+    [Fact]
+    public void RawFruit_StoresItsCookedForm_WithCooks()
+    {
+        var alternatives = Flag("2 Äpfel", "apfel", "raw")["alternatives"]!.AsArray();
+
+        var cooked = Assert.Single(alternatives, a => a!.AsObject().ContainsKey("cooks"))!;
+        Assert.True(cooked["cooks"]!.GetValue<bool>());
+        Assert.Contains("BirchPollenFoods", cooked["remaining"]!["contains"]!.AsArray().Select(t => t!.GetValue<string>()));
+    }
 }

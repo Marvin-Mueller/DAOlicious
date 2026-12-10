@@ -93,6 +93,13 @@ public sealed record Substitution(
     public bool LabelCheck { get; init; }
 
     /// <summary>
+    /// true = the same food, cooked (docs/features/pollen-food-fit.md point 6): the line's heat-labile pollen
+    /// kinds (<see cref="FlaggedIngredient.HeatLabile"/>) stay in <see cref="Remaining"/> and drop out
+    /// only for a person who takes them cooked (<see cref="TraitHeatRule.RemainingFor"/>). Persisted.
+    /// </summary>
+    public bool Cooks { get; init; }
+
+    /// <summary>
     /// What to look for when buying the substitute ("in a can, at least 15 % fat"), from the
     /// knowledge base; null = no hint. Display only, never part of the rating.
     /// </summary>
