@@ -51,6 +51,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await page.goto(`/woche?ab=${today}`);
   const tomorrowAdd = page.locator('.plan-day__add').nth(1);
   const tomorrow = new URL((await tomorrowAdd.getAttribute('href'))!, page.url()).searchParams.get('tag')!;
+  await page.locator('.plan-day__plus').nth(1).click();
   await tomorrowAdd.click();
   const pick = page.getByRole('region', { name: 'Im Tiefkühler' });
   await expect(pick).toContainText(title);

@@ -779,7 +779,7 @@
   "Plan.Day": "Day",
   "Plan.DayDate": "{0}, {1}",
   "Plan.DayFull": "That day is already full. Remove something in the week plan first.",
-  "Plan.Empty.Text": "Tap “+ Recipe” on a day or plan right from a recipe page.",
+  "Plan.Empty.Text": "Tap “+” on a day or plan right from a recipe page.",
   "Plan.Empty.Title": "This week is still open",
   "Plan.For": "Rated for {0}, as chosen under “Today for” above.",
   "Plan.Fresh": "{0}: buy fresh on the cooking day or frozen, histamine builds up while it waits.",
@@ -1689,7 +1689,7 @@
   "Tour.Plan.Name": "Week plan",
   "Tour.Plan.Text": "Plan what you eat on which day. Each dish shows the traffic light for the people you planned it for.",
   "Tour.Plan.Title": "Your week",
-  "Tour.PlanAdd.Text": "Tap “+ Recipe” on a day and choose a recipe. Or plan right from a recipe page with “Plan it”.",
+  "Tour.PlanAdd.Text": "Tap “+” on a day and choose a recipe. Or plan right from a recipe page with “Plan it”.",
   "Tour.PlanAdd.Title": "Plan a recipe",
   "Tour.PlanShop.Text": "One tap puts every ingredient from today on onto the shopping list, with substitutes for the people at the table and amounts added up.",
   "Tour.PlanShop.Title": "Shop the week",
@@ -2183,7 +2183,7 @@
   "Help.Surprise.Q": "What does “Surprise me” do in the week plan?",
   "Help.Surprise.A": "It fills the free evenings only with dishes that everyone you cook for today gave 4 or 5 stars and that nobody marked as “not tolerated”. Green comes before Yellow, and otherwise the rules of “Fill the week” apply: nothing already planned this week or last week, and variety in the main ingredients. The choice stays the same for a week and changes from week to week. With fewer such dishes than free evenings, the rest stay free. You only see the button once a dish fits.",
   "Help.Guests.Q": "How do I invite guests?",
-  "Help.Guests.A": "In the week plan, tap “Invite guests” on a day, choose lunch or dinner and share the link. Your guests say in it, without an account, what they can't eat or don't like, and then join the table of every dish of that meal. The link is valid until the end of the day of the meal. A new link replaces it; anyone who already answered stays and can still change their answer. The answers are deleted the day after the meal, unless someone wants to be kept for next time. Once someone has answered, “Suggest a menu for everyone” plans a starter, main dish and dessert that are green or yellow for everyone at the table.",
+  "Help.Guests.A": "In the week plan, tap “+” on a day, then “Invite guests”, choose lunch or dinner and share the link. Your guests say in it, without an account, what they can't eat or don't like, and then join the table of every dish of that meal. The link is valid until the end of the day of the meal. A new link replaces it; anyone who already answered stays and can still change their answer. The answers are deleted the day after the meal, unless someone wants to be kept for next time. Once someone has answered, “Suggest a menu for everyone” plans a starter, main dish and dessert that are green or yellow for everyone at the table.",
   "Shopping.Cost": "Shopping about {0}",
   "Shopping.Cost.Unpriced.one": "Shopping about {1} · {0} ingredient without a price",
   "Shopping.Cost.Unpriced.other": "Shopping about {1} · {0} ingredients without a price",
@@ -2301,7 +2301,7 @@
   "Recipe.Generated": "Drafted by the AI, checked by you",
   "Draft.Error.NoDish": "No recipe could be drafted from these ingredients. Add or remove a word.",
   "Help.Occasion.Q": "How is an occasion's timeline worked out?",
-  "Help.Occasion.A": "In the week plan, “Occasion” gives a meal a name and the time it is served. The starter is ready then, the main course {0} minutes later and the dessert {1} minutes after the main course. Each dish starts its stored time earlier. A recipe without a time shows under “Time missing”; the app guesses nothing. What a recipe itself asks for the day before (such as “overnight”) shows under “The day before”.",
+  "Help.Occasion.A": "In the week plan, “+” and “Occasion” give a meal a name and the time it is served. The starter is ready then, the main course {0} minutes later and the dessert {1} minutes after the main course. Each dish starts its stored time earlier. A recipe without a time shows under “Time missing”; the app guesses nothing. What a recipe itself asks for the day before (such as “overnight”) shows under “The day before”.",
   "Cook.Voice.Auto.On": "Read new steps aloud",
   "Cook.Voice.Auto.Off": "Stop reading new steps aloud",
   "Cook.Voice.Auto.Started": "Each new step is read aloud",
@@ -2333,5 +2333,6 @@
   "Audience.Pill": "For",
   "Recipe.Why.Yellow": "Suits with small changes to {0}.",
   "Recipe.Why.Red": "Can’t be replaced here: {0}.",
-  "Recipe.Why.Open": "Why {0}?"
+  "Recipe.Why.Open": "Why {0}?",
+  "Plan.Day.Add": "Plan for {0}"
 }

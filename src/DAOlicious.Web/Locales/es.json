@@ -779,7 +779,7 @@
   "Plan.Day": "Día",
   "Plan.DayDate": "{0}, {1}",
   "Plan.DayFull": "Ese día ya está lleno. Quita algo del plan semanal primero.",
-  "Plan.Empty.Text": "Toca «+ Receta» en un día o planifica desde una receta.",
+  "Plan.Empty.Text": "Toca «+» en un día o planifica desde una receta.",
   "Plan.Empty.Title": "Esta semana aún está libre",
   "Plan.For": "Valorada para {0}, como elegiste arriba en «Hoy para».",
   "Plan.Fresh": "{0}: cómpralo fresco el día que cocines o congelado; mientras espera se acumula histamina.",
@@ -1689,7 +1689,7 @@
   "Tour.Plan.Name": "Plan semanal",
   "Tour.Plan.Text": "Aquí planificas qué comes cada día. Cada plato muestra el semáforo para las personas para las que lo planificaste.",
   "Tour.Plan.Title": "Tu semana",
-  "Tour.PlanAdd.Text": "Toca «+ Receta» en un día y elige una receta. O planifica desde una receta con «Planificar».",
+  "Tour.PlanAdd.Text": "Toca «+» en un día y elige una receta. O planifica desde una receta con «Planificar».",
   "Tour.PlanAdd.Title": "Planificar una receta",
   "Tour.PlanShop.Text": "Un toque pone en la lista todos los ingredientes desde hoy, con sustitutos para quienes comen y cantidades sumadas.",
   "Tour.PlanShop.Title": "Comprar la semana",
@@ -2183,7 +2183,7 @@
   "Help.Surprise.Q": "¿Qué hace «Sorpréndeme» en el plan semanal?",
   "Help.Surprise.A": "Llena las noches libres solo con platos a los que todas las personas para las que cocinas hoy dieron 4 o 5 estrellas y que nadie marcó como «no tolerado». Los verdes van antes que los amarillos, y por lo demás valen las reglas de «Llenar la semana»: nada que ya esté en el plan de esta semana o de la anterior, y variedad en los ingredientes principales. La selección es la misma durante una semana y cambia de una semana a otra. Si hay menos platos así que noches libres, las demás quedan libres. Solo ves el botón cuando hay un plato adecuado.",
   "Help.Guests.Q": "¿Cómo invito a alguien a comer?",
-  "Help.Guests.A": "En el plan semanal, toca «Invitar» en un día, elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día de la comida. Un enlace nuevo lo sustituye; quien ya respondió sigue en la mesa y puede cambiar sus datos. Las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez. Cuando alguien ha respondido, «Proponer un menú para todos» planifica un entrante, un plato principal y un postre verdes o amarillos para todos en la mesa.",
+  "Help.Guests.A": "En el plan semanal, toca «+» en un día y luego «Invitar», elige comida o cena y comparte el enlace. Tus invitados indican en él, sin cuenta, qué no toleran o qué no les gusta, y se suman a la mesa de cada plato de esa comida. El enlace vale hasta el final del día de la comida. Un enlace nuevo lo sustituye; quien ya respondió sigue en la mesa y puede cambiar sus datos. Las respuestas se borran al día siguiente, salvo que alguien quiera quedarse para la próxima vez. Cuando alguien ha respondido, «Proponer un menú para todos» planifica un entrante, un plato principal y un postre verdes o amarillos para todos en la mesa.",
   "Shopping.Cost": "Compra aprox. {0}",
   "Shopping.Cost.Unpriced.one": "Compra aprox. {1} · {0} ingrediente sin precio",
   "Shopping.Cost.Unpriced.other": "Compra aprox. {1} · {0} ingredientes sin precio",
@@ -2301,7 +2301,7 @@
   "Recipe.Generated": "Borrador de la IA, revisado por ti",
   "Draft.Error.NoDish": "No se pudo crear una receta con estos ingredientes. Añade o quita una palabra.",
   "Help.Occasion.Q": "¿Cómo se calcula el orden de trabajo de una ocasión?",
-  "Help.Occasion.A": "En el plan semanal, «Ocasión» da a una comida un nombre y la hora a la que se sirve. El entrante está listo a esa hora, el plato principal {0} minutos después y el postre {1} minutos después del principal. Cada plato empieza su tiempo guardado antes. Una receta sin tiempo aparece en «Falta el tiempo»; la app no adivina nada. Lo que una receta pide para el día anterior (como «toda la noche») aparece en «El día anterior».",
+  "Help.Occasion.A": "En el plan semanal, «+» y «Ocasión» dan a una comida un nombre y la hora a la que se sirve. El entrante está listo a esa hora, el plato principal {0} minutos después y el postre {1} minutos después del principal. Cada plato empieza su tiempo guardado antes. Una receta sin tiempo aparece en «Falta el tiempo»; la app no adivina nada. Lo que una receta pide para el día anterior (como «toda la noche») aparece en «El día anterior».",
   "Cook.Voice.Auto.On": "Leer en voz alta los pasos nuevos",
   "Cook.Voice.Auto.Off": "Dejar de leer los pasos nuevos",
   "Cook.Voice.Auto.Started": "Cada paso nuevo se lee en voz alta",
@@ -2333,5 +2333,6 @@
   "Audience.Pill": "Para",
   "Recipe.Why.Yellow": "Apta con pequeños cambios en {0}.",
   "Recipe.Why.Red": "Aquí no se puede sustituir: {0}.",
-  "Recipe.Why.Open": "¿Por qué {0}?"
+  "Recipe.Why.Open": "¿Por qué {0}?",
+  "Plan.Day.Add": "Planificar el {0}"
 }

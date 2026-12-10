@@ -1,0 +1,57 @@
+@using DAOlicious.Web.Planning
+
+@* One "+" per day of the week plan (declutter): recipe, occasion and guests wait in one small
+   sheet instead of three links under every day. Rows that open another sheet (occasion, guests)
+   hand over to it like the recipe page's "⋯" (js/recipe-more.js); without script the second
+   sheet opens on top and the recipe row is a plain link. *@
+<button type="button" class="icon-btn plan-day__plus" popovertarget="@SheetId" aria-haspopup="dialog"
+        aria-label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]" title="@T["Plan.Day.Add", PlanDates.Date(Day, T)]"
+        data-tour="@(Day == Today ? "plan-add" : null)">
+    <Icon Name="plus" />
+</button>
+<div id="@SheetId" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")" data-more-sheet>
+    <div class="sheet__head">
+        <h2 id="@($"{SheetId}-title")" class="sheet__title">@PlanDates.Relative(Day, Today, T)</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <ul class="more-sheet__list plan-day-add__list" aria-label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]">
+        @if (RecipeHref is { } href)
+        {
+            <li>
+                <a href="@href" class="more-row plan-day__add" data-more-close><Icon Name="plus" /><span>@T["Plan.Add"]</span></a>
+            </li>
+        }
+        @if (OccasionSheet is { } occasion)
+        {
+            <li>
+                <button type="button" class="more-row plan-day__occasion" popovertarget="@occasion" data-more-then
+                        aria-label="@T["Plan.Occasion.Add.Label", PlanDates.Date(Day, T)]"><Icon Name="calendar" /><span>@T["Plan.Occasion.Add"]</span></button>
+            </li>
+        }
+        @if (GuestsSheet is { } guests)
+        {
+            <li>
+                <button type="button" class="more-row plan-day__invite" popovertarget="@guests" data-more-then><Icon Name="users" /><span>@T["Guests.Invite"]</span></button>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    /// <summary>The day.</summary>
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Where "+ Rezept" goes (pick mode of the recipe list); null when the day is full.</summary>
+    [Parameter] public string? RecipeHref { get; set; }
+
+    /// <summary>The day's occasion sheet; null when the day has one already.</summary>
+    [Parameter] public string? OccasionSheet { get; set; }
+
+    /// <summary>The day's guest sheet; null when guests cannot be invited.</summary>
+    [Parameter] public string? GuestsSheet { get; set; }
+
+    private string SheetId => $"plan-add-{MealPlanEndpoints.Iso(Day)}";
+}

@@ -22,6 +22,7 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
   await expectNoHorizontalScroll(page);
 
   // "+ Rezept" on today opens the recipe list in pick mode; cancelling leads back to the week.
+  await page.locator('.plan-day--today .plan-day__plus').click();
   await page.locator('.plan-day--today .plan-day__add').click();
   await expect(page).toHaveURL(/\/(\?.*)?$/);
   const pick = page.locator('.plan-pick');

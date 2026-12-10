@@ -112,6 +112,7 @@ test('Vote: a guest of tonight picks on the invitation page and sits at the winn
 
     // Tonight's invitation link, answered by Lena.
     const today = page.locator('.plan-day--today');
+    await today.locator('.plan-day__plus').click();
     await today.getByRole('button', { name: 'Gäste einladen' }).click();
     const sheet = page.locator('.sheet:visible', { has: page.getByRole('button', { name: 'Link erstellen' }) });
     await sheet.getByText('Abendessen').click();

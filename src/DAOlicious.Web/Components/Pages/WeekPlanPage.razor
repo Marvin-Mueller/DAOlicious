@@ -143,6 +143,14 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                     <span class="plan-day__badge">@T["Plan.Today"]</span>
                 }
             </h2>
+            @if (MealPlanEndpoints.CanPlan(day, _today))
+            {
+                @* One "+" per day: recipe, occasion and guests in its sheet. *@
+                <PlanDayAdd Day="day" Today="_today"
+                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}" : null)"
+                            OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
+                            GuestsSheet="@PlanGuests.SheetIdOf(day)" />
+            }
             <PlanOccasion Day="day" Today="_today" Occasions="@([.. _occasions.Where(o => o.Occasion.Day == day)])"
                           CanPlan="@MealPlanEndpoints.CanPlan(day, _today)" Meal="@OccasionMeal(meals)" />
             @if (meals.Count > 0)
@@ -197,16 +205,6 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 </ul>
             }
             <div class="plan-day__actions">
-                @if (MealPlanEndpoints.CanPlan(day, _today) && meals.Count < MealPlan.MaxPerDay)
-                {
-                    <a href="@($"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}")" class="btn btn--quiet btn--sm plan-day__add"
-                       data-tour="@(day == _today ? "plan-add" : null)"><Icon Name="plus" />@T["Plan.Add"]</a>
-                }
-                @if (MealPlanEndpoints.CanPlan(day, _today) && _occasions.All(o => o.Occasion.Day != day))
-                {
-                    <button type="button" class="btn btn--quiet btn--sm plan-day__occasion" popovertarget="@PlanOccasion.SheetIdOf(day)"
-                            aria-label="@T["Plan.Occasion.Add.Label", PlanDates.Date(day, T)]" data-tour="@(day == _today ? "plan-occasion" : null)"><Icon Name="calendar" />@T["Plan.Occasion.Add"]</button>
-                }
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
                 {
                     <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"

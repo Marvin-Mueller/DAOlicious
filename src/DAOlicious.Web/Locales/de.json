@@ -779,7 +779,7 @@
   "Plan.Day": "Tag",
   "Plan.DayDate": "{0}, {1}",
   "Plan.DayFull": "An diesem Tag ist schon viel geplant. Entferne zuerst etwas im Wochenplan.",
-  "Plan.Empty.Text": "Tippe bei einem Tag auf „+ Rezept“ oder plane direkt auf einer Rezeptseite.",
+  "Plan.Empty.Text": "Tippe bei einem Tag auf „+“ oder plane direkt auf einer Rezeptseite.",
   "Plan.Empty.Title": "Diese Woche ist noch frei",
   "Plan.For": "Passend für {0}, wie oben unter „Heute für“ gewählt.",
   "Plan.Fresh": "{0}: erst am Kochtag frisch kaufen oder tiefgekühlt, sonst bildet sich Histamin.",
@@ -1689,7 +1689,7 @@
   "Tour.Plan.Name": "Wochenplan",
   "Tour.Plan.Text": "Hier planst du, was es an welchem Tag gibt. Jedes Gericht zeigt die Ampel für die Leute, für die du es geplant hast.",
   "Tour.Plan.Title": "Deine Woche",
-  "Tour.PlanAdd.Text": "Tippe bei einem Tag auf „+ Rezept“ und wähle ein Rezept aus. Oder plane direkt auf einer Rezeptseite unter „Einplanen“.",
+  "Tour.PlanAdd.Text": "Tippe bei einem Tag auf „+“ und wähle ein Rezept aus. Oder plane direkt auf einer Rezeptseite unter „Einplanen“.",
   "Tour.PlanAdd.Title": "Rezept einplanen",
   "Tour.PlanShop.Text": "Ein Tipp legt alle Zutaten ab heute auf die Einkaufsliste, mit Ersatz für die Leute am Tisch und zusammengezählten Mengen.",
   "Tour.PlanShop.Title": "Die Woche einkaufen",
@@ -2183,7 +2183,7 @@
   "Help.Surprise.Q": "Was macht „Überrasch mich“ im Wochenplan?",
   "Help.Surprise.A": "Es füllt die freien Abende nur mit Gerichten, denen alle, für die du heute kochst, 4 oder 5 Sterne gegeben haben und die niemand als „nicht vertragen“ markiert hat. Grüne kommen vor gelben, und sonst gelten dieselben Regeln wie bei „Woche füllen“: nichts, was diese oder letzte Woche schon im Plan steht, und Abwechslung bei den Hauptzutaten. Die Auswahl bleibt für eine Woche gleich und wechselt von Woche zu Woche. Gibt es weniger solche Gerichte als freie Abende, bleiben die übrigen frei. Den Knopf siehst du erst, wenn es ein passendes Gericht gibt.",
   "Help.Guests.Q": "Wie lade ich Gäste ein?",
-  "Help.Guests.A": "Im Wochenplan tippst du an einem Tag auf „Gäste einladen“, wählst Mittag- oder Abendessen und teilst den Link. Deine Gäste sagen darin ohne Konto, was sie nicht vertragen oder nicht mögen, und kommen dann an den Tisch jedes Gerichts dieser Mahlzeit. Der Link gilt bis zum Ende des Essenstags. Ein neuer Link ersetzt ihn; wer schon geantwortet hat, bleibt dabei und kann seine Angaben weiter ändern. Am Tag nach dem Essen werden die Angaben gelöscht, außer jemand will für nächstes Mal bleiben. Sobald jemand geantwortet hat, schlägt „Menü für alle vorschlagen“ Vorspeise, Hauptgericht und Dessert vor, die für alle am Tisch grün oder gelb sind.",
+  "Help.Guests.A": "Im Wochenplan tippst du an einem Tag auf „+“ und „Gäste einladen“, wählst Mittag- oder Abendessen und teilst den Link. Deine Gäste sagen darin ohne Konto, was sie nicht vertragen oder nicht mögen, und kommen dann an den Tisch jedes Gerichts dieser Mahlzeit. Der Link gilt bis zum Ende des Essenstags. Ein neuer Link ersetzt ihn; wer schon geantwortet hat, bleibt dabei und kann seine Angaben weiter ändern. Am Tag nach dem Essen werden die Angaben gelöscht, außer jemand will für nächstes Mal bleiben. Sobald jemand geantwortet hat, schlägt „Menü für alle vorschlagen“ Vorspeise, Hauptgericht und Dessert vor, die für alle am Tisch grün oder gelb sind.",
   "Shopping.Cost": "Einkauf ca. {0}",
   "Shopping.Cost.Unpriced.one": "Einkauf ca. {1} · {0} Zutat ohne Preis",
   "Shopping.Cost.Unpriced.other": "Einkauf ca. {1} · {0} Zutaten ohne Preis",
@@ -2301,7 +2301,7 @@
   "Recipe.Generated": "Von der KI entworfen, von dir geprüft",
   "Draft.Error.NoDish": "Aus diesen Zutaten liess sich kein Rezept entwerfen. Nimm ein Wort dazu oder weg.",
   "Help.Occasion.Q": "Wie entsteht der Ablauf eines Anlasses?",
-  "Help.Occasion.A": "Im Wochenplan gibst du einem Essen mit „Anlass“ einen Namen und die Zeit, zu der gegessen wird. Die Vorspeise ist dann bereit, der Hauptgang {0} Minuten später, das Dessert {1} Minuten nach dem Hauptgang. Jedes Gericht beginnt um seine gespeicherte Zeit früher. Hat ein Rezept keine Zeit, steht es unter „Zeit fehlt“, die App schätzt nichts. Was ein Rezept selbst für den Vortag verlangt (zum Beispiel „über Nacht“), steht unter „Am Vortag“.",
+  "Help.Occasion.A": "Im Wochenplan gibst du einem Essen über „+“ und „Anlass“ einen Namen und die Zeit, zu der gegessen wird. Die Vorspeise ist dann bereit, der Hauptgang {0} Minuten später, das Dessert {1} Minuten nach dem Hauptgang. Jedes Gericht beginnt um seine gespeicherte Zeit früher. Hat ein Rezept keine Zeit, steht es unter „Zeit fehlt“, die App schätzt nichts. Was ein Rezept selbst für den Vortag verlangt (zum Beispiel „über Nacht“), steht unter „Am Vortag“.",
   "Cook.Voice.Auto.On": "Neue Schritte vorlesen",
   "Cook.Voice.Auto.Off": "Neue Schritte nicht mehr vorlesen",
   "Cook.Voice.Auto.Started": "Jeder neue Schritt wird vorgelesen",
@@ -2333,5 +2333,6 @@
   "Audience.Pill": "Für",
   "Recipe.Why.Yellow": "Passt mit kleinen Anpassungen bei {0}.",
   "Recipe.Why.Red": "Lässt sich hier nicht ersetzen: {0}.",
-  "Recipe.Why.Open": "Warum {0}?"
+  "Recipe.Why.Open": "Warum {0}?",
+  "Plan.Day.Add": "Am {0} planen"
 }
