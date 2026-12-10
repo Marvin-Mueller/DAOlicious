@@ -35,6 +35,13 @@ public class ENumbersTests
     [Theory]
     [InlineData("e420", "E 420", FoodTraits.Sorbitol)] // sorbitol by its number
     [InlineData("e421", "E 421", FoodTraits.Mannitol)]
+    [InlineData("e220", "E 220", FoodTraits.Sulphites)] // the sulphites E 220-228, the EU allergen
+    [InlineData("e223", "Antioxidationsmittel E 223", FoodTraits.Sulphites)]
+    [InlineData("e228", "E 228", FoodTraits.Sulphites)]
+    [InlineData("e953", "E 953", FoodTraits.Sorbitol)] // polyols on the sorbitol axis
+    [InlineData("e965", "E 965", FoodTraits.Sorbitol)]
+    [InlineData("e966", "E 966", FoodTraits.Sorbitol)]
+    [InlineData("e967", "E 967", FoodTraits.Sorbitol)]
     public void ENumber_TakesTheTraitsOfItsName(string code, string raw, FoodTraits trait)
     {
         var byNumber = Kb.LookupProfile(code, raw);
@@ -43,6 +50,16 @@ public class ENumbersTests
         Assert.NotNull(byNumber);
         Assert.True(byNumber.Contains.HasFlag(trait));
         Assert.Equal(byName, byNumber);
+    }
+
+    [Fact]
+    public void EverySulphiteNumber_CarriesTheAllergen()
+    {
+        string[] codes = ["e220", "e221", "e222", "e223", "e224", "e226", "e227", "e228"];
+
+        Assert.All(codes, code => Assert.True(
+            Kb.LookupProfile(code, code)?.Contains.HasFlag(FoodTraits.Sulphites),
+            $"{code} ({ENumbers.Embedded.Resolve(code)}) should contain sulphites"));
     }
 
     [Fact]

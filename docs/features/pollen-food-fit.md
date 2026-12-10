@@ -25,11 +25,13 @@ offers the cooked form of raw fruit as a substitute.
    heat stable, the conservative default. Labile: the Rosaceae fruit (birch) and tomato (grass).
    Carrot, celery, soy, nuts and the mugwort spices stay stable.
 4. **Heat state per line (ingest):** `ingest/daolicious_ingest/heat_state.py` decides `heated`, `raw`
-   or `unknown` (raw signs first, then `raw_topping`, then `baking` and `searing`, else every step
+   or `unknown` (a food heated when it is made comes first: apple and other fruit sauce, compote,
+   passata, tomato paste, canned tomatoes, `ingest/daolicious_ingest/heated_products.json`, source
+   HTP; jam stays out because cold-stirred jams exist; then raw signs, then `raw_topping`, then `baking` and `searing`, else every step
    naming the food must heat it; a step that only prepares the food counts neither way). Unknown
    counts as raw. A flag stores `heat` and `heat_labile` (kinds of the line cooking removes; labile
    only when every matched entry that brings the kind marks it labile, so apple next to hazelnut stays
-   stable). Flags version 8. Product lines stay `unknown`.
+   stable). Flags version 8. Scanned product lines (ADR 0032) stay `unknown`.
 5. **"Cooked is fine":** switches "<pollen>: Gekocht geht" under the allergy chips (the same pattern as
    "small amounts" and "traces"); the parent chip's switch covers its kinds. `VerdictRule.LoadFor`
    drops a heated, labile kind for that person. Guests get no switch (rated strictly). "Why?" lists a

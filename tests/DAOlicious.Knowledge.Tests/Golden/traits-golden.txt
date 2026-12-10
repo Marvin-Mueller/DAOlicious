@@ -228,7 +228,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 100 g Studentenfutter                  => Fructose, TreeNuts, Nickel ; AllNutKinds, Peanut, Sulphites, BirchPollenFoods, GrassPollenFoods
 1 Tüte Tortilla-Chips                  => - ; -
 200 g Kroketten                        => Gluten ; Egg, Milk, Fructans, Nightshades
-250 g Tzatziki                         => Milk ; Fructans
+250 g Tzatziki                         => Milk ; Fructans ; H=Uncertain
 1 Pck. Götterspeise                    => MammalMeat, Meat ; Pork
 10 Fischstäbchen                       => Fish, Gluten ; -
 2 EL Eiweißpulver                      => - ; Egg, Milk, Soy
@@ -288,6 +288,12 @@ Butter zum Ausbraten                   => Milk ; -
 3 EL Tapenade                          => - ; - ; H=Avoid
 200 g Hummus                           => Gos, Legumes, Nickel ; Sesame ; H=Avoid
 4 EL Sweet Chili Sauce                 => Nightshades ; - ; H=Avoid
+# --- more ready-made sauces (ready-sauces-more) ---
+1 TL Harissa                           => Nightshades ; - ; H=Avoid
+200 g Zaziki                           => Milk ; Fructans ; H=Uncertain
+150 g Raita                            => Milk ; - ; H=Uncertain
+1 Becher Guacamole                     => Sorbitol ; Fructans, Nightshades ; H=Avoid
+200 g Baba Ganoush                     => Nightshades, Sesame ; Fructans ; H=Avoid
 
 # --- fructose and sorbitol (stage 3, only clearly high sources) ---
 2 Äpfel                                => Fructose, Sorbitol, BirchPollenFoods ; -
@@ -403,7 +409,6 @@ Butter zum Ausbraten                   => Milk ; -
 1 Peperoncino                          => Nightshades ; -
 2 Jalapeños                            => Nightshades ; -
 1 TL Sambal Oelek                      => Nightshades ; -
-1 TL Harissa                           => Nightshades ; -
 2 EL Ajvar                             => Nightshades ; -
 1 Aubergine                            => Nightshades ; -
 2 Melanzani                            => Nightshades ; -
@@ -415,7 +420,7 @@ Butter zum Ausbraten                   => Milk ; -
 300 g Pommes frites                    => Nightshades ; -
 2 EL Goji-Beeren                       => Nightshades ; -
 100 g Physalis                         => Nightshades ; -
-1 EL Gochujang                         => Nightshades ; -
+1 EL Gochujang                         => Nightshades, Soy ; Gluten ; H=Avoid
 200 g Kimchi                           => - ; Nightshades
 1 TL Ras el Hanout                     => - ; Nightshades
 1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
@@ -643,6 +648,19 @@ Salz und Pfeffer                       => - ; -
 1 TL Ingwerpulver                      => - ; -
 200 g Ingwerkekse                      => Gluten, Fructans ; Egg, Milk, Soy
 1 Bund Pfefferminze                    => Salicylates ; -
+#
+# --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
+1 Msp. Natriummetabisulfit             => Sulphites ; -
+Kaliumhydrogensulfit                   => Sulphites ; -
+1 Prise Ascorbinsäure (enthält Sulfite) => Sulphites ; -
+100 g Aprikosen, getrocknet, geschwefelt => Sorbitol, Salicylates, BirchPollenFoods, Sulphites ; -
+100 g ungeschwefelte Trockenaprikosen  => Sorbitol, Salicylates, BirchPollenFoods ; -
+1 TL Zuckerkulör (Ammonsulfit)         => - ; Sulphites
+2 EL Xylit (Birkenzucker)              => Sorbitol ; -
+100 g Maltitsirup                      => Sorbitol ; -
+50 g Isomalt                           => Sorbitol ; -
+1 EL Lactit                            => Sorbitol ; -
+80 g Erythrit                          => - ; -
 # --- kb-audit2-unknowns: names of the accuracy audit 2026-12-10 ---
 1 Salsiz                                         => MammalMeat, Meat ; Pork ; H=Avoid
 600 g Rippli                                     => MammalMeat, Meat, Pork ; - ; H=Avoid
