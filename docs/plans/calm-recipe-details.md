@@ -68,6 +68,12 @@ So the stages below only build what is missing.
 - Odd source wording ("1 Dose (400 g) Tomaten") keeps the bracket in the name; acceptable.
 - Lines in a language without listed units only lose the unit to the name column; nothing
   is hidden.
+- Known limit: the column is per line (`minmax(4.75em, max-content)`), so a line whose amount
+  is wider than 4.75em ("250-300 g", "1 Packung", or a flagged "1 Becher" with its dot) starts
+  its name a little further right than the others. Most amounts fit; a shared column across
+  the list (`subgrid` on the lines) is the follow-up if it shows in real recipes.
+- A watched ingredient without its own line (cooking mode, "Darauf achten") has no amount
+  and renders without the column.
 
 ## Out of scope
 
