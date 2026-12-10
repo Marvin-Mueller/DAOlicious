@@ -1,0 +1,36 @@
+@* The large timer of the cooking mode (docs/features/cooking-mode.md, js/timer-hero.js): readable from
+   across the kitchen. Filled by JS. Two modes:
+   - setting (wish 49f, stage 2): a time named in the step, or the clock button in the bar, opens
+     it already set; dragging around the ring (or the arrow keys) changes it in whole minutes,
+     "endet um 12:28" says when it would end, "Timer starten" starts it;
+   - running: the time left, its end time, +1 min, cancel, other timers as small rings. *@
+<dialog class="timer-hero" data-timer-hero aria-labelledby="timer-hero-label"
+        data-text-ends="@T["Cook.Timer.Ends", "{0}"]" data-text-minutes="@T["Cook.Timer.Minutes", "{0}"]" data-text-dial="@T["Cook.Timer.Dial"]"
+        data-text-own="@T["Cook.Timer.Own", "{0}"]" data-text-label="@T["Cook.Timer.Label", "{0}", "{1}"]">
+    <div class="timer-hero__stage">
+        <svg class="timer-hero__steam" viewBox="0 0 120 40" aria-hidden="true">
+            <path d="M44 36c-5-6 5-10 0-17" /><path d="M60 34c-5-6 5-10 0-17" /><path d="M76 36c-5-6 5-10 0-17" />
+        </svg>
+        @* While setting, the ring is a slider (role and value set by JS). *@
+        <div class="timer-hero__ring" data-hero-dial>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="timer-hero__track" cx="60" cy="60" r="54" />
+                <circle class="timer-hero__arc" cx="60" cy="60" r="54" pathLength="100" data-hero-arc />
+                <path class="timer-hero__tick" d="m44 61 11 11 22-24" pathLength="100" />
+                <circle class="timer-hero__knob" cx="114" cy="60" r="7" data-hero-knob />
+            </svg>
+            <p class="timer-hero__left" data-hero-left></p>
+            <p class="timer-hero__ends" data-hero-ends></p>
+        </div>
+        <p class="timer-hero__label" id="timer-hero-label" data-hero-label></p>
+        <p class="timer-hero__hint hint" data-hero-hint hidden>@T["Cook.Timer.DragHint"]</p>
+        <p class="timer-hero__clock hint" data-hero-clock hidden>@T["Cook.Timer.InClock"]</p>
+        <div class="timer-hero__others" data-hero-others hidden></div>
+    </div>
+    <div class="timer-hero__actions">
+        <button type="button" class="btn btn--primary" data-hero-start hidden>@T["Cook.Timer.Go"]</button>
+        <button type="button" class="btn btn--secondary" data-hero-plus>@T["Cook.Timer.Plus"]</button>
+        <button type="button" class="btn btn--secondary" data-hero-off></button>
+        <button type="button" class="btn btn--primary" data-hero-close autofocus>@T["Cook.Timer.Back"]</button>
+    </div>
+</dialog>

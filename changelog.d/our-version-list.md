@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /recipe/* recipe-edit
+spot: /recipe/* recipe-more
 ---
 
 ## en

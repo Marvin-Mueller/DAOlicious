@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /recipe/* recipe-edit
+spot: /recipe/* recipe-more
 ---
 
 ## en

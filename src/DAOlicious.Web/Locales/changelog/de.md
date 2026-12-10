@@ -34,7 +34,7 @@
 - **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
   ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
   Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
-  im Druckdialog „Als PDF sichern“. <!-- spot:/recipe/* print -->
+  im Druckdialog „Als PDF sichern“. <!-- spot:/recipe/* recipe-more -->
 - **Kurzbefehle am App-Symbol**: Hast du DAOlicious auf Android oder dem Computer installiert,
   öffnet langes Drücken (oder Rechtsklick) auf das Symbol direkt die Einkaufsliste, den Wochenplan oder den Rezept-Import. <!-- spot:/ -->
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes

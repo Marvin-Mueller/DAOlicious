@@ -1,11 +1,7 @@
-@* "Share recipe": an icon button in the title row and a sheet with the recipe as text.
+@* "Share recipe": a sheet with the recipe as text, opened from "⋯" (RecipeMoreSheet, wish 49i).
    Share with an app and copy run through js/app.js ([data-share-from], as on the shopping
    list); without either the read-only text field stays as the fallback. *@
 
-<button type="button" class="icon-btn share-btn" popovertarget="recipe-share" data-tour="recipe-share"
-        aria-label="@T["Recipe.Share"]" title="@T["Recipe.Share"]">
-    <Icon Name="share" />
-</button>
 <div id="recipe-share" popover class="sheet share-sheet" aria-labelledby="recipe-share-title" data-open="@(string.IsNullOrEmpty(Sent) ? null : "")">
     <div class="sheet__head">
         <h2 id="recipe-share-title" class="sheet__title">@T["Recipe.Share"]</h2>

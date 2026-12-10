@@ -1,6 +1,6 @@
 # Look and feel: motion, glass, softer shapes (wishes 49a to 50)
 
-- Status: 49a to 49e, 49g, 49h and 49k done; 49f, 49i, 49j, 49l and 50 open
+- Status: 49a to 49e, 49g to 49i and 49k done; 49f, 49j, 49l and 50 open
 - Date: 2026-12-10, automatic (developer run), origin: Marvin's wishes 49a to 49l
 - Decision: [ADR 0077](../adr/0077-page-transitions-and-glass.md); rules in the
   [design README](../design/README.md) ("Motion", "Glass", "Corners and depth")
@@ -85,7 +85,7 @@ and close through their own transition, so they also work where page moves are o
 | 49f | `calm-recipe-details` | amounts in their own column, step progress, swipe between steps, timer ring | | open |
 | 49g | `soft-shapes` | the corner system and depth steps applied to every page in one pass; tokens and `/design` | 49a | done |
 | 49h | `photo-shelves` | shelves with photos at the top of the recipe list (fits today, quick, in season, cooked lately; `ShelfPicker`), categories as photo tiles, shimmer in the photo's colour while loading | 49a, 49c | done |
-| 49i | `recipe-more-sheet` | rarer actions behind a ⋯ sheet | 49a, 49b | open |
+| 49i | `recipe-more-sheet` | rarer actions behind a ⋯ sheet | 49a, 49b | done |
 | 49j | `calm-loading` | skeletons and image fade instead of jumps | 49a | open |
 | 49k | `filter-sheet-counts` | filter sheet with live counts, active filters and order above the list, search row slides away ([features/filter-counts.md](../features/filter-counts.md)) | 49a | done |
 | 49l | `settings-as-sheets` | profile and settings in one sheet pattern | 49a, 49g | open |

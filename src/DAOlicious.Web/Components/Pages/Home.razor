@@ -156,7 +156,7 @@ else
     <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
     @* Active filters and the order sit right above the list they shape (wish 49k). *@
     <RecipeListTools View="_view" OffersSeason="_offersSeason" />
-    <ul class="list recipe-list" aria-label="@T["Home.List"]">
+    <ul class="list recipe-list" aria-label="@T["Home.List"]" data-results>
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>

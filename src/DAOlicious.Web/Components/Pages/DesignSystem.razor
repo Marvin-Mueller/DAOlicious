@@ -113,6 +113,15 @@
             <dt>Wofür</dt><dd>nur in Saucen</dd>
         </dl>
     </div>
+    @* Action list of the "⋯" sheet (49i): one row per action, destructive ones in their own card. *@
+    <p class="hint">Aktionsliste („⋯“ auf der Rezeptseite)</p>
+    <ul class="more-sheet__list" aria-label="Beispiel Aktionsliste">
+        <li><button type="button" class="more-row"><Icon Name="share" /><span>Rezept teilen</span></button></li>
+        <li><button type="button" class="more-row"><Icon Name="printer" /><span>Drucken oder als PDF</span></button></li>
+    </ul>
+    <div class="more-sheet__danger">
+        <button type="button" class="more-row more-row--danger"><Icon Name="trash" /><span>Rezept löschen</span></button>
+    </div>
 </section>
 
 <section class="section" aria-labelledby="ds-buttons">
@@ -338,7 +347,13 @@
     <Notice Kind="success">Gespeichert.</Notice>
     <Notice Kind="warn" Title="Alte Bewertung">Vielleicht zu mild.</Notice>
     <Notice Kind="error" Title="Import hat nicht geklappt">Die Seite war nicht erreichbar.</Notice>
-    <progress class="progress" aria-label="Beispiel läuft"></progress>
+    <progress class="progress" value="3" max="8" aria-label="Beispiel läuft"></progress>
+    @* Loading shapes (wish 49j): the outline of what is about to appear, breathing slowly. *@
+    <div class="ds-loading">
+        <LoadingShape Shape="recipe" />
+        <LoadingShape Shape="rows" />
+        <LoadingShape Shape="lines" />
+    </div>
 </section>
 
 <section class="section" aria-labelledby="ds-article">

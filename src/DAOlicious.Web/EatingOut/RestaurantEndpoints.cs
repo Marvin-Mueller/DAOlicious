@@ -15,8 +15,17 @@ public static class RestaurantEndpoints
     /// <summary>Prefix of a dish field in the visit form: <c>dish-&lt;person id&gt;</c>.</summary>
     public const string DishField = "dish-";
 
+    /// <summary>Value of the answer form's <c>from</c> field when it was sent from the Today card.</summary>
+    public const string FromToday = "today";
+
+    /// <summary>Where an answer from the Today card returns to.</summary>
+    private const string TodayCardPath = "/#today-card";
+
     /// <summary>Detail page of one restaurant.</summary>
     public static string PathOf(string id) => $"{PagePath}/{Uri.EscapeDataString(id)}";
+
+    /// <summary>Where the "Tolerated it?" answers of one restaurant are posted.</summary>
+    public static string AnswerPath(string id) => $"{PathOf(id)}/vertragen";
 
     /// <summary>Maps the restaurant routes.</summary>
     public static IEndpointRouteBuilder MapRestaurantEndpoints(this IEndpointRouteBuilder app)
@@ -68,7 +77,8 @@ public static class RestaurantEndpoints
             };
             var person = form["personId"].ToString();
             _ = restaurants.Answer(id, form["visitId"], person, answer);
-            return Results.LocalRedirect($"{PathOf(id)}#p-{Uri.EscapeDataString(person)}");
+            // From the Today card the next morning (TodayRestaurantAsk) back to the card, else to the person on the detail page.
+            return Results.LocalRedirect(form["from"] == FromToday ? TodayCardPath : $"{PathOf(id)}#p-{Uri.EscapeDataString(person)}");
         });
 
         return app;

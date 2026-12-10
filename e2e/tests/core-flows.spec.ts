@@ -168,7 +168,11 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
     ? ['yellow-pasta-cremefraiche', 'Zitronenabrieb']
     : ['green-haehnchen-reis', 'Ingwerscheiben'];
   await page.goto(`/recipe/${id}`);
-  await page.locator('#notiz [popovertarget="note-sheet"]').first().click();
+  // No note yet: no note section, "Add a note" waits behind ⋯ (wish 49i).
+  await expect(page.locator('#notiz')).toHaveCount(0);
+  await page.locator('button[data-tour="recipe-more"]').click();
+  await page.locator('#recipe-more button[popovertarget="note-sheet"]').click();
+  await expect(page.locator('#recipe-more')).toBeHidden();
   await page.locator('#note-text').fill(`Mit ${word}`);
   await page.locator('#note-sheet button[type="submit"]:not([name])').click();
   await expect(page.locator('.recipe-note__text')).toContainText(word);
@@ -180,7 +184,7 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
   await page.goto(`/recipe/${id}`);
   await page.locator('#notiz [popovertarget="note-sheet"]').first().click();
   await page.locator('#note-sheet button[name="delete"]').click();
-  await expect(page.locator('.recipe-note__text')).toHaveCount(0);
+  await expect(page.locator('#notiz')).toHaveCount(0);
 });
 test('Upload own photo (shrunk in the browser) and remove it', async ({ page }, testInfo) => {
   const id = testInfo.project.name === 'handy' ? 'yellow-kartoffelgratin' : 'red-shakshuka';
@@ -209,7 +213,8 @@ test('Upload own photo (shrunk in the browser) and remove it', async ({ page }, 
 test('Delete recipe and undo', async ({ page }, testInfo) => {
   const id = testInfo.project.name === 'handy' ? 'yellow-pasta-cremefraiche' : 'green-haehnchen-reis';
   await page.goto(`/recipe/${id}`);
-  await page.locator('form[action="/rezept/loeschen"] button').click();
+  await page.locator('button[data-tour="recipe-more"]').click();
+  await page.locator('#recipe-more form[action="/rezept/loeschen"] button').click();
 
   await expect(page).toHaveURL(/geloescht=/);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toHaveCount(0);
@@ -231,7 +236,8 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
   const id = 'yellow-kartoffelstock';
   await page.goto(`/recipe/${id}`);
   const before = await page.locator('h1').innerText();
-  await page.locator(`a[href="/recipe/${id}/bearbeiten"]`).click();
+  await page.locator('button[data-tour="recipe-more"]').click();
+  await page.locator(`#recipe-more a[href="/recipe/${id}/bearbeiten"]`).click();
 
   const title = page.locator('input[name="Form.Title"]');
   const changed = `${await title.inputValue()} (${testInfo.project.name})`;
@@ -243,7 +249,8 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
   await expect(page).toHaveURL(new RegExp(`/recipe/${id}$`), { timeout: 20_000 });
   await expect(page.locator('h1')).toHaveText(changed);
 
-  const remove = page.locator('details.recipe__own-delete');
+  await page.locator('button[data-tour="recipe-more"]').click();
+  const remove = page.locator('#recipe-more details.recipe__own-delete');
   await remove.locator('summary').click();
   await afterPost(page, () => remove.getByRole('button', { name: 'Ja, unsere Fassung löschen' }).click());
   await expect(page.locator('h1')).toHaveText(before);
