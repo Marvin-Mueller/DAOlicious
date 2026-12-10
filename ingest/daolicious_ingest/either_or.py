@@ -123,7 +123,7 @@ def names_one_food(name: str) -> bool:
         and not all(w in STATE_WORDS for w in words)
         and " oder " not in f" {name} "
         and len(name.split()) <= MAX_ALTERNATIVE_WORDS
-        and name.split()[-1] not in VAGUE_HEADS
+        and name.rsplit(maxsplit=1)[-1] not in VAGUE_HEADS
     )
 
 

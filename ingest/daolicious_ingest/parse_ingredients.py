@@ -304,6 +304,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 # --- Helpers -----------------------------------------------------------------
 
+_MIN_CHOICE_PARTS = 2
 _MAX_CHOICE_PARTS = 3
 
 
@@ -335,7 +336,7 @@ def _written_choice(text: str) -> str | None:
     without a noun ("rote/gelbe Paprika"), a part that names no single food or two equal parts.
     """
     pieces = [p.strip() for p in _CHOICE_SPLIT_RE.split(_PARENS_RE.sub("", text))]
-    if not 2 <= len(pieces) <= _MAX_CHOICE_PARTS or any(
+    if not _MIN_CHOICE_PARTS <= len(pieces) <= _MAX_CHOICE_PARTS or any(
         not p or p.endswith("-") or any(c.isdigit() for c in p) or not _NOUN_RE_START.search(p)
         for p in pieces
     ):
