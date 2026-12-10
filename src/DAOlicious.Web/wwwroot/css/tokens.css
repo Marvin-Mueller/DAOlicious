@@ -89,6 +89,8 @@
     --gutter:      var(--space-4);
     --topbar-h:    3.25rem;
     --tabbar-h:    3.5rem;
+    --dock-h:      3.25rem; /* floating jump bar on detail pages (49e) */
+    --dock-lift:   var(--space-3); /* its gap to the bottom edge and the sides */
     --tap-min:     2.75rem; /* 44px minimum touch target */
     --tap-floor:   44px;    /* the same minimum when it must not grow with the text size */
     --map-h:       min(55vh, 26rem); /* market map on the phone */
