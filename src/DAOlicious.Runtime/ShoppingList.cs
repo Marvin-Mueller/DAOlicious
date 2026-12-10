@@ -212,7 +212,7 @@ public static class ShoppingList
         if (RecipeEvaluation.ChosenSubstitution(dto, domain, settings) is { } chosen && !string.IsNullOrWhiteSpace(chosen.ToDisplay))
         {
             // The cooked form of the same food is bought as the food itself; the cooking is in the recipe.
-            return chosen.Cooks ? [entry] : [Swapped(entry, dto, chosen, affected, amountAt)];
+            return chosen.Cooks ? [entry with { ForPeople = affected }] : [Swapped(entry, dto, chosen, affected, amountAt)];
         }
 
         if (RecipeEvaluation.PartialSubstitutionFor(dto, settings) is { } partial && !string.IsNullOrWhiteSpace(partial.Substitution.ToDisplay))

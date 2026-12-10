@@ -54,4 +54,16 @@ public sealed class ShoppingCookedSwapTests
         Assert.Equal(["Kim"], apple.ForPeople);
         Assert.True(apple.NoSubstituteKnown);
     }
+
+    [Fact]
+    public void CookedSwap_KeepsAnUnmatchedFlagOnTheList()
+    {
+        var recipe = Muesli() with { Ingredients = [new("1 Prise Salz", "salz", 1, null, "Seasoning")] };
+
+        var entries = ShoppingList.FromRecipe(recipe, [Cooked], NewId);
+
+        var apple = Assert.Single(entries, e => e.Name == "Apfel");
+        Assert.Null(apple.Replaces);
+        Assert.Equal(["Robin"], apple.ForPeople);
+    }
 }

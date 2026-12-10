@@ -70,4 +70,28 @@ public sealed class CookedSwapTests
 
         Assert.Equal(other.Remaining, TraitHeatRule.RemainingFor(other, RawApple(), BirchCooked));
     }
+
+    [Fact]
+    public void CookedSwap_KeepsTheSmallAmountLift_OfTheLine()
+    {
+        var small = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = DoseClass.Small, [FoodTraits.Sorbitol] = DoseClass.Small };
+        var person = BirchCooked with
+        {
+            Avoid = FoodTraits.BirchPollenFoods | FoodTraits.Fructose | FoodTraits.Sorbitol,
+            SmallAmountsFine = FoodTraits.Fructose | FoodTraits.Sorbitol,
+        };
+        var line = RawApple() with { Doses = small };
+
+        Assert.Same(Stewed, VerdictRule.ChooseSubstitution(line, [person]));
+        Assert.True(PartialSubstitution.IsFineFor(Stewed, line, person));
+        Assert.Equal(Verdict.Yellow, VerdictRule.Evaluate([line], person).Verdict);
+    }
+
+    [Fact]
+    public void CookedSwap_DoesNotHelp_WhoDoesNotTolerateTheFood()
+    {
+        var person = BirchCooked with { NotTolerated = ["apfel"] };
+
+        Assert.False(PartialSubstitution.IsFineFor(Stewed, RawApple(), person));
+    }
 }

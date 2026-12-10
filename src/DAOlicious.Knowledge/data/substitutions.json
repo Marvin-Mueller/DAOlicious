@@ -692,6 +692,38 @@
     "fixes": ["Cooked"]
   },
   {
+    "fromCanonical": "zwetsche",
+    "toDisplay": "Gedünstete Zwetschgen",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Mit wenig Wasser zugedeckt 3 bis 5 Minuten dünsten und abkühlen lassen: Hitze baut die Kreuzallergene der Birkenpollen ab. Für alle, die Gekochtes vertragen; weicher und milder als roh.",
+    "fixes": ["Cooked"]
+  },
+  {
+    "fromCanonical": "zwetschen",
+    "toDisplay": "Gedünstete Zwetschgen",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Mit wenig Wasser zugedeckt 3 bis 5 Minuten dünsten und abkühlen lassen: Hitze baut die Kreuzallergene der Birkenpollen ab. Für alle, die Gekochtes vertragen; weicher und milder als roh.",
+    "fixes": ["Cooked"]
+  },
+  {
+    "fromCanonical": "zwetschke",
+    "toDisplay": "Gedünstete Zwetschgen",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Mit wenig Wasser zugedeckt 3 bis 5 Minuten dünsten und abkühlen lassen: Hitze baut die Kreuzallergene der Birkenpollen ab. Für alle, die Gekochtes vertragen; weicher und milder als roh.",
+    "fixes": ["Cooked"]
+  },
+  {
+    "fromCanonical": "zwetschken",
+    "toDisplay": "Gedünstete Zwetschgen",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Mit wenig Wasser zugedeckt 3 bis 5 Minuten dünsten und abkühlen lassen: Hitze baut die Kreuzallergene der Birkenpollen ab. Für alle, die Gekochtes vertragen; weicher und milder als roh.",
+    "fixes": ["Cooked"]
+  },
+  {
     "fromCanonical": "aprikose",
     "toDisplay": "Gedünstete Aprikosen",
     "context": "Any",

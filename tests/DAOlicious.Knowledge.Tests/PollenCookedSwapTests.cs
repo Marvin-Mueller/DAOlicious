@@ -25,6 +25,8 @@ public class PollenCookedSwapTests
     [InlineData("2 Pfirsiche", "pfirsich")]
     [InlineData("2 Nektarinen", "nektarinen")]
     [InlineData("500 g Zwetschgen", "zwetschgen")]
+    [InlineData("500 g Zwetschen", "zwetschen")]
+    [InlineData("500 g Zwetschken", "zwetschken")]
     [InlineData("4 Pflaumen", "pflaume")]
     public void RawFruit_GetsItsCookedForm(string line, string canonical)
     {
