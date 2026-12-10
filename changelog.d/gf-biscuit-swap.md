@@ -1,5 +1,6 @@
 ---
 kind: improved
+spot: /recipe/* recipe-adapt
 ---
 
 ## en
