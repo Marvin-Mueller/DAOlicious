@@ -1,0 +1,26 @@
+@using DAOlicious.Data
+
+
+@* "Als unsere Fassung behalten" on the cooking mode's last screen (docs/features/our-version.md
+   point 10): only when the person cooked the adapted view of a recipe from elsewhere. One quiet
+   link to the edit page, which opens with the substitutes in place; nothing is saved before
+   the person saves there. *@
+@if (Recipe is { } recipe && Adapted is not null && OwnVersions.KeepsOriginal(recipe.Origin))
+{
+    <p class="cook-keep-ours">
+        <a href="@Address(recipe.Id)" class="btn btn--quiet" data-cook-keep-ours>
+            <Icon Name="pencil" />@(recipe.Own is null ? T["Cook.KeepOurs"] : T["Cook.KeepOursAgain"])
+        </a>
+    </p>
+}
+
+@code {
+    /// <summary>The recipe as cooked (the household's base text, evaluated for the party).</summary>
+    [Parameter] public RecipeDetail? Recipe { get; set; }
+
+    /// <summary>The adapted view the person cooked; null = as written, so nothing to keep.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
+
+    /// <summary>The edit page, opened with the party's substitutes in place.</summary>
+    public static string Address(string id) => $"/recipe/{Uri.EscapeDataString(id)}/bearbeiten?mit={DAOlicious.Web.Components.Pages.EditRecipe.WithSubstitutes}";
+}

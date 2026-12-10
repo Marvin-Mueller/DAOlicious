@@ -62,6 +62,14 @@ changed by each household for itself.
    recipe's import first and then saves `ours` again as our version (`QueueOurs`); the queue
    runs one job after the other, so the original is there first. If the original changed
    since the export, our version is diffed against the new text.
+10. **Keep what we cooked.** When the person cooked the adapted view of a recipe from elsewhere,
+   the cooking mode's last screen offers one quiet link, "Mit Ersatz als unsere Fassung behalten" ("… in unsere Fassung übernehmen" once there is one). It opens the edit page with
+   `?mit=ersatz`, which fills the form with the party's substitutes in place: the line names the
+   substitute instead of the original, a step names it with the step note the cooking mode showed
+   ("(Menge × 0,5)", `AdaptedDraftText`), always in German like the form. Nothing is stored until
+   the person saves; saving then works as in point 2. Not offered for the household's own texts
+   (they would be overwritten), for a written version (it already is a text of its own) or when
+   the person cooked a text as written.
 
 ## Households
 

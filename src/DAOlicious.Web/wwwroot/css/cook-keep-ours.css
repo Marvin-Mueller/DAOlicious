@@ -1,0 +1,5 @@
+/* "Als unsere Fassung behalten" on the cooking mode's last screen (docs/features/our-version.md
+   point 10): one quiet link below "How was it?" and the pantry button, never louder than "Fertig". */
+.cook-keep-ours { margin: var(--space-4) 0 0; }
+.cook-keep-ours > .btn .icon { width: 1.125rem; height: 1.125rem; }
+.cook-keep-ours > .btn { justify-content: flex-start; text-align: start; }
