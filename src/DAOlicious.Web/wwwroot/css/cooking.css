@@ -191,9 +191,11 @@ body:has(.cook) .tabbar { display: none; }
 @media (scripting: enabled) {
     .cook__steps { touch-action: pan-y; }
     .cook-step:not(.is-current) { display: none; }
-    /* The next step slides in from the side it comes from; reduced motion: no movement. */
-    .cook[data-dir="next"] .cook-step.is-entering { animation: cook-step-next var(--dur-slow) var(--ease-out); }
-    .cook[data-dir="prev"] .cook-step.is-entering { animation: cook-step-prev var(--dur-slow) var(--ease-out); }
+    /* The next step slides in from the side it comes from; reduced motion: no movement.
+       Only the step's content moves: a transform on the step itself would make its fixed
+       back/next bar sit at the end of the step (over the last lines) until the slide ends. */
+    .cook[data-dir="next"] .cook-step.is-entering > :not(.cook-step__nav) { animation: cook-step-next var(--dur-slow) var(--ease-out); }
+    .cook[data-dir="prev"] .cook-step.is-entering > :not(.cook-step__nav) { animation: cook-step-prev var(--dur-slow) var(--ease-out); }
     .cook-step__nav {
         position: fixed;
         inset: auto 0 0 0;
