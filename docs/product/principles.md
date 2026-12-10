@@ -12,7 +12,10 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
    Passt nicht stay; „Ungeprüft“ is the only other label.
 2. **Inviting, intuitive, elegant, with character** (2026-12-06). Good apps as a
    reference, not as a template; no AI look. Phone first, but still use desktop width
-   (2026-12-07).
+   (2026-12-07). Patterns seen in other apps (wishes 49a to 49l) are never copied one to
+   one: aim for the coolest and at the same time most practical UI for our own use cases
+   (rating, substitutes, cooking for several people) and drop or change whatever does not
+   serve them (2026-12-10).
 3. **Large scope, still clear at a glance** (2026-12-06). Frequent things on top, rare
    things collapsed or behind search; dependent things only visible when they matter. Say
    everything once, only what matters for the decision, no duplicates. Navigation shows
