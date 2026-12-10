@@ -1,5 +1,5 @@
 {
-  "_comment": "Golden structural roles for amounts with units (accuracy audit 2026-12-10). Own short recipes modelled on the audit's wrong garnish lines: names, amounts and roles only. Steps name the short word ('Bouillon', 'Sauce'), as most recipes do. 'not_garnish' lines weigh 100 g or 1 dl and more; 'garnish' lines are the small finishing touch. 'supporting' lines are side lines at 15-25 % of the grams that must not become 'defining' on the square-root scale. The cake and the braise pin sachets and counted whole spices as small.",
+  "_comment": "Golden structural roles for amounts with units (accuracy audit 2026-12-10). Own short recipes modelled on the audit's wrong garnish lines: names, amounts and roles only. Steps name the short word ('Bouillon', 'Sauce'), as most recipes do. 'not_garnish' lines weigh 100 g or 1 dl and more; 'garnish' lines are the small finishing touch. 'supporting' lines are side lines at 15-25 % of the grams that must not become 'defining' on the square-root scale. The cake and the braise pin sachets and counted whole spices as small. The spinach salad pins whole-word step matching: the egg line must not count in 'beiseite', 'einer' or 'beigeben'.",
   "recipes": [
     {
       "title": "Crevettensuppe",
@@ -203,6 +203,34 @@
       "garnish": [],
       "supporting": [
         "kidneybohnen"
+      ]
+    },
+    {
+      "title": "Spinatsalat",
+      "lines": [
+        "500 g Blattspinat",
+        "1 Zwiebel",
+        "3 Eier",
+        "2 EL Rapsöl",
+        "1 EL Essig",
+        "Salz"
+      ],
+      "instructions": [
+        "Eier hart kochen, schälen und vierteln.",
+        "Zwiebel fein hacken, beiseite stellen.",
+        "Blattspinat waschen und in einer Schüssel anrichten.",
+        "Rapsöl, Essig und Salz verrühren, beigeben.",
+        "Zwiebel und Eier darauf verteilen."
+      ],
+      "not_garnish": [
+        "blattspinat",
+        "ei"
+      ],
+      "garnish": [
+        "salz"
+      ],
+      "supporting": [
+        "ei"
       ]
     }
   ]

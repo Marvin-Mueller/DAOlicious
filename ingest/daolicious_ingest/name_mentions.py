@@ -140,6 +140,24 @@ def whole_words(words: Iterable[str]) -> list[re.Pattern[str]]:
     return [re.compile(r"(?<!\w)" + re.escape(w) + _INFLECTION) for w in words]
 
 
+def names_line(canonical_name: str) -> list[re.Pattern[str]]:
+    """Patterns that find the full canonical name in a step on word boundaries.
+
+    A plain substring test lets "ei" count in "beiseite", "zwei" and "Teig", and "reis" in
+    "Preis", so a small egg line looked load-bearing. The name must start a word; a short
+    name (under ``MIN_PART_LENGTH`` letters, such as "ei", "öl", "rahm") must also end it,
+    with a usual inflection ending ("Eier", "Rahms"), since "ein", "eine" and "Ölbad" start
+    with it. A longer name may start a compound ("Tomatensauce" for ``tomate``) as before.
+    """
+    name = (canonical_name or "").strip().lower()
+    if not name:
+        return []
+    words = sorted({name, umlaut_last(name)})
+    if len(name) < MIN_PART_LENGTH:
+        return whole_words(words)
+    return starts_a_word(words)
+
+
 def umlaut_last(word: str) -> str:
     """The word with its last a, o or u as umlaut: "apfel" -> "äpfel", "topf" -> "töpf"."""
     for i in range(len(word) - 1, -1, -1):

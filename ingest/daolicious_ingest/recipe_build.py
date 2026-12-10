@@ -17,7 +17,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from daolicious_ingest.amount_units import total_grams
-from daolicious_ingest.cooking_context import detect_context
+from daolicious_ingest.cooking_context import detect_context, eggs_cooked_in_base
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
 from daolicious_ingest.parse_ingredients import parse_ingredient
@@ -26,6 +26,9 @@ from daolicious_ingest.structural_role import (
     build_ingredient_signals,
     is_borderline,
 )
+
+WHOLE_EGG = "ei"
+"""Canonical name of whole eggs (the parser's name for "Ei", "Eier")."""
 
 KeptRoles = Mapping[str, Sequence[str]]
 """Stored role per exact ingredient line text; a line that occurs twice has two entries."""
@@ -94,6 +97,9 @@ def build_recipe_dict(
     instructions_text = " ".join(instructions).lower() if instructions else ""
 
     remaining = {raw: list(roles) for raw, roles in (kept_roles or {}).items()}
+    # Eggs cooked in the base ("Mulden formen, Eier hineinschlagen") are the dish, however
+    # few steps name them: shakshuka without eggs is another dish.
+    eggs_are_the_dish = eggs_cooked_in_base(instructions)
     ingredient_dicts = []
     borderline_names: list[str] = []
     borderline_indices: list[int] = []
@@ -113,7 +119,9 @@ def build_recipe_dict(
                 [q.name for q in parsed if q.name],
             )
             role = assign_role(signals)
-            if p.name and is_borderline(signals):
+            if eggs_are_the_dish and p.name == WHOLE_EGG:
+                role = "defining"
+            elif p.name and is_borderline(signals):
                 borderline_indices.append(idx)
                 if p.name not in borderline_names:
                     borderline_names.append(p.name)
