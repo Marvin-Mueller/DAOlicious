@@ -17,7 +17,7 @@ const x = svg('<path d="M6 6l12 12" /><path d="M18 6 6 18" />');
 document.head.insertAdjacentHTML('beforeend', `
 <style id="mock-step-media">
   .cook-step__media { position: relative; display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; }
-  .cook-step__pic { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; max-height: 40vh; border-radius: var(--radius-lg);
+  .cook-step__pic { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; max-height: 40vh; border-radius: var(--radius-card);
     background: linear-gradient(135deg, var(--color-accent-soft), var(--color-surface-2, var(--color-line))); color: var(--color-text-2); }
   .cook-step__media figcaption { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
   .cook-step__media figcaption a { display: inline-flex; gap: var(--space-1); align-items: center; color: var(--color-text); text-underline-offset: 0.2em; }

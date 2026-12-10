@@ -1,0 +1,26 @@
+/* Corners and depth (wish 49g, docs/design/README.md "Corners and depth").
+   Radii come from the corner tokens in tokens.css and live next to each component.
+   This file only adds the superellipse where the browser has it: the same radius,
+   drawn as a squircle, reads softer than a circle arc. Browsers without
+   `corner-shape` keep the plain radius. Pills stay round (a squircle pill has flat
+   ends), so only card, sheet and inner shapes are listed. */
+@supports (corner-shape: squircle) {
+    .group, .notice, .recipe__aside, .verdict-panel, .taste, .recipe__hero,
+    .recipe-list .row__thumb, .row__thumb, .sheet, .month-card, .ingredient-check,
+    .diary-hints, .label-words, .news-hint, .shop-suggest, .today-card, .trip-market,
+    .causes, .allergy-card, .menu-questions, .plan-occasion, .plan-guests,
+    .diary-offers, .written--review, .cook-step__picture, .cook-timer, .guide-art,
+    .media__photo img, .input--area {
+        corner-shape: squircle;
+    }
+}
+
+/* /design: the corner system on one card. */
+.ds-shapes__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ds-shapes__tag { padding: var(--space-1) var(--space-2); border-radius: var(--radius-small); background: var(--color-surface-2); font-size: var(--text-sm); }
+.ds-shapes__card { display: flex; gap: var(--space-3); padding: var(--space-2); margin-top: 0; }
+.ds-shapes__inner { width: 4.5rem; aspect-ratio: 1; flex: none; border-radius: var(--radius-inner); background: var(--color-accent-soft); }
+.ds-shapes__sheet { align-self: stretch; padding: var(--space-5) var(--gutter); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-surface); box-shadow: var(--shadow-float); }
+@supports (corner-shape: squircle) {
+    .ds-shapes__inner, .ds-shapes__sheet, .ds-shapes__tag { corner-shape: squircle; }
+}

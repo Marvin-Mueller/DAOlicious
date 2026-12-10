@@ -45,6 +45,8 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from daolicious_ingest.either_or import alternatives
+
 ANY = "any"
 SEARING = "searing"
 BAKING = "baking"
@@ -234,7 +236,9 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
     # Whole word incl. common German inflection endings: "butter" matches
     # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
-    mention = re.compile(r"(?<!\w)" + re.escape(name) + r"(?:e|n|en|s|es|er)?(?!\w)")
+    # "tomate oder peperoni": a step that names any alternative names the line.
+    either = "|".join(re.escape(part) for part in alternatives(name))
+    mention = re.compile(r"(?<!\w)(?:" + either + r")(?:e|n|en|s|es|er)?(?!\w)")
 
     if _is_cream(name) and _is_whipped(mention, instructions):
         return RAW_TOPPING

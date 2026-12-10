@@ -12,7 +12,7 @@
 mark.adapted {
     background: var(--color-accent-soft);
     color: inherit;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-small);
     padding: 0 0.15em;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;

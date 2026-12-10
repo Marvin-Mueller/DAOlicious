@@ -14,7 +14,7 @@ const style = `
 <style id="mock-rating">
   .stars { display: flex; flex-basis: 100%; align-items: center; gap: 0; margin: var(--space-1) 0 0 calc(-1 * var(--space-2)); }
   .star-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none;
-    color: var(--color-line-strong, var(--color-text-2)); cursor: pointer; border-radius: var(--radius-md); }
+    color: var(--color-line-strong, var(--color-text-2)); cursor: pointer; border-radius: var(--radius-inner); }
   .star-btn svg { width: 1.6rem; height: 1.6rem; }
   .star-btn[aria-pressed="true"] { color: var(--color-accent); }
   .star-btn[aria-pressed="true"] svg path { fill: currentColor; }

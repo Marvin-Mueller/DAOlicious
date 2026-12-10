@@ -20,6 +20,9 @@ public sealed partial class KnowledgeBase
     /// The alternatives of an either-or name, or null when the name is a single food: no
     /// " oder ", a list entry of its own, or a part the knowledge base does not know at all
     /// ("frische oder getrocknete Kräuter" is one food with two states, not two foods).
+    /// When a part is known but the whole name is not fully known ("tomate oder quorn" would
+    /// only match the tomato's traits, not its histamine), the line is still split, so the
+    /// unknown part does not hide the known part's flags; the line then carries the unknown gap.
     /// </summary>
     private string[]? AlternativesOf(string canonicalName)
     {
@@ -32,8 +35,16 @@ public sealed partial class KnowledgeBase
         }
 
         var parts = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length >= 2 && parts.All(p => SingleGap(p, p) != KnowledgeGap.Unknown) ? parts : null;
+        if (parts.Length < 2)
+        {
+            return null;
+        }
+
+        var known = parts.Count(Known);
+        return known == parts.Length || (known > 0 && SingleGap(canonicalName, canonicalName) != KnowledgeGap.None) ? parts : null;
     }
+
+    private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName) != KnowledgeGap.Unknown;
 
     /// <summary>Worst of the alternatives on every axis; null when none of them carries anything.</summary>
     private IntoleranceProfile? EitherOrProfile(string[] alternatives)
@@ -58,16 +69,19 @@ public sealed partial class KnowledgeBase
     /// <summary>
     /// Every alternative as a substitute that replaces the whole line and keeps only its own
     /// load, then the curated swaps of each alternative. "Check the label" candidates of an
-    /// alternative are left out: they only clear that one alternative.
+    /// alternative are left out: they only clear that one alternative. With an unknown
+    /// alternative ("tomate oder quorn") no pick is offered, as before the split:
+    /// the line keeps its unknown gap, and only the known parts' own swaps are listed.
     /// </summary>
     private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, CookingContext context)
     {
-        var picks = alternatives.Select(a => new Substitution(
+        var known = alternatives.Where(Known).ToArray();
+        var picks = known.Length < alternatives.Length ? [] : alternatives.Select(a => new Substitution(
             canonicalName, SingleDisplayName(a), CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
         {
             Fixes = new SubstitutionFixes(true, true, ~FoodTraits.None, a),
         });
-        var swaps = alternatives
+        var swaps = known
             .SelectMany(a => SingleSubstitutions(a, a, context))
             .Where(s => !s.LabelCheck)
             .Select(s => s with { FromCanonical = canonicalName });
