@@ -1,5 +1,6 @@
 @using DAOlicious.Web.News
 @inject DAOlicious.Web.Profiles.ProfileStore People
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* Quiet card on the recipe list, rendered on the server from cookies (no pop-in):
    first visit → offer the five-step tour; after an update → what is new since the last
@@ -87,7 +88,9 @@ else if (_mode == Mode.News)
             return;
         }
 
-        var unseen = NewsCatalog.Shared.Unseen(T.Language, seen);
+        // News about an area the household switched off is not news to it (ADR 0078).
+        var areas = Areas.Get();
+        var unseen = NewsCatalog.Shared.Unseen(T.Language, seen).Where(areas.Shows).ToList();
         if (unseen.Count == 0)
         {
             return;
