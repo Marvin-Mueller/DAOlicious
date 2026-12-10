@@ -205,6 +205,8 @@
 }
 
 /* ---- Color: dark, chosen explicitly (keep identical to the block above) */
+/* jscpd:ignore-start: deliberate copy of the dark block above; CSS cannot share one
+   declaration block between a media query and an attribute selector (design README). */
 @media screen {
     :root[data-theme="dark"] {
         color-scheme: dark;
@@ -252,6 +254,7 @@
         --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
     }
 }
+/* jscpd:ignore-end */
 
 /* ---- Accent choice (after the theme blocks; values resolve per theme) --- */
 :root[data-accent="blueberry"] {
