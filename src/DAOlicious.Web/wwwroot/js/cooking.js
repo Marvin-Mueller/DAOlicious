@@ -1,6 +1,6 @@
 // Cooking mode (/recipe/<id>/kochen, docs/features/cooking-mode.md) on top of the static page:
 //  - one step per screen: back/next anchors, swipe, arrow keys; the step sits in the URL hash;
-//  - durations in a step start a timer; timers live in localStorage (they survive a reload),
+//  - durations in a step open the large timer already set (js/timer-hero.js); timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
 //  - the screen stays on (Screen Wake Lock) while the page is open and visible;
 //  - ingredients can be ticked off on the first screen and in every step (sessionStorage,
@@ -144,31 +144,38 @@
         } catch { audio = null; }
     };
 
-    const startTimer = chip => {
-        const seconds = Number(chip.dataset.timer);
+    // Starts a timer of `seconds` with `label`; `step` is the screen that started it. A chip in the
+    // step text bounces. Called by the large timer once it is set (js/timer-hero.js) and by voice.
+    const startTimer = ({ seconds, label, step = '', chip = null }) => {
         if (!(seconds > 0)) return;
         wakeAudio();
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
         const list = timers();
         // url: the step that started it, for the notification (sw.js). clock: the Clock app
         // rings for it, so this page only shows it.
-        const step = chip.closest('[data-step]')?.id ?? '';
         const clock = clockOn();
         const now = Date.now();
         const id = `${now}`;
         list.push({
-            id, label: chip.dataset.label ?? chip.textContent.trim(), start: now, end: now + seconds * 1000,
+            id, label, start: now, end: now + seconds * 1000,
             rung: false, clock, url: location.pathname + location.search + (step ? `#${step}` : ''),
         });
         fresh.add(id);
         writeTimers(list);
         render();
-        chip.classList.remove('timer-chip--started');
-        void chip.offsetWidth;
-        chip.classList.add('timer-chip--started');
+        if (chip) {
+            chip.classList.remove('timer-chip--started');
+            void chip.offsetWidth;
+            chip.classList.add('timer-chip--started');
+        }
         window.daoTimerHero?.open(id);
         if (clock) toClock(seconds);
     };
+    // What a chip in the step text stands for: its time, label and screen.
+    const chipTimer = chip => ({
+        seconds: Number(chip.dataset.timer), label: chip.dataset.label ?? chip.textContent.trim(),
+        stepNo: chip.dataset.stepNo ?? '', step: chip.closest('[data-step]')?.id ?? '', chip,
+    });
 
     // +1 minute from the large view; a timer in the Clock app cannot be changed from here.
     const extendTimer = (id, seconds) => {
@@ -370,7 +377,7 @@
         const chips = step ? $$('[data-timer]', step) : [];
         if (!chips.length) return false;
         const idle = chips.find(c => !c.classList.contains('is-running'));
-        if (idle) startTimer(idle);
+        if (idle) startTimer(chipTimer(idle));
         return true;
     };
     const nextRunning = () => timers().filter(t => Date.now() < t.end).sort((a, b) => a.end - b.end)[0] ?? null;
@@ -389,7 +396,7 @@
     };
 
     // For the large view (js/timer-hero.js) and voice: same timers, same storage.
-    window.daoCook = { timers, removeTimer, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
+    window.daoCook = { timers, startTimer, removeTimer, extendTimer, format, share, texts, go, currentStep, startStepTimer, stopTimer, plusMinute };
 
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
@@ -418,7 +425,8 @@
         e.preventDefault();
         e.stopPropagation();
         if (go) show(Number(go.dataset.cookGo));
-        else if (chip) startTimer(chip);
+        // A named time opens the large timer already set; without it, it starts right away.
+        else if (chip) (window.daoTimerHero?.set ?? startTimer)(chipTimer(chip));
         else if (check) toggleCheck(check);
         else if (off) removeTimer(off.dataset.cookTimerOff);
         else window.daoTimerHero?.open(big.dataset.timerOpen);

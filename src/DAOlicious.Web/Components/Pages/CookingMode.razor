@@ -63,6 +63,8 @@ else
                     <Icon Name="sun" /><span class="visually-hidden">@T["Cook.Awake"]</span>
                 </span>
                 <CookVoice />
+                @* A timer without a time in the step: opens the large timer to set by hand (js/timer-hero.js). *@
+                <button type="button" class="icon-btn" data-timer-new aria-label="@T["Cook.Timer.New"]" title="@T["Cook.Timer.New"]"><Icon Name="clock" /></button>
             </header>
             <div class="cook__progress" aria-hidden="true"><span data-cook-bar></span></div>
         </div>
@@ -124,7 +126,7 @@ else
                             {
                                 <button type="button" class="timer-chip" data-timer="@seconds"
                                         data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
-                                        aria-label="@T["Cook.Timer.Start", part.Text]"><Icon Name="clock" />@part.Text</button>
+                                        data-step-no="@screen.Step" aria-label="@T["Cook.Timer.SetTo", part.Text]"><Icon Name="clock" />@part.Text</button>
                             }
                             else if (_adapted is { } adapted)
                             {
@@ -179,30 +181,7 @@ else
             @* iPhone only, until set up (js/cooking.js): run timers in the Clock app, on the lock screen. *@
             <a href="@TimerGuide.Address(cookUrl)" class="cook__clock" data-cook-clock hidden>@T["Cook.Timer.ToClock"]</a>
         </section>
-        @* The large timer (js/timer-hero.js): readable from across the kitchen. Filled by JS. *@
-        <dialog class="timer-hero" data-timer-hero aria-labelledby="timer-hero-label">
-            <div class="timer-hero__stage">
-                <svg class="timer-hero__steam" viewBox="0 0 120 40" aria-hidden="true">
-                    <path d="M44 36c-5-6 5-10 0-17" /><path d="M60 34c-5-6 5-10 0-17" /><path d="M76 36c-5-6 5-10 0-17" />
-                </svg>
-                <div class="timer-hero__ring">
-                    <svg viewBox="0 0 120 120" aria-hidden="true">
-                        <circle class="timer-hero__track" cx="60" cy="60" r="54" />
-                        <circle class="timer-hero__arc" cx="60" cy="60" r="54" pathLength="100" data-hero-arc />
-                        <path class="timer-hero__tick" d="m44 61 11 11 22-24" pathLength="100" />
-                    </svg>
-                    <p class="timer-hero__left" data-hero-left></p>
-                </div>
-                <p class="timer-hero__label" id="timer-hero-label" data-hero-label></p>
-                <p class="timer-hero__clock hint" data-hero-clock hidden>@T["Cook.Timer.InClock"]</p>
-                <div class="timer-hero__others" data-hero-others hidden></div>
-            </div>
-            <div class="timer-hero__actions">
-                <button type="button" class="btn btn--secondary" data-hero-plus>@T["Cook.Timer.Plus"]</button>
-                <button type="button" class="btn btn--secondary" data-hero-off></button>
-                <button type="button" class="btn btn--primary" data-hero-close autofocus>@T["Cook.Timer.Back"]</button>
-            </div>
-        </dialog>
+        <CookTimerHero />
         @* Only a finished timer is announced, not the countdown. *@
         <p class="visually-hidden" data-cook-announce aria-live="assertive"></p>
 
