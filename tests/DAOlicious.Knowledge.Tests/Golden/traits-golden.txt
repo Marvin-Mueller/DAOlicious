@@ -283,6 +283,11 @@ Butter zum Ausbraten                   => Milk ; -
 1 EL Kakaobohnen                       => Nickel ; - ; H=Avoid
 2 Vanilleschoten                       => - ; - ; H=Uncertain
 200 g Lachsfilet                       => Fish ; -
+# --- sauces and spreads by their defining ingredient (hidden-sauce-histamine) ---
+2 EL Pesto genovese                    => - ; AllNutKinds, AnimalRennet, Milk, PineNuts, TreeNuts, BirchPollenFoods ; H=Avoid
+3 EL Tapenade                          => - ; - ; H=Avoid
+200 g Hummus                           => Gos, Legumes, Nickel ; Sesame ; H=Avoid
+4 EL Sweet Chili Sauce                 => Nightshades ; - ; H=Avoid
 
 # --- fructose and sorbitol (stage 3, only clearly high sources) ---
 2 Äpfel                                => Fructose, Sorbitol, BirchPollenFoods ; -

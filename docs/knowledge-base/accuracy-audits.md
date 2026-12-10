@@ -68,7 +68,8 @@ table; mint and seed oils other than rapeseed, sunflower and corn were taken out
   is rated by both alternatives since `either-or-lines`, see sources.md; "Salz, Pfeffer" and
   "Salz und Pfeffer" are the backlog row `split-and-lines`.)
 - Sauces and spreads whose histamine comes from an ingredient: pesto (aged cheese), sweet
-  chili sauce, tapenade, hummus.
+  chili sauce, tapenade, hummus. Done in `hidden-sauce-histamine`: alias to the defining
+  ingredient's entry.
 - Roles were not counted by hand in this run; the next run should sample 50 defining and
   garnish lines.
 
