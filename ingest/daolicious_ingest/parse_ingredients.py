@@ -83,6 +83,7 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Blatt", "blatt"),
     (r"Tropfen", "tropfen"),
     (r"Päckchen|P(?:ä|ae)ckli|Briefchen", "packung"),  # Swiss "Päckli", "Briefchen Safran"
+    (r"Kistchen|Kistli", "kistchen"),  # Swiss punnet: "1 Kistchen Erdbeeren"
     (r"Tranche[n]?", "scheibe"),  # Swiss "Tranchen Bratspeck"
     (r"cm", "cm"),  # "2 cm Ingwer"
     (r"Scheibe[n]?", "scheibe"),

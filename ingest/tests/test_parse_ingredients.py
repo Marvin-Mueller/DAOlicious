@@ -300,6 +300,8 @@ def test_mixed_numbers_and_slash_fractions(line: str, amount: float, unit: str |
         ("3 Zweiglein Thymian", "thymian", "zweig"),
         ("2 Päckli Strudelteige", "strudelteige", "packung"),
         ("2 Briefchen Safran", "safran", "packung"),
+        ("1 Kistchen Erdbeeren", "erdbeere", "kistchen"),
+        ("2 Kistli Cherrytomaten", "cherrytomaten", "kistchen"),
         ("3 cm Ingwer", "ingwer", "cm"),
         ("100 g Bratspeck in Tranchen", "bratspeck", "g"),
         ("500 g Eglifilets ohne Haut", "eglifilets", "g"),

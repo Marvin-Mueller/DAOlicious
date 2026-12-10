@@ -125,7 +125,7 @@ public static class Portions
 
     private static readonly HashSet<string> PieceUnits = new(
     [
-        "stück", "stk", "zehe", "zehen", "dose", "dosen", "becher", "packung", "pck", "flasche", "beutel", "tüte",
+        "stück", "stk", "zehe", "zehen", "dose", "dosen", "becher", "packung", "pck", "flasche", "beutel", "tüte", "kistchen",
         "kugel", "würfel", "rolle", "glas", "kopf", "knolle", "stange", "scheibe",
     ],
     StringComparer.OrdinalIgnoreCase);
