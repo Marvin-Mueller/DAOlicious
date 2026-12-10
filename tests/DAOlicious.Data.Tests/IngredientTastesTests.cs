@@ -49,4 +49,12 @@ public sealed class IngredientTastesTests : IDisposable
         Assert.Null(lines[1].Tastes);
         Assert.Null(lines[2].Tastes);
     }
+
+    [Fact]
+    public void ListItem_IsHot_WhenALineWasStampedHot()
+    {
+        var item = Assert.Single(new SqliteRecipeQuery(Db).Query(new RecipeFilter()));
+
+        Assert.True(item.Hot);
+    }
 }
