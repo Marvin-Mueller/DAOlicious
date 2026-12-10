@@ -29,7 +29,10 @@ prefix matching to avoid false positives on words like "ei" or "öl".
 
 Signal weights for the non-title scoring path (tuned against Shakshuka fixture):
 
-    +2.5  relative_amount (scaled: score += weight * rel_amount / 0.5; capped at weight)
+    +2.5  relative_amount (scaled: score += weight * sqrt(rel_amount / 0.5); capped at
+          weight). The relative amount is in rough grams (``amount_units``), so "7 dl"
+          weighs 700 against "300 g". The square root lets a sauce share of 5-15 %
+          (cream, wine, stock) count as more than garnish (accuracy audit 2026-12-10).
     +2.0  step_mention_ratio  (scaled: score += weight * ratio / 0.5; capped at weight)
     -1.2  position penalty: applies only to ingredients in the bottom third of the list
           (position_ratio > 0.67). The penalty ramps steeply (x3.0) so that
@@ -46,18 +49,20 @@ returns True and the ingest step may ask an LLM to decide
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from daolicious_ingest.amount_units import line_grams
 from daolicious_ingest.name_mentions import head_parts, starts_a_word, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
 
-# Tuned so that:
-#   - Tomate in Shakshuka (in_title, 62% amount, 60% steps, pos 0) → defining
-#   - Petersilie deko (not in title, 0.5% amount, 20% steps, last pos) → garnish
-#   - Zwiebeln (not in title, 8% amount, 40% steps, pos 1) → supporting
+# Tuned on grams with the square-root amount scale; the cases that pin both
+# thresholds are the golden roles in tests/fixtures/golden_roles.json (big liquid
+# lines never garnish, side lines at 15-25 % stay supporting, spices and sachets
+# stay small).
 
 DEFINING_THRESHOLD = 3.5
 GARNISH_THRESHOLD = 0.4
@@ -67,7 +72,7 @@ GARNISH_THRESHOLD = 0.4
 BORDERLINE_MARGIN = 0.75
 
 # Signal weights (used only for the non-title scoring path in _compute_score)
-_W_AMOUNT = 2.5  # scaled by rel_amount / 0.5; capped at weight
+_W_AMOUNT = 2.5  # scaled by sqrt(rel_amount / 0.5); capped at weight
 _W_STEPS = 2.0  # scaled by step_mention_ratio / 0.5; capped at weight
 _W_POSITION = 1.2  # penalty applies only to the last third of the list
 
@@ -167,8 +172,8 @@ class IngredientSignals:
     ----------
     position_index:     0-based index of this ingredient in the ingredient list.
     total_ingredients:  Total number of ingredients in the recipe.
-    relative_amount:    This ingredient's measured amount as a fraction of the
-                        total measurable amount in the recipe (0.0-1.0).
+    relative_amount:    This ingredient's rough grams as a fraction of the recipe's
+                        rough total grams (0.0-1.0, see ``amount_units``).
                         Use 0.0 if the ingredient has no measurable amount.
     in_title:           True if the ingredient's canonical name appears in the
                         recipe title (case-insensitive).
@@ -261,7 +266,8 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     total:
         Total number of ingredients in the recipe.
     total_amount:
-        Sum of all measurable amounts (used to compute ``relative_amount``).
+        Rough grams of the whole recipe (``amount_units.total_grams``), the base of
+        ``relative_amount``; the line itself is converted with ``line_grams``.
     title:
         Recipe title (case-insensitive membership check).
     instructions_text:
@@ -272,7 +278,7 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
         through its head word or a compound part ("die Bouillon" for ``gemüsebouillon``)
         only when that word names no other line.
     """
-    rel_amount = (ingredient.amount / total_amount) if ingredient.amount else 0.0
+    rel_amount = line_grams(ingredient) / total_amount if total_amount > 0 else 0.0
     in_title = ingredient_matches_title(ingredient.name, title, other_names)
 
     if instructions_text and ingredient.name:
@@ -301,7 +307,8 @@ def _compute_score(signals: IngredientSignals) -> float:
     Design
     ------
     Positive signals:
-      - relative_amount:     linear up to 50% of total; above that, full weight.
+      - relative_amount:     square root of the share of 50% of the total grams; above
+                             that, full weight.
       - step_mention_ratio:  linear up to 50% of steps; above that, full weight.
 
     Position penalty:
@@ -312,9 +319,9 @@ def _compute_score(signals: IngredientSignals) -> float:
     """
     score = 0.0
 
-    # Relative amount: scale linearly, capped at the weight
-    # An ingredient with ≥50% of the total amount contributes the full weight.
-    amount_contrib = _W_AMOUNT * min(signals.relative_amount / 0.5, 1.0)
+    # Relative amount: square-root scale, capped at the weight. An ingredient with
+    # ≥50% of the total grams contributes the full weight; small sauce shares still count.
+    amount_contrib = _W_AMOUNT * min(math.sqrt(signals.relative_amount / 0.5), 1.0)
     score += amount_contrib
 
     # Step mention ratio: scale linearly, capped at the weight
