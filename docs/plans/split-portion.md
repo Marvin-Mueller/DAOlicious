@@ -13,8 +13,8 @@
 
 | Stage | Slug | What | State |
 |---|---|---|---|
-| 0 | `split-portion-fit` | This plan, ADR 0076, mock-up | this PR |
-| 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | idea |
+| 0 | `split-portion-fit` | This plan, ADR 0076, mock-up | done |
+| 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | in progress |
 | 2 | `split-portion-offer` | `SplitRule`, "Why?" row and sheet section, pick in `SubstitutePickStore`, adapted view, shopping list, help text, news with tour | idea, after 1 |
 | 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the same note for dislikes and "likes it mild" | idea, after 2 |
 
