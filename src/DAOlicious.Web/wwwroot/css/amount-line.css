@@ -1,11 +1,12 @@
 /* Ingredient lines with the amount in a column of its own (AmountLine.razor, wish 49f): the
    amount right-aligned in tabular figures, so the names of a list start at one edge and the
    numbers read down like a column. The width is in em, so it grows with the cooking mode's
-   larger type; longer amounts stay in the line (IngredientAmount.MaxLength). A flagged line's
+   larger type; a longer amount ("250-300 g", "1 Packung") widens its own line's column instead
+   of running into the name (longer than IngredientAmount.MaxLength stays in the line). A flagged line's
    dot sits at the column's left edge, so it does not push the name out of line. */
 .amount-line {
     display: grid;
-    grid-template-columns: 4.75em minmax(0, 1fr);
+    grid-template-columns: minmax(4.75em, max-content) minmax(0, 1fr);
     column-gap: var(--space-3);
     align-items: baseline;
 }
@@ -24,3 +25,6 @@
 /* In the cooking mode's tick-off rows the line takes the whole width next to the circle. */
 .shop-item__body > .amount-line { flex-basis: 100%; }
 .amount-line__name > .shop-item__note { display: flex; }
+
+/* A ticked line in the cooking mode: the amount greys and strikes with the name. */
+.shop-item--done .amount-line__qty { color: var(--color-text-2); text-decoration: line-through; }

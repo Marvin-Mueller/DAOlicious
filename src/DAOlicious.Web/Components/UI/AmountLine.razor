@@ -6,7 +6,7 @@
    Lines without a leading amount leave the column empty (IngredientAmount). *@
 @* Written without line breaks between the parts: the text reads "300 g Rahm" with exactly one
    real space, for screen readers, copying and text matching (the grid ignores the space). *@
-<span class="amount-line"><span class="amount-line__qty">@if (Dot is not null) {<span class="ingredients__dot ingredients__dot--@Dot" aria-hidden="true"></span>}@_amount</span> <span class="amount-line__name"><span class="@NameClass">@_rest@if (Segments is not null) {<AdaptedText Segments="_segments" />}</span>@ChildContent</span></span>
+<span class="amount-line"><span class="amount-line__qty">@DotMark@_amount</span> <span class="amount-line__name"><span class="@NameClass">@_rest@AdaptedPart</span>@ChildContent</span></span>
 
 @code {
     /// <summary>The line as shown (already scaled); ignored when <see cref="Segments"/> is set.</summary>
@@ -26,6 +26,18 @@
 
     /// <summary>What follows the name: the substitute, the season mark, the print number.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The flag dot at the column's left edge; null for a plain line.</summary>
+    private RenderFragment? DotMark => Dot is null ? null : __builder =>
+    {
+        <span class="ingredients__dot ingredients__dot--@Dot" aria-hidden="true"></span>
+    };
+
+    /// <summary>The adapted parts after the amount; null for a plain line.</summary>
+    private RenderFragment? AdaptedPart => Segments is null ? null : __builder =>
+    {
+        <AdaptedText Segments="_segments" />
+    };
 
     private string? _amount;
     private string _rest = "";

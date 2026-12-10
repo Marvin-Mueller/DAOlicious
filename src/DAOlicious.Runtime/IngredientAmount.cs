@@ -43,7 +43,9 @@ public static class IngredientAmount
     public static (string? Amount, string Name) Split(string line, string? unit = null, bool restMayBeEmpty = false)
     {
         ArgumentNullException.ThrowIfNull(line);
-        var tokens = line.Split(' ');
+        // Any run of whitespace (double spaces, the non-breaking space of scraped text) is one gap.
+        var tokens = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var trailing = line.Length > 0 && char.IsWhiteSpace(line[^1]) ? " " : "";
         var taken = 0;
         var glued = false;
         while (taken < tokens.Length)
@@ -55,8 +57,8 @@ public static class IngredientAmount
                 continue;
             }
 
-            // "200g": number with its unit glued on ends the amount.
-            if (taken == 0 && GluedUnit(token))
+            // "200g", "1 1/2EL": a number with its unit glued on ends the amount.
+            if (GluedUnit(token))
             {
                 taken++;
                 glued = true;
@@ -83,17 +85,25 @@ public static class IngredientAmount
             taken++;
         }
 
-        var amount = string.Join(' ', tokens[..taken]);
-        var rest = string.Join(' ', tokens[taken..]).TrimStart();
+        // "1 EL, gehackt": the separator after the unit belongs to neither column.
+        var amount = string.Join(' ', tokens[..taken]).TrimEnd(Separators);
+        var rest = string.Join(' ', tokens[taken..]);
+        rest = rest.Length > 0 ? rest + trailing : rest;
         return (rest.Length == 0 && !restMayBeEmpty) || amount.Length > MaxLength ? (null, line) : (amount, rest);
     }
 
+    /// <summary>Punctuation that may follow a unit ("1 EL, gehackt"); not part of the amount.</summary>
+    private static readonly char[] Separators = [',', ';', ':'];
+
     private static bool IsUnit(string token, string? unit)
     {
-        var word = token.TrimEnd('.');
+        var word = UnitWord(token);
         return word.Length > 0
             && (Units.Contains(word) || (unit is { Length: > 0 } && string.Equals(word, unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase)));
     }
+
+    /// <summary>The unit without a trailing dot or separator ("EL," → "EL", "Bl." → "Bl").</summary>
+    private static string UnitWord(string token) => token.TrimEnd(Separators).TrimEnd('.');
 
     /// <summary>Length of the number a token starts with ("200g" → 3, "1,5l" → 3); 0 when it starts otherwise.</summary>
     internal static int NumberLength(string token)
@@ -109,8 +119,14 @@ public static class IngredientAmount
 
     private static bool GluedUnit(string token)
     {
-        var digits = NumberLength(token);
-        return digits > 0 && digits < token.Length && Units.Contains(token[digits..].TrimEnd('.'));
+        // Digits, decimal marks and a fraction slash ("200g", "1,5l", "1/2EL").
+        var digits = 0;
+        while (digits < token.Length && (char.IsAsciiDigit(token[digits]) || token[digits] is '.' or ',' or '/'))
+        {
+            digits++;
+        }
+
+        return digits > 0 && digits < token.Length && IsNumber(token[..digits]) && Units.Contains(UnitWord(token[digits..]));
     }
 
     /// <summary>A whole number, decimal, fraction ("1/2", "½") or a range in one token ("2-3").</summary>

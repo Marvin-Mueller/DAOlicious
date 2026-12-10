@@ -20,6 +20,12 @@ public sealed class IngredientAmountTests
     [InlineData("2 cups flour", null, "2 cups", "flour")]
     [InlineData("2 tazas de harina", null, "2 tazas", "de harina")]
     [InlineData("3 Bl. Gelatine", "bl", "3 Bl.", "Gelatine")]
+    [InlineData("300  g Rahm", null, "300 g", "Rahm")]
+    [InlineData("200\u00a0g Mehl", null, "200 g", "Mehl")]
+    [InlineData("1 EL, gehackte Petersilie", null, "1 EL", "gehackte Petersilie")]
+    [InlineData("2 TL; fein gerieben", null, "2 TL", "fein gerieben")]
+    [InlineData("1 1/2EL Öl", null, "1 1/2EL", "Öl")]
+    [InlineData("200g, gewürfelt", null, "200g", "gewürfelt")]
     public void Split_TakesNumberRangeAndUnit(string line, string? unit, string amount, string rest) =>
         Assert.Equal((amount, rest), IngredientAmount.Split(line, unit));
 
@@ -39,4 +45,8 @@ public sealed class IngredientAmountTests
     [Fact]
     public void Split_FirstPartOfAnAdaptedLine_MayEndAfterTheAmount() =>
         Assert.Equal(("300 g", ""), IngredientAmount.Split("300 g ", restMayBeEmpty: true));
+
+    [Fact]
+    public void Split_FirstPartOfAnAdaptedLine_KeepsTheSpaceBeforeTheSubstitute() =>
+        Assert.Equal(("1 Becher", "saure "), IngredientAmount.Split("1 Becher saure ", restMayBeEmpty: true));
 }
