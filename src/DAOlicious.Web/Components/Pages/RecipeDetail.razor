@@ -84,7 +84,7 @@ else
 
         <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@DoneParams" />
 
-        <section id="@SubstitutePicking.Anchor" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
+        <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
             </p>
@@ -314,6 +314,7 @@ else
             </div>
         }
         </div>
+        <RecipeSectionDock Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()" CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrl : null)" />
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }

@@ -1,6 +1,6 @@
 # Look and feel: motion, glass, softer shapes (wishes 49a to 50)
 
-- Status: 49a to 49d and 49g done; 49e, 49f and 49h to 50 open
+- Status: 49a to 49e and 49g done; 49f and 49h to 50 open
 - Date: 2026-12-10, automatic (developer run), origin: Marvin's wishes 49a to 49l
 - Decision: [ADR 0077](../adr/0077-page-transitions-and-glass.md); rules in the
   [design README](../design/README.md) ("Motion", "Glass", "Corners and depth")
@@ -81,7 +81,7 @@ and close through their own transition, so they also work where page moves are o
 | 49b | `glass-bars` | top bar and tab bar in glass with content underneath; round glass buttons on photos; one round back button on detail pages; active tab as a soft pill | 49a | done (#511) |
 | 49c | `recipe-photo-hero` | full-bleed photo at the top of the recipe page, fading into the page under the glass bar; tinted with the photo's colour before it is painted (`recipe_image_tones`, schema 15); a drawing without a photo | 49a, 49b | done |
 | 49d | `page-motion` | `js/page-motion.js` + `css/page-motion.css`: the moves above, thumbnail grows into the photo, sheets and cooking mode rise and swipe down; E2E test | 49a | done |
-| 49e | `recipe-section-dock` | floating dock on the recipe page to jump between sections, instead of the tabs there | 49a, 49b | open |
+| 49e | `recipe-section-dock` | floating dock on the recipe page to jump between sections, instead of the tabs there (`RecipeSectionDock`, phones only) | 49a, 49b | done |
 | 49f | `calm-recipe-details` | amounts in their own column, step progress, swipe between steps, timer ring | | open |
 | 49g | `soft-shapes` | the corner system and depth steps applied to every page in one pass; tokens and `/design` | 49a | done |
 | 49h | `photo-shelves` | shelves with photos at the top of the recipe list | 49a, 49c | open |

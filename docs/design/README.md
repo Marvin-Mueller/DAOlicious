@@ -106,6 +106,7 @@ relative luminance) and writes the result into the PR.
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/hilfe`); from 768px also the navigation |
 | Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). At the top on desktop. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
+| Jump bar | `<RecipeSectionDock>`, `.section-dock` (`__item`, `__verdict`, `__cook`; `css/section-dock.css`, `js/section-dock.js`) | the second kind of bottom bar: on a detail page on the phone the tab bar slides away and this floating glass pill (inset `--dock-lift`, height `--dock-h`) takes its place with the page's own places; plain anchors, the place in view carries `aria-current="location"` on the active-tab pill, the verdict keeps its opaque chip, one filled action (Cook). Today the recipe page (49e); other detail pages reuse it with their own sections. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
@@ -251,6 +252,10 @@ over content, not for content.
   painted its place shows the photo's own colour (stored by the ingest, `recipe_image_tones`);
   without a photo the `pot` drawing stands in. On scroll the photo gives way a little
   (scroll-driven CSS, off with reduced motion). In `/design` under "Rezeptfoto".
+- **Built (49e):** two kinds of bottom bar tell where you are. On the five places the tab
+  bar is a full-width, square-edged bar flush with the bottom; on a detail page with a
+  jump bar it slides away and the floating, fully round glass pill `.section-dock` rises
+  in, inset from the sides and lifted off the bottom (`css/section-dock.css`).
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
 
