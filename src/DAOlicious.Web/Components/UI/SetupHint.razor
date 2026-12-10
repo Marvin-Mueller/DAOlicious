@@ -36,8 +36,13 @@
                 <fieldset class="setup-hint__areas">
                     <legend class="field__label">@T["Setup.Areas"]</legend>
                     <input type="hidden" name="@FeatureAreaEndpoints.Marker" value="1" />
+                    @* Costs follow shopping here: one chip less, and no "costs on, shopping off" puzzle. *@
+                    @foreach (var sub in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is not null))
+                    {
+                        <input type="hidden" name="@FeatureAreaEndpoints.Field" value="@sub" />
+                    }
                     <div class="chip-choices">
-                        @foreach (var area in FeatureAreaChoice.All)
+                        @foreach (var area in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is null))
                         {
                             <label class="chip">
                                 <input type="checkbox" name="@FeatureAreaEndpoints.Field" value="@area" checked class="visually-hidden" />
