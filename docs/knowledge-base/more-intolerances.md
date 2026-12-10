@@ -145,6 +145,25 @@ servings; larger servings, as when a swap replaces a main ingredient, are not ch
 celeriac carries celery and with it the birch and mugwort cross-reaction. The scorer adds a
 swap's own load to what stays, so the first swap that suits every problem of the person wins.
 
+**What the milk, gluten and egg swaps carry.** Checked the same way against fructose,
+sorbitol, the FODMAP groups and the pollen kinds (swap-families-fodmap, sources [FOD],
+[MON-D], [FM], [EAACI]); pinned in `SwapFamilyLoadTests`.
+- Milk: lactose-free dairy only keeps milk (low FODMAP). Soy drink, soy yoghurt and soy
+  cream carry soy, nickel and birch pollen; soy drink and soy yoghurt also "depend on the
+  product" for GOS (whole soybeans are high, soy protein is low), so "Sojadrink" now rates
+  like "Sojamilch". Oat drink and oat cream carry gluten and nickel; Monash rates oat milk
+  high at 250 ml but publishes no group, so no FODMAP trait (a known dose limit). Almond
+  drink carries the tree nut and nickel, no FODMAP (Monash: almond milk low, unlike whole
+  almonds). Coconut milk, rice drink, oil and margarine carry nothing; plant butter, quark,
+  cream cheese and cheese "depend on the product" for soy, gluten or nuts.
+- Gluten: quinoa, millet, polenta, corn starch, rice flour and the gluten-free flour mix carry
+  nothing; gluten-free oats carry nickel; gluten-free bread and rolls "depend on the product"
+  for soy and milk. Gluten-free bread can also hold inulin or legume flour (fructans, GOS);
+  not flagged, as a "depends" would block the only bread swap (idea for later).
+- Egg: flaxseed carries nothing; aquafaba carries GOS and legumes (chickpea); apple sauce
+  carries fructose, sorbitol and the birch kind. Apple sauce is cooked, but the swap's own
+  load has no heat state, so the birch kind counts even for someone who tolerates cooked apple.
+
 **10c Legumes.** One trait: beans, lentils, peas, chickpeas, soy, peanut, lupin, fenugreek.
 Peanut, soy and lupin keep their own allergen traits; legumes add on top.
 

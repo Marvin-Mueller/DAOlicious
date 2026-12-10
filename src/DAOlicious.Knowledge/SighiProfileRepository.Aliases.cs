@@ -138,6 +138,20 @@ public sealed partial class SighiProfileRepository
             ("tierische fette", ["butterschmalz", "bratbutter", "ghee"]),
             ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
             ("mate-tee", ["mate", "mate tee"]),
+            // Sauces and spreads rated by the ingredient that defines them and carries their histamine
+            // (accuracy audit 2026-12-09). Sources: pesto genovese is basil, aged Parmigiano Reggiano or
+            // Pecorino, pine nuts, garlic and oil (Consorzio del Pesto Genovese, production rules);
+            // tapenade is black olives with capers and anchovies (Larousse Gastronomique); hummus is
+            // cooked chickpeas with tahini and lemon (Codex Alimentarius, CXS 2-1981 regional standard
+            // for hummus with tahina); sweet chili sauce is red chili, sugar, vinegar and garlic (product
+            // labels of the common brands). "Veganes Pesto" stays a gap (base word).
+            ("hartkäse", ["pesto", "pesto genovese", "pesto alla genovese", "pesto rosso", "basilikumpesto",
+                "bärlauchpesto"]),
+            ("olive", ["tapenade", "olivenpaste", "olivenaufstrich"]),
+            ("kichererbse", ["hummus", "humus", "hommus", "houmous"]),
+            ("scharfe gewürze", ["chilisauce", "chili-sauce", "chili sauce", "sweet chili sauce", "sweet-chili-sauce",
+                "sweet chilisauce", "sweet-chilisauce", "süsse chilisauce", "süße chilisauce", "sriracha", "sambal oelek",
+                "sambal olek"]),
             ("hackfleisch vorverpackt", ["rinderhackfleisch", "rindshackfleisch", "schweinehackfleisch", "schweinshackfleisch", "kalbshackfleisch", "putenhackfleisch"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);

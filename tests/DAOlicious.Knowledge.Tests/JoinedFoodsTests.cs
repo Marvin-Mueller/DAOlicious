@@ -1,0 +1,73 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// A line that joins several foods ("Salz und Pfeffer", "Tomaten und Gurken") is rated by every
+/// food it names, not only by its last word; real products stay whole.
+/// </summary>
+public class JoinedFoodsTests
+{
+    private const string SighiFixture = """
+        [
+          { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Gurke", "canonical_name": "gurke", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Pfeffer", "canonical_name": "pfeffer", "category": "Spices", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """;
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(
+        SighiProfileRepository.LoadFromJsonStrings(SighiFixture, "[]"));
+
+    [Theory]
+    [InlineData("salz und pfeffer", new[] { "salz", "pfeffer" })]
+    [InlineData("meersalz & pfeffer", new[] { "meersalz", "pfeffer" })]
+    [InlineData("tofu-würstchen und 2 schnitzel", new[] { "tofu-würstchen", "schnitzel" })]
+    [InlineData("öl und salz und pfeffer", new[] { "öl", "salz", "pfeffer" })]
+    public void Parts_SplitsAtTheJoiner(string canonical, string[] expected) =>
+        Assert.Equal(expected, JoinedFoods.Parts(canonical));
+
+    [Theory]
+    [InlineData("salz- und pfeffermischung")] // suspended compound: one product
+    [InlineData("pfeffer")]
+    [InlineData("rundkornreis")] // "und" inside a word
+    [InlineData("salz und 2")] // no food after the joiner
+    public void Parts_KeepsOneFoodWhole(string canonical) =>
+        Assert.Empty(JoinedFoods.Parts(canonical));
+
+    [Fact]
+    public void FirstFood_CountsToo_NotOnlyTheLastWord()
+    {
+        var profile = Kb.LookupProfile("tomaten und gurken", "Tomaten und Gurken");
+
+        Assert.NotNull(profile);
+        Assert.Equal(ToleranceClass.Avoid, profile.Histamine.Class);
+        Assert.True(profile.Histamine.Mechanisms.HasFlag(HistamineMechanisms.HistamineLiberator));
+    }
+
+    [Fact]
+    public void NeutralPart_LeavesTheOtherFoodsRating()
+    {
+        var profile = Kb.LookupProfile("salz und pfeffer", "Salz und Pfeffer");
+
+        Assert.NotNull(profile);
+        Assert.Equal(ToleranceClass.Uncertain, profile.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf("salz und pfeffer", "Salz und Pfeffer"));
+    }
+
+    [Fact]
+    public void LactoseOfAnyPart_Counts()
+    {
+        var profile = Kb.LookupProfile("salz und sahne", "Salz und Sahne");
+
+        Assert.NotNull(profile);
+        Assert.NotEqual(LactoseLoad.None, profile.Lactose.Load);
+    }
+
+    [Theory]
+    [InlineData("salz und sumach", KnowledgeGap.Unknown)] // one food no list knows
+    [InlineData("gurken und weizenmehl", KnowledgeGap.Histamine)] // flour: traits known, not on this list
+    [InlineData("tomaten und gurken", KnowledgeGap.None)]
+    public void Gap_IsTheWorstOfTheFoods(string canonical, KnowledgeGap expected) =>
+        Assert.Equal(expected, Kb.GapOf(canonical, canonical));
+}

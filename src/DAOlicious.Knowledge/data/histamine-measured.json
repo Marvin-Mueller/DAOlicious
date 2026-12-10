@@ -1,0 +1,115 @@
+// Measured histamine contents (ADR 0075). Ingest only; shown under "Why?" next to the SIGHI
+// reason, never part of the verdict: SIGHI stays the tolerance source.
+// Values in mg histamine per kg of the food as sold (fresh weight; mg/l for drinks).
+// "median" and "mean" as published; null = the source gives none. 0 = not detected.
+// Keys are matched against the whole folded canonical name of a recipe line, like
+// trait-doses.json, so "Spinatpesto" or "Tomatenmark" get no entry. A food group entry
+// (raw milk cheese, dry-fermented sausages) takes only the varieties that clearly belong to
+// it; when it is not clear how a variety is made, it gets no entry.
+// Sources (docs/knowledge-base/sources.md):
+//   CB20 = Comas-Basté et al. 2020, Biomolecules 10(8):1181, Table 1 (Spanish retail foods,
+//          adapted from their ref. 31), doi 10.3390/biom10081181, CC BY 4.0.
+//   SP18 = Sánchez-Pérez et al. 2018, Foods 7(12):205, Table 1, own database (Spanish market),
+//          doi 10.3390/foods7120205, CC BY 4.0. Gives mean and range, no median.
+// Left out on purpose: chocolate (CB20 lists a mean above its maximum), avocado (SP18 found
+// none in 5 samples, the older literature it cites 23 mg/kg), single literature values
+// without sample counts.
+{
+  "foods": [
+    {
+      "group": "raw-milk-cheese", "source": "CB20", "samples": 20,
+      "median": 18.38, "mean": 59.37, "min": 0, "max": 389.86,
+      "keys": ["rohmilchkäse", "bergkäse", "alpkäse", "greyerzer", "gruyère",
+               "emmentaler aop", "sbrinz", "appenzeller", "parmesan", "parmigiano", "parmigiano reggiano",
+               "grana padano", "comté", "tête de moine", "roquefort"]
+    },
+    {
+      "group": "pasteurised-milk-cheese", "source": "CB20", "samples": 20,
+      "median": 4.59, "mean": 18.05, "min": 0, "max": 162.03,
+      "keys": ["halbhartkäse", "alter gouda", "gereifter gouda", "gouda gereift", "gouda", "edamer",
+               "tilsiter", "cheddar", "cheddar käse", "camembert", "brie", "gorgonzola", "feta",
+               "feta-käse", "fetakäse", "weichkäse gereift", "blauschimmelkäse"]
+    },
+    {
+      "group": "unripened-cheese", "source": "CB20", "samples": 20,
+      "median": 0, "mean": 0, "min": 0, "max": 0,
+      "keys": ["mozzarella", "büffelmozzarella", "frischkäse", "quark", "speisequark", "ricotta",
+               "hüttenkäse", "körniger frischkäse", "mascarpone"]
+    },
+    {
+      "group": "dry-fermented-sausage", "source": "CB20", "samples": 209,
+      "median": 8.03, "mean": 32.15, "min": 0, "max": 357.7,
+      "keys": ["salami", "chorizo", "landjäger", "salsiz", "fuet", "salametti"]
+    },
+    {
+      "group": "cured-meat", "source": "CB20", "samples": 23,
+      "median": 0.8, "mean": 12.98, "min": 0, "max": 150,
+      "keys": ["rohschinken", "parmaschinken", "serranoschinken", "prosciutto", "luftgetrockneter schinken",
+               "coppa", "bresaola", "bündnerfleisch", "speck", "pancetta", "bacon", "räucherspeck"]
+    },
+    {
+      "group": "cooked-meat", "source": "CB20", "samples": 48,
+      "median": 0, "mean": 0.3, "min": 0, "max": 4.8,
+      "keys": ["kochschinken", "mortadella"]
+    },
+    {
+      "group": "fresh-fish", "source": "CB20", "samples": 136,
+      "median": 0, "mean": 0.79, "min": 0, "max": 36.55,
+      "keys": ["lachs", "lachsfilet", "forelle", "forellenfilet", "seelachs", "kabeljau", "dorsch",
+               "zander", "egli", "eglifilet", "felchen", "dorade", "wolfsbarsch", "fischfilet"]
+    },
+    {
+      "group": "canned-fish", "source": "CB20", "samples": 96,
+      "median": 5.93, "mean": 14.42, "min": 0, "max": 657.05,
+      "keys": ["fischkonserven", "thunfisch aus der dose", "dosenthunfisch", "thunfisch in öl", "ölsardinen",
+               "sardinen aus der dose"]
+    },
+    {
+      "group": "semi-preserved-fish", "source": "CB20", "samples": 49,
+      "median": 2.18, "mean": 3.48, "min": 0, "max": 34.9,
+      "keys": ["sardelle", "sardellen", "sardellenfilet", "sardellenfilets", "anchovis", "marinierte fische",
+               "matjes", "rollmops"]
+    },
+    {
+      "group": "beer", "source": "CB20", "samples": 176,
+      "median": 0.7, "mean": 1.23, "min": 0, "max": 21.6,
+      "keys": ["bier", "helles bier", "dunkles bier", "lagerbier", "weizenbier", "weissbier"]
+    },
+    {
+      "group": "white-wine", "source": "CB20", "samples": 83,
+      "median": 0.45, "mean": 1.24, "min": 0.1, "max": 13,
+      "keys": ["weisswein", "trockener weisswein"]
+    },
+    {
+      "group": "red-wine", "source": "CB20", "samples": 260,
+      "median": 1.9, "mean": 3.81, "min": 0.09, "max": 55,
+      "keys": ["rotwein", "trockener rotwein"]
+    },
+    {
+      "group": "spinach", "source": "SP18", "samples": 18,
+      "median": null, "mean": 31.77, "min": 9.46, "max": 69.71,
+      "keys": ["spinat", "blattspinat", "babyspinat", "jungspinat", "spinatblätter"]
+    },
+    {
+      "group": "aubergine", "source": "SP18", "samples": 23,
+      "median": null, "mean": 39.42, "min": 4.17, "max": 100.6,
+      "keys": ["aubergine", "auberginen", "melanzani"]
+    },
+    {
+      "group": "tomato", "source": "SP18", "samples": 53,
+      "median": null, "mean": 2.51, "min": 0, "max": 17.07,
+      "keys": ["tomate", "tomaten", "cherrytomate", "cherrytomaten", "cocktailtomaten", "rispentomate",
+               "rispentomaten", "fleischtomate", "fleischtomaten", "datteltomaten"]
+    },
+    {
+      "group": "crushed-tomato", "source": "SP18", "samples": 3,
+      "median": null, "mean": 1.22, "min": 0.24, "max": 3.17,
+      "keys": ["gehackte tomaten", "pizzatomaten", "passata", "tomatenpassata"]
+    },
+    {
+      "group": "ketchup", "source": "SP18", "samples": 3,
+      "median": null, "mean": 0.37, "min": 0, "max": 1.11,
+      "keys": ["ketchup", "tomatenketchup"]
+    }
+  ]
+}

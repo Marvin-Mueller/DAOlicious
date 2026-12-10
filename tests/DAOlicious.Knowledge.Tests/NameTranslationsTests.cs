@@ -30,6 +30,18 @@ public sealed partial class NameTranslationsTests
     }
 
     [Fact]
+    public void EitherOrName_JoinsItsPartsPerLanguage()
+    {
+        var names = Names.For("Sahne (Rahm) oder Milch")!;
+
+        Assert.Equal("Cream or Milk", names["en"]);
+        Assert.Equal("Nata o Leche", names["es"]);
+        Assert.Equal("Rahm oder Milch", names["de-CH"]);
+        Assert.Null(Names.For("Milch oder Unbekannt"));
+        Assert.Equal("The recipe leaves the choice to you: take this option.", Names.For(KnowledgeBase.EitherOrNote)!["en"]);
+    }
+
+    [Fact]
     public void EverySubstitution_HasEnglishAndSpanish()
     {
         var json = File.ReadAllText(Path.Combine(RepoRoot, "src", "DAOlicious.Knowledge", "data", "substitutions.json"));

@@ -3,6 +3,9 @@
 | Abbr. | Source | Used for |
 |---|---|---|
 | SIGHI | Schweizerische Interessengemeinschaft Histamin-Intoleranz (Swiss Interest Group Histamine Intolerance): the food compatibility list (German edition, version 2024-08-29, levels 0 to 3), the 4-page leaflet "histaminarme Ernährung" (2021) and the older full list (2014, English edition); not in the public domain, private only | histamine class and mechanisms (`data/sighi-cache.json`). The 2024 list wins wherever it names a food; the leaflet keeps the foods the 2024 list does not name, also through a group entry ("Getreide (alle Arten)", "Gemüse (alle übrigen)"); the 2014 list fills only what both leave out. Level 0 → well tolerated, 1 → uncertain, 2 and 3 → avoid; "?" and "-" stay a gap. The conversion lives in DAOlicious-data |
+| CB20 | Comas-Basté O, Sánchez-Pérez S, Veciana-Nogués MT, Latorre-Moratalla M, Vidal-Carou MC: "Histamine Intolerance: The Current State of the Art", Biomolecules 10(8):1181 (2020), doi 10.3390/biom10081181, CC BY 4.0; Table 1 (Spanish retail foods, adapted from their ref. 31) | measured histamine (`histamine-measured.json`, ADR 0075): median, mean and maximum in mg/kg for raw milk and pasteurised milk cheese, fresh cheese, dry-fermented sausages, cured and cooked meat, fresh, canned and semi-preserved fish, beer, white and red wine. Chocolate left out: the table lists a mean above its maximum |
+| SP18 | Sánchez-Pérez S, Comas-Basté O, Rabell-González J, Veciana-Nogués MT, Latorre-Moratalla ML, Vidal-Carou MC: "Biogenic Amines in Plant-Origin Foods: Are They Frequently Underestimated in Low-Histamine Diets?", Foods 7(12):205 (2018), doi 10.3390/foods7120205, CC BY 4.0; Table 1, own database | measured histamine (ADR 0075): mean and range in mg/kg fresh weight for spinach, aubergine, tomato, crushed tomato and ketchup. Avocado left out (none in 5 own samples, 23 mg/kg in the older literature it cites) |
+| EFSA-BA | EFSA Panel on Biological Hazards (BIOHAZ): "Scientific Opinion on risk based control of biogenic amine formation in fermented foods", EFSA Journal 9(10):2393 (2011), doi 10.2903/j.efsa.2011.2393 | context only (ADR 0075): no adverse effects up to 50 mg histamine per meal in healthy volunteers, sensitive people react to less; ranking of categories by mean content (dried anchovies, fish sauce, fermented vegetables, cheese, other fish, fermented sausages). Its occurrence tables are not in the data yet |
 | EU | Regulation (EU) No 1169/2011, Annex II | the 14 major allergens and their boundaries (e.g. oats count as cereals containing gluten; tree nuts = almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia; pine nuts are seeds and not on the list, so they are an own trait) |
 | EUK | Commission Notice 2017/C 428/01 | interpretation of allergen labelling |
 | DZG | Deutsche Zöliakie Gesellschaft (German Celiac Society), cereal list | gluten-free: buckwheat, millet, corn, rice, quinoa, amaranth, teff; baking powder rarely with wheat starch |
@@ -18,6 +21,7 @@
 | SOL | Botanical family Solanaceae: USDA GRIN Taxonomy (family pages), Royal Botanic Gardens Kew "Plants of the World Online" | nightshades: tomato and tomatillo, potato, bell pepper and chili (Capsicum, incl. paprika and cayenne powder), aubergine, goji (Lycium), physalis (contains); spice mixes, curry, sauces like salsa and sugo, kimchi, gnocchi and croquettes (depends on the product). Counterexamples: sweet potato (Convolvulaceae), black pepper (Piperaceae), allspice ("Piment", Myrtaceae), nutmeg |
 | EFSA-F | EFSA Panel on Dietetic Products, Nutrition and Allergies (2010), "Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre", EFSA Journal 8(3):1462: adequate intake of 25 g dietary fibre a day for adults | nutrient gaps in the diary (wish 44b): a recipe is named as bringing more fibre from 3.75 g per serving, 15 % of the adequate intake (`NutrientGaps.MinPerServing`) |
 | MON-N | Monash University FODMAP blog: Varney J. (2021-01-14), "Getting enough fibre" (monashfodmap.com/blog/getting-enough-fibre: "many of the restricted, high FODMAP foods are also high in fibre"), and "Getting enough calcium on low FODMAP" (monashfodmap.com/blog/getting-enough-calcium-on-low-fodmap: people may restrict dairy to lower lactose; lactose-free yoghurt and lactose-free or calcium-fortified plant milk as calcium sources) | the one reminder at the start of the low FODMAP avoidance phase (wish 44b stage 3, `Diary.Fodmap.Watch`): fibre and calcium are worth watching because wheat, rye, legumes and milk products with lactose are left out; lactose-free ones still count |
+| MON-D | Monash University FODMAP blog: "Milk alternatives on a low FODMAP diet" (monashfodmap.com/blog/milk-alternatives: soy milk from whole soybeans "tends to be high" in GOS, from soy protein low; almond and hemp milk low) and "Dairy alternatives (beverage and yoghurt) - low FODMAP options" (monashfodmap.com/blog/dairy-alternatives-beverage-and-yoghurt-low-fodmap-options: soy yoghurt high at a standard serve; oat milk high at 250 ml, low up to 104 ml, group not published; unsweetened UHT coconut milk low at 3/4 cup; coconut yoghurt low) | what the milk swaps carry themselves (swap-families-fodmap): soy drink and soy yoghurt "depend on the product" for GOS; almond, coconut and rice drink without a FODMAP entry; oat drink keeps no FODMAP trait because Monash publishes no group for it (a dose limit, named in the knowledge-base notes) |
 | EU-NRV | Regulation (EU) No 1169/2011, Annex XIII part A: nutrient reference value of 800 mg calcium a day for adults | nutrient gaps in the diary (wish 44b stage 2): a recipe is named as bringing more calcium from 120 mg per serving, 15 % of the reference (`NutrientGaps.MinPerServing`); calcium per 100 g from BLS column CA (mg), the optional ninth value of `nutrition-cache.json` |
 | AGS | Fischer J, Reepschläger T, Schricker T, Raap U: "Alpha-Gal-Syndrom: Ein Überblick zum klinischen Bild und zu pathophysiologischen Konzepten", Der Hautarzt 73 (2022) 195–200, doi 10.1007/s00105-022-04943-4 | mammal meat (`MammalMeat`, alpha-gal): beef, veal, pork, lamb, goat, game, rabbit, horse, offal and gelatine contain it; poultry and fish are safe; dairy is not flagged because most people with alpha-gal syndrome tolerate it in everyday amounts (the article says so in the help instead). Meat that names no species ("Fleisch", "Brühe", "Wurst") counts as "depends on the product" |
 | EAACI | Werfel T et al.: "Position paper of the EAACI: food allergy due to immunological cross-reactions with common inhalant allergens", Allergy 70 (2015) 1079–1090, PMID 26095197 | pollen food syndrome (`BirchPollenFoods`, `GrassPollenFoods`, `MugwortPollenFoods`, ADR 0071): which foods cross-react with which pollen, heat lability of PR-10 proteins and profilins |
@@ -53,6 +57,21 @@
 - Substitute suggestions come only from the head of the word ("Haferdrink" gets no
   oat substitute).
 
+## Either-or lines
+A line that offers a choice ("Rapsöl oder Olivenöl", "Rahm oder Milch") is split at " oder "
+in the knowledge base (`KnowledgeBase.EitherOr.cs`), not in the parser: the cook uses one of
+them, so the line must not become two lines with two amounts.
+- Each alternative is rated on its own; the line carries the worst of them on every axis
+  (histamine, lactose, traits) and the worst gap, so no alternative hides a flag.
+- Every alternative is offered first as a substitute that replaces the whole line and keeps
+  only its own load (note "Das Rezept lässt die Wahl"), then the curated swaps of each
+  alternative. A person for whom one alternative fits gets "with adjustment", someone for
+  whom both fit stays green.
+- Split only when every part is known on its own; otherwise the line stays one name
+  ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
+  histamine entry or alias, or a neutral food, is never split. Alternatives in brackets
+  ("Basilikum (oder Petersilie)") are dropped by the parser and not rated.
+
 ## Histamine without an exact SIGHI entry
 Order: exact entry; then the one alias table `HistamineAliases`
 (`SighiProfileRepository.Aliases.cs`) by whole name: aged cheeses by variety, Tomatenmark,
@@ -60,7 +79,9 @@ Erdnussbutter, other spellings of soy sauce, staples and everyday foods under th
 that covers them (flour → "Getreide", wheat noodles → "Teigwaren", plain milk →
 "pasteurisierte Milch", fresh meat by animal, minced meat, plant oils → "Pflanzenöl", plain
 fats, citrus → "Zitrusfrüchte", herbs → "Küchenkräuter", vegetables → "Gemüse (alle übrigen)")
-and Swiss names of listed foods ("Vollrahm" → "Sahne"); a part word after the food in one
+Swiss names of listed foods ("Vollrahm" → "Sahne") and sauces and spreads by the ingredient
+that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce
+→ "Scharfe Gewürze"; recipe sources in the code comment); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
@@ -68,6 +89,11 @@ last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
 pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white, mint and
 spices the list does not name stay out on purpose.
+A line that joins several foods with "und" or "&" ("Salz und Pfeffer", "Tomaten und Gurken")
+stays one line but is rated by every food it names (`JoinedFoods`): the worst histamine class,
+the highest lactose load, and a gap when one of the foods is unknown; traits come from the
+whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
+whole stay one food.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new
