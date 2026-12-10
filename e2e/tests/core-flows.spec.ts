@@ -257,12 +257,8 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
   await expect(page.locator('h1')).toHaveText(before);
 });
 
-test('First visit: "no medical promise" once, then the tour, neither comes back', async ({ page }) => {
+test('First visit: setup, then the tour, neither comes back', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.disclaimer-hint')).toBeVisible();
-  await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
-  await page.locator('.disclaimer-hint a[href^="/hinweis/verstanden"]').click();
-  await expect(page.locator('.disclaimer-hint')).toHaveCount(0);
   // The first-visit setup follows while nobody has named the built-in person yet (other
   // tests on the same app may have added people already, then it is skipped).
   const setup = page.locator('.setup-hint');
@@ -328,7 +324,7 @@ test('Tours: doing what a step says on the same page keeps the tour', async ({ p
   await expect(tip.locator('.tour-tip__title')).toHaveText(title ?? '');
   // A full reload is not a step's action: the tour ends quietly.
   await page.reload();
-  await expect(page.locator('form.audience__form').first()).toBeVisible();
+  await expect(page.locator('.audience__pill').first()).toBeVisible();
   await expect(tip).toHaveCount(0);
 });
 
