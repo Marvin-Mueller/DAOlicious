@@ -325,6 +325,7 @@ app.MapShoppingLiveEndpoints();
 app.MapMarketEndpoints();
 app.MapRecipeEndpoints();
 app.MapRecipeVariantEndpoints();
+app.MapRecipeFilterCounts();
 app.MapSubstituteWorked();
 app.MapSubstitutePick();
 app.MapDraftEndpoints();

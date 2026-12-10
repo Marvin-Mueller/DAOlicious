@@ -1,0 +1,115 @@
+/* Filters that show what they find (wish 49k, docs/features/filter-counts.md).
+   Components/UI/RecipeFinder.razor, Components/UI/RecipeListTools.razor, js/filter-sheet.js. */
+
+/* The search row stays under the top bar while the list scrolls, in the same glass as the
+   bars (ADR 0077), and slides away on the way down (js/filter-sheet.js adds finder--away). */
+.finder {
+    position: sticky;
+    top: calc(var(--topbar-h) + env(safe-area-inset-top));
+    z-index: 50;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space-2) var(--gutter);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility var(--dur);
+}
+.finder.finder--away {
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* Groups fold; a dot on the heading marks a group in which something is chosen, so a
+   folded group still says so. Pure CSS: it follows the taps without a round trip. */
+.filter-group { border-top: 1px solid var(--color-line); }
+.filter-sheet > .filter-group:first-of-type { border-top: 0; }
+.filter-group__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+    list-style: none;
+}
+.filter-group__head::-webkit-details-marker { display: none; }
+.filter-group__head:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
+.filter-group__chevron {
+    width: 1rem;
+    height: 1rem;
+    margin-left: auto;
+    color: var(--color-text-2);
+    transition: transform var(--dur) var(--ease);
+}
+.filter-group[open] > .filter-group__head .filter-group__chevron { transform: rotate(180deg); }
+.filter-group__mark {
+    display: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+}
+.filter-group:has(input[type="radio"]:checked:not([value=""]), input[type="checkbox"]:checked) .filter-group__mark { display: inline-block; }
+.filter-group__body { border: 0; padding: 0 0 var(--space-3); margin: 0; min-width: 0; }
+.filter-group__body > .toggle:first-child { padding-top: 0; }
+.filter-group__have { border-top: 1px solid var(--color-line); padding-top: var(--space-3); }
+
+/* How many recipes a choice leaves: quiet next to its label; a choice that would leave none
+   steps back but stays tappable (the button then says "Keine Treffer"). */
+.filter-chip__count,
+.filter-toggle__count {
+    color: var(--color-text-2);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+}
+.chip-choices .chip:has(input:checked) .filter-chip__count { color: inherit; }
+.filter-toggle__count { margin-left: auto; }
+.filter-chip.is-none,
+.filter-toggle.is-none .toggle__text { color: var(--color-text-2); }
+.filter-chip.is-none { border-color: var(--color-line); }
+
+/* Reset and "N Rezepte anzeigen" side by side: the count is the main action. */
+.filter-sheet__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    position: sticky;
+    bottom: 0;
+    padding-block: var(--space-3) var(--space-1);
+    background: var(--color-bg);
+}
+.filter-sheet__actions [data-filter-apply] { flex: 1; font-variant-numeric: tabular-nums; }
+
+/* Above the results: active filters and the order. */
+.list-tools {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+.list-tools .active-filters { flex: 1; margin: 0; }
+.list-tools__sort {
+    flex-shrink: 0;
+    margin-left: auto;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+.list-tools__sort .icon { width: 1rem; height: 1rem; }
+.sort-choices__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--tap-min);
+    color: var(--color-text);
+    text-decoration: none;
+}
+.sort-choices__item[aria-current="true"] { color: var(--color-accent); font-weight: var(--weight-strong); }
+.sort-choices__item .icon { width: 1.25rem; height: 1.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .finder, .filter-group__chevron { transition: none; }
+}
