@@ -1,6 +1,6 @@
 # Look and feel: motion, glass, softer shapes (wishes 49a to 50)
 
-- Status: 49a to 49d and 49g done; 49e, 49f and 49h to 50 open
+- Status: 49a to 49d, 49g and 49h done; 49e, 49f and 49i to 50 open
 - Date: 2026-12-10, automatic (developer run), origin: Marvin's wishes 49a to 49l
 - Decision: [ADR 0077](../adr/0077-page-transitions-and-glass.md); rules in the
   [design README](../design/README.md) ("Motion", "Glass", "Corners and depth")
@@ -84,7 +84,7 @@ and close through their own transition, so they also work where page moves are o
 | 49e | `recipe-section-dock` | floating dock on the recipe page to jump between sections, instead of the tabs there | 49a, 49b | open |
 | 49f | `calm-recipe-details` | amounts in their own column, step progress, swipe between steps, timer ring | | open |
 | 49g | `soft-shapes` | the corner system and depth steps applied to every page in one pass; tokens and `/design` | 49a | done |
-| 49h | `photo-shelves` | shelves with photos at the top of the recipe list | 49a, 49c | open |
+| 49h | `photo-shelves` | shelves with photos at the top of the recipe list (fits today, quick, in season, cooked lately; `ShelfPicker`), categories as photo tiles, shimmer in the photo's colour while loading | 49a, 49c | done |
 | 49i | `recipe-more-sheet` | rarer actions behind a ⋯ sheet | 49a, 49b | open |
 | 49j | `calm-loading` | skeletons and image fade instead of jumps | 49a | open |
 | 49k | `filter-sheet-counts` | filter sheet with live counts | 49a | open |

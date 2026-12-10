@@ -1,0 +1,83 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* Photo shelves at the top of the recipe list (wish 49h, docs/plans/look-and-feel.md,
+   css/photo-shelves.css, picked by ShelfPicker): a few horizontal rows of large photo
+   cards with a heading and a chevron to the full filtered list, then the categories as
+   photo tiles. Time and traffic light sit on the photo in a glass chip, the title below it.
+   Until a photo is painted its card shows a slow shimmer in the photo's own colour. *@
+@if (Shelves.Count > 0 || Tiles.Count > 0)
+{
+    <section class="shelves" aria-label="@T["Shelf.List"]" data-testid="shelves" data-tour="shelves">
+        @foreach (var shelf in Shelves)
+        {
+            var id = $"shelf-{shelf.Kind.ToString().ToLowerInvariant()}";
+            <section class="shelf" aria-labelledby="@id" data-testid="@id">
+                <div class="shelf__head">
+                    <h2 id="@id" class="shelf__title">@T[$"Shelf.{shelf.Kind}"]</h2>
+                    @if (shelf.More is { } more)
+                    {
+                        <a href="@more" class="shelf__more" aria-label="@T["Shelf.More", T[$"Shelf.{shelf.Kind}"]]"><Icon Name="chevron-right" /></a>
+                    }
+                </div>
+                <ul class="shelf__track">
+                    @foreach (var recipe in shelf.Recipes)
+                    {
+                        <li class="shelf__item">
+                            <a href="/recipe/@Uri.EscapeDataString(recipe.Id)" class="photo-card" style="@Tone(recipe.ImagePath)">
+                                <span class="photo-card__photo">
+                                    <img class="photo-card__img" src="@recipe.ImagePath" alt="" loading="lazy" decoding="async" width="240" height="180" />
+                                    <span class="photo-card__chip">
+                                        <VerdictBadge Verdict="recipe.Verdict" Uncertain="recipe.Uncertain" Chip="true" />
+                                        @if (recipe.TotalTimeMinutes is { } minutes)
+                                        {
+                                            <span class="photo-card__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
+                                        }
+                                    </span>
+                                </span>
+                                <span class="photo-card__title">@recipe.Title</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+        @if (Tiles.Count > 0)
+        {
+            <section class="shelf" aria-labelledby="shelf-categories" data-testid="shelf-categories">
+                <div class="shelf__head">
+                    <h2 id="shelf-categories" class="shelf__title">@T["Shelf.Categories"]</h2>
+                </div>
+                <ul class="shelf__track shelf__track--tiles">
+                    @foreach (var tile in Tiles)
+                    {
+                        <li class="shelf__item">
+                            <a href="@((View with { Category = tile.Tag }).Url())" class="photo-tile" style="@Tone(tile.Cover.ImagePath)">
+                                <img class="photo-card__img" src="@tile.Cover.ImagePath" alt="" loading="lazy" decoding="async" width="160" height="160" />
+                                <span class="photo-tile__label">@T.Text(RecipeTags.Label(tile.Tag))</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </section>
+    <h2 id="@ShelfPicker.ListAnchor" class="shelves__list-title">@T["Shelf.AllRecipes"]</h2>
+}
+
+@code {
+    /// <summary>The shelves to show, in order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeShelf> Shelves { get; set; } = [];
+
+    /// <summary>The categories as photo tiles; empty hides the row.</summary>
+    [Parameter] public IReadOnlyList<CategoryTile> Tiles { get; set; } = [];
+
+    /// <summary>The list view, for the category links.</summary>
+    [Parameter, EditorRequired] public RecipeListView View { get; set; } = new();
+
+    /// <summary>Stored photo colours by image path (validated on read).</summary>
+    [Parameter] public IReadOnlyDictionary<string, string> Tones { get; set; } = new Dictionary<string, string>();
+
+    private string? Tone(string? imagePath) =>
+        imagePath is not null && Tones.TryGetValue(imagePath, out var tone) ? $"--card-tone: {tone}" : null;
+}
