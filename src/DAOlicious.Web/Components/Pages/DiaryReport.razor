@@ -109,7 +109,7 @@
 }
 }
 
-<DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" Weeks="_weeks" Show="_parts.Nutrition" />
+<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Nutrition"><DiaryNutritionReport Entries="_entries" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" Weeks="_weeks" Show="_parts.Nutrition" /></AreaGate>
 
 @if (_parts.Entries)
 {

@@ -312,6 +312,7 @@ app.MapAppManifest();
 app.MapNewsEndpoints();
 app.MapDisclaimerEndpoints();
 app.MapFirstSetupEndpoints();
+app.MapFeatureAreaEndpoints();
 app.MapShoppingEndpoints();
 app.MapShoppingPriceEndpoints();
 app.MapPantryEndpoints();

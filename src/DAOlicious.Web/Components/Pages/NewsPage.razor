@@ -1,6 +1,7 @@
 @page "/neuigkeiten"
 @using System.Globalization
 @using DAOlicious.Web.News
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 <PageTitle>@T["Page.Title", T["News.Title"]]</PageTitle>
 
@@ -55,6 +56,13 @@
     private (ChangeKind Kind, string Label)[] Groups() =>
         [(ChangeKind.New, T["News.Group.New"]), (ChangeKind.Improved, T["News.Group.Improved"]), (ChangeKind.Fixed, T["News.Group.Fixed"])];
 
-    protected override void OnInitialized() =>
-        _days = [.. NewsCatalog.Shared.Versions(T.Language).GroupBy(v => v.Date)];
+    // Entries about an area the household switched off are left out (ADR 0078).
+    protected override void OnInitialized()
+    {
+        var areas = Areas.Get();
+        _days = [.. NewsCatalog.Shared.Versions(T.Language)
+            .Select(v => v with { Entries = [.. v.Entries.Where(areas.Shows)] })
+            .Where(v => v.Entries.Count > 0)
+            .GroupBy(v => v.Date)];
+    }
 }
