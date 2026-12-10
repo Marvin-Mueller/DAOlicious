@@ -27,6 +27,9 @@ public sealed record RestaurantSummary(int Answered, int Tolerated, int NotToler
 /// <summary>A matching earlier order of a menu dish: who had it and how it went.</summary>
 public sealed record LastTime(PersonProfile Person, bool Tolerated);
 
+/// <summary>An order of yesterday's visit that the Today card asks about: where, whose and what.</summary>
+public sealed record OwedAnswer(Restaurant Restaurant, string VisitId, PersonProfile Person, string Dish);
+
 /// <summary>
 /// Pure read model of the restaurant memory (docs/features/restaurant-memory.md point 2): only the
 /// people of the current "Today for" party, only what the household itself answered. No score,
@@ -74,6 +77,26 @@ public static class RestaurantMemory
                 .Select(p => (Person: p, Order: OrdersOf(restaurant, p.Id).FirstOrDefault(o => o.Tolerated is not null && DishKey(o.Dish) == key)))
                 .Where(x => x.Order is not null)
                 .Select(x => new LastTime(x.Person, x.Order!.Tolerated!.Value))];
+    }
+
+    /// <summary>
+    /// The party's unanswered orders of yesterday's visits, for "Tolerated it?" on the Today card
+    /// the next morning: restaurant by restaurant as given, people in the party's order. Older open
+    /// orders stay on the restaurant's page only, so the card never collects a backlog.
+    /// </summary>
+    public static IReadOnlyList<OwedAnswer> AskToday(IReadOnlyList<Restaurant> restaurants, IReadOnlyList<PersonProfile> party, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(restaurants);
+        ArgumentNullException.ThrowIfNull(party);
+        var yesterday = today.AddDays(-1);
+        return [.. from restaurant in restaurants
+                   where !restaurant.Deleted
+                   from visit in restaurant.Visits
+                   where visit.On == yesterday
+                   from person in party
+                   from order in visit.Orders
+                   where order.PersonId == person.Id && order.Tolerated is null
+                   select new OwedAnswer(restaurant, visit.Id, person, order.Dish)];
     }
 
     /// <summary>Comparable form of a dish name: trimmed, single spaces, lower case, without accents.</summary>

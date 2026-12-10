@@ -177,6 +177,25 @@ public sealed class RestaurantMemoryTests : IDisposable
         Assert.Empty(RestaurantMemory.LastTimes(restaurant, "", [Mia]));
     }
 
+    [Fact]
+    public void AskToday_OnlyYesterdaysOpenOrdersOfTheParty()
+    {
+        var today = new DateOnly(2026, 12, 6);
+        var mario = new Restaurant("r", "Da Mario", null,
+        [
+            new RestaurantVisit("v1", Day1, [new("mia", "Fischsuppe")]),
+            new RestaurantVisit("v2", Day2, [new("ben", "Risotto"), new("mia", "Pizza"), new("eve", "Salat"), new("mia", "Tiramisu", true)]),
+        ]);
+        var gone = new Restaurant("g", "Gone", null, [new RestaurantVisit("v3", Day2, [new("mia", "Sushi")])], Deleted: true);
+
+        var owed = RestaurantMemory.AskToday([mario, gone], [Mia, Ben], today);
+
+        // People in the party's order; an older visit, a guest outside the party, an answer and a removed place are left out.
+        Assert.Equal([("mia", "Pizza"), ("ben", "Risotto")], owed.Select(o => (o.Person.Id, o.Dish)));
+        Assert.All(owed, o => Assert.Equal(("r", "v2"), (o.Restaurant.Id, o.VisitId)));
+        Assert.Empty(RestaurantMemory.AskToday([mario], [Mia, Ben], today.AddDays(1)));
+    }
+
     [Theory]
     [InlineData("2026-12-01", "2026-12-01")]
     [InlineData("2026-12-09", "2026-12-08")]

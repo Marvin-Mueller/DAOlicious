@@ -1,0 +1,126 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Recipes
+@inject NavigationManager Nav
+
+@* "⋯" on the recipe page (wish 49i): the rarer actions in one sheet, so only shopping, planning
+   and cooking stay on the page. A small header says which recipe it is; each row is one action.
+   Rows that open another sheet hand over to it (js/recipe-more.js; without script the second
+   sheet opens on top). Plain links and form posts otherwise, so everything works without JS. *@
+<button type="button" class="icon-btn more-btn" popovertarget="recipe-more" data-tour="recipe-more"
+        aria-label="@T["Recipe.More"]" title="@T["Recipe.More"]">
+    <Icon Name="more" />
+</button>
+<div id="recipe-more" popover class="sheet more-sheet" aria-labelledby="recipe-more-title" data-more-sheet>
+    <div class="more-sheet__head">
+        @if (!string.IsNullOrWhiteSpace(ImagePath))
+        {
+            <img class="more-sheet__photo" src="@ImagePath" alt="" loading="lazy" />
+        }
+        <div class="more-sheet__recipe">
+            <h2 id="recipe-more-title" class="more-sheet__title">@Title</h2>
+            <p class="more-sheet__meta">
+                @if (Minutes is { } minutes)
+                {
+                    <span class="more-sheet__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
+                }
+                <VerdictBadge Verdict="Verdict" Uncertain="Uncertain" />
+            </p>
+        </div>
+        <button type="button" class="icon-btn more-sheet__close" popovertarget="recipe-more" popovertargetaction="hide"
+                aria-label="@T["Common.Close"]" title="@T["Common.Close"]">
+            <Icon Name="x" />
+        </button>
+    </div>
+
+    <ul class="more-sheet__list" aria-label="@T["Recipe.More"]">
+        <li>
+            <button type="button" class="more-row" popovertarget="recipe-share" data-more-then>
+                <Icon Name="share" /><span>@T["Recipe.Share"]</span>
+            </button>
+        </li>
+        <li>
+            <button type="button" class="more-row" popovertarget="note-sheet" data-more-then>
+                <Icon Name="notebook" /><span>@(HasNote ? T["Recipe.More.NoteEdit"] : T["Recipe.Note.Add"])</span>
+            </button>
+        </li>
+        <li>
+            <a href="@TriedHref" class="more-row" data-more-close>
+                <Icon Name="star" /><span>@T["Recipe.Tried"]</span>
+            </a>
+        </li>
+        <li>
+            @* Revealed by js/print.js, which also closes this sheet before the print dialog. *@
+            <button type="button" class="more-row" data-print hidden>
+                <Icon Name="printer" /><span>@T["Recipe.Print"]</span>
+            </button>
+        </li>
+        @if (SourceUrl is { } source)
+        {
+            <li>
+                <a href="@source" target="_blank" rel="noopener noreferrer" class="more-row" data-more-close>
+                    <Icon Name="external" /><span>@T["Recipe.More.Original"]</span>
+                </a>
+            </li>
+        }
+        @if (!Deleted)
+        {
+            <li>
+                <a href="@($"/recipe/{Uri.EscapeDataString(RecipeId)}/bearbeiten")" class="more-row">
+                    <Icon Name="pencil" /><span>@T["Recipe.Edit"]</span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (!Deleted)
+    {
+        @* Destructive, so apart from the rest. No confirmation for delete: the list offers "Undo" right after. *@
+        <div class="more-sheet__danger">
+            @if (HasOwn)
+            {
+                <RecipeOwnVersionDelete RecipeId="@RecipeId" />
+            }
+            <form method="post" action="/rezept/loeschen" data-enhance data-close-sheet>
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@RecipeId" />
+                <button type="submit" class="more-row more-row--danger"><Icon Name="trash" /><span>@T["Recipe.Delete"]</span></button>
+            </form>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Title shown in the sheet's header.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Photo for the header, if any.</summary>
+    [Parameter] public string? ImagePath { get; set; }
+
+    /// <summary>Total time in minutes, if known.</summary>
+    [Parameter] public int? Minutes { get; set; }
+
+    /// <summary>Verdict for today's party, as on the page.</summary>
+    [Parameter] public Verdict Verdict { get; set; }
+
+    /// <summary>Yellow only because of unchecked lines ("Ungeprüft").</summary>
+    [Parameter] public bool Uncertain { get; set; }
+
+    /// <summary>The household already wrote a note: "change" instead of "add".</summary>
+    [Parameter] public bool HasNote { get; set; }
+
+    /// <summary>Web page the recipe came from; null for own, book and generated recipes.</summary>
+    [Parameter] public string? SourceUrl { get; set; }
+
+    /// <summary>The household keeps its own version ("Unsere Fassung").</summary>
+    [Parameter] public bool HasOwn { get; set; }
+
+    // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">
+    // and would leave for the recipe list; the query keeps the version shown (?original=1).
+    private string TriedHref => $"{Nav.Uri.Split('#')[0]}#vertragen";
+
+    /// <summary>In the trash: no edit or delete (the page offers "Restore").</summary>
+    [Parameter] public bool Deleted { get; set; }
+}

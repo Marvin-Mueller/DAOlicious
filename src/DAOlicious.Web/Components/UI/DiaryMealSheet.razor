@@ -41,7 +41,7 @@
     @if (_running)
     {
         <div class="diary-plate__status" aria-live="polite" data-autorefresh="2000">
-            <progress class="progress" aria-label="@T["Diary.Plate.Reading"]"></progress>
+            <LoadingShape Shape="rows" />
             <p class="hint">@T["Diary.Plate.Reading"]</p>
         </div>
     }

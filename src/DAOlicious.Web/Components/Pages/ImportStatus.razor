@@ -27,7 +27,7 @@
     }
     else if (_job.State == ImportJobState.Queued)
     {
-        <progress class="progress" aria-label="@T["Status.Waiting"]"></progress>
+        <LoadingShape Shape="recipe" />
         <p class="status-page__text">
             @(_ahead > 0 ? T.Plural("Status.WaitingAhead", _ahead) : T["Status.WaitingStart"])
         </p>
@@ -43,7 +43,7 @@
         }
         else
         {
-            <progress class="progress" aria-label="@T["Status.Running"]"></progress>
+            <LoadingShape Shape="recipe" />
             <p class="status-page__text">@T["Status.Loading"]</p>
         }
         <p class="hint">@T["Status.RunningFor", ElapsedSeconds] @T["Status.Background"]</p>

@@ -135,3 +135,24 @@
 }
 .cook-timer__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
 .cook-timer--ending .cook-timer__arc { stroke: var(--color-warn-dot); }
+
+/* End time under the digits: "endet um 12:28" (running and while setting). */
+.timer-hero__ends {
+    position: absolute;
+    top: calc(50% + clamp(1.75rem, 9vw, 3rem));
+    color: var(--color-text-2);
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+}
+.timer-hero.is-done .timer-hero__ends { opacity: 0; }
+
+/* Setting (wish 49f stage 2): the ring is a dial. A knob sits on the end of the arc; dragging
+   moves it in whole minutes. No easing while the finger moves, so the arc follows it. */
+.timer-hero__knob { fill: var(--color-accent); stroke: var(--color-bg); stroke-width: 3; opacity: 0; }
+.timer-hero.is-setting .timer-hero__knob { opacity: 1; }
+.timer-hero.is-setting .timer-hero__ring { touch-action: none; cursor: grab; border-radius: 50%; }
+.timer-hero.is-setting .timer-hero__ring.is-dragging { cursor: grabbing; }
+.timer-hero.is-setting .timer-hero__ring:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.timer-hero.is-setting .timer-hero__arc { transition: stroke-dashoffset var(--dur-fast) var(--ease-out); }
+.timer-hero.is-setting .timer-hero__ring.is-dragging .timer-hero__arc { transition: none; }
+.timer-hero__hint[hidden] { display: none; }

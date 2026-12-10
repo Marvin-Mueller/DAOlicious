@@ -7,7 +7,7 @@
 @if (_job is { IsFinished: false })
 {
     <div class="receipt-file-status" aria-live="polite" data-autorefresh="2000">
-        <progress class="progress" aria-label="@T["Receipt.File.Reading"]"></progress>
+        <LoadingShape Shape="rows" Count="4" />
         <p>@T["Receipt.File.Reading"]</p>
         <p class="hint">@T["Receipt.File.Reading.Hint"]</p>
         <noscript><p><a href="">@T["Status.Reload"]</a></p></noscript>

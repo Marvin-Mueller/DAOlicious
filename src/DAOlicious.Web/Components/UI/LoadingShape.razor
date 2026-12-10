@@ -1,0 +1,43 @@
+@* Placeholder in the shape of what is about to appear (wish 49j, css/calm-loading.css):
+   instead of a spinner or an empty box, the person sees where the photo, the title and the
+   chips will be. It pulses slowly and stands still with reduced motion. Purely visual: the
+   waiting text next to it (in an aria-live region) is what screen readers get.
+   Shapes: "recipe" (photo, two title lines, chips), "rows" (list rows with a small square),
+   "lines" (a paragraph). *@
+<div class="loading-shape loading-shape--@Shape" aria-hidden="true">
+    @switch (Shape)
+    {
+        case "recipe":
+            <span class="loading-shape__photo"></span>
+            <span class="loading-shape__line loading-shape__line--title"></span>
+            <span class="loading-shape__line loading-shape__line--short"></span>
+            <span class="loading-shape__chips">
+                <span class="loading-shape__chip"></span>
+                <span class="loading-shape__chip"></span>
+            </span>
+            break;
+        case "rows":
+            @for (var i = 0; i < Count; i++)
+            {
+                <span class="loading-shape__row">
+                    <span class="loading-shape__thumb"></span>
+                    <span class="loading-shape__line @(i % 2 == 1 ? "loading-shape__line--short" : null)"></span>
+                </span>
+            }
+            break;
+        default:
+            @for (var i = 0; i < Count; i++)
+            {
+                <span class="loading-shape__line @(i == Count - 1 ? "loading-shape__line--short" : null)"></span>
+            }
+            break;
+    }
+</div>
+
+@code {
+    /// <summary>recipe | rows | lines</summary>
+    [Parameter] public string Shape { get; set; } = "lines";
+
+    /// <summary>How many rows or lines ("rows" and "lines" only).</summary>
+    [Parameter] public int Count { get; set; } = 3;
+}

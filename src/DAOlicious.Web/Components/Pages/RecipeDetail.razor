@@ -55,7 +55,6 @@ else
             <div class="recipe__title-row">
                 <h1 class="recipe__title">@_recipe.Title</h1>
                 <div class="recipe__tools">
-                    <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
                     <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@_recipe.Id" />
@@ -65,6 +64,10 @@ else
                             <Icon Name="heart" />
                         </button>
                     </form>
+                    <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
+                                     Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
+                                     SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
+                    <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
                 </div>
             </div>
             @if (_recipe.TotalTimeMinutes is { } total)
@@ -256,24 +259,11 @@ else
         }
 
         <RecipeBookLine Book="@(_extras.Book)" />
-        <div class="actions">
-            @if (HasSource)
-            {
-                <a href="@_recipe.SourceUrl" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
-                    <Icon Name="external" />@T["Recipe.Original"]
-                </a>
-                @if (IsEdited)
-                {
-                    <span class="recipe__edited">@T["Recipe.Edited"]</span>
-                }
-            }
-            @if (_recipe.Origin == "generated")
-            {
-                <span class="recipe__edited">@T["Recipe.Generated"]</span>
-            }
-            @* Shown by js/print.js; without script the browser menu prints the same view (css/print.css). *@
-            <button type="button" class="btn btn--quiet" data-print hidden data-tour="print"><Icon Name="printer" />@T["Recipe.Print"]</button>
-        </div>
+        @* Where the recipe stands; opening the source, printing, editing and deleting live behind "⋯" (49i). *@
+        @if (IsEdited || _recipe.Origin == "generated")
+        {
+            <p class="recipe__edited">@(IsEdited ? T["Recipe.Edited"] : T["Recipe.Generated"])</p>
+        }
 
         </div>
         @if (_recipe.Ingredients.Any())
@@ -296,23 +286,6 @@ else
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
-
-        @if (_extras.DeletedAt is null)
-        {
-            @* Rare and last on the page. No confirmation for delete: the list offers "Undo" right after. *@
-            <div class="section recipe__manage">
-                <a href="@($"/recipe/{Uri.EscapeDataString(_recipe.Id)}/bearbeiten")" class="btn btn--secondary" data-tour="recipe-edit"><Icon Name="pencil" />@T["Recipe.Edit"]</a>
-                <form method="post" action="/rezept/loeschen" data-enhance>
-                    <AntiforgeryToken />
-                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                    <button type="submit" class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Recipe.Delete"]</button>
-                </form>
-                @if (_own is not null)
-                {
-                    <RecipeOwnVersionDelete RecipeId="@_recipe.Id" />
-                }
-            </div>
-        }
         </div>
         <RecipeSectionDock Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()" CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrl : null)" />
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />

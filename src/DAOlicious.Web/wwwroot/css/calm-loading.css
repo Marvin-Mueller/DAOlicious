@@ -1,0 +1,90 @@
+/* ---------------------------------------------------------------------------
+   Loading without jumps (wish 49j, docs/design/README.md "Motion" and "Loading").
+   - <LoadingShape>: a placeholder in the shape of what is about to appear (photo, title
+     lines, chips, rows), never a spinner or an empty box. It breathes slowly while the
+     content loads and stands still with reduced motion.
+   - Photos (js/calm-loading.js): a photo that is still on its way shows the same calm
+     placeholder and fades in once; a photo seen before in this tab (back, a filter
+     change) is simply there, never faded or pulsed again.
+   - Results that are being replaced ([data-results]) stay where they are and only
+     dim a little until the new ones arrive; the list never blanks.
+   - Toasts hold still while a finger, the pointer or the focus is on them.
+   Only opacity moves; durations come from the tokens.
+--------------------------------------------------------------------------- */
+
+@keyframes calm-pulse { to { opacity: 0.55; } }
+@keyframes photo-in { from { opacity: 0.4; } }
+
+/* Placeholder shapes. Fills use the sunken tone that already sits behind every photo. */
+.loading-shape {
+    display: grid;
+    gap: var(--space-2);
+    animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate;
+}
+.loading-shape__photo,
+.loading-shape__line,
+.loading-shape__chip,
+.loading-shape__thumb { display: block; background: var(--color-surface-2); }
+.loading-shape__photo {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-card);
+    margin-bottom: var(--space-2);
+}
+.loading-shape__line { height: var(--space-3); border-radius: var(--radius-pill); }
+.loading-shape__line--title { height: var(--space-6); width: 85%; }
+.loading-shape__line--short { width: 55%; }
+.loading-shape__chips { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
+.loading-shape__chip { width: var(--space-16); height: var(--space-6); border-radius: var(--radius-pill); }
+.loading-shape__row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap-min); }
+.loading-shape__row .loading-shape__line { flex: 1; }
+.loading-shape__row .loading-shape__line--short { flex: 0 1 55%; }
+.loading-shape__thumb { width: var(--space-10); height: var(--space-10); flex-shrink: 0; border-radius: var(--radius-inner); }
+.loading-shape + .hint,
+.loading-shape + .status-page__text,
+.loading-shape + p { margin-top: var(--space-4); }
+@media (min-width: 48rem) {
+    .loading-shape--recipe .loading-shape__photo { aspect-ratio: 16 / 9; }
+}
+
+/* Photos on their way: the sunken fill behind them breathes; once loaded they fade in. */
+img[data-photo="wait"] { animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate; }
+img[data-photo="in"] { animation: photo-in var(--dur-slow) var(--ease-out) both; }
+
+/* Old results stay until the new ones are there (js/calm-loading.js marks them, the
+   search and filter forms mark themselves busy in js/app.js). The dim waits a moment,
+   so a quick answer never flickers. */
+[data-results] { transition: opacity var(--dur) var(--ease); }
+[data-results][data-stale],
+main:has(form[data-live-search][aria-busy="true"], form[data-live-search] [aria-busy="true"]) [data-results] {
+    opacity: 0.6;
+    transition-delay: 300ms;
+}
+
+/* Any toast that carries an action can be tapped and stays longer, like the undo toast. */
+.notice--toast:has(.notice__action) {
+    pointer-events: auto;
+    animation:
+        toast-in var(--dur-slow) var(--ease) both,
+        toast-out var(--dur-slow) var(--ease) 10s forwards;
+}
+.notice--toast:has(.notice__action) .notice__body { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+
+/* A toast holds still while someone is on it: touching, pointing or focused (its action
+   button). Lifting the finger lets it run out as before. After the
+   action toast above, so its animation shorthand does not reset the pause. */
+.notice--toast:active,
+.notice--toast:focus-within { animation-play-state: paused; }
+@media (hover: hover) {
+    .notice--toast:hover { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-shape, img[data-photo] { animation: none; }
+    .notice--toast:has(.notice__action) { animation-name: none, toast-out; }
+}
+
+/* Catalogue (/design): the three shapes side by side where there is room. */
+.ds-loading { display: grid; gap: var(--space-6); margin-top: var(--space-4); }
+@media (min-width: 48rem) {
+    .ds-loading { grid-template-columns: repeat(3, 1fr); align-items: start; }
+}

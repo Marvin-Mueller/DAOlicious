@@ -78,6 +78,7 @@
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* a small overshoot: something lands or pops into place */
     --dur-tick: 1s;        /* a countdown ring follows the clock one second at a time */
+    --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads (wish 49j) */
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
     --nav-wait: 250ms;     /* longest a page transition waits for the next page, then it is skipped */
 
@@ -307,7 +308,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; --dur-page: 0ms; }
+    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; --dur-page: 0ms; --dur-pulse: 0ms; }
 }
 
 /* Glass turns solid for people who asked for less transparency (ADR 0077). It repeats the

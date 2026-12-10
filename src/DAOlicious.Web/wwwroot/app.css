@@ -723,7 +723,7 @@ a:hover { color: var(--color-accent-hover); }
     .recipe__main { grid-area: main; }
     .recipe__steps { grid-area: steps; }
     /* Own note, photos and videos follow the steps in the reading column. */
-    .recipe__layout > .recipe-note, .recipe__layout > .tried, .recipe__layout > .media, .recipe__layout > .recipe__manage { grid-column: 1; }
+    .recipe__layout > .recipe-note, .recipe__layout > .tried, .recipe__layout > .media { grid-column: 1; }
     .recipe__aside {
         grid-area: aside;
         position: sticky;
@@ -1393,14 +1393,7 @@ a:hover { color: var(--color-accent-hover); }
         toast-in var(--dur-slow) var(--ease) both,
         toast-out var(--dur-slow) var(--ease) 7s forwards;
 }
-/* Toast with an action (undo a delete): can be tapped and stays longer. */
-.notice--toast.notice--undo {
-    pointer-events: auto;
-    animation:
-        toast-in var(--dur-slow) var(--ease) both,
-        toast-out var(--dur-slow) var(--ease) 10s forwards;
-}
-.notice--undo .notice__body { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
 .notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
 /* Client-side errors (js/app.js) stay until the next successful page update. */
 .notice--client { margin-bottom: var(--space-3); }
@@ -1485,22 +1478,6 @@ a:hover { color: var(--color-accent-hover); }
 .recipe-note__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .recipe-note__head .section__title { margin-bottom: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }
-.recipe-note__empty {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    width: 100%;
-    min-height: var(--tap-min);
-    padding: var(--space-3);
-    border: 1px dashed var(--color-line-strong);
-    border-radius: var(--radius-card);
-    background: transparent;
-    color: var(--color-text-2);
-    cursor: pointer;
-    text-align: left;
-}
-.recipe-note__empty:hover { background: var(--color-overlay); }
-.recipe-note__empty .icon { width: 1.25rem; height: 1.25rem; }
 
 /* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */
 .tried__hint { margin-bottom: var(--space-3); }
@@ -1525,14 +1502,6 @@ a:hover { color: var(--color-accent-hover); }
 .tried__note { flex-basis: 100%; font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 .tried__quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-.recipe__manage {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-line);
-}
 .recipe__edited { font-size: var(--text-sm); color: var(--color-text-2); }
 
 /* Recipe edit: three minute fields side by side, unit inside the box. */
@@ -1636,8 +1605,6 @@ a:hover { color: var(--color-accent-hover); }
 .recipe__title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .recipe__tools { display: flex; flex-shrink: 0; gap: var(--space-1); }
 .recipe__fav { flex-shrink: 0; }
-.share-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
-.share-btn:hover { background: var(--color-overlay); }
 .fav-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }
 .fav-btn:hover { background: var(--color-overlay); }
 .fav-btn[aria-pressed="true"] { color: var(--color-accent); }
