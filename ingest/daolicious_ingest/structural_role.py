@@ -57,10 +57,10 @@ from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
 
-# Tuned so that (recalibrated on grams, golden roles in tests/fixtures/golden_roles.json):
-#   - Tomate in Shakshuka (in_title, 62% amount, 60% steps, pos 0) → defining
-#   - Petersilie deko (not in title, 0.5% amount, 20% steps, last pos) → garnish
-#   - Zwiebeln (not in title, 8% amount, 40% steps, pos 1) → supporting
+# Tuned on grams with the square-root amount scale; the cases that pin both
+# thresholds are the golden roles in tests/fixtures/golden_roles.json (big liquid
+# lines never garnish, side lines at 15-25 % stay supporting, spices and sachets
+# stay small).
 
 DEFINING_THRESHOLD = 3.5
 GARNISH_THRESHOLD = 0.4

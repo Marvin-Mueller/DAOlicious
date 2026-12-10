@@ -43,6 +43,23 @@ _GOLDEN = json.loads((Path(__file__).parent / "fixtures" / "golden_roles.json").
         ("1 Dose Tomaten", 400.0),
         ("Salz", 0.0),
         ("1 l Wasser", 0.0),
+        ("2 dl heißes Wasser", 0.0),
+        ("200 ml lauwarmes Wasser", 0.0),
+        ("3 Eiweiß", 105.0),
+        ("3 Eiweisse", 105.0),
+        ("2 Eigelbe", 40.0),
+        ("4 Stk. Eier", 240.0),
+        ("10 Pfefferkörner", 1.0),
+        ("10 schwarze Pfefferkörner", 1.0),
+        ("4 Gewürznelken", 0.4),
+        ("2 Lorbeerblätter", 0.4),
+        ("1 Zimtstange", 3.0),
+        ("2 Päckchen Vanillezucker", 20.0),
+        ("1 Päckchen Backpulver", 10.0),
+        ("1 Päckli Bourbon-Vanillezucker", 10.0),
+        ("1 Briefchen Safran", 10.0),
+        ("1 Packung Blätterteig", 200.0),
+        ("2 Stk. Peperoni", 200.0),
     ],
 )
 def test_line_grams(line: str, grams: float) -> None:
@@ -78,3 +95,5 @@ def test_golden_roles(recipe: dict) -> None:
         assert roles[name] != "garnish", (name, roles)
     for name in recipe["garnish"]:
         assert roles[name] == "garnish", (name, roles)
+    for name in recipe.get("supporting", []):
+        assert roles[name] == "supporting", (name, roles)

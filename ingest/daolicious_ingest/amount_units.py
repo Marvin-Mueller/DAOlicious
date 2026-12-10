@@ -8,8 +8,8 @@ module turns an amount and its parsed unit into grams first.
 Mass and volume units convert exactly (one millilitre counts as one gram; the role
 needs proportions, not nutrition). Spoons, pinches and drops count as the small amounts
 they are. Containers and pieces ("1 Dose", "2 Zwiebeln") get one typical weight per
-unit, the same for every food except a few frequent count lines far from it (eggs,
-garlic): rough, but on the right order of magnitude, which is all the relative amount
+unit, the same for every food except a few frequent lines far from it (eggs, garlic,
+whole spices, sachets of baking powder or vanilla sugar): rough, but on the right order of magnitude, which is all the relative amount
 needs. Exact per-food weights live in the nutrition table on the C# side and are not
 needed here. Water counts as nothing: it carries no load and would only dilute the
 share of every real ingredient of a soup.
@@ -69,34 +69,112 @@ GRAMS_PER_UNIT: dict[str, float] = {
 #: A bare count without a unit ("2 Zwiebeln", "4 Eier").
 PIECE_GRAMS = 100.0
 
-#: Bare counts of a food far from ``PIECE_GRAMS``: eggs are the most frequent count line.
+#: Counted foods far from ``PIECE_GRAMS``, keyed by the last word of the name after
+#: ``_normalise`` (so "schwarze Pfefferkörner" and "Pfefferkörner" match alike). Eggs are
+#: the most frequent count line; whole spices are counted in a braise or mulled wine and
+#: must not weigh like a vegetable ("10 Pfefferkörner" is not a kilo).
 PIECE_GRAMS_BY_NAME: dict[str, float] = {
     "ei": 60.0,
+    "eier": 60.0,
     "eigelb": 20.0,
+    "eigelbe": 20.0,
     "eiweiss": 35.0,
+    "eiweisse": 35.0,
     "knoblauchzehe": 5.0,
     "knoblauchzehen": 5.0,
+    # whole spices: a few grams at most
+    "pfefferkorn": 0.1,
+    "pfefferkörner": 0.1,
+    "gewürznelke": 0.1,
+    "gewürznelken": 0.1,
+    "nelke": 0.1,
+    "nelken": 0.1,
+    "lorbeerblatt": 0.2,
+    "lorbeerblätter": 0.2,
+    "wacholderbeere": 0.2,
+    "wacholderbeeren": 0.2,
+    "pimentkorn": 0.2,
+    "pimentkörner": 0.2,
+    "piment": 0.2,
+    "sternanis": 1.0,
+    "kardamomkapsel": 0.3,
+    "kardamomkapseln": 0.3,
+    "zimtstange": 3.0,
+    "zimtstangen": 3.0,
+    "chilischote": 5.0,
+    "chilischoten": 5.0,
 }
 
-#: Lines that count as nothing: water carries no load and would only dilute the
-#: share of every real ingredient of a soup or stew.
-WEIGHTLESS_NAMES: frozenset[str] = frozenset(
-    {"wasser", "kaltes wasser", "warmes wasser", "heisses wasser", "eiswasser", "salzwasser"}
+#: A "Päckchen"/"Päckli" of a baking aid or spice is a sachet of a few grams, not a
+#: 200 g pack: "1 Päckchen Backpulver" must not outweigh the flour. Matched on the end
+#: of the name ("bourbon-vanillezucker").
+SACHET_GRAMS = 10.0
+SACHET_NAME_ENDINGS: tuple[str, ...] = (
+    "backpulver",
+    "vanillezucker",
+    "vanillinzucker",
+    "safran",
+    "hefe",
+    "natron",
+    "gelatine",
+    "sahnesteif",
+    "rahmhalter",
+    "puddingpulver",
+    "zitronenschale",
 )
+
+#: Lines that count as nothing: water carries no load and would only dilute the
+#: share of every real ingredient of a soup or stew. Temperature words in front of
+#: it ("heißes Wasser") change nothing.
+_WATER_NAMES: frozenset[str] = frozenset({"wasser", "eiswasser", "salzwasser", "mineralwasser"})
+_WATER_ADJECTIVES: frozenset[str] = frozenset(
+    {
+        "kaltes", "kalt", "eiskaltes", "warmes", "warm", "lauwarmes", "lauwarm",
+        "heisses", "heiss", "kochendes", "siedendes", "abgekochtes", "frisches",
+    }
+)
+
+
+def _normalise(name: str) -> str:
+    """Lowercase with ß as ss, so Swiss and German spellings look the same."""
+    return name.lower().replace("ß", "ss")
+
+
+def is_weightless(name: str) -> bool:
+    """True for water, with or without a temperature word in front."""
+    words = _normalise(name).split()
+    return bool(words) and words[-1] in _WATER_NAMES and all(w in _WATER_ADJECTIVES for w in words[:-1])
+
+
+def _piece_grams(name: str, default: float) -> float:
+    words = _normalise(name).split()
+    if not words:
+        return default
+    return PIECE_GRAMS_BY_NAME.get(_normalise(name), PIECE_GRAMS_BY_NAME.get(words[-1], default))
+
+
+def _is_sachet(name: str) -> bool:
+    words = _normalise(name).split()
+    return bool(words) and words[-1].endswith(SACHET_NAME_ENDINGS)
 
 
 def line_grams(ingredient: ParsedIngredient) -> float:
     """Rough grams of a parsed line; 0.0 without an amount ("Salz", "etwas Öl") and for water.
 
     An unknown unit counts like a piece, so a new unit pattern never makes a line
-    vanish from the relative amount.
+    vanish from the relative amount. A counted food with its own weight keeps it with
+    or without "Stk." ("4 Eier" and "4 Stk. Eier" weigh the same).
     """
-    if not ingredient.amount or ingredient.amount <= 0 or ingredient.name in WEIGHTLESS_NAMES:
+    if not ingredient.amount or ingredient.amount <= 0 or is_weightless(ingredient.name):
         return 0.0
-    if ingredient.unit:
-        per_unit = GRAMS_PER_UNIT.get(ingredient.unit, PIECE_GRAMS)
+    if not ingredient.unit:
+        per_unit = _piece_grams(ingredient.name, PIECE_GRAMS)
+    elif ingredient.unit == "stück":
+        per_unit = _piece_grams(ingredient.name, GRAMS_PER_UNIT["stück"])
+    elif ingredient.unit == "packung" and _is_sachet(ingredient.name):
+        per_unit = SACHET_GRAMS
     else:
-        per_unit = PIECE_GRAMS_BY_NAME.get(ingredient.name, PIECE_GRAMS)
+        per_unit = GRAMS_PER_UNIT.get(ingredient.unit, PIECE_GRAMS)
     return ingredient.amount * per_unit
 
 
