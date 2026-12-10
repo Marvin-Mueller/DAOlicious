@@ -398,14 +398,16 @@ public static class ShoppingList
     /// <summary>
     /// Unit words the ingest recognises after an amount (<c>_UNIT_PATTERNS</c> in
     /// <c>ingest/daolicious_ingest/parse_ingredients.py</c>), in the forms a recipe writes them.
+    /// <c>ingest/tests/test_unit_words_sync.py</c> fails when the two lists drift apart.
     /// </summary>
     private static readonly HashSet<string> UnitWords = new(
     [
-        "kg", "g", "mg", "ml", "dl", "cl", "l", "Liter", "Litern", "EL", "Esslöffel", "Essloffel", "TL", "Teelöffel", "Teeloffel",
-        "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pck", "Päckchen", "Becher", "Bund", "Zweig", "Zweige",
+        "kg", "g", "ml", "dl", "cl", "l", "Liter", "Litern", "EL", "Esslöffel", "Essloffel", "TL", "Teelöffel", "Teeloffel",
+        "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pck", "Päckchen", "Päckli", "Paeckli", "Briefchen", "Becher", "Bund",
+        "Zweig", "Zweige", "Zweiglein", "Zweig/e",
         "Msp", "Messerspitze", "Messerspitzen", "Kugel", "Kugeln", "Stange", "Stangen", "Stängel", "Stiel", "Stiele",
         "Tasse", "Tassen", "Tüte", "Tüten", "Beutel", "Flasche", "Flaschen", "Knolle", "Knollen", "Kopf", "Köpfe",
-        "Würfel", "Rolle", "Rollen", "Blatt", "Tropfen", "Scheibe", "Scheiben", "Stück", "Stk", "Zehe", "Zehen",
+        "Würfel", "Rolle", "Rollen", "Blatt", "Tropfen", "Scheibe", "Scheiben", "Tranche", "Tranchen", "cm", "Stück", "Stk", "Zehe", "Zehen",
         "Handvoll", "Glas", "Gl", "Schuss", "Spritzer",
     ], StringComparer.OrdinalIgnoreCase);
 
