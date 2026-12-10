@@ -28,6 +28,7 @@ the numbers can be compared. Run by the idea agent as core source C1
 | 2026-12-09 | 100 (50 Fooby, 50 Betty Bossi) | 1087 | 0 | 271 lines unknown, 375 not on the histamine list; after the fixes 138 and 105 | 4 of 50; after the fixes 1 of 50 | 6 false (beer in "halbiert" 5, Maggi in "Formaggini" 1), 1 missed allergen (fish in "Eglifilets") | 2 (soy sauce in teriyaki sauce, aged cheese in pesto) | First run, details below |
 | 2026-12-09 (b) | 80 Betty Bossi (other sample) | 851 | not counted | 89 lines unknown, 82 not on the histamine list; with the full SIGHI list 34 and 41 | not counted | not counted | not counted | Histamine coverage only, details below |
 | 2026-12-09 (c) | same 80 Betty Bossi recipes | 851 | not counted | with the German 2024 list on top: 32 unknown, 35 not on the histamine list | not counted | not counted | not counted | Histamine coverage only, details below |
+| 2026-12-10 | 105 (45 Fooby, 60 Betty Bossi, new sample) | 1193 | 0 | 63 lines unknown, 52 not on the histamine list | 2 of 50 | 2 false (egg in "Eierschwämme", molluscs in "Conchiglie"), 1 doubtful (gluten in "Lebkuchengewürz"), 1 missed (gluten in "Butterguetzli") | 2 (pesto and stock flakes behind a brand name) | First role count: 103 garnish lines of 100 g or 1 dl and more, details below |
 
 ## 2026-12-09: first run
 
@@ -114,3 +115,46 @@ can come in.
 **Result.** Gap lines 75 → 67 (unknown 34 → 32, not on the histamine list 41 → 35). Five recipes
 went from "with adjustment" to "does not fit" and one from "fits" to "with adjustment", all
 through the new list (same code before and after).
+
+## 2026-12-10: roles and a new sample
+
+**Sample.** 105 recipes drawn at random (seed 20261210, other recipes than the runs of
+2026-12-09) from the recipe sitemaps of fooby.ch (45, 10 s apart as its robots.txt asks) and
+bettybossi.ch (60, 3 s apart), read with the import's own scraper, parsed and scored with the
+real ingest and the full histamine list, without the LLM role tie-breaker, nothing stored.
+Swissmilk is not reachable from the cloud (network policy), Chefkoch still answers 403.
+
+**Coverage.** No line without a canonical name. 115 gap lines of 1193 (63 unknown, 52 not on
+the histamine list), against 243 of 1087 after the fixes of the first run; 23 recipes have an
+unknown and 15 a histamine gap on a defining or supporting line. Most frequent gaps: fleur de
+sel (6), lemongrass, saffron, raw egg white, capers, passion fruit, cress, buckwheat flour,
+gingerbread spice, pear juice, Freiburger Vacherin, cantuccini; single lines include salsiz and
+smoked ribs (cured or smoked meat, a likely histamine "avoid"), miso, mayonnaise, mango chutney,
+paneer and several bakery names (Brötli, Parisettes, Sablé). Two wrong canonical names in a
+50-line sample: a shop brand kept in the name ("Fine Food Sablé pur beurre") and adjectives kept
+("selbst angesetzte Sauerteigkultur"); brands also hide pesto and stock flakes from the
+hidden-ingredient table.
+
+**Flags.** "Eierschwämme" (chanterelles) carry egg and "Conchiglie" (shell pasta) molluscs:
+both false. "Lebkuchengewürz" carries gluten (doubtful for a spice mix); "Butterguetzli" carries
+milk but misses gluten.
+
+**Roles (first count).** 749 of 1193 lines are garnish, 352 supporting, 92 defining. In a
+sample of 25 garnish lines about ten look wrong: 1.5 l chicken stock in a soup, the prawns of a
+prawn soup, the smoked salmon of salmon rolls, the escalopes of "Plätzli an Traubensauce", the
+cod of a fish pie, cream, wine and yoghurt in sauce amounts. In a sample of 25 defining lines
+two or three look doubtful (breadcrumbs, a curry powder). Over the whole sample, 103 garnish
+lines weigh 100 g or 1 dl or more; 61 of them are flagged for the default settings, in 45
+recipes. A garnish line can be left out, so those recipes are rated too mildly. Two causes in
+`structural_role.py`: the relative amount divides raw numbers without units ("7 dl" counts 7,
+"300 g" counts 300), and step mentions and the title look only for the full canonical name
+("gemüsebouillon" is not found in "die Bouillon dazugiessen", "riesencrevetten" not in
+"Crevettensuppe", "geräucherter lachs" not in "Lachsbrötchen").
+
+**Verdicts** with the default settings: 76 Yellow, 29 Red, none Green; black pepper (avoid on
+the histamine list) alone sits in 38 recipes, lemon, garlic and stock in many more.
+
+**Left for later** (rows in [ideas.md](../automation/ideas.md)): `role-amount-units`,
+`role-name-matching`, `audit2-false-flags`, `kb-audit2-unknowns`, `brand-words-out`,
+`bakery-words`, `non-food-lines` (wooden skewers are an unknown line today).
+
