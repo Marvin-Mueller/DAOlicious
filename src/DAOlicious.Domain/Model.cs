@@ -26,6 +26,9 @@ public sealed record IntoleranceProfile(HistamineProfile Histamine, LactoseProfi
     /// <summary>Traits that depend on the product (e.g. gluten in stock cubes): check the label.</summary>
     public FoodTraits MayContain { get; init; }
 
+    /// <summary>Pollen kinds of the ingredient whose cross-reaction cooking removes (ADR 0071); the rest is heat stable.</summary>
+    public FoodTraits HeatLabile { get; init; }
+
     /// <summary>The profile as a load on every axis.</summary>
     public IngredientLoad ToLoad() =>
         new(Histamine.Class, Histamine.FreshnessDependent, Lactose.Load, Contains, MayContain & ~Contains);
@@ -55,7 +58,9 @@ public sealed record RecipeIngredient(
     string CanonicalName,
     Quantity? Amount,
     StructuralRole Role,
-    CookingContext Context = CookingContext.Any);
+    CookingContext Context = CookingContext.Any,
+    /// <summary>Raw or heated on the plate (ADR 0071, ingest); unknown counts as raw.</summary>
+    HeatState Heat = HeatState.Unknown);
 
 /// <summary>Suggested substitution for a problematic ingredient.</summary>
 public sealed record Substitution(
@@ -117,61 +122,6 @@ public sealed record UnitSwap(IReadOnlyList<string> From, double Per, double Amo
 {
     /// <summary>Amount of the substitute per one unit of the original.</summary>
     public double Ratio => Amount / Per;
-}
-
-/// <summary>
-/// Transparency anchor for the UI ("why yellow?").
-/// Contains the full justification per flagged ingredient.
-/// </summary>
-public sealed record FlaggedIngredient(
-    string DisplayName,
-    StructuralRole Role,
-    ToleranceClass HistamineClass,
-    HistamineMechanisms Mechanisms,
-    bool FreshnessDependent,
-    LactoseLoad Lactose,
-    Substitution? SuggestedSubstitution,
-    FoodTraits Contains = FoodTraits.None,
-    FoodTraits MayContain = FoodTraits.None,
-    /// <summary>
-    /// All substitution candidates in order of preference (ingest). The runtime picks the
-    /// first one that is unproblematic for everyone and stores it in <see cref="SuggestedSubstitution"/>.
-    /// Empty = only <see cref="SuggestedSubstitution"/> is known (legacy rows, tests).
-    /// </summary>
-    IReadOnlyList<Substitution>? Alternatives = null,
-    /// <summary>Canonical name of the recipe line this flag belongs to (links flag and ingredient line).</summary>
-    string? CanonicalName = null,
-    /// <summary>
-    /// Amount class per serving for each dose-sensitive trait of the line (ADR 0028, ingest);
-    /// null = none decided (older rows, traits without a threshold): everything counts.
-    /// </summary>
-    IReadOnlyDictionary<FoodTraits, DoseClass>? Doses = null,
-    /// <summary>
-    /// Grams of the food per serving (ingest, docs/features/personal-thresholds.md rule 5); null = cannot be known (no
-    /// amount, servings or unit conversion, older rows). Compared with a person's "tolerated up
-    /// to" amount at runtime; an unknown amount never counts as small.
-    /// </summary>
-    decimal? Grams = null,
-    /// <summary>
-    /// Which rating lists do not know this line (ADR 0070, flags_version 7). A flag with a gap and
-    /// an empty load is a pure gap flag: problematic for nobody by the lists.
-    /// </summary>
-    KnowledgeGap Gap = KnowledgeGap.None)
-{
-    /// <summary>The intrinsic load of the flagged ingredient.</summary>
-    public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
-
-    /// <summary>Traits this line brings only in a small amount per serving.</summary>
-    public FoodTraits SmallDose => (Doses ?? new Dictionary<FoodTraits, DoseClass>())
-        .Where(d => d.Value == DoseClass.Small)
-        .Aggregate(FoodTraits.None, (all, d) => all | d.Key);
-
-    /// <summary>Candidates for the runtime choice; falls back to the single suggestion.</summary>
-    public IReadOnlyList<Substitution> Candidates =>
-        Alternatives is { Count: > 0 } all ? all : Single(SuggestedSubstitution);
-
-    private static IReadOnlyList<Substitution> Single(Substitution? substitution) =>
-        substitution is null ? [] : [substitution];
 }
 
 /// <summary>
@@ -273,6 +223,13 @@ public sealed record IntoleranceSettings(
     /// Recipes have no "may contain" list, so their verdict never changes.
     /// </summary>
     public FoodTraits TracesToo { get; init; }
+
+    /// <summary>
+    /// Avoided pollen traits where cooked food is fine for this person (ADR 0071; only
+    /// <see cref="TraitHeatRule.HeatLabile"/> counts, the parent covers its kinds). A line the ingest
+    /// found heated then no longer counts for a heat-labile kind of its food; raw or unknown always does.
+    /// </summary>
+    public FoodTraits CookedFine { get; init; }
 
     /// <summary>
     /// Whether the person tolerates this ingredient by their own experience, at this amount:

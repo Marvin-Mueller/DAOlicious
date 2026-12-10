@@ -32,6 +32,7 @@ public sealed record RecipeInputDto(
 /// An ingredient in the input DTO.
 /// amount and unit may be null (BRIEF contract).
 /// context is optional (any | searing | baking | raw_topping | sauce); missing = any.
+/// heat is optional (heated | raw | unknown, ADR 0071); missing = unknown.
 /// </summary>
 public sealed record IngredientInputDto(
     [property: JsonPropertyName("raw")] string Raw,
@@ -39,7 +40,8 @@ public sealed record IngredientInputDto(
     [property: JsonPropertyName("amount")] double? Amount,
     [property: JsonPropertyName("unit")] string? Unit,
     [property: JsonPropertyName("role")] string Role,
-    [property: JsonPropertyName("context")] string? Context = null);
+    [property: JsonPropertyName("context")] string? Context = null,
+    [property: JsonPropertyName("heat")] string? Heat = null);
 
 // ---------------------------------------------------------------------------
 // Output DTOs — C# writes, Python/DB reads
@@ -93,7 +95,7 @@ public sealed record RecipeOutputDto(
     /// 6 = flags carry the grams of the food per serving (<c>grams</c>, docs/features/personal-thresholds.md);
     /// 7 = lines a rating list does not know are flags too, with <c>gap</c> (ADR 0070).
     /// </summary>
-    public const int CurrentFlagsVersion = 7;
+    public const int CurrentFlagsVersion = 8;
 }
 
 /// <summary>
@@ -123,7 +125,13 @@ public sealed record FlagOutputDto(
     decimal? Grams = null,
     // Which rating lists do not know the line: "unknown" or "histamine" (ADR 0070); left out when all do.
     [property: JsonPropertyName("gap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? Gap = null);
+    string? Gap = null,
+    // Raw or heated on the plate (ADR 0071): "heated", "raw" or "unknown"; only on a line with a pollen kind.
+    [property: JsonPropertyName("heat"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? Heat = null,
+    // Pollen kinds of the line cooking removes ("BirchPollenFoods"); left out when none.
+    [property: JsonPropertyName("heat_labile"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<string>? HeatLabile = null);
 
 /// <summary>
 /// Substitution DTO for the output. <c>remaining</c> is the load the substitute still carries

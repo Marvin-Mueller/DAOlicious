@@ -40,6 +40,9 @@ public static class TraitText
     public static readonly FoodTraits[] PollenKindsInOrder =
         [FoodTraits.BirchPollenFoods, FoodTraits.GrassPollenFoods, FoodTraits.MugwortPollenFoods];
 
+    /// <summary>Traits with a "cooked is fine" switch (ADR 0071): the pollen parent and its kinds.</summary>
+    public static readonly FoodTraits[] HeatLabile = [FoodTraits.PollenFoods, .. PollenKindsInOrder];
+
     /// <summary>
     /// The catalogue of the picker (ADR 0029): every selectable trait in exactly one group, in
     /// display order. Members of a family (<see cref="Members"/>) follow their parent and are not

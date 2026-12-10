@@ -1,0 +1,25 @@
+@* "Cooked is fine" per pollen trait (ADR 0071), right under the allergy chips next to "small
+   amounts" and "traces". Each switch only shows while its trait's chip is ticked (CSS :has in
+   cooked-fine.css), the whole set only while one is; the endpoint stores a switch only for an
+   avoided trait. Form names "cookedFine-<Trait>". *@
+
+<div class="cooked-fine" role="group" aria-labelledby="cooked-fine-title">
+    <p class="cooked-fine__title" id="cooked-fine-title">@T["People.CookedFine"]</p>
+    <p class="hint">@T["People.CookedFine.Hint"]</p>
+    @foreach (var trait in TraitText.HeatLabile)
+    {
+        var field = Field(trait);
+        <label class="toggle toggle--sub cooked-fine__switch" data-trait="@trait" for="@field">
+            <span class="toggle__text"><span>@T["People.CookedFine.Trait", T.TraitName(trait)]</span></span>
+            <input type="checkbox" role="switch" class="switch" id="@field" name="@field" value="true" checked="@Fine.HasFlag(trait)" />
+        </label>
+    }
+</div>
+
+@code {
+    /// <summary>Pollen traits the person takes cooked.</summary>
+    [Parameter] public FoodTraits Fine { get; set; }
+
+    /// <summary>Form field of one trait's switch.</summary>
+    public static string Field(FoodTraits trait) => $"cookedFine-{trait}";
+}

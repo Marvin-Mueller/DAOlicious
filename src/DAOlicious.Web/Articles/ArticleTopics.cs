@@ -102,13 +102,15 @@ public static partial class ArticleTopics
     /// <summary>
     /// Topics of the whole verdict panel in the order of its rows: the problematic lines
     /// (<paramref name="flags"/>), lines tolerated by own experience, then lines lifted as
-    /// small amounts.
+    /// small amounts, then lines lifted because they are cooked (<paramref name="cooked"/>,
+    /// ADR 0071: the pollen article explains "cooked is fine").
     /// </summary>
     public static IReadOnlyList<string> ForPanel(
         IEnumerable<FlaggedIngredientDto> flags,
         IEnumerable<FlaggedIngredientDto> tolerated,
         IEnumerable<FlaggedIngredientDto> small,
-        IReadOnlyList<IntoleranceSettings> audience)
+        IReadOnlyList<IntoleranceSettings> audience,
+        IEnumerable<FlaggedIngredientDto>? cooked = null)
     {
         ArgumentNullException.ThrowIfNull(flags);
         ArgumentNullException.ThrowIfNull(tolerated);
@@ -116,6 +118,7 @@ public static partial class ArticleTopics
         return [.. flags.SelectMany(f => For(f, RecipeEvaluation.ConcernsFor(f, audience)))
             .Concat(tolerated.Any() ? [Personal] : [])
             .Concat(small.Any() ? [SmallAmounts] : [])
+            .Concat(cooked?.Any() == true ? [TraitPrefix + nameof(FoodTraits.PollenFoods)] : [])
             .Distinct()];
     }
 

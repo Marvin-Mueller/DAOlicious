@@ -39,6 +39,22 @@ public enum SubstitutionQuality
     Noticeable = 2,
 }
 
+/// <summary>
+/// Whether a recipe line reaches the plate raw or heated (ADR 0071), decided at ingest from
+/// the cooking context and the steps. Only stored on flags that carry a pollen trait.
+/// </summary>
+public enum HeatState
+{
+    /// <summary>No clear sign either way; counts as raw (nothing turns heated by guessing).</summary>
+    Unknown = 0,
+
+    /// <summary>Served raw (garnish, topping, "roh", "nach dem Backen").</summary>
+    Raw = 1,
+
+    /// <summary>Cooked, baked or fried by every step that names it.</summary>
+    Heated = 2,
+}
+
 /// <summary>Cooking/usage context for context-dependent substitutions.</summary>
 public enum CookingContext
 {
