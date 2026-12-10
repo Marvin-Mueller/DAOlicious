@@ -694,3 +694,13 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 100 g Guetzli                          => Gluten, Fructans ; Milk, Egg, Soy
 200 g Miesmuscheln                     => Molluscs ; -
 2 Eier                                 => Egg ; -
+
+# --- brand-words-out: shop brands in front of the food (accuracy audit 2026-12-10) ---
+1 Glas Betty Bossi Pesto alla Genovese => - ; AllNutKinds, AnimalRennet, Milk, PineNuts, TreeNuts, BirchPollenFoods ; H=Avoid
+200 g Fine Food Sablé pur beurre       => - ; -
+1 l Coop Naturaplan Milch              => Milk ; -
+2 EL Knorr Gemüsebrühe                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
+150 g M-Classic Rahmquark              => Milk ; -
+100 g Pro Montagna® Bergkäse           => Milk ; AnimalRennet
+2 cl Bols Blue Curaçao                 => - ; -
+200 g Karma Tofu                       => Soy, Nickel, BirchPollenFoods ; -
