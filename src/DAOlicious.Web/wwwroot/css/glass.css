@@ -1,0 +1,60 @@
+/* Glass bars and round glass buttons (wish 49b, ADR 0077, design README "Glass").
+   The top bar and the tab bar float over the page: content scrolls visibly underneath.
+   The tint (--glass-bg) alone meets AA for every text colour, so browsers without
+   backdrop-filter and people with reduced transparency (tokens.css) need no special case.
+   Verdict text and traffic-light dots never sit on glass; they keep their opaque chip. */
+
+.topbar,
+.tabbar {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+}
+.topbar { box-shadow: 0 1px 0 var(--glass-line); }
+.tabbar { border-top-color: var(--glass-line); }
+
+/* Active tab: a soft pill behind icon and label, so the place you are in reads at a
+   glance and not only by colour. The pill sits inside the tab's tap area. */
+.tabbar { padding-inline: var(--space-1); }
+.tabbar .nav-item {
+    margin-block: var(--space-1);
+    border-radius: var(--radius-pill);
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.tabbar .nav-item.active { background: var(--color-accent-soft); }
+
+/* Round glass button: for controls that float over content or a photo (back, save,
+   more). Recognisable on a plain page too, by its input-strength border and soft shadow. */
+.glass-btn,
+.back-link {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    padding: 0;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    color: var(--color-text);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--shadow-control);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+.glass-btn:hover,
+.back-link:hover { color: var(--color-text); background: var(--color-surface); }
+.glass-btn:focus-visible,
+.back-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.glass-btn .icon,
+.back-link .icon { width: 1.5rem; height: 1.5rem; }
+
+/* Back on detail pages: one round glass button top left. Where it leads stays its
+   accessible name: the label is in the markup, only visually reduced to the chevron. */
+.back-link {
+    gap: 0;
+    margin: 0 0 var(--space-2);
+    font-size: 0;
+    line-height: 0;
+}

@@ -112,6 +112,7 @@ relative luminance) and writes the result into the PR.
 | Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
+| Glass button | `.glass-btn` (round, `--glass-bg`, `--color-line-strong` border, `--shadow-control`; `css/glass.css`) | a control that floats over content or a photo (save, more, the back button). Back is `.back-link`: the same round glass button with the chevron only, the label stays in the markup as its accessible name; top left on every detail page |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
 | Number row | `dl.number-row` (css/number-row.css), each `<div>` holds `<dt>` label and `<dd>` count | up to three large plain counts with a label under each (monthly review card in the diary, [features/monthly-review.md](../features/monthly-review.md)); zero counts are left out, never traffic-light colours; later totals (budget, nutrition) reuse it |
 | Day total | trailing `<span>` in `.plan-day__title` (`.diary-day__energy`) | a quiet sum for the day in regular weight and `--color-text-2`, right-aligned (diary energy "1 840 von 2 000 kcal") |
@@ -235,6 +236,9 @@ over content, not for content.
   `--color-text`, `--color-text-2` and every accent over the worst backdrop, pure black in
   light and pure white in dark (checked 2026-12-10: text-2 5.1:1 and 5.3:1, Salbei 4.5:1
   and 5.7:1), so a browser without `backdrop-filter` needs no special case.
+- **Built (49b):** `.topbar` and `.tabbar` are glass; the active tab carries a soft pill
+  (`--color-accent-soft`) behind icon and label; `.glass-btn` and `.back-link` are the round
+  glass buttons (`css/glass.css`).
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
 
