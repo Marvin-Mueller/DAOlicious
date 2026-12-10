@@ -53,7 +53,7 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
 
     // Sort "Meiste Sterne": the only rated recipe comes first.
     await page.goto('/?sort=sterne');
-    await expect(page.locator('a.row').first()).toHaveAttribute('href', `/recipe/${recipe}`);
+    await expect(page.locator('.recipe-list a.row').first()).toHaveAttribute('href', `/recipe/${recipe}`);
   } finally {
     await deletePerson(page, id);
   }
