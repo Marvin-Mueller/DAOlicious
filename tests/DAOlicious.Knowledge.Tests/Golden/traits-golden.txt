@@ -643,6 +643,19 @@ Salz und Pfeffer                       => - ; -
 1 TL Ingwerpulver                      => - ; -
 200 g Ingwerkekse                      => Gluten, Fructans ; Egg, Milk, Soy
 1 Bund Pfefferminze                    => Salicylates ; -
+#
+# --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
+1 Msp. Natriummetabisulfit             => Sulphites ; -
+Kaliumhydrogensulfit                   => Sulphites ; -
+1 Prise Ascorbinsäure (enthält Sulfite) => Sulphites ; -
+100 g Aprikosen, getrocknet, geschwefelt => Sorbitol, Salicylates, BirchPollenFoods, Sulphites ; -
+100 g ungeschwefelte Trockenaprikosen  => Sorbitol, Salicylates, BirchPollenFoods ; -
+1 TL Zuckerkulör (Ammonsulfit)         => - ; Sulphites
+2 EL Xylit (Birkenzucker)              => Sorbitol ; -
+100 g Maltitsirup                      => Sorbitol ; -
+50 g Isomalt                           => Sorbitol ; -
+1 EL Lactit                            => Sorbitol ; -
+80 g Erythrit                          => - ; -
 # --- kb-audit2-unknowns: names of the accuracy audit 2026-12-10 ---
 1 Salsiz                                         => MammalMeat, Meat ; Pork ; H=Avoid
 600 g Rippli                                     => MammalMeat, Meat, Pork ; - ; H=Avoid

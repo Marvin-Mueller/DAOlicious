@@ -1159,3 +1159,18 @@ TreeNuts walnussoel
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel
+
+## open: Polyol sweeteners. Sugar would fix the trait, but the recipe is no longer sugar-free and each polyol sweetens differently (isomalt and lactitol about half as sweet), so a swap needs a ratio per polyol.
+Sorbitol birkenzucker
+Sorbitol isomalt
+Sorbitol lactit
+Sorbitol laktit
+Sorbitol maltit
+Sorbitol xylit
+
+## open: Sulphites named as an additive or as treated dried fruit. The swap is the same product without sulphites ("ungeschwefelt"), which needs a product hint rather than another ingredient.
+Sulphites geschwefelt
+Sulphites schwefeldioxid
+Sulphites schweflige saeure
+Sulphites sulfit
+Sulphites sulfite
