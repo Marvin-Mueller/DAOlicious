@@ -20,6 +20,63 @@ _UMLAUT = str.maketrans({"a": "ä", "o": "ö", "u": "ü"})
 # and "mehl" end too many unrelated words and are too generic to stand for one line.
 MIN_PART_LENGTH = 5
 
+# Form, cut and container words end many compound names ("speckwürfel", "brotscheiben",
+# "zitronenschale", "backpulver") but in the steps they describe how any ingredient is cut
+# ("Zwiebel in Würfel schneiden", "Kartoffeln schälen"). They never stand for one line.
+FORM_WORDS = frozenset(
+    {
+        "blätter",
+        "blättchen",
+        "flocken",
+        "hälften",
+        "körner",
+        "kugeln",
+        "pulver",
+        "raspel",
+        "raspeln",
+        "ringe",
+        "schale",
+        "scheibe",
+        "scheiben",
+        "schnitze",
+        "spalten",
+        "sprossen",
+        "stange",
+        "stangen",
+        "stängel",
+        "streifen",
+        "stücke",
+        "stückchen",
+        "würfel",
+        "würfeli",
+        "zweige",
+    }
+)
+
+# Trailing qualifiers in a canonical name ("gemüse allgemein", "petersilie gehackt") are no
+# head word; the word before them is.
+QUALIFIERS = frozenset(
+    {
+        "allgemein",
+        "fein",
+        "frisch",
+        "frische",
+        "gefroren",
+        "gehackt",
+        "gekocht",
+        "gemahlen",
+        "gerieben",
+        "geschält",
+        "getrocknet",
+        "grob",
+        "roh",
+        "tiefgekühlt",
+    }
+)
+
+# A German inflection ending after a head word: "Crevetten", "Äpfeln", "Bouillons".
+_INFLECTION = r"(?:e|n|en|s|es|er|ern)?(?!\w)"
+
 
 def mention_words(canonical_name: str, *, compound_parts: bool = False) -> list[str]:
     """The words that name the line: the name, its last word and their umlaut plural.
@@ -32,12 +89,24 @@ def mention_words(canonical_name: str, *, compound_parts: bool = False) -> list[
     name = (canonical_name or "").strip().lower()
     if not name:
         return []
-    last = name.split()[-1]
+    last = head_word(name)
     words = {name, last}
     if compound_parts:
         words |= {last[i:] for i in range(1, len(last) - MIN_PART_LENGTH + 1)}
+        words = {w for w in words if w == name or w not in FORM_WORDS}
     words |= {umlaut_last(w) for w in words}
     return sorted(words)
+
+
+def head_word(canonical_name: str) -> str:
+    """The last word of the name that is no qualifier: "gemüse" for ``gemüse allgemein``."""
+    words = (canonical_name or "").strip().lower().split()
+    if not words:
+        return ""
+    for w in reversed(words):
+        if w not in QUALIFIERS:
+            return w
+    return words[-1]
 
 
 def head_parts(canonical_name: str, others: Iterable[str]) -> list[str]:
@@ -49,7 +118,8 @@ def head_parts(canonical_name: str, others: Iterable[str]) -> list[str]:
     ``erdnussbutter`` next to ``butter``, "bouillon" for neither of two bouillons.
     """
     name = (canonical_name or "").strip().lower()
-    other_heads = {o.strip().lower().split()[-1] for o in others if o and o.strip().lower() != name}
+    other_heads = {head_word(o) for o in others if o and o.strip() and o.strip().lower() != name}
+    other_heads |= {umlaut_last(h) for h in other_heads}
     return [
         w
         for w in mention_words(name, compound_parts=True)
@@ -60,6 +130,14 @@ def head_parts(canonical_name: str, others: Iterable[str]) -> list[str]:
 def starts_a_word(words: Iterable[str]) -> list[re.Pattern[str]]:
     """Patterns that find any of ``words`` at the start of a word ("Bouillon", "Lachsbrötchen")."""
     return [re.compile(r"(?<!\w)" + re.escape(w)) for w in words]
+
+
+def whole_words(words: Iterable[str]) -> list[re.Pattern[str]]:
+    """Patterns that find any of ``words`` as a whole word, with a usual inflection ending.
+
+    For the steps: "die Bouillon", "die Crevetten", but not "Lachsscheiben" for "lachs".
+    """
+    return [re.compile(r"(?<!\w)" + re.escape(w) + _INFLECTION) for w in words]
 
 
 def umlaut_last(word: str) -> str:

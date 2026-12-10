@@ -49,7 +49,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from daolicious_ingest.name_mentions import head_parts, starts_a_word
+from daolicious_ingest.name_mentions import head_parts, starts_a_word, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
@@ -277,7 +277,7 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
 
     if instructions_text and ingredient.name:
         steps = instructions_text.split(".")
-        parts = starts_a_word(head_parts(ingredient.name, other_names))
+        parts = whole_words(head_parts(ingredient.name, other_names))
         mentions = sum(1 for s in steps if ingredient.name in s or any(p.search(s) for p in parts))
         step_ratio = mentions / len(steps) if steps else 0.0
     else:

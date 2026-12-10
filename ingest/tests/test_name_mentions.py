@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from daolicious_ingest.name_mentions import head_parts, mention_words
+from daolicious_ingest.name_mentions import head_parts, head_word, mention_words
 from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.structural_role import ingredient_matches_title
 
@@ -65,6 +65,37 @@ class TestHeadParts:
     ) -> None:
         assert part in head_parts(name, [])
         assert part not in head_parts(name, [name, other])
+
+    @pytest.mark.parametrize(
+        ("name", "part"),
+        [
+            ("speckwürfel", "würfel"),
+            ("brotscheiben", "scheiben"),
+            ("zitronenschale", "schale"),
+            ("zitronenschale", "schäle"),
+            ("backpulver", "pulver"),
+            ("paprikastreifen", "streifen"),
+            ("haferflocken", "flocken"),
+        ],
+    )
+    def test_form_and_cut_words_never_count(self, name: str, part: str) -> None:
+        assert part not in head_parts(name, [])
+
+    def test_umlaut_form_of_another_line_is_dropped_too(self) -> None:
+        parts = head_parts("bratapfel", ["bratapfel", "apfel"])
+        assert "apfel" not in parts
+        assert "äpfel" not in parts
+
+    def test_trailing_qualifier_is_no_head_word(self) -> None:
+        assert head_word("gemüse allgemein") == "gemüse"
+        assert head_word("petersilie gehackt") == "petersilie"
+        parts = head_parts("gemüse allgemein", [])
+        assert "allgemein" not in parts
+        assert "gemein" not in parts
+        assert "gemüse" in parts
+
+    def test_blank_other_names_are_ignored(self) -> None:
+        assert "plätzli" in head_parts("schweinsplätzli", [" ", ""])
 
 
 class TestTitle:
@@ -131,3 +162,16 @@ class TestGoldenRoles:
             ],
         )
         assert roles["schweinsplätzli"] == "defining"
+
+    def test_cutting_words_in_the_steps_do_not_make_bacon_defining(self) -> None:
+        roles = _roles(
+            "Kartoffelgratin",
+            ["1 kg Kartoffeln", "2 dl Rahm", "50 g Speckwürfel", "1 Zwiebel", "1 Zitronenschale"],
+            [
+                "Kartoffeln schälen und in Scheiben schneiden. Zwiebel in Würfel schneiden.",
+                "Speck in Würfel schneiden. Alles in eine Form schichten.",
+                "Rahm darübergiessen und 40 Minuten backen.",
+            ],
+        )
+        assert roles["speckwürfel"] != "defining"
+        assert roles["zitronenschale"] != "defining"
