@@ -12,7 +12,7 @@ test('Recipe: ⋯ opens the sheet with the rarer actions', async ({ page }) => {
   await expect(page.locator('main form[action="/rezept/loeschen"] button:visible')).toHaveCount(0);
   await expect(page.locator('main [data-print]:visible')).toHaveCount(0);
 
-  const more = page.getByRole('button', { name: 'Mehr' });
+  const more = page.getByRole('button', { name: 'Mehr', exact: true });
   const box = await more.boundingBox();
   expect(box!.width).toBeGreaterThanOrEqual(44);
   await more.click();
@@ -32,13 +32,13 @@ test('Recipe: ⋯ opens the sheet with the rarer actions', async ({ page }) => {
   }
   await expectNoHorizontalScroll(page);
 
-  await sheet.getByRole('button', { name: 'Schließen' }).click();
+  await sheet.getByRole('button', { name: /Schlie(ß|ss)en/ }).click();
   await expect(sheet).toBeHidden();
 });
 
 test('Recipe: a row hands over to its own sheet or place', async ({ page }) => {
   await page.goto(recipe);
-  const more = page.locator('button[popovertarget="recipe-more"]');
+  const more = page.locator('button[data-tour="recipe-more"]');
   const sheet = page.locator('#recipe-more');
 
   // Share: the share sheet rises alone.

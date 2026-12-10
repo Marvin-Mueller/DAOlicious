@@ -198,9 +198,9 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Sending a vetted recipe (wish 17e): not theirs yet, then in their list with who sent it.
   const recipe = '/recipe/green-haehnchen-reis';
   await neighbour.goto(recipe);
-  await expect(neighbour.locator('button[popovertarget="recipe-more"]')).toHaveCount(0);
+  await expect(neighbour.locator('button[data-tour="recipe-more"]')).toHaveCount(0);
   await page.goto(recipe);
-  await page.locator('button[popovertarget="recipe-more"]').click();
+  await page.locator('button[data-tour="recipe-more"]').click();
   await page.locator('#recipe-more button[popovertarget="recipe-share"]').click();
   await expect(page.locator('#recipe-more')).toBeHidden(); // handed over, not stacked
   const send = page.locator('#recipe-share form.share-household');

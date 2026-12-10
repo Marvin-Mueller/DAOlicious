@@ -48,7 +48,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
 
   // Deleting ours asks once, then the original shows again.
   await page.goto('/recipe/red-shakshuka');
-  await page.locator('button[popovertarget="recipe-more"]').click();
+  await page.locator('button[data-tour="recipe-more"]').click();
   const remove = page.locator('#recipe-more details.recipe__own-delete');
   await remove.locator('summary').click();
   await expect(remove.getByText('Danach zeigt die Rezeptseite wieder das Original.')).toBeVisible();

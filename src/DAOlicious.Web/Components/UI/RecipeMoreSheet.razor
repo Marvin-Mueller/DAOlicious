@@ -1,5 +1,6 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Recipes
+@inject NavigationManager Nav
 
 @* "⋯" on the recipe page (wish 49i): the rarer actions in one sheet, so only shopping, planning
    and cooking stay on the page. A small header says which recipe it is; each row is one action.
@@ -43,7 +44,7 @@
             </button>
         </li>
         <li>
-            <a href="#vertragen" class="more-row" data-more-close>
+            <a href="@TriedHref" class="more-row" data-more-close>
                 <Icon Name="star" /><span>@T["Recipe.Tried"]</span>
             </a>
         </li>
@@ -115,6 +116,10 @@
 
     /// <summary>The household keeps its own version ("Unsere Fassung").</summary>
     [Parameter] public bool HasOwn { get; set; }
+
+    // The page's own URL with the anchor: a bare "#vertragen" resolves against <base href="/">
+    // and would leave for the recipe list; the query keeps the version shown (?original=1).
+    private string TriedHref => $"{Nav.Uri.Split('#')[0]}#vertragen";
 
     /// <summary>In the trash: no edit or delete (the page offers "Restore").</summary>
     [Parameter] public bool Deleted { get; set; }
