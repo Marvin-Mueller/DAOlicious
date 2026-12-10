@@ -41,6 +41,47 @@ public static class StepIngredients
         return [.. found];
     }
 
+    /// <summary>
+    /// The lines of every step, like <see cref="For"/>, but a name the recipe lists more than once
+    /// ("150 g Zucker" for the dough, "450 g Zucker" for the filling) goes to one step each: recipes
+    /// list such lines in the order they are used, so the first step that names it gets the first
+    /// line, the second step the second, and any later step the last. Only when a single step
+    /// names it does that step keep all of them.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<int>> ForAll(IReadOnlyList<string> steps, IReadOnlyList<RecipeIngredientDto> ingredients)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+        ArgumentNullException.ThrowIfNull(ingredients);
+
+        var perStep = steps.Select(step => new SortedSet<int>(For(step, ingredients))).ToList();
+        var twins = ingredients
+            .Select((line, i) => (key: Key(line), i))
+            .Where(x => x.key.Length > 0)
+            .GroupBy(x => x.key, StringComparer.Ordinal)
+            .Select(g => g.Select(x => x.i).ToList())
+            .Where(lines => lines.Count > 1);
+        foreach (var lines in twins)
+        {
+            var naming = perStep.Where(used => lines.Any(used.Contains)).ToList();
+            if (naming.Count < 2)
+            {
+                continue;
+            }
+
+            for (var n = 0; n < naming.Count; n++)
+            {
+                naming[n].ExceptWith(lines);
+                _ = naming[n].Add(lines[Math.Min(n, lines.Count - 1)]);
+            }
+        }
+
+        return [.. perStep.Select(used => (IReadOnlyList<int>)[.. used])];
+    }
+
+    /// <summary>Lines with the same names ("Zucker", "Margarine (weiche)") share a key; empty when a line has no name.</summary>
+    private static string Key(RecipeIngredientDto line) =>
+        string.Join('|', Names(line).Select(Head).OfType<string>().Select(Stem).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
+
     private static List<int> Matching(List<List<string>> heads, Func<string, bool> test) =>
         [.. heads.Select((names, i) => (names, i)).Where(x => x.names.Any(test)).Select(x => x.i)];
 
