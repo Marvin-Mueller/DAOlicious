@@ -47,4 +47,10 @@ public interface IRecipeQuery
     /// caller from their flags and the household's review.
     /// </summary>
     IReadOnlyList<StoredVariant> Variants(string recipeId) => [];
+
+    /// <summary>
+    /// The photo colours the ingest stored (recipe_image_tones, wish 49c) by image path, so a list
+    /// can tint a photo's place before it is painted (wish 49h); empty when none are stored.
+    /// </summary>
+    IReadOnlyDictionary<string, string> ImageTones() => new Dictionary<string, string>();
 }

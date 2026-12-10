@@ -9,6 +9,7 @@
 @inject ILoggerFactory Logs
 @inject SeasonMonth Month
 @inject DAOlicious.Web.Shopping.PantryStore Pantry
+@inject DAOlicious.Web.Planning.MealPlanStore Plan
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
 
@@ -153,6 +154,7 @@ else if (!_recipes.Any())
 }
 else
 {
+    <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
     <ul class="list recipe-list" aria-label="@T["Home.List"]">
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
@@ -234,6 +236,11 @@ else
     /// <summary>Ingredient names of the list, offered under "Ich habe noch" (wish 28b).</summary>
     private IReadOnlyList<string> _haveSuggestions = [];
 
+    /// <summary>Photo shelves and category tiles above the plain list (wish 49h); empty with a search or filter.</summary>
+    private IReadOnlyList<RecipeShelf> _shelves = [];
+    private IReadOnlyList<CategoryTile> _tiles = [];
+    private IReadOnlyDictionary<string, string> _tones = new Dictionary<string, string>();
+
     /// <summary>What is at home, for "Cook with what I have" (wish 20d); empty hides the filter.</summary>
     private IReadOnlyList<PantryItem> _pantry = [];
 
@@ -268,6 +275,7 @@ else
             _categories = RecipeTags.InUse(evaluated, _extras);
             _counts = RecipeFilterCounts.Of(_view, evaluated, _categories, _extras, _audience.People, Month.Current, _pantry);
             _haveSuggestions = RecipeListView.HaveSuggestions(evaluated);
+            LoadShelves();
             _dbMissing  = false;
             _loadError  = false;
         }
@@ -284,6 +292,18 @@ else
             _loadError   = true;
             Logs.CreateLogger<Home>().LogError(ex, "Loading recipes failed");
         }
+    }
+
+    private void LoadShelves()
+    {
+        if (!ShelfPicker.Shows(_view) || _recipes.Count == 0)
+        {
+            return;
+        }
+
+        _shelves = ShelfPicker.Pick(_recipes, _view, Month.Current, Plan.GetAll(), Audiences.Today());
+        _tiles = ShelfPicker.Tiles(_recipes, _extras);
+        _tones = _shelves.Count > 0 || _tiles.Count > 0 ? RecipeQuery.ImageTones() : _tones;
     }
 
     // SQLite error codes that mean "database cannot be opened"
