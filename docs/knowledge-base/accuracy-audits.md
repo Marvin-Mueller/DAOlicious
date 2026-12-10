@@ -64,7 +64,9 @@ table; mint and seed oils other than rapeseed, sunflower and corn were taken out
 **Left for later** (rows in [ideas.md](../automation/ideas.md)):
 - Spices the histamine list we have does not name: pepper (50 lines), nutmeg, cinnamon,
   caraway, sesame, baking powder. They need the full SIGHI food list (Needs Marvin).
-- "A oder B" lines (8 in 100 recipes) and "Salz, Pfeffer" are read as one name.
+- "A oder B" lines (8 in 100 recipes) and "Salz, Pfeffer" are read as one name. ("A oder B"
+  is rated by both alternatives since `either-or-lines`, see sources.md; "Salz, Pfeffer" and
+  "Salz und Pfeffer" are the backlog row `split-and-lines`.)
 - Sauces and spreads whose histamine comes from an ingredient: pesto (aged cheese), sweet
   chili sauce, tapenade, hummus.
 - Roles were not counted by hand in this run; the next run should sample 50 defining and
