@@ -314,7 +314,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 
 def _is_peel(word: str, rest: str) -> bool:
-    """True when "Schale" in front of ``rest`` is citrus peel, not a punnet ("Schälchen" never is)."""
+    """True when "Schale" before ``rest`` is citrus peel, not a punnet ("Schälchen" never is)."""
     return word.lower().startswith("schale") and bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
 
 
