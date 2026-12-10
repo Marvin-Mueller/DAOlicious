@@ -87,7 +87,8 @@
           "amount": 800,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "4 Eier",
@@ -95,7 +96,8 @@
           "amount": 4,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Zwiebel",
@@ -103,7 +105,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Olivenöl",
@@ -111,7 +114,8 @@
           "amount": 2,
           "unit": "el",
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -159,7 +163,8 @@
           "amount": 800,
           "unit": "g",
           "role": "defining",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "400 g Spaghetti",
@@ -167,7 +172,8 @@
           "amount": 400,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Olivenöl",
@@ -175,7 +181,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "1 Zwiebel",
@@ -183,7 +190,8 @@
           "amount": 1,
           "unit": null,
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -527,7 +535,8 @@
           "amount": 300,
           "unit": "g",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Olivenöl",
@@ -535,7 +544,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "2 Knoblauchzehen",
@@ -543,7 +553,8 @@
           "amount": 2,
           "unit": null,
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "100 ml trockener Weißwein",
@@ -551,7 +562,8 @@
           "amount": 100,
           "unit": "ml",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "raw"
         },
         {
           "raw": "1 Bund Petersilie",
@@ -559,7 +571,8 @@
           "amount": 1,
           "unit": "bund",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "raw"
         }
       ],
       "expected": {
@@ -609,7 +622,8 @@
           "amount": 600,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "800 g Kartoffeln",
@@ -617,7 +631,8 @@
           "amount": 800,
           "unit": "g",
           "role": "defining",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Rapsöl",
@@ -625,7 +640,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "1 Bund Dill",
@@ -633,7 +649,8 @@
           "amount": 1,
           "unit": "bund",
           "role": "garnish",
-          "context": "raw_topping"
+          "context": "raw_topping",
+          "heat": "raw"
         }
       ],
       "expected": {
@@ -682,7 +699,8 @@
           "amount": 250,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "3 EL Erdnussbutter",
@@ -690,7 +708,8 @@
           "amount": 3,
           "unit": "el",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Sojasauce",
@@ -698,7 +717,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Sesamöl",
@@ -706,7 +726,8 @@
           "amount": 1,
           "unit": "el",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 Karotten",
@@ -714,7 +735,8 @@
           "amount": 2,
           "unit": null,
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -769,7 +791,8 @@
           "amount": 400,
           "unit": "g",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "2 Zucchini",
@@ -777,7 +800,8 @@
           "amount": 2,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Rapsöl",
@@ -785,7 +809,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "300 g Reis",
@@ -793,7 +818,8 @@
           "amount": 300,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -841,7 +867,8 @@
           "amount": 1,
           "unit": "bund",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 Stangen Staudensellerie",
@@ -849,7 +876,8 @@
           "amount": 2,
           "unit": "stange",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "600 g Kartoffeln",
@@ -857,7 +885,8 @@
           "amount": 600,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "1 l Wasser",
@@ -865,7 +894,8 @@
           "amount": 1,
           "unit": "l",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "1 TL Salz",
@@ -873,7 +903,8 @@
           "amount": 1,
           "unit": "tl",
           "role": "garnish",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -923,7 +954,8 @@
           "amount": 1,
           "unit": "kg",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Senf, mittelscharf",
@@ -931,7 +963,8 @@
           "amount": 1,
           "unit": "el",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Zwiebel",
@@ -939,7 +972,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "4 EL Rapsöl",
@@ -947,7 +981,8 @@
           "amount": 4,
           "unit": "el",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "3 EL Apfelessig",
@@ -955,7 +990,8 @@
           "amount": 3,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1001,7 +1037,8 @@
           "amount": 1,
           "unit": "dose",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Tahin",
@@ -1009,7 +1046,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Zitrone",
@@ -1017,7 +1055,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Olivenöl",
@@ -1025,7 +1064,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Knoblauchzehe",
@@ -1033,7 +1073,8 @@
           "amount": 1,
           "unit": null,
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1082,7 +1123,8 @@
           "amount": 300,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "150 ml trockener Weißwein",
@@ -1090,7 +1132,8 @@
           "amount": 150,
           "unit": "ml",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "1 l Gemüsebrühe",
@@ -1098,7 +1141,8 @@
           "amount": 1,
           "unit": "l",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "50 g Parmesan, frisch gerieben",
@@ -1106,7 +1150,8 @@
           "amount": 50,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Butter",
@@ -1114,7 +1159,8 @@
           "amount": 1,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1168,7 +1214,8 @@
           "amount": 100,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "100 g Mehl",
@@ -1176,7 +1223,8 @@
           "amount": 100,
           "unit": "g",
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "2 Eier",
@@ -1184,7 +1232,8 @@
           "amount": 2,
           "unit": null,
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "250 ml Milch",
@@ -1192,7 +1241,8 @@
           "amount": 250,
           "unit": "ml",
           "role": "defining",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "1 EL Butter",
@@ -1200,7 +1250,8 @@
           "amount": 1,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1249,7 +1300,8 @@
           "amount": 1,
           "unit": "kg",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "200 ml Weißwein",
@@ -1257,7 +1309,8 @@
           "amount": 200,
           "unit": "ml",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Schalotte",
@@ -1265,7 +1318,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "1 EL Butter",
@@ -1273,7 +1327,8 @@
           "amount": 1,
           "unit": "el",
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1322,7 +1377,8 @@
           "amount": 400,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "150 g Speck, gewürfelt",
@@ -1330,7 +1386,8 @@
           "amount": 150,
           "unit": "g",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "3 Eier",
@@ -1338,7 +1395,8 @@
           "amount": 3,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "50 g Parmesan, frisch gerieben",
@@ -1346,7 +1404,8 @@
           "amount": 50,
           "unit": "g",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1395,7 +1454,8 @@
           "amount": 400,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Honig",
@@ -1403,7 +1463,8 @@
           "amount": 2,
           "unit": "el",
           "role": "defining",
-          "context": "raw_topping"
+          "context": "raw_topping",
+          "heat": "raw"
         },
         {
           "raw": "50 g Walnusskerne",
@@ -1411,7 +1472,8 @@
           "amount": 50,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1462,7 +1524,8 @@
           "amount": 1,
           "unit": "kg",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Flasche Bier",
@@ -1470,7 +1533,8 @@
           "amount": 1,
           "unit": "flasche",
           "role": "defining",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "2 Zwiebeln, gehackt",
@@ -1478,7 +1542,8 @@
           "amount": 2,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Paprikapulver",
@@ -1486,7 +1551,8 @@
           "amount": 1,
           "unit": "el",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Rapsöl",
@@ -1494,7 +1560,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1541,7 +1608,8 @@
           "amount": 1,
           "unit": null,
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "300 g Joghurt, 3,5 %",
@@ -1549,7 +1617,8 @@
           "amount": 300,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "200 ml Milch",
@@ -1557,7 +1626,8 @@
           "amount": 200,
           "unit": "ml",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1606,7 +1676,8 @@
           "amount": 4,
           "unit": null,
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "200 g Mehl",
@@ -1614,7 +1685,8 @@
           "amount": 200,
           "unit": "g",
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "100 g Butter",
@@ -1622,7 +1694,8 @@
           "amount": 100,
           "unit": "g",
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "2 Eier",
@@ -1630,7 +1703,8 @@
           "amount": 2,
           "unit": null,
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "100 g Zucker",
@@ -1638,7 +1712,8 @@
           "amount": 100,
           "unit": "g",
           "role": "supporting",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "50 g Mandelblättchen",
@@ -1646,7 +1721,8 @@
           "amount": 50,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "raw"
         }
       ],
       "expected": {
@@ -1699,7 +1775,8 @@
           "amount": 3,
           "unit": null,
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "1 Zimtstange",
@@ -1707,7 +1784,8 @@
           "amount": 1,
           "unit": null,
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Zucker",
@@ -1715,7 +1793,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "200 ml Wasser",
@@ -1723,7 +1802,8 @@
           "amount": 200,
           "unit": "ml",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1771,7 +1851,8 @@
           "amount": 200,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Dose Kidneybohnen",
@@ -1779,7 +1860,8 @@
           "amount": 1,
           "unit": "dose",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Zwiebel",
@@ -1787,7 +1869,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "800 ml Wasser",
@@ -1795,7 +1878,8 @@
           "amount": 800,
           "unit": "ml",
           "role": "defining",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "500 g Kartoffeln",
@@ -1803,7 +1887,8 @@
           "amount": 500,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1849,7 +1934,8 @@
           "amount": 200,
           "unit": "g",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "1 EL Rapsöl",
@@ -1857,7 +1943,8 @@
           "amount": 1,
           "unit": "el",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "200 g Reis",
@@ -1865,7 +1952,8 @@
           "amount": 200,
           "unit": "g",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1911,7 +1999,8 @@
           "amount": 500,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Tomatenmark",
@@ -1919,7 +2008,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "1 Zwiebel",
@@ -1927,7 +2017,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "400 g Spaghetti",
@@ -1935,7 +2026,8 @@
           "amount": 400,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Olivenöl",
@@ -1943,7 +2035,8 @@
           "amount": 2,
           "unit": "el",
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -1993,7 +2086,8 @@
           "amount": 200,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "3 Eier",
@@ -2001,7 +2095,8 @@
           "amount": 3,
           "unit": null,
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "unknown"
         },
         {
           "raw": "200 ml Sahne",
@@ -2009,7 +2104,8 @@
           "amount": 200,
           "unit": "ml",
           "role": "supporting",
-          "context": "raw_topping"
+          "context": "raw_topping",
+          "heat": "raw"
         }
       ],
       "expected": {
@@ -2057,7 +2153,8 @@
           "amount": 100,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "150 g Mehl",
@@ -2065,7 +2162,8 @@
           "amount": 150,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "100 g Butter",
@@ -2073,7 +2171,8 @@
           "amount": 100,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "80 g Zucker",
@@ -2081,7 +2180,8 @@
           "amount": 80,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Ei",
@@ -2089,7 +2189,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2142,7 +2243,8 @@
           "amount": 500,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "400 ml Kokosmilch",
@@ -2150,7 +2252,8 @@
           "amount": 400,
           "unit": "ml",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "100 g Cashewkerne",
@@ -2158,7 +2261,8 @@
           "amount": 100,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Currypulver",
@@ -2166,7 +2270,8 @@
           "amount": 1,
           "unit": "el",
           "role": "defining",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "300 g Reis",
@@ -2174,7 +2279,8 @@
           "amount": 300,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2231,7 +2337,8 @@
           "amount": 400,
           "unit": "g",
           "role": "defining",
-          "context": "baking"
+          "context": "baking",
+          "heat": "unknown"
         },
         {
           "raw": "50 g Pinienkerne",
@@ -2239,7 +2346,8 @@
           "amount": 50,
           "unit": "g",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "50 g Parmesan, frisch gerieben",
@@ -2247,7 +2355,8 @@
           "amount": 50,
           "unit": "g",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         },
         {
           "raw": "1 Bund Basilikum",
@@ -2255,7 +2364,8 @@
           "amount": 1,
           "unit": "bund",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         },
         {
           "raw": "100 ml Olivenöl",
@@ -2263,7 +2373,8 @@
           "amount": 100,
           "unit": "ml",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2313,7 +2424,8 @@
           "amount": 300,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "50 g Pekan-Nüsse",
@@ -2321,7 +2433,8 @@
           "amount": 50,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "30 g Macadamianüsse",
@@ -2329,7 +2442,8 @@
           "amount": 30,
           "unit": "g",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "50 g Paranüsse",
@@ -2337,7 +2451,8 @@
           "amount": 50,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "50 g Pistazien",
@@ -2345,7 +2460,8 @@
           "amount": 50,
           "unit": "g",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "3 EL Honig",
@@ -2353,7 +2469,8 @@
           "amount": 3,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2405,7 +2522,8 @@
           "amount": 4,
           "unit": null,
           "role": "defining",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "800 g Kartoffeln",
@@ -2413,7 +2531,8 @@
           "amount": 800,
           "unit": "g",
           "role": "defining",
-          "context": "baking"
+          "context": "baking",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Pflanzenöl",
@@ -2421,7 +2540,8 @@
           "amount": 2,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2466,7 +2586,8 @@
           "amount": 500,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "200 g Bergkäse, gerieben",
@@ -2474,7 +2595,8 @@
           "amount": 200,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 Zwiebeln, gehackt",
@@ -2482,7 +2604,8 @@
           "amount": 2,
           "unit": null,
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Butter",
@@ -2490,7 +2613,8 @@
           "amount": 2,
           "unit": "el",
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -2536,7 +2660,8 @@
           "amount": 4,
           "unit": null,
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Olivenöl",
@@ -2544,7 +2669,8 @@
           "amount": 1,
           "unit": "el",
           "role": "supporting",
-          "context": "raw_topping"
+          "context": "raw_topping",
+          "heat": "raw"
         },
         {
           "raw": "1 Bund Basilikum",
@@ -2552,7 +2678,8 @@
           "amount": 1,
           "unit": "bund",
           "role": "supporting",
-          "context": "raw_topping"
+          "context": "raw_topping",
+          "heat": "raw"
         }
       ],
       "expected": {
@@ -2598,7 +2725,8 @@
           "amount": 800,
           "unit": "g",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "1 Knoblauchzehe",
@@ -2606,7 +2734,8 @@
           "amount": 1,
           "unit": null,
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 l Wasser",
@@ -2614,7 +2743,8 @@
           "amount": 1,
           "unit": "l",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Rapsöl",
@@ -2622,7 +2752,8 @@
           "amount": 2,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "heated"
         }
       ],
       "expected": {
@@ -2667,7 +2798,8 @@
           "amount": 500,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "300 g Himbeeren",
@@ -2675,7 +2807,8 @@
           "amount": 300,
           "unit": "g",
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "2 EL Zucker",
@@ -2683,7 +2816,8 @@
           "amount": 2,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2726,7 +2860,8 @@
           "amount": 4,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "50 ml Milch",
@@ -2734,7 +2869,8 @@
           "amount": 50,
           "unit": "ml",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Butter",
@@ -2742,7 +2878,8 @@
           "amount": 1,
           "unit": "el",
           "role": "garnish",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2786,7 +2923,8 @@
           "amount": 1,
           "unit": "kg",
           "role": "defining",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 Zwiebel",
@@ -2794,7 +2932,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         },
         {
           "raw": "3 EL Rapsöl",
@@ -2802,7 +2941,8 @@
           "amount": 3,
           "unit": "el",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "Knoblauch nach Belieben",
@@ -2810,7 +2950,8 @@
           "amount": null,
           "unit": null,
           "role": "garnish",
-          "context": "searing"
+          "context": "searing",
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2856,7 +2997,8 @@
           "amount": 1,
           "unit": "kg",
           "role": "defining",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         },
         {
           "raw": "1 Knoblauchzehe",
@@ -2864,7 +3006,8 @@
           "amount": 1,
           "unit": null,
           "role": "supporting",
-          "context": "any"
+          "context": "any",
+          "heat": "unknown"
         },
         {
           "raw": "1 EL Mehl",
@@ -2872,7 +3015,8 @@
           "amount": 1,
           "unit": "el",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "unknown"
         },
         {
           "raw": "1 l Wasser",
@@ -2880,7 +3024,8 @@
           "amount": 1,
           "unit": "l",
           "role": "supporting",
-          "context": "sauce"
+          "context": "sauce",
+          "heat": "heated"
         },
         {
           "raw": "2 EL Rapsöl",
@@ -2888,7 +3033,8 @@
           "amount": 2,
           "unit": "el",
           "role": "supporting",
-          "context": "searing"
+          "context": "searing",
+          "heat": "heated"
         }
       ],
       "expected": {

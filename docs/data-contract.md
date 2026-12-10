@@ -24,7 +24,9 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   older version are read as "legacy" (flags only for the default profile) until the ingest
   re-rates them (ADR 0019). Version 7 ([ADR 0070](adr/0070-knowledge-gaps-as-flags.md)) also stores every line a
   rating list does not know, as a flag with `gap` (`unknown` or `histamine`); a pure gap flag
-  has an empty load, so a reader that ignores `gap` rates it as before.
+  has an empty load, so a reader that ignores `gap` rates it as before. Version 8 ([ADR 0071](adr/0071-heat-state-per-flag.md)) adds
+  `heat` (`heated`, `raw` or `unknown`) and `heat_labile` (pollen kinds cooking removes) to flags
+  with a pollen kind; a reader that ignores them counts the line as raw, as before.
   Optional fields of a substitute added without a new version, because a reader that ignores
   them shows the substitute as before: `ratio` (ADR 0034) and `units`
   (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own

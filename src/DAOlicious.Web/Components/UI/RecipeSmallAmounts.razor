@@ -1,15 +1,16 @@
 @using DAOlicious.Data
-@* Flags lifted because the line brings only a small amount per serving and the party takes that
-   (ADR 0028): still a reason under "Why?", never silently dropped. *@
+@* Flags lifted for the party although the list counts them, still a reason under "Why?", never
+   silently dropped: only a small amount per serving that the party takes (ADR 0028), or a heated
+   line whose pollen kind the party takes cooked (ADR 0071). *@
 
 @if (Flags.Count > 0)
 {
-    <ul class="why" aria-label="@T["Recipe.WhySmall"]">
+    <ul class="why" aria-label="@(Cooked ? T["Recipe.WhyCooked"] : T["Recipe.WhySmall"])">
         @foreach (var flag in Flags)
         {
             <li class="why__item why__item--ok">
                 <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
-                <p class="why__reason">@T["Why.SmallAmount"]</p>
+                <p class="why__reason">@(Cooked ? T["Why.Cooked"] : T["Why.SmallAmount"])</p>
             </li>
         }
     </ul>
@@ -18,4 +19,7 @@
 @code {
     /// <summary>The lifted flags of the shown recipe.</summary>
     [Parameter] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>true = lifted because they are heated ("cooked is fine"), not because the amount is small.</summary>
+    [Parameter] public bool Cooked { get; set; }
 }

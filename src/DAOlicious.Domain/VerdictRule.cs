@@ -102,17 +102,14 @@ public static class VerdictRule
 
     /// <summary>
     /// The flag's load as it counts for this person: traits the line brings only in a small amount
-    /// drop out where the person marked small amounts as fine (ADR 0028).
+    /// drop out where the person marked small amounts as fine (ADR 0028), and pollen kinds cooking
+    /// removed from a heated line drop out where the person marked cooked food as fine (ADR 0071).
     /// </summary>
     public static IngredientLoad LoadFor(FlaggedIngredient flag, IntoleranceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(settings);
-        var lifted = flag.SmallDose & settings.SmallAmountsFine & TraitDoseRule.Dosable;
-        var load = flag.Load;
-        return lifted == FoodTraits.None
-            ? load
-            : load with { Contains = load.Contains & ~lifted, MayContain = load.MayContain & ~lifted };
+        return Without(flag.Load, SmallLift(flag, settings) | TraitHeatRule.Lifted(flag, settings));
     }
 
     /// <summary>
@@ -120,13 +117,33 @@ public static class VerdictRule
     /// it is only a small amount per serving and that person marked small amounts as fine (shown
     /// as a reason, never hidden).
     /// </summary>
-    public static bool IsLiftedBySmallAmount(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
+    public static bool IsLiftedBySmallAmount(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience) =>
+        IsLiftedBy(flag, audience, SmallLift);
+
+    /// <summary>
+    /// Whether the flag would count by the list for someone in the audience but does not, because
+    /// the line is heated and that person marked cooked food as fine for its pollen kind (ADR 0071;
+    /// shown as a reason, never hidden).
+    /// </summary>
+    public static bool IsLiftedByCooking(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience) =>
+        IsLiftedBy(flag, audience, TraitHeatRule.Lifted);
+
+    private static bool IsLiftedBy(
+        FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience, Func<FlaggedIngredient, IntoleranceSettings, FoodTraits> lift)
     {
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
         return !IsProblematicForAny(flag, audience)
-            && audience.Any(s => LoadFor(flag, s) != flag.Load && IsProblematic(flag.Load, s));
+            && audience.Any(s => (lift(flag, s) & flag.Load.AnyTraits) != FoodTraits.None && IsProblematic(flag.Load, s));
     }
+
+    private static FoodTraits SmallLift(FlaggedIngredient flag, IntoleranceSettings settings) =>
+        flag.SmallDose & settings.SmallAmountsFine & TraitDoseRule.Dosable;
+
+    private static IngredientLoad Without(IngredientLoad load, FoodTraits lifted) =>
+        lifted == FoodTraits.None
+            ? load
+            : load with { Contains = load.Contains & ~lifted, MayContain = load.MayContain & ~lifted };
 
     /// <summary>
     /// The name the person's own lists are compared with: the canonical name of the recipe line.
