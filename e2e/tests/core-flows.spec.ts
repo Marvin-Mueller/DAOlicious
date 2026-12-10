@@ -36,7 +36,8 @@ test('Recipe shows verdict and reasoning', async ({ page }) => {
 
 test('Unknown recipe shows a friendly page instead of an error', async ({ page }) => {
   await page.goto('/recipe/does-not-exist');
-  await expect(page.locator('a[href="/"]').first()).toBeVisible();
+  // A way home: the back button (on the phone it takes the logo's place in the top bar).
+  await expect(page.locator('a.back-link[href="/"]')).toBeVisible();
 });
 
 test('Settings: a person opens on their own page, saving goes back to the overview', async ({ page }) => {

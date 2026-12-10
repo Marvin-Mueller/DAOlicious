@@ -62,7 +62,7 @@
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
-    box-shadow: var(--shadow-float);
+    box-shadow: var(--glass-rim), var(--shadow-float);
     container: dock / inline-size;
 }
 

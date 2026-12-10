@@ -148,8 +148,13 @@
     /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
        AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
     --glass-bg:          rgba(250, 247, 242, 0.88);
-    --glass-filter:      blur(20px) saturate(1.6);
+    --glass-filter:      blur(24px) saturate(1.8);
+    /* Frosted edge: a thin light rim on top, like light catching the glass (no refraction). */
+    --glass-rim:         inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
     --glass-line:        rgba(30, 27, 22, 0.10);
+    /* Round icon-only glass buttons: thinner tint, so what is behind shows clearly; the icon
+       (--color-text) stays at 6.6:1 over pure black. */
+    --glass-bg-icon:     rgba(250, 247, 242, 0.65);
 
     /* Verdict (Ampel). fg = text on bg, dot = marker on page background. */
     --color-ok:        #2D6A43;
@@ -203,6 +208,8 @@
         --card-line:         var(--color-line);
         --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
         --glass-line:        rgba(239, 233, 223, 0.10);
+        --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
+        --glass-rim:         inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -256,6 +263,8 @@
         --card-line:         var(--color-line);
         --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
         --glass-line:        rgba(239, 233, 223, 0.10);
+        --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
+        --glass-rim:         inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -314,5 +323,5 @@
 /* Glass turns solid for people who asked for less transparency (ADR 0077). It repeats the
    dark blocks' selectors and comes after them, so it holds in both themes. */
 @media (prefers-reduced-transparency: reduce) {
-    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-filter: none; }
+    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; }
 }
