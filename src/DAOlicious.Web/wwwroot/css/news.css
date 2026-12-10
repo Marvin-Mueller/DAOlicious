@@ -14,8 +14,9 @@
     margin-bottom: var(--space-5);
     padding: var(--space-4) var(--space-12) var(--space-4) var(--space-4);
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
+    border-radius: var(--radius-card);
 }
 .news-hint__body { flex: 1 1 16rem; min-width: 0; }
 .news-hint__badge {
@@ -84,7 +85,7 @@
 /* Tour: spotlight (dims the rest, lets every tap through) and a text box next to it. */
 .tour-spot {
     z-index: 300;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     box-shadow: 0 0 0 100vmax var(--color-scrim);
     pointer-events: none;
     transition: left var(--dur) var(--ease), top var(--dur) var(--ease),
@@ -97,7 +98,7 @@
     background: var(--color-surface);
     color: var(--color-text);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-float);
     animation: tour-in var(--dur) var(--ease-out) both;
 }

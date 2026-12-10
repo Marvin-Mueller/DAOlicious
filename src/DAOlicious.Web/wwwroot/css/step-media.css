@@ -6,7 +6,7 @@
 }
 .cook-step__picture {
     display: block;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     overflow: hidden;
     background: var(--color-surface-2);
 }

@@ -1,5 +1,5 @@
 /* Threshold offers at the top of the diary hints (docs/features/personal-thresholds.md, wish 16b). */
-.diary-offers { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-2); }
+.diary-offers { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-surface-2); }
 .diary-offers .diary-hints__title { margin-top: 0; }
 .diary-offer { display: grid; gap: var(--space-2); margin: 0; }
 .diary-offer + .diary-offer { padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
