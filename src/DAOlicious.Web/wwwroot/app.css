@@ -862,7 +862,6 @@ a:hover { color: var(--color-accent-hover); }
 /* Ingredient list: problematic lines carry a dot and the short action. */
 /* The padding sits on the tick-off line so the whole row is the tap target. */
 .ingredients__item > .check { padding: var(--space-3) 0; }
-.check.ingredients__line { display: flex; gap: var(--space-2); }
 .ingredients__dot {
     flex-shrink: 0;
     width: 0.5rem;
@@ -871,7 +870,7 @@ a:hover { color: var(--color-accent-hover); }
     border-radius: 50%;
     background: var(--color-warn-dot);
 }
-.ingredients__item--stop .ingredients__dot { background: var(--color-stop-dot); }
+.ingredients__item--stop .ingredients__dot, .ingredients__dot--stop { background: var(--color-stop-dot); }
 .ingredients__action {
     display: block;
     font-size: var(--text-sm);

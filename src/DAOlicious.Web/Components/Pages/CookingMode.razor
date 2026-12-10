@@ -309,7 +309,7 @@ else
     /// <summary>A flag without a line of its own: not tickable.</summary>
     private RenderFragment WatchLine(FlaggedIngredientDto flag) => __builder =>
     {
-        <div class="shop-item cook-step__line">@LineBody(flag.DisplayName, flag)</div>
+        <div class="shop-item cook-step__line">@LineBody(flag.DisplayName, flag, amountColumn: false)</div>
     };
 
     private RenderFragment CheckLine(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int check) => __builder =>
@@ -320,34 +320,47 @@ else
             {
                 @* Adapted: the substitute in the original's place, as on the recipe page. *@
                 <span class="shop-item__body">
-                    <span class="shop-item__name"><AdaptedText Segments="adapted.Segments" /></span>
-                    <span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                    <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" NameClass="shop-item__name">@(" ")<span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                    </AmountLine>
                 </span>
             }
             else
             {
-                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
+                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag, ing.Unit)
             }
         </button>
     };
 
-    /// <summary>The line as written and, for a tricky ingredient, what to use instead (same words as the recipe page).</summary>
-    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag) => __builder =>
+    /// <summary>The line as written, its amount in a column (AmountLine), and for a tricky ingredient what to use instead (same words as the recipe page).</summary>
+    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag, string? unit = null, bool amountColumn = true) => __builder =>
     {
         <span class="shop-item__body">
-            <span class="shop-item__name">@text</span>
-            @if (flag is not null)
+            @if (amountColumn)
             {
-                <span class="shop-item__note @(FlagText.Blocks(flag) ? "shop-item__note--warn" : "shop-item__note--swap")">
-                    <Icon Name="@(FlagText.HasSwap(flag) ? "swap" : "alert")" />
-                    @if (FlagText.HasSwap(flag))
-                    {
-                        <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                    }
-                    @T.ShortAction(flag)
-                </span>
+                <AmountLine Text="@text" Unit="@unit" NameClass="shop-item__name">@FlagNote(flag)</AmountLine>
+            }
+            else
+            {
+                @* A watched ingredient without its own line has no amount, so no column either. *@
+                <span class="shop-item__name">@text</span>@FlagNote(flag)
             }
         </span>
+    };
+
+    /// <summary>The short action for a tricky ingredient, after a real space (read aloud and copied as words, not glued to the name).</summary>
+    private RenderFragment FlagNote(FlaggedIngredientDto? flag) => __builder =>
+    {
+        @if (flag is not null)
+        {
+            @(" ")<span class="shop-item__note @(FlagText.Blocks(flag) ? "shop-item__note--warn" : "shop-item__note--swap")">
+                <Icon Name="@(FlagText.HasSwap(flag) ? "swap" : "alert")" />
+                @if (FlagText.HasSwap(flag))
+                {
+                    <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                }
+                @T.ShortAction(flag)
+            </span>
+        }
     };
 
     /// <summary>Whether children can help with this screen's step (ingest tag) and a child is in today's party.</summary>

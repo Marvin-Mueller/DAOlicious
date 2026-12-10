@@ -118,6 +118,8 @@ public sealed class CookingModeTests : IDisposable
         Assert.Contains("Darauf achten", html, StringComparison.Ordinal);
         Assert.Contains("Eier (Huhn)", html, StringComparison.Ordinal);
         Assert.Contains("verdict--warn", html, StringComparison.Ordinal);
+        // A watched ingredient has no amount, so it gets no (empty) amount column.
+        Assert.Matches("cook-step__line\"><span class=\"shop-item__body\"><span class=\"shop-item__name\">Eier \\(Huhn\\)</span> <span class=\"shop-item__note", html);
     }
 
     [Fact]
@@ -127,6 +129,8 @@ public sealed class CookingModeTests : IDisposable
         var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
 
         Assert.DoesNotContain("Darauf achten", html, StringComparison.Ordinal);
+        // A flagged line reads as words (read aloud, copied): a real space between the name and its note.
+        Assert.Matches("Sahne</span>\\s+<span class=\"shop-item__note", html);
     }
 
     [Fact]

@@ -12,7 +12,7 @@
     <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
-        @* RawText already contains the amount (e.g. "200 g Creme fraiche"). *@
+        @* RawText already contains the amount (e.g. "200 g Creme fraiche"); AmountLine puts it in its own column. *@
         @foreach (var (index, ing, flag) in Recipe.Ingredients.Zip(Marks).Select((l, i) => (i, l.First, l.Second)))
         {
             @if (Adapted?.LineAt(index) is { } adapted)
@@ -20,21 +20,20 @@
                 @* Adapted view: the substitute in the original's place, the original named after it. *@
                 <li class="ingredients__item ingredients__item--adapted">
                     <CheckLine CheckKey="index">
-                        <span><AdaptedText Segments="adapted.Segments" /> <span class="adapted__was">@T["Recipe.Adapt.Instead", adapted.Original]</span></span>
+                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit">@(" ")<span class="adapted__was">@T["Recipe.Adapt.Instead", adapted.Original]</span></AmountLine>
                     </CheckLine>
                 </li>
             }
             else if (flag is null)
             {
-                <li class="ingredients__item"><CheckLine CheckKey="index"><span>@Line(ing)<SeasonMark Season="Recipe.Season" Line="index" /></span></CheckLine></li>
+                <li class="ingredients__item"><CheckLine CheckKey="index"><AmountLine Text="@Line(ing)" Unit="@ing.Unit"><SeasonMark Season="Recipe.Season" Line="index" /></AmountLine></CheckLine></li>
             }
             else
             {
                 <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
-                    <CheckLine Class="ingredients__line" CheckKey="index">
-                    <span class="ingredients__dot" aria-hidden="true"></span>
-                    <span>
-                        @Line(ing)<SeasonMark Season="Recipe.Season" Line="index" />
+                    <CheckLine CheckKey="index">
+                    <AmountLine Text="@Line(ing)" Unit="@ing.Unit" Dot="@(FlagText.Blocks(flag) ? "stop" : "warn")">
+                        <SeasonMark Season="Recipe.Season" Line="index" />
                         <sup class="print-only">@(Flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
                         <span class="ingredients__action">
                             @if (FlagText.HasSwap(flag))
@@ -44,7 +43,7 @@
                             }
                             @T.ShortAction(flag)
                         </span>
-                    </span>
+                    </AmountLine>
                     </CheckLine>
                 </li>
             }

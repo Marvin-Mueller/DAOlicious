@@ -407,7 +407,9 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
 
         var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
 
-        Assert.Contains("400 g Kartoffeln", html, StringComparison.Ordinal);
+        // The amount sits in its own column before the name (AmountLine, wish 49f).
+        Assert.Matches("<span class=\"amount-line__qty\">400 g</span>\\s*<span class=\"amount-line__name\"><span[^>]*>Kartoffeln", html);
+        Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
         Assert.Contains("name=\"gaeste\" value=\"plus\"", html, StringComparison.Ordinal);
         Assert.Contains("Für 2 Personen", html, StringComparison.Ordinal);
         Assert.Contains("Rezept: 4 Portionen", html, StringComparison.Ordinal);
@@ -428,9 +430,9 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={ProfileStore.DefaultId}; {AudienceResolver.GuestCookieName}=1");
 
         var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
-
-        Assert.Contains("400 g Kartoffeln", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("800 g Kartoffeln", html, StringComparison.Ordinal);
+        // The amount sits in its own column before the name (AmountLine, wish 49f).
+        Assert.Matches("<span class=\"amount-line__qty\">400 g</span>\\s*<span class=\"amount-line__name\"><span class=\"shop-item__name\">Kartoffeln", html);
+        Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
     }
 
     [Fact]
