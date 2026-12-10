@@ -24,26 +24,30 @@ test('A named time opens the timer set; dragging and keys change it, start runs 
   await expect(dial).toHaveAttribute('aria-valuetext', '6:00');
   await expect(page.locator('[data-hero-label]')).toHaveText(/6 Min\.$/);
 
-  // From the top a quarter turn clockwise: 15 minutes.
   const box = (await dial.boundingBox())!;
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   const r = box.width / 2 - 10;
-  await page.mouse.move(cx, cy - r);
+  // A plain touch, here at the 50-minute position, changes nothing (it used to jump to 1:00).
+  const at50 = { x: cx - r * Math.sin(Math.PI / 3), y: cy - r * Math.cos(Math.PI / 3) };
+  await page.mouse.click(at50.x, at50.y);
+  await expect(dial).toHaveAttribute('aria-valuetext', '6:00');
+  // From there a quarter turn clockwise, across the top: 15 minutes more.
+  await page.mouse.move(at50.x, at50.y);
   await page.mouse.down();
-  await page.mouse.move(cx + r * 0.7, cy - r * 0.7, { steps: 4 });
-  await page.mouse.move(cx + r, cy, { steps: 4 });
+  await page.mouse.move(cx, cy - r, { steps: 4 });
+  await page.mouse.move(cx + r * Math.sin(Math.PI / 6), cy - r * Math.cos(Math.PI / 6), { steps: 4 });
   await page.mouse.up();
-  await expect(dial).toHaveAttribute('aria-valuetext', '15:00');
+  await expect(dial).toHaveAttribute('aria-valuetext', '21:00');
   await expectNoHorizontalScroll(page);
 
   await page.getByRole('button', { name: 'Timer starten' }).click();
   await expect(page.getByRole('slider')).toHaveCount(0);
-  await expect(page.locator('[data-hero-left]')).toHaveText(/^1[45]:\d{2}$/);
+  await expect(page.locator('[data-hero-left]')).toHaveText(/^2[01]:\d{2}$/);
   await expect(page.locator('[data-hero-ends]')).toHaveText(/^endet um \d{2}:\d{2}$/);
   await page.getByRole('button', { name: 'Zum Schritt' }).click();
   await expect(page.locator('[data-cook-timers] .cook-timer')).toHaveCount(1);
-  await expect(page.locator('[data-cook-timers] .cook-timer__label')).toHaveText(/15 Min\./);
+  await expect(page.locator('[data-cook-timers] .cook-timer__label')).toHaveText(/21 Min\./);
 });
 
 test('The clock in the bar sets a timer by hand; closing it starts nothing', async ({ page }) => {

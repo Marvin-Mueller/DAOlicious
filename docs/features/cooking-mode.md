@@ -46,8 +46,8 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    (`<dialog>`, js/timer-hero.js reading the same timers through `window.daoCook`): big
    digits, +1 min, other timers as small rings. Only display; ringing stays in cooking.js.
    Since 49f stage 2 (2026-12-10) a time named in the step opens it **set, not running**:
-   dragging around the ring sets whole minutes (one turn is an hour, crossing the top adds or
-   takes one, 1 to 240 minutes; the ring is a `role="slider"`, arrow keys, Page Up/Down ±5),
+   dragging around the ring changes it in whole minutes, relative to where the finger went
+   down, so a mere touch changes nothing (one turn is an hour, 1 to 240 minutes; the ring is a `role="slider"`, arrow keys, Page Up/Down ±5),
    and "endet um 12:28" shows the end time while setting and while running. "Timer starten"
    starts it; closing drops it. A changed time renames it ("Schritt 3: 12 Min."). The clock
    button in the bar opens it at 5 minutes for a timer the step does not name ("Timer: 5 Min.").

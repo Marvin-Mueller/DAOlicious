@@ -5,14 +5,14 @@
      "endet um 12:28" says when it would end, "Timer starten" starts it;
    - running: the time left, its end time, +1 min, cancel, other timers as small rings. *@
 <dialog class="timer-hero" data-timer-hero aria-labelledby="timer-hero-label"
-        data-text-ends="@T["Cook.Timer.Ends", "{0}"]" data-text-minutes="@T["Cook.Timer.Minutes", "{0}"]"
+        data-text-ends="@T["Cook.Timer.Ends", "{0}"]" data-text-minutes="@T["Cook.Timer.Minutes", "{0}"]" data-text-dial="@T["Cook.Timer.Dial"]"
         data-text-own="@T["Cook.Timer.Own", "{0}"]" data-text-label="@T["Cook.Timer.Label", "{0}", "{1}"]">
     <div class="timer-hero__stage">
         <svg class="timer-hero__steam" viewBox="0 0 120 40" aria-hidden="true">
             <path d="M44 36c-5-6 5-10 0-17" /><path d="M60 34c-5-6 5-10 0-17" /><path d="M76 36c-5-6 5-10 0-17" />
         </svg>
         @* While setting, the ring is a slider (role and value set by JS). *@
-        <div class="timer-hero__ring" data-hero-dial aria-label="@T["Cook.Timer.Dial"]">
+        <div class="timer-hero__ring" data-hero-dial>
             <svg viewBox="0 0 120 120" aria-hidden="true">
                 <circle class="timer-hero__track" cx="60" cy="60" r="54" />
                 <circle class="timer-hero__arc" cx="60" cy="60" r="54" pathLength="100" data-hero-arc />

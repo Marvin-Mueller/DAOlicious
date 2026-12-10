@@ -109,6 +109,7 @@
         setText($('[data-hero-label]', d), draftLabel());
         const dial = $('[data-hero-dial]', d);
         dial.setAttribute('role', 'slider');
+        dial.setAttribute('aria-label', d.dataset.textDial ?? '');
         dial.tabIndex = 0;
         dial.setAttribute('aria-valuemin', '1');
         dial.setAttribute('aria-valuemax', String(maxMinutes));
@@ -142,6 +143,7 @@
         d.classList.toggle('is-done', done);
         const dial = $('[data-hero-dial]', d);
         dial.removeAttribute('role');
+        dial.removeAttribute('aria-label');
         dial.removeAttribute('tabindex');
         setText($('[data-hero-left]', d), done ? texts.textDone ?? '' : cook().format(t.end - now));
         setText($('[data-hero-ends]', d), done ? '' : fill(d.dataset.textEnds, clockTime(t.end)));
@@ -167,23 +169,25 @@
         render();
     };
 
-    // Dragging: the minute under the finger within the turn; crossing the top adds or takes an hour.
+    // Dragging: relative to where the finger went down, so touching the ring never changes the
+    // time by itself; one full turn is an hour, the value stays within 1 to maxMinutes.
     let drag = null;
     const minuteAt = (dial, e) => {
         const box = dial.getBoundingClientRect();
         const dx = e.clientX - (box.left + box.width / 2);
         const dy = e.clientY - (box.top + box.height / 2);
         const angle = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
-        return Math.round(angle / (2 * Math.PI) * 60) % 60;
+        return angle / (2 * Math.PI) * 60;
     };
     const dragTo = (dial, e) => {
         const minute = minuteAt(dial, e);
-        if (drag.last > 45 && minute < 15) drag.hours++;
-        else if (drag.last < 15 && minute > 45) drag.hours--;
+        // The shorter way round between two pointer events: crossing the top is a small step.
+        let delta = minute - drag.last;
+        if (delta > 30) delta -= 60;
+        else if (delta < -30) delta += 60;
         drag.last = minute;
-        // Back past the top of the first turn: stays at the shortest time until it comes forward again.
-        if (drag.hours < 0) { drag.hours = 0; drag.last = 0; setMinutes(1); return; }
-        setMinutes(drag.hours * 60 + minute);
+        drag.minutes = Math.max(1, Math.min(maxMinutes, drag.minutes + delta));
+        setMinutes(drag.minutes);
     };
 
     document.addEventListener('pointerdown', e => {
@@ -191,11 +195,8 @@
         if (!dial || !draft) return;
         e.preventDefault();
         dial.setPointerCapture?.(e.pointerId);
-        const minutes = Math.round(draft.seconds / 60);
-        drag = { hours: Math.floor(minutes / 60), last: minutes % 60 };
-        if (minutes % 60 === 0 && minutes > 0) { drag.hours--; drag.last = 59; }
+        drag = { minutes: draft.seconds / 60, last: minuteAt(dial, e) };
         dial.classList.add('is-dragging');
-        dragTo(dial, e);
     });
     document.addEventListener('pointermove', e => {
         const dial = e.target.closest?.('[data-hero-dial]') ?? (drag && $('[data-hero-dial]'));
