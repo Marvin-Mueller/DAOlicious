@@ -122,6 +122,9 @@ public sealed class ShoppingListTests
     [InlineData("1 Liter Milch", 1000.0, "ml", "Milch")]
     [InlineData("2 Zehen Knoblauch", 2.0, "zehe", "Knoblauch")]
     [InlineData("3 Eier", 3.0, null, "Eier")]
+    // Swiss unit words the ingest maps to another unit ("Tranchen" is stored as "scheibe").
+    [InlineData("3 Tranchen Speck", 3.0, "scheibe", "Speck")]
+    [InlineData("1 Päckli Hefe", 1.0, "packung", "Hefe")]
     public void UnflaggedLine_Name(string raw, double? amount, string? unit, string expected)
     {
         var recipe = Gratin() with { Ingredients = [new(raw, "mehl", amount, unit, "Supporting")], Flags = [] };

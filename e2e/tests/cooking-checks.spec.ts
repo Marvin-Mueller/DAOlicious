@@ -16,6 +16,9 @@ test('Ingredients ticked on the recipe page show in the cooking mode and back', 
   await page.goto(`${recipe}/kochen`);
   await expect(page.locator('#schritt-0 [data-cook-check="0"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#schritt-0 [data-cook-check="1"]')).toHaveAttribute('aria-pressed', 'false');
+  // The amount sits in a column of its own (wish 49f) and is struck through with the name.
+  await expect(page.locator('#schritt-0 [data-cook-check="0"] .amount-line__qty')).toHaveCSS('text-decoration-line', 'line-through');
+  await expect(page.locator('#schritt-0 [data-cook-check="1"] .amount-line__qty')).toHaveCSS('text-decoration-line', 'none');
 
   // A later step uses the rice: ticking it there marks it on every screen.
   const step = await page.locator('[data-step]:not(#schritt-0)').filter({ has: page.locator('[data-cook-check="1"]') }).first().getAttribute('id');

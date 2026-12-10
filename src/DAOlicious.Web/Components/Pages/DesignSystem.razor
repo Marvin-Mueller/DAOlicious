@@ -205,9 +205,15 @@
 <section class="section" aria-labelledby="ds-tags">
     <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
     <ul class="list ingredients">
-        <li class="ingredients__item"><CheckLine>400 g Kartoffeln</CheckLine></li>
-        <li class="ingredients__item ingredients__item--warn"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>200 ml Sahne <span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></span></CheckLine></li>
-        <li class="ingredients__item ingredients__item--stop"><CheckLine Class="ingredients__line"><span class="ingredients__dot" aria-hidden="true"></span><span>4 Tomaten <span class="ingredients__action">Kein Ersatz</span></span></CheckLine></li>
+        @* Amounts in their own right-aligned column (AmountLine, wish 49f); a flagged line's dot sits at the column's left edge. *@
+        <li class="ingredients__item"><CheckLine><AmountLine Text="400 g Kartoffeln" /></CheckLine></li>
+        <li class="ingredients__item"><CheckLine><AmountLine Text="1 ½ EL Olivenöl" /></CheckLine></li>
+        <li class="ingredients__item ingredients__item--warn"><CheckLine><AmountLine Text="200 ml Sahne" Dot="warn"><span class="ingredients__action"><Icon Name="chevron-right" Class="ingredients__arrow" /><span class="visually-hidden">Ersetzen durch</span>laktosefreie Sahne</span></AmountLine></CheckLine></li>
+        <li class="ingredients__item ingredients__item--stop"><CheckLine><AmountLine Text="4 Tomaten" Dot="stop"><span class="ingredients__action">Kein Ersatz</span></AmountLine></CheckLine></li>
+        @* A long amount widens its own line's column instead of running into the name. *@
+        <li class="ingredients__item"><CheckLine><AmountLine Text="250-300 g Rahm" /></CheckLine></li>
+        <li class="ingredients__item"><CheckLine><AmountLine Text="1 Packung Blätterteig" /></CheckLine></li>
+        <li class="ingredients__item"><CheckLine><AmountLine Text="Salz und Pfeffer" /></CheckLine></li>
     </ul>
     @* "In season" (ADR 0039): muted leaf as meta item, after a line and as one hint; never green. *@
     <p class="hint season-hint"><Icon Name="leaf" />Gerade Saison in der Schweiz</p>
