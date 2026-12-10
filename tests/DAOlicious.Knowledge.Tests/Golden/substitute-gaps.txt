@@ -286,8 +286,6 @@ Fructans baguette
 Fructans biskuit
 Fructans brezel
 Fructans broesel
-Fructans butterguetzli
-Fructans butterkeks
 Fructans cannelloni
 Fructans ciabatta
 Fructans conchiglie
@@ -307,17 +305,14 @@ Fructans gerste
 Fructans gersten
 Fructans graupen
 Fructans gruenkern
-Fructans guetzli
 Fructans inulin
 Fructans kamut
-Fructans keks
 Fructans khorasan
 Fructans knoepfle
 Fructans lasagne
 Fructans laugen
 Fructans lebkuchen
 Fructans linguine
-Fructans loeffelbiskuit
 Fructans maccheroni
 Fructans makkaroni
 Fructans maultasche
@@ -356,7 +351,6 @@ Fructans weizen
 Fructans wrap
 Fructans wraps
 Fructans zichorie
-Fructans zwieback
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -389,8 +383,6 @@ Gluten bechamel
 Gluten biskuit
 Gluten brezel
 Gluten broesel
-Gluten butterguetzli
-Gluten butterkeks
 Gluten cannelloni
 Gluten ciabatta
 Gluten conchiglie
@@ -416,10 +408,8 @@ Gluten gnocchi
 Gluten granola
 Gluten graupen
 Gluten gruenkern
-Gluten guetzli
 Gluten hafersahne
 Gluten kamut
-Gluten keks
 Gluten khorasan
 Gluten knoepfle
 Gluten krokette
@@ -427,7 +417,6 @@ Gluten lasagne
 Gluten laugen
 Gluten lebkuchen
 Gluten linguine
-Gluten loeffelbiskuit
 Gluten maccheroni
 Gluten maggi
 Gluten makkaroni
@@ -473,7 +462,6 @@ Gluten weizen
 Gluten weizenstaerke
 Gluten wrap
 Gluten wraps
-Gluten zwieback
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
