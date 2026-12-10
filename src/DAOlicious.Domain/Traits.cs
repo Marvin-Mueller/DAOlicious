@@ -197,6 +197,15 @@ public enum FoodTraits : long
     /// (<see cref="MeatKinds"/>). Bit 55: 51-54 are the pollen traits.
     /// </summary>
     MammalMeat = 1L << 55,
+
+    // --- Grains ---
+
+    /// <summary>
+    /// Buckwheat: a knotweed seed, gluten-free and no EU label allergen, so a label never warns
+    /// "may contain" for it; a rare but often severe allergy in its own right. Flour, groats,
+    /// soba, buckwheat galettes and blinis. Bit 57: 56 is kept for the wheat allergy (#554).
+    /// </summary>
+    Buckwheat = 1L << 57,
 }
 
 /// <summary>

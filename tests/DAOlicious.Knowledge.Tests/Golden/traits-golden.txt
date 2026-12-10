@@ -62,7 +62,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 #
 # --- grains and gluten ---
 200 g Dinkelmehl                       => Gluten, Fructans ; -
-150 g Buchweizenmehl                   => Nickel ; -
+150 g Buchweizenmehl                   => Buckwheat, Nickel ; -
 100 g Reismehl                         => - ; -
 2 EL Kartoffelmehl                     => Nightshades ; -
 100 g Haferflocken                     => Gluten, Nickel ; -
@@ -531,7 +531,7 @@ Butter zum Ausbraten                   => Milk ; -
 1 TL Bohnenkraut, getrocknet           => - ; -
 1 Vanilleschote                        => - ; -
 300 g Vollkornmehl                     => Fructans, Gluten, Nickel ; -
-200 g Buchweizen                       => Nickel ; -
+200 g Buchweizen                       => Buckwheat, Nickel ; -
 200 g Tofu, natur                      => Soy, Nickel, BirchPollenFoods ; -
 50 g gemahlene Mandeln                 => Almond, Nickel, TreeNuts ; -
 2 EL Erdnussbutter                     => Peanut, Nickel, GrassPollenFoods ; -
@@ -545,7 +545,7 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Speckbohnen                      => Legumes, Nickel ; -
 200 ml Erbsenmilch                     => Legumes, Nickel ; -
 2 EL Hoisinsauce                       => Soy, Nickel ; Gluten, Sesame
-200 g Sobanudeln                       => Fructans, Gluten, Nickel ; Egg
+200 g Sobanudeln                       => Buckwheat, Fructans, Gluten, Nickel ; Egg
 1 TL Sojalecithin                      => Soy ; -
 2 EL Margarine, sojafrei               => - ; Milk
 1 EL Nussöl                            => TreeNuts ; AllNutKinds, BirchPollenFoods

@@ -91,6 +91,15 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void Buckwheat_IsAChoiceUnderOther_AndCarriesItsHint()
+    {
+        // Gluten-free and no EU label allergen: offered on its own, never under gluten.
+        Assert.Contains(FoodTraits.Buckwheat, TraitText.Choices);
+        Assert.Contains(FoodTraits.Buckwheat, TraitText.Groups[^1].Traits);
+        Assert.Equal("People.Allergies.Buckwheat.Hint", TraitText.Hint(FoodTraits.Buckwheat)?.Key);
+    }
+
+    [Fact]
     public void Salicylates_CarryTheirCertaintyHint()
     {
         // Less certain data than the histamine list: one quiet line under the chip (idea from #198).

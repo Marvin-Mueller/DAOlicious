@@ -224,6 +224,11 @@ BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
 BirchPollenFoods zwetsch
 
+## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
+Buckwheat heidensterz
+Buckwheat pizzoccheri
+Buckwheat sarrasin
+
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
 Cashew cashewbutter
 Cashew cashewmilch
@@ -248,6 +253,7 @@ Egg amarettini
 Egg baiser
 Egg bearnaise
 Egg biskuit
+Egg blini
 Egg crepe
 Egg eidotter
 Egg eierlikoer
@@ -284,6 +290,7 @@ Fructans aioli
 Fructans artischocke
 Fructans baguette
 Fructans biskuit
+Fructans blini
 Fructans brezel
 Fructans broesel
 Fructans cannelloni
@@ -325,6 +332,7 @@ Fructans panko
 Fructans pappardelle
 Fructans pfannkuchen
 Fructans pita
+Fructans pizzoccheri
 Fructans pumpernickel
 Fructans ramen
 Fructans ravioli
@@ -381,6 +389,7 @@ Fructose wassermelone
 Gluten baguette
 Gluten bechamel
 Gluten biskuit
+Gluten blini
 Gluten brezel
 Gluten broesel
 Gluten cannelloni
@@ -433,6 +442,7 @@ Gluten panko
 Gluten pappardelle
 Gluten pfannkuchen
 Gluten pita
+Gluten pizzoccheri
 Gluten pumpernickel
 Gluten ramen
 Gluten ravioli
@@ -502,6 +512,7 @@ Honey met
 
 ## open: No substitute fixes Lactose for these entries yet (backlog plant-dairy-swaps).
 Lactose bechamel
+Lactose blini
 Lactose burrata
 Lactose creme double
 Lactose crepe
@@ -715,6 +726,7 @@ Meat ziegenfleisch
 Milk appenzeller
 Milk bearnaise
 Milk bechamel
+Milk blini
 Milk brie
 Milk burrata
 Milk butterguetzli
@@ -825,10 +837,13 @@ Nickel hafersahne
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnussmehl
+Nickel heidensterz
 Nickel hoisin
 Nickel hummus
 Nickel kakao
 Nickel kakaobohne
+Nickel kascha
+Nickel kasha
 Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
@@ -863,6 +878,8 @@ Nickel pekan
 Nickel pekannuesse
 Nickel pekannuss
 Nickel pistazie
+Nickel pizzoccheri
+Nickel sarrasin
 Nickel schokobohne
 Nickel schokoladenbohne
 Nickel soja

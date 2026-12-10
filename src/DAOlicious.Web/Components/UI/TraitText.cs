@@ -59,7 +59,7 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.PineNuts, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -87,6 +87,7 @@ public static class TraitText
     {
         [FoodTraits.Nickel] = new TextRef("People.Allergies.Nickel.Hint"),
         [FoodTraits.PineNuts] = new TextRef("People.Allergies.PineNuts.Hint"),
+        [FoodTraits.Buckwheat] = new TextRef("People.Allergies.Buckwheat.Hint"),
         [FoodTraits.MammalMeat] = new TextRef("People.Allergies.MammalMeat.Hint"),
 
         // What the pollen traits are for, and that cooked food counts for now. On the parent only:
@@ -188,6 +189,7 @@ public static class TraitText
             FoodTraits.Legumes => t["Trait.Legumes"],
             FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.PineNuts => t["Trait.PineNuts"],
+            FoodTraits.Buckwheat => t["Trait.Buckwheat"],
             FoodTraits.PollenFoods => t["Trait.PollenFoods"],
             FoodTraits.BirchPollenFoods => t["Trait.BirchPollenFoods"],
             FoodTraits.GrassPollenFoods => t["Trait.GrassPollenFoods"],

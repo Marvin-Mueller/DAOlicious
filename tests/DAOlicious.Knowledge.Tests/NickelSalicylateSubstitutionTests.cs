@@ -43,7 +43,7 @@ public class NickelSalicylateSubstitutionTests
     {
         var swap = Assert.Single(Kb.FindAll("buchweizenmehl", "Buchweizenmehl", CookingContext.Baking), s => s.ToDisplay == "Reismehl");
 
-        Assert.Equal(FoodTraits.Nickel, swap.Fixes!.Traits);
+        Assert.Equal(FoodTraits.Nickel | FoodTraits.Buckwheat, swap.Fixes!.Traits);
         Assert.DoesNotContain(Kb.FindAll("buchweizenmehl", "Buchweizenmehl", CookingContext.Sauce), s => s.ToDisplay == "Reismehl");
     }
 
