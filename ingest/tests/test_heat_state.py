@@ -311,6 +311,38 @@ def test_several_short_phrases_still_lead_to_the_heat_verb(steps: list[str]) -> 
     assert detect_heat("1 kg Kürbis", "kürbis", ANY, steps) == HEATED
 
 
+# Review round 6: an adverb or number after "und" does not glue a second object to the
+# clause, and "währenddessen" and its kind open a clause of their own.
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Äpfel würfeln und kurz den Speck braten."],
+        ["Äpfel würfeln und 10 Minuten die Kartoffeln kochen."],
+        ["Äpfel würfeln und darin die Zwiebeln anbraten."],
+        ["Äpfel würfeln und währenddessen die Kartoffeln kochen."],
+        ["Äpfel würfeln, währenddessen die Kartoffeln kochen."],
+        ["Äpfel würfeln, inzwischen die Kartoffeln kochen."],
+    ],
+)
+def test_an_adverb_does_not_glue_another_food_to_the_clause(steps: list[str]) -> None:
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Die Äpfel würfeln und kurz anbraten."],
+        ["Die Äpfel würfeln und 10 Minuten köcheln lassen."],
+        ["Die Äpfel schälen, würfeln und weich kochen."],
+        ["Die Äpfel würfeln und goldbraun braten."],
+    ],
+)
+def test_adverbs_and_numbers_still_lead_to_the_heat_verb(steps: list[str]) -> None:
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == HEATED
+
+
 def test_a_bare_noun_after_the_phrase_is_another_food() -> None:
     steps = ["Äpfel würfeln und in einer Pfanne Zwiebeln anbraten."]
     assert detect_heat("2 Äpfel", "apfel", ANY, steps) == UNKNOWN

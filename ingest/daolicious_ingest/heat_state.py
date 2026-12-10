@@ -122,6 +122,11 @@ _GOES_ON = re.compile(
 # Hitze") leads to the verb through numbers, adverbs and further such phrases only ("mit dem
 # Knoblauch im Rapsöl andünsten"). A second noun phrase ("in einer Pfanne die Zwiebeln
 # anbraten") starts a clause of its own.
+# Words that open a clause of its own about something else, whatever follows ("währenddessen
+# die Kartoffeln kochen"). Checked first: "währenddessen" ends like the verb "essen".
+_NEW_CLAUSE = re.compile(
+    r"(?:währenddessen|inzwischen|nebenbei|gleichzeitig|parallel|indessen|unterdessen)$"
+)
 _PREPOSITION = re.compile(r"(?:in|im|ins|bei|beim|auf|aufs|unter|mit|zu|zum|zur|bis|über|an|am)$")
 _ARTICLE = re.compile(r"(?:der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines)$")
 _PHRASE_WORDS = 2
@@ -303,18 +308,15 @@ def _comma_parts(sentence: str) -> list[str]:
 def _goes_on(piece: str) -> bool:
     """Whether the part after "und" goes on with the same food ("und 20 Minuten köcheln lassen").
 
-    It does when it opens with a number, a verb or a word that leads to one ("weich", "darauf"),
-    or with a preposition whose short phrase is followed only by such words ("mit Zucker weich
-    dünsten", "in die Form geben"). Anything else, above all an article or a noun ("und den Reis
-    kochen") or a preposition with a second noun phrase ("und in der Zwischenzeit die Kartoffeln
-    kochen"), starts a clause of its own: that errs on raw.
+    It does when it reaches its verb through numbers, adverbs ("weich", "darauf") and short
+    phrases after a preposition only ("mit Zucker weich dünsten", "in die Form geben"). Anything
+    else on the way, above all an article or a noun ("und den Reis kochen", "und kurz den Speck
+    braten", "und darin die Zwiebeln anbraten") or a preposition with a second noun phrase ("und
+    in der Zwischenzeit die Kartoffeln kochen"), starts a clause of its own, as does a word such
+    as "währenddessen" (``_NEW_CLAUSE``): that errs on raw.
     """
     words = piece.split()
-    if not words:
-        return False
-    if _PREPOSITION.fullmatch(words[0]):
-        return _phrase_goes_on(words[1:])
-    return _leads_to_verb(words[0])
+    return bool(words) and _rest_goes_on(words)
 
 
 def _phrase_goes_on(words: list[str]) -> bool:
@@ -341,15 +343,13 @@ def _rest_goes_on(words: list[str]) -> bool:
     if not words:
         return True
     first = words[0]
+    if _NEW_CLAUSE.fullmatch(first):
+        return False
     if _is_verb(first):
         return True
     if _PREPOSITION.fullmatch(first):
         return _phrase_goes_on(words[1:])
     return bool(_GOES_ON.match(first)) and _rest_goes_on(words[1:])
-
-
-def _leads_to_verb(word: str) -> bool:
-    return bool(_GOES_ON.match(word)) or _is_verb(word)
 
 
 def _is_verb(word: str) -> bool:
