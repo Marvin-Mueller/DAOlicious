@@ -88,6 +88,15 @@ them, so the line must not become two lines with two amounts.
   "(oder ähnliches)", the same food in another state ("(oder getrocknet)", "(oder TK)"), a
   kind instead of a food ("(oder vegane Alternative)", "(oder glutenfreie Mischung)"), two
   alternatives in one bracket, a second "(oder …)" bracket, or more than three words.
+  "(bzw. Milch)" and "(alternativ Milch)" are read like "(oder Milch)".
+- A choice written with a slash or "bzw." ("Rahm/Milch", "Öl/Butter zum Braten", "Rahm bzw.
+  Milch", up to three parts) joins the same way (`parse_ingredients._written_choice`).
+  Seasonings a cook uses together (`either_or.SEASONED_TOGETHER`: "Salz/Pfeffer",
+  "Salz/Pfeffer/Muskat") join with "und" instead: every part is rated as a joined line and
+  none is offered as the recipe's pick. A slash stays part of the name for a plural ending
+  ("Zehe/n", "Ei/er", dropped), a suspended compound ("Gemüse-/Hühnerbrühe"), a part without
+  a capitalised noun ("rote/gelbe Paprika", one food in two colours), a part with a number,
+  equal parts, more than three parts, or a part that names no single food.
 - Cooking context, heat and structural role look at every alternative: a step that names
   any of them counts as a mention, and so does the title ("800 g Tomaten (oder Peperoni)"
   in shakshuka stays load-bearing).
