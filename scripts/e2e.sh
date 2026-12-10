@@ -35,6 +35,14 @@ mkdir -p "$data/import-drafts/0000000000000000000000000000014d"
 cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014d/"
 "$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
 cp e2e/fixtures/markets.json "$fresh/markets.json"
+# The fresh household shows its demo recipes with the CC0 demo photos (as scripts/screenshots.sh),
+# so the photo shelves of the recipe list (wish 49h) can be tapped through.
+mkdir -p "$fresh/recipe-images"
+cp docs/assets/demo-photos/*.jpg "$fresh/recipe-images/"
+"$py" -c 'import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute("UPDATE recipes SET image_path = \x27/recipe-images/\x27 || id || \x27.jpg\x27")
+db.commit()' "$fresh/recipes.db"
 
 # Without the full SIGHI list (private repo DAOlicious-data, ADR 0016) edits and
 # imports are scored with the demo excerpt, like the seed.

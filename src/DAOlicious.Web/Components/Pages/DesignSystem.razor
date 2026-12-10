@@ -128,6 +128,17 @@
     </div>
 </section>
 
+<section class="section" aria-labelledby="ds-dock">
+    <h2 id="ds-dock" class="section__title">Sprungleiste</h2>
+    <p class="hint">Auf Detailseiten am Handy statt der Tab-Leiste: schwebend, rund, aus Glas (<code>css/section-dock.css</code>).</p>
+    <nav class="section-dock" aria-label="Beispiel Sprungleiste">
+        <a href="/design" class="section-dock__item section-dock__verdict"><VerdictBadge Verdict="Verdict.Yellow" Chip="true" /></a>
+        <a href="/design" class="section-dock__item" aria-current="location">Zutaten</a>
+        <a href="/design" class="section-dock__item">Schritte</a>
+        <a href="/design" class="section-dock__item section-dock__cook">Kochen</a>
+    </nav>
+</section>
+
 <section class="section" aria-labelledby="ds-controls">
     <h2 id="ds-controls" class="section__title">Eingaben</h2>
     <nav class="segmented" aria-label="Beispiel Filter">
@@ -366,6 +377,18 @@
     <div class="ds-hero">
         <div class="recipe-hero" style="--hero-tone: #897d69"></div>
         <RecipeHero Title="Beispiel" />
+    </div>
+</section>
+
+<section class="section" aria-labelledby="ds-shelf">
+    <h2 id="ds-shelf" class="section__title">Fotoregal</h2>
+    @* RecipeShelves (wish 49h): a photo card while its photo loads (shimmer in the photo's
+       colour), with the glass chip that carries time and the traffic light's own chip. *@
+    <div class="photo-card" style="--card-tone: #b98a52">
+        <span class="photo-card__photo">
+            <span class="photo-card__chip"><VerdictBadge Verdict="Verdict.Green" Chip="true" /><span class="photo-card__time"><Icon Name="clock" />25 Min.</span></span>
+        </span>
+        <span class="photo-card__title">Beispielrezept mit zwei Zeilen Titel</span>
     </div>
 </section>
 

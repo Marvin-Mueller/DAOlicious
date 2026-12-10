@@ -30,6 +30,9 @@ public abstract class RecipeQueryDecorator(IRecipeQuery inner) : IRecipeQuery, I
     public IReadOnlyList<StoredVariant> Variants(string recipeId) => inner.Variants(recipeId);
 
     /// <inheritdoc />
+    public IReadOnlyDictionary<string, string> ImageTones() => inner.ImageTones();
+
+    /// <inheritdoc />
     public IngredientInfo? FindIngredient(string? query, ContentLanguage? language = null, IReadOnlySet<string>? excludeIds = null) =>
         (inner as IIngredientCatalog ?? NoIngredientCatalog.Instance).FindIngredient(query, language, excludeIds);
 }
