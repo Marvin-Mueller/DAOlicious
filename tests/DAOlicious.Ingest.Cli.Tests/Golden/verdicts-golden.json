@@ -561,7 +561,7 @@
           "canonical_name": "trockener weißwein",
           "amount": 100,
           "unit": "ml",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "raw"
         },
@@ -595,7 +595,7 @@
         "Sulphites": "Yellow: Trockener weißwein → Heller Traubensaft",
         "Alcohol": "Yellow: Trockener weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Knoblauchzehen → Knoblauchöl",
-        "Salicylates": "Yellow: Trockener weißwein (omit)",
+        "Salicylates": "Red: Trockener weißwein (no substitute)",
         "PollenFoods": "Yellow: Petersilie (omit)",
         "MugwortPollenFoods": "Yellow: Petersilie (omit)"
       }
@@ -698,7 +698,7 @@
           "canonical_name": "mie-nudeln",
           "amount": 250,
           "unit": "g",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -875,7 +875,7 @@
           "canonical_name": "staudensellerie",
           "amount": 2,
           "unit": "stange",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -923,12 +923,12 @@
         "household": "Yellow (uncertain): Suppengrün, Staudensellerie"
       },
       "avoid": {
-        "Celery": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
-        "Mannitol": "Yellow: Staudensellerie (omit)",
+        "Celery": "Red: Suppengrün (no substitute), Staudensellerie (no substitute)",
+        "Mannitol": "Red: Staudensellerie (no substitute)",
         "Nightshades": "Yellow: Kartoffeln → Süsskartoffel",
-        "PollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
-        "BirchPollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (omit)",
-        "MugwortPollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (omit)"
+        "PollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (no substitute)",
+        "BirchPollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (no substitute)",
+        "MugwortPollenFoods": "Red: Suppengrün (no substitute), Staudensellerie (no substitute)"
       }
     },
     {
@@ -989,7 +989,7 @@
           "canonical_name": "apfelessig",
           "amount": 3,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         }
@@ -1140,7 +1140,7 @@
           "canonical_name": "gemüsebrühe",
           "amount": 1,
           "unit": "l",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2797,7 +2797,7 @@
           "canonical_name": "magerquark",
           "amount": 500,
           "unit": "g",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2806,7 +2806,7 @@
           "canonical_name": "himbeere",
           "amount": 300,
           "unit": "g",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2837,7 +2837,7 @@
       },
       "avoid": {
         "Milk": "Yellow: Magerquark → Pflanzliche Quark-Alternative",
-        "Salicylates": "Yellow: Himbeere → Birne (geschält)"
+        "Salicylates": "Red: Himbeere (no substitute)"
       }
     },
     {

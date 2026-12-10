@@ -294,6 +294,7 @@ Fructans baguette
 Fructans biskuit
 Fructans brezel
 Fructans broesel
+Fructans butterguetzli
 Fructans butterkeks
 Fructans cannelloni
 Fructans ciabatta
@@ -314,6 +315,7 @@ Fructans gerste
 Fructans gersten
 Fructans graupen
 Fructans gruenkern
+Fructans guetzli
 Fructans inulin
 Fructans kamut
 Fructans keks
@@ -395,6 +397,7 @@ Gluten bechamel
 Gluten biskuit
 Gluten brezel
 Gluten broesel
+Gluten butterguetzli
 Gluten butterkeks
 Gluten cannelloni
 Gluten ciabatta
@@ -421,6 +424,7 @@ Gluten gnocchi
 Gluten granola
 Gluten graupen
 Gluten gruenkern
+Gluten guetzli
 Gluten hafersahne
 Gluten kamut
 Gluten keks
@@ -597,6 +601,7 @@ MammalMeat kalbs
 MammalMeat kaninchen
 MammalMeat kasseler
 MammalMeat kassler
+MammalMeat rippli
 MammalMeat lachsschinken
 MammalMeat lamm
 MammalMeat lammfleisch
@@ -683,6 +688,7 @@ Meat kalbs
 Meat kaninchen
 Meat kasseler
 Meat kassler
+Meat rippli
 Meat lachsschinken
 Meat lamm
 Meat lammfleisch
@@ -705,6 +711,8 @@ Meat rind
 Meat rinder
 Meat rinderschinken
 Meat salami
+MammalMeat salsiz
+Meat salsiz
 Meat salsiccia
 Meat schaf
 Meat schinken
@@ -727,6 +735,7 @@ Milk bearnaise
 Milk bechamel
 Milk brie
 Milk burrata
+Milk butterguetzli
 Milk butterkeks
 Milk butterschmalz
 Milk camembert
@@ -986,6 +995,7 @@ Pork guanciale
 Pork hackepeter
 Pork kasseler
 Pork kassler
+Pork rippli
 Pork lachsschinken
 Pork lardo
 Pork mett
@@ -1026,6 +1036,7 @@ Salicylates gruentee
 Salicylates korinthe
 Salicylates kreuzkuemmel
 Salicylates kurkuma
+Salicylates lebkuchengewuerz
 Salicylates madeira
 Salicylates marsala
 Salicylates matcha

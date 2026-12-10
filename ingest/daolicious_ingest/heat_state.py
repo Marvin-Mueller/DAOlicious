@@ -42,6 +42,7 @@ import re
 from collections.abc import Sequence
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
+from daolicious_ingest.name_mentions import mention_words
 
 HEATED = "heated"
 RAW = "raw"
@@ -151,7 +152,6 @@ _AFTER_HEAT = re.compile(r"nach\s+dem\s+\w+|zum\s+schluss|vor\s+dem\s+servieren|
 _BAKE_WINDOW = 2
 
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
-_UMLAUT = str.maketrans({"a": "ä", "o": "ö", "u": "ü"})
 
 
 def detect_heat(
@@ -382,25 +382,12 @@ def _mentions(canonical_name: str) -> tuple[list[re.Pattern[str]], list[re.Patte
     compounds that start with them ("Apfelsaft", "Apfelspalten"): such a step may be about
     another food, so it can only keep a line from turning heated.
     """
-    name = (canonical_name or "").strip().lower()
-    if not name:
-        return [], []
-    words = {name, name.split()[-1]}
-    words |= {_umlaut_last(w) for w in words}
-    ordered = sorted(words)
+    ordered = mention_words(canonical_name)
     whole = [
         re.compile(r"(?<!\w)" + re.escape(w) + r"(?:e|n|en|s|es|er|ern)?(?!\w)") for w in ordered
     ]
     compound = [re.compile(r"(?<!\w)" + re.escape(w) + r"\w+") for w in ordered]
     return whole, compound
-
-
-def _umlaut_last(word: str) -> str:
-    """The word with its last a, o or u as umlaut: "apfel" -> "äpfel", "topf" -> "töpf"."""
-    for i in range(len(word) - 1, -1, -1):
-        if word[i] in "aou":
-            return word[:i] + word[i].translate(_UMLAUT) + word[i + 1 :]
-    return word
 
 
 def _sentences(instructions: Sequence[str]) -> list[str]:

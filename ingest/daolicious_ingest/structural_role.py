@@ -50,9 +50,11 @@ returns True and the ingest step may ask an LLM to decide
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from daolicious_ingest.amount_units import line_grams
+from daolicious_ingest.name_mentions import head_parts, starts_a_word, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
@@ -89,7 +91,7 @@ _MIN_STEM_LENGTH = 4
 # ─── Title matching ──────────────────────────────────────────────────────────
 
 
-def ingredient_matches_title(canonical_name: str, title: str) -> bool:
+def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[str] = ()) -> bool:
     """Return True if the ingredient name (or its stem) appears in the recipe title.
 
     Matching strategy
@@ -103,7 +105,12 @@ def ingredient_matches_title(canonical_name: str, title: str) -> bool:
        German compound nouns such as:
          - "erdbeere"  → stem "erdbeer" matches "erdbeer-holunderblüten-marmelade"
          - "holunderblütendolde" → prefix "holunderblüten" matches the same title
-    4. Return False if no prefix matches.
+    4. Head word and compound parts: the last word of the name and the trailing parts of
+       that word ("lachs" for "geräucherter lachs", "crevetten" for "riesencrevetten",
+       "plätzli" for "schweinsplätzli") match where a title word starts with them, unless
+       they also name another line of the recipe (``others``, see
+       ``name_mentions.head_parts``).
+    5. Return False if nothing matches.
 
     Short-word guard
     ----------------
@@ -116,6 +123,8 @@ def ingredient_matches_title(canonical_name: str, title: str) -> bool:
         The ingredient's canonical name as stored (lowercase or mixed case).
     title:
         The recipe title (any case).
+    others:
+        The canonical names of the other lines of the recipe.
 
     Returns
     -------
@@ -148,7 +157,8 @@ def ingredient_matches_title(canonical_name: str, title: str) -> bool:
         if stem in title_norm:
             return True
 
-    return False
+    # Step 3: head word and compound parts at the start of a title word.
+    return any(p.search(title_orig) for p in starts_a_word(head_parts(name_lower, others)))
 
 
 # ─── Data type ────────────────────────────────────────────────────────────────
@@ -232,13 +242,14 @@ def is_borderline(signals: IngredientSignals) -> bool:
 # ─── Internal scoring ─────────────────────────────────────────────────────────
 
 
-def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- six domain signals; no sensible grouping
+def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals; no sensible grouping
     ingredient: ParsedIngredient,
     idx: int,
     total: int,
     total_amount: float,
     title: str,
     instructions_text: str,
+    other_names: Sequence[str] = (),
 ) -> IngredientSignals:
     """Compute IngredientSignals from a parsed ingredient and its recipe context.
 
@@ -262,13 +273,18 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- six domain signals; n
     instructions_text:
         All instruction steps joined and lowercased
         (used for ``step_mention_ratio``).
+    other_names:
+        Canonical names of all lines of the recipe. A step or title word names this line
+        through its head word or a compound part ("die Bouillon" for ``gemüsebouillon``)
+        only when that word names no other line.
     """
     rel_amount = line_grams(ingredient) / total_amount if total_amount > 0 else 0.0
-    in_title = ingredient_matches_title(ingredient.name, title)
+    in_title = ingredient_matches_title(ingredient.name, title, other_names)
 
     if instructions_text and ingredient.name:
         steps = instructions_text.split(".")
-        mentions = sum(1 for s in steps if ingredient.name in s)
+        parts = whole_words(head_parts(ingredient.name, other_names))
+        mentions = sum(1 for s in steps if ingredient.name in s or any(p.search(s) for p in parts))
         step_ratio = mentions / len(steps) if steps else 0.0
     else:
         step_ratio = 0.0
