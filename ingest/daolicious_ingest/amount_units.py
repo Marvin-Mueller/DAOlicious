@@ -47,6 +47,7 @@ GRAMS_PER_UNIT: dict[str, float] = {
     "glas": 250.0,
     "flasche": 500.0,
     "tüte": 100.0,
+    "kistchen": 250.0,  # a punnet of berries or cherry tomatoes
     "beutel": 100.0,
     "tasse": 150.0,
     "rolle": 250.0,
