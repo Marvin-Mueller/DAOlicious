@@ -692,14 +692,7 @@ a:hover { color: var(--color-accent-hover); }
 /* ---------------------------------------------------------------------------
    Recipe detail
 --------------------------------------------------------------------------- */
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--tap-min);
-    margin-left: calc(-1 * var(--space-1));
-    font-weight: var(--weight-medium);
-}
+/* Back link: a round glass button, see css/glass.css (wish 49b). */
 
 .recipe__hero {
     width: calc(100% + 2 * var(--gutter));
@@ -722,7 +715,7 @@ a:hover { color: var(--color-accent-hover); }
 .recipe__layout { max-width: var(--content-max); }
 .recipe { max-width: var(--detail-max); margin-inline: auto; }
 /* The back link lines up with the centred recipe on wide screens. */
-.back-link:has(~ .recipe) { margin-left: calc(max(0px, (100% - var(--detail-max)) / 2) - var(--space-1)); }
+.back-link:has(~ .recipe) { margin-left: max(0px, (100% - var(--detail-max)) / 2); }
 
 @media (min-width: 64rem) {
     .recipe__layout {

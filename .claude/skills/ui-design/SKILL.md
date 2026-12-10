@@ -37,8 +37,9 @@ Every rule is a review finding when violated.
   all three theme blocks of `tokens.css`.
 
 **No decoration slop**
-- No gradients as backgrounds or on buttons/text. No glows, no glassmorphism,
-  no `backdrop-filter` blur as a stylistic device, no neon shadows, no noise textures.
+- No gradients as backgrounds or on buttons/text. No glows, no glassmorphism on
+  content: glass (`backdrop-filter`) only where `docs/design/README.md` "Glass" allows it (bars,
+  round buttons over content or photos, docks; ADR 0077), no neon shadows, no noise textures.
 - No purple/violet as decoration, no blue-purple gradient, no rainbow accents. There is
   exactly one accent at a time (herb green by default, or the one the person picked under
   Darstellung) plus the traffic light colors. Components use `--color-accent*` only, so
