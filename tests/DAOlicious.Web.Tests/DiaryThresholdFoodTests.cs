@@ -16,6 +16,7 @@ public sealed partial class DiaryEndpointTests
         {
             _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, now.AddDays(-i - 1), DiaryKind.Meal, Title: "Risotto",
                 Foods: [new DiaryFood("Parmesan", FoodLoads.Histamine, Grams: grams[i])]), now);
+            _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, now.AddDays(-i - 1), DiaryKind.NoComplaints), now);
         }
     }
 
@@ -98,6 +99,6 @@ public sealed partial class DiaryEndpointTests
 
         var reloaded = new DiaryStore(Diary.FilePath).For(ProfileStore.DefaultId);
 
-        Assert.Equal([12m, 30m, 17m, 8m, 25m], reloaded.OrderByDescending(e => e.At).Select(e => e.Foods![0].Grams));
+        Assert.Equal([12m, 30m, 17m, 8m, 25m], reloaded.Where(e => e.Kind == DiaryKind.Meal).OrderByDescending(e => e.At).Select(e => e.Foods![0].Grams));
     }
 }

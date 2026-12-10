@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Api;
 /// <summary>
 /// The food diary of the app API (wish 18b part 2): only the diaries the account may see
 /// (ADR 0025, <see cref="DiaryAccess"/>), meals and complaints logged on the device through
-/// the outbox. Phases, tests and threshold answers stay on the web page for now.
+/// the outbox, and days confirmed as without complaints. Phases, tests and threshold answers stay on the web page for now.
 /// </summary>
 internal static class AppApiDiary
 {
@@ -81,6 +81,7 @@ internal static class AppApiDiary
                 id, person.Id, at, DiaryKind.Complaint,
                 Complaints: DiaryEntry.ComplaintKinds.Where(k => add.Complaints.HasFlag(k)).Aggregate(Complaints.None, (all, k) => all | k),
                 Strength: add.Strength, Note: add.Note),
+            DiaryKind.NoComplaints => new DiaryEntry(id, person.Id, at, DiaryKind.NoComplaints),
             DiaryKind.Phase or DiaryKind.ThresholdDismissed or _ => null,
         };
     }

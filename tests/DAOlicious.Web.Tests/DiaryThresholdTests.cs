@@ -19,6 +19,7 @@ public sealed partial class DiaryEndpointTests
         {
             _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, now.AddDays(-i), DiaryKind.Meal, Title: "Joghurt mit Honig",
                 Foods: [new DiaryFood("Honig", Doses: small)]), now);
+            _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, now.AddDays(-i), DiaryKind.NoComplaints), now);
         }
     }
 
@@ -56,7 +57,7 @@ public sealed partial class DiaryEndpointTests
         Assert.EndsWith("eingetragen=schwelle-spaeter", later.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.DoesNotContain("Fruktose in kleinen Mengen", page, StringComparison.Ordinal);
-        Assert.All(Diary.For(ProfileStore.DefaultId), e => Assert.Equal(DiaryKind.Meal, e.Kind));
+        Assert.DoesNotContain(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.ThresholdDismissed);
         var dismissal = Assert.Single(Diary.Dismissals(ProfileStore.DefaultId));
         Assert.Equal(("Fructose", 5), (dismissal.Key, dismissal.Tolerated));
         Assert.Equal(FoodTraits.None, SmallAmountsFine);
@@ -83,6 +84,6 @@ public sealed partial class DiaryEndpointTests
 
         var reloaded = new DiaryStore(Diary.FilePath).For(ProfileStore.DefaultId);
 
-        Assert.All(reloaded, e => Assert.Equal(DoseClass.Small, e.Foods![0].Doses![FoodTraits.Fructose]));
+        Assert.All(reloaded.Where(e => e.Kind == DiaryKind.Meal), e => Assert.Equal(DoseClass.Small, e.Foods![0].Doses![FoodTraits.Fructose]));
     }
 }

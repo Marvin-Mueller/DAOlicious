@@ -83,6 +83,13 @@ public enum DiaryKind
     /// timeline; only <see cref="ThresholdSuggestions"/> reads it.
     /// </summary>
     ThresholdDismissed = 3,
+
+    /// <summary>
+    /// "Without complaints": the person confirms that a day went without complaints. Only on such
+    /// a day, or a day with a complaint entry, does a meal without complaints afterwards count as
+    /// tolerated (<see cref="DiaryPatterns.Known"/>); a day without either stays unknown.
+    /// </summary>
+    NoComplaints = 4,
 }
 
 /// <summary>
@@ -193,6 +200,7 @@ public sealed record DiaryEntry(
             DiaryKind.Complaint => Complaints != Complaints.None && Strengths.Contains(Strength),
             DiaryKind.Phase => Enum.IsDefined(Phase) && Enum.IsDefined(Diet),
             DiaryKind.ThresholdDismissed => !string.IsNullOrWhiteSpace(Title) && Count >= 0,
+            DiaryKind.NoComplaints => true,
             _ => false,
         };
 

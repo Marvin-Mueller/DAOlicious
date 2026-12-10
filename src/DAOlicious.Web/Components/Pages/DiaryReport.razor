@@ -105,7 +105,7 @@
 
 @if (!_recipesFailed)
 {
-    <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open />
+    <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open Unknown="DiaryPatterns.Unknown(_entries, Audiences.LocalDate)" />
 }
 }
 
@@ -137,7 +137,7 @@
                             {
                                 <strong>@DiaryText.ComplaintList(entry.Complaints, T)</strong>@($" ({DiaryText.Strength(entry.Strength, T)})")
                             }
-                            else if (entry.Kind == DiaryKind.Phase)
+                            else if (entry.Kind is DiaryKind.Phase or DiaryKind.NoComplaints)
                             {
                                 <em>@DiaryText.Label(entry, T)</em>
                             }

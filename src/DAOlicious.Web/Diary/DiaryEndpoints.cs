@@ -77,6 +77,23 @@ public static class DiaryEndpoints
             return ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now) ? "beschwerden" : "fehlt";
         });
 
+        // "Without complaints" for one day (today or an earlier day of the timeline): only such a
+        // day, or one with complaints, lets its meals count as tolerated (DiaryPatterns.Known).
+        MapPost(app, "/tagebuch/ohne-beschwerden", (ctx, form, person, now) =>
+        {
+            var services = ctx.RequestServices;
+            var audiences = services.GetRequiredService<AudienceResolver>();
+            var diary = services.GetRequiredService<DiaryStore>();
+            if (NoComplaintsAt(form["day"].ToString(), audiences, now) is not { } at)
+            {
+                return "fehlt";
+            }
+
+            var day = audiences.LocalDate(at);
+            var done = diary.For(person.Id).Any(e => e.Kind == DiaryKind.NoComplaints && audiences.LocalDate(e.At) == day);
+            return done || diary.Add(new DiaryEntry("", person.Id, at, DiaryKind.NoComplaints), now) ? "ohne-beschwerden" : "fehlt";
+        });
+
         MapPost(app, "/tagebuch/loeschen", (ctx, form, person, now) =>
         {
             ctx.RequestServices.GetRequiredService<DiaryStore>().Remove(form["id"].ToString(), person.Id, now);
@@ -306,6 +323,30 @@ public static class DiaryEndpoints
 
         var servings = extras.Get(recipe.Id).Servings ?? recipe.Servings;
         return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
+    }
+
+    /// <summary>Format of the day field of "without complaints".</summary>
+    public const string DayFormat = "yyyy-MM-dd";
+
+    /// <summary>
+    /// The moment a "without complaints" for a day is stored at: now for today, the evening of an
+    /// earlier day; null for a broken day, a future day or one older than the diary keeps.
+    /// </summary>
+    public static DateTimeOffset? NoComplaintsAt(string? day, AudienceResolver audiences, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(audiences);
+        if (!DateOnly.TryParseExact(day, DayFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return null;
+        }
+
+        var today = audiences.LocalDate(now);
+        return date switch
+        {
+            _ when date > today || date < today.AddDays(-DiaryStore.KeepDays + 1) => null,
+            _ when date == today => now,
+            _ => audiences.FromLocal(date.ToDateTime(new TimeOnly(21, 0))),
+        };
     }
 
     /// <summary>The time field as a moment in the household's zone; empty, broken or future values mean now.</summary>
