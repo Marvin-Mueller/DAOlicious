@@ -103,7 +103,13 @@ def build_recipe_dict(
             role = kept.pop(0)
         else:
             signals = build_ingredient_signals(
-                p, idx, total_ingredients, total_amount, recipe_title, instructions_text
+                p,
+                idx,
+                total_ingredients,
+                total_amount,
+                recipe_title,
+                instructions_text,
+                [q.name for q in parsed if q.name],
             )
             role = assign_role(signals)
             if p.name and is_borderline(signals):
