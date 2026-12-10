@@ -66,7 +66,8 @@ table; mint and seed oils other than rapeseed, sunflower and corn were taken out
   caraway, sesame, baking powder. They need the full SIGHI food list (Needs Marvin).
 - "A oder B" lines (8 in 100 recipes) and "Salz, Pfeffer" are read as one name.
 - Sauces and spreads whose histamine comes from an ingredient: pesto (aged cheese), sweet
-  chili sauce, tapenade, hummus.
+  chili sauce, tapenade, hummus. Done in `hidden-sauce-histamine`: alias to the defining
+  ingredient's entry.
 - Roles were not counted by hand in this run; the next run should sample 50 defining and
   garnish lines.
 

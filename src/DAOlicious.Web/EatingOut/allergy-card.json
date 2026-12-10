@@ -92,7 +92,10 @@
     "food.Tomate": "Tomate",
     "food.Pinienkerne": "Pinienkerne",
     "food.Knoblauch": "Knoblauch",
-    "food.Tahin": "Tahin (Sesampaste)"
+    "food.Tahin": "Tahin (Sesampaste)",
+    "food.Oliven": "Oliven",
+    "food.Sardellen": "Sardellen",
+    "food.Kichererbsen": "Kichererbsen"
   },
   "en": {
     "reviewed": true,
@@ -187,7 +190,10 @@
     "food.Tomate": "tomato",
     "food.Pinienkerne": "pine nuts",
     "food.Knoblauch": "garlic",
-    "food.Tahin": "tahini (sesame paste)"
+    "food.Tahin": "tahini (sesame paste)",
+    "food.Oliven": "olives",
+    "food.Sardellen": "anchovies",
+    "food.Kichererbsen": "chickpeas"
   },
   "es": {
     "reviewed": false,
@@ -282,7 +288,10 @@
     "food.Tomate": "tomate",
     "food.Pinienkerne": "piñones",
     "food.Knoblauch": "ajo",
-    "food.Tahin": "tahini (pasta de sésamo)"
+    "food.Tahin": "tahini (pasta de sésamo)",
+    "food.Oliven": "aceitunas",
+    "food.Sardellen": "anchoas",
+    "food.Kichererbsen": "garbanzos"
   },
   "fr": {
     "reviewed": false,
@@ -377,7 +386,10 @@
     "food.Tomate": "de la tomate",
     "food.Pinienkerne": "des pignons de pin",
     "food.Knoblauch": "de l'ail",
-    "food.Tahin": "du tahini (purée de sésame)"
+    "food.Tahin": "du tahini (purée de sésame)",
+    "food.Oliven": "des olives",
+    "food.Sardellen": "des anchois",
+    "food.Kichererbsen": "des pois chiches"
   },
   "it": {
     "reviewed": false,
@@ -472,7 +484,10 @@
     "food.Tomate": "pomodoro",
     "food.Pinienkerne": "pinoli",
     "food.Knoblauch": "aglio",
-    "food.Tahin": "tahina (crema di sesamo)"
+    "food.Tahin": "tahina (crema di sesamo)",
+    "food.Oliven": "olive",
+    "food.Sardellen": "acciughe",
+    "food.Kichererbsen": "ceci"
   },
   "pt": {
     "reviewed": false,
@@ -567,6 +582,9 @@
     "food.Tomate": "tomate",
     "food.Pinienkerne": "pinhões",
     "food.Knoblauch": "alho",
-    "food.Tahin": "tahine (pasta de sésamo)"
+    "food.Tahin": "tahine (pasta de sésamo)",
+    "food.Oliven": "azeitonas",
+    "food.Sardellen": "anchovas",
+    "food.Kichererbsen": "grão-de-bico"
   }
 }

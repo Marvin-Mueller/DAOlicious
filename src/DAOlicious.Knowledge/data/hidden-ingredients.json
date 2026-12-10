@@ -36,6 +36,8 @@
     { "type": "bearnaise", "keywords": ["béarnaise", "bearnesa"], "likely": ["Ei", "Butter"] },
     { "type": "tzatziki", "keywords": ["tzatziki", "zaziki", "tsatsiki"], "likely": ["Joghurt", "Knoblauch"] },
     { "type": "remoulade", "keywords": ["remoulade", "remolada"], "likely": ["Ei", "Senf"] },
-    { "type": "tahini", "keywords": ["tahini", "tahin", "tahina"], "likely": ["Tahin", "Knoblauch"] }
+    { "type": "tahini", "keywords": ["tahini", "tahin", "tahina"], "likely": ["Tahin", "Knoblauch"] },
+    { "type": "tapenade", "keywords": ["tapenade"], "likely": ["Oliven", "Sardellen"] },
+    { "type": "hummus", "keywords": ["hummus", "houmous", "hommus"], "likely": ["Kichererbsen", "Tahin"] }
   ]
 }
