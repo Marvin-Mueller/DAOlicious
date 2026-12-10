@@ -75,6 +75,8 @@
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* a small overshoot: something lands or pops into place */
     --dur-tick: 1s;        /* a countdown ring follows the clock one second at a time */
+    --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
+    --nav-wait: 250ms;     /* longest a page transition waits for the next page, then it is skipped */
 
     /* ---- Layout ------------------------------------------------------- */
     --content-max: 44rem;  /* 704px, reading width: forms, settings, text pages */
@@ -133,6 +135,11 @@
     --shadow-control:    0 1px 3px rgba(0, 0, 0, 0.18); /* selected segment, switch knob */
     --shadow-bar:        0 1px 0 var(--color-line);
     --shadow-float:      0 6px 24px rgba(40, 30, 15, 0.16); /* toast floating above content */
+    /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
+       AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
+    --glass-bg:          rgba(250, 247, 242, 0.88);
+    --glass-filter:      blur(20px) saturate(1.6);
+    --glass-line:        rgba(30, 27, 22, 0.10);
 
     /* Verdict (Ampel). fg = text on bg, dot = marker on page background. */
     --color-ok:        #2D6A43;
@@ -182,6 +189,8 @@
         --color-switch-off:  #776E62;
         --shadow-bar:        0 1px 0 var(--color-line);
         --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+        --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
+        --glass-line:        rgba(239, 233, 223, 0.10);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -229,6 +238,8 @@
         --color-switch-off:  #776E62;
         --shadow-bar:        0 1px 0 var(--color-line);
         --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+        --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
+        --glass-line:        rgba(239, 233, 223, 0.10);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -280,5 +291,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; }
+    :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; --dur-page: 0ms; }
+}
+
+/* Glass turns solid for people who asked for less transparency (ADR 0077). It repeats the
+   dark blocks' selectors and comes after them, so it holds in both themes. */
+@media (prefers-reduced-transparency: reduce) {
+    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-filter: none; }
 }

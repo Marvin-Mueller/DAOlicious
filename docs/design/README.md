@@ -39,8 +39,9 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
-| Radius | `--radius-sm` 6 · `md` 10 · `lg` 16 · `pill` | buttons/inputs md, groups/hero lg |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands) | only feedback and state changes; 0 with reduced-motion |
+| Radius | `--radius-sm` 6 · `md` 10 · `lg` 16 · `pill` | buttons/inputs md, groups/hero lg; the corner system below replaces this with stage 49g |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 250 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
+| Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
 ### Dark mode
@@ -197,18 +198,63 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 
 ## Motion
 
-Few, purposeful, all in `css/motion.css` (plus the tour and toasts in their own files).
-Motion answers something the person just did; it never decorates.
+All in `css/motion.css` (plus the tour, toasts and page transitions in their own files).
+Motion answers something the person just did or where they are going; it never decorates
+(revised 2026-12-10 with Marvin, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
 
-- **Yes:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
+- **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
   tour step rising into place, progress.
-- **No:** fly-ins or staggered lists on page load, loops, parallax,
-  animated page changes inside the app (enhanced navigation patches the page; a fade
-  there reads as flicker).
-- Transitions instead of keyframes where the state can already be there on load, so a
-  page never animates just by being rendered. Durations only from the tokens; with
-  `prefers-reduced-motion` they are 0.
+- **Yes, navigation:** a page answers the way the person moves, like a native app.
+  Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
+  right over the old one, which drifts a little left; back does the reverse. Sheets and the
+  cooking mode rise from below and close by swiping down. A thumbnail may grow into the
+  photo it opens. Bars stay still while the page moves.
+- **Yes, scrolling:** a scroll-linked effect is allowed where it says where you are, e.g. a
+  recipe photo that gives way to the title while the bar turns to glass. Never on text the
+  person is reading.
+- **No:** fly-ins or staggered lists on page load, loops, decorative parallax, motion on a
+  tab change (tabs are places, they switch at once), motion when only the same page
+  updates (filters, forms, "Heute für"), a cross-fade of the whole page (text ghosts).
+- **Rules:** only `transform` and `opacity`; durations only from the tokens; with
+  `prefers-reduced-motion` they are 0 and pages switch at once. Transitions instead of
+  keyframes where the state can already be there on load, so a page never animates just
+  by being rendered. A page move never waits longer than `--nav-wait` for the next page:
+  then it is skipped and the page simply appears (ADR 0077). Browsers without view
+  transitions keep today's behaviour.
+
+## Glass
+
+Translucent layers show that content goes on underneath; they are for things that float
+over content, not for content.
+
+- **Where:** the top bar and the bottom tab bar, round icon buttons on photos (back, save,
+  more), a floating dock or pill. Not cards, lists, sheets with reading text or panels.
+- **How:** `background: var(--glass-bg); backdrop-filter: var(--glass-filter);` and a
+  hairline in `--glass-line`. The tint alone (88 % of the page colour) already meets AA for
+  `--color-text`, `--color-text-2` and every accent over the worst backdrop, pure black in
+  light and pure white in dark (checked 2026-12-10: text-2 5.1:1 and 5.3:1, Salbei 4.5:1
+  and 5.7:1), so a browser without `backdrop-filter` needs no special case.
+- **Never** verdict text or a traffic-light dot directly on glass: they keep their own
+  opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
+
+## Corners and depth
+
+One corner system (values fixed here, applied across all pages in stage 49g):
+
+| Shape | Radius | For |
+|---|---|---|
+| Pill | `--radius-pill` | primary and secondary buttons, search field, chips, segmented control, floating controls and docks, round icon buttons (50 %) |
+| Card | 20 px | photo cards, grouped sections (ingredients, verdict panel), the recipe hero below the bars |
+| Sheet | 28 px | top corners of sheets and the cooking mode |
+| Inner | outer minus padding, at least 8 px | anything nested in a card (thumbnail, inner box): concentric corners |
+| Small | 8 px | tags, inputs inside rows |
+
+Photos are clipped by their card, never rounded on their own inside it.
+`corner-shape: squircle` where the browser supports it, the plain radius elsewhere.
+Depth has three steps: page (`--color-bg`), grouped content as cards on the surface with
+one soft shadow, floating things (glass, toasts) with `--shadow-float`. Section headings
+get more weight contrast instead of lines.
 
 ## Character
 
@@ -219,7 +265,12 @@ consistent things, not from decoration (the anti-slop rules still hold):
   icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
   `<EmptyArt>`. Static. New scenes only in that component and in `/design`.
 - **Things feel physical:** what lands (a check box, a switch knob, a started timer chip)
-  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`.
+  uses `--ease-spring`, a small overshoot; what leaves or fades uses `--ease`. Pages and
+  sheets have weight too: they slide and rise instead of popping, and a sheet follows the
+  finger when swiped down (Motion, Glass).
+- **Space, not lines:** content floats on soft cards over a slightly deeper page tone, and
+  bars let it shine through; character comes from that depth, never from gradients or
+  decorative shapes.
 - **Time is visible:** a running timer is a ring that empties (`--dur-tick`). Tapped, started
   or finished, it opens large (`.timer-hero`, js/timer-hero.js): a ring across the screen with
   the time in Fraunces digits, readable from across the kitchen. In the last minute the ring
@@ -382,7 +433,8 @@ so **the assessment is the heart of the UI**:
    - The status page refreshes without reloading (`data-autorefresh`, no meta refresh).
    - Feedback after an action appears as a notice at the bottom (`<Notice Toast>`), because
      the top of the page is often out of view then.
-   - Fonts are preloaded. Rare full page changes cross-fade (`@view-transition`).
+   - Fonts are preloaded. Page moves inside the app follow "Motion" (ADR 0077): they
+     never wait for the server longer than `--nav-wait` and never fade the whole page.
 12. **Navigation shows places, not actions (2026-12-07).** Tabs/top navigation only for
    areas where you spend time (recipes, settings; in future shopping, weekly plan,
    at most five). Import is the "+" at the top of the recipe list (`.icon-btn`). Ratings follow
