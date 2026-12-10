@@ -70,7 +70,8 @@ table; mint and seed oils other than rapeseed, sunflower and corn were taken out
   "Salz und Pfeffer" are the backlog row `split-and-lines`.)
 - Sauces and spreads whose histamine comes from an ingredient: pesto (aged cheese), sweet
   chili sauce, tapenade, hummus. Done in `hidden-sauce-histamine`: alias to the defining
-  ingredient's entry.
+  ingredient's entry; harissa, sambal, gochujang, tzatziki, raita, guacamole and baba ganoush
+  followed in `ready-sauces-more`. Ajvar stays a gap (peppers alone or with aubergine).
 - Roles were not counted by hand in this run; the next run should sample 50 defining and
   garnish lines.
 

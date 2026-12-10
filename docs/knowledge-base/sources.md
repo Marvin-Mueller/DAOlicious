@@ -85,8 +85,10 @@ that covers them (flour → "Getreide", wheat noodles → "Teigwaren", plain mil
 "pasteurisierte Milch", fresh meat by animal, minced meat, plant oils → "Pflanzenöl", plain
 fats, citrus → "Zitrusfrüchte", herbs → "Küchenkräuter", vegetables → "Gemüse (alle übrigen)")
 Swiss names of listed foods ("Vollrahm" → "Sahne") and sauces and spreads by the ingredient
-that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce
-→ "Scharfe Gewürze"; recipe sources in the code comment), and the names of the accuracy audit
+that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce,
+harissa, sambal and gochujang → "Scharfe Gewürze", tzatziki and raita → "Joghurt", guacamole →
+"Avocado", baba ganoush → "Aubergine"; recipe sources in the code comment; ajvar stays a gap
+because it is made with or without aubergine), and the names of the accuracy audit
 2026-12-10 under the entry whose wording covers them (Salsiz → "Salami", Rippli → "Geräuchertes
 Fleisch", paneer → "Frischkäse", miso → "Sojaprodukte", kumquat and candied peel →
 "Zitrusfrüchte", nori → "Nori-Algen", wasabi → "Meerrettich", garam masala → "Scharfe Gewürze",
