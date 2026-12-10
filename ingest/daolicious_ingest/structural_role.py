@@ -54,6 +54,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from daolicious_ingest.amount_units import line_grams
+from daolicious_ingest.either_or import alternatives
 from daolicious_ingest.name_mentions import head_parts, starts_a_word, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
@@ -279,12 +280,16 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
         only when that word names no other line.
     """
     rel_amount = line_grams(ingredient) / total_amount if total_amount > 0 else 0.0
-    in_title = ingredient_matches_title(ingredient.name, title, other_names)
+    # "tomate oder peperoni": a mention of any alternative is a mention of the line.
+    names = alternatives(ingredient.name)
+    in_title = any(ingredient_matches_title(n, title, other_names) for n in names)
 
-    if instructions_text and ingredient.name:
+    if instructions_text and names:
         steps = instructions_text.split(".")
-        parts = whole_words(head_parts(ingredient.name, other_names))
-        mentions = sum(1 for s in steps if ingredient.name in s or any(p.search(s) for p in parts))
+        parts = whole_words([p for n in names for p in head_parts(n, other_names)])
+        mentions = sum(
+            1 for s in steps if any(n in s for n in names) or any(p.search(s) for p in parts)
+        )
         step_ratio = mentions / len(steps) if steps else 0.0
     else:
         step_ratio = 0.0
