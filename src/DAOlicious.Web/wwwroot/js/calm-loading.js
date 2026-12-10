@@ -78,7 +78,8 @@
     document.addEventListener('click', e => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        if (!link || link.target || link.hasAttribute('download')) return;
+        // The filter sheet's reset clears the sheet in place (js/filter-sheet.js): nothing loads.
+        if (!link || link.target || link.hasAttribute('download') || link.hasAttribute('data-filter-reset')) return;
         if (samePage(new URL(link.href, location.href))) stale();
     }, true);
     document.addEventListener('submit', e => {

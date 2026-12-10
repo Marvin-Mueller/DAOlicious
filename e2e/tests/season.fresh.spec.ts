@@ -60,7 +60,10 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
   await page.goto('/?saison=1');
   await expect(chicken).toHaveCount(0);
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
+  // "Filter zurücksetzen" clears the sheet in place; the button then shows the result.
   await page.locator('#filter-sheet a', { hasText: 'Filter zurücksetzen' }).click();
+  await expect(page.locator('#filter-sheet #filter-season')).not.toBeChecked();
+  await page.locator('#filter-sheet button[type="submit"]').click();
   await expect(page).not.toHaveURL(/saison=1/);
   await expect(chicken).toBeVisible();
 });

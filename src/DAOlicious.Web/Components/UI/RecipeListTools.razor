@@ -1,0 +1,131 @@
+@using DAOlicious.Web.Recipes
+
+@* Above the results (wish 49k, docs/features/filter-counts.md): the active filters, each
+   removable with ×, and the order of the list. The order opens a small sheet of links, so it
+   works without JavaScript and every order is a URL like the filters. *@
+<div class="list-tools">
+    @if (View.FilterCount > 0)
+    {
+        @* Active filters at a glance; tapping one removes it. *@
+        <ul class="active-filters" aria-label="@T["Home.Filter.Active"]">
+            @if (View.MaxMinutes is { } max)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { MaxMinutes = null }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.UpTo", T.Minutes(max)]]">
+                        @T["Home.Filter.UpTo", T.Minutes(max)]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.Category is { } category)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { Category = null }).Url())" aria-label="@T["Home.Filter.Remove", T.Text(RecipeTags.Label(category))]">
+                        @T.Text(RecipeTags.Label(category))<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.DietLabel is { } chosen)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { Diet = null }).Url())" aria-label="@T["Home.Filter.Remove", T.Text(chosen)]">
+                        @T.Text(chosen)<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.OnlyLiked)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { OnlyLiked = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Liked"]]">
+                        @T["Home.Filter.Liked"]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.OnlyFavorites)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { OnlyFavorites = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Favorites"]]">
+                        @T["Home.Filter.Favorites"]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.OnlyTriedByAll)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { OnlyTriedByAll = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.TriedByAll"]]">
+                        @T["Home.Filter.TriedByAll"]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.OnlyInSeason)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { OnlyInSeason = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Season"]]">
+                        @T["Home.Filter.Season"]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @foreach (var word in View.HaveWords)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@(View.WithoutHave(word).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Have.Chip", word]]">
+                        @T["Home.Filter.Have.Chip", word]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+            @if (View.FromPantry)
+            {
+                <li>
+                    <a class="chip chip--remove" href="@((View with { FromPantry = false }).Url())" aria-label="@T["Home.Filter.Remove", T["Home.Filter.Pantry"]]">
+                        @T["Home.Filter.Pantry"]<Icon Name="x" />
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    <button type="button" class="btn btn--quiet list-tools__sort" popovertarget="sort-sheet" aria-label="@T["Home.Sort.Current", SortLabel(View.Sort)]">
+        <Icon Name="sort" /><span>@SortLabel(View.Sort)</span>
+    </button>
+</div>
+
+<div id="sort-sheet" popover class="sheet" aria-labelledby="sort-sheet-title">
+    <div class="sheet__head">
+        <h2 id="sort-sheet-title" class="sheet__title">@T["Home.Sort"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="sort-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <ul class="list sort-choices">
+        @foreach (var sort in Sorts)
+        {
+            <li>
+                <a class="sort-choices__item" href="@((View with { Sort = sort }).Url())" aria-current="@(sort == View.Sort ? "true" : null)">
+                    <span>@SortLabel(sort)</span>
+                    @if (sort == View.Sort)
+                    {
+                        <Icon Name="check" />
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    /// <summary>The list view the page shows.</summary>
+    [Parameter, EditorRequired] public RecipeListView View { get; set; } = new();
+
+    /// <summary>Some recipe has a season: offer "in season first".</summary>
+    [Parameter] public bool OffersSeason { get; set; }
+
+    private IEnumerable<RecipeSort> Sorts =>
+        [RecipeSort.Fit, .. OffersSeason || View.Sort == RecipeSort.Season ? [RecipeSort.Season] : Array.Empty<RecipeSort>(),
+         RecipeSort.Time, RecipeSort.Newest, RecipeSort.Stars, RecipeSort.Title];
+
+    private string SortLabel(RecipeSort sort) => sort switch
+    {
+        RecipeSort.Title => T["Home.Sort.Title"],
+        RecipeSort.Time => T["Home.Sort.Time"],
+        RecipeSort.Newest => T["Home.Sort.Newest"],
+        RecipeSort.Stars => T["Home.Sort.Stars"],
+        RecipeSort.Season => T["Home.Sort.Season"],
+        RecipeSort.Fit or _ => T["Home.Sort.Fit"],
+    };
+}

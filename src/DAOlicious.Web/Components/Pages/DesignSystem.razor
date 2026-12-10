@@ -198,6 +198,18 @@
     <TraitFields Avoid="FoodTraits.Fructose | FoodTraits.Hazelnut" />
 </section>
 
+<section class="section" aria-labelledby="ds-filter-group">
+    <h2 id="ds-filter-group" class="section__title">Filtergruppe mit Zahlen</h2>
+    <details class="filter-group" open>
+        <summary class="filter-group__head">Zeit<span class="filter-group__mark" aria-hidden="true"></span><Icon Name="chevron-down" Class="filter-group__chevron" /></summary>
+        <div class="filter-group__body chip-choices">
+            <label class="chip filter-chip"><input type="radio" name="ds-zeit" class="visually-hidden" />Egal <span class="filter-chip__count">12</span></label>
+            <label class="chip filter-chip"><input type="radio" name="ds-zeit" class="visually-hidden" checked />bis 30 Min. <span class="filter-chip__count">5</span></label>
+            <label class="chip filter-chip is-none"><input type="radio" name="ds-zeit" class="visually-hidden" />bis 10 Min. <span class="filter-chip__count">0</span></label>
+        </div>
+    </details>
+</section>
+
 <section class="section" aria-labelledby="ds-stars">
     <h2 id="ds-stars" class="section__title">Sterne pro Person</h2>
     <p class="hint"><code>&lt;StarRow&gt;</code> (docs/features/rating.md): fünf 44-px-Knöpfe mit <code>aria-pressed</code>, die Worte sagen „wieder kochen?“. Nie die Ampel.</p>

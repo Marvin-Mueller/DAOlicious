@@ -26,6 +26,9 @@ public enum RecipeSort
     /// party's lowest and mean stars, unrated recipes last in the default order.
     /// </summary>
     Stars = 4,
+
+    /// <summary>In season first (stored masks, ADR 0039), then as by fit; offered only when a recipe has a season.</summary>
+    Season = 5,
 }
 
 /// <summary>
@@ -113,6 +116,7 @@ public sealed partial record RecipeListView(
             "zeit" => RecipeSort.Time,
             "neu" => RecipeSort.Newest,
             "sterne" => RecipeSort.Stars,
+            "saison" => RecipeSort.Season,
             _ => RecipeSort.Fit,
         };
         var category = query["kategorie"].ToString().Trim();
@@ -239,6 +243,7 @@ public sealed partial record RecipeListView(
         RecipeSort.Time => "zeit",
         RecipeSort.Newest => "neu",
         RecipeSort.Stars => "sterne",
+        RecipeSort.Season => "saison",
         RecipeSort.Fit or _ => null,
     };
 
@@ -265,21 +270,7 @@ public sealed partial record RecipeListView(
         int? month = null,
         IReadOnlyList<PantryItem>? pantry = null)
     {
-        ArgumentNullException.ThrowIfNull(recipes);
-        ArgumentNullException.ThrowIfNull(extras);
-        var search = RecipeSearch.Parse(Query);
-
-        var hits = recipes
-            .Where(r => (!OnlyFavorites || (extras.TryGetValue(r.Id, out var e) && e.Favorite))
-                && (MaxMinutes is null || r.TotalTimeMinutes <= MaxMinutes)
-                && Fits(r, Diet)
-                && (!OnlyTriedByAll || RecipeTriedList.ByEveryone(extras.GetValueOrDefault(r.Id), people))
-                && (!OnlyLiked || Tastes(r, people).Count == 0)
-                && (!OnlyInSeason || (month is { } m && r.Season?.InSeason(m) == true))
-                && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
-            .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras)), Home: AtHome(r, pantry)))
-            .Where(x => x.Score > 0 && (!(FromPantry || HasHave) || x.Home.Counts));
-
+        var hits = Hits(recipes, extras, people, month, pantry);
         var titles = StringComparer.Create(CultureInfo.InvariantCulture, CompareOptions.IgnoreCase);
         var ordered = Sort switch
         {
@@ -292,6 +283,9 @@ public sealed partial record RecipeListView(
             // Taste is an explicit choice, never the default order (docs/features/rating.md); then as by fit.
             RecipeSort.Stars => hits.OrderBy(x => Stars(x.Recipe).Group).ThenByDescending(x => Stars(x.Recipe).Lowest)
                 .ThenByDescending(x => Stars(x.Recipe).Mean).ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
+            // In season first, then as by fit; without a month nothing counts as in season.
+            RecipeSort.Season => hits.OrderByDescending(x => month is { } m && x.Recipe.Season?.InSeason(m) == true)
+                .ThenByDescending(x => x.Score).ThenBy(x => x.Recipe.Verdict),
             // Typed words: the recipes that use most of them first, then fewest missing, then the
             // traffic light (docs/features/leftovers.md point 2); Red is already filtered out for the party.
             RecipeSort.Fit or _ when HasHave => hits.OrderByDescending(x => x.Score).ThenByDescending(x => x.Home.Covered.Count)
@@ -308,6 +302,42 @@ public sealed partial record RecipeListView(
         {
             return RatingSummary.For(extras.GetValueOrDefault(recipe.Id)?.Ratings, people);
         }
+    }
+
+    /// <summary>
+    /// How many recipes <see cref="Apply"/> would show, without ordering them (the filter sheet's
+    /// counts, docs/features/filter-counts.md). Same rule, same arguments.
+    /// </summary>
+    public int Count(
+        IEnumerable<RecipeListItem> recipes,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PersonProfile>? people = null,
+        int? month = null,
+        IReadOnlyList<PantryItem>? pantry = null) =>
+        Hits(recipes, extras, people, month, pantry).Count();
+
+    /// <summary>The recipes that pass search and filters, with their search score and what of them is at home.</summary>
+    private IEnumerable<(RecipeListItem Recipe, int Score, PantryMatch Home)> Hits(
+        IEnumerable<RecipeListItem> recipes,
+        IReadOnlyDictionary<string, RecipeExtras> extras,
+        IReadOnlyList<PersonProfile>? people,
+        int? month,
+        IReadOnlyList<PantryItem>? pantry)
+    {
+        ArgumentNullException.ThrowIfNull(recipes);
+        ArgumentNullException.ThrowIfNull(extras);
+        var search = RecipeSearch.Parse(Query);
+
+        return recipes
+            .Where(r => (!OnlyFavorites || (extras.TryGetValue(r.Id, out var e) && e.Favorite))
+                && (MaxMinutes is null || r.TotalTimeMinutes <= MaxMinutes)
+                && Fits(r, Diet)
+                && (!OnlyTriedByAll || RecipeTriedList.ByEveryone(extras.GetValueOrDefault(r.Id), people))
+                && (!OnlyLiked || Tastes(r, people).Count == 0)
+                && (!OnlyInSeason || (month is { } m && r.Season?.InSeason(m) == true))
+                && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
+            .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras)), Home: AtHome(r, pantry)))
+            .Where(x => x.Score > 0 && (!(FromPantry || HasHave) || x.Home.Counts));
     }
 
 }

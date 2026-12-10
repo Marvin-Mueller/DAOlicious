@@ -42,7 +42,7 @@
 <VoteSwapNotice />
 
 <RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0"
-              HaveSuggestions="_haveSuggestions" />
+              HaveSuggestions="_haveSuggestions" Counts="_counts" />
 
 <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 @if (!_view.HasQuery && _view.FilterCount == 0)
@@ -90,6 +90,10 @@ else if (_dietUnknown > 0)
 }
 else if (!_recipes.Any())
 {
+    @if (!_dbMissing && _view.FilterCount > 0)
+    {
+        <RecipeListTools View="_view" OffersSeason="_offersSeason" />
+    }
     @if (_dbMissing || (ShowRed && _total == 0))
     {
         @EmptyList
@@ -150,6 +154,8 @@ else if (!_recipes.Any())
 else
 {
     <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
+    @* Active filters and the order sit right above the list they shape (wish 49k). *@
+    <RecipeListTools View="_view" OffersSeason="_offersSeason" />
     <ul class="list recipe-list" aria-label="@T["Home.List"]" data-results>
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
@@ -205,6 +211,9 @@ else
     [SupplyParameterFromQuery(Name = RecipeEndpoints.DeletedParam)]
     private string? DeletedId { get; set; }
     private IReadOnlyList<string> _categories = [];
+
+    /// <summary>How many recipes each choice in the filter sheet leaves (wish 49k).</summary>
+    private RecipeFilterCounts _counts = RecipeFilterCounts.None;
     private ActiveAudience _audience = null!;
 
     // Legacy rows lack flags that stricter profiles need — warn instead of silently showing green.
@@ -250,11 +259,9 @@ else
     {
         try
         {
-            var filter = new RecipeFilter(HideRed: !ShowRed, Audience: _audience.Settings, Language: T.Language.Content);
-            _extras = Extras.GetAll();
-            // Deleted recipes stay hidden until the trash purges them (ADR 0013).
-            IReadOnlyList<RecipeListItem> evaluated = [.. RecipeQuery.Query(filter)
-                .Where(r => !(_extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
+            var source = RecipeListSource.Load(RecipeQuery, Extras, _audience, ShowRed, T.Language.Content);
+            _extras = source.Extras;
+            var evaluated = source.Recipes;
             _total = evaluated.Count;
             _dietUnknown = _view.Diet is null ? 0 : evaluated.Count(r => r.Traits is null);
             _pantry = Pantry.All();
@@ -267,6 +274,7 @@ else
                 ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Notes(r, _audience.People), StringComparer.Ordinal)
                 : [];
             _categories = RecipeTags.InUse(evaluated, _extras);
+            _counts = RecipeFilterCounts.Of(_view, evaluated, _categories, _extras, _audience.People, Month.Current, _pantry);
             _haveSuggestions = RecipeListView.HaveSuggestions(evaluated);
             LoadShelves();
             _dbMissing  = false;
