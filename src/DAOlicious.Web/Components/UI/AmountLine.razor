@@ -4,34 +4,9 @@
    in tabular figures, the name and whatever follows it (substitute, season mark) beside it, so
    the names of a list start at one edge. A flagged line keeps its dot at the column's left edge.
    Lines without a leading amount leave the column empty (IngredientAmount). *@
-<span class="amount-line">
-    <span class="amount-line__qty">
-        @if (Dot is not null)
-        {
-            <span class="ingredients__dot ingredients__dot--@Dot" aria-hidden="true"></span>
-        }
-        @_amount
-    </span>
-    @* A real space, so the line reads "300 g Rahm" for screen readers and copying (Razor drops markup whitespace; the grid ignores it). *@
-    @(" ")
-    <span class="amount-line__name">
-        <span class="@NameClass">
-            @if (Segments is null)
-            {
-                @_rest
-            }
-            else
-            {
-                @if (_rest.Length > 0)
-                {
-                    @_rest
-                }
-                <AdaptedText Segments="_segments" />
-            }
-        </span>
-        @ChildContent
-    </span>
-</span>
+@* Written without line breaks between the parts: the text reads "300 g Rahm" with exactly one
+   real space, for screen readers, copying and text matching (the grid ignores the space). *@
+<span class="amount-line"><span class="amount-line__qty">@if (Dot is not null) {<span class="ingredients__dot ingredients__dot--@Dot" aria-hidden="true"></span>}@_amount</span> <span class="amount-line__name"><span class="@NameClass">@_rest@if (Segments is not null) {<AdaptedText Segments="_segments" />}</span>@ChildContent</span></span>
 
 @code {
     /// <summary>The line as shown (already scaled); ignored when <see cref="Segments"/> is set.</summary>
