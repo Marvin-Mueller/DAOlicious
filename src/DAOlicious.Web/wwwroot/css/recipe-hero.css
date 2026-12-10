@@ -8,13 +8,14 @@
 
 .recipe-hero {
     --hero-fade: linear-gradient(to bottom, #000 50%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.14) 88%, transparent);
+    --hero-tone: var(--color-surface-2); /* the photo's colour, set by RecipeHero */
     position: relative;
     overflow: hidden;
     width: calc(100% + 2 * var(--gutter));
     margin: var(--space-2) calc(-1 * var(--gutter)) 0;
     aspect-ratio: 4 / 3;
     /* The photo's own colour until it is painted (no empty box, no jump). */
-    background: var(--hero-tone, var(--color-surface-2));
+    background: var(--hero-tone);
     -webkit-mask-image: var(--hero-fade);
     mask-image: var(--hero-fade);
 }
