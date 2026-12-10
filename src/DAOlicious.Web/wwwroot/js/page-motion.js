@@ -45,7 +45,7 @@
     window.addEventListener('popstate', () => { popped = true; setTimeout(() => { popped = false; }); }, true);
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), row: link.closest('.row'), at: Date.now() } : null;
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), row: link.closest('.row, .photo-card'), at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -57,7 +57,7 @@
     const name = el => { if (el) { el.style.viewTransitionName = photoName; el.dataset.movePhoto = ''; } };
     const unname = () => named().forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.movePhoto; });
     const hero = () => document.querySelector('.recipe__hero');
-    const thumbFor = path => [...document.querySelectorAll('.row img.row__thumb')]
+    const thumbFor = path => [...document.querySelectorAll('.row img.row__thumb, .photo-card img.photo-card__img')]
         .find(img => img.closest('a')?.pathname === path && inView(img));
 
     const finish = () => {
@@ -76,8 +76,8 @@
         if (move === 'none' || !canMove()) return;
 
         running?.skipTransition();
-        // The list thumbnail grows into the recipe photo, and shrinks back into it.
-        const thumb = recentTap?.row?.querySelector('img.row__thumb');
+        // The list thumbnail (or shelf photo, 49h) grows into the recipe photo, and shrinks back into it.
+        const thumb = recentTap?.row?.querySelector('img.row__thumb, img.photo-card__img');
         const growing = move === 'forward' && thumb && inView(thumb);
         if (growing) name(thumb);
         const shrinking = move === 'back' && hero() && inView(hero());

@@ -71,7 +71,8 @@ and that is often lacking in histamine intolerance, where the project started.
   printed or handwritten recipe, pasted text, Instagram/TikTok captions, the share
   sheet on the phone, and a browser extension for Chefkoch and Swiss portals.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
-  your own photos and videos, your own recipes, editing with re-rating. "I still have"
+  your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
+  top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"
   finds the recipes that use up what is left, those using most of it first.
 
 **Plan, shop, cook**
