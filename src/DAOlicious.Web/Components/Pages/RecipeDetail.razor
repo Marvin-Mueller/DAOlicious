@@ -124,6 +124,11 @@ else
                                 @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
                                 @T.WithoutSwap(flag)
                             </p>
+                            @if (T.Measured(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings).Histamine) is { } measured)
+                            {
+                                @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
+                                <p class="why__note">@measured</p>
+                            }
                             <RecipePartialSwap Flag="flag" People="_audience.People" />
                             @if (flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
                             {

@@ -29,6 +29,10 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   them shows the substitute as before: `ratio` (ADR 0034) and `units`
   (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own
   unit for an original measured in one of `from`; `Stück` also matches a line without a unit).
+  Optional field of a flag added the same way: `histamine_measured`
+  (`{"group": "raw-milk-cheese", "source": "CB20", "samples": 20, "median": 18.38, "mean": 59.37, "max": 389.86}`,
+  mg/kg, `median` left out when the source gives none; [ADR 0075](adr/0075-measured-histamine-as-detail.md)):
+  detail under "Why?", never read by the verdict.
 
 | Schema version | Change |
 |---|---|

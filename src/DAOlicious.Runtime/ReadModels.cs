@@ -199,7 +199,9 @@ public sealed record FlaggedIngredientDto(
     /// Which rating lists do not know the line ("unknown", "histamine", flags_version 7, ADR 0070);
     /// null = all do. A gap flag without a load is problematic for nobody by the lists.
     /// </summary>
-    string? Gap = null);
+    string? Gap = null,
+    /// <summary>Measured histamine content of the food group (ADR 0075); detail only, never part of the verdict.</summary>
+    MeasuredHistamine? HistamineMeasured = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

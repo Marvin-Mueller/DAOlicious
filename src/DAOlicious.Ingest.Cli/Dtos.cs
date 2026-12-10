@@ -123,7 +123,19 @@ public sealed record FlagOutputDto(
     decimal? Grams = null,
     // Which rating lists do not know the line: "unknown" or "histamine" (ADR 0070); left out when all do.
     [property: JsonPropertyName("gap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? Gap = null);
+    string? Gap = null,
+    // Measured histamine content of the food group (ADR 0075); detail only, left out when none is known.
+    [property: JsonPropertyName("histamine_measured"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    MeasuredHistamineOutputDto? HistamineMeasured = null);
+
+/// <summary>Measured histamine content in mg/kg (ADR 0075); <c>median</c> null when the source gives none.</summary>
+public sealed record MeasuredHistamineOutputDto(
+    [property: JsonPropertyName("group")] string Group,
+    [property: JsonPropertyName("source")] string Source,
+    [property: JsonPropertyName("samples")] int Samples,
+    [property: JsonPropertyName("median"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? Median,
+    [property: JsonPropertyName("mean")] decimal Mean,
+    [property: JsonPropertyName("max")] decimal Max);
 
 /// <summary>
 /// Substitution DTO for the output. <c>remaining</c> is the load the substitute still carries

@@ -103,7 +103,8 @@ public sealed partial class SqliteRecipeQuery
                     f.DisplayNames,
                     f.Doses,
                     f.Grams,
-                    string.IsNullOrWhiteSpace(f.Gap) ? null : f.Gap))];
+                    string.IsNullOrWhiteSpace(f.Gap) ? null : f.Gap,
+                    ToDomain(f.HistamineMeasured)))];
         }
         catch (JsonException ex)
         {
@@ -111,6 +112,12 @@ public sealed partial class SqliteRecipeQuery
             return [];
         }
     }
+
+    /// <summary>Stored measured values (ADR 0075); dropped when a required field is missing or out of range.</summary>
+    private static MeasuredHistamine? ToDomain(MeasuredHistamineJson? m) =>
+        m is { Group.Length: > 0, Source.Length: > 0, Samples: > 0, Mean: >= 0, Max: >= 0 } && m.Median is null or >= 0
+            ? new MeasuredHistamine(m.Group, m.Source, m.Samples, m.Median, m.Mean.Value, m.Max.Value)
+            : null;
 
     private static SubstitutionDto? ToDto(SubstitutionJson? s) =>
         s is null
@@ -181,6 +188,17 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("grams")] public decimal? Grams { get; set; }
 
         [JsonPropertyName("gap")] public string? Gap { get; set; }
+        [JsonPropertyName("histamine_measured")] public MeasuredHistamineJson? HistamineMeasured { get; set; }
+    }
+
+    private sealed class MeasuredHistamineJson
+    {
+        [JsonPropertyName("group")] public string? Group { get; set; }
+        [JsonPropertyName("source")] public string? Source { get; set; }
+        [JsonPropertyName("samples")] public int Samples { get; set; }
+        [JsonPropertyName("median")] public decimal? Median { get; set; }
+        [JsonPropertyName("mean")] public decimal? Mean { get; set; }
+        [JsonPropertyName("max")] public decimal? Max { get; set; }
     }
 
     private sealed class SubstitutionJson

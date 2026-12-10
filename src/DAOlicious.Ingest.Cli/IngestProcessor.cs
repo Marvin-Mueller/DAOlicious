@@ -22,6 +22,7 @@ namespace DAOlicious.Ingest.Cli;
 /// The knowledge base for one recipe title (generic meat takes the species the title names,
 /// <see cref="RecipeTitleKnowledge"/>); null or a null result = the plain lookups.
 /// </param>
+/// <param name="measured">Measured histamine contents (ADR 0075); null = none stored.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
@@ -29,7 +30,8 @@ public sealed class IngestProcessor(
     NutritionCalculator? nutrition = null,
     ITraitDoseLookup? doses = null,
     SeasonCalendar? seasons = null,
-    Func<string, RecipeTitleKnowledge?>? forTitle = null)
+    Func<string, RecipeTitleKnowledge?>? forTitle = null,
+    IMeasuredHistamineLookup? measured = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -243,9 +245,15 @@ public sealed class IngestProcessor(
             DisplayNames: Translate(flag.DisplayName),
             Doses: DoseNames(flag.Doses),
             Grams: flag.Grams,
-            Gap: flag.Gap == KnowledgeGap.None ? null : flag.Gap.ToString().ToLowerInvariant());
+            Gap: flag.Gap == KnowledgeGap.None ? null : flag.Gap.ToString().ToLowerInvariant(),
+            HistamineMeasured: Measured(flag.CanonicalName));
 #pragma warning restore CA1308
     }
+
+    private MeasuredHistamineOutputDto? Measured(string? canonicalName) =>
+        measured is not null && !string.IsNullOrWhiteSpace(canonicalName) && measured.Lookup(canonicalName) is { } m
+            ? new MeasuredHistamineOutputDto(m.Group, m.Source, m.Samples, m.Median, m.Mean, m.Max)
+            : null;
 
     private SubstitutionOutputDto MapSubstitution(Substitution sub) =>
         new(
