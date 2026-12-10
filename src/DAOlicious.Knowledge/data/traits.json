@@ -560,6 +560,8 @@
     { "key": "kokosjoghurt","match": "part" },
     { "key": "kokosquark",  "match": "part" },
     { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
+    { "key": "zaziki",      "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
+    { "key": "tsatsiki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },
     { "key": "raita",       "match": "word",   "contains": ["Milk"], "lactose": "High" },
     { "key": "kefir",       "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
@@ -1310,6 +1312,8 @@
     { "key": "nektarine",   "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "brombeere",   "match": "part",   "contains": ["Sorbitol", "Salicylates"] },
     { "key": "avocado",     "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "guacamole",   "match": "part",   "contains": ["Sorbitol"], "may": ["Fructans", "Nightshades"],
+      "note": "Avocado; onion and chili or tomato in most recipes" },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
 
     // ======================= FODMAP groups: fructans, GOS, mannitol [FOD] =======================
@@ -1530,7 +1534,8 @@
     { "key": "espelette",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pimenton",    "match": "part",   "contains": ["Nightshades"], "note": "Smoked paprika; bare Piment is allspice" },
     { "key": "pimiento",    "match": "part",   "contains": ["Nightshades"] },
-    { "key": "gochujang",   "match": "part",   "contains": ["Nightshades"] },
+    { "key": "gochujang",   "match": "part",   "contains": ["Nightshades", "Soy"], "may": ["Gluten"],
+      "note": "Fermented soybean in every recipe (Codex CXS 294R-2009); many brands add wheat or barley" },
     { "key": "gochugaru",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "sambal",      "match": "part",   "contains": ["Nightshades"] },
     { "key": "harissa",     "match": "part",   "contains": ["Nightshades"] },
@@ -1555,6 +1560,12 @@
     { "key": "aubergine",   "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
         { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
+    { "key": "baba ganoush","match": "word",   "contains": ["Nightshades", "Sesame"], "may": ["Fructans"],
+      "note": "Roasted aubergine with tahini; garlic in most recipes" },
+    { "key": "baba ghanoush","match": "word",  "contains": ["Nightshades", "Sesame"], "may": ["Fructans"] },
+    { "key": "baba ganouj", "match": "word",   "contains": ["Nightshades", "Sesame"], "may": ["Fructans"] },
+    { "key": "baba ghanouj","match": "word",   "contains": ["Nightshades", "Sesame"], "may": ["Fructans"] },
+    { "key": "babaganoush", "match": "part",   "contains": ["Nightshades", "Sesame"], "may": ["Fructans"] },
     { "key": "melanzan",    "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
         { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },

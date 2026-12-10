@@ -80,8 +80,10 @@ that covers them (flour → "Getreide", wheat noodles → "Teigwaren", plain mil
 "pasteurisierte Milch", fresh meat by animal, minced meat, plant oils → "Pflanzenöl", plain
 fats, citrus → "Zitrusfrüchte", herbs → "Küchenkräuter", vegetables → "Gemüse (alle übrigen)")
 Swiss names of listed foods ("Vollrahm" → "Sahne") and sauces and spreads by the ingredient
-that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce
-→ "Scharfe Gewürze"; recipe sources in the code comment); a part word after the food in one
+that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce,
+harissa, sambal and gochujang → "Scharfe Gewürze", tzatziki and raita → "Joghurt", guacamole →
+"Avocado", baba ganoush → "Aubergine"; recipe sources in the code comment; ajvar stays a gap
+because it is made with or without aubergine); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the

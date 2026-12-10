@@ -151,7 +151,19 @@ public sealed partial class SighiProfileRepository
             ("kichererbse", ["hummus", "humus", "hommus", "houmous"]),
             ("scharfe gewürze", ["chilisauce", "chili-sauce", "chili sauce", "sweet chili sauce", "sweet-chili-sauce",
                 "sweet chilisauce", "sweet-chilisauce", "süsse chilisauce", "süße chilisauce", "sriracha", "sambal oelek",
-                "sambal olek"]),
+                "sambal olek", "sambal", "harissa", "harissapaste", "harissa-paste", "gochujang", "gochujang-paste"]),
+            // More ready-made sauces by their defining ingredient (follow-up of the audit above).
+            // Sources: harissa is a paste of hot red chili with garlic, oil and spices (Larousse
+            // Gastronomique; UNESCO intangible heritage file "Harissa", Tunisia 2022); gochujang is
+            // fermented red chili paste with glutinous rice and soybean (Codex Alimentarius CXS 294R-2009,
+            // regional standard for gochujang); tzatziki is strained yoghurt with cucumber and garlic and
+            // raita is yoghurt with vegetables or herbs (Larousse Gastronomique); guacamole is mashed
+            // avocado with lime, onion and chili, baba ganoush is roasted aubergine with tahini (Oxford
+            // Companion to Food). Ajvar stays a gap: it is roasted peppers alone or with aubergine,
+            // so neither entry is safe for every jar.
+            ("joghurt", ["tzatziki", "zaziki", "tsatsiki", "tzaziki", "raita"]),
+            ("avocado", ["guacamole", "guacamol"]),
+            ("aubergine", ["baba ganoush", "baba ghanoush", "baba ganouj", "baba ghanouj", "babaganoush"]),
             ("hackfleisch vorverpackt", ["rinderhackfleisch", "rindshackfleisch", "schweinehackfleisch", "schweinshackfleisch", "kalbshackfleisch", "putenhackfleisch"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);

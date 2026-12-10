@@ -530,6 +530,8 @@ Lactose schafsmilch
 Lactose semmelknoedel
 Lactose skyr
 Lactose tzatziki
+Lactose tsatsiki
+Lactose zaziki
 Lactose weisse kuvertuere
 Lactose weisse schokolade
 
@@ -766,6 +768,8 @@ Milk skyr
 Milk taleggio
 Milk tilsiter
 Milk tzatziki
+Milk tsatsiki
+Milk zaziki
 Milk weisse kuvertuere
 Milk weisse schokolade
 
@@ -901,6 +905,11 @@ Nickel walnuss
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
+Nightshades baba ganouj
+Nightshades baba ganoush
+Nightshades baba ghanouj
+Nightshades baba ghanoush
+Nightshades babaganoush
 Nightshades andenbeere
 Nightshades bocksdorn
 Nightshades cayenne
@@ -1062,6 +1071,11 @@ Salicylates zimt
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
+Sesame baba ganouj
+Sesame baba ganoush
+Sesame baba ghanouj
+Sesame baba ghanoush
+Sesame babaganoush
 Sesame gomasio
 Sesame halva
 Sesame halwa
@@ -1080,6 +1094,7 @@ Sorbitol birnel
 Sorbitol birnendicksaft
 Sorbitol brombeere
 Sorbitol doerrpflaume
+Sorbitol guacamole
 Sorbitol getrocknete aprikose
 Sorbitol getrocknete pflaume
 Sorbitol getrocknete pflaumen
@@ -1099,6 +1114,7 @@ Sorbitol zwetsch
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
 Soy edamame
+Soy gochujang
 Soy hoisin
 Soy miso
 Soy nutella
