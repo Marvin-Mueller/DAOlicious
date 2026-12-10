@@ -134,6 +134,31 @@ public sealed class CookingModeTests : IDisposable
     }
 
     [Fact]
+    public void NameListedTwice_GoesToOneStepEach()
+    {
+        RecipeIngredientDto[] lines = [new("150 g Zucker", "zucker", 150, "g", "Supporting", "Zucker"),
+            new("150 g Margarine", "margarine", 150, "g", "Supporting", "Margarine"),
+            new("450 g Zucker", "zucker", 450, "g", "Supporting", "Zucker"),
+            new("1000 g Quark", "quark", 1000, "g", "Defining", "Quark")];
+        var used = StepIngredients.ForAll(
+            ["Aus Margarine und Zucker einen Teig kneten.", "Für die Füllung Zucker und Quark verrühren.", "Mit Zucker bestreuen."],
+            lines);
+        Assert.Equal([0, 1], used[0]);
+        Assert.Equal([2, 3], used[1]);
+        Assert.Equal([2], used[2]);
+    }
+
+    [Fact]
+    public void NameListedTwice_OneStepNamesIt_KeepsBoth()
+    {
+        RecipeIngredientDto[] lines = [new("150 g Zucker", "zucker", 150, "g", "Supporting", "Zucker"),
+            new("450 g Zucker", "zucker", 450, "g", "Supporting", "Zucker")];
+        var used = StepIngredients.ForAll(["Den Zucker abwiegen.", "Alles verrühren."], lines);
+        Assert.Equal([0, 1], used[0]);
+        Assert.Empty(used[1]);
+    }
+
+    [Fact]
     public void Step_MatchesWithoutAccents_AndPlurals()
     {
         RecipeIngredientDto[] lines = [new("200 g Crème fraîche", "creme fraiche", 200, "g", "Supporting", "Crème fraîche"),
