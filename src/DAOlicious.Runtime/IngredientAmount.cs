@@ -95,7 +95,8 @@ public static class IngredientAmount
             && (Units.Contains(word) || (unit is { Length: > 0 } && string.Equals(word, unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase)));
     }
 
-    private static bool GluedUnit(string token)
+    /// <summary>Length of the number a token starts with ("200g" → 3, "1,5l" → 3); 0 when it starts otherwise.</summary>
+    internal static int NumberLength(string token)
     {
         var digits = 0;
         while (digits < token.Length && (char.IsAsciiDigit(token[digits]) || token[digits] is '.' or ','))
@@ -103,6 +104,12 @@ public static class IngredientAmount
             digits++;
         }
 
+        return digits;
+    }
+
+    private static bool GluedUnit(string token)
+    {
+        var digits = NumberLength(token);
         return digits > 0 && digits < token.Length && Units.Contains(token[digits..].TrimEnd('.'));
     }
 

@@ -198,12 +198,7 @@ public static class Portions
             return Join($"{Scaled(low)}–{Scaled(high)}", 1);
         }
 
-        var digits = 0;
-        while (digits < token.Length && (char.IsAsciiDigit(token[digits]) || token[digits] is '.' or ','))
-        {
-            digits++;
-        }
-
+        var digits = IngredientAmount.NumberLength(token);
         return digits > 0 && digits < token.Length && char.IsLetter(token[digits])
             && TryParseToken(token[..digits], out var glued) && Is(glued, token[digits..])
             ? Join(Scaled(glued) + token[digits..], 1)
