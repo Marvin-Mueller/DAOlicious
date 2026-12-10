@@ -13,7 +13,7 @@ const style = `
 <style id="mock-occasions">
   .plan-upcoming { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-text-2); }
   .plan-upcoming a { color: var(--color-text); text-underline-offset: 0.2em; }
-  .occasion { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); border-radius: var(--radius-lg); background: var(--color-accent-soft); }
+  .occasion { display: grid; gap: var(--space-2); margin-top: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); border-radius: var(--radius-card); background: var(--color-accent-soft); }
   .occasion__head { display: grid; gap: 2px; }
   .occasion__name { margin: 0; font-size: var(--text-md); font-weight: var(--weight-strong); }
   .occasion__time { font-size: var(--text-sm); color: var(--color-text-2); font-variant-numeric: tabular-nums; }

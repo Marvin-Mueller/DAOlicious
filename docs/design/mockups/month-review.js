@@ -11,7 +11,7 @@
 const state = window.MOCK_STATE ?? 'card';
 const style = `
 <style id="mock-month">
-  .month-card { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-line); }
+  .month-card { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-surface); border: 1px solid var(--color-line); }
   .month-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
   .month-card__title { margin: 0; font-size: var(--text-lg); }
   .month-card__nav { display: flex; gap: var(--space-1); }
