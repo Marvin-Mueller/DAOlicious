@@ -278,9 +278,7 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     if instructions_text and ingredient.name:
         steps = instructions_text.split(".")
         parts = starts_a_word(head_parts(ingredient.name, other_names))
-        mentions = sum(
-            1 for s in steps if ingredient.name in s or any(p.search(s) for p in parts)
-        )
+        mentions = sum(1 for s in steps if ingredient.name in s or any(p.search(s) for p in parts))
         step_ratio = mentions / len(steps) if steps else 0.0
     else:
         step_ratio = 0.0

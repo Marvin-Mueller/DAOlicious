@@ -49,9 +49,7 @@ def head_parts(canonical_name: str, others: Iterable[str]) -> list[str]:
     ``erdnussbutter`` next to ``butter``, "bouillon" for neither of two bouillons.
     """
     name = (canonical_name or "").strip().lower()
-    other_heads = {
-        o.strip().lower().split()[-1] for o in others if o and o.strip().lower() != name
-    }
+    other_heads = {o.strip().lower().split()[-1] for o in others if o and o.strip().lower() != name}
     return [
         w
         for w in mention_words(name, compound_parts=True)
