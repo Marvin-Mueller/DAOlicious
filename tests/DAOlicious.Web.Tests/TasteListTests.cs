@@ -18,11 +18,13 @@ public sealed class TasteListTests : IDisposable
         new("dal", "Linsen-Dal", "", Verdict.Green, false, [], CanonicalNames: ["rote linse", "koriander"]),
         new("reis", "Gemüsereis", "", Verdict.Green, false, [], CanonicalNames: ["reis", "olivenöl"]),
         new("alt", "Altes Rezept", "", Verdict.Green, false, []),
+        new("curry", "Scharfes Curry", "", Verdict.Green, false, [], CanonicalNames: ["reis", "chilischote"], Hot: true),
     ];
 
     private static readonly PersonProfile Robin = new("r", "Robin", IntoleranceSettings.Default, ["Oliven"]);
     private static readonly PersonProfile Kim = new("k", "Kim", IntoleranceSettings.Default, ["Koriander"]);
     private static readonly PersonProfile Alex = new("a", "Alex", IntoleranceSettings.Default);
+    private static readonly PersonProfile Lina = new("l", "Lina", IntoleranceSettings.Default) { Mild = true };
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-taste-list-" + Guid.NewGuid().ToString("N"));
     private readonly FakeRecipeQuery _query = new();
@@ -63,15 +65,30 @@ public sealed class TasteListTests : IDisposable
         Assert.Empty(RecipeListView.Tastes(Recipes[0], [Alex]));
     }
 
+    [Fact]
+    public void Notes_AddOneHotNote_PerPersonWhoLikesItMild()
+    {
+        Assert.Equal([new TasteNote("Lina", "", "", Hot: true)], RecipeListView.Notes(Recipes[4], [Robin, Lina, Alex]));
+        Assert.Empty(RecipeListView.Notes(Recipes[4], [Robin, Alex]));
+        Assert.Empty(RecipeListView.Notes(Recipes[2], [Lina]));
+        Assert.Equal(RecipeListView.Tastes(Recipes[0], [Robin, Lina]), RecipeListView.Notes(Recipes[0], [Robin, Lina]));
+        Assert.True(RecipeListView.AnyNotes([Alex, Lina]));
+        Assert.False(RecipeListView.AnyNotes([Alex]));
+    }
+
+    [Fact]
+    public void OnlyLiked_KeepsHotRecipes_ForSomeoneWhoLikesItMild() =>
+        Assert.Contains("curry", Ids("?schmeckt=1", [Lina]));
+
     [Theory]
-    [InlineData("?schmeckt=1", new[] { "alt", "reis" })]
-    [InlineData("", new[] { "alt", "dal", "reis", "salat" })]
+    [InlineData("?schmeckt=1", new[] { "alt", "curry", "reis" })]
+    [InlineData("", new[] { "alt", "curry", "dal", "reis", "salat" })]
     public void OnlyLiked_DropsRecipesSomeoneOfThePartyDoesNotLike(string query, string[] expected) =>
         Assert.Equal(expected, Ids(query, [Robin, Kim]));
 
     [Fact]
     public void OnlyLiked_ForAPartyWithoutDislikes_KeepsEverything() =>
-        Assert.Equal(["alt", "dal", "reis", "salat"], Ids("?schmeckt=1", [Alex]));
+        Assert.Equal(["alt", "curry", "dal", "reis", "salat"], Ids("?schmeckt=1", [Alex]));
 
     [Fact]
     public void OnlyLiked_RoundTripsThroughTheUrl_AndCountsAsFilter()
@@ -115,6 +132,19 @@ public sealed class TasteListTests : IDisposable
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.DoesNotContain("row__taste", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"schmeckt\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ListPage_MarksTheHotRecipe_ForSomeoneWhoLikesItMild()
+    {
+        var robin = _store.GetAll().Single(p => p.Name == "Robin");
+        _ = _store.Save(robin.Id, "Robin", IntoleranceSettings.Default, [], mild: true);
+        using var client = _factory.CreateClient();
+        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Contains("Scharf für Robin", html, StringComparison.Ordinal);
+        Assert.Equal(2, html.Split("class=\"row__taste\"").Length);
         Assert.DoesNotContain("name=\"schmeckt\"", html, StringComparison.Ordinal);
     }
 }

@@ -138,6 +138,10 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
   children saved before the switch existed are covered too. Choosing a band of 1 to 6 years
   when the person was in another band clears the stored switch (the band's default applies);
   afterwards the switch alone decides. This replaces "default off" in point 4 for children.
+- **In the recipe list too** (`mild-list-marker`): a list row carries the same quiet taste
+  line as for dislikes, "Scharf für Mia" (all mild people of the party in one note, no line
+  names), read from `RecipeListItem.Hot` (any line stamped `hot`). It never hides a recipe:
+  "Schmeckt allen" filters dislikes only, since a mild portion can be set aside.
 
 ## Design stage plan
 
