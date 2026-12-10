@@ -55,6 +55,26 @@ public sealed class MeasuredTextTests
     }
 
     [Fact]
+    public void SparklingWine_WithoutGrams_GivesPerLitre()
+    {
+        var sekt = new MeasuredHistamine("sparkling-wine", "EFSA-BA", 45, 0.1m, 1m, 9.8m);
+
+        Assert.Equal(
+            "Gemessen in Schaumwein: typisch 0,1 mg, höchstens 9,8 mg Histamin pro Liter (45 Proben).",
+            De.Measured(Flag(sekt, null), histamineMatters: true));
+    }
+
+    [Fact]
+    public void FishSauce_WithoutGrams_GivesPerKg()
+    {
+        var sauce = new MeasuredHistamine("fish-sauce", "EFSA-BA", 72, 180m, 197m, 758m);
+
+        Assert.Equal(
+            "Gemessen in Fischsauce: typisch 180 mg, höchstens 758 mg Histamin pro kg (72 Proben).",
+            De.Measured(Flag(sauce, null), histamineMatters: true));
+    }
+
+    [Fact]
     public void HiddenWhenHistamineDoesNotMatter_OrNothingIsMeasured()
     {
         Assert.Null(De.Measured(Flag(RawMilkCheese, 20m), histamineMatters: false));

@@ -68,7 +68,7 @@ public static class MeasuredText
     }
 
     /// <summary>Drink groups: the sources give mg per litre, not per kilogram.</summary>
-    private static bool IsDrink(string group) => group is "beer" or "white-wine" or "red-wine";
+    private static bool IsDrink(string group) => group is "beer" or "white-wine" or "red-wine" or "sparkling-wine" or "fortified-wine";
 
     /// <summary>The food group as the studies name it; null for a group this app version does not know.</summary>
     public static string? GroupName(Texts t, string group)
@@ -93,6 +93,13 @@ public static class MeasuredText
             "tomato" => t["Why.Measured.Group.Tomato"],
             "crushed-tomato" => t["Why.Measured.Group.CrushedTomato"],
             "ketchup" => t["Why.Measured.Group.Ketchup"],
+            "fish-sauce" => t["Why.Measured.Group.FishSauce"],
+            "dried-anchovies" => t["Why.Measured.Group.DriedAnchovies"],
+            "fermented-vegetables" => t["Why.Measured.Group.FermentedVegetables"],
+            "acid-curd-cheese" => t["Why.Measured.Group.AcidCurdCheese"],
+            "yoghurt" => t["Why.Measured.Group.Yoghurt"],
+            "sparkling-wine" => t["Why.Measured.Group.SparklingWine"],
+            "fortified-wine" => t["Why.Measured.Group.FortifiedWine"],
             _ => null,
         };
     }
