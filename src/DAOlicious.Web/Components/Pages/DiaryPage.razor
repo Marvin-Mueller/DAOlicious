@@ -81,8 +81,22 @@
 <div class="diary__actions" data-tour="diary-add">
     <button type="button" class="btn btn--primary" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
     <button type="button" class="btn btn--secondary" popovertarget="diary-complaint"><Icon Name="plus" />@T["Diary.Complaint"]</button>
-    <a class="btn btn--quiet diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-tour="diary-report"><Icon Name="printer" />@T["Diary.Report"]</a>
-    <a class="btn btn--quiet diary__month" data-tour="diary-month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&monat={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
+    @* Declutter: report and month review, used now and then, wait behind "⋯". *@
+    <span class="diary__more-wrap" data-tour="diary-month">
+        <button type="button" class="icon-btn diary__more" popovertarget="diary-more" aria-haspopup="dialog"
+                aria-label="@T["Diary.More"]" title="@T["Diary.More"]" data-tour="diary-report"><Icon Name="more" /></button>
+    </span>
+</div>
+
+<div id="diary-more" popover class="sheet more-sheet" role="dialog" aria-labelledby="diary-more-title" data-more-sheet>
+    <div class="sheet__head">
+        <h2 id="diary-more-title" class="sheet__title">@T["Diary.More"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="diary-more" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <ul class="more-sheet__list" aria-label="@T["Diary.More"]">
+        <li><a class="more-row diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-more-close><Icon Name="printer" /><span>@T["Diary.Report"]</span></a></li>
+        <li><a class="more-row diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&monat={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-more-close><Icon Name="calendar" /><span>@T["Diary.Month.Open"]</span></a></li>
+    </ul>
 </div>
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"

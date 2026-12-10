@@ -25,22 +25,21 @@ else
     <p class="hint eat__for">@T["EatingOut.ForPerson", _person.Name] <a href="/auswaerts@(LanguageQuery)">@T["EatingOut.ForToday"]</a></p>
 }
 
-<nav class="eat__languages" aria-label="@T["EatingOut.Language"]" data-tour="kitchen-card-language">
-    <p class="audience__label" aria-hidden="true">@T["EatingOut.Language"]</p>
-    <div class="audience__chips">
+@* Declutter: the card's language as one select (sent on change) instead of six chips. *@
+<form method="get" action="/auswaerts" data-enhance data-autosubmit class="eat__languages" data-tour="kitchen-card-language">
+    @if (_person is not null)
+    {
+        <input type="hidden" name="person" value="@_person.Id" />
+    }
+    <label for="eat-language" class="eat__language-label"><Icon Name="languages" />@T["EatingOut.Language"]</label>
+    <select id="eat-language" name="sprache" class="input select eat__language-select">
         @foreach (var lang in Templates.Languages)
         {
-            var chosen = lang.Code == _card.Language.Code;
-            <a href="@Link(lang.Code)" class="chip" lang="@lang.Code" aria-current="@(chosen ? "true" : null)">
-                @if (chosen)
-                {
-                    <Icon Name="check" />
-                }
-                @lang.Name
-            </a>
+            <option value="@lang.Code" lang="@lang.Code" selected="@(lang.Code == _card.Language.Code)">@lang.Name</option>
         }
-    </div>
-</nav>
+    </select>
+    <noscript><button type="submit" class="btn btn--quiet">@T["Common.Done"]</button></noscript>
+</form>
 
 @if (_card.IsEmpty)
 {
@@ -127,7 +126,4 @@ else
     }
 
     private string LanguageQuery => LanguageParam is null ? "" : $"?sprache={Uri.EscapeDataString(_card.Language.Code)}";
-
-    private string Link(string code) =>
-        _person is null ? $"/auswaerts?sprache={code}" : $"/auswaerts?person={Uri.EscapeDataString(_person.Id)}&sprache={code}";
 }

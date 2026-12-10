@@ -8,8 +8,20 @@
 }
 
 .eat__languages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
     margin-block: var(--space-4);
 }
+.eat__language-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.eat__language-select { width: auto; min-width: 10rem; }
 
 .allergy-card {
     position: relative;

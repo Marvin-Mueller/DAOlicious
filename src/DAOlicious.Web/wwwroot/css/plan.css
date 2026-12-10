@@ -50,7 +50,7 @@
 .plan-day--past .plan-day__title { border-bottom-color: var(--color-line); }
 /* One "+" per day (PlanDayAdd): top right on the day's title line, its rows in a sheet. */
 .plan-day:has(> .plan-day__plus) { position: relative; }
-.plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); min-height: var(--tap-min); align-items: center; }
+.plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); min-height: calc(var(--tap-min) + var(--space-3)); align-items: center; }
 .plan-day__plus { position: absolute; top: 0; right: 0; color: var(--color-accent); }
 .plan-day-add__list { margin-top: var(--space-4); }
 
