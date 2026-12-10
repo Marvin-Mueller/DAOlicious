@@ -22,8 +22,9 @@ _MARKS_RE = re.compile(r"[®™]")
 @cache
 def _brand_re() -> re.Pattern[str]:
     data = json.loads(_BRANDS.read_text(encoding="utf-8"))
-    brands = sorted({b.strip().lower() for b in data["brands"] if b.strip()}, key=len, reverse=True)
-    # A brand only as whole words at the start, followed by a space ("karma" never in "karmakuchen").
+    words = {b.strip().lower() for b in data["brands"] if b.strip()}
+    brands = sorted(words, key=len, reverse=True)
+    # Whole words at the start, then a space ("karma" never in "karmakuchen").
     return re.compile(r"^(?:" + "|".join(re.escape(b) for b in brands) + r")\s+")
 
 
