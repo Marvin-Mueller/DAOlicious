@@ -39,6 +39,7 @@
 | SRC | Regulation (EU) No 1169/2011, Art. 21 with Annex II: a starch from a cereal containing gluten names the cereal ("Weizenstärke"), so a bare "Stärke" or "modifizierte Stärke" is none | `neutral.json`: starch, modified starch |
 | ADD | Regulation (EU) No 231/2012: a food additive of one defined compound with a purity specification, no protein, no carbohydrate | `neutral.json`: carbon dioxide (E 290), sodium carbonates (E 500), ascorbic acid (E 300). Not citric acid or other additives that histamine lists judge differently, not flavourings |
 | ENR | Regulation (EC) No 1333/2008, Annex II: Union list of food additives with their E numbers and names | `e-numbers.json`: the name of each common E number ("e330" → citronensäure, E 14xx → modifizierte stärke), so a label line in either spelling finds the same entry; the table only names, the lists of the name judge |
+| SPX | REWE "Gewürzlexikon: Lebkuchengewürz" (rewe.de/gewuerzlexikon/lebkuchengewuerz, read 2026-12-10) and the ingredient lists of retail mixes (Ostmann, Kotányi, Just Spices): ground cinnamon, clove, allspice, anise, coriander, cardamom, nutmeg and ginger, no flour | `traits.json`: "lebkuchengewuerz" is a spice mix (salicylates from cinnamon and clove; anise and coriander as "depends on the product" for mugwort pollen), not the gluten of "lebkuchen" |
 
 ## Rules for new entries (`traits.json`)
 - "Contains" only if the product practically does not exist without the trait;
