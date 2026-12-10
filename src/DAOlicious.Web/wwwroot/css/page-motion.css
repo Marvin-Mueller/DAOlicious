@@ -1,0 +1,129 @@
+/* ---------------------------------------------------------------------------
+   Pages that move with you (wish 49d, ADR 0077, design README "Motion").
+   js/page-motion.js starts one view transition per navigation, typed forward (deeper),
+   back, rise (into the cooking mode) or sink (out of it). The bars carry
+   their own names and stay still; only the page moves, opaque, with transform and
+   opacity. With reduced motion the script starts nothing and the durations are 0.
+--------------------------------------------------------------------------- */
+
+html:active-view-transition .topbar { view-transition-name: topbar; }
+html:active-view-transition .tabbar { view-transition-name: tabbar; }
+/* Opaque, so the incoming page covers the outgoing one instead of ghosting through it. */
+html:active-view-transition .main { view-transition-name: page; background: var(--color-bg); }
+
+/* Everything else (the page background) swaps at once: no cross-fade of the whole page. */
+html:active-view-transition::view-transition-old(root),
+html:active-view-transition::view-transition-new(root) { animation: none; }
+
+html:active-view-transition::view-transition-group(*) {
+    animation-duration: var(--dur-page);
+    animation-timing-function: var(--ease);
+}
+html:active-view-transition::view-transition-old(page),
+html:active-view-transition::view-transition-new(page) {
+    animation-duration: var(--dur-page);
+    animation-timing-function: var(--ease);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+}
+
+/* Deeper: the new page slides in from the right over the old one, which drifts a little left. */
+html:active-view-transition-type(forward)::view-transition-old(page) { animation-name: page-drift-left; }
+html:active-view-transition-type(forward)::view-transition-new(page) { animation-name: page-in-right; }
+
+/* Back: the reverse; the leaving page stays on top while it slides out. */
+html:active-view-transition-type(back)::view-transition-old(page) { animation-name: page-out-right; z-index: 1; }
+html:active-view-transition-type(back)::view-transition-new(page) { animation-name: page-drift-in; }
+
+/* The cooking mode rises from below like a sheet and sinks back down when it closes. */
+html:active-view-transition-type(rise)::view-transition-old(page) { animation-name: none; }
+html:active-view-transition-type(rise)::view-transition-new(page) { animation-name: page-rise; }
+html:active-view-transition-type(sink)::view-transition-old(page) { animation-name: page-sink; z-index: 1; }
+html:active-view-transition-type(sink)::view-transition-new(page) { animation-name: none; }
+
+@keyframes page-in-right   { from { transform: translateX(100%); } }
+@keyframes page-drift-left { to   { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-out-right  { to   { transform: translateX(100%); } }
+@keyframes page-drift-in   { from { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-rise       { from { transform: translateY(100%); } }
+@keyframes page-sink       { to   { transform: translateY(100%); } }
+
+/* The list thumbnail grows into the recipe photo: both keep their crop while the box morphs. */
+html:active-view-transition::view-transition-old(recipe-photo),
+html:active-view-transition::view-transition-new(recipe-photo) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: var(--dur-page);
+}
+html:active-view-transition::view-transition-group(recipe-photo) { z-index: 2; }
+
+/* ---------------------------------------------------------------------------
+   Sheets rise from below and sink back; a grabber says they can be pulled down.
+--------------------------------------------------------------------------- */
+.sheet[popover]::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 0.3125rem;
+    margin: calc(-1 * var(--space-3)) auto var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-line-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sheet[popover] {
+        transition:
+            transform var(--dur-page) var(--ease),
+            overlay var(--dur-page) allow-discrete,
+            display var(--dur-page) allow-discrete;
+        transform: translateY(100%);
+    }
+    .sheet[popover]:popover-open { transform: none; }
+    @starting-style {
+        .sheet[popover]:popover-open { transform: translateY(100%); }
+    }
+    .sheet[popover]::backdrop {
+        transition:
+            opacity var(--dur-page) var(--ease),
+            overlay var(--dur-page) allow-discrete,
+            display var(--dur-page) allow-discrete;
+        opacity: 0;
+    }
+    .sheet[popover]:popover-open::backdrop { opacity: 1; }
+    @starting-style {
+        .sheet[popover]:popover-open::backdrop { opacity: 0; }
+    }
+
+    /* Following the finger. */
+    .sheet[popover][data-dragging] { transition: none; }
+}
+
+/* Wide screens: the finder's sheet is a centred dialog; it fades in place instead. */
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .finder .sheet[popover] { transform: none; opacity: 0; transition-property: opacity, overlay, display; }
+    .finder .sheet[popover]:popover-open { opacity: 1; }
+    @starting-style {
+        .finder .sheet[popover]:popover-open { opacity: 0; }
+    }
+}
+@media (min-width: 48rem) {
+    .finder .sheet[popover]::before { display: none; }
+}
+
+/* The cooking mode closes by pulling its top bar down; the grabber sits above the bar. */
+.cook__top::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 0.3125rem;
+    margin: var(--space-2) auto 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-line-strong);
+}
+.cook[data-dragging] { will-change: transform; }
+.cook:not([data-dragging]) { transition: transform var(--dur-page) var(--ease); }
+/* A mouse cannot pull: no grabber there, the close buttons stay. */
+@media (hover: hover) and (pointer: fine) {
+    .sheet[popover]::before,
+    .cook__top::before { display: none; }
+}

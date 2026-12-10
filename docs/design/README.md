@@ -120,7 +120,7 @@ relative luminance) and writes the result into the PR.
 | Accent picker | `<AccentPicker>`, `.accent-picker` | color swatches with name, as links without JS; the chosen one has a ring, a check and `aria-current` (only under Settings → Darstellung) |
 | Selection chips | `<AudiencePicker>`, `.chip` (`--group`, `--quiet`), `aria-pressed` | „Heute für“ ("Today for"): multi-select with one tap per chip, as submit buttons without JS; form with `data-enhance` so nothing reloads |
 | Stepper | `.stepper`, `.stepper__btn`, `.stepper__value`, `.stepper__input` (typed number without the browser spinner) | small count with − and + as submit buttons (guests under "Today for"); minus disabled at 0; inside a form as `type=button` with a typed value (freezer portions, "tolerated up to" grams: `ToleratedAmountStepper` on the person page and in the diary's ingredient offer) |
-| Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it |
+| Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim`; grabber, rise and pull-down in `css/page-motion.css` and `js/page-motion.js` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it; rises from below and closes when pulled down by its top 56 px (touch; the grabber shows only on touch screens) |
 | Facts list | `dl.facts` (`css/substitute-sheet.css`): term in `--color-text-2` left, value right, one row per fact | a few named facts in a sheet (substitute sheet, [features/substitutes.md](../features/substitutes.md)); rows without data are left out, never filled with a placeholder; later sheets (techniques, restaurants) reuse it |
 | Substitute sheet | `<SwapTarget SheetId>` (`.swap-link`: the substitute's name as a 44 px text button) opens `<SubstituteSheet>` (`[popover].sheet.swap-sheet`: facts, product hint, "Andere Möglichkeiten" with fit per candidate) | the "why" rows on the recipe page and "Check an ingredient" (wish 36b); print, share text and shopping list keep the plain name |
 | Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
@@ -221,7 +221,11 @@ Motion answers something the person just did or where they are going; it never d
   keyframes where the state can already be there on load, so a page never animates just
   by being rendered. A page move never waits longer than `--nav-wait` for the next page:
   then it is skipped and the page simply appears (ADR 0077). Browsers without view
-  transitions keep today's behaviour.
+  transitions or transition types (Safari before 18.2) keep today's behaviour.
+- **How (49d):** `js/page-motion.js` picks the move and starts the transition with it as the
+  type; `css/page-motion.css` draws it with `:active-view-transition-type(…)`. Never mark the
+  move as an attribute on `<html>`: the enhanced patch rewrites its attributes mid-move. The
+  cooking mode's close link carries `data-swipe-close`, the target of its pull-down.
 
 ## Glass
 

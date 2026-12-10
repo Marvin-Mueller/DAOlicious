@@ -1,0 +1,154 @@
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
+
+// Pages that move with you (wish 49d, ADR 0077): js/page-motion.js wraps Blazor's enhanced
+// navigation in a view transition. These tests follow list -> recipe -> back like a person and
+// check that the page still arrives in place (no reload), the move matches the direction, the
+// tab bar switches places without a move, reduced motion starts nothing, a slow page skips the
+// move, and a sheet and the cooking mode close when pulled down.
+
+type MotionWindow = Window & {
+  __moves: string[];
+  __stay?: number;
+  daoPageMove: (from: string, to: string, o?: { popped?: boolean; inBars?: boolean }) => string;
+};
+
+// Records every move the script starts (the type of each view transition) for the whole test.
+async function recordMoves(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as MotionWindow;
+    w.__moves = [];
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = ((arg: { types?: string[] }) => {
+      if (arg && typeof arg === 'object') w.__moves.push(...(arg.types ?? []));
+      return start(arg as never);
+    }) as typeof document.startViewTransition;
+  });
+}
+
+const moves = (page: Page) => page.evaluate(() => (window as unknown as MotionWindow).__moves);
+const settled = (page: Page) =>
+  expect.poll(() => page.evaluate(() => document.documentElement.matches(':active-view-transition'))).toBe(false);
+
+async function openFirstRecipe(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.evaluate(() => { (window as unknown as MotionWindow).__stay = 1; });
+  const row = page.locator('.recipe-list a.row').first();
+  const title = (await row.locator('.row__title').innerText()).trim();
+  await row.click();
+  await expect(page).toHaveURL(/\/recipe\//);
+  await expect(page.locator('h1.recipe__title')).toHaveText(title);
+}
+
+const stayed = (page: Page) => page.evaluate(() => (window as unknown as MotionWindow).__stay);
+
+test('List to recipe slides forward, back slides back, tabs switch without a move', async ({ page }) => {
+  await recordMoves(page);
+  await openFirstRecipe(page);
+  await settled(page);
+  expect(await moves(page)).toEqual(['forward']);
+
+  await page.goBack();
+  await expect(page.locator('.recipe-list')).toBeVisible();
+  await settled(page);
+  expect(await moves(page)).toEqual(['forward', 'back']);
+
+  await page.locator('.tabbar a[href="/woche"], .topnav a[href="/woche"]').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/woche$/);
+  await settled(page);
+  expect(await moves(page)).toEqual(['forward', 'back']);
+  // All of it inside one document: enhanced navigation, no reload.
+  expect(await stayed(page)).toBe(1);
+  // Nothing stays named once a move is over.
+  expect(await page.locator('[data-move-photo]').count()).toBe(0);
+});
+
+test('The move follows the navigation', async ({ page }) => {
+  await page.goto('/');
+  const move = (from: string, to: string, o = {}) =>
+    page.evaluate(([f, t, opts]) => (window as unknown as MotionWindow).daoPageMove(f, t, opts), [from, to, o] as const);
+  expect(await move('/', '/recipe/a')).toBe('forward');
+  expect(await move('/recipe/a', '/')).toBe('back');
+  expect(await move('/recipe/a', '/recipe/b')).toBe('forward');
+  expect(await move('/recipe/a', '/recipe/a')).toBe('none');
+  expect(await move('/recipe/a', '/woche', { inBars: true })).toBe('none');
+  expect(await move('/recipe/a', '/', { popped: true })).toBe('back');
+  expect(await move('/', '/recipe/a', { popped: true })).toBe('forward');
+  expect(await move('/recipe/a', '/recipe/a/kochen')).toBe('rise');
+  expect(await move('/recipe/a/kochen', '/recipe/a', { popped: true })).toBe('sink');
+});
+
+test('Reduced motion: pages switch at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await recordMoves(page);
+  await openFirstRecipe(page);
+  await page.goBack();
+  await expect(page.locator('.recipe-list')).toBeVisible();
+  expect(await moves(page)).toEqual([]);
+  expect(await stayed(page)).toBe(1);
+});
+
+test.describe('slow network', () => {
+  // The service worker would answer from its cache; the delay has to reach the page.
+  test.use({ serviceWorkers: 'block' });
+
+  test('A page that takes longer than the wait budget still arrives', async ({ page }) => {
+    await recordMoves(page);
+    await page.route('**/recipe/**', async route => {
+      await new Promise(r => setTimeout(r, 700));
+      await route.continue();
+    });
+    await openFirstRecipe(page);
+    await settled(page);
+    expect(await stayed(page)).toBe(1);
+  });
+});
+
+test('A sheet closes when pulled down by its top edge', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a pull is a touch gesture');
+  await page.goto('/');
+  const sheet = page.locator('#audience-label-guest');
+  await page.locator('button[data-tour="guest"]').click();
+  await expect(sheet).toBeVisible();
+  // Let it finish rising before the finger lands.
+  await expect.poll(() => sheet.evaluate(el => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+
+  const box = (await sheet.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + 12;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: string, ty?: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: ty === undefined ? [] : [{ x, y: ty }] });
+
+  // A short pull springs back.
+  await touch('touchStart', y);
+  for (let i = 1; i <= 4; i++) await touch('touchMove', y + i * 5);
+  await touch('touchEnd');
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate(el => el.matches(':popover-open'))).toBe(true);
+
+  // A long one closes it.
+  await page.waitForTimeout(400);
+  await touch('touchStart', y);
+  for (let i = 1; i <= 12; i++) await touch('touchMove', y + i * 30);
+  await touch('touchEnd');
+  await expect(sheet).toBeHidden();
+  expect(await sheet.evaluate(el => el.matches(':popover-open'))).toBe(false);
+});
+
+test('The cooking mode closes when its top bar is pulled down', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a pull is a touch gesture');
+  await page.goto('/recipe/yellow-kartoffelgratin/kochen');
+  const top = page.locator('.cook__top');
+  await expect(top).toBeVisible();
+  const box = (await top.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + 6;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 30 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page).toHaveURL(/\/recipe\/yellow-kartoffelgratin$/);
+  await expect(page.locator('h1.recipe__title')).toBeVisible();
+});
