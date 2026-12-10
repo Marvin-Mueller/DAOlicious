@@ -45,7 +45,7 @@
             }
             <li>@AddRow("/profile/person/neu", T["People.Add"])</li>
         </ul>
-        <p class="hint">@T["People.Hint"]</p>
+        <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
     </section>
 
     @if (_others.Count > 0)
@@ -105,10 +105,16 @@
                        class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
                 }
             </nav>
-            <p class="hint">@T["Theme.Hint"]</p>
-            <AccentPicker />
-            <TextSizePicker />
-            <PlainLanguagePicker />
+            <OnceHint Key="theme-auto">@T["Theme.Hint"]</OnceHint>
+            @* Declutter: accent, text size and plain texts are set once; they wait behind one
+               line, open while one of them differs from the default. *@
+            <details class="more settings__more" open="@LookChanged">
+                @* The news spots for text size and plain texts point here while the line is closed. *@
+                <summary class="more__summary" data-tour="text-size"><span data-tour="plain-language">@T.Text(TextRef.List([T["Theme.Accent"], T["Theme.TextSize"], T["Theme.Simple"]]))</span><Icon Name="chevron-down" /></summary>
+                <AccentPicker />
+                <TextSizePicker />
+                <PlainLanguagePicker />
+            </details>
         </div>
     </section>
 
@@ -158,6 +164,11 @@
         _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);
     }
+
+    private bool LookChanged =>
+        DAOlicious.Web.Appearance.AccentPreference.Resolve(HttpContext) != DAOlicious.Web.Appearance.AccentColor.Sage
+        || DAOlicious.Web.Appearance.TextSizePreference.Resolve(HttpContext) != DAOlicious.Web.Appearance.TextSize.Normal
+        || DAOlicious.Web.Appearance.PlainLanguagePreference.Resolve(HttpContext);
 
     private (ThemeMode Mode, string Label)[] ThemeOptions() =>
         [(ThemeMode.Auto, T["Theme.Auto"]), (ThemeMode.Light, T["Theme.Light"]), (ThemeMode.Dark, T["Theme.Dark"])];
