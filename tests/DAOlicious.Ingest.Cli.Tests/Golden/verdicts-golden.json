@@ -2188,7 +2188,7 @@
           "canonical_name": "ei",
           "amount": 1,
           "unit": null,
-          "role": "supporting",
+          "role": "garnish",
           "context": "any",
           "heat": "unknown"
         }
