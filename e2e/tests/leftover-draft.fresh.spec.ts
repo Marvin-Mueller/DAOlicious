@@ -28,6 +28,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   await expect(page.getByText('Von der KI entworfen, von dir geprüft')).toBeVisible();
 
   // Clean up: the fresh household is shared, so a retry must find the empty state again.
+  await page.locator('button[popovertarget="recipe-more"]').click();
   await page.getByRole('button', { name: 'Rezept löschen' }).click();
   await expect(page).toHaveURL(/[?&]geloescht=/);
   await page.goto('/?showRed=true&habe=Pastinake&habe=Hirse');

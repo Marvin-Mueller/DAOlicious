@@ -21,7 +21,7 @@
     .skip-link, .topbar, .tabbar, .offline-bar, #blazor-error-ui, .notice, .sheet,
     .back-link, .recipe__hero, .recipe__fav, .recipe__tools, .recipe-tags,
     .verdict-panel__info, .audience, .shop-cta, .plan-cta, .actions,
-    .portions__edit, .check-hint, .cook-cta, .recipe-note, .tried, .media, .recipe__manage,
+    .portions__edit, .check-hint, .cook-cta, .recipe-note, .tried, .media,
     .tour-spot, .tour-tip {
         display: none !important;
     }
