@@ -62,10 +62,13 @@
     --space-16: 4rem;      /* 64 */
 
     /* ---- Shape -------------------------------------------------------- */
-    --radius-sm:   6px;    /* tags, inputs inside rows */
-    --radius-md:   10px;   /* buttons, inputs, notices, thumbnails */
-    --radius-lg:   16px;   /* sheets, grouped sections, hero image */
-    --radius-pill: 999px;  /* segmented control, verdict chips */
+    /* One corner system (design README, "Corners and depth"). Rounder outside, tighter inside:
+       anything nested in a card takes --radius-inner, so the corners stay concentric. */
+    --radius-pill:  999px; /* buttons, search and text fields, chips, segmented control, floating controls */
+    --radius-card:  20px;  /* photo cards, grouped sections (ingredients, verdict panel), notices, hero */
+    --radius-sheet: 28px;  /* top corners of sheets and the cooking mode, centred dialogs */
+    --radius-inner: 12px;  /* nested in a card: thumbnails, inner boxes, options (card minus 8px padding) */
+    --radius-small: 8px;   /* tags, inputs inside rows, focus rings */
 
     /* ---- Motion ------------------------------------------------------- */
     --dur-fast: 120ms;     /* press feedback, color changes */
@@ -137,6 +140,10 @@
     --shadow-control:    0 1px 3px rgba(0, 0, 0, 0.18); /* selected segment, switch knob */
     --shadow-bar:        0 1px 0 var(--color-line);
     --shadow-float:      0 6px 24px rgba(40, 30, 15, 0.16); /* toast floating above content */
+    /* Depth step 2: grouped content as a card on the page, one soft shadow. In dark mode a
+       shadow does not read on the near-black page, so the card keeps a hairline instead. */
+    --shadow-card:       0 1px 2px rgba(40, 30, 15, 0.05), 0 4px 16px rgba(40, 30, 15, 0.06);
+    --card-line:         transparent;
     /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
        AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
     --glass-bg:          rgba(250, 247, 242, 0.88);
@@ -191,6 +198,8 @@
         --color-switch-off:  #776E62;
         --shadow-bar:        0 1px 0 var(--color-line);
         --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+        --shadow-card:       none;
+        --card-line:         var(--color-line);
         --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
         --glass-line:        rgba(239, 233, 223, 0.10);
         --color-ok:        #86C79A;
@@ -242,6 +251,8 @@
         --color-switch-off:  #776E62;
         --shadow-bar:        0 1px 0 var(--color-line);
         --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
+        --shadow-card:       none;
+        --card-line:         var(--color-line);
         --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
         --glass-line:        rgba(239, 233, 223, 0.10);
         --color-ok:        #86C79A;

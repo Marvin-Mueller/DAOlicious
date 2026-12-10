@@ -84,7 +84,8 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-phase[open] > .diary-phase__summary .icon { transform: rotate(180deg); }
 .diary-phase__steps { display: grid; gap: var(--space-2); padding-left: var(--space-5); font-size: var(--text-sm); }
 .diary-phase__steps strong { font-weight: var(--weight-strong); }
-.diary-phase--active { padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface); }
+.diary-phase--active { padding: var(--space-4); border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card); border-radius: var(--radius-card); background: var(--color-surface); }
 .diary-phase__title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--text-lg); margin: 0; }
 .diary-phase__day { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-accent); font-variant-numeric: tabular-nums; }
 .diary-phase__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

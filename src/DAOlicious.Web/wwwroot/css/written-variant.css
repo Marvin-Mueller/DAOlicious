@@ -12,7 +12,7 @@
 .written--review {
     padding: var(--space-4);
     background: var(--color-surface-2);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
 }
 .written__changes {
     display: grid;

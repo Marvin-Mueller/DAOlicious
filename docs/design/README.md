@@ -39,7 +39,8 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
-| Radius | `--radius-sm` 6 · `md` 10 · `lg` 16 · `pill` | buttons/inputs md, groups/hero lg; the corner system below replaces this with stage 49g |
+| Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
+| Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
 | Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 250 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
@@ -140,7 +141,7 @@ relative luminance) and writes the result into the PR.
 | Check-off row | `.shop-item` (`--done`, `--absent`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red; `--absent` ("Zu Hause"): a staple not at home, name in `--color-text-2` (AA), never lower opacity |
 | Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` ([features/cooking-mode.md](../features/cooking-mode.md)): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
 | How-to on a step | `<CookHowTos>` (`.howto-links`, `.howto-link`: pill with the book icon, 44 px) and `<CookHowToSheets>` (`[popover].sheet.howto-sheet` with the article body) in `css/howto.css` | cooking mode ([features/techniques.md](../features/techniques.md)): "So geht's: Anschwitzen" under the step text opens the kitchen how-to as a bottom sheet, rendered once per page so it works offline and timers keep running; the slot later step helpers (step media, wish 41) reuse |
-| Step picture | `<CookStepMedia>`: `figure.cook-step__media` with `.cook-step__picture` (full width, `--radius-lg`, at most 40vh, `object-fit: cover`, tap opens the file) and `.cook-step__caption` ("Bild: chefkoch.de" or "Euer Foto" with a remove `.icon-btn` in `--color-text-2`, `.cook-step__video` link with the external icon); "Foto zu diesem Schritt" as a quiet `.upload` button under the step; `.steps__media` camera mark in `css/step-media.css` | cooking mode under the step text, on the last part of a split step ([features/step-media.md](../features/step-media.md), wish 41b); videos are never embedded. On the recipe page only the camera mark at the start of the step, so the page stays a reading view |
+| Step picture | `<CookStepMedia>`: `figure.cook-step__media` with `.cook-step__picture` (full width, `--radius-card`, at most 40vh, `object-fit: cover`, tap opens the file) and `.cook-step__caption` ("Bild: chefkoch.de" or "Euer Foto" with a remove `.icon-btn` in `--color-text-2`, `.cook-step__video` link with the external icon); "Foto zu diesem Schritt" as a quiet `.upload` button under the step; `.steps__media` camera mark in `css/step-media.css` | cooking mode under the step text, on the last part of a split step ([features/step-media.md](../features/step-media.md), wish 41b); videos are never embedded. On the recipe page only the camera mark at the start of the step, so the page stays a reading view |
 | Step tag | `<CookKidsHelp>`, `.step-tag` (+ `.kids-help__hint`) in `css/kids-help.css` | a static fact about a cooking step, not a tap target ("Kinder können mithelfen", [plans/kids.md](../plans/kids.md) point 5): pill shared with `.word-tag` (`--color-surface-2`) with an accent icon, under the step text; never a `.chip`, never a traffic-light colour; a one-line muted hint only on the first tagged screen |
 | Search and filter | `<RecipeFinder>`: `.finder`, `.search` (`__icon`, `__input`), `.finder__toggle` with counter, filter sheet, `.active-filters` with `.chip--remove` | recipe list: the search field searches while typing (`data-live-search`, replaces the history entry), rare filters in the sheet, active filters as tappable chips to remove |
 | Segmented as selection | `.segmented.segmented--radio` with `label.segmented__item` + hidden radio | 2–4 values in a form (e.g. time in the filter sheet) |
@@ -244,6 +245,13 @@ over content, not for content.
 - **Built (49b):** `.topbar` and `.tabbar` are glass; the active tab carries a soft pill
   (`--color-accent-soft`) behind icon and label; `.glass-btn` and `.back-link` are the round
   glass buttons (`css/glass.css`).
+- **Built (49c), photo first:** on the recipe page the photo (`RecipeHero`, `css/recipe-hero.css`)
+  runs edge to edge up under the glass top bar on the phone, with the back button floating on
+  it, and is a card on wider screens. Its lower part fades into the page colour (a mask, so it
+  meets any page tone) and the title sits where the photo is almost gone. Until the photo is
+  painted its place shows the photo's own colour (stored by the ingest, `recipe_image_tones`);
+  without a photo the `pot` drawing stands in. On scroll the photo gives way a little
+  (scroll-driven CSS, off with reduced motion). In `/design` under "Rezeptfoto".
 - **Built (49e):** two kinds of bottom bar tell where you are. On the five places the tab
   bar is a full-width, square-edged bar flush with the bottom; on a detail page with a
   jump bar it slides away and the floating, fully round glass pill `.section-dock` rises
@@ -253,21 +261,23 @@ over content, not for content.
 
 ## Corners and depth
 
-One corner system (values fixed here, applied across all pages in stage 49g):
+One corner system (tokens `--radius-pill`, `-card`, `-sheet`, `-inner`, `-small`; applied across all pages in stage 49g, shown on `/design`):
 
 | Shape | Radius | For |
 |---|---|---|
 | Pill | `--radius-pill` | primary and secondary buttons, search field, chips, segmented control, floating controls and docks, round icon buttons (50 %) |
 | Card | 20 px | photo cards, grouped sections (ingredients, verdict panel), the recipe hero below the bars |
 | Sheet | 28 px | top corners of sheets and the cooking mode |
-| Inner | outer minus padding, at least 8 px | anything nested in a card (thumbnail, inner box): concentric corners |
+| Inner | 12 px (card minus 8 px padding; with more padding use `--radius-small`) | anything nested in a card (thumbnail, inner box, option): concentric corners |
 | Small | 8 px | tags, inputs inside rows |
 
 Photos are clipped by their card, never rounded on their own inside it.
-`corner-shape: squircle` where the browser supports it, the plain radius elsewhere.
+`corner-shape: squircle` where the browser supports it (cards, sheets, inner shapes, listed in `css/shapes.css`; never pills, a squircle pill has flat ends), the plain radius elsewhere.
+Multiline text fields take the card radius, single-line fields the pill.
 Depth has three steps: page (`--color-bg`), grouped content as cards on the surface with
-one soft shadow, floating things (glass, toasts) with `--shadow-float`. Section headings
-get more weight contrast instead of lines.
+one soft shadow (`--shadow-card`; in dark mode a hairline `--card-line` instead, a shadow does
+not read there), floating things (glass, toasts) with `--shadow-float`. Section headings
+(`.section__title`) are one step larger (`--text-xl`) and strong, instead of lines.
 
 ## Character
 

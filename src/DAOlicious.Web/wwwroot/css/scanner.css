@@ -14,7 +14,7 @@
     overflow: hidden;
     aspect-ratio: 4 / 3;
     margin-bottom: var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--color-media);
 }
 .scan-view__video {
@@ -28,7 +28,7 @@
     position: absolute;
     inset: 32% 12%;
     border: 2px solid var(--color-on-media);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-small);
     box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-media) 45%, transparent);
 }
 .scan-view__hint {

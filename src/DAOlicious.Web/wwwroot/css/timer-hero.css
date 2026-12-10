@@ -133,5 +133,5 @@
     text-align: start;
     cursor: pointer;
 }
-.cook-timer__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.cook-timer__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
 .cook-timer--ending .cook-timer__arc { stroke: var(--color-warn-dot); }

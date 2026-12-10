@@ -6,7 +6,7 @@
 .privacy__file { display: block; width: 100%; font: inherit; color: var(--color-text-2); }
 .privacy__file::file-selector-button {
     min-height: 44px; margin-right: var(--space-3); padding: 0 var(--space-4);
-    border: 0; border-radius: var(--radius-md); font: inherit; font-weight: 600;
+    border: 0; border-radius: var(--radius-pill); font: inherit; font-weight: 600;
     background: var(--color-accent-soft); color: var(--color-accent); cursor: pointer;
 }
-.privacy__file:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-md); }
+.privacy__file:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-pill); }

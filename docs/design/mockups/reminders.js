@@ -62,7 +62,7 @@ if (state === 'page') {
 
 if (state === 'push') {
   document.querySelector('main').insertAdjacentHTML('afterbegin', `
-<div style="margin:var(--space-3) 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2, var(--color-surface));box-shadow:var(--shadow-2, 0 2px 12px rgba(0,0,0,.15))">
+<div style="margin:var(--space-3) 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-card);background:var(--color-surface-2, var(--color-surface));box-shadow:var(--shadow-2, 0 2px 12px rgba(0,0,0,.15))">
   <p class="hint" style="margin:0 0 var(--space-1)">DAOlicious · 17:00</p>
   <p style="margin:0;font-weight:var(--weight-strong)">Für morgen</p>
   <p style="margin:0">Lachs heute Abend in den Kühlschrank legen. Fisch für Donnerstag erst am Tag kaufen.</p>
