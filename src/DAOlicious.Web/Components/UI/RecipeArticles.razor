@@ -3,7 +3,7 @@
 
 @* "Mehr dazu" under the reasons (ADR 0041): the articles behind the shown rows. "So bewerten
    wir" sits right below, so the rating article is not repeated here. *@
-<ArticleLinks Topics="@ArticleTopics.ForPanel(Flags, Tolerated, Small, Audience)" WithoutRating
+<ArticleLinks Topics="@ArticleTopics.ForPanel(Flags, Tolerated, Small, Audience, Cooked)" WithoutRating
               Class="verdict-panel__more" Tour="recipe-articles" />
 
 @code {
@@ -15,6 +15,9 @@
 
     /// <summary>Lines lifted as small amounts.</summary>
     [Parameter] public IReadOnlyList<FlaggedIngredientDto> Small { get; set; } = [];
+
+    /// <summary>Lines lifted because they are cooked (ADR 0071).</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto> Cooked { get; set; } = [];
 
     /// <summary>Settings of the people the recipe is rated for.</summary>
     [Parameter] public IReadOnlyList<IntoleranceSettings> Audience { get; set; } = [];

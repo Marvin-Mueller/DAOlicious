@@ -58,6 +58,7 @@ public sealed partial class KnowledgeBase(
         {
             Contains = match.Contains,
             MayContain = match.MayContain,
+            HeatLabile = match.HeatLabile,
         };
     }
 

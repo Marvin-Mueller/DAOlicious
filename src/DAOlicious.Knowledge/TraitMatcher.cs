@@ -78,6 +78,35 @@ public sealed record TraitMatch(
     /// </summary>
     public IReadOnlyList<TraitEntry> HeadEntries { get; init; } = [];
 
+    /// <summary>
+    /// Pollen kinds of the line whose cross-reaction cooking removes (ADR 0071): a kind counts
+    /// only when every matched entry that brings it marks it heat labile, so a heat-stable food
+    /// in the same line (celery next to apple) keeps it stable. A kind the whole line carries
+    /// that no single entry brings (added when the line is put together, e.g. generic nuts
+    /// that may be hazelnut) is stable too.
+    /// </summary>
+    public FoodTraits HeatLabile
+    {
+        get
+        {
+            var labile = FoodTraits.None;
+            var stable = FoodTraits.None;
+            var brought = FoodTraits.None;
+            foreach (var entry in Entries)
+            {
+                var (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(entry.Contains, entry.MayContain));
+                var kinds = (contains | may) & PollenKinds.Kinds;
+                brought |= kinds;
+                labile |= entry.HeatLabile;
+                stable |= kinds & ~entry.HeatLabile;
+            }
+
+            var line = (Contains | MayContain) & PollenKinds.Kinds;
+            stable |= line & ~brought;
+            return labile & ~stable & line;
+        }
+    }
+
     /// <summary>No trait found.</summary>
     public static readonly TraitMatch Empty = new(FoodTraits.None, FoodTraits.None, null, false, []);
 }

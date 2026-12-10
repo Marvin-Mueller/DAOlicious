@@ -14,11 +14,17 @@ flags with the profile, as for amount classes (ADR 0028).
 ## Decision
 1. **Ingest decides the heat state.** For every flagged line that carries a heat-labile trait
    (`TraitHeatRule.HeatLabile`: the pollen traits), the scorer stores `heat` in the flag
-   (`flags_json`, `"heat": "heated"`, `"raw"` or `"unknown"`); left out otherwise. The input
+   (`flags_json`, `"heat": "heated"`, `"raw"` or `"unknown"`), together with `heat_labile`, the
+   pollen kinds of the line that cooking removes (so the runtime never asks the knowledge
+   base); both left out otherwise. The input
    is the cooking context of the line and the steps, decided in the ingest next to the
-   context (`cooking_context.py`). Only the `Baking` and `Searing` contexts count as heated
-   on their own; `Sauce` also covers dressings, dips and marinades and is decided by the
-   steps. A garnish or "after baking" step makes a line raw before any context is trusted.
+   context (`cooking_context.py`). In every context, `Baking` and `Searing` included, a line
+   is heated only when a step that names it as a whole word heats it (a heat verb in a
+   clause about it, not in "Den Reis kochen und den Apfel würfeln" or "Äpfel würfeln und in einer Pfanne die Zwiebeln anbraten", or into a dough or form that one of the next two steps bakes) and no step uses it without
+   heating it (fruit laid on a base baked blind, "the rest eaten with it"); the context alone
+   heats nothing. A step naming it only in a compound ("Apfelsaft") can keep it unknown but
+   never makes it heated. A garnish, "ungekocht" or "after baking/cooking" step makes a line
+   raw before anything else.
 2. **Nothing turns heated by guessing.** `unknown` counts as raw. A food whose reaction
    survives heat, or whose sources do not clearly say it is heat labile, is never lifted: the
    knowledge base marks only the heat labile kinds of an entry (`heatLabile`), so a missing mark means heat stable,

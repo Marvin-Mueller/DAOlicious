@@ -109,6 +109,7 @@ public static class ProfileEndpoints
                 NotTolerated = NoneAsNull(Words(form, "notTolerated")),
                 SmallAmountsFine = Switches(form, avoid, Components.UI.TraitText.Dosable, Components.UI.SmallAmountFields.Field),
                 TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
+                CookedFine = Switches(form, avoid, Components.UI.TraitText.HeatLabile, Components.UI.CookedFineFields.Field),
             };
             // Person and household membership change in one step under the household's gate
             // (ADR 0027), so nobody sees a new person whose household switch is not applied yet.

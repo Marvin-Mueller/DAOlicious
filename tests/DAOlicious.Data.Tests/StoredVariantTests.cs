@@ -27,7 +27,7 @@ public sealed class StoredVariantTests : IDisposable
                                  instructions_json, cook_time_minutes, image_path, flags_version, ingested_at)
             VALUES ('gratin', 'Gratin', 'manual', 1, 0,
                     '[{"raw":"200 ml Sahne","canonical_name":"sahne","amount":200,"unit":"ml","role":"Supporting"}]',
-                    '[]', '["Mit Sahne backen."]', 40, '/recipe-images/gratin.jpg', 7, 'x')
+                    '[]', '["Mit Sahne backen."]', 40, '/recipe-images/gratin.jpg', 8, 'x')
             """);
     }
 
@@ -49,7 +49,7 @@ public sealed class StoredVariantTests : IDisposable
                 '[{"raw":"200 ml Hafersahne","canonical_name":"hafersahne","amount":200,"unit":"ml","role":"Supporting","replaces":0},
                   {"raw":"1 TL Maisstärke","canonical_name":"maisstärke","amount":1,"unit":"TL","role":"Supporting","replaces":-1}]',
                 '["Hafersahne mit Stärke verrühren und 45 Minuten backen."]', '[]', @changes, 0,
-                NULL, 45, NULL, NULL, 7, 's', 'hash', '2026-12-08T10:00:00+00:00')
+                NULL, 45, NULL, NULL, 8, 's', 'hash', '2026-12-08T10:00:00+00:00')
             """, new { changes });
 
     [Fact]
