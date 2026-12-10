@@ -35,7 +35,7 @@ a green light the sources do not give.
 4. **Shown under the reason** on the recipe page, only when histamine matters for "Today
    for": "Gemessen in Rohmilchkäse: typisch 0,4 mg, höchstens 7,8 mg Histamin pro Portion
    (20 Proben)." Per serving from the stored grams per serving (flags_version 6); without
-   them per kg. "Typisch" is the median, "im Mittel" the mean where no median is published.
+   them per kg (per litre for drinks). "Typisch" is the median, "im Mittel" the mean where no median is published.
    The food group is named, so a mapped variety ("Parmesan" → raw milk cheese) is visible
    as such.
 
