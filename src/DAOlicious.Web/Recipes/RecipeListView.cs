@@ -217,6 +217,21 @@ public sealed partial record RecipeListView(
             ? []
             : TasteRule.Find(people, names, recipe.TranslatedNames);
 
+    /// <summary>
+    /// The taste notes a list row shows: the dislikes (<see cref="Tastes"/>), then one hot note per
+    /// person of the party who likes it mild when the ingest stamped a line of the recipe hot
+    /// (docs/plans/kids.md point 4). Only reads the stamp; never part of the verdict or the
+    /// "liked by everyone" filter, since a mild portion can be set aside before seasoning.
+    /// </summary>
+    public static IReadOnlyList<TasteNote> Notes(RecipeListItem recipe, IReadOnlyList<PersonProfile>? people) =>
+        recipe is not { Hot: true } || people is null
+            ? Tastes(recipe, people)
+            : [.. Tastes(recipe, people), .. people.Where(p => p.LikesMild()).Select(p => new TasteNote(p.Name, "", "", Hot: true))];
+
+    /// <summary>Whether any row can carry a taste note for the party: someone dislikes something or likes it mild.</summary>
+    public static bool AnyNotes(IReadOnlyList<PersonProfile> people) =>
+        people.Any(p => p.Dislikes is { Count: > 0 } || p.LikesMild());
+
     /// <summary>The <c>sort</c> parameter value; null for the default order.</summary>
     public string? SortValue => Sort switch
     {

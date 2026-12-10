@@ -47,7 +47,9 @@ public sealed record RecipeListItem(
     /// Names of the lines no list knows when they alone make the recipe Yellow (ADR 0074: shown as
     /// "Ungeprüft", with these names); null or empty = the verdict is not uncertain.
     /// </summary>
-    IReadOnlyList<string>? Unchecked = null)
+    IReadOnlyList<string>? Unchecked = null,
+    /// <summary>A line was stamped hot at ingest (chili, wasabi, …; docs/plans/kids.md point 4): a quiet note for people who like it mild, never part of the verdict.</summary>
+    bool Hot = false)
 {
     /// <summary>Yellow only because of lines no list knows (ADR 0074).</summary>
     public bool Uncertain => Unchecked is { Count: > 0 };

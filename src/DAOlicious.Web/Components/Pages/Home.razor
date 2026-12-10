@@ -256,8 +256,8 @@ else
             _offersTried = _view.OnlyTriedByAll || RecipeTriedList.AnyAnswer(evaluated, _extras, _audience.People);
             _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
             _scoreKinds = ScoreBadges.KindsOf(_audience.People);
-            _tastes = _offersTastes
-                ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Tastes(r, _audience.People), StringComparer.Ordinal)
+            _tastes = RecipeListView.AnyNotes(_audience.People)
+                ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Notes(r, _audience.People), StringComparer.Ordinal)
                 : [];
             _categories = RecipeTags.InUse(evaluated, _extras);
             _haveSuggestions = RecipeListView.HaveSuggestions(evaluated);
