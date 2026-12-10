@@ -55,7 +55,7 @@ from dataclasses import dataclass
 
 from daolicious_ingest.amount_units import line_grams
 from daolicious_ingest.either_or import alternatives
-from daolicious_ingest.name_mentions import head_parts, starts_a_word, whole_words
+from daolicious_ingest.name_mentions import head_parts, names_line, starts_a_word, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
@@ -286,10 +286,10 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
 
     if instructions_text and names:
         steps = instructions_text.split(".")
-        parts = whole_words([p for n in names for p in head_parts(n, other_names)])
-        mentions = sum(
-            1 for s in steps if any(n in s for n in names) or any(p.search(s) for p in parts)
+        patterns = [p for n in names for p in names_line(n)] + whole_words(
+            [p for n in names for p in head_parts(n, other_names)]
         )
+        mentions = sum(1 for s in steps if any(p.search(s) for p in patterns))
         step_ratio = mentions / len(steps) if steps else 0.0
     else:
         step_ratio = 0.0

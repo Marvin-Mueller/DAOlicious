@@ -1,0 +1,127 @@
+/* ---------------------------------------------------------------------------
+   Two kinds of bottom bar (wish 49e, design README "Glass").
+   On the main places the tab bar stays a full-width, square-edged bar flush with the
+   bottom. On a detail page with a jump bar (.section-dock, today the recipe page) the tab
+   bar slides away and a floating, fully round glass pill takes its place, inset from the
+   sides and lifted off the bottom, with the page's own places. Phones only: on wide
+   screens there is no tab bar, and ingredients and steps stand side by side.
+--------------------------------------------------------------------------- */
+
+/* The live bar ([data-section-dock]) shows on phones only; /design shows a static copy. */
+.section-dock[data-section-dock] { display: none; }
+
+@media (max-width: 47.999rem) {
+    /* The tab bar gives way: it slides down, then leaves the tab order. */
+    .tabbar {
+        transition: transform var(--dur-page) var(--ease), visibility 0s;
+    }
+    body:has([data-section-dock]) .tabbar {
+        transform: translateY(100%);
+        visibility: hidden;
+        transition: transform var(--dur-page) var(--ease), visibility 0s linear var(--dur-page);
+    }
+
+    /* The page reserves room for the pill, so it never covers the last lines or chips,
+       and anchors, focused fields and toasts stay clear of it and of the sticky top bar. */
+    html:has([data-section-dock]) {
+        scroll-padding-top: calc(var(--topbar-h) + env(safe-area-inset-top) + var(--space-3));
+        scroll-padding-bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
+    }
+    body:has([data-section-dock]) .main {
+        padding-bottom: calc(var(--dock-h) + var(--dock-lift) + env(safe-area-inset-bottom) + var(--space-8));
+    }
+    body:has([data-section-dock]) .notice--toast {
+        bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
+    }
+
+    .section-dock[data-section-dock] {
+        position: fixed;
+        inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift));
+        z-index: 100;
+        display: flex;
+        max-width: var(--content-max);
+        margin-inline: auto;
+        transition: transform var(--dur-page) var(--ease), opacity var(--dur-page) var(--ease);
+    }
+    /* Rises in as the tab bar sinks away. */
+    @starting-style {
+        .section-dock[data-section-dock] { transform: translateY(calc(100% + var(--dock-lift))); opacity: 0; }
+    }
+}
+
+/* The pill itself: glass, fully round, one soft shadow. Labels follow its width (4cqi),
+   so all four fit from 320 px up. */
+.section-dock {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--dock-h);
+    padding: var(--space-1);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: var(--shadow-float);
+    container: dock / inline-size;
+}
+
+/* Every place is a pill of its own inside the bar, at least a thumb high. */
+.section-dock__item {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 0;
+    min-height: var(--tap-min);
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    color: var(--color-text-2);
+    font-size: clamp(var(--text-xs), 4cqi, var(--text-sm));
+    font-weight: var(--weight-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.section-dock__item:hover { color: var(--color-text); }
+.section-dock__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* Where you are (js/section-dock.js): the same soft pill as the active tab. */
+.section-dock__item[aria-current="location"] {
+    color: var(--color-text);
+    background: var(--color-accent-soft);
+}
+
+/* The verdict keeps its own opaque chip: verdict text never sits on glass. */
+.section-dock__verdict { flex: 0 0 auto; padding: 0; }
+.section-dock__verdict .verdict--chip {
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+    color: var(--color-text);
+    font-size: inherit;
+    white-space: nowrap;
+}
+.section-dock__verdict[aria-current="location"] { background: none; }
+.section-dock__verdict[aria-current="location"] .verdict--chip {
+    box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+/* Cooking is the page's main step: the one filled control in the bar. */
+.section-dock__cook {
+    flex: 0 0 auto;
+    padding-inline: var(--space-3);
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+}
+.section-dock__cook:hover { color: var(--color-on-accent); background: var(--color-accent-hover); }
+
+/* Larger text (display settings): the labels still shrink with the bar instead of overflowing. */
+:root[data-text] .section-dock__item { font-size: min(var(--text-sm), 4cqi); }
+
+/* A page move carries the pill along with the bars, still and on top. */
+html:active-view-transition .section-dock[data-section-dock] { view-transition-name: section-dock; }
+
+@media print {
+    .section-dock { display: none !important; }
+}

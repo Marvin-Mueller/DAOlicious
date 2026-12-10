@@ -4,7 +4,7 @@
 @* Steps of the recipe page with the time breakdown and the way into cooking mode. Own
    component so that features on the recipe page do not all edit one file (ADR 0023). *@
 
-<section class="section recipe__steps" aria-labelledby="instructions-heading">
+<section id="@RecipeSections.Steps" class="section recipe__steps" aria-labelledby="instructions-heading">
     <h2 id="instructions-heading" class="section__title">@T["Recipe.Steps"]</h2>
 
     @if (HasPrepTimes)
