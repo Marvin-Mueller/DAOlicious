@@ -315,7 +315,13 @@
     <Notice Kind="success">Gespeichert.</Notice>
     <Notice Kind="warn" Title="Alte Bewertung">Vielleicht zu mild.</Notice>
     <Notice Kind="error" Title="Import hat nicht geklappt">Die Seite war nicht erreichbar.</Notice>
-    <progress class="progress" aria-label="Beispiel läuft"></progress>
+    <progress class="progress" value="3" max="8" aria-label="Beispiel läuft"></progress>
+    @* Loading shapes (wish 49j): the outline of what is about to appear, breathing slowly. *@
+    <div class="ds-loading">
+        <LoadingShape Shape="recipe" />
+        <LoadingShape Shape="rows" />
+        <LoadingShape Shape="lines" />
+    </div>
 </section>
 
 <section class="section" aria-labelledby="ds-article">

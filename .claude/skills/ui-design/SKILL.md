@@ -79,7 +79,9 @@ Every rule is a review finding when violated.
 - Every list has an empty state (`<EmptyState>`): what is going on + next step
   as a button. Every error says what the user can do now; no stack traces,
   enum names or IDs as the main text.
-- Feedback after actions with `<Notice>`; ongoing work with `progress.progress`.
+- Feedback after actions with `<Notice>`; ongoing work with a counted `progress.progress`
+  ("3 of 8") or, when the end is unknown, a `<LoadingShape>` in the shape of the result.
+  No spinners, no empty boxes; a refreshed list keeps its old entries (`data-results`).
 
 **Recognizability and calm** (principles: `docs/product/principles.md`)
 - Every control is recognizable as such without explanation: switches with a knob and
