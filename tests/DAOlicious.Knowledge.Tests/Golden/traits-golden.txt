@@ -262,7 +262,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Tamari ohne Weizen                => Soy, Nickel ; -
 2 EL Tamari                            => Soy, Nickel ; Gluten
 200 ml Haferdrink                      => Gluten, Nickel ; - ; H=Uncertain
-200 ml Sojadrink                       => Soy, Nickel, BirchPollenFoods ; - ; H=Avoid
+200 ml Sojadrink                       => Soy, Nickel, BirchPollenFoods ; Gos ; H=Avoid
 200 g Soja-Kochcreme                   => Soy, Nickel, BirchPollenFoods ; - ; H=Avoid
 200 ml Mandeldrink                     => Almond, TreeNuts, Nickel ; - ; H=WellTolerated
 250 g eifreie Nudeln                   => Gluten, Fructans ; -
