@@ -53,6 +53,21 @@
 - Substitute suggestions come only from the head of the word ("Haferdrink" gets no
   oat substitute).
 
+## Either-or lines
+A line that offers a choice ("Rapsöl oder Olivenöl", "Rahm oder Milch") is split at " oder "
+in the knowledge base (`KnowledgeBase.EitherOr.cs`), not in the parser: the cook uses one of
+them, so the line must not become two lines with two amounts.
+- Each alternative is rated on its own; the line carries the worst of them on every axis
+  (histamine, lactose, traits) and the worst gap, so no alternative hides a flag.
+- Every alternative is offered first as a substitute that replaces the whole line and keeps
+  only its own load (note "Das Rezept lässt die Wahl"), then the curated swaps of each
+  alternative. A person for whom one alternative fits gets "with adjustment", someone for
+  whom both fit stays green.
+- Split only when every part is known on its own; otherwise the line stays one name
+  ("frische oder getrocknete Kräuter" is one food in two states). A name with an exact
+  histamine entry or alias, or a neutral food, is never split. Alternatives in brackets
+  ("Basilikum (oder Petersilie)") are dropped by the parser and not rated.
+
 ## Histamine without an exact SIGHI entry
 Order: exact entry; then the one alias table `HistamineAliases`
 (`SighiProfileRepository.Aliases.cs`) by whole name: aged cheeses by variety, Tomatenmark,

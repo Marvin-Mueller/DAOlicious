@@ -7,7 +7,7 @@ namespace DAOlicious.Knowledge;
 /// from the curated table, food traits from <see cref="TraitMatcher"/>, substitutions from
 /// the curated table plus the trait entries. Used during ingest only, never at runtime.
 /// </summary>
-public sealed class KnowledgeBase(
+public sealed partial class KnowledgeBase(
     SighiProfileRepository sighi,
     TraitMatcher traits,
     SubstitutionRepository substitutions,
@@ -42,6 +42,13 @@ public sealed class KnowledgeBase(
     public IntoleranceProfile? LookupProfile(string canonicalName, string rawText)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        return AlternativesOf(canonicalName) is { } alternatives
+            ? EitherOrProfile(alternatives)
+            : SingleProfile(canonicalName, rawText);
+    }
+
+    private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
+    {
         var (match, histamine, lactose) = Lookup(additives.Resolve(canonicalName), rawText);
         var known = histamine is not null || lactose is not null
             || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;
@@ -62,6 +69,14 @@ public sealed class KnowledgeBase(
     /// is unknown.
     /// </summary>
     public KnowledgeGap GapOf(string canonicalName, string rawText)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        return AlternativesOf(canonicalName) is { } alternatives
+            ? alternatives.Max(a => SingleGap(a, a))
+            : SingleGap(canonicalName, rawText);
+    }
+
+    private KnowledgeGap SingleGap(string canonicalName, string rawText)
     {
         if (string.IsNullOrWhiteSpace(canonicalName))
         {
@@ -113,6 +128,11 @@ public sealed class KnowledgeBase(
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
+        AlternativesOf(canonicalName ?? string.Empty) is { } alternatives
+            ? string.Join(Or, alternatives.Select(SingleDisplayName))
+            : SingleDisplayName(canonicalName ?? string.Empty);
+
+    private string SingleDisplayName(string canonicalName) =>
         string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(additives.Resolve(canonicalName));
 
     /// <inheritdoc />
@@ -126,6 +146,13 @@ public sealed class KnowledgeBase(
     public IReadOnlyList<Substitution> FindAll(string canonicalName, string rawText, CookingContext context)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        return AlternativesOf(canonicalName) is { } alternatives
+            ? EitherOrSubstitutions(canonicalName, alternatives, context)
+            : SingleSubstitutions(canonicalName, rawText, context);
+    }
+
+    private IReadOnlyList<Substitution> SingleSubstitutions(string canonicalName, string rawText, CookingContext context)
+    {
         var name = additives.Resolve(canonicalName);
         return name == canonicalName
             ? FindAllOf(canonicalName, rawText, context)

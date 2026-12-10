@@ -48,7 +48,41 @@ public sealed class NameTranslations
     public IReadOnlyDictionary<string, string>? For(string? germanText) =>
         germanText is not null && _names.TryGetValue(germanText.Trim(), out var names) && names.Count > 0
             ? names
-            : null;
+            : EitherOr(germanText);
+
+    /// <summary>
+    /// "Zitrone oder Limette" (an either-or line, <see cref="KnowledgeBase.EitherOrNote"/>): the
+    /// parts' translations joined with the language's "or", for every language that knows all parts.
+    /// </summary>
+    private FrozenDictionary<string, string>? EitherOr(string? germanText)
+    {
+        var parts = germanText?.Split(" oder ", StringSplitOptions.TrimEntries) ?? [];
+        if (parts.Length < 2 || parts.Any(p => !_names.ContainsKey(p)))
+        {
+            return null;
+        }
+
+        var joined = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (language, or) in Or)
+        {
+            // A Swiss term is a variant of the German text: a part without one stays German.
+            var swiss = language == "de-CH";
+            var words = parts.Select(p => _names[p].GetValueOrDefault(language) ?? (swiss ? p : null)).ToList();
+            if (words.TrueForAll(w => w is not null) && (!swiss || parts.Any(p => _names[p].ContainsKey(language))))
+            {
+                joined[language] = string.Join(or, words);
+            }
+        }
+
+        return joined.Count > 0 ? joined.ToFrozenDictionary(StringComparer.Ordinal) : null;
+    }
+
+    private static readonly FrozenDictionary<string, string> Or = new Dictionary<string, string>
+    {
+        ["en"] = " or ",
+        ["es"] = " o ",
+        ["de-CH"] = " oder ",
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     private static string ReadEmbedded()
     {
