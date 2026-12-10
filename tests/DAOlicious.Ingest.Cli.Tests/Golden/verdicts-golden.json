@@ -904,7 +904,7 @@
           "unit": "tl",
           "role": "garnish",
           "context": "sauce",
-          "heat": "heated"
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -1953,7 +1953,7 @@
           "unit": "g",
           "role": "defining",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -2356,7 +2356,7 @@
           "unit": "g",
           "role": "supporting",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         },
         {
           "raw": "1 Bund Basilikum",
@@ -2365,7 +2365,7 @@
           "unit": "bund",
           "role": "defining",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         },
         {
           "raw": "100 ml Olivenöl",
@@ -2374,7 +2374,7 @@
           "unit": "ml",
           "role": "supporting",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         }
       ],
       "expected": {

@@ -267,3 +267,50 @@ def test_a_heat_verb_about_another_food_in_the_same_sentence_does_not_count(
 )
 def test_a_heat_verb_in_the_clause_about_the_food_counts(steps: list[str]) -> None:
     assert detect_heat("2 Äpfel", "apfel", ANY, steps) == HEATED
+
+
+# Review round 5: a part about another food after a preposition, or a part naming the food
+# after a heat clause, is a clause of its own.
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Äpfel würfeln und in der Zwischenzeit die Kartoffeln kochen."],
+        ["Äpfel würfeln und in einer Pfanne die Zwiebeln anbraten."],
+        ["Äpfel würfeln und bei mittlerer Hitze den Speck braten."],
+        ["Äpfel würfeln, in einem Topf Wasser zum Kochen bringen."],
+        ["Äpfel in Scheiben schneiden.", "Kartoffeln kochen und mit den Äpfeln anrichten."],
+    ],
+)
+def test_a_preposition_does_not_glue_another_food_to_the_clause(steps: list[str]) -> None:
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Die Äpfel schälen und in Butter dünsten."],
+        ["Die Äpfel würfeln und bei mittlerer Hitze 10 Minuten braten."],
+        ["Die Äpfel schälen und mit Zucker und Zimt weich kochen."],
+        ["Äpfel würfeln und in die Form geben.", "40 Minuten backen."],
+    ],
+)
+def test_a_preposition_with_a_short_phrase_goes_on_with_the_food(steps: list[str]) -> None:
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == HEATED
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Kürbis würfeln und mit dem Knoblauch im Rapsöl andünsten."],
+        ["Kürbis vierteln, mit Rapsöl mischen und 30 Minuten im Ofen backen."],
+    ],
+)
+def test_several_short_phrases_still_lead_to_the_heat_verb(steps: list[str]) -> None:
+    assert detect_heat("1 kg Kürbis", "kürbis", ANY, steps) == HEATED
+
+
+def test_a_bare_noun_after_the_phrase_is_another_food() -> None:
+    steps = ["Äpfel würfeln und in einer Pfanne Zwiebeln anbraten."]
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == UNKNOWN
