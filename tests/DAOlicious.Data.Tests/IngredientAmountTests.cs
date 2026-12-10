@@ -1,0 +1,42 @@
+using DAOlicious.Data;
+
+namespace DAOlicious.Data.Tests;
+
+/// <summary>Cutting the leading amount off an ingredient line for the amount column (wish 49f).</summary>
+public sealed class IngredientAmountTests
+{
+    [Theory]
+    [InlineData("300 g Rahm", null, "300 g", "Rahm")]
+    [InlineData("1 ½ EL Öl", "el", "1 ½ EL", "Öl")]
+    [InlineData("1 1/2 TL Salz", null, "1 1/2 TL", "Salz")]
+    [InlineData("4 - 6 Zwiebeln", null, "4 - 6", "Zwiebeln")]
+    [InlineData("4–6 Zwiebeln", null, "4–6", "Zwiebeln")]
+    [InlineData("2 bis 3 Karotten", null, "2 bis 3", "Karotten")]
+    [InlineData("2 große Zwiebeln", null, "2", "große Zwiebeln")]
+    [InlineData("1 Dose (400 g) Tomaten", null, "1 Dose", "(400 g) Tomaten")]
+    [InlineData("200g Mehl", null, "200g", "Mehl")]
+    [InlineData("0,5 l Milch", null, "0,5 l", "Milch")]
+    [InlineData("1 Prise Salz", null, "1 Prise", "Salz")]
+    [InlineData("2 cups flour", null, "2 cups", "flour")]
+    [InlineData("2 tazas de harina", null, "2 tazas", "de harina")]
+    [InlineData("3 Bl. Gelatine", "bl", "3 Bl.", "Gelatine")]
+    public void Split_TakesNumberRangeAndUnit(string line, string? unit, string amount, string rest) =>
+        Assert.Equal((amount, rest), IngredientAmount.Split(line, unit));
+
+    [Theory]
+    [InlineData("Salz und Pfeffer")]
+    [InlineData("Saft von 1 Zitrone")]
+    [InlineData("200 g")]
+    [InlineData("")]
+    [InlineData("1 ½ - 2 ½ EL Olivenöl")]
+    public void Split_KeepsLineWhole_WithoutLeadingAmountOrWhenTooLong(string line) =>
+        Assert.Equal((null, line), IngredientAmount.Split(line));
+
+    [Fact]
+    public void Split_AStoredUnitCountsEvenWhenUnlisted() =>
+        Assert.Equal(("2 Rispen", "Tomaten"), IngredientAmount.Split("2 Rispen Tomaten", "Rispen"));
+
+    [Fact]
+    public void Split_FirstPartOfAnAdaptedLine_MayEndAfterTheAmount() =>
+        Assert.Equal(("300 g", ""), IngredientAmount.Split("300 g ", restMayBeEmpty: true));
+}

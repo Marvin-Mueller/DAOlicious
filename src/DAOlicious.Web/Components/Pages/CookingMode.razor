@@ -320,22 +320,23 @@ else
             {
                 @* Adapted: the substitute in the original's place, as on the recipe page. *@
                 <span class="shop-item__body">
-                    <span class="shop-item__name"><AdaptedText Segments="adapted.Segments" /></span>
-                    <span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                    <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" NameClass="shop-item__name">
+                        <span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                    </AmountLine>
                 </span>
             }
             else
             {
-                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag)
+                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag, ing.Unit)
             }
         </button>
     };
 
-    /// <summary>The line as written and, for a tricky ingredient, what to use instead (same words as the recipe page).</summary>
-    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag) => __builder =>
+    /// <summary>The line as written, its amount in a column (AmountLine), and for a tricky ingredient what to use instead (same words as the recipe page).</summary>
+    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag, string? unit = null) => __builder =>
     {
         <span class="shop-item__body">
-            <span class="shop-item__name">@text</span>
+            <AmountLine Text="@text" Unit="@unit" NameClass="shop-item__name">
             @if (flag is not null)
             {
                 <span class="shop-item__note @(FlagText.Blocks(flag) ? "shop-item__note--warn" : "shop-item__note--swap")">
@@ -347,6 +348,7 @@ else
                     @T.ShortAction(flag)
                 </span>
             }
+            </AmountLine>
         </span>
     };
 

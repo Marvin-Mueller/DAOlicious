@@ -1,0 +1,84 @@
+@using DAOlicious.Data
+
+@* An ingredient line with its amount in a column of its own (wish 49f): the amount right-aligned
+   in tabular figures, the name and whatever follows it (substitute, season mark) beside it, so
+   the names of a list start at one edge. A flagged line keeps its dot at the column's left edge.
+   Lines without a leading amount leave the column empty (IngredientAmount). *@
+<span class="amount-line">
+    <span class="amount-line__qty">
+        @if (Dot is not null)
+        {
+            <span class="ingredients__dot ingredients__dot--@Dot" aria-hidden="true"></span>
+        }
+        @_amount
+    </span>
+    @* A real space, so the line reads "300 g Rahm" for screen readers and copying (Razor drops markup whitespace; the grid ignores it). *@
+    @(" ")
+    <span class="amount-line__name">
+        <span class="@NameClass">
+            @if (Segments is null)
+            {
+                @_rest
+            }
+            else
+            {
+                @if (_rest.Length > 0)
+                {
+                    @_rest
+                }
+                <AdaptedText Segments="_segments" />
+            }
+        </span>
+        @ChildContent
+    </span>
+</span>
+
+@code {
+    /// <summary>The line as shown (already scaled); ignored when <see cref="Segments"/> is set.</summary>
+    [Parameter] public string Text { get; set; } = "";
+
+    /// <summary>An adapted line (ADR 0034): the amount is taken from its first, unchanged part.</summary>
+    [Parameter] public IReadOnlyList<AdaptedSegment>? Segments { get; set; }
+
+    /// <summary>The line's stored unit, so an unlisted unit still goes into the column.</summary>
+    [Parameter] public string? Unit { get; set; }
+
+    /// <summary>Class of the name, e.g. the list's own name style.</summary>
+    [Parameter] public string? NameClass { get; set; }
+
+    /// <summary>"warn" or "stop" for a flagged line; null = no dot.</summary>
+    [Parameter] public string? Dot { get; set; }
+
+    /// <summary>What follows the name: the substitute, the season mark, the print number.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? _amount;
+    private string _rest = "";
+    private IReadOnlyList<AdaptedSegment> _segments = [];
+
+    protected override void OnParametersSet()
+    {
+        if (Segments is { Count: > 0 } segments && segments[0].Substitute is null)
+        {
+            // Only the plain start can hold the amount; the rest of that part ("Rahm ") stays before the substitute.
+            (_amount, _rest) = IngredientAmount.Split(segments[0].Text, Unit, restMayBeEmpty: segments.Count > 1);
+            if (_amount is null)
+            {
+                _rest = "";
+                _segments = segments;
+            }
+            else
+            {
+                _segments = [.. segments.Skip(1)];
+            }
+        }
+        else if (Segments is not null)
+        {
+            (_amount, _rest, _segments) = (null, "", Segments);
+        }
+        else
+        {
+            (_amount, _rest) = IngredientAmount.Split(Text, Unit);
+        }
+    }
+}

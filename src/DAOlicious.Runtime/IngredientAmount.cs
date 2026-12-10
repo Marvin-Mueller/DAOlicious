@@ -1,0 +1,131 @@
+using System.Globalization;
+
+namespace DAOlicious.Data;
+
+/// <summary>
+/// An ingredient line cut into the amount it starts with and the rest ("300 g Rahm" →
+/// "300 g" and "Rahm"), so lists can show the amounts in a column of their own (wish 49f,
+/// docs/plans/calm-recipe-details.md). Presentation only: plain string reading of the line as
+/// it is shown (already scaled), no knowledge base, no rating. A line that does not start
+/// with a number, or whose amount would not fit a narrow column, stays whole.
+/// </summary>
+public static class IngredientAmount
+{
+    /// <summary>Longest amount (in characters) that still goes into the column; longer ones stay in the line.</summary>
+    public const int MaxLength = 9;
+
+    /// <summary>Words that join two numbers into a range ("2 bis 3", "2 to 3", "2 a 3").</summary>
+    private static readonly HashSet<string> RangeWords = new(["-", "–", "bis", "to", "a", "o", "or", "oder"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Units that may follow the number, in the languages of the portals (de, en, es). The
+    /// line's stored unit always counts too, so an unlisted one still lands in the column.
+    /// </summary>
+    private static readonly HashSet<string> Units = new(
+    [
+        "g", "kg", "mg", "ml", "cl", "dl", "l",
+        "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "dose", "dosen",
+        "becher", "pck", "packung", "päckchen", "flasche", "beutel", "tasse", "tassen", "glas", "scheibe",
+        "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel", "würfel", "knolle", "kopf",
+        "cup", "cups", "tbsp", "tsp", "oz", "lb", "lbs", "pinch", "clove", "cloves", "can", "cans", "slice", "slices",
+        "cucharada", "cucharadas", "cucharadita", "cucharaditas", "taza", "tazas", "pizca", "diente", "dientes",
+        "lata", "latas", "rebanada", "rebanadas", "sobre", "sobres",
+    ],
+    StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The amount at the start of <paramref name="line"/> and the rest, or (null, line) when the
+    /// line has no leading amount ("Salz") or nothing would remain after it.
+    /// </summary>
+    /// <param name="line">The line as it is shown, already scaled to "Today for".</param>
+    /// <param name="unit">The line's stored unit, if any (counts as a unit even when unlisted).</param>
+    /// <param name="restMayBeEmpty">true for the first part of an adapted line, whose name follows in the next part.</param>
+    public static (string? Amount, string Name) Split(string line, string? unit = null, bool restMayBeEmpty = false)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        var tokens = line.Split(' ');
+        var taken = 0;
+        var glued = false;
+        while (taken < tokens.Length)
+        {
+            var token = tokens[taken];
+            if (IsNumber(token))
+            {
+                taken++;
+                continue;
+            }
+
+            // "200g": number with its unit glued on ends the amount.
+            if (taken == 0 && GluedUnit(token))
+            {
+                taken++;
+                glued = true;
+                break;
+            }
+
+            // "2 bis 3": a range word only between two numbers.
+            if (taken > 0 && RangeWords.Contains(token) && taken + 1 < tokens.Length && IsNumber(tokens[taken + 1]))
+            {
+                taken += 2;
+                continue;
+            }
+
+            break;
+        }
+
+        if (taken == 0)
+        {
+            return (null, line);
+        }
+
+        if (!glued && taken < tokens.Length && IsUnit(tokens[taken], unit))
+        {
+            taken++;
+        }
+
+        var amount = string.Join(' ', tokens[..taken]);
+        var rest = string.Join(' ', tokens[taken..]).TrimStart();
+        return (rest.Length == 0 && !restMayBeEmpty) || amount.Length > MaxLength ? (null, line) : (amount, rest);
+    }
+
+    private static bool IsUnit(string token, string? unit)
+    {
+        var word = token.TrimEnd('.');
+        return word.Length > 0
+            && (Units.Contains(word) || (unit is { Length: > 0 } && string.Equals(word, unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static bool GluedUnit(string token)
+    {
+        var digits = 0;
+        while (digits < token.Length && (char.IsAsciiDigit(token[digits]) || token[digits] is '.' or ','))
+        {
+            digits++;
+        }
+
+        return digits > 0 && digits < token.Length && Units.Contains(token[digits..].TrimEnd('.'));
+    }
+
+    /// <summary>A whole number, decimal, fraction ("1/2", "½") or a range in one token ("2-3").</summary>
+    private static bool IsNumber(string token)
+    {
+        if (token.Length == 0)
+        {
+            return false;
+        }
+
+        if (token is "½" or "¼" or "¾" or "⅓" or "⅔" or "⅛")
+        {
+            return true;
+        }
+
+        var dash = token.IndexOfAny(['-', '–', '/']);
+        return dash > 0 && dash < token.Length - 1
+            ? IsPlain(token[..dash]) && IsPlain(token[(dash + 1)..])
+            : IsPlain(token);
+    }
+
+    private static bool IsPlain(string token) =>
+        token.Length > 0 && char.IsAsciiDigit(token[0])
+        && double.TryParse(token.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _);
+}
