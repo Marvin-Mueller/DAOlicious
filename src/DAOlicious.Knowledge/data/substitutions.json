@@ -613,6 +613,51 @@
     "product": "Roter Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228)."
   },
 
+  // --- Lemon and lime juice (citrus: histamine liberator) ---
+  // The histamine list rates the citrus fruit as a liberator but citric acid (E 330) and spirit
+  // vinegar as well tolerated, so both give the acid without the fruit. Wine, cider and balsamic
+  // vinegar are not offered: the list rates them as high in histamine.
+  {
+    "fromCanonical": "zitronensaft",
+    "toDisplay": "Zitronensäure in Wasser",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Säuert wie Zitronensaft, aber ohne Fruchtaroma: eine Messerspitze Pulver in wenig Wasser lösen und nach Geschmack dosieren. Steht als gut verträglich auf der Histaminliste, anders als die Zitrusfrucht selbst.",
+    "fixes": ["Histamine"],
+    "toCanonical": "zitronensäure",
+    "product": "Als Pulver im Backregal neben Natron und Backpulver (Citronensäure, E 330); nur Ware für Lebensmittel, nicht den Entkalker."
+  },
+  {
+    "fromCanonical": "zitronensaft",
+    "toDisplay": "Branntweinessig",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: sauer wie Zitronensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Steht als gut verträglich auf der Histaminliste, anders als Wein-, Apfel- und Balsamessig.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
+  },
+  {
+    "fromCanonical": "limettensaft",
+    "toDisplay": "Zitronensäure in Wasser",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Säuert wie Limettensaft, aber ohne Fruchtaroma: eine Messerspitze Pulver in wenig Wasser lösen und nach Geschmack dosieren. Steht als gut verträglich auf der Histaminliste, anders als die Zitrusfrucht selbst.",
+    "fixes": ["Histamine"],
+    "toCanonical": "zitronensäure",
+    "product": "Als Pulver im Backregal neben Natron und Backpulver (Citronensäure, E 330); nur Ware für Lebensmittel, nicht den Entkalker."
+  },
+  {
+    "fromCanonical": "limettensaft",
+    "toDisplay": "Branntweinessig",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: sauer wie Limettensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Steht als gut verträglich auf der Histaminliste, anders als Wein-, Apfel- und Balsamessig.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
+  },
+
   // --- Cooked instead of raw (docs/features/pollen-food-fit.md point 6, ADR 0071) ---
   // "fixes": ["Cooked"] = the same food, cooked: it lifts the line's heat-labile pollen kinds
   // only for a person who marked "cooked is fine", everything else (fructose, sorbitol) stays.
