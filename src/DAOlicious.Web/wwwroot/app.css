@@ -49,7 +49,7 @@ a:hover { color: var(--color-accent-hover); }
 :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-small);
 }
 
 /* Blazor focuses the h1 after navigation (screen readers); no visible ring for that. */
@@ -72,7 +72,7 @@ a:hover { color: var(--color-accent-hover); }
     z-index: 200;
     padding: var(--space-2) var(--space-3);
     background: var(--color-surface);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
 }
 .skip-link:focus { top: var(--space-2); }
 
@@ -255,8 +255,9 @@ a:hover { color: var(--color-accent-hover); }
 --------------------------------------------------------------------------- */
 .section { margin-top: var(--space-10); }
 .section__title {
-    font-size: var(--text-lg);
+    font-size: var(--text-xl);
     font-weight: var(--weight-strong);
+    letter-spacing: -0.01em;
     line-height: var(--leading-snug);
     margin-bottom: var(--space-3);
 }
@@ -278,7 +279,7 @@ a:hover { color: var(--color-accent-hover); }
     min-height: var(--tap-min);
     padding: 0 var(--space-4);
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     font-size: var(--text-md);
     font-weight: var(--weight-strong);
     line-height: 1;
@@ -373,7 +374,7 @@ a:hover { color: var(--color-accent-hover); }
     gap: var(--space-2);
     min-height: var(--tap-min);
     padding: var(--space-1) 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-inner);
     color: var(--color-text-2);
     font-size: var(--text-sm);
     text-align: center;
@@ -411,14 +412,15 @@ a:hover { color: var(--color-accent-hover); }
 .input {
     width: 100%;
     min-height: 3rem;
-    padding: 0 var(--space-3);
+    padding-block: 0;
+    padding-inline: var(--space-4);
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     background: var(--color-surface);
     font-size: var(--text-md); /* >= 16px: iOS does not zoom on focus */
     transition: border-color var(--dur-fast) var(--ease);
 }
-.input--area { min-height: 8rem; padding: var(--space-3); line-height: var(--leading-body); resize: vertical; }
+.input--area { min-height: 8rem; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); line-height: var(--leading-body); resize: vertical; }
 .input::placeholder { color: var(--color-text-2); opacity: 0.7; }
 .input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
 
@@ -474,14 +476,15 @@ a:hover { color: var(--color-accent-hover); }
 .toggle__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .toggle__hint { font-size: var(--text-sm); color: var(--color-text-2); }
 
-/* Grouped settings block (one per profile) */
-.group {
-    margin-top: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
+/* Grouped content as a card (49g): settings blocks, and the ingredients on the recipe page. */
+.group, .recipe__aside {
+    border-radius: var(--radius-card);
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
 }
+/* Grouped settings block (one per profile) */
+.group { margin-top: var(--space-4); padding: var(--space-4); }
 .group__row { display: grid; gap: var(--space-2); }
 .group__title { font-size: var(--text-md); font-weight: var(--weight-strong); margin-bottom: var(--space-3); }
 /* Collapsed "add" block: the summary is the tap target, the form opens below it. */
@@ -498,7 +501,7 @@ a:hover { color: var(--color-accent-hover); }
     list-style: none;
 }
 .group__summary::-webkit-details-marker { display: none; }
-.group__summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-lg); }
+.group__summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-card); }
 .group--add[open] > .group__summary { border-bottom: 1px solid var(--color-line); }
 .group--add > :not(summary) { padding: var(--space-3) var(--space-4) var(--space-4); }
 .group__set { margin-top: var(--space-5); }
@@ -542,7 +545,7 @@ a:hover { color: var(--color-accent-hover); }
     width: 3.5rem;
     height: 3.5rem;
     flex-shrink: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-inner);
     object-fit: cover;
     background: var(--color-surface-2);
 }
@@ -586,14 +589,14 @@ a:hover { color: var(--color-accent-hover); }
         align-items: stretch;
         gap: var(--space-3);
         padding: 0;
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-card);
     }
     .recipe-list .row:active { background: transparent; }
     .recipe-list .row__thumb {
         width: 100%;
         height: auto;
         aspect-ratio: 4 / 3;
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-card);
         transition: transform var(--dur) var(--ease);
     }
     .recipe-list .row:hover .row__thumb { transform: scale(1.015); }
@@ -650,7 +653,7 @@ a:hover { color: var(--color-accent-hover); }
     gap: var(--space-3);
     margin: var(--space-4) 0;
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     font-size: var(--text-sm);
     line-height: var(--leading-snug);
     background: var(--color-surface-2);
@@ -704,6 +707,9 @@ a:hover { color: var(--color-accent-hover); }
 /* The back link lines up with the centred recipe on wide screens. */
 .back-link:has(~ .recipe) { margin-left: max(0px, (100% - var(--detail-max)) / 2); }
 
+/* Ingredients are grouped content: a card (with .group above) at every width. */
+.recipe__aside { padding: var(--space-4); }
+
 @media (min-width: 64rem) {
     .recipe__layout {
         max-width: none;
@@ -727,9 +733,6 @@ a:hover { color: var(--color-accent-hover); }
         overscroll-behavior: contain;
         margin-top: var(--space-6);
         padding: var(--space-5);
-        border-radius: var(--radius-lg);
-        background: var(--color-surface);
-        border: 1px solid var(--color-line);
     }
     .recipe__aside .ingredients__item > .check { padding: var(--space-2) 0; }
 }
@@ -761,7 +764,7 @@ a:hover { color: var(--color-accent-hover); }
 /* Verdict summary: the one tinted block on the page */
 .verdict-panel {
     padding: var(--space-4);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
 }
 .verdict-panel--ok   { background: var(--color-ok-bg); }
 .verdict-panel--warn { background: var(--color-warn-bg); }
@@ -802,7 +805,7 @@ a:hover { color: var(--color-accent-hover); }
     margin-block: var(--space-3) var(--space-4);
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
 }
 .taste__title {
     display: flex;
@@ -891,7 +894,7 @@ a:hover { color: var(--color-accent-hover); }
 .check:has(.check__box:focus-visible) {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-small);
 }
 .check:has(.check__box:checked) {
     color: var(--color-text-2);
@@ -957,7 +960,7 @@ a:hover { color: var(--color-accent-hover); }
 .swatch__chip {
     height: 3rem;
     margin-bottom: var(--space-1);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-inner);
     border: 1px solid var(--color-line);
 }
 .specimen { display: grid; gap: var(--space-3); }
@@ -967,7 +970,7 @@ a:hover { color: var(--color-accent-hover); }
 
 /* Blazor validation / error boundary (framework hooks) */
 .validation-message { color: var(--color-stop); font-size: var(--text-sm); }
-.blazor-error-boundary { padding: var(--space-4); background: var(--color-stop-bg); color: var(--color-stop); border-radius: var(--radius-md); }
+.blazor-error-boundary { padding: var(--space-4); background: var(--color-stop-bg); color: var(--color-stop); border-radius: var(--radius-card); }
 .blazor-error-boundary::after { content: "Ein Fehler ist aufgetreten."; }
 
 /* ---------------------------------------------------------------------------
@@ -1094,7 +1097,7 @@ a:hover { color: var(--color-accent-hover); }
 }
 .stepper__input::-webkit-inner-spin-button,
 .stepper__input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.stepper__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.stepper__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
 
 /* Bottom sheet (native popover, no JS): add a guest */
 .sheet {
@@ -1105,7 +1108,7 @@ a:hover { color: var(--color-accent-hover); }
     margin: 0 auto;
     padding: var(--space-5) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
     border: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--color-bg);
     color: var(--color-text);
 }
@@ -1216,7 +1219,7 @@ a:hover { color: var(--color-accent-hover); }
 .market-map { position: relative; }
 .market-map__canvas {
     height: var(--map-h);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     overflow: hidden;
     background: var(--color-surface-2);
     z-index: 0; /* Leaflet panes stay below the top bar and sheets */
@@ -1260,7 +1263,7 @@ a:hover { color: var(--color-accent-hover); }
 .market-pop__route .icon { width: 1rem; height: 1rem; }
 .market-map .leaflet-popup-content-wrapper,
 .market-map .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-float); }
-.market-map .leaflet-popup-content-wrapper { border-radius: var(--radius-md); }
+.market-map .leaflet-popup-content-wrapper { border-radius: var(--radius-card); }
 .market-map .leaflet-bar a { background: var(--color-surface); color: var(--color-text); border-color: var(--color-line); }
 /* Beats leaflet.css (.leaflet-container .leaflet-control-attribution), else the light default stays in dark mode. */
 .market-map .leaflet-container .leaflet-control-attribution { background: var(--color-surface); color: var(--color-text-2); }
@@ -1279,12 +1282,13 @@ a:hover { color: var(--color-accent-hover); }
 .shop-share__bring .hint { margin-top: var(--space-2); }
 .shop-share__bring > form { margin-top: var(--space-3); }
 @media (min-width: 48rem) {
-    .shop-share, .share-sheet {
+    /* Wide screens: these sheets become a centred dialog instead of a full-width drawer. */
+    .shop-share, .share-sheet, .finder .sheet {
         inset: 0;
         max-width: 28rem;
         height: fit-content;
         margin: auto;
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-sheet);
         padding-bottom: var(--space-6);
     }
 }
@@ -1430,7 +1434,7 @@ a:hover { color: var(--color-accent-hover); }
 .search { position: relative; flex: 1; min-width: 0; }
 .search__icon {
     position: absolute;
-    left: var(--space-3);
+    left: var(--space-4);
     top: 50%;
     width: 1.25rem;
     height: 1.25rem;
@@ -1438,7 +1442,7 @@ a:hover { color: var(--color-accent-hover); }
     color: var(--color-text-2);
     pointer-events: none;
 }
-.search__input { padding-left: calc(var(--space-3) + 1.25rem + var(--space-2)); }
+.search__input { padding-left: calc(var(--space-4) + 1.25rem + var(--space-2)); }
 .search__input::-webkit-search-cancel-button { cursor: pointer; }
 .finder__toggle { flex-shrink: 0; min-height: 3rem; gap: var(--space-2); }
 .finder__count {
@@ -1461,17 +1465,6 @@ a:hover { color: var(--color-accent-hover); }
 .sheet > * + * { margin-top: var(--space-4); }
 .sheet fieldset { border: 0; padding: 0; min-width: 0; }
 .sheet__actions { display: grid; gap: var(--space-2); }
-@media (min-width: 48rem) {
-    /* Wide screens: the sheet becomes a centred dialog instead of a full-width drawer. */
-    .finder .sheet {
-        inset: 0;
-        max-width: 28rem;
-        height: fit-content;
-        margin: auto;
-        border-radius: var(--radius-lg);
-        padding-bottom: var(--space-6);
-    }
-}
 
 /* Segmented control with radios (inside forms): the label is the segment. */
 .segmented--radio { margin-bottom: 0; }
@@ -1500,7 +1493,7 @@ a:hover { color: var(--color-accent-hover); }
     min-height: var(--tap-min);
     padding: var(--space-3);
     border: 1px dashed var(--color-line-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: transparent;
     color: var(--color-text-2);
     cursor: pointer;
@@ -1520,7 +1513,7 @@ a:hover { color: var(--color-accent-hover); }
     gap: var(--space-2) var(--space-3);
     padding: var(--space-3);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-inner);
     background: var(--color-surface);
 }
 .tried__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
@@ -1574,7 +1567,7 @@ a:hover { color: var(--color-accent-hover); }
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--color-surface-2);
 }
 .media__remove { position: absolute; top: var(--space-1); right: var(--space-1); }
@@ -1600,7 +1593,7 @@ a:hover { color: var(--color-accent-hover); }
     aspect-ratio: 16 / 9;
     margin-top: var(--space-2);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
 }
 .media__link { flex: 1; min-width: 0; overflow-wrap: anywhere; text-decoration: none; }
 .media__add { display: grid; gap: var(--space-3); }

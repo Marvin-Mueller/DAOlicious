@@ -117,4 +117,24 @@ public class EitherOrLineTests
         Assert.Equal(KnowledgeGap.None, Kb.GapOf("tomate oder gurke", "Tomate oder Gurke"));
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf("gurke oder weizenmehl", "Gurke oder Weizenmehl"));
     }
+
+    [Fact]
+    public void UnknownAlternative_DoesNotHideTheKnownOne()
+    {
+        // "Tomaten (oder Quorn)": before, the joined name was one unknown food and the
+        // tomato's histamine was gone. The known part is rated, the line keeps the unknown gap.
+        var profile = Kb.LookupProfile("tomate oder quorn", "Tomaten (oder Quorn)");
+
+        Assert.Equal(ToleranceClass.Avoid, profile?.Histamine.Class);
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("tomate oder quorn", "Tomaten (oder Quorn)"));
+        Assert.Equal("Tomate oder Quorn", Kb.DisplayName("tomate oder quorn"), ignoreCase: true);
+    }
+
+    [Fact]
+    public void UnknownAlternative_IsNeverOfferedAsAPick()
+    {
+        var all = Kb.FindAll("tomate oder quorn", "Tomaten (oder Quorn)", CookingContext.Any);
+
+        Assert.DoesNotContain(all, s => s.Note == KnowledgeBase.EitherOrNote);
+    }
 }

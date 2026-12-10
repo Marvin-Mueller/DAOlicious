@@ -2,8 +2,9 @@
    its title in the accent colour with a chevron, so it reads as something to open; open, one row per line with its reason and "Take it", then "Take all". */
 .shop-suggest {
     margin: 0 0 var(--space-4);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
+    border-radius: var(--radius-card);
     background: var(--color-surface);
 }
 .shop-suggest__summary {

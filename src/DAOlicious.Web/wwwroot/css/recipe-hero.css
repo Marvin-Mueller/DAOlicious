@@ -67,7 +67,7 @@
     .recipe-hero {
         width: 100%;
         margin: var(--space-2) 0 0;
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-card);
         aspect-ratio: 16 / 9;
     }
     .recipe-hero--drawn { aspect-ratio: 3 / 1; }
@@ -95,4 +95,4 @@
 
 /* /design: both states side by side, as cards (never pulled under the bar there). */
 .ds-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); }
-.ds-hero .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius-lg); }
+.ds-hero .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius-card); }

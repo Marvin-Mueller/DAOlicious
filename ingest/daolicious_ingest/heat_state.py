@@ -48,6 +48,7 @@ from functools import cache
 from pathlib import Path
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
+from daolicious_ingest.either_or import alternatives
 from daolicious_ingest.name_mentions import mention_words
 
 HEATED = "heated"
@@ -405,7 +406,8 @@ def _mentions(canonical_name: str) -> tuple[list[re.Pattern[str]], list[re.Patte
     compounds that start with them ("Apfelsaft", "Apfelspalten"): such a step may be about
     another food, so it can only keep a line from turning heated.
     """
-    ordered = mention_words(canonical_name)
+    # "tomate oder peperoni": every alternative names the food.
+    ordered = sorted({w for part in alternatives(canonical_name) for w in mention_words(part)})
     whole = [
         re.compile(r"(?<!\w)" + re.escape(w) + r"(?:e|n|en|s|es|er|ern)?(?!\w)") for w in ordered
     ]
