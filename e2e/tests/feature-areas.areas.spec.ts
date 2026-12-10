@@ -4,9 +4,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // whole household, so this spec runs in its own project (handy-areas) against the fresh
 // household, after the first-run specs and before the fresh specs (playwright.config.ts).
 // It leaves every area on again at the end.
-test('Areas: chosen on the first-setup card, switched in the settings, gone from tabs and recipe', async ({ page, context, baseURL }) => {
-  // The "no medical promise" note comes first; it is not what this spec is about.
-  await context.addCookies([{ name: 'dao-hinweis', value: 'ok', url: baseURL! }]);
+test('Areas: chosen on the first-setup card, switched in the settings, gone from tabs and recipe', async ({ page }) => {
   const tabs = page.locator('nav.tabbar');
 
   // First setup: every area is on; one chip tapped off, the diary tab is gone after saving.

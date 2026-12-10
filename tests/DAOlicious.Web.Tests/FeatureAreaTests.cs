@@ -10,8 +10,6 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Switchable areas (ADR 0078): the rules, the store, the news mapping and what the pages leave out.</summary>
 public sealed class FeatureAreaTests : IDisposable
 {
-    private const string NoteSeen = $"{DisclaimerPreference.Cookie}=ok";
-
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-areas-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileStore _people;
     private readonly ProfileTestFactory _factory;
@@ -174,7 +172,6 @@ public sealed class FeatureAreaTests : IDisposable
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         using var page = new HttpRequestMessage(HttpMethod.Get, "/");
-        page.Headers.Add("Cookie", NoteSeen);
         var html = await (await client.SendAsync(page)).Content.ReadAsStringAsync();
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
@@ -187,7 +184,6 @@ public sealed class FeatureAreaTests : IDisposable
     private async Task<string> Get(string url)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        req.Headers.Add("Cookie", NoteSeen);
         using var resp = await _client.SendAsync(req);
         return await resp.Content.ReadAsStringAsync();
     }
