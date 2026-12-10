@@ -82,11 +82,6 @@ else if (_dietUnknown > 0)
     </Notice>
 }
 
-@if (!_loadError && !_dbMissing && _total > 0)
-{
-    <RecipeListTools View="_view" OffersSeason="_offersSeason" />
-}
-
 @if (_loadError)
 {
     <EmptyState Title="@T["Home.LoadError"]" Error="true">
@@ -95,6 +90,10 @@ else if (_dietUnknown > 0)
 }
 else if (!_recipes.Any())
 {
+    @if (!_dbMissing && _view.FilterCount > 0)
+    {
+        <RecipeListTools View="_view" OffersSeason="_offersSeason" />
+    }
     @if (_dbMissing || (ShowRed && _total == 0))
     {
         @EmptyList
@@ -155,6 +154,8 @@ else if (!_recipes.Any())
 else
 {
     <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
+    @* Active filters and the order sit right above the list they shape (wish 49k). *@
+    <RecipeListTools View="_view" OffersSeason="_offersSeason" />
     <ul class="list recipe-list" aria-label="@T["Home.List"]">
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
