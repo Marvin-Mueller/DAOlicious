@@ -256,6 +256,8 @@ public sealed partial class KnowledgeBase(
                 .OfType<string>()
                 .Distinct(StringComparer.Ordinal)
                 .SelectMany(key => substitutions.FindAll(key, context))
+                // A compound of the fruit ("Apfelmus", "Zwetschgenkompott") is usually cooked already.
+                .Where(s => !s.Cooks)
                 .Select(s => s with { FromCanonical = canonicalName })
             : [];
     }

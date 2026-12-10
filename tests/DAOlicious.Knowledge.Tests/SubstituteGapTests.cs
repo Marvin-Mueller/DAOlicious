@@ -89,7 +89,9 @@ public class SubstituteGapTests
         var gaps = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in Traits.Entries.Where(e => e.Contains != FoodTraits.None).DistinctBy(e => e.Key))
         {
-            var fixedTraits = SubstitutesOf(entry.Key).Aggregate(FoodTraits.None, (all, s) => all | s.Fixes!.RemovedTraits);
+            // A cooked form of the same food fixes the kinds cooking removes (for who takes them cooked).
+            var fixedTraits = SubstitutesOf(entry.Key).Aggregate(FoodTraits.None,
+                (all, s) => all | s.Fixes!.RemovedTraits | (s.Fixes.Cooks ? entry.HeatLabile : FoodTraits.None));
             foreach (var trait in SingleTraits.Where(t => entry.Contains.HasFlag(t) && !fixedTraits.HasFlag(t)))
             {
                 _ = gaps.Add($"{trait} {entry.Key}");

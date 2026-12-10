@@ -4,7 +4,7 @@
 - Date: 2026-12-09
 
 ## Context
-Pollen-related food allergies (plan: [pollen-food-fit](../plans/pollen-food-fit.md)) mostly
+Pollen-related food allergies (feature: [pollen-food-fit](../features/pollen-food-fit.md)) mostly
 matter only when the food is eaten raw: the main allergens are destroyed by heat. Whether a
 line reaches the plate raw or heated belongs to the recipe line, not to the ingredient (apple
 in a muesli versus apple in a cake), like the structural role and the cooking context. The
