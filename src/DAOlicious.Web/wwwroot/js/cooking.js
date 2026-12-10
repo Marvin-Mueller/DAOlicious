@@ -449,7 +449,12 @@
     }, true);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
-    document.addEventListener('touchstart', e => { if (e.target.closest?.('.cook__steps')) onTouchStart(e); }, { passive: true });
+    // Anywhere on the cooking page, not only on the step's text: a short step leaves most of the
+    // screen empty, and a swipe there must turn the step too. Not on the top bar (pulled down to
+    // close), in sheets or dialogs, or on a range or text input.
+    document.addEventListener('touchstart', e => {
+        if (root() && !e.target.closest?.('.cook__top, dialog, [popover], input, textarea, select')) onTouchStart(e);
+    }, { passive: true });
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });

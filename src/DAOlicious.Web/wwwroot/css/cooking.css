@@ -189,7 +189,7 @@ body:has(.cook) .tabbar { display: none; }
 /* With JavaScript (js/cooking.js): one step per screen, back/next fixed at the thumb.
    The server marks the first step current, so nothing jumps while the page loads. */
 @media (scripting: enabled) {
-    .cook__steps { touch-action: pan-y; }
+    .main:has(.cook) { touch-action: pan-y pinch-zoom; }
     html:has(.cook) { overscroll-behavior-x: none; } /* sideways trackpad turns steps, not history */
     .cook-step:not(.is-current) { display: none; }
     /* The next step slides in from the side it comes from; reduced motion: no movement.
