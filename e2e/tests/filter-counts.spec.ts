@@ -25,6 +25,8 @@ test('Filter sheet: live counts, reset in place, then show', async ({ page }) =>
   await sheet.locator('[data-filter-reset]').click();
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('input[name="ernaehrung"][value=""]')).toBeChecked();
+  // Nothing loads on reset: the list behind the sheet is not dimmed as if it were (js/calm-loading.js).
+  await expect(page.locator('.recipe-list')).not.toHaveAttribute('data-stale', '');
   await shows('ernaehrung=');
 
   await sheet.locator('label.chip', { hasText: 'bis 30 Min.' }).click();
