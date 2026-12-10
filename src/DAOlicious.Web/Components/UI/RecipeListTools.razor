@@ -96,7 +96,7 @@
         @foreach (var sort in Sorts)
         {
             <li>
-                <a class="row sort-choices__item" href="@((View with { Sort = sort }).Url())" aria-current="@(sort == View.Sort ? "true" : null)">
+                <a class="sort-choices__item" href="@((View with { Sort = sort }).Url())" aria-current="@(sort == View.Sort ? "true" : null)">
                     <span>@SortLabel(sort)</span>
                     @if (sort == View.Sort)
                     {
