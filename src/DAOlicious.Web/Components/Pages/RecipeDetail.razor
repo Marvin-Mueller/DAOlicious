@@ -213,6 +213,8 @@ else
             }
         }
 
+        @* Shopping and planning belong to their areas (ADR 0078); off, the page ends its actions without them. *@
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
         @if (AddedToList is { } added)
         {
             <Notice Kind="success">
@@ -242,10 +244,13 @@ else
                 }
             </form>
         }
+        </AreaGate>
 
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.WeekPlan">
         <VoteSwapRecipe RecipeId="@_recipe.Id">
             <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
         </VoteSwapRecipe>
+        </AreaGate>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
            nothing to tap. The notice stays for a recipe the automatic update could not handle. *@

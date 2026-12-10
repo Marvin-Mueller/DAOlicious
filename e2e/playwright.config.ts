@@ -12,6 +12,9 @@ const fresh = /.*\.fresh\.spec\.ts/;
 // First-run specs (*.first-run.spec.ts) read the fresh household while it is still untouched:
 // their project runs before handy-fresh (a dependency), so no fresh spec has planned or listed anything yet.
 const firstRun = /.*\.first-run\.spec\.ts/;
+// Specs that switch areas of the app on and off (ADR 0078) change the whole fresh household's
+// tabs and pages: they run alone, after the first-run specs and before the fresh specs.
+const areas = /.*\.areas\.spec\.ts/;
 // Specs that plan and remove dishes in the shared week plan of the demo household. In parallel
 // workers they removed or counted each other's dishes (flaky in CI), so they run one after
 // the other in their own phone project; the other specs keep running in parallel beside them.
@@ -36,10 +39,11 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'handy', testIgnore: [fresh, firstRun, sharedPlan], use: { ...devices['Pixel 7'], channel, launchOptions } },
+    { name: 'handy', testIgnore: [fresh, firstRun, areas, sharedPlan], use: { ...devices['Pixel 7'], channel, launchOptions } },
     { name: 'handy-plan', testMatch: sharedPlan, workers: 1, use: { ...devices['Pixel 7'], channel, launchOptions } },
-    { name: 'desktop', testIgnore: [fresh, firstRun, phonePlanOnly], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel, launchOptions } },
+    { name: 'desktop', testIgnore: [fresh, firstRun, areas, phonePlanOnly], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel, launchOptions } },
     { name: 'handy-first-run', testMatch: firstRun, use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
-    { name: 'handy-fresh', testMatch: fresh, dependencies: ['handy-first-run'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
+    { name: 'handy-areas', testMatch: areas, dependencies: ['handy-first-run'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
+    { name: 'handy-fresh', testMatch: fresh, dependencies: ['handy-areas'], use: { ...devices['Pixel 7'], baseURL: freshURL, channel, launchOptions } },
   ],
 });

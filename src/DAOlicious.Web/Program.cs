@@ -311,6 +311,7 @@ app.MapLanguageEndpoints();
 app.MapAppManifest();
 app.MapNewsEndpoints();
 app.MapFirstSetupEndpoints();
+app.MapFeatureAreaEndpoints();
 app.MapShoppingEndpoints();
 app.MapShoppingPriceEndpoints();
 app.MapPantryEndpoints();

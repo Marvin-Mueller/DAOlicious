@@ -135,6 +135,9 @@ and that is often lacking in histamine intolerance, where the project started.
   friends and family (vetted recipes can be sent across), light and dark mode with accent colours, larger text, plain language for the rating texts,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
   German), print view, data export and restore.
+- **Only what you use.** Switch off the areas your household does not need (week plan,
+  shopping, costs, eating out, diary, nutrition): they leave the tabs, the recipe page and
+  the news, their data stays. Rating and substitutes are always on.
 
 > **No medical advice.** "Suits" means tolerable according to the underlying food
 > lists. Individual thresholds differ: test what works for you.

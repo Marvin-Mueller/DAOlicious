@@ -1,11 +1,13 @@
 @using DAOlicious.Web.Profiles
 @using DAOlicious.Web.News
+@using DAOlicious.Web.Household
 @inject ProfileStore People
 
 @* First visit: "What's your name, what don't you tolerate?" as a quiet card like NewsHint
    (rendered on the server, no pop-in). Waits for the "no medical promise" note and comes
    before the tour offer, so a first visit never stacks two cards. Saving names the
-   built-in person; "Later" hides the card in this browser (FirstSetup). *@
+   built-in person and the areas the household wants to use; "Later" hides the card in this
+   browser (FirstSetup). *@
 @if (_show)
 {
     <aside class="news-hint setup-hint" aria-labelledby="setup-title">
@@ -30,6 +32,25 @@
                         <input type="checkbox" role="switch" class="switch" id="setup-lactose" name="lactose" value="true" checked="@_stored.LactoseActive" />
                     </label>
                 </div>
+                @* Which big areas to use (ADR 0078): all on, tap off what you won't need. *@
+                <fieldset class="setup-hint__areas">
+                    <legend class="field__label">@T["Setup.Areas"]</legend>
+                    <input type="hidden" name="@FeatureAreaEndpoints.Marker" value="1" />
+                    @* Costs follow shopping here: one chip less, and no "costs on, shopping off" puzzle. *@
+                    @foreach (var sub in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is not null))
+                    {
+                        <input type="hidden" name="@FeatureAreaEndpoints.Field" value="@sub" />
+                    }
+                    <div class="chip-choices">
+                        @foreach (var area in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is null))
+                        {
+                            <label class="chip">
+                                <input type="checkbox" name="@FeatureAreaEndpoints.Field" value="@area" checked class="visually-hidden" />
+                                <Icon Name="check" Class="chip__check" />@T.Text(FeatureAreaText.Name(area))
+                            </label>
+                        }
+                    </div>
+                </fieldset>
                 <p class="hint">@T["Setup.Hint"]</p>
                 <div class="setup-hint__actions">
                     <button type="submit" class="btn btn--primary">@T["Setup.Save"]</button>
