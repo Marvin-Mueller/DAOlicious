@@ -294,6 +294,7 @@ Fructans baguette
 Fructans biskuit
 Fructans brezel
 Fructans broesel
+Fructans butterguetzli
 Fructans butterkeks
 Fructans cannelloni
 Fructans ciabatta
@@ -314,6 +315,7 @@ Fructans gerste
 Fructans gersten
 Fructans graupen
 Fructans gruenkern
+Fructans guetzli
 Fructans inulin
 Fructans kamut
 Fructans keks
@@ -395,6 +397,7 @@ Gluten bechamel
 Gluten biskuit
 Gluten brezel
 Gluten broesel
+Gluten butterguetzli
 Gluten butterkeks
 Gluten cannelloni
 Gluten ciabatta
@@ -421,6 +424,7 @@ Gluten gnocchi
 Gluten granola
 Gluten graupen
 Gluten gruenkern
+Gluten guetzli
 Gluten hafersahne
 Gluten kamut
 Gluten keks
@@ -727,6 +731,7 @@ Milk bearnaise
 Milk bechamel
 Milk brie
 Milk burrata
+Milk butterguetzli
 Milk butterkeks
 Milk butterschmalz
 Milk camembert
@@ -1026,6 +1031,7 @@ Salicylates gruentee
 Salicylates korinthe
 Salicylates kreuzkuemmel
 Salicylates kurkuma
+Salicylates lebkuchengewuerz
 Salicylates madeira
 Salicylates marsala
 Salicylates matcha

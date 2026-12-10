@@ -196,6 +196,8 @@
     { "key": "zwieback",    "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg"] },
     { "key": "keks",        "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg", "Soy"] },
     { "key": "butterkeks",  "match": "part",   "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg", "Soy"], "lactose": "Low" },
+    { "key": "guetzli",     "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg", "Soy"], "note": "Swiss word for biscuits (Keks)" },
+    { "key": "butterguetzli","match": "part",  "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg", "Soy"], "lactose": "Low" },
     { "key": "cracker",     "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk"] },
     { "key": "biskuit",     "match": "part",   "contains": ["Gluten", "Fructans", "Egg"] },
     { "key": "loeffelbiskuit", "match": "part", "contains": ["Gluten", "Fructans", "Egg"] },
@@ -205,6 +207,8 @@
     { "key": "eierteigwaren", "match": "part", "contains": ["Gluten", "Fructans", "Egg"] },
     { "key": "nudel",       "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Nudeln", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen." } ] },
+    // Shell-shaped pasta (Conchiglie), not molluscs: longer than "muschel", so it wins.
+    { "key": "muschelnudel", "match": "part",  "contains": ["Gluten", "Fructans"], "may": ["Egg"], "alternativesOf": "nudel" },
     { "key": "glasnudel",   "match": "part",   "may": ["Legumes"], "note": "Mung bean or pea starch, or potato or sweet potato starch" },
     { "key": "zucchininudel","match": "part" },
     { "key": "gemuesenudel","match": "part" },
@@ -264,6 +268,10 @@
     { "key": "waffel",      "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg", "Soy"] },
     { "key": "pumpernickel","match": "part",   "contains": ["Gluten", "Fructans"] },
     { "key": "lebkuchen",   "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey"] },
+    // Gingerbread spice is a mix of ground spices (cinnamon, clove, allspice, anise, coriander, cardamom,
+    // nutmeg, ginger), no flour: REWE spice lexicon and product labels (sources.md, SPX). Without this entry
+    // "lebkuchen" gave it gluten.
+    { "key": "lebkuchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix; anise and coriander are in most mixes" },
     { "key": "spekulatius", "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "TreeNuts", "Soy"] },
     { "key": "amarettini",  "match": "part",   "contains": ["Egg"], "may": ["TreeNuts", "Gluten"] },
     { "key": "saucenbinder","match": "part",   "may": ["Gluten", "Milk"] },
@@ -1381,6 +1389,9 @@
     // Mannitol: mushrooms (not oyster mushrooms), cauliflower, celery stalk, snow peas, the
     // sweetener mannitol (E numbers cannot be keys: digits are folded away).
     { "key": "pilz",        "match": "part",   "contains": ["Mannitol"] },
+    // Chanterelles (Swiss "Eierschwämme"): no egg; longer than "eier", so it wins.
+    { "key": "eierschwamm", "match": "part" },
+    { "key": "eierschwaemm", "match": "part" },
     { "key": "champignon",  "match": "part",   "contains": ["Mannitol"] },
     { "key": "shiitake",    "match": "part",   "contains": ["Mannitol"] },
     { "key": "blumenkohl",  "match": "part",   "contains": ["Mannitol"] },
