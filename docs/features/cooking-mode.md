@@ -32,7 +32,10 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    numbers count as one amount ("1/4 Stunde", "1 1/2 hours"); ranges use the lower end, also
    in words ("zwei bis drei Stunden"); times over 24 hours are not offered as timers. A step
    word that names a line exactly does not also count as the start of another line's name
-   ("Tomatenmark" is not "Tomaten"). A step that names no ingredient line shows none rather
+   ("Tomatenmark" is not "Tomaten"). A name the recipe lists twice ("150 g Zucker" for the
+   dough, "450 g Zucker" for the filling) goes to one step each in list order: the first step
+   that names it gets the first line, the next the second, later ones the last; a single
+   step that names it keeps both. A step that names no ingredient line shows none rather
    than guessing.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
    they survive a reload and an enhanced navigation, and ring on any page of the app:

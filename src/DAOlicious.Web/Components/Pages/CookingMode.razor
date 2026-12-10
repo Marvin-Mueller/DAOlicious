@@ -44,6 +44,8 @@ else
     var steps = _recipe.Instructions.Count;
     var screens = Screens(_recipe.Instructions);
     var last = screens.Count;
+    @* A name listed twice (dough and filling) goes to one screen each, in list order. *@
+    var usedPerScreen = StepIngredients.ForAll([.. screens.Select(screen => screen.Text)], _recipe.Ingredients);
     @* Kitchen how-tos tagged at ingest (docs/features/techniques.md): a pill on the step, one sheet per technique. *@
     var howTos = StepHowTos.Sheets(_recipe.Techniques);
     var firstHowTo = screens.FindIndex(screen => HowTosOf(screen).Count > 0) + 1;
@@ -104,7 +106,7 @@ else
             @for (var n = 1; n <= last; n++)
             {
                 var screen = screens[n - 1];
-                var used = StepIngredients.For(screen.Text, _recipe.Ingredients);
+                var used = usedPerScreen[n - 1];
                 @* Pictures on a step's last part; the household's own one replaces the source's (docs/features/step-media.md). *@
                 var lastPart = screen.Part == screen.PartCount;
                 var ownPart = lastPart && _ownPhotos;
