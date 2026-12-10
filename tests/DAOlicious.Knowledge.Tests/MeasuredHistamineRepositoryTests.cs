@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge.Tests;
 public class MeasuredHistamineRepositoryTests
 {
     private static readonly MeasuredHistamineRepository Embedded = MeasuredHistamineRepository.LoadEmbedded();
-    private static readonly string[] Sources = ["CB20", "SP18"];
+    private static readonly string[] Sources = ["CB20", "SP18", "EFSA-BA"];
 
     [Theory]
     [InlineData("Parmesan", "raw-milk-cheese")]
@@ -16,6 +16,14 @@ public class MeasuredHistamineRepositoryTests
     [InlineData("Ölsardinen", "canned-fish")]
     [InlineData("Spinat", "spinach")]
     [InlineData("Weißwein", "white-wine")]
+    [InlineData("Fischsauce", "fish-sauce")]
+    [InlineData("Fischsoße", "fish-sauce")]
+    [InlineData("Sauerkraut", "fermented-vegetables")]
+    [InlineData("Harzer Käse", "acid-curd-cheese")]
+    [InlineData("Naturjoghurt", "yoghurt")]
+    [InlineData("Prosecco", "sparkling-wine")]
+    [InlineData("Crémant", "sparkling-wine")]
+    [InlineData("Portwein", "fortified-wine")]
     public void Embedded_KnowsTheGroup(string name, string group) =>
         Assert.Equal(group, Embedded.Lookup(name)!.Group);
 
@@ -29,6 +37,10 @@ public class MeasuredHistamineRepositoryTests
     [InlineData("Hartkäse")]
     [InlineData("Raclettekäse")]
     [InlineData("Emmentaler")]
+    [InlineData("Sherryessig")]
+    [InlineData("Sojajoghurt")]
+    [InlineData("Essiggurken")]
+    [InlineData("Blauschimmel")]
     public void Embedded_OtherNames_HaveNoData(string name) => Assert.Null(Embedded.Lookup(name));
 
     [Fact]
@@ -48,6 +60,10 @@ public class MeasuredHistamineRepositoryTests
         Assert.Equal(new MeasuredHistamine("raw-milk-cheese", "CB20", 20, 18.38m, 59.37m, 389.86m), cheese);
         Assert.Equal(18.38m, cheese.Typical);
     }
+
+    [Fact]
+    public void Embedded_FishSauce_MatchesEfsaTable10() =>
+        Assert.Equal(new MeasuredHistamine("fish-sauce", "EFSA-BA", 72, 180m, 197m, 758m), Embedded.Lookup("nam pla"));
 
     [Fact]
     public void Embedded_WithoutMedian_TypicalIsTheMean() =>

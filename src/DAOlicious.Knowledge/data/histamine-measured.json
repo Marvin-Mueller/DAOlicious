@@ -11,9 +11,20 @@
 //          adapted from their ref. 31), doi 10.3390/biom10081181, CC BY 4.0.
 //   SP18 = Sánchez-Pérez et al. 2018, Foods 7(12):205, Table 1, own database (Spanish market),
 //          doi 10.3390/foods7120205, CC BY 4.0. Gives mean and range, no median.
+//   EFSA-BA = EFSA BIOHAZ Panel 2011, EFSA Journal 9(10):2393, Table 10 (occurrence data from
+//          EU member states), doi 10.2903/j.efsa.2011.2393, © European Food Safety Authority
+//          2011 (selected figures only, source acknowledged). Gives n, share not detected, mean,
+//          median, P95 and max, no min: every group taken has non-detects, so min is 0. Where
+//          a value is a range (non-detects counted as 0 vs. at the detection limit), the
+//          upper bound is stored, so no figure reads lower than the table allows.
 // Left out on purpose: chocolate (CB20 lists a mean above its maximum), avocado (SP18 found
 // none in 5 samples, the older literature it cites 23 mg/kg), single literature values
-// without sample counts.
+// without sample counts. From EFSA-BA: cheese, fresh, hard, washed rind and blue cheese (over
+// 80 % not quantified at limits up to 50 mg/kg, so the median is "<50" and the mean spans up to
+// tenfold; raw milk vs. pasteurised not given; acid curd cheese is in, 3 of 4 quantified), "other fish and fish products" (fresh and canned mixed),
+// "fermented fish products" (varieties not named), the mixed "other" sauces, meat, dairy and
+// vegetable groups. Fermented sausages, ripened meat, beer and red and white wine keep the
+// CB20 figures (one figure per line; EFSA-BA's are of the same order).
 {
   "foods": [
     {
@@ -110,6 +121,42 @@
       "group": "ketchup", "source": "SP18", "samples": 3,
       "median": null, "mean": 0.37, "min": 0, "max": 1.11,
       "keys": ["ketchup", "tomatenketchup"]
+    },
+    {
+      "group": "fish-sauce", "source": "EFSA-BA", "samples": 72,
+      "median": 180, "mean": 197, "min": 0, "max": 758,
+      "keys": ["fischsauce", "fischsosse", "thai fischsauce", "asiatische fischsauce", "nam pla", "nuoc mam"]
+    },
+    {
+      "group": "dried-anchovies", "source": "EFSA-BA", "samples": 54,
+      "median": 10.5, "mean": 348, "min": 0, "max": 2860,
+      "keys": ["getrocknete sardellen", "getrocknete anchovis", "ikan bilis"]
+    },
+    {
+      "group": "fermented-vegetables", "source": "EFSA-BA", "samples": 9,
+      "median": 61, "mean": 42.6, "min": 0, "max": 92,
+      "keys": ["sauerkraut", "weinsauerkraut", "kimchi"]
+    },
+    {
+      "group": "acid-curd-cheese", "source": "EFSA-BA", "samples": 4,
+      "median": 55, "mean": 55.3, "min": 0, "max": 102,
+      "keys": ["sauermilchkäse", "harzer", "harzer käse", "mainzer käse", "handkäse", "quargel",
+               "olmützer quargel"]
+    },
+    {
+      "group": "yoghurt", "source": "EFSA-BA", "samples": 7,
+      "median": 0.4, "mean": 0.5, "min": 0, "max": 1,
+      "keys": ["joghurt", "jogurt", "naturjoghurt", "joghurt nature", "griechischer joghurt"]
+    },
+    {
+      "group": "sparkling-wine", "source": "EFSA-BA", "samples": 45,
+      "median": 0.1, "mean": 1, "min": 0, "max": 9.8,
+      "keys": ["sekt", "prosecco", "champagner", "schaumwein", "crémant", "cava", "spumante"]
+    },
+    {
+      "group": "fortified-wine", "source": "EFSA-BA", "samples": 28,
+      "median": 0.7, "mean": 1.1, "min": 0, "max": 2.9,
+      "keys": ["portwein", "sherry", "marsala", "madeira", "likörwein"]
     }
   ]
 }

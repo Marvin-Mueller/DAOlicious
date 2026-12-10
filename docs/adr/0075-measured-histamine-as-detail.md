@@ -42,9 +42,9 @@ a green light the sources do not give.
 ## Consequences
 - Transparency grows without touching the traffic light: the person sees why aged cheese or
   salami is a problem in numbers, and that the spread is wide (median against maximum).
-- EFSA 2011 occurrence tables (per category mean, P95) are not in yet: the opinion's
-  tables could not be read from the cloud session; adding them is a data-only change of the
-  JSON file with a new source key.
+- EFSA 2011 occurrence data (Table 10) came in later as source key `EFSA-BA`, for groups
+  the other two sources do not cover; a line keeps one figure, so groups both cover keep the
+  CB20 values. Bounded ranges store the upper bound.
 - A later use in the rating (for example a "small amounts are fine" switch for histamine)
   needs its own ADR and a published threshold; this ADR does not allow it.
 
