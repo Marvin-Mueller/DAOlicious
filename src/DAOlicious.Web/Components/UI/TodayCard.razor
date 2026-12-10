@@ -9,6 +9,7 @@
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject DAOlicious.Web.Diary.DiaryStore Diary
+@inject DAOlicious.Web.EatingOut.RestaurantStore Restaurants
 @inject ILoggerFactory Logs
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
@@ -17,8 +18,9 @@
    stored plan, the pantry and the flags only; hidden when there is nothing to say.
    Opened pantry items past their stored guide value are named with a link to "At home" (PantryStorage.OpenTooLong).
    With no dinner planned and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
-   "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row). *@
-@if (_today.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _vote is { IsOpen: true })
+   "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
+   The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk). *@
+@if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
@@ -56,11 +58,12 @@
                 }
             </ul>
         }
-        else if (!_offerVote && _vote is not { IsOpen: true })
+        else if (!_offerVote && _vote is not { IsOpen: true } && _owed.Count == 0)
         {
             <p class="today-card__none">@T["Today.Nothing"]</p>
         }
         <TodayVote Vote="_vote" Offer="_offerVote" />
+        <TodayRestaurantAsk Owed="_owed" />
         @foreach (var thaw in _thaw)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-thaw">
@@ -102,6 +105,7 @@
     private enum CookedState { None, Open, Logged }
 
     private List<TodayMeal> _today = [];
+    private IReadOnlyList<DAOlicious.Web.EatingOut.OwedAnswer> _owed = [];
     private List<string> _fresh = [];
     private List<string> _thaw = [];
     private List<string> _openTooLong = [];
@@ -127,6 +131,7 @@
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
         var plan = Plan.GetAll();
         _vote = Votes.Find(today, VoteEndpoints.Meal, today);
+        _owed = DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today);
         // The result says "steht im Wochenplan": show it only while the winner is still tonight's dinner for the vote's party.
         if (_vote is { Winner: { } winner } ended
             && !plan.Any(m => m.Day == ended.Day && m.Meal == ended.Meal && m.RecipeId == winner && VoteGuests.IsPartyOf(ended, m.AudienceKey)))

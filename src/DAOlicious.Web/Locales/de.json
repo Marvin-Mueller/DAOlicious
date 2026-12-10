@@ -845,6 +845,7 @@
   "Plan.Tomorrow.Inline": "morgen",
   "Plan.WeekRange": "{0} – {1}",
   "Today.Title": "Heute",
+  "Today.Restaurant": "Gestern auswärts:",
   "Today.Nothing": "Heute ist nichts geplant.",
   "Today.Cooked": "Gekocht",
   "Today.Cooked.Label": "{0} ins Tagebuch eintragen",
