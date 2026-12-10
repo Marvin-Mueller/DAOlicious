@@ -42,16 +42,74 @@
     margin-top: calc(-1 * var(--space-12));
 }
 
-/* Phone: up under the glass top bar when the recipe is the page's first content (not under
-   a notice); the back button sits in the top bar (css/glass.css). */
+/* Photo first, no app bar (Marvin, 2026-12-10): the recipe page drops the top bar, the photo
+   runs up to the top edge and back, save and "⋯" float on it as round glass buttons
+   (.recipe__bar, css/glass.css .glass-btn). Phone: the buttons stay at the top while the
+   page scrolls. Tablet and desktop: they sit on the photo's corners. */
+body:has(.recipe__bar) .topbar { display: none; }
+.recipe { position: relative; }
+.recipe__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    pointer-events: none; /* only the buttons take taps, the photo between them stays free */
+}
+.recipe__bar > * { pointer-events: auto; }
+.recipe__bar .back-link { margin: 0; }
+.recipe__tools { gap: var(--space-2); }
+
 @media (max-width: 47.99rem) {
-    .back-link + .recipe > .recipe-hero {
-        margin-top: calc(-1 * (var(--space-4) + var(--topbar-h) + env(safe-area-inset-top)));
+    .recipe__bar {
+        position: fixed;
+        z-index: 101; /* above the photo, the page and the section pill (100) */
+        inset: calc(env(safe-area-inset-top) + var(--space-3)) var(--gutter) auto;
     }
-    .back-link + .recipe > .recipe-hero--drawn {
-        padding-top: calc(var(--topbar-h) + env(safe-area-inset-top));
+    /* Once the photo has scrolled away, a glass band fades in behind the buttons, so text
+       never runs through them (scroll-driven, no script; without scroll timelines the
+       buttons float alone, as on the photo). */
+    @supports (animation-timeline: scroll()) {
+        .recipe__bar::before {
+            content: "";
+            position: fixed;
+            z-index: -1;
+            inset: 0 0 auto;
+            height: calc(env(safe-area-inset-top) + var(--tap-min) + 2 * var(--space-3));
+            background: var(--glass-bg);
+            -webkit-backdrop-filter: var(--glass-filter);
+            backdrop-filter: var(--glass-filter);
+            box-shadow: 0 1px 0 var(--glass-line);
+            animation: recipe-bar-band linear both;
+            animation-timeline: scroll(root);
+            animation-range: 45vh 60vh;
+        }
+    }
+    /* Anchors and focused fields stop below the buttons (doubled class: wins over the
+       section pill's top-bar value). */
+    html:has(.recipe__bar.recipe__bar) {
+        scroll-padding-top: calc(env(safe-area-inset-top) + var(--tap-min) + 2 * var(--space-3) + var(--space-2));
+    }
+    /* Under the status bar when the recipe is the page's first content. */
+    .main:not(:has(> .notice)) > .recipe > .recipe-hero {
+        margin-top: calc(-1 * var(--space-4));
+        aspect-ratio: 1 / 1; /* photo first: most of the first screen, the title still in view */
+    }
+    .main:not(:has(> .notice)) > .recipe > .recipe-hero--drawn {
+        padding-top: calc(env(safe-area-inset-top) + var(--tap-min) + var(--space-3));
         aspect-ratio: auto;
         min-height: 14rem;
+    }
+    /* Under a notice (deleted recipe) the buttons need room above it. */
+    .main:has(> .notice + .recipe) {
+        padding-top: calc(env(safe-area-inset-top) + var(--tap-min) + var(--space-6));
+    }
+}
+
+@media (min-width: 48rem) {
+    .recipe__bar {
+        position: absolute;
+        z-index: 2;
+        inset: calc(var(--space-2) + var(--space-4)) var(--space-4) auto;
     }
 }
 
@@ -80,6 +138,10 @@
             animation-range: 0 70vh;
         }
     }
+}
+@keyframes recipe-bar-band {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 @keyframes recipe-hero-ease {
     to { transform: translateY(16%) scale(1.04); opacity: 0.75; }
