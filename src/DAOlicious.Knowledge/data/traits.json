@@ -1674,6 +1674,10 @@
         { "toDisplay": "Helle Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates"], "note": "Hält die Sauce hell und gibt Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weinbrand",   "match": "part",   "contains": ["Alcohol"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
+    // Spirit vinegar is made from distilled alcohol, not from wine, so "weinessig" inside the word
+    // does not apply (no wine sulphites).
+    { "key": "branntweinessig", "match": "part", "note": "Spirit vinegar" },
+    { "key": "weingeistessig",  "match": "part", "note": "Spirit vinegar" },
     { "key": "weinblatt",   "match": "part" },
     { "key": "weinblaetter","match": "part" },
     { "key": "weintraube",  "match": "part",   "contains": ["Salicylates"], "note": "Grapes are high [SAL]" },

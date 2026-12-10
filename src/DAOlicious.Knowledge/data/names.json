@@ -3940,5 +3940,17 @@
   "Hält die Sauce hell und gibt Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste.": {
     "en": "Keeps the sauce light and adds flavour, but no acidity; use a plain stock without herbs. Salicylate levels vary widely; this list is less certain than the histamine list.",
     "es": "Mantiene la salsa clara y da sabor, pero no acidez; usar un caldo sencillo sin hierbas. Salicilatos: los valores varían mucho; esta lista es menos segura que la de histamina."
+  },
+  "Für Dressings und Marinaden: sauer wie Zitronensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
+    "en": "For dressings and marinades: as sour as lemon juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
+    "es": "Para aliños y adobos: tan ácido como el zumo de limón, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico."
+  },
+  "Für Dressings und Marinaden: sauer wie Limettensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
+    "en": "For dressings and marinades: as sour as lime juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
+    "es": "Para aliños y adobos: tan ácido como el zumo de lima, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico."
+  },
+  "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.": {
+    "en": "On the vinegar shelf as spirit vinegar (Branntweinessig or Weingeistessig); with «Tafelessig» (table vinegar), check the ingredients for wine vinegar.",
+    "es": "En la sección de vinagres como vinagre de alcohol (Branntweinessig o Weingeistessig); en el «Tafelessig» (vinagre de mesa), comprobar en los ingredientes que no lleve vinagre de vino."
   }
 }

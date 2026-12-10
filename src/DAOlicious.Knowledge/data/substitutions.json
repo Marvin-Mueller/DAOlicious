@@ -613,6 +613,32 @@
     "product": "Roter Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228)."
   },
 
+  // --- Lemon and lime juice (citrus: histamine liberator) ---
+  // The histamine list rates the citrus fruit as a liberator and spirit vinegar as well tolerated
+  // ("lowest in histamine, not histamine-free"), so it gives the acid in dressings and marinades.
+  // Wine, cider and balsamic vinegar are not offered: the list rates them as high in histamine.
+  // Citric acid (E 330) is not offered: the list rates it 1, "controversial" (rejected.md).
+  {
+    "fromCanonical": "zitronensaft",
+    "toDisplay": "Branntweinessig",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: sauer wie Zitronensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
+  },
+  {
+    "fromCanonical": "limettensaft",
+    "toDisplay": "Branntweinessig",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: sauer wie Limettensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
+  },
+
   // --- Cooked instead of raw (docs/features/pollen-food-fit.md point 6, ADR 0071) ---
   // "fixes": ["Cooked"] = the same food, cooked: it lifts the line's heat-labile pollen kinds
   // only for a person who marked "cooked is fine", everything else (fructose, sorbitol) stays.
