@@ -1,5 +1,5 @@
 // Cooking mode (/recipe/<id>/kochen, docs/features/cooking-mode.md) on top of the static page:
-//  - one step per screen: back/next anchors, swipe, arrow keys; the step sits in the URL hash;
+//  - one step per screen: back/next anchors, swipe (touch or trackpad), arrow keys; the step sits in the URL hash;
 //  - durations in a step open the large timer already set (js/timer-hero.js); timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
 //  - the screen stays on (Screen Wake Lock) while the page is open and visible;
@@ -60,6 +60,22 @@
         touch = null;
         if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
         show(current + (dx < 0 ? 1 : -1));
+    };
+
+    // Trackpad (two fingers sideways on a Mac or laptop): the same as a swipe. The deltas of
+    // one gesture add up; after a page turn the rest of the gesture (its momentum) is ignored
+    // until the wheel has been quiet for a moment.
+    let wheelSum = 0, wheelLocked = false, wheelQuiet = 0;
+    const onWheel = e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault(); // no browser history swipe while cooking
+        clearTimeout(wheelQuiet);
+        wheelQuiet = setTimeout(() => { wheelSum = 0; wheelLocked = false; }, 250);
+        if (wheelLocked) return;
+        wheelSum += e.deltaX;
+        if (Math.abs(wheelSum) < 80) return;
+        wheelLocked = true;
+        show(current + (wheelSum > 0 ? 1 : -1));
     };
 
     const onKey = e => {
@@ -435,6 +451,7 @@
     document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
     document.addEventListener('touchstart', e => { if (e.target.closest?.('.cook__steps')) onTouchStart(e); }, { passive: true });
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
+    document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
 
     // Guide /anleitung/timer: the switch for the Clock app and a 10-second test.
