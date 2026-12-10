@@ -701,10 +701,33 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 
 # --- brand-words-out: shop brands in front of the food (accuracy audit 2026-12-10) ---
 1 Glas Betty Bossi Pesto alla Genovese => - ; AllNutKinds, AnimalRennet, Milk, PineNuts, TreeNuts, BirchPollenFoods ; H=Avoid
-200 g Fine Food Sablé pur beurre       => - ; -
+200 g Fine Food Sablé pur beurre       => Gluten, Wheat, Fructans, Milk ; Egg
 1 l Coop Naturaplan Milch              => Milk ; -
 2 EL Knorr Gemüsebrühe                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
 150 g M-Classic Rahmquark              => Milk ; -
 100 g Pro Montagna® Bergkäse           => Milk ; AnimalRennet
 2 cl Bols Blue Curaçao                 => - ; -
 200 g Karma Tofu                       => Soy, Nickel, BirchPollenFoods ; -
+
+# --- bakery-words: Swiss bakery names (accuracy audit 2026-12-10) ---
+4 Brötli                               => Gluten, Wheat, Fructans ; Milk, Sesame, Soy, Lupin
+6 Laugenbrötli                         => Gluten, Wheat, Fructans ; Milk, Sesame, Soy, Lupin
+1 Parisette                            => Gluten, Wheat, Fructans ; -
+2 Parisettes                           => Gluten, Wheat, Fructans ; -
+4 Weggli                               => Gluten, Wheat, Fructans, Milk ; Egg
+1 Weggen                               => Gluten, Wheat, Fructans ; Milk, Egg
+4 Buttergipfeli                        => Gluten, Wheat, Fructans, Milk ; Egg
+4 Gipfeli                              => Gluten, Wheat, Fructans ; Milk, Egg
+2 Croissants                           => Gluten, Wheat, Fructans ; Milk, Egg
+1 Butterzopf                           => Gluten, Wheat, Fructans, Milk ; Egg
+1 Zopf                                 => Gluten, Wheat, Fructans ; Milk, Egg
+100 g Cantuccini                       => Gluten, Wheat, Fructans, Egg, TreeNuts, Almond, Nickel ; Milk, Honey
+8 Cantucci                             => Gluten, Wheat, Fructans, Egg, TreeNuts, Almond, Nickel ; Milk, Honey
+150 g Sablés                           => Gluten, Wheat, Fructans, Milk ; Egg
+12 Zimtsterne                          => Egg, TreeNuts, Nickel, Salicylates ; Almond, Hazelnut, BirchPollenFoods
+1 Rolle Blätterteig, rechteckig ausgewallt => Gluten, Wheat, Fructans ; Milk, Egg
+1 Kuchenteig, rund ausgewallt          => Gluten, Wheat, Fructans ; Milk, Egg
+1 Pizzateig                            => Gluten, Wheat, Fructans ; Milk, Egg
+1 Hefezopf                             => Gluten, Wheat, Fructans ; Milk, Egg
+500 g Zopfmehl                         => Gluten, Wheat, Fructans ; -
+4 Laugengipfeli                        => Gluten, Wheat, Fructans ; Milk, Egg

@@ -106,6 +106,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     </form>
 }
 
+@* "Shop the week" and the budget belong to their areas (ADR 0078). *@
+<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
 @if (_upcoming > 0)
 {
     <form method="post" data-enhance action="/woche/einkauf" class="plan-shop" data-tour="plan-shop">
@@ -120,6 +122,9 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     </form>
 }
 
+</AreaGate>
+
+<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget">
 @if (BudgetInvalid)
 {
     <Notice Kind="error">@T["Plan.Budget.Invalid"]</Notice>
@@ -128,6 +133,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 {
     <PlanBudget Budget="_budget" Cost="_cost" WeekStart="_weekStart" />
 }
+</AreaGate>
 
 <div class="plan-week">
     @foreach (var day in MealPlan.Days(_weekStart))
