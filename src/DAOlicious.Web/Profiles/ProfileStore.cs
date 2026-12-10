@@ -50,9 +50,10 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     /// clears the stored switch, so the band's default (on, <see cref="PersonProfile.MildByDefault"/>)
     /// applies; afterwards the switch decides.
     /// </param>
+    /// <param name="appetite">Eats rather less or more (docs/plans/kids.md, amendment "Appetite"); null keeps the stored one.</param>
     public PersonProfile Save(
         string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null, ListScore? listScore = null,
-        AgeGroup? ageGroup = null, bool? mild = null)
+        AgeGroup? ageGroup = null, bool? mild = null, Appetite? appetite = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         var cleanName = StoreText.CleanName(name);
@@ -75,6 +76,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
                     ListScore = listScore ?? all[index].ListScore,
                     AgeGroup = ageGroup ?? all[index].AgeGroup,
                     Mild = Mild(all[index].AgeGroup, ageGroup, mild, all[index].Mild),
+                    Appetite = appetite ?? all[index].Appetite,
                 };
                 all[index] = stored;
             }
@@ -85,6 +87,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
                     ListScore = listScore ?? ListScore.None,
                     AgeGroup = ageGroup ?? AgeGroup.Adult,
                     Mild = Mild(AgeGroup.Adult, ageGroup, mild, stored: null),
+                    Appetite = appetite ?? Appetite.Normal,
                 };
                 all.Add(stored);
             }

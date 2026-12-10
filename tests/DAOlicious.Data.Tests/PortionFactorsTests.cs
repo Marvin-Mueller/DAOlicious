@@ -40,6 +40,32 @@ public sealed class PortionFactorsTests
         Assert.Equal(3.5 / 4, Portions.Factor(4, PortionFactors.Default.Sum(people, guests: 1)));
     }
 
+    [Fact]
+    public void Appetite_MultipliesTheBand_AQuarterEitherWay()
+    {
+        var table = PortionFactors.Default;
+        PersonProfile[] people =
+        [
+            new("a", "A", IntoleranceSettings.Default) { Appetite = Appetite.Big },
+            new("b", "B", IntoleranceSettings.Default) { Appetite = Appetite.Small },
+            new("c", "C", IntoleranceSettings.Default) { AgeGroup = AgeGroup.Toddler, Appetite = Appetite.Big },
+        ];
+
+        Assert.Equal(1.0, table.For(Appetite.Normal));
+        Assert.Equal(1.25, table.For(people[0]));
+        Assert.Equal(0.75, table.For(people[1]));
+        Assert.Equal(0.625, table.For(people[2]));
+        Assert.Equal(1.25 + 0.75 + 0.625 + 1, table.Sum(people, guests: 1));
+    }
+
+    [Theory]
+    [InlineData("""{ "adult": { "kcalMale": 2000, "kcalFemale": 2000 }, "appetite": { "Normal": 1 } }""")]
+    [InlineData("""{ "adult": { "kcalMale": 2000, "kcalFemale": 2000 }, "appetite": { "Huge": 1.25 } }""")]
+    [InlineData("""{ "adult": { "kcalMale": 2000, "kcalFemale": 2000 }, "appetite": { "Big": 2 } }""")]
+    [InlineData("""{ "adult": { "kcalMale": 2000, "kcalFemale": 2000 }, "appetite": { "7": 1.25 } }""")]
+    public void LoadFromJson_RejectsBadAppetites(string json) =>
+        Assert.Throws<InvalidOperationException>(() => PortionFactors.LoadFromJson(json));
+
     [Theory]
     [InlineData("""{ "adult": { "kcalMale": 2000, "kcalFemale": 2000 }, "bands": { "Adult": { "kcalMale": 1, "kcalFemale": 1, "factor": 1 } } }""")]
     [InlineData("""{ "adult": { "kcalMale": 2000, "kcalFemale": 2000 }, "bands": { "Baby": { "kcalMale": 1, "kcalFemale": 1, "factor": 0.25 } } }""")]

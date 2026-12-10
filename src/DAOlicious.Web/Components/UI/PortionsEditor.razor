@@ -35,7 +35,7 @@
             {
                 <p class="hint">@T["Portions.Set.Hint"]</p>
             }
-            @if (_kids > 0)
+            @if (_kids > 0 || _appetite)
             {
                 <p class="hint" data-testid="portions-need">@T["Portions.Need", Audience.Portions.ToString("0.##", T.Language.Culture)]</p>
             }
@@ -54,7 +54,14 @@
 
     private int _kids;
 
-    protected override void OnParametersSet() => _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
+    // Someone eats rather less or more: the portions no longer match the head count, so the sheet names them.
+    private bool _appetite;
+
+    protected override void OnParametersSet()
+    {
+        _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
+        _appetite = Audience.People.Any(p => p.Appetite != Appetite.Normal);
+    }
 
     // Names people, not fractions (docs/plans/kids.md): "Für 2 Erwachsene und 1 Kind"; adults only as before.
     private string ForText
