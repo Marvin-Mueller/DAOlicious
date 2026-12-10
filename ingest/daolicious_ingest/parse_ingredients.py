@@ -86,6 +86,9 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Tropfen", "tropfen"),
     (r"Päckchen|P(?:ä|ae)ckli|Briefchen", "packung"),  # Swiss "Päckli", "Briefchen Safran"
     (r"Kistchen|Kistli", "kistchen"),  # Swiss punnet: "1 Kistchen Erdbeeren"
+    # A small bowl or punnet: "1 Schälchen Himbeeren", "1 Schale Erdbeeren". "Schale" is
+    # also peel ("1 Schale einer Zitrone"): _is_peel() keeps those lines as they were.
+    (r"Sch(?:ä|ae)lchen|Schale[n]?", "schale"),
     (r"Tranche[n]?", "scheibe"),  # Swiss "Tranchen Bratspeck"
     (r"cm", "cm"),  # "2 cm Ingwer"
     (r"Scheibe[n]?", "scheibe"),
@@ -100,6 +103,16 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
 _UNIT_RE = re.compile(
     r"^(?:" + "|".join(f"(?P<u{i}>{pat})" for i, (pat, _) in enumerate(_UNIT_PATTERNS)) + r")\b",
     re.UNICODE,
+)
+
+# What follows "Schale" when it means peel, not a punnet: a preposition or article
+# ("Schale von 1 Zitrone", "Schale einer Orange"), a citrus fruit ("1 Schale (Bio-)Zitrone"),
+# a cut ("Schale, abgerieben") or nothing at all.
+_PEEL_AFTER_SCHALE_RE = re.compile(
+    r"^(?:$|[,;(]?\s*(?:\(?Bio-?\)?\s*-?)?"
+    r"(?:Zitrone|Limette|Orange|Mandarine|Clementine|Grapefruit|Pomelo|Kumquat|Yuzu|Zitrus)"
+    r"|[,;]|(?:von|vom|einer|eines|der|des|davon|abgerieben\w*|unbehandelt\w*|fein)\b)",
+    re.IGNORECASE,
 )
 
 # Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
@@ -279,7 +292,10 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             if unit_match.group(f"u{i}") is not None:
                 unit = canonical
                 break
-        remainder = remainder[unit_match.end() :].strip()
+        if _is_peel(unit_match.group(0), remainder[unit_match.end() :]):
+            unit = None
+        else:
+            remainder = remainder[unit_match.end() :].strip()
 
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
     remainder = _strip_leading_noise(remainder)
@@ -295,6 +311,11 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 
 
 # --- Helpers -----------------------------------------------------------------
+
+
+def _is_peel(word: str, rest: str) -> bool:
+    """True when "Schale" before ``rest`` is citrus peel, not a punnet ("Schälchen" never is)."""
+    return word.lower().startswith("schale") and bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
 
 
 def _bracket_alternative(text: str) -> str | None:

@@ -90,6 +90,7 @@ public sealed class PortionsTests
     [InlineData(2.5, "el", "2 ½")]
     [InlineData(1.5, null, "2")]
     [InlineData(0.75, "zehe", "1")]
+    [InlineData(1.5, "schale", "2")]
     [InlineData(12.4, "g", "12")]
     [InlineData(333.3, "g", "335")]
     [InlineData(0.15, "l", "0.15")]

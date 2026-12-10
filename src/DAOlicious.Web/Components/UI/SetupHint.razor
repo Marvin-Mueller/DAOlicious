@@ -55,7 +55,7 @@
 
     protected override void OnInitialized()
     {
-        _show = DisclaimerPreference.Confirmed(HttpContext) && FirstSetup.Pending(People, HttpContext);
+        _show = FirstSetup.Pending(People, HttpContext);
         // The switches start from what is stored: a diet or switch set already stays as it is.
         _stored = People.Find(ProfileStore.DefaultId)?.Settings ?? IntoleranceSettings.Default;
     }

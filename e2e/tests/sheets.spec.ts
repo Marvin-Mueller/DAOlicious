@@ -11,7 +11,7 @@ const isOpen = (page: Page, id: string) =>
 test('Guest sheet stays open while counting guests', async ({ page }) => {
   await page.goto('/');
   const sheet = page.locator('#audience-label-guest');
-  await page.locator('button[data-tour="guest"]').click();
+  await page.locator('.audience__pill').first().click();
   await expect(sheet).toBeVisible();
 
   // A guest without details only counts; the stepper then appears in the sheet.
@@ -49,7 +49,7 @@ for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/einkauf', '/einkauf
     for (const id of ids) {
       await page.evaluate(sheetId => document.getElementById(sheetId)?.showPopover(), id);
       // A submit button that needs no typing and deletes nothing.
-      const button = page.locator(`#${id} form:not([data-close-sheet]) button[type="submit"]:not([disabled]):visible`)
+      const button = page.locator(`#${id} form:not([data-close-sheet]) button[type="submit"]:not([disabled]):not([aria-disabled="true"]):visible`)
         .filter({ hasNot: page.locator('xpath=ancestor::form[.//input[@required]]') })
         .filter({ hasNot: page.locator('xpath=ancestor::form[contains(@action, "loeschen") or contains(@action, "beenden") or contains(@action, "entfernen")]') })
         // Sending a recipe to another household changes shared state: accounts.spec.ts covers it.
