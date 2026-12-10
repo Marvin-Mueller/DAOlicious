@@ -165,6 +165,10 @@ answers, shopping substitutes); **0** = unrelated to the rating.
 
 **Score = (N + 2·U) ÷ (A + R)**, to one decimal place (U counts double since 2026-12-08, so
 the unique selling point outranks convenience). Highest score first.
+In the table "Core track", rows with N ≥ 3 (core features a household notices, such as a new
+diary rule or a split portion) come first, sorted by score among themselves, and all other
+core rows follow by score (Marvin, 2026-12-10): the score favours one-run knowledge-base
+additions (A = 1), which otherwise push every larger core feature to the bottom.
 Effort 4 to 5: break it into steps, each step its own row. If one
 step depends on another, name the slug in the column "Depends on" (it is then built
 stacked).
