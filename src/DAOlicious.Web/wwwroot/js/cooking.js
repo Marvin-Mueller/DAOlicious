@@ -50,15 +50,29 @@
         return Number.isNaN(n) ? 0 : n;
     };
 
-    // Swipe: a mostly horizontal move of at least 60px pages; vertical scrolling stays.
+    // Swipe: a mostly horizontal move of at least 50px pages; vertical scrolling stays.
+    // The last position comes from touchmove, and touchcancel counts like touchend: iOS Safari
+    // may end a gesture with touchcancel (once it starts its own panning or bounce) and then
+    // reports no changedTouches position worth reading, so the swipe used to get lost there.
     let touch = null;
-    const onTouchStart = e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    const onTouchStart = e => {
+        touch = e.touches.length === 1
+            ? { x: e.touches[0].clientX, y: e.touches[0].clientY, lx: e.touches[0].clientX, ly: e.touches[0].clientY }
+            : null;
+    };
+    const onTouchMove = e => {
+        if (!touch) return;
+        if (e.touches.length !== 1) { touch = null; return; }
+        touch.lx = e.touches[0].clientX;
+        touch.ly = e.touches[0].clientY;
+    };
     const onTouchEnd = e => {
         if (!touch) return;
-        const dx = e.changedTouches[0].clientX - touch.x;
-        const dy = e.changedTouches[0].clientY - touch.y;
+        const end = e.changedTouches?.[0];
+        const dx = (e.type === 'touchend' && end ? end.clientX : touch.lx) - touch.x;
+        const dy = (e.type === 'touchend' && end ? end.clientY : touch.ly) - touch.y;
         touch = null;
-        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
         show(current + (dx < 0 ? 1 : -1));
     };
 
@@ -455,7 +469,9 @@
     document.addEventListener('touchstart', e => {
         if (root() && !e.target.closest?.('.cook__top, dialog, [popover], input, textarea, select')) onTouchStart(e);
     }, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: true });
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
+    document.addEventListener('touchcancel', e => { if (touch) onTouchEnd(e); }, { passive: true });
     document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
 
