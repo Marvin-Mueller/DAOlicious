@@ -14,10 +14,10 @@
             var id = $"shelf-{shelf.Kind.ToString().ToLowerInvariant()}";
             <section class="shelf" aria-labelledby="@id" data-testid="@id">
                 <div class="shelf__head">
-                    <h2 id="@id" class="shelf__title">@T[$"Shelf.{shelf.Kind}"]</h2>
+                    <h2 id="@id" class="shelf__title">@Title(shelf.Kind)</h2>
                     @if (shelf.More is { } more)
                     {
-                        <a href="@more" class="shelf__more" aria-label="@T["Shelf.More", T[$"Shelf.{shelf.Kind}"]]"><Icon Name="chevron-right" /></a>
+                        <a href="@more" class="shelf__more" aria-label="@T["Shelf.More", Title(shelf.Kind)]"><Icon Name="chevron-right" /></a>
                     }
                 </div>
                 <ul class="shelf__track">
@@ -77,6 +77,14 @@
 
     /// <summary>Stored photo colours by image path (validated on read).</summary>
     [Parameter] public IReadOnlyDictionary<string, string> Tones { get; set; } = new Dictionary<string, string>();
+
+    private string Title(ShelfKind kind) => kind switch
+    {
+        ShelfKind.Quick => T["Shelf.Quick"],
+        ShelfKind.Season => T["Shelf.Season"],
+        ShelfKind.Lately => T["Shelf.Lately"],
+        ShelfKind.Fits or _ => T["Shelf.Fits"],
+    };
 
     private string? Tone(string? imagePath) =>
         imagePath is not null && Tones.TryGetValue(imagePath, out var tone) ? $"--card-tone: {tone}" : null;
