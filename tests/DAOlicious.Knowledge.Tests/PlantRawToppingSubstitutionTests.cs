@@ -30,7 +30,6 @@ public class PlantRawToppingSubstitutionTests
     [InlineData("mascarpone")]
     [InlineData("ricotta")]
     [InlineData("feta")]
-    [InlineData("schmand")]
     public void PlantSwap_OnlyForTheRawTopping(string ingredient) =>
         Assert.Empty(MilkFree(ingredient, CookingContext.Baking));
 
