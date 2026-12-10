@@ -1,0 +1,191 @@
+/* ---------------------------------------------------------------------------
+   Photo shelves at the top of the recipe list (wish 49h, docs/plans/look-and-feel.md,
+   design README "Photo shelves"; markup: Components/UI/RecipeShelves.razor).
+   Each shelf scrolls sideways under the thumb and snaps to its cards; on the phone it runs
+   to the screen edge so the next card peeks in. The photo carries a glass chip with the
+   time; the traffic light keeps its own opaque chip inside it (never text on bare glass).
+--------------------------------------------------------------------------- */
+
+.shelves {
+    display: grid;
+    gap: var(--space-6);
+    margin-block: var(--space-4) var(--space-6);
+}
+
+.shelf { display: grid; gap: var(--space-2); min-width: 0; }
+
+.shelf__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+.shelf__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1.2;
+}
+.shelf__more {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-right: calc(-1 * var(--space-2));
+    border-radius: 50%;
+    color: var(--color-text-2);
+}
+.shelf__more:hover { color: var(--color-text); background: var(--color-surface-2); }
+.shelf__more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.shelf__track {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0 calc(-1 * var(--gutter));
+    padding: var(--space-1) var(--gutter) var(--space-2);
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+}
+.shelf__track::-webkit-scrollbar { display: none; }
+/* With a mouse a thin scrollbar shows that the shelf goes on sideways. */
+@media (pointer: fine) {
+    .shelf__track { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+    .shelf__track::-webkit-scrollbar { display: block; height: 6px; }
+    .shelf__track::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--color-line-strong); }
+}
+.shelf__item { flex: 0 0 auto; scroll-snap-align: start; }
+
+/* A large photo card: the photo on top (4:3), the title below in the page's own text. */
+.photo-card {
+    --card-tone: var(--color-surface-2); /* the photo's colour, set by RecipeShelves */
+    display: grid;
+    gap: var(--space-2);
+    width: min(15rem, 64vw);
+    color: var(--color-text);
+    text-decoration: none;
+}
+.photo-card__photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+/* Until the photo is painted: a calm shimmer in the photo's own colour, never an empty
+   box. The image covers it once it is there; with reduced motion the tone stays still. */
+.photo-card__photo,
+.photo-tile {
+    background:
+        linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.18) 50%, transparent 70%) 0 0 / 250% 100% no-repeat,
+        var(--card-tone);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .photo-card__photo:not([data-loaded]),
+    .photo-tile:not([data-loaded]) { animation: shelf-shimmer 1.8s var(--ease) infinite; }
+}
+@keyframes shelf-shimmer {
+    from { background-position: 100% 0, 0 0; }
+    to   { background-position: -150% 0, 0 0; }
+}
+
+.photo-card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-card__chip {
+    position: absolute;
+    left: var(--space-2);
+    bottom: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: 0 0 0 1px var(--glass-line);
+}
+.photo-card__chip .verdict { white-space: nowrap; }
+.photo-card__time {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-right: var(--space-2);
+    color: var(--color-text);
+    white-space: nowrap;
+}
+.photo-card__time .icon { width: 1rem; height: 1rem; }
+
+.photo-card__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-weight: var(--weight-strong);
+    line-height: 1.3;
+}
+.photo-card:hover .photo-card__title { text-decoration: underline; }
+.photo-card:focus-visible { outline: none; }
+.photo-card:focus-visible .photo-card__photo { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Categories as photo tiles: square, the name on a glass label at the foot. */
+.photo-tile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 8rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-card);
+    color: var(--color-text);
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+}
+.photo-tile__label {
+    position: absolute;
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: var(--space-2);
+    overflow: hidden;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+}
+.photo-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.shelves__list-title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    scroll-margin-top: calc(var(--space-16, 4rem) + var(--space-4));
+}
+
+/* Wider screens: the shelves stay inside the column, a little larger cards. */
+@media (min-width: 48rem) {
+    .shelf__track { margin: 0; padding-inline: 0; scroll-padding-inline: 0; }
+    .photo-card { width: 16rem; }
+}
+
+@media print {
+    .shelves, .shelves__list-title { display: none; }
+}

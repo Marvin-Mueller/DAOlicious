@@ -256,6 +256,15 @@ over content, not for content.
   bar is a full-width, square-edged bar flush with the bottom; on a detail page with a
   jump bar it slides away and the floating, fully round glass pill `.section-dock` rises
   in, inset from the sides and lifted off the bottom (`css/section-dock.css`).
+- **Built (49h), photo shelves:** at the top of the plain recipe list (no search, no filter,
+  default order) a few rows of large photo cards scroll sideways and snap (`RecipeShelves`,
+  `css/photo-shelves.css`): "Passt heute", "Schnell gemacht", "Jetzt Saison", "Zuletzt
+  gekocht", each only with two or more photos, never "Passt nicht"; a chevron leads to the same
+  filter on the full list. The photo carries a glass chip with the time, the traffic light
+  keeps its own opaque chip inside it; the title sits below the photo, never on it. Categories
+  follow as square photo tiles with a glass label. While a photo loads its card shimmers in
+  the photo's stored colour (still with reduced motion); `js/photo-shelves.js` stops the
+  shimmer once the photo is painted. In `/design` under "Fotoregal".
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
 
