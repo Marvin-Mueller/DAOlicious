@@ -244,6 +244,13 @@ over content, not for content.
 - **Built (49b):** `.topbar` and `.tabbar` are glass; the active tab carries a soft pill
   (`--color-accent-soft`) behind icon and label; `.glass-btn` and `.back-link` are the round
   glass buttons (`css/glass.css`).
+- **Built (49c), photo first:** on the recipe page the photo (`RecipeHero`, `css/recipe-hero.css`)
+  runs edge to edge up under the glass top bar on the phone, with the back button floating on
+  it, and is a card on wider screens. Its lower part fades into the page colour (a mask, so it
+  meets any page tone) and the title sits where the photo is almost gone. Until the photo is
+  painted its place shows the photo's own colour (stored by the ingest, `recipe_image_tones`);
+  without a photo the `pot` drawing stands in. On scroll the photo gives way a little
+  (scroll-driven CSS, off with reduced motion). In `/design` under "Rezeptfoto".
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
 

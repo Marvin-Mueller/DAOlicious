@@ -138,7 +138,12 @@ public sealed record RecipeDetail(
     /// Hash of the recipe's German text as stored at ingest (recipes.source_hash, schema 12), the same
     /// hash an own version keeps of the text it was made from; null for an older row.
     /// </summary>
-    string? SourceHash = null);
+    string? SourceHash = null,
+    /// <summary>
+    /// Calm colour of the photo as <c>#rrggbb</c> (schema 15, <c>recipe_image_tones</c>): tints the
+    /// photo's place before it is painted; null = no photo, not computed yet or unreadable.
+    /// </summary>
+    string? ImageTone = null);
 
 /// <summary>What a household's own version changed against the original (wish 43b), for the switch's summary.</summary>
 /// <param name="ChangedLines">Ingredient lines changed, added or removed.</param>

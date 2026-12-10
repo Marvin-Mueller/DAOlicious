@@ -47,10 +47,7 @@ else
     }
 
     <article class="recipe">
-        @if (!string.IsNullOrWhiteSpace(_recipe.ImagePath))
-        {
-            <img class="recipe__hero" src="@_recipe.ImagePath" alt="@T["Recipe.Photo", _recipe.Title]" />
-        }
+        <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
 
         <div class="recipe__layout">
         <div class="recipe__main">
