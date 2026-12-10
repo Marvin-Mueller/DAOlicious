@@ -643,3 +643,16 @@ Salz und Pfeffer                       => - ; -
 1 TL Ingwerpulver                      => - ; -
 200 g Ingwerkekse                      => Gluten, Fructans ; Egg, Milk, Soy
 1 Bund Pfefferminze                    => Salicylates ; -
+
+# --- accuracy audit 2026-12-10: false and missed flags ---
+300 g Eierschwämme                     => - ; -
+200 g Eierschwämmli                    => - ; -
+1 Eierschwamm                          => - ; -
+250 g Conchiglie                       => Gluten, Fructans ; -
+1 Pck. Conchiglie (Muschelnudeln)      => Gluten, Fructans ; Egg
+250 g Muschelnudeln                    => Gluten, Fructans ; Egg
+1 TL Lebkuchengewürz                   => Salicylates ; MugwortPollenFoods
+100 g Butterguetzli                    => Gluten, Fructans, Milk ; Egg, Soy
+100 g Guetzli                          => Gluten, Fructans ; Milk, Egg, Soy
+200 g Miesmuscheln                     => Molluscs ; -
+2 Eier                                 => Egg ; -
