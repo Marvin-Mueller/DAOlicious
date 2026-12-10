@@ -38,6 +38,9 @@
     { "type": "remoulade", "keywords": ["remoulade", "remolada"], "likely": ["Ei", "Senf"] },
     { "type": "tahini", "keywords": ["tahini", "tahin", "tahina"], "likely": ["Tahin", "Knoblauch"] },
     { "type": "tapenade", "keywords": ["tapenade"], "likely": ["Oliven", "Sardellen"] },
-    { "type": "hummus", "keywords": ["hummus", "houmous", "hommus"], "likely": ["Kichererbsen", "Tahin"] }
+    { "type": "hummus", "keywords": ["hummus", "houmous", "hommus"], "likely": ["Kichererbsen", "Tahin"] },
+    { "type": "guacamole", "keywords": ["guacamole"], "likely": ["Avocado", "Zwiebel"] },
+    { "type": "baba-ganoush", "keywords": ["baba ganoush", "baba ghanoush", "baba ganouj", "baba ghanouj"], "likely": ["Aubergine", "Tahin"] },
+    { "type": "harissa", "keywords": ["harissa"], "likely": ["Chili", "Knoblauch"] }
   ]
 }

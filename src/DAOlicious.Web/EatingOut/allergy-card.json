@@ -95,7 +95,11 @@
     "food.Tahin": "Tahin (Sesampaste)",
     "food.Oliven": "Oliven",
     "food.Sardellen": "Sardellen",
-    "food.Kichererbsen": "Kichererbsen"
+    "food.Kichererbsen": "Kichererbsen",
+    "food.Avocado": "Avocado",
+    "food.Zwiebel": "Zwiebel",
+    "food.Aubergine": "Aubergine",
+    "food.Chili": "Chili"
   },
   "en": {
     "reviewed": true,
@@ -193,7 +197,11 @@
     "food.Tahin": "tahini (sesame paste)",
     "food.Oliven": "olives",
     "food.Sardellen": "anchovies",
-    "food.Kichererbsen": "chickpeas"
+    "food.Kichererbsen": "chickpeas",
+    "food.Avocado": "avocado",
+    "food.Zwiebel": "onion",
+    "food.Aubergine": "aubergine",
+    "food.Chili": "chili"
   },
   "es": {
     "reviewed": false,
@@ -291,7 +299,11 @@
     "food.Tahin": "tahini (pasta de sésamo)",
     "food.Oliven": "aceitunas",
     "food.Sardellen": "anchoas",
-    "food.Kichererbsen": "garbanzos"
+    "food.Kichererbsen": "garbanzos",
+    "food.Avocado": "aguacate",
+    "food.Zwiebel": "cebolla",
+    "food.Aubergine": "berenjena",
+    "food.Chili": "guindilla"
   },
   "fr": {
     "reviewed": false,
@@ -389,7 +401,11 @@
     "food.Tahin": "du tahini (purée de sésame)",
     "food.Oliven": "des olives",
     "food.Sardellen": "des anchois",
-    "food.Kichererbsen": "des pois chiches"
+    "food.Kichererbsen": "des pois chiches",
+    "food.Avocado": "de l'avocat",
+    "food.Zwiebel": "de l'oignon",
+    "food.Aubergine": "de l'aubergine",
+    "food.Chili": "du piment"
   },
   "it": {
     "reviewed": false,
@@ -487,7 +503,11 @@
     "food.Tahin": "tahina (crema di sesamo)",
     "food.Oliven": "olive",
     "food.Sardellen": "acciughe",
-    "food.Kichererbsen": "ceci"
+    "food.Kichererbsen": "ceci",
+    "food.Avocado": "avocado",
+    "food.Zwiebel": "cipolla",
+    "food.Aubergine": "melanzana",
+    "food.Chili": "peperoncino"
   },
   "pt": {
     "reviewed": false,
@@ -585,6 +605,10 @@
     "food.Tahin": "tahine (pasta de sésamo)",
     "food.Oliven": "azeitonas",
     "food.Sardellen": "anchovas",
-    "food.Kichererbsen": "grão-de-bico"
+    "food.Kichererbsen": "grão-de-bico",
+    "food.Avocado": "abacate",
+    "food.Zwiebel": "cebola",
+    "food.Aubergine": "beringela",
+    "food.Chili": "malagueta"
   }
 }
