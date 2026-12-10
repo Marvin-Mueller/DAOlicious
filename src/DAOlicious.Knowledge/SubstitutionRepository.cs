@@ -189,7 +189,7 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
     private static string Normalize(string name) => name.Trim().ToLowerInvariant();
 #pragma warning restore CA1308
 
-    /// <summary>"fixes" value of a cooked form of the same food (plan pollen-food-fit stage 3).</summary>
+    /// <summary>"fixes" value of a cooked form of the same food (docs/features/pollen-food-fit.md point 6).</summary>
     private const string Cooked = "Cooked";
 
     /// <summary>

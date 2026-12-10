@@ -383,7 +383,7 @@ public sealed record SubstitutionFixes(
     public FoodTraits RemovedTraits => string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | PollenKinds.All;
 
     /// <summary>
-    /// The same food, cooked ("fixes": ["Cooked"], plan pollen-food-fit stage 3): it takes away the
+    /// The same food, cooked ("fixes": ["Cooked"], docs/features/pollen-food-fit.md point 6): it takes away the
     /// heat-labile pollen kinds of the line, but only for a person who takes them cooked, so the
     /// remaining load keeps them and the runtime lifts them per person (<see cref="TraitHeatRule.RemainingFor"/>).
     /// </summary>

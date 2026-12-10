@@ -613,7 +613,7 @@
     "product": "Roter Direktsaft ohne Zuckerzusatz; auf dem Etikett keine Schwefelzusätze (E 220 bis E 228)."
   },
 
-  // --- Cooked instead of raw (plan pollen-food-fit stage 3, ADR 0071) ---
+  // --- Cooked instead of raw (docs/features/pollen-food-fit.md point 6, ADR 0071) ---
   // "fixes": ["Cooked"] = the same food, cooked: it lifts the line's heat-labile pollen kinds
   // only for a person who marked "cooked is fine", everything else (fructose, sorbitol) stays.
   // Exact names only (singular and the plurals the parser keeps): compounds such as "Apfelmus"

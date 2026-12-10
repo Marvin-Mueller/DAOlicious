@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// The cooked form of the same food (plan pollen-food-fit stage 3) is bought as the food itself:
+/// The cooked form of the same food (docs/features/pollen-food-fit.md point 6) is bought as the food itself:
 /// the shopping list keeps the apples, the cooking is part of the recipe.
 /// </summary>
 public sealed class ShoppingCookedSwapTests

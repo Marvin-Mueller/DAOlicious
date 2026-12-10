@@ -39,7 +39,9 @@ Keep the groups and comment headers in the files.
 - No medical promise in `note` texts ("tolerable according to the list").
 - Every substitute states in `fixes` what it solves (`Histamine`, `Lactose`, traits such as
   `Milk`, `Gluten`). What the substitute itself brings along, the knowledge base finds via
-  its name or `toCanonical`.
+  its name or `toCanonical`. `"fixes": ["Cooked"]` (alone) marks the cooked form of the same food:
+  it helps only for heat-labile pollen kinds and only people who take them cooked
+  (`docs/features/pollen-food-fit.md` point 6); write exact names, compounds do not inherit it.
 - Word variants share one swap: a compound inherits the `substitutions.json` swaps of its head
   word part ("Magerquark" → "quark"); a variant that is its own trait entry ("vollei", "jogurt")
   points to its main entry with `"alternativesOf": "<key>"` instead of copying the alternatives

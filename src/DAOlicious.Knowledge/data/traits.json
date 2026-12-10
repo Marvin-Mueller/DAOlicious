@@ -1216,7 +1216,7 @@
     { "key": "buendnerfleisch","match": "part","contains": ["Meat", "MammalMeat"] },
 
     // ======================= Pollen food syndrome [EAACI][AWMF][GGA][DAK] =======================
-    // Cross-reactions of a pollen allergy (ADR 0071, plan pollen-food-fit). Only foods every
+    // Cross-reactions of a pollen allergy (ADR 0071, docs/features/pollen-food-fit.md). Only foods every
     // source lists for that pollen (GGA names no mugwort foods, so mugwort follows EAACI, AWMF
     // and DAK). Celery, hazelnut and peanut get their kinds from their allergen trait
     // (PollenKinds), fruit, soy and tomato in their own entries above.

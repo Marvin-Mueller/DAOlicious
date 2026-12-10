@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// The pollen food syndrome traits (ADR 0071, plan pollen-food-fit): birch, grass and mugwort
+/// The pollen food syndrome traits (ADR 0071, docs/features/pollen-food-fit.md): birch, grass and mugwort
 /// under the parent <see cref="FoodTraits.PollenFoods"/> ("pollen allergy, kind not known").
 /// Pure; the parent is a choice of the person only, foods carry the kinds.
 /// </summary>

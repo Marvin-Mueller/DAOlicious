@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// "Cooked is fine" for heat-labile traits (ADR 0071, plan pollen-food-fit stage 2): a line the
+/// "Cooked is fine" for heat-labile traits (ADR 0071, docs/features/pollen-food-fit.md): a line the
 /// ingest found heated no longer counts for a pollen kind that cooking removes from its food,
 /// for a person who marked cooked food as fine for that kind. Pure.
 /// </summary>

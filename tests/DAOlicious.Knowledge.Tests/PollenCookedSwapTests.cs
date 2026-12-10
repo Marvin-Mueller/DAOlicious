@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// Cooked instead of raw (plan pollen-food-fit stage 3): raw fruit whose birch cross-reaction
+/// Cooked instead of raw (docs/features/pollen-food-fit.md point 6): raw fruit whose birch cross-reaction
 /// cooking removes gets its cooked form as a substitute, which helps only people who take it cooked.
 /// </summary>
 public class PollenCookedSwapTests

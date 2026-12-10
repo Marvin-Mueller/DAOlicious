@@ -1,7 +1,7 @@
 """heat_state.py -- Whether a recipe line reaches the plate raw or heated (ADR 0071).
 
 Pollen-related food allergies mostly matter only for raw food: cooking destroys the main
-allergens (plan ``docs/plans/pollen-food-fit.md``, stage 2). Whether a line is heated belongs
+allergens (``docs/features/pollen-food-fit.md``). Whether a line is heated belongs
 to the recipe line, not to the ingredient (apple in a muesli versus apple in a cake), so the
 ingest decides it here, next to the cooking context, and the C# scorer stores it on flags
 that carry a heat-labile trait. The runtime only compares it with the person's settings.

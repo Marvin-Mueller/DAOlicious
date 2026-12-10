@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Cooked instead of raw (plan pollen-food-fit stage 3): the cooked form of the same food solves a
+/// Cooked instead of raw (docs/features/pollen-food-fit.md point 6): the cooked form of the same food solves a
 /// raw, heat-labile line only for people who take that pollen kind cooked.
 /// </summary>
 public sealed class CookedSwapTests

@@ -93,7 +93,7 @@ public sealed record Substitution(
     public bool LabelCheck { get; init; }
 
     /// <summary>
-    /// true = the same food, cooked (plan pollen-food-fit stage 3): the line's heat-labile pollen
+    /// true = the same food, cooked (docs/features/pollen-food-fit.md point 6): the line's heat-labile pollen
     /// kinds (<see cref="FlaggedIngredient.HeatLabile"/>) stay in <see cref="Remaining"/> and drop out
     /// only for a person who takes them cooked (<see cref="TraitHeatRule.RemainingFor"/>). Persisted.
     /// </summary>
