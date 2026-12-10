@@ -25,12 +25,13 @@ Rules (in this order):
 4. Every context, ``baking`` and ``searing`` included: heated only when at least one step names
    the ingredient as a whole word and heats it, and no step uses it without heating it. The
    cooking context alone heats nothing (raw berries on a baked base are a baking context too).
-   A step heats it with a heat verb that is about it (not one in a "während der Reis kocht,"
-   clause), by putting it into or onto a dough, form or tray that one of the next two steps
-   bakes ("Äpfel darauf verteilen" ... "40 Minuten backen"; tips and "nach dem Backen" steps
-   do not count), or by only preparing it when the very next step goes on with it ("Mit
-   Zucker weich köcheln", "Auf dem Teig verteilen" ... "backen") and heats. Any other step
-   that only prepares it ("schälen und schneiden") counts neither way. Otherwise unknown.
+   A step heats it with a heat verb in a clause about it (not in "Den Reis kochen und den Apfel
+   würfeln" or "während der Reis kocht"), by putting it into or onto a dough, form or tray that
+   one of the next two steps bakes ("Äpfel darauf verteilen" ... "40 Minuten backen"; tips and
+   "nach dem Backen" steps do not count), or by only preparing it when the very next step goes
+   on with it ("Mit Zucker weich köcheln", "Auf dem Teig verteilen" ... "backen") and heats.
+   Any other step that only prepares it ("schälen und schneiden") counts neither way. Otherwise
+   unknown.
 
 Pure function, no I/O, no LLM. Deterministic: same input -> same output.
 """
@@ -98,7 +99,28 @@ _CARRY_ON = re.compile(
 )
 # A subordinate clause about something else ("Während der Reis kocht, ..."): its heat verb is
 # not about the food the main clause names.
-_SIDE_CLAUSE = re.compile(r"(?<!\w)(?:während|sobald|solange|wenn)\s+(?!\d)[^,]*,")
+_SIDE_CLAUSE = re.compile(r"(?<!\w)(?:während|sobald|solange|wenn)\s+(?!\d)[^,;]*(?:[,;]|$)")
+# Clauses of one sentence: split at "," and ";" always, and at "und"/"sowie" when the part
+# before it ends with a verb ("Den Reis kochen und den Apfel würfeln"), not inside a list of
+# foods ("mit Zucker und Zimt dünsten").
+_CLAUSE_SPLIT = re.compile(r"\s*[,;:]\s*")
+_AND_SPLIT = re.compile(r"\s+(?:und|sowie)\s+")
+_INFINITIVE = re.compile(r"(?:en|eln|ern)$")
+# Words that open the part after "und" when it goes on with the same food.
+_GOES_ON = re.compile(
+    r"\d|(?:ein|eine|einen|zwei|drei|vier|fünf|zehn|zwanzig|dreissig|dreißig|einige|wenige|"
+    r"weitere|weiteren|weich|kurz|langsam|leicht|zugedeckt|bei|im|in|auf|unter|ca|etwa|nochmals|noch|gut|"
+    r"bis|zu|zum|zur|mit|darauf|darin|darüber|dazu|ganz|goldbraun|knusprig|kräftig)$"
+)
+# The verbs a clause can end with ("... kochen", "... würfeln", "... ziehen lassen").
+_CLAUSE_END = re.compile(
+    r"\w*?(?:backen|kochen|köcheln|dünsten|braten|schmoren|rösten|garen|dämpfen|blanchieren|"
+    r"pochieren|frittieren|karamellisieren|schälen|waschen|putzen|schneiden|würfeln|hacken|"
+    r"entkernen|entsteinen|halbieren|vierteln|raspeln|reiben|abtropfen|tupfen|heben|mischen|"
+    r"mengen|rühren|geben|legen|teilen|richten|servieren|füllen|streuen|essen|pürieren|mixen|"
+    r"marinieren|lassen|ziehen|gießen|giessen|schlagen|quirlen|stellen|setzen|verteilen|"
+    r"vorheizen|aufheizen|formen|rollen|kneten|abschmecken|würzen|salzen|pfeffern)"
+)
 # A side remark, not a step of this cooking: "Tipp: Den Boden kann man am Vortag backen."
 _ASIDE = re.compile(
     r"^(?:tipp|hinweis|info|variante)(?!\w)|(?<!\w)(?:kann|können|lässt\s+sich)(?!\w)|vortag"
@@ -147,14 +169,16 @@ def detect_heat(
     if context == RAW_TOPPING:
         return RAW
     steps = [i for i in naming if not _ASIDE.search(sentences[i])]
-    verdicts = [_step_heats(sentences, i) for i in steps]
-    vetoes = [_step_heats(sentences, i) for i in in_compound if not _ASIDE.search(sentences[i])]
+    verdicts = [_step_heats(sentences, i, whole) for i in steps]
+    vetoes = [
+        _step_heats(sentences, i, compound) for i in in_compound if not _ASIDE.search(sentences[i])
+    ]
     if False in verdicts or False in vetoes:
         return UNKNOWN
     return HEATED if True in verdicts else UNKNOWN
 
 
-def _step_heats(sentences: list[str], index: int) -> bool | None:
+def _step_heats(sentences: list[str], index: int, patterns: list[re.Pattern[str]]) -> bool | None:
     """Whether the step at *index*, which names the food, heats it (None: only prepares it).
 
     A step heats the food when it has a heat verb outside a side clause, when it puts the food
@@ -163,7 +187,7 @@ def _step_heats(sentences: list[str], index: int) -> bool | None:
     köcheln", "Auf dem Teig verteilen") and heats.
     """
     sentence = sentences[index]
-    if _puts_in_heat(sentences, index):
+    if _puts_in_heat(sentences, index, patterns):
         return True
     if not _only_prepares(sentence):
         return False
@@ -179,17 +203,95 @@ def _step_heats(sentences: list[str], index: int) -> bool | None:
     return None
 
 
-def _puts_in_heat(sentences: list[str], index: int) -> bool:
-    """Whether this step heats what it handles: a heat verb about it, or into a dish baked next."""
+def _puts_in_heat(
+    sentences: list[str], index: int, patterns: list[re.Pattern[str]] | None = None
+) -> bool:
+    """Whether this step heats what it handles: a heat verb about it, or into a dish baked next.
+
+    With *patterns* (the step names the food), only the clauses that name it count: in "Den
+    Reis kochen und den Apfel würfeln" the heat verb is about the rice. Without them (a
+    carry-on step that does not name the food) the whole main clause counts.
+    """
     sentence = sentences[index]
-    if _HEAT_VERB.search(_main_clause(sentence)):
+    about = [_main_clause(sentence)] if patterns is None else _clauses(sentence, patterns)
+    if any(_HEAT_VERB.search(c) for c in about):
         return True
-    if not _INTO_DISH.search(sentence):
+    if not any(_INTO_DISH.search(c) for c in about):
         return False
     later = [
         s for s in sentences[index + 1 :] if not _AFTER_HEAT.search(s) and not _ASIDE.search(s)
     ]
     return any(_BAKE.search(s) for s in later[:_BAKE_WINDOW])
+
+
+def _clauses(sentence: str, patterns: list[re.Pattern[str]]) -> list[str]:
+    """The clauses of a sentence (side clauses removed) that are about the food.
+
+    A clause is about the food when it names it, or when it does not name it and opens with
+    "mit", "alles", "zusammen" or "in die Form" right after a clause about the food ("Die
+    Äpfel schälen, mit Zucker dünsten"). "Den Reis kochen, mit dem Apfel mischen": the first
+    clause is about the rice.
+    """
+    parts: list[str] = []
+    for part in _comma_parts(sentence):
+        pieces = _AND_SPLIT.split(part)
+        current = pieces[0]
+        for piece in pieces[1:]:
+            words = current.split()
+            if words and _CLAUSE_END.fullmatch(words[-1]) and not _goes_on(piece):
+                parts.append(current)
+                current = piece
+            else:
+                current = f"{current} und {piece}"
+        parts.append(current)
+    about: list[str] = []
+    previous_about = False
+    for part in (p.strip() for p in parts):
+        if not part:
+            continue
+        if _names(patterns, part):
+            about.append(part)
+            previous_about = True
+        elif previous_about and (_CARRY_ON.match(part) or _goes_on(part)):
+            about[-1] = f"{about[-1]}, {part}"
+        else:
+            previous_about = False
+    return about
+
+
+def _comma_parts(sentence: str) -> list[str]:
+    """The main clause split at "," and ";", with list items joined to the part they belong to.
+
+    A part that does not end with a verb or a word that may be one ("-en", "-eln", "-ern") is an
+    item of a list ("Mehl, Eier und Milch zu einem Teig verrühren") and stays with the part after
+    it. "Tomaten, Zwiebeln und ..." are split instead: that errs on raw.
+    """
+    parts: list[str] = []
+    pending = ""
+    for raw in _CLAUSE_SPLIT.split(_main_clause(sentence)):
+        part = f"{pending}, {raw}" if pending else raw
+        last = part.split()[-1] if part.split() else ""
+        if last and not _CLAUSE_END.fullmatch(last) and not _INFINITIVE.search(last):
+            pending = part
+            continue
+        parts.append(part)
+        pending = ""
+    if pending:
+        parts.append(pending)
+    return parts
+
+
+def _goes_on(piece: str) -> bool:
+    """Whether the part after "und" goes on with the same food ("und 20 Minuten köcheln lassen").
+
+    It does when it opens with a number, a verb or a word that leads to one ("weich", "mit",
+    "darauf"). Anything else, above all an article or a noun ("und den Reis kochen"), starts a
+    clause of its own: that errs on raw.
+    """
+    first = piece.split(maxsplit=1)[0] if piece.split() else ""
+    return bool(
+        _GOES_ON.match(first) or _CLAUSE_END.fullmatch(first) or _HEAT_VERB.fullmatch(first)
+    )
 
 
 def _main_clause(sentence: str) -> str:

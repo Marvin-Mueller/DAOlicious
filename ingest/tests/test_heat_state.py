@@ -234,3 +234,36 @@ def test_mixing_with_lemon_before_baking_stays_unknown() -> None:
         "45 Minuten backen.",
     ]
     assert detect_heat("4 Äpfel", "apfel", BAKING, steps) == UNKNOWN
+
+
+# Review round 4: a heat verb counts only in a clause about the food.
+
+
+@pytest.mark.parametrize(
+    ("raw", "name", "steps"),
+    [
+        ("1 Apfel", "apfel", ["Den Reis kochen und den Apfel würfeln.", "Alles mischen."]),
+        ("1 Apfel", "apfel", ["Den Apfel würfeln, während der Reis kocht.", "Alles mischen."]),
+        ("1 Apfel", "apfel", ["Den Apfel würfeln und Reis kochen.", "Alles mischen."]),
+        ("4 Tomaten", "tomate", ["Nudeln in Salzwasser kochen, Tomaten waschen und halbieren."]),
+        ("1 Apfel", "apfel", ["Den Reis kochen, mit dem Apfel mischen."]),
+        ("1 Apfel", "apfel", ["Apfel zerkleinern, Reis kochen."]),
+    ],
+)
+def test_a_heat_verb_about_another_food_in_the_same_sentence_does_not_count(
+    raw: str, name: str, steps: list[str]
+) -> None:
+    assert detect_heat(raw, name, ANY, steps) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        ["Die Äpfel mit Zucker und Zimt 10 Minuten dünsten."],
+        ["Die Äpfel schälen, mit Zucker weich dünsten."],
+        ["Die Äpfel würfeln und 10 Minuten dünsten."],
+        ["Äpfel, Zucker und Zimt zusammen weich kochen."],
+    ],
+)
+def test_a_heat_verb_in_the_clause_about_the_food_counts(steps: list[str]) -> None:
+    assert detect_heat("2 Äpfel", "apfel", ANY, steps) == HEATED

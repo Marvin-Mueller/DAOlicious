@@ -2933,7 +2933,7 @@
           "unit": null,
           "role": "supporting",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         },
         {
           "raw": "3 EL Rapsöl",
@@ -2951,7 +2951,7 @@
           "unit": null,
           "role": "garnish",
           "context": "searing",
-          "heat": "heated"
+          "heat": "unknown"
         }
       ],
       "expected": {
@@ -3016,7 +3016,7 @@
           "unit": "el",
           "role": "supporting",
           "context": "sauce",
-          "heat": "heated"
+          "heat": "unknown"
         },
         {
           "raw": "1 l Wasser",
