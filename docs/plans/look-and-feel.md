@@ -1,6 +1,6 @@
 # Look and feel: motion, glass, softer shapes (wishes 49a to 50)
 
-- Status: 49a done (this design stage); 49b to 50 open
+- Status: 49a and 49d done; 49b, 49c and 49e to 50 open
 - Date: 2026-12-10, automatic (developer run), origin: Marvin's wishes 49a to 49l
 - Decision: [ADR 0077](../adr/0077-page-transitions-and-glass.md); rules in the
   [design README](../design/README.md) ("Motion", "Glass", "Corners and depth")
@@ -67,6 +67,12 @@ Findings for 49d:
 | fewer path segments | back |
 | cooking mode, a sheet | rise from below (own `view-transition-name`) |
 
+Built in 49d: the move travels as the view transition's type, because Blazor's patch rewrites
+the attributes of `<html>` (a first attempt with `html[data-move]` lost the move mid-way and
+fell back to the browser's cross-fade). Leaving the cooking mode is a "sink" (the reverse of
+"rise"), whatever the depth. Sheets need no view transition: they rise with `@starting-style`
+and close through their own transition, so they also work where page moves are off.
+
 ## Stages
 
 | Stage | Slug | What | Depends on | State |
@@ -74,7 +80,7 @@ Findings for 49d:
 | 49a | `look-feel-fit` | ADR 0077, design README (Motion, Glass, Corners and depth), tokens, this plan, spike | | done |
 | 49b | `glass-bars` | top bar and tab bar in glass with content underneath; round glass buttons on photos; one round back button on detail pages; active tab as a soft pill | 49a | open |
 | 49c | `recipe-photo-hero` | full-bleed photo at the top of the recipe page, fading into the page under the glass bar | 49a, 49b | open |
-| 49d | `page-motion` | `js/page-motion.js` + `css/page-motion.css`: the moves above, thumbnail grows into the photo, sheets and cooking mode rise and swipe down; E2E test | 49a | open |
+| 49d | `page-motion` | `js/page-motion.js` + `css/page-motion.css`: the moves above, thumbnail grows into the photo, sheets and cooking mode rise and swipe down; E2E test | 49a | done |
 | 49e | `recipe-section-dock` | floating dock on the recipe page to jump between sections, instead of the tabs there | 49a, 49b | open |
 | 49f | `calm-recipe-details` | amounts in their own column, step progress, swipe between steps, timer ring | | open |
 | 49g | `soft-shapes` | the corner system and depth steps applied to every page in one pass; tokens and `/design` | 49a | open |
