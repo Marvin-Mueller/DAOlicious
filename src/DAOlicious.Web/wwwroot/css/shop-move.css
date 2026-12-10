@@ -57,5 +57,3 @@
 .shop-aisle { padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-line); }
 .shop-aisle__row { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .shop-aisle__row .input { flex: 1; min-width: 0; }
-/* On the line: where it stands, as calm as the product hint. */
-.shop-item__note--aisle { color: var(--color-text-2); }

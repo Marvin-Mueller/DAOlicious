@@ -2115,7 +2115,6 @@
   "Shopping.Walk.LearnedOwn": "Your own order applies. Within each department the list follows the learnt way.",
   "Shopping.Walk.ResetLearned": "Learnt order",
   "Shopping.Walk.Forget": "Forget what was learnt",
-  "Shopping.Aisle.Number": "Aisle {0}",
   "Shopping.Aisle.Label": "Aisle at {0}",
   "Shopping.Aisle.Placeholder": "e.g. 4 or chiller",
   "Shopping.Aisle.Save": "Save",

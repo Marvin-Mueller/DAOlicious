@@ -2115,7 +2115,6 @@
   "Shopping.Walk.LearnedOwn": "Vale vuestro propio orden. Dentro de cada sección la lista sigue el camino aprendido.",
   "Shopping.Walk.ResetLearned": "Orden aprendido",
   "Shopping.Walk.Forget": "Olvidar lo aprendido",
-  "Shopping.Aisle.Number": "Pasillo {0}",
   "Shopping.Aisle.Label": "Pasillo en {0}",
   "Shopping.Aisle.Placeholder": "p. ej. 4 o nevera",
   "Shopping.Aisle.Save": "Guardar",

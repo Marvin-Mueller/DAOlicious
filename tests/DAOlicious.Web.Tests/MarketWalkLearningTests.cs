@@ -184,7 +184,7 @@ public sealed partial class MarketEndpointsTests
     }
 
     [Fact]
-    public async Task An_aisle_written_down_shows_on_the_line()
+    public async Task An_aisle_written_down_is_offered_in_the_item_sheet()
     {
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
         _markets.ToggleFavourite("node/1");
@@ -195,8 +195,8 @@ public sealed partial class MarketEndpointsTests
         _ = await PostAsync(ShoppingWalkEndpoints.AislePath, new() { ["id"] = "way/2", ["key"] = ShoppingList.KeyOf("Brot"), ["aisle"] = "9" });
 
         var html = await PageAsync("/einkauf");
-        Assert.Contains("Gang 4", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("Gang 9", html, StringComparison.Ordinal);
+        Assert.Contains("data-move-aisle=\"4\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-move-aisle=\"9\"", html, StringComparison.Ordinal);
         Assert.Contains("data-aisle-field", html, StringComparison.Ordinal);
     }
 }

@@ -1,6 +1,6 @@
 @* The aisle of an item at the trip's market, in the item sheet (ADR 0079): written down once
-   ("4" reads "Gang 4"), shown on the line from then on and used to keep lines of one aisle
-   together. js/shop-move.js puts in the line's key and the aisle it has now; empty clears it. *@
+   and used to keep lines of one aisle together in the list (no label on the row: market
+   and aisle are no note on every line). js/shop-move.js puts in the line's key and the aisle it has now; empty clears it. *@
 <form method="post" data-enhance data-close-sheet action="@ShoppingWalkEndpoints.AislePath" class="shop-aisle">
     <AntiforgeryToken />
     <input type="hidden" name="id" value="@Market.Id" />

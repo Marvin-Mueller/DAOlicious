@@ -9,8 +9,9 @@ household ticks lines off, and shows the lines in that order the next time, one 
 other inside each department heading. It needs no setup and works for the whole household.
 
 ## Where it lives
-- **Nothing new on the list.** The list simply comes in a better order. A line with an aisle
-  written down shows it as a quiet note ("Gang 4").
+- **Nothing new on the list.** The list simply comes in a better order. An aisle written down
+  is no note on the row (market and aisle only as headings, declutter 2026-12-10); it keeps
+  the items of one aisle together and shows in the item sheet.
 - **Item sheet** (signpost button on a line, `ShopMoveAisle`): with a market chosen for the
   trip, one field "Gang bei <market>" (`ShopItemAisle`). Empty clears it.
 - **"Laufweg" sheet** on the trip card (`WalkOrderSheet`): shows the order the list follows,
