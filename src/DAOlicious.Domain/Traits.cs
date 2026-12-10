@@ -381,4 +381,11 @@ public sealed record SubstitutionFixes(
     /// the food itself (ADR 0071); the substitute brings only its own, so no "fixes" list names them.
     /// </summary>
     public FoodTraits RemovedTraits => string.IsNullOrWhiteSpace(SubstituteKey) ? Traits : Traits | PollenKinds.All;
+
+    /// <summary>
+    /// The same food, cooked ("fixes": ["Cooked"], plan pollen-food-fit stage 3): it takes away the
+    /// heat-labile pollen kinds of the line, but only for a person who takes them cooked, so the
+    /// remaining load keeps them and the runtime lifts them per person (<see cref="TraitHeatRule.RemainingFor"/>).
+    /// </summary>
+    public bool Cooks { get; init; }
 }

@@ -166,7 +166,9 @@ public sealed record SubstitutionOutputDto(
     [property: JsonPropertyName("ratio"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Ratio = null,
     // The substitute in its own unit for originals in given units; left out when there is none.
     [property: JsonPropertyName("units"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<UnitSwapOutputDto>? Units = null);
+    IReadOnlyList<UnitSwapOutputDto>? Units = null,
+    // The same food, cooked (plan pollen-food-fit stage 3); left out when false.
+    [property: JsonPropertyName("cooks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Cooks = false);
 
 /// <summary>"6 Blatt" of the original take "0.75 TL" of the substitute (<c>per</c> from-units → <c>amount</c> unit).</summary>
 public sealed record UnitSwapOutputDto(

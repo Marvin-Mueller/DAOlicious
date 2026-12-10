@@ -183,7 +183,7 @@ public static class VerdictRule
         return flag.Candidates.FirstOrDefault(s =>
             !(personal && s.LabelCheck)
             && !audience.Any(settings => settings.DoesNotTolerate(s.ToDisplay))
-            && (s.Remaining is null || !audience.Any(settings => IsProblematic(s.Remaining, settings))));
+            && !audience.Any(settings => TraitHeatRule.RemainingFor(s, flag, settings) is { } rest && IsProblematic(rest, settings)));
     }
 
     /// <summary>

@@ -23,4 +23,20 @@ public static class TraitHeatRule
         ArgumentNullException.ThrowIfNull(flag);
         return flag.CookedAway & CookedFine(settings);
     }
+
+    /// <summary>
+    /// The load a substitute still carries for this person: for the cooked form of the same food
+    /// (<see cref="Substitution.Cooks"/>) the line's heat-labile kinds drop out where the person takes
+    /// them cooked. null = a legacy candidate without a stored load (counts as solving).
+    /// </summary>
+    public static IngredientLoad? RemainingFor(Substitution substitution, FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(substitution);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(settings);
+        var lifted = substitution.Cooks ? flag.HeatLabile & CookedFine(settings) : FoodTraits.None;
+        return substitution.Remaining is { } load && lifted != FoodTraits.None
+            ? load with { Contains = load.Contains & ~lifted, MayContain = load.MayContain & ~lifted }
+            : substitution.Remaining;
+    }
 }
