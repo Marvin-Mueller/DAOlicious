@@ -32,7 +32,8 @@ public sealed record DiaryPatternResult(int Meals, int MealsWithComplaints, bool
 /// <summary>
 /// Pattern hints of the food diary (ADR 0025): pure, deterministic counting of logged meals
 /// against complaints. A meal counts as "followed by complaints" when complaints were logged
-/// within <see cref="Window"/> after it. A food or load class is a suspect when it was in at
+/// within <see cref="Window"/> after it, and as without complaints only when its day was
+/// recorded (<see cref="Known"/>). A food or load class is a suspect when it was in at
 /// least <see cref="MinWithComplaints"/> such meals, at least half of its meals, and clearly
 /// more often than meals in general. No probabilities, no "causes".
 /// </summary>
@@ -65,22 +66,63 @@ public static class DiaryPatterns
 
     /// <summary>
     /// The person's timed meals with their outcome: complaints within <see cref="Window"/> after
-    /// the meal (complaints at the same minute count, the meal was logged first).
+    /// the meal (complaints at the same minute count, the meal was logged first). A meal without
+    /// complaints afterwards counts only when its outcome is known (<see cref="Known"/>); a day
+    /// without any entry about complaints is not read as a good day.
     /// </summary>
     /// <param name="entries">One person's diary entries (any order).</param>
     /// <param name="foodsOfText">Foods named by a free-text meal (known names only); null = none.</param>
-    public static IReadOnlyList<CountedMeal> FromEntries(IEnumerable<DiaryEntry> entries, Func<string, IReadOnlyList<DiaryFood>>? foodsOfText = null)
+    /// <param name="localDate">Day of a moment in the household's zone; null = the day of the stored offset.</param>
+    public static IReadOnlyList<CountedMeal> FromEntries(
+        IEnumerable<DiaryEntry> entries,
+        Func<string, IReadOnlyList<DiaryFood>>? foodsOfText = null,
+        Func<DateTimeOffset, DateOnly>? localDate = null)
     {
         ArgumentNullException.ThrowIfNull(entries);
         var all = entries.ToList();
+        var dayOf = localDate ?? DayOf;
         var followed = ComplaintsAfter(all);
+        var known = Known(all, dayOf);
         return
         [
-            .. all.Where(e => e.Kind == DiaryKind.Meal).Select(meal => new CountedMeal(
+            .. all.Where(e => e.Kind == DiaryKind.Meal && known(e)).Select(meal => new CountedMeal(
                 meal.Foods ?? (foodsOfText is not null && meal.Title is { } text ? foodsOfText(text) : []),
                 followed(meal.At),
-                DateOnly.FromDateTime(meal.At.DateTime))),
+                dayOf(meal.At))),
         ];
+    }
+
+    /// <summary>
+    /// Whether a meal's outcome is known: complaints followed it, or its day has a complaint
+    /// entry or was confirmed as without complaints (<see cref="DiaryKind.NoComplaints"/>).
+    /// </summary>
+    /// <param name="entries">One person's diary entries (any order).</param>
+    /// <param name="localDate">Day of a moment in the household's zone; null = the day of the stored offset.</param>
+    public static Func<DiaryEntry, bool> Known(IEnumerable<DiaryEntry> entries, Func<DateTimeOffset, DateOnly>? localDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var all = entries.ToList();
+        var dayOf = localDate ?? DayOf;
+        var followed = ComplaintsAfter(all);
+        var recorded = RecordedDays(all, dayOf);
+        return meal => followed(meal.At) || recorded.Contains(dayOf(meal.At));
+    }
+
+    /// <summary>Days with a complaint entry or a confirmation "without complaints".</summary>
+    public static IReadOnlySet<DateOnly> RecordedDays(IEnumerable<DiaryEntry> entries, Func<DateTimeOffset, DateOnly>? localDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var dayOf = localDate ?? DayOf;
+        return entries.Where(e => e.Kind is DiaryKind.Complaint or DiaryKind.NoComplaints).Select(e => dayOf(e.At)).ToHashSet();
+    }
+
+    /// <summary>Meals whose outcome is unknown (<see cref="Known"/>): they are not counted.</summary>
+    public static int Unknown(IEnumerable<DiaryEntry> entries, Func<DateTimeOffset, DateOnly>? localDate = null)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var all = entries.ToList();
+        var known = Known(all, localDate);
+        return all.Count(e => e.Kind == DiaryKind.Meal && !known(e));
     }
 
     /// <summary>Whether complaints were logged within <see cref="Window"/> after a moment (same minute counts).</summary>
@@ -90,6 +132,8 @@ public static class DiaryPatterns
         var complaints = entries.Where(e => e.Kind == DiaryKind.Complaint).Select(e => e.At).ToList();
         return at => complaints.Exists(c => c >= at && c <= at + Window);
     }
+
+    private static DateOnly DayOf(DateTimeOffset at) => DateOnly.FromDateTime(at.DateTime);
 
     /// <summary>Counts the meals and returns the hints.</summary>
     public static DiaryPatternResult Count(IReadOnlyList<CountedMeal> meals)

@@ -68,3 +68,13 @@ The freed slot goes to eating out (`/auswaerts`, ADR 0033). It used to hang off 
 for" sheet and the person page, which nobody would search under Recipes, and the household
 eats out often. The tabs are now Recipes, Week, Shopping, Eating out, Diary: full again,
 so a sixth place must still replace one or move under another.
+
+## Addendum 3 2026-12-10: a missing entry is not a good day
+
+Rule 5 counted every meal without complaints afterwards as a meal without complaints, so a day
+the person simply did not log read like a good day. One more entry kind, `NoComplaints` (one
+per person and day, the day mark "Ohne Beschwerden" in the timeline's day row), records a good
+day. A meal without complaints afterwards now counts only when its day has such a mark or a
+complaint entry (`DiaryPatterns.Known`); otherwise it is unknown and left out of the hints and
+the threshold offers, and the hints say how many meals that is. "Tolerated it?" answers are
+explicit and count as before. The store, visibility, retention and export are unchanged.

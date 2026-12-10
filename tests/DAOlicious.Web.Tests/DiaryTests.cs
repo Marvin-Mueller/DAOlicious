@@ -295,10 +295,9 @@ public sealed partial class DiaryEndpointTests : IDisposable
             var tomato = i <= 4;
             _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at, DiaryKind.Meal, Title: tomato ? "Shakshuka" : "Reis",
                 Foods: [tomato ? new DiaryFood("Tomate", FoodLoads.Liberator) : new DiaryFood("Reis")]), now);
-            if (i <= 3)
-            {
-                _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at.AddHours(2), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2), now);
-            }
+            _ = i <= 3
+                ? Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at.AddHours(2), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 2), now)
+                : Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at, DiaryKind.NoComplaints), now);
         }
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));

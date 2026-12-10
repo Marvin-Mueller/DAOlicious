@@ -1,0 +1,3 @@
+/* The day row at the top of a day in the diary timeline: "Ohne Beschwerden" as a small add
+   button in line with the entries' titles (docs/plans/diary-cofactors.md extends this row). */
+.diary-day__row { display: flex; align-items: center; min-height: var(--tap-min); padding: var(--space-2) 0 var(--space-2) calc(3.25rem + var(--space-3)); }

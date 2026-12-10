@@ -71,6 +71,10 @@
         </details>
         }
     }
+    @if (Unknown > 0)
+    {
+        <p class="hint diary-hints__unknown">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
+    }
     <p class="hint diary-hints__how">@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours]</p>
 </section>
 
@@ -92,6 +96,9 @@
 
     /// <summary>The person's stored amount for a tolerated food (ingredient offers, docs/features/personal-thresholds.md).</summary>
     [Parameter] public Func<string, int?>? UpTo { get; set; }
+
+    /// <summary>Logged meals not counted because their day has no entry about complaints.</summary>
+    [Parameter] public int Unknown { get; set; }
 
     /// <summary>Suspected foods the person has not noted as "does not tolerate" yet.</summary>
     [Parameter] public IReadOnlyList<string> Learnable { get; set; } = [];

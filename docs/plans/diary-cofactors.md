@@ -59,10 +59,11 @@ nothing the counting could use honestly.
    sheet, where people are when something went wrong, asks the same question for that day. No
    new page, tab, header button or settings section; the hints panel gets one line.
 2. **Concepts.** One diary store (ADR 0025), one more entry kind per person and day, the same
-   visibility (`DiaryAccess`), retention (two years) and export path. The reintroduction plan
-   builds the day mark "Ohne Beschwerden" (`NoComplaints`) first; both are **day marks**, and
-   both live in the same day row: "Ohne Beschwerden" on the left, "Anderes" on the right
-   (`diary-symptom-free-days` adds its entry points to the same row). No second list of
+   visibility (`DiaryAccess`), retention (two years) and export path. The day mark
+   "Ohne Beschwerden" (`NoComplaints`) exists since `diary-symptom-free-days`, with the first
+   day row (`.diary-day__row`, only on days with meals and nothing about complaints); both are
+   **day marks**, and both live in the same day row: "Ohne Beschwerden" on the left, "Anderes"
+   on the right. No second list of
    "factors" anywhere else: the reintroduction day check (stage 2) shows the same chips
    instead of its note field. Words: "spielte mit", "Anderes", "zählt nicht mit"; never
    "Auslöser" as a claim, "Risiko", "Kofaktor" (a word from the code and the literature,

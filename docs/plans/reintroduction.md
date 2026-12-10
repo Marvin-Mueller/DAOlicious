@@ -12,7 +12,7 @@
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `reintroduce-fit` | this plan, mock-up | this PR |
-| 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), the "no complaints today" day mark | open |
+| 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), writing the existing "no complaints" day mark from the day check | open |
 | 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | open, depends on 1 |
 
 ## Problem and benefit
@@ -102,8 +102,7 @@ fructose + sorbitol) until single results exist (Monash says the same), and any 
    "small amounts" sets `SmallAmountsFine`, "not tolerated" keeps it), plus `Tolerated` with
    `ToleratedUpTo` and `NotTolerated` for single foods (16c). The test is a diary entry, not
    a new store; test meals stay ordinary meal entries with `IsTest`. "Ohne Beschwerden" is the
-   same day mark that `diary-symptom-free-days` plans (one entry kind, built here first, see
-   Design 4). Words: the app already says "Test", "Testphase", "Testlebensmittel"; the new UI
+   same day mark that `diary-symptom-free-days` built (one entry kind, see Design 4). Words: the app already says "Test", "Testphase", "Testlebensmittel"; the new UI
    says "Test", "Testtag", "Pause". Never "Challenge", "Provokation", "bestanden",
    "durchgefallen".
 3. **Design system.** Reuses the phase card, `diary-hint` rows, sheets, the amount stepper
@@ -170,10 +169,11 @@ until then. The result (below) can be chosen during the pause.
 
 ### 4. Day mark "Ohne Beschwerden"
 
-One new diary entry kind `NoComplaints` per person and day, written by the day check. It is
-the mark that `diary-symptom-free-days` plans for the whole diary (one tap in the timeline
-and in the daily reminder); building it here first means that entry only adds the other
-entry points. Counting rules of the hints stay as they are until that entry changes them.
+The diary entry kind `NoComplaints` per person and day, written by the day check. It already
+exists: `diary-symptom-free-days` built it for the whole diary (one tap in the day row of the
+timeline, `/tagebuch/ohne-beschwerden`) and changed the counting with it (a meal counts as
+without complaints only on such a day or a day with complaints, `DiaryPatterns.Known`). The
+day check only adds another entry point to the same kind.
 
 ### 5. Result (state `result`, stage 2)
 

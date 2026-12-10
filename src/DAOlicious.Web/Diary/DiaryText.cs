@@ -50,6 +50,7 @@ public static class DiaryText
         {
             DiaryKind.Complaint => ComplaintList(entry.Complaints, t),
             DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t, entry.Diet),
+            DiaryKind.NoComplaints => t["Diary.NoComplaints.State"],
             DiaryKind.Meal or DiaryKind.ThresholdDismissed or _ => entry.Title ?? "",
         };
     }

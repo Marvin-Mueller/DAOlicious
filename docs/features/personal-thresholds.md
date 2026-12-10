@@ -29,7 +29,8 @@ experience, in grams.
    input as the diary hints: diary meals plus "Tolerated it?" answers, `DiaryHints.Meals`) and
    returns offers. No LLM, no probabilities, no diagnosis wording. A meal counts as
    **tolerated** when no complaints followed within the diary window (`DiaryPatterns.Window`)
-   or the answer was "Yes"; as **not tolerated** when complaints followed or the answer was
+   and its day is recorded (confirmed "Ohne Beschwerden" or with a complaint entry,
+   `DiaryPatterns.Known`; a day without either is unknown and not counted), or the answer was "Yes"; as **not tolerated** when complaints followed or the answer was
    "No", whatever else was in the meal (conservative on purpose).
 2. **Two kinds of offer, one rule.**
    - **Trait** (16b): the person avoids a dosable trait without `SmallAmountsFine`, and within

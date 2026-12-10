@@ -55,6 +55,9 @@ test('Diary: hints offer suspects and note them in the profile', async ({ page }
         : { personId, what: 'Reis', at: at(i, 12) });
       if (i <= 3) {
         await post('/tagebuch/beschwerden', { personId, complaint: 'Stomach', strength: '2', at: at(i, 14) });
+      } else {
+        // A meal counts as without complaints only on a day confirmed as such.
+        await post('/tagebuch/ohne-beschwerden', { personId, day: at(i, 12).slice(0, 10) });
       }
     }
 
@@ -123,6 +126,7 @@ test('Diary: a threshold offer is accepted, undone and put off', async ({ page }
     for (let i = 1; i <= 5; i++) {
       const d = new Date(Date.now() - i * 86_400_000);
       await post('/tagebuch/mahlzeit', { personId, recipeId: 'red-shakshuka', at: `${d.toISOString().slice(0, 10)}T12:00` });
+      await post('/tagebuch/ohne-beschwerden', { personId, day: d.toISOString().slice(0, 10) });
     }
 
     await page.goto(`/tagebuch?person=${personId}`);
@@ -190,6 +194,7 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
     for (let i = 1; i <= 5; i++) {
       const d = new Date(Date.now() - i * 86_400_000);
       await post('/tagebuch/mahlzeit', { personId, recipeId: 'yellow-pasta-cremefraiche', at: `${d.toISOString().slice(0, 10)}T12:00` });
+      await post('/tagebuch/ohne-beschwerden', { personId, day: d.toISOString().slice(0, 10) });
     }
 
     await page.goto(`/tagebuch?person=${personId}`);
