@@ -12,7 +12,8 @@
 //   SP18 = Sánchez-Pérez et al. 2018, Foods 7(12):205, Table 1, own database (Spanish market),
 //          doi 10.3390/foods7120205, CC BY 4.0. Gives mean and range, no median.
 //   EFSA-BA = EFSA BIOHAZ Panel 2011, EFSA Journal 9(10):2393, Table 10 (occurrence data from
-//          EU member states), doi 10.2903/j.efsa.2011.2393. Gives n, share not detected, mean,
+//          EU member states), doi 10.2903/j.efsa.2011.2393, © European Food Safety Authority
+//          2011 (selected figures only, source acknowledged). Gives n, share not detected, mean,
 //          median, P95 and max, no min: every group taken has non-detects, so min is 0. Where
 //          a value is a range (non-detects counted as 0 vs. at the detection limit), the
 //          upper bound is stored, so no figure reads lower than the table allows.
