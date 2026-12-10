@@ -85,6 +85,11 @@ last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
 pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white, mint and
 spices the list does not name stay out on purpose.
+A line that joins several foods with "und" or "&" ("Salz und Pfeffer", "Tomaten und Gurken")
+stays one line but is rated by every food it names (`JoinedFoods`): the worst histamine class,
+the highest lactose load, and a gap when one of the foods is unknown; traits come from the
+whole line. A suspended compound ("Salz- und Pfeffermischung") and a name the list has as a
+whole stay one food.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new

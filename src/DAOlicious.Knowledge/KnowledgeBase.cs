@@ -90,6 +90,13 @@ public sealed partial class KnowledgeBase(
             return KnowledgeGap.None;
         }
 
+        // "Salz und Pfeffer": every food of a joined line must be known (JoinedFoods).
+        if (Joined(canonicalName) is { Count: > 0 } parts)
+        {
+            var gaps = parts.Select(p => GapOf(p, p)).ToList();
+            return gaps.Contains(KnowledgeGap.Unknown) ? KnowledgeGap.Unknown : gaps.Max(); // Histamine > None
+        }
+
         var (match, histamine, _) = Lookup(canonicalName, rawText);
         if (histamine is not null)
         {
@@ -107,6 +114,38 @@ public sealed partial class KnowledgeBase(
         entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
+    {
+        var whole = LookupOne(canonicalName, rawText);
+        if (Joined(canonicalName) is not { Count: > 0 } parts)
+        {
+            return whole;
+        }
+
+        // Traits come from the whole line (word matches already see every food); histamine
+        // and lactose take the worst load of the foods it names.
+        var loads = parts.Select(p => LookupOne(p, p)).ToList();
+        var histamines = loads.Select(l => l.Histamine).OfType<HistamineProfile>().ToList();
+        var histamine = histamines.Count == 0 ? null : new HistamineProfile(
+            histamines.Min(h => h.Class),
+            histamines.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
+            histamines.Any(h => h.FreshnessDependent));
+        var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
+        return (whole.Match, histamine, lactoses.Count == 0 ? null : lactoses.Max());
+    }
+
+    /// <summary>
+    /// The foods of a joined line ("salz und pfeffer"), or none when the whole name is a known
+    /// food of its own (a neutral food or an exact histamine entry or alias).
+    /// </summary>
+    private IReadOnlyList<string> Joined(string canonicalName) =>
+        JoinedFoods.Parts(canonicalName) is { Count: > 0 } parts
+            && !neutral.Contains(canonicalName)
+            && sighi.HistamineOf(canonicalName) is null
+            && sighi.HistamineOfAlias(canonicalName) is null
+                ? parts
+                : [];
+
+    private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
         var match = traits.Match(canonicalName, rawText ?? string.Empty);
         // Exact SIGHI entry first, then the one alias table by whole name or a part word after
