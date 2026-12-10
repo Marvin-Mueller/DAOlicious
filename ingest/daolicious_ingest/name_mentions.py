@@ -77,6 +77,30 @@ QUALIFIERS = frozenset(
 # A German inflection ending after a head word: "Crevetten", "Äpfeln", "Bouillons".
 _INFLECTION = r"(?:e|n|en|s|es|er|ern)?(?!\w)"
 
+# Common German words that a short name plus an inflection ending spells by accident: the
+# article "ein" and "Eis" for ``ei``, "Reise" for ``reis``, "Rahmen" for ``rahm``, "Rinde"
+# for ``rind``, "lange" for ``lang``, "wilder" for ``wild``. ``whole_words`` never counts them.
+OTHER_WORDS = frozenset(
+    {
+        "ein",
+        "eis",
+        "lange",
+        "langen",
+        "langer",
+        "langes",
+        "rahmen",
+        "reise",
+        "reisen",
+        "rinde",
+        "rinden",
+        "wilde",
+        "wilden",
+        "wilder",
+        "wildes",
+    }
+)
+_NOT_OTHER_WORD = r"(?!(?:" + "|".join(sorted(OTHER_WORDS)) + r")(?!\w))"
+
 
 def mention_words(canonical_name: str, *, compound_parts: bool = False) -> list[str]:
     """The words that name the line: the name, its last word and their umlaut plural.
@@ -135,9 +159,10 @@ def starts_a_word(words: Iterable[str]) -> list[re.Pattern[str]]:
 def whole_words(words: Iterable[str]) -> list[re.Pattern[str]]:
     """Patterns that find any of ``words`` as a whole word, with a usual inflection ending.
 
-    For the steps: "die Bouillon", "die Crevetten", but not "Lachsscheiben" for "lachs".
+    For the steps: "die Bouillon", "die Crevetten", but not "Lachsscheiben" for "lachs",
+    and never one of ``OTHER_WORDS`` ("ein" is no egg, "Reisen" no rice).
     """
-    return [re.compile(r"(?<!\w)" + re.escape(w) + _INFLECTION) for w in words]
+    return [re.compile(r"(?<!\w)" + _NOT_OTHER_WORD + re.escape(w) + _INFLECTION) for w in words]
 
 
 def names_line(canonical_name: str) -> list[re.Pattern[str]]:
