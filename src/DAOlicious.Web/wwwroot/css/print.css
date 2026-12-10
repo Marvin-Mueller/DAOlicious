@@ -47,7 +47,15 @@
     }
 
     /* "Why?" numbered like footnotes; the flagged ingredient carries the same number. */
-    .why { counter-reset: why; }
+    .verdict-panel { counter-reset: why; }
+    /* The reasons live in sheets on screen; on paper each prints in place, in order. */
+    .sheet.why-sheet {
+        display: block !important;
+        position: static;
+        padding: 0;
+        background: none;
+    }
+    .why-sheet .sheet__head, .why-sheet .sheet, .ingredients__why { display: none !important; }
     .why__item { counter-increment: why; padding-left: var(--space-5); }
     .why__item::before {
         content: counter(why);

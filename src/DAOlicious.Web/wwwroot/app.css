@@ -767,7 +767,9 @@ a:hover { color: var(--color-accent-hover); }
     font-size: var(--text-sm);
 }
 .recipe__meta .icon { width: 1rem; height: 1rem; }
-.recipe__meta + .recipe__meta { margin-left: var(--space-4); }
+.recipe__facts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+.recipe__facts .recipe__meta { margin-top: 0; }
+.recipe__facts .recipe-tags__list { margin-top: 0; }
 @media (min-width: 48rem) {
     .recipe__title { font-size: var(--text-3xl); }
 }
@@ -884,6 +886,25 @@ a:hover { color: var(--color-accent-hover); }
     color: var(--color-warn);
 }
 .ingredients__item--stop .ingredients__action { color: var(--color-stop); }
+/* The "i" of a marked line: its reason and substitute in a sheet, beside the tap-to-tick line. */
+.ingredients__item:has(> .ingredients__why) { display: flex; align-items: flex-start; gap: var(--space-1); }
+.ingredients__item:has(> .ingredients__why) > .check { flex: 1; min-width: 0; }
+.ingredients__why {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-top: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-2);
+    cursor: pointer;
+}
+.ingredients__why .icon { width: 1.125rem; height: 1.125rem; }
+.ingredients__why:hover { background: var(--color-overlay); color: var(--color-text); }
+.ingredients__why:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .times {
     display: grid;
@@ -1158,6 +1179,12 @@ a:hover { color: var(--color-accent-hover); }
    swap/warn notes in the verdict tones. Recipe page: full-width call to action.
 --------------------------------------------------------------------------- */
 .shop-cta { margin-top: var(--space-4); }
+/* Recipe page: "Auf die Einkaufsliste" and "In den Wochenplan" in one row; an opened plan
+   form or a notice takes the full width below. */
+.recipe-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4); }
+.recipe-actions > * { flex: 1 1 10rem; min-width: 0; }
+.recipe-actions > :is(.shop-cta, .plan-cta, .notice) { margin-top: 0; }
+.recipe-actions > :is(.notice, .plan-cta[open], .vote-swap) { flex-basis: 100%; }
 .shop-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
 .shop-add__btn { flex-shrink: 0; width: 3rem; min-height: 3rem; padding: 0; }
 .shop-list form { display: block; }

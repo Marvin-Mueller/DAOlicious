@@ -39,7 +39,7 @@ test('Shopping list: an empty list says how lines get there and leads to the rec
   const empty = page.locator('[data-shop-empty]');
   await expect(empty).toBeVisible();
   await expect(empty).toContainText('Noch nichts auf der Liste');
-  await expect(empty).toContainText('Auf die Einkaufsliste');
+  await expect(empty).toContainText('Auf die Liste');
   await expectNoHorizontalScroll(page);
 
   await empty.getByRole('link', { name: 'Zur Rezeptliste' }).click();

@@ -1,0 +1,44 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* The traffic light in one sentence (wish: declutter): "Passt mit kleinen Anpassungen bei
+   Sahne und Knoblauch." Each name opens its RecipeWhySheet with reason and substitute; the
+   same sheet opens from the ingredient line. Red names only the ingredients that block. *@
+<p class="verdict-panel__text verdict-sentence">@Sentence</p>
+
+@code {
+    /// <summary>The reasons in the order of the sheets (blocking first).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>The verdict for "Today for".</summary>
+    [Parameter, EditorRequired] public DAOlicious.Domain.Verdict Verdict { get; set; }
+
+    private List<(FlaggedIngredientDto Flag, int Index, string Sep)> _named = [];
+    private string _before = "";
+    private string _after = "";
+
+    // Built in code: whitespace between the parts would put a space before the commas.
+    private RenderFragment Sentence => __builder =>
+    {
+        @_before
+        foreach (var (flag, index, sep) in _named)
+        {
+            @sep
+            <button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(index)" aria-haspopup="dialog"
+                    aria-label="@T["Recipe.Why.Open", flag.DisplayName]">@flag.DisplayName</button>
+        }
+        @_after
+    };
+
+    protected override void OnParametersSet()
+    {
+        var red = Verdict == DAOlicious.Domain.Verdict.Red;
+        // The template carries the names as {0}; the names are buttons, so it is split around them.
+        var parts = (red ? T["Recipe.Why.Red"] : T["Recipe.Why.Yellow"]).Split("{0}");
+        (_before, _after) = (parts[0], parts.Length > 1 ? parts[1] : "");
+        var list = T["Common.ListLast"];
+        var last = list.Split("{0}") is [_, var rest] ? rest.Split("{1}")[0] : ", ";
+        var named = Flags.Select((f, i) => (Flag: f, Index: i)).Where(p => !red || FlagText.Blocks(p.Flag)).ToList();
+        _named = [.. named.Select((p, n) => (p.Flag, p.Index, n == 0 ? "" : n == named.Count - 1 ? last : ", "))];
+    }
+}

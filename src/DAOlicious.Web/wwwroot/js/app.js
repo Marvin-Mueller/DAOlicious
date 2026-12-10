@@ -267,23 +267,29 @@
     const openMarkedSheet = () => document.querySelector('[popover][data-open]:not(:popover-open)')?.showPopover();
 
     // A form inside an open sheet (a chip, the guest stepper, a note) changes something and the
-    // person goes on in the same sheet: it stays open after the enhanced re-render. A form that
-    // is the sheet itself is its "Save" and closes it, as does data-close-sheet.
-    let keepSheet = null;
+    // person goes on in the same sheet: it stays open after the enhanced re-render, together
+    // with the sheets it was opened from (a substitute inside a "why" sheet). A form that is
+    // the sheet itself is its "Save" and closes it, as does data-close-sheet.
+    let keepSheets = [];
+    const isOpen = el => { try { return el.matches(':popover-open'); } catch { return false; } }; // no popover support
     document.addEventListener('submit', e => {
         const form = e.target;
-        const sheet = form instanceof HTMLFormElement ? form.parentElement?.closest('[popover]') : null;
-        let open = false;
-        try { open = sheet?.matches(':popover-open') ?? false; } catch { /* no popover support */ }
-        keepSheet = open && sheet.id && !form.matches('[popover], [data-close-sheet]') ? sheet.id : null;
+        keepSheets = [];
+        if (!(form instanceof HTMLFormElement) || form.matches('[popover], [data-close-sheet]')) return;
+        for (let sheet = form.parentElement?.closest('[popover]'); sheet; sheet = sheet.parentElement?.closest('[popover]')) {
+            if (!sheet.id || !isOpen(sheet)) break;
+            keepSheets.unshift(sheet.id); // outermost first
+        }
     }, true);
     const closeSheets = () => {
         let open = [];
         try { open = [...document.querySelectorAll(':popover-open')]; } catch { return; } // no popover support
-        open.filter(p => p.id !== keepSheet).forEach(p => p.hidePopover());
-        const kept = keepSheet ? document.getElementById(keepSheet) : null;
-        keepSheet = null;
-        if (kept?.matches('[popover]:not(:popover-open)')) kept.showPopover();
+        const keep = keepSheets;
+        keepSheets = [];
+        open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
+        keep.map(id => document.getElementById(id))
+            .filter(el => el?.matches('[popover]') && !isOpen(el))
+            .forEach(el => el.showPopover());
     };
 
     // Live pages: the stream sends the current version; a different one means someone else

@@ -1,0 +1,70 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* Why one ingredient is marked, and what to do (the transparency rule, CLAUDE.md): reason,
+   substitute with its own sheet, measured values, notes and the product hint. Opened from the
+   ingredient's name in the traffic light's sentence and from the "i" on its ingredient line,
+   so the recipe page says it once, where the ingredient is. On paper every sheet prints in
+   order, numbered like the marks in the ingredient list (print.css). *@
+<div id="@Id" popover class="sheet why-sheet" role="dialog" aria-labelledby="@($"{Id}-title")">
+    <div class="sheet__head">
+        <h2 id="@($"{Id}-title")" class="sheet__title">@T["Recipe.Why.Open", Flag.DisplayName]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <ul class="why" aria-label="@T["Recipe.Why"]">
+        <li class="why__item why__item--@(FlagText.Blocks(Flag) ? "stop" : "warn")">
+            <p class="why__head">
+                <strong>@Flag.DisplayName</strong>
+                <WhyAmount Flag="Flag" />
+                @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sub)
+                {
+                    <Icon Name="chevron-right" Class="why__arrow" />
+                    <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                    <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("swap", Flag, sub)" />
+                }
+            </p>
+            @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sheetSub)
+            {
+                <SubstituteSheet Flag="Flag" Sub="sheetSub" People="Audience.People" Id="@SubstituteText.SheetId("swap", Flag, sheetSub)" RecipeId="@RecipeId" />
+            }
+            @{
+                var concerns = RecipeEvaluation.ConcernsFor(Flag, Audience.Settings);
+            }
+            <p class="why__reason">
+                @T.Reason(Flag, concerns)
+                @T.WithoutSwap(Flag)
+            </p>
+            @if (T.Measured(Flag, concerns.Histamine) is { } measured)
+            {
+                @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
+                <p class="why__note">@measured</p>
+            }
+            <RecipePartialSwap Flag="Flag" People="Audience.People" />
+            @if (Flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
+            {
+                <p class="why__note">@noted.Note</p>
+            }
+            @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { Product.Length: > 0 } product)
+            {
+                <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
+            }
+        </li>
+    </ul>
+</div>
+
+@code {
+    /// <summary>The marked ingredient.</summary>
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>"Today for": whose concerns the reason names.</summary>
+    [Parameter, EditorRequired] public DAOlicious.Web.Profiles.ActiveAudience Audience { get; set; } = null!;
+
+    /// <summary>The recipe, so another substitute can be kept for it.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Sheet id (<see cref="SheetId"/>).</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>Id of the sheet of the <paramref name="index"/>th reason (blocking first).</summary>
+    public static string SheetId(int index) => $"why-{index + 1}";
+}
