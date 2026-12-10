@@ -31,8 +31,14 @@ public sealed record SubstituteFit(IReadOnlyList<int> NotFor, Concerns? Concerns
             return new SubstituteFit(notFor, null);
         }
 
-        var concerns = VerdictRule.ConcernsFor(load, [.. notFor.Select(i => audience[i])]);
-        var any = concerns.Histamine || concerns.Lactose || concerns.Traits != FoodTraits.None || concerns.UncertainTraits != FoodTraits.None;
+        // The cooked form of the same food is judged per person like the line itself, cooked, so the
+        // sheet never names a kind that person takes cooked (TraitHeatRule.LeavesProblem).
+        IReadOnlyList<IntoleranceSettings> people = [.. notFor.Select(i => audience[i])];
+        var concerns = domainCandidate.Cooks
+            ? VerdictRule.ConcernsFor(TraitHeatRule.AsCooked(domainFlag), people)
+            : VerdictRule.ConcernsFor(load, people);
+        var any = concerns.Histamine || concerns.Lactose || concerns.Personal
+            || concerns.Traits != FoodTraits.None || concerns.UncertainTraits != FoodTraits.None;
         return new SubstituteFit(notFor, any ? concerns : null);
     }
 

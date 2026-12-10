@@ -187,25 +187,17 @@ AnimalRennet parmigiano
 AnimalRennet pecorino
 AnimalRennet sbrinz
 
-## open: No substitute fixes BirchPollenFoods for these entries yet (raw fruit and carrot: stage 3 pollen-cooked-swaps; soy: a plant drink without soy).
-BirchPollenFoods aepfel
-BirchPollenFoods apfel
-BirchPollenFoods aprikose
+## open: No substitute fixes BirchPollenFoods for these entries yet (carrot keeps its cross-reaction when cooked; dried fruit has no cooked form in common use; soy: a plant drink without soy; zwetsch is a word part, the names zwetschge and zwetschgen have the cooked swap).
 BirchPollenFoods aprikosen getrocknet
 BirchPollenFoods backpflaume
-BirchPollenFoods birne
 BirchPollenFoods doerrpflaume
 BirchPollenFoods edamame
 BirchPollenFoods getrocknete aprikose
 BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
 BirchPollenFoods karotte
-BirchPollenFoods marille
 BirchPollenFoods moehre
 BirchPollenFoods mohrruebe
-BirchPollenFoods nektarine
-BirchPollenFoods pfirsich
-BirchPollenFoods pflaume
 BirchPollenFoods pflaumen getrocknet
 BirchPollenFoods ruebli
 BirchPollenFoods rueebli
@@ -601,6 +593,7 @@ MammalMeat kalbs
 MammalMeat kaninchen
 MammalMeat kasseler
 MammalMeat kassler
+MammalMeat rippli
 MammalMeat lachsschinken
 MammalMeat lamm
 MammalMeat lammfleisch
@@ -687,6 +680,7 @@ Meat kalbs
 Meat kaninchen
 Meat kasseler
 Meat kassler
+Meat rippli
 Meat lachsschinken
 Meat lamm
 Meat lammfleisch
@@ -709,6 +703,8 @@ Meat rind
 Meat rinder
 Meat rinderschinken
 Meat salami
+MammalMeat salsiz
+Meat salsiz
 Meat salsiccia
 Meat schaf
 Meat schinken
@@ -991,6 +987,7 @@ Pork guanciale
 Pork hackepeter
 Pork kasseler
 Pork kassler
+Pork rippli
 Pork lachsschinken
 Pork lardo
 Pork mett

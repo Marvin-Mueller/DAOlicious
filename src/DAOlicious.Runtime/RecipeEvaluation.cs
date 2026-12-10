@@ -97,6 +97,7 @@ public static class RecipeEvaluation
                     ParseTraits(r.MayContain))
                 : null,
             LabelCheck = dto.LabelCheck,
+            Cooks = dto.Cooks,
         };
     }
 

@@ -67,9 +67,12 @@ public sealed class RecipeScorer(
             // substitution fits; it never changes the intrinsic load.
             var load = profile.ToLoad();
             var content = doses?.Lookup(ingredient.CanonicalName, ingredient.RawText);
+            var heatLabile = profile.HeatLabile & load.AnyTraits & PollenKinds.Kinds;
             var candidates = substitutions
                 .FindAll(ingredient.CanonicalName, ingredient.RawText, ingredient.Context)
-                .Where(s => !(s.NotWhenDefining && ingredient.Role == StructuralRole.Defining))
+                // Cooking it only helps a line that is not heated yet and whose kinds cooking removes.
+                .Where(s => !(s.NotWhenDefining && ingredient.Role == StructuralRole.Defining)
+                    && (!s.Cooks || (heatLabile != FoodTraits.None && ingredient.Heat != HeatState.Heated)))
                 .Select(s => s with { Remaining = RemainingLoad(s, load) })
                 .ToList();
 
@@ -89,7 +92,7 @@ public sealed class RecipeScorer(
                 Gap: gap,
                 // The heat state only matters for a line with a pollen kind (ADR 0071).
                 Heat: (load.AnyTraits & PollenKinds.Kinds) == FoodTraits.None ? HeatState.Unknown : ingredient.Heat,
-                HeatLabile: profile.HeatLabile & load.AnyTraits & PollenKinds.Kinds));
+                HeatLabile: heatLabile));
             doseLines.Add(new DoseLine(load.AnyTraits, ingredient.Amount, content));
         }
 

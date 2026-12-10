@@ -16,6 +16,7 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from daolicious_ingest.amount_units import total_grams
 from daolicious_ingest.cooking_context import detect_context
 from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
@@ -86,7 +87,7 @@ def build_recipe_dict(
     parsed = [parse_ingredient(line) for line in raw_ingredient_lines]
     recipe_title: str = raw_recipe.get("title", "")
 
-    total_amount = sum(p.amount for p in parsed if p.amount is not None) or 1.0
+    total_amount = total_grams(parsed)
     total_ingredients = len(parsed)
 
     instructions: list[str] = raw_recipe.get("instructions", [])
@@ -103,7 +104,13 @@ def build_recipe_dict(
             role = kept.pop(0)
         else:
             signals = build_ingredient_signals(
-                p, idx, total_ingredients, total_amount, recipe_title, instructions_text
+                p,
+                idx,
+                total_ingredients,
+                total_amount,
+                recipe_title,
+                instructions_text,
+                [q.name for q in parsed if q.name],
             )
             role = assign_role(signals)
             if p.name and is_borderline(signals):
