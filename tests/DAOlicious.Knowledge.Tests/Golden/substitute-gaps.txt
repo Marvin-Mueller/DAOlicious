@@ -601,6 +601,7 @@ MammalMeat kalbs
 MammalMeat kaninchen
 MammalMeat kasseler
 MammalMeat kassler
+MammalMeat rippli
 MammalMeat lachsschinken
 MammalMeat lamm
 MammalMeat lammfleisch
@@ -687,6 +688,7 @@ Meat kalbs
 Meat kaninchen
 Meat kasseler
 Meat kassler
+Meat rippli
 Meat lachsschinken
 Meat lamm
 Meat lammfleisch
@@ -709,6 +711,8 @@ Meat rind
 Meat rinder
 Meat rinderschinken
 Meat salami
+MammalMeat salsiz
+Meat salsiz
 Meat salsiccia
 Meat schaf
 Meat schinken
@@ -991,6 +995,7 @@ Pork guanciale
 Pork hackepeter
 Pork kasseler
 Pork kassler
+Pork rippli
 Pork lachsschinken
 Pork lardo
 Pork mett
