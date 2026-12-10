@@ -1,0 +1,30 @@
+@* Photo first on the recipe page (wish 49c, docs/plans/look-and-feel.md, css/recipe-hero.css):
+   the photo fills the top, under the glass top bar on the phone, and fades into the page so
+   the title can sit on it. Its place is tinted with the photo's own colour (stored by the
+   ingest, recipe_image_tones) until the image is painted, so nothing jumps or flashes.
+   Without a photo a calm drawing stands in, the same kind as in empty states. *@
+<div class="recipe-hero@(HasPhoto ? "" : " recipe-hero--drawn")" style="@ToneStyle">
+    @if (HasPhoto)
+    {
+        <img class="recipe__hero" src="@ImagePath" alt="@T["Recipe.Photo", Title]" fetchpriority="high" decoding="async" />
+    }
+    else
+    {
+        <EmptyArt Name="pot" />
+    }
+</div>
+
+@code {
+    /// <summary>Web path of the recipe photo; null or empty = the drawing stands in.</summary>
+    [Parameter] public string? ImagePath { get; set; }
+
+    /// <summary>The photo's colour as <c>#rrggbb</c> (validated on read); null = the neutral surface.</summary>
+    [Parameter] public string? Tone { get; set; }
+
+    /// <summary>Recipe title, for the photo's alt text.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    private bool HasPhoto => !string.IsNullOrWhiteSpace(ImagePath);
+
+    private string? ToneStyle => HasPhoto && Tone is { Length: 7 } tone && tone[0] == '#' ? $"--hero-tone: {tone}" : null;
+}

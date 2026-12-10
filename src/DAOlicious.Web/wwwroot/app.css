@@ -697,20 +697,7 @@ a:hover { color: var(--color-accent-hover); }
 --------------------------------------------------------------------------- */
 /* Back link: a round glass button, see css/glass.css (wish 49b). */
 
-.recipe__hero {
-    width: calc(100% + 2 * var(--gutter));
-    max-width: none;
-    margin: var(--space-2) calc(-1 * var(--gutter)) 0;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    background: var(--color-surface-2);
-}
-@media (min-width: 48rem) {
-    .recipe__hero { width: 100%; margin: var(--space-2) 0 0; border-radius: var(--radius-card); aspect-ratio: 16 / 9; }
-}
-@media (min-width: 64rem) {
-    .recipe__hero { aspect-ratio: 21 / 9; max-height: 22rem; }
-}
+/* Photo at the top: css/recipe-hero.css (wish 49c). */
 
 /* Detail layout. DOM order = reading order: summary/why, ingredients, steps.
    Phone and tablet: one column at reading width. Desktop: ingredients move into a

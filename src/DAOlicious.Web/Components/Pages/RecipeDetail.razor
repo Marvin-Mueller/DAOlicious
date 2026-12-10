@@ -47,10 +47,7 @@ else
     }
 
     <article class="recipe">
-        @if (!string.IsNullOrWhiteSpace(_recipe.ImagePath))
-        {
-            <img class="recipe__hero" src="@_recipe.ImagePath" alt="@T["Recipe.Photo", _recipe.Title]" />
-        }
+        <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
 
         <div class="recipe__layout">
         <div class="recipe__main">
@@ -90,7 +87,7 @@ else
 
         <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@DoneParams" />
 
-        <section id="@SubstitutePicking.Anchor" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
+        <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
             </p>
@@ -290,6 +287,7 @@ else
 
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
         </div>
+        <RecipeSectionDock Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()" CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrl : null)" />
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
