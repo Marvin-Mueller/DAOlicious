@@ -16,6 +16,8 @@
   //   [FOD]  FODMAP groups fructans, GOS and mannitol: Monash University FODMAP research
   //          papers (group membership of high sources only, no per-food values from the
   //          licensed app) and public patient leaflets of clinics and health services
+  //   [MON-D] Monash FODMAP blog on milk and dairy alternatives: soy drink from whole beans
+  //          and soy yoghurt high in GOS, almond and coconut drink low (see sources.md)
   //   [NI]   Low-nickel diets in dermatology: Sharma 2013 (Indian J Dermatol 58:240),
   //          Zirwas & Molenda 2009 (J Clin Aesthet Dermatol 2(6):39), DermNet leaflet;
   //          only foods all of them list as high
@@ -451,6 +453,8 @@
         { "toDisplay": "Reisdrink", "toCanonical": "reismilch", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Nickel"], "note": "Dünner und süsser als Haferdrink; Reis erlauben Low-Nickel-Diäten. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "reismilch",   "match": "part" },
     { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
+    // Same drink under its shop name: "Sojadrink" took only "soja" and lost the GOS (swap-families-fodmap, [MON-D]).
+    { "key": "sojadrink",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD][MON-D]" },
     { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten"] },
     { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "pflanzenmilch", "match": "part" },
@@ -548,10 +552,11 @@
     { "key": "skyr",        "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "joghurt",     "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
-        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Ähnlich cremig und säuerlich wie Joghurt." } ] },
+        { "toDisplay": "Sojajoghurt (natur)", "toCanonical": "sojajoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Ähnlich cremig und säuerlich wie Joghurt." },
+        { "toDisplay": "Kokosjoghurt (natur)", "toCanonical": "kokosjoghurt", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Cremig, milder und leicht nach Kokos; ungesüsst nehmen. Ohne Soja und arm an FODMAP." } ] },
     // Spelling variant: the swaps of "joghurt", also its curated lactose-free yoghurt.
     { "key": "jogurt",      "match": "part",   "contains": ["Milk"], "lactose": "High", "alternativesOf": "joghurt" },
-    { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "sojajoghurt", "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "Monash tested soy yoghurt high FODMAP at a standard serve; soybeans carry GOS [MON-D]" },
     { "key": "kokosjoghurt","match": "part" },
     { "key": "kokosquark",  "match": "part" },
     { "key": "tzatziki",    "match": "part",   "contains": ["Milk"], "may": ["Fructans"], "lactose": "High" },

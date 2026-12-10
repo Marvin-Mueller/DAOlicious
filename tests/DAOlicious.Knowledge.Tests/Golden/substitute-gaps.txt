@@ -212,6 +212,7 @@ BirchPollenFoods rueebli
 BirchPollenFoods softaprikose
 BirchPollenFoods soja
 BirchPollenFoods sojabohne
+BirchPollenFoods sojadrink
 BirchPollenFoods sojafleisch
 BirchPollenFoods sojagranulat
 BirchPollenFoods sojahack
@@ -873,6 +874,7 @@ Nickel schokobohne
 Nickel schokoladenbohne
 Nickel soja
 Nickel sojabohne
+Nickel sojadrink
 Nickel sojafleisch
 Nickel sojagranulat
 Nickel sojahack
@@ -1102,6 +1104,7 @@ Soy miso
 Soy nutella
 Soy soja
 Soy sojabohne
+Soy sojadrink
 Soy sojabohnenoel
 Soy sojafleisch
 Soy sojagranulat
