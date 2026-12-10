@@ -43,16 +43,8 @@
 }
 
 /* Phone: up under the glass top bar when the recipe is the page's first content (not under
-   a notice), the back button floating on the photo. */
+   a notice); the back button sits in the top bar (css/glass.css). */
 @media (max-width: 47.99rem) {
-    .main:has(> .back-link + .recipe > .recipe-hero) { position: relative; }
-    .main:has(> .back-link + .recipe > .recipe-hero) > .back-link {
-        position: absolute;
-        z-index: 2;
-        top: var(--space-3);
-        left: var(--gutter);
-        margin: 0;
-    }
     .back-link + .recipe > .recipe-hero {
         margin-top: calc(-1 * (var(--space-4) + var(--topbar-h) + env(safe-area-inset-top)));
     }

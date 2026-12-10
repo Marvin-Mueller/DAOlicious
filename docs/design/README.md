@@ -244,10 +244,18 @@ over content, not for content.
   and 5.7:1), so a browser without `backdrop-filter` needs no special case.
 - **Built (49b):** `.topbar` and `.tabbar` are glass; the active tab carries a soft pill
   (`--color-accent-soft`) behind icon and label; `.glass-btn` and `.back-link` are the round
-  glass buttons (`css/glass.css`).
+  glass buttons (`css/glass.css`). Icon-only round buttons use the thinner
+  `--glass-bg-icon` (65 %): no text sits on them and the icon keeps 6.6:1 (light, over
+  black) and 4.8:1 (dark, over white). On the phone the back button sits in the top bar
+  in place of the logo, never on a row of its own. The cooking mode's top bar and its
+  back/next bar are glass too (same 88 % tint, they carry text).
+- **Look:** frosted, inspired by "liquid glass" without its refraction (too costly and
+  jumpy in a PWA): blur and saturation (`--glass-filter`), a thin light rim on top
+  (`--glass-rim`) and a soft shadow on floating controls. Reduced transparency turns all
+  three off.
 - **Built (49c), photo first:** on the recipe page the photo (`RecipeHero`, `css/recipe-hero.css`)
-  runs edge to edge up under the glass top bar on the phone, with the back button floating on
-  it, and is a card on wider screens. Its lower part fades into the page colour (a mask, so it
+  runs edge to edge up under the glass top bar on the phone, the back button in the bar
+  above it, and is a card on wider screens. Its lower part fades into the page colour (a mask, so it
   meets any page tone) and the title sits where the photo is almost gone. Until the photo is
   painted its place shows the photo's own colour (stored by the ingest, `recipe_image_tones`);
   without a photo the `pot` drawing stands in. On scroll the photo gives way a little
