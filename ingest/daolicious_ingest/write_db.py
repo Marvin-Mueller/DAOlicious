@@ -15,7 +15,14 @@ import json
 import sqlite3
 from typing import Any
 
-from daolicious_ingest import departments, kids_steps, storage_rules, techniques, variant_store
+from daolicious_ingest import (
+    departments,
+    image_tones,
+    kids_steps,
+    storage_rules,
+    techniques,
+    variant_store,
+)
 from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.rules_stamp import current_stamp
 
@@ -32,7 +39,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 
 
 # The rated columns of a product, shared by Open Food Facts rows (``products``) and a
@@ -155,9 +162,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
             source_hash         TEXT
         )
     """)
-    conn.execute("""
-        CREATE INDEX IF NOT EXISTS ix_recipes_verdict ON recipes(verdict)
-    """)
+    conn.execute("CREATE INDEX IF NOT EXISTS ix_recipes_verdict ON recipes(verdict)")
 
     # Migrations: add columns to tables created before they existed.
     # PRAGMA table_info is safe and idempotent — no-op when the column already exists.
@@ -171,6 +176,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE recipes ADD COLUMN {column} {column_type}")
     _backfill_tags(conn)
     _backfill_source_hash(conn)
+    image_tones.create_table(conn)  # schema 15: one colour per photo
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
     # last completed for (rerate.py). The app never reads it.

@@ -37,7 +37,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import coverage, servings, write_variant
+from daolicious_ingest import coverage, image_tones, servings, write_variant
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
@@ -225,6 +225,8 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
     conn = connect(db_path)
     try:
         create_schema(conn)
+        # Photos set before schema 15 or outside the import get their colour (cheap, local).
+        image_tones.backfill(conn, Path(db_path).parent / "recipe-images")
         _forget_old_failures(conn, effective_stamp)
         conn.commit()
         ids = stale_ids(conn, effective_stamp)

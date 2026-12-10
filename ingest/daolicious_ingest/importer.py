@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TypedDict
 
-from daolicious_ingest import step_media
+from daolicious_ingest import image_tones, step_media
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.households import join_existing
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
@@ -214,6 +214,7 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     try:
         create_schema(conn)
         upsert_recipe(conn, enriched, ingested_at)
+        image_tones.store(conn, enriched["image_path"], Path(effective_image_dir))
         if household is not None:
             add_membership(conn, recipe_id, household, ingested_at)
         conn.commit()
