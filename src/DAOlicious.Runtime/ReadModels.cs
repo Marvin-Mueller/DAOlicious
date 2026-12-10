@@ -205,7 +205,9 @@ public sealed record FlaggedIngredientDto(
     /// <summary>"heated", "raw" or "unknown" (flags_version 8, ADR 0071); null = not decided (counts as raw).</summary>
     string? Heat = null,
     /// <summary>Pollen kind names of the line that cooking removes (flags_version 8, ADR 0071); null = none.</summary>
-    IReadOnlyList<string>? HeatLabile = null);
+    IReadOnlyList<string>? HeatLabile = null,
+    /// <summary>Measured histamine content of the food group (ADR 0075); detail only, never part of the verdict.</summary>
+    MeasuredHistamine? HistamineMeasured = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.
