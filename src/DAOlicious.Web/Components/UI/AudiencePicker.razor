@@ -9,13 +9,12 @@
    after a divider. A guest without details is just a number: it scales the amounts, never
    the verdict. *@
 <div class="audience" data-tour="audience">
-    <button type="button" class="chip audience__pill" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="guest"
-            aria-label="@($"{T["Audience.Today"]}: {T.Text(_audience.Label)}")">
+    <button type="button" class="chip audience__pill" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="guest">
         <Icon Name="users" />
         <span class="audience__pill-text">@T["Audience.Pill"] <strong>@T.Text(_audience.Label)</strong></span>
         @if (_audience.Guests > 0)
         {
-            <span class="audience__pill-guests">+@_audience.Guests</span>
+            <span class="audience__pill-guests">+@_audience.Guests<span class="visually-hidden"> @T["Audience.Guests"]</span></span>
         }
         <Icon Name="chevron-down" Class="audience__pill-chevron" />
     </button>
@@ -24,7 +23,7 @@
         <span id="@($"{LabelId}-locked")" class="visually-hidden">@T["Audience.KeepOne"]</span>
     }
 
-    <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")">
+    <div id="@SheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")">
         <div class="sheet__head">
             <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Audience.Guest.Title"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
@@ -142,7 +141,7 @@
         _audience = Audiences.Resolve(HttpContext);
 
         // The household (default group) is always in view, plus whoever is chosen today;
-        // everyone else is rare and waits behind "Weitere". Without a default group all show.
+        // everyone else is rare and follows after a divider in the sheet. Without a default group all show.
         var household = _groups.FirstOrDefault(g => g.IsDefault)?.MemberIds.ToHashSet(StringComparer.Ordinal);
         _shown = [.. _people.Where(p => household is null || household.Contains(p.Id) || _audience.Includes(p.Id))];
         _more = [.. _people.Except(_shown)];

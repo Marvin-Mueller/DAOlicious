@@ -115,8 +115,6 @@
     .tour-tip { animation: none; }
 }
 
-/* "No medical promise" once (DisclaimerHint): same card, no close icon in the corner. */
-
 /* First-visit setup (SetupHint): same card with a small form, no close icon in the corner. */
 .setup-hint { padding-right: var(--space-4); }
 .setup-hint__form { max-width: 28rem; margin-top: var(--space-3); }

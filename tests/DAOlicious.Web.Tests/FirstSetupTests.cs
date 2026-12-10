@@ -1,6 +1,5 @@
 using System.Net;
 using DAOlicious.Domain;
-using DAOlicious.Web.News;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Mvc.Testing;
 
