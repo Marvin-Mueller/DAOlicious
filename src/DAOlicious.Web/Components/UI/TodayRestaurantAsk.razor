@@ -1,0 +1,34 @@
+@using DAOlicious.Web.EatingOut
+
+@* "Tolerated it?" the next morning inside the "Today" card (docs/features/restaurant-memory.md
+   point 7): yesterday's unanswered restaurant orders of the "Today for" party, answered in place
+   with the same words as on the restaurant's page. Plain form posts back to the card, no script. *@
+@foreach (var place in Owed.GroupBy(o => o.Restaurant.Id))
+{
+    var restaurant = place.First().Restaurant;
+    <div class="today-ask" data-testid="today-restaurant-ask">
+        <p class="plan-hint today-ask__lead">
+            <Icon Name="utensils" />
+            <span>@T["Today.Restaurant"] <a href="@RestaurantEndpoints.PathOf(restaurant.Id)">@restaurant.Name</a></span>
+        </p>
+        @foreach (var order in place)
+        {
+            <form method="post" action="@RestaurantEndpoints.AnswerPath(restaurant.Id)" data-enhance class="today-ask__order">
+                <AntiforgeryToken />
+                <input type="hidden" name="visitId" value="@order.VisitId" />
+                <input type="hidden" name="personId" value="@order.Person.Id" />
+                <input type="hidden" name="from" value="@RestaurantEndpoints.FromToday" />
+                <p class="today-ask__question">@T["Restaurants.Answer", order.Person.Name, order.Dish]</p>
+                <div class="tried__quick">
+                    <button type="submit" name="tolerated" value="true" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Tried.Yes.State"]</button>
+                    <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No.State"]</button>
+                </div>
+            </form>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>Yesterday's open orders of the party (RestaurantMemory.AskToday).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<OwedAnswer> Owed { get; set; } = [];
+}

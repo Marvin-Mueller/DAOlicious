@@ -861,6 +861,7 @@
   "Plan.Tomorrow.Inline": "tomorrow",
   "Plan.WeekRange": "{0} – {1}",
   "Today.Title": "Today",
+  "Today.Restaurant": "Yesterday, eating out:",
   "Today.Nothing": "Nothing planned for today.",
   "Today.Cooked": "Cooked",
   "Today.Cooked.Label": "Log {0} in the diary",

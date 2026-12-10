@@ -157,7 +157,7 @@
         }
     }
 
-    private string Answer => $"{RestaurantEndpoints.PathOf(_restaurant!.Id)}/vertragen";
+    private string Answer => RestaurantEndpoints.AnswerPath(_restaurant!.Id);
 
     private string Day(DateOnly day) => day.ToString(T["News.DateFormat"], T.Language.Culture);
 

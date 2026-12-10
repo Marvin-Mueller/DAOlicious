@@ -1,0 +1,7 @@
+/* "Tolerated it?" for yesterday's restaurant orders inside the Today card (TodayRestaurantAsk):
+   a quiet lead line like the card's other hints, then one question per order with the two
+   answers of the restaurant page (.tried__quick). */
+.today-ask { display: grid; gap: var(--space-2); }
+.today-ask__lead { margin: 0; }
+.today-ask__order { display: grid; gap: var(--space-1); margin: 0; }
+.today-ask__question { margin: 0; overflow-wrap: anywhere; }
