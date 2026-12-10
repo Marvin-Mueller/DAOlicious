@@ -1,0 +1,19 @@
+@* The aisle of an item at the trip's market, in the item sheet (ADR 0079): written down once
+   ("4" reads "Gang 4"), shown on the line from then on and used to keep lines of one aisle
+   together. js/shop-move.js puts in the line's key and the aisle it has now; empty clears it. *@
+<form method="post" data-enhance data-close-sheet action="@ShoppingWalkEndpoints.AislePath" class="shop-aisle">
+    <AntiforgeryToken />
+    <input type="hidden" name="id" value="@Market.Id" />
+    <input type="hidden" name="key" value="" data-move-key />
+    <label for="shop-aisle-field" class="shop-move__label">@T["Shopping.Aisle.Label", Market.Name]</label>
+    <div class="shop-aisle__row">
+        <input id="shop-aisle-field" name="aisle" class="input" maxlength="@MarketWalkOrderStore.MaxAisleLength"
+               placeholder="@T["Shopping.Aisle.Placeholder"]" autocomplete="off" enterkeyhint="done" data-aisle-field />
+        <button type="submit" class="btn btn--secondary">@T["Shopping.Aisle.Save"]</button>
+    </div>
+</form>
+
+@code {
+    /// <summary>The trip's market the aisle belongs to.</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = default!;
+}

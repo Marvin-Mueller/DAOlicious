@@ -1,0 +1,62 @@
+@* Sharing in one sheet: the system share sheet (WhatsApp, Messages, Mail, ...) or copying,
+   both via js/app.js; the text field is the fallback without either. Below it Bring!, whose
+   link can always be ended, even when nothing is left to buy (list cleared or all ticked). *@
+<div id="share" popover class="sheet shop-share" aria-labelledby="share-title" data-open="@(OpenOnLoad ? "" : null)">
+    <div class="sheet__head">
+        <h2 id="share-title" class="sheet__title">@T["Shopping.Share"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="share" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    @if (OpenCount > 0)
+    {
+        <p class="hint">@T["Shopping.Share.Hint"]</p>
+        <div class="sheet__actions" data-share-from="shop-text" data-share-title="@T["Shopping.Title"]">
+            <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
+            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
+            <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
+        </div>
+        <label for="shop-text" class="visually-hidden">@T["Shopping.ShareLabel"]</label>
+        <textarea id="shop-text" class="input shop-text" readonly rows="@Math.Min(OpenCount + 1, 8)">@Text</textarea>
+    }
+    <section class="shop-share__bring" id="bring" aria-labelledby="bring-title">
+        <h3 id="bring-title" class="shop-share__label">@T["Shopping.Bring"]</h3>
+        @* One tap: the link opens Bring! in a new tab (plain GET, no cookies needed) and
+           js/app.js turns the prepared secret link on from this page, then reloads it to
+           offer "end link". Until that tap the prepared link opens nothing. *@
+        <div class="shop-bring">
+            @if (BringUrl is not null)
+            {
+                <form id="bring-activate" method="post" data-enhance action="@ShoppingShareEndpoints.BringPath"
+                      data-after="@ShoppingShareEndpoints.ShareSheetPath" hidden>
+                    <AntiforgeryToken />
+                </form>
+                <a href="@BringUrl" class="btn btn--secondary" target="_blank" rel="noopener noreferrer"
+                   data-activate="bring-activate">@T["Shopping.Bring.Open"]<Icon Name="external" /></a>
+            }
+            @if (Active)
+            {
+                <form method="post" data-enhance action="/einkauf/link-beenden">
+                    <AntiforgeryToken />
+                    <button type="submit" class="btn btn--quiet">@T["Shopping.Bring.Revoke"]</button>
+                </form>
+            }
+        </div>
+        <p class="hint">@(Active ? T["Shopping.Bring.Active"] : T["Shopping.Bring.Hint"])</p>
+    </section>
+</div>
+
+@code {
+    /// <summary>Open lines on the list; the text and its buttons only show with some.</summary>
+    [Parameter] public int OpenCount { get; set; }
+
+    /// <summary>The list as text, in walking order.</summary>
+    [Parameter] public string Text { get; set; } = "";
+
+    /// <summary>The prepared Bring! import link; null without open lines.</summary>
+    [Parameter] public string? BringUrl { get; set; }
+
+    /// <summary>Whether the secret Bring! link is on.</summary>
+    [Parameter] public bool Active { get; set; }
+
+    /// <summary>Opens the sheet again after creating or ending the Bring! link.</summary>
+    [Parameter] public bool OpenOnLoad { get; set; }
+}

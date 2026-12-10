@@ -21,6 +21,8 @@
         // its market; without one the field is empty and the trip's market stays preselected.
         sheet.querySelectorAll('[data-move-name-field]').forEach(name => { name.value = opener.dataset.moveName ?? ''; });
         sheet.querySelectorAll('[data-move-department-field]').forEach(d => { d.value = opener.dataset.moveDepartment ?? ''; });
+        // The aisle at the trip's market (ShopItemAisle, ADR 0079): what is written down now.
+        sheet.querySelectorAll('[data-aisle-field]').forEach(f => { f.value = opener.dataset.moveAisle ?? ''; });
         // "Immer im Haus" (ShopItemStaple, 47b): on when the line's key is one of the staples.
         const staple = sheet.querySelector('[data-staple-field]');
         if (staple) staple.checked = (staple.form?.dataset.stapleKeys ?? '').split('|').includes(opener.dataset.moveKey);

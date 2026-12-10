@@ -29,6 +29,18 @@ public static class ShoppingText
         };
     }
 
+    /// <summary>
+    /// An aisle written down for a line (ADR 0079): a bare number reads "Gang 4", anything else
+    /// ("Kühlregal hinten") as written.
+    /// </summary>
+    public static string AisleName(this Texts t, string aisle)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(aisle);
+
+        return aisle.Length > 0 && aisle.All(char.IsAsciiDigit) ? t["Shopping.Aisle.Number", aisle] : aisle;
+    }
+
     /// <summary>Heading of a store department on the list ("Obst &amp; Gemüse"); unknown keys read as "Other".</summary>
     public static string DepartmentName(this Texts t, string department)
     {

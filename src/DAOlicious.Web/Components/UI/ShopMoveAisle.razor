@@ -16,6 +16,10 @@
     @* The product first: one short form; the long department list below moves the line on tap. *@
     <ShopItemProduct Markets="Markets" TripMarketId="@TripMarketId" />
     <ShopItemStaple />
+    @if (AisleMarket is not null)
+    {
+        <ShopItemAisle Market="AisleMarket" />
+    }
     <h3 class="shop-move__label">@T["Shopping.Item.Aisle"]</h3>
     <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.MovePath" class="shop-move__form">
         <AntiforgeryToken />
@@ -52,6 +56,9 @@
 
     /// <summary>The trip's markets in order (48b): with two or more, the sheet asks where to buy the line.</summary>
     [Parameter] public IReadOnlyList<Market> Trip { get; set; } = [];
+
+    /// <summary>The trip's market, where an aisle can be written down for the item (ADR 0079); null without one.</summary>
+    [Parameter] public Market? AisleMarket { get; set; }
 
     /// <summary>Id of the trip's market, preselected for a new product.</summary>
     [Parameter] public string? TripMarketId { get; set; }

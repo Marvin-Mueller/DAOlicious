@@ -22,7 +22,7 @@ public sealed class ShoppingWalkOrderTests
         var order = ShoppingDepartments.Complete(["dairy", "nonsense", "dairy", "produce"]);
 
         Assert.Equal(
-            ["dairy", "produce", "bakery", "meat-fish", "chilled", "frozen", "pantry", "spices", "drinks", "other"],
+            ["dairy", "produce", "bakery", "pantry", "spices", "drinks", "meat-fish", "chilled", "frozen", "other"],
             order);
         Assert.False(ShoppingDepartments.IsDefault(order));
     }

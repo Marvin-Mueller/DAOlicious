@@ -40,7 +40,7 @@ public sealed class MarketWalkOrderStoreTests : IDisposable
         var again = new MarketWalkOrderStore(_store.FilePath);
         var order = again.For("node/1");
         Assert.NotNull(order);
-        Assert.Equal(["produce", "dairy", "bakery", "meat-fish"], order.Take(4));
+        Assert.Equal(["produce", "bakery", "pantry", "spices", "dairy", "drinks"], order.Take(6));
         Assert.Null(again.For("way/2"));
     }
 
@@ -112,8 +112,8 @@ public sealed partial class MarketEndpointsTests
         Assert.True(html.IndexOf("Äpfel", StringComparison.Ordinal) < html.IndexOf("Hafermilch", StringComparison.Ordinal));
         Assert.DoesNotContain("Übliche Reihenfolge", html, StringComparison.Ordinal);
 
-        // Chilled is the 5th department: four steps up put it first.
-        for (var i = 0; i < 4; i++)
+        // Chilled is the 8th department: seven steps up put it first.
+        for (var i = 0; i < 7; i++)
         {
             var resp = await PostAsync(ShoppingEndpoints.WalkPath, new() { ["id"] = "node/1", ["department"] = "chilled", ["direction"] = "up" });
             Assert.Equal("/einkauf", resp.Headers.Location?.OriginalString);

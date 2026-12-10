@@ -37,6 +37,9 @@ public static class DataFiles
         // Restaurants and what each person had there (wish 46b): household data, never shared.
         DAOlicious.Web.EatingOut.RestaurantStore.FileName,
         MarketWalkOrderStore.FileName,
+        // Ticks of past trips and aisles written down: how the household walks each store (ADR 0079).
+        MarketWalkOrderStore.WalksFileName,
+        MarketWalkOrderStore.AislesFileName,
         ShoppingPriceStore.FileName,
         Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,

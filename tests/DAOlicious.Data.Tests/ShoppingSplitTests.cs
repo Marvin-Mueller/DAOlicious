@@ -77,7 +77,7 @@ public sealed class ShoppingSplitTests
 
         var moved = ShoppingSplit.Move(parts, "bakery");
 
-        Assert.Equal("tom: produce | ana: bakery,dairy,pantry", Show(moved));
+        Assert.Equal("tom: produce | ana: bakery,pantry,dairy", Show(moved));
         Assert.Equal("ana", ShoppingSplit.OwnerOf(moved, "bakery"));
     }
 

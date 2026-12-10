@@ -1,8 +1,10 @@
 @using DAOlicious.Data
-@* "Our walking order" for the chosen market:
-   the departments with up and down, stored per market for the household. Each move patches
-   the page in place and the sheet stays open (js/app.js), so a few taps put the whole walk
-   in order; the list behind it follows right away. *@
+@inject MarketWalkOrderStore Walks
+@* "Our walking order" for the chosen market: the order the list follows, learnt from the
+   ticks of past trips (ADR 0079) unless the household set its own. The departments with up and
+   down, stored per market for the household. Each move patches the page in place and the sheet
+   stays open (js/app.js), so a few taps put the whole walk in order; the list behind it follows
+   right away. *@
 <button type="button" class="btn btn--quiet btn--sm walk-order__open" popovertarget="walk-order"
         aria-label="@T["Shopping.Walk.OpenLabel", Market.Name]">
     <Icon Name="swap" />@T["Shopping.Walk.Open"]
@@ -13,6 +15,10 @@
         <button type="button" class="btn btn--quiet" popovertarget="walk-order" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
     <p class="hint">@T["Shopping.Walk.Hint"]</p>
+    @if (_learned.Trips > 0)
+    {
+        <p class="hint walk-order__learned">@(_manual is null ? T.Plural("Shopping.Walk.Learned", _learned.Trips) : T["Shopping.Walk.LearnedOwn"])</p>
+    }
     <ol class="walk-order__list">
         @for (var i = 0; i < _order.Count; i++)
         {
@@ -26,13 +32,26 @@
             </li>
         }
     </ol>
-    @if (Order is not null)
+    @if (_manual is not null || _learned.Trips > 0)
     {
-        <form method="post" data-enhance action="@ShoppingEndpoints.WalkResetPath" class="sheet__actions">
-            <AntiforgeryToken />
-            <input type="hidden" name="id" value="@Market.Id" />
-            <button type="submit" class="btn btn--quiet">@T["Shopping.Walk.Reset"]</button>
-        </form>
+        <div class="sheet__actions">
+            @if (_manual is not null)
+            {
+                <form method="post" data-enhance action="@ShoppingEndpoints.WalkResetPath">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="id" value="@Market.Id" />
+                    <button type="submit" class="btn btn--quiet">@(_learned.Departments is null ? T["Shopping.Walk.Reset"] : T["Shopping.Walk.ResetLearned"])</button>
+                </form>
+            }
+            @if (_learned.Trips > 0)
+            {
+                <form method="post" data-enhance action="@ShoppingWalkEndpoints.ForgetPath">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="id" value="@Market.Id" />
+                    <button type="submit" class="btn btn--quiet">@T["Shopping.Walk.Forget"]</button>
+                </form>
+            }
+        </div>
     }
 </div>
 
@@ -40,12 +59,19 @@
     /// <summary>The market chosen for this trip.</summary>
     [Parameter, EditorRequired] public Market Market { get; set; } = default!;
 
-    /// <summary>The household's order for it; null while it walks the default order.</summary>
+    /// <summary>The order the list follows there (own or learnt); null while it walks the default order.</summary>
     [Parameter] public IReadOnlyList<string>? Order { get; set; }
 
     private IReadOnlyList<string> _order = [];
+    private IReadOnlyList<string>? _manual;
+    private LearnedWalk _learned = LearnedWalk.None;
 
-    protected override void OnParametersSet() => _order = ShoppingDepartments.Complete(Order);
+    protected override void OnParametersSet()
+    {
+        _order = ShoppingDepartments.Complete(Order);
+        _manual = Walks.Manual(Market.Id);
+        _learned = Walks.Learned(Market.Id);
+    }
 
     private RenderFragment MoveButton(string department, string name, bool up, bool disabled) => __builder =>
     {

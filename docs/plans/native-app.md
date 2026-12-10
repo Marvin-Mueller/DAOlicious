@@ -56,6 +56,20 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
 | 18g `native-distribution` | TestFlight and Play internal testing; Marvin's account decision |
+| 18h `native-store-map` | Big wish, not before Marvin says go: see below |
+
+### 18h `native-store-map` (big wish)
+
+The web app learns the order of a store from the ticks (ADR 0079). A map with positions
+needs what only an app gets: the motion sensors. During a trip the app counts steps and
+reads the heading (pedestrian dead reckoning, no camera, no GPS indoors), straightens the
+path to right angles (aisles are straight), and anchors it where it knows where the person
+is: the entrance at the first tick, the checkout at the last, every tick at its line's
+learnt place. Several trips are averaged into one schematic per store, drawn like a metro
+map: the walk as a line, departments as stretches, open lines as stops. Rough on purpose:
+it shows "where", not "how many metres". Positions stay on the device and in the
+household's files like the tick log; nothing is shared between households. Open questions
+for its design stage: iOS motion permission wording, battery use, stores with two floors.
 
 ## 18c `native-app-core`: build plan
 
