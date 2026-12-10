@@ -178,7 +178,30 @@ public sealed class IngestProcessor(
             CanonicalName: dto.CanonicalName,
             Amount: amount,
             Role: role,
-            Context: MapContext(dto.Context));
+            Context: MapContext(dto.Context),
+            Heat: MapHeat(dto.Heat));
+    }
+
+    /// <summary>
+    /// Maps the optional heat state from the JSON contract (ADR 0071). Missing = unknown; an
+    /// unknown value fails fast like the context, so a typo never reads as "heated".
+    /// </summary>
+    private static HeatState MapHeat(string? heat)
+    {
+        if (string.IsNullOrWhiteSpace(heat))
+        {
+            return HeatState.Unknown;
+        }
+
+        foreach (var value in Enum.GetValues<HeatState>())
+        {
+            if (string.Equals(value.ToString(), heat.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return value;
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(heat), $"Unknown heat state: '{heat}'. Expected: heated | raw | unknown");
     }
 
     /// <summary>
@@ -246,6 +269,8 @@ public sealed class IngestProcessor(
             Doses: DoseNames(flag.Doses),
             Grams: flag.Grams,
             Gap: flag.Gap == KnowledgeGap.None ? null : flag.Gap.ToString().ToLowerInvariant(),
+            Heat: ((flag.Contains | flag.MayContain) & PollenKinds.Kinds) != FoodTraits.None ? flag.Heat.ToString().ToLowerInvariant() : null,
+            HeatLabile: flag.HeatLabile == FoodTraits.None ? null : TraitNames(flag.HeatLabile),
             HistamineMeasured: Measured(flag.CanonicalName));
 #pragma warning restore CA1308
     }

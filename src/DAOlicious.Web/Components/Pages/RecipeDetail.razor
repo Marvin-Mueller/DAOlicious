@@ -32,6 +32,7 @@ else
     var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
     var tolerated = _recipe.ToleratedFlags ?? [];
     var small = _recipe.SmallAmountFlags ?? [];
+    var cooked = _recipe.CookedFlags ?? [];
 
     @if (_extras.DeletedAt is not null)
     {
@@ -97,7 +98,7 @@ else
             }
             else if (flags.Count == 0)
             {
-                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0)</p>
+                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
             }
             else
             {
@@ -156,8 +157,9 @@ else
                 </ul>
             }
             <RecipeSmallAmounts Flags="small" />
+            <RecipeSmallAmounts Flags="cooked" Cooked />
             <RecipeGaps Flags="_recipe.GapFlags ?? []" />
-            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Audience="_audience.Settings" />
+            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
             <p class="verdict-panel__audience">
                 @* The "Today for" chips right below already show who it is rated for. *@
                 <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
@@ -323,16 +325,18 @@ else
 
     [Parameter] public string Id { get; set; } = "";
 
-    /// <summary>Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028) or the plain explanation.</summary>
-    private string GreenText(bool ownExperience, bool smallAmounts)
-    {
-        if (ownExperience)
+    /// <summary>
+    /// Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028),
+    /// cooked pollen foods (ADR 0071) or the plain explanation.
+    /// </summary>
+    private string GreenText(bool ownExperience, bool smallAmounts, bool cooked) =>
+        (ownExperience, smallAmounts, cooked) switch
         {
-            return T["Verdict.Green.Own"];
-        }
-
-        return smallAmounts ? T["Verdict.Green.Small"] : T.Explanation(_recipe!.Verdict);
-    }
+            (true, _, _) => T["Verdict.Green.Own"],
+            (_, true, _) => T["Verdict.Green.Small"],
+            (_, _, true) => T["Verdict.Green.Cooked"],
+            _ => T.Explanation(_recipe!.Verdict),
+        };
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

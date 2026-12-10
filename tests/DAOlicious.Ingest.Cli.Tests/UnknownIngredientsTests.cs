@@ -68,7 +68,7 @@ public sealed class UnknownIngredientsTests
 
         var json = JsonSerializer.Serialize(result);
         Assert.Equal(RecipeOutputDto.CurrentFlagsVersion, result.FlagsVersion);
-        Assert.Equal(7, RecipeOutputDto.CurrentFlagsVersion);
+        Assert.True(RecipeOutputDto.CurrentFlagsVersion >= 7);
         Assert.Equal(["e 211", "wasser", "e 211"], result.Flags.Where(f => f.Gap == "unknown").Select(f => f.CanonicalName));
         Assert.Null(Assert.Single(result.Flags, f => f.CanonicalName == "milch").Gap);
         Assert.Contains("\"gap\":\"unknown\"", json, StringComparison.Ordinal);

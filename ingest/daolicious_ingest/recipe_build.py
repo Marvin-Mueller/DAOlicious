@@ -17,6 +17,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from daolicious_ingest.cooking_context import detect_context
+from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import (
@@ -117,6 +118,7 @@ def build_recipe_dict(
                 "unit": p.unit,
                 "role": role,
                 "context": cooking_context,
+                "heat": detect_heat(p.raw, p.name, cooking_context, instructions),
             }
         )
 

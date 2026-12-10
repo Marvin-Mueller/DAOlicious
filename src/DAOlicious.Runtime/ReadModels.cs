@@ -97,6 +97,8 @@ public sealed record RecipeDetail(
     IReadOnlyList<FlaggedIngredientDto>? ToleratedFlags = null,
     /// <summary>Flags that count by the list but are only a small amount, which the party takes (ADR 0028).</summary>
     IReadOnlyList<FlaggedIngredientDto>? SmallAmountFlags = null,
+    /// <summary>Flags that count by the list but are heated, and the party takes that pollen kind cooked (ADR 0071).</summary>
+    IReadOnlyList<FlaggedIngredientDto>? CookedFlags = null,
     /// <summary>
     /// After evaluation for an audience: lines a rating list does not know whose gap counts for
     /// someone in it (ADR 0070), in recipe order; null before evaluation. Named in "why?"; they
@@ -200,6 +202,10 @@ public sealed record FlaggedIngredientDto(
     /// null = all do. A gap flag without a load is problematic for nobody by the lists.
     /// </summary>
     string? Gap = null,
+    /// <summary>"heated", "raw" or "unknown" (flags_version 8, ADR 0071); null = not decided (counts as raw).</summary>
+    string? Heat = null,
+    /// <summary>Pollen kind names of the line that cooking removes (flags_version 8, ADR 0071); null = none.</summary>
+    IReadOnlyList<string>? HeatLabile = null,
     /// <summary>Measured histamine content of the food group (ADR 0075); detail only, never part of the verdict.</summary>
     MeasuredHistamine? HistamineMeasured = null);
 

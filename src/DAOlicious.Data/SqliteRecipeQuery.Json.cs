@@ -104,6 +104,8 @@ public sealed partial class SqliteRecipeQuery
                     f.Doses,
                     f.Grams,
                     string.IsNullOrWhiteSpace(f.Gap) ? null : f.Gap,
+                    string.IsNullOrWhiteSpace(f.Heat) ? null : f.Heat,
+                    f.HeatLabile is { Length: > 0 } labile ? labile : null,
                     ToDomain(f.HistamineMeasured)))];
         }
         catch (JsonException ex)
@@ -188,6 +190,11 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("grams")] public decimal? Grams { get; set; }
 
         [JsonPropertyName("gap")] public string? Gap { get; set; }
+
+        [JsonPropertyName("heat")] public string? Heat { get; set; }
+
+        [JsonPropertyName("heat_labile")] public string[]? HeatLabile { get; set; }
+
         [JsonPropertyName("histamine_measured")] public MeasuredHistamineJson? HistamineMeasured { get; set; }
     }
 
