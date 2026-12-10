@@ -4,10 +4,10 @@ spot: /recipe/* recipe-why
 ---
 
 ## en
-For histamine, lemon and lime juice now get a substitute instead of only "leave out": citric acid dissolved in water anywhere, and spirit vinegar in dressings and marinades. Both are sour without the citrus, which the histamine list rates as a liberator.
+For histamine, lemon and lime juice in dressings and marinades now get spirit vinegar as a substitute instead of only "leave out": it is sour without the citrus, which the histamine list rates as a liberator.
 
 ## de
-Bei Histamin gibt es für Zitronen- und Limettensaft jetzt einen Ersatz statt nur „Weglassen“: in Wasser gelöste Zitronensäure überall und Branntweinessig in Dressings und Marinaden. Beide säuern ohne die Zitrusfrucht, die auf der Histaminliste als Liberator steht.
+Bei Histamin gibt es für Zitronen- und Limettensaft in Dressings und Marinaden jetzt Branntweinessig als Ersatz statt nur „Weglassen“: Er säuert ohne die Zitrusfrucht, die auf der Histaminliste als Liberator steht.
 
 ## es
-Para la histamina, el zumo de limón y de lima tiene ahora un sustituto en lugar de solo «omitir»: ácido cítrico disuelto en agua en cualquier receta y vinagre de alcohol en aliños y adobos. Ambos dan acidez sin el cítrico, que la lista de histamina considera liberador de histamina.
+Para la histamina, el zumo de limón y de lima en aliños y adobos tiene ahora el vinagre de alcohol como sustituto en lugar de solo «omitir»: da acidez sin el cítrico, que la lista de histamina considera liberador de histamina.

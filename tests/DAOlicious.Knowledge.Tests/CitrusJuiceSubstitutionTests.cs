@@ -3,9 +3,10 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// Acid without citrus: the histamine list rates lemon and lime as liberators but citric acid
-/// (E 330) and spirit vinegar as well tolerated, so lemon and lime juice get both as histamine
-/// swaps. Vinegar only for dressings and marinades; wine, cider and balsamic vinegar never.
+/// Acid without citrus: the histamine list rates lemon and lime as liberators but spirit vinegar
+/// as well tolerated, so lemon and lime juice get it as a histamine swap in dressings and
+/// marinades. Wine, cider and balsamic vinegar never; citric acid (E 330) neither, the list rates
+/// it 1, "controversial" (docs/product/rejected.md).
 /// </summary>
 public sealed class CitrusJuiceSubstitutionTests
 {
@@ -14,7 +15,7 @@ public sealed class CitrusJuiceSubstitutionTests
         [
           { "name": "Zitrone", "canonical_name": "zitronensaft", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Limette", "canonical_name": "limettensaft", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
-          { "name": "Citronensäure (E 330)", "canonical_name": "zitronensäure", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Citronensäure (E 330)", "canonical_name": "zitronensäure", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
           { "name": "Branntweinessig", "canonical_name": "branntweinessig", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
@@ -25,13 +26,11 @@ public sealed class CitrusJuiceSubstitutionTests
     [Theory]
     [InlineData("zitronensaft", "Zitronensaft")]
     [InlineData("limettensaft", "Limettensaft")]
-    public void CitrusJuice_GetsCitricAcid_Everywhere(string canonical, string text)
+    public void CitrusJuice_NeverGetsCitricAcid(string canonical, string text)
     {
         foreach (var context in Enum.GetValues<CookingContext>())
         {
-            var swap = Assert.Single(Kb.FindAll(canonical, text, context), s => s.ToDisplay == "Zitronensäure in Wasser");
-            Assert.True(swap.Fixes!.Histamine);
-            Assert.NotNull(swap.Product);
+            Assert.DoesNotContain(Kb.FindAll(canonical, text, context), s => s.ToDisplay.Contains("säure", StringComparison.OrdinalIgnoreCase));
         }
     }
 
@@ -46,12 +45,10 @@ public sealed class CitrusJuiceSubstitutionTests
         Assert.DoesNotContain(Kb.FindAll(canonical, text, CookingContext.Sauce), s => s.ToDisplay.Contains("weinessig", StringComparison.OrdinalIgnoreCase) && s.ToDisplay != "Branntweinessig");
     }
 
-    [Theory]
-    [InlineData("zitronensäure", "Zitronensäure in Wasser")]
-    [InlineData("branntweinessig", "Branntweinessig")]
-    public void Substitute_IsWellTolerated_AndBringsNoTrait(string key, string text)
+    [Fact]
+    public void SpiritVinegar_IsWellTolerated_AndBringsNoTrait()
     {
-        var own = Kb.LookupProfile(key, text);
+        var own = Kb.LookupProfile("branntweinessig", "Branntweinessig");
 
         Assert.NotNull(own);
         Assert.Equal(ToleranceClass.WellTolerated, own.Histamine.Class);
