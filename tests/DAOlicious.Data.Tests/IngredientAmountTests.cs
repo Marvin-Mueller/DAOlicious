@@ -17,7 +17,6 @@ public sealed class IngredientAmountTests
     [InlineData("200g Mehl", null, "200g", "Mehl")]
     [InlineData("0,5 l Milch", null, "0,5 l", "Milch")]
     [InlineData("1 Prise Salz", null, "1 Prise", "Salz")]
-    [InlineData("1 Kistchen Erdbeeren", null, "1 Kistchen", "Erdbeeren")]
     [InlineData("2 cups flour", null, "2 cups", "flour")]
     [InlineData("2 tazas de harina", null, "2 tazas", "de harina")]
     [InlineData("3 Bl. Gelatine", "bl", "3 Bl.", "Gelatine")]

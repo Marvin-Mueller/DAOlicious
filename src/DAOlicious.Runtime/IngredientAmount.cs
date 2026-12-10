@@ -25,7 +25,7 @@ public static class IngredientAmount
     [
         "g", "kg", "mg", "ml", "cl", "dl", "l",
         "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "dose", "dosen",
-        "becher", "pck", "packung", "packungen", "päckchen", "flasche", "flaschen", "beutel", "kistchen", "kistli", "tasse", "tassen",
+        "becher", "pck", "packung", "packungen", "päckchen", "flasche", "flaschen", "beutel", "tasse", "tassen",
         "glas", "gläser", "scheibe", "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel",
         "kugeln", "würfel", "knolle", "knollen", "kopf", "köpfe", "zweig", "zweige",
         "cup", "cups", "tbsp", "tsp", "oz", "lb", "lbs", "pinch", "clove", "cloves", "can", "cans", "slice", "slices",
