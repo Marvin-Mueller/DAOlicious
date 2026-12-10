@@ -447,7 +447,9 @@ The unique selling point is the precise detection of intolerance problems per pe
 so **the assessment is the heart of the UI**:
 
 1. **Traffic light as the defining element.** In every list row directly below the title
-   (dot + plain text + problematic ingredients). On the recipe page as the only
+   (dot + plain text; since the declutter of 2026-12-10 a card shows only photo, title,
+   verdict and time, plus the scores a person chose and what is at home; the ingredients,
+   taste notes and "Tolerated it?" wait on the recipe page). On the recipe page as the only
    colored panel right below the title, before ingredients and instructions.
 2. **Plain text instead of color names.** „Passt / Mit Anpassung / Passt nicht“ instead of
    „Grün / Gelb / Rot“: says what it means for me, and also covers diets

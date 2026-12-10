@@ -127,14 +127,14 @@ public sealed class RecipeTriedListPageTests : IDisposable
     }
 
     [Fact]
-    public async Task Answers_ShowAsMarkers_AndTheFilterKeepsWhatWasTolerated()
+    public async Task Answers_OfferTheFilter_ThatKeepsWhatWasTolerated()
     {
         _host.Extras.SetTried("gratin", ProfileStore.DefaultId, tolerated: false, null, new DateOnly(2026, 12, 7));
         _host.Extras.SetTried("pasta", ProfileStore.DefaultId, tolerated: true, null, new DateOnly(2026, 12, 7));
 
         var page = await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative));
-        Assert.Contains("row__tried-mark--no", page, StringComparison.Ordinal);
-        Assert.Contains("row__tried-mark--ok", page, StringComparison.Ordinal);
+        // Declutter: the answers wait on the recipe page, the card stays short.
+        Assert.DoesNotContain("row__tried", page, StringComparison.Ordinal);
         Assert.Contains("name=\"vertragen\"", page, StringComparison.Ordinal);
 
         var filtered = await _host.Client.GetStringAsync(new Uri("/?vertragen=1", UriKind.Relative));

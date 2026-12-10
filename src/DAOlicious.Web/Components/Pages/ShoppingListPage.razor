@@ -433,11 +433,11 @@ else
                     }
                     @if (!line.Done && ShoppingProductStore.For(_products, line.Name) is { } product)
                     {
-                        <ShopLineProduct Product="product" />
+                        <ShopLineProduct Product="product" Here="@HereMarket(line)" />
                     }
                     @if (!line.Done)
                     {
-                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" />
+                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
                     }
                     @if (_showAddedBy && line.AddedBy is { Count: > 0 } by)
                     {
