@@ -26,7 +26,7 @@ So the stages below only build what is missing.
 | Stage | What | State |
 |---|---|---|
 | 1 | **Amount column**: amounts in their own right-aligned column with tabular figures on the recipe page, in the cooking mode (prepare screen and "Dafür brauchst du") and in the design catalogue | live (#507) |
-| 2 | **Timer by dragging**: the large timer can be set by dragging around its ring (snapping to whole minutes, keyboard with arrow keys), a time named in the step opens it already set; the timer shows its end time ("endet um 12:28") | in progress |
+| 2 | **Timer by dragging**: the large timer can be set by dragging around its ring (snapping to whole minutes, keyboard with arrow keys), a time named in the step opens it already set; the timer shows its end time ("endet um 12:28") | this PR |
 | 3 | **Timer pill**: the running-timer tray becomes a small pill at the screen edge, matching the glass of 49b once that is live | open, after `glass-bars` |
 
 ## Fit

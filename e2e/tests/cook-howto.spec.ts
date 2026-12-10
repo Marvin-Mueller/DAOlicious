@@ -17,7 +17,8 @@ test('How-to opens as a sheet on the step and closes without losing the step or 
   // A timer on the same step runs while the how-to is read.
   const chip = screen.locator('.timer-chip').first();
   await chip.click();
-  // The large timer opens first; back to the step.
+  // The large timer opens set to the step's time; started, back to the step.
+  await page.getByRole('button', { name: 'Timer starten' }).click();
   await page.getByRole('button', { name: 'Zum Schritt' }).click();
   await expect(page.locator('[data-cook-timers]')).toBeVisible();
 

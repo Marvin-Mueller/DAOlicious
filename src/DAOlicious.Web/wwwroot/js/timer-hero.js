@@ -1,29 +1,60 @@
 // The large timer (cooking mode, docs/features/cooking-mode.md): a ring across the screen with the time in big
-// digits, readable from across the kitchen. Opens when a timer starts, when it finishes, or
-// when a timer row is tapped; Escape or "Back to the step" closes it. It reads the same
-// timers as js/cooking.js (window.daoCook) and only shows them: ringing stays there.
-//  - in the last minute the ring turns warm and breathes;
-//  - when the time is up the ring closes, a check is drawn and steam rises three times;
-//  - other running timers sit below as small rings; tap one to show it large.
+// digits, readable from across the kitchen. It reads the same timers as js/cooking.js
+// (window.daoCook) and only shows them: ringing stays there. Two modes:
+//  - setting (wish 49f, stage 2): a time named in the step, or the clock button in the bar,
+//    opens it already set. Dragging around the ring sets whole minutes (one turn is an hour,
+//    further turns add hours), the arrow keys do the same; "endet um 12:28" says when it
+//    would end. "Timer starten" hands it to cooking.js;
+//  - running: opens when a timer starts, when it finishes, or when a timer row is tapped.
+//    In the last minute the ring turns warm and breathes; when the time is up the ring
+//    closes, a check is drawn and steam rises three times. Other running timers sit below
+//    as small rings; tap one to show it large.
+// Escape or "Back to the step" closes it.
 (() => {
     const $ = (sel, root = document) => root.querySelector(sel);
     const dialog = () => $('[data-timer-hero]');
     const cook = () => window.daoCook;
+    const maxMinutes = 240;
     let selected = null;
+    // The timer being set: { seconds, preset, label, stepNo, step, chip }; null while running.
+    let draft = null;
 
-    const open = id => {
+    const fill = (template, ...values) => values.reduce((s, v, i) => s.replace(`{${i}}`, v), template ?? '');
+    const clockTime = ms => {
+        try {
+            return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+        } catch {
+            return new Date(ms).toTimeString().slice(0, 5);
+        }
+    };
+
+    const show = () => {
         const d = dialog();
-        if (!d || !cook()) return;
-        selected = id ?? selected;
-        render();
         if (!d.open) {
             try { d.showModal(); } catch { d.setAttribute('open', ''); }
         }
     };
 
+    const open = id => {
+        if (!dialog() || !cook()) return;
+        draft = null;
+        selected = id ?? selected;
+        render();
+        show();
+    };
+
+    // Opens the large timer already set to `seconds` (a chip's time or a default), to adjust and start.
+    const set = timer => {
+        if (!dialog() || !cook()) return;
+        draft = { ...timer, preset: timer.seconds };
+        render();
+        show();
+    };
+
     const close = () => {
         const d = dialog();
         if (d?.open) d.close();
+        else d?.removeAttribute('open');
     };
 
     const small = (t, now) => {
@@ -41,9 +72,61 @@
         return b;
     };
 
+    const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+
+    // The share of the current turn: 12 min -> 0.2; whole hours show a full ring.
+    const turnShare = seconds => {
+        const minutes = seconds / 60;
+        return minutes > 0 && minutes % 60 === 0 ? 1 : (minutes % 60) / 60;
+    };
+
+    const placeKnob = (d, share) => {
+        const knob = $('[data-hero-knob]', d);
+        if (!knob) return;
+        // The svg is turned by -90deg, so angle 0 is at the top.
+        const a = share * 2 * Math.PI;
+        knob.setAttribute('cx', String(60 + 54 * Math.cos(a)));
+        knob.setAttribute('cy', String(60 + 54 * Math.sin(a)));
+    };
+
+    const draftLabel = () => {
+        if (draft.seconds === draft.preset && draft.label) return draft.label;
+        const d = dialog();
+        const minutes = fill(d.dataset.textMinutes, String(Math.round(draft.seconds / 60)));
+        return draft.stepNo ? fill(d.dataset.textLabel, draft.stepNo, minutes) : fill(d.dataset.textOwn, minutes);
+    };
+
+    const renderDraft = d => {
+        const now = Date.now();
+        const share = turnShare(draft.seconds);
+        $('[data-hero-arc]', d).style.strokeDashoffset = String(100 - share * 100);
+        placeKnob(d, share);
+        d.classList.add('is-setting');
+        d.classList.remove('is-ending', 'is-done');
+        const left = cook().format(draft.seconds * 1000);
+        setText($('[data-hero-left]', d), left);
+        setText($('[data-hero-ends]', d), fill(d.dataset.textEnds, clockTime(now + draft.seconds * 1000)));
+        setText($('[data-hero-label]', d), draftLabel());
+        const dial = $('[data-hero-dial]', d);
+        dial.setAttribute('role', 'slider');
+        dial.tabIndex = 0;
+        dial.setAttribute('aria-valuemin', '1');
+        dial.setAttribute('aria-valuemax', String(maxMinutes));
+        dial.setAttribute('aria-valuenow', String(Math.round(draft.seconds / 60)));
+        dial.setAttribute('aria-valuetext', left);
+        $('[data-hero-hint]', d).hidden = false;
+        $('[data-hero-clock]', d).hidden = true;
+        $('[data-hero-start]', d).hidden = false;
+        $('[data-hero-close]', d).classList.replace('btn--primary', 'btn--secondary');
+        $('[data-hero-plus]', d).hidden = true;
+        $('[data-hero-off]', d).hidden = true;
+        $('[data-hero-others]', d).hidden = true;
+    };
+
     const render = () => {
         const d = dialog();
         if (!d?.open && !d?.hasAttribute('open') || !cook()) return;
+        if (draft) { renderDraft(d); return; }
         const list = cook().timers();
         const t = list.find(x => x.id === selected) ?? list[0];
         if (!t) { close(); return; }
@@ -54,26 +137,107 @@
         const ending = !done && t.end - now <= 60_000;
 
         $('[data-hero-arc]', d).style.strokeDashoffset = String(done ? 0 : 100 - cook().share(t, now) * 100);
+        d.classList.remove('is-setting');
         d.classList.toggle('is-ending', ending);
         d.classList.toggle('is-done', done);
-        const left = $('[data-hero-left]', d);
-        const text = done ? texts.textDone ?? '' : cook().format(t.end - now);
-        if (left.textContent !== text) left.textContent = text;
-        const label = $('[data-hero-label]', d);
-        if (label.textContent !== t.label) label.textContent = t.label;
+        const dial = $('[data-hero-dial]', d);
+        dial.removeAttribute('role');
+        dial.removeAttribute('tabindex');
+        setText($('[data-hero-left]', d), done ? texts.textDone ?? '' : cook().format(t.end - now));
+        setText($('[data-hero-ends]', d), done ? '' : fill(d.dataset.textEnds, clockTime(t.end)));
+        setText($('[data-hero-label]', d), t.label);
+        $('[data-hero-hint]', d).hidden = true;
+        $('[data-hero-start]', d).hidden = true;
+        $('[data-hero-close]', d).classList.replace('btn--secondary', 'btn--primary');
         $('[data-hero-clock]', d).hidden = !t.clock;
         $('[data-hero-plus]', d).hidden = Boolean(t.clock);
-        $('[data-hero-off]', d).textContent = done ? texts.textDismiss ?? 'OK' : texts.textCancel ?? '';
+        const off = $('[data-hero-off]', d);
+        off.hidden = false;
+        setText(off, done ? texts.textDismiss ?? 'OK' : texts.textCancel ?? '');
 
         const others = $('[data-hero-others]', d);
         others.replaceChildren(...list.filter(x => x.id !== t.id).map(x => small(x, now)));
         others.hidden = others.children.length === 0;
     };
 
+    // Setting by hand ------------------------------------------------------------------
+    const setMinutes = minutes => {
+        if (!draft) return;
+        draft.seconds = Math.max(1, Math.min(maxMinutes, Math.round(minutes))) * 60;
+        render();
+    };
+
+    // Dragging: the minute under the finger within the turn; crossing the top adds or takes an hour.
+    let drag = null;
+    const minuteAt = (dial, e) => {
+        const box = dial.getBoundingClientRect();
+        const dx = e.clientX - (box.left + box.width / 2);
+        const dy = e.clientY - (box.top + box.height / 2);
+        const angle = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
+        return Math.round(angle / (2 * Math.PI) * 60) % 60;
+    };
+    const dragTo = (dial, e) => {
+        const minute = minuteAt(dial, e);
+        if (drag.last > 45 && minute < 15) drag.hours++;
+        else if (drag.last < 15 && minute > 45) drag.hours--;
+        drag.last = minute;
+        // Back past the top of the first turn: stays at the shortest time until it comes forward again.
+        if (drag.hours < 0) { drag.hours = 0; drag.last = 0; setMinutes(1); return; }
+        setMinutes(drag.hours * 60 + minute);
+    };
+
+    document.addEventListener('pointerdown', e => {
+        const dial = e.target.closest?.('[data-hero-dial]');
+        if (!dial || !draft) return;
+        e.preventDefault();
+        dial.setPointerCapture?.(e.pointerId);
+        const minutes = Math.round(draft.seconds / 60);
+        drag = { hours: Math.floor(minutes / 60), last: minutes % 60 };
+        if (minutes % 60 === 0 && minutes > 0) { drag.hours--; drag.last = 59; }
+        dial.classList.add('is-dragging');
+        dragTo(dial, e);
+    });
+    document.addEventListener('pointermove', e => {
+        const dial = e.target.closest?.('[data-hero-dial]') ?? (drag && $('[data-hero-dial]'));
+        if (drag && dial && draft) dragTo(dial, e);
+    });
+    const endDrag = () => {
+        drag = null;
+        $('[data-hero-dial]')?.classList.remove('is-dragging');
+    };
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+
+    document.addEventListener('keydown', e => {
+        if (!draft || !e.target.closest?.('[data-hero-dial]')) return;
+        const minutes = Math.round(draft.seconds / 60);
+        const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
+        if (step) setMinutes(minutes + step);
+        else if (e.key === 'Home') setMinutes(1);
+        else if (e.key === 'End') setMinutes(maxMinutes);
+        else return;
+        e.preventDefault();
+    });
+
+    const start = () => {
+        if (!draft) return;
+        const timer = { ...draft, label: draftLabel() };
+        draft = null;
+        cook()?.startTimer(timer); // opens the running timer here
+    };
+
+    // The clock button in the bar: a timer without a time in the step, 5 minutes to start from.
+    const startOwn = () => {
+        const step = cook()?.currentStep()?.id ?? '';
+        set({ seconds: 300, label: '', stepNo: '', step });
+    };
+
     document.addEventListener('click', e => {
+        if (e.target.closest?.('[data-timer-new]')) { startOwn(); return; }
         const d = dialog();
         if (!d?.contains(e.target)) return;
         if (e.target.closest('[data-hero-close]')) close();
+        else if (e.target.closest('[data-hero-start]')) start();
         else if (e.target.closest('[data-hero-plus]')) { cook()?.extendTimer(selected, 60); render(); }
         else if (e.target.closest('[data-hero-off]')) {
             cook()?.removeTimer(selected);
@@ -86,7 +250,9 @@
             render();
         }
     });
+    // Closed without starting (Escape, "Back to the step"): the draft is dropped.
+    document.addEventListener('close', e => { if (e.target === dialog()) draft = null; }, true);
 
     setInterval(render, 1000);
-    window.daoTimerHero = { open, close, render };
+    window.daoTimerHero = { open, set, close, render };
 })();

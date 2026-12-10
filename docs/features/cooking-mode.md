@@ -45,6 +45,14 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    A timer opens full screen when it starts, when it finishes and when its row is tapped
    (`<dialog>`, js/timer-hero.js reading the same timers through `window.daoCook`): big
    digits, +1 min, other timers as small rings. Only display; ringing stays in cooking.js.
+   Since 49f stage 2 (2026-12-10) a time named in the step opens it **set, not running**:
+   dragging around the ring sets whole minutes (one turn is an hour, crossing the top adds or
+   takes one, 1 to 240 minutes; the ring is a `role="slider"`, arrow keys, Page Up/Down ±5),
+   and "endet um 12:28" shows the end time while setting and while running. "Timer starten"
+   starts it; closing drops it. A changed time renames it ("Schritt 3: 12 Min."). The clock
+   button in the bar opens it at 5 minutes for a timer the step does not name ("Timer: 5 Min.").
+   Voice ("Timer starten") still starts the step's time right away. The markup lives in
+   `CookTimerHero.razor`.
 6. **Lock screen through the Clock app (2026-12-07).** A web app cannot show a running timer
    on the lock screen (iOS Live Activities and Android's ongoing chronometer notification
    need native code, ADR 0018). On an iPhone a one-time Shortcut named „DAOlicious Timer“
