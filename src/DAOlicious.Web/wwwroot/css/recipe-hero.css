@@ -1,0 +1,98 @@
+/* ---------------------------------------------------------------------------
+   Photo first on the recipe page (wish 49c, docs/plans/look-and-feel.md, design README
+   "Glass" and "Motion"; markup: Components/UI/RecipeHero.razor).
+   Phone: the photo runs edge to edge and up under the glass top bar, the round back button
+   floats on it. Tablet and desktop: a card at the top of the recipe column. Everywhere its
+   lower part fades into the page colour and the title sits on the fade.
+--------------------------------------------------------------------------- */
+
+.recipe-hero {
+    --hero-fade: linear-gradient(to bottom, #000 50%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.14) 88%, transparent);
+    --hero-tone: var(--color-surface-2); /* the photo's colour, set by RecipeHero */
+    position: relative;
+    overflow: hidden;
+    width: calc(100% + 2 * var(--gutter));
+    margin: var(--space-2) calc(-1 * var(--gutter)) 0;
+    aspect-ratio: 4 / 3;
+    /* The photo's own colour until it is painted (no empty box, no jump). */
+    background: var(--hero-tone);
+    -webkit-mask-image: var(--hero-fade);
+    mask-image: var(--hero-fade);
+}
+.recipe-hero .recipe__hero {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* No photo: a calm drawing on the soft surface, lower than a photo. */
+.recipe-hero--drawn {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 1;
+    padding-bottom: var(--space-6);
+    background: var(--color-surface);
+}
+.recipe-hero--drawn .empty-art { width: 9rem; margin: 0; }
+
+/* The title sits on the faded part, where the photo is almost gone (contrast stays AA). */
+.recipe-hero + .recipe__layout .recipe__header {
+    position: relative;
+    margin-top: calc(-1 * var(--space-12));
+}
+
+/* Phone: up under the glass top bar when the recipe is the page's first content (not under
+   a notice), the back button floating on the photo. */
+@media (max-width: 47.99rem) {
+    .main:has(> .back-link + .recipe > .recipe-hero) { position: relative; }
+    .main:has(> .back-link + .recipe > .recipe-hero) > .back-link {
+        position: absolute;
+        z-index: 2;
+        top: var(--space-3);
+        left: var(--gutter);
+        margin: 0;
+    }
+    .back-link + .recipe > .recipe-hero {
+        margin-top: calc(-1 * (var(--space-4) + var(--topbar-h) + env(safe-area-inset-top)));
+    }
+    .back-link + .recipe > .recipe-hero--drawn {
+        padding-top: calc(var(--topbar-h) + env(safe-area-inset-top));
+        aspect-ratio: auto;
+        min-height: 14rem;
+    }
+}
+
+@media (min-width: 48rem) {
+    .recipe-hero {
+        width: 100%;
+        margin: var(--space-2) 0 0;
+        border-radius: var(--radius-card);
+        aspect-ratio: 16 / 9;
+    }
+    .recipe-hero--drawn { aspect-ratio: 3 / 1; }
+}
+@media (min-width: 64rem) {
+    .recipe-hero { aspect-ratio: 21 / 9; max-height: 22rem; }
+    .recipe-hero--drawn { aspect-ratio: auto; height: 14rem; }
+}
+
+/* On scroll the photo gives way a little to the title (scroll-driven, no script; design
+   README "Motion": scrolling that says where you are). Off with reduced motion and where
+   the browser has no scroll timelines. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        .recipe-hero .recipe__hero {
+            animation: recipe-hero-ease linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 70vh;
+        }
+    }
+}
+@keyframes recipe-hero-ease {
+    to { transform: translateY(16%) scale(1.04); opacity: 0.75; }
+}
+
+/* /design: both states side by side, as cards (never pulled under the bar there). */
+.ds-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); }
+.ds-hero .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius-card); }

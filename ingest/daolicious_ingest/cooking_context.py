@@ -265,7 +265,7 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
 
 def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str | None:
     """Decisive signals before the keyword count: a tomato dish base, a line hint, passata."""
-    if _TOMATO_BASE.search(name) and _eggs_cooked_in_it(instructions):
+    if _TOMATO_BASE.search(name) and eggs_cooked_in_base(instructions):
         return ANY
     hint = context_from_line(raw_line)
     if hint is not None:
@@ -273,8 +273,12 @@ def _fixed_context(raw_line: str, name: str, instructions: Sequence[str]) -> str
     return SAUCE if _PASSATA.search(name) else None
 
 
-def _eggs_cooked_in_it(instructions: Sequence[str]) -> bool:
-    """Whether a step cooks eggs in the base ("Mulden formen, Eier hineinschlagen")."""
+def eggs_cooked_in_base(instructions: Sequence[str]) -> bool:
+    """Whether a step cooks eggs in the base ("Mulden formen, Eier hineinschlagen").
+
+    Then the eggs are part of the dish (shakshuka, menemen, eggs on spinach): the tomato
+    base gets 'any' here, and ``recipe_build`` makes the whole-egg line defining.
+    """
     return any(
         _EGG.search(s) and _COOKED_IN_IT.search(s) and not _DOUGH.search(s)
         for s in _sentences(instructions or ())

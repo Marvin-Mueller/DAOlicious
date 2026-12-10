@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from daolicious_ingest.name_mentions import head_parts, head_word, mention_words
+from daolicious_ingest.name_mentions import head_parts, head_word, mention_words, names_line
 from daolicious_ingest.recipe_build import build_recipe_dict
 from daolicious_ingest.structural_role import ingredient_matches_title
 
@@ -175,3 +175,81 @@ class TestGoldenRoles:
         )
         assert roles["speckwürfel"] != "defining"
         assert roles["zitronenschale"] != "defining"
+
+
+def _named(name: str, text: str) -> bool:
+    return any(p.search(text.lower()) for p in names_line(name))
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("ei", "Eier verquirlen"),
+        ("ei", "das Ei unterziehen"),
+        ("öl", "im Öl andünsten"),
+        ("rahm", "Rahm beigeben"),
+        ("reis", "den Reis waschen"),
+        ("reis", "des Reises"),
+        ("rahm", "des Rahms"),
+        ("ei", "mit den Eiern mischen"),
+        ("tomate", "Tomatensauce köcheln lassen"),
+        ("zwiebel", "Zwiebeln hacken"),
+        ("apfel", "Äpfel schälen"),
+        ("olivenöl", "im Olivenöl andünsten"),
+    ],
+)
+def test_the_full_name_counts_on_word_boundaries(name: str, text: str) -> None:
+    assert _named(name, text)
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("ei", "beiseite stellen"),
+        ("ei", "in einer Pfanne"),
+        ("ei", "zwei Minuten"),
+        ("ei", "den Teig kneten"),
+        ("ei", "eine Stunde backen"),
+        ("ei", "ein paar Minuten ziehen lassen"),
+        ("ei", "auf ein Backblech legen"),
+        ("ei", "mit Eis servieren"),
+        ("reis", "vor der Reise vorbereiten"),
+        ("rahm", "den Rahmen der Form einfetten"),
+        ("rind", "die Rinde abschneiden"),
+        ("öl", "Ölbad vorbereiten"),
+        ("reis", "zum Preis von"),
+        ("rahm", "Sauerrahm beigeben"),
+        ("zucker", "mit Vanillezucker bestreuen"),
+    ],
+)
+def test_the_full_name_does_not_count_inside_other_words(name: str, text: str) -> None:
+    assert not _named(name, text)
+
+
+def test_a_small_egg_line_is_not_load_bearing_through_unrelated_words() -> None:
+    roles = _roles(
+        "Spinatsalat",
+        ["500 g Blattspinat", "1 Zwiebel", "3 Eier", "2 EL Rapsöl", "Salz"],
+        [
+            "Eier hart kochen und vierteln.",
+            "Zwiebel fein hacken, beiseite stellen.",
+            "Blattspinat in einer Schüssel anrichten.",
+            "Rapsöl und Salz verrühren, beigeben.",
+            "Zwiebel und Eier darauf verteilen.",
+        ],
+    )
+    assert roles["ei"] == "supporting"
+
+
+def test_eggs_cooked_in_the_base_are_the_dish() -> None:
+    roles = _roles(
+        "Shakshuka",
+        ["800 g Tomaten", "4 Eier", "1 Zwiebel", "2 EL Olivenöl"],
+        [
+            "Zwiebel im Olivenöl anbraten.",
+            "Tomaten dazugeben und zu einer dicken Sauce einkochen.",
+            "Mulden formen, Eier hineinschlagen und zugedeckt stocken lassen.",
+        ],
+    )
+    assert roles["ei"] == "defining"
+    assert roles["tomate"] == "defining"
