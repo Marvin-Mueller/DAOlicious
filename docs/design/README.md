@@ -151,7 +151,7 @@ relative luminance) and writes the result into the PR.
 | Categories | `<RecipeCategories>`: `.recipe-tags__list` (chips as links to the filtered list, pencil chip opens the sheet) | recipe page below the title |
 | Note | `<RecipeNote>`: `.recipe-note` (`__text` with line breaks), sheet with `.input--area` | recipe page below the instructions, only when there is a note; "Add a note" is a row of the more sheet |
 | Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |
-| Undo toast | `<Notice Toast Class="notice--undo">` with a `.notice__action` form | after deleting: tappable, stays 10 s; replaces confirmation dialogs |
+| Toast with an action | `<Notice Toast>` holding one `.notice__action` form (`<UndoNotice>` for undo, class `notice--undo`) | one follow-up such as „Rückgängig“ after deleting: tappable, stays 10 s and holds while a finger, the pointer or the focus is on it (`css/calm-loading.css`); replaces confirmation dialogs |
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
 | Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
 | Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
@@ -160,7 +160,8 @@ relative luminance) and writes the result into the PR.
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
 | Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
 | Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
-| Progress | `progress.progress` | import running |
+| Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
+| Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
 | Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
@@ -208,7 +209,8 @@ Motion answers something the person just did or where they are going; it never d
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
-  tour step rising into place, progress.
+  tour step rising into place, progress. A loading placeholder (`<LoadingShape>`, a photo on
+  its way) breathes slowly while it waits: the one loop allowed, it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
   right over the old one, which drifts a little left; back does the reverse. Sheets and the

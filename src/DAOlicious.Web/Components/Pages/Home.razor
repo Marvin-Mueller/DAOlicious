@@ -150,7 +150,7 @@ else if (!_recipes.Any())
 else
 {
     <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
-    <ul class="list recipe-list" aria-label="@T["Home.List"]">
+    <ul class="list recipe-list" aria-label="@T["Home.List"]" data-results>
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>

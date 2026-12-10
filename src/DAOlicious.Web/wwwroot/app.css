@@ -1393,14 +1393,7 @@ a:hover { color: var(--color-accent-hover); }
         toast-in var(--dur-slow) var(--ease) both,
         toast-out var(--dur-slow) var(--ease) 7s forwards;
 }
-/* Toast with an action (undo a delete): can be tapped and stays longer. */
-.notice--toast.notice--undo {
-    pointer-events: auto;
-    animation:
-        toast-in var(--dur-slow) var(--ease) both,
-        toast-out var(--dur-slow) var(--ease) 10s forwards;
-}
-.notice--undo .notice__body { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
 .notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
 /* Client-side errors (js/app.js) stay until the next successful page update. */
 .notice--client { margin-bottom: var(--space-3); }
