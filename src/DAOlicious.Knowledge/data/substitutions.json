@@ -660,7 +660,7 @@
   },
   {
     "fromCanonical": "nori",
-    "toDisplay": "Gurkenstreifen",
+    "toDisplay": "Salatgurke (in Streifen)",
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
@@ -670,7 +670,7 @@
   },
   {
     "fromCanonical": "noriblatt",
-    "toDisplay": "Gurkenstreifen",
+    "toDisplay": "Salatgurke (in Streifen)",
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
@@ -680,7 +680,7 @@
   },
   {
     "fromCanonical": "noriblätter",
-    "toDisplay": "Gurkenstreifen",
+    "toDisplay": "Salatgurke (in Streifen)",
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
@@ -690,7 +690,7 @@
   },
   {
     "fromCanonical": "nori-algen",
-    "toDisplay": "Gurkenstreifen",
+    "toDisplay": "Salatgurke (in Streifen)",
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",

@@ -60,7 +60,7 @@ public sealed class SpiceAndNoriSubstitutionTests
     public void Nori_GetsCucumberStrips(string canonical, string text)
     {
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, text)!.Histamine.Class);
-        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Gurkenstreifen");
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Salatgurke (in Streifen)");
         Assert.True(swap.Fixes!.Histamine);
         var own = Kb.LookupProfile(swap.Fixes.SubstituteKey!, swap.ToDisplay);
         Assert.Equal(ToleranceClass.WellTolerated, own!.Histamine.Class);
