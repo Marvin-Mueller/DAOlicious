@@ -44,7 +44,7 @@ test('Recipe: the jump bar replaces the tab bar and jumps to the sections', asyn
 
   // The last line of the page is not covered by the pill.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const last = page.locator('.recipe__manage');
+  const last = page.locator('#medien');
   const lastBox = (await last.boundingBox())!;
   const dockBox = (await dock.boundingBox())!;
   expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(dockBox.y);

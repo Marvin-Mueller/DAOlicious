@@ -1,50 +1,42 @@
 @using DAOlicious.Web.Recipes
 
-@* The household's own note on a recipe: shown as written, changed in a sheet.
+@* The household's own note on a recipe: shown as written, changed in a sheet. Without a note
+   the section stays away; "Add a note" lives behind "⋯" (RecipeMoreSheet, wish 49i).
    Plain form post (works without JS); an empty note removes it. *@
-<section id="notiz" class="section recipe-note" aria-labelledby="note-heading">
-    <div class="recipe-note__head">
-        <h2 id="note-heading" class="section__title">@T["Recipe.Note"]</h2>
-        @if (!string.IsNullOrEmpty(Note))
-        {
+@if (!string.IsNullOrEmpty(Note))
+{
+    <section id="notiz" class="section recipe-note" aria-labelledby="note-heading">
+        <div class="recipe-note__head">
+            <h2 id="note-heading" class="section__title">@T["Recipe.Note"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="note-sheet">
                 <Icon Name="pencil" />@T["Recipe.Note.Edit"]
             </button>
+        </div>
+        <p class="recipe-note__text">@Note</p>
+    </section>
+}
+
+<form id="note-sheet" popover class="sheet" method="post" action="/rezept/notiz" data-enhance aria-labelledby="note-sheet-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="recipeId" value="@RecipeId" />
+    <div class="sheet__head">
+        <h2 id="note-sheet-title" class="sheet__title">@T["Recipe.Note"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="note-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <div class="field">
+        <label for="note-text" class="visually-hidden">@T["Recipe.Note"]</label>
+        <textarea id="note-text" name="note" class="input input--area" rows="6" maxlength="@RecipeExtras.MaxNoteLength"
+                  placeholder="@T["Recipe.Note.Placeholder"]">@Note</textarea>
+        <p class="field__hint">@T["Recipe.Note.Hint"]</p>
+    </div>
+    <div class="sheet__actions">
+        <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+        @if (!string.IsNullOrEmpty(Note))
+        {
+            <button type="submit" name="delete" value="true" class="btn btn--quiet btn--block">@T["Recipe.Note.Delete"]</button>
         }
     </div>
-    @if (string.IsNullOrEmpty(Note))
-    {
-        <button type="button" class="recipe-note__empty" popovertarget="note-sheet">
-            <Icon Name="plus" />@T["Recipe.Note.Add"]
-        </button>
-    }
-    else
-    {
-        <p class="recipe-note__text">@Note</p>
-    }
-
-    <form id="note-sheet" popover class="sheet" method="post" action="/rezept/notiz" data-enhance aria-labelledby="note-sheet-title">
-        <AntiforgeryToken />
-        <input type="hidden" name="recipeId" value="@RecipeId" />
-        <div class="sheet__head">
-            <h2 id="note-sheet-title" class="sheet__title">@T["Recipe.Note"]</h2>
-            <button type="button" class="btn btn--quiet" popovertarget="note-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
-        </div>
-        <div class="field">
-            <label for="note-text" class="visually-hidden">@T["Recipe.Note"]</label>
-            <textarea id="note-text" name="note" class="input input--area" rows="6" maxlength="@RecipeExtras.MaxNoteLength"
-                      placeholder="@T["Recipe.Note.Placeholder"]">@Note</textarea>
-            <p class="field__hint">@T["Recipe.Note.Hint"]</p>
-        </div>
-        <div class="sheet__actions">
-            <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
-            @if (!string.IsNullOrEmpty(Note))
-            {
-                <button type="submit" name="delete" value="true" class="btn btn--quiet btn--block">@T["Recipe.Note.Delete"]</button>
-            }
-        </div>
-    </form>
-</section>
+</form>
 
 @code {
     /// <summary>Id of the recipe.</summary>
