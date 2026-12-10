@@ -59,6 +59,36 @@ public sealed class RecipeDbContractTests : IDisposable
         Assert.Equal(["Bake."], detail?.Instructions);
     }
 
+    [Theory]
+    [InlineData("#a0b1c2", "#a0b1c2")]
+    [InlineData("red; background: url(x)", null)]
+    [InlineData(null, null)]
+    public void ReadSide_ReadsThePhotoTone_OnlyAsAPlainHexColour(string? stored, string? expected)
+    {
+        using var contract = Contract();
+        CreateFromContract(contract);
+        using (var conn = Open())
+        {
+            conn.Execute("UPDATE recipes SET image_path = '/recipe-images/a.jpg'");
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO recipe_image_tones (image_path, tone) VALUES ('/recipe-images/a.jpg', @tone)";
+            _ = cmd.Parameters.AddWithValue("@tone", (object?)stored ?? DBNull.Value);
+            _ = cmd.ExecuteNonQuery();
+        }
+
+        var query = new SqliteRecipeQuery($"Data Source={Db};Pooling=False");
+        Assert.Equal(expected, query.GetById("a")?.ImageTone);
+
+        // A file from before schema 15 has no tone table: the photo shows on the neutral surface.
+        using (var conn = Open())
+        {
+            conn.Execute("DROP TABLE recipe_image_tones");
+        }
+
+        Assert.Null(query.GetById("a")?.ImageTone);
+        Assert.Equal("/recipe-images/a.jpg", query.GetById("a")?.ImagePath);
+    }
+
     [Fact]
     public void ReadVersion_IsZeroForAFileFromBeforeTheVersion()
     {

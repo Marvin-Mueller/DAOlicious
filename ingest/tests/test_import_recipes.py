@@ -6,6 +6,7 @@ injectable scrape_fn and score_fn are used throughout.
 
 from __future__ import annotations
 
+import io
 import json
 import sqlite3
 from io import StringIO
@@ -14,6 +15,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
+from PIL import Image
 
 from daolicious_ingest.import_recipes import (
     _print_progress,
@@ -1099,6 +1101,24 @@ class TestImportUrlImage:
         stored = conn.execute("SELECT image_path FROM recipes").fetchone()[0]
         conn.close()
         assert stored == "/recipe-images/chefkoch-4432551781096876.jpg"
+
+    def test_image_colour_stored_with_the_photo(self, db_path: str, tmp_path: Any) -> None:
+        photo = io.BytesIO()
+        Image.new("RGB", (8, 8), (10, 120, 30)).save(photo, format="PNG")
+        import_url(
+            VALID_URL,
+            db_path=db_path,
+            ingested_at=FIXED_NOW,
+            image_dir=str(tmp_path / "imgs"),
+            scrape_fn=self._scrape_with_image("https://img.chefkoch-cdn.de/x/foo.png"),
+            score_fn=_make_score_fn(),
+            image_fetch_fn=lambda _url: photo.getvalue(),
+        )
+
+        conn = sqlite3.connect(db_path)
+        tone = conn.execute("SELECT tone FROM recipe_image_tones").fetchone()[0]
+        conn.close()
+        assert tone == "#0a781e"
 
     def test_no_image_url_yields_null(self, db_path: str, tmp_path: Any) -> None:
         enriched = import_url(

@@ -157,6 +157,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags,
             SourceHash: sourceHash);
         reader.Close();
+        detail = detail with { ImageTone = RecipeImageTones.Read(conn, imagePath) };
 
         var chosen = language ?? ContentLanguage.Original;
         return chosen.IsOriginal
