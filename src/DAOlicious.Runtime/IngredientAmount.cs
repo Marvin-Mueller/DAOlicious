@@ -14,8 +14,8 @@ public static class IngredientAmount
     /// <summary>Longest amount (in characters) that still goes into the column; longer ones stay in the line.</summary>
     public const int MaxLength = 9;
 
-    /// <summary>Words that join two numbers into a range ("2 bis 3", "2 to 3", "2 a 3").</summary>
-    private static readonly HashSet<string> RangeWords = new(["-", "–", "bis", "to", "a", "o", "or", "oder"], StringComparer.OrdinalIgnoreCase);
+    /// <summary>Words that join two numbers into a range ("2 bis 3", "2 to 3", "2 a 3") or a multiple ("2 x 200 g").</summary>
+    private static readonly HashSet<string> RangeWords = new(["-", "–", "bis", "to", "a", "o", "or", "oder", "x", "×"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Units that may follow the number, in the languages of the portals (de, en, es). The
@@ -25,8 +25,9 @@ public static class IngredientAmount
     [
         "g", "kg", "mg", "ml", "cl", "dl", "l",
         "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "dose", "dosen",
-        "becher", "pck", "packung", "päckchen", "flasche", "beutel", "tasse", "tassen", "glas", "scheibe",
-        "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel", "würfel", "knolle", "kopf",
+        "becher", "pck", "packung", "packungen", "päckchen", "flasche", "flaschen", "beutel", "tasse", "tassen",
+        "glas", "gläser", "scheibe", "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel",
+        "kugeln", "würfel", "knolle", "knollen", "kopf", "köpfe", "zweig", "zweige",
         "cup", "cups", "tbsp", "tsp", "oz", "lb", "lbs", "pinch", "clove", "cloves", "can", "cans", "slice", "slices",
         "cucharada", "cucharadas", "cucharadita", "cucharaditas", "taza", "tazas", "pizca", "diente", "dientes",
         "lata", "latas", "rebanada", "rebanadas", "sobre", "sobres",
@@ -58,7 +59,7 @@ public static class IngredientAmount
             }
 
             // "200g", "1 1/2EL": a number with its unit glued on ends the amount.
-            if (GluedUnit(token))
+            if (GluedUnit(token, unit))
             {
                 taken++;
                 glued = true;
@@ -117,7 +118,7 @@ public static class IngredientAmount
         return digits;
     }
 
-    private static bool GluedUnit(string token)
+    private static bool GluedUnit(string token, string? unit)
     {
         // Digits, decimal marks and a fraction slash ("200g", "1,5l", "1/2EL").
         var digits = 0;
@@ -126,7 +127,7 @@ public static class IngredientAmount
             digits++;
         }
 
-        return digits > 0 && digits < token.Length && IsNumber(token[..digits]) && Units.Contains(UnitWord(token[digits..]));
+        return digits > 0 && digits < token.Length && IsNumber(token[..digits]) && IsUnit(token[digits..], unit);
     }
 
     /// <summary>A whole number, decimal, fraction ("1/2", "½") or a range in one token ("2-3").</summary>
@@ -137,16 +138,21 @@ public static class IngredientAmount
             return false;
         }
 
-        if (token is "½" or "¼" or "¾" or "⅓" or "⅔" or "⅛")
+        if (IsFraction(token))
         {
             return true;
         }
 
+        // Each end of a range may be a fraction sign too: "½–3", "¼–½" (Portions.ScaleLine writes "1 ½–3").
         var dash = token.IndexOfAny(['-', '–', '/']);
         return dash > 0 && dash < token.Length - 1
-            ? IsPlain(token[..dash]) && IsPlain(token[(dash + 1)..])
+            ? IsEnd(token[..dash]) && IsEnd(token[(dash + 1)..])
             : IsPlain(token);
     }
+
+    private static bool IsEnd(string part) => IsPlain(part) || IsFraction(part);
+
+    private static bool IsFraction(string token) => token is "½" or "¼" or "¾" or "⅓" or "⅔" or "⅛";
 
     private static bool IsPlain(string token) =>
         token.Length > 0 && char.IsAsciiDigit(token[0])

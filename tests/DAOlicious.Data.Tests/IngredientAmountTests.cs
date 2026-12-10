@@ -26,6 +26,13 @@ public sealed class IngredientAmountTests
     [InlineData("2 TL; fein gerieben", null, "2 TL", "fein gerieben")]
     [InlineData("1 1/2EL Öl", null, "1 1/2EL", "Öl")]
     [InlineData("200g, gewürfelt", null, "200g", "gewürfelt")]
+    [InlineData("1 ½–3 EL Öl", "el", "1 ½–3 EL", "Öl")]
+    [InlineData("1 ½-2 TL Salz", "tl", "1 ½-2 TL", "Salz")]
+    [InlineData("¼–½ TL Salz", "tl", "¼–½ TL", "Salz")]
+    [InlineData("2 x 200 g Mehl", "g", "2 x 200 g", "Mehl")]
+    [InlineData("2 Gläser Oliven", null, "2 Gläser", "Oliven")]
+    [InlineData("3 Zweige Thymian", null, "3 Zweige", "Thymian")]
+    [InlineData("2Rispen Tomaten", "Rispen", "2Rispen", "Tomaten")]
     public void Split_TakesNumberRangeAndUnit(string line, string? unit, string amount, string rest) =>
         Assert.Equal((amount, rest), IngredientAmount.Split(line, unit));
 
