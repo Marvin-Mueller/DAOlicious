@@ -1744,6 +1744,8 @@
   "Why.Measured.ServingMean": "Gemessen in {0}: im Mittel {1}, höchstens {2} Histamin pro Portion ({3} Proben).",
   "Why.Measured.Kg": "Gemessen in {0}: typisch {1}, höchstens {2} Histamin pro kg ({3} Proben).",
   "Why.Measured.KgMean": "Gemessen in {0}: im Mittel {1}, höchstens {2} Histamin pro kg ({3} Proben).",
+  "Why.Measured.Litre": "Gemessen in {0}: typisch {1}, höchstens {2} Histamin pro Liter ({3} Proben).",
+  "Why.Measured.LitreMean": "Gemessen in {0}: im Mittel {1}, höchstens {2} Histamin pro Liter ({3} Proben).",
   "Why.Measured.Mg": "{0} mg",
   "Why.Measured.UnderTenth": "unter {0} mg",
   "Why.Measured.NotDetected": "nicht nachweisbar",

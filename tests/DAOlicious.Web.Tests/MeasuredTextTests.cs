@@ -45,6 +45,16 @@ public sealed class MeasuredTextTests
     }
 
     [Fact]
+    public void Drinks_WithoutGrams_GivePerLitre()
+    {
+        var wine = new MeasuredHistamine("red-wine", "CB20", 260, 1.9m, 3.81m, 55m);
+
+        Assert.Equal(
+            "Gemessen in Rotwein: typisch 1,9 mg, höchstens 55 mg Histamin pro Liter (260 Proben).",
+            De.Measured(Flag(wine, null), histamineMatters: true));
+    }
+
+    [Fact]
     public void HiddenWhenHistamineDoesNotMatter_OrNothingIsMeasured()
     {
         Assert.Null(De.Measured(Flag(RawMilkCheese, 20m), histamineMatters: false));
@@ -57,6 +67,8 @@ public sealed class MeasuredTextTests
     [InlineData(0.04, "unter 0,1 mg")]
     [InlineData(9.94, "9,9 mg")]
     [InlineData(12.5, "13 mg")]
+    [InlineData(9.96, "10 mg")]
+    [InlineData(10.2, "10 mg")]
     public void Amount_IsRoundedLikeAnEstimate(double mg, string text) =>
         Assert.Equal(text, MeasuredText.Amount(De, (decimal)mg));
 }

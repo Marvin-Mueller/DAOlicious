@@ -12,7 +12,8 @@ public class MeasuredHistamineRepositoryTests
     [InlineData("Parmesan", "raw-milk-cheese")]
     [InlineData("Gruyère", "raw-milk-cheese")]
     [InlineData("Salami", "dry-fermented-sausage")]
-    [InlineData("Thunfisch", "canned-fish")]
+    [InlineData("Thunfisch aus der Dose", "canned-fish")]
+    [InlineData("Ölsardinen", "canned-fish")]
     [InlineData("Spinat", "spinach")]
     [InlineData("Weißwein", "white-wine")]
     public void Embedded_KnowsTheGroup(string name, string group) =>
@@ -23,6 +24,11 @@ public class MeasuredHistamineRepositoryTests
     [InlineData("Tomatenmark")]
     [InlineData("Avocado")]
     [InlineData("Schokolade")]
+    [InlineData("Thunfisch")]
+    [InlineData("Sardinen")]
+    [InlineData("Hartkäse")]
+    [InlineData("Raclettekäse")]
+    [InlineData("Emmentaler")]
     public void Embedded_OtherNames_HaveNoData(string name) => Assert.Null(Embedded.Lookup(name));
 
     [Fact]
@@ -50,6 +56,8 @@ public class MeasuredHistamineRepositoryTests
     [Theory]
     [InlineData("""{"foods":[{"group":"g","source":"S","samples":1,"mean":1,"min":0,"max":2,"keys":["a","A"]}]}""")]
     [InlineData("""{"foods":[{"group":"g","source":"S","samples":1,"mean":3,"min":0,"max":2,"keys":["a"]}]}""")]
+    [InlineData("""{"foods":[{"group":"g","source":"S","samples":1,"mean":1,"min":1.5,"max":2,"keys":["a"]}]}""")]
+    [InlineData("""{"foods":[{"group":"g","source":"S","samples":1,"median":0.5,"mean":1,"min":0.8,"max":2,"keys":["a"]}]}""")]
     [InlineData("""{"foods":[{"group":"g","source":"S","samples":0,"mean":1,"min":0,"max":2,"keys":["a"]}]}""")]
     [InlineData("""{"foods":[{"group":"g","samples":1,"mean":1,"min":0,"max":2,"keys":["a"]}]}""")]
     [InlineData("""{"foods":[{"group":"g","source":"S","samples":1,"mean":1,"min":0,"max":2,"keys":[]}]}""")]

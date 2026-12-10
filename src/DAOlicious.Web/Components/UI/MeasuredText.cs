@@ -31,27 +31,43 @@ public static class MeasuredText
             : ((decimal, decimal)?)null;
         var (low, high) = perServing ?? (m.Typical, m.Max);
         var (typicalText, maxText) = (Amount(t, low), Amount(t, high));
-        return (perServing is not null, m.Median is not null) switch
+        var unit = (perServing is not null, IsDrink(m.Group)) switch
         {
-            (true, true) => t["Why.Measured.Serving", group, typicalText, maxText, m.Samples],
-            (true, false) => t["Why.Measured.ServingMean", group, typicalText, maxText, m.Samples],
-            (false, true) => t["Why.Measured.Kg", group, typicalText, maxText, m.Samples],
-            (false, false) => t["Why.Measured.KgMean", group, typicalText, maxText, m.Samples],
+            (true, _) => "Serving",
+            (false, true) => "Litre",
+            (false, false) => "Kg",
         };
+        var key = m.Median is not null ? $"Why.Measured.{unit}" : $"Why.Measured.{unit}Mean";
+        return t[key, group, typicalText, maxText, m.Samples];
     }
 
-    /// <summary>"0.4 mg", "under 0.1 mg" or "not detected": one decimal below 10 mg, whole milligrams above.</summary>
+    /// <summary>
+    /// "0.4 mg", "under 0.1 mg" or "not detected": one decimal below 10 mg, whole milligrams above.
+    /// Rounded first, so 9.96 mg reads "10 mg", not "10.0 mg".
+    /// </summary>
     public static string Amount(Texts t, decimal mg)
     {
         ArgumentNullException.ThrowIfNull(t);
-        return mg switch
+        if (mg <= 0)
         {
-            <= 0 => t["Why.Measured.NotDetected"],
-            < 0.1m => t["Why.Measured.UnderTenth", 0.1m.ToString("0.0", t.Language.Culture)],
-            < 10 => t["Why.Measured.Mg", Math.Round(mg, 1, MidpointRounding.AwayFromZero).ToString("0.0", t.Language.Culture)],
+            return t["Why.Measured.NotDetected"];
+        }
+
+        if (mg < 0.1m)
+        {
+            return t["Why.Measured.UnderTenth", 0.1m.ToString("0.0", t.Language.Culture)];
+        }
+
+        var tenths = Math.Round(mg, 1, MidpointRounding.AwayFromZero);
+        return tenths switch
+        {
+            < 10 => t["Why.Measured.Mg", tenths.ToString("0.0", t.Language.Culture)],
             _ => t["Why.Measured.Mg", Math.Round(mg, 0, MidpointRounding.AwayFromZero).ToString("0", t.Language.Culture)],
         };
     }
+
+    /// <summary>Drink groups: the sources give mg per litre, not per kilogram.</summary>
+    private static bool IsDrink(string group) => group is "beer" or "white-wine" or "red-wine";
 
     /// <summary>The food group as the studies name it; null for a group this app version does not know.</summary>
     public static string? GroupName(Texts t, string group)

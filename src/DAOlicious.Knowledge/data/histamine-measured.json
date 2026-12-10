@@ -19,9 +19,9 @@
     {
       "group": "raw-milk-cheese", "source": "CB20", "samples": 20,
       "median": 18.38, "mean": 59.37, "min": 0, "max": 389.86,
-      "keys": ["rohmilchkäse", "hartkäse", "bergkäse", "alpkäse", "greyerzer", "gruyère",
-               "emmentaler", "sbrinz", "appenzeller", "parmesan", "parmigiano", "parmigiano reggiano",
-               "grana padano", "comté", "tête de moine", "raclettekäse", "raclette käse", "roquefort"]
+      "keys": ["rohmilchkäse", "bergkäse", "alpkäse", "greyerzer", "gruyère",
+               "emmentaler aop", "sbrinz", "appenzeller", "parmesan", "parmigiano", "parmigiano reggiano",
+               "grana padano", "comté", "tête de moine", "roquefort"]
     },
     {
       "group": "pasteurised-milk-cheese", "source": "CB20", "samples": 20,
@@ -61,7 +61,8 @@
     {
       "group": "canned-fish", "source": "CB20", "samples": 96,
       "median": 5.93, "mean": 14.42, "min": 0, "max": 657.05,
-      "keys": ["fischkonserven", "thunfisch", "sardine", "sardinen"]
+      "keys": ["fischkonserven", "thunfisch aus der dose", "dosenthunfisch", "thunfisch in öl", "ölsardinen",
+               "sardinen aus der dose"]
     },
     {
       "group": "semi-preserved-fish", "source": "CB20", "samples": 49,

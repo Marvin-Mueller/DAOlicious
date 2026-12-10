@@ -1744,6 +1744,8 @@
   "Why.Measured.ServingMean": "Measured in {0}: on average {1}, at most {2} histamine per serving ({3} samples).",
   "Why.Measured.Kg": "Measured in {0}: typically {1}, at most {2} histamine per kg ({3} samples).",
   "Why.Measured.KgMean": "Measured in {0}: on average {1}, at most {2} histamine per kg ({3} samples).",
+  "Why.Measured.Litre": "Measured in {0}: typically {1}, at most {2} histamine per litre ({3} samples).",
+  "Why.Measured.LitreMean": "Measured in {0}: on average {1}, at most {2} histamine per litre ({3} samples).",
   "Why.Measured.Mg": "{0} mg",
   "Why.Measured.UnderTenth": "under {0} mg",
   "Why.Measured.NotDetected": "not detectable",

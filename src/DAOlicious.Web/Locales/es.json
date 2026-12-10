@@ -1744,6 +1744,8 @@
   "Why.Measured.ServingMean": "Medido en {0}: de media {1}, como máximo {2} de histamina por ración ({3} muestras).",
   "Why.Measured.Kg": "Medido en {0}: normalmente {1}, como máximo {2} de histamina por kg ({3} muestras).",
   "Why.Measured.KgMean": "Medido en {0}: de media {1}, como máximo {2} de histamina por kg ({3} muestras).",
+  "Why.Measured.Litre": "Medido en {0}: normalmente {1}, como máximo {2} de histamina por litro ({3} muestras).",
+  "Why.Measured.LitreMean": "Medido en {0}: de media {1}, como máximo {2} de histamina por litro ({3} muestras).",
   "Why.Measured.Mg": "{0} mg",
   "Why.Measured.UnderTenth": "menos de {0} mg",
   "Why.Measured.NotDetected": "no detectable",

@@ -121,11 +121,12 @@ else
                             {
                                 <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" RecipeId="@Id" />
                             }
+                            @{ var concerns = RecipeEvaluation.ConcernsFor(flag, _audience.Settings); }
                             <p class="why__reason">
-                                @T.Reason(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings))
+                                @T.Reason(flag, concerns)
                                 @T.WithoutSwap(flag)
                             </p>
-                            @if (T.Measured(flag, RecipeEvaluation.ConcernsFor(flag, _audience.Settings).Histamine) is { } measured)
+                            @if (T.Measured(flag, concerns.Histamine) is { } measured)
                             {
                                 @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
                                 <p class="why__note">@measured</p>

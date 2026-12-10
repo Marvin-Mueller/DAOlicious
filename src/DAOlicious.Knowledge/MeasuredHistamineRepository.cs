@@ -58,7 +58,8 @@ public sealed class MeasuredHistamineRepository : IMeasuredHistamineLookup
             var group = string.IsNullOrWhiteSpace(food.Group) ? throw new InvalidOperationException("Measured entry without group.") : food.Group;
             if (string.IsNullOrWhiteSpace(food.Source) || food.Samples is not > 0 || food.Mean is not >= 0
                 || food.Max is not >= 0 || food.Min is not >= 0 || food.Median is < 0
-                || food.Min > food.Max || food.Mean > food.Max || food.Median > food.Max)
+                || food.Min > food.Max || food.Mean > food.Max || food.Median > food.Max
+                || food.Min > food.Mean || food.Min > food.Median)
             {
                 throw new InvalidOperationException($"'{group}': source, samples, mean, min and max are required, 0 <= min <= mean, median <= max.");
             }
