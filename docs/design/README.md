@@ -317,6 +317,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Selbst gemacht, „Selbst gemacht für …“ | Grundrezept, Basisrezept, Unterrezept, verknüpftes Rezept | a household recipe that stands in for an ingredient (stock, pesto) in every recipe; not „Grundzutaten“, which are salt, oil and flour ([plans/base-recipes-fit.md](../plans/base-recipes-fit.md)) |
 | Portion abnehmen, „{Name}s Portion“ | aufteilen, splitten, Extraportion, separat kochen | one pot, and the affected person's portion is taken out before a late line goes in; the others keep the original ([plans/split-portion.md](../plans/split-portion.md)) |
 | Test, Testtag, Pause; „ging gut“, „Beschwerden danach“ | Challenge, Provokation, bestanden, durchgefallen | one food or FODMAP group eaten over three days in rising amounts, then a pause; the person chooses the result ([plans/reintroduction.md](../plans/reintroduction.md)) |
+| „Spielte noch etwas mit?“, „zählt nicht mit“; Alkohol, Schmerzmittel, Sport, Periode, Stress, Krank | Kofaktor, Auslöser (as a claim), Risiko, „wegen“ | a day mark in the diary: that day's meals are left out of the hints and the threshold offers ([plans/diary-cofactors.md](../plans/diary-cofactors.md)) |
 | Teller | optimaler Teller, Tellermodell | the balanced-plate check (vegetables, protein, starch) |
 | Texte: Normal / Einfach | Leichte Sprache, Plain Mode | the device setting for plain language ([plans/display-settings.md](../plans/display-settings.md), point 4) |
 
