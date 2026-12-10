@@ -26,7 +26,7 @@
             @ChildContent
             @if (Tastes is { Count: > 0 } tastes)
             {
-                <span class="row__taste"><Icon Name="info" />@string.Join(", ", tastes.Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike].ToString()))</span>
+                <span class="row__taste"><Icon Name="info" />@TasteLine(tastes)</span>
             }
         </span>
     </span>
@@ -48,6 +48,21 @@
 
     /// <summary>The <c>data-tour</c> target on the meta line (first row of the list only).</summary>
     [Parameter] public string? MetaTour { get; set; }
+
+    /// <summary>
+    /// The dislikes as "Robin mag Pilze nicht", then one "Scharf für …" naming everyone who likes
+    /// it mild, the same words as the taste box on the recipe page.
+    /// </summary>
+    private string TasteLine(IReadOnlyList<TasteNote> tastes)
+    {
+        List<string> parts = [.. tastes.Where(n => !n.Hot).Select(n => T["Recipe.Taste.Line", n.Person, n.Dislike])];
+        if (tastes.Where(n => n.Hot).Select(n => n.Person).Distinct(StringComparer.Ordinal).ToList() is { Count: > 0 } mild)
+        {
+            parts.Add(T["Recipe.Taste.Hot", T.Text(TextRef.List(mild))]);
+        }
+
+        return string.Join(", ", parts);
+    }
 
     private static string Initial(string title) =>
         title.FirstOrDefault(char.IsLetter) is var c and not '\0' ? char.ToUpperInvariant(c).ToString() : "·";

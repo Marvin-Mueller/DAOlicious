@@ -59,7 +59,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         IReadOnlyList<string>? uncheckedNames) => new(
         r.Id, r.Title, r.SourceUrl, verdict, unfixable, Summary(relevant, language), r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
         r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames, Score: score, Season: r.Season,
-        Swaps: Swaps(relevant), Unchecked: uncheckedNames);
+        Swaps: Swaps(relevant), Unchecked: uncheckedNames, Hot: r.Ingredients.Any(i => i.Hot));
 
     /// <summary>Translated titles (where stored) and the list re-sorted by them.</summary>
     private List<RecipeListItem> Localize(List<RecipeListItem> items, ContentLanguage language)
