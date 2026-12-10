@@ -95,7 +95,7 @@
           "canonical_name": "ei",
           "amount": 4,
           "unit": null,
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -126,15 +126,15 @@
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
-        "vegan": "Yellow: Eier (Huhn) (omit)",
+        "vegan": "Red: Eier (Huhn) (no substitute)",
         "gluten": "Green",
-        "default+vegan": "Red: Tomate (no substitute), Eier (Huhn) (omit)",
+        "default+vegan": "Red: Tomate (no substitute), Eier (Huhn) (no substitute)",
         "fructans-small-fine": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "own-experience": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "household": "Red: Tomate (no substitute)"
       },
       "avoid": {
-        "Egg": "Yellow: Eier (Huhn) (omit)",
+        "Egg": "Red: Eier (Huhn) (no substitute)",
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Nightshades": "Red: Tomate (no substitute)",
         "PollenFoods": "Red: Tomate (no substitute)",
@@ -189,7 +189,7 @@
           "canonical_name": "zwiebel",
           "amount": 1,
           "unit": null,
-          "role": "garnish",
+          "role": "supporting",
           "context": "searing",
           "heat": "heated"
         }
@@ -570,7 +570,7 @@
           "canonical_name": "petersilie",
           "amount": 1,
           "unit": "bund",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "raw"
         }
@@ -734,7 +734,7 @@
           "canonical_name": "karotte",
           "amount": 2,
           "unit": null,
-          "role": "garnish",
+          "role": "supporting",
           "context": "searing",
           "heat": "heated"
         }
@@ -875,7 +875,7 @@
           "canonical_name": "staudensellerie",
           "amount": 2,
           "unit": "stange",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -902,7 +902,7 @@
           "canonical_name": "salz",
           "amount": 1,
           "unit": "tl",
-          "role": "garnish",
+          "role": "supporting",
           "context": "sauce",
           "heat": "unknown"
         }
@@ -1036,7 +1036,7 @@
           "canonical_name": "kichererbse",
           "amount": 1,
           "unit": "dose",
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -1095,9 +1095,9 @@
       "avoid": {
         "Sesame": "Yellow: Tahin → Sonnenblumenkernmus",
         "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl",
-        "Gos": "Yellow: Kichererbse (omit)",
-        "Nickel": "Yellow: Kichererbse (omit)",
-        "Legumes": "Yellow: Kichererbse (omit)"
+        "Gos": "Red: Kichererbse (no substitute)",
+        "Nickel": "Red: Kichererbse (no substitute)",
+        "Legumes": "Red: Kichererbse (no substitute)"
       }
     },
     {
@@ -1140,7 +1140,7 @@
           "canonical_name": "gemüsebrühe",
           "amount": 1,
           "unit": "l",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -1240,7 +1240,7 @@
           "canonical_name": "milch",
           "amount": 250,
           "unit": "ml",
-          "role": "defining",
+          "role": "supporting",
           "context": "baking",
           "heat": "heated"
         },
@@ -1249,7 +1249,7 @@
           "canonical_name": "butter",
           "amount": 1,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "heated"
         }
@@ -1326,7 +1326,7 @@
           "canonical_name": "butter",
           "amount": 1,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "searing",
           "heat": "heated"
         }
@@ -1403,7 +1403,7 @@
           "canonical_name": "parmesan",
           "amount": 50,
           "unit": "g",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         }
@@ -1559,7 +1559,7 @@
           "canonical_name": "rapsöl",
           "amount": 2,
           "unit": "el",
-          "role": "supporting",
+          "role": "garnish",
           "context": "searing",
           "heat": "heated"
         }
@@ -1801,7 +1801,7 @@
           "canonical_name": "wasser",
           "amount": 200,
           "unit": "ml",
-          "role": "supporting",
+          "role": "garnish",
           "context": "sauce",
           "heat": "heated"
         }
@@ -1859,7 +1859,7 @@
           "canonical_name": "kidneybohnen",
           "amount": 1,
           "unit": "dose",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -1877,7 +1877,7 @@
           "canonical_name": "wasser",
           "amount": 800,
           "unit": "ml",
-          "role": "defining",
+          "role": "supporting",
           "context": "sauce",
           "heat": "heated"
         },
@@ -2034,7 +2034,7 @@
           "canonical_name": "olivenöl",
           "amount": 2,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "searing",
           "heat": "heated"
         }
@@ -2441,7 +2441,7 @@
           "canonical_name": "macadamianüsse",
           "amount": 30,
           "unit": "g",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -2459,7 +2459,7 @@
           "canonical_name": "pistazien",
           "amount": 50,
           "unit": "g",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -2468,7 +2468,7 @@
           "canonical_name": "honig",
           "amount": 3,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         }
@@ -2603,7 +2603,7 @@
           "canonical_name": "zwiebel",
           "amount": 2,
           "unit": null,
-          "role": "supporting",
+          "role": "defining",
           "context": "searing",
           "heat": "unknown"
         },
@@ -2612,7 +2612,7 @@
           "canonical_name": "butter",
           "amount": 2,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "searing",
           "heat": "heated"
         }
@@ -2751,7 +2751,7 @@
           "canonical_name": "rapsöl",
           "amount": 2,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "heated"
         }
@@ -2815,7 +2815,7 @@
           "canonical_name": "zucker",
           "amount": 2,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         }
@@ -2859,7 +2859,7 @@
           "canonical_name": "ei",
           "amount": 4,
           "unit": null,
-          "role": "supporting",
+          "role": "defining",
           "context": "any",
           "heat": "unknown"
         },
@@ -2868,7 +2868,7 @@
           "canonical_name": "milch",
           "amount": 50,
           "unit": "ml",
-          "role": "defining",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         },
@@ -2877,7 +2877,7 @@
           "canonical_name": "butter",
           "amount": 1,
           "unit": "el",
-          "role": "garnish",
+          "role": "supporting",
           "context": "any",
           "heat": "unknown"
         }
@@ -2890,15 +2890,15 @@
         "lactose": "Yellow: Milch → Laktosefreie Milch",
         "lactose-strict": "Yellow: Milch → Laktosefreie Milch, Butter → Laktosefreie Butter",
         "vegetarian": "Green",
-        "vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
+        "vegan": "Red: Eier (Huhn) (no substitute), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "gluten": "Green",
-        "default+vegan": "Yellow: Eier (Huhn) (omit), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
+        "default+vegan": "Red: Eier (Huhn) (no substitute), Milch → Haferdrink, Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Green",
         "own-experience": "Yellow: Milch → Laktosefreie Milch",
         "household": "Yellow: Milch → Laktosefreie Milch"
       },
       "avoid": {
-        "Egg": "Yellow: Eier (Huhn) (omit)",
+        "Egg": "Red: Eier (Huhn) (no substitute)",
         "Milk": "Yellow: Milch → Haferdrink, Butter → Pflanzenbutter (Block)"
       }
     },
@@ -2940,7 +2940,7 @@
           "canonical_name": "rapsöl",
           "amount": 3,
           "unit": "el",
-          "role": "defining",
+          "role": "supporting",
           "context": "searing",
           "heat": "heated"
         },
@@ -3005,7 +3005,7 @@
           "canonical_name": "knoblauchzehe",
           "amount": 1,
           "unit": null,
-          "role": "supporting",
+          "role": "garnish",
           "context": "any",
           "heat": "unknown"
         },

@@ -1,0 +1,104 @@
+{
+  "_comment": "Golden structural roles for amounts with units (accuracy audit 2026-12-10). Own short recipes modelled on the audit's wrong garnish lines: names, amounts and roles only. Steps name the short word ('Bouillon', 'Sauce'), as most recipes do. 'not_garnish' lines weigh 100 g or 1 dl and more; 'garnish' lines are the small finishing touch.",
+  "recipes": [
+    {
+      "title": "Crevettensuppe",
+      "lines": [
+        "1 EL Olivenöl",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "1.5 l Hühnerbouillon",
+        "2 dl Rahm",
+        "300 g Riesencrevetten",
+        "1 Bund Petersilie"
+      ],
+      "instructions": [
+        "Zwiebel und Knoblauch im Öl andünsten.",
+        "Mit der Bouillon ablöschen und 10 Minuten köcheln.",
+        "Rahm beigeben und aufkochen.",
+        "Riesencrevetten darin 3 Minuten ziehen lassen.",
+        "Mit Petersilie garnieren."
+      ],
+      "not_garnish": [
+        "hühnerbouillon",
+        "rahm",
+        "riesencrevetten"
+      ],
+      "garnish": [
+        "petersilie"
+      ]
+    },
+    {
+      "title": "Plätzli an Traubensauce",
+      "lines": [
+        "8 Schweinsplätzli",
+        "Salz",
+        "Pfeffer",
+        "1 EL Bratbutter",
+        "1 Schalotte",
+        "1 dl Weisswein",
+        "2 dl Rahm",
+        "250 g Trauben"
+      ],
+      "instructions": [
+        "Fleisch würzen und in der Bratbutter beidseitig anbraten, warm stellen.",
+        "Schalotte fein hacken und im Bratfett andünsten.",
+        "Mit dem Wein ablöschen und einkochen.",
+        "Rahm dazugiessen und zur Sauce einkochen.",
+        "Trauben halbieren und in der Sauce erwärmen."
+      ],
+      "not_garnish": [
+        "schweinsplätzli",
+        "weisswein",
+        "rahm",
+        "trauben"
+      ],
+      "garnish": []
+    },
+    {
+      "title": "Fischauflauf",
+      "lines": [
+        "500 g Kartoffeln",
+        "1 Bund Dill",
+        "50 g Reibkäse",
+        "600 g Kabeljaufilet",
+        "2 dl Milch",
+        "1 dl Rahm"
+      ],
+      "instructions": [
+        "Kartoffeln in Scheiben schneiden und in eine Form legen.",
+        "Fisch in Stücke schneiden und darauf verteilen, Dill darüberzupfen.",
+        "Milch und Rahm verrühren und darübergiessen.",
+        "Mit Reibkäse bestreuen und 30 Minuten backen."
+      ],
+      "not_garnish": [
+        "kartoffel",
+        "kabeljaufilet",
+        "milch",
+        "rahm"
+      ],
+      "garnish": []
+    },
+    {
+      "title": "Joghurtsauce zu Ofengemüse",
+      "lines": [
+        "800 g Ofengemüse",
+        "2 EL Rapsöl",
+        "1 Prise Salz",
+        "1 Zweig Minze",
+        "1 Knoblauchzehe",
+        "180 g Joghurt nature"
+      ],
+      "instructions": [
+        "Gemüse mit Rapsöl mischen und 25 Minuten rösten.",
+        "Für die Sauce Knoblauch fein reiben und mit Salz verrühren.",
+        "Gemüse mit der Sauce anrichten, mit Minze garnieren."
+      ],
+      "not_garnish": [
+        "ofengemüse",
+        "joghurt nature"
+      ],
+      "garnish": []
+    }
+  ]
+}
