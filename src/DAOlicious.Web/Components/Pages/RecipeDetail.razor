@@ -138,8 +138,9 @@ else
             </div>
             @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
             {
-                @* Only when the people differ: otherwise the pill already says who it is for. *@
-                <ul class="people" aria-label="@T["Recipe.PerPerson"]">
+                @* Only when the people differ: otherwise the pill already says who it is for. One
+                   short line ("Sandra ● Mit Anpassung · Marvin ● Passt"), not a table. *@
+                <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
                     @foreach (var (name, verdict, uncertain) in _perPerson)
                     {
                         <li class="people__item">
