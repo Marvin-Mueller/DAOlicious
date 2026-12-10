@@ -13,7 +13,7 @@
 | 0 | `pollen-food-fit` | This plan and ADR 0071 | merged |
 | 1 | `pollen-traits` | Four traits (family "Pollen allergy" with birch, grass, mugwort), knowledge-base entries with sources, picker entries, golden lines, article `pollen`. Always "avoid": cooked lines count too. | built (see "Stage 1 as built") |
 | 2 | `pollen-cooked-ok` | Heat state per flag at ingest (flags version bump), strictness "Cooked is fine" in the picker, `VerdictRule` lifts heated lines, "Why?" text, re-rating | built (see "Stage 2 as built") |
-| 3 | `pollen-cooked-swaps` | Substitutes that turn a raw line into a cooked one (stewed apple for raw apple in a muesli, blanched carrot in a salad), marked as noticeable | idea, after stage 2 |
+| 3 | `pollen-cooked-swaps` | Substitutes that turn a raw line into a cooked one (stewed apple for raw apple in a muesli, blanched carrot in a salad), marked as noticeable | in progress |
 
 ## Stage 1 as built
 
