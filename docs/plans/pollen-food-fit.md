@@ -59,8 +59,10 @@ Where stage 2 differs from the design below, this section wins:
   chip's switch covers its kinds. Guests get no switch (rated strictly).
 - **"Why?":** a lifted line is listed under its own heading "Gekocht" with "Laut Liste zu meiden,
   hier aber gekocht: für euch ok.", the sibling of the small-amount list.
-- **Products:** heated product categories (compote, jam) are not marked yet; product lines stay
-  `unknown`.
+- **Products:** recipe lines naming a food heated when it is made (apple and other fruit sauce,
+  compote, passata, tomato paste, canned tomatoes; `ingest/daolicious_ingest/heated_products.json`,
+  source HTP) are `heated` whatever the steps say. Jam stays out (cold-stirred jams exist).
+  Scanned product lines (ADR 0032) stay `unknown`.
 
 ## Problem and benefit
 

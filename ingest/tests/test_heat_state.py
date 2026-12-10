@@ -346,3 +346,31 @@ def test_adverbs_and_numbers_still_lead_to_the_heat_verb(steps: list[str]) -> No
 def test_a_bare_noun_after_the_phrase_is_another_food() -> None:
     steps = ["Äpfel würfeln und in einer Pfanne Zwiebeln anbraten."]
     assert detect_heat("2 Äpfel", "apfel", ANY, steps) == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("raw", "name"),
+    [
+        ("200 g Apfelmus", "apfelmus"),
+        ("1 Glas Zwetschgenkompott", "zwetschgenkompott"),
+        ("500 ml Passata", "passata"),
+        ("2 EL Tomatenmark", "tomatenmark"),
+        ("1 Dose Pelati", "pelati"),
+    ],
+)
+def test_heated_products_are_heated_whatever_the_steps(raw: str, name: str) -> None:
+    steps = ["Alles mit dem Joghurt mischen.", "Zum Schluss darüber geben und servieren."]
+    assert _heat(raw, name, steps) == HEATED
+
+
+@pytest.mark.parametrize(
+    ("raw", "name"),
+    [
+        ("1 Apfel", "apfel"),
+        ("200 g Konfitüre", "konfitüre"),
+        ("2 Tomaten", "tomate"),
+        ("1 Prise Muskat", "muskat"),
+    ],
+)
+def test_fresh_food_and_jam_are_no_heated_products(raw: str, name: str) -> None:
+    assert _heat(raw, name, ["Alles mischen."]) == UNKNOWN

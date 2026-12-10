@@ -14,6 +14,9 @@ Returns one of these literals (mirrors ``DAOlicious.Domain.HeatState``):
 
 Rules (in this order):
 
+0. A food that is heated when it is made (``heated_products.json``: apple sauce, compote,
+   passata, tomato paste, canned tomatoes) is heated, whatever the line or the steps say:
+   the cooking happened before it reached the kitchen.
 1. Garnish first, for every context: the line itself or a step that names the ingredient
    says it is raw ("roh", "ungekocht", "garnieren", "zum Schluss darüber", "nach dem
    Backen", "nach dem Kochen", "vor dem Servieren"). Fresh fruit on a baked tart stays raw.
@@ -38,8 +41,11 @@ Pure function, no I/O, no LLM. Deterministic: same input -> same output.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Sequence
+from functools import cache
+from pathlib import Path
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
 
@@ -48,6 +54,21 @@ RAW = "raw"
 UNKNOWN = "unknown"
 
 ALL_HEAT_STATES: tuple[str, ...] = (HEATED, RAW, UNKNOWN)
+
+_HEATED_PRODUCTS = Path(__file__).with_name("heated_products.json")
+
+
+@cache
+def _heated_parts() -> tuple[str, ...]:
+    data = json.loads(_HEATED_PRODUCTS.read_text(encoding="utf-8"))
+    return tuple(part.lower() for part in data["parts"])
+
+
+def is_heated_product(canonical_name: str) -> bool:
+    """Whether the food is heated when it is made (apple sauce, compote, passata, tomato paste)."""
+    name = (canonical_name or "").strip().lower()
+    return bool(name) and any(part in name for part in _heated_parts())
+
 
 # Signs that a line is eaten raw. Matched at the start of a word in the lowercased line or
 # step; "roh" as a whole word only ("Rohrzucker" is no raw sign, "rohe Äpfel" is).
@@ -175,6 +196,8 @@ def detect_heat(
     str
         One of ``ALL_HEAT_STATES``.
     """
+    if is_heated_product(canonical_name):
+        return HEATED
     if _RAW_SIGNS.search((raw_line or "").lower()):
         return RAW
     sentences = _sentences(instructions)
