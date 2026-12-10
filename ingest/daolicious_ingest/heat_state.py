@@ -42,6 +42,7 @@ import re
 from collections.abc import Sequence
 
 from daolicious_ingest.cooking_context import RAW_TOPPING
+from daolicious_ingest.either_or import alternatives
 
 HEATED = "heated"
 RAW = "raw"
@@ -385,7 +386,8 @@ def _mentions(canonical_name: str) -> tuple[list[re.Pattern[str]], list[re.Patte
     name = (canonical_name or "").strip().lower()
     if not name:
         return [], []
-    words = {name, name.split()[-1]}
+    # "tomate oder peperoni": every alternative and its last word count as the food.
+    words = {w for part in alternatives(name) for w in (part, part.split()[-1])}
     words |= {_umlaut_last(w) for w in words}
     ordered = sorted(words)
     whole = [

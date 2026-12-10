@@ -48,6 +48,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from daolicious_ingest.either_or import alternatives
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
@@ -258,11 +259,13 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- six domain signals; n
         (used for ``step_mention_ratio``).
     """
     rel_amount = (ingredient.amount / total_amount) if ingredient.amount else 0.0
-    in_title = ingredient_matches_title(ingredient.name, title)
+    # "tomate oder peperoni": a mention of any alternative is a mention of the line.
+    names = alternatives(ingredient.name)
+    in_title = any(ingredient_matches_title(n, title) for n in names)
 
-    if instructions_text and ingredient.name:
+    if instructions_text and names:
         steps = instructions_text.split(".")
-        mentions = sum(1 for s in steps if ingredient.name in s)
+        mentions = sum(1 for s in steps if any(n in s for n in names))
         step_ratio = mentions / len(steps) if steps else 0.0
     else:
         step_ratio = 0.0

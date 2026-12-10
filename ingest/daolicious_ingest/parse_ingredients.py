@@ -23,6 +23,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from daolicious_ingest.either_or import (
+    MAX_ALTERNATIVE_WORDS,
+    NOT_A_FOOD,
+    STATE_WORDS,
+    VAGUE_HEADS,
+)
+
 # --- Vulgar-fraction map -----------------------------------------------------
 
 _VULGAR_FRACTIONS: dict[str, float] = {
@@ -113,46 +120,6 @@ _PARENS_RE = re.compile(r"\(.*?\)")  # remove (...)
 _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
 # A bracketed alternative: "Rahm (oder Milch)", "Zitrone (oder 2 Limetten)".
 _BRACKET_OR_RE = re.compile(r"\(\s*oder\s+([^()]+?)\s*\)", re.IGNORECASE)
-# Words that start a bracket "(oder …)" that names no food: "(oder mehr)", "(oder nach
-# Belieben)", "(oder ähnliches)". Such a bracket stays a note and is dropped as before.
-_NOT_A_FOOD = frozenset(
-    {
-        "ähnlich",
-        "ähnliche",
-        "ähnlicher",
-        "ähnliches",
-        "andere",
-        "anderer",
-        "anderes",
-        "beliebig",
-        "beliebige",
-        "beliebiges",
-        "entsprechend",
-        "etwas",
-        "ganz",
-        "halb",
-        "je",
-        "mehr",
-        "mit",
-        "nach",
-        "ohne",
-        "selbstgemacht",
-        "selbstgemachte",
-        "so",
-        "weniger",
-        "z.b.",
-        "zum",
-        "zur",
-    }
-)
-# A last word that names a kind, not a food: "(oder vegane Alternative)", "(oder
-# glutenfreie Mischung)". The knowledge base cannot rate it, so joining it would only turn a
-# known line into an unknown one.
-_VAGUE_HEADS = frozenset(
-    {"alternative", "ersatz", "mischung", "produkt", "sorte", "sorten", "variante", "version"}
-)
-# More words than this in an alternative is a sentence, not a food.
-_MAX_ALTERNATIVE_WORDS = 3
 _NACH_RE = re.compile(r"\s+nach\s+\w+.*$", re.IGNORECASE)  # "nach Belieben" etc.
 # "zum Garnieren", "zur Deko", "zum Bestreuen", etc. at end of string
 _PURPOSE_QUALIFIER_RE = re.compile(r"\s+zu[mr]\s+\w+.*$", re.IGNORECASE)
@@ -330,23 +297,27 @@ def parse_ingredient(line: str) -> ParsedIngredient:
 def _bracket_alternative(text: str) -> str | None:
     """The canonical name of a bracketed "(oder B)" alternative, or None.
 
-    "Rahm (oder Milch)" -> "milch", "Zitrone (oder 2 Limetten)" -> "limette" (the amount is
+    "Rahm (oder Milch)" -> "milch", "Zitrone (oder 2 Limetten)" -> "limetten" (the amount is
     the alternative's own and is dropped). None for no such bracket, for a bracket that names
-    no food ("(oder mehr)", "(oder nach Belieben)"), for more than one alternative bracket and
-    for an alternative that is itself an either-or or a sentence.
+    no food ("(oder mehr)", "(oder 1 Prise mehr)", "(oder nach Belieben)"), for the same food
+    in another state ("(oder getrocknet)", "(oder TK)"), for more than one alternative bracket
+    and for an alternative that is itself an either-or or a sentence.
     """
     matches = _BRACKET_OR_RE.findall(text)
     if len(matches) != 1:
         return None
     words = matches[0].lower().split()
-    if not words or words[0] in _NOT_A_FOOD:
+    if not words or words[0] in NOT_A_FOOD:
         return None
     name = parse_ingredient(matches[0]).name
+    name_words = name.replace("-", " ").split()
     if (
         not name
+        or name_words[0] in NOT_A_FOOD
+        or all(w in STATE_WORDS for w in name_words)
         or " oder " in f" {name} "
-        or len(name.split()) > _MAX_ALTERNATIVE_WORDS
-        or name.split()[-1] in _VAGUE_HEADS
+        or len(name.split()) > MAX_ALTERNATIVE_WORDS
+        or name.split()[-1] in VAGUE_HEADS
     ):
         return None
     return name
