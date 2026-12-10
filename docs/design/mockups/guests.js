@@ -16,7 +16,7 @@ const copy = icon('<rect x="9" y="9" width="13" height="13" rx="2"></rect><path 
 const check = icon('<path d="M20 6 9 17l-5-5"></path>');
 const style = `
 <style id="mock-guests">
-  .plan-guests { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md, 12px); background: var(--color-surface-2); }
+  .plan-guests { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); padding: var(--space-3); border-radius: var(--radius-inner, 12px); background: var(--color-surface-2); }
   .plan-guests__head { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
   .plan-guests__head .icon { width: 1.1em; height: 1.1em; flex: none; }
   .plan-guests__names { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

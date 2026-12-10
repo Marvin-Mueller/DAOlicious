@@ -4,7 +4,7 @@
 .menu-questions {
     margin-block: var(--space-3) var(--space-2);
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--color-surface-2);
 }
 

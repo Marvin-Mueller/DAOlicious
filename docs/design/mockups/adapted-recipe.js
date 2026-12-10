@@ -72,7 +72,7 @@ st.textContent = `
 .adapt__summary{margin:0}
 .adapt-review{margin-top:var(--space-4)}
 .adapt-review__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-mark.adapted{background:var(--color-accent-soft);color:inherit;border-radius:var(--radius-sm);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.adapted{background:var(--color-accent-soft);color:inherit;border-radius:var(--radius-small);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .adapted__was{font-size:var(--text-xs);color:var(--color-text-2);white-space:nowrap}
 `;
 document.head.append(st);
