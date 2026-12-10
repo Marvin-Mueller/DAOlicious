@@ -111,6 +111,48 @@ _LEADING_NOISE_RE = re.compile(
 # Cleanup patterns applied to the ingredient name
 _PARENS_RE = re.compile(r"\(.*?\)")  # remove (...)
 _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
+# A bracketed alternative: "Rahm (oder Milch)", "Zitrone (oder 2 Limetten)".
+_BRACKET_OR_RE = re.compile(r"\(\s*oder\s+([^()]+?)\s*\)", re.IGNORECASE)
+# Words that start a bracket "(oder …)" that names no food: "(oder mehr)", "(oder nach
+# Belieben)", "(oder ähnliches)". Such a bracket stays a note and is dropped as before.
+_NOT_A_FOOD = frozenset(
+    {
+        "ähnlich",
+        "ähnliche",
+        "ähnlicher",
+        "ähnliches",
+        "andere",
+        "anderer",
+        "anderes",
+        "beliebig",
+        "beliebige",
+        "beliebiges",
+        "entsprechend",
+        "etwas",
+        "ganz",
+        "halb",
+        "je",
+        "mehr",
+        "mit",
+        "nach",
+        "ohne",
+        "selbstgemacht",
+        "selbstgemachte",
+        "so",
+        "weniger",
+        "z.b.",
+        "zum",
+        "zur",
+    }
+)
+# A last word that names a kind, not a food: "(oder vegane Alternative)", "(oder
+# glutenfreie Mischung)". The knowledge base cannot rate it, so joining it would only turn a
+# known line into an unknown one.
+_VAGUE_HEADS = frozenset(
+    {"alternative", "ersatz", "mischung", "produkt", "sorte", "sorten", "variante", "version"}
+)
+# More words than this in an alternative is a sentence, not a food.
+_MAX_ALTERNATIVE_WORDS = 3
 _NACH_RE = re.compile(r"\s+nach\s+\w+.*$", re.IGNORECASE)  # "nach Belieben" etc.
 # "zum Garnieren", "zur Deko", "zum Bestreuen", etc. at end of string
 _PURPOSE_QUALIFIER_RE = re.compile(r"\s+zu[mr]\s+\w+.*$", re.IGNORECASE)
@@ -272,13 +314,42 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # Fillers and measuring qualifiers between unit and name ("TL, gestr. Salz").
     remainder = _strip_leading_noise(remainder)
 
-    # 3. Canonicalise the ingredient name
+    # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
+    # as "A oder B", the same line the knowledge base splits for "A oder B" (#499).
     name = _canonicalise(remainder)
+    alternative = _bracket_alternative(remainder)
+    if name and alternative and alternative != name:
+        name = f"{name} oder {alternative}"
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
 
 
 # --- Helpers -----------------------------------------------------------------
+
+
+def _bracket_alternative(text: str) -> str | None:
+    """The canonical name of a bracketed "(oder B)" alternative, or None.
+
+    "Rahm (oder Milch)" -> "milch", "Zitrone (oder 2 Limetten)" -> "limette" (the amount is
+    the alternative's own and is dropped). None for no such bracket, for a bracket that names
+    no food ("(oder mehr)", "(oder nach Belieben)"), for more than one alternative bracket and
+    for an alternative that is itself an either-or or a sentence.
+    """
+    matches = _BRACKET_OR_RE.findall(text)
+    if len(matches) != 1:
+        return None
+    words = matches[0].lower().split()
+    if not words or words[0] in _NOT_A_FOOD:
+        return None
+    name = parse_ingredient(matches[0]).name
+    if (
+        not name
+        or " oder " in f" {name} "
+        or len(name.split()) > _MAX_ALTERNATIVE_WORDS
+        or name.split()[-1] in _VAGUE_HEADS
+    ):
+        return None
+    return name
 
 
 def _mixed_number(whole: float, remainder: str) -> tuple[float, str]:
