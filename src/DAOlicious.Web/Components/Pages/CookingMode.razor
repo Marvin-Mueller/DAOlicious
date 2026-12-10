@@ -164,6 +164,7 @@ else
                     {
                         @AskTried()
                         <CookUsedUp RecipeId="@_recipe.Id" Step="n" Original="@OriginalRaw" Version="@VersionRaw" />
+                        <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
                     }
                     @Nav(n, last, recipeUrl, cookUrl)
                 </li>

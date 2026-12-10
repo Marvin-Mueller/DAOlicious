@@ -7,6 +7,7 @@
 @inject DraftStore Drafts
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
+@inject AudienceResolver Audiences
 
 <PageTitle>@T["Page.Title", T["Edit.Title"]]</PageTitle>
 
@@ -27,6 +28,11 @@ else
     @if (!T.Language.Content.IsOriginal)
     {
         <Notice Kind="info">@T["Edit.Original"]</Notice>
+    }
+
+    @if (_fromCooking)
+    {
+        <Notice Kind="info">@T["Edit.FromCooking"]</Notice>
     }
 
     @if (_error is not null)
@@ -57,6 +63,18 @@ else
 @code {
     [Parameter] public string Id { get; set; } = string.Empty;
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    // "Mit Ersatz": the form opens with the substitutes the party cooked with (cooking mode's last
+    // screen, docs/features/our-version.md point 10).
+    [SupplyParameterFromQuery(Name = "mit")]
+    private string? With { get; set; }
+
+    /// <summary>The value of <c>?mit=</c> that opens the form with the party's substitutes in place.</summary>
+    public const string WithSubstitutes = "ersatz";
+
+    private bool _fromCooking;
+
     [SupplyParameterFromForm(FormName = "recipe-edit")]
     private EditForm? Form { get; set; }
 
@@ -84,6 +102,14 @@ else
             Form.Cook = RecipeFormNumbers.Format(_recipe.CookTimeMinutes);
             Form.Total = RecipeFormNumbers.Format(_recipe.TotalTimeMinutes);
             Form.SetBook(Extras.Get(Id).Book);
+            if (With == WithSubstitutes && KeepsOriginal
+                && AdaptedRecipe.For(_recipe.EvaluatedFor(Audiences.Resolve(HttpContext).Settings)) is { } adapted)
+            {
+                // The German text, so the step notes are German too, like the lines they stand next to.
+                Form.Ingredients = string.Join('\n', AdaptedDraftText.Lines(_recipe, adapted));
+                Form.Steps = string.Join('\n', AdaptedDraftText.Steps(Texts.For(UiLanguage.German), adapted));
+                _fromCooking = true;
+            }
         }
     }
 
