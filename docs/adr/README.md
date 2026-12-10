@@ -91,6 +91,7 @@ Briefly, with a reason.
 - [0071 Heat state per flag for heat-labile traits](0071-heat-state-per-flag.md)
 - [0073 Homemade ingredients: a household's own recipe stands in for a line, merged at ingest](0073-homemade-ingredients-as-stored-flag-overlay.md)
 - [0074 Lines no list knows make a recipe "uncertain": Yellow with its own label](0074-unknown-lines-make-a-recipe-uncertain.md)
+- [0076 Split point per recipe line: where a portion can be taken out, decided at ingest](0076-split-point-per-line.md)
 
 ## Numbers moved out (2026-12-08)
 
