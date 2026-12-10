@@ -1,0 +1,16 @@
+{
+  "$comment": "Foods that are heated when they are made, so a recipe line naming one is heated whatever the steps say (heat_state.py rule 0, ADR 0071). Each entry is a part of the lowercased canonical name (\"kompott\" also covers \"apfelkompott\"). Source HTP in docs/knowledge-base/sources.md. Jam and fruit spreads are left out on purpose: cold-stirred ones exist. Changing this file re-rates every recipe (rules stamp).",
+  "parts": [
+    "apfelmus",
+    "birnenmus",
+    "pflaumenmus",
+    "zwetschgenmus",
+    "kompott",
+    "passata",
+    "tomatenmark",
+    "tomatenpüree",
+    "pelati",
+    "dosentomate",
+    "tomatenkonserve"
+  ]
+}
