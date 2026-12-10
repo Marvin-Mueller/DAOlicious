@@ -45,7 +45,7 @@ guessed stock or shelf data: suggestions come only from the household's own pric
 and receipts (#159, 11a to 11c) and from the kind of shop (drugstore, organic).
 Wishes 49a to 49l (look and feel, Marvin 2026-12-10) come from a commercial recipe app whose
 design he likes a lot, in particular its motion and its glass and transparency effects. It is
-inspiration only: nothing of its brand, colours, assets or layouts is copied; every row has to
+inspiration only: nothing of its brand, colours, assets or layouts is copied, and no pattern is taken one to one; each row aims for the coolest and most practical solution for our own use cases (principle 2); every row has to
 fit our own design system (Fraunces and Hanken Grotesk, warm surfaces, one accent, the traffic
 light as the only loud colour). 49a comes first: it revises the "Motion" and "Character" rules in
 `docs/design/README.md` (today they forbid parallax and animated page changes; Marvin now wants
