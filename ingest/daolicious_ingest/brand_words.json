@@ -1,0 +1,31 @@
+{
+  "_comment": "Hand-maintained: shop and product brands that recipe portals put in front of an ingredient (\"Betty Bossi Pesto alla Genovese\", \"Fine Food Sablé pur beurre\"). The parser drops them from the start of the canonical name, so the name says the food. Only brands whose rest of the line still names the food: no brand that is the product itself (Maggi Würze, Philadelphia, Ovomaltine) and no free-from line whose brand carries the 'free from' meaning (aha!, Free From). Lower case; longer entries win. Accuracy audit 2026-12-10 (docs/knowledge-base/accuracy-audits.md).",
+  "brands": [
+    "betty bossi",
+    "fine food",
+    "coop fine food",
+    "karma",
+    "coop karma",
+    "pro montagna",
+    "coop pro montagna",
+    "naturaplan",
+    "coop naturaplan",
+    "m-classic",
+    "migros m-classic",
+    "m-budget",
+    "migros bio",
+    "qualité & prix",
+    "prix garantie",
+    "coop",
+    "migros",
+    "denner",
+    "knorr",
+    "bols",
+    "dr. oetker",
+    "leisi",
+    "thomy",
+    "barilla",
+    "alnatura",
+    "kühne"
+  ]
+}

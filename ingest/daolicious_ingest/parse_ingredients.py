@@ -14,7 +14,8 @@ Rules
 - Amounts may be integers, decimals (dot or comma), or vulgar fractions (1/2 1/4 3/4).
 - Units are normalised to lowercase (g, kg, ml, l, el, tl, dose, prise, ...).
 - Canonical name = lowercase, trimmed; parenthetical text removed;
-  comma-separated qualifiers (", gehackt") removed; Umlauts kept.
+  comma-separated qualifiers (", gehackt") removed; shop brands in front removed
+  (``brand_words.json``); Umlauts kept.
 - ``raw`` always mirrors the original input, unmodified.
 """
 
@@ -23,6 +24,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import (
     MAX_ALTERNATIVE_WORDS,
     NOT_A_FOOD,
@@ -364,7 +366,7 @@ def _canonicalise(text: str) -> str:
     3. Remove "zum/zur ..." and "für die/das ..." qualifiers at end:
        "zum Garnieren", "zur Deko", "für die Form".
     4. Remove comma-separated qualifiers: ", gehackt".
-    5. Strip, lowercase.
+    5. Strip, lowercase, drop shop brands in front ("Betty Bossi Pesto" -> "pesto").
     6. Normalize plural -> singular using curated map.
     """
     text = _PARENS_RE.sub("", text)
@@ -374,6 +376,6 @@ def _canonicalise(text: str) -> str:
     text = _skip_adjective_parts(text)
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
-    name = text.strip().lower()
+    name = drop_brands(text.strip().lower())
     # Plural -> Singular normalization (curated, no heuristics)
     return _PLURAL_TO_SINGULAR.get(name, name)
