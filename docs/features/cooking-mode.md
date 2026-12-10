@@ -20,7 +20,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    substitute gets lost while cooking. The info button next to a substitute line opens the
    recipe page's substitute sheet ([substitutes.md](substitutes.md)).
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
-   back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe,
+   back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe or a sideways trackpad gesture,
    arrow keys; the step sits in the URL hash via `replaceState`, so "back" leaves the
    cooking mode), keeps the screen on with the Screen Wake Lock API while the page is
    visible, and lets you tick off ingredients on the first screen (sessionStorage).

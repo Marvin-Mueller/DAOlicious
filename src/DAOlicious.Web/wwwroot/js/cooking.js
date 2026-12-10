@@ -1,5 +1,5 @@
 // Cooking mode (/recipe/<id>/kochen, docs/features/cooking-mode.md) on top of the static page:
-//  - one step per screen: back/next anchors, swipe, arrow keys; the step sits in the URL hash;
+//  - one step per screen: back/next anchors, swipe (touch or trackpad), arrow keys; the step sits in the URL hash;
 //  - durations in a step open the large timer already set (js/timer-hero.js); timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
 //  - the screen stays on (Screen Wake Lock) while the page is open and visible;
@@ -50,16 +50,46 @@
         return Number.isNaN(n) ? 0 : n;
     };
 
-    // Swipe: a mostly horizontal move of at least 60px pages; vertical scrolling stays.
+    // Swipe: a mostly horizontal move of at least 50px pages; vertical scrolling stays.
+    // The last position comes from touchmove, and touchcancel counts like touchend: iOS Safari
+    // may end a gesture with touchcancel (once it starts its own panning or bounce) and then
+    // reports no changedTouches position worth reading, so the swipe used to get lost there.
     let touch = null;
-    const onTouchStart = e => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    const onTouchStart = e => {
+        touch = e.touches.length === 1
+            ? { x: e.touches[0].clientX, y: e.touches[0].clientY, lx: e.touches[0].clientX, ly: e.touches[0].clientY }
+            : null;
+    };
+    const onTouchMove = e => {
+        if (!touch) return;
+        if (e.touches.length !== 1) { touch = null; return; }
+        touch.lx = e.touches[0].clientX;
+        touch.ly = e.touches[0].clientY;
+    };
     const onTouchEnd = e => {
         if (!touch) return;
-        const dx = e.changedTouches[0].clientX - touch.x;
-        const dy = e.changedTouches[0].clientY - touch.y;
+        const end = e.changedTouches?.[0];
+        const dx = (e.type === 'touchend' && end ? end.clientX : touch.lx) - touch.x;
+        const dy = (e.type === 'touchend' && end ? end.clientY : touch.ly) - touch.y;
         touch = null;
-        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
         show(current + (dx < 0 ? 1 : -1));
+    };
+
+    // Trackpad (two fingers sideways on a Mac or laptop): the same as a swipe. The deltas of
+    // one gesture add up; after a page turn the rest of the gesture (its momentum) is ignored
+    // until the wheel has been quiet for a moment.
+    let wheelSum = 0, wheelLocked = false, wheelQuiet = 0;
+    const onWheel = e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault(); // no browser history swipe while cooking
+        clearTimeout(wheelQuiet);
+        wheelQuiet = setTimeout(() => { wheelSum = 0; wheelLocked = false; }, 250);
+        if (wheelLocked) return;
+        wheelSum += e.deltaX;
+        if (Math.abs(wheelSum) < 80) return;
+        wheelLocked = true;
+        show(current + (wheelSum > 0 ? 1 : -1));
     };
 
     const onKey = e => {
@@ -433,8 +463,16 @@
     }, true);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
-    document.addEventListener('touchstart', e => { if (e.target.closest?.('.cook__steps')) onTouchStart(e); }, { passive: true });
+    // Anywhere on the cooking page, not only on the step's text: a short step leaves most of the
+    // screen empty, and a swipe there must turn the step too. Not on the top bar (pulled down to
+    // close), in sheets or dialogs, or on a range or text input.
+    document.addEventListener('touchstart', e => {
+        if (root() && !e.target.closest?.('.cook__top, dialog, [popover], input, textarea, select')) onTouchStart(e);
+    }, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: true });
     document.addEventListener('touchend', e => { if (touch) onTouchEnd(e); }, { passive: true });
+    document.addEventListener('touchcancel', e => { if (touch) onTouchEnd(e); }, { passive: true });
+    document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
 
     // Guide /anleitung/timer: the switch for the Clock app and a 10-second test.
