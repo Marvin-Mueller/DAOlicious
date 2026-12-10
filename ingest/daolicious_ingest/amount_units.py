@@ -5,14 +5,14 @@ The structural role compares a line's amount with the recipe's total amount
 "7 dl Bouillon" would count 7 against "300 g Reis" (accuracy audit 2026-12-10). This
 module turns an amount and its parsed unit into grams first.
 
-Mass and volume units convert exactly (one millilitre counts as one gram; the role
-needs proportions, not nutrition). Spoons, pinches and drops count as the small amounts
-they are. Containers and pieces ("1 Dose", "2 Zwiebeln") get one typical weight per
-unit, the same for every food except a few frequent lines far from it (eggs, garlic,
-whole spices, sachets of baking powder or vanilla sugar): rough, but on the right order of magnitude, which is all the relative amount
-needs. Exact per-food weights live in the nutrition table on the C# side and are not
-needed here. Water counts as nothing: it carries no load and would only dilute the
-share of every real ingredient of a soup.
+Mass and volume units convert exactly (one millilitre counts as one gram; the role needs
+proportions, not nutrition). Spoons, pinches and drops count as the small amounts they
+are. Containers and pieces ("1 Dose", "2 Zwiebeln") get one typical weight per unit, the
+same for every food except a few frequent lines far from it (eggs, garlic, whole spices,
+sachets of baking powder or vanilla sugar): rough, but on the right order of magnitude,
+which is all the relative amount needs. Exact per-food weights live in the nutrition
+table on the C# side and are not needed here. Water counts as nothing: it carries no
+load and would only dilute the share of every real ingredient of a soup.
 
 Pure: no I/O.
 """
@@ -129,8 +129,19 @@ SACHET_NAME_ENDINGS: tuple[str, ...] = (
 _WATER_NAMES: frozenset[str] = frozenset({"wasser", "eiswasser", "salzwasser", "mineralwasser"})
 _WATER_ADJECTIVES: frozenset[str] = frozenset(
     {
-        "kaltes", "kalt", "eiskaltes", "warmes", "warm", "lauwarmes", "lauwarm",
-        "heisses", "heiss", "kochendes", "siedendes", "abgekochtes", "frisches",
+        "kaltes",
+        "kalt",
+        "eiskaltes",
+        "warmes",
+        "warm",
+        "lauwarmes",
+        "lauwarm",
+        "heisses",
+        "heiss",
+        "kochendes",
+        "siedendes",
+        "abgekochtes",
+        "frisches",
     }
 )
 
@@ -143,7 +154,11 @@ def _normalise(name: str) -> str:
 def is_weightless(name: str) -> bool:
     """True for water, with or without a temperature word in front."""
     words = _normalise(name).split()
-    return bool(words) and words[-1] in _WATER_NAMES and all(w in _WATER_ADJECTIVES for w in words[:-1])
+    return (
+        bool(words)
+        and words[-1] in _WATER_NAMES
+        and all(w in _WATER_ADJECTIVES for w in words[:-1])
+    )
 
 
 def _piece_grams(name: str, default: float) -> float:
