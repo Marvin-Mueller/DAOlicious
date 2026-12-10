@@ -31,14 +31,15 @@ public static class MeasuredText
             : ((decimal, decimal)?)null;
         var (low, high) = perServing ?? (m.Typical, m.Max);
         var (typicalText, maxText) = (Amount(t, low), Amount(t, high));
-        var unit = (perServing is not null, IsDrink(m.Group)) switch
+        return (perServing is not null, IsDrink(m.Group), m.Median is not null) switch
         {
-            (true, _) => "Serving",
-            (false, true) => "Litre",
-            (false, false) => "Kg",
+            (true, _, true) => t["Why.Measured.Serving", group, typicalText, maxText, m.Samples],
+            (true, _, false) => t["Why.Measured.ServingMean", group, typicalText, maxText, m.Samples],
+            (false, true, true) => t["Why.Measured.Litre", group, typicalText, maxText, m.Samples],
+            (false, true, false) => t["Why.Measured.LitreMean", group, typicalText, maxText, m.Samples],
+            (false, false, true) => t["Why.Measured.Kg", group, typicalText, maxText, m.Samples],
+            (false, false, false) => t["Why.Measured.KgMean", group, typicalText, maxText, m.Samples],
         };
-        var key = m.Median is not null ? $"Why.Measured.{unit}" : $"Why.Measured.{unit}Mean";
-        return t[key, group, typicalText, maxText, m.Samples];
     }
 
     /// <summary>
