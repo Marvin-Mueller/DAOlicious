@@ -656,6 +656,26 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 50 g Isomalt                           => Sorbitol ; -
 1 EL Lactit                            => Sorbitol ; -
 80 g Erythrit                          => - ; -
+# --- kb-audit2-unknowns: names of the accuracy audit 2026-12-10 ---
+1 Salsiz                                         => MammalMeat, Meat ; Pork ; H=Avoid
+600 g Rippli                                     => MammalMeat, Meat, Pork ; - ; H=Avoid
+1 EL helle Misopaste                             => Soy, Nickel ; Gluten ; H=Avoid
+200 g Paneer                                     => Milk ; - ; H=WellTolerated
+2 Kumquats                                       => - ; - ; H=Avoid
+50 g Orangeat                                    => - ; - ; H=Avoid
+2 Noriblätter                                    => - ; - ; H=Avoid
+1 TL Koriandersamen                              => MugwortPollenFoods ; - ; H=WellTolerated
+1 TL Fenchelsamen                                => MugwortPollenFoods ; - ; H=WellTolerated
+4 Kardamomkapseln                                => - ; - ; H=WellTolerated
+2 Gewürznelken                                   => - ; - ; H=WellTolerated
+1 TL Wasabipaste                                 => - ; Mustard ; H=Uncertain
+1 EL Garam Masala                                => Salicylates ; - ; H=Avoid
+2 dl Birnensaft                                  => Fructose, Sorbitol, BirchPollenFoods ; - ; H=Uncertain
+1 Kistchen Kresse                                => - ; - ; H=WellTolerated
+1 Stängel Zitronengras                           => - ; -
+1 Briefchen Safran                               => - ; -
+2 EL Kapern                                      => - ; -
+2 Passionsfrüchte                                => - ; -
 
 # --- accuracy audit 2026-12-10: false and missed flags ---
 300 g Eierschwämme                     => - ; -

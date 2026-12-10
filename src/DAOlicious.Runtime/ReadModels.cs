@@ -236,7 +236,9 @@ public sealed record SubstitutionDto(
     /// <summary>Amount of the substitute per amount of the original; null = 1:1 (ADR 0034).</summary>
     double? Ratio = null,
     /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
-    IReadOnlyList<UnitSwapDto>? Units = null)
+    IReadOnlyList<UnitSwapDto>? Units = null,
+    /// <summary>true = the same food, cooked: lifts the line's heat-labile pollen kinds for who takes them cooked.</summary>
+    bool Cooks = false)
 {
     /// <summary>
     /// How much of the substitute, in which unit, for an original measured in

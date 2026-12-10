@@ -30,4 +30,18 @@ public sealed class HeatFlagsReadTests
     [Fact]
     public void ToDomain_NonPollenLabileKinds_AreDropped() =>
         Assert.Equal(FoodTraits.None, RecipeEvaluation.ToDomain(Apple("heated", ["Milk"])).CookedAway);
+
+    [Fact]
+    public void ToDomain_ReadsTheCookedForm()
+    {
+        var stewed = new SubstitutionDto("Gedünsteter Apfel", "Any", "Noticeable", "",
+            new LoadDto("WellTolerated", false, "None", ["BirchPollenFoods"], []), Cooks: true);
+        var birch = new IntoleranceSettings(false, false, true)
+        { Avoid = FoodTraits.BirchPollenFoods, CookedFine = FoodTraits.BirchPollenFoods };
+        var flag = Apple("raw", ["BirchPollenFoods"]) with { SuggestedSubstitution = stewed, Alternatives = [stewed] };
+
+        Assert.True(RecipeEvaluation.ToDomain(stewed).Cooks);
+        Assert.True(SubstituteFit.For(flag, stewed, [birch]).FitsAll);
+        Assert.False(SubstituteFit.For(flag, stewed, [birch with { CookedFine = FoodTraits.None }]).FitsAll);
+    }
 }

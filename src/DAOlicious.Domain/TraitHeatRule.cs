@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// "Cooked is fine" for heat-labile traits (ADR 0071, plan pollen-food-fit stage 2): a line the
+/// "Cooked is fine" for heat-labile traits (ADR 0071, docs/features/pollen-food-fit.md): a line the
 /// ingest found heated no longer counts for a pollen kind that cooking removes from its food,
 /// for a person who marked cooked food as fine for that kind. Pure.
 /// </summary>
@@ -22,5 +22,45 @@ public static class TraitHeatRule
     {
         ArgumentNullException.ThrowIfNull(flag);
         return flag.CookedAway & CookedFine(settings);
+    }
+
+    /// <summary>The same line as the ingest would store it cooked: its heat-labile kinds count as cooked away.</summary>
+    public static FlaggedIngredient AsCooked(FlaggedIngredient flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return flag with { Heat = HeatState.Heated };
+    }
+
+    /// <summary>
+    /// The load a substitute still carries for this person. For the cooked form of the same food
+    /// (<see cref="Substitution.Cooks"/>) that is the line's own per-person load, cooked
+    /// (<see cref="VerdictRule.LoadFor"/> of <see cref="AsCooked"/>), so the small-amount lift applies
+    /// as for the original and the heat-labile kinds drop out where the person takes them cooked.
+    /// null = a legacy candidate without a stored load (counts as solving).
+    /// </summary>
+    public static IngredientLoad? RemainingFor(Substitution substitution, FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(substitution);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(settings);
+        return substitution.Cooks && substitution.Remaining is not null
+            ? VerdictRule.LoadFor(AsCooked(flag), settings)
+            : substitution.Remaining;
+    }
+
+    /// <summary>
+    /// Whether a substitute still leaves a problem for this person by its load. The cooked form of
+    /// the same food is rated like the line itself, cooked (<see cref="VerdictRule.IsProblematic(FlaggedIngredient, IntoleranceSettings)"/>),
+    /// with the person's own experience of that food; any other substitute by its stored remaining load.
+    /// </summary>
+    public static bool LeavesProblem(Substitution substitution, FlaggedIngredient flag, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(substitution);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(settings);
+        return substitution.Remaining is { } load
+            && (substitution.Cooks
+                ? VerdictRule.IsProblematic(AsCooked(flag), settings)
+                : VerdictRule.IsProblematic(load, settings));
     }
 }

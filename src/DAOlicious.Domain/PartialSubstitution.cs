@@ -65,6 +65,6 @@ public sealed record PartialSubstitution(
         ArgumentNullException.ThrowIfNull(settings);
         return !(candidate.LabelCheck && settings.DoesNotTolerate(VerdictRule.NameOf(flag)))
         && !settings.DoesNotTolerate(candidate.ToDisplay)
-        && (candidate.Remaining is null || !VerdictRule.IsProblematic(candidate.Remaining, settings));
+        && !TraitHeatRule.LeavesProblem(candidate, flag, settings);
     }
 }

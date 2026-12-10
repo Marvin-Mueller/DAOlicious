@@ -211,11 +211,17 @@ public static class ShoppingList
         IReadOnlyList<IntoleranceSettings> settings = [.. audience.Select(p => p.Settings)];
         if (RecipeEvaluation.ChosenSubstitution(dto, domain, settings) is { } chosen && !string.IsNullOrWhiteSpace(chosen.ToDisplay))
         {
-            return [Swapped(entry, dto, chosen, affected, amountAt)];
+            // The cooked form of the same food is bought as the food itself; the cooking is in the recipe.
+            return chosen.Cooks ? [entry with { ForPeople = affected }] : [Swapped(entry, dto, chosen, affected, amountAt)];
         }
 
         if (RecipeEvaluation.PartialSubstitutionFor(dto, settings) is { } partial && !string.IsNullOrWhiteSpace(partial.Substitution.ToDisplay))
         {
+            if (partial.Substitution.Cooks)
+            {
+                return [entry with { ForPeople = [.. partial.StillAffected.Select(i => audience[i].Name)], NoSubstituteKnown = true }];
+            }
+
             var extra = entry with { Id = newId(), Amount = null, Unit = null };
             return
             [

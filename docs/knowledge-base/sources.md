@@ -85,14 +85,23 @@ that covers them (flour → "Getreide", wheat noodles → "Teigwaren", plain mil
 fats, citrus → "Zitrusfrüchte", herbs → "Küchenkräuter", vegetables → "Gemüse (alle übrigen)")
 Swiss names of listed foods ("Vollrahm" → "Sahne") and sauces and spreads by the ingredient
 that defines them (pesto → "Hartkäse", tapenade → "Oliven", hummus → "Kichererbsen", chili sauce
-→ "Scharfe Gewürze"; recipe sources in the code comment); a part word after the food in one
+→ "Scharfe Gewürze"; recipe sources in the code comment), and the names of the accuracy audit
+2026-12-10 under the entry whose wording covers them (Salsiz → "Salami", Rippli → "Geräuchertes
+Fleisch", paneer → "Frischkäse", miso → "Sojaprodukte", kumquat and candied peel →
+"Zitrusfrüchte", nori → "Nori-Algen", wasabi → "Meerrettich", garam masala → "Scharfe Gewürze",
+seeds and pods of listed spices, pear and carrot juice → their fruit; sources in the code
+comment); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt") or the name says
-pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white, mint and
-spices the list does not name stay out on purpose.
+pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white under "Ei", mint and
+spices the list does not name stay out on purpose; so do mayonnaise and mango chutney (the kind
+of vinegar decides, and it varies by product), buckwheat flour (the list rates unhulled buckwheat
+and the plant differently), peanut oil (the list rates soy oil milder than soy, so an oil does not
+simply take its seed's rating) and gingerbread spice. Lemongrass, saffron, capers and passion
+fruit are checked for allergens only.
 A line that joins several foods with "und" or "&" ("Salz und Pfeffer", "Tomaten und Gurken")
 stays one line but is rated by every food it names (`JoinedFoods`): the worst histamine class,
 the highest lactose load, and a gap when one of the foods is unknown; traits come from the
