@@ -1,81 +1,80 @@
 @using DAOlicious.Data
 @inject AudienceResolver Audiences
 
-@* "Today for": who is cooked for today. Every chip is a submit button of one GET form,
-   so a tap works without JavaScript; with blazor.web.js the form is enhanced (data-enhance)
-   and the page is patched in place instead of reloading. Only the household (default group)
-   is shown; everyone else waits behind "Weitere" in a native popover sheet, together with
-   adding a guest. A guest without details is just a number: it scales the amounts, never
+@* "Today for": who is cooked for today. One pill ("Für Haushalt") opens a native popover
+   sheet with every choice, so the pages start with their content, not with a row of chips.
+   Every chip is a submit button of one GET form, so a tap works without JavaScript; with
+   blazor.web.js the form is enhanced (data-enhance), the page is patched in place and the
+   sheet stays open (app.js). The household (default group) comes first, everyone else
+   after a divider. A guest without details is just a number: it scales the amounts, never
    the verdict. *@
 <div class="audience" data-tour="audience">
-    <p id="@LabelId" class="audience__label">@T["Audience.Today"]</p>
-    <form method="get" action="/fuer/waehlen" data-enhance class="audience__form">
-        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-        <div class="audience__chips" role="group" aria-labelledby="@LabelId">
-            @if (_people.Count > 1)
-            {
-                @foreach (var g in _groups)
-                {
-                    <button type="submit" name="gruppe" value="@g.Id" class="chip chip--group"
-                            aria-pressed="@Pressed(g.Id == _audience.GroupId)">
-                        <Icon Name="users" />@g.Name
-                    </button>
-                }
-                @if (!_groups.Any(CoversEveryone))
-                {
-                    <button type="submit" name="alle" value="1" class="chip chip--group"
-                            aria-pressed="@Pressed(_audience.IsEveryone && _audience.GroupId is null)">
-                        <Icon Name="users" />@T["Audience.All"]
-                    </button>
-                }
-                <span class="audience__divider" aria-hidden="true"></span>
-            }
-            @foreach (var p in _shown)
-            {
-                @PersonChip(p)
-            }
-            <button type="button" class="chip chip--quiet" popovertarget="@SheetId" data-tour="guest">
-                <Icon Name="plus" />@(_more.Count > 0 ? T["Audience.More"] : T["Audience.Guest"])
-            </button>
-            @if (_audience.People.Count == 1)
-            {
-                <span id="@($"{LabelId}-locked")" class="visually-hidden">@T["Audience.KeepOne"]</span>
-            }
-        </div>
-        @if (ShowGuests)
+    <button type="button" class="chip audience__pill" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="guest"
+            aria-label="@($"{T["Audience.Today"]}: {T.Text(_audience.Label)}")">
+        <Icon Name="users" />
+        <span class="audience__pill-text">@T["Audience.Pill"] <strong>@T.Text(_audience.Label)</strong></span>
+        @if (_audience.Guests > 0)
         {
-        <div class="audience__guests">
-            @GuestStepper($"{LabelId}-guests")
-        </div>
+            <span class="audience__pill-guests">+@_audience.Guests</span>
         }
-    </form>
+        <Icon Name="chevron-down" Class="audience__pill-chevron" />
+    </button>
+    @if (_audience.People.Count == 1)
+    {
+        <span id="@($"{LabelId}-locked")" class="visually-hidden">@T["Audience.KeepOne"]</span>
+    }
 
     <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")">
         <div class="sheet__head">
             <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Audience.Guest.Title"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
         </div>
-        @if (_more.Count > 0)
-        {
-            <form method="get" action="/fuer/waehlen" data-enhance class="audience__chips" role="group" aria-label="@T["Audience.More"]">
-                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-                @foreach (var p in _more)
+        <form method="get" action="/fuer/waehlen" data-enhance class="audience__form">
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+            <p id="@LabelId" class="visually-hidden">@T["Audience.Today"]</p>
+            <div class="audience__chips" role="group" aria-labelledby="@LabelId">
+                @if (_people.Count > 1)
+                {
+                    @foreach (var g in _groups)
+                    {
+                        <button type="submit" name="gruppe" value="@g.Id" class="chip chip--group"
+                                aria-pressed="@Pressed(g.Id == _audience.GroupId)">
+                            <Icon Name="users" />@g.Name
+                        </button>
+                    }
+                    @if (!_groups.Any(CoversEveryone))
+                    {
+                        <button type="submit" name="alle" value="1" class="chip chip--group"
+                                aria-pressed="@Pressed(_audience.IsEveryone && _audience.GroupId is null)">
+                            <Icon Name="users" />@T["Audience.All"]
+                        </button>
+                    }
+                    <span class="audience__divider" aria-hidden="true"></span>
+                }
+                @foreach (var p in _shown)
                 {
                     @PersonChip(p)
                 }
-            </form>
-        }
+                @if (_more.Count > 0)
+                {
+                    <span class="audience__divider" aria-hidden="true"></span>
+                    @foreach (var p in _more)
+                    {
+                        @PersonChip(p)
+                    }
+                }
+            </div>
+            @if (ShowGuests || _audience.Guests > 0)
+            {
+                <div class="audience__guests">
+                    @GuestStepper($"{SheetId}-count")
+                </div>
+            }
+        </form>
         @* One kind of guest: "Gast hinzufügen" without details only counts for the amounts; with
            a name, an intolerance, an allergy or a diet the guest is saved and counts for the
            traffic light too (POST /fuer/gast). *@
         <section class="audience__guest" aria-label="@T["Audience.Guest"]">
-            @if (_audience.Guests > 0)
-            {
-                <form method="get" action="/fuer/waehlen" data-enhance class="audience__guests">
-                    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-                    @GuestStepper($"{SheetId}-count")
-                </form>
-            }
             <form method="post" action="/fuer/gast" data-enhance class="form">
                 <AntiforgeryToken />
                 <input type="hidden" name="returnUrl" value="@ReturnUrl" />

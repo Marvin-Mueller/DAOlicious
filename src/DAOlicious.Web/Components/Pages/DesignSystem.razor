@@ -84,14 +84,18 @@
 <section class="section" aria-labelledby="ds-chips">
     <h2 id="ds-chips" class="section__title">Auswahl-Chips („Heute für“)</h2>
     <div class="audience">
-        <p id="ds-audience-label" class="audience__label">Heute für</p>
+        <button type="button" class="chip audience__pill" popovertarget="ds-sheet" aria-haspopup="dialog">
+            <Icon Name="users" /><span class="audience__pill-text">Für <strong>Haushalt</strong></span><span class="audience__pill-guests">+2</span><Icon Name="chevron-down" />
+        </button>
+        <p id="ds-audience-label" class="audience__label">Im Blatt</p>
         <div class="audience__chips" role="group" aria-labelledby="ds-audience-label">
             <button type="button" class="chip chip--group" aria-pressed="true"><Icon Name="users" />Haushalt</button>
             <button type="button" class="chip chip--group" aria-pressed="false"><Icon Name="users" />Alle</button>
             <span class="audience__divider" aria-hidden="true"></span>
             <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Marvin</button>
             <button type="button" class="chip" aria-pressed="true"><Icon Name="check" />Robin</button>
-            <button type="button" class="chip chip--quiet" popovertarget="ds-sheet"><Icon Name="plus" />Weitere</button>
+            <span class="audience__divider" aria-hidden="true"></span>
+            <button type="button" class="chip" aria-pressed="false">Kim</button>
         </div>
         <div class="audience__guests">
             <span id="ds-guests" class="audience__guests-label">Gäste</span>

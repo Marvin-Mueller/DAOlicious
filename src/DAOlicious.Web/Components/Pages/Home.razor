@@ -24,10 +24,14 @@
         </div>
     </header>
 
-    <nav class="segmented" aria-label="@T["Home.Filter"]" data-tour="filter">
-        <a href="@((_view with { ShowRed = false }).Url())" class="segmented__item" aria-current="@(ShowRed ? null : "page")">@T["Home.Filter.Tolerated"]</a>
-        <a href="@((_view with { ShowRed = true }).Url())" class="segmented__item" aria-current="@(ShowRed ? "page" : null)">@T["Home.Filter.All"]</a>
-    </nav>
+    @* Which recipes and for whom, side by side: "Today for" is one pill, its choices wait in a sheet. *@
+    <div class="page-toolbar__row">
+        <nav class="segmented" aria-label="@T["Home.Filter"]" data-tour="filter">
+            <a href="@((_view with { ShowRed = false }).Url())" class="segmented__item" aria-current="@(ShowRed ? null : "page")">@T["Home.Filter.Tolerated"]</a>
+            <a href="@((_view with { ShowRed = true }).Url())" class="segmented__item" aria-current="@(ShowRed ? "page" : null)">@T["Home.Filter.All"]</a>
+        </nav>
+        <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
+    </div>
 </div>
 
 @if (DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick)
@@ -44,7 +48,6 @@
 <RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0"
               HaveSuggestions="_haveSuggestions" />
 
-<AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 @if (!_view.HasQuery && _view.FilterCount == 0)
 {
     <TodayCard />
@@ -63,7 +66,6 @@
     </Notice>
 }
 
-<DisclaimerHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <SetupHint DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
 <NewsHint />
 <IngredientCheck Query="@_view.Query" Audience="_audience" />

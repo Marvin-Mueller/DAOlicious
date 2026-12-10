@@ -1,14 +1,13 @@
 using DAOlicious.Domain;
-using DAOlicious.Web.News;
 using DAOlicious.Web.Profiles;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"No medical promise" once per browser: card on list and recipe page, cookie, order with "What's new".</summary>
+/// <summary>"No medical promise" lives only under "So bewerten wir", linked once from the traffic light.</summary>
 public sealed class DisclaimerTests : IDisposable
 {
-    private const string Card = "class=\"news-hint disclaimer-hint\"";
+    private const string Note = "Kein medizinisches Versprechen";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-disclaimer-" + Guid.NewGuid().ToString("N"));
     private readonly FakeRecipeQuery _query = new();
@@ -33,48 +32,22 @@ public sealed class DisclaimerTests : IDisposable
         }
     }
 
-    [Fact]
-    public async Task FirstVisit_ShowsTheNote_BeforeTheTourOffer()
-    {
-        var html = await Get("/", null);
-
-        Assert.Contains(Card, html, StringComparison.Ordinal);
-        Assert.Contains("/hinweis/verstanden?returnUrl=%2F", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("tour%3Dstart", html, StringComparison.Ordinal); // one card at a time
-    }
-
-    [Fact]
-    public async Task RecipePage_ShowsTheNote_UntilConfirmed()
-    {
-        var url = $"/recipe/{TestData.ValidId}";
-
-        Assert.Contains(Card, await Get(url, null), StringComparison.Ordinal);
-        Assert.DoesNotContain(Card, await Get(url, $"{DisclaimerPreference.Cookie}=ok"), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Confirmed_HidesTheNote_AndTheTourOfferFollows()
-    {
-        var html = await Get("/", $"{DisclaimerPreference.Cookie}=ok; {FirstSetup.Cookie}=spaeter");
-
-        Assert.DoesNotContain(Card, html, StringComparison.Ordinal);
-        Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
-    }
-
     [Theory]
-    [InlineData("/?geloescht=abc&q=reis&tour=start", "/hinweis/verstanden?returnUrl=%2F%3Fq%3Dreis\"")]
-    [InlineData("/recipe/{0}?einkauf=1&geplant=1&tour=start", "/hinweis/verstanden?returnUrl=%2Frecipe%2F{0}\"")]
-    public async Task GotIt_ReturnsWithoutOneOffNotices_OrTheTour(string url, string expected)
+    [InlineData("/")]
+    [InlineData("/recipe/" + TestData.ValidId)]
+    public async Task ListAndRecipePage_CarryNoNoteCard(string url)
     {
-        var html = await Get(string.Format(System.Globalization.CultureInfo.InvariantCulture, url, TestData.ValidId), null);
+        var html = await _client.GetStringAsync(new Uri(url, UriKind.Relative));
 
-        Assert.Contains(string.Format(System.Globalization.CultureInfo.InvariantCulture, expected, Uri.EscapeDataString(TestData.ValidId)), html, StringComparison.Ordinal);
+        // The recipe page keeps the note only in its print footer.
+        Assert.DoesNotContain("disclaimer-hint", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("/hinweis/verstanden", html, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task RecipePage_HasHowWeRate_OnlyOnce()
     {
-        var html = await Get($"/recipe/{TestData.ValidId}", null);
+        var html = await _client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}", UriKind.Relative));
 
         const string Link = "href=\"/wissen/rating?";
         var first = html.IndexOf(Link, StringComparison.Ordinal);
@@ -83,31 +56,10 @@ public sealed class DisclaimerTests : IDisposable
     }
 
     [Fact]
-    public async Task GotIt_SetsTheCookie_AndReturns()
+    public async Task HowWeRate_CarriesTheNote()
     {
-        var resp = await _client.GetAsync(new Uri("/hinweis/verstanden?returnUrl=%2Frecipe%2Fx", UriKind.Relative));
+        var html = System.Net.WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/wissen/rating", UriKind.Relative)));
 
-        Assert.Equal("/recipe/x", resp.Headers.Location?.OriginalString);
-        var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
-        Assert.StartsWith($"{DisclaimerPreference.Cookie}=ok", cookie, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task GotIt_IgnoresForeignReturnUrls()
-    {
-        var resp = await _client.GetAsync(new Uri("/hinweis/verstanden?returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
-
-        Assert.Equal("/", resp.Headers.Location?.OriginalString);
-    }
-
-    private async Task<string> Get(string url, string? cookie)
-    {
-        using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (cookie is not null)
-        {
-            req.Headers.Add("Cookie", cookie);
-        }
-
-        return await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
+        Assert.Contains(Note, html, StringComparison.Ordinal);
     }
 }

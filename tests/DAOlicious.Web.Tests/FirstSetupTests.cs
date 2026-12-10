@@ -10,7 +10,6 @@ namespace DAOlicious.Web.Tests;
 public sealed class FirstSetupTests : IDisposable
 {
     private const string Card = "class=\"news-hint setup-hint\"";
-    private const string NoteSeen = $"{DisclaimerPreference.Cookie}=ok";
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-setup-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileStore _store;
@@ -83,16 +82,16 @@ public sealed class FirstSetupTests : IDisposable
     {
         _ = _store.Save(ProfileStore.DefaultId, ProfileStore.DefaultName, IntoleranceSettings.Default with { HistamineActive = false });
 
-        var html = await Get("/", NoteSeen);
+        var html = await Get("/", null);
 
         Assert.DoesNotMatch("id=\"setup-histamine\"[^>]*checked", html);
         Assert.Matches("id=\"setup-lactose\"[^>]*checked", html);
     }
 
     [Fact]
-    public async Task FirstVisit_AfterTheNote_AsksForNameAndIntolerances_BeforeTheTour()
+    public async Task FirstVisit_AsksForNameAndIntolerances_BeforeTheTour()
     {
-        var html = await Get("/", NoteSeen);
+        var html = await Get("/", null);
 
         Assert.Contains(Card, html, StringComparison.Ordinal);
         Assert.Contains("action=\"/einrichten\"", html, StringComparison.Ordinal);
@@ -100,17 +99,11 @@ public sealed class FirstSetupTests : IDisposable
     }
 
     [Fact]
-    public async Task BeforeTheNote_NoSetupCard()
-    {
-        Assert.DoesNotContain(Card, await Get("/", null), StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task NamedPerson_NoSetupCard_TourFollows()
     {
         _ = _store.Save(ProfileStore.DefaultId, "Kim", IntoleranceSettings.Default);
 
-        var html = await Get("/", NoteSeen);
+        var html = await Get("/", null);
 
         Assert.DoesNotContain(Card, html, StringComparison.Ordinal);
         Assert.Contains("tour%3Dstart", html, StringComparison.Ordinal);
@@ -124,7 +117,7 @@ public sealed class FirstSetupTests : IDisposable
         Assert.Equal("/?q=reis", resp.Headers.Location?.OriginalString);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{FirstSetup.Cookie}=spaeter", cookie, StringComparison.Ordinal);
-        Assert.DoesNotContain(Card, await Get("/", $"{NoteSeen}; {FirstSetup.Cookie}=spaeter"), StringComparison.Ordinal);
+        Assert.DoesNotContain(Card, await Get("/", $"{FirstSetup.Cookie}=spaeter"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -182,7 +175,6 @@ public sealed class FirstSetupTests : IDisposable
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         using var page = new HttpRequestMessage(HttpMethod.Get, "/");
-        page.Headers.Add("Cookie", NoteSeen);
         var html = await (await client.SendAsync(page)).Content.ReadAsStringAsync();
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;

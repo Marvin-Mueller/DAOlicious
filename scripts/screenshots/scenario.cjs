@@ -54,10 +54,7 @@ async function run(page) {
     avoid: ['TreeNuts'], dislikes: ['Zucchini'],
   });
 
-  // First visit: acknowledge the "no medical promise" note once, like a new user.
   await page.goto('/');
-  const gotIt = page.locator('.disclaimer-hint a.btn').first();
-  if (await gotIt.count()) await settle(page, () => gotIt.click());
   // The tour offer for new users would cover the list; close it like a returning user.
   const closeHint = page.locator('.news-hint__close').first();
   if (await closeHint.count()) await settle(page, () => closeHint.click());

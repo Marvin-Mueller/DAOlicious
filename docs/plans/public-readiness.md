@@ -16,7 +16,7 @@ privacy page still talked as if everyone were in the same household as the opera
 ## What 17f asks, and what already exists
 | Part | State |
 |---|---|
-| Mandatory disclaimer | exists: `DisclaimerPreference` shows "no medical promise" on the list and recipe page until confirmed, per browser, so also for every new household; "How we rate" in help. Nothing to add. |
+| Mandatory disclaimer | "no medical promise" lives under "So bewerten wir" (linked from every traffic light, help and articles). The one-time card on the list and recipe page was dropped on 2026-12-10 to declutter the first screens (Marvin). **Stage 1**: confirm it once when a new household signs up. |
 | Privacy text for third parties | **stage 1**: a "Who runs the app" item under "What the app stores" |
 | Sign-up limits | **stage 1**: `SignUpLimits` (households, open start links per account, accounts per household) |
 | Delete a household | **stage 2** (below) |
