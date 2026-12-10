@@ -352,17 +352,19 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task HomePage_ShowsTheHousehold_OthersBehindMore()
+    public async Task HomePage_ShowsOnePill_EveryChoiceInTheSheet()
     {
         _ = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId], isDefault: true);
 
         var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
-        // The other person is only a chip inside the sheet, not in the row of chips.
+        // One pill names the party; every chip waits in the sheet, the household first.
+        var pill = html.IndexOf("class=\"chip audience__pill\"", StringComparison.Ordinal);
         var sheet = html.IndexOf("popover class=\"sheet\"", StringComparison.Ordinal);
+        var own = html.IndexOf($"value=\"{ProfileStore.DefaultId}\"", StringComparison.Ordinal);
         var other = html.IndexOf($"value=\"{LactoseOnly.Id}\"", StringComparison.Ordinal);
-        Assert.True(sheet > 0 && other > sheet);
-        Assert.Contains("Weitere", html, StringComparison.Ordinal);
+        Assert.True(pill > 0 && sheet > pill && own > sheet && other > own);
+        Assert.Contains("Für <strong>Haushalt</strong>", html, StringComparison.Ordinal);
         // Guests only change amounts, which the list does not show.
         Assert.DoesNotContain("name=\"gaeste\"", html, StringComparison.Ordinal);
     }

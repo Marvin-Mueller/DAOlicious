@@ -126,6 +126,9 @@ public sealed class ShoppingListTests
     [InlineData("3 Tranchen Speck", 3.0, "scheibe", "Speck")]
     [InlineData("1 Päckli Hefe", 1.0, "packung", "Hefe")]
     [InlineData("1 Kistchen Erdbeeren", 1.0, "kistchen", "Erdbeeren")]
+    [InlineData("1 Schälchen Himbeeren", 1.0, "schale", "Himbeeren")]
+    // "Schale" without a stored unit is peel and stays part of the name.
+    [InlineData("1 Schale einer Zitrone", 1.0, null, "Schale einer Zitrone")]
     public void UnflaggedLine_Name(string raw, double? amount, string? unit, string expected)
     {
         var recipe = Gratin() with { Ingredients = [new(raw, "mehl", amount, unit, "Supporting")], Flags = [] };

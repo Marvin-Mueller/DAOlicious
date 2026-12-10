@@ -391,7 +391,7 @@ public static class ShoppingList
         // right after the amount goes, not only the stored one. Without a stored amount the
         // word stays ("Prise Muskat"): it is then the only quantity the list shows.
         if (start > 0 && start < tokens.Length
-            && ((hasAmount && UnitWords.Contains(tokens[start].TrimEnd('.')))
+            && ((hasAmount && IsWrittenUnit(tokens[start].TrimEnd('.'), unit))
                 || (!string.IsNullOrWhiteSpace(unit)
                     && string.Equals(tokens[start].TrimEnd('.'), unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))))
         {
@@ -410,12 +410,19 @@ public static class ShoppingList
     [
         "kg", "g", "ml", "dl", "cl", "l", "Liter", "Litern", "EL", "Esslöffel", "Essloffel", "TL", "Teelöffel", "Teeloffel",
         "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pck", "Päckchen", "Päckli", "Paeckli", "Briefchen", "Becher", "Bund", "Kistchen", "Kistli",
+        "Schale", "Schalen", "Schälchen", "Schaelchen",
         "Zweig", "Zweige", "Zweiglein", "Zweig/e",
         "Msp", "Messerspitze", "Messerspitzen", "Kugel", "Kugeln", "Stange", "Stangen", "Stängel", "Stiel", "Stiele",
         "Tasse", "Tassen", "Tüte", "Tüten", "Beutel", "Flasche", "Flaschen", "Knolle", "Knollen", "Kopf", "Köpfe",
         "Würfel", "Rolle", "Rollen", "Blatt", "Tropfen", "Scheibe", "Scheiben", "Tranche", "Tranchen", "cm", "Stück", "Stk", "Zehe", "Zehen",
         "Handvoll", "Glas", "Gl", "Schuss", "Spritzer",
     ], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A unit word after the amount; "Schale" without stored unit is peel ("1 Schale einer Zitrone").</summary>
+    private static bool IsWrittenUnit(string token, string? unit) =>
+        UnitWords.Contains(token)
+        && (!token.StartsWith("Schale", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(unit?.Trim(), "schale", StringComparison.OrdinalIgnoreCase));
 
     private static string FormatQuantity(IEnumerable<ShoppingEntry> entries)
     {

@@ -9,6 +9,7 @@
   //   [EU]   Regulation (EU) No 1169/2011, Annex II (14 major allergens)
   //   [EUK]  Commission Notice 2017/C 428/01 on allergen labelling
   //   [DZG]  Deutsche Zöliakie Gesellschaft: gluten-containing/gluten-free grains
+  //   [BAK]  Swiss bakery recipes and the Cantucci Toscani IGP specification (bakery-words)
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
   //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
   //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
@@ -206,6 +207,21 @@
       "alternatives": [ { "toDisplay": "Glutenfreie Butterkekse", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; die Butter bleibt." } ] },
     { "key": "guetzli",     "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg", "Soy"], "note": "Swiss word for biscuits (Keks)", "alternativesOf": "keks" },
     { "key": "butterguetzli","match": "part",  "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg", "Soy"], "lactose": "Low", "alternativesOf": "butterkeks" },
+    // Swiss bakery names (bakery-words, accuracy audit 2026-12-10; [BAK]). Every one is
+    // a wheat dough (DZG); milk, egg or nuts only where every usual recipe has them, else "may".
+    { "key": "broetli",     "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"], "note": "Swiss word for bread rolls (Brötchen)", "alternativesOf": "broetchen" },
+    { "key": "parisette",   "match": "part",   "contains": ["Gluten", "Fructans"], "note": "Swiss long white loaf: flour, water, yeast, salt" },
+    { "key": "weggli",      "match": "part",   "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "note": "Swiss milk roll: the dough is made with milk and butter" },
+    { "key": "weggen",      "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss loaf, often a milk dough" },
+    { "key": "gipfeli",     "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss croissant; butter only when the name says so" },
+    { "key": "buttergipfeli","match": "part",  "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low" },
+    { "key": "croissant",   "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg"] },
+    { "key": "zopf",        "match": "word",   "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg"], "note": "Swiss plaited loaf" },
+    { "key": "zopf",        "match": "suffix", "contains": ["Gluten", "Fructans"], "may": ["Milk", "Egg"] },
+    { "key": "butterzopf",  "match": "part",   "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low" },
+    { "key": "cantucci",    "match": "prefix", "contains": ["Gluten", "Fructans", "Egg", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Honey"], "note": "Almond biscuits (also Cantuccini): wheat flour, egg, whole almonds" },
+    { "key": "sable",       "match": "prefix", "contains": ["Gluten", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "note": "French butter biscuit (Sablé)", "alternativesOf": "butterkeks" },
+    { "key": "zimtstern",   "match": "part",   "contains": ["Egg", "TreeNuts", "Nickel", "Salicylates"], "may": ["Almond", "Hazelnut"], "note": "Ground almonds (sometimes hazelnuts), egg white, sugar, cinnamon; no flour" },
     { "key": "cracker",     "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Milk"] },
     { "key": "biskuit",     "match": "part",   "contains": ["Gluten", "Fructans", "Egg"] },
     { "key": "loeffelbiskuit", "match": "part", "contains": ["Gluten", "Fructans", "Egg"],

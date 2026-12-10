@@ -211,7 +211,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // The "sent" state shows once: a tap in another sheet keeps the share sheet closed.
   await page.locator('#recipe-share button[popovertargetaction="hide"]').click();
   const guests = page.locator('#audience-label-guest');
-  await page.locator('button[data-tour="guest"]').click();
+  await page.locator('.audience__pill').first().click();
   await afterPost(page, () => guests.locator('form[action="/fuer/gast"] button[type="submit"]').click());
   await expect(guests).toBeVisible();
   await expect(page.locator('#recipe-share')).toBeHidden();

@@ -109,7 +109,7 @@ test('A sheet closes when pulled down by its top edge', async ({ page, isMobile 
   test.skip(!isMobile, 'a pull is a touch gesture');
   await page.goto('/');
   const sheet = page.locator('#audience-label-guest');
-  await page.locator('button[data-tour="guest"]').click();
+  await page.locator('.audience__pill').first().click();
   await expect(sheet).toBeVisible();
   // Let it finish rising before the finger lands.
   await expect.poll(() => sheet.evaluate(el => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
