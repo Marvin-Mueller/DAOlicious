@@ -11,7 +11,7 @@
 
 | Stage | Row | Content | State |
 |---|---|---|---|
-| 1 | `diary-cofactors` | the day mark entry, the pure rule that leaves marked days out of the hints and the threshold offers, the day row in the timeline with its sheet, the chips in the complaint sheet, the "not counted" line in the hints, report, export, help, news | open |
+| 1 | `diary-cofactors` | the day mark entry, the pure rule that leaves marked days out of the hints and the threshold offers, the day row in the timeline with its sheet, the chips in the complaint sheet, the "not counted" line in the hints, report, export, help, news | in progress |
 | 2 | `diary-cofactor-hints` | a counting hint per mark ("Beschwerden an Tagen mit Stress: 4 von 5"), the marks in the reintroduction day check instead of its note field, the month review line | open, depends on 1 |
 
 ## Problem and benefit
