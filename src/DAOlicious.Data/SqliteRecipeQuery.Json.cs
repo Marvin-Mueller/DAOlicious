@@ -144,7 +144,8 @@ public sealed partial class SqliteRecipeQuery
                 string.IsNullOrWhiteSpace(s.Product) ? null : s.Product,
                 s.ProductNames,
                 s.Ratio is > 0 and var ratio ? ratio : null,
-                UnitsOf(s.Units));
+                UnitsOf(s.Units),
+                s.Cooks);
 
     /// <summary>Stored unit changes; entries without units, a positive amount or a unit are dropped.</summary>
     private static List<UnitSwapDto>? UnitsOf(UnitSwapJson[]? units)
@@ -223,6 +224,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("product_names")] public Dictionary<string, string>? ProductNames { get; set; }
         [JsonPropertyName("ratio")] public double? Ratio { get; set; }
         [JsonPropertyName("units")] public UnitSwapJson[]? Units { get; set; }
+        [JsonPropertyName("cooks")] public bool Cooks { get; set; }
     }
 
     private sealed class UnitSwapJson

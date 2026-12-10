@@ -28,6 +28,7 @@
     { "name": "salz", "reason": "Sodium chloride [EU][CMP]" },
     { "name": "speisesalz", "reason": "Sodium chloride [EU][CMP]" },
     { "name": "meersalz", "reason": "Sodium chloride from sea water [EU][CMP]" },
+    { "name": "fleur de sel", "reason": "Sodium chloride, hand-harvested sea salt [EU][CMP]" },
     { "name": "jodsalz", "reason": "Sodium chloride with iodate [EU][CMP]" },
     { "name": "jodsalz mit fluorid", "reason": "Sodium chloride with iodate and fluoride [EU][CMP]" },
     { "name": "steinsalz", "reason": "Sodium chloride from rock salt [EU][CMP]" },

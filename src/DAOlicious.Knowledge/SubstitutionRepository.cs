@@ -22,7 +22,13 @@ public sealed record SubstitutionEntry(
 {
     /// <summary>Converts this entry to the domain <see cref="Substitution"/> record.</summary>
     public Substitution ToDomain() =>
-        new(FromCanonical, ToDisplay, ParsedContext, ParsedQuality, Note) { Fixes = Fixes, Product = Product, Ratio = Ratio };
+        new(FromCanonical, ToDisplay, ParsedContext, ParsedQuality, Note)
+        {
+            Fixes = Fixes,
+            Product = Product,
+            Ratio = Ratio,
+            Cooks = Fixes?.Cooks ?? false,
+        };
 }
 
 /// <summary>
@@ -183,6 +189,9 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
     private static string Normalize(string name) => name.Trim().ToLowerInvariant();
 #pragma warning restore CA1308
 
+    /// <summary>"fixes" value of a cooked form of the same food (docs/features/pollen-food-fit.md point 6).</summary>
+    private const string Cooked = "Cooked";
+
     /// <summary>
     /// Parses "fixes" (ADR 0007): which axes the substitute resolves. Required, so every
     /// substitution states explicitly what it does and does not solve.
@@ -194,6 +203,15 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
         {
             throw new InvalidOperationException(
                 $"Substitution '{from}' → '{toDisplay}' has no \"fixes\" list (e.g. [\"Lactose\"]).");
+        }
+
+        if (fixes.Contains(Cooked))
+        {
+            // The same food, cooked: nothing is removed for everyone, and no other food is looked up.
+            return fixes.Count == 1
+                ? new SubstitutionFixes(false, false, FoodTraits.None, null) { Cooks = true }
+                : throw new InvalidOperationException(
+                    $"Substitution '{from}' → '{toDisplay}': \"{Cooked}\" stands alone in \"fixes\" (the same food, cooked).");
         }
 
         var traits = MeatKinds.WithKinds(TreeNutKinds.WithKinds(TraitMatcher.ParseTraits(fixes.Where(f => f is not "Histamine" and not "Lactose"), from)));

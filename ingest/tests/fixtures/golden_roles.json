@@ -1,0 +1,209 @@
+{
+  "_comment": "Golden structural roles for amounts with units (accuracy audit 2026-12-10). Own short recipes modelled on the audit's wrong garnish lines: names, amounts and roles only. Steps name the short word ('Bouillon', 'Sauce'), as most recipes do. 'not_garnish' lines weigh 100 g or 1 dl and more; 'garnish' lines are the small finishing touch. 'supporting' lines are side lines at 15-25 % of the grams that must not become 'defining' on the square-root scale. The cake and the braise pin sachets and counted whole spices as small.",
+  "recipes": [
+    {
+      "title": "Crevettensuppe",
+      "lines": [
+        "1 EL Olivenöl",
+        "1 Zwiebel",
+        "2 Knoblauchzehen",
+        "1.5 l Hühnerbouillon",
+        "2 dl Rahm",
+        "300 g Riesencrevetten",
+        "1 Bund Petersilie"
+      ],
+      "instructions": [
+        "Zwiebel und Knoblauch im Öl andünsten.",
+        "Mit der Bouillon ablöschen und 10 Minuten köcheln.",
+        "Rahm beigeben und aufkochen.",
+        "Riesencrevetten darin 3 Minuten ziehen lassen.",
+        "Mit Petersilie garnieren."
+      ],
+      "not_garnish": [
+        "hühnerbouillon",
+        "rahm",
+        "riesencrevetten"
+      ],
+      "garnish": [
+        "petersilie"
+      ]
+    },
+    {
+      "title": "Plätzli an Traubensauce",
+      "lines": [
+        "8 Schweinsplätzli",
+        "Salz",
+        "Pfeffer",
+        "1 EL Bratbutter",
+        "1 Schalotte",
+        "1 dl Weisswein",
+        "2 dl Rahm",
+        "250 g Trauben"
+      ],
+      "instructions": [
+        "Fleisch würzen und in der Bratbutter beidseitig anbraten, warm stellen.",
+        "Schalotte fein hacken und im Bratfett andünsten.",
+        "Mit dem Wein ablöschen und einkochen.",
+        "Rahm dazugiessen und zur Sauce einkochen.",
+        "Trauben halbieren und in der Sauce erwärmen."
+      ],
+      "not_garnish": [
+        "schweinsplätzli",
+        "weisswein",
+        "rahm",
+        "trauben"
+      ],
+      "garnish": []
+    },
+    {
+      "title": "Fischauflauf",
+      "lines": [
+        "500 g Kartoffeln",
+        "1 Bund Dill",
+        "50 g Reibkäse",
+        "600 g Kabeljaufilet",
+        "2 dl Milch",
+        "1 dl Rahm"
+      ],
+      "instructions": [
+        "Kartoffeln in Scheiben schneiden und in eine Form legen.",
+        "Fisch in Stücke schneiden und darauf verteilen, Dill darüberzupfen.",
+        "Milch und Rahm verrühren und darübergiessen.",
+        "Mit Reibkäse bestreuen und 30 Minuten backen."
+      ],
+      "not_garnish": [
+        "kartoffel",
+        "kabeljaufilet",
+        "milch",
+        "rahm"
+      ],
+      "garnish": []
+    },
+    {
+      "title": "Joghurtsauce zu Ofengemüse",
+      "lines": [
+        "800 g Ofengemüse",
+        "2 EL Rapsöl",
+        "1 Prise Salz",
+        "1 Zweig Minze",
+        "1 Knoblauchzehe",
+        "180 g Joghurt nature"
+      ],
+      "instructions": [
+        "Gemüse mit Rapsöl mischen und 25 Minuten rösten.",
+        "Für die Sauce Knoblauch fein reiben und mit Salz verrühren.",
+        "Gemüse mit der Sauce anrichten, mit Minze garnieren."
+      ],
+      "not_garnish": [
+        "ofengemüse",
+        "joghurt nature"
+      ],
+      "garnish": []
+    },
+    {
+      "title": "Rührkuchen",
+      "lines": [
+        "250 g Mehl",
+        "200 g Zucker",
+        "4 Eier",
+        "200 g Butter",
+        "1 Päckchen Backpulver",
+        "2 Päckchen Vanillezucker",
+        "1 Prise Salz"
+      ],
+      "instructions": [
+        "Butter, Zucker und Vanillezucker schaumig rühren.",
+        "Eier nacheinander unterrühren.",
+        "Mehl und Backpulver mischen und unterheben.",
+        "Teig in die Form füllen und 50 Minuten backen."
+      ],
+      "not_garnish": [
+        "mehl",
+        "zucker",
+        "butter"
+      ],
+      "garnish": [],
+      "supporting": []
+    },
+    {
+      "title": "Schmorbraten nach Grossmutter",
+      "lines": [
+        "800 g Rindsragout",
+        "2 EL Bratbutter",
+        "2 Zwiebeln",
+        "2 Rüebli",
+        "3 dl Rotwein",
+        "5 dl Fleischbouillon",
+        "10 Pfefferkörner",
+        "4 Gewürznelken",
+        "2 Lorbeerblätter",
+        "Salz"
+      ],
+      "instructions": [
+        "Rindsragout in der Bratbutter portionenweise anbraten.",
+        "Zwiebeln und Rüebli beigeben und mitdünsten.",
+        "Mit Rotwein ablöschen und einkochen.",
+        "Fleischbouillon, Pfefferkörner, Gewürznelken und Lorbeerblätter beigeben.",
+        "Zugedeckt 2 Stunden schmoren, Rindsragout abschmecken."
+      ],
+      "not_garnish": [
+        "rindsragout",
+        "rotwein",
+        "fleischbouillon"
+      ],
+      "garnish": [
+        "lorbeerblätter"
+      ],
+      "supporting": []
+    },
+    {
+      "title": "Kartoffel-Blumenkohl-Topf",
+      "lines": [
+        "300 g Kartoffeln",
+        "300 g Blumenkohl",
+        "1 Zwiebel",
+        "2.5 dl Rahm",
+        "1 EL Currypulver",
+        "1 EL Öl",
+        "150 g Erbsen"
+      ],
+      "instructions": [
+        "Zwiebel im Öl andünsten, Currypulver mitrösten.",
+        "Kartoffeln und Blumenkohl beigeben.",
+        "Mit Rahm ablöschen und zugedeckt 20 Minuten köcheln.",
+        "Erbsen beigeben und 5 Minuten mitkochen."
+      ],
+      "not_garnish": [
+        "rahm"
+      ],
+      "garnish": [],
+      "supporting": [
+        "rahm"
+      ]
+    },
+    {
+      "title": "Bauerneintopf",
+      "lines": [
+        "500 g Kartoffeln",
+        "300 g Rüebli",
+        "1 Zwiebel",
+        "1 Dose Kidneybohnen",
+        "1 l Gemüsebouillon",
+        "200 g Lauch"
+      ],
+      "instructions": [
+        "Zwiebel und Lauch andünsten.",
+        "Kartoffeln und Rüebli beigeben.",
+        "Mit Bouillon auffüllen und 20 Minuten köcheln.",
+        "Kidneybohnen abspülen und beigeben, 5 Minuten mitkochen."
+      ],
+      "not_garnish": [
+        "kidneybohnen"
+      ],
+      "garnish": [],
+      "supporting": [
+        "kidneybohnen"
+      ]
+    }
+  ]
+}

@@ -364,6 +364,50 @@
     "en": "Replaces fruit acidity and depth fairly well, but without alcohol; the taste is noticeably different.",
     "es": "Sustituye bastante bien la acidez y la profundidad, pero sin alcohol; la diferencia de sabor se nota."
   },
+  "Gedünstete Aprikosen": {
+    "en": "Stewed apricots",
+    "es": "Albaricoques rehogados"
+  },
+  "Gedünstete Birne": {
+    "en": "Stewed pear",
+    "es": "Pera rehogada"
+  },
+  "Gedünstete Kirschen": {
+    "en": "Stewed cherries",
+    "es": "Cerezas rehogadas"
+  },
+  "Gedünstete Marillen": {
+    "en": "Stewed apricots",
+    "es": "Albaricoques rehogados"
+  },
+  "Gedünstete Nektarine": {
+    "en": "Stewed nectarine",
+    "es": "Nectarina rehogada"
+  },
+  "Gedünstete Nektarinen": {
+    "en": "Stewed nectarines",
+    "es": "Nectarinas rehogadas"
+  },
+  "Gedünstete Pflaumen": {
+    "en": "Stewed plums",
+    "es": "Ciruelas rehogadas"
+  },
+  "Gedünstete Zwetschgen": {
+    "en": "Stewed damsons",
+    "es": "Ciruelas damascenas rehogadas"
+  },
+  "Gedünstete Äpfel": {
+    "en": "Stewed apples",
+    "es": "Manzanas rehogadas"
+  },
+  "Gedünsteter Apfel": {
+    "en": "Stewed apple",
+    "es": "Manzana rehogada"
+  },
+  "Gedünsteter Pfirsich": {
+    "en": "Stewed peach",
+    "es": "Melocotón rehogado"
+  },
   "Gemahlene Leinsamen mit Wasser": {
     "en": "Ground flaxseed with water",
     "es": "Linaza molida con agua"
@@ -1518,6 +1562,10 @@
   "Sojajoghurt, mit Sojadrink verdünnt": {
     "en": "Plain soy yoghurt thinned with soy drink",
     "es": "Yogur de soja natural diluido con bebida de soja"
+  },
+  "Mit wenig Wasser zugedeckt 3 bis 5 Minuten dünsten und abkühlen lassen: Hitze baut die Kreuzallergene der Birkenpollen ab. Für alle, die Gekochtes vertragen; weicher und milder als roh.": {
+    "en": "Stew covered in a little water for 3 to 5 minutes and let it cool: heat breaks down the birch pollen cross-allergens. For everyone who tolerates cooked fruit; softer and milder than raw.",
+    "es": "Rehogar tapado con un poco de agua de 3 a 5 minutos y dejar enfriar: el calor descompone los alérgenos cruzados del polen de abedul. Para quien tolera la fruta cocida; más blanda y suave que cruda."
   },
   "Mit etwas Sojadrink glatt rühren, bis er trinkdick ist; weniger prickelnd als Kefir.": {
     "en": "Stir smooth with a little soy drink until it is drinkable; less fizzy than kefir.",
