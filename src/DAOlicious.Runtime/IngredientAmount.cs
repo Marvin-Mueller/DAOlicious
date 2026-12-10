@@ -27,7 +27,7 @@ public static class IngredientAmount
         "el", "tl", "msp", "prise", "prisen", "bund", "stück", "stk", "zehe", "zehen", "dose", "dosen",
         "becher", "pck", "packung", "packungen", "päckchen", "flasche", "flaschen", "beutel", "tasse", "tassen",
         "glas", "gläser", "scheibe", "scheiben", "stange", "stangen", "blatt", "handvoll", "tropfen", "kugel",
-        "kugeln", "würfel", "knolle", "knollen", "kopf", "köpfe", "zweig", "zweige",
+        "kugeln", "würfel", "knolle", "knollen", "kopf", "köpfe", "zweig", "zweige", "schälchen", "schaelchen",
         "cup", "cups", "tbsp", "tsp", "oz", "lb", "lbs", "pinch", "clove", "cloves", "can", "cans", "slice", "slices",
         "cucharada", "cucharadas", "cucharadita", "cucharaditas", "taza", "tazas", "pizca", "diente", "dientes",
         "lata", "latas", "rebanada", "rebanadas", "sobre", "sobres",

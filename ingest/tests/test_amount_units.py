@@ -60,6 +60,7 @@ _GOLDEN = json.loads((Path(__file__).parent / "fixtures" / "golden_roles.json").
         ("1 Briefchen Safran", 10.0),
         ("1 Packung Blätterteig", 200.0),
         ("1 Kistchen Erdbeeren", 250.0),
+        ("1 Schälchen Himbeeren", 250.0),
         ("2 Stk. Peperoni", 200.0),
     ],
 )
