@@ -75,9 +75,8 @@ else if (_mode == Mode.News)
 
     protected override void OnInitialized()
     {
-        // One card at a time: the "no medical promise" note comes first (DisclaimerHint),
-        // then the first-visit setup (SetupHint).
-        if (!DisclaimerPreference.Confirmed(HttpContext) || DAOlicious.Web.Profiles.FirstSetup.Pending(People, HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
+        // One card at a time: the first-visit setup (SetupHint) comes first.
+        if (DAOlicious.Web.Profiles.FirstSetup.Pending(People, HttpContext) || !NewsPreference.HintEnabled(HttpContext) || NewsCatalog.Shared.Latest is null)
         {
             return;
         }

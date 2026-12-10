@@ -9,7 +9,7 @@ test('The kitchen card opens from "Today for", changes language and goes full sc
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/');
-  await page.locator('.audience__chips button[popovertarget="audience-label-guest"]').click();
+  await page.locator('.audience__pill').click();
   const row = page.locator('#audience-label-guest a.audience__out');
   await expect(row).toBeVisible();
   await row.click();
