@@ -241,7 +241,17 @@ a:hover { color: var(--color-accent-hover); }
 }
 
 /* Title + filter: stacked on phones, one row on wide screens */
-.page-toolbar .segmented { margin-bottom: var(--space-4); }
+.page-toolbar__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+.page-toolbar__row .segmented { flex: none; }
+/* The pill gives way first: a long party name ends in "…" instead of wrapping the row. */
+.page-toolbar__row .audience { margin-bottom: 0; min-width: 0; }
+.page-toolbar__row .audience__pill { padding-inline-end: var(--space-2); }
 @media (min-width: 48rem) {
     .page-toolbar {
         display: flex;
@@ -251,6 +261,7 @@ a:hover { color: var(--color-accent-hover); }
         padding-bottom: var(--space-5);
     }
     .page-toolbar .page-header { padding-bottom: 0; }
+    .page-toolbar__row { margin-bottom: 0; }
     .page-toolbar .segmented { margin-bottom: 0; }
 }
 
@@ -788,7 +799,19 @@ a:hover { color: var(--color-accent-hover); }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
 .verdict-panel__text { margin-top: var(--space-1); }
-.verdict-panel__audience { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
+.verdict-panel__audience {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.verdict-panel__audience .audience { margin-bottom: 0; min-width: 0; }
+.verdict-panel__audience .verdict-panel__info { margin-left: 0; }
+.verdict-panel__audience .sheet { font-size: var(--text-md); }
 
 .people {
     list-style: none;
@@ -981,7 +1004,14 @@ a:hover { color: var(--color-accent-hover); }
    "Today for" audience picker: toggle chips (people) and preset chips (groups)
 --------------------------------------------------------------------------- */
 .audience { margin-bottom: var(--space-5); }
-.audience__chips { margin: 0; }
+/* The pill: who it is for, one tap opens the sheet with every choice. Built on .chip
+   (below): same outline and tap size, the name in strong text. */
+.audience__pill { gap: var(--space-2); max-width: 100%; font-weight: var(--weight-regular); overflow-wrap: normal; }
+.audience__pill .icon { flex: none; color: var(--color-text-2); }
+.audience__pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-2); }
+.audience__pill-text strong { color: var(--color-text); font-weight: var(--weight-strong); }
+.audience__pill-guests { flex: none; color: var(--color-accent); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.audience__form { margin-top: var(--space-4); }
 .audience__label {
     font-size: var(--text-xs);
     font-weight: var(--weight-strong);
@@ -993,6 +1023,7 @@ a:hover { color: var(--color-accent-hover); }
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
+    margin: 0;
 }
 .audience__divider {
     width: 1px;
@@ -1120,12 +1151,11 @@ a:hover { color: var(--color-accent-hover); }
 .sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .sheet__title { font-size: var(--text-lg); font-weight: var(--weight-strong); }
 .sheet:has(.audience__guest) { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
-.audience__chips + .audience__guest { border-top: 1px solid var(--color-line); padding-top: var(--space-4); }
+.audience__form + .audience__guest { margin-top: var(--space-4); border-top: 1px solid var(--color-line); padding-top: var(--space-4); }
 .audience__guest > * + * { margin-top: var(--space-3); }
 .audience__guest .audience__new { border-top: 0; padding-top: 0; }
 .audience__new[open] > .field { margin-top: var(--space-2); }
 .audience__guest .btn .icon { width: 1.125rem; height: 1.125rem; }
-.verdict-panel + .audience { margin-top: var(--space-5); }
 
 /* ---------------------------------------------------------------------------
    Shopping list (/einkauf): add field, tappable rows with a round check,

@@ -85,8 +85,6 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
         </header>
 
-        <DisclaimerHint ShowHowWeRate="false" DropFromReturnUrl="@DoneParams" />
-
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
@@ -163,10 +161,11 @@ else
             <RecipeSmallAmounts Flags="cooked" Cooked />
             <RecipeGaps Flags="_recipe.GapFlags ?? []" />
             <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
-            <p class="verdict-panel__audience">
-                @* The "Today for" chips right below already show who it is rated for. *@
+            <div class="verdict-panel__audience">
+                @* Who it is rated for, and how: the pill opens the "Today for" sheet. *@
+                <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
                 <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
-            </p>
+            </div>
             @if (_perPerson.Count > 1)
             {
                 <ul class="people" aria-label="@T["Recipe.PerPerson"]">
@@ -204,9 +203,6 @@ else
         {
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
-
-        @* The success notice belongs to the audience the list was built for: a new choice drops it. *@
-        <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
 
         @if (_adapted is not null || _own is not null)
         {

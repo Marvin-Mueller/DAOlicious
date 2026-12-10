@@ -176,6 +176,7 @@ Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
+Almond cantucci
 Almond mandelbutter
 Almond mandelmilch
 Almond mandeloel
@@ -248,6 +249,7 @@ Egg amarettini
 Egg baiser
 Egg bearnaise
 Egg biskuit
+Egg cantucci
 Egg crepe
 Egg eidotter
 Egg eierlikoer
@@ -269,6 +271,7 @@ Egg semmelknoedel
 Egg spaetzle
 Egg tortellini
 Egg tortelloni
+Egg zimtstern
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -286,11 +289,15 @@ Fructans baguette
 Fructans biskuit
 Fructans brezel
 Fructans broesel
+Fructans buttergipfeli
+Fructans butterzopf
 Fructans cannelloni
+Fructans cantucci
 Fructans ciabatta
 Fructans conchiglie
 Fructans cracker
 Fructans crepe
+Fructans croissant
 Fructans croutons
 Fructans dinkel
 Fructans eierteigwaren
@@ -303,6 +310,7 @@ Fructans flammkuchen
 Fructans fusilli
 Fructans gerste
 Fructans gersten
+Fructans gipfeli
 Fructans graupen
 Fructans gruenkern
 Fructans inulin
@@ -323,6 +331,7 @@ Fructans orecchiette
 Fructans orzo
 Fructans panko
 Fructans pappardelle
+Fructans parisette
 Fructans pfannkuchen
 Fructans pita
 Fructans pumpernickel
@@ -347,10 +356,13 @@ Fructans tortilla
 Fructans triticale
 Fructans udon
 Fructans waffel
+Fructans weggen
+Fructans weggli
 Fructans weizen
 Fructans wrap
 Fructans wraps
 Fructans zichorie
+Fructans zopf
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -383,11 +395,15 @@ Gluten bechamel
 Gluten biskuit
 Gluten brezel
 Gluten broesel
+Gluten buttergipfeli
+Gluten butterzopf
 Gluten cannelloni
+Gluten cantucci
 Gluten ciabatta
 Gluten conchiglie
 Gluten cracker
 Gluten crepe
+Gluten croissant
 Gluten croutons
 Gluten dinkel
 Gluten dinkelmilch
@@ -404,6 +420,7 @@ Gluten frikadelle
 Gluten fusilli
 Gluten gerste
 Gluten gersten
+Gluten gipfeli
 Gluten gnocchi
 Gluten granola
 Gluten graupen
@@ -431,6 +448,7 @@ Gluten orecchiette
 Gluten orzo
 Gluten panko
 Gluten pappardelle
+Gluten parisette
 Gluten pfannkuchen
 Gluten pita
 Gluten pumpernickel
@@ -458,10 +476,13 @@ Gluten tortilla
 Gluten triticale
 Gluten udon
 Gluten waffel
+Gluten weggen
+Gluten weggli
 Gluten weizen
 Gluten weizenstaerke
 Gluten wrap
 Gluten wraps
+Gluten zopf
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -717,9 +738,11 @@ Milk bearnaise
 Milk bechamel
 Milk brie
 Milk burrata
+Milk buttergipfeli
 Milk butterguetzli
 Milk butterkeks
 Milk butterschmalz
+Milk butterzopf
 Milk camembert
 Milk creme double
 Milk crepe
@@ -745,6 +768,7 @@ Milk provolone
 Milk raclette
 Milk raita
 Milk roquefort
+Milk sable
 Milk sauce hollandaise
 Milk sbrinz
 Milk schafkaese
@@ -756,11 +780,12 @@ Milk semmelknoedel
 Milk skyr
 Milk taleggio
 Milk tilsiter
-Milk tzatziki
 Milk tsatsiki
-Milk zaziki
+Milk tzatziki
+Milk weggli
 Milk weisse kuvertuere
 Milk weisse schokolade
+Milk zaziki
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -797,6 +822,7 @@ Nickel buchweizen
 Nickel buschbohne
 Nickel butterbohne
 Nickel cannellini
+Nickel cantucci
 Nickel cashew
 Nickel cashewbutter
 Nickel cashewmilch
@@ -891,6 +917,7 @@ Nickel tofuwurst
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
+Nickel zimtstern
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -1059,6 +1086,7 @@ Salicylates weintraube
 Salicylates wermut
 Salicylates worcester
 Salicylates zimt
+Salicylates zimtstern
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
@@ -1143,6 +1171,7 @@ Sulphites sekt
 Sulphites sherry
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
+TreeNuts cantucci
 TreeNuts cashewbutter
 TreeNuts cashewmilch
 TreeNuts dukkah
@@ -1160,6 +1189,7 @@ TreeNuts nutella
 TreeNuts pistazienoel
 TreeNuts studentenfutter
 TreeNuts walnussoel
+TreeNuts zimtstern
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel

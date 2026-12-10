@@ -14,6 +14,7 @@ public sealed class IngredientAmountTests
     [InlineData("2 bis 3 Karotten", null, "2 bis 3", "Karotten")]
     [InlineData("2 große Zwiebeln", null, "2", "große Zwiebeln")]
     [InlineData("1 Dose (400 g) Tomaten", null, "1 Dose", "(400 g) Tomaten")]
+    [InlineData("1 Schale einer Zitrone", null, "1", "Schale einer Zitrone")]
     [InlineData("200g Mehl", null, "200g", "Mehl")]
     [InlineData("0,5 l Milch", null, "0,5 l", "Milch")]
     [InlineData("1 Prise Salz", null, "1 Prise", "Salz")]
