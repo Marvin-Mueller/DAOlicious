@@ -110,17 +110,23 @@ def _substitution_department(substitution: object) -> None:
         substitution["department"] = department_of(substitution["to_display"])
 
 
-def annotate(enriched_recipe: dict[str, Any]) -> dict[str, Any]:
-    """Add ``department`` (and ``basic``, docs/features/budget.md, and ``tastes``,
-    docs/plans/kids.md) to every ingredient line and ``department`` to every substitute
-    (in place, idempotent)."""
-    from daolicious_ingest import basics, tastes  # noqa: PLC0415 -- both reuse this module's matching
+def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str, Any]:
+    """Add ``department`` (and ``basic``, docs/features/budget.md, ``tastes``,
+    docs/plans/kids.md, and ``split``, ADR 0076) to every ingredient line and ``department``
+    to every substitute (in place, idempotent). Written variants pass ``split=False``: they
+    carry no split point."""
+    from daolicious_ingest import (  # noqa: PLC0415 -- all reuse this module's matching
+        basics,
+        split_point,
+        tastes,
+    )
 
     for line in enriched_recipe.get("ingredients") or []:
         if isinstance(line, dict):
             line["department"] = _line_department(line)
             basics.annotate_line(line)
             tastes.annotate_line(line)
+    split_point.annotate(enriched_recipe, enabled=split)
     for flag in enriched_recipe.get("flags") or []:
         if not isinstance(flag, dict):
             continue

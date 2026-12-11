@@ -1,0 +1,203 @@
+{
+  "_comment": "Golden split points (ADR 0076, plan split-portion stage 1). Own short recipes, one per rule: names, amounts and roles only. 'splits' maps a canonical name to its expected split ({step, at}, step 1-based) or null. A wrong or extra split is a false positive and fails the test (a split puts a line into or keeps it out of a portion); a missing one only lowers the reported recall.",
+  "recipes": [
+    {
+      "title": "Pasta mit Zucchini und Crème fraîche",
+      "lines": [
+        {"raw": "250 g Teigwaren", "canonical_name": "teigwaren", "role": "Defining"},
+        {"raw": "2 Zucchini", "canonical_name": "gemüse allgemein", "role": "Supporting"},
+        {"raw": "150 g Crème fraîche", "canonical_name": "crème fraîche", "role": "Supporting"},
+        {"raw": "1 Zehe Knoblauch", "canonical_name": "knoblauch", "role": "Supporting"},
+        {"raw": "1 EL Pflanzenöl", "canonical_name": "pflanzenöl", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Reichlich Salzwasser aufkochen und die Pasta nach Packungsangabe al dente kochen.",
+        "Zucchini waschen, vierteln und in Scheiben schneiden. Knoblauch schälen und fein hacken.",
+        "Pflanzenöl in einer Pfanne bei mittlerer Hitze erhitzen. Knoblauch kurz anschwitzen, dann Zucchinischeiben zugeben und 5–7 Minuten goldgelb braten.",
+        "Hitze reduzieren, Crème fraîche einrühren und kurz aufwärmen. Mit Salz und Pfeffer abschmecken.",
+        "Pasta abgießen (etwas Kochwasser aufheben), direkt in die Sauce geben und alles gut vermengen. Bei Bedarf etwas Kochwasser hinzufügen."
+      ],
+      "splits": {
+        "crème fraîche": {"step": 4, "at": "pot"},
+        "teigwaren": null,
+        "gemüse allgemein": null,
+        "knoblauch": null,
+        "pflanzenöl": null
+      }
+    },
+    {
+      "title": "Kartoffelstock mit Sahne",
+      "lines": [
+        {"raw": "1 kg Kartoffeln", "canonical_name": "kartoffel", "role": "Defining"},
+        {"raw": "150 ml Sahne", "canonical_name": "sahne", "role": "Supporting"},
+        {"raw": "2 EL Butter", "canonical_name": "butter", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Kartoffeln schälen, in gleich grosse Stücke schneiden und in Salzwasser etwa 20 Minuten weich kochen.",
+        "Sahne in einer kleinen Pfanne erwärmen, nicht kochen lassen.",
+        "Kartoffeln abgiessen, kurz ausdampfen lassen und durch die Presse drücken.",
+        "Warme Sahne und Butter unterrühren, bis der Stock luftig ist. Mit Salz abschmecken."
+      ],
+      "splits": {
+        "sahne": {"step": 4, "at": "pot"},
+        "butter": {"step": 4, "at": "pot"},
+        "kartoffel": null
+      }
+    },
+    {
+      "title": "Kartoffelgratin mit Sahne",
+      "lines": [
+        {"raw": "800 g Kartoffeln", "canonical_name": "kartoffel", "role": "Defining"},
+        {"raw": "200 ml Sahne", "canonical_name": "sahne", "role": "Supporting"},
+        {"raw": "100 g Junger Gouda", "canonical_name": "junger gouda", "role": "Supporting"},
+        {"raw": "1 Zehe Knoblauch", "canonical_name": "knoblauch", "role": "Supporting"},
+        {"raw": "1 EL Butter", "canonical_name": "butter", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Backofen auf 180 °C Ober-/Unterhitze vorheizen. Auflaufform mit Butter einfetten und mit der geschälten Knoblauchzehe ausreiben.",
+        "Kartoffeln schälen und in dünne Scheiben (ca. 3 mm) hobeln. Knoblauch fein hacken.",
+        "Kartoffelscheiben, Knoblauch und Sahne in einer Schüssel mischen. Großzügig salzen und pfeffern.",
+        "Die Masse in die vorbereitete Form füllen, leicht andrücken und den geriebenen Gouda gleichmäßig darüber verteilen.",
+        "Im vorgeheizten Ofen 45–50 Minuten backen, bis die Oberfläche goldbraun und die Kartoffeln weich sind.",
+        "Vor dem Servieren 5 Minuten ruhen lassen."
+      ],
+      "splits": {
+        "junger gouda": {"step": 4, "at": "dish"},
+        "sahne": null,
+        "kartoffel": null,
+        "knoblauch": null,
+        "butter": null
+      }
+    },
+    {
+      "title": "Shakshuka",
+      "lines": [
+        {"raw": "4 Tomaten", "canonical_name": "tomate", "role": "Defining"},
+        {"raw": "3 Eier", "canonical_name": "ei", "role": "Defining"},
+        {"raw": "1 Zwiebel", "canonical_name": "gemüse allgemein", "role": "Supporting"},
+        {"raw": "1 EL Pflanzenöl", "canonical_name": "pflanzenöl", "role": "Supporting"},
+        {"raw": "½ TL Honig", "canonical_name": "honig", "role": "Garnish"}
+      ],
+      "instructions": [
+        "Zwiebel schälen und fein würfeln. Öl in einer weiten Pfanne bei mittlerer Hitze erhitzen und die Zwiebeln darin glasig dünsten.",
+        "Tomaten vierteln und in die Pfanne geben. Alles kräftig würzen, den Honig gegen die Säure einrühren und bei mittlerer Hitze 10 Minuten einkochen, bis eine sämige Sauce entsteht.",
+        "Mit einem Löffel drei Mulden in die Tomatensauce drücken. Je ein Ei hineinschlagen und zugedeckt 6–8 Minuten bei niedriger Hitze stocken lassen.",
+        "Direkt in der Pfanne servieren."
+      ],
+      "splits": {
+        "honig": null,
+        "tomate": null,
+        "ei": null
+      }
+    },
+    {
+      "title": "Tomatenpasta mit Parmesan (grated early, sprinkled late)",
+      "lines": [
+        {"raw": "300 g Spaghetti", "canonical_name": "spaghetti", "role": "Defining"},
+        {"raw": "1 Zwiebel", "canonical_name": "zwiebel", "role": "Supporting"},
+        {"raw": "400 g Pelati", "canonical_name": "pelati", "role": "Supporting"},
+        {"raw": "50 g Parmesan, gerieben", "canonical_name": "parmesan", "role": "Garnish"}
+      ],
+      "instructions": [
+        "Parmesan fein reiben.",
+        "Zwiebel hacken und in wenig Öl andünsten. Pelati dazugeben und 15 Minuten köcheln.",
+        "Spaghetti al dente kochen, abgiessen und mit der Sauce mischen.",
+        "Auf Tellern anrichten und mit dem Parmesan bestreuen."
+      ],
+      "splits": {
+        "parmesan": {"step": 4, "at": "serve"},
+        "pelati": null,
+        "zwiebel": null
+      }
+    },
+    {
+      "title": "Crevettensuppe (garnish, cream before a new line)",
+      "lines": [
+        {"raw": "1 Zwiebel", "canonical_name": "zwiebel", "role": "Supporting"},
+        {"raw": "1.5 l Hühnerbouillon", "canonical_name": "hühnerbouillon", "role": "Defining"},
+        {"raw": "2 dl Rahm", "canonical_name": "rahm", "role": "Supporting"},
+        {"raw": "300 g Riesencrevetten", "canonical_name": "riesencrevetten", "role": "Defining"},
+        {"raw": "1 Bund Petersilie", "canonical_name": "petersilie", "role": "Garnish"}
+      ],
+      "instructions": [
+        "Zwiebel im Öl andünsten.",
+        "Mit der Bouillon ablöschen und 10 Minuten köcheln.",
+        "Rahm beigeben und aufkochen.",
+        "Riesencrevetten darin 3 Minuten ziehen lassen.",
+        "Mit Petersilie garnieren."
+      ],
+      "splits": {
+        "rahm": null,
+        "petersilie": {"step": 5, "at": "serve"},
+        "zwiebel": null
+      }
+    },
+    {
+      "title": "Eintopf (all ingredients early)",
+      "lines": [
+        {"raw": "500 g Rindfleisch", "canonical_name": "rindfleisch", "role": "Defining"},
+        {"raw": "2 Karotten", "canonical_name": "karotte", "role": "Supporting"},
+        {"raw": "1 dl Rahm", "canonical_name": "rahm", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Rindfleisch in Würfel schneiden und anbraten.",
+        "Alle übrigen Zutaten in den Topf geben und 5 Minuten köcheln.",
+        "Den Rahm unterrühren und servieren."
+      ],
+      "splits": {
+        "rahm": null,
+        "karotte": null
+      }
+    },
+    {
+      "title": "Rahmgeschnetzeltes (long braise after the cream)",
+      "lines": [
+        {"raw": "400 g Kalbsgeschnetzeltes", "canonical_name": "kalbsgeschnetzeltes", "role": "Defining"},
+        {"raw": "1 Zwiebel", "canonical_name": "zwiebel", "role": "Supporting"},
+        {"raw": "2 dl Sahne", "canonical_name": "sahne", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Zwiebel hacken und in Butter andünsten.",
+        "Kalbsgeschnetzeltes kurz anbraten.",
+        "Sahne dazugeben und zugedeckt 30 Minuten schmoren lassen."
+      ],
+      "splits": {
+        "sahne": null,
+        "zwiebel": null
+      }
+    },
+    {
+      "title": "Gemüsepfanne (a new line after the cream)",
+      "lines": [
+        {"raw": "1 Zucchetti", "canonical_name": "zucchetti", "role": "Supporting"},
+        {"raw": "1 dl Sahne", "canonical_name": "sahne", "role": "Supporting"},
+        {"raw": "200 g Champignons", "canonical_name": "champignon", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Zucchetti in Öl anbraten.",
+        "Sahne einrühren.",
+        "Champignons dazugeben und kurz mitbraten."
+      ],
+      "splits": {
+        "sahne": null,
+        "zucchetti": null,
+        "champignon": {"step": 3, "at": "pot"}
+      }
+    },
+    {
+      "title": "Käsesauce (named only in a compound)",
+      "lines": [
+        {"raw": "200 g Nudeln", "canonical_name": "nudeln", "role": "Defining"},
+        {"raw": "100 g Käse", "canonical_name": "käse", "role": "Supporting"}
+      ],
+      "instructions": [
+        "Nudeln kochen.",
+        "Die Käsesauce zubereiten.",
+        "Den Käse unterrühren."
+      ],
+      "splits": {
+        "käse": null
+      }
+    }
+  ]
+}
