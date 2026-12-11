@@ -93,6 +93,12 @@ heartbeat does not block it). At most once per run; if the fire is refused, do n
    - *Approval:* continue with step 4.
 4. **Merge**, only with verdict `approve` for exactly the current head SHA (re-read
    `head.sha` right before acting) and PR `mergeable`:
+   - **Master must be green first.** Read the latest finished CI run on `master`
+     (`gh api "repos/Marvin-Mueller/DAOlicious/actions/workflows/ci.yml/runs?branch=master&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion'`).
+     If it is not `success`, merge nothing and turn on no auto-merge, except for the PR
+     that fixes exactly that failure; add `Waiting for green master CI.` to your verdict
+     comment. Desktop E2E runs only on `master` pushes, so a PR can be green and still
+     break `master` (2026-12-10: #538 left master red for 30 merges).
    - **All check runs already `success` (or `skipped`):** merge directly, SHA-pinned:
      `gh api -X PUT repos/Marvin-Mueller/DAOlicious/pulls/<n>/merge -f merge_method=squash -f sha=<head-sha>`.
    - **Checks still running:** do not wait. Turn on auto-merge:
