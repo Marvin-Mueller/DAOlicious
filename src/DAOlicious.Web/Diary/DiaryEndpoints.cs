@@ -91,14 +91,9 @@ public static class DiaryEndpoints
             var services = ctx.RequestServices;
             var audiences = services.GetRequiredService<AudienceResolver>();
             var diary = services.GetRequiredService<DiaryStore>();
-            if (NoComplaintsAt(form["day"].ToString(), audiences, now) is not { } at)
-            {
-                return "fehlt";
-            }
-
-            var day = audiences.LocalDate(at);
-            var done = diary.For(person.Id).Any(e => e.Kind == DiaryKind.NoComplaints && audiences.LocalDate(e.At) == day);
-            return done || diary.Add(new DiaryEntry("", person.Id, at, DiaryKind.NoComplaints), now) ? "ohne-beschwerden" : "fehlt";
+            return NoComplaintsAt(form["day"].ToString(), audiences, now) is { } at && MarkNoComplaints(diary, person.Id, at, audiences, now)
+                ? "ohne-beschwerden"
+                : "fehlt";
         });
 
         MapPost(app, "/tagebuch/loeschen", (ctx, form, person, now) =>
@@ -247,6 +242,7 @@ public static class DiaryEndpoints
             };
         });
 
+        _ = app.MapDiaryTestEndpoints();
         return app.MapDiaryExportEndpoints();
     }
 
@@ -330,6 +326,14 @@ public static class DiaryEndpoints
 
         var servings = extras.Get(recipe.Id).Servings ?? recipe.Servings;
         return DiaryNutrition.Snapshot(recipe.EvaluatedFor([settings]).NutritionPerServing(servings));
+    }
+
+    /// <summary>Stores the day mark "without complaints" at a moment, once per person and day (the timeline's day row and the test's day check).</summary>
+    internal static bool MarkNoComplaints(DiaryStore diary, string personId, DateTimeOffset at, AudienceResolver audiences, DateTimeOffset now)
+    {
+        var day = audiences.LocalDate(at);
+        var done = diary.For(personId).Any(e => e.Kind == DiaryKind.NoComplaints && audiences.LocalDate(e.At) == day);
+        return done || diary.Add(new DiaryEntry("", personId, at, DiaryKind.NoComplaints), now);
     }
 
     /// <summary>Format of the day field of "without complaints".</summary>
