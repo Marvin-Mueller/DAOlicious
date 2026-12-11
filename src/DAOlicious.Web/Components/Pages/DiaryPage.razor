@@ -139,7 +139,7 @@
 <DiaryPhaseCard Current="_phase" Gaps="_gaps" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
 
 <div class="diary__layout">
-<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" Unknown="_unknown" />
+<DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" Unknown="_unknown" DayHints="_dayHints" />
 <div class="diary__timeline">
 @if (_days.Count == 0)
 {
@@ -320,6 +320,7 @@ else
     private string _now = "";
     private DiaryPatternResult _hints = null!;
     private int _unknown;
+    private IReadOnlyList<DayMarkHint> _dayHints = [];
     private IReadOnlyList<ThresholdOffer> _offers = [];
     private List<string> _learnable = [];
     private CurrentPhase? _phase;
@@ -368,6 +369,7 @@ else
         _gaps = NutrientGapRecipes.For(NutrientGaps.For(entries, _today, Audiences.LocalDate), _person.Settings, recipes, Extras, language);
         _hints = DiaryPatterns.Count(meals);
         _unknown = DiaryPatterns.Unknown(entries, Audiences.LocalDate);
+        _dayHints = DiaryDays.Hints(entries, Audiences.LocalDate);
         var recorded = DiaryPatterns.RecordedDays(entries, Audiences.LocalDate);
         _offers = ThresholdSuggestions.For(
             meals, _person.Settings, _phase?.Phase, Diary.Dismissals(_person.Id), _today,

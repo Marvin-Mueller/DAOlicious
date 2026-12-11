@@ -1,6 +1,6 @@
 # Plan: other triggers in the diary (cofactor day marks)
 
-- Status: stage 1 built (automatic, 2026-12-11); stage 2 open. Origin: backlog entry `diary-cofactors-fit`
+- Status: stages 1 and 2 built (automatic, 2026-12-11); the reintroduction part of stage 2 waits for `reintroduce-days`. Origin: backlog entry `diary-cofactors-fit`
   (core track), building on the food diary (ADR 0025), the diary hints (`DiaryPatterns`), the
   threshold offers ([features/personal-thresholds.md](../features/personal-thresholds.md),
   wishes 16b and 16c) and the guided reintroduction ([reintroduction.md](reintroduction.md)).
@@ -12,7 +12,7 @@
 | Stage | Row | Content | State |
 |---|---|---|---|
 | 1 | `diary-cofactors` | the day mark entry, the pure rule that leaves marked days out of the hints and the threshold offers, the day row in the timeline with its sheet, the chips in the complaint sheet, the "not counted" line in the hints, report, export, help, news | built |
-| 2 | `diary-cofactor-hints` | a counting hint per mark ("Beschwerden an Tagen mit Stress: 4 von 5"), the marks in the reintroduction day check instead of its note field, the month review line | in progress |
+| 2 | `diary-cofactor-hints` | a counting hint per mark ("Beschwerden an Tagen mit Stress: 4 von 5"), the marks in the reintroduction day check instead of its note field, the month review line | built, except the reintroduction day check (its page is not merged yet; idea for later in the PR) |
 
 ## Problem and benefit
 
@@ -148,12 +148,16 @@ explained in one sentence.
 ### 4. Counting hint per mark (stage 2)
 
 With the same minimums as the food hints (at least 3 marked days with complaints, at least
-half of the marked days, clearly above the unmarked days), a `diary-hint` row per mark:
-"Beschwerden an Tagen mit Stress: an 4 von 5 Tagen" under "Vor Beschwerden öfter dabei".
+half of the marked days, clearly above the unmarked days), a `diary-hint` row per mark under
+its own heading "Beschwerden an markierten Tagen" ("Stress · an 4 von 5 Tagen"), shown whether
+or not the food hints have enough meals yet. Only days whose outcome is known count (a
+complaint or "Ohne Beschwerden"), like meals (ADR 0025): a marked day without either is not a
+good day. Built as `DiaryDays.Hints`.
 Counting only, the same "Hinweis, keine Diagnose" line. The reintroduction day check (if
 `reintroduce-days` is built) shows the six chips instead of the one-line note field, and a
 test day with a mark and complaints makes the result suggest "Später nochmal testen". The
-month review gets the line "3 Tage mit Stress markiert" when there are any.
+monthly review gets the line "Markierte Tage: Stress 3, Alkohol 1" (the report's wording) in its
+diary group when there are any; the shared image never shows it.
 
 ### 5. Texts and safety
 

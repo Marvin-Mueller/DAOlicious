@@ -43,6 +43,9 @@ how "new favourite this month" can be counted without a date.
      household file reads unchanged.
    - **Beschwerden:** the number of complaint entries, as the doctor report counts them,
      nothing more (no foods next to it, no "worse than last month").
+   - **Markierte Tage:** the day marks of the month per mark, in the report's wording
+     ("Markierte Tage: Stress 3, Alkohol 1"; [plans/diary-cofactors.md](../plans/diary-cofactors.md)),
+     never on the shared image.
    A number that is zero is left out; a month with nothing at all shows one quiet line.
 3. **In the diary, as a card of the person's diary.** On `/tagebuch` for the chosen
    person, a "Dein Monat" card above the timeline in the first seven days of a month (for
