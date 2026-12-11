@@ -158,10 +158,10 @@ test('Diary: low FODMAP starts, tests a group and its result changes the setting
     const phase = page.locator('[data-tour="diary-phase"]');
     await phase.locator('summary').click();
     await phase.getByRole('button', { name: 'Low FODMAP beginnen' }).click();
-    await expect(phase.locator('h2')).toContainText('Low FODMAP: Karenzphase');
+    await expect(phase.locator('#diary-phase-title')).toContainText('Low FODMAP: Karenzphase');
 
     await phase.getByRole('button', { name: 'Weiter zur Testphase' }).click();
-    await expect(phase.locator('h2')).toContainText('Low FODMAP: Testphase');
+    await expect(phase.locator('#diary-phase-title')).toContainText('Low FODMAP: Testphase');
     const lactose = phase.locator('[data-group="Lactose"]');
     await expect(lactose).toContainText('noch nicht getestet');
     await expect(lactose).toContainText('gemieden');
