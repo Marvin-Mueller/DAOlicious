@@ -24,7 +24,8 @@ text; naming the bars and the main area and sliding the main area opaque did not
 1. **Page transitions are a progressive layer over enhanced navigation, not a new router.**
    One script starts `document.startViewTransition` on `enhancednavigationstart` and
    resolves its update on `enhancedload`. If the page is not there within the wait budget
-   (`--nav-wait`, 250 ms), the update resolves anyway and the transition is skipped, so a
+   (`--nav-wait`, 500 ms; 250 ms until 2026-12-11, when live pages took 230-420 ms and
+   most moves were skipped), the update resolves anyway and the transition is skipped, so a
    slow network never freezes the screen; the patch then lands as it does today. Without
    `startViewTransition` (or with `prefers-reduced-motion`) nothing changes.
 2. **The kind of move comes from the navigation, deterministically:** deeper path =

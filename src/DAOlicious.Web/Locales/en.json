@@ -996,6 +996,7 @@
   "Recipe.Categories.Own.Placeholder": "e.g. barbecue night",
   "Recipe.Categories.Reset": "Restore suggestion",
   "Recipe.CheckOff.Hint": "Tap ingredients and steps to tick them off.",
+  "Recipe.CheckOff.Progress": "{0} of {1} ready",
   "Recipe.CheckOff.Reset": "Untick all",
   "Recipe.Delete": "Delete recipe",
   "Recipe.DeleteOurs": "Delete our version",
