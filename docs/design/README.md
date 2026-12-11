@@ -241,6 +241,10 @@ Motion answers something the person just did or where they are going; it never d
   leaving page before its picture is taken, so the photo vanished and the page slid in the
   wrong place. The page group never morphs up or down between two differently scrolled
   pages; only the sideways move is animated.
+- **Edges and bars:** slides travel by the viewport width (`100vw`), so a narrower page
+  column on wide screens still leaves at the window's edge. Bars and the photo: the bars stay
+  on top of everything that moves. On phones the tab bar and the recipe page's pill take
+  turns: the leaving one goes in the first half of the move, the coming one in the second.
 
 ## Glass
 
