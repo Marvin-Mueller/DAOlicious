@@ -40,7 +40,6 @@
                 <p class="why__note">@measured</p>
             }
             <RecipePartialSwap Flag="Flag" People="Audience.People" />
-            <RecipeSplitOffer Flag="Flag" Lines="Lines" People="Audience.People" />
             @if (Flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
             {
                 <p class="why__note">@noted.Note</p>
@@ -49,6 +48,8 @@
             {
                 <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
             }
+            @* After the substitute's own notes: the second way, for part of the table (ADR 0076). *@
+            <RecipeSplitOffer Flag="Flag" Lines="Lines" People="Audience.People" />
         </li>
     </ul>
 </div>

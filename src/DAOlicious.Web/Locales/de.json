@@ -349,6 +349,8 @@
   "Help.SwapWorked.Q": "Was ändert „Hat der Ersatz geklappt?“",
   "Help.SwapPick.A": "Ja. Tippe auf der Rezeptseite auf den Ersatz: Unter „Andere Möglichkeiten“ hat jeder, der für alle unter „Heute für“ passt, „Für dieses Rezept nehmen“. Rezept, Einkaufsliste und Kochmodus nehmen ihn dann bei diesem Rezept. Passt er für eine andere Runde nicht, gilt dort wieder der Vorschlag. Die Ampel ändert sich dadurch nie; „Wieder den Vorschlag nehmen“ macht es rückgängig.",
   "Help.SwapPick.Q": "Kann ich für ein Rezept einen anderen Ersatz nehmen?",
+  "Help.Split.A": "Oft ja. Kommt die Zutat erst spät dazu (Rahm, der am Ende eingerührt wird, Käse über dem Gratin), steht beim „Warum?“ der Zutat zum Beispiel „Oder: die Portion für Robin vor Schritt 4 abnehmen.“, mit dem Ersatz, der nur für diese Person passen muss, oder ohne die Zutat. Die anderen essen das Original. Das gibt es nur, wenn die Zutat das Gericht nicht trägt und wenn das Rezept klar sagt, wann sie dazukommt. Bei Allergien nie: Ein Topf und ein Löffel reichen für Spuren. Die Ampel ändert sich dadurch nicht.",
+  "Help.Split.Q": "Muss nur jemand am Tisch auf eine Zutat verzichten: Geht nicht beides aus einem Topf?",
   "Help.Audience.Q": "Für wen gilt die Bewertung?",
   "Help.HintToggle": "Hinweis auf Neues",
   "Help.HintToggle.Hint": "Zeigt nach einem Update kurz auf der Rezeptliste, was neu ist.",

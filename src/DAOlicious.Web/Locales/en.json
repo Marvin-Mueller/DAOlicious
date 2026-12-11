@@ -349,6 +349,8 @@
   "Help.SwapWorked.Q": "What does \"Did the substitute work?\" change?",
   "Help.SwapPick.A": "Yes. Tap the substitute on the recipe page: under \"Other options\", each one that suits everyone in \"Today for\" has \"Use for this recipe\". The recipe, shopping list and cooking mode then use it for this recipe. If it does not suit another party, the suggestion applies there again. The traffic light never changes; \"Back to the suggestion\" undoes it.",
   "Help.SwapPick.Q": "Can I use another substitute for one recipe?",
+  "Help.Split.A": "Often, yes. When the ingredient goes in late (cream stirred in at the end, cheese over a gratin), its \"Why?\" says, for example, \"Or: take the portion for Robin out before step 4.\", with the substitute that only has to suit that person, or without the ingredient. The others eat the original. It is offered only when the ingredient does not carry the dish and the recipe says clearly when it goes in. Never for allergies: one pot and one spoon are enough for traces. The traffic light does not change.",
+  "Help.Split.Q": "Only one person at the table avoids an ingredient: can we still cook one pot?",
   "Help.Audience.Q": "Who is the rating for?",
   "Help.HintToggle": "Hint about new features",
   "Help.HintToggle.Hint": "After an update, the recipe list briefly shows what's new.",
