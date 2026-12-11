@@ -72,8 +72,6 @@ public sealed class TasteListTests : IDisposable
         Assert.Empty(RecipeListView.Notes(Recipes[4], [Robin, Alex]));
         Assert.Empty(RecipeListView.Notes(Recipes[2], [Lina]));
         Assert.Equal(RecipeListView.Tastes(Recipes[0], [Robin, Lina]), RecipeListView.Notes(Recipes[0], [Robin, Lina]));
-        Assert.True(RecipeListView.AnyNotes([Alex, Lina]));
-        Assert.False(RecipeListView.AnyNotes([Alex]));
     }
 
     [Fact]
@@ -101,13 +99,13 @@ public sealed class TasteListTests : IDisposable
     }
 
     [Fact]
-    public async Task ListPage_ShowsTheNote_AndOffersTheFilter_WithoutChangingTheVerdict()
+    public async Task ListPage_OffersTheFilter_TheCardStaysShort()
     {
         using var client = _factory.CreateClient();
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
 
-        Assert.Contains("Robin mag Oliven nicht", html, StringComparison.Ordinal);
-        Assert.Equal(2, html.Split("class=\"row__taste\"").Length);
+        // Declutter: the note waits on the recipe page, the card shows photo, title, verdict, time.
+        Assert.DoesNotContain("row__taste", html, StringComparison.Ordinal);
         Assert.Contains("name=\"schmeckt\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/recipe/salat\"", html, StringComparison.Ordinal);
     }
@@ -136,15 +134,14 @@ public sealed class TasteListTests : IDisposable
     }
 
     [Fact]
-    public async Task ListPage_MarksTheHotRecipe_ForSomeoneWhoLikesItMild()
+    public async Task ListPage_LeavesTheMildNote_OffTheCard()
     {
         var robin = _store.GetAll().Single(p => p.Name == "Robin");
         _ = _store.Save(robin.Id, "Robin", IntoleranceSettings.Default, [], mild: true);
         using var client = _factory.CreateClient();
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
 
-        Assert.Contains("Scharf für Robin", html, StringComparison.Ordinal);
-        Assert.Equal(2, html.Split("class=\"row__taste\"").Length);
+        Assert.DoesNotContain("Scharf für Robin", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"schmeckt\"", html, StringComparison.Ordinal);
     }
 }

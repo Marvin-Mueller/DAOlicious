@@ -19,11 +19,11 @@ test('The kitchen card opens from "Today for", changes language and goes full sc
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');
 
-  await page.locator('.eat__languages a', { hasText: 'Italiano' }).click();
+  await page.locator('#eat-language').selectOption({ label: 'Italiano' });
   await expect(page).toHaveURL(/sprache=it/);
   await expect(card).toHaveAttribute('lang', 'it');
   await expect(card.locator('.allergy-card__title')).toHaveText('Per favore, attenzione');
-  await expect(page.locator('.eat__languages a[aria-current="true"]')).toContainText('Italiano');
+  await expect(page.locator('#eat-language option:checked')).toHaveText('Italiano');
   await expect(page.getByText('Diese Übersetzung ist noch nicht geprüft.')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
@@ -66,7 +66,7 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/auswaerts');
-  await page.locator('.eat__languages a', { hasText: 'Français' }).click();
+  await page.locator('#eat-language').selectOption({ label: 'Français' });
   await expect(page).toHaveURL(/sprache=fr/);
 
   // The actions stay on one row on the phone: full screen and share, nothing wraps alone.
@@ -100,7 +100,7 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   // Next time the card opens in French without choosing again.
   await page.goto('/auswaerts');
   await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'fr');
-  await expect(page.locator('.eat__languages a[aria-current="true"]')).toContainText('Français');
+  await expect(page.locator('#eat-language option:checked')).toHaveText('Français');
 
   expect(errors).toEqual([]);
 });

@@ -233,7 +233,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
 
-        string[] headings = ["Obst & Gemüse", "Kühlregal", "Vorrat", "Weiteres"];
+        string[] headings = ["Obst & Gemüse", "Vorrat", "Kühlregal", "Weiteres"];
         var positions = headings.Select(h => page.IndexOf($">{h}</h2>", StringComparison.Ordinal)).ToList();
         Assert.All(positions, p => Assert.True(p > 0));
         Assert.Equal(positions.Order(), positions);

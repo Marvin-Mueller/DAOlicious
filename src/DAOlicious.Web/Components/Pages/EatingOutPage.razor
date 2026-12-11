@@ -19,22 +19,29 @@
 
 <CardPartyPicker Chosen="_chosen" Me="_me" Origin="@_origin?.Id" Language="@LanguageParam" />
 
-<nav class="eat__languages" aria-label="@T["EatingOut.Language"]" data-tour="kitchen-card-language">
-    <p class="audience__label" aria-hidden="true">@T["EatingOut.Language"]</p>
-    <div class="audience__chips">
+@* Declutter: the card's language as one select (sent on change) instead of six chips. *@
+<form method="get" action="/auswaerts" data-enhance data-autosubmit class="eat__languages" data-tour="kitchen-card-language">
+    @* Keeps who the card is for, as the language chips did. *@
+    @if (_origin is not null)
+    {
+        <input type="hidden" name="person" value="@_origin.Id" />
+    }
+    @if (ForParam is { Length: > 0 } || ToggleParam is not null)
+    {
+        foreach (var p in _chosen)
+        {
+            <input type="hidden" name="fuer" value="@p.Id" />
+        }
+    }
+    <label for="eat-language" class="eat__language-label"><Icon Name="languages" />@T["EatingOut.Language"]</label>
+    <select id="eat-language" name="sprache" class="input select eat__language-select">
         @foreach (var lang in Templates.Languages)
         {
-            var chosen = lang.Code == _card.Language.Code;
-            <a href="@Link(lang.Code)" class="chip" lang="@lang.Code" aria-current="@(chosen ? "true" : null)">
-                @if (chosen)
-                {
-                    <Icon Name="check" />
-                }
-                @lang.Name
-            </a>
+            <option value="@lang.Code" lang="@lang.Code" selected="@(lang.Code == _card.Language.Code)">@lang.Name</option>
         }
-    </div>
-</nav>
+    </select>
+    <noscript><button type="submit" class="btn btn--quiet">@T["Common.Done"]</button></noscript>
+</form>
 
 @if (_card.IsEmpty)
 {
@@ -137,23 +144,5 @@ else
         _party = [.. _chosen.Select(p => p.Settings)];
         _card = KitchenCard.For([.. _chosen.Select(p => new CardPerson(p.Name, p.Settings))],
             Templates.Pick(CardLanguageMemory.Choose(HttpContext, LanguageParam, Templates), T.Language.BaseLanguage));
-    }
-
-    // The language chips keep who the card is for.
-    private string Link(string code)
-    {
-        var query = new List<string>();
-        if (_origin is not null)
-        {
-            query.Add($"person={Uri.EscapeDataString(_origin.Id)}");
-        }
-
-        if (ForParam is { Length: > 0 } || ToggleParam is not null)
-        {
-            query.AddRange(_chosen.Select(p => $"fuer={Uri.EscapeDataString(p.Id)}"));
-        }
-
-        query.Add($"sprache={code}");
-        return "/auswaerts?" + string.Join("&", query);
     }
 }

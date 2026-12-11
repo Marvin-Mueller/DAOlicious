@@ -183,7 +183,7 @@ public sealed class HouseholdFolderTests : IDisposable
             whileHeld: () => walks.Move("node/1", "dairy", up: true),
             blocked: () => walks.Move("node/1", "dairy", up: true));
 
-        Assert.Equal(["produce", "dairy", "bakery", "meat-fish"], walks.For("node/1")!.Take(4));
+        Assert.Equal(["produce", "bakery", "pantry", "spices", "dairy", "drinks"], walks.For("node/1")!.Take(6));
     }
 
     /// <summary>

@@ -25,7 +25,7 @@ test('Label words open under the kitchen card in the card language', async ({ pa
   await expect(block.getByText('Diese Wörter sind noch nicht geprüft.')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  await page.locator('.eat__languages a', { hasText: 'Français' }).click();
+  await page.locator('#eat-language').selectOption({ label: 'Français' });
   await expect(page).toHaveURL(/sprache=fr/);
   await expect(page.locator('details.label-words summary')).toContainText('Français');
 

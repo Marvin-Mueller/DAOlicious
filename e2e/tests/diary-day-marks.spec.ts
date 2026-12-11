@@ -45,3 +45,26 @@ test('Diary: a day is marked with what else played a part, changed and cleared',
     await post('/profile/loeschen', { id: personId });
   }
 });
+
+// Stage 2: a mark that came with complaints on most of its days gets a counting hint of its own.
+test('Diary: a mark with complaints on its days shows up in the hints', async ({ page }, testInfo) => {
+  const { personId, post } = await ownPerson(page, `Markiert ${testInfo.project.name}`);
+  const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+  try {
+    for (const back of [2, 3, 4]) {
+      await post('/tagebuch/tag', { personId, day: day(back), factor: 'Stress' });
+      await post('/tagebuch/beschwerden', { personId, at: `${day(back)}T18:00`, complaint: 'Headache', strength: '2' });
+    }
+    await post('/tagebuch/ohne-beschwerden', { personId, day: day(5) });
+    await page.goto(`/tagebuch?person=${personId}`);
+
+    const hints = page.locator('.diary-hints');
+    await expect(hints.getByRole('heading', { name: 'Beschwerden an markierten Tagen' })).toBeVisible();
+    const row = hints.locator('.diary-hints__days .diary-hint');
+    await expect(row.locator('.diary-hint__name')).toHaveText(['Stress']);
+    await expect(row.locator('.diary-hint__count')).toHaveText(['an 3 von 3 Tagen']);
+    await expectNoHorizontalScroll(page);
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});

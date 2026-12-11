@@ -38,6 +38,8 @@ runtime path (ADR 0001).
 - Lines already on a shopping list keep no department until they are added again.
 - The default order is one order for every store. An own walking order per market is a
   later step (stored with the market notes), not part of this decision.
+  *Amended 2026-12-10:* the default order ends with chilled and frozen food, and the order
+  per market is also learnt from the ticks of past trips ([ADR 0079](0079-learned-walking-order.md)).
 
 ## Rejected alternatives
 

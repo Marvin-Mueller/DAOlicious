@@ -3,13 +3,13 @@
   "order": [
     "produce",
     "bakery",
+    "pantry",
+    "spices",
+    "drinks",
     "meat-fish",
     "dairy",
     "chilled",
     "frozen",
-    "pantry",
-    "spices",
-    "drinks",
     "other"
   ],
   "stems": {

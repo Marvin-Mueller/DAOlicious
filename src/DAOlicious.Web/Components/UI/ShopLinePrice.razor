@@ -20,8 +20,11 @@
     /// <summary>Last prices of the same item at other markets, newest first.</summary>
     [Parameter] public IReadOnlyList<PaidPrice> Others { get; set; } = [];
 
+    /// <summary>The market the line is listed under (its header); its name is not repeated on the line.</summary>
+    [Parameter] public string? Here { get; set; }
+
     private string Shown(PaidPrice paid) =>
-        paid.Market is null ? T["Shopping.Prices.Last", Amount(paid)] : T["Shopping.Prices.LastAt", Amount(paid), paid.Market];
+        paid.Market is null || string.Equals(paid.Market, Here, StringComparison.OrdinalIgnoreCase) ? T["Shopping.Prices.Last", Amount(paid)] : T["Shopping.Prices.LastAt", Amount(paid), paid.Market];
 
     private string Amount(PaidPrice price) => price.Amount.ToString("0.00", T.Language.Culture);
 }

@@ -14,7 +14,9 @@
 //    connection: the line's market waits as an explicit state (line -> market id, '' =
 //    anywhere) and goes along with the ticks; the sections follow once it is through;
 //  - keeps "Immer im Haus" switched in the list's item sheet without a connection as an
-//    explicit state per line key (wish 47b part 3) and sends it with the next sync.
+//    explicit state per line key (wish 47b part 3) and sends it with the next sync;
+//  - notes when each line was ticked off (line -> time) and sends how long ago with the ticks,
+//    so the list learns the household's walk through the store, offline trips included (ADR 0079).
 // Everything works without it: no service worker means the app simply needs a connection.
 (() => {
     const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
@@ -87,6 +89,7 @@
     const marketKey = 'dao-shop-market';
     const staplePath = '/einkauf/immer-im-haus';
     const stapleKey = 'dao-shop-staples';
+    const walkKey = 'dao-shop-walk';
     const maxNameLength = 80; // ShoppingListStore.MaxNameLength
     const syncDelayMs = 400;
     // Online, a tick is normally through well within this: only then is "not synced yet"
@@ -108,6 +111,8 @@
     };
     const readPending = () => readMap(storeKey);
     const writePending = pending => writeMap(storeKey, pending);
+    const readWalk = () => readMap(walkKey);
+    const writeWalk = walk => writeMap(walkKey, walk);
     const readMarkets = () => readMap(marketKey);
     const writeMarkets = markets => writeMap(marketKey, markets);
 
@@ -240,7 +245,7 @@
         return token(new DOMParser().parseFromString(await res.text(), 'text/html'));
     };
 
-    const send = (pending, own, markets, staples, antiforgery) => {
+    const send = (pending, own, markets, staples, walk, antiforgery) => {
         const body = new FormData();
         body.append('__RequestVerificationToken', antiforgery);
         for (const [key, done] of Object.entries(pending)) {
@@ -261,6 +266,12 @@
             body.append('stapleDepartment', typeof department === 'string' ? department : '');
             body.append('stapleOn', String(on));
         }
+        const now = Date.now();
+        for (const [key, at] of Object.entries(walk)) {
+            if (typeof at !== 'number' || pending[key] !== true) continue; // only with its tick
+            body.append('walkKey', key);
+            body.append('walkAgo', String(Math.max(0, Math.round(now - at))));
+        }
         return fetch(syncPath, { method: 'POST', body, credentials: 'same-origin' });
     };
 
@@ -273,17 +284,21 @@
         const own = readOwn();
         const markets = readMarkets();
         const staples = readStaples();
+        const walk = readWalk();
         if (syncing || !navigator.onLine || !hasPending()) return;
         syncing = true;
         let sent = false;
         try {
-            let res = await send(pending, own, markets, staples, token(document));
-            if (res.status === 400) res = await send(pending, own, markets, staples, await freshToken());
+            let res = await send(pending, own, markets, staples, walk, token(document));
+            if (res.status === 400) res = await send(pending, own, markets, staples, walk, await freshToken());
             if (res.ok) {
                 // Drop what was sent, unless the line was tapped again meanwhile.
                 const now = readPending();
                 for (const [key, done] of Object.entries(pending)) if (now[key] === done) delete now[key];
                 writePending(now);
+                const nowWalk = readWalk();
+                for (const [key, at] of Object.entries(walk)) if (nowWalk[key] === at && !(key in now)) delete nowWalk[key];
+                writeWalk(nowWalk);
                 const nowMarkets = readMarkets();
                 for (const [key, market] of Object.entries(markets)) if (nowMarkets[key] === market) delete nowMarkets[key];
                 writeMarkets(nowMarkets);
@@ -321,6 +336,11 @@
         e.stopImmediatePropagation();
         const done = form.querySelector('button')?.getAttribute('aria-pressed') !== 'true';
         writePending({ ...readPending(), [key]: done });
+        // When it was ticked: the walk through the store is learnt from it (ADR 0079).
+        const walk = readWalk();
+        if (done) walk[key] = Date.now();
+        else delete walk[key];
+        writeWalk(walk);
         applyPending();
         scheduleSync();
     }, true);

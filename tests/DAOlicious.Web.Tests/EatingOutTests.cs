@@ -122,7 +122,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task Page_ForTwo_EachGetsAPartOfTheirOwn_AndLanguageLinksKeepThem()
+    public async Task Page_ForTwo_EachGetsAPartOfTheirOwn_AndLanguageSelectKeepsThem()
     {
         var html = await Client.GetStringAsync(new Uri(
             $"/auswaerts?person={LactoseOnly.Id}&fuer={LactoseOnly.Id}&tippen={ProfileStore.DefaultId}&sprache=en", UriKind.Relative));
@@ -134,7 +134,10 @@ public sealed class EatingOutTests : ProfileHostTestBase
         Assert.Contains("(histamine)", html[standard..], StringComparison.Ordinal);
         Assert.Contains("2 people at this table", html, StringComparison.Ordinal);
         Assert.Contains("Für <strong>Nur Laktose, Standard</strong>", html, StringComparison.Ordinal);
-        Assert.Contains($"href=\"/auswaerts?person={LactoseOnly.Id}&amp;fuer={LactoseOnly.Id}&amp;fuer={ProfileStore.DefaultId}&amp;sprache=fr\"", html, StringComparison.Ordinal);
+        var form = html[html.IndexOf("class=\"eat__languages\"", StringComparison.Ordinal)..html.IndexOf("id=\"eat-language\"", StringComparison.Ordinal)];
+        Assert.Contains($"name=\"person\" value=\"{LactoseOnly.Id}\"", form, StringComparison.Ordinal);
+        Assert.Contains($"name=\"fuer\" value=\"{LactoseOnly.Id}\"", form, StringComparison.Ordinal);
+        Assert.Contains($"name=\"fuer\" value=\"{ProfileStore.DefaultId}\"", form, StringComparison.Ordinal);
     }
 
     [Fact]

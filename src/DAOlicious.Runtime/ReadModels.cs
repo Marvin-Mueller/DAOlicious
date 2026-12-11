@@ -169,7 +169,9 @@ public sealed record RecipeIngredientDto(
     /// <summary>Usually at home (salt, oil, spices; stamped at ingest, docs/features/budget.md): left out of the shopping cost. False on older rows.</summary>
     bool Basic = false,
     /// <summary>Taste tags stamped at ingest (docs/plans/kids.md point 4, "hot"); null on older rows and lines without one.</summary>
-    IReadOnlyList<string>? Tastes = null)
+    IReadOnlyList<string>? Tastes = null,
+    /// <summary>Where one portion can be kept without the line (ADR 0076); null on older rows, written variants and most lines.</summary>
+    SplitPoint? Split = null)
 {
     /// <summary>The ingest stamped the line hot (chili, wasabi, …): a note for people who like it mild.</summary>
     public bool Hot => Tastes?.Contains("hot", StringComparer.Ordinal) == true;

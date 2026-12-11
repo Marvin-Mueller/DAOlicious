@@ -114,6 +114,28 @@ public sealed class MonthReviewTests
     }
 
     [Fact]
+    public void Marks_CountDaysPerMark_InTheMonth_OfThePersonOnly()
+    {
+        static DiaryEntry Mark(string person, DateOnly day, DayFactors factors)
+        {
+            return new(Guid.NewGuid().ToString("N"), person, new DateTimeOffset(day.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero), DiaryKind.DayMark, Factors: factors);
+        }
+
+        var diary = new[]
+        {
+            Mark("lena", new DateOnly(2026, 11, 2), DayFactors.Stress | DayFactors.Alcohol),
+            Mark("lena", new DateOnly(2026, 11, 9), DayFactors.Stress),
+            Mark("lena", new DateOnly(2026, 12, 1), DayFactors.Stress),
+            Mark("tom", new DateOnly(2026, 11, 3), DayFactors.Period),
+        };
+
+        var month = MonthReview.For("lena", November, Today, Sources(diary: diary));
+
+        Assert.Equal([(DayFactors.Alcohol, 1), (DayFactors.Stress, 2)], month.Marks);
+        Assert.False(month.IsEmpty);
+    }
+
+    [Fact]
     public void EmptyMonth_IsEmpty()
     {
         Assert.True(MonthReview.For("lena", November, Today, Sources()).IsEmpty);

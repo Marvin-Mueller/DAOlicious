@@ -102,9 +102,10 @@ public static class ShoppingEndpoints
         // so they are added once; lines moved to another market (marketKey[i] -> market[i], empty =
         // anywhere, 48b2), markets that are no longer favourites skipped; "Immer im Haus" switched
         // in the item sheet (stapleName[i], stapleDepartment[i], stapleOn[i] = "true"/"false", wish
-        // 47b part 3). Called by script, therefore no redirect.
+        // 47b part 3); lines ticked off with how long ago (walkKey[i], walkAgo[i] in milliseconds),
+        // which the walking order is learnt from (ADR 0079). Called by script, therefore no redirect.
         _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
-            ShoppingAisleMemory memory, MarketStore favourites, StapleStore staples, TimeProvider time) =>
+            ShoppingAisleMemory memory, MarketStore favourites, StapleStore staples, MarketWalkOrderStore walks, TimeProvider time) =>
         {
             var keys = form["key"];
             var done = form["done"];
@@ -116,7 +117,9 @@ public static class ShoppingEndpoints
             var stapleNames = form["stapleName"];
             var stapleDepartments = form["stapleDepartment"];
             var stapleOn = form["stapleOn"];
-            if (keys.Count != done.Count || ownIds.Count != ownNames.Count
+            var walkKeys = form["walkKey"];
+            var walkAgo = form["walkAgo"];
+            if (keys.Count != done.Count || walkKeys.Count != walkAgo.Count || walkKeys.Count > MaxSyncChanges || ownIds.Count != ownNames.Count
                 || (ownDepartments.Count != 0 && ownDepartments.Count != ownIds.Count)
                 || marketKeys.Count != markets.Count
                 || stapleNames.Count != stapleOn.Count || stapleDepartments.Count != stapleNames.Count
@@ -136,6 +139,12 @@ public static class ShoppingEndpoints
             new ShoppingSync(list, departments, memory, staples, time).Apply(
                 [.. keys.Zip(done, (k, d) => (k ?? "", string.Equals(d, "true", StringComparison.Ordinal)))],
                 own, Accounts.SignedIn.Account(ctx)?.Name, staple, moves);
+            (string, TimeSpan)[] ticked = [.. walkKeys.Zip(walkAgo, (k, ago) => (k ?? "",
+                long.TryParse(ago, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var ms)
+                    ? TimeSpan.FromMilliseconds(Math.Min(ms, (long)ShoppingWalks.MaxAge.TotalMilliseconds + 1))
+                    : TimeSpan.MinValue))];
+            ShoppingWalks.Record(list, walks, favourites.FavouriteIds(), ticked,
+                keys.Zip(done, (k, d) => (Key: k ?? "", Done: d)).Where(c => c.Done == "false").Select(c => c.Key), time.GetUtcNow());
             return Results.NoContent();
         });
 
@@ -234,6 +243,8 @@ public static class ShoppingEndpoints
         // Shopping together (wish 42b, docs/features/shopping-together.md): the split of the trip lives on the trip card.
         // Several markets on one trip, a market per line (48b, docs/features/multi-market-trip.md).
         _ = app.MapShoppingMarketEndpoints();
+        // The walk learnt from ticks, aisles written down (ADR 0079).
+        _ = app.MapShoppingWalkEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }
 }

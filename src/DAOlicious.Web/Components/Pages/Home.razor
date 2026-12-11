@@ -162,34 +162,12 @@ else
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>
-                <RecipeRow Recipe="recipe" OfflineKeep="IsFavorite(recipe.Id)" MetaTour="@(index == 0 ? "verdict" : null)"
-                           Tastes="_tastes.GetValueOrDefault(recipe.Id)">
-                    @if (IsFavorite(recipe.Id))
-                    {
-                        <span class="row__fav"><Icon Name="heart" Class="icon--filled" /><span class="visually-hidden">@T["Recipe.Favorite"]</span></span>
-                    }
+                @* Declutter (Marvin, 2026-12-10): a card shows photo, title, verdict and time only;
+                   why, taste notes and "Tolerated it?" wait on the recipe page. What the person
+                   chose to see stays: their scores and what is at home. *@
+                <RecipeRow Recipe="recipe" OfflineKeep="IsFavorite(recipe.Id)" MetaTour="@(index == 0 ? "verdict" : null)" Season="false">
                     <ScoreBadges Score="recipe.Score" Kinds="_scoreKinds" />
                     <RecipeRowPantry Match="_view.AtHome(recipe, _pantry)" Typed="_view.HasHave" />
-                    @if (recipe.FlagSummary.Any())
-                    {
-                        <span class="row__flags">@string.Join(", ", recipe.FlagSummary)</span>
-                    }
-                    else if (recipe.Unchecked is { Count: > 0 } unknown)
-                    {
-                        <span class="row__flags">@T.Unchecked(unknown)</span>
-                    }
-                    @* "Tolerated it?" per person: experience next to the traffic light, never part of it. *@
-                    @if (RecipeTriedList.Marks(_extras.GetValueOrDefault(recipe.Id), _audience.People) is { Count: > 0 } marks)
-                    {
-                        <span class="row__tried">
-                            @foreach (var mark in marks)
-                            {
-                                <span class="row__tried-mark @(mark.Tolerated ? "row__tried-mark--ok" : "row__tried-mark--no")">
-                                    @mark.Person.Name <Icon Name="@(mark.Tolerated ? "check" : "x")" /><span class="visually-hidden">@T[mark.Tolerated ? "Recipe.Tried.Yes.State" : "Recipe.Tried.No.State"]</span>
-                                </span>
-                            }
-                        </span>
-                    }
                 </RecipeRow>
             </li>
         }
@@ -227,7 +205,6 @@ else
     private bool _loadError;
     private List<RecipeListItem> _recipes = new();
     private bool _offersTried;
-    private Dictionary<string, IReadOnlyList<TasteNote>> _tastes = [];
 
     /// <summary>Scores the people of "Today for" chose for the list (wish 12e); empty = no badge.</summary>
     private IReadOnlyList<ListScore> _scoreKinds = [];
@@ -272,9 +249,6 @@ else
             _offersTried = _view.OnlyTriedByAll || RecipeTriedList.AnyAnswer(evaluated, _extras, _audience.People);
             _offersTastes = _audience.People.Any(p => p.Dislikes is { Count: > 0 });
             _scoreKinds = ScoreBadges.KindsOf(_audience.People);
-            _tastes = RecipeListView.AnyNotes(_audience.People)
-                ? _recipes.ToDictionary(r => r.Id, r => RecipeListView.Notes(r, _audience.People), StringComparer.Ordinal)
-                : [];
             _categories = RecipeTags.InUse(evaluated, _extras);
             _counts = RecipeFilterCounts.Of(_view, evaluated, _categories, _extras, _audience.People, Month.Current, _pantry);
             _haveSuggestions = RecipeListView.HaveSuggestions(evaluated);

@@ -4,13 +4,12 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // (Daolicious__SeasonMonth=7), when Swiss potatoes are fresh; chicken and rice has no
 // seasonal main ingredient and stays neutral. Fresh household (*.fresh.spec.ts): the shared
 // demo household changes "Today for" in other specs, which can hide the gratin.
-test('In season: the list row, the ingredient line and the hint show the leaf', async ({ page }) => {
+test('In season: the ingredient line and the hint show the leaf, the list card stays short', async ({ page }) => {
   await page.goto('/');
   const gratin = page.locator('a.row', { hasText: 'Kartoffelgratin mit Sahne' });
-  await expect(gratin.locator('.row__season')).toHaveText('Saison');
-  const chicken = page.locator('a.row', { hasText: 'Pochiertes Hähnchen mit Basmatireis' });
-  await expect(chicken).toBeVisible();
-  await expect(chicken.locator('.row__season')).toHaveCount(0);
+  await expect(gratin).toBeVisible();
+  // Declutter (2026-12-10): the recipe list card shows photo, title, verdict and time only.
+  await expect(page.locator('.recipe-list .row__season')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   await gratin.click();

@@ -110,7 +110,7 @@
 
 @if (!_recipesFailed)
 {
-    <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open Unknown="DiaryPatterns.Unknown(_entries, Audiences.LocalDate)" />
+    <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Open Unknown="DiaryPatterns.Unknown(_entries, Audiences.LocalDate)" DayHints="DiaryDays.Hints(_entries, Audiences.LocalDate)" />
 }
 }
 

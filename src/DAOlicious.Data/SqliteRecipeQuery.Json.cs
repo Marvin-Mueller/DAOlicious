@@ -49,7 +49,8 @@ public sealed partial class SqliteRecipeQuery
                     r.Role ?? "Supporting",
                     Department: r.Department,
                     Basic: r.Basic,
-                    Tastes: r.Tastes is { Length: > 0 } tastes ? tastes : null))];
+                    Tastes: r.Tastes is { Length: > 0 } tastes ? tastes : null,
+                    Split: SplitOf(r.Split)))];
         }
         catch (JsonException ex)
         {
@@ -57,6 +58,21 @@ public sealed partial class SqliteRecipeQuery
             return [];
         }
     }
+
+    /// <summary>
+    /// The stored split point (ADR 0076); a missing or unknown kind or a step below 1 reads as no
+    /// split, so nothing is offered from a value this app does not understand.
+    /// </summary>
+    private static SplitPoint? SplitOf(SplitJson? split) =>
+        split is { Step: > 0 } && split.At?.Trim().ToUpperInvariant() switch
+        {
+            "POT" => SplitKind.Pot,
+            "DISH" => SplitKind.Dish,
+            "SERVE" => SplitKind.Serve,
+            _ => (SplitKind?)null,
+        } is { } kind
+            ? new SplitPoint(split.Step, kind)
+            : null;
 
     private static string[] DeserializeInstructions(string json)
     {
@@ -171,6 +187,13 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("department")] public string? Department { get; set; }
         [JsonPropertyName("basic")] public bool Basic { get; set; }
         [JsonPropertyName("tastes")] public string[]? Tastes { get; set; }
+        [JsonPropertyName("split")] public SplitJson? Split { get; set; }
+    }
+
+    private sealed class SplitJson
+    {
+        [JsonPropertyName("step")] public int Step { get; set; }
+        [JsonPropertyName("at")] public string? At { get; set; }
     }
 
     private sealed class FlaggedIngredientJson

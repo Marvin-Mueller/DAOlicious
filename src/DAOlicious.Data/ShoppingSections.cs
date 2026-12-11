@@ -30,17 +30,20 @@ public static class ShoppingSections
     /// market first). <paramref name="walkingOrder"/> gives a market's own department order
     /// (null: the default). Empty sections are left out, except the current market's when
     /// the list has no other section. With <paramref name="known"/> (the household's markets), a
-    /// line whose market is no longer one of them counts as bought anywhere.
+    /// line whose market is no longer one of them counts as bought anywhere. <paramref name="within"/>
+    /// orders a market's lines inside each department (learnt positions and aisles, ADR 0079).
     /// </summary>
     public static IReadOnlyList<ShoppingSection> Build(
         IReadOnlyList<ShoppingLine> lines,
         IReadOnlyList<string> trip,
         Func<string?, IReadOnlyList<string>?> walkingOrder,
-        IReadOnlySet<string>? known = null)
+        IReadOnlySet<string>? known = null,
+        Func<string?, WalkSort>? within = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(trip);
         ArgumentNullException.ThrowIfNull(walkingOrder);
+        within ??= _ => WalkSort.None;
         if (known is not null)
         {
             lines = [.. lines.Select(l => l.MarketId is { } m && !known.Contains(m) ? l with { MarketId = null } : l)];
@@ -59,7 +62,7 @@ public static class ShoppingSections
         {
             // One market or none: the list as it always was.
             var only = current ?? offTrip.FirstOrDefault();
-            return [Section(only, onTrip: current is not null, lines, walkingOrder)];
+            return [Section(only, onTrip: current is not null, lines, walkingOrder, within)];
         }
 
         bool AnywhereOrAt(ShoppingLine line, string? market)
@@ -75,7 +78,7 @@ public static class ShoppingSections
             var anywhere = lines.Where(l => string.IsNullOrWhiteSpace(l.MarketId)).ToList();
             if (anywhere.Count > 0)
             {
-                sections.Add(Section(null, onTrip: false, anywhere, walkingOrder));
+                sections.Add(Section(null, onTrip: false, anywhere, walkingOrder, within));
             }
         }
 
@@ -84,23 +87,24 @@ public static class ShoppingSections
             var mine = lines.Where(l => AnywhereOrAt(l, stop)).ToList();
             if (mine.Count > 0)
             {
-                sections.Add(Section(stop, onTrip: true, mine, walkingOrder));
+                sections.Add(Section(stop, onTrip: true, mine, walkingOrder, within));
             }
         }
 
         foreach (var market in offTrip)
         {
-            sections.Add(Section(market, onTrip: false, [.. lines.Where(l => l.MarketId == market)], walkingOrder));
+            sections.Add(Section(market, onTrip: false, [.. lines.Where(l => l.MarketId == market)], walkingOrder, within));
         }
 
         return sections;
     }
 
     private static ShoppingSection Section(
-        string? market, bool onTrip, IReadOnlyList<ShoppingLine> lines, Func<string?, IReadOnlyList<string>?> walkingOrder)
+        string? market, bool onTrip, IReadOnlyList<ShoppingLine> lines,
+        Func<string?, IReadOnlyList<string>?> walkingOrder, Func<string?, WalkSort> within)
     {
         var order = walkingOrder(market);
-        var ordered = ShoppingList.InWalkingOrder(lines, order);
+        var ordered = ShoppingList.InWalkingOrder(lines, order, within(market));
         return new ShoppingSection(market, onTrip, ordered, ShoppingList.ByDepartment(ordered, order));
     }
 }
