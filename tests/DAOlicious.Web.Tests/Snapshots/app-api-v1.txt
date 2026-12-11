@@ -393,6 +393,7 @@ StoredNutritionLine
 
 SubstitutionDto
   context: string
+  cookedAway: string[]?
   cooks: bool
   department: string?
   labelCheck: bool
