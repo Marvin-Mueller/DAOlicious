@@ -4,7 +4,11 @@ namespace DAOlicious.Domain;
 /// <param name="Foods">Foods of the meal (empty for free text that names nothing known).</param>
 /// <param name="FollowedByComplaints">Complaints came within the window after it (or "not tolerated").</param>
 /// <param name="On">Day of the meal (local date of the entry, or the day of the answer); null when unknown.</param>
-public sealed record CountedMeal(IReadOnlyList<DiaryFood> Foods, bool FollowedByComplaints, DateOnly? On = null);
+/// <param name="MarkedDay">
+/// The marked day that leaves the meal out of the counting (<see cref="DiaryDays"/>): its own day, or
+/// the day of a complaint that followed it; null when it counts.
+/// </param>
+public sealed record CountedMeal(IReadOnlyList<DiaryFood> Foods, bool FollowedByComplaints, DateOnly? On = null, DateOnly? MarkedDay = null);
 
 /// <summary>One hint: a food or a load class, in how many meals it was and how many were followed by complaints.</summary>
 /// <param name="Food">Canonical food name; null for a load class.</param>
@@ -23,7 +27,10 @@ public sealed record DiaryHint(string? Food, FoodLoads Load, int WithComplaints,
 /// <param name="Enough">Whether there are enough entries to show hints at all.</param>
 /// <param name="Suspects">Foods and load classes that came up before complaints noticeably more often than otherwise.</param>
 /// <param name="Fine">Foods eaten often without complaints afterwards.</param>
-public sealed record DiaryPatternResult(int Meals, int MealsWithComplaints, bool Enough, IReadOnlyList<DiaryHint> Suspects, IReadOnlyList<DiaryHint> Fine)
+/// <param name="LeftOut">Meals not counted because their day was marked (<see cref="DiaryDays"/>).</param>
+/// <param name="LeftOutDays">The marked days those meals fell on or were followed on.</param>
+public sealed record DiaryPatternResult(
+    int Meals, int MealsWithComplaints, bool Enough, IReadOnlyList<DiaryHint> Suspects, IReadOnlyList<DiaryHint> Fine, int LeftOut = 0, int LeftOutDays = 0)
 {
     /// <summary>Share of all meals followed by complaints.</summary>
     public double BaseRate => Meals == 0 ? 0 : (double)MealsWithComplaints / Meals;
@@ -83,12 +90,14 @@ public static class DiaryPatterns
         var dayOf = localDate ?? DayOf;
         var followed = ComplaintsAfter(all);
         var known = Known(all, dayOf);
+        var marked = DiaryDays.MarkedDayOf(all, dayOf);
         return
         [
             .. all.Where(e => e.Kind == DiaryKind.Meal && known(e)).Select(meal => new CountedMeal(
                 meal.Foods ?? (foodsOfText is not null && meal.Title is { } text ? foodsOfText(text) : []),
                 followed(meal.At),
-                dayOf(meal.At))),
+                dayOf(meal.At),
+                marked(meal.At))),
         ];
     }
 
@@ -135,15 +144,21 @@ public static class DiaryPatterns
 
     private static DateOnly DayOf(DateTimeOffset at) => DateOnly.FromDateTime(at.DateTime);
 
-    /// <summary>Counts the meals and returns the hints.</summary>
-    public static DiaryPatternResult Count(IReadOnlyList<CountedMeal> meals)
+    /// <summary>
+    /// Counts the meals and returns the hints. Meals of a marked day (<see cref="CountedMeal.MarkedDay"/>)
+    /// are left out first; the minimums and the base rate apply to the meals that are left.
+    /// </summary>
+    public static DiaryPatternResult Count(IReadOnlyList<CountedMeal> counted)
     {
-        ArgumentNullException.ThrowIfNull(meals);
+        ArgumentNullException.ThrowIfNull(counted);
+        var meals = counted.Where(m => m.MarkedDay is null).ToList();
+        var leftOut = counted.Count - meals.Count;
+        var leftOutDays = counted.Select(m => m.MarkedDay).OfType<DateOnly>().Distinct().Count();
         var withComplaints = meals.Count(m => m.FollowedByComplaints);
         var enough = meals.Count >= MinMeals && withComplaints >= MinMealsWithComplaints;
         if (!enough)
         {
-            return new(meals.Count, withComplaints, false, [], []);
+            return new(meals.Count, withComplaints, false, [], [], leftOut, leftOutDays);
         }
 
         var baseRate = (double)withComplaints / meals.Count;
@@ -188,7 +203,7 @@ public static class DiaryPatterns
             .. foodHints.Where(h => h.WithComplaints == 0 && h.Meals >= MinFineMeals)
                 .OrderByDescending(h => h.Meals).Take(MaxFoods),
         ];
-        return new(meals.Count, withComplaints, true, suspects, fine);
+        return new(meals.Count, withComplaints, true, suspects, fine, leftOut, leftOutDays);
     }
 
     /// <summary>

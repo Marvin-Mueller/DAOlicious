@@ -75,7 +75,11 @@
     {
         <p class="hint diary-hints__unknown">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
     }
-    <p class="hint diary-hints__how">@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours]</p>
+    @if (Result.LeftOut > 0)
+    {
+        <p class="hint diary-hints__left-out">@T.Plural("Diary.Hints.LeftOut", Result.LeftOut, T.Plural("Diary.Hints.LeftOutDays", Result.LeftOutDays))</p>
+    }
+    <p class="hint diary-hints__how">@T["Diary.Hints.How", (int)DiaryPatterns.Window.TotalHours] @T["Diary.Hints.Marked"]</p>
 </section>
 
 @code {

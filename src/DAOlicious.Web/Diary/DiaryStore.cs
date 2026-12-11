@@ -54,6 +54,30 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     }
 
     /// <summary>
+    /// Sets what else played a part on one local day (docs/plans/diary-cofactors.md): at most one
+    /// mark per person and day, so it replaces an earlier mark of that day; no factors remove it.
+    /// </summary>
+    /// <param name="personId">The person.</param>
+    /// <param name="at">The moment the mark is stored at (noon of the day).</param>
+    /// <param name="factors">The marked factors; <see cref="DayFactors.None"/> removes the mark.</param>
+    /// <param name="localDate">Day of a moment in the household's zone.</param>
+    /// <param name="now">Now, for the retention.</param>
+    public void SetDayMark(string personId, DateTimeOffset at, DayFactors factors, Func<DateTimeOffset, DateOnly> localDate, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(localDate);
+        var day = localDate(at);
+        var mark = Cleaned(new DiaryEntry("", personId, at, DiaryKind.DayMark, Factors: factors));
+        Change(now, all =>
+        {
+            _ = all.RemoveAll(e => e.Kind == DiaryKind.DayMark && string.Equals(e.PersonId, personId, StringComparison.Ordinal) && localDate(e.At) == day);
+            if (mark.IsValid)
+            {
+                all.Add(mark);
+            }
+        });
+    }
+
+    /// <summary>
     /// Adds the entries of a restored ZIP: only those of <paramref name="people"/> (whose diary
     /// the restoring account may see, <see cref="DiaryAccess"/>), cleaned like new entries, and
     /// only ones not already there (same id), so a restore never removes or doubles an entry.
@@ -96,6 +120,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         Diet = entry.Kind == DiaryKind.Phase && Enum.IsDefined(entry.Diet) ? entry.Diet : EliminationDiet.Histamine,
         TestGroup = entry.Kind == DiaryKind.Meal && entry.IsTest && FodmapPhases.Groups.Contains(entry.TestGroup) ? entry.TestGroup : FodmapGroup.None,
         Nutrition = entry.Kind == DiaryKind.Meal ? entry.Nutrition : null,
+        Factors = entry.Kind == DiaryKind.DayMark ? entry.Factors & DiaryEntry.AllFactors : DayFactors.None,
     };
 
     /// <summary>Removes one of the person's entries.</summary>

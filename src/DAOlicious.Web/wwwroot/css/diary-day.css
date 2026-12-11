@@ -1,0 +1,10 @@
+/* The day marks in the day row of the diary timeline (docs/plans/diary-cofactors.md): what else
+   played a part on a day, as quiet chips with a note, or one quiet button to set them. */
+.diary-day__row { flex-wrap: wrap; gap: var(--space-2); }
+.day-marks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.day-marks--marked { flex: 1 1 100%; }
+.day-marks__open { min-height: var(--tap-min); }
+.day-marks--marked .day-marks__open { margin-inline-start: auto; }
+.day-marks__list { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.day-marks__mark { font-size: var(--text-sm); padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--color-surface-2); color: var(--color-text); }
+.day-marks__note { font-size: var(--text-sm); color: var(--color-text-2); }
