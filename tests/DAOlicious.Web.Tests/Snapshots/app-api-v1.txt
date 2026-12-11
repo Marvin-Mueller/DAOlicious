@@ -1,0 +1,410 @@
+POST sign-in (request) -> AppSignInRequest
+POST sign-in -> AppSignInResponse
+GET me -> AppMeResponse
+GET household -> AppHouseholdResponse
+GET recipes -> AppRecipeListResponse
+GET recipes/{id} -> RecipeDetail
+GET shopping-list -> AppShoppingListResponse
+POST shopping-list/sync (request) -> AppShoppingSyncRequest
+GET week-plan -> AppWeekPlanResponse
+POST week-plan/sync (request) -> AppPlanSyncRequest
+POST week-plan/sync -> AppPlanSyncResponse
+GET diary -> AppDiaryResponse
+POST diary/sync (request) -> AppDiarySyncRequest
+any error -> ErrorResponse
+
+AgeGroup = "Adult" | "Older" | "School" | "Small" | "Toddler"
+
+AppAccountInfo
+  id: string
+  name: string
+  personId: string?
+
+AppDeviceInfo
+  createdAt: date-time
+  id: string
+  name: string
+
+AppDiaryAdd
+  at: date-time
+  complaints: Complaints
+  id: string?
+  kind: DiaryKind
+  note: string?
+  personId: string?
+  recipeId: string?
+  strength: int
+  text: string?
+
+AppDiaryPerson
+  id: string
+  name: string
+
+AppDiaryResponse
+  entries: DiaryEntry[]
+  people: AppDiaryPerson[]
+
+AppDiarySyncRequest
+  add: AppDiaryAdd[]?
+  remove: string[]?
+
+AppHouseholdResponse
+  groups: CookingGroup[]
+  me: AppAccountInfo
+  people: PersonProfile[]
+
+AppMeResponse
+  account: AppAccountInfo
+  device: AppDeviceInfo
+
+AppPlanChange
+  day: date?
+  id: string?
+  kind: AppPlanChangeKind
+  leftovers: bool
+  meal: MealSlot?
+  party: string?
+  recipeId: string?
+
+AppPlanChangeKind = "Plan" | "Remove" | "Leftovers"
+
+AppPlanSyncRequest
+  changes: AppPlanChange[]?
+
+AppPlanSyncResponse
+  plan: AppWeekPlanResponse
+  rejected: int[]
+
+AppRecipeListResponse
+  recipes: AppRecipeSummary[]
+
+AppRecipeSummary
+  addedAt: string?
+  id: string
+  imagePath: string?
+  tags: string[]
+  title: string
+  totalTimeMinutes: int?
+  verdict: Verdict
+
+AppShoppingListResponse
+  lines: ShoppingLine[]
+  tripMarketId: string?
+  version: string
+
+AppShoppingOwn
+  department: string?
+  id: string?
+  name: string?
+
+AppShoppingStaple
+  department: string?
+  name: string?
+  on: bool
+
+AppShoppingSyncRequest
+  own: AppShoppingOwn[]?
+  staples: AppShoppingStaple[]?
+  ticks: AppShoppingTick[]?
+
+AppShoppingTick
+  done: bool
+  key: string?
+
+AppSignInRequest
+  credential: string?
+  device: string?
+
+AppSignInResponse
+  account: AppAccountInfo
+  device: AppDeviceInfo
+  token: string
+
+AppWeekPlanResponse
+  lastDay: date
+  meals: PlannedMeal[]
+  today: date
+
+Appetite = "Normal" | "Small" | "Big"
+
+Complaints = "None" | "Headache" | "Stomach" | "Bloating" | "Nausea" | "Skin" | "Nose" | "Heart" | "Tired" | "Other"
+
+CookingGroup
+  id: string
+  isDefault: bool
+  memberIds: string[]
+  name: string
+
+DayFactors = "None" | "Alcohol" | "Painkillers" | "Exercise" | "Period" | "Stress" | "Sick"
+
+DiaryEntry
+  at: date-time
+  complaints: Complaints
+  count: int
+  dayGrams: int[]?
+  diet: EliminationDiet
+  endedAt: date-time?
+  factors: DayFactors
+  foods: DiaryFood[]?
+  id: string
+  isTest: bool
+  isValid: bool
+  kind: DiaryKind
+  note: string?
+  nutrition: MealNutrition?
+  personId: string
+  phase: DietPhase
+  recipeId: string?
+  strength: int
+  testGroup: FodmapGroup
+  testId: string?
+  title: string?
+
+DiaryFood
+  doses: {FoodTraits: DoseClass}?
+  grams: number?
+  loads: FoodLoads
+  name: string
+
+DiaryKind = "Meal" | "Complaint" | "Phase" | "ThresholdDismissed" | "NoComplaints" | "DayMark" | "Test"
+
+Diet = "Omnivore" | "Pescetarian" | "Vegetarian" | "Vegan"
+
+DietPhase = "None" | "Avoidance" | "Testing" | "LongTerm"
+
+DoseClass = "Unknown" | "Small" | "Large"
+
+EliminationDiet = "Histamine" | "LowFodmap"
+
+ErrorResponse
+  detail: string?
+  error: string
+
+FlaggedIngredientDto
+  alternatives: SubstitutionDto[]?
+  canonicalName: string?
+  contains: string[]?
+  displayName: string
+  displayNames: {string: string}?
+  doses: {string: string}?
+  freshnessDependent: bool
+  gap: string?
+  grams: number?
+  heat: string?
+  heatLabile: string[]?
+  histamineClass: string
+  histamineMeasured: MeasuredHistamine?
+  lactose: string
+  mayContain: string[]?
+  mechanisms: string[]
+  role: string
+  suggestedSubstitution: SubstitutionDto?
+
+FodmapGroup = "None" | "Fructose" | "Lactose" | "Sorbitol" | "Mannitol" | "Gos" | "Fructans"
+
+FoodLoads = "None" | "Histamine" | "Amines" | "Liberator" | "DaoBlocker" | "Freshness" | "Lactose"
+
+FoodTraits = "None" | "Gluten" | "Crustaceans" | "Egg" | "Fish" | "Peanut" | "Soy" | "Milk" | "TreeNuts" | "Celery" | "Mustard" | "Sesame" | "Sulphites" | "Lupin" | "Molluscs" | "Meat" | "Pork" | "Honey" | "AnimalRennet" | "Alcohol" | "Fructose" | "Sorbitol" | "Fructans" | "Gos" | "Mannitol" | "Salicylates" | "Nickel" | "Almond" | "Hazelnut" | "Walnut" | "Cashew" | "Pecan" | "BrazilNut" | "Pistachio" | "Macadamia" | "Legumes" | "Nightshades" | "PineNuts" | "PollenFoods" | "BirchPollenFoods" | "GrassPollenFoods" | "MugwortPollenFoods" | "MammalMeat" | "Wheat" | "Buckwheat"
+
+GuestVisit
+  day: date
+  editHash: string?
+  inviteId: string
+  keep: bool
+
+IntoleranceSettings
+  allowAnimalRennet: bool
+  assumeFresh: bool
+  avoid: FoodTraits
+  avoidLowLactose: bool
+  avoidUncertainHistamine: bool
+  cookedFine: FoodTraits
+  diet: Diet
+  effectiveAvoid: FoodTraits
+  histamineActive: bool
+  lactoseActive: bool
+  notTolerated: string[]?
+  rennetAllowed: bool
+  smallAmountsFine: FoodTraits
+  tolerated: string[]?
+  toleratedUpTo: {string: int}?
+  tracesToo: FoodTraits
+
+ListScore = "None" | "NutriScore" | "Plate"
+
+LoadDto
+  contains: string[]
+  freshnessDependent: bool
+  histamineClass: string
+  lactose: string
+  mayContain: string[]
+
+MealNutrition
+  rough: bool
+  values: Nutrients
+
+MealSlot = "Breakfast" | "Lunch" | "Dinner"
+
+MeasuredHistamine
+  group: string
+  max: number
+  mean: number
+  median: number?
+  samples: int
+  source: string
+  typical: number
+
+Nutrients
+  calcium: number?
+  carbohydrate: number
+  energyKcal: number
+  fat: number
+  fibre: number
+  protein: number
+  salt: number
+  saturates: number
+  sugars: number
+
+OwnVersionNote
+  changedLines: int
+  changedSteps: int
+  originalChanged: bool
+  originalTitle: string?
+
+PersonProfile
+  ageGroup: AgeGroup
+  appetite: Appetite
+  dislikes: string[]?
+  guest: GuestVisit?
+  id: string
+  listScore: ListScore
+  mild: bool?
+  name: string
+  settings: IntoleranceSettings
+
+PlannedMeal
+  audienceKey: string
+  cookedIn: string?
+  day: date
+  freezerDone: bool
+  freezerPortions: int
+  fromFreezer: bool
+  id: string
+  leftovers: bool
+  meal: MealSlot
+  recipeId: string
+  recipeTitle: string
+
+RecipeDetail
+  chosenCandidates: int?[]?
+  cookTimeMinutes: int?
+  cookedFlags: FlaggedIngredientDto[]?
+  flags: FlaggedIngredientDto[]
+  gapFlags: FlaggedIngredientDto[]?
+  hasLegacyFlags: bool
+  hasUnfixableCore: bool
+  id: string
+  imagePath: string?
+  imageTone: string?
+  ingredients: RecipeIngredientDto[]
+  instructions: string[]
+  isTranslated: bool
+  nutrition: StoredNutrition?
+  origin: string?
+  own: OwnVersionNote?
+  prepTimeMinutes: int?
+  restTimeMinutes: int?
+  season: RecipeSeason?
+  servings: int?
+  smallAmountFlags: FlaggedIngredientDto[]?
+  sourceHash: string?
+  sourceUrl: string
+  stepMedia: StepMedia[]?
+  stepTags: StepTags?
+  tags: string[]?
+  techniques: StepTechnique[]?
+  title: string
+  toleratedFlags: FlaggedIngredientDto[]?
+  totalTimeMinutes: int?
+  uncertain: bool
+  verdict: Verdict
+
+RecipeIngredientDto
+  amount: number?
+  basic: bool
+  canonicalName: string
+  department: string?
+  hot: bool
+  item: string?
+  rawText: string
+  role: string
+  tastes: string[]?
+  unit: string?
+
+RecipeSeason
+  lines: {int: int}
+  recipe: int?
+
+ShoppingLine
+  addedBy: string[]?
+  department: string
+  done: bool
+  forPeople: string[]
+  freshOn: date[]?
+  hints: string[]?
+  key: string
+  marketId: string?
+  name: string
+  noSubstituteKnown: bool
+  quantity: string
+  recipes: string[]
+  replaces: string[]
+
+StepMedia
+  image: string?
+  video: string?
+
+StepTags = {}
+
+StepTechnique
+  at: int
+  id: string
+  step: int
+
+StoredNutrition
+  coverage: number
+  lines: StoredNutritionLine[]
+  negligible: int[]
+  skipped: int[]
+
+StoredNutritionLine
+  flag: int?
+  grams: number
+  index: int
+  swaps: Nutrients[]?
+  values: Nutrients
+
+SubstitutionDto
+  context: string
+  cooks: bool
+  department: string?
+  labelCheck: bool
+  note: string
+  noteNames: {string: string}?
+  product: string?
+  productNames: {string: string}?
+  quality: string
+  ratio: number?
+  remaining: LoadDto?
+  toDisplay: string
+  toDisplayNames: {string: string}?
+  units: UnitSwapDto[]?
+
+UnitSwapDto
+  amount: number
+  from: string[]
+  per: number
+  ratio: number
+  unit: string
+
+Verdict = "Green" | "Yellow" | "Red"
