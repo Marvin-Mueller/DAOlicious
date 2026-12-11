@@ -91,6 +91,15 @@ public sealed class TraitTextTests
     }
 
     [Fact]
+    public void Wheat_IsItsOwnChoice_WithTheCoeliacHint()
+    {
+        // A wheat allergy is not coeliac disease: its own chip, not under gluten, and a hint that says so.
+        Assert.Contains(FoodTraits.Wheat, TraitText.Choices);
+        Assert.Empty(TraitText.Members(FoodTraits.Gluten));
+        Assert.Equal("People.Allergies.Wheat.Hint", TraitText.Hint(FoodTraits.Wheat)?.Key);
+    }
+
+    [Fact]
     public void Salicylates_CarryTheirCertaintyHint()
     {
         // Less certain data than the histamine list: one quiet line under the chip (idea from #198).

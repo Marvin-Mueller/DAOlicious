@@ -64,22 +64,22 @@ public static class AllergyCard
 
     /// <summary>Traits that hide in stock and stock cubes.</summary>
     private const FoodTraits InStock =
-        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Meat | FoodTraits.MammalMeat | FoodTraits.Pork | FoodTraits.Fish
+        FoodTraits.Celery | FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Meat | FoodTraits.MammalMeat | FoodTraits.Pork | FoodTraits.Fish
         | FoodTraits.Fructans;
 
     /// <summary>Traits that hide in sauces, dressings and marinades.</summary>
     private const FoodTraits InSauce =
-        FoodTraits.Gluten | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
+        FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Egg | FoodTraits.Milk | FoodTraits.Mustard | FoodTraits.Soy | FoodTraits.Sesame
         | FoodTraits.Fish | FoodTraits.TreeNuts | FoodTraits.Peanut | FoodTraits.Alcohol | FoodTraits.Sulphites
         | FoodTraits.Honey | FoodTraits.Fructose | FoodTraits.Celery | FoodTraits.Nightshades | FoodTraits.Legumes
         | FoodTraits.Lupin | FoodTraits.Fructans | FoodTraits.PineNuts | FoodTraits.PollenFoods | PollenKinds.Kinds;
 
     /// <summary>Traits a shared fryer passes on.</summary>
-    private const FoodTraits InFryer = FoodTraits.Gluten | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
+    private const FoodTraits InFryer = FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
 
     /// <summary>Allergens where traces matter, so separate preparation is worth asking for.</summary>
     private const FoodTraits Traces =
-        FoodTraits.Gluten | FoodTraits.Crustaceans | FoodTraits.Egg | FoodTraits.Fish | FoodTraits.Peanut
+        FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Crustaceans | FoodTraits.Egg | FoodTraits.Fish | FoodTraits.Peanut
         | FoodTraits.Soy | FoodTraits.Milk | FoodTraits.TreeNuts | FoodTraits.Celery | FoodTraits.Mustard
         | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Molluscs | TreeNutKinds.All | FoodTraits.PineNuts;
 
