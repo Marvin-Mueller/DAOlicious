@@ -78,3 +78,17 @@ day. A meal without complaints afterwards now counts only when its day has such 
 complaint entry (`DiaryPatterns.Known`); otherwise it is unknown and left out of the hints and
 the threshold offers, and the hints say how many meals that is. "Tolerated it?" answers are
 explicit and count as before. The store, visibility, retention and export are unchanged.
+
+## Addendum 4 2026-12-11: a guided test is a diary entry
+
+The guided reintroduction ([plans/reintroduction.md](../plans/reintroduction.md)) stores a test
+as one more entry kind, `Test`, in the same file: the food (canonical name), its FODMAP group,
+the three day amounts (`DayGrams`), the first test day (`At`) and, when the person ends it
+early, `EndedAt`. Test meals stay ordinary meal entries with `IsTest`, `TestGroup` and the
+test's id (`TestId`); the day check writes the existing `NoComplaints` day mark. The running
+test, its day, the next amount and the pause are computed at request time by the pure
+`Reintroduction` rule from these entries; nothing else is stored. Test entries stay out of the
+timeline, the report and the CSV export (`DiaryStore.For`), but go with the household data
+export and its restore. Older images drop the unknown kind through the existing `IsValid`
+filter, so a rollback loses the tests but no meal.
+
