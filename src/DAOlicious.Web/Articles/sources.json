@@ -134,5 +134,13 @@
     "publisher": "gesundheit.gv.at",
     "year": 2026,
     "url": "https://www.gesundheit.gv.at/krankheiten/allergie/nahrungsmittelallergie/kreuzallergie"
+  },
+  {
+    "id": "laekh-2024-wheat",
+    "author": "Landesärztekammer Hessen",
+    "title": "CME: Krank durch Weizen",
+    "publisher": "Hessisches Ärzteblatt 6/2024",
+    "year": 2024,
+    "url": "https://www.laekh.de/fileadmin/user_upload/Heftarchiv/Einzelartikel/2024/06_2024/CME_Krank_durch_Weizen.pdf"
   }
 ]

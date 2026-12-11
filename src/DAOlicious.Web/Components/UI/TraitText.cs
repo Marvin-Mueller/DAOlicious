@@ -4,7 +4,7 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Names of diets and food traits (allergens, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
+/// Names of diets and food traits (allergens, wheat, single nuts, pine nuts, pollen kinds, pork, alcohol, fructose, sorbitol, FODMAP groups, salicylates, nickel, legumes, nightshades) from the person's view, and the
 /// order in which they are offered (ADR 0007). The one place for these labels: settings,
 /// guest sheet and the reasons under "Why?" all use it, in sentence form (<see cref="TraitWord"/>)
 /// or as a standalone name (<see cref="TraitName"/>).
@@ -59,7 +59,7 @@ public static class TraitText
         new(new TextRef("People.Allergies.Group.Sugars"),
         [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans, FoodTraits.Gos, FoodTraits.Mannitol]),
         new(new TextRef("People.Allergies.Group.Plants"), [FoodTraits.Legumes, FoodTraits.Nightshades]),
-        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
+        new(new TextRef("People.Allergies.Group.Other"), [FoodTraits.PollenFoods, FoodTraits.Wheat, FoodTraits.PineNuts, FoodTraits.Buckwheat, FoodTraits.MammalMeat, FoodTraits.Pork, FoodTraits.Alcohol, FoodTraits.Salicylates, FoodTraits.Nickel]),
     ];
 
     /// <summary>
@@ -87,6 +87,10 @@ public static class TraitText
     {
         [FoodTraits.Nickel] = new TextRef("People.Allergies.Nickel.Hint"),
         [FoodTraits.PineNuts] = new TextRef("People.Allergies.PineNuts.Hint"),
+
+        // Wheat allergy is not coeliac disease: say which one the chip is for, and that gluten-free
+        // products can still hold gluten-free wheat starch.
+        [FoodTraits.Wheat] = new TextRef("People.Allergies.Wheat.Hint"),
         [FoodTraits.Buckwheat] = new TextRef("People.Allergies.Buckwheat.Hint"),
         [FoodTraits.MammalMeat] = new TextRef("People.Allergies.MammalMeat.Hint"),
 
@@ -189,6 +193,7 @@ public static class TraitText
             FoodTraits.Legumes => t["Trait.Legumes"],
             FoodTraits.Nightshades => t["Trait.Nightshades"],
             FoodTraits.PineNuts => t["Trait.PineNuts"],
+            FoodTraits.Wheat => t["Trait.Wheat"],
             FoodTraits.Buckwheat => t["Trait.Buckwheat"],
             FoodTraits.PollenFoods => t["Trait.PollenFoods"],
             FoodTraits.BirchPollenFoods => t["Trait.BirchPollenFoods"],

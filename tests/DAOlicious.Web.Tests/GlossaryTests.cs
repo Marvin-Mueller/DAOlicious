@@ -72,6 +72,7 @@ public sealed class GlossaryTests
         // The name of the Nutri-Score method.
         ("People.Nutrition.NutriScore", "Score"),
         ("Score.Nutri.Hidden", "Score"),
+        ("Area.Nutrition.Hint", "Score"),
     ];
 
     /// <summary>The German files: the full one and the Swiss overrides.</summary>

@@ -55,7 +55,7 @@ public class NickelSalicylateSubstitutionTests
     {
         var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Kokos-Aminos");
 
-        Assert.Equal(FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Nickel, swap.Fixes!.Traits);
+        Assert.Equal(FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.Nickel | FoodTraits.Wheat, swap.Fixes!.Traits);
         Assert.False(swap.Fixes.Histamine);
     }
 

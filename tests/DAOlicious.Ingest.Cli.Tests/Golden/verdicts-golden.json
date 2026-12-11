@@ -214,7 +214,8 @@
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti, Zwiebel → Frühlingszwiebelgrün",
         "Nightshades": "Yellow: Tomate → Kürbis (püriert)",
         "PollenFoods": "Yellow: Tomate → Kürbis (püriert)",
-        "GrassPollenFoods": "Yellow: Tomate → Kürbis (püriert)"
+        "GrassPollenFoods": "Yellow: Tomate → Kürbis (püriert)",
+        "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },
     {
@@ -271,7 +272,8 @@
         "Egg": "Yellow: Teigwaren (check label)",
         "Milk": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit)",
         "AnimalRennet": "Yellow: Junger Gouda (check label)",
-        "Fructans": "Yellow: Teigwaren → Glutenfreie Nudeln, Knoblauch frisch → Knoblauchöl"
+        "Fructans": "Yellow: Teigwaren → Glutenfreie Nudeln, Knoblauch frisch → Knoblauchöl",
+        "Wheat": "Yellow: Teigwaren → Glutenfreie Nudeln"
       }
     },
     {
@@ -766,7 +768,8 @@
         "PollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Karotte (omit)",
         "BirchPollenFoods": "Yellow: Karotte (omit)",
         "GrassPollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
-        "MugwortPollenFoods": "Yellow: Karotte (omit)"
+        "MugwortPollenFoods": "Yellow: Karotte (omit)",
+        "Wheat": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen"
       }
     },
     {
@@ -1189,7 +1192,8 @@
         "Salicylates": "Yellow: Trockener weißwein (omit)",
         "PollenFoods": "Yellow: Gemüsebrühe (check label)",
         "BirchPollenFoods": "Yellow: Gemüsebrühe (check label)",
-        "MugwortPollenFoods": "Yellow: Gemüsebrühe (check label)"
+        "MugwortPollenFoods": "Yellow: Gemüsebrühe (check label)",
+        "Wheat": "Yellow: Gemüsebrühe (check label)"
       }
     },
     {
@@ -1360,7 +1364,8 @@
         "Lupin": "Red: Lupinenmehl (no substitute)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Red: Lupinenmehl (no substitute)",
-        "Legumes": "Red: Lupinenmehl (no substitute)"
+        "Legumes": "Red: Lupinenmehl (no substitute)",
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
     {
@@ -1515,7 +1520,8 @@
         "Pork": "Yellow: Speck → Räuchertofu",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti",
-        "MammalMeat": "Yellow: Speck → Räuchertofu"
+        "MammalMeat": "Yellow: Speck → Räuchertofu",
+        "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },
     {
@@ -1670,7 +1676,8 @@
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Salicylates": "Yellow: Paprikapulver (omit)",
         "Nightshades": "Yellow: Paprikapulver (omit)",
-        "MammalMeat": "Yellow: Rindfleisch → Fester Tofu"
+        "MammalMeat": "Yellow: Rindfleisch → Fester Tofu",
+        "Wheat": "Yellow: Bier (check label)"
       }
     },
     {
@@ -1835,7 +1842,8 @@
         "Nickel": "Red: Mandelblättchen (no substitute)",
         "Almond": "Red: Mandelblättchen (no substitute)",
         "PollenFoods": "Red: Apfel (no substitute)",
-        "BirchPollenFoods": "Red: Apfel (no substitute)"
+        "BirchPollenFoods": "Red: Apfel (no substitute)",
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
     {
@@ -2146,7 +2154,8 @@
         "Nightshades": "Yellow: Tomatenmark (omit)",
         "PollenFoods": "Yellow: Tomatenmark (omit)",
         "GrassPollenFoods": "Yellow: Tomatenmark (omit)",
-        "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)"
+        "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)",
+        "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },
     {
@@ -2301,7 +2310,8 @@
         "Nickel": "Yellow: Gemahlene haselnüsse (omit)",
         "Hazelnut": "Yellow: Gemahlene haselnüsse (omit)",
         "PollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
-        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse (omit)"
+        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
     {
@@ -2482,7 +2492,8 @@
         "Milk": "Yellow: Parmesan (omit)",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "Fructans": "Yellow: Teigwaren → Glutenfreie Nudeln",
-        "PineNuts": "Yellow: Pinienkerne → Sonnenblumenkerne"
+        "PineNuts": "Yellow: Pinienkerne → Sonnenblumenkerne",
+        "Wheat": "Yellow: Teigwaren → Glutenfreie Nudeln"
       }
     },
     {
@@ -2721,7 +2732,8 @@
         "Egg": "Red: Spätzle (no substitute)",
         "Milk": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "AnimalRennet": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
-        "Fructans": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün"
+        "Fructans": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün",
+        "Wheat": "Red: Spätzle (no substitute)"
       }
     },
     {
@@ -3138,7 +3150,8 @@
       },
       "avoid": {
         "Gluten": "Yellow: Mehl → Speisestärke",
-        "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl, Mehl → Speisestärke"
+        "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl, Mehl → Speisestärke",
+        "Wheat": "Yellow: Mehl → Speisestärke"
       }
     }
   ]
