@@ -11,8 +11,3 @@
 .month-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .month-card .hint { margin: 0; }
 
-/* "Monthly review" under the report on the phone, next to it from 768 px. */
-.diary__actions .diary__month { flex-basis: 100%; justify-content: flex-start; margin-top: calc(-1 * var(--space-2)); }
-@media (min-width: 48rem) {
-    .diary__actions .diary__month { flex-basis: auto; margin-top: 0; }
-}

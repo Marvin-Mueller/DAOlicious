@@ -22,7 +22,10 @@
             {
                 <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
             }
-            <SeasonMark Season="Recipe.Season" />
+            @if (Season)
+            {
+                <SeasonMark Season="Recipe.Season" />
+            }
             @ChildContent
             @if (Tastes is { Count: > 0 } tastes)
             {
@@ -45,6 +48,9 @@
 
     /// <summary>Keep the recipe for offline use (favourites, js/offline.js).</summary>
     [Parameter] public bool OfflineKeep { get; set; }
+
+    /// <summary>Show the "in season" leaf; off on the recipe list, whose cards stay short.</summary>
+    [Parameter] public bool Season { get; set; } = true;
 
     /// <summary>The <c>data-tour</c> target on the meta line (first row of the list only).</summary>
     [Parameter] public string? MetaTour { get; set; }

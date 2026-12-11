@@ -22,6 +22,7 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await page.goto(`/woche?ab=${day}`);
   const sheet = page.locator(`#occasion-${day}`);
   await afterPost(page, async () => {
+    await page.locator(`.plan-day__plus[popovertarget="plan-add-${day}"]`).click();
     await page.locator(`.plan-day__occasion[popovertarget="occasion-${day}"]`).click();
     await expect(sheet).toBeVisible();
     await expectNoHorizontalScroll(page);

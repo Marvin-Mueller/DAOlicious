@@ -1,0 +1,26 @@
+@* A how-to hint that is shown once, then gone for good (declutter, Marvin 2026-12-10):
+   js/once-hints.js notes its key in the dao-seen cookie when a page shows it, and from then
+   on it is left out here. Only for "how to use" lines, never for a rating, a warning or a
+   number the person needs. *@
+@if (!Seen)
+{
+    <p class="hint @Class" data-once="@Key">@ChildContent</p>
+}
+
+@code {
+    /// <summary>Name of the cookie that lists the hints already shown, joined by dots.</summary>
+    public const string Cookie = "dao-seen";
+
+    /// <summary>Short key of the hint (letters, digits, dashes); the same key on several pages counts as one hint.</summary>
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+
+    /// <summary>Extra CSS classes.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>The hint text.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool Seen => HttpContext?.Request.Cookies[Cookie] is { } seen && seen.Split('.').Contains(Key, StringComparer.Ordinal);
+}

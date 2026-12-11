@@ -114,6 +114,7 @@ relative luminance) and writes the result into the PR.
 | Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
 | Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
 | Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
+| Once hint | `<OnceHint Key="…">` (js/once-hints.js, cookie `dao-seen`) | a how-to line ("Tap ingredients to tick them off") shown on the first visit only; never for a rating, a warning or a number the person needs |
 | Glass button | `.glass-btn` (round, `--glass-bg`, `--color-line-strong` border, `--shadow-control`; `css/glass.css`) | a control that floats over content or a photo (save, more, the back button). Back is `.back-link`: the same round glass button with the chevron only, the label stays in the markup as its accessible name; top left on every detail page |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
 | Number row | `dl.number-row` (css/number-row.css), each `<div>` holds `<dt>` label and `<dd>` count | up to three large plain counts with a label under each (monthly review card in the diary, [features/monthly-review.md](../features/monthly-review.md)); zero counts are left out, never traffic-light colours; later totals (budget, nutrition) reuse it |
@@ -448,7 +449,9 @@ The unique selling point is the precise detection of intolerance problems per pe
 so **the assessment is the heart of the UI**:
 
 1. **Traffic light as the defining element.** In every list row directly below the title
-   (dot + plain text + problematic ingredients). On the recipe page as the only
+   (dot + plain text; since the declutter of 2026-12-10 a card shows only photo, title,
+   verdict and time, plus the scores a person chose and what is at home; the ingredients,
+   taste notes and "Tolerated it?" wait on the recipe page). On the recipe page as the only
    colored panel right below the title, before ingredients and instructions.
 2. **Plain text instead of color names.** „Passt / Mit Anpassung / Passt nicht“ instead of
    „Grün / Gelb / Rot“: says what it means for me, and also covers diets

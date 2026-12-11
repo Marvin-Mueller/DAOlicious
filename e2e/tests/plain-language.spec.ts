@@ -6,6 +6,8 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // sentences, the verdict itself stays the same.
 test('"Einfach" switches the rating texts to plain language and back', async ({ page }) => {
   await page.goto('/profile');
+  // Behind one line while everything is at its default (declutter); open once "Einfach" is on.
+  await page.locator('.settings__more > summary').click();
   const texts = page.getByRole('navigation', { name: 'Texte' });
   const simple = texts.getByRole('link', { name: 'Einfach' });
   const normal = texts.getByRole('link', { name: 'Normal' });

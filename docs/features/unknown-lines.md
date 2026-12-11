@@ -7,7 +7,7 @@
 ## What people see
 - A recipe that would be Green but has a line no list knows, for someone of "Today for",
   is Yellow with the label **„Ungeprüft“** (not „Mit Anpassung“: there is nothing to replace).
-  The list row names the lines ("Pfeffer: keine Daten"); the recipe page says "Zu diesen
+  The list row shows the label (since 2026-12-10 without naming the lines); the recipe page says "Zu diesen
   Zutaten haben wir keine Daten." and lists them in the quiet "Why?" group
   (`RecipeGaps`). Week plan, Today card, votes and cooking mode show the same label.
 - A recipe that is Yellow or Red by the lists stays so and keeps its label; the gap lines are
