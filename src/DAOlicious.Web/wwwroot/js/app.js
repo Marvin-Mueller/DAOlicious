@@ -103,6 +103,13 @@
     document.addEventListener('click', e => {
         const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
         if (a && a.origin === location.origin) remember();
+        // A segmented switch that stays on this page ("Original · Angepasst") shows the tap
+        // at once, while the other text is fetched and patched in place.
+        if (a?.classList.contains('segmented__item') && a.pathname === location.pathname && !e.defaultPrevented
+            && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+            a.parentElement.querySelectorAll('.segmented__item[aria-current]').forEach(el => el.removeAttribute('aria-current'));
+            a.setAttribute('aria-current', 'page');
+        }
     }, true);
 
     // A link marked data-activate (Bring!) opens its new tab as usual; at the same time the

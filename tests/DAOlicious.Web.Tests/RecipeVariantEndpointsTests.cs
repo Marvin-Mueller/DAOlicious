@@ -47,9 +47,12 @@ public sealed partial class ShoppingEndpointsTests
         var cookAsWritten = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen?fassung=original", UriKind.Relative)));
         Assert.DoesNotContain("nur leicht erwärmen", cookAsWritten, StringComparison.Ordinal);
         // "Original" still shows the recipe as written.
-        var original = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=original", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=original", UriKind.Relative)));
+        var original = ShownPage.Of(page);
         Assert.Contains("Sahne erhitzen.", original, StringComparison.Ordinal);
         Assert.DoesNotContain("nur leicht erwärmen", original, StringComparison.Ordinal);
+        // The written version waits in the page for the switch, which swaps it in on the device.
+        Assert.Contains("nur leicht erwärmen", ShownPage.AlternativeOf(page), StringComparison.Ordinal);
 
         var drop = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
             new() { ["recipeId"] = id, ["key"] = StoredVariant.OriginalBase + "|0=Laktosefreie Sahne", ["answer"] = "nein" });
@@ -83,7 +86,7 @@ public sealed partial class ShoppingEndpointsTests
         var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen", UriKind.Relative)));
         Assert.Contains("nur leicht erwärmen", cook, StringComparison.Ordinal);
         // Our version as written keeps our text without the written swaps.
-        var asWritten = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=unsere", UriKind.Relative)));
+        var asWritten = ShownPage.Of(WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=unsere", UriKind.Relative))));
         Assert.DoesNotContain("nur leicht erwärmen", asWritten, StringComparison.Ordinal);
     }
 
