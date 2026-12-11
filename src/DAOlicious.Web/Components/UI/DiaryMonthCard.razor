@@ -47,11 +47,18 @@
             }
             @Titles(month.Tolerated, T["Diary.Month.Tolerated", month.Tolerated.Count])
             @Titles(month.NotTolerated, T["Diary.Month.NotTolerated", month.NotTolerated.Count])
-            @if (month.Meals + month.Complaints > 0)
+            @if (month.Meals + month.Complaints + month.Marks.Count > 0)
             {
                 <div class="month-card__group">
                     <h3>@T["Diary.Month.Diary"]</h3>
-                    <p>@DiaryLine(month)</p>
+                    @if (month.Meals + month.Complaints > 0)
+                    {
+                        <p>@DiaryLine(month)</p>
+                    }
+                    @if (month.Marks.Count > 0)
+                    {
+                        <p class="month-card__marks">@T["Diary.Report.Marks", string.Join(", ", month.Marks.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days.ToString(T.Language.Culture)}"))]</p>
+                    }
                 </div>
             }
             @if (month.Cooked > 0)

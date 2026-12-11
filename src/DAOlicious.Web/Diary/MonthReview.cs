@@ -18,6 +18,7 @@ namespace DAOlicious.Web.Diary;
 /// <param name="Meals">Meals the person logged in the month.</param>
 /// <param name="FromCollection">Of those, meals logged from the recipe collection.</param>
 /// <param name="Complaints">Complaint entries in the month, counted like the doctor report.</param>
+/// <param name="Marks">Days of the month the person marked, per mark (docs/plans/diary-cofactors.md); never shared.</param>
 public sealed record MonthSummary(
     DateOnly Month,
     int Cooked,
@@ -27,12 +28,16 @@ public sealed record MonthSummary(
     IReadOnlyList<string> NotTolerated,
     int Meals,
     int FromCollection,
-    int Complaints)
+    int Complaints,
+    IReadOnlyList<(DayFactors Factor, int Days)>? Marks = null)
 {
+    /// <summary>Days of the month the person marked, per mark, in display order.</summary>
+    public IReadOnlyList<(DayFactors Factor, int Days)> Marks { get; init; } = Marks ?? [];
+
     /// <summary>Whether nothing at all is stored for the month.</summary>
     public bool IsEmpty =>
         Cooked == 0 && NewTried == 0 && NewFavorites == 0 && Tolerated.Count == 0 && NotTolerated.Count == 0
-        && Meals == 0 && Complaints == 0;
+        && Meals == 0 && Complaints == 0 && Marks.Count == 0;
 
     /// <summary>What may leave the phone as an image: never complaints or "not tolerated" (health data).</summary>
     public MonthShare Share => new(Month, Cooked, NewTried, NewFavorites, Tolerated);
@@ -95,6 +100,7 @@ public static class MonthReview
         var logged = sources.Diary.Where(e => e.PersonId == personId).ToList();
         var meals = logged.Where(e => e.Kind == DiaryKind.Meal && InMonth(sources.LocalDate(e.At))).ToList();
         var complaints = logged.Count(e => e.Kind == DiaryKind.Complaint && InMonth(sources.LocalDate(e.At)));
+        var marks = DiaryDays.Counts(DiaryDays.Marked(logged, sources.LocalDate).Where(m => InMonth(m.Key)).ToDictionary());
         var eatenBefore = logged
             .Where(e => e.Kind == DiaryKind.Meal && e.RecipeId is not null && sources.LocalDate(e.At) < from)
             .Select(e => e.RecipeId!)
@@ -119,7 +125,8 @@ public static class MonthReview
             Titles(answers.Where(a => !a.Tolerated).Select(a => a.Title!)),
             meals.Count,
             meals.Count(m => m.RecipeId is not null),
-            complaints);
+            complaints,
+            marks);
     }
 
     /// <summary>

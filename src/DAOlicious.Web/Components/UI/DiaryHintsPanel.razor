@@ -71,6 +71,19 @@
         </details>
         }
     }
+    @if (DayHints.Count > 0)
+    {
+        <h3 class="diary-hints__title">@T["Diary.Hints.Days"]</h3>
+        <ul class="diary-hints__list diary-hints__days">
+            @foreach (var hint in DayHints)
+            {
+                <li class="diary-hint">
+                    <span class="diary-hint__name">@DiaryText.Factor(hint.Factor, T)</span>
+                    <span class="diary-hint__count">@T["Diary.Hints.DaysCount", hint.WithComplaints, hint.Days]</span>
+                </li>
+            }
+        </ul>
+    }
     @if (Unknown > 0)
     {
         <p class="hint diary-hints__unknown">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
@@ -100,6 +113,9 @@
 
     /// <summary>The person's stored amount for a tolerated food (ingredient offers, docs/features/personal-thresholds.md).</summary>
     [Parameter] public Func<string, int?>? UpTo { get; set; }
+
+    /// <summary>Day marks that came with complaints noticeably more often (docs/plans/diary-cofactors.md, stage 2).</summary>
+    [Parameter] public IReadOnlyList<DayMarkHint> DayHints { get; set; } = [];
 
     /// <summary>Logged meals not counted because their day has no entry about complaints.</summary>
     [Parameter] public int Unknown { get; set; }

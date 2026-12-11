@@ -122,4 +122,58 @@ public sealed class DiaryDaysTests
         Assert.False(new DiaryEntry("a", "p", At(3, 12), DiaryKind.DayMark, Factors: (DayFactors)(1 << 10)).IsValid);
         Assert.True(Mark(3, DayFactors.Sick).IsValid);
     }
+
+    /// <summary>Stress on days 1-5 with complaints on 4 of them; 6 unmarked good days and one unmarked bad day.</summary>
+    private static List<DiaryEntry> StressWeeks() =>
+    [
+        .. Enumerable.Range(1, 5).Select(d => Mark(d, DayFactors.Stress)),
+        .. Enumerable.Range(1, 4).Select(d => Complaint(At(d, 18))),
+        Good(5),
+        .. Enumerable.Range(10, 6).Select(Good),
+        Complaint(At(20, 18)),
+    ];
+
+    [Fact]
+    public void A_mark_with_complaints_on_most_of_its_days_becomes_a_hint()
+    {
+        var hint = Assert.Single(DiaryDays.Hints(StressWeeks(), Day));
+
+        Assert.Equal(new DayMarkHint(DayFactors.Stress, 4, 5), hint);
+    }
+
+    [Fact]
+    public void Marked_days_without_any_entry_about_complaints_do_not_count()
+    {
+        List<DiaryEntry> entries = [.. StressWeeks(), Mark(25, DayFactors.Stress), Mark(26, DayFactors.Stress)];
+
+        Assert.Equal(5, Assert.Single(DiaryDays.Hints(entries, Day)).Days);
+    }
+
+    [Fact]
+    public void Fewer_than_three_marked_days_with_complaints_give_no_hint()
+    {
+        List<DiaryEntry> entries = [Mark(1, DayFactors.Alcohol), Mark(2, DayFactors.Alcohol), Complaint(At(1, 18)), Complaint(At(2, 18)), Good(10)];
+
+        Assert.Empty(DiaryDays.Hints(entries, Day));
+    }
+
+    [Fact]
+    public void A_mark_no_worse_than_unmarked_days_gives_no_hint()
+    {
+        // Complaints on every unmarked day too: the mark is not clearly above them.
+        List<DiaryEntry> entries =
+        [
+            .. Enumerable.Range(1, 3).Select(d => Mark(d, DayFactors.Exercise)),
+            .. Enumerable.Range(1, 3).Select(d => Complaint(At(d, 18))),
+            .. Enumerable.Range(10, 4).Select(d => Complaint(At(d, 18))),
+        ];
+
+        Assert.Empty(DiaryDays.Hints(entries, Day));
+    }
+
+    [Fact]
+    public void Without_marks_there_are_no_mark_hints()
+    {
+        Assert.Empty(DiaryDays.Hints([Complaint(At(1, 18)), Good(2)], Day));
+    }
 }
