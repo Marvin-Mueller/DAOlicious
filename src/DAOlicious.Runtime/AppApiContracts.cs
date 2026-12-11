@@ -1,17 +1,42 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 
+// The contract kept the namespace it had in DAOlicious.Web (ADR 0072 point 2), so no caller
+// changes; the assembly is the boundary.
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace DAOlicious.Web.Api;
+#pragma warning restore IDE0130
 
 /// <summary>
 /// Contract of the app API, version 1 (wish 18b, ADR 0037 point 4). Routes live under
-/// <see cref="AppApi.Prefix"/>; a breaking change gets a new version prefix, the old one keeps
-/// working until no released app uses it. The JSON is camelCase with enums as names.
+/// <see cref="Prefix"/>; a breaking change gets a new version prefix, the old one keeps
+/// working until no released app uses it. The JSON is camelCase with enums as names
+/// (<see cref="JsonOptions"/>). The records live in the runtime library so the server and the
+/// native app share one shape (ADR 0072 point 1); the namespace stays as before the move.
 /// </summary>
 public static class AppApiContract
 {
     /// <summary>The contract version in the route and in every answer's <c>X-DAO-Api</c> header.</summary>
     public const int Version = 1;
+
+    /// <summary>Route prefix of this contract version.</summary>
+    public const string Prefix = "/api/app/v1";
+
+    /// <summary>
+    /// The JSON settings of the contract: web defaults (camelCase, case-insensitive reading)
+    /// with enums as names, as the server's HTTP JSON options are set up. The app's client
+    /// reads and writes with these.
+    /// </summary>
+    public static JsonSerializerOptions JsonOptions { get; } = CreateJsonOptions();
+
+    private static JsonSerializerOptions CreateJsonOptions()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+        options.MakeReadOnly(populateMissingResolver: true);
+        return options;
+    }
 }
 
 /// <summary>Sign-in of an app: the passkey assertion (as the browser's WebAuthn answer, JSON) and the device name.</summary>
@@ -52,3 +77,8 @@ public sealed record AppRecipeSummary(
 
 /// <summary>The recipe list.</summary>
 public sealed record AppRecipeListResponse(IReadOnlyList<AppRecipeSummary> Recipes);
+
+/// <summary>Uniform error answer of the app API and the extension's verdict API. <c>detail</c> is optional.</summary>
+public sealed record ErrorResponse(
+    [property: JsonPropertyName("error")] string Error,
+    [property: JsonPropertyName("detail")] string? Detail = null);

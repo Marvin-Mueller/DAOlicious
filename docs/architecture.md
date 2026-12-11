@@ -38,7 +38,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Domain` | model, `RecipeScorer`, `VerdictRule`; pure, without I/O | nothing |
 | `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007; seasonal calendar, ADR 0039) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
-| `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic; no I/O, types keep the namespace `DAOlicious.Data` | Domain |
+| `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic, the `/api/app/v1` contract; no I/O, types keep their namespace (`DAOlicious.Data`, contract `DAOlicious.Web.Api`) | Domain |
 | `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |
 | `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Runtime, Data |
 | `ingest/` (Python) | scraping, parsing, roles, writing the DB | Ingest.Cli as a process |
@@ -112,8 +112,11 @@ The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for m
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/teilen/…` stay open;
 they check for themselves.
 
-The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`, contract in
-`Api/AppApiContracts.cs`): it signs in with the same passkeys and gets a token per device
+The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`; the contract records,
+JSON settings and route prefix live in `DAOlicious.Runtime`, `AppApiContracts.cs` and
+`AppApiSyncContracts.cs`, so server and app share one shape, ADR 0072; the snapshot
+`tests/DAOlicious.Web.Tests/Snapshots/app-api-v1.txt` pins it, and a change to any record
+the API sends, nested ones such as `PersonProfile` included, updates it on purpose): it signs in with the same passkeys and gets a token per device
 (`Authorization: Bearer daoapp_…`, only its hash in `accounts.json`, `AppDevice`), which ends
 with sign-out or when the account's security stamp changes. Recipes are read only (stored
 flags, people, groups); the app rates on the device with `DAOlicious.Domain`. Shopping list,

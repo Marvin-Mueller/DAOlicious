@@ -41,12 +41,3 @@ public sealed record BatchRequest(
 public sealed record BatchResponse(
     [property: JsonPropertyName("verdicts")] IReadOnlyDictionary<string, Verdict> Verdicts,
     [property: JsonPropertyName("urlIds")] IReadOnlyDictionary<string, string>? UrlIds = null);
-
-// ---------------------------------------------------------------------------
-// Error response (shared by all error paths)
-// ---------------------------------------------------------------------------
-
-/// <summary>Uniform error response. <c>detail</c> is optional.</summary>
-public sealed record ErrorResponse(
-    [property: JsonPropertyName("error")] string Error,
-    [property: JsonPropertyName("detail")] string? Detail = null);
