@@ -229,6 +229,32 @@ public static class RecipeEvaluation
             : null;
     }
 
+    /// <summary>
+    /// "Take one portion out" for a flag of the recipe (ADR 0076, <see cref="SplitRule.Offer"/>):
+    /// the split point comes from the recipe lines with the flag's canonical name. Every such line
+    /// must carry one (a second line of the same food that goes in early would still reach the
+    /// portion); the earliest step counts. Null when there is no split for this table.
+    /// </summary>
+    public static (SplitPoint Point, IReadOnlyList<int> Affected, SubstitutionDto? Portion)? SplitOfferFor(
+        FlaggedIngredientDto dto, IReadOnlyList<RecipeIngredientDto> lines, IReadOnlyList<IntoleranceSettings> audience)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        ArgumentNullException.ThrowIfNull(lines);
+        var same = dto.CanonicalName is { Length: > 0 } name
+            ? lines.Where(l => string.Equals(l.CanonicalName, name, StringComparison.OrdinalIgnoreCase)).ToList()
+            : [];
+        if (same.Count == 0 || same.Any(l => l.Split is null))
+        {
+            return null;
+        }
+
+        var point = same.Select(l => l.Split!).MinBy(p => p.Step);
+        var domain = ToDomain(dto);
+        return SplitRule.Offer(domain, point, audience) is { } offer
+            ? (offer.Point, offer.Affected, StoredCandidate(dto, domain, offer.Portion))
+            : null;
+    }
+
     /// <summary>The stored candidate behind a domain candidate (same position in the list).</summary>
     private static SubstitutionDto? StoredCandidate(FlaggedIngredientDto dto, FlaggedIngredient domain, Substitution? candidate)
     {

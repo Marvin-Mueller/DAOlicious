@@ -111,7 +111,7 @@ else
                 <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
                 @for (var i = 0; i < flags.Count; i++)
                 {
-                    <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Id="@RecipeWhySheet.SheetId(i)" />
+                    <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
                 }
             }
             @if (tolerated.Count > 0)
