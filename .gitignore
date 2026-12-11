@@ -58,3 +58,6 @@ jscpd-report/
 
 # .NET test output (a --blame-hang dump can be hundreds of MB)
 TestResults/
+
+# Snapshot test output to compare and accept by hand
+*.received.txt
