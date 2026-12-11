@@ -1,0 +1,49 @@
+@* The people of a "For" sheet as toggle chips (submit buttons of the sheet's GET form): the
+   household first, everyone else after a divider. The last chosen person stays focusable
+   (aria-disabled, not disabled); the server never empties the selection. Shared by
+   "Today for" (AudiencePicker) and the allergy card (CardPartyPicker). *@
+@foreach (var p in Shown)
+{
+    @Chip(p)
+}
+@if (More.Count > 0)
+{
+    <span class="audience__divider" aria-hidden="true"></span>
+    @foreach (var p in More)
+    {
+        @Chip(p)
+    }
+}
+
+@code {
+    /// <summary>People always in view (the household and whoever is chosen).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> Shown { get; set; } = [];
+
+    /// <summary>Everyone else, after a divider.</summary>
+    [Parameter] public IReadOnlyList<PersonProfile> More { get; set; } = [];
+
+    /// <summary>Ids of the chosen people.</summary>
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> Chosen { get; set; } = [];
+
+    /// <summary>Form field name of the chip buttons.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Id of the hidden "at least one stays" text for the locked chip.</summary>
+    [Parameter, EditorRequired] public string LockedId { get; set; } = "";
+
+    private RenderFragment Chip(PersonProfile p) => __builder =>
+    {
+        var on = Chosen.Contains(p.Id);
+        var locked = on && Chosen.Count == 1;
+        <button type="submit" name="@Name" value="@p.Id" class="chip"
+                aria-pressed="@(on ? "true" : "false")"
+                aria-disabled="@(locked ? "true" : null)"
+                aria-describedby="@(locked ? LockedId : null)">
+            @if (on)
+            {
+                <Icon Name="check" />
+            }
+            @p.Name
+        </button>
+    };
+}

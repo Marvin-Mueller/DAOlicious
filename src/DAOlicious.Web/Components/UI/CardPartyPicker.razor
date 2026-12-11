@@ -1,0 +1,74 @@
+@inject AudienceResolver Audiences
+
+@* "For" on the allergy card (Marvin, 2026-12-10): looks and works like the "Today for" pill,
+   but the choice lives in the address only. The card starts with the signed-in person; others
+   are added here for this card and never change "Today for" for recipes or the week. Every
+   chip is a submit button of one GET form (works without JavaScript; with blazor.web.js the
+   page is patched and the sheet stays open, app.js). The household comes first, everyone
+   else after a divider. *@
+<div class="audience" data-tour="kitchen-card-for">
+    <button type="button" class="chip audience__pill" popovertarget="card-for" aria-haspopup="dialog">
+        <Icon Name="users" />
+        <span class="audience__pill-text">@T["Audience.Pill"] <strong>@Label</strong></span>
+        <Icon Name="chevron-down" Class="audience__pill-chevron" />
+    </button>
+    @if (Chosen.Count == 1)
+    {
+        <span id="card-for-locked" class="visually-hidden">@T["Audience.KeepOne"]</span>
+    }
+
+    <div id="card-for" popover class="sheet" role="dialog" aria-labelledby="card-for-title">
+        <div class="sheet__head">
+            <h2 id="card-for-title" class="sheet__title">@T["EatingOut.For.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="card-for" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        <p class="hint">@T["EatingOut.For.Hint"]</p>
+        <form method="get" action="/auswaerts" data-enhance class="audience__form">
+            @if (Origin is not null)
+            {
+                <input type="hidden" name="person" value="@Origin" />
+            }
+            @if (Language is not null)
+            {
+                <input type="hidden" name="sprache" value="@Language" />
+            }
+            @foreach (var p in Chosen)
+            {
+                <input type="hidden" name="fuer" value="@p.Id" />
+            }
+            <div class="audience__chips" role="group" aria-labelledby="card-for-title">
+                <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. Chosen.Select(p => p.Id)])"
+                                   Name="tippen" LockedId="card-for-locked" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    /// <summary>The people the card is for, in card order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> Chosen { get; set; } = [];
+
+    /// <summary>The signed-in person ("me" in the pill), or null.</summary>
+    [Parameter] public PersonProfile? Me { get; set; }
+
+    /// <summary>The person whose settings page opened the card (kept for the back link), or null.</summary>
+    [Parameter] public string? Origin { get; set; }
+
+    /// <summary>The card language from the address, kept across taps, or null.</summary>
+    [Parameter] public string? Language { get; set; }
+
+    private List<PersonProfile> _shown = [];
+    private List<PersonProfile> _more = [];
+
+    private string Label => string.Join(", ", Chosen.Select(p => p.Id == Me?.Id ? T["EatingOut.Me"] : p.Name));
+
+    protected override void OnParametersSet()
+    {
+        var people = Audiences.People;
+        var household = Audiences.Groups.FirstOrDefault(g => g.IsDefault)?.MemberIds.ToHashSet(StringComparer.Ordinal);
+        _shown = [.. people.Where(p => (household is null ? p.Guest is null : household.Contains(p.Id)) || IsChosen(p.Id))];
+        _more = [.. people.Except(_shown)];
+    }
+
+    private bool IsChosen(string id) => Chosen.Any(p => p.Id == id);
+}
