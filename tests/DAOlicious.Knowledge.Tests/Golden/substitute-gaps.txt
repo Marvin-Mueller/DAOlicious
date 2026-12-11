@@ -177,7 +177,6 @@ Alcohol zwetschgenwasser
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
 Almond cantucci
-Almond mandelbutter
 Almond mandelmilch
 Almond mandeloel
 Almond marzipan
@@ -231,7 +230,6 @@ Buckwheat pizzoccheri
 Buckwheat sarrasin
 
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
-Cashew cashewbutter
 Cashew cashewmilch
 
 ## open: No substitute fixes Celery for these entries yet.
@@ -583,7 +581,6 @@ Gos bohne
 Gos borlotti
 Gos butterbohne
 Gos cannellini
-Gos cashewbutter
 Gos dal
 Gos dhal
 Gos erbse
@@ -922,6 +919,7 @@ Nickel cantucci
 Nickel cashew
 Nickel cashewbutter
 Nickel cashewmilch
+Nickel cashewmus
 Nickel cashewnuesse
 Nickel cashewnuss
 Nickel dal
@@ -971,6 +969,7 @@ Nickel mandel
 Nickel mandelbutter
 Nickel mandelmehl
 Nickel mandelmilch
+Nickel mandelmus
 Nickel marzipan
 Nickel miso
 Nickel muesli
@@ -1274,14 +1273,12 @@ Sulphites sherry
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
 TreeNuts cantucci
-TreeNuts cashewbutter
 TreeNuts cashewmilch
 TreeNuts dukkah
 TreeNuts gianduja
 TreeNuts haselnussoel
 TreeNuts krokant
 TreeNuts macadamiaoel
-TreeNuts mandelbutter
 TreeNuts mandelmilch
 TreeNuts mandeloel
 TreeNuts marzipan
