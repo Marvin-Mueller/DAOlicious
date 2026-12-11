@@ -99,6 +99,47 @@ public class SeedSubstitutionTests
         Assert.Equal("Kürbiskernmus", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
     }
 
+    [Theory]
+    [InlineData("mandelbutter", "Mandelbutter", false)]
+    [InlineData("mandelmus", "weisses Mandelmus", false)]
+    [InlineData("cashewbutter", "Cashewbutter", true)]
+    [InlineData("cashewmus", "Cashewmus", true)]
+    public void SeedButter_ReplacesAlmondAndCashewButter(string canonical, string text, bool cashew)
+    {
+        var swaps = Kb.FindAll(canonical, text, CookingContext.Any).Where(s => !s.LabelCheck).ToList();
+
+        Assert.Equal(["Sonnenblumenkernmus", "Kürbiskernmus"], swaps.Select(s => s.ToDisplay));
+        var nuts = TreeNutKinds.WithKinds(FoodTraits.TreeNuts);
+        Assert.Equal(nuts, swaps[0].Fixes!.Traits);
+        Assert.Equal(cashew ? nuts | FoodTraits.Gos : nuts, swaps[1].Fixes!.Traits);
+        Assert.All(swaps, s => Assert.False(s.Fixes!.Histamine));
+    }
+
+    [Fact]
+    public void AlmondButter_GetsPumpkinSeedButter_WhenSunflowerSeedsAreNotTolerated()
+    {
+        var line = new RecipeIngredient("2 EL Mandelmus", "mandelmus", null, StructuralRole.Supporting, CookingContext.Sauce);
+        var nuts = new IntoleranceSettings(false, false, false) with { Avoid = FoodTraits.TreeNuts };
+        var scorer = new RecipeScorer(Kb, Kb);
+
+        Assert.Equal("Sonnenblumenkernmus", scorer.Score([line], nuts).Flags.Single().SuggestedSubstitution?.ToDisplay);
+        var assessment = scorer.Score([line], nuts with { NotTolerated = ["Sonnenblumenkerne"] });
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Kürbiskernmus", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Fact]
+    public void CashewButter_GetsPumpkinSeedButter_ForGosToo()
+    {
+        var line = new RecipeIngredient("3 EL Cashewmus", "cashewmus", null, StructuralRole.Supporting, CookingContext.Sauce);
+        var settings = new IntoleranceSettings(false, false, false) with { Avoid = FoodTraits.TreeNuts | FoodTraits.Gos };
+
+        var assessment = new RecipeScorer(Kb, Kb).Score([line], settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Kürbiskernmus", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
     private static RecipeAssessment Walnuts(StructuralRole role, IntoleranceSettings settings) =>
         new RecipeScorer(Kb, Kb).Score(
             [new RecipeIngredient("50 g Walnüsse, gehackt, zum Bestreuen", "walnuesse", null, role, CookingContext.RawTopping)], settings);

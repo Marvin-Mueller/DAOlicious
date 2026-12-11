@@ -27,6 +27,39 @@ public sealed class TasteRuleTests
     public void Matches_NotOtherIngredients(string dislike, string canonical) =>
         Assert.False(TasteRule.Matches(dislike, canonical));
 
+    [Theory]
+    [InlineData("Sonnenblumenkerne", "Sonnenblumenkernmus")]
+    [InlineData("Kürbiskerne", "kürbiskernmus")]
+    [InlineData("Mandeln", "mandelmus")]
+    [InlineData("Cashews", "cashewmus")]
+    [InlineData("Mandeln", "weisses mandelmus")]
+    [InlineData("Mandeln", "mandel")] // the plain match still holds
+    [InlineData("Mandeln", "mandelbutter")]
+    [InlineData("Cashews", "cashewbutter")]
+    [InlineData("Erdnüsse", "erdnussbutter")]
+    [InlineData("Erdnüsse", "erdnussmus")]
+    [InlineData("Haselnüsse", "haselnussmus")]
+    [InlineData("Pflaume", "pflaumenmus")]
+    public void MatchesFood_AlsoReachesAPasteOfTheFood(string word, string canonical)
+    {
+        Assert.True(TasteRule.MatchesFood(word, canonical));
+        Assert.True((IntoleranceSettings.Default with { NotTolerated = [word] }).DoesNotTolerate(canonical));
+    }
+
+    [Theory]
+    [InlineData("Sonnenblumenkerne", "sonnenblumenöl")] // refined oil, not a paste
+    [InlineData("Nüsse", "nussbutter")]                 // brown butter
+    [InlineData("Nuss", "nussbutter")]
+    [InlineData("Oliven", "olivenöl")]
+    [InlineData("Ei", "eimus")]                         // too short for a compound tail
+    [InlineData("Mandeln", "")]
+    public void MatchesFood_NotOilsButterOrShortWords(string word, string canonical) =>
+        Assert.False(TasteRule.MatchesFood(word, canonical));
+
+    [Fact]
+    public void Matches_TasteStaysWithTheHead() =>
+        Assert.False(TasteRule.Matches("Sonnenblumenkerne", "sonnenblumenkernmus"));
+
     [Fact]
     public void Clean_SplitsTrimsDeduplicatesAndCaps()
     {
