@@ -65,7 +65,7 @@ public sealed class PersonAgeGroupTests : ProfileHostTestBase
         Assert.Equal(Appetite.Big, robin.Appetite);
         var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/profile/person/{robin.Id}", UriKind.Relative)));
         Assert.Contains("value=\"Big\" checked", page, StringComparison.Ordinal);
-        Assert.Contains("Robin isst etwa eine gute Portion mehr als üblich.", page, StringComparison.Ordinal);
+        Assert.Contains("Robin isst etwa ein Viertel mehr als eine Erwachsenenportion.", page, StringComparison.Ordinal);
     }
 
     [Fact]
