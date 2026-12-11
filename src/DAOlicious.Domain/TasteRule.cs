@@ -84,17 +84,20 @@ public static class TasteRule
     }
 
     /// <summary>
-    /// Endings that make a paste of nothing but the food itself ("Sonnenblumenkernmus",
-    /// "Mandelmus"). Small on purpose: "butter" stays out ("Nussbutter" is brown butter), "öl"
-    /// too (refined oils are often tolerated).
+    /// Endings that make a paste or spread of the food itself ("Sonnenblumenkernmus",
+    /// "Mandelbutter"). Small on purpose: "öl" stays out (refined oils are often tolerated).
     /// </summary>
-    private static readonly string[] PasteEndings = ["mus"];
+    private static readonly string[] PasteEndings = ["mus", "butter"];
+
+    /// <summary>"Nussbutter" is brown butter (beurre noisette), not a nut paste.</summary>
+    private const string BrownButter = "nussbutter";
 
     /// <summary>
-    /// <see cref="Matches"/> for what a person does not tolerate: also reaches a paste made only
-    /// of that food, so "Sonnenblumenkerne" covers "Sonnenblumenkernmus" and "Mandeln" covers
-    /// "Mandelmus". Taste stays with <see cref="Matches"/>: disliking almonds says little about
-    /// almond butter, not tolerating them says everything.
+    /// <see cref="Matches"/> for what a person does not tolerate: also reaches a paste or butter
+    /// made of that food, so "Sonnenblumenkerne" covers "Sonnenblumenkernmus", "Mandeln"
+    /// "Mandelbutter", "Erdnüsse" "Erdnussbutter" and "Pflaume" "Pflaumenmus". Taste stays with
+    /// <see cref="Matches"/>: disliking almonds says little about almond butter, not tolerating
+    /// them says everything.
     /// </summary>
     public static bool MatchesFood(string word, string? canonicalName)
     {
@@ -103,10 +106,20 @@ public static class TasteRule
             return true;
         }
 
-        var forms = Forms(Normalize(word)).Where(form => form.Length >= MinCompoundTail).ToList();
-        return forms.Count > 0 && Normalize(canonicalName).Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
-            .Any(name => forms.Any(form => PasteEndings.Any(ending => name.EndsWith(form + ending, StringComparison.Ordinal))));
+        var stems = Forms(Normalize(word))
+            .Select(FoldUmlauts)
+            .Where(form => form.Length >= MinCompoundTail)
+            .SelectMany<string, string>(form => [form, form + "n"])
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        return stems.Count > 0 && FoldUmlauts(Normalize(canonicalName)).Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
+            .Any(name => stems.Any(stem => PasteEndings.Any(ending =>
+                name.EndsWith(stem + ending, StringComparison.Ordinal) && name != BrownButter)));
     }
+
+    /// <summary>"Erdnüsse" and "erdnussmus" compare as "erdnusse" and "erdnussmus".</summary>
+    private static string FoldUmlauts(string text) =>
+        text.Replace('ä', 'a').Replace('ö', 'o').Replace('ü', 'u');
 
     /// <summary>
     /// Strict match for lifting a load (own tolerance): the whole canonical name is the word or
