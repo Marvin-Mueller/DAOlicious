@@ -172,6 +172,10 @@ a:hover { color: var(--color-accent-hover); }
     font-size: var(--text-xs);
 }
 .tabbar .nav-item__icon { width: 1.5rem; height: 1.5rem; }
+/* Every area switched off (ADR 0078): no tab bar, so no room kept for it. */
+@media (max-width: 47.99rem) {
+    .main:not(:has(~ .tabbar)) { padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-8)); }
+}
 
 @media (min-width: 48rem) {
     .topnav {

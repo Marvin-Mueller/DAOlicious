@@ -176,6 +176,8 @@ else
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
+        @* Shopping and planning belong to their areas (ADR 0078); off, the page ends its actions without them. *@
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
         @if (AddedToList is { } added)
         {
             <Notice Kind="success">
@@ -185,9 +187,11 @@ else
                 </span>
             </Notice>
         }
+        </AreaGate>
 
         @* Shopping and planning side by side: one row of actions instead of two full-width buttons. *@
         <div class="recipe-actions">
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
         @if (_recipe.Ingredients.Any())
         {
             @* Red means "not tolerated as is": still possible to shop, but not the suggested next step. *@
@@ -207,10 +211,13 @@ else
                 }
             </form>
         }
+        </AreaGate>
 
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.WeekPlan">
         <VoteSwapRecipe RecipeId="@_recipe.Id">
             <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
         </VoteSwapRecipe>
+        </AreaGate>
         </div>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is

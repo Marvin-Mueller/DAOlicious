@@ -1,0 +1,18 @@
+@using DAOlicious.Web.Household
+@inject FeatureAreaStore Areas
+
+@* Shows its content only while the household uses the area (ADR 0078): the one wrapper for a
+   part of a page that belongs to a switchable area. Components that are themselves the
+   area's part check the store on their own. *@
+@if (Areas.Shows(Area))
+{
+    @ChildContent
+}
+
+@code {
+    /// <summary>The area the content belongs to.</summary>
+    [Parameter, EditorRequired] public FeatureArea Area { get; set; }
+
+    /// <summary>The part of the page.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

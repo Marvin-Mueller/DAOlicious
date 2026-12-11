@@ -47,7 +47,7 @@ and that is often lacking in histamine intolerance, where the project started.
   behind the reasons and listed in the help, plus a first cooking course path ("low-histamine
   cooking: the basics") that ticks off as you cook.
 - **Per person, not per app.** Histamine and lactose intolerance, fructose and
-  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts and pine nuts, pork, red meat (alpha-gal), pollen allergy cross-reactions (birch, grass, mugwort) and alcohol,
+  sorbitol, low FODMAP (all six groups, one by one if you like), salicylates, nickel, the 14 EU allergens plus single tree nuts, pine nuts and wheat apart from gluten, pork, red meat (alpha-gal), pollen allergy cross-reactions (birch, grass, mugwort) and alcohol,
   nightshades and legumes, diets (pescatarian, vegetarian, vegan), dislikes, "small
   amounts are fine" and "I do tolerate it" exceptions from your own experience (also up to an amount per
   serving, suggested from the diary).
@@ -134,6 +134,9 @@ and that is often lacking in histamine intolerance, where the project started.
   friends and family (vetted recipes can be sent across), light and dark mode with accent colours, larger text, plain language for the rating texts,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
   German), print view, data export and restore.
+- **Only what you use.** Switch off the areas your household does not need (week plan,
+  shopping, costs, eating out, diary, nutrition): they leave the tabs, the recipe page and
+  the news, their data stays. Rating and substitutes are always on.
 
 > **No medical advice.** "Suits" means tolerable according to the underlying food
 > lists. Individual thresholds differ: test what works for you.

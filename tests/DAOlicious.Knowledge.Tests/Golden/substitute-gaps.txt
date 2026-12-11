@@ -176,6 +176,7 @@ Alcohol zwetschgenschnaps
 Alcohol zwetschgenwasser
 
 ## open: No substitute fixes Almond for these entries yet (backlog nut-sesame-soy-swaps).
+Almond cantucci
 Almond mandelbutter
 Almond mandelmilch
 Almond mandeloel
@@ -248,6 +249,7 @@ Egg amarettini
 Egg baiser
 Egg bearnaise
 Egg biskuit
+Egg cantucci
 Egg crepe
 Egg eidotter
 Egg eierlikoer
@@ -269,6 +271,7 @@ Egg semmelknoedel
 Egg spaetzle
 Egg tortellini
 Egg tortelloni
+Egg zimtstern
 
 ## open: No substitute fixes Fish for these entries yet.
 Fish bonito
@@ -286,11 +289,15 @@ Fructans baguette
 Fructans biskuit
 Fructans brezel
 Fructans broesel
+Fructans buttergipfeli
+Fructans butterzopf
 Fructans cannelloni
+Fructans cantucci
 Fructans ciabatta
 Fructans conchiglie
 Fructans cracker
 Fructans crepe
+Fructans croissant
 Fructans croutons
 Fructans dinkel
 Fructans eierteigwaren
@@ -303,6 +310,7 @@ Fructans flammkuchen
 Fructans fusilli
 Fructans gerste
 Fructans gersten
+Fructans gipfeli
 Fructans graupen
 Fructans gruenkern
 Fructans inulin
@@ -323,6 +331,7 @@ Fructans orecchiette
 Fructans orzo
 Fructans panko
 Fructans pappardelle
+Fructans parisette
 Fructans pfannkuchen
 Fructans pita
 Fructans pumpernickel
@@ -347,10 +356,13 @@ Fructans tortilla
 Fructans triticale
 Fructans udon
 Fructans waffel
+Fructans weggen
+Fructans weggli
 Fructans weizen
 Fructans wrap
 Fructans wraps
 Fructans zichorie
+Fructans zopf
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -379,89 +391,180 @@ Fructose wassermelone
 
 ## open: No substitute fixes Gluten for these entries yet.
 Gluten baguette
+Wheat baguette
 Gluten bechamel
+Wheat bechamel
 Gluten biskuit
+Wheat biskuit
 Gluten brezel
+Wheat brezel
 Gluten broesel
+Wheat broesel
+Gluten buttergipfeli
+Wheat buttergipfeli
+Gluten butterzopf
+Wheat butterzopf
 Gluten cannelloni
+Wheat cannelloni
+Gluten cantucci
+Wheat cantucci
 Gluten ciabatta
+Wheat ciabatta
 Gluten conchiglie
+Wheat conchiglie
 Gluten cracker
+Wheat cracker
 Gluten crepe
+Wheat crepe
+Gluten croissant
+Wheat croissant
 Gluten croutons
+Wheat croutons
 Gluten dinkel
+Wheat dinkel
 Gluten dinkelmilch
+Wheat dinkelmilch
 Gluten dinkelsauerteig
+Wheat dinkelsauerteig
 Gluten eierteigwaren
+Wheat eierteigwaren
 Gluten einkorn
+Wheat einkorn
 Gluten emmer
+Wheat emmer
 Gluten farfalle
+Wheat farfalle
 Gluten fettuccine
+Wheat fettuccine
 Gluten fischstaebchen
+Wheat fischstaebchen
 Gluten fladenbrot
+Wheat fladenbrot
 Gluten flammkuchen
+Wheat flammkuchen
 Gluten frikadelle
+Wheat frikadelle
 Gluten fusilli
+Wheat fusilli
 Gluten gerste
 Gluten gersten
+Gluten gipfeli
+Wheat gipfeli
 Gluten gnocchi
+Wheat gnocchi
 Gluten granola
 Gluten graupen
 Gluten gruenkern
+Wheat gruenkern
 Gluten hafersahne
 Gluten kamut
+Wheat kamut
 Gluten khorasan
+Wheat khorasan
 Gluten knoepfle
+Wheat knoepfle
 Gluten krokette
+Wheat krokette
 Gluten lasagne
+Wheat lasagne
 Gluten laugen
+Wheat laugen
 Gluten lebkuchen
+Wheat lebkuchen
 Gluten linguine
+Wheat linguine
 Gluten maccheroni
+Wheat maccheroni
 Gluten maggi
+Wheat maggi
 Gluten makkaroni
+Wheat makkaroni
 Gluten malz
 Gluten maultasche
+Wheat maultasche
 Gluten mehlschwitze
+Wheat mehlschwitze
 Gluten mie
+Wheat mie
 Gluten muesli
 Gluten naan
+Wheat naan
 Gluten oblate
+Wheat oblate
 Gluten orecchiette
+Wheat orecchiette
 Gluten orzo
+Wheat orzo
 Gluten panko
+Wheat panko
 Gluten pappardelle
+Wheat pappardelle
+Gluten parisette
+Wheat parisette
 Gluten pfannkuchen
+Wheat pfannkuchen
 Gluten pita
+Wheat pita
 Gluten pumpernickel
 Gluten ramen
+Wheat ramen
 Gluten ravioli
+Wheat ravioli
 Gluten rigatoni
+Wheat rigatoni
 Gluten roggen
 Gluten roux
+Wheat roux
 Gluten schenkeli
+Wheat schenkeli
 Gluten schupfnudel
+Wheat schupfnudel
 Gluten seitan
+Wheat seitan
 Gluten semmel
+Wheat semmel
 Gluten semmelknoedel
+Wheat semmelknoedel
 Gluten spaetzle
+Wheat spaetzle
 Gluten spaghettini
+Wheat spaghettini
 Gluten spekulatius
+Wheat spekulatius
 Gluten suppenwuerze
+Wheat suppenwuerze
 Gluten tagliatelle
+Wheat tagliatelle
 Gluten teig
+Wheat teig
 Gluten teriyaki
+Wheat teriyaki
 Gluten toast
+Wheat toast
 Gluten tortellini
+Wheat tortellini
 Gluten tortelloni
+Wheat tortelloni
 Gluten tortilla
+Wheat tortilla
 Gluten triticale
+Wheat triticale
 Gluten udon
+Wheat udon
 Gluten waffel
+Wheat waffel
+Gluten weggen
+Wheat weggen
+Gluten weggli
+Wheat weggli
 Gluten weizen
-Gluten weizenstaerke
+Wheat weizen
 Gluten wrap
+Wheat wrap
 Gluten wraps
+Wheat wraps
+Gluten zopf
+Wheat zopf
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -717,9 +820,11 @@ Milk bearnaise
 Milk bechamel
 Milk brie
 Milk burrata
+Milk buttergipfeli
 Milk butterguetzli
 Milk butterkeks
 Milk butterschmalz
+Milk butterzopf
 Milk camembert
 Milk creme double
 Milk crepe
@@ -745,6 +850,7 @@ Milk provolone
 Milk raclette
 Milk raita
 Milk roquefort
+Milk sable
 Milk sauce hollandaise
 Milk sbrinz
 Milk schafkaese
@@ -756,11 +862,12 @@ Milk semmelknoedel
 Milk skyr
 Milk taleggio
 Milk tilsiter
-Milk tzatziki
 Milk tsatsiki
-Milk zaziki
+Milk tzatziki
+Milk weggli
 Milk weisse kuvertuere
 Milk weisse schokolade
+Milk zaziki
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -797,6 +904,7 @@ Nickel buchweizen
 Nickel buschbohne
 Nickel butterbohne
 Nickel cannellini
+Nickel cantucci
 Nickel cashew
 Nickel cashewbutter
 Nickel cashewmilch
@@ -821,6 +929,7 @@ Nickel granola
 Nickel gruene bohne
 Nickel gruene bohnen
 Nickel hafer
+Nickel hafermehl
 Nickel hafersahne
 Nickel haselnuesse
 Nickel haselnuss
@@ -891,6 +1000,7 @@ Nickel tofuwurst
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
+Nickel zimtstern
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -1059,6 +1169,7 @@ Salicylates weintraube
 Salicylates wermut
 Salicylates worcester
 Salicylates zimt
+Salicylates zimtstern
 
 ## open: No substitute fixes Sesame for these entries yet (backlog nut-sesame-soy-swaps).
 Sesame dukkah
@@ -1143,6 +1254,7 @@ Sulphites sekt
 Sulphites sherry
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
+TreeNuts cantucci
 TreeNuts cashewbutter
 TreeNuts cashewmilch
 TreeNuts dukkah
@@ -1160,6 +1272,7 @@ TreeNuts nutella
 TreeNuts pistazienoel
 TreeNuts studentenfutter
 TreeNuts walnussoel
+TreeNuts zimtstern
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel

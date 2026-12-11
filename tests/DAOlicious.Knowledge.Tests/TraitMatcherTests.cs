@@ -72,7 +72,7 @@ public class TraitMatcherTests
     {
         Assert.False(Matcher.Match("buchweizen").Contains.HasFlag(FoodTraits.Gluten));
         Assert.False(Matcher.Match("buchweizen").Contains.HasFlag(FoodTraits.Fructans));
-        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, Matcher.Match("weizen").Contains);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans | FoodTraits.Wheat, Matcher.Match("weizen").Contains);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public class TraitMatcherTests
     {
         var match = Matcher.Match("sojasauce");
         var tamari = Assert.Single(match.HeadEntries.SelectMany(e => e.Alternatives), a => a.ToDisplay == "Tamari ohne Weizen");
-        Assert.Equal(FoodTraits.Gluten, tamari.FixesTraits);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Wheat, tamari.FixesTraits);
     }
 
     [Fact]

@@ -1,4 +1,6 @@
+@using DAOlicious.Web.Household
 @inject NavigationManager Nav
+@inject FeatureAreaStore Areas
 
 @* Places, not actions (importing is the "+" on the recipe list). Same destinations, two
    presentations: inline links in the top bar on wide screens, a bottom tab bar on phones
@@ -8,18 +10,41 @@
    Household and settings are not a tab: they are set up once and changed rarely (who eats
    today is the "Today for" chips), so they sit behind the round button at the top right,
    like the profile button of iOS apps (MainLayout). CSS decides which one shows. A tab stays active on the pages below it
-   (recipe, import), like in a native app. *@
+   (recipe, import), like in a native app. An area the household switched off (ADR 0078) has
+   no tab; recipes are the core and always there. *@
+@* With every area off only recipes are left: no bar for one place, the logo leads home. *@
+@if (TabAreas.Any(_areas.Shows))
+{
 <nav class="@(Variant == "tabs" ? "tabbar" : "topnav")" aria-label="@(Variant == "tabs" ? T["Nav.Main"] : T["Nav.MainTop"])">
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
-    @Item("/woche", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
-    @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
-    @Item("/auswaerts/speisekarte", "utensils", T["Nav.EatingOut"], Path.StartsWith("auswaerts", StringComparison.Ordinal), "nav-eating-out")
-    @Item(DAOlicious.Web.Diary.DiaryEndpoints.PagePath, "notebook", T["Nav.Diary"], Path.StartsWith("tagebuch", StringComparison.Ordinal), "nav-diary")
+    @if (_areas.Shows(FeatureArea.WeekPlan))
+    {
+        @Item("/woche", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
+    }
+    @if (_areas.Shows(FeatureArea.Shopping))
+    {
+        @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
+    }
+    @if (_areas.Shows(FeatureArea.EatingOut))
+    {
+        @Item("/auswaerts/speisekarte", "utensils", T["Nav.EatingOut"], Path.StartsWith("auswaerts", StringComparison.Ordinal), "nav-eating-out")
+    }
+    @if (_areas.Shows(FeatureArea.Diary))
+    {
+        @Item(DAOlicious.Web.Diary.DiaryEndpoints.PagePath, "notebook", T["Nav.Diary"], Path.StartsWith("tagebuch", StringComparison.Ordinal), "nav-diary")
+    }
 </nav>
+}
 
 @code {
     /// <summary>"top" or "tabs".</summary>
     [Parameter] public string Variant { get; set; } = "top";
+
+    private static readonly FeatureArea[] TabAreas = [FeatureArea.WeekPlan, FeatureArea.Shopping, FeatureArea.EatingOut, FeatureArea.Diary];
+
+    private FeatureAreaChoice _areas = FeatureAreaChoice.AllOn;
+
+    protected override void OnInitialized() => _areas = Areas.Get();
 
     private string Path => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
 

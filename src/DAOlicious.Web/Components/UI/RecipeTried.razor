@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Recipes
 @inject IRecipeQuery Recipes
 @inject SubstituteExperienceStore Experience
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* "How was it?" per person after cooking: "Tolerated it?" with one tap for yes or no, a note and
    changes in a sheet, and below it the stars (docs/features/rating.md). Below the people, in the same
@@ -99,7 +100,7 @@
         </ul>
     }
     <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" />
-    @if (!OnlyOpen)
+    @if (!OnlyOpen && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
     {
         <a class="tried__diary" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath">@T["Diary.Open"]<Icon Name="chevron-right" /></a>
     }

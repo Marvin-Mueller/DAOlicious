@@ -639,6 +639,66 @@
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
   },
 
+  // --- Garam masala and nori (histamine; idea from #522) ---
+  // Garam masala is built on black pepper and usually cumin, both "avoid" on the histamine list;
+  // coriander seed, cardamom, cinnamon and clove are all rated well tolerated there, so a blend of
+  // only these four replaces it. Nutmeg (uncertain) and ginger (uncertain) are left out. The key
+  // joins the four with "und" so every one of them is rated (JoinedFoods) and cinnamon keeps
+  // its salicylates, coriander its mugwort cross-reaction.
+  // Nori is an alga, a liberator on the list; cucumber (well tolerated) is the usual wrap for rolls
+  // without it. Soy paper is not offered: the list rates soy products "avoid". Nothing on the list
+  // replaces nori as a seasoning, so soups and flakes keep only "leave out".
+  {
+    "fromCanonical": "garam masala",
+    "toDisplay": "Koriander, Kardamom, Zimt und Nelken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Selbst gemischt, etwa 4 Teile Koriander, 2 Teile Kardamom, 1 Teil Zimt und 1 Teil Nelken, alles gemahlen. Die Histaminliste führt alle vier als gut verträglich, anders als Pfeffer und Kreuzkümmel, auf denen fertiges Garam Masala aufbaut. Warm und duftend, aber ohne Schärfe.",
+    "fixes": ["Histamine"],
+    "toCanonical": "koriander und kardamom und zimt und gewürznelken",
+    "product": "Die vier Gewürze einzeln im Gewürzregal; fertige Garam-Masala-Mischungen enthalten fast immer Pfeffer oder Kreuzkümmel."
+  },
+  {
+    "fromCanonical": "nori",
+    "toDisplay": "Salatgurke (in Streifen)",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke",
+    "product": "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten."
+  },
+  {
+    "fromCanonical": "noriblatt",
+    "toDisplay": "Salatgurke (in Streifen)",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke",
+    "product": "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten."
+  },
+  {
+    "fromCanonical": "noriblätter",
+    "toDisplay": "Salatgurke (in Streifen)",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke",
+    "product": "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten."
+  },
+  {
+    "fromCanonical": "nori-algen",
+    "toDisplay": "Salatgurke (in Streifen)",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Sushi-Rollen: die Gurke längs in dünne, breite Streifen hobeln und statt des Noriblatts um die Füllung wickeln. Die Histaminliste führt Gurke als gut verträglich, Nori als Histaminliberator. Der Meeresgeschmack fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke",
+    "product": "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten."
+  },
+
   // --- Cooked instead of raw (docs/features/pollen-food-fit.md point 6, ADR 0071) ---
   // "fixes": ["Cooked"] = the same food, cooked: it lifts the line's heat-labile pollen kinds
   // only for a person who marked "cooked is fine", everything else (fructose, sorbitol) stays.

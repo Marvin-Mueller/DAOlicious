@@ -2,11 +2,12 @@
 @using DAOlicious.Domain
 @inject IRecipeQuery RecipeQuery
 @inject ILoggerFactory Logs
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* Group "Nährwerte" on the person page (wish 12e, nutrition design): which score the recipe
    list shows for this person. Part of the person form. Hidden while no recipe has stored scores
    (no food table at ingest yet), unless the person already chose one and wants it off again. *@
-@if (_offered)
+@if (_offered && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition))
 {
 <fieldset class="group__set" data-tour="person-list-score">
     <legend class="group__legend">@T["People.Nutrition"]</legend>
