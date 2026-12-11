@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.EatingOut;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
@@ -116,7 +117,76 @@ public sealed class EatingOutTests : ProfileHostTestBase
         Assert.Contains("(lactose)", html, StringComparison.Ordinal);
         Assert.DoesNotContain("(histamine)", html, StringComparison.Ordinal);
         Assert.Contains($"href=\"/profile/person/{LactoseOnly.Id}\" class=\"back-link\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("class=\"audience\"", html, StringComparison.Ordinal);
+        Assert.Contains("Für <strong>Nur Laktose</strong>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("allergy-card__person", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_ForTwo_EachGetsAPartOfTheirOwn_AndLanguageLinksKeepThem()
+    {
+        var html = await Client.GetStringAsync(new Uri(
+            $"/auswaerts?person={LactoseOnly.Id}&fuer={LactoseOnly.Id}&tippen={ProfileStore.DefaultId}&sprache=en", UriKind.Relative));
+
+        // The person who opened it comes first, then the one added.
+        var lactose = html.IndexOf("<h4 class=\"allergy-card__person\">Nur Laktose</h4>", StringComparison.Ordinal);
+        var standard = html.IndexOf("<h4 class=\"allergy-card__person\">Standard</h4>", StringComparison.Ordinal);
+        Assert.InRange(lactose, 0, standard - 1);
+        Assert.Contains("(histamine)", html[standard..], StringComparison.Ordinal);
+        Assert.Contains("2 people at this table", html, StringComparison.Ordinal);
+        Assert.Contains("Für <strong>Nur Laktose, Standard</strong>", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/auswaerts?person={LactoseOnly.Id}&amp;fuer={LactoseOnly.Id}&amp;fuer={ProfileStore.DefaultId}&amp;sprache=fr\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_TheLastPersonStays()
+    {
+        var html = await Client.GetStringAsync(new Uri(
+            $"/auswaerts?fuer={LactoseOnly.Id}&tippen={LactoseOnly.Id}&sprache=en", UriKind.Relative));
+
+        Assert.Contains("Für <strong>Nur Laktose</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("aria-disabled=\"true\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Party_StartsWithMe_ThenTheOpeningPerson_ElseTodayFor()
+    {
+        var me = new PersonProfile("me", "Ich", IntoleranceSettings.Default);
+        var robin = new PersonProfile("robin", "Robin", new IntoleranceSettings(false, true, true));
+        var guest = new PersonProfile("guest", "Gast", IntoleranceSettings.Default);
+        IReadOnlyList<PersonProfile> people = [robin, me, guest];
+
+        Assert.Equal(["me"], Ids(CardParty.Choose(people, null, null, null, me, people)));
+        Assert.Equal(["robin"], Ids(CardParty.Choose(people, null, null, robin, me, people)));
+        Assert.Equal(["robin", "me", "guest"], Ids(CardParty.Choose(people, null, null, null, null, people)));
+        Assert.Equal(["me", "robin"], Ids(CardParty.Choose(people, ["me"], "robin", null, me, people)));
+        Assert.Equal(["me"], Ids(CardParty.Choose(people, ["me", "robin"], "robin", null, me, people)));
+        Assert.Equal(["me"], Ids(CardParty.Choose(people, ["me"], "me", null, me, people)));
+        Assert.Equal(["me"], Ids(CardParty.Choose(people, ["unknown"], "unknown", null, me, people)));
+
+        static string[] Ids(IReadOnlyList<PersonProfile> chosen)
+        {
+            return [.. chosen.Select(p => p.Id)];
+        }
+    }
+
+    [Fact]
+    public void Card_ForPeople_NamesEachPartOnlyWhenThereAreSeveral()
+    {
+        var en = Templates.Pick("en", "de");
+        var robin = new CardPerson("Robin", new IntoleranceSettings(false, true, true));
+        var kim = new CardPerson("Kim", IntoleranceSettings.Default);
+        var nothing = new CardPerson("Sam", new IntoleranceSettings(false, false, true));
+
+        var alone = KitchenCard.For([robin, nothing], en);
+        Assert.Null(Assert.Single(alone.Parts).Name);
+
+        var two = KitchenCard.For([robin, kim], en);
+        Assert.Equal(["Robin", "Kim"], two.Parts.Select(p => p.Name));
+        Assert.Contains("(lactose)", Assert.Single(two.Parts[0].Avoid), StringComparison.Ordinal);
+        Assert.Contains(two.Parts[1].Avoid, line => line.Contains("(histamine)", StringComparison.Ordinal));
+        var text = two.ToText();
+        Assert.Contains("Please leave out:\n\nRobin\n• ", text.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.Contains("\nKim\n• ", text.ReplaceLineEndings("\n"), StringComparison.Ordinal);
     }
 
     [Fact]

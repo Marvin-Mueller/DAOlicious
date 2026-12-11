@@ -94,12 +94,18 @@ news and roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4 `app-trip-cooking` | Shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
-**Needs Marvin** (protected paths, not buildable from `auto/` branches): the CI workflow
-`.github/workflows/app.yml` (iOS simulator and Mac Catalyst on `macos-latest`, Android on
-Linux, app unit tests, unsigned artifacts) from stage 18c-3 on, and the architecture test
-"Runtime and App.Core depend only on Domain and Runtime" from 18c-1 on. Until the workflow
-exists, stages 18c-3 to 18c-5 are built and compiled in cloud sessions with the MAUI
-workloads installed by hand and stay drafts.
+**CI workflow** (protected path, added by Marvin): `.github/workflows/app.yml` builds the
+Android APK on Linux, the iOS simulator and Mac Catalyst apps on `macos-latest`, runs the
+app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
+for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
+It runs only when app paths change, weekly, or by hand (`workflow_dispatch`, also on a
+draft branch), skips drafts, and ends with a notice while `src/DAOlicious.App` does not
+exist. It reads the .NET version from `Directory.Build.props` and uses the runner's default
+Xcode unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
+so that `-f <tfm>-android` restores on Linux without the Apple workloads.
+
+**Still needs Marvin** (protected path): the architecture test "Runtime and App.Core
+depend only on Domain and Runtime" from 18c-1 on.
 
 **Tests.** 18c-1: the whole suite stays green (pure move). 18c-2: a JSON snapshot test pins
 every `/api/app/v1` answer before the contract move; unit tests for client (fake handler), cache, outbox replay
@@ -110,7 +116,7 @@ the workflow.
 **Risks.** The move in 18c-1 conflicts with parallel PRs that edit the moved files: git
 follows the renames, and the namespaces stay, so callers need no change; merge `master`
 right before handing over. MAUI workload
-downloads may be blocked in cloud containers; then 18c-3 waits for Marvin's workflow.
+downloads may be blocked in cloud containers; then 18c-3 to 18c-5 rely on `app.yml`.
 
 **Out of scope.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
 pantry and the remaining tabs (later stages of their own wishes).

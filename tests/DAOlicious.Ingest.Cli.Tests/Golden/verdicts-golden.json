@@ -214,7 +214,8 @@
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti, Zwiebel → Frühlingszwiebelgrün",
         "Nightshades": "Yellow: Tomate → Kürbis (püriert)",
         "PollenFoods": "Yellow: Tomate → Kürbis (püriert)",
-        "GrassPollenFoods": "Yellow: Tomate → Kürbis (püriert)"
+        "GrassPollenFoods": "Yellow: Tomate → Kürbis (püriert)",
+        "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },
     {
@@ -271,7 +272,8 @@
         "Egg": "Yellow: Teigwaren (check label)",
         "Milk": "Yellow: Sahne (Rahm) → Hafer-Kochcreme, Junger Gouda (omit)",
         "AnimalRennet": "Yellow: Junger Gouda (check label)",
-        "Fructans": "Yellow: Teigwaren → Glutenfreie Nudeln, Knoblauch frisch → Knoblauchöl"
+        "Fructans": "Yellow: Teigwaren → Glutenfreie Nudeln, Knoblauch frisch → Knoblauchöl",
+        "Wheat": "Yellow: Teigwaren → Glutenfreie Nudeln"
       }
     },
     {
@@ -766,7 +768,8 @@
         "PollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Karotte (omit)",
         "BirchPollenFoods": "Yellow: Karotte (omit)",
         "GrassPollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
-        "MugwortPollenFoods": "Yellow: Karotte (omit)"
+        "MugwortPollenFoods": "Yellow: Karotte (omit)",
+        "Wheat": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen"
       }
     },
     {
@@ -1189,7 +1192,92 @@
         "Salicylates": "Yellow: Trockener weißwein (omit)",
         "PollenFoods": "Yellow: Gemüsebrühe (check label)",
         "BirchPollenFoods": "Yellow: Gemüsebrühe (check label)",
-        "MugwortPollenFoods": "Yellow: Gemüsebrühe (check label)"
+        "MugwortPollenFoods": "Yellow: Gemüsebrühe (check label)",
+        "Wheat": "Yellow: Gemüsebrühe (check label)"
+      }
+    },
+    {
+      "id": "buchweizen-galettes",
+      "title": "Buchweizen-Galettes",
+      "servings": 4,
+      "lines": [
+        "250 g Buchweizenmehl",
+        "1 Ei",
+        "500 ml Wasser",
+        "1 TL Salz",
+        "2 EL Butter"
+      ],
+      "instructions": [
+        "Buchweizenmehl, Ei, Wasser und Salz zu einem flüssigen Teig verrühren und eine Stunde ruhen lassen.",
+        "In Butter dünne Galettes ausbacken."
+      ],
+      "ingredients": [
+        {
+          "raw": "250 g Buchweizenmehl",
+          "canonical_name": "buchweizenmehl",
+          "amount": 250,
+          "unit": "g",
+          "role": "defining",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 Ei",
+          "canonical_name": "ei",
+          "amount": 1,
+          "unit": null,
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "500 ml Wasser",
+          "canonical_name": "wasser",
+          "amount": 500,
+          "unit": "ml",
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 TL Salz",
+          "canonical_name": "salz",
+          "amount": 1,
+          "unit": "tl",
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "2 EL Butter",
+          "canonical_name": "butter",
+          "amount": 2,
+          "unit": "el",
+          "role": "supporting",
+          "context": "any",
+          "heat": "heated"
+        }
+      ],
+      "expected": {
+        "default": "Yellow (uncertain): Buchweizenmehl",
+        "histamine": "Yellow (uncertain): Buchweizenmehl",
+        "histamine-not-fresh": "Yellow (uncertain): Buchweizenmehl",
+        "histamine-avoid-only": "Yellow (uncertain): Buchweizenmehl",
+        "lactose": "Green",
+        "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
+        "vegetarian": "Green",
+        "vegan": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser, Butter → Pflanzenbutter (Block)",
+        "gluten": "Green",
+        "default+vegan": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser, Butter → Pflanzenbutter (Block)",
+        "fructans-small-fine": "Green",
+        "own-experience": "Yellow (uncertain): Buchweizenmehl",
+        "household": "Yellow (uncertain): Buchweizenmehl"
+      },
+      "avoid": {
+        "Egg": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser",
+        "Milk": "Yellow: Butter → Pflanzenbutter (Block)",
+        "Nickel": "Yellow: Buchweizenmehl → Reismehl",
+        "Buckwheat": "Yellow: Buchweizenmehl → Reismehl"
       }
     },
     {
@@ -1276,7 +1364,8 @@
         "Lupin": "Red: Lupinenmehl (no substitute)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Red: Lupinenmehl (no substitute)",
-        "Legumes": "Red: Lupinenmehl (no substitute)"
+        "Legumes": "Red: Lupinenmehl (no substitute)",
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
     {
@@ -1431,7 +1520,8 @@
         "Pork": "Yellow: Speck → Räuchertofu",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti",
-        "MammalMeat": "Yellow: Speck → Räuchertofu"
+        "MammalMeat": "Yellow: Speck → Räuchertofu",
+        "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },
     {
@@ -1586,7 +1676,8 @@
         "Fructans": "Yellow: Zwiebel → Frühlingszwiebelgrün",
         "Salicylates": "Yellow: Paprikapulver (omit)",
         "Nightshades": "Yellow: Paprikapulver (omit)",
-        "MammalMeat": "Yellow: Rindfleisch → Fester Tofu"
+        "MammalMeat": "Yellow: Rindfleisch → Fester Tofu",
+        "Wheat": "Yellow: Bier (check label)"
       }
     },
     {
@@ -1751,7 +1842,8 @@
         "Nickel": "Red: Mandelblättchen (no substitute)",
         "Almond": "Red: Mandelblättchen (no substitute)",
         "PollenFoods": "Red: Apfel (no substitute)",
-        "BirchPollenFoods": "Red: Apfel (no substitute)"
+        "BirchPollenFoods": "Red: Apfel (no substitute)",
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
     {
@@ -2062,7 +2154,8 @@
         "Nightshades": "Yellow: Tomatenmark (omit)",
         "PollenFoods": "Yellow: Tomatenmark (omit)",
         "GrassPollenFoods": "Yellow: Tomatenmark (omit)",
-        "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)"
+        "MammalMeat": "Yellow: Rinderhack → Geflügelhack (Pute oder Poulet)",
+        "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },
     {
@@ -2217,7 +2310,8 @@
         "Nickel": "Yellow: Gemahlene haselnüsse (omit)",
         "Hazelnut": "Yellow: Gemahlene haselnüsse (omit)",
         "PollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
-        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse (omit)"
+        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
+        "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
     {
@@ -2398,7 +2492,8 @@
         "Milk": "Yellow: Parmesan (omit)",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "Fructans": "Yellow: Teigwaren → Glutenfreie Nudeln",
-        "PineNuts": "Yellow: Pinienkerne → Sonnenblumenkerne"
+        "PineNuts": "Yellow: Pinienkerne → Sonnenblumenkerne",
+        "Wheat": "Yellow: Teigwaren → Glutenfreie Nudeln"
       }
     },
     {
@@ -2637,7 +2732,8 @@
         "Egg": "Red: Spätzle (no substitute)",
         "Milk": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "AnimalRennet": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",
-        "Fructans": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün"
+        "Fructans": "Red: Spätzle (no substitute), Zwiebel → Frühlingszwiebelgrün",
+        "Wheat": "Red: Spätzle (no substitute)"
       }
     },
     {
@@ -3054,7 +3150,8 @@
       },
       "avoid": {
         "Gluten": "Yellow: Mehl → Speisestärke",
-        "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl, Mehl → Speisestärke"
+        "Fructans": "Yellow: Knoblauchzehe → Knoblauchöl, Mehl → Speisestärke",
+        "Wheat": "Yellow: Mehl → Speisestärke"
       }
     }
   ]

@@ -122,7 +122,7 @@ def rate(
     touch keeps its structural role (and the variant its Red/Yellow decision).
     """
     enriched = score_fn(variant_input(row, variant, classifier))
-    departments.annotate(enriched)
+    departments.annotate(enriched, split=False)
     return enriched
 
 
@@ -288,7 +288,7 @@ def refresh_variants(
             key = _FAILED_PREFIX + f"{row['recipe_id']}|{row['base']}|{row['concerns']}"
             _mark_failed(conn, key, stamp, enriched)
             continue
-        departments.annotate(enriched)
+        departments.annotate(enriched, split=False)
         enriched["rules_stamp"] = stamp
         upsert_variant(
             conn,

@@ -25,12 +25,7 @@ import re
 from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
-from daolicious_ingest.either_or import (
-    MAX_ALTERNATIVE_WORDS,
-    NOT_A_FOOD,
-    STATE_WORDS,
-    VAGUE_HEADS,
-)
+from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
 
 # --- Vulgar-fraction map -----------------------------------------------------
 
@@ -134,8 +129,18 @@ _LEADING_NOISE_RE = re.compile(
 # Cleanup patterns applied to the ingredient name
 _PARENS_RE = re.compile(r"\(.*?\)")  # remove (...)
 _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
-# A bracketed alternative: "Rahm (oder Milch)", "Zitrone (oder 2 Limetten)".
-_BRACKET_OR_RE = re.compile(r"\(\s*oder\s+([^()]+?)\s*\)", re.IGNORECASE)
+# A bracketed alternative: "Rahm (oder Milch)", "Zitrone (oder 2 Limetten)", "Rahm (bzw.
+# Milch)", "Rahm (alternativ Milch)".
+_BRACKET_OR_RE = re.compile(
+    r"\(\s*(?:oder|bzw\.?|beziehungsweise|alternativ)\s+([^()]+?)\s*\)", re.IGNORECASE
+)
+# A plural ending after a slash ("Zehe/n", "Dose/n", "Ei/er", "Zweig/e") is no alternative.
+_PLURAL_SLASH_RE = re.compile(r"(?<=[a-zäöüß])/(?:n|en|e|er|s|se|r)(?![a-zäöüß])")
+# A choice written with a slash or "bzw." between foods: "Rahm/Milch", "Rahm bzw. Milch".
+_CHOICE_SPLIT_RE = re.compile(r"\s*/\s*|\s+(?:bzw\.?|beziehungsweise)\s+", re.IGNORECASE)
+# A capitalised word: a German noun, so the part names a food, not only an adjective
+# ("rote/gelbe Paprika" is one food in two colours and stays as it is).
+_NOUN_RE_START = re.compile(r"(?:^|[\s-])[A-ZÄÖÜ]")
 _NACH_RE = re.compile(r"\s+nach\s+\w+.*$", re.IGNORECASE)  # "nach Belieben" etc.
 # "zum Garnieren", "zur Deko", "zum Bestreuen", etc. at end of string
 _PURPOSE_QUALIFIER_RE = re.compile(r"\s+zu[mr]\s+\w+.*$", re.IGNORECASE)
@@ -254,7 +259,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
         Structured representation. ``raw`` always equals the original ``line``.
     """
     raw = line
-    remainder = _strip_leading_noise(line.strip())
+    remainder = _strip_leading_noise(_PLURAL_SLASH_RE.sub("", line.strip()))
 
     # 1. Extract optional amount (vulgar fraction or numeric)
     amount: float | None = None
@@ -301,16 +306,22 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     remainder = _strip_leading_noise(remainder)
 
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
-    # as "A oder B", the same line the knowledge base splits for "A oder B" (#499).
+    # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
+    # so does a choice written "A/B" or "A bzw. B".
     name = _canonicalise(remainder)
     alternative = _bracket_alternative(remainder)
     if name and alternative and alternative != name:
         name = f"{name} oder {alternative}"
+    elif choice := _written_choice(remainder):
+        name = choice
 
     return ParsedIngredient(amount=amount, unit=unit, name=name, raw=raw)
 
 
 # --- Helpers -----------------------------------------------------------------
+
+_MIN_CHOICE_PARTS = 2
+_MAX_CHOICE_PARTS = 3
 
 
 def _is_peel(word: str, rest: str) -> bool:
@@ -334,17 +345,27 @@ def _bracket_alternative(text: str) -> str | None:
     if not words or words[0] in NOT_A_FOOD:
         return None
     name = parse_ingredient(matches[0]).name
-    name_words = name.replace("-", " ").split()
-    if (
-        not name
-        or name_words[0] in NOT_A_FOOD
-        or all(w in STATE_WORDS for w in name_words)
-        or " oder " in f" {name} "
-        or len(name.split()) > MAX_ALTERNATIVE_WORDS
-        or name.split()[-1] in VAGUE_HEADS
+    return name if names_one_food(name) else None
+
+
+def _written_choice(text: str) -> str | None:
+    """The joined name of a choice written "A/B" or "A bzw. B", or None.
+
+    "Rahm/Milch" -> "rahm oder milch", "Öl/Butter zum Braten" -> "öl oder butter", seasonings
+    used together "Salz/Pfeffer" -> "salz und pfeffer". None for no such choice, for more than
+    three parts, a part with a number, a suspended compound ("Gemüse-/Hühnerbrühe"), a part
+    without a noun ("rote/gelbe Paprika"), a part that names no single food or two equal parts.
+    """
+    pieces = [p.strip() for p in _CHOICE_SPLIT_RE.split(_PARENS_RE.sub("", text))]
+    if not _MIN_CHOICE_PARTS <= len(pieces) <= _MAX_CHOICE_PARTS or any(
+        not p or p.endswith("-") or any(c.isdigit() for c in p) or not _NOUN_RE_START.search(p)
+        for p in pieces
     ):
         return None
-    return name
+    names = [_canonicalise(p) for p in pieces]
+    if len(set(names)) < len(names) or not all(names_one_food(n) for n in names):
+        return None
+    return join_choice(names)
 
 
 def _mixed_number(whole: float, remainder: str) -> tuple[float, str]:

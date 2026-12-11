@@ -90,6 +90,42 @@ public enum DiaryKind
     /// tolerated (<see cref="DiaryPatterns.Known"/>); a day without either stays unknown.
     /// </summary>
     NoComplaints = 4,
+
+    /// <summary>
+    /// "Spielte noch etwas mit?": what else played a part on a day (<see cref="DiaryEntry.Factors"/>,
+    /// docs/plans/diary-cofactors.md). At most one per person and day, stored at noon; meals of a
+    /// marked day are left out of the hints and threshold offers (<see cref="DiaryDays"/>).
+    /// </summary>
+    DayMark = 5,
+}
+
+/// <summary>
+/// What else played a part on a day (docs/plans/diary-cofactors.md): the factors the histamine
+/// guideline and the FODMAP and alpha-gal sources name. Several at once.
+/// </summary>
+[Flags]
+public enum DayFactors
+{
+    /// <summary>Nothing marked.</summary>
+    None = 0,
+
+    /// <summary>Alcohol.</summary>
+    Alcohol = 1 << 0,
+
+    /// <summary>Painkillers (ASA, other NSAIDs) or other medication.</summary>
+    Painkillers = 1 << 1,
+
+    /// <summary>Exercise.</summary>
+    Exercise = 1 << 2,
+
+    /// <summary>Period, including the days before it.</summary>
+    Period = 1 << 3,
+
+    /// <summary>Stress.</summary>
+    Stress = 1 << 4,
+
+    /// <summary>A cold or a stomach bug.</summary>
+    Sick = 1 << 5,
 }
 
 /// <summary>
@@ -160,6 +196,7 @@ public sealed record DiaryFood(
 /// <param name="Count">Tolerated meals when a threshold offer was dismissed (dismissals only).</param>
 /// <param name="Diet">Which elimination diet a phase entry belongs to (phase entries only).</param>
 /// <param name="TestGroup">The FODMAP group a test meal tests (low FODMAP test phase only).</param>
+/// <param name="Factors">What else played a part that day (day marks only).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -176,7 +213,8 @@ public sealed record DiaryEntry(
     MealNutrition? Nutrition = null,
     int Count = 0,
     EliminationDiet Diet = EliminationDiet.Histamine,
-    FodmapGroup TestGroup = FodmapGroup.None)
+    FodmapGroup TestGroup = FodmapGroup.None,
+    DayFactors Factors = DayFactors.None)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;
@@ -191,6 +229,13 @@ public sealed record DiaryEntry(
         Complaints.Nose, Complaints.Heart, Complaints.Tired, Complaints.Other,
     ];
 
+    /// <summary>Every single day factor, in display order.</summary>
+    public static readonly IReadOnlyList<DayFactors> FactorKinds =
+        [DayFactors.Alcohol, DayFactors.Painkillers, DayFactors.Exercise, DayFactors.Period, DayFactors.Stress, DayFactors.Sick];
+
+    /// <summary>All day factors together.</summary>
+    public static readonly DayFactors AllFactors = FactorKinds.Aggregate(DayFactors.None, (all, f) => all | f);
+
     /// <summary>Whether the entry is complete enough to keep.</summary>
     public bool IsValid =>
         !string.IsNullOrWhiteSpace(Id) && !string.IsNullOrWhiteSpace(PersonId)
@@ -201,6 +246,7 @@ public sealed record DiaryEntry(
             DiaryKind.Phase => Enum.IsDefined(Phase) && Enum.IsDefined(Diet),
             DiaryKind.ThresholdDismissed => !string.IsNullOrWhiteSpace(Title) && Count >= 0,
             DiaryKind.NoComplaints => true,
+            DiaryKind.DayMark => Factors != DayFactors.None && (Factors & ~AllFactors) == DayFactors.None,
             _ => false,
         };
 

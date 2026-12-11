@@ -193,7 +193,7 @@ public sealed class ArticleTests
         var all = ArticleCatalog.Shared.All;
 
         Assert.Equal(
-            ["rating", "al-dente", "allergens", "alpha-gal", "dao", "fodmap", "fresh-and-leftovers", "histamine-in-food", "lactose", "nickel", "poach", "pollen", "salicylates", "small-amounts", "sweat"],
+            ["rating", "al-dente", "allergens", "alpha-gal", "buckwheat", "dao", "fodmap", "fresh-and-leftovers", "histamine-in-food", "lactose", "nickel", "poach", "pollen", "salicylates", "small-amounts", "sweat"],
             all.Select(a => a.Id));
         foreach (var article in all)
         {

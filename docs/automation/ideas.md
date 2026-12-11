@@ -55,12 +55,16 @@ and proves on the installed iPhone PWA that page transitions with enhanced navig
 flicker. Glass never sits behind verdict text without a contrast check (AA in light and dark).
 Priority (Marvin, 2026-12-10): wishes 49b to 49l come before all other open wishes in this
 table; they take the breadth share first, the core track keeps its share of about 70 %.
+Marvin's three wishes of the evening of 2026-12-10 (declutter the UI, switch areas on and off,
+a shopping list that learns the walk through the shop and works offline) run as manual threads
+(see "In progress"); breadth rows that touch the same pages wait for them there.
+The CI workflow for the native app exists (`.github/workflows/app.yml`), so 18c stages 2 to
+5 can be picked like other rows; 18d to 18f follow 18c, 18g needs Marvin's accounts.
 Rows without a dependency can be built in parallel. Wish 7· comes first for the rows that
 add per-person options (Marvin, 2026-12-08: features are not bolted on, the app adapts).
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
-| 49k | `filter-sheet-counts` | **Filters that show what they find**: the filter sheet shows on each chip how many recipes it leaves (with the current party's verdicts), the button says "12 Rezepte anzeigen" live, groups fold and mark when something in them is set, "Zurücksetzen" clears all; above the results a row of the active filters, each removable with ×, plus a sort choice (for example in season, quickest); on the list the filter row slides away while scrolling down and comes back on the first scroll up | `look-feel-fit` |
 | 49l | `settings-as-sheets` | **Profile and settings, one pattern**: the profile page becomes a grouped list with clear section headings and an icon per row; every setting opens the same way, as a bottom sheet with centred title, × and grabber (language with a check mark, diets and traits as chips with small icons such as a crossed-out milk carton); app permissions (notifications, camera) show their state ("erlaubt", "nicht erlaubt") with the way to change it; cookbooks and collections show as cover tiles with a count and a dashed "+" tile to create one | `look-feel-fit`, `soft-shapes` |
 | 18c | `native-app-core` | **App on every device**: stage 1 (shared runtime library `DAOlicious.Runtime`, ADR 0072) done in #403, stages 2 to 5 in [plans/native-app.md](../plans/native-app.md); MAUI app for iOS, iPadOS, Android and macOS with sign-in, recipe list and page, shopping trip and cooking mode, native screens; CI builds and tests in simulator and emulator, Android APK and Mac build as artifacts; no paid account needed | `native-api` |
 | 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `native-app-core`, `scanner-ingest` |
@@ -71,7 +75,22 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 
 ## In progress (manual threads, do not duplicate)
 
-- None right now.
+Every backlog slug named here in backticks is not free (`auto-triage.py` skips it) until the
+thread's last PR is merged; the idea agent then drops what the thread already did and takes
+the slug out of this list for the rest.
+
+- `ui-declutter`: declutter the UI (Marvin, 2026-12-10), five PRs: "Today for" as a pill (#549,
+  done), shorter recipe head with one action row and photo first (#557), one "+" per day in the
+  week, calmer diary and eating out, slimmer recipe cards and shopping list headers, settings
+  "More" and hints only once. Covers `consolidate-recipe-actions` and
+  `consolidate-week-day-actions`; touches `consolidate-settings-order`, `diary-empty-hints`,
+  `card-more-sheet` and 49l `settings-as-sheets`.
+- `feature-areas`: switch areas on and off per household (Marvin, 2026-12-10, ADR 0078, #552);
+  changes Settings → App and the first-setup card, so `settings-as-sheets` waits for it.
+- `learned-walk-order`: the shopping list learns the walk through each shop and works offline
+  (Marvin, 2026-12-10, ADR 0079 reserved); touches the walk order store and sheet, the aisle
+  field, `js/offline.js` and the sync endpoint, so `line-section-offline` and
+  `remembered-aisles-settings` wait for it.
 
 ## Core track (about 70 % of the feature work)
 
@@ -81,21 +100,21 @@ of the feature runs, the breadth features already planned the rest; nothing plan
 dropped. Rows with U = 2 and quality guards live here (idea-finder.md section 3); developers
 pick the due track as in developer.md 4a and label core PRs `auto:core`. Rows with an open
 auto PR are reserved.
+Order: rows with N ≥ 3 first by score, then the rest by score (idea-finder.md section 3).
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `parser-schaelchen-unit` | **"Schälchen" as a unit**: "1 Schälchen Himbeeren" is parsed as a unit word like "Kistchen", told apart from peel ("Schale") by the following noun, in the ingest and the C# unit word list together (idea from #542) | 1 | 2 | 1 | 0 | 5.0 |  |
+| `split-portion-offer` | **One pot, two portions**: stage 2 of [plans/split-portion.md](../plans/split-portion.md) (ADR 0076): `SplitRule`, the offer in the "Why?" row and the substitute sheet, the pick in `SubstitutePickStore`, adapted view and shopping list buy both, help text, news with tour; never for allergies with traces | 4 | 2 | 2 | 1 | 2.7 | `split-portion-ingest` |
+| `split-portion-ingest` | **Where a line goes in**: stage 1 of [plans/split-portion.md](../plans/split-portion.md): `split_point.py` finds the step that adds a line and whether it can be held back (`serve` or `dish`), `split` on the line, golden lines, rules stamp, contract doc; no UI | 3 | 2 | 2 | 1 | 2.3 |  |
+| `reintroduce-days` | **Test one group, day by day**: stage 1 of [plans/reintroduction.md](../plans/reintroduction.md): test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause); reuses the "no complaints" day mark of `diary-symptom-free-days` | 3 | 2 | 2 | 1 | 2.3 |  |
+| `reintroduce-result` | **Test result into settings**: stage 2 of [plans/reintroduction.md](../plans/reintroduction.md): result block at the end of a test, written into the existing per-person settings only when the person confirms, finished tests list replacing the FODMAP group buttons, help text and news | 3 | 2 | 2 | 1 | 2.3 | `reintroduce-days` |
+| `diary-cofactors` | **Other triggers in the diary**: stage 1 of [plans/diary-cofactors.md](../plans/diary-cofactors.md): day marks (alcohol, painkillers, exercise, period, stress, infection) in one day row, the pure rule that leaves marked days out of the hints and threshold offers, chips in the complaint sheet, "not counted" line, report, export, help, news | 3 | 2 | 2 | 1 | 2.3 |  |
 | `diary-cofactor-hints` | **Complaints on marked days**: stage 2 of [plans/diary-cofactors.md](../plans/diary-cofactors.md): one counting hint per mark ("Beschwerden an Tagen mit Stress: 4 von 5"), the marks in the reintroduction day check, the month review line | 2 | 2 | 1 | 1 | 3.0 | `diary-cofactors` |
-| `lemon-juice-swap` | **Acid without citrus**: a histamine-friendly swap for lemon juice in dressings and marinades now that it is flagged, only with a source (SIGHI rates the acid, not the citrus) (idea from #481) | 2 | 2 | 1 | 1 | 3.0 |  |
-| `brand-words-out` | **Shop brands out of the name**: the parser drops shop and product brands from the canonical name ("Fine Food", "Betty Bossi", "Karma", "Pro Montagna", "Knorr", "Bols", "Naturaplan", "M-Classic"; brand in brackets already goes), so "Betty Bossi Pesto alla Genovese" finds pesto in the hidden-ingredient table; golden lines (accuracy audit 2026-12-10) | 2 | 2 | 1 | 1 | 3.0 |  |
-| `bakery-words` | **Swiss bakery names**: Brötli, Parisette, Weggen, Guetzli, Cantuccini, Sablé, Zimtsterne and ready doughs as known lines: gluten, with milk, egg or nuts only where every usual recipe has them (else "may contain"), each with a source (accuracy audit 2026-12-10) | 2 | 2 | 1 | 1 | 3.0 |  |
-| `histamine-spice-swaps` | **Garam masala and nori swaps**: a histamine-friendly substitute for garam masala (a blend without pepper and other liberators, from the SIGHI list) and for nori, only where the list backs each part (idea from #522) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `wheat-allergy` | **Wheat allergy apart from gluten**: a trait `Wheat` for people with a wheat allergy (not coeliac disease): wheat, spelt, einkorn, emmer, kamut and "glutenfreie Weizenstärke" are flagged, barley, rye and oats are not; reuses the wheat word parts of the gluten and fructan entries; sources BfR "Gluten und glutenhaltige Getreide" and LÄKH CME "Krank durch Weizen" (2024) (core source C2) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `buckwheat-allergy` | **Buckwheat allergy**: a trait `Buckwheat` in "More" (not an EU label allergen, so "may contain" is never assumed): buckwheat, its flour, groats, soba, galettes and blinis; it matters because gluten-free swaps and breads often use it, so a gluten-free swap that brings buckwheat carries the trait; sources Anaphylaxis UK buckwheat factsheet 2025 and Heffler et al., "Buckwheat allergy: an emerging clinical problem in Europe" (J Allergy Ther 2014) (core source C2) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `slash-alternatives` | **"bzw." and "/" as a choice**: "Rahm (bzw. Milch)" and "Rahm/Milch" are rated like "A oder B" (#526), so neither hides a flag; "Salz/Pfeffer" stays a split line as today (idea from #526) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `polyol-swaps` | **Sugar for sugar-free sweeteners**: a swap from polyol sweeteners (isomalt, maltitol, xylitol, erythritol) to sugar with a sweetness ratio per polyol for the sorbitol and FODMAP settings, and the hint "ungeschwefelt" for sulphured dried fruit for sulphite people, each with a source (idea from #524) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `polyol-doses` | **Polyols by amount**: thresholds per serving for the new polyol entries where a published source gives one, so a pinch or one mint does not flag like a sugar-free cake (trait doses of wish 7b) (idea from #524) | 2 | 2 | 1 | 1 | 3.0 |  |
-| `split-portion-offer` | **One pot, two portions**: stage 2 of [plans/split-portion.md](../plans/split-portion.md) (ADR 0076): `SplitRule`, the offer in the "Why?" row and the substitute sheet, the pick in `SubstitutePickStore`, adapted view and shopping list buy both, help text, news with tour; never for allergies with traces | 4 | 2 | 2 | 1 | 2.7 | `split-portion-ingest` |
 | `swap-heat-state` | **Swaps keep the heat state**: a substitute's own load takes the heat state of its line (apple sauce, cooked purées), so "Cooked is fine" applies to swaps too (idea from #502) | 1 | 2 | 1 | 1 | 2.5 |  |
 | `seed-butters` | **Seed butter for nut butter**: seed butters for almond and cashew butter (`mandelbutter`, `cashewbutter`), and "Sonnenblumenkerne" in "Verträgt nicht" reaches "Sonnenblumenkernmus" through a small alias list (ideas from #475) | 1 | 2 | 1 | 1 | 2.5 |  |
 | `fat-flour-aliases` | **Clarified butter and rice flour**: `Butterschmalz` → butter and `Reismehl` → rice on the histamine list once checked against the list's wording (idea from #477) | 1 | 2 | 1 | 1 | 2.5 |  |
@@ -106,10 +125,6 @@ auto PR are reserved.
 | `butter-biscuit-plant-swap` | **Plant swap for butter biscuits**: closes the milk gap of `butterkeks` and `butterguetzli` that the gluten-free biscuit swap leaves, and a flour-mix note for a gluten-free `biskuit` base (idea from #533) | 1 | 2 | 1 | 1 | 2.5 |  |
 | `scan-heated-category` | **Scanned cooked products**: scanned products (ADR 0032) whose category is a heated one (compote, jam, passata) get the heat state "heated" from the list of #527, so "Cooked is fine" works in the scan answer (idea from #527) | 1 | 2 | 1 | 1 | 2.5 |  |
 | `step-split-tail` | **Fair step positions**: drop the empty piece after the last "." when splitting steps (a three-step recipe can reach at most 3/4 today), retuning the role thresholds against the golden roles in the same PR (idea from #532) | 1 | 2 | 1 | 1 | 2.5 |  |
-| `split-portion-ingest` | **Where a line goes in**: stage 1 of [plans/split-portion.md](../plans/split-portion.md): `split_point.py` finds the step that adds a line and whether it can be held back (`serve` or `dish`), `split` on the line, golden lines, rules stamp, contract doc; no UI | 3 | 2 | 2 | 1 | 2.3 |  |
-| `reintroduce-days` | **Test one group, day by day**: stage 1 of [plans/reintroduction.md](../plans/reintroduction.md): test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause); reuses the "no complaints" day mark of `diary-symptom-free-days` | 3 | 2 | 2 | 1 | 2.3 |  |
-| `reintroduce-result` | **Test result into settings**: stage 2 of [plans/reintroduction.md](../plans/reintroduction.md): result block at the end of a test, written into the existing per-person settings only when the person confirms, finished tests list replacing the FODMAP group buttons, help text and news | 3 | 2 | 2 | 1 | 2.3 | `reintroduce-days` |
-| `diary-cofactors` | **Other triggers in the diary**: stage 1 of [plans/diary-cofactors.md](../plans/diary-cofactors.md): day marks (alcohol, painkillers, exercise, period, stress, infection) in one day row, the pure rule that leaves marked days out of the hints and threshold offers, chips in the complaint sheet, "not counted" line, report, export, help, news | 3 | 2 | 2 | 1 | 2.3 |  |
 | `latex-fruit` | **Latex-fruit allergy**: banana, avocado, kiwi and chestnut as a further heat-labile trait using the heat state of `pollen-cooked-ok` (idea from #400) | 2 | 2 | 2 | 1 | 2.0 |  |
 | `baked-milk-egg-fit` | **Baked milk and egg: plan**: many children (and some adults) with milk or egg allergy tolerate them well baked, following a ladder only under their allergist (iMAP milk ladder, BSACI); plan whether "Baked is fine" becomes a strictness of `Milk` and `Egg` on the heat state of ADR 0071, how the text keeps it doctor-led, and which lines count as baked (core source C2) | 2 | 2 | 1 | 2 | 2.0 |  |
 | `ltp-allergy` | **LTP allergy (peach type)**: a trait for lipid transfer protein allergy, the stone-fruit allergy common in southern and also Central Europe: peach, apple and other Rosaceae fruit, nuts, peanut, tomato; unlike birch pollen foods the protein survives cooking, so "Cooked is fine" never applies, and the "why" says the peel carries most of it; only foods every source names; sources Pru p 3 as marker in Central Europe (Allergo J Int 2017, PMC5573991) and "Differential diagnosis of LTP-sensitised patients in Central Europe" (PMC4412421) (core source C2) | 2 | 2 | 2 | 1 | 2.0 |  |
@@ -377,3 +392,4 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 - Similar, and it fits (wish 50, #496); same word checked (#476); first-run E2E for plan and list (#509); opened too long, too long in the freezer, why articles everywhere, "hot" in the list (#468–#470, #510)
 - Amounts with their units (#519); Find the line in steps and title (#520); False egg and mollusc flags (#521); Unknown names of the second audit (#522); Cooked instead of raw (#523); Good days count too (#513); Unit words in sync (#514); Keep it as our version (#517); Glass bars (#511); Pages that move with you (#512); 49f stage 1, amounts column (#507); measured histamine from EFSA under Why? (#516)
 - Look and feel 49c, 49e, 49f·, 49g, 49h, 49i, 49j (#530, #531, #534, #528, #535, #536, #537); whole words in steps (#532); gluten-free biscuits (#533); Kistchen as a unit (#542); sulphites and polyols by name (#524); more ready-made sauces (#525); bracketed alternatives (#526); cooked products are cooked (#527); plant swap for Schmand (#543); tolerated it? next morning (#539)
+- Filters that show what they find (wish 49k, #538); shop brands out of the name (#547); acid without citrus (#546); Schälchen as a unit (#550); garam masala and nori swaps (#553); Swiss bakery names (#551)
