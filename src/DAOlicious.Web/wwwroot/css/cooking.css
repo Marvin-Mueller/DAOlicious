@@ -41,8 +41,6 @@ body:has(.cook) .tabbar { display: none; }
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.cook__awake { display: inline-flex; color: var(--color-text-2); }
-.cook__awake[hidden] { display: none; }
 
 .cook__progress {
     height: 0.25rem;
@@ -68,6 +66,17 @@ body:has(.cook) .tabbar { display: none; }
     color: var(--color-text-2);
 }
 .cook-step__verdict { margin-bottom: var(--space-4); }
+/* "Screen stays on" on the first screen, only while the wake lock holds (js/cooking.js). */
+.cook__awake {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.cook__awake[hidden] { display: none; }
+.cook__awake .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 .cook-step__part::before { content: ' · '; white-space: pre; }
 .cook-step__text {
     font-size: var(--text-xl);

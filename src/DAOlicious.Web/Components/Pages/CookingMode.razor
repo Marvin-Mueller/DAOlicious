@@ -61,9 +61,6 @@ else
             <header class="cook__bar">
                 <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
                 <h1 class="cook__title">@_recipe.Title</h1>
-                <span class="cook__awake" data-cook-awake hidden title="@T["Cook.Awake"]">
-                    <Icon Name="sun" /><span class="visually-hidden">@T["Cook.Awake"]</span>
-                </span>
                 <CookVoice />
                 @* A timer without a time in the step: opens the large timer to set by hand (js/timer-hero.js). *@
                 <button type="button" class="icon-btn" data-timer-new aria-label="@T["Cook.Timer.New"]" title="@T["Cook.Timer.New"]"><Icon Name="clock" /></button>
@@ -75,6 +72,9 @@ else
             <li class="cook-step is-current" id="schritt-0" data-step>
                 <p class="cook-step__label">@T["Cook.Prepare"]@ReadAloud()</p>
                 <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" /></p>
+                @* Shown by js/cooking.js while the wake lock holds. Spelled out on the first screen instead of a
+                   bare sun in the bar, which read like a light/dark button. *@
+                <p class="cook__awake" data-cook-awake hidden><Icon Name="sun" /><span>@T["Cook.Awake"]</span></p>
                 @* Lines carry their substitute only when every flag found its line (IngredientMarks);
                    otherwise the flags are listed here, so no substitute gets lost while cooking. *@
                 @if (_recipe.Flags.Count > 0 && marks.All(m => m is null))
