@@ -30,6 +30,11 @@ public sealed partial class PlainLanguageTests : IDisposable
         "Why.FreshOnly", "Why.Gap.Histamine", "Why.Gap.Unknown", "Why.Garnish", "Why.Gut", "Why.ListedAvoid", "Why.ListedUncertain",
         "Why.ListedUncertainFresh", "Why.MayContain", "Why.Partial", "Why.Personal", "Why.Releases",
         "Why.Salicylates", "Why.SmallAmount", "Why.Sparingly", "Why.Tolerated", "Why.ToleratedUpTo",
+        // Substitutes: the sheet, the short actions next to a line and the step notes (cooking mode too).
+        "Adapted.StepRatio", "Swap.ReplaceWith", "Swap.Sheet.Title", "Swap.Sheet.Amount.Third", "Swap.Sheet.Amount.Times",
+        "Swap.Sheet.Use", "Swap.Sheet.Use.Any", "Swap.Sheet.Taste.Equivalent", "Swap.Sheet.Taste.Acceptable",
+        "Swap.Sheet.Brings", "Swap.Sheet.Brings.Nothing", "Swap.Sheet.LabelCheck",
+        "Why.Short.Label", "Why.Short.Omit", "Why.Short.Sparingly",
     ];
 
     public static TheoryData<string> PlainSet() => [.. PlainKeys];
@@ -118,6 +123,20 @@ public sealed partial class PlainLanguageTests : IDisposable
         var text = Texts.For(UiLanguage.German, plain: true).Reason(flag, new Concerns(true, false, FoodTraits.None, FoodTraits.None));
 
         Assert.Equal("Hat Histamin drin und lässt den Körper Histamin freisetzen.", text);
+    }
+
+    [Fact]
+    public void Substitute_InPlainLanguage_SaysWhatToDo()
+    {
+        var sub = new SubstitutionDto("Mandeldrink", "Any", "Acceptable", "", Ratio: 1.5);
+        var plain = Texts.For(UiLanguage.German, plain: true);
+        var normal = Texts.For(UiLanguage.German);
+
+        Assert.Equal("nimm 1,5-mal so viel", plain.Amount(sub));
+        Assert.Equal("1,5-mal so viel", normal.Amount(sub));
+        Assert.Equal("alles", plain.Use(sub));
+        Assert.Equal("schmeckt fast gleich", plain.Taste(sub));
+        Assert.Equal("Nimm Mandeldrink statt Milch", plain["Swap.Sheet.Title", sub.ToDisplay, "Milch"]);
     }
 
     [Theory]

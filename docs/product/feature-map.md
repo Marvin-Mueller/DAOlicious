@@ -205,7 +205,7 @@ other gaps).
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
 | Large text as a device setting (125 % / 150 %, pages hold at 320 px) | ✅ M | Settings → Appearance → Text size (wish 45b) |
-| Plain language as a setting, read each new step aloud | ✅ M | wish 45a (#367); plain language: Settings → Darstellung → "Texte: Einfach" shows short sentences for the verdict meanings, "why" lines, disclaimer and empty state; new steps read aloud via the cooking-mode switch (45c) |
+| Plain language as a setting, read each new step aloud | ✅ M | wish 45a (#367); plain language: Settings → Darstellung → "Texte: Einfach" shows short sentences for the verdict meanings, "why" lines, substitutes (sheet, short actions, step notes), disclaimer and empty state; new steps read aloud via the cooking-mode switch (45c) |
 | Choose the areas you use (week, shopping, costs, eating out, diary, nutrition); off = gone from tabs, recipe page, news and tours, data kept | ✅ M | ADR 0078, [features/feature-areas.md](../features/feature-areas.md); asked at first start, Settings → App → Areas |
 | In-app feedback ("Send a wish" → GitHub issue) | ✅ | "?" top right → Feedback, the ops check files the issues |
 

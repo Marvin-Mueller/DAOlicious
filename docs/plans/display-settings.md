@@ -46,7 +46,8 @@ scrolls sideways by 17 px because the five tab bar labels no longer fit, the rec
    "Einfache Sprache" under the same "Darstellung" group (cookie `dao-plain`). `Texts` then
    looks up `Key.Plain` first and falls back to `Key`, so only a defined set of keys needs a
    plain version: the verdict labels and their one-line meanings, the "why" lines
-   (`FlagText`), the disclaimer and "So bewerten wir" (`About.Text`), the empty states of
+   (`FlagText`), the substitute sheet and short actions (`SubstituteText`, also in the cooking
+   mode), the disclaimer and "So bewerten wir" (`About.Text`), the empty states of
    the recipe list. Plain versions exist in de, en and es; Swiss German falls back to German
    plain (the dialects are already informal). Rules for plain texts go into the glossary
    (`docs/design/`): short sentences, one idea each, the app's own words (traffic light,
