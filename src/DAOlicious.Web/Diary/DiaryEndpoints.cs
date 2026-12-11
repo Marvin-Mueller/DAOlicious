@@ -240,6 +240,7 @@ public static class DiaryEndpoints
             };
         });
 
+        _ = app.MapDiaryTestEndpoints();
         return app.MapDiaryExportEndpoints();
     }
 
@@ -274,7 +275,7 @@ public static class DiaryEndpoints
     }
 
     /// <summary>Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation for the page.</summary>
-    private static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
+    internal static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
         _ = app.MapPost(path, (HttpContext ctx, IFormCollection form, AudienceResolver audiences, TimeProvider time) =>
             DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is { } person
                 ? Results.LocalRedirect(PageHref(person.Id, handle(ctx, form, person, time.GetUtcNow())))

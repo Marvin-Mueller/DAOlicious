@@ -90,6 +90,14 @@ public enum DiaryKind
     /// tolerated (<see cref="DiaryPatterns.Known"/>); a day without either stays unknown.
     /// </summary>
     NoComplaints = 4,
+
+    /// <summary>
+    /// A guided test of one food over three days in rising amounts (docs/plans/reintroduction.md):
+    /// <see cref="DiaryEntry.Title"/> is the food, <see cref="DiaryEntry.TestGroup"/> the FODMAP
+    /// group, <see cref="DiaryEntry.DayGrams"/> the three amounts and <see cref="DiaryEntry.At"/>
+    /// the first test day. Not shown in the timeline; only <see cref="Reintroduction"/> reads it.
+    /// </summary>
+    Test = 5,
 }
 
 /// <summary>
@@ -159,7 +167,10 @@ public sealed record DiaryFood(
 /// <param name="Nutrition">Values of the eaten serving at logging time (meals from the collection only, ADR 0031).</param>
 /// <param name="Count">Tolerated meals when a threshold offer was dismissed (dismissals only).</param>
 /// <param name="Diet">Which elimination diet a phase entry belongs to (phase entries only).</param>
-/// <param name="TestGroup">The FODMAP group a test meal tests (low FODMAP test phase only).</param>
+/// <param name="TestGroup">The FODMAP group a test meal or a test tests (low FODMAP test phase only).</param>
+/// <param name="DayGrams">The amount of each test day in grams (test entries only).</param>
+/// <param name="TestId">The test a test meal belongs to (meal entries of a guided test only).</param>
+/// <param name="EndedAt">When the person ended a test early (test entries only).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -176,7 +187,10 @@ public sealed record DiaryEntry(
     MealNutrition? Nutrition = null,
     int Count = 0,
     EliminationDiet Diet = EliminationDiet.Histamine,
-    FodmapGroup TestGroup = FodmapGroup.None)
+    FodmapGroup TestGroup = FodmapGroup.None,
+    IReadOnlyList<int>? DayGrams = null,
+    string? TestId = null,
+    DateTimeOffset? EndedAt = null)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;
@@ -201,6 +215,7 @@ public sealed record DiaryEntry(
             DiaryKind.Phase => Enum.IsDefined(Phase) && Enum.IsDefined(Diet),
             DiaryKind.ThresholdDismissed => !string.IsNullOrWhiteSpace(Title) && Count >= 0,
             DiaryKind.NoComplaints => true,
+            DiaryKind.Test => !string.IsNullOrWhiteSpace(Title) && FodmapPhases.Groups.Contains(TestGroup) && Reintroduction.ValidAmounts(DayGrams),
             _ => false,
         };
 

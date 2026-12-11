@@ -1,0 +1,110 @@
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+@inject DiaryStore Diary
+@inject AudienceResolver Audiences
+
+@* The running guided test in the low FODMAP test phase (docs/plans/reintroduction.md, stage 1):
+   the food, the day strip and one task at a time (eat today's amount, the day check, the
+   pause). Without a running test it offers "Nächsten Test starten" with its sheet. *@
+@if (_test is { } test)
+{
+    <div class="test-card" data-test-card data-step="@test.Step">
+        <p class="test-card__what"><strong>@T["Diary.Test.What", DiaryText.Group(test.Test.TestGroup, T)]</strong> @T["Diary.Test.With", DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
+        <ol class="test-strip" aria-label="@T["Diary.Test.Strip"]">
+            @foreach (var day in test.Days)
+            {
+                <li class="test-strip__day" data-state="@day.State" aria-current="@(day.State == TestDayState.Due || (day.State == TestDayState.Open && test.Step == TestStep.Check) ? "step" : null)">
+                    <span class="test-strip__label">@T["Diary.Test.Day", day.Number]</span>
+                    <span class="test-strip__amount">@T["Diary.Test.Grams", day.Grams]</span>
+                    <span class="test-strip__state">@if (day.State is TestDayState.NoComplaints)
+                    {
+                        <Icon Name="check" />
+                    }@DayState(day.State)</span>
+                </li>
+            }
+            <li class="test-strip__day" data-state="Pause" aria-current="@(test.Step == TestStep.Pause ? "step" : null)">
+                <span class="test-strip__label">@T["Diary.Test.Pause"]</span>
+                <span class="test-strip__amount">@(test.PauseUntil is { } end ? PlanDates.ShortWeekday(end, T) : T["Diary.Test.PauseDays", Reintroduction.PauseDays])</span>
+            </li>
+        </ol>
+        @switch (test.Step)
+        {
+            case TestStep.Waiting:
+                <p class="test-card__task">@T["Diary.Test.Waiting", test.Grams, DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
+                break;
+            case TestStep.Eat:
+                <p class="test-card__task">@T["Diary.Test.Today", test.Grams, DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
+                <div class="test-card__actions">
+                    @TestForm("/tagebuch/test/gegessen", T["Diary.Test.Eaten"], "btn--primary", test)
+                </div>
+                break;
+            case TestStep.Tomorrow:
+                <p class="test-card__task">@T["Diary.Test.Tomorrow", test.Grams, DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
+                break;
+            case TestStep.Check:
+                <p class="test-card__task">@T["Diary.Test.EatenAt", EatenTime(test)] <strong>@T["Diary.Test.Check"]</strong></p>
+                <div class="test-card__actions">
+                    @TestForm("/tagebuch/test/ohne-beschwerden", T["Diary.NoComplaints.Button"], "btn--primary", test)
+                    <button type="button" class="btn btn--secondary" popovertarget="diary-complaint">@T["Diary.Test.Complaints"]</button>
+                </div>
+                <p class="hint">@T["Diary.Test.CheckHint"]</p>
+                break;
+            case TestStep.Pause:
+                <p class="test-card__task">@(test.StoppedEarly ? T["Diary.Test.Stopped", test.Day] : T["Diary.Test.Done"]) <strong>@T["Diary.Test.PauseUntil", PlanDates.Date(test.PauseUntil ?? _today, T)]</strong> @T["Diary.Test.PauseText"]</p>
+                break;
+        }
+        <p class="hint">@T["Diary.Test.Guide"]</p>
+        @if (test.Step != TestStep.Pause)
+        {
+            @TestForm("/tagebuch/test/beenden", T["Diary.Test.End"], "btn--quiet", test)
+        }
+    </div>
+}
+else if (_person is { } person)
+{
+    <div class="test-card__actions">
+        <button type="button" class="btn btn--primary" popovertarget="diary-test" data-test-start>@T["Diary.Test.Start"]</button>
+    </div>
+    <DiaryTestSheet Person="person" />
+}
+
+@code {
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    private RunningTest? _test;
+    private PersonProfile? _person;
+    private DateOnly _today;
+
+    protected override void OnParametersSet()
+    {
+        _today = Audiences.Today();
+        _person = Audiences.People.FirstOrDefault(p => p.Id == PersonId);
+        _test = DiaryTestEndpoints.Running(Diary, PersonId, Audiences);
+    }
+
+    private string EatenTime(RunningTest test) =>
+        test.EatenAt is { } at ? Audiences.ToLocal(at).ToString("t", T.Language.Culture) : "";
+
+    private string DayState(TestDayState state) => state switch
+    {
+        TestDayState.Due => T["Diary.Test.State.Due"],
+        TestDayState.Open => T["Diary.Test.State.Open"],
+        TestDayState.NoComplaints => T["Diary.Test.State.NoComplaints"],
+        TestDayState.Mild => T["Diary.Test.State.Mild"],
+        TestDayState.Stopped => T["Diary.Test.State.Stopped"],
+        TestDayState.Skipped => T["Diary.Test.State.Skipped"],
+        TestDayState.Planned => "",
+        _ => "",
+    };
+
+    private RenderFragment TestForm(string action, string label, string style, RunningTest test) => __builder =>
+    {
+        <form method="post" action="@action" data-enhance class="diary-phase__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="personId" value="@PersonId" />
+            <input type="hidden" name="testId" value="@test.Test.Id" />
+            <button type="submit" class="btn @style">@label</button>
+        </form>
+    };
+}
