@@ -20,6 +20,7 @@ test('Recipe: the why sheet offers to take one portion out before a late line', 
     await page.goto('/recipe/yellow-pasta-cremefraiche');
 
     // Tap the ingredient's name in the traffic light's sentence, as a person would.
+    await page.locator('.verdict-panel__details > summary').click(); // the verdict box opens on its label
     await page.locator('.verdict-panel button[popovertarget^="why-"]', { hasText: /Crème fraîche/ }).first().click();
     const sheet = page.locator('.why-sheet:popover-open');
     await expect(sheet).toBeVisible();

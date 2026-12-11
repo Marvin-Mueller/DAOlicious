@@ -98,33 +98,32 @@ else
         </div>
 
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
-            <p class="verdict-panel__label">
-                <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
-            </p>
-            @if (_recipe.Uncertain)
+            @* Collapsed it says only the verdict; the sentence, gaps and background open on a tap
+               (Marvin, 2026-12-11). The "why?" sheets stay outside the fold: the "i" on each
+               ingredient line opens them too, and a closed <details> would hide them. *@
+            @for (var i = 0; i < flags.Count; i++)
             {
-                @* Nothing to replace: the lines no list knows, named right below (ADR 0074). *@
-                <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
+                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
             }
-            else if (flags.Count == 0)
-            {
-                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
-            }
-            else
-            {
-                @* The verdict in one sentence; each name opens its reason and substitute (the
-                   same sheet as the "i" on the ingredient line), so it is said once. *@
-                <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
-                @for (var i = 0; i < flags.Count; i++)
+            <details class="verdict-panel__details" data-keep-open="verdict">
+                <summary class="verdict-panel__label">
+                    <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)<Icon Name="chevron-down" Class="verdict-panel__chevron" />
+                </summary>
+                @if (_recipe.Uncertain)
                 {
-                    <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
+                    @* Nothing to replace: the lines no list knows, named right below (ADR 0074). *@
+                    <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
                 }
-            }
-            <RecipeGaps Flags="_recipe.GapFlags ?? []" />
-            @* Label and sentence answer the question; the rest (own experience, small amounts,
-               per person, background) is one tap away instead of always open. *@
-            <details class="more verdict-panel__details">
-                <summary class="more__summary">@T["Recipe.Verdict.Details"]<Icon Name="chevron-down" /></summary>
+                else if (flags.Count == 0)
+                {
+                    <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
+                }
+                else
+                {
+                    @* The verdict in one sentence; each name opens its reason and substitute. *@
+                    <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
+                }
+                <RecipeGaps Flags="_recipe.GapFlags ?? []" />
                 @if (tolerated.Count > 0)
                 {
                     @* Lifted by own experience: still a reason, never silently dropped. *@
@@ -246,7 +245,7 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted">
+            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" AdaptedView="ShowAdapted">
                 @* Original or adapted text: it changes the lines right below, so it sits with them. *@
                 @if (_adapted is not null || _own is not null)
                 {

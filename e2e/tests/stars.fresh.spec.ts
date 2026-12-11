@@ -24,6 +24,7 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
     // "Today for" the household plus this person, as tapping the chip would do.
     const recipe = 'yellow-kartoffelgratin';
     await page.goto(`/fuer/waehlen?person=${encodeURIComponent(id)}&returnUrl=%2Frecipe%2F${recipe}`);
+    await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is folded on the recipe page
     const stars = page.locator(`form.star-row:has(input[name=personId][value="${id}"])`);
     await stars.scrollIntoViewIfNeeded();
     await expect(stars).toContainText('Wie hat es geschmeckt?');
