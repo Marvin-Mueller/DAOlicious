@@ -803,19 +803,16 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
 .verdict-panel__text { margin-top: var(--space-1); }
-.verdict-panel__audience {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--color-text-2);
-}
-.verdict-panel__audience .audience { margin-bottom: 0; min-width: 0; }
-.verdict-panel__audience .verdict-panel__info { margin-left: 0; }
-.verdict-panel__audience .sheet { font-size: var(--text-md); }
+/* "Today for" above the verdict: it decides the verdict and the amounts alike. */
+.recipe__audience .audience { margin-bottom: var(--space-3); }
+/* Everything beyond label and sentence: one tap away, inside the tinted box.
+   The summary keeps its tap height but eats into the panel padding, so it looks tight. */
+.verdict-panel .verdict-panel__details { margin: 0 0 calc(-1 * var(--space-3)); font-size: var(--text-sm); }
+.verdict-panel__details[open] { margin-bottom: 0; }
+.verdict-panel__details[open] > .more__summary { margin-bottom: 0; }
+.verdict-panel__details > .verdict-panel__more { margin-top: 0; }
+.verdict-panel__about { margin-top: var(--space-3); }
+.verdict-panel__about .verdict-panel__info { margin-left: 0; }
 
 .people {
     list-style: none;
