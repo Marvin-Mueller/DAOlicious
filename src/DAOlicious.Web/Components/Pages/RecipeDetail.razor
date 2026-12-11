@@ -91,6 +91,12 @@ else
             </div>
         </header>
 
+        @* Who eats along decides the verdict AND the amounts, so the pill sits above both,
+           not inside the verdict box. *@
+        <div class="recipe__audience">
+            <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
+        </div>
+
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             <p class="verdict-panel__label">
                 <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
@@ -114,42 +120,45 @@ else
                     <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
                 }
             }
-            @if (tolerated.Count > 0)
-            {
-                @* Lifted by own experience: still a reason, never silently dropped. *@
-                <ul class="why" aria-label="@T["Recipe.WhyOwn"]">
-                    @foreach (var flag in tolerated)
-                    {
-                        <li class="why__item why__item--ok">
-                            <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
-                            <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
-                        </li>
-                    }
-                </ul>
-            }
-            <RecipeSmallAmounts Flags="small" />
-            <RecipeSmallAmounts Flags="cooked" Cooked />
             <RecipeGaps Flags="_recipe.GapFlags ?? []" />
-            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
-            <div class="verdict-panel__audience">
-                @* Who it is rated for, and how: the pill opens the "Today for" sheet. *@
-                <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
-                <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
-            </div>
-            @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
-            {
-                @* Only when the people differ: otherwise the pill already says who it is for. One
-                   short line ("Sandra ● Mit Anpassung · Marvin ● Passt"), not a table. *@
-                <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
-                    @foreach (var (name, verdict, uncertain) in _perPerson)
-                    {
-                        <li class="people__item">
-                            <span>@name</span>
-                            <VerdictBadge Verdict="verdict" Uncertain="uncertain" />
-                        </li>
-                    }
-                </ul>
-            }
+            @* Label and sentence answer the question; the rest (own experience, small amounts,
+               per person, background) is one tap away instead of always open. *@
+            <details class="more verdict-panel__details">
+                <summary class="more__summary">@T["Recipe.Verdict.Details"]<Icon Name="chevron-down" /></summary>
+                @if (tolerated.Count > 0)
+                {
+                    @* Lifted by own experience: still a reason, never silently dropped. *@
+                    <ul class="why" aria-label="@T["Recipe.WhyOwn"]">
+                        @foreach (var flag in tolerated)
+                        {
+                            <li class="why__item why__item--ok">
+                                <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
+                                <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
+                            </li>
+                        }
+                    </ul>
+                }
+                <RecipeSmallAmounts Flags="small" />
+                <RecipeSmallAmounts Flags="cooked" Cooked />
+                @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
+                {
+                    @* Only the people eating along, and only when they differ. One short line
+                       ("Robin ● Mit Anpassung · Marvin ● Passt"), not a table. *@
+                    <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
+                        @foreach (var (name, verdict, uncertain) in _perPerson)
+                        {
+                            <li class="people__item">
+                                <span>@name</span>
+                                <VerdictBadge Verdict="verdict" Uncertain="uncertain" />
+                            </li>
+                        }
+                    </ul>
+                }
+                <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
+                <p class="verdict-panel__about">
+                    <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
+                </p>
+            </details>
         </section>
 
         @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
@@ -363,7 +372,7 @@ else
             _extras    = Extras.Get(Id);
             _perPerson = stored is null
                 ? []
-                : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings])))
+                : [.. _audience.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings])))
                     .Select(p => (p.Name, p.Item2.Verdict, p.Item2.Uncertain))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
