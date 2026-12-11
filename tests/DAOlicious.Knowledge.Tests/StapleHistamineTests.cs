@@ -12,6 +12,7 @@ public class StapleHistamineTests
     private const string SighiFixture = """
         [
           { "name": "Getreide", "canonical_name": "getreide", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Reis", "canonical_name": "reis", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Teigwaren", "canonical_name": "teigwaren", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Milch pasteurisiert", "canonical_name": "pasteurisierte milch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Geflügelfleisch frisch", "canonical_name": "geflügelfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
@@ -33,6 +34,9 @@ public class StapleHistamineTests
     [InlineData("weizenmehl type 405", "getreide")]
     [InlineData("weizenmehl type 550", "getreide")]
     [InlineData("dinkelmehl typ 630", "getreide")]
+    [InlineData("reismehl", "reis")]
+    [InlineData("vollkornreismehl", "reis")]
+    [InlineData("klebreismehl", "reis")]
     [InlineData("bandnudeln", "teigwaren")]
     [InlineData("mie-nudeln", "teigwaren")]
     [InlineData("spaghetti", "teigwaren")]

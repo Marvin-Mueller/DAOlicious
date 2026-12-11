@@ -63,7 +63,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 # --- grains and gluten ---
 200 g Dinkelmehl                       => Gluten, Fructans, Wheat ; -
 150 g Buchweizenmehl                   => Nickel, Buckwheat ; -
-100 g Reismehl                         => - ; -
+100 g Reismehl                         => - ; - ; H=WellTolerated
 2 EL Kartoffelmehl                     => Nightshades ; -
 100 g Haferflocken                     => Gluten, Nickel ; -
 100 g glutenfreie Haferflocken         => Nickel ; -

@@ -73,10 +73,13 @@ public sealed partial class SighiProfileRepository
                 "rosmarin", "oregano", "salbei", "estragon", "dill", "petersilie", "schnittlauch", "kerbel",
                 "bohnenkraut", "liebstöckel", "kräuter", "basilikumblätter", "rosmarinnadeln", "thymianblättchen",
                 "salbeiblätter", "koriander", "korianderblättchen", "zitronenmelisse", "bärlauch"]),
-            // Grain flours and wheat noodles; buckwheat, rice, legume, glass and soba noodles stay out.
+            // Grain flours and wheat noodles; buckwheat, legume, glass and soba noodles stay out.
             ("getreide", ["mehl", "weizenmehl", "dinkelmehl", "roggenmehl", "vollkornmehl", "weizenvollkornmehl",
                 "dinkelvollkornmehl", "weissmehl", "weißmehl", "halbweissmehl", "ruchmehl", "zopfmehl", "knöpflimehl",
                 "spätzlimehl", "couscous", "bulgur"]),
+            // Rice flour is milled rice with nothing added; the list rates "Reis" and every rice product
+            // it names (rice starch, rice noodles, rice cakes) alike. Rice drinks stay their own entries.
+            ("reis", ["reismehl", "vollkornreismehl", "reisvollkornmehl", "naturreismehl", "klebreismehl"]),
             ("teigwaren", ["nudeln", "bandnudeln", "eiernudeln", "mie-nudeln", "mie nudeln", "mienudeln",
                 "vollkornnudeln", "spiralnudeln", "spaghetti", "penne", "fusilli", "farfalle", "rigatoni", "makkaroni",
                 "maccheroni", "tagliatelle", "linguine", "lasagneplatten", "hörnli", "pasta", "nudel", "cannelloni"]),
