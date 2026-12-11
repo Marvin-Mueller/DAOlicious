@@ -46,7 +46,7 @@ public class KnowledgeBaseTests
     public void Profile_UsesRawText_WhenCanonicalIsBroken()
     {
         var profile = Kb.LookupProfile(string.Empty, "1 TL, gehäuft Paniermehl");
-        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, profile?.Contains);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans | FoodTraits.Wheat, profile?.Contains);
     }
 
     [Theory]
@@ -217,7 +217,7 @@ public class KnowledgeBaseTests
         var flag = FlagFor("200 g Mehl", "mehl");
         var mix = Assert.Single(flag.Candidates, c => c.ToDisplay == "Glutenfreie Mehlmischung");
 
-        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans, flag.Contains);
+        Assert.Equal(FoodTraits.Gluten | FoodTraits.Fructans | FoodTraits.Wheat, flag.Contains);
         Assert.Equal(FoodTraits.None, mix.Remaining!.AnyTraits);
     }
 

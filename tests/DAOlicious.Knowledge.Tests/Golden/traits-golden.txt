@@ -13,30 +13,30 @@
 200 ml Sahne                           => Milk ; -
 100 g Junger Gouda                     => Milk ; AnimalRennet
 1 EL Butter                            => Milk ; -
-250 g Teigwaren                        => Gluten, Fructans ; Egg
+250 g Teigwaren                        => Gluten, Fructans, Wheat ; Egg
 150 g Crème fraîche                    => Milk ; -
 500 g Gelierzucker 2:1                 => - ; -
 210 g Schokolade                       => Nickel ; Milk, Soy
 7 Ei(er)                               => Egg ; -
-120 g Mehl                             => Gluten, Fructans ; -
+120 g Mehl                             => Gluten, Fructans, Wheat ; -
 40 g Kakaopulver                       => Nickel ; -
 Fett (für die Formen)                  => - ; Milk
-2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
-1.5 EL Sojasauce                       => Gluten, Soy, Nickel ; -
+2 TL, gestr. Hühnerbrühepulver         => Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1.5 EL Sojasauce                       => Gluten, Soy, Nickel, Wheat ; -
 2 EL Mirin                             => Alcohol ; -
-100 g Mie-Nudeln (instant)             => Gluten, Fructans ; Egg
+100 g Mie-Nudeln (instant)             => Gluten, Fructans, Wheat ; Egg
 1 Hähnchenbrustfilet(s)                => Meat ; -
-300 g Bandnudeln                       => Gluten, Fructans ; Egg
+300 g Bandnudeln                       => Gluten, Fructans, Wheat ; Egg
 n. B. Butterschmalz (zum Braten)       => Milk ; -
-1 TL Gemüsebrühepulver                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
+1 TL Gemüsebrühepulver                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
 1 TL, gehäuft Vanillezucker            => - ; -
-1 TL, gestr. Backpulver                => - ; Gluten
-Fett und Paniermehl für die Form       => Gluten, Fructans ; Milk
+1 TL, gestr. Backpulver                => - ; Gluten, Wheat
+Fett und Paniermehl für die Form       => Gluten, Fructans, Wheat ; Milk
 500 ml Milch                           => Milk ; -
 1 Pck. Vanillepuddingpulver            => - ; -
 1 Pck. Tortenguss (roter)              => - ; -
 50 g Mandelblättchen                   => Almond, TreeNuts, Nickel ; -
-200 g Butterkeks(e)                    => Gluten, Milk, Fructans ; Egg, Soy
+200 g Butterkeks(e)                    => Gluten, Milk, Fructans, Wheat ; Egg, Soy
 3 EL Speisestärke                      => - ; -
 600 g Frischkäse                       => Milk ; -
 200 g Magerquark                       => Milk ; -
@@ -44,7 +44,7 @@ Fett und Paniermehl für die Form       => Gluten, Fructans ; Milk
 2 EL Zitronensaft                      => - ; -
 75 g Margarine (weiche)                => - ; Milk
 200 g saure Sahne                      => Milk ; -
-250 g Weizenmehl Type 550              => Gluten, Fructans ; -
+250 g Weizenmehl Type 550              => Gluten, Fructans, Wheat ; -
 2 g Frischhefe                         => - ; -
 400 g Tomaten, stückige                => Nightshades, GrassPollenFoods ; - ; H=Avoid
 250 g Salsiccia                        => MammalMeat, Meat, Pork ; -
@@ -55,40 +55,40 @@ Fett und Paniermehl für die Form       => Gluten, Fructans ; Milk
 50 g Knollensellerie (gewürfelt)       => Celery, BirchPollenFoods, MugwortPollenFoods ; -
 2 EL Tomatenmark                       => Nightshades, Salicylates, GrassPollenFoods ; - ; H=Avoid
 0.7 Liter Rotwein                      => Alcohol, Salicylates, Sulphites ; -
-300 ml Rinderbrühe                     => MammalMeat, Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
+300 ml Rinderbrühe                     => MammalMeat, Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
 1 kg Rindfleisch (gewürfelt)           => MammalMeat, Meat ; -
 2 Lorbeerblätter                       => - ; -
-evtl. Saucenbinder                     => - ; Gluten, Milk
+evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 #
 # --- grains and gluten ---
-200 g Dinkelmehl                       => Gluten, Fructans ; -
+200 g Dinkelmehl                       => Gluten, Fructans, Wheat ; -
 150 g Buchweizenmehl                   => Nickel ; -
 100 g Reismehl                         => - ; -
 2 EL Kartoffelmehl                     => Nightshades ; -
 100 g Haferflocken                     => Gluten, Nickel ; -
 100 g glutenfreie Haferflocken         => Nickel ; -
 200 g Mehl (glutenfrei)                => - ; -
-200 g Mehl (oder glutenfreie Mischung) => Gluten, Fructans ; -
-200 g Couscous                         => Gluten, Fructans ; -
-150 g Bulgur                           => Gluten, Fructans ; -
-100 g Hartweizengrieß                  => Gluten, Fructans ; -
+200 g Mehl (oder glutenfreie Mischung) => Gluten, Fructans, Wheat ; -
+200 g Couscous                         => Gluten, Fructans, Wheat ; -
+150 g Bulgur                           => Gluten, Fructans, Wheat ; -
+100 g Hartweizengrieß                  => Gluten, Fructans, Wheat ; -
 200 g Polenta                          => - ; -
 150 g Maisgrieß                        => - ; -
-4 Scheiben Toastbrot                   => Gluten, Fructans ; Milk, Soy, Lupin, Sesame
-1 Baguette                             => Gluten, Fructans ; -
-50 g Semmelbrösel                      => Gluten, Fructans ; -
-500 g Spaghetti                        => Gluten, Fructans ; -
+4 Scheiben Toastbrot                   => Gluten, Fructans, Wheat ; Milk, Soy, Lupin, Sesame
+1 Baguette                             => Gluten, Fructans, Wheat ; -
+50 g Semmelbrösel                      => Gluten, Fructans, Wheat ; -
+500 g Spaghetti                        => Gluten, Fructans, Wheat ; -
 250 g glutenfreie Spaghetti            => - ; -
-1 Pck. Blätterteig                     => Gluten, Fructans ; Milk, Egg
+1 Pck. Blätterteig                     => Gluten, Fructans, Wheat ; Milk, Egg
 200 g Glasnudeln                       => - ; Legumes
 200 g Reisnudeln                       => - ; -
 1 kg Kartoffeln, mehligkochend         => Nightshades ; -
-1 Flasche Bier                         => Alcohol, Gluten ; -
-1 Pck. Lasagneplatten                  => Gluten, Fructans ; Egg
-4 Weizentortillas                      => Gluten, Fructans ; -
+1 Flasche Bier                         => Alcohol, Gluten ; Wheat
+1 Pck. Lasagneplatten                  => Gluten, Fructans, Wheat ; Egg
+4 Weizentortillas                      => Gluten, Fructans, Wheat ; -
 8 Maistortillas                        => - ; -
-1 Pck. Gnocchi                         => Gluten ; Egg, Fructans, Nightshades
-500 g Spätzle                          => Gluten, Egg, Fructans ; -
+1 Pck. Gnocchi                         => Gluten, Wheat ; Egg, Fructans, Nightshades
+500 g Spätzle                          => Gluten, Egg, Fructans, Wheat ; -
 #
 # --- milk and lactose ---
 400 ml Kokosmilch                      => - ; -
@@ -123,10 +123,10 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 Eigelb                               => Egg ; -
 3 Eiweiß                               => Egg ; -
 4 EL Mayonnaise                        => Egg ; Mustard
-200 g Eiernudeln                       => Egg, Gluten, Fructans ; -
+200 g Eiernudeln                       => Egg, Gluten, Fructans, Wheat ; -
 500 g Kartoffelbrei                    => Nightshades ; -
 12 Wachteleier                         => Egg ; -
-200 g Löffelbiskuits                   => Egg, Gluten, Fructans ; -
+200 g Löffelbiskuits                   => Egg, Gluten, Fructans, Wheat ; -
 1 Prise Salz                           => - ; -
 #
 # --- meat, poultry, pork ---
@@ -151,7 +151,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Schweineschmalz                   => MammalMeat, Meat, Pork ; -
 1 Glas Kalbsfond                       => MammalMeat, Meat ; Celery, BirchPollenFoods, MugwortPollenFoods
 500 ml Gemüsefond                      => - ; Celery, BirchPollenFoods, MugwortPollenFoods
-1 l Brühe                              => - ; Celery, Gluten, MammalMeat, Meat, Fructans, BirchPollenFoods, MugwortPollenFoods
+1 l Brühe                              => - ; Celery, Gluten, MammalMeat, Meat, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
 4 Scheiben Leberkäse                   => Meat ; MammalMeat, Pork
 1 Stück Parmesanrinde                  => AnimalRennet, Milk ; -
 1 Zimtstange                           => Salicylates ; -
@@ -170,7 +170,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 300 g Tintenfischringe                 => Molluscs ; -
 2 EL Fischsauce                        => Fish ; -
 1 TL Worcestersauce                    => Fish, Salicylates ; Gluten, Sulphites
-1 EL Austernsauce                      => Molluscs ; Gluten, Soy
+1 EL Austernsauce                      => Molluscs ; Gluten, Soy, Wheat
 4 Sardellenfilets                      => Fish ; -
 1 TL Fischgewürz                       => - ; -
 100 g Shrimps                          => Crustaceans ; -
@@ -221,7 +221,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 EL Honig                             => Fructose, Honey, Salicylates ; -
 1 Honigmelone                          => - ; -
 2 EL Ahornsirup                        => - ; -
-1 Pck. Weinsteinbackpulver             => - ; Gluten
+1 Pck. Weinsteinbackpulver             => - ; Gluten, Wheat
 200 g Rotkohl                          => - ; -
 2 Gläser alkoholfreier Sekt            => Salicylates, Sulphites ; -
 #
@@ -231,14 +231,14 @@ evtl. Saucenbinder                     => - ; Gluten, Milk
 2 Pekannüsse                           => Pecan, TreeNuts, Nickel ; -
 100 g Studentenfutter                  => Fructose, TreeNuts, Nickel ; AllNutKinds, Peanut, Sulphites, BirchPollenFoods, GrassPollenFoods
 1 Tüte Tortilla-Chips                  => - ; -
-200 g Kroketten                        => Gluten ; Egg, Milk, Fructans, Nightshades
+200 g Kroketten                        => Gluten, Wheat ; Egg, Milk, Fructans, Nightshades
 250 g Tzatziki                         => Milk ; Fructans ; H=Uncertain
 1 Pck. Götterspeise                    => MammalMeat, Meat ; Pork
-10 Fischstäbchen                       => Fish, Gluten ; -
+10 Fischstäbchen                       => Fish, Gluten, Wheat ; -
 2 EL Eiweißpulver                      => - ; Egg, Milk, Soy
 50 g Schokoraspel                      => Nickel ; Milk, Soy
 8 Cevapcici                            => Meat ; MammalMeat, Pork
-200 ml Bratensoße                      => Meat ; Gluten, MammalMeat
+200 ml Bratensoße                      => Meat ; Gluten, MammalMeat, Wheat
 4 Hühnerbrüste                         => Meat ; -
 1 Rumpsteak                            => MammalMeat, Meat ; -
 300 g Wildreis                         => - ; -
@@ -264,21 +264,21 @@ Butter zum Ausbraten                   => Milk ; -
 150 g Sojagranulat                     => Soy, Nickel, BirchPollenFoods ; -
 200 g Tofu (statt Hähnchen)            => Soy, Nickel, BirchPollenFoods ; -
 2 EL Tamari ohne Weizen                => Soy, Nickel ; -
-2 EL Tamari                            => Soy, Nickel ; Gluten
+2 EL Tamari                            => Soy, Nickel ; Gluten, Wheat
 200 ml Haferdrink                      => Gluten, Nickel ; - ; H=Uncertain
 200 ml Sojadrink                       => Soy, Nickel, BirchPollenFoods ; Gos ; H=Avoid
 200 g Soja-Kochcreme                   => Soy, Nickel, BirchPollenFoods ; - ; H=Avoid
 200 ml Mandeldrink                     => Almond, TreeNuts, Nickel ; - ; H=WellTolerated
-250 g eifreie Nudeln                   => Gluten, Fructans ; -
+250 g eifreie Nudeln                   => Gluten, Fructans, Wheat ; -
 100 g Leicht & Cremig                  => - ; -
 50 g Parmesan                          => AnimalRennet, Milk ; - ; H=Avoid
 100 g Feta                             => Milk ; AnimalRennet ; H=Uncertain
 200 ml Rotwein                         => Alcohol, Salicylates, Sulphites ; - ; H=Avoid
-2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods ; H=Avoid
+2 EL Gemüsebrühe                       => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat ; H=Avoid
 250 g Kirschtomaten                    => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 TL Trockenhefe                       => - ; - ; H=WellTolerated
 # --- staples rated by the list's group entry (histamine-staple-aliases) ---
-500 g Weizenmehl Type 405              => Gluten, Fructans ; - ; H=WellTolerated
+500 g Weizenmehl Type 405              => Gluten, Fructans, Wheat ; - ; H=WellTolerated
 300 g Rinderhackfleisch                => MammalMeat, Meat ; - ; H=Uncertain
 400 g Hackfleisch                      => Meat ; MammalMeat, Pork ; H=Uncertain
 300 g Hähnchenbrust                    => Meat ; - ; H=WellTolerated
@@ -424,7 +424,7 @@ Butter zum Ausbraten                   => Milk ; -
 300 g Pommes frites                    => Nightshades ; -
 2 EL Goji-Beeren                       => Nightshades ; -
 100 g Physalis                         => Nightshades ; -
-1 EL Gochujang                         => Nightshades, Soy ; Gluten ; H=Avoid
+1 EL Gochujang                         => Nightshades, Soy ; Gluten, Wheat ; H=Avoid
 200 g Kimchi                           => - ; Nightshades
 1 TL Ras el Hanout                     => - ; Nightshades
 1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
@@ -438,7 +438,7 @@ Butter zum Ausbraten                   => Milk ; -
 4 Süßkartoffel-Rösti                   => - ; -
 4 Zucchini-Rösti                       => - ; Nightshades
 2 Gemüse-Rösti                         => - ; Nightshades
-500 g Schupfnudeln                     => Gluten ; Egg, Fructans, Nightshades
+500 g Schupfnudeln                     => Gluten, Wheat ; Egg, Fructans, Nightshades
 1 TL Pul Biber                         => Nightshades ; -
 2 EL Piri-Piri-Sauce                   => Nightshades ; -
 200 g Peperonata                       => Nightshades ; -
@@ -505,14 +505,14 @@ Butter zum Ausbraten                   => Milk ; -
 250 g Champignons                      => Mannitol ; -
 200 g Austernpilze                     => - ; -
 1 Blumenkohl                           => Mannitol ; -
-50 g Weizenstärke                      => Gluten ; -
+50 g Weizenstärke                      => Gluten, Wheat ; -
 4 Scheiben glutenfreies Brot           => - ; Milk, Soy, Lupin, Sesame
-1 Rolle Pizzateig                      => Gluten, Fructans ; Milk, Egg
-250 g Penne                            => Gluten, Fructans ; -
-500 g Gnocchi                          => Gluten ; Egg, Fructans, Nightshades
+1 Rolle Pizzateig                      => Gluten, Fructans, Wheat ; Milk, Egg
+250 g Penne                            => Gluten, Fructans, Wheat ; -
+500 g Gnocchi                          => Gluten, Wheat ; Egg, Fructans, Nightshades
 1 Knoblauch-Baguette, glutenfrei       => Fructans ; -
 1 glutenfreies Zwiebelbrot             => Fructans ; Milk, Soy, Lupin, Sesame
-1 l glutenfreie Gemüsebrühe            => - ; Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
+1 l glutenfreie Gemüsebrühe            => - ; Celery, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
 200 g Wachsbohnen                      => Legumes, Nickel ; -
 150 g Zuckererbsen                     => Mannitol ; -
 2 Selleriestangen                      => Celery, Mannitol, BirchPollenFoods, MugwortPollenFoods ; -
@@ -530,7 +530,7 @@ Butter zum Ausbraten                   => Milk ; -
 250 g grüne Bohnen                     => Legumes, Nickel ; -
 1 TL Bohnenkraut, getrocknet           => - ; -
 1 Vanilleschote                        => - ; -
-300 g Vollkornmehl                     => Fructans, Gluten, Nickel ; -
+300 g Vollkornmehl                     => Fructans, Gluten, Nickel, Wheat ; -
 200 g Buchweizen                       => Nickel ; -
 200 g Tofu, natur                      => Soy, Nickel, BirchPollenFoods ; -
 50 g gemahlene Mandeln                 => Almond, Nickel, TreeNuts ; -
@@ -539,13 +539,13 @@ Butter zum Ausbraten                   => Milk ; -
 200 ml Kokosmilch                      => - ; -
 1 Dose Tomaten, gehackt                => Nickel, Nightshades, GrassPollenFoods ; -
 # --- nickel review (#199): shared traits survive an "ohne" aside, swallowing entries ---
-200 g Vollkornbrot ohne Nüsse          => Fructans, Gluten, Nickel ; Lupin, Milk, Sesame, Soy
+200 g Vollkornbrot ohne Nüsse          => Fructans, Gluten, Nickel, Wheat ; Lupin, Milk, Sesame, Soy
 100 g Zartbitterschokolade (ohne Soja) => Nickel ; Milk
-80 g Müsli ohne Nüsse                  => Gluten, Nickel ; Peanut, Milk, Soy, Fructose, GrassPollenFoods
+80 g Müsli ohne Nüsse                  => Gluten, Nickel ; Peanut, Milk, Soy, Fructose, GrassPollenFoods, Wheat
 200 g Speckbohnen                      => Legumes, Nickel ; -
 200 ml Erbsenmilch                     => Legumes, Nickel ; -
-2 EL Hoisinsauce                       => Soy, Nickel ; Gluten, Sesame
-200 g Sobanudeln                       => Fructans, Gluten, Nickel ; Egg
+2 EL Hoisinsauce                       => Soy, Nickel ; Gluten, Sesame, Wheat
+200 g Sobanudeln                       => Fructans, Gluten, Nickel, Wheat ; Egg
 1 TL Sojalecithin                      => Soy ; -
 2 EL Margarine, sojafrei               => - ; Milk
 1 EL Nussöl                            => TreeNuts ; AllNutKinds, BirchPollenFoods
@@ -590,7 +590,7 @@ Butter zum Ausbraten                   => Milk ; -
 200 g Sojageschnetzeltes               => Soy, Nickel, BirchPollenFoods ; -
 250 g Tofu-Geschnetzeltes              => Soy, Nickel, BirchPollenFoods ; -
 300 g Veggie-Geschnetzeltes            => - ; -
-12 Schenkeli                           => Gluten, Fructans, Egg ; Milk
+12 Schenkeli                           => Gluten, Fructans, Egg, Wheat ; Milk
 
 # --- fish or plant protein before a bare cut cancels its meat (bare-cut-protein-rule) ---
 200 g Fischfiletstreifen               => Fish ; -
@@ -598,7 +598,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 Lachssteaks                          => Fish ; -
 4 Kabeljau-Steaks                      => Fish ; -
 400 g Tofusteak                        => Soy, Nickel, BirchPollenFoods ; -
-200 g Seitan-Geschnetzeltes            => Gluten ; -
+200 g Seitan-Geschnetzeltes            => Gluten, Wheat ; -
 300 g Tempeh-Gulasch                   => Soy, Nickel ; -
 250 g Lupinenschnitzel                 => Lupin, Nickel ; -
 200 g Garnelen-Spiesse                 => Crustaceans ; -
@@ -650,7 +650,7 @@ Salz und Pfeffer                       => - ; -
 1 TL Pfefferkörner                     => - ; -
 1 Stück Ingwer                         => - ; -
 1 TL Ingwerpulver                      => - ; -
-200 g Ingwerkekse                      => Gluten, Fructans ; Egg, Milk, Soy
+200 g Ingwerkekse                      => Gluten, Fructans, Wheat ; Egg, Milk, Soy
 1 Bund Pfefferminze                    => Salicylates ; -
 #
 # --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
@@ -693,44 +693,44 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 300 g Eierschwämme                     => - ; -
 200 g Eierschwämmli                    => - ; -
 1 Eierschwamm                          => - ; -
-250 g Conchiglie                       => Gluten, Fructans ; -
-1 Pck. Conchiglie (Muschelnudeln)      => Gluten, Fructans ; Egg
-250 g Muschelnudeln                    => Gluten, Fructans ; Egg
+250 g Conchiglie                       => Gluten, Fructans, Wheat ; -
+1 Pck. Conchiglie (Muschelnudeln)      => Gluten, Fructans, Wheat ; Egg
+250 g Muschelnudeln                    => Gluten, Fructans, Wheat ; Egg
 1 TL Lebkuchengewürz                   => Salicylates ; MugwortPollenFoods
-100 g Butterguetzli                    => Gluten, Fructans, Milk ; Egg, Soy
-100 g Guetzli                          => Gluten, Fructans ; Milk, Egg, Soy
+100 g Butterguetzli                    => Gluten, Fructans, Milk, Wheat ; Egg, Soy
+100 g Guetzli                          => Gluten, Fructans, Wheat ; Milk, Egg, Soy
 200 g Miesmuscheln                     => Molluscs ; -
 2 Eier                                 => Egg ; -
 
 # --- brand-words-out: shop brands in front of the food (accuracy audit 2026-12-10) ---
 1 Glas Betty Bossi Pesto alla Genovese => - ; AllNutKinds, AnimalRennet, Milk, PineNuts, TreeNuts, BirchPollenFoods ; H=Avoid
-200 g Fine Food Sablé pur beurre       => Gluten, Fructans, Milk ; Egg
+200 g Fine Food Sablé pur beurre       => Gluten, Wheat, Fructans, Milk ; Egg
 1 l Coop Naturaplan Milch              => Milk ; -
-2 EL Knorr Gemüsebrühe                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods
+2 EL Knorr Gemüsebrühe                 => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
 150 g M-Classic Rahmquark              => Milk ; -
 100 g Pro Montagna® Bergkäse           => Milk ; AnimalRennet
 2 cl Bols Blue Curaçao                 => - ; -
 200 g Karma Tofu                       => Soy, Nickel, BirchPollenFoods ; -
 
 # --- bakery-words: Swiss bakery names (accuracy audit 2026-12-10) ---
-4 Brötli                               => Gluten, Fructans ; Milk, Sesame, Soy, Lupin
-6 Laugenbrötli                         => Gluten, Fructans ; Milk, Sesame, Soy, Lupin
-1 Parisette                            => Gluten, Fructans ; -
-2 Parisettes                           => Gluten, Fructans ; -
-4 Weggli                               => Gluten, Fructans, Milk ; Egg
-1 Weggen                               => Gluten, Fructans ; Milk, Egg
-4 Buttergipfeli                        => Gluten, Fructans, Milk ; Egg
-4 Gipfeli                              => Gluten, Fructans ; Milk, Egg
-2 Croissants                           => Gluten, Fructans ; Milk, Egg
-1 Butterzopf                           => Gluten, Fructans, Milk ; Egg
-1 Zopf                                 => Gluten, Fructans ; Milk, Egg
-100 g Cantuccini                       => Gluten, Fructans, Egg, TreeNuts, Almond, Nickel ; Milk, Honey
-8 Cantucci                             => Gluten, Fructans, Egg, TreeNuts, Almond, Nickel ; Milk, Honey
-150 g Sablés                           => Gluten, Fructans, Milk ; Egg
+4 Brötli                               => Gluten, Wheat, Fructans ; Milk, Sesame, Soy, Lupin
+6 Laugenbrötli                         => Gluten, Wheat, Fructans ; Milk, Sesame, Soy, Lupin
+1 Parisette                            => Gluten, Wheat, Fructans ; -
+2 Parisettes                           => Gluten, Wheat, Fructans ; -
+4 Weggli                               => Gluten, Wheat, Fructans, Milk ; Egg
+1 Weggen                               => Gluten, Wheat, Fructans ; Milk, Egg
+4 Buttergipfeli                        => Gluten, Wheat, Fructans, Milk ; Egg
+4 Gipfeli                              => Gluten, Wheat, Fructans ; Milk, Egg
+2 Croissants                           => Gluten, Wheat, Fructans ; Milk, Egg
+1 Butterzopf                           => Gluten, Wheat, Fructans, Milk ; Egg
+1 Zopf                                 => Gluten, Wheat, Fructans ; Milk, Egg
+100 g Cantuccini                       => Gluten, Wheat, Fructans, Egg, TreeNuts, Almond, Nickel ; Milk, Honey
+8 Cantucci                             => Gluten, Wheat, Fructans, Egg, TreeNuts, Almond, Nickel ; Milk, Honey
+150 g Sablés                           => Gluten, Wheat, Fructans, Milk ; Egg
 12 Zimtsterne                          => Egg, TreeNuts, Nickel, Salicylates ; Almond, Hazelnut, BirchPollenFoods
-1 Rolle Blätterteig, rechteckig ausgewallt => Gluten, Fructans ; Milk, Egg
-1 Kuchenteig, rund ausgewallt          => Gluten, Fructans ; Milk, Egg
-1 Pizzateig                            => Gluten, Fructans ; Milk, Egg
-1 Hefezopf                             => Gluten, Fructans ; Milk, Egg
-500 g Zopfmehl                         => Gluten, Fructans ; -
-4 Laugengipfeli                        => Gluten, Fructans ; Milk, Egg
+1 Rolle Blätterteig, rechteckig ausgewallt => Gluten, Wheat, Fructans ; Milk, Egg
+1 Kuchenteig, rund ausgewallt          => Gluten, Wheat, Fructans ; Milk, Egg
+1 Pizzateig                            => Gluten, Wheat, Fructans ; Milk, Egg
+1 Hefezopf                             => Gluten, Wheat, Fructans ; Milk, Egg
+500 g Zopfmehl                         => Gluten, Wheat, Fructans ; -
+4 Laugengipfeli                        => Gluten, Wheat, Fructans ; Milk, Egg
