@@ -64,6 +64,22 @@
     "url": "https://www.allergyuk.org/resources/tree-nut-allergy/"
   },
   {
+    "id": "anaphylaxisuk-buckwheat",
+    "author": "Anaphylaxis UK",
+    "title": "Buckwheat allergy",
+    "publisher": "Anaphylaxis UK",
+    "year": 2025,
+    "url": "https://www.anaphylaxis.org.uk/wp-content/uploads/2022/10/Buckwheat-Factsheet-V4-Final-2025.pdf"
+  },
+  {
+    "id": "heffler-buckwheat-2014",
+    "author": "Heffler E et al.",
+    "title": "Buckwheat allergy: an emerging clinical problem in Europe",
+    "publisher": "Journal of Allergy & Therapy",
+    "year": 2014,
+    "url": "https://www.walshmedicalmedia.com/abstract/buckwheat-allergy-an-emerging-clinical-problem-in-europe-9285.html"
+  },
+  {
     "id": "monash-fodmap-steps",
     "author": "Monash University",
     "title": "The 3 steps of the FODMAP diet",
