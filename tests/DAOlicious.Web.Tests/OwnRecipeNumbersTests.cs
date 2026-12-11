@@ -141,8 +141,9 @@ public sealed class DraftPageNumbersTests : IDisposable
             ("_handler", "draft-form"), ("Form.Action", "save"), ("Form.Title", "Omas Suppe neu"),
             ("Form.Ingredients", "1 l Wasser"), (field, value));
 
-        Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
         var page = await resp.Content.ReadAsStringAsync();
+        // The body says why a post was refused (antiforgery, form name), which the status alone does not.
+        Assert.True(resp.StatusCode == System.Net.HttpStatusCode.OK, $"{resp.StatusCode}: {page[..Math.Min(page.Length, 400)]}");
         Assert.Contains("notice--error", page, StringComparison.Ordinal);
         Assert.Contains("value=\"Omas Suppe neu\"", page, StringComparison.Ordinal);
         // The typed text is kept for later (open drafts), the bad number is not stored.
