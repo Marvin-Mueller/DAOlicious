@@ -170,6 +170,15 @@ public sealed class RecipeScorer(
         }
 
         var own = profiles.LookupProfile(fixes.SubstituteKey, substitution.ToDisplay);
-        return own is null ? (rest, restLabile) : (rest.Combine(own.ToLoad()), restLabile | own.HeatLabile);
+        if (own is null)
+        {
+            return (rest, restLabile);
+        }
+
+        // Stable wins (as in TraitMatcher): a kind one part brings heat stable does not cook away.
+        var ownLoad = own.ToLoad();
+        var ownLabile = own.HeatLabile & ownLoad.AnyTraits;
+        var stable = (rest.AnyTraits & ~lineHeatLabile) | (ownLoad.AnyTraits & ~ownLabile);
+        return (rest.Combine(ownLoad), (restLabile | ownLabile) & ~stable);
     }
 }
