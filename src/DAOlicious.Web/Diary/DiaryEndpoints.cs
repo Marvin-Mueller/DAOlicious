@@ -84,12 +84,9 @@ public static class DiaryEndpoints
             var services = ctx.RequestServices;
             var audiences = services.GetRequiredService<AudienceResolver>();
             var diary = services.GetRequiredService<DiaryStore>();
-            if (NoComplaintsAt(form["day"].ToString(), audiences, now) is not { } at)
-            {
-                return "fehlt";
-            }
-
-            return MarkNoComplaints(diary, person.Id, at, audiences, now) ? "ohne-beschwerden" : "fehlt";
+            return NoComplaintsAt(form["day"].ToString(), audiences, now) is { } at && MarkNoComplaints(diary, person.Id, at, audiences, now)
+                ? "ohne-beschwerden"
+                : "fehlt";
         });
 
         MapPost(app, "/tagebuch/loeschen", (ctx, form, person, now) =>
