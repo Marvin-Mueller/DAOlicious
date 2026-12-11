@@ -2,7 +2,7 @@
    the timed entries, for day-level marks: "Ohne Beschwerden" on the left, what else played a part
    on the right (quiet chips, a note, one quiet button). *@
 <section class="section" aria-labelledby="ds-day-row">
-    <h2 id="ds-day-row" class="section__title">Tagzeile (Tagebuch)</h2>
+    <h2 id="ds-day-row" class="section__title">@Title</h2>
     <ul class="list diary-day__list">
         <li class="diary-day__row">
             <button type="button" class="btn btn--secondary btn--sm"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
@@ -15,5 +15,8 @@
 </section>
 
 @code {
+    /// <summary>The catalogue heading (the catalogue page is German only and exempt from the locales).</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
     private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 }
