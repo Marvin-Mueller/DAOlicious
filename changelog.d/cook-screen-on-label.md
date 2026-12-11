@@ -3,10 +3,10 @@ kind: fixed
 ---
 
 ## en
-**Cooking mode**: "Screen stays on" is now written out on the first screen instead of a bare sun in the top bar, which looked like a light/dark switch.
+**Cooking mode**: The sun in the top bar is gone. It only said that the screen stays on, which cooking mode simply does, and it looked like a light/dark switch.
 
 ## de
-**Kochmodus**: „Bildschirm bleibt an“ steht jetzt als Text auf dem ersten Schritt statt als blosse Sonne oben, die wie ein Hell/Dunkel-Schalter aussah.
+**Kochmodus**: Die Sonne oben ist weg. Sie zeigte nur, dass der Bildschirm anbleibt, was der Kochmodus einfach tut, und sah wie ein Hell/Dunkel-Schalter aus.
 
 ## es
-**Modo cocina**: «La pantalla sigue encendida» aparece ahora escrito en la primera pantalla en lugar de un sol solo en la barra, que parecía un botón de modo claro/oscuro.
+**Modo cocina**: El sol de la barra superior ya no está. Solo indicaba que la pantalla sigue encendida, algo que el modo cocina hace sin más, y parecía un botón de modo claro/oscuro.
