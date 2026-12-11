@@ -59,19 +59,13 @@ public static class WrittenVariants
     }
 
     /// <summary>
-    /// Whether the household still has to review the variant once before it shows: no answer
-    /// stored under its <see cref="StoredVariant.Key"/> yet.
+    /// Whether the variant replaces the derived adapted view: yes unless the household stopped
+    /// using it (stored answer false under its <see cref="StoredVariant.Key"/>). No review first:
+    /// every change carries its reason and is marked (Marvin, 2026-12-11).
     /// </summary>
-    public static bool NeedsReview(StoredVariant variant, IReadOnlyDictionary<string, bool>? answers)
-    {
-        ArgumentNullException.ThrowIfNull(variant);
-        return answers?.ContainsKey(variant.Key) != true;
-    }
-
-    /// <summary>Whether the household accepted the variant, so it replaces the derived adapted view.</summary>
     public static bool IsAccepted(StoredVariant variant, IReadOnlyDictionary<string, bool>? answers)
     {
         ArgumentNullException.ThrowIfNull(variant);
-        return answers is not null && answers.TryGetValue(variant.Key, out var accepted) && accepted;
+        return answers is null || !answers.TryGetValue(variant.Key, out var accepted) || accepted;
     }
 }

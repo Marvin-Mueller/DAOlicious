@@ -3,11 +3,13 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Recipes;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The written version on the recipe page (wish 15c stage 2): review once, take it, drop it.</summary>
+/// <summary>The written version on the recipe page (wish 15c stage 2): written by itself, shown, dropped.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private string SeedVariantRecipe(string id)
@@ -28,26 +30,18 @@ public sealed partial class ShoppingEndpointsTests
         WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative)));
 
     [Fact]
-    public async Task WrittenVersion_IsReviewedOnce_ThenShownUnderAdapted_AndCanBeDropped()
+    public async Task WrittenVersion_ShowsRightAwayUnderAdapted_AndCanBeDroppedAndTakenAgain()
     {
         var id = SeedVariantRecipe("gratin-written-" + Guid.NewGuid().ToString("N")[..6]);
 
-        var review = await RecipePageAsync(id);
-        Assert.Contains("Neue angepasste Fassung: einmal prüfen", review, StringComparison.Ordinal);
-        Assert.Contains("Laktosefreie Sahne flockt beim Kochen leichter aus.", review, StringComparison.Ordinal);
-        Assert.DoesNotContain("nur leicht erwärmen", review, StringComparison.Ordinal);
-        // The change names the ingredient only: the written amount is for the recipe's servings.
-        Assert.Contains("<strong class=\"written__what\">Laktosefreie Sahne</strong>", review, StringComparison.Ordinal);
-        Assert.DoesNotContain(">200 ml Laktosefreie Sahne</strong>", review, StringComparison.Ordinal);
-
-        var taken = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
-            new() { ["recipeId"] = id, ["key"] = StoredVariant.OriginalBase + "|0=Laktosefreie Sahne", ["answer"] = "ja" });
-        Assert.Equal($"/recipe/{id}#fassung", taken.Headers.Location?.OriginalString);
-
+        // No review (Marvin, 2026-12-11): written means shown, with its reasons one tap away.
         var accepted = await RecipePageAsync(id);
         Assert.Contains("Mit angepassten Schritten und Zeiten", accepted, StringComparison.Ordinal);
         Assert.Contains("Laktosefreie Sahne nur leicht erwärmen, nicht kochen.", accepted, StringComparison.Ordinal);
-        Assert.DoesNotContain("einmal prüfen", accepted, StringComparison.Ordinal);
+        Assert.Contains("Laktosefreie Sahne flockt beim Kochen leichter aus.", accepted, StringComparison.Ordinal);
+        // The change names the ingredient only: the written amount is for the recipe's servings.
+        Assert.Contains("<strong class=\"written__what\">Laktosefreie Sahne</strong>", accepted, StringComparison.Ordinal);
+        Assert.DoesNotContain(">200 ml Laktosefreie Sahne</strong>", accepted, StringComparison.Ordinal);
         var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen", UriKind.Relative)));
         Assert.Contains("nur leicht erwärmen", cook, StringComparison.Ordinal);
         var cookAsWritten = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen?fassung=original", UriKind.Relative)));
@@ -57,15 +51,20 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Contains("Sahne erhitzen.", original, StringComparison.Ordinal);
         Assert.DoesNotContain("nur leicht erwärmen", original, StringComparison.Ordinal);
 
-        _ = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
+        var drop = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
             new() { ["recipeId"] = id, ["key"] = StoredVariant.OriginalBase + "|0=Laktosefreie Sahne", ["answer"] = "nein" });
+        Assert.Equal($"/recipe/{id}#fassung", drop.Headers.Location?.OriginalString);
         var dropped = await RecipePageAsync(id);
         Assert.DoesNotContain("nur leicht erwärmen", dropped, StringComparison.Ordinal);
-        Assert.DoesNotContain("einmal prüfen", dropped, StringComparison.Ordinal);
+        Assert.Contains("Doch übernehmen", dropped, StringComparison.Ordinal);
+
+        _ = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
+            new() { ["recipeId"] = id, ["key"] = StoredVariant.OriginalBase + "|0=Laktosefreie Sahne", ["answer"] = "ja" });
+        Assert.Contains("nur leicht erwärmen", await RecipePageAsync(id), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task WrittenVersion_OnOurVersion_IsReviewedAndShownOnOurText()
+    public async Task WrittenVersion_OnOurVersion_IsShownOnOurText()
     {
         var id = "gratin-ours-" + Guid.NewGuid().ToString("N")[..6];
         const string ours = "own:" + Household.HouseholdRegistry.HomeId;
@@ -77,10 +76,6 @@ public sealed partial class ShoppingEndpointsTests
             new(ours, "0=Laktosefreie Sahne", Verdict.Green, [sahne], [], ["Laktosefreie Sahne nur leicht erwärmen.", "Unser Schritt.", "Backen."],
                 [new("step", 0, "Laktosefreie Sahne flockt beim Kochen leichter aus.")], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
         ];
-
-        Assert.Contains("Neue angepasste Fassung: einmal prüfen", await RecipePageAsync(id), StringComparison.Ordinal);
-        _ = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
-            new() { ["recipeId"] = id, ["key"] = ours + "|0=Laktosefreie Sahne", ["answer"] = "ja" });
 
         var accepted = await RecipePageAsync(id);
         Assert.Contains("Laktosefreie Sahne nur leicht erwärmen.", accepted, StringComparison.Ordinal);
@@ -98,9 +93,29 @@ public sealed partial class ShoppingEndpointsTests
         var id = SeedVariantRecipe("gratin-key-" + Guid.NewGuid().ToString("N")[..6]);
 
         _ = await PostAsync($"/recipe/{id}", RecipeVariantEndpoints.AnswerPath,
-            new() { ["recipeId"] = id, ["key"] = StoredVariant.OriginalBase + "|0=Hafersahne", ["answer"] = "ja" });
+            new() { ["recipeId"] = id, ["key"] = StoredVariant.OriginalBase + "|0=Hafersahne", ["answer"] = "nein" });
 
-        Assert.Contains("einmal prüfen", await RecipePageAsync(id), StringComparison.Ordinal);
+        Assert.Contains("nur leicht erwärmen", await RecipePageAsync(id), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WrittenVersion_IsAskedForByItself_OnceForTheSwaps()
+    {
+        var id = "gratin-auto-" + Guid.NewGuid().ToString("N")[..6];
+        _query.Setup(id, _query.GetById("gratin")! with { Id = id });
+        await using var app = _factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        {
+            _ = s.RemoveAll<DraftReading>().AddSingleton(new DraftReading(true));
+            _ = s.RemoveAll<IRecipeImporter>().AddSingleton<IRecipeImporter>(new FakeRecipeImporter());
+        }));
+        using var client = app.CreateClient();
+        var jobs = app.Services.GetRequiredService<IImportJobScheduler>();
+
+        _ = await client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative));
+        _ = await client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative));
+
+        // One job for the recipe and its swaps; a second visit neither queues again nor retries a failure.
+        _ = Assert.Single(jobs.Recent(50), j => j.Kind == ImportJobKind.Variant && j.VariantOf == id);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 /* Written version of an adapted recipe (wish 15c stage 2), right below the "Original ·
-   Angepasst" switch: the request, the writing line, the one-time review and, once taken,
-   a quiet line that opens the list of changes. */
+   Angepasst" switch: the writing line (or a retry after a failure) and, once written, a quiet
+   line that opens the list of changes. */
 .written {
     display: grid;
     gap: var(--space-2);
@@ -9,11 +9,6 @@
 .written > .hint,
 .written .section__title { margin: 0; }
 .written > .btn { justify-self: start; }
-.written--review {
-    padding: var(--space-4);
-    background: var(--color-surface-2);
-    border-radius: var(--radius-card);
-}
 .written__changes {
     display: grid;
     gap: var(--space-2);
@@ -28,11 +23,6 @@
     border-left: 3px solid var(--color-accent);
 }
 .written__what { font-size: var(--text-sm); }
-.written__answer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
 .written--answered > summary {
     min-height: var(--tap-min);
     display: flex;
@@ -51,6 +41,5 @@
 .written--answered form { margin: 0; }
 
 @media print {
-    .written form,
-    .written--review { display: none; }
+    .written form { display: none; }
 }
