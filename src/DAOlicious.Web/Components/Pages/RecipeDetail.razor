@@ -62,13 +62,13 @@ else
                     <Icon Name="heart" />
                 </button>
             </form>
-            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
+            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@ShownImage" CanAddPhoto="@(_extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)" CanAddVideo="@((_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe)" Minutes="_recipe.TotalTimeMinutes"
                              Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
                              SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
             @Share(Version)
         </div>
         </div>
-        <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
+        <RecipeHero ImagePath="@ShownImage" Tone="@(HeroViewerIndex is null ? _recipe.ImageTone : null)" Title="@_recipe.Title" ViewerIndex="HeroViewerIndex" />
 
         <div class="recipe__layout">
         <div class="recipe__main">
@@ -91,6 +91,8 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
             </div>
         </header>
+        <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
+                       PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
 
         @* Who eats along decides the verdict AND the amounts, so the pill sits above both,
            not inside the verdict box. *@
@@ -256,7 +258,7 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
+        <RecipeMedia RecipeId="@_recipe.Id" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
         </div>
         @Dock(Version)
         @if (Alternative is (true, var other))
@@ -396,7 +398,7 @@ else
 
     private RenderFragment Steps(string? version) => __builder =>
     {
-        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" OwnPhotoSteps="OwnPhotoStepsFor(version)" />
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" Photos="StepMarkPhotosFor(version)" />
     };
 
     private RenderFragment Dock(string? version) => __builder =>

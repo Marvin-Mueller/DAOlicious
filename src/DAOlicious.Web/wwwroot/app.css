@@ -1588,29 +1588,8 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
     pointer-events: none;
 }
 
-/* Own photos and videos on the recipe page. */
-.media__photos {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-    gap: var(--space-2);
-    list-style: none;
-    margin: 0 0 var(--space-3);
-    padding: 0;
-}
-.media__photo { position: relative; }
-.media__photo img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius-card);
-    background: var(--color-surface-2);
-}
-.media__remove { position: absolute; top: var(--space-1); right: var(--space-1); }
-.media__remove .icon-btn { border: 0; background: var(--color-surface); box-shadow: var(--shadow-control); }
-.media__remove .icon-btn .icon { width: 1.125rem; height: 1.125rem; }
-.media__remove--inline { position: static; }
-.media__remove--inline .icon-btn { background: transparent; box-shadow: none; color: var(--color-text-2); }
+/* Linked videos on the recipe page (own photos: css/recipe-gallery.css). */
+.media__remove .icon-btn { background: transparent; box-shadow: none; color: var(--color-text-2); }
 .media__videos { display: grid; gap: var(--space-2); list-style: none; margin: 0 0 var(--space-3); padding: 0; }
 .media__video { display: flex; align-items: flex-start; gap: var(--space-2); }
 .media__player { flex: 1; min-width: 0; }
@@ -1632,7 +1611,6 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
     border-radius: var(--radius-card);
 }
 .media__link { flex: 1; min-width: 0; overflow-wrap: anywhere; text-decoration: none; }
-.media__add { display: grid; gap: var(--space-3); }
 
 /* Single choice as a wrap of chips (category filter); the radio sits inside the label. */
 .chip-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }

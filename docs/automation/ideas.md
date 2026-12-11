@@ -223,7 +223,6 @@ Rows with an open auto PR are reserved.
 | `runtime-namespace` | **Runtime types in their own namespace**: rename the namespace of the types moved into `DAOlicious.Runtime` (#403) from `DAOlicious.Data` to `DAOlicious.Runtime`, mechanical, when few PRs are open (idea from #403) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `restaurant-dish-suggestions` | **Dishes from the menu**: the visit sheet offers the linked menu's dish names (#381) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `budget-fill-anyway` | **Fill anyway on a budget**: "Fill the rest anyway" in the budget notice, prefer dishes that share packs (#374) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `step-photo-from-page` | **Step photo from the page**: "Foto zu diesem Schritt" also on the recipe page's step list (#376) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `read-timer-end` | **Timer end read aloud**: read the timer's end aloud when read-aloud is on (#379) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `help-display-entry` | **Help for display**: a help entry "Darstellung" for theme, accent, text size and texts (#378) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `guests-hint-week` | **Guests on the week card**: a small "with guests" hint on a dish card in `/woche` (#392) | 1 | 0 | 1 | 0 | 1.0 |  |

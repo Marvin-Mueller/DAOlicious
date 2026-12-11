@@ -2,9 +2,18 @@
    the photo fills the top, under the glass top bar on the phone, and fades into the page so
    the title can sit on it. Its place is tinted with the photo's own colour (stored by the
    ingest, recipe_image_tones) until the image is painted, so nothing jumps or flashes.
-   Without a photo a calm drawing stands in, the same kind as in empty states. *@
+   Without a photo a calm drawing stands in, the same kind as in empty states. When the
+   household's own photo stands for the recipe, a tap opens it in the photo viewer
+   (RecipeGallery, docs/features/own-photos.md). *@
 <div class="recipe-hero@(HasPhoto ? "" : " recipe-hero--drawn")" style="@ToneStyle">
-    @if (HasPhoto)
+    @if (HasPhoto && ViewerIndex is { } index)
+    {
+        <button type="button" class="recipe-hero__open" popovertarget="@RecipeGallery.ViewerId" data-viewer-index="@index"
+                aria-label="@T["Recipe.Gallery.Open"]">
+            <img class="recipe__hero" src="@ImagePath" alt="@T["Recipe.Photo", Title]" fetchpriority="high" decoding="async" />
+        </button>
+    }
+    else if (HasPhoto)
     {
         <img class="recipe__hero" src="@ImagePath" alt="@T["Recipe.Photo", Title]" fetchpriority="high" decoding="async" />
     }
@@ -20,6 +29,9 @@
 
     /// <summary>The photo's colour as <c>#rrggbb</c> (validated on read); null = the neutral surface.</summary>
     [Parameter] public string? Tone { get; set; }
+
+    /// <summary>Index in the photo viewer when the photo is the household's own; null = the source's photo, not tappable.</summary>
+    [Parameter] public int? ViewerIndex { get; set; }
 
     /// <summary>Recipe title, for the photo's alt text.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";

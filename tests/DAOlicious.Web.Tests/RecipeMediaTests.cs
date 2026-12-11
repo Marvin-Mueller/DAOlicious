@@ -99,7 +99,7 @@ public sealed class RecipeMediaEndpointTests : IDisposable
 
         var resp = await _host.Client.PostAsync(new Uri("/rezept/fotos", UriKind.Relative), form);
 
-        Assert.Equal("/recipe/gratin#medien", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/gratin#fotos", resp.Headers.Location?.OriginalString);
         var name = Assert.Single(_host.Extras.Get("gratin").Photos ?? []);
         var served = await _host.Client.GetAsync(new Uri($"/rezept/foto/{name}", UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, served.StatusCode);

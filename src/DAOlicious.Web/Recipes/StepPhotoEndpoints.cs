@@ -68,7 +68,7 @@ public static class StepPhotoEndpoints
     /// Stores the file when the recipe has room; a replaced step picture frees its own place.
     /// Returns the problem code (same codes as the recipe's photos) or null.
     /// </summary>
-    private static string? Save(RecipeExtras extras, int step, IFormFile? file, RecipePhotoStore photos, out string? name)
+    internal static string? Save(RecipeExtras extras, int step, IFormFile? file, RecipePhotoStore photos, out string? name)
     {
         name = null;
         if (file is null || file.Length == 0)

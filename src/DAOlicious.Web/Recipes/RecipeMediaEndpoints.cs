@@ -11,24 +11,41 @@ public static class RecipeMediaEndpoints
 {
     private const long MaxRequestBytes = (RecipePhotoStore.MaxPerRecipe * RecipePhotoStore.MaxFileBytes) + (1024 * 1024);
 
-    /// <summary>Maps photo upload, photo file, photo delete, video add and video delete.</summary>
+    /// <summary>Maps photo upload (to the recipe or a step), photo file, recipe picture, photo delete, video add and video delete.</summary>
     public static IEndpointRouteBuilder MapRecipeMediaEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost("/rezept/fotos", (
             [FromForm] string? recipeId,
+            [FromForm] string? schritt,
+            [FromForm] string? titelbild,
             [FromForm] IFormFileCollection? files,
             IRecipeQuery recipes,
             RecipeExtrasStore extras,
             RecipePhotoStore photos) =>
         {
             var id = recipeId ?? "";
-            if (recipes.GetById(id) is null)
+            if (recipes.GetById(id) is not { } recipe)
             {
                 return Results.LocalRedirect("/");
             }
 
-            var free = RecipePhotoStore.MaxPerRecipe - extras.Get(id).PhotoCount;
             IReadOnlyList<IFormFile> chosen = files is null ? [] : [.. files];
+
+            // "Gehört zu: Schritt 3" in the add sheet: the first file becomes that step's picture.
+            // Bound as text: "Ganzes Rezept" sends an empty value.
+            if (int.TryParse(schritt, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var step)
+                && step >= 1 && step <= recipe.Instructions.Count)
+            {
+                var stepProblem = StepPhotoEndpoints.Save(extras.Get(id), step, chosen.Count > 0 ? chosen[0] : null, photos, out var stepName);
+                if (stepName is not null && extras.SetStepPhoto(id, step, stepName) is { } replaced)
+                {
+                    photos.Delete(replaced);
+                }
+
+                return Results.LocalRedirect(MediaPath(id, stepProblem));
+            }
+
+            var free = RecipePhotoStore.MaxPerRecipe - extras.Get(id).PhotoCount;
             var saved = new List<string>();
             string? problem = null;
             if (chosen.Count == 0)
@@ -60,8 +77,24 @@ public static class RecipeMediaEndpoints
             }
 
             extras.AddPhotos(id, saved);
+
+            // "Foto vom fertigen Gericht?" at the end of the cooking mode: the photo becomes the recipe's picture.
+            if (titelbild == "1" && saved.Count > 0)
+            {
+                extras.SetCover(id, saved[0]);
+                return Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
+            }
+
             return Results.LocalRedirect(MediaPath(id, problem));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
+
+        _ = app.MapPost("/rezept/foto/titelbild", (IFormCollection form, RecipeExtrasStore extras) =>
+        {
+            var id = form["recipeId"].ToString();
+            var name = form["photo"].ToString();
+            extras.SetCover(id, RecipePhotoStore.IsValidName(name) ? name : null);
+            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
+        });
 
         _ = app.MapGet("/rezept/foto/{name}", (string name, RecipePhotoStore photos, HttpContext ctx) =>
         {
@@ -79,7 +112,15 @@ public static class RecipeMediaEndpoints
         {
             var id = form["recipeId"].ToString();
             var name = form["photo"].ToString();
-            if (RecipePhotoStore.IsValidName(name) && extras.RemovePhoto(id, name))
+            if (int.TryParse(form["schritt"].ToString(), out var step))
+            {
+                // A step's own picture, removed from the photo viewer on the recipe page.
+                if (extras.RemoveStepPhoto(id, step) is { } removed)
+                {
+                    photos.Delete(removed);
+                }
+            }
+            else if (RecipePhotoStore.IsValidName(name) && extras.RemovePhoto(id, name))
             {
                 photos.Delete(name);
             }
@@ -114,6 +155,9 @@ public static class RecipeMediaEndpoints
         return app.MapStepPhotoEndpoints();
     }
 
+    /// <summary>Anchor of the photo strip on the recipe page (<c>RecipeGallery</c>).</summary>
+    public const string PhotosAnchor = "fotos";
+
     private static string MediaPath(string id, string? problem) =>
-        RecipeEndpoints.RecipePath(id) + (problem is null ? "" : $"?medien={problem}") + "#medien";
+        RecipeEndpoints.RecipePath(id) + (problem is null ? "" : $"?medien={problem}") + (problem is "link" or "videos" ? "#medien" : $"#{PhotosAnchor}");
 }
