@@ -48,11 +48,15 @@ html:active-view-transition-type(sink)::view-transition-new(page) { animation-na
 @keyframes page-rise       { from { transform: translateY(100%); } }
 @keyframes page-sink       { to   { transform: translateY(100%); } }
 
-/* The list thumbnail grows into the recipe photo: both keep their crop while the box morphs. */
+/* The list thumbnail grows into the recipe photo: both fill the moving box and keep their crop,
+   so the two pictures cross-fade on top of each other instead of showing two frames. The
+   clip matters: unlike an img, these pictures paint what "cover" crops away outside the box. */
 html:active-view-transition::view-transition-old(recipe-photo),
 html:active-view-transition::view-transition-new(recipe-photo) {
+    width: 100%;
     height: 100%;
     object-fit: cover;
+    overflow: clip;
     animation-duration: var(--dur-page);
 }
 html:active-view-transition::view-transition-group(recipe-photo) { z-index: 2; }

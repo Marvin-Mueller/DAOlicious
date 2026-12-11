@@ -11,6 +11,7 @@
     @ChildContent
     <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
+    <ChecksProgress RecipeId="@Recipe.Id" />
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
         @* RawText already contains the amount (e.g. "200 g Creme fraiche"); AmountLine puts it in its own column. *@
@@ -71,7 +72,6 @@
     {
         <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
     }
-    <ChecksReset RecipeId="@Recipe.Id" />
     <RecipeNutrition Summary="Recipe.NutritionPerServing(Servings)" Ingredients="Recipe.Ingredients" Marks="Marks" Tour="nutrition" />
 </aside>
 

@@ -41,7 +41,7 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 250 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
@@ -236,6 +236,11 @@ Motion answers something the person just did or where they are going; it never d
   type; `css/page-motion.css` draws it with `:active-view-transition-type(…)`. Never mark the
   move as an attribute on `<html>`: the enhanced patch rewrites its attributes mid-move. The
   cooking mode's close link carries `data-swipe-close`, the target of its pull-down.
+- **Back and forward** keep the scroll position themselves (`history.scrollRestoration =
+  'manual'`, spot per path in sessionStorage): the browser's own restoration scrolls the
+  leaving page before its picture is taken, so the photo vanished and the page slid in the
+  wrong place. The page group never morphs up or down between two differently scrolled
+  pages; only the sideways move is animated.
 
 ## Glass
 

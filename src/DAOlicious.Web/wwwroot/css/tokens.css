@@ -80,7 +80,7 @@
     --dur-tick: 1s;        /* a countdown ring follows the clock one second at a time */
     --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads (wish 49j) */
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
-    --nav-wait: 250ms;     /* longest a page transition waits for the next page, then it is skipped */
+    --nav-wait: 500ms;     /* longest a page transition waits for the next page, then it is skipped */
 
     /* ---- Layout ------------------------------------------------------- */
     --content-max: 44rem;  /* 704px, reading width: forms, settings, text pages */
