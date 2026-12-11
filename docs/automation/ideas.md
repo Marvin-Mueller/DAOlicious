@@ -58,8 +58,8 @@ table; they take the breadth share first, the core track keeps its share of abou
 Marvin's three wishes of the evening of 2026-12-10 (declutter the UI, switch areas on and off,
 a shopping list that learns the walk through the shop and works offline) run as manual threads
 (see "In progress"); breadth rows that touch the same pages wait for them there.
-The native rows 18c to 18g stay listed but cannot be picked by the agents: 18c needs a CI
-workflow change on a protected path (see "Manual only").
+The CI workflow for the native app exists (`.github/workflows/app.yml`), so 18c stages 2 to
+5 can be picked like other rows; 18d to 18f follow 18c, 18g needs Marvin's accounts.
 Rows without a dependency can be built in parallel. Wish 7· comes first for the rows that
 add per-person options (Marvin, 2026-12-08: features are not bolted on, the app adapts).
 
