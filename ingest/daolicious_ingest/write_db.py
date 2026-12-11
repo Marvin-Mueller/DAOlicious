@@ -19,11 +19,11 @@ from daolicious_ingest import (
     departments,
     image_tones,
     kids_steps,
+    row_backfill,
     storage_rules,
     techniques,
     variant_store,
 )
-from daolicious_ingest.categorize import suggest_tags
 from daolicious_ingest.rules_stamp import current_stamp
 
 # ---------------------------------------------------------------------------
@@ -179,8 +179,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
         if column not in existing_columns:
             # column and column_type are fixed literals from _NULLABLE_COLUMNS, never input.
             conn.execute(f"ALTER TABLE recipes ADD COLUMN {column} {column_type}")
-    _backfill_tags(conn)
-    _backfill_source_hash(conn)
+    row_backfill.backfill_tags(conn)
+    row_backfill.backfill_source_hash(conn)
     image_tones.create_table(conn)  # schema 15: one colour per photo
 
     # Ingest bookkeeping (key/value), e.g. which rules stamp the translations were
@@ -362,7 +362,7 @@ def upsert_recipe(
             enriched_recipe.get("flags_version"),
             enriched_recipe.get("origin"),
             ingested_at,
-            json.dumps(_tags(enriched_recipe), ensure_ascii=False),
+            json.dumps(row_backfill.tags_of(enriched_recipe), ensure_ascii=False),
             enriched_recipe["id"],
             ingested_at,
             enriched_recipe.get("rules_stamp") or current_stamp(),
@@ -399,62 +399,3 @@ def _nutrition(enriched_recipe: dict[str, Any]) -> str | None:
     """nutrition_json from the scorer (ADR 0031), or NULL when it computed none."""
     nutrition = enriched_recipe.get("nutrition")
     return None if nutrition is None else json.dumps(nutrition, ensure_ascii=False)
-
-
-def _tags(enriched_recipe: dict[str, Any]) -> list[str]:
-    """Category keys: given by the pipeline, else suggested from title and ingredients."""
-    given = enriched_recipe.get("tags")
-    if isinstance(given, list):
-        return [str(t) for t in given]
-    names = [
-        str(i.get("canonical_name") or i.get("raw") or "")
-        for i in enriched_recipe.get("ingredients", [])
-        if isinstance(i, dict)
-    ]
-    return suggest_tags(
-        str(enriched_recipe.get("title", "")),
-        names,
-        [str(c) for c in enriched_recipe.get("source_categories", []) or []],
-    )
-
-
-def _backfill_source_hash(conn: sqlite3.Connection) -> None:
-    """Older rows get the hash of their stored text: "changed since" works without a re-import."""
-    rows = conn.execute(
-        "SELECT id, title, ingredients_json, instructions_json FROM recipes "
-        "WHERE source_hash IS NULL"
-    ).fetchall()
-    for recipe_id, title, ingredients_json, instructions_json in rows:
-        try:
-            recipe = {
-                "title": title or "",
-                "ingredients": json.loads(ingredients_json or "[]"),
-                "instructions": json.loads(instructions_json or "[]"),
-            }
-        except json.JSONDecodeError:
-            # Unreadable text: no hash, the app then never says "changed since" for it.
-            continue
-        conn.execute(
-            "UPDATE recipes SET source_hash = ? WHERE id = ?",
-            (variant_store.source_hash(recipe), recipe_id),
-        )
-
-
-def _backfill_tags(conn: sqlite3.Connection) -> None:
-    """Older rows get suggested tags and their first ingest time, without re-evaluation."""
-    conn.execute(
-        "UPDATE recipes SET first_ingested_at = ingested_at WHERE first_ingested_at IS NULL"
-    )
-    rows = conn.execute(
-        "SELECT id, title, ingredients_json FROM recipes WHERE tags_json IS NULL"
-    ).fetchall()
-    for recipe_id, title, ingredients_json in rows:
-        try:
-            ingredients = json.loads(ingredients_json or "[]")
-        except json.JSONDecodeError:
-            ingredients = []
-        recipe = {"title": title or "", "ingredients": ingredients}
-        conn.execute(
-            "UPDATE recipes SET tags_json = ? WHERE id = ?",
-            (json.dumps(_tags(recipe), ensure_ascii=False), recipe_id),
-        )

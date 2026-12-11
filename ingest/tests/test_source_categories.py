@@ -58,6 +58,7 @@ def test_column_is_added_to_an_older_table(tmp_path: Path) -> None:
 def test_scorer_input_carries_the_categories() -> None:
     raw = {"title": "Curry", "ingredients": ["400 g Brustfilet"], "source_categories": ["Geflügel"]}
     assert build_recipe_dict("u", "web-1", raw)["source_categories"] == ["Geflügel"]
-    assert build_recipe_dict("u", "web-1", {"title": "Curry", "ingredients": []})[
-        "source_categories"
-    ] == []
+    assert (
+        build_recipe_dict("u", "web-1", {"title": "Curry", "ingredients": []})["source_categories"]
+        == []
+    )
