@@ -1,7 +1,11 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 
+// The contract kept the namespace it had in DAOlicious.Web (ADR 0072 point 2), so no caller
+// changes; the assembly is the boundary.
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace DAOlicious.Web.Api;
+#pragma warning restore IDE0130
 
 // Contract of the app API's household data with writes (wish 18b part 2, ADR 0037 point 4).
 // The app keeps a local outbox and sends its changes in order once it is online; every change
