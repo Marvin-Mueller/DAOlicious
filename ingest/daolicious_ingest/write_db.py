@@ -39,7 +39,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 
 
 # The rated columns of a product, shared by Open Food Facts rows (``products``) and a
@@ -117,6 +117,10 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # so the app can say an own version was made from an older text (docs/features/our-version.md
     # point 5) by comparing two stored strings; NULL = older row until the next start backfills it.
     ("source_hash", "TEXT"),
+    # source_categories_json: the portal's own categories and keywords as scraped
+    # (categorize.source_categories), so re-rating can still settle a generic cut's species
+    # from them ("Geflügel", TraitMatcher.SpeciesOfRecipe); NULL = none known, or an older row.
+    ("source_categories_json", "TEXT"),
 )
 
 
@@ -159,7 +163,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
             techniques_json     TEXT,
             step_media_json     TEXT,
             step_tags_json      TEXT,
-            source_hash         TEXT
+            source_hash         TEXT,
+            source_categories_json TEXT
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS ix_recipes_verdict ON recipes(verdict)")
@@ -333,10 +338,12 @@ def upsert_recipe(
             techniques_json,
             step_media_json,
             step_tags_json,
-            source_hash
+            source_hash,
+            source_categories_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                   COALESCE((SELECT first_ingested_at FROM recipes WHERE id = ?), ?),
-                  ?, ?, ?, ?, ?, ?, ?, ?)
+                  ?, ?, ?, ?, ?, ?, ?, ?,
+                  COALESCE(?, (SELECT source_categories_json FROM recipes WHERE id = ?)))
         """,
         (
             enriched_recipe["id"],
@@ -375,6 +382,9 @@ def upsert_recipe(
                 )
             ),
             variant_store.source_hash(enriched_recipe),
+            # A path that knows no categories (photo, text, an edit) keeps the stored ones.
+            _json_or_null(enriched_recipe.get("source_categories")),
+            enriched_recipe["id"],
         ),
     )
     variant_store.drop_stale(conn, enriched_recipe)

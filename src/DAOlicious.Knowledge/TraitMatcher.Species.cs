@@ -3,8 +3,8 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge;
 
 /// <summary>
-/// The meat species a recipe title names ("Hähnchen-Curry", "Rindsgulasch"), so a generic cut
-/// or mince in its lines ("Brustfilet", "Hackfleisch") is settled at ingest instead of staying
+/// The meat species a recipe title ("Hähnchen-Curry", "Rindsgulasch") or, failing that, the
+/// portal's own categories ("Geflügel") name, so a generic cut or mince in its lines ("Brustfilet", "Hackfleisch") is settled at ingest instead of staying
 /// "may be pork, may be mammal meat" (<see cref="MeatKinds.Settle"/>).
 /// </summary>
 public sealed partial class TraitMatcher
@@ -18,19 +18,53 @@ public sealed partial class TraitMatcher
     public FoodTraits? SpeciesOfTitle(string title)
     {
         ArgumentNullException.ThrowIfNull(title);
-        var text = Fold(title);
-        if (_qualifiers.Any(q => q.Removes.HasFlag(FoodTraits.Meat) && Occurrences(text, q.Key, q.Mode).Any()))
+        var kinds = KindsNamedIn(title);
+        return kinds?.Count == 1 ? kinds[0] : null;
+    }
+
+    /// <summary>
+    /// The species of the recipe: the title's (<see cref="SpeciesOfTitle"/>), or, when the title
+    /// names no meat species at all, the one species the portal's own categories and keywords
+    /// name ("Geflügel", "Schwein"). Null when neither names exactly one, when the title names
+    /// several, or when any of them is meat-free ("Vegetarisch").
+    /// </summary>
+    public FoodTraits? SpeciesOfRecipe(string title, IEnumerable<string>? categories)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        var inTitle = KindsNamedIn(title);
+        if (inTitle is null || inTitle.Count > 0)
         {
-            return null;
+            return inTitle?.Count == 1 ? inTitle[0] : null;
         }
 
-        var kinds = FindLongestMatches(text)
-            .Select(f => f.Entry)
-            .Where(e => e.Contains.HasFlag(FoodTraits.Meat) && (e.Species || e.Contains.HasFlag(FoodTraits.Pork)))
-            .Select(e => e.Contains & MeatKinds.All)
-            .Distinct()
-            .ToList();
-        return kinds.Count == 1 ? kinds[0] : null;
+        var inCategories = new HashSet<FoodTraits>();
+        foreach (var category in categories ?? [])
+        {
+            if (KindsNamedIn(category ?? string.Empty) is not { } kinds)
+            {
+                return null;
+            }
+
+            inCategories.UnionWith(kinds);
+        }
+
+        return inCategories.Count == 1 ? inCategories.Single() : null;
+    }
+
+    /// <summary>
+    /// The distinct kinds of meat (<see cref="MeatKinds.All"/>) of the species a text names;
+    /// empty when it names none, null when it is meat-free ("Vegetarisches …").
+    /// </summary>
+    private List<FoodTraits>? KindsNamedIn(string text)
+    {
+        var folded = Fold(text);
+        return _qualifiers.Any(q => q.Removes.HasFlag(FoodTraits.Meat) && Occurrences(folded, q.Key, q.Mode).Any())
+            ? null
+            : [.. FindLongestMatches(folded)
+                .Select(f => f.Entry)
+                .Where(e => e.Contains.HasFlag(FoodTraits.Meat) && (e.Species || e.Contains.HasFlag(FoodTraits.Pork)))
+                .Select(e => e.Contains & MeatKinds.All)
+                .Distinct()];
     }
 
     /// <summary>
