@@ -1,6 +1,6 @@
 # One pot, two portions (split portion)
 
-- Status: plan (stage 1 `split-portion-ingest` built), 2026-12-10, automatic (core track: better
+- Status: plan (stages 1 and 2a built), 2026-12-10, automatic (core track: better
   substitutes per person)
 - Decision: [ADR 0076](../adr/0076-split-point-per-line.md)
 - Extends: [features/substitutes.md](../features/substitutes.md) (sheet, per-recipe pick),
@@ -15,8 +15,9 @@
 |---|---|---|---|
 | 0 | `split-portion-fit` | This plan, ADR 0076, mock-up | done |
 | 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | done |
-| 2 | `split-portion-offer` | `SplitRule`, "Why?" row and sheet section, pick in `SubstitutePickStore`, adapted view, shopping list, help text, news with tour | idea, after 1 |
-| 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the same note for dislikes and "likes it mild" | idea, after 2 |
+| 2a | `split-portion-offer` | `SplitRule`, `AllergyTraits`, `split` read into `RecipeIngredientDto.Split`, the offer in the "Why?" sheet (information, with the portion's substitute), help text, news | done |
+| 2b | `split-portion-pick` | Sheet group "Portion abnehmen" with the pick in `SubstitutePickStore`, adapted view, shopping list buys both, taste-note hint for dislikes and "mag es mild" | idea, after 2a |
+| 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the same note for dislikes and "likes it mild" | idea, after 2b |
 
 ## Problem and benefit
 
@@ -107,6 +108,13 @@ dish bakes 45 minutes); Honig in the shakshuka no split (`Supporting`, but the e
 it, and the tomatoes are the base).
 
 ### Runtime: when the split is offered (stage 2)
+
+Built in stage 2a (deviations from the draft below): `AllergyTraits.All` is a domain mask equal to
+`TraitText.Traceable` (a test keeps them in step; the picker keeps its ordered array); an allergy
+concern is a trait from the person's own `Avoid` (expanded by family), not from a diet, so a vegan may
+split; when several lines share the flag's name, every one must carry a split and the earliest step
+counts. The texts avoid the possessive ("die Portion für Robin" instead of "Robins Portion"), so no
+language needs a name-dependent pattern.
 
 `SplitRule.Offer(line, flag?, party)` in `DAOlicious.Domain`, pure:
 

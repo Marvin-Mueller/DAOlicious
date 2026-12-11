@@ -48,6 +48,8 @@
             {
                 <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
             }
+            @* After the substitute's own notes: the second way, for part of the table (ADR 0076). *@
+            <RecipeSplitOffer Flag="Flag" Lines="Lines" People="Audience.People" />
         </li>
     </ul>
 </div>
@@ -61,6 +63,9 @@
 
     /// <summary>The recipe, so another substitute can be kept for it.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The recipe's lines: where one portion can be kept without the ingredient (ADR 0076).</summary>
+    [Parameter] public IReadOnlyList<RecipeIngredientDto> Lines { get; set; } = [];
 
     /// <summary>Sheet id (<see cref="SheetId"/>).</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = "";

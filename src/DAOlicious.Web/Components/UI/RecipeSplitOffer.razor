@@ -1,0 +1,45 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* "One pot, two portions" (docs/plans/split-portion.md, ADR 0076): when the line concerns only
+   part of the table and goes in late, the affected people's portion can be taken out before it
+   goes in. Offered next to the substitute, never instead of it; the traffic light stays as it is. *@
+@if (Offer is { } offer)
+{
+    <p class="partial-swap" data-split-offer>
+        <Icon Name="users" />
+        <span>
+            @OfferText(offer.Point, Names(offer.Affected))
+            @if (offer.Portion is { } portion)
+            {
+                <span class="split-offer__portion">@T["Split.Portion.With", Names(offer.Affected), portion.ToDisplay, Flag.DisplayName]</span>
+            }
+            else if (offer.Point.At != SplitKind.Serve)
+            {
+                <span class="split-offer__portion">@T["Split.Portion.Without", Names(offer.Affected), Flag.DisplayName]</span>
+            }
+        </span>
+    </p>
+}
+
+@code {
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>The recipe's lines, which carry the split points.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeIngredientDto> Lines { get; set; } = [];
+
+    /// <summary>The people at the table, in the same order as the settings the recipe was rated for.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    private (SplitPoint Point, IReadOnlyList<int> Affected, SubstitutionDto? Portion)? Offer =>
+        RecipeEvaluation.SplitOfferFor(Flag, Lines, [.. People.Select(p => p.Settings)]);
+
+    private string OfferText(SplitPoint point, string names) => point.At switch
+    {
+        SplitKind.Dish => T["Split.Offer.Dish", names, point.Step],
+        SplitKind.Serve => T["Split.Offer.Serve", names, Flag.DisplayName],
+        _ => T["Split.Offer.Pot", names, point.Step],
+    };
+
+    private string Names(IReadOnlyList<int> positions) => string.Join(", ", positions.Select(i => People[i].Name));
+}

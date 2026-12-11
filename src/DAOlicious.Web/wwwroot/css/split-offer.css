@@ -1,0 +1,3 @@
+/* "One pot, two portions" (RecipeSplitOffer): the quiet partial-swap line under the reason; what
+   the separate portion gets sits on its own line, a step quieter. */
+.split-offer__portion { display: block; color: var(--color-text-2); }
