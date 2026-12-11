@@ -68,8 +68,7 @@ public static class DiaryTestEndpoints
 
             var day = audiences.LocalDate(eaten);
             var at = day == audiences.LocalDate(now) ? now : audiences.FromLocal(day.ToDateTime(new TimeOnly(21, 0)));
-            var done = diary.For(person.Id).Any(e => e.Kind == DiaryKind.NoComplaints && audiences.LocalDate(e.At) == day);
-            return done || diary.Add(new DiaryEntry("", person.Id, at, DiaryKind.NoComplaints), now) ? "ohne-beschwerden" : "fehlt";
+            return DiaryEndpoints.MarkNoComplaints(diary, person.Id, at, audiences, now) ? "ohne-beschwerden" : "fehlt";
         });
 
         DiaryEndpoints.MapPost(app, "/tagebuch/test/beenden", (ctx, form, person, now) =>
