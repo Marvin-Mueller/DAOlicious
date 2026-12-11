@@ -31,7 +31,7 @@ public sealed partial class PlainLanguageTests : IDisposable
         "Why.ListedUncertainFresh", "Why.MayContain", "Why.Partial", "Why.Personal", "Why.Releases",
         "Why.Salicylates", "Why.SmallAmount", "Why.Sparingly", "Why.Tolerated", "Why.ToleratedUpTo",
         // Substitutes: the sheet, the short actions next to a line and the step notes (cooking mode too).
-        "Adapted.StepRatio", "Swap.ReplaceWith", "Swap.Sheet.Title", "Swap.Sheet.Amount.Third", "Swap.Sheet.Amount.Times",
+        "Adapted.StepRatio", "Swap.ReplaceWith", "Swap.Sheet.Title", "Swap.Sheet.Amount.Same", "Swap.Sheet.Amount.Half", "Swap.Sheet.Amount.Double", "Swap.Sheet.Amount.Third", "Swap.Sheet.Amount.Times",
         "Swap.Sheet.Use", "Swap.Sheet.Use.Any", "Swap.Sheet.Taste.Equivalent", "Swap.Sheet.Taste.Acceptable",
         "Swap.Sheet.Brings", "Swap.Sheet.Brings.Nothing", "Swap.Sheet.LabelCheck",
         "Why.Short.Label", "Why.Short.Omit", "Why.Short.Sparingly",
