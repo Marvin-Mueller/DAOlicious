@@ -2,7 +2,7 @@
    Share with an app and copy run through js/app.js ([data-share-from], as on the shopping
    list); without either the read-only text field stays as the fallback. *@
 
-<div id="recipe-share" popover class="sheet share-sheet" aria-labelledby="recipe-share-title" data-open="@(string.IsNullOrEmpty(Sent) ? null : "")">
+<div id="recipe-share" @attributes="Attributes" popover class="sheet share-sheet" aria-labelledby="recipe-share-title" data-open="@(string.IsNullOrEmpty(Sent) ? null : "")">
     <div class="sheet__head">
         <h2 id="recipe-share-title" class="sheet__title">@T["Recipe.Share"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="recipe-share" popovertargetaction="hide">@T["Common.Done"]</button>
@@ -19,6 +19,9 @@
 </div>
 
 @code {
+    /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
     /// <summary>Recipe title, also the title handed to the system share sheet.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 

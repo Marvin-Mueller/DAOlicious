@@ -9,6 +9,7 @@
 @inject RecipeExtrasStore Extras
 @inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject ILoggerFactory Logs
+@inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", _recipe?.Title ?? T["Recipe.NotFound"]]</PageTitle>
 
@@ -64,7 +65,7 @@ else
             <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
                              Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
                              SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
-            <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
+            @Share(Version)
         </div>
         </div>
         <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
@@ -206,10 +207,7 @@ else
             <form method="post" data-enhance action="/einkauf/rezept" class="shop-cta">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                @if (Version == Recipes.RecipeVersion.Original)
-                {
-                    <input type="hidden" name="fassung" value="@Version" />
-                }
+                @ShopVersion(Version)
                 <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
                     <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
                 </button>
@@ -243,22 +241,8 @@ else
         }
 
         </div>
-        @if (_recipe.Ingredients.Any())
-        {
-            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" AdaptedView="ShowAdapted">
-                @* Original or adapted text: it changes the lines right below, so it sits with them. *@
-                @if (_adapted is not null || _own is not null)
-                {
-                    <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
-                    @if (ShowAdapted)
-                    {
-                        <RecipeWrittenVariant RecipeId="@Id" State="_written" />
-                    }
-                }
-            </RecipeIngredients>
-        }
-
-        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />
+        @Ingredients(flags, Version)
+        @Steps(Version)
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -274,7 +258,20 @@ else
 
         <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
         </div>
-        <RecipeSectionDock Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()" CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrl : null)" />
+        @Dock(Version)
+        @if (Alternative is (true, var other))
+        {
+            @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.
+               A new data-permanent value per response makes enhanced navigation replace the template,
+               whose content it would otherwise keep. *@
+            <template data-version-alt data-href="@UI.RecipeAdaptSwitch.Href(Nav, DoneParams, other)" data-permanent="@Guid.NewGuid().ToString("N")">
+                @Share(other)
+                @ShopVersion(other)
+                @Ingredients(flags, other)
+                @Steps(other)
+                @Dock(other)
+            </template>
+        }
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
@@ -358,7 +355,55 @@ else
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
-    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, Version)}";
+    private string CookUrlFor(string? version) => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, version)}";
+
+    // The parts that differ between the adapted view and the text as written (Alternative);
+    // data-version-part names them for js/version-swap.js.
+    private RenderFragment Share(string? version) => __builder =>
+    {
+        <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
+                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book)" />
+    };
+
+    private RenderFragment ShopVersion(string? version) => __builder =>
+    {
+        <div hidden data-version-part="shop">
+            @if (version == Recipes.RecipeVersion.Original)
+            {
+                <input type="hidden" name="fassung" value="@version" />
+            }
+        </div>
+    };
+
+    private RenderFragment Ingredients(List<FlaggedIngredientDto> flags, string? version) => __builder =>
+    {
+        @if (_recipe!.Ingredients.Any())
+        {
+            <RecipeIngredients data-version-part="ingredients" Recipe="ShownRecipeFor(version)" Flags="flags" Servings="_servings" Audience="_audience"
+                               Adapted="ShownAdaptedFor(version)" AdaptedView="ShowAdaptedFor(version)">
+                @* Original or adapted text: it changes the lines right below, so it sits with them. *@
+                @if (Adapts || _own is not null)
+                {
+                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
+                    @if (ShowAdaptedFor(version))
+                    {
+                        <RecipeWrittenVariant RecipeId="@Id" State="_written" />
+                    }
+                }
+            </RecipeIngredients>
+        }
+    };
+
+    private RenderFragment Steps(string? version) => __builder =>
+    {
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" OwnPhotoSteps="OwnPhotoStepsFor(version)" />
+    };
+
+    private RenderFragment Dock(string? version) => __builder =>
+    {
+        <RecipeSectionDock data-version-part="dock" Verdict="_recipe!.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()"
+                           CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrlFor(version) : null)" />
+    };
 
     protected override void OnParametersSet()
     {
@@ -378,6 +423,7 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
+            _leftOut   = _recipe is null ? 0 : UI.RecipeIngredients.LeftOutLines(_recipe);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".

@@ -52,5 +52,6 @@
     document.addEventListener('dao-checks-changed', apply);
     window.addEventListener('pageshow', apply);
     window.Blazor?.addEventListener('enhancedload', apply);
+    document.addEventListener('dao-swapped', apply); // the other text swapped in (js/version-swap.js)
     apply();
 })();
