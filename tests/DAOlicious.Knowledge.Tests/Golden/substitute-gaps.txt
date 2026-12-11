@@ -225,6 +225,11 @@ BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
 BirchPollenFoods zwetsch
 
+## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
+Buckwheat heidensterz
+Buckwheat pizzoccheri
+Buckwheat sarrasin
+
 ## open: No substitute fixes Cashew for these entries yet (backlog nut-sesame-soy-swaps).
 Cashew cashewbutter
 Cashew cashewmilch
@@ -249,6 +254,7 @@ Egg amarettini
 Egg baiser
 Egg bearnaise
 Egg biskuit
+Egg blini
 Egg cantucci
 Egg crepe
 Egg eidotter
@@ -287,6 +293,7 @@ Fructans aioli
 Fructans artischocke
 Fructans baguette
 Fructans biskuit
+Fructans blini
 Fructans brezel
 Fructans broesel
 Fructans buttergipfeli
@@ -334,6 +341,7 @@ Fructans pappardelle
 Fructans parisette
 Fructans pfannkuchen
 Fructans pita
+Fructans pizzoccheri
 Fructans pumpernickel
 Fructans ramen
 Fructans ravioli
@@ -395,6 +403,8 @@ Wheat baguette
 Gluten bechamel
 Wheat bechamel
 Gluten biskuit
+Gluten blini
+Wheat blini
 Wheat biskuit
 Gluten brezel
 Wheat brezel
@@ -504,6 +514,8 @@ Wheat parisette
 Gluten pfannkuchen
 Wheat pfannkuchen
 Gluten pita
+Gluten pizzoccheri
+Wheat pizzoccheri
 Wheat pita
 Gluten pumpernickel
 Gluten ramen
@@ -605,6 +617,7 @@ Honey met
 
 ## open: No substitute fixes Lactose for these entries yet (backlog plant-dairy-swaps).
 Lactose bechamel
+Lactose blini
 Lactose burrata
 Lactose creme double
 Lactose crepe
@@ -818,6 +831,7 @@ Meat ziegenfleisch
 Milk appenzeller
 Milk bearnaise
 Milk bechamel
+Milk blini
 Milk brie
 Milk burrata
 Milk buttergipfeli
@@ -934,10 +948,13 @@ Nickel hafersahne
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnussmehl
+Nickel heidensterz
 Nickel hoisin
 Nickel hummus
 Nickel kakao
 Nickel kakaobohne
+Nickel kascha
+Nickel kasha
 Nickel kichererbsenmehl
 Nickel konserve
 Nickel krokant
@@ -972,6 +989,8 @@ Nickel pekan
 Nickel pekannuesse
 Nickel pekannuss
 Nickel pistazie
+Nickel pizzoccheri
+Nickel sarrasin
 Nickel schokobohne
 Nickel schokoladenbohne
 Nickel soja
@@ -1277,16 +1296,7 @@ TreeNuts zimtstern
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel
 
-## open: Polyol sweeteners. Sugar would fix the trait, but the recipe is no longer sugar-free and each polyol sweetens differently (isomalt and lactitol about half as sweet), so a swap needs a ratio per polyol.
-Sorbitol birkenzucker
-Sorbitol isomalt
-Sorbitol lactit
-Sorbitol laktit
-Sorbitol maltit
-Sorbitol xylit
-
-## open: Sulphites named as an additive or as treated dried fruit. The swap is the same product without sulphites ("ungeschwefelt"), which needs a product hint rather than another ingredient.
-Sulphites geschwefelt
+## open: Sulphites named as an additive on a label (sulphured dried fruit has the swap "ungeschwefelt"). The swap is the same product without the additive, which needs a product hint rather than another ingredient.
 Sulphites schwefeldioxid
 Sulphites schweflige saeure
 Sulphites sulfit

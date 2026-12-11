@@ -1,6 +1,6 @@
 # One pot, two portions (split portion)
 
-- Status: plan (stage `split-portion-fit`), 2026-12-10, automatic (core track: better
+- Status: plan (stage 1 `split-portion-ingest` built), 2026-12-10, automatic (core track: better
   substitutes per person)
 - Decision: [ADR 0076](../adr/0076-split-point-per-line.md)
 - Extends: [features/substitutes.md](../features/substitutes.md) (sheet, per-recipe pick),
@@ -13,8 +13,8 @@
 
 | Stage | Slug | What | State |
 |---|---|---|---|
-| 0 | `split-portion-fit` | This plan, ADR 0076, mock-up | this PR |
-| 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | idea |
+| 0 | `split-portion-fit` | This plan, ADR 0076, mock-up | done |
+| 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | done |
 | 2 | `split-portion-offer` | `SplitRule`, "Why?" row and sheet section, pick in `SubstitutePickStore`, adapted view, shopping list, help text, news with tour | idea, after 1 |
 | 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the same note for dislikes and "likes it mild" | idea, after 2 |
 
@@ -74,7 +74,8 @@ with clearly marked adaptations.
 
 ### Ingest: split point per line (stage 1)
 
-`split_point.py`, called from `departments.annotate` like `tastes.annotate_line`, stamps
+`split_point.py`, called from `departments.annotate` like `tastes.annotate_line` (written variants
+pass `split=False` and carry none), stamps
 `"split": {"step": k, "at": "pot" | "dish" | "serve"}` on a line, or nothing. Rules in this order:
 
 1. Role `Defining`: no split.
@@ -95,8 +96,9 @@ with clearly marked adaptations.
    - `dish`: step k or one of the next two steps bakes (`heat_state._BAKE_WINDOW`), the line
      goes on or into the dish ("darüber verteilen", "in die Form").
    - `pot`: the adding step stirs it in ("einrühren", "unterrühren", "unterheben",
-     "dazugeben", "zugeben", "hinzufügen"), an earlier step heats the base, and no step from k
-     on names a time over 10 minutes (a portion taken out before a long braise would be raw).
+     "dazugeben", "zugeben", "beigeben", "hinzufügen"), an earlier step heats the base, step k or
+     the one before it is still at the hot pot (not at a cold salad bowl), and no step from k on
+     bakes or names a time over 10 minutes (a portion taken out before a long braise would be raw).
    - Anything else: no split.
 
 Demo lines (expected): crème fraîche in the pasta `pot` 4; Sahne and Butter in the mash `pot`

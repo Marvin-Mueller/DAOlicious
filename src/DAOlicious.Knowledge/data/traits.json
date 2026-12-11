@@ -3,7 +3,7 @@
   // Traits per ingredient (ADR 0007): 14 EU allergens + diet (meat, pork,
   // honey, animal rennet, alcohol) + mammal meat (alpha-gal, [AGS]) + fructose, sorbitol and salicylates + nickel + legumes + the
   // FODMAP groups fructans, GOS and mannitol + the eight single tree nuts under TreeNuts
-  // (wish 10a) + pine nuts + the pollen food syndrome kinds (ADR 0071) + wheat apart from gluten. Own curated data.
+  // (wish 10a) + pine nuts + buckwheat + the pollen food syndrome kinds (ADR 0071) + wheat apart from gluten. Own curated data.
   //
   // Sources (details: docs/knowledge-base/sources.md):
   //   [EU]   Regulation (EU) No 1169/2011, Annex II (14 major allergens)
@@ -51,9 +51,13 @@
   //   [ENR]  Regulation (EC) No 1333/2008, Annex II: names of the sulphites E 220-228
   //   [LGL]  Bavarian food authority LGL, "Schwefeldioxid und Sulfit-Salze als unverträgliche
   //          Stoffe": label names, "geschwefelt" for loose food above 10 mg/kg
+  //   [BW]   Anaphylaxis UK, "Buckwheat allergy" factsheet (2025); Heffler et al., "Buckwheat
+  //          allergy: an emerging clinical problem in Europe", J Allergy Ther (2014)
   //   [ACI]  NSW Agency for Clinical Innovation, diet specification "FODMAPs low": polyols
   //          420, 421, 953, 965, 967 to limit     [GLX] Gesundheits-Lexikon, sorbitol
   //          intolerance: isomalt, mannitol, lactitol, maltitol often tolerated badly
+  //   [PTA]  PTAheute, R. Berger, "Zuckerfrei und trotzdem süß: Zuckeraustauschstoffe"
+  //          (2025-11-04): sweetness of the polyols relative to sucrose, for the sugar swaps
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
@@ -109,7 +113,8 @@
     // rye, barley and oats do not. Gluten-free wheat starch is fine for coeliac disease, not for a
     // wheat allergy: the entries below keep "Wheat" although "glutenfrei" removes the gluten.
     { "key": "weizen",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
-    { "key": "buchweizen",  "match": "part",   "contains": ["Nickel"], "note": "Knotweed family, gluten-free [DZG]" },
+    { "key": "buchweizen",  "match": "part",   "contains": ["Nickel", "Buckwheat"], "note": "Knotweed family, gluten-free [DZG]; an allergen of its own, not on the EU list [BW]",
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
     { "key": "weizenstaerke", "match": "part", "contains": ["Gluten", "Wheat"], "note": "Starch carries no fructans [FOD]",
       "alternatives": [ { "toDisplay": "Maisstärke", "toCanonical": "maisstaerke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat"], "note": "Bindet und lockert wie Weizenstärke, gleiche Menge." } ] },
     { "key": "glutenfreie weizenstaerke", "match": "word", "contains": ["Wheat"], "note": "Codex wheat starch: gluten-free, still wheat [BFR]", "alternativesOf": "weizenstaerke" },
@@ -153,9 +158,9 @@
         { "toDisplay": "Glutenfreie Mehlmischung", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Backverhalten anders; Mischungen mit Bindemittel nehmen." } ] },
     // gluten-free flours and starches (swallow "mehl")
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
-    { "key": "buchweizenmehl",      "match": "part", "contains": ["Nickel"],
+    { "key": "buchweizenmehl",      "match": "part", "contains": ["Nickel", "Buckwheat"],
       "alternatives": [
-        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "reismehl",            "match": "part" },
     { "key": "maismehl",            "match": "part" },
     { "key": "kartoffelmehl",       "match": "part",   "contains": ["Nightshades"] },
@@ -288,15 +293,33 @@
     { "key": "ramen",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
     { "key": "mie",         "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"] },
     // Low-nickel swap (nickel-salicylate-swaps, sources.md NI).
-    { "key": "soba",        "match": "part",   "contains": ["Nickel"], "may": ["Gluten", "Wheat"], "note": "Buckwheat noodles, often mixed with wheat flour",
+    { "key": "soba",        "match": "part",   "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Buckwheat noodles, often mixed with wheat flour",
       "alternatives": [
-        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "buchweizennudel", "match": "part", "contains": ["Nickel", "Buckwheat"], "may": ["Gluten", "Wheat"], "note": "Like soba, often mixed with wheat flour",
+      "alternatives": [
+        { "toDisplay": "Reisnudeln", "toCanonical": "reisnudel", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Nickel", "Buckwheat"], "note": "Ohne Buchweizen und Weizen; feiner und ohne den nussigen Geschmack, kürzer garen. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "knoedel",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Milk", "Fructans"] },
     { "key": "semmelknoedel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "kloesse",     "match": "part",   "may": ["Gluten", "Wheat", "Egg", "Fructans"] },
     { "key": "granola",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Honey", "Milk"] },
     { "key": "pfannkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
     { "key": "crepe",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "High" },
+    // Buckwheat dishes [BW]: buckwheat is no EU label allergen, so a label never warns about it.
+    // Galettes are buckwheat crêpes in Brittany, but potato and puff-pastry galettes exist too;
+    // blinis are made with wheat flour, often half buckwheat.
+    { "key": "galette",     "match": "prefix", "may": ["Buckwheat"] },
+    { "key": "blini",       "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Buckwheat"], "lactose": "High" },
+    { "key": "kascha",      "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+    { "key": "kasha",       "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "Buckwheat groats",
+      "alternatives": [ { "toDisplay": "Hirse", "toCanonical": "hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Buckwheat"], "notWhenDefining": true, "note": "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen." } ] },
+    { "key": "pizzoccheri", "match": "part",   "contains": ["Buckwheat", "Nickel", "Gluten", "Wheat", "Fructans"], "note": "Valtellina pasta of buckwheat and wheat flour" },
+    { "key": "sarrasin",    "match": "word",   "contains": ["Buckwheat", "Nickel"], "note": "French for buckwheat" },
+    { "key": "heidenmehl",  "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Austrian for buckwheat flour",
+      "alternatives": [
+        { "toDisplay": "Reismehl", "toCanonical": "reismehl", "context": "Baking", "quality": "Noticeable", "fixes": ["Nickel", "Buckwheat"], "note": "Glutenfrei wie Buchweizen, aber ohne dessen nussigen Geschmack; der Teig wird etwas krümeliger. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
+    { "key": "heidensterz", "match": "part",   "contains": ["Buckwheat", "Nickel"], "note": "Styrian buckwheat dish" },
     { "key": "krokette",    "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Egg", "Milk", "Fructans", "Nightshades"] },
     { "key": "tortilla chips", "match": "word", "note": "Corn chips" },
     { "key": "tortillachips", "match": "part" },
@@ -936,7 +959,9 @@
     { "key": "sulfite",     "match": "word",   "contains": ["Sulphites"] },
     { "key": "sulfit",      "match": "suffix", "contains": ["Sulphites"], "note": "Natriumsulfit, Natriummetabisulfit, Kaliumhydrogensulfit …" },
     { "key": "sulfite",     "match": "suffix", "contains": ["Sulphites"] },
-    { "key": "geschwefelt", "match": "part",   "contains": ["Sulphites"] },
+    { "key": "geschwefelt", "match": "part",   "contains": ["Sulphites"],
+      "alternatives": [ { "toDisplay": "Ungeschwefelte Variante", "context": "Any", "quality": "Noticeable", "fixes": ["Sulphites"],
+        "note": "Dieselbe Frucht ohne Schwefel: auf «ungeschwefelt» auf der Packung achten. Meist dunkler und etwas fester." } ] },
     { "key": "ammonsulfit", "match": "word",   "may": ["Sulphites"], "note": "Sulphite ammonia caramel E 150d" },
     { "key": "sulfitlauge", "match": "prefix", "may": ["Sulphites"], "note": "Caustic sulphite caramel E 150b" },
     { "key": "kartoffelpueree", "match": "part", "contains": ["Nightshades"], "may": ["Sulphites", "Milk"],
@@ -1397,12 +1422,26 @@
     // maltitol and xylitol with sorbitol and mannitol [ACI], and people with sorbitol
     // intolerance often tolerate isomalt, maltitol and lactitol badly too [GLX]. Erythritol is
     // in neither list and stays unrated. Lactitol is made from milk sugar but carries none.
-    { "key": "isomalt",     "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "maltit",      "match": "part",   "contains": ["Sorbitol"], "note": "Also Maltitsirup, E 965" },
-    { "key": "xylit",       "match": "part",   "contains": ["Sorbitol"], "note": "Also Xylitol, birch sugar" },
-    { "key": "birkenzucker","match": "part",   "contains": ["Sorbitol"], "note": "Xylitol" },
-    { "key": "lactit",      "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "laktit",      "match": "part",   "contains": ["Sorbitol"] },
+    // Swap: sugar, scaled by the polyol's sweetness relative to sucrose [PTA] (isomalt 50 %,
+    // maltitol 50-80 % -> midpoint, xylitol 98 % -> same amount, lactitol 30-40 % -> midpoint).
+    // "Noticeable": the dish is no longer sugar-free.
+    { "key": "isomalt",     "match": "part",   "contains": ["Sorbitol"],
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.5,
+        "note": "Isomalt süsst nur halb so stark: halbe Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "maltit",      "match": "part",   "contains": ["Sorbitol"], "note": "Also Maltitsirup, E 965",
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.65,
+        "note": "Maltit süsst etwas schwächer: rund zwei Drittel der Menge Zucker, nach Geschmack. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "xylit",       "match": "part",   "contains": ["Sorbitol"], "note": "Also Xylitol, birch sugar",
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"],
+        "note": "Xylit süsst etwa gleich stark: gleiche Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "xylitol",     "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "xylit" },
+    { "key": "birkenzucker","match": "part",   "contains": ["Sorbitol"], "note": "Xylitol", "alternativesOf": "xylit" },
+    { "key": "lactit",      "match": "part",   "contains": ["Sorbitol"],
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.35,
+        "note": "Lactit süsst nur etwa ein Drittel so stark: ein Drittel der Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "laktit",      "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "lactit" },
+    { "key": "lactitol",    "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "lactit" },
+    { "key": "maltitol",    "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "maltit" },
 
     // ======================= FODMAP groups: fructans, GOS, mannitol [FOD] =======================
     // Only the published group membership of clearly high sources (Monash University FODMAP

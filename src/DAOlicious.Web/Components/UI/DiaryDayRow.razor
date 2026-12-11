@@ -1,0 +1,58 @@
+@using System.Globalization
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+
+@* The day marks of one diary day (docs/plans/diary-cofactors.md): "Spielte noch etwas mit?" as a
+   quiet button, or the marks as quiet chips with "Zählt nicht für Hinweise" and "Ändern". The
+   sheet sets, changes or (no chip) removes the mark. Sits in the day row next to "Ohne Beschwerden". *@
+<div class="day-marks @(Marks == DayFactors.None ? "" : "day-marks--marked")">
+    @if (Marks == DayFactors.None)
+    {
+        <button type="button" class="btn btn--quiet btn--sm day-marks__open" popovertarget="@SheetId" aria-label="@T["Diary.Day.Ask.Label", DayName]"><Icon Name="plus" />@T["Diary.Day.Ask"]</button>
+    }
+    else
+    {
+        <span class="day-marks__list">
+            @foreach (var factor in DiaryEntry.FactorKinds.Where(f => Marks.HasFlag(f)))
+            {
+                <span class="day-marks__mark">@DiaryText.Factor(factor, T)</span>
+            }
+        </span>
+        <span class="day-marks__note">@T["Diary.Day.NotCounted"]</span>
+        <button type="button" class="btn btn--quiet btn--sm day-marks__open" popovertarget="@SheetId" aria-label="@T["Diary.Day.Change.Label", DayName]">@T["Diary.Day.Change"]</button>
+    }
+</div>
+<form id="@SheetId" popover class="sheet" method="post" action="@DiaryDayEndpoints.Path" data-enhance aria-labelledby="@(SheetId)-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="personId" value="@PersonId" />
+    <input type="hidden" name="day" value="@Date.ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture)" />
+    <div class="sheet__head">
+        <h2 id="@(SheetId)-title" class="sheet__title">@T["Diary.Day.Title", DayName]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <DiaryDayChips Marks="Marks" Legend="@T["Diary.Day.Ask"]" HintId="@HintId" />
+    <p id="@HintId" class="hint">@T["Diary.Day.Hint"]</p>
+    <div class="sheet__actions">
+        <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+    </div>
+</form>
+
+@code {
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>The day.</summary>
+    [Parameter, EditorRequired] public DateOnly Date { get; set; }
+
+    /// <summary>Today in the household's zone (for "Heute", "Gestern").</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The day's marks.</summary>
+    [Parameter] public DayFactors Marks { get; set; }
+
+    private string SheetId => $"diary-day-sheet-{Date.DayNumber}";
+
+    private string HintId => SheetId + "-hint";
+
+    private string DayName => PlanDates.Relative(Date, Today, T);
+}

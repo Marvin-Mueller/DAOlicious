@@ -1197,6 +1197,90 @@
       }
     },
     {
+      "id": "buchweizen-galettes",
+      "title": "Buchweizen-Galettes",
+      "servings": 4,
+      "lines": [
+        "250 g Buchweizenmehl",
+        "1 Ei",
+        "500 ml Wasser",
+        "1 TL Salz",
+        "2 EL Butter"
+      ],
+      "instructions": [
+        "Buchweizenmehl, Ei, Wasser und Salz zu einem flüssigen Teig verrühren und eine Stunde ruhen lassen.",
+        "In Butter dünne Galettes ausbacken."
+      ],
+      "ingredients": [
+        {
+          "raw": "250 g Buchweizenmehl",
+          "canonical_name": "buchweizenmehl",
+          "amount": 250,
+          "unit": "g",
+          "role": "defining",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 Ei",
+          "canonical_name": "ei",
+          "amount": 1,
+          "unit": null,
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "500 ml Wasser",
+          "canonical_name": "wasser",
+          "amount": 500,
+          "unit": "ml",
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "1 TL Salz",
+          "canonical_name": "salz",
+          "amount": 1,
+          "unit": "tl",
+          "role": "supporting",
+          "context": "baking",
+          "heat": "heated"
+        },
+        {
+          "raw": "2 EL Butter",
+          "canonical_name": "butter",
+          "amount": 2,
+          "unit": "el",
+          "role": "supporting",
+          "context": "any",
+          "heat": "heated"
+        }
+      ],
+      "expected": {
+        "default": "Yellow (uncertain): Buchweizenmehl",
+        "histamine": "Yellow (uncertain): Buchweizenmehl",
+        "histamine-not-fresh": "Yellow (uncertain): Buchweizenmehl",
+        "histamine-avoid-only": "Yellow (uncertain): Buchweizenmehl",
+        "lactose": "Green",
+        "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
+        "vegetarian": "Green",
+        "vegan": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser, Butter → Pflanzenbutter (Block)",
+        "gluten": "Green",
+        "default+vegan": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser, Butter → Pflanzenbutter (Block)",
+        "fructans-small-fine": "Green",
+        "own-experience": "Yellow (uncertain): Buchweizenmehl",
+        "household": "Yellow (uncertain): Buchweizenmehl"
+      },
+      "avoid": {
+        "Egg": "Yellow: Eier (Huhn) → Gemahlene Leinsamen mit Wasser",
+        "Milk": "Yellow: Butter → Pflanzenbutter (Block)",
+        "Nickel": "Yellow: Buchweizenmehl → Reismehl",
+        "Buckwheat": "Yellow: Buchweizenmehl → Reismehl"
+      }
+    },
+    {
       "id": "lupinen-pfannkuchen",
       "title": "Lupinen-Pfannkuchen",
       "servings": 4,

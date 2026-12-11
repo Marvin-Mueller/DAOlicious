@@ -1,0 +1,27 @@
+@using DAOlicious.Web.Diary
+
+@* The six day factors as checkbox chips (docs/plans/diary-cofactors.md), shared by the day sheet
+   and the complaint sheet so both ask the same question. *@
+<fieldset class="field" aria-describedby="@HintId">
+    <legend class="field__label">@Legend</legend>
+    <div class="chip-choices">
+        @foreach (var factor in DiaryEntry.FactorKinds)
+        {
+            <label class="chip">
+                <input type="checkbox" name="@DiaryDayEndpoints.FactorField" value="@factor" checked="@Marks.HasFlag(factor)" class="visually-hidden" />
+                <Icon Name="check" Class="chip__check" />@DiaryText.Factor(factor, T)
+            </label>
+        }
+    </div>
+</fieldset>
+
+@code {
+    /// <summary>The marks to preset.</summary>
+    [Parameter] public DayFactors Marks { get; set; }
+
+    /// <summary>The question above the chips.</summary>
+    [Parameter, EditorRequired] public string Legend { get; set; } = "";
+
+    /// <summary>Id of the hint that explains the chips, if any.</summary>
+    [Parameter] public string? HintId { get; set; }
+}

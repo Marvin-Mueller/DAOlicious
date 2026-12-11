@@ -50,18 +50,8 @@
                     }
                     <span class="audience__divider" aria-hidden="true"></span>
                 }
-                @foreach (var p in _shown)
-                {
-                    @PersonChip(p)
-                }
-                @if (_more.Count > 0)
-                {
-                    <span class="audience__divider" aria-hidden="true"></span>
-                    @foreach (var p in _more)
-                    {
-                        @PersonChip(p)
-                    }
-                }
+                <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. _audience.People.Select(p => p.Id)])"
+                                   Name="person" LockedId="@($"{LabelId}-locked")" />
             </div>
             @if (ShowGuests || _audience.Guests > 0)
             {
@@ -150,24 +140,6 @@
     private bool CoversEveryone(CookingGroup g) => _people.All(p => g.MemberIds.Contains(p.Id));
 
     private static string Pressed(bool on) => on ? "true" : "false";
-
-    // One person as a toggle chip. Stays focusable when it is the last one (aria-disabled,
-    // not disabled); the server never empties the selection.
-    private RenderFragment PersonChip(PersonProfile p) => __builder =>
-    {
-        var on = _audience.Includes(p.Id);
-        var locked = on && _audience.People.Count == 1;
-        <button type="submit" name="person" value="@p.Id" class="chip"
-                aria-pressed="@Pressed(on)"
-                aria-disabled="@(locked ? "true" : null)"
-                aria-describedby="@(locked ? $"{LabelId}-locked" : null)">
-            @if (on)
-            {
-                <Icon Name="check" />
-            }
-            @p.Name
-        </button>
-    };
 
     private RenderFragment GuestStepper(string id) => __builder =>
     {

@@ -38,6 +38,12 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   (`{"group": "raw-milk-cheese", "source": "CB20", "samples": 20, "median": 18.38, "mean": 59.37, "max": 389.86}`,
   mg/kg, `median` left out when the source gives none; [ADR 0075](adr/0075-measured-histamine-as-detail.md)):
   detail under "Why?", never read by the verdict.
+  Optional fields of an ingredient line in `ingredients_json`, added the same way (a reader that
+  ignores them shows the line as before; the rules stamp re-rates older rows): `department`
+  (ADR 0024), `basic`, `tastes` (`["hot"]`) and `split` (`{"step": 4, "at": "pot" | "dish" |
+  "serve"}`: the 1-based step in `instructions_json` at which the line goes in, and how one
+  portion is kept without it; missing = no split; never on written variants or own versions;
+  [ADR 0076](adr/0076-split-point-per-line.md), `split_point.py`).
 
 | Schema version | Change |
 |---|---|

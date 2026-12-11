@@ -89,6 +89,11 @@
 <section class="section" aria-labelledby="report-overview">
     <h2 id="report-overview" class="section__title">@T["Diary.Report.Overview"]</h2>
     <p>@T["Diary.Report.Counts", _entries.Count(e => e.Kind == DiaryKind.Meal), _entries.Count(e => e.Kind == DiaryKind.Complaint)]</p>
+    @if (DiaryDays.Counts(DiaryDays.Marked(_entries, Audiences.LocalDate)) is { Count: > 0 } marked)
+    {
+        @* Day marks (docs/plans/diary-cofactors.md): shown, not interpreted. *@
+        <p class="diary-report__marks">@T["Diary.Report.Marks", string.Join(", ", marked.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days}"))]</p>
+    }
     @if (_byKind.Count > 0)
     {
         <ul class="diary-hints__list diary-report__kinds">
@@ -131,9 +136,13 @@
                     var local = Audiences.ToLocal(entry.At);
                     <tr class="@(entry.Kind == DiaryKind.Complaint ? "diary-report__complaint" : "")">
                         <td>@local.ToString("d", T.Language.Culture)</td>
-                        <td>@local.ToString("t", T.Language.Culture)</td>
+                        <td>@(entry.Kind == DiaryKind.DayMark ? "" : local.ToString("t", T.Language.Culture))</td>
                         <td>
-                            @if (entry.Kind == DiaryKind.Complaint)
+                            @if (entry.Kind == DiaryKind.DayMark)
+                            {
+                                <em>@T["Diary.Report.Mark", DiaryText.FactorList(entry.Factors, T)]</em>
+                            }
+                            else if (entry.Kind == DiaryKind.Complaint)
                             {
                                 <strong>@DiaryText.ComplaintList(entry.Complaints, T)</strong>@($" ({DiaryText.Strength(entry.Strength, T)})")
                             }

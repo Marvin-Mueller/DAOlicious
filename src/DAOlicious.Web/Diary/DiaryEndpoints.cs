@@ -30,6 +30,7 @@ public static class DiaryEndpoints
     {
         _ = app.MapPlateEndpoints();
         _ = app.MapDiaryCooked();
+        DiaryDayEndpoints.Map(app);
         MapPost(app, "/tagebuch/mahlzeit", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
@@ -74,7 +75,13 @@ public static class DiaryEndpoints
             var strength = int.TryParse(form["strength"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 0;
             var at = ParseTime(form["at"].ToString(), ctx.RequestServices.GetRequiredService<AudienceResolver>(), now);
             var entry = new DiaryEntry("", person.Id, at, DiaryKind.Complaint, Complaints: kinds, Strength: strength, Note: form["note"].ToString());
-            return ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now) ? "beschwerden" : "fehlt";
+            var saved = ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now);
+            if (saved)
+            {
+                DiaryDayEndpoints.FromComplaint(ctx, form, person, at, now);
+            }
+
+            return saved ? "beschwerden" : "fehlt";
         });
 
         // "Without complaints" for one day (today or an earlier day of the timeline): only such a

@@ -47,7 +47,18 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
   await page.locator('a.person-form__card').click();
   await expect(page).toHaveURL(/\/auswaerts\?person=standard$/);
   await expect(page.locator('#kitchen-card')).toBeVisible();
-  await expect(page.locator('.audience')).toHaveCount(0);
+
+  // "For" adds a second person for this card only: each gets a part of their own.
+  await page.locator('.audience__pill').click();
+  const sheet = page.locator('#card-for');
+  await expect(sheet).toBeVisible();
+  const other = sheet.locator('button[name="tippen"][aria-pressed="false"]').first();
+  if (await other.count() > 0) {
+    await other.click();
+    await expect(page).toHaveURL(/fuer=standard/);
+    await expect(sheet).toBeVisible();
+    await expect(page.locator('#kitchen-card .allergy-card__person').first()).toBeVisible();
+  }
 });
 
 test('"Share card" opens one sheet: image, text and print; the language is remembered', async ({ page }) => {

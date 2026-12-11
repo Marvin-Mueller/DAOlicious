@@ -72,7 +72,7 @@ public static class ThresholdSuggestions
     public const int FineBelow = 10;
 
     /// <summary>The offers for one person.</summary>
-    /// <param name="meals">The person's counted meals (<see cref="DiaryPatterns.FromEntries"/> plus answers).</param>
+    /// <param name="meals">The person's counted meals (<see cref="DiaryPatterns.FromEntries"/> plus answers); meals of a marked day are left out.</param>
     /// <param name="settings">The person's settings.</param>
     /// <param name="phase">The running elimination phase, if any: no offers during avoidance or tests.</param>
     /// <param name="dismissed">The person's "Not now" answers.</param>
@@ -98,7 +98,8 @@ public static class ThresholdSuggestions
         }
 
         var from = today.AddDays(-WindowDays);
-        var recent = meals.Where(m => m.On is { } on && on >= from && on <= today).ToList();
+        // Meals of a marked day count neither way (docs/plans/diary-cofactors.md).
+        var recent = meals.Where(m => m.MarkedDay is null && m.On is { } on && on >= from && on <= today).ToList();
         var open = settings.EffectiveAvoid & TraitDoseRule.Dosable & ~settings.SmallAmountsFine;
         var traits = Enum.GetValues<FoodTraits>()
             .Where(t => t != FoodTraits.None && (open & t) == t && IsSingle(t))

@@ -29,6 +29,25 @@ public static class DiaryText
     public static string ComplaintList(Complaints kinds, Texts t) =>
         string.Join(", ", DiaryEntry.ComplaintKinds.Where(k => kinds.HasFlag(k)).Select(k => Complaint(k, t)));
 
+    /// <summary>Name of one day factor (docs/plans/diary-cofactors.md).</summary>
+    public static string Factor(DayFactors factor, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return factor switch
+        {
+            DayFactors.Alcohol => t["Diary.Day.Alcohol"],
+            DayFactors.Painkillers => t["Diary.Day.Painkillers"],
+            DayFactors.Exercise => t["Diary.Day.Exercise"],
+            DayFactors.Period => t["Diary.Day.Period"],
+            DayFactors.Stress => t["Diary.Day.Stress"],
+            DayFactors.Sick or DayFactors.None or _ => t["Diary.Day.Sick"],
+        };
+    }
+
+    /// <summary>All factors of a day mark, joined with " · ", in display order.</summary>
+    public static string FactorList(DayFactors factors, Texts t) =>
+        string.Join(" · ", DiaryEntry.FactorKinds.Where(f => factors.HasFlag(f)).Select(f => Factor(f, t)));
+
     /// <summary>"Leicht", "Mittel", "Stark".</summary>
     public static string Strength(int strength, Texts t)
     {
@@ -51,6 +70,7 @@ public static class DiaryText
             DiaryKind.Complaint => ComplaintList(entry.Complaints, t),
             DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t, entry.Diet),
             DiaryKind.NoComplaints => t["Diary.NoComplaints.State"],
+            DiaryKind.DayMark => FactorList(entry.Factors, t),
             DiaryKind.Meal or DiaryKind.ThresholdDismissed or DiaryKind.Test or _ => entry.Title ?? "",
         };
     }

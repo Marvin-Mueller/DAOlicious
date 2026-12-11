@@ -42,6 +42,9 @@
     case "ohne-beschwerden":
         <Notice Kind="success" Toast>@T["Diary.Saved.NoComplaints"]</Notice>
         break;
+    case "tag":
+        <Notice Kind="success" Toast>@T["Diary.Saved.Day"]</Notice>
+        break;
     case "geloescht":
         <Notice Kind="success" Toast>@T["Diary.Deleted"]</Notice>
         break;
@@ -119,6 +122,8 @@
         </div>
     </fieldset>
     @When("diary-complaint-at")
+    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" />
+    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Day.Ask"]" />
     <div class="field">
         <label for="diary-complaint-note" class="field__label">@T["Diary.Note"]</label>
         <input id="diary-complaint-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
@@ -154,19 +159,20 @@ else
                     }
                 </h2>
                 <ul class="list diary-day__list">
-                    @if (day.Unknown)
-                    {
-                        @* The day row (docs/plans/diary-cofactors.md): meals of a day without any entry about complaints
-                           are not counted (DiaryPatterns.Known), so one tap records a good day. *@
-                        <li class="diary-day__row">
+                    @* The day row (docs/plans/diary-cofactors.md): "Ohne Beschwerden" on the left for a day whose meals
+                       are not counted yet (DiaryPatterns.Known), what else played a part on the right. *@
+                    <li class="diary-day__row" data-tour="diary-day-marks">
+                        @if (day.Unknown)
+                        {
                             <form method="post" action="/tagebuch/ohne-beschwerden" data-enhance>
                                 <AntiforgeryToken />
                                 <input type="hidden" name="personId" value="@_person.Id" />
                                 <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
                                 <button type="submit" class="btn btn--secondary btn--sm" aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, _today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
                             </form>
-                        </li>
-                    }
+                        }
+                        <DiaryDayRow PersonId="@_person.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
+                    </li>
                     @foreach (var item in day.Items)
                     {
                         <li class="diary-item @(item.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
@@ -296,7 +302,8 @@ else
     private sealed record Item(DateTime? Time, DiaryEntry? Entry, TriedEntry? Tried = null, string? RecipeId = null, string? TriedTitle = null);
 
     /// <param name="Unknown">The day has meals but no entry about complaints: offer "without complaints".</param>
-    private sealed record DayGroup(DateOnly Date, List<Item> Items, bool Unknown = false);
+    /// <param name="Marks">What else played a part that day (docs/plans/diary-cofactors.md).</param>
+    private sealed record DayGroup(DateOnly Date, List<Item> Items, bool Unknown = false, DayFactors Marks = DayFactors.None);
 
     private IReadOnlyList<PersonProfile> _visible = [];
     private PersonProfile? _person;
@@ -304,6 +311,7 @@ else
     private bool _health;
     private bool _healthHint;
     private DateOnly _today;
+    private DayFactors _todayMarks;
     private List<DayGroup> _days = [];
     private bool _hasOlder;
     private List<(string Id, string Title)> _planned = [];
@@ -337,7 +345,7 @@ else
 
         var items = new List<(DateOnly Day, Item Item)>();
         var entries = Diary.For(_person.Id);
-        foreach (var entry in entries)
+        foreach (var entry in entries.Where(e => e.Kind != DiaryKind.DayMark))
         {
             var local = Audiences.ToLocal(entry.At);
             items.Add((DateOnly.FromDateTime(local), new Item(entry.Kind == DiaryKind.NoComplaints ? null : local, entry)));
@@ -369,15 +377,26 @@ else
             .OfType<string>()
             .Where(f => !_person.Settings.DoesNotTolerate(f))];
 
-        _hasOlder = items.Any(i => i.Day < since);
-        _days = [.. items
-            .Where(i => i.Day >= since)
-            .GroupBy(i => i.Day)
-            .OrderByDescending(g => g.Key)
+        // Marked days and, once the diary has anything, today show even without entries, so a day
+        // can be marked before or without logging a meal.
+        var marks = DiaryDays.Marked(entries, Audiences.LocalDate);
+        _todayMarks = marks.GetValueOrDefault(_today);
+        var dates = items.Select(i => i.Day).Concat(marks.Keys).ToHashSet();
+        if (entries.Count > 0 || items.Count > 0)
+        {
+            _ = dates.Add(_today);
+        }
+
+        _hasOlder = dates.Any(d => d < since);
+        _days = [.. dates
+            .Where(d => d >= since)
+            .OrderDescending()
+            .Select(d => (Date: d, Items: items.Where(i => i.Day == d).Select(i => i.Item).ToList()))
             .Select(g => new DayGroup(
-                g.Key,
-                [.. g.Select(i => i.Item).OrderByDescending(i => i.Entry?.Kind == DiaryKind.NoComplaints).ThenByDescending(i => i.Time ?? DateTime.MaxValue)],
-                !recorded.Contains(g.Key) && g.Any(i => i.Item.Entry?.Kind == DiaryKind.Meal)))];
+                g.Date,
+                [.. g.Items.OrderByDescending(i => i.Entry?.Kind == DiaryKind.NoComplaints).ThenByDescending(i => i.Time ?? DateTime.MaxValue)],
+                !recorded.Contains(g.Date) && g.Items.Any(i => i.Entry?.Kind == DiaryKind.Meal),
+                marks.GetValueOrDefault(g.Date)))];
 
         // Health is the phone owner's: never offer to log someone else's meals there, and only
         // explain the set-up when a listed meal has values to hand over.

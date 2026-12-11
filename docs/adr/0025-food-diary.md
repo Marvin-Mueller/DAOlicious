@@ -79,7 +79,19 @@ complaint entry (`DiaryPatterns.Known`); otherwise it is unknown and left out of
 the threshold offers, and the hints say how many meals that is. "Tolerated it?" answers are
 explicit and count as before. The store, visibility, retention and export are unchanged.
 
-## Addendum 4 2026-12-11: a guided test is a diary entry
+## Addendum 4 2026-12-11: other triggers on a day
+
+One more entry kind, `DayMark` (at most one per person and local day, stored at noon), with the
+field `Factors` (`DayFactors` flags: alcohol, painkillers, exercise, period, stress, sick), set in
+the timeline's day row or with the complaint sheet ([plan](../plans/diary-cofactors.md)). A meal
+counts for neither the hints nor the threshold offers when its day is marked, or when a complaint
+that followed it within the window falls on a marked day (`DiaryDays`); the hints say how many
+meals and days that is, the report lists the marks. Counting only: no weights, no verdict changes.
+Store, visibility, retention and the household backup are unchanged. Kinds are stored as names:
+an image older than this kind cannot read a diary that holds a mark and moves the file aside as
+`food-diary.json.defekt` (`JsonListFile`), so a rollback past this change means restoring that copy.
+
+## Addendum 5 2026-12-11: a guided test is a diary entry
 
 The guided reintroduction ([plans/reintroduction.md](../plans/reintroduction.md)) stores a test
 as one more entry kind, `Test`, in the same file: the food (canonical name), its FODMAP group,
@@ -89,6 +101,7 @@ test's id (`TestId`); the day check writes the existing `NoComplaints` day mark.
 test, its day, the next amount and the pause are computed at request time by the pure
 `Reintroduction` rule from these entries; nothing else is stored. Test entries stay out of the
 timeline, the report and the CSV export (`DiaryStore.For`), but go with the household data
-export and its restore. Older images drop the unknown kind through the existing `IsValid`
-filter, so a rollback loses the tests but no meal.
+export and its restore. As with day marks (addendum 4), kinds are stored as names: an image older
+than this kind cannot read a diary that holds a test and moves the file aside as
+`food-diary.json.defekt`, so a rollback past this change means restoring that copy.
 
