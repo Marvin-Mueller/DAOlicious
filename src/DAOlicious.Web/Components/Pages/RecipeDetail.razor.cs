@@ -66,6 +66,14 @@ public partial class RecipeDetail
         _written = _adapted is null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
+        // Opening "Angepasst" asks for the written version by itself (Marvin, 2026-12-11): one
+        // background job per recipe and swaps, written at ingest, stored, never at render time.
+        // After a failure it waits for a tap, so a broken call is not repeated on every visit.
+        if (ShowAdapted && _written is { Step: Recipes.WrittenVariantStep.CanRequest, LastFailed: false } ask)
+        {
+            _ = Jobs.EnqueueVariant(Id, ask.SwapKey, ask.Base);
+            _written = ask with { Step = Recipes.WrittenVariantStep.Writing };
+        }
         _writtenRecipe = Recipes.RecipeVariantEndpoints.AcceptedVersion(_written, Id, RecipeQuery, _audience);
     }
 

@@ -9,7 +9,7 @@
     .recipe-list .row__thumb, .row__thumb, .sheet, .month-card, .ingredient-check,
     .diary-hints, .label-words, .news-hint, .shop-suggest, .today-card, .trip-market,
     .causes, .allergy-card, .menu-questions, .plan-occasion, .plan-guests,
-    .diary-offers, .written--review, .cook-step__picture, .cook-timer, .guide-art,
+    .diary-offers, .cook-step__picture, .cook-timer, .guide-art,
     .media__photo img, .input--area {
         corner-shape: squircle;
     }

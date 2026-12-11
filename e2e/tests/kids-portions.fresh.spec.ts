@@ -57,7 +57,8 @@ test('Person: a big eater counts as a quarter more on the recipe page', async ({
   const id = page.url().split('/').pop()!;
   try {
     await page.goto(`/fuer/waehlen?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
-    await page.locator('.portions__summary').click();
+    await page.locator('.more-btn').click();
+    await page.locator('#recipe-more button[popovertarget="portions-sheet"]').click();
     await expect(page.getByTestId('portions-need')).toContainText(/\d[.,]25/);
   } finally {
     await deletePerson(page, decodeURIComponent(id));

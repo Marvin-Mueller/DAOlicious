@@ -10,20 +10,17 @@ public enum WrittenVariantStep
     /// <summary>Nothing to show: no adapted view, Red, or no way to write one.</summary>
     None = 0,
 
-    /// <summary>No variant for these swaps yet; the household can ask for one.</summary>
+    /// <summary>No variant for these swaps yet: the recipe page asks for one by itself (once; again only by hand after a failure).</summary>
     CanRequest = 1,
 
     /// <summary>A request for these swaps is queued or running.</summary>
     Writing = 2,
 
-    /// <summary>A new variant waits for the household's one-time review.</summary>
-    Review = 3,
+    /// <summary>The variant is the adapted view (the default once written).</summary>
+    Accepted = 3,
 
-    /// <summary>The household accepted the variant: it is the adapted view.</summary>
-    Accepted = 4,
-
-    /// <summary>The household declined the variant: the derived adapted view stays.</summary>
-    Declined = 5,
+    /// <summary>The household stopped using the variant: the derived adapted view stays.</summary>
+    Declined = 4,
 }
 
 /// <summary>
@@ -89,10 +86,5 @@ public sealed record WrittenVariantState(
     }
 
     private static WrittenVariantStep StepOf(StoredVariant variant, IReadOnlyDictionary<string, bool>? answers) =>
-        (WrittenVariants.NeedsReview(variant, answers), WrittenVariants.IsAccepted(variant, answers)) switch
-        {
-            (true, _) => WrittenVariantStep.Review,
-            (_, true) => WrittenVariantStep.Accepted,
-            _ => WrittenVariantStep.Declined,
-        };
+        WrittenVariants.IsAccepted(variant, answers) ? WrittenVariantStep.Accepted : WrittenVariantStep.Declined;
 }

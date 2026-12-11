@@ -1382,7 +1382,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .shop-recipe__portions { font-size: var(--text-sm); color: var(--color-text-2); }
 
-/* Recipe page: who the amounts are for, the recipe's own portions behind a disclosure */
+/* Recipe page: who the amounts are for; the recipe's own portions in a sheet behind "⋯" */
 .portions {
     display: flex;
     flex-wrap: wrap;
@@ -1399,22 +1399,18 @@ fieldset.field > .field__label { padding: 0; }
     font-weight: var(--weight-medium);
 }
 .portions__for .icon { width: 1rem; height: 1rem; color: var(--color-text-2); }
-.portions__summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
+.portions__set {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
     min-height: var(--tap-min);
     font-size: var(--text-sm);
-    color: var(--color-text-2);
-    cursor: pointer;
-    list-style: none;
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
 }
-.portions__summary::-webkit-details-marker { display: none; }
-.portions__summary:hover { color: var(--color-text); }
-.portions__chevron { width: 1rem; height: 1rem; transition: transform var(--dur-fast) var(--ease); }
-.portions__edit[open] .portions__chevron { transform: rotate(180deg); }
-.portions__edit[open] { flex-basis: 100%; }
-.portions__form { padding-bottom: var(--space-3); }
+.portions__form { padding-bottom: var(--space-2); }
 .portions__row { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 .portions__input { width: 6rem; }
 /* ==========================================================================
