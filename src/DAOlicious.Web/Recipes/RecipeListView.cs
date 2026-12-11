@@ -232,10 +232,6 @@ public sealed partial record RecipeListView(
             ? Tastes(recipe, people)
             : [.. Tastes(recipe, people), .. people.Where(p => p.LikesMild()).Select(p => new TasteNote(p.Name, "", "", Hot: true))];
 
-    /// <summary>Whether any row can carry a taste note for the party: someone dislikes something or likes it mild.</summary>
-    public static bool AnyNotes(IReadOnlyList<PersonProfile> people) =>
-        people.Any(p => p.Dislikes is { Count: > 0 } || p.LikesMild());
-
     /// <summary>The <c>sort</c> parameter value; null for the default order.</summary>
     public string? SortValue => Sort switch
     {

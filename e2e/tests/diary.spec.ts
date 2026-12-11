@@ -81,6 +81,7 @@ test('Diary: hints offer suspects and note them in the profile', async ({ page }
 test('Diary: the report for the doctor opens, switches period and offers printing', async ({ page }) => {
   await page.goto('/tagebuch');
   await page.locator('[data-tour="diary-report"]').click();
+  await page.getByRole('link', { name: 'Bericht fürs Arztgespräch' }).click();
   await expect(page.locator('h1')).toHaveText('Bericht fürs Arztgespräch');
   await page.locator('.diary-report__tools a', { hasText: '12 Wochen' }).click();
   await expect(page).toHaveURL(/wochen=12/);

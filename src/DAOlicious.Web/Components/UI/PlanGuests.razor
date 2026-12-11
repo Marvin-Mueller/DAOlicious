@@ -83,9 +83,6 @@
 
 @if (!Past)
 {
-    <button type="button" class="btn btn--quiet btn--sm plan-day__invite" popovertarget="@SheetId"
-            data-tour="@(Day == Today ? "plan-guests" : null)"><Icon Name="users" />@T["Guests.Invite"]</button>
-
     <div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")" data-open="@(NewLink is null && !Open ? null : "")">
         <div class="sheet__head">
             <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Guests.Sheet.Title"]</h2>
@@ -161,7 +158,10 @@
     private string? MenuResult(GuestInvite invite) =>
         MenuOutcome is { } o && o.LastIndexOf('.') is var dot and > 0 && o[..dot] == invite.Id ? o[(dot + 1)..] : null;
 
-    private string SheetId => $"guests-{MealPlanEndpoints.Iso(Day)}";
+    private string SheetId => SheetIdOf(Day);
+
+    /// <summary>Id of the day's guest sheet, opened from the day's "+" (<see cref="PlanDayAdd"/>).</summary>
+    public static string SheetIdOf(DateOnly day) => $"guests-{MealPlanEndpoints.Iso(day)}";
 
     private string StripTitle(MealSlot meal) => meal switch
     {

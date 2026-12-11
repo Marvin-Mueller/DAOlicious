@@ -15,6 +15,7 @@ test('Diary: the monthly review counts the month and opens its share sheet', asy
     await post('/tagebuch/beschwerden', { personId, complaint: 'Headache', strength: '2' });
     await page.goto(`/tagebuch?person=${personId}`);
 
+    await tap(page.getByRole('button', { name: 'Mehr' }));
     await tap(page.getByRole('link', { name: 'Monatsrückblick' }));
     const card = page.locator('#diary-month');
     await expect(card).toBeVisible();

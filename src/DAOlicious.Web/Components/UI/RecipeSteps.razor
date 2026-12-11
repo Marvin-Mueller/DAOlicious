@@ -31,7 +31,7 @@
         <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta" data-tour="recipe-cook"><Icon Name="play" />@T["Recipe.Cook"]</a>
         @if (!Recipe.Ingredients.Any())
         {
-            <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
+            <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
         }
         <ol class="steps">
             @foreach (var (i, step) in Recipe.Instructions.Index())
