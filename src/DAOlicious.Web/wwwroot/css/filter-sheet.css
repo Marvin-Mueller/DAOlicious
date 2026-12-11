@@ -20,6 +20,11 @@
     visibility: hidden;
 }
 
+/* With every group open and a full household the sheet is taller than the screen. It scrolls
+   inside itself, so its sticky actions stay in reach (a centred dialog on wide screens
+   would otherwise run off the top and bottom with nothing to scroll). */
+.filter-sheet { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
+
 /* Groups fold; a dot on the heading marks a group in which something is chosen, so a
    folded group still says so. Pure CSS: it follows the taps without a round trip. */
 .filter-group { border-top: 1px solid var(--color-line); }
