@@ -111,4 +111,38 @@ public sealed class OwnToleranceAmountTests : IDisposable
         Assert.Equal(10, reloaded.UpTo("Spinat"));
         Assert.True(reloaded.Tolerates("spinat", 9m));
     }
+
+    [Fact]
+    public async Task RecipePage_PerPersonLine_ShowsOnlyThePeopleEatingAlong()
+    {
+        // Robin rates spinach differently, but only the standard person eats today: the
+        // per-person line must not name anyone outside "Today for" (it once listed everyone saved).
+        Spinach(8m);
+        _ = _store.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        using var client = _factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri($"/recipe/{TestData.ValidId}", UriKind.Relative));
+        request.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={Standard().Id}");
+
+        using var response = await client.SendAsync(request);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("verdict-panel--warn", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("people--inline", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RecipePage_PerPersonLine_NamesEveryoneEatingAlong_WhenTheyDiffer()
+    {
+        Spinach(8m);
+        var robin = _store.Save(null, "Robin", new IntoleranceSettings(false, true, true));
+        using var client = _factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri($"/recipe/{TestData.ValidId}", UriKind.Relative));
+        request.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={Standard().Id},{robin.Id}");
+
+        var html = await (await client.SendAsync(request)).Content.ReadAsStringAsync();
+
+        Assert.Contains("people--inline", html, StringComparison.Ordinal);
+        Assert.Contains("<span>Robin</span>", html, StringComparison.Ordinal);
+    }
 }
