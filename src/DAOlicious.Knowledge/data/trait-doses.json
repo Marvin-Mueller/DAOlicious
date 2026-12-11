@@ -23,6 +23,12 @@
 // compound stays the canonical name) have their own keys with half the piece weight.
 // A food without a piece weight keeps a bare count "unknown".
 // A trait without content here is "unknown" for that food and always counts.
+// Polyol sweeteners (isomalt, maltitol, xylitol, lactitol, sorbitol) are sold as the pure
+// additive; their EU purity specifications [EU231] leave next to nothing but polyol, so they
+// count as 100 g per 100 g on the sorbitol axis. Spoon weights are those of granulated sugar
+// [FDC], rounded up (the polyol crystals are not heavier per spoon). Syrups (maltitol syrup)
+// hold water and other sugars in varying shares and stay "unknown"; so do a pinch and a
+// knife tip, which have no citable weight.
 // driedMarkers: word starts in the raw recipe line that mark a dried or candied form. The
 // ingest strips qualifiers ("Aprikosen, getrocknet" -> "aprikose"), so such a line never
 // takes the fresh value: it takes the key "getrocknete <canonical name>" when there is one,
@@ -94,6 +100,21 @@
       "units": { "": 4, "stück": 4 } },
     { "keys": ["mehl", "weizenmehl", "weissmehl"], "source": "LI20: 1.3 g fructans/100 g wheat flour; tablespoon 7.8 g (FDC NDB 20081: cup 125 g), rounded up to 10 g, teaspoon 3 g",
       "contents": { "Fructans": 1.3 },
-      "units": { "el": 10, "tl": 3 } }
+      "units": { "el": 10, "tl": 3 } },
+    { "keys": ["isomalt"], "source": "EU231 E 953 isomalt: the pure polyol, 100 g/100 g. Spoons: FDC NDB 19335 granulated sugar: tsp 4.2 g, tbsp 12.6 g, rounded up",
+      "contents": { "Sorbitol": 100 },
+      "units": { "el": 13, "tl": 5 } },
+    { "keys": ["maltit", "maltitol"], "source": "EU231 E 965(i) maltitol: the pure polyol, 100 g/100 g. Spoons: FDC NDB 19335 granulated sugar: tsp 4.2 g, tbsp 12.6 g, rounded up",
+      "contents": { "Sorbitol": 100 },
+      "units": { "el": 13, "tl": 5 } },
+    { "keys": ["xylit", "xylitol", "birkenzucker"], "source": "EU231 E 967 xylitol: the pure polyol, 100 g/100 g. Spoons: FDC NDB 19335 granulated sugar: tsp 4.2 g, tbsp 12.6 g, rounded up",
+      "contents": { "Sorbitol": 100 },
+      "units": { "el": 13, "tl": 5 } },
+    { "keys": ["lactit", "laktit", "lactitol"], "source": "EU231 E 966 lactitol: the pure polyol, 100 g/100 g. Spoons: FDC NDB 19335 granulated sugar: tsp 4.2 g, tbsp 12.6 g, rounded up",
+      "contents": { "Sorbitol": 100 },
+      "units": { "el": 13, "tl": 5 } },
+    { "keys": ["sorbit", "sorbitol"], "source": "EU231 E 420(i) sorbitol: the pure polyol, 100 g/100 g. Spoons: FDC NDB 19335 granulated sugar: tsp 4.2 g, tbsp 12.6 g, rounded up",
+      "contents": { "Sorbitol": 100 },
+      "units": { "el": 13, "tl": 5 } }
   ]
 }

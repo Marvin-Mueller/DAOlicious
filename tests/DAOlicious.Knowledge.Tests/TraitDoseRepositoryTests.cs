@@ -182,6 +182,24 @@ public class TraitDoseRepositoryTests
     }
 
     [Theory]
+    [InlineData(1, "TL", "Xylit", 4, DoseClass.Large)] // 1.25 g xylitol per serving: a dessert for four
+    [InlineData(100, "g", "Birkenzucker", 12, DoseClass.Large)] // a sugar-free cake: 8.3 g per serving
+    [InlineData(1, "g", "Xylitol", 6, DoseClass.Small)] // 0.17 g per serving
+    [InlineData(1, "TL", "Sorbit", 30, DoseClass.Small)] // a teaspoon in 30 pralines: 0.17 g each
+    [InlineData(2, "EL", "Isomalt", 8, DoseClass.Large)]
+    [InlineData(1, "EL", "Maltit", 4, DoseClass.Large)]
+    [InlineData(1, "TL", "Lactit", 4, DoseClass.Large)]
+    [InlineData(1, "Prise", "Xylit", 4, DoseClass.Unknown)] // a pinch has no citable weight
+    [InlineData(2, "EL", "Maltitsirup", 4, DoseClass.Unknown)] // syrups hold water and other sugars: no value
+    public void Embedded_Polyols_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
+    {
+        var classes = TraitDoseRule.Classify(
+            FoodTraits.Sorbitol, new Quantity((decimal)amount, unit), servings, Embedded.Lookup(name), Embedded.Thresholds);
+
+        Assert.Equal(expected, classes![FoodTraits.Sorbitol]);
+    }
+
+    [Theory]
     [InlineData("""{ "thresholds": { "Gluten": 1 } }""")]
     [InlineData("""{ "thresholds": { "Fructose": 0 } }""")]
     [InlineData("""{ "thresholds": { "Fructose": 0.15 }, "foods": [ { "keys": ["x"], "contents": { "Sorbitol": 1 } } ] }""")]
