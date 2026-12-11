@@ -105,9 +105,8 @@ public static class ShoppingEndpoints
         // 47b part 3); lines ticked off with how long ago (walkKey[i], walkAgo[i] in milliseconds),
         // which the walking order is learnt from (ADR 0079). Called by script, therefore no redirect.
         _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
-            ShoppingAisleMemory memory, MarketStore favourites, StapleStore staples, TimeProvider time) =>
+            ShoppingAisleMemory memory, MarketStore favourites, StapleStore staples, MarketWalkOrderStore walks, TimeProvider time) =>
         {
-            var walks = ctx.RequestServices.GetRequiredService<MarketWalkOrderStore>();
             var keys = form["key"];
             var done = form["done"];
             var ownIds = form["ownId"];
