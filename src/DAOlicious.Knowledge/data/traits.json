@@ -48,6 +48,7 @@
   //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
   //          Toasted pumpkin seeds for whole nuts on top (RawTopping) and pumpkin seed butter
   //          as a second seed butter: Kids With Food Allergies, Consumer Reports (see sources.md)
+  //          Both seed butters also for almond and cashew butter or "mus" (see sources.md)
   //   [ENR]  Regulation (EC) No 1333/2008, Annex II: names of the sulphites E 220-228
   //   [LGL]  Bavarian food authority LGL, "Schwefeldioxid und Sulfit-Salze als unverträgliche
   //          Stoffe": label names, "geschwefelt" for loose food above 10 mg/kg
@@ -666,8 +667,22 @@
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "kakaobutter", "match": "part" },
     { "key": "sheabutter",  "match": "part" },
-    { "key": "mandelbutter","match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"] },
-    { "key": "cashewbutter","match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"] },
+    { "key": "mandelbutter","match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"],
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Streicht und bindet ähnlich wie Mandelmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+    { "key": "mandelmus",   "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"],
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Streicht und bindet ähnlich wie Mandelmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+    { "key": "cashewbutter","match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Cremig wie Cashewmus, aber weniger süss; in Saucen und Dressings mit etwas Wasser glatt rühren. Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+    { "key": "cashewmus",   "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
+      "alternatives": [
+        { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Cremig wie Cashewmus, aber weniger süss; in Saucen und Dressings mit etwas Wasser glatt rühren. Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
     // Plant dairy alternatives: longer than "butter", "quark", "kaese", so no milk; the base

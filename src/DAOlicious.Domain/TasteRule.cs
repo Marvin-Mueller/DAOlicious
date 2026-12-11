@@ -84,6 +84,31 @@ public static class TasteRule
     }
 
     /// <summary>
+    /// Endings that make a paste of nothing but the food itself ("Sonnenblumenkernmus",
+    /// "Mandelmus"). Small on purpose: "butter" stays out ("Nussbutter" is brown butter), "öl"
+    /// too (refined oils are often tolerated).
+    /// </summary>
+    private static readonly string[] PasteEndings = ["mus"];
+
+    /// <summary>
+    /// <see cref="Matches"/> for what a person does not tolerate: also reaches a paste made only
+    /// of that food, so "Sonnenblumenkerne" covers "Sonnenblumenkernmus" and "Mandeln" covers
+    /// "Mandelmus". Taste stays with <see cref="Matches"/>: disliking almonds says little about
+    /// almond butter, not tolerating them says everything.
+    /// </summary>
+    public static bool MatchesFood(string word, string? canonicalName)
+    {
+        if (Matches(word, canonicalName))
+        {
+            return true;
+        }
+
+        var forms = Forms(Normalize(word)).Where(form => form.Length >= MinCompoundTail).ToList();
+        return forms.Count > 0 && Normalize(canonicalName).Split([' ', '-', '/'], StringSplitOptions.RemoveEmptyEntries)
+            .Any(name => forms.Any(form => PasteEndings.Any(ending => name.EndsWith(form + ending, StringComparison.Ordinal))));
+    }
+
+    /// <summary>
     /// Strict match for lifting a load (own tolerance): the whole canonical name is the word or
     /// its singular. No single words of the name, no compound tails: tolerating "Käse" does not
     /// lift "Hartkäse", tolerating "Tomate" does not lift "getrocknete Tomate".

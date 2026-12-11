@@ -267,9 +267,12 @@ public sealed record IntoleranceSettings(
     private static bool Covers(int? upTo, decimal? grams) =>
         upTo is not { } limit || (grams is { } g && g <= limit);
 
-    /// <summary>Whether the person does not tolerate this ingredient by their own experience.</summary>
+    /// <summary>
+    /// Whether the person does not tolerate this ingredient by their own experience; a paste of
+    /// nothing but that food counts too (<see cref="TasteRule.MatchesFood"/>).
+    /// </summary>
     public bool DoesNotTolerate(string? canonicalName) =>
-        (NotTolerated ?? []).Any(word => TasteRule.Matches(word, canonicalName));
+        (NotTolerated ?? []).Any(word => TasteRule.MatchesFood(word, canonicalName));
 
     /// <summary>Default: both axes active, ingredients assumed to be fresh.</summary>
     public static readonly IntoleranceSettings Default = new(true, true, true);
