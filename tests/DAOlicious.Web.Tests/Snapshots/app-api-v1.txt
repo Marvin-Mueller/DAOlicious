@@ -338,6 +338,7 @@ RecipeIngredientDto
   item: string?
   rawText: string
   role: string
+  split: SplitPoint?
   tastes: string[]?
   unit: string?
 
@@ -359,6 +360,12 @@ ShoppingLine
   quantity: string
   recipes: string[]
   replaces: string[]
+
+SplitKind = "Pot" | "Dish" | "Serve"
+
+SplitPoint
+  at: SplitKind
+  step: int
 
 StepMedia
   image: string?
