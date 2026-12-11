@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Age group on the person page (docs/plans/kids.md, wish 26b).</summary>
 public sealed class PersonAgeGroupTests : ProfileHostTestBase
 {
-    private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup)
+    private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup, string? appetite = null)
     {
         var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
@@ -20,6 +20,7 @@ public sealed class PersonAgeGroupTests : ProfileHostTestBase
             new("id", id),
             new("name", name),
             new("ageGroup", ageGroup),
+            .. appetite is null ? Array.Empty<KeyValuePair<string, string>>() : [new("appetite", appetite)],
         ]);
         return await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
     }
@@ -54,11 +55,38 @@ public sealed class PersonAgeGroupTests : ProfileHostTestBase
     }
 
     [Fact]
+    public async Task SaveProfile_StoresTheAppetite_AndThePageShowsTheShare()
+    {
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+
+        _ = await SaveAsync(client, "", "Robin", "Adult", "Big");
+
+        var robin = Assert.Single(People.GetAll(), p => p.Name == "Robin");
+        Assert.Equal(Appetite.Big, robin.Appetite);
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/profile/person/{robin.Id}", UriKind.Relative)));
+        Assert.Contains("value=\"Big\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("Robin isst etwa ein Viertel mehr als eine Erwachsenenportion.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SaveProfile_WithoutAppetite_KeepsTheStoredOne()
+    {
+        using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        var noa = People.Save(null, "Noa", IntoleranceSettings.Default, appetite: Appetite.Small);
+
+        _ = await SaveAsync(client, noa.Id, "Noa", "Adult");
+
+        Assert.Equal(Appetite.Small, Assert.Single(People.GetAll(), p => p.Id == noa.Id).Appetite);
+    }
+
+    [Fact]
     public void Store_ReadsOlderFiles_AsAdults()
     {
         var path = Path.Combine(Dir, "old-profiles.json");
         File.WriteAllText(path, """[ { "id": "a", "name": "Alt", "settings": { "histamineActive": true } } ]""");
 
-        Assert.Equal(AgeGroup.Adult, Assert.Single(new ProfileStore(path).GetAll()).AgeGroup);
+        var person = Assert.Single(new ProfileStore(path).GetAll());
+        Assert.Equal(AgeGroup.Adult, person.AgeGroup);
+        Assert.Equal(Appetite.Normal, person.Appetite);
     }
 }

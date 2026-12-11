@@ -140,7 +140,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Scale servings to "Today for" (people + guests), recipe page and shopping list | ✅ M | `servings` column from schema.org `recipeYield`, backfill at startup, household correction |
-| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2, `kids-help-steps` stage 4: steps kids can help with marked in the cooking mode (wish 26b, [plans/kids.md](../plans/kids.md)); next: "Mag es mild" |
+| Children's portions: age group per person, a child counts as part of a portion (D-A-CH guide values) on recipe page, cooking mode, shopping list and week plan; plus an appetite per person ("Eher wenig · Normal · Eher viel", a quarter less or more) for everyone | ✅ | `kids-profiles` stage 1, `kids-plan-portions` stage 2, `kids-help-steps` stage 4: steps kids can help with marked in the cooking mode (wish 26b, [plans/kids.md](../plans/kids.md)); next: "Mag es mild" |
 | Weekly plan: days and meals, party and traffic light per dish, whole week onto the shopping list | ✅ M | `/woche` |
 | **Choose together**: vote on tonight's dish from three suggestions that suit the whole party, the winner goes into the week plan | ✅ | "Today" card on the recipe list, [features/dish-vote.md](../features/dish-vote.md) (wish 31b); guests of tonight vote on their invitation page (31c); whoever started it swaps a candidate through a pick mode ("Zur Wahl" on the recipe page) and shares the link |
 | Move a planned dish to another day or meal (party, leftovers mark and fresh lines follow) | ✅ | sheet next to the dish, `MealPlan.Move` |

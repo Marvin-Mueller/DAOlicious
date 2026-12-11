@@ -1,8 +1,8 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
 
-@* Group "Kind oder erwachsen" on the person page (docs/plans/kids.md, wish 26b): the age band scales
-   this person's portions, nothing else. Part of the person form. *@
+@* Group "Portion" on the person page (docs/plans/kids.md, wish 26b and amendment "Appetite"): the age band
+   and the appetite scale this person's portions, nothing else. Part of the person form. *@
 <fieldset class="group__set" data-tour="person-age-group">
     <legend class="group__legend">@T["People.Age"]</legend>
     <p class="hint">@T["People.Age.Hint"]</p>
@@ -14,27 +14,47 @@
                 <option value="@choice" selected="@(choice == Value)">@Label(choice)</option>
             }
         </select>
-        @if (Value != AgeGroup.Adult)
+    </div>
+    <fieldset class="field">
+        <legend class="field__label">@T["People.Appetite"]</legend>
+        <div class="segmented segmented--fill segmented--radio" data-testid="person-appetite">
+            @foreach (var choice in Appetites)
+            {
+                <label class="segmented__item">
+                    <input type="radio" name="appetite" value="@choice" checked="@(choice == Appetite)" class="visually-hidden" />@AppetiteLabel(choice)
+                </label>
+            }
+        </div>
+        @if (Factor != 1)
         {
             <p class="field__hint" data-testid="person-age-share">@T["People.Age.Share", Name, Share]</p>
         }
-    </div>
+    </fieldset>
 </fieldset>
 
 @code {
     /// <summary>The person's stored age band.</summary>
     [Parameter] public AgeGroup Value { get; set; }
 
+    /// <summary>The person's stored appetite.</summary>
+    [Parameter] public Appetite Appetite { get; set; }
+
     /// <summary>The person's name, for the portion line.</summary>
     [Parameter] public string Name { get; set; } = "";
 
     private static readonly AgeGroup[] Choices = [AgeGroup.Adult, AgeGroup.Older, AgeGroup.School, AgeGroup.Small, AgeGroup.Toddler];
 
-    private string Share => PortionFactors.Default.For(Value) switch
+    private static readonly Appetite[] Appetites = [Appetite.Small, Appetite.Normal, Appetite.Big];
+
+    private double Factor => PortionFactors.Default.For(Value) * PortionFactors.Default.For(Appetite);
+
+    // In quarters of an adult portion, as people say it ("etwa drei Viertel").
+    private string Share => Math.Round(Factor * 4, MidpointRounding.AwayFromZero) switch
     {
-        >= 1 => T["People.Age.Share.Full"],
-        >= 0.75 => T["People.Age.Share.ThreeQuarters"],
-        >= 0.5 => T["People.Age.Share.Half"],
+        >= 5 => T["People.Age.Share.More"],
+        4 => T["People.Age.Share.Full"],
+        3 => T["People.Age.Share.ThreeQuarters"],
+        2 => T["People.Age.Share.Half"],
         _ => T["People.Age.Share.Quarter"],
     };
 
@@ -45,5 +65,12 @@
         AgeGroup.Small => T["People.Age.Small"],
         AgeGroup.Toddler => T["People.Age.Toddler"],
         _ => T["People.Age.Adult"],
+    };
+
+    private string AppetiteLabel(Appetite choice) => choice switch
+    {
+        Appetite.Small => T["People.Appetite.Small"],
+        Appetite.Big => T["People.Appetite.Big"],
+        _ => T["People.Appetite.Normal"],
     };
 }

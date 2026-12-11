@@ -119,7 +119,8 @@ public static class ProfileEndpoints
                     form["id"].ToString(), form["name"].ToString(), ToleratedAmounts.Keep(settings, settings.ToleratedUpTo),
                     Words(form, "dislikes"), ParseEnum<ListScore>(form["listScore"]), ParseEnum<AgeGroup>(form["ageGroup"]),
                     // "Mag es mild" (absent in older forms: the stored value stays).
-                    IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null);
+                    IsChecked(form, "mildShown") ? IsChecked(form, "mild") : null,
+                    ParseEnum<Appetite>(form["appetite"]));
                 // The household switch on the person page (absent in older forms: membership stays).
                 if (IsChecked(form, "householdShown"))
                 {

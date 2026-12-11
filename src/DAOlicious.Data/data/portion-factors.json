@@ -7,5 +7,7 @@
     "School":  { "years": "7 to under 10",  "kcalMale": 1700, "kcalFemale": 1500, "factor": 0.75 },
     "Small":   { "years": "4 to under 7",   "kcalMale": 1400, "kcalFemale": 1300, "factor": 0.75 },
     "Toddler": { "years": "1 to under 4",   "kcalMale": 1100, "kcalFemale": 1000, "factor": 0.5 }
-  }
+  },
+  "appetiteNote": "Not a reference value: a household's own setting per person (eats rather less or more), one quarter of a portion either way, multiplied with the age band factor (docs/plans/kids.md, amendment Appetite).",
+  "appetite": { "Small": 0.75, "Big": 1.25 }
 }

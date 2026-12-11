@@ -295,6 +295,12 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     public AgeGroup AgeGroup { get; init; }
 
     /// <summary>
+    /// How much the person eats compared with others of their age (docs/plans/kids.md, amendment
+    /// "Appetite"): scales their portion on top of the age band. Only amounts, never the verdict.
+    /// </summary>
+    public Appetite Appetite { get; init; }
+
+    /// <summary>
     /// "Mag es mild" (docs/plans/kids.md point 4): lines stamped hot at ingest get a quiet taste note for
     /// this person (<see cref="TasteRule.FindHot"/>). A taste, never part of the verdict.
     /// Null until the switch is saved: then the age band decides (<see cref="LikesMild"/>), so
@@ -339,6 +345,22 @@ public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false
 
     /// <summary>True when the guest asked to be kept and the meal is over (waiting for the host).</summary>
     public bool AwaitsKeepDecision(DateOnly today) => Keep && Day < today && !IsOver(today);
+}
+
+/// <summary>
+/// How much a person eats compared with others of their age (docs/plans/kids.md, amendment "Appetite").
+/// <see cref="Normal"/> is the default; the factors are household data (<c>portion-factors.json</c>).
+/// </summary>
+public enum Appetite
+{
+    /// <summary>A usual portion for the age band.</summary>
+    Normal = 0,
+
+    /// <summary>Eats rather less.</summary>
+    Small = 1,
+
+    /// <summary>Eats rather more.</summary>
+    Big = 2,
 }
 
 /// <summary>

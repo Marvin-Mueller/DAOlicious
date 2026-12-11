@@ -49,4 +49,21 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("Koch gleich 5 Portionen, der Rest ist für morgen.", week, StringComparison.Ordinal);
         Assert.Contains(ShoppingList.Merge(_list.GetAll()), l => l.Name == "Kartoffeln" && l.Quantity == "1000 g");
     }
+
+    [Fact]
+    public async Task WeekToShopping_BigAppetiteCountsMoreThanAPortion()
+    {
+        // Marvin and Robin plus Kim, who eats rather a lot (docs/plans/kids.md, amendment "Appetite"): 3.25 portions.
+        _ = _people.Save(null, "Kim", IntoleranceSettings.Default, appetite: Appetite.Big);
+        _query.Setup("eintopf", new RecipeDetail(
+            "eintopf", "Kartoffeleintopf", "manual", Verdict.Green, false,
+            [new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining")], [], [])
+        { Servings = 4 });
+        _ = _plan.Add(_today, MealSlot.Dinner, "eintopf", "Kartoffeleintopf", AudienceResolver.AllKey, _today);
+
+        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+
+        // Three people, but 3.25 portions: bought as 4 of 4.
+        Assert.Contains(ShoppingList.Merge(_list.GetAll()), l => l.Name == "Kartoffeln" && l.Quantity == "800 g");
+    }
 }

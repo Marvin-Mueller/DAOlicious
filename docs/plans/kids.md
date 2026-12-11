@@ -143,6 +143,25 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
   names), read from `RecipeListItem.Hot` (any line stamped `hot`). It never hides a recipe:
   "Schmeckt allen" filters dislikes only, since a mild portion can be set aside.
 
+## Amendment 2026-12-10 (appetite for every person)
+Marvin asked to set per person whether they eat rather less or more. This extends the
+portion factor instead of adding a second mechanism:
+- **`Appetite` on `PersonProfile`** (`Normal` default, `Small`, `Big`; JSON `appetite`, missing =
+  `Normal`), for adults and children alike. A person's portion = age band factor × appetite factor
+  (`PortionFactors.For(PersonProfile)`), so `AudienceResolver.Portions` and everything that reads it
+  (recipe page, cooking mode, week plan, shopping list, budget) follow without changes of their own.
+- **Factors as data, not a reference value:** `portion-factors.json` carries `"appetite":
+  { "Small": 0.75, "Big": 1.25 }` with a note that this is a household setting, one quarter of a
+  portion either way (quarters, like the age bands). No calorie or health claim.
+- **Where:** the same group on the person page, renamed from "Kind oder erwachsen" to "Portion":
+  the age select plus a segmented control "Eher wenig · Normal · Eher viel". The share line
+  ("Robin isst etwa …") shows whenever the combined factor is not 1. The portion sheet on the
+  recipe page names the portions ("Ihr esst zusammen etwa 2¼ Portionen") also when only an
+  appetite differs; the "Für 2 Personen" line still counts people.
+- Guests without a profile count 1 as before; the verdict never changes.
+- Rejected: free percentage per person (fiddly, false precision); a household-wide
+  "we eat a lot" switch (the recipe's own portion count already covers that).
+
 ## Design stage plan
 
 From the design stage (Kids profiles: design (wish 26a)).
