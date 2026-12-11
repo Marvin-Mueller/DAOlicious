@@ -11,6 +11,7 @@
 @inject DAOlicious.Web.Diary.DiaryStore Diary
 @inject DAOlicious.Web.EatingOut.RestaurantStore Restaurants
 @inject ILoggerFactory Logs
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
@@ -19,13 +20,17 @@
    Opened pantry items past their stored guide value are named with a link to "At home" (PantryStorage.OpenTooLong).
    With no dinner planned and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
-   The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk). *@
+   The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
+   Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
 @if (_today.Count > 0 || _owed.Count > 0 || _thaw.Count > 0 || _fresh.Count > 0 || _openTooLong.Count > 0 || _offerVote || _vote is { IsOpen: true })
 {
     <section id="today-card" class="today-card" aria-labelledby="today-card-heading" data-testid="today-card" data-tour="today-card">
         <div class="today-card__head">
             <h2 id="today-card-heading" class="today-card__title"><Icon Name="calendar" />@T["Today.Title"]</h2>
-            <a href="/woche" class="today-card__more">@T["Plan.Open"]</a>
+            @if (_areas.Shows(DAOlicious.Web.Household.FeatureArea.WeekPlan))
+            {
+                <a href="/woche" class="today-card__more">@T["Plan.Open"]</a>
+            }
         </div>
         @if (_today.Count > 0)
         {
@@ -124,14 +129,30 @@
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
+    private DAOlicious.Web.Household.FeatureAreaChoice _areas = DAOlicious.Web.Household.FeatureAreaChoice.AllOn;
+
     protected override void OnInitialized()
     {
+        _areas = Areas.Get();
         var today = Audiences.Today();
         var language = T.Language.Content;
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayCard>());
+        _owed = _areas.Shows(DAOlicious.Web.Household.FeatureArea.EatingOut)
+            ? DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today)
+            : [];
+        IReadOnlyList<DAOlicious.Data.PantryItem> pantry = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? Pantry.All() : [];
+        // Opened too long by the stored rules; the rules are read only when something is open.
+        _openTooLong = pantry.Any(i => i.Opened is not null)
+            ? [.. PantryStorage.OpenTooLong(pantry, StorageRules.All(), today).Select(i => i.Name)]
+            : [];
+        // Everything else comes from the week plan.
+        if (!_areas.Shows(DAOlicious.Web.Household.FeatureArea.WeekPlan))
+        {
+            return;
+        }
+
         var plan = Plan.GetAll();
         _vote = Votes.Find(today, VoteEndpoints.Meal, today);
-        _owed = DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today);
         // The result says "steht im Wochenplan": show it only while the winner is still tonight's dinner for the vote's party.
         if (_vote is { Winner: { } winner } ended
             && !plan.Any(m => m.Day == ended.Day && m.Meal == ended.Meal && m.RecipeId == winner && VoteGuests.IsPartyOf(ended, m.AudienceKey)))
@@ -153,20 +174,15 @@
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive;
         // the daily reminder says the same lines (ReminderDigest).
         bool Sensitive(PlannedMeal m) => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive);
-        var pantry = Pantry.All();
         var lines = ReminderDigest.For(plan, today, Sensitive, m => recipes.GetById(m.RecipeId, language), pantry);
         _fresh = [.. lines.Fresh.Select(l => DAOlicious.Web.Reminders.ReminderText.Fresh(l, today, T))];
         _thaw = [.. lines.Thaw];
-        // Opened too long by the stored rules; the rules are read only when something is open.
-        _openTooLong = pantry.Any(i => i.Opened is not null)
-            ? [.. PantryStorage.OpenTooLong(pantry, StorageRules.All(), today).Select(i => i.Name)]
-            : [];
         _loadError = recipes.Failed;
     }
 
     private CookedState Cooked(PlannedMeal meal, DateOnly today)
     {
-        var party = DAOlicious.Web.Diary.DiaryCooked.Party(HttpContext, Audiences, meal);
+        var party = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary) ? DAOlicious.Web.Diary.DiaryCooked.Party(HttpContext, Audiences, meal) : [];
         return party.Count == 0 ? CookedState.None
             : DAOlicious.Web.Diary.DiaryCooked.Open(party, Diary.For, meal.RecipeId, today, Audiences.LocalDate).Count > 0 ? CookedState.Open
             : CookedState.Logged;

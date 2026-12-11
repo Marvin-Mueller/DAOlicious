@@ -62,6 +62,7 @@ public sealed class HouseholdStores
         MealPlan = new MealPlanStore(folder);
         Votes = new DishVoteStore(folder);
         PlanSettings = new PlanSettingsStore(folder);
+        Areas = new FeatureAreaStore(folder);
         Occasions = new OccasionStore(folder);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate);
@@ -140,6 +141,9 @@ public sealed class HouseholdStores
 
     /// <summary>Household settings of the week plan (weekly budget, docs/features/budget.md).</summary>
     public PlanSettingsStore PlanSettings { get; }
+
+    /// <summary>The areas of the app the household switched off (ADR 0078).</summary>
+    public FeatureAreaStore Areas { get; }
 
     /// <summary>Named meal slots with a serving time (occasions, docs/features/occasions.md).</summary>
     public OccasionStore Occasions { get; }

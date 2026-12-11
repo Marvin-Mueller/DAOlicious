@@ -1,10 +1,11 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* Neutral score badges in a recipe row (wish 12e, nutrition design): only the scores a person
    of "Today for" chose, never a traffic light colour. The letter and the plate were computed at
    ingest; the row only shows the stored variant for the party. *@
-@if (Score is { } score)
+@if (Score is { } score && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition))
 {
     @foreach (var kind in Kinds)
     {

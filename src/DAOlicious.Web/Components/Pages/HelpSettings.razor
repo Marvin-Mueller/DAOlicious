@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Operations
 @using DAOlicious.Web.Recipes
 @inject OpsPaths Ops
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* Tours and news on the help page (/hilfe): news, the roadmap, every tour at any time, the hint
    switch, a few short answers (native <details>, no JS) and the running version. The switch sends its GET
@@ -55,7 +56,7 @@
                 <Icon Name="chevron-right" Class="row__chevron" />
             </a>
         </li>
-        @foreach (var tour in Tours.All)
+        @foreach (var tour in Tours.All.Where(Areas.Get().Shows))
         {
             <li>
                 <a href="@tour.Href" class="row row--compact">
