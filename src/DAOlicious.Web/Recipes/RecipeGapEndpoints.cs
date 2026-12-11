@@ -23,31 +23,36 @@ public static class RecipeGapEndpoints
     public static IEndpointRouteBuilder MapRecipeGapEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(TolerantPath, (IFormCollection form, IRecipeQuery recipes, ProfileStore people) =>
-        {
-            var id = form["recipeId"].ToString();
-            if (recipes.GetById(id) is not { } recipe)
-            {
-                return Results.LocalRedirect("/");
-            }
-
-            var back = RecipeEndpoints.RecipePath(id) + "#" + RecipeSections.Verdict;
-            if (people.Find(form["personId"].ToString()) is not { } person
-                || Offered(recipe.Flags, person.Settings, form["word"].ToString()) is not { } flag)
-            {
-                return Results.LocalRedirect(back);
-            }
-
-            // Read and write under the store lock (no lost update); a rename in between wins.
-            var saved = people.SaveIf(
-                all => all.Any(p => p.Id == person.Id && p.Name == person.Name),
-                person.Id, person.Name, settings => ToleranceSuspects.NoteTolerated(settings, [flag.CanonicalName]));
-            return saved is null
-                ? Results.LocalRedirect(back)
-                : Results.LocalRedirect(
-                    $"{RecipeEndpoints.RecipePath(id)}?{PersonParam}={Uri.EscapeDataString(person.Id)}&{NameParam}={Uri.EscapeDataString(flag.DisplayName.Trim())}#{RecipeSections.Verdict}");
-        });
+            Results.LocalRedirect(Tolerate(form, recipes, people)));
 
         return app;
+    }
+
+    /// <summary>
+    /// Notes the tapped line and says where to go back: the recipe with a confirmation, the recipe
+    /// as it was when nothing fits (unknown person, no gap for them), the list without a recipe.
+    /// </summary>
+    private static string Tolerate(IFormCollection form, IRecipeQuery recipes, ProfileStore people)
+    {
+        var id = form["recipeId"].ToString();
+        var recipe = recipes.GetById(id);
+        var person = people.Find(form["personId"].ToString());
+        var flag = recipe is null || person is null ? null : Offered(recipe.Flags, person.Settings, form["word"].ToString());
+        var page = RecipeEndpoints.RecipePath(id);
+        if (recipe is null)
+        {
+            return "/";
+        }
+
+        // Read and write under the store lock (no lost update); a rename in between wins.
+        var saved = person is null || flag is null
+            ? null
+            : people.SaveIf(
+                all => all.Any(p => p.Id == person.Id && p.Name == person.Name),
+                person.Id, person.Name, settings => ToleranceSuspects.NoteTolerated(settings, [flag.CanonicalName]));
+        return saved is null || flag is null
+            ? $"{page}#{RecipeSections.Verdict}"
+            : $"{page}?{PersonParam}={Uri.EscapeDataString(saved.Id)}&{NameParam}={Uri.EscapeDataString(flag.DisplayName.Trim())}#{RecipeSections.Verdict}";
     }
 
     /// <summary>
