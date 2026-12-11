@@ -664,6 +664,9 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 100 g Maltitsirup                      => Sorbitol ; -
 50 g Isomalt                           => Sorbitol ; -
 1 EL Lactit                            => Sorbitol ; -
+2 EL Xylitol                           => Sorbitol ; -
+30 g Maltitol                          => Sorbitol ; -
+1 EL Lactitol                          => Sorbitol ; -
 80 g Erythrit                          => - ; -
 # --- kb-audit2-unknowns: names of the accuracy audit 2026-12-10 ---
 1 Salsiz                                         => MammalMeat, Meat ; Pork ; H=Avoid
