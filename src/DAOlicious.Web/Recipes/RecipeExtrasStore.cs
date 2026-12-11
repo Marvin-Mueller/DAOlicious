@@ -31,6 +31,10 @@ namespace DAOlicious.Web.Recipes;
 /// The household's own picture per step (docs/features/step-media.md, wish 41b), files in <see cref="RecipePhotoStore"/>;
 /// null when none. They count against <see cref="RecipePhotoStore.MaxPerRecipe"/> with <paramref name="Photos"/>.
 /// </param>
+/// <param name="Cover">
+/// One of <paramref name="Photos"/> chosen as the recipe's picture ("Als Rezeptbild", docs/features/own-photos.md),
+/// shown instead of the source's picture; null = the source's picture, else the first own photo.
+/// </param>
 public sealed record RecipeExtras(
     string RecipeId,
     bool Favorite = false,
@@ -46,14 +50,15 @@ public sealed record RecipeExtras(
     RecipeSharedFrom? SharedFrom = null,
     BookReference? Book = null,
     IReadOnlyDictionary<string, bool>? Variants = null,
-    IReadOnlyList<StepPhoto>? StepPhotos = null)
+    IReadOnlyList<StepPhoto>? StepPhotos = null,
+    string? Cover = null)
 {
     /// <summary>true when nothing is stored, so the entry can be dropped from the file.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool IsEmpty =>
         !Favorite && Tags is null && string.IsNullOrWhiteSpace(Note) && (Photos?.Count ?? 0) == 0 && (Videos?.Count ?? 0) == 0
         && DeletedAt is null && (Tried?.Count ?? 0) == 0 && Servings is null && (Ratings?.Count ?? 0) == 0
-        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0 && (StepPhotos?.Count ?? 0) == 0;
+        && SharedFrom is null && Book is null && (Variants?.Count ?? 0) == 0 && (StepPhotos?.Count ?? 0) == 0 && Cover is null;
 
     /// <summary>Own photo files of the recipe, step photos included (the limit counts both).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -167,11 +172,18 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
         var had = Get(recipeId).Photos?.Contains(name, StringComparer.Ordinal) == true;
         if (had)
         {
-            Change(recipeId, e => e with { Photos = [.. (e.Photos ?? []).Where(p => p != name)] });
+            Change(recipeId, e => e with { Photos = [.. (e.Photos ?? []).Where(p => p != name)], Cover = e.Cover == name ? null : e.Cover });
         }
 
         return had;
     }
+
+    /// <summary>
+    /// Shows own photo <paramref name="name"/> as the recipe's picture; null goes back to the
+    /// source's picture. A name that is not one of the recipe's photos changes nothing.
+    /// </summary>
+    public void SetCover(string recipeId, string? name) =>
+        Change(recipeId, e => name is null || (e.Photos?.Contains(name, StringComparer.Ordinal) ?? false) ? e with { Cover = name } : e);
 
     /// <summary>
     /// Stores the own picture of step <paramref name="step"/> (1-based), replacing an earlier one.

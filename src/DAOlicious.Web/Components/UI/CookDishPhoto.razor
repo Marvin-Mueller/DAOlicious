@@ -1,0 +1,33 @@
+@using DAOlicious.Web.Recipes
+
+@* "Foto vom fertigen Gericht?" on the cooking mode's last screen (docs/features/own-photos.md):
+   only while the recipe has no picture at all (an import from a photo, a text or by hand). The
+   photo becomes the recipe's picture and the post lands on the recipe page, which shows it.
+   One quiet button, never louder than "Fertig"; js/app.js shrinks and sends it at once. *@
+@if (Show)
+{
+    <form method="post" action="/rezept/fotos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000"
+          class="cook-dish-photo">
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <input type="hidden" name="titelbild" value="1" />
+        <label class="btn btn--quiet upload">
+            <Icon Name="camera" />@T["Cook.DishPhoto"]
+            <input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/*" data-resize class="upload__input" />
+        </label>
+        <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
+    </form>
+}
+
+@code {
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Web path of the source's picture; null or empty when the recipe came without one.</summary>
+    [Parameter] public string? SourceImage { get; set; }
+
+    /// <summary>The household's extras of the recipe (own photos and the limit).</summary>
+    [Parameter, EditorRequired] public RecipeExtras Extras { get; set; } = null!;
+
+    private bool Show => RecipeImage.For(SourceImage, Extras) is null && Extras.PhotoCount < RecipePhotoStore.MaxPerRecipe;
+}

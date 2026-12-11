@@ -61,13 +61,13 @@ else
                     <Icon Name="heart" />
                 </button>
             </form>
-            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
+            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@ShownImage" CanAddPhoto="@(_extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)" CanAddVideo="@((_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe)" Minutes="_recipe.TotalTimeMinutes"
                              Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
                              SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
             <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
         </div>
         </div>
-        <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
+        <RecipeHero ImagePath="@ShownImage" Tone="@(HeroViewerIndex is null ? _recipe.ImageTone : null)" Title="@_recipe.Title" ViewerIndex="HeroViewerIndex" />
 
         <div class="recipe__layout">
         <div class="recipe__main">
@@ -90,6 +90,8 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
             </div>
         </header>
+        <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
+                       PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
 
         @* Who eats along decides the verdict AND the amounts, so the pill sits above both,
            not inside the verdict box. *@
@@ -258,7 +260,7 @@ else
             </RecipeIngredients>
         }
 
-        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />
+        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" Photos="StepMarkPhotos" />
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -272,7 +274,7 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
+        <RecipeMedia RecipeId="@_recipe.Id" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
         </div>
         <RecipeSectionDock Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()" CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrl : null)" />
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />

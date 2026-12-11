@@ -1,0 +1,5 @@
+/* "Foto vom fertigen Gericht?" on the cooking mode's last screen (docs/features/own-photos.md):
+   one quiet button below "Als unsere Fassung behalten", never louder than "Fertig". */
+.cook-dish-photo { margin: var(--space-4) 0 0; }
+.cook-dish-photo .btn { justify-content: flex-start; text-align: start; }
+.cook-dish-photo .btn .icon { width: 1.125rem; height: 1.125rem; }

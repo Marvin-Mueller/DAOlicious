@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Components;
 
 namespace DAOlicious.Web.Components.Pages;
@@ -49,12 +50,21 @@ public partial class RecipeDetail
     /// <summary>The text shown: the accepted written version under "Angepasst", else the recipe.</summary>
     private DAOlicious.Data.RecipeDetail ShownRecipe => ShowAdapted && _writtenRecipe is { } written ? written : _recipe!;
 
+    /// <summary>The household's own photos in viewer order (docs/features/own-photos.md).</summary>
+    private IReadOnlyList<GalleryPhoto> Photos => RecipeGalleryItems.For(_recipe!.ImagePath, _extras);
+
     /// <summary>
-    /// Steps with the household's own picture (docs/features/step-media.md point 4); they follow the stored
-    /// step numbers, so a written version with another step count shows none.
+    /// The own photos the steps' marks open (docs/features/step-media.md point 4); step pictures follow the
+    /// stored step numbers, so a written version with another step count marks none.
     /// </summary>
-    private IReadOnlyCollection<int> OwnPhotoSteps =>
-        ShownRecipe.Instructions.Count == _recipe!.Instructions.Count ? [.. _extras.StepPhotos?.Select(p => p.Step) ?? []] : [];
+    private IReadOnlyList<GalleryPhoto> StepMarkPhotos =>
+        ShownRecipe.Instructions.Count == _recipe!.Instructions.Count ? Photos : [];
+
+    /// <summary>The picture that stands for the recipe: an own photo or the source's (docs/features/own-photos.md).</summary>
+    private string? ShownImage => RecipeImage.For(_recipe!.ImagePath, _extras);
+
+    /// <summary>The hero opens the photo viewer when an own photo stands for the recipe.</summary>
+    private int? HeroViewerIndex => Photos is [{ Shown: true }, ..] ? 0 : null;
 
     /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
     private DAOlicious.Data.AdaptedRecipe? ShownAdapted => ShowAdapted && _writtenRecipe is null ? _adapted : null;

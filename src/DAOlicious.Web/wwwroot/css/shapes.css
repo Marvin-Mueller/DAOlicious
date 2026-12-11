@@ -10,7 +10,7 @@
     .diary-hints, .label-words, .news-hint, .shop-suggest, .today-card, .trip-market,
     .causes, .allergy-card, .menu-questions, .plan-occasion, .plan-guests,
     .diary-offers, .cook-step__picture, .cook-timer, .guide-art,
-    .media__photo img, .input--area {
+    .gallery__thumb, .input--area {
         corner-shape: squircle;
     }
 }
