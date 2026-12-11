@@ -49,6 +49,13 @@ public sealed partial class KnowledgeBase(
 
     private IntoleranceProfile? SingleProfile(string canonicalName, string rawText)
     {
+        // A line that is not eaten carries no load, also when its text names a food
+        // ("Zahnstocher zum Feststecken des Specks").
+        if (neutral.IsNonFood(canonicalName))
+        {
+            return null;
+        }
+
         var (match, histamine, lactose) = Lookup(additives.Resolve(canonicalName), rawText);
         var known = histamine is not null || lactose is not null
             || match.Contains != FoodTraits.None || match.MayContain != FoodTraits.None;

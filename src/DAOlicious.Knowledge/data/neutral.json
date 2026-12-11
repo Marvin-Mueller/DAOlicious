@@ -17,6 +17,10 @@
   //   [ADD] Regulation (EU) No 231/2012: a food additive of one defined compound with a
   //         purity specification, no protein and no carbohydrate
   //
+  //   [NF]  not a food: a kitchen aid the recipe lists but nobody eats, so no list rates it.
+  //         Matched by the last word with plural or diminutive endings (NeutralFoods.IsNonFood);
+  //         compounds that may name a ready food ("Schaschlikspiesse", "Grillspiesse") stay out.
+  //
   // Not here on purpose: citric acid and other additives the histamine lists judge
   // differently, and flavourings ("Aroma"), whose composition the label does not state.
   "foods": [
@@ -50,5 +54,33 @@
     { "name": "modifizierte stärke", "reason": "Modified starch without a named gluten cereal [SRC][GLU]" },
     { "name": "reisstärke", "reason": "Rice starch [EU][GLU]" },
     { "name": "tapiokastärke", "reason": "Tapioca starch [EU][GLU]" }
+  ],
+  "nonFood": [
+    { "name": "spiess", "reason": "Skewer, not eaten [NF]" },
+    { "name": "holzspiess", "reason": "Wooden skewer, not eaten [NF]" },
+    { "name": "bambusspiess", "reason": "Bamboo skewer, not eaten [NF]" },
+    { "name": "metallspiess", "reason": "Metal skewer, not eaten [NF]" },
+    { "name": "cocktailspiess", "reason": "Cocktail stick, not eaten [NF]" },
+    { "name": "zahnstocher", "reason": "Toothpick, not eaten [NF]" },
+    { "name": "holzstäbchen", "reason": "Wooden stick, not eaten [NF]" },
+    { "name": "rouladennadel", "reason": "Roulade pin, not eaten [NF]" },
+    { "name": "rouladenklammer", "reason": "Roulade clip, not eaten [NF]" },
+    { "name": "küchengarn", "reason": "Kitchen twine, not eaten [NF]" },
+    { "name": "küchenschnur", "reason": "Kitchen twine, not eaten [NF]" },
+    { "name": "bratschnur", "reason": "Kitchen twine, not eaten [NF]" },
+    { "name": "kochschnur", "reason": "Kitchen twine, not eaten [NF]" },
+    { "name": "küchenfaden", "reason": "Kitchen twine, not eaten [NF]" },
+    { "name": "backpapier", "reason": "Baking paper, not eaten [NF]" },
+    { "name": "pergamentpapier", "reason": "Baking paper, not eaten [NF]" },
+    { "name": "küchenpapier", "reason": "Paper towel, not eaten [NF]" },
+    { "name": "alufolie", "reason": "Aluminium foil, not eaten [NF]" },
+    { "name": "aluminiumfolie", "reason": "Aluminium foil, not eaten [NF]" },
+    { "name": "frischhaltefolie", "reason": "Cling film, not eaten [NF]" },
+    { "name": "klarsichtfolie", "reason": "Cling film, not eaten [NF]" },
+    { "name": "papierförmchen", "reason": "Paper cake case, not eaten [NF]" },
+    { "name": "muffinförmchen", "reason": "Paper cake case, not eaten [NF]" },
+    { "name": "muffinpapierförmchen", "reason": "Paper cake case, not eaten [NF]" },
+    { "name": "gefrierbeutel", "reason": "Freezer bag, not eaten [NF]" },
+    { "name": "spritzbeutel", "reason": "Piping bag, not eaten [NF]" }
   ]
 }
