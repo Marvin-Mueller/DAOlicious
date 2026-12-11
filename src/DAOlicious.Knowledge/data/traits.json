@@ -56,6 +56,8 @@
   //   [ACI]  NSW Agency for Clinical Innovation, diet specification "FODMAPs low": polyols
   //          420, 421, 953, 965, 967 to limit     [GLX] Gesundheits-Lexikon, sorbitol
   //          intolerance: isomalt, mannitol, lactitol, maltitol often tolerated badly
+  //   [PTA]  PTAheute, R. Berger, "Zuckerfrei und trotzdem süß: Zuckeraustauschstoffe"
+  //          (2025-11-04): sweetness of the polyols relative to sucrose, for the sugar swaps
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
@@ -957,7 +959,9 @@
     { "key": "sulfite",     "match": "word",   "contains": ["Sulphites"] },
     { "key": "sulfit",      "match": "suffix", "contains": ["Sulphites"], "note": "Natriumsulfit, Natriummetabisulfit, Kaliumhydrogensulfit …" },
     { "key": "sulfite",     "match": "suffix", "contains": ["Sulphites"] },
-    { "key": "geschwefelt", "match": "part",   "contains": ["Sulphites"] },
+    { "key": "geschwefelt", "match": "part",   "contains": ["Sulphites"],
+      "alternatives": [ { "toDisplay": "Ungeschwefelte Variante", "context": "Any", "quality": "Noticeable", "fixes": ["Sulphites"],
+        "note": "Dieselbe Frucht ohne Schwefel: auf «ungeschwefelt» auf der Packung achten. Meist dunkler und etwas fester." } ] },
     { "key": "ammonsulfit", "match": "word",   "may": ["Sulphites"], "note": "Sulphite ammonia caramel E 150d" },
     { "key": "sulfitlauge", "match": "prefix", "may": ["Sulphites"], "note": "Caustic sulphite caramel E 150b" },
     { "key": "kartoffelpueree", "match": "part", "contains": ["Nightshades"], "may": ["Sulphites", "Milk"],
@@ -1418,12 +1422,26 @@
     // maltitol and xylitol with sorbitol and mannitol [ACI], and people with sorbitol
     // intolerance often tolerate isomalt, maltitol and lactitol badly too [GLX]. Erythritol is
     // in neither list and stays unrated. Lactitol is made from milk sugar but carries none.
-    { "key": "isomalt",     "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "maltit",      "match": "part",   "contains": ["Sorbitol"], "note": "Also Maltitsirup, E 965" },
-    { "key": "xylit",       "match": "part",   "contains": ["Sorbitol"], "note": "Also Xylitol, birch sugar" },
-    { "key": "birkenzucker","match": "part",   "contains": ["Sorbitol"], "note": "Xylitol" },
-    { "key": "lactit",      "match": "part",   "contains": ["Sorbitol"] },
-    { "key": "laktit",      "match": "part",   "contains": ["Sorbitol"] },
+    // Swap: sugar, scaled by the polyol's sweetness relative to sucrose [PTA] (isomalt 50 %,
+    // maltitol 50-80 % -> midpoint, xylitol 98 % -> same amount, lactitol 30-40 % -> midpoint).
+    // "Noticeable": the dish is no longer sugar-free.
+    { "key": "isomalt",     "match": "part",   "contains": ["Sorbitol"],
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.5,
+        "note": "Isomalt süsst nur halb so stark: halbe Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "maltit",      "match": "part",   "contains": ["Sorbitol"], "note": "Also Maltitsirup, E 965",
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.65,
+        "note": "Maltit süsst etwas schwächer: rund zwei Drittel der Menge Zucker, nach Geschmack. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "xylit",       "match": "part",   "contains": ["Sorbitol"], "note": "Also Xylitol, birch sugar",
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"],
+        "note": "Xylit süsst etwa gleich stark: gleiche Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "xylitol",     "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "xylit" },
+    { "key": "birkenzucker","match": "part",   "contains": ["Sorbitol"], "note": "Xylitol", "alternativesOf": "xylit" },
+    { "key": "lactit",      "match": "part",   "contains": ["Sorbitol"],
+      "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.35,
+        "note": "Lactit süsst nur etwa ein Drittel so stark: ein Drittel der Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "laktit",      "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "lactit" },
+    { "key": "lactitol",    "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "lactit" },
+    { "key": "maltitol",    "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "maltit" },
 
     // ======================= FODMAP groups: fructans, GOS, mannitol [FOD] =======================
     // Only the published group membership of clearly high sources (Monash University FODMAP
