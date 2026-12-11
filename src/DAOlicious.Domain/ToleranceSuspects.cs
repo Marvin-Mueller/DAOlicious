@@ -61,26 +61,49 @@ public static class ToleranceSuspects
     /// duplicates, capped like dislikes by <see cref="TasteRule.Clean(IEnumerable{string})"/>).
     /// A word on the "tolerates" list is taken off there: the new experience wins.
     /// </summary>
-    public static IntoleranceSettings Note(IntoleranceSettings settings, IEnumerable<string?> words)
+    public static IntoleranceSettings Note(IntoleranceSettings settings, IEnumerable<string?> words) =>
+        Move(settings, words, tolerated: false);
+
+    /// <summary>
+    /// The other way round ("Vertrage ich" on a line no list knows, docs/features/unknown-lines.md):
+    /// adds the words to the person's "tolerates" list in any amount, and takes them off the
+    /// "does not tolerate" list. An amount stored for one of the words is dropped: it is now
+    /// tolerated in any amount.
+    /// </summary>
+    public static IntoleranceSettings NoteTolerated(IntoleranceSettings settings, IEnumerable<string?> words) =>
+        Move(settings, words, tolerated: true);
+
+    private static IntoleranceSettings Move(IntoleranceSettings settings, IEnumerable<string?> words, bool tolerated)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(words);
         var added = TasteRule.Clean(words.Where(w => !string.IsNullOrWhiteSpace(w)).Select(w => w!));
         if (added.Count == 0)
         {
             return settings;
         }
 
-        var notTolerated = TasteRule.Clean([.. settings.NotTolerated ?? [], .. added]);
-        var tolerated = (settings.Tolerated ?? [])
-            .Where(t => !added.Any(a => string.Equals(a, t, StringComparison.OrdinalIgnoreCase)))
-            .ToList();
+        var notTolerated = tolerated ? Without(settings.NotTolerated, added) : With(settings.NotTolerated, added);
+        var toleratedList = tolerated ? With(settings.Tolerated, added) : Without(settings.Tolerated, added);
         var noted = settings with
         {
             NotTolerated = notTolerated.Count == 0 ? null : notTolerated,
-            Tolerated = tolerated.Count == 0 ? null : tolerated,
+            Tolerated = toleratedList.Count == 0 ? null : toleratedList,
         };
-        return ToleratedAmounts.Keep(noted, settings.ToleratedUpTo);
+        var amounts = (settings.ToleratedUpTo ?? new Dictionary<string, int>())
+            .Where(e => !tolerated || !Has(added, e.Key))
+            .ToDictionary(StringComparer.OrdinalIgnoreCase);
+        return ToleratedAmounts.Keep(noted, amounts);
     }
+
+    private static IReadOnlyList<string> With(IReadOnlyList<string>? list, IReadOnlyList<string> added) =>
+        TasteRule.Clean([.. list ?? [], .. added]);
+
+    private static IReadOnlyList<string> Without(IReadOnlyList<string>? list, IReadOnlyList<string> added) =>
+        [.. (list ?? []).Where(t => !Has(added, t))];
+
+    private static bool Has(IReadOnlyList<string> words, string word) =>
+        words.Any(w => string.Equals(w, word, StringComparison.OrdinalIgnoreCase));
 
     private static bool HasLoad(FlaggedIngredient flag) =>
         flag.HistamineClass != ToleranceClass.WellTolerated

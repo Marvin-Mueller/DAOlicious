@@ -129,7 +129,7 @@ else
             }
             <RecipeSmallAmounts Flags="small" />
             <RecipeSmallAmounts Flags="cooked" Cooked />
-            <RecipeGaps Flags="_recipe.GapFlags ?? []" />
+            <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
             <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
             <div class="verdict-panel__audience">
                 @* Who it is rated for, and how: the pill opens the "Today for" sheet. *@
