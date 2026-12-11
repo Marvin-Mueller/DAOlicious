@@ -805,12 +805,13 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel__text { margin-top: var(--space-1); }
 /* "Today for" above the verdict: it decides the verdict and the amounts alike. */
 .recipe__audience .audience { margin-bottom: var(--space-3); }
-/* Everything beyond label and sentence: one tap away, inside the tinted box.
-   The summary keeps its tap height but eats into the panel padding, so it looks tight. */
-.verdict-panel .verdict-panel__details { margin: 0 0 calc(-1 * var(--space-3)); font-size: var(--text-sm); }
-.verdict-panel__details[open] { margin-bottom: 0; }
-.verdict-panel__details[open] > .more__summary { margin-bottom: 0; }
-.verdict-panel__details > .verdict-panel__more { margin-top: 0; }
+/* Collapsed, the box says only the verdict; the label is the toggle (summary). */
+summary.verdict-panel__label { cursor: pointer; list-style: none; min-height: var(--tap-min); margin-block: calc(-1 * var(--space-2)); }
+summary.verdict-panel__label::-webkit-details-marker { display: none; }
+.verdict-panel__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; transition: transform var(--dur) var(--ease); }
+.verdict-panel__details[open] .verdict-panel__chevron { transform: rotate(180deg); }
+.verdict-panel__details[open] > summary { margin-bottom: var(--space-1); }
+.verdict-panel__details > .verdict-panel__more { margin-top: var(--space-3); }
 .verdict-panel__about { margin-top: var(--space-3); }
 .verdict-panel__about .verdict-panel__info { margin-left: 0; }
 
@@ -1538,6 +1539,14 @@ fieldset.field > .field__label { padding: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }
 
 /* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */
+/* On the recipe page "Wie war's?" folds away; the heading is the toggle. */
+.tried__summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
+.tried__summary::-webkit-details-marker { display: none; }
+.tried__summary .section__title { margin: 0; }
+.tried__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
+.tried__fold[open] .tried__chevron { transform: rotate(180deg); }
+.tried__fold[open] > .tried__summary { margin-bottom: var(--space-2); }
+.ingredients__left-out { margin-top: var(--space-2); }
 .tried__hint { margin-bottom: var(--space-3); }
 .tried__list { list-style: none; display: grid; gap: var(--space-2); }
 .tried__row {

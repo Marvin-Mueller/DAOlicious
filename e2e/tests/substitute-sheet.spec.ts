@@ -7,6 +7,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('Recipe: tapping the substitute opens its sheet with the facts', async ({ page }) => {
   await page.goto('/recipe/yellow-pasta-cremefraiche');
   // The name in the traffic light's sentence opens the reason, its substitute the facts.
+  await page.locator('.verdict-panel__details > summary').click(); // the verdict box opens on its label
   await page.locator('.verdict-sentence .swap-link', { hasText: 'Crème fraîche' }).click();
   const opener = page.locator('.why-sheet .why .swap-link').filter({ visible: true }).first();
   const name = (await opener.textContent())!.trim();

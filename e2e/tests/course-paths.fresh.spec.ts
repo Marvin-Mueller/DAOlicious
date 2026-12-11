@@ -21,6 +21,7 @@ test('Cooking course: open it from help, answer on a dish, the step counts as co
   // Answer "Wie war's?" on the step's first dish for the first person of the party.
   const href = await step.locator('a.row').first().getAttribute('href');
   await page.goto(href!);
+  await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is folded on the recipe page
   const quick = page.locator('#vertragen form.tried__quick').first();
   await afterPost(page, () => quick.getByRole('button', { name: 'Ja' }).click());
   await expect(page.locator('#vertragen .tried__row').first()).toContainText('Vertragen');

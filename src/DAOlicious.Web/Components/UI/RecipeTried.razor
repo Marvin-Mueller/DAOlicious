@@ -14,8 +14,26 @@
     return;
 }
 <section id="@(OnlyOpen ? "vertragen-jetzt" : "vertragen")" class="section tried @(OnlyOpen ? "tried--open" : "")" aria-labelledby="@HeadingId">
-    <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
-    @if (!OnlyOpen || Rows().Any())
+    @if (OnlyOpen)
+    {
+        <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
+        @Body()
+    }
+    else
+    {
+        @* On the recipe page it folds away (Marvin, 2026-12-11): cooking mode asks on its last
+           step, and a link to #vertragen opens it (js/hash-fold.js). *@
+        <details class="tried__fold" data-keep-open="tried">
+            <summary class="tried__summary"><h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2><Icon Name="chevron-down" Class="tried__chevron" /></summary>
+            @Body()
+        </details>
+    }
+</section>
+
+@code {
+    private RenderFragment Body() => __builder =>
+    {
+    if (!OnlyOpen || Rows().Any())
     {
         <p class="hint tried__hint">@(OnlyOpen ? T["Cook.Tried.Hint"] : T["Recipe.Tried.Hint"])</p>
         <ul class="tried__list" data-tour="recipe-stars">
@@ -100,13 +118,12 @@
         </ul>
     }
     <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" />
-    @if (!OnlyOpen && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
+    if (!OnlyOpen && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
     {
         <a class="tried__diary" href="@DAOlicious.Web.Diary.DiaryEndpoints.PagePath">@T["Diary.Open"]<Icon Name="chevron-right" /></a>
     }
-</section>
+    };
 
-@code {
     /// <summary>Id of the recipe.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 

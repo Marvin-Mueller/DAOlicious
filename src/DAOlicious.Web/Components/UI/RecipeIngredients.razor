@@ -26,6 +26,10 @@
                     @WhyButton(flag)
                 </li>
             }
+            else if (LeftOut(flag))
+            {
+                @* Adapted view: a line to leave out is left out, named once below the list. *@
+            }
             else if (flag is null)
             {
                 <li class="ingredients__item"><CheckLine CheckKey="index"><AmountLine Text="@Line(ing)" Unit="@ing.Unit"><SeasonMark Season="Recipe.Season" Line="index" /></AmountLine></CheckLine></li>
@@ -52,6 +56,17 @@
             }
         }
     </ul>
+    @if (_leftOut.Count > 0)
+    {
+        <p class="hint ingredients__left-out" data-testid="left-out">
+            @T["Recipe.Adapt.LeftOut"]
+            @for (var i = 0; i < _leftOut.Count; i++)
+            {
+                var flag = _leftOut[i];
+                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
+            }
+        </p>
+    }
     @if (Recipe.Season is { } season && season.InSeason(Month.Current) && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
     {
         <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
@@ -79,10 +94,28 @@
     /// <summary>The adapted view when it is shown (ADR 0034); null = the original lines.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
+    /// <summary>
+    /// The adapted view is shown (also when a written version replaces <see cref="Adapted"/>): lines whose
+    /// only advice is to leave them out leave the list (Marvin, 2026-12-11) and are named once below it.
+    /// </summary>
+    [Parameter] public bool AdaptedView { get; set; }
+
     // Per line, the flag it shows (list marks and the nutrition note's substitutes).
     private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
 
-    protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+    private List<FlaggedIngredientDto> _leftOut = [];
+
+    protected override void OnParametersSet()
+    {
+        Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+        _leftOut = [.. Marks.OfType<FlaggedIngredientDto>().Where(LeftOut).Distinct()];
+    }
+
+    // No substitute and not load-bearing: "leave out" or "leave out or use sparingly". Only with a
+    // "why?" sheet to point at, so the reason stays one tap away.
+    private bool LeftOut(FlaggedIngredientDto? flag) =>
+        AdaptedView && flag is { SuggestedSubstitution: null } && Flags.IndexOf(flag) >= 0
+        && !string.Equals(flag.Role, "Defining", StringComparison.OrdinalIgnoreCase);
 
     // "i" beside a marked line: reason, substitute and notes in the line's RecipeWhySheet
     // (rendered once in the traffic light). Not on paper: the reasons print in full there.
