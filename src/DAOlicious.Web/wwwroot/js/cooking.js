@@ -430,15 +430,13 @@
 
     // Screen stays on -------------------------------------------------------------------
     let lock = null;
+    // No indicator on purpose: keeping the screen on is simply what cooking mode does.
     const keepAwake = async () => {
-        const awake = $('[data-cook-awake]');
         if (!root() || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
         if (lock && !lock.released) return;
         try {
             lock = await navigator.wakeLock.request('screen');
-            if (awake) awake.hidden = false;
-            lock.addEventListener('release', () => { const el = $('[data-cook-awake]'); if (el) el.hidden = true; });
-        } catch { if (awake) awake.hidden = true; }
+        } catch { /* not allowed (low battery, iOS settings): the screen may sleep as usual */ }
     };
     const letSleep = () => { lock?.release().catch(() => {}); lock = null; };
 

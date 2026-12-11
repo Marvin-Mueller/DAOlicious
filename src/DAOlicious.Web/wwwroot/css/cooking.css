@@ -41,8 +41,6 @@ body:has(.cook) .tabbar { display: none; }
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.cook__awake { display: inline-flex; color: var(--color-text-2); }
-.cook__awake[hidden] { display: none; }
 
 .cook__progress {
     height: 0.25rem;

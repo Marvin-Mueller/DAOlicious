@@ -25,8 +25,8 @@ document.head.insertAdjacentHTML('beforeend', `
 </style>`);
 
 const on = state === 'listening';
-const awake = document.querySelector('.cook__bar [data-cook-awake]');
-awake.insertAdjacentHTML('afterend', `<button type="button" class="icon-btn cook-voice" aria-pressed="${on}" aria-label="${on ? 'Sprachsteuerung ausschalten' : 'Sprachsteuerung einschalten'}">${mic}</button>`);
+const title = document.querySelector('.cook__bar .cook__title');
+title.insertAdjacentHTML('afterend', `<button type="button" class="icon-btn cook-voice" aria-pressed="${on}" aria-label="${on ? 'Sprachsteuerung ausschalten' : 'Sprachsteuerung einschalten'}">${mic}</button>`);
 
 const step = document.querySelector('.cook-step.is-current .cook-step__label') ?? document.querySelector('.cook-step__label');
 step.classList.add('mock-row');
