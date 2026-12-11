@@ -6,7 +6,7 @@
    substitute and, on paper, the number of their reason under "Why?". Own component so that
    features on the recipe page do not all edit one file (ADR 0023). *@
 
-<aside id="@RecipeSections.Ingredients" class="section recipe__aside" aria-labelledby="ingredients-heading">
+<aside id="@RecipeSections.Ingredients" @attributes="Attributes" class="section recipe__aside" aria-labelledby="ingredients-heading">
     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
     @ChildContent
     <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
@@ -76,6 +76,9 @@
 </aside>
 
 @code {
+    /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
     /// <summary>The recipe, evaluated for "Today for".</summary>
     [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
 

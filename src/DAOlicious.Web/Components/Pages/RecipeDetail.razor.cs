@@ -25,7 +25,36 @@ public partial class RecipeDetail
     /// <summary>There is an adapted view: a substitute, or a line to leave out (Marvin, 2026-12-11).</summary>
     private bool Adapts => _adapted is not null || _leftOut > 0;
 
-    private bool ShowAdapted => Adapts && Version is null;
+    private bool ShowAdapted => ShowAdaptedFor(Version);
+
+    private bool ShowAdaptedFor(string? version) => Adapts && version is null;
+
+    /// <summary>
+    /// The other text the switch can show in place, on the device (Marvin, 2026-12-11): only the
+    /// adapted view and the same base text as written ("Original · Angepasst", "Unsere · Angepasst"),
+    /// which share verdict, reasons and everything else on the page. The original next to our
+    /// version is another text and stays a page load. No alternative while the written version
+    /// would be asked for by opening "Angepasst": that request needs the server.
+    /// </summary>
+    private (bool Has, string? Version) Alternative
+    {
+        get
+        {
+            if (!Adapts)
+            {
+                return (false, null);
+            }
+
+            if (Version is null)
+            {
+                return (true, _own is null ? Recipes.RecipeVersion.Original : Recipes.RecipeVersion.Ours);
+            }
+
+            var sameBase = _own is null || Version == Recipes.RecipeVersion.Ours;
+            var asksServer = _written is { Step: Recipes.WrittenVariantStep.CanRequest, LastFailed: false };
+            return (sameBase && !asksServer, null);
+        }
+    }
 
     /// <summary>What the household's own version changed (wish 43b); null when it keeps none.</summary>
     private DAOlicious.Data.OwnVersionNote? _own;
@@ -53,17 +82,19 @@ public partial class RecipeDetail
     private DAOlicious.Data.RecipeDetail? _writtenRecipe;
 
     /// <summary>The text shown: the accepted written version under "Angepasst", else the recipe.</summary>
-    private DAOlicious.Data.RecipeDetail ShownRecipe => ShowAdapted && _writtenRecipe is { } written ? written : _recipe!;
+    private DAOlicious.Data.RecipeDetail ShownRecipeFor(string? version) =>
+        ShowAdaptedFor(version) && _writtenRecipe is { } written ? written : _recipe!;
 
     /// <summary>
     /// Steps with the household's own picture (docs/features/step-media.md point 4); they follow the stored
     /// step numbers, so a written version with another step count shows none.
     /// </summary>
-    private IReadOnlyCollection<int> OwnPhotoSteps =>
-        ShownRecipe.Instructions.Count == _recipe!.Instructions.Count ? [.. _extras.StepPhotos?.Select(p => p.Step) ?? []] : [];
+    private IReadOnlyCollection<int> OwnPhotoStepsFor(string? version) =>
+        ShownRecipeFor(version).Instructions.Count == _recipe!.Instructions.Count ? [.. _extras.StepPhotos?.Select(p => p.Step) ?? []] : [];
 
     /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
-    private DAOlicious.Data.AdaptedRecipe? ShownAdapted => ShowAdapted && _writtenRecipe is null ? _adapted : null;
+    private DAOlicious.Data.AdaptedRecipe? ShownAdaptedFor(string? version) =>
+        ShowAdaptedFor(version) && _writtenRecipe is null ? _adapted : null;
 
     private void LoadWritten()
     {

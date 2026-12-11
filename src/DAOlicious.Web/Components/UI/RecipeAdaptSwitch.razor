@@ -81,9 +81,20 @@
     private static string? Current(bool on) => on ? "page" : null;
 
     // Same page, other text: no anchor, so the page keeps its scroll position (js/app.js).
-    // One-time "done" states (Drop) stay behind, so the switch does not show their notice again.
-    private string Link(string? version) => Nav.GetUriWithQueryParameters(
-        Drop.Select(p => KeyValuePair.Create(p, (object?)null)).Append(KeyValuePair.Create(Param, (object?)version)).ToDictionary());
+    private string Link(string? version) => Href(Nav, Drop, version);
+
+    /// <summary>
+    /// This page with <paramref name="version"/>; one-time "done" states (<paramref name="drop"/>)
+    /// stay behind, so the switch does not show their notice again. The recipe page names the
+    /// text it can swap in on the device with the same address (js/version-swap.js).
+    /// </summary>
+    public static string Href(NavigationManager nav, IReadOnlyList<string> drop, string? version)
+    {
+        ArgumentNullException.ThrowIfNull(nav);
+        ArgumentNullException.ThrowIfNull(drop);
+        return nav.GetUriWithQueryParameters(
+            drop.Select(p => KeyValuePair.Create(p, (object?)null)).Append(KeyValuePair.Create(Param, (object?)version)).ToDictionary());
+    }
 
     private string Summary()
     {

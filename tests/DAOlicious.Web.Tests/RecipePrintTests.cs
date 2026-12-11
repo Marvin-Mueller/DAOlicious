@@ -53,7 +53,7 @@ public sealed partial class RecipePrintTests : IDisposable
     [Fact]
     public async Task OnlyLinesToLeaveOut_StillGiveTheAdaptedView()
     {
-        var html = await PageAsync(LeaveOutGratin());
+        var html = ShownPage.Of(await PageAsync(LeaveOutGratin()));
 
         Assert.Contains("adapt__switch", html, StringComparison.Ordinal);
         Assert.Contains("2 Zutaten weggelassen", html, StringComparison.Ordinal);

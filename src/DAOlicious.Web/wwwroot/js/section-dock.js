@@ -54,5 +54,6 @@
     window.addEventListener('resize', schedule, { passive: true });
     document.addEventListener('DOMContentLoaded', schedule);
     window.Blazor?.addEventListener('enhancedload', schedule);
+    document.addEventListener('dao-swapped', schedule); // a new dock swapped in (js/version-swap.js)
     schedule();
 })();
