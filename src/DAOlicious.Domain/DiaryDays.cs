@@ -95,13 +95,8 @@ public static class DiaryDays
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(localDate);
         var all = entries.ToList();
-        var marked = Marked(all, localDate);
-        if (marked.Count == 0)
-        {
-            return [];
-        }
-
         var recorded = DiaryPatterns.RecordedDays(all, localDate);
+        var marked = Marked(all, localDate);
         var withComplaints = all.Where(e => e.Kind == DiaryKind.Complaint).Select(e => localDate(e.At)).ToHashSet();
         var unmarked = recorded.Where(d => !marked.ContainsKey(d)).ToList();
         var baseRate = unmarked.Count == 0 ? 0 : (double)unmarked.Count(withComplaints.Contains) / unmarked.Count;
