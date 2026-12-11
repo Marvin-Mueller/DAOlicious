@@ -36,6 +36,8 @@ public static class TraitHeatRule
     /// (<see cref="Substitution.Cooks"/>) that is the line's own per-person load, cooked
     /// (<see cref="VerdictRule.LoadFor"/> of <see cref="AsCooked"/>), so the small-amount lift applies
     /// as for the original and the heat-labile kinds drop out where the person takes them cooked.
+    /// Any other substitute takes the heat state of its line: the kinds cooking took away
+    /// (<see cref="Substitution.CookedAway"/>) drop out where the person takes them cooked.
     /// null = a legacy candidate without a stored load (counts as solving).
     /// </summary>
     public static IngredientLoad? RemainingFor(Substitution substitution, FlaggedIngredient flag, IntoleranceSettings settings)
@@ -43,24 +45,28 @@ public static class TraitHeatRule
         ArgumentNullException.ThrowIfNull(substitution);
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(settings);
-        return substitution.Cooks && substitution.Remaining is not null
-            ? VerdictRule.LoadFor(AsCooked(flag), settings)
-            : substitution.Remaining;
+        return substitution.Remaining switch
+        {
+            null => null,
+            _ when substitution.Cooks => VerdictRule.LoadFor(AsCooked(flag), settings),
+            var load => VerdictRule.Without(load, substitution.CookedAway & CookedFine(settings)),
+        };
     }
 
     /// <summary>
     /// Whether a substitute still leaves a problem for this person by its load. The cooked form of
     /// the same food is rated like the line itself, cooked (<see cref="VerdictRule.IsProblematic(FlaggedIngredient, IntoleranceSettings)"/>),
-    /// with the person's own experience of that food; any other substitute by its stored remaining load.
+    /// with the person's own experience of that food; any other substitute by its stored remaining load,
+    /// cooked where its line is (<see cref="RemainingFor"/>).
     /// </summary>
     public static bool LeavesProblem(Substitution substitution, FlaggedIngredient flag, IntoleranceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(substitution);
         ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(settings);
-        return substitution.Remaining is { } load
+        return substitution.Remaining is not null
             && (substitution.Cooks
                 ? VerdictRule.IsProblematic(AsCooked(flag), settings)
-                : VerdictRule.IsProblematic(load, settings));
+                : VerdictRule.IsProblematic(RemainingFor(substitution, flag, settings)!, settings));
     }
 }

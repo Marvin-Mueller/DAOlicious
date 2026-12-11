@@ -48,6 +48,12 @@ offers the cooked form of raw fruit as a substitute.
    recipe).
 7. **Substitute that is another food:** takes the original's pollen kinds away and brings only its own
    (`SubstitutionFixes.RemovedTraits`), so no `fixes` list names pollen kinds.
+8. **A substitute takes the heat state of its line:** on a `heated` line the scorer stores the heat-labile
+   pollen kinds of a substitute's remaining load (its own and the ones of the original it keeps) as
+   `cooked_away`, and `TraitHeatRule.RemainingFor` lifts them for a person with "cooked is fine" for
+   them, in the choice of the substitute, the partial substitute and the substitute sheet. So apple
+   sauce instead of egg in a baked cake fits someone who takes birch foods cooked. A substitute on a raw
+   or unknown line counts as raw, even a food heated when it is made (apple sauce in a raw dessert).
 
 ## Limits
 

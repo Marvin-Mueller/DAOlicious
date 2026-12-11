@@ -11,10 +11,10 @@ public class HeatOutputTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(
         SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
 
-    private static JsonNode Flag(string raw, string name, string? heat)
+    private static JsonNode Flag(string raw, string name, string? heat, string context = "any", string role = "defining")
     {
         var output = new IngestProcessor(Kb, Kb).Process(
-            new RecipeInputDto("r1", "Test", "https://example.org/r1", [new IngredientInputDto(raw, name, null, null, "defining", "any", heat)]));
+            new RecipeInputDto("r1", "Test", "https://example.org/r1", [new IngredientInputDto(raw, name, null, null, role, context, heat)]));
         return JsonNode.Parse(JsonSerializer.Serialize(output))!["flags"]![0]!;
     }
 
@@ -55,5 +55,20 @@ public class HeatOutputTests
         var cooked = Assert.Single(alternatives, a => a!.AsObject().ContainsKey("cooks"))!;
         Assert.True(cooked["cooks"]!.GetValue<bool>());
         Assert.Contains("BirchPollenFoods", cooked["remaining"]!["contains"]!.AsArray().Select(t => t!.GetValue<string>()));
+    }
+
+    [Theory]
+    [InlineData("heated", true)]
+    [InlineData("unknown", false)]
+    public void SwapOnAHeatedLine_StoresItsKindsCookedAway(string heat, bool stored)
+    {
+        var appleSauce = Flag("2 Eier", "ei", heat, "baking", "supporting")["alternatives"]!.AsArray()
+            .Single(a => a!["to_display"]!.GetValue<string>().StartsWith("Apfelmus", StringComparison.Ordinal))!.AsObject();
+
+        Assert.Equal(stored, appleSauce.ContainsKey("cooked_away"));
+        if (stored)
+        {
+            Assert.Equal("BirchPollenFoods", Assert.Single(appleSauce["cooked_away"]!.AsArray())!.GetValue<string>());
+        }
     }
 }

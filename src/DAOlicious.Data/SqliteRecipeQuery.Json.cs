@@ -161,7 +161,8 @@ public sealed partial class SqliteRecipeQuery
                 s.ProductNames,
                 s.Ratio is > 0 and var ratio ? ratio : null,
                 UnitsOf(s.Units),
-                s.Cooks);
+                s.Cooks,
+                s.CookedAway is { Length: > 0 } cookedAway ? cookedAway : null);
 
     /// <summary>Stored unit changes; entries without units, a positive amount or a unit are dropped.</summary>
     private static List<UnitSwapDto>? UnitsOf(UnitSwapJson[]? units)
@@ -248,6 +249,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("ratio")] public double? Ratio { get; set; }
         [JsonPropertyName("units")] public UnitSwapJson[]? Units { get; set; }
         [JsonPropertyName("cooks")] public bool Cooks { get; set; }
+        [JsonPropertyName("cooked_away")] public string[]? CookedAway { get; set; }
     }
 
     private sealed class UnitSwapJson

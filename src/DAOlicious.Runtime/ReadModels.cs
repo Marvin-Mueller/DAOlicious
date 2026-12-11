@@ -245,7 +245,9 @@ public sealed record SubstitutionDto(
     /// <summary>The substitute in its own unit for originals in given units; null = none.</summary>
     IReadOnlyList<UnitSwapDto>? Units = null,
     /// <summary>true = the same food, cooked: lifts the line's heat-labile pollen kinds for who takes them cooked.</summary>
-    bool Cooks = false)
+    bool Cooks = false,
+    /// <summary>Pollen kinds of <see cref="Remaining"/> cooking took away on a heated line (ADR 0071); null = none.</summary>
+    IReadOnlyList<string>? CookedAway = null)
 {
     /// <summary>
     /// How much of the substitute, in which unit, for an original measured in

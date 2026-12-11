@@ -26,20 +26,33 @@ public sealed record SubstituteFit(IReadOnlyList<int> NotFor, Concerns? Concerns
         var domainCandidate = RecipeEvaluation.ToDomain(candidate);
         List<int> notFor = [.. Enumerable.Range(0, audience.Count)
             .Where(i => !PartialSubstitution.IsFineFor(domainCandidate, domainFlag, audience[i]))];
-        if (notFor.Count == 0 || domainCandidate.Remaining is not { } load)
+        if (notFor.Count == 0 || domainCandidate.Remaining is null)
         {
             return new SubstituteFit(notFor, null);
         }
 
-        // The cooked form of the same food is judged per person like the line itself, cooked, so the
-        // sheet never names a kind that person takes cooked (TraitHeatRule.LeavesProblem).
+        // The cooked form of the same food is judged per person like the line itself, cooked, and
+        // any other substitute by its load cooked where its line is, so the sheet never names a
+        // kind that person takes cooked (TraitHeatRule.LeavesProblem).
         IReadOnlyList<IntoleranceSettings> people = [.. notFor.Select(i => audience[i])];
         var concerns = domainCandidate.Cooks
             ? VerdictRule.ConcernsFor(TraitHeatRule.AsCooked(domainFlag), people)
-            : VerdictRule.ConcernsFor(load, people);
+            : PerPerson(domainCandidate, domainFlag, people);
         var any = concerns.Histamine || concerns.Lactose || concerns.Personal
             || concerns.Traits != FoodTraits.None || concerns.UncertainTraits != FoodTraits.None;
         return new SubstituteFit(notFor, any ? concerns : null);
+    }
+
+    /// <summary>What the load brings for each person, cooked where its line is, joined for the sheet.</summary>
+    private static Concerns PerPerson(Substitution candidate, FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> people)
+    {
+        var each = people.Select(p => VerdictRule.ConcernsFor(TraitHeatRule.RemainingFor(candidate, flag, p)!, [p])).ToList();
+        var traits = each.Aggregate(FoodTraits.None, (all, c) => all | c.Traits);
+        return new Concerns(
+            Histamine: each.Any(c => c.Histamine),
+            Lactose: each.Any(c => c.Lactose),
+            Traits: traits,
+            UncertainTraits: each.Aggregate(FoodTraits.None, (all, c) => all | c.UncertainTraits) & ~traits);
     }
 
     /// <summary>
