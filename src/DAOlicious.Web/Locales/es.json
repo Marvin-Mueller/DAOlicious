@@ -1169,6 +1169,7 @@
   "Diary.Hints.LeftOutDays.other": "en {0} días marcados",
   "Diary.Hints.Marked": "Los días en que influyó algo más (como alcohol, estrés o la regla) no cuentan: esos días las molestias pueden tener otras causas.",
   "Diary.Report.Marks": "Días marcados: {0}",
+  "Diary.Report.Mark": "También influyó: {0}",
   "Diary.Saved.NoComplaints": "Día sin molestias anotado.",
   "Diary.Health.Add": "Añadir a Apple Salud: {0}",
   "Diary.Health.Hint": "Con el botón de enviar añades a Apple Salud tus comidas con valores nutricionales.",

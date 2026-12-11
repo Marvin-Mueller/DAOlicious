@@ -1164,6 +1164,7 @@
   "Diary.Hints.LeftOutDays.other": "a {0} markierte Täg",
   "Diary.Hints.Marked": "Täg, wo na öppis mitgspilt hät (zum Biispil Alkohol, Stress oder d Periode), zelled nöd mit: A settige Täg chönd Beschwärde au anderi Gründ ha.",
   "Diary.Report.Marks": "Markierti Täg: {0}",
+  "Diary.Report.Mark": "Hät mitgspilt: {0}",
   "Diary.Saved.NoComplaints": "Tag ohni Beschwärde iitreit.",
   "Diary.Health.Add": "Zu Apple Health hinzuefüege: {0}",
   "Diary.Health.Hint": "Dini Mahlziite mit Nährwärt treisch mit em Sände-Chnopf in Apple Health ii.",

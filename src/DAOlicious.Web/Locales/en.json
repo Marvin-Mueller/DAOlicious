@@ -1169,6 +1169,7 @@
   "Diary.Hints.LeftOutDays.other": "on {0} marked days",
   "Diary.Hints.Marked": "Days on which something else was involved (such as alcohol, stress or your period) don’t count: on those days complaints can have other causes.",
   "Diary.Report.Marks": "Marked days: {0}",
+  "Diary.Report.Mark": "Also involved: {0}",
   "Diary.Saved.NoComplaints": "Day without complaints logged.",
   "Diary.Health.Add": "Add to Apple Health: {0}",
   "Diary.Health.Hint": "Tap the send button to add your meals with nutrition values to Apple Health.",
