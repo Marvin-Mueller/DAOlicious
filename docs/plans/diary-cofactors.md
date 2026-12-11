@@ -1,6 +1,6 @@
 # Plan: other triggers in the diary (cofactor day marks)
 
-- Status: stages 1 and 2 built (automatic, 2026-12-11); the reintroduction part of stage 2 waits for `reintroduce-days`. Origin: backlog entry `diary-cofactors-fit`
+- Status: stages 1 and 2 built (automatic, 2026-12-11); open: chips on the "Ohne Beschwerden" answer of the reintroduction day check, and "Später nochmal testen" for a marked test day (with `reintroduce-result`). Origin: backlog entry `diary-cofactors-fit`
   (core track), building on the food diary (ADR 0025), the diary hints (`DiaryPatterns`), the
   threshold offers ([features/personal-thresholds.md](../features/personal-thresholds.md),
   wishes 16b and 16c) and the guided reintroduction ([reintroduction.md](reintroduction.md)).
@@ -12,7 +12,7 @@
 | Stage | Row | Content | State |
 |---|---|---|---|
 | 1 | `diary-cofactors` | the day mark entry, the pure rule that leaves marked days out of the hints and the threshold offers, the day row in the timeline with its sheet, the chips in the complaint sheet, the "not counted" line in the hints, report, export, help, news | built |
-| 2 | `diary-cofactor-hints` | a counting hint per mark ("Beschwerden an Tagen mit Stress: 4 von 5"), the marks in the reintroduction day check instead of its note field, the month review line | built, except the reintroduction day check (its page is not merged yet; idea for later in the PR) |
+| 2 | `diary-cofactor-hints` | a counting hint per mark ("Beschwerden an Tagen mit Stress: 4 von 5"), the marks in the reintroduction day check instead of its note field, the month review line | built; the day check's "Beschwerden" answer opens the complaint sheet, which already carries the chips; chips on its "Ohne Beschwerden" answer and the result rule for a marked test day are left for `reintroduce-result` |
 
 ## Problem and benefit
 
