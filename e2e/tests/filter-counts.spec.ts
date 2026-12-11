@@ -17,8 +17,12 @@ test('Filter sheet: live counts, reset in place, then show', async ({ page }) =>
 
   await sheet.locator('label.chip', { hasText: 'Vegetarisch' }).click();
   await shows('ernaehrung=vegetarisch');
-  // A choice that leaves nothing steps back (no demo recipe is vegan).
-  await expect(sheet.locator('label.chip', { hasText: 'Vegan' })).toHaveClass(/is-none/);
+  // A choice that leaves nothing steps back, every other one does not. Which choices are empty
+  // depends on the recipes the other specs added (a vegan one, say), so read it off the chips.
+  await expect.poll(() => sheet.locator('label.chip').evaluateAll(chips => chips
+    .filter(c => c.classList.contains('is-none')
+      !== (c.querySelector('[data-count]')?.textContent?.trim() === '0' && !c.querySelector('input')?.checked))
+    .map(c => c.textContent?.trim()))).toEqual([]);
   await expect(sheet).toBeVisible();
   await expectNoHorizontalScroll(page);
 
