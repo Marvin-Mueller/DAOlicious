@@ -71,7 +71,7 @@ public static class DiaryText
             DiaryKind.Phase => entry.Phase == DietPhase.None ? t["Diary.Phase.Ended"] : Phase(entry.Phase, t, entry.Diet),
             DiaryKind.NoComplaints => t["Diary.NoComplaints.State"],
             DiaryKind.DayMark => FactorList(entry.Factors, t),
-            DiaryKind.Meal or DiaryKind.ThresholdDismissed or _ => entry.Title ?? "",
+            DiaryKind.Meal or DiaryKind.ThresholdDismissed or DiaryKind.Test or _ => entry.Title ?? "",
         };
     }
 
@@ -108,6 +108,26 @@ public static class DiaryText
     {
         ArgumentNullException.ThrowIfNull(t);
         return group == FodmapGroup.Lactose ? t["Diary.Fodmap.Lactose"] : t.TraitName(FodmapPhases.Trait(group));
+    }
+
+    /// <summary>A suggested test food (<see cref="Reintroduction.Foods"/>) in the UI language; other names as stored.</summary>
+    public static string TestFood(string name, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return name switch
+        {
+            "Mango" => t["Diary.Test.Food.Mango"],
+            "Honig" => t["Diary.Test.Food.Honey"],
+            "Milch" => t["Diary.Test.Food.Milk"],
+            "Joghurt" => t["Diary.Test.Food.Yogurt"],
+            "Avocado" => t["Diary.Test.Food.Avocado"],
+            "S\u00fcsskartoffel" => t["Diary.Test.Food.SweetPotato"],
+            "Blumenkohl" => t["Diary.Test.Food.Cauliflower"],
+            "Kichererbsen" => t["Diary.Test.Food.Chickpeas"],
+            "Brot" => t["Diary.Test.Food.Bread"],
+            "Zwiebel" => t["Diary.Test.Food.Onion"],
+            _ => name,
+        };
     }
 
     /// <summary>How many foods of a meal carry a histamine or lactose load.</summary>

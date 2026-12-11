@@ -24,7 +24,7 @@ public static class DataExportEndpoints
         {
             var now = time.GetUtcNow();
             // Only the diaries this account may see (ADR 0025), never the whole file.
-            var visibleDiary = Diary.DiaryAccess.Visible(ctx, people.GetAll()).SelectMany(p => diary.For(p.Id)).ToList();
+            var visibleDiary = Diary.DiaryAccess.Visible(ctx, people.GetAll()).SelectMany(p => diary.For(p.Id).Concat(diary.Tests(p.Id))).ToList();
             var file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"dao-export-{Guid.NewGuid():N}.zip");
             try
             {

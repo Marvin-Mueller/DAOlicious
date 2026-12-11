@@ -25,7 +25,30 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
 
     /// <summary>One person's entries, newest first (meals, complaints, phases; no "Not now" answers).</summary>
     public IReadOnlyList<DiaryEntry> For(string? personId) =>
-        [.. Of(personId).Where(e => e.Kind != DiaryKind.ThresholdDismissed)];
+        [.. Of(personId).Where(e => e.Kind is not (DiaryKind.ThresholdDismissed or DiaryKind.Test))];
+
+    /// <summary>
+    /// The person's guided tests (docs/plans/reintroduction.md), newest first. Kept out of
+    /// <see cref="For"/> so the timeline, report and exports show only meals and complaints.
+    /// </summary>
+    public IReadOnlyList<DiaryEntry> Tests(string? personId) =>
+        [.. Of(personId).Where(e => e.Kind == DiaryKind.Test)];
+
+    /// <summary>Ends the person's test early ("Test beenden"); false when there is no such running test.</summary>
+    public bool EndTest(string? id, string? personId, DateTimeOffset now)
+    {
+        var ended = false;
+        Change(now, all =>
+        {
+            var index = all.FindIndex(e => e is { Kind: DiaryKind.Test, EndedAt: null } && e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal));
+            if (index >= 0)
+            {
+                all[index] = all[index] with { EndedAt = now };
+                ended = true;
+            }
+        });
+        return ended;
+    }
 
     /// <summary>One person's "Not now" answers on threshold offers (docs/features/personal-thresholds.md).</summary>
     public IReadOnlyList<ThresholdDismissal> Dismissals(string? personId) =>
@@ -118,7 +141,10 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         Foods = entry.Kind == DiaryKind.Meal && entry.Foods is { Count: > 0 } foods ? foods : null,
         IsTest = entry.Kind == DiaryKind.Meal && entry.IsTest,
         Diet = entry.Kind == DiaryKind.Phase && Enum.IsDefined(entry.Diet) ? entry.Diet : EliminationDiet.Histamine,
-        TestGroup = entry.Kind == DiaryKind.Meal && entry.IsTest && FodmapPhases.Groups.Contains(entry.TestGroup) ? entry.TestGroup : FodmapGroup.None,
+        TestGroup = (entry.Kind == DiaryKind.Test || (entry.Kind == DiaryKind.Meal && entry.IsTest)) && FodmapPhases.Groups.Contains(entry.TestGroup) ? entry.TestGroup : FodmapGroup.None,
+        DayGrams = entry.Kind == DiaryKind.Test ? entry.DayGrams : null,
+        TestId = entry.Kind == DiaryKind.Meal && entry.IsTest ? DiaryEntry.Clean(entry.TestId) : null,
+        EndedAt = entry.Kind == DiaryKind.Test ? entry.EndedAt : null,
         Nutrition = entry.Kind == DiaryKind.Meal ? entry.Nutrition : null,
         Factors = entry.Kind == DiaryKind.DayMark ? entry.Factors & DiaryEntry.AllFactors : DayFactors.None,
     };
