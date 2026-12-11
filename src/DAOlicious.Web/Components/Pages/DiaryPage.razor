@@ -161,7 +161,7 @@ else
                 <ul class="list diary-day__list">
                     @* The day row (docs/plans/diary-cofactors.md): "Ohne Beschwerden" on the left for a day whose meals
                        are not counted yet (DiaryPatterns.Known), what else played a part on the right. *@
-                    <li class="diary-day__row">
+                    <li class="diary-day__row" data-tour="diary-day-marks">
                         @if (day.Unknown)
                         {
                             <form method="post" action="/tagebuch/ohne-beschwerden" data-enhance>

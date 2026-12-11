@@ -1,0 +1,19 @@
+@* Catalogue sample of the day row (docs/plans/diary-cofactors.md): a row inside a day's list, before
+   the timed entries, for day-level marks: "Ohne Beschwerden" on the left, what else played a part
+   on the right (quiet chips, a note, one quiet button). *@
+<section class="section" aria-labelledby="ds-day-row">
+    <h2 id="ds-day-row" class="section__title">Tagzeile (Tagebuch)</h2>
+    <ul class="list diary-day__list">
+        <li class="diary-day__row">
+            <button type="button" class="btn btn--secondary btn--sm"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
+            <DiaryDayRow PersonId="design" Date="_today" Today="_today" />
+        </li>
+        <li class="diary-day__row">
+            <DiaryDayRow PersonId="design" Date="_today.AddDays(-1)" Today="_today" Marks="DayFactors.Alcohol | DayFactors.Stress" />
+        </li>
+    </ul>
+</section>
+
+@code {
+    private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+}
