@@ -5,7 +5,9 @@
 @* The text switch below "Today for" (ADR 0034, wish 43b): "Original · Angepasst" when the
    substitutes change something; with our version "Original · Unsere", or "Unsere · Angepasst"
    plus a quiet "Original ansehen" when our version still needs substitutes for the party.
-   Plain links with ?fassung=, so a printed or shared page shows the same text as the screen. *@
+   Plain links with ?fassung=, so a printed or shared page shows the same text as the screen;
+   enhanced navigation swaps the text in place and js/app.js keeps the scroll position, so the
+   page does not jump (no #fassung anchor). *@
 <div class="adapt" id="fassung" data-tour="recipe-adapt">
     <nav class="segmented segmented--fill adapt__switch" aria-label="@T["Recipe.Adapt.Label"]">
         @if (OursThenAdapted)
@@ -16,7 +18,7 @@
         else if (Own is not null)
         {
             <a href="@Link(RecipeVersion.Original)" class="segmented__item" aria-current="@Current(Version == RecipeVersion.Original)">@T["Recipe.Adapt.Original"]</a>
-            <a href="@Link(Adapted is null ? null : RecipeVersion.Ours)" class="segmented__item" aria-current="@Current(Version != RecipeVersion.Original)" data-tour="recipe-ours">@T["Recipe.Adapt.Ours"]</a>
+            <a href="@Link(Adapts ? RecipeVersion.Ours : null)" class="segmented__item" aria-current="@Current(Version != RecipeVersion.Original)" data-tour="recipe-ours">@T["Recipe.Adapt.Ours"]</a>
         }
         else
         {
@@ -55,22 +57,33 @@
     /// <summary>The adapted view for the party; null when no substitute changes anything.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
+    /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing).</summary>
+    [Parameter] public int LeftOut { get; set; }
+
     /// <summary>What our version changed; null when the household keeps none.</summary>
     [Parameter] public OwnVersionNote? Own { get; set; }
 
     /// <summary>The text chosen (<see cref="RecipeVersion.Normalize"/>): null = the best one.</summary>
     [Parameter] public string? Version { get; set; }
 
+    /// <summary>Query parameters of one-time notices the switch's links leave out.</summary>
+    [Parameter] public IReadOnlyList<string> Drop { get; set; } = [];
+
     /// <summary>Who it is adapted for ("Standard und Gast").</summary>
     [Parameter, EditorRequired] public string Party { get; set; } = "";
 
     // Our version needs substitutes for the party: "Unsere · Angepasst", the original is a link.
-    private bool OursThenAdapted => Own is not null && Adapted is not null && Version != RecipeVersion.Original;
+    private bool OursThenAdapted => Own is not null && Adapts && Version != RecipeVersion.Original;
+
+    // Substitutes, or only lines to leave out: both make an adapted view.
+    private bool Adapts => Adapted is not null || LeftOut > 0;
 
     private static string? Current(bool on) => on ? "page" : null;
 
-    // "#fassung" keeps the switch in view after the page reloads with the other text.
-    private string Link(string? version) => Nav.GetUriWithQueryParameter(Param, version) + "#fassung";
+    // Same page, other text: no anchor, so the page keeps its scroll position (js/app.js).
+    // One-time "done" states (Drop) stay behind, so the switch does not show their notice again.
+    private string Link(string? version) => Nav.GetUriWithQueryParameters(
+        Drop.Select(p => KeyValuePair.Create(p, (object?)null)).Append(KeyValuePair.Create(Param, (object?)version)).ToDictionary());
 
     private string Summary()
     {
@@ -78,7 +91,7 @@
         var own = Own is null || showsOriginal ? "" : OwnSummary(Own);
         // Said once, before the one "Original ansehen" link (docs/features/our-version.md point 5).
         var changed = Own is { OriginalChanged: true } && !showsOriginal ? T["Recipe.Adapt.OriginalChanged"] : "";
-        var adapted = Adapted is null || Version is not null ? "" : AdaptedSummary(Adapted);
+        var adapted = !Adapts || Version is not null ? "" : AdaptedSummary();
         return string.Join(' ', new[] { own, adapted, changed }.Where(s => s.Length > 0));
     }
 
@@ -90,11 +103,21 @@
         _ => T["Recipe.Adapt.OursSummary", T.Plural("Recipe.Adapt.OursLines", own.ChangedLines), T.Plural("Recipe.Adapt.OursSteps", own.ChangedSteps)],
     };
 
-    private string AdaptedSummary(AdaptedRecipe adapted)
+    // "Für Alex: 2 Zutaten ersetzt, 1 Schritt angepasst, 1 Zutat weggelassen."
+    private string AdaptedSummary()
     {
-        var lines = T.Plural("Recipe.Adapt.Lines", adapted.ChangedLines);
-        return adapted.ChangedSteps == 0
-            ? T["Recipe.Adapt.Summary.Lines", Party, lines]
-            : T["Recipe.Adapt.Summary", Party, lines, T.Plural("Recipe.Adapt.Steps", adapted.ChangedSteps)];
+        string[] parts =
+        [
+            .. Adapted is { ChangedLines: > 0 } a ? [T.Plural("Recipe.Adapt.Lines", a.ChangedLines)] : Array.Empty<string>(),
+            .. Adapted is { ChangedSteps: > 0 } s ? [T.Plural("Recipe.Adapt.Steps", s.ChangedSteps)] : Array.Empty<string>(),
+            .. LeftOut > 0 ? [T.Plural("Recipe.Adapt.LeftOutLines", LeftOut)] : Array.Empty<string>(),
+        ];
+        return parts.Length switch
+        {
+            0 => "",
+            1 => T["Recipe.Adapt.Summary.Lines", Party, parts[0]],
+            2 => T["Recipe.Adapt.Summary", Party, parts[0], parts[1]],
+            _ => T["Recipe.Adapt.Summary.Three", Party, parts[0], parts[1], parts[2]],
+        };
     }
 }

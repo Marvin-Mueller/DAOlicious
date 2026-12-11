@@ -48,6 +48,8 @@ shopping list each grow their own idea of "which text is this".
 4. **One switch, everything follows.** The recipe page shows a segmented control
    "Original · Angepasst" below "Heute für", only when an adapted view exists, with one line
    naming what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst");
+   a Yellow recipe whose only advice is to leave lines out has one too ("1 Zutat
+   weggelassen", the lines leave the list; Marvin, 2026-12-11);
    that the other surfaces follow the switch is explained once in the tour and help, not on
    every recipe. The
    choice is a query parameter (`?fassung=original`, default adapted), not a cookie, so cooking

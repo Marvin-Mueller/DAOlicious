@@ -28,28 +28,20 @@ public sealed partial class RecipePrintTests : IDisposable
     private static FlaggedIngredientDto Flag(string name, string canonical, string histamine, string lactose) =>
         new(name, "garnish", histamine, [], false, lactose, null, CanonicalName: canonical);
 
-    private async Task<string> PageAsync(RecipeDetail recipe)
+    private async Task<string> PageAsync(RecipeDetail recipe, string address = "")
     {
         var query = new FakeRecipeQuery();
         query.Setup(recipe.Id, recipe);
         await using var factory = new ProfileTestFactory(query, _people);
         using var client = factory.CreateClient();
-        return await client.GetStringAsync(new Uri("/recipe/" + recipe.Id, UriKind.Relative));
+        return await client.GetStringAsync(new Uri("/recipe/" + recipe.Id + address, UriKind.Relative));
     }
 
     [Fact]
     public async Task FlaggedIngredients_CarryTheNumberOfTheirReason()
     {
-        var html = await PageAsync(TestData.MakeDetail("gratin", Verdict.Yellow) with
-        {
-            Ingredients =
-            [
-                new("2 Tomaten", "tomate", 2, null, "Supporting"),
-                new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining"),
-                new("200 ml Sahne", "sahne", 200, "ml", "Supporting"),
-            ],
-            Flags = [Flag("Tomate", "tomate", "Avoid", "None"), Flag("Sahne", "sahne", "WellTolerated", "High")],
-        });
+        // The original: the adapted view would leave both lines out (no substitute, not load-bearing).
+        var html = await PageAsync(LeaveOutGratin(), "?fassung=original");
 
         // Same order as the "Why?" list, which print.css numbers 1, 2, ...
         var numbers = FootnotePattern().Matches(html).Select(m => m.Groups[1].Value).ToList();
@@ -57,6 +49,30 @@ public sealed partial class RecipePrintTests : IDisposable
         Assert.True(html.IndexOf("2 Tomaten", StringComparison.Ordinal) < html.IndexOf(">1</sup>", StringComparison.Ordinal));
         Assert.True(html.IndexOf("200 ml Sahne", StringComparison.Ordinal) < html.IndexOf(">2</sup>", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task OnlyLinesToLeaveOut_StillGiveTheAdaptedView()
+    {
+        var html = await PageAsync(LeaveOutGratin());
+
+        Assert.Contains("adapt__switch", html, StringComparison.Ordinal);
+        Assert.Contains("2 Zutaten weggelassen", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"left-out\"", html, StringComparison.Ordinal);
+        var list = html[html.IndexOf("class=\"list ingredients\"", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("Tomaten", list[..list.IndexOf("</ul>", StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Empty(FootnotePattern().Matches(html));
+    }
+
+    private static RecipeDetail LeaveOutGratin() => TestData.MakeDetail("gratin", Verdict.Yellow) with
+    {
+        Ingredients =
+        [
+            new("2 Tomaten", "tomate", 2, null, "Supporting"),
+            new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining"),
+            new("200 ml Sahne", "sahne", 200, "ml", "Supporting"),
+        ],
+        Flags = [Flag("Tomate", "tomate", "Avoid", "None"), Flag("Sahne", "sahne", "WellTolerated", "High")],
+    };
 
     [Fact]
     public async Task PrintButton_IsHiddenUntilTheScriptShowsIt()

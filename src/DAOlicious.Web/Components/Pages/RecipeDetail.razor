@@ -247,9 +247,9 @@ else
         {
             <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" AdaptedView="ShowAdapted">
                 @* Original or adapted text: it changes the lines right below, so it sits with them. *@
-                @if (_adapted is not null || _own is not null)
+                @if (Adapts || _own is not null)
                 {
-                    <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
+                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Drop="DoneParams" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
                     @if (ShowAdapted)
                     {
                         <RecipeWrittenVariant RecipeId="@Id" State="_written" />
@@ -378,6 +378,7 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
+            _leftOut   = _recipe is null ? 0 : UI.RecipeIngredients.LeftOutLines(_recipe);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".

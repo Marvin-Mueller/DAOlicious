@@ -19,7 +19,13 @@ public partial class RecipeDetail
     /// <summary>The recipe as the party can cook it; null when no substitute changes anything or Red.</summary>
     private DAOlicious.Data.AdaptedRecipe? _adapted;
 
-    private bool ShowAdapted => _adapted is not null && Version is null;
+    /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing); 0 for Red.</summary>
+    private int _leftOut;
+
+    /// <summary>There is an adapted view: a substitute, or a line to leave out (Marvin, 2026-12-11).</summary>
+    private bool Adapts => _adapted is not null || _leftOut > 0;
+
+    private bool ShowAdapted => Adapts && Version is null;
 
     /// <summary>What the household's own version changed (wish 43b); null when it keeps none.</summary>
     private DAOlicious.Data.OwnVersionNote? _own;
