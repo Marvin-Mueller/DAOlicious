@@ -18,7 +18,7 @@ namespace DAOlicious.Web.Api;
 public static class AppApi
 {
     /// <summary>Route prefix of contract version 1.</summary>
-    public const string Prefix = "/api/app/v1";
+    public const string Prefix = AppApiContract.Prefix;
 
     private const string DeviceItem = "dao-app-device";
 
