@@ -90,3 +90,18 @@ meals and days that is, the report lists the marks. Counting only: no weights, n
 Store, visibility, retention and the household backup are unchanged. Kinds are stored as names:
 an image older than this kind cannot read a diary that holds a mark and moves the file aside as
 `food-diary.json.defekt` (`JsonListFile`), so a rollback past this change means restoring that copy.
+
+## Addendum 5 2026-12-11: a guided test is a diary entry
+
+The guided reintroduction ([plans/reintroduction.md](../plans/reintroduction.md)) stores a test
+as one more entry kind, `Test`, in the same file: the food (canonical name), its FODMAP group,
+the three day amounts (`DayGrams`), the first test day (`At`) and, when the person ends it
+early, `EndedAt`. Test meals stay ordinary meal entries with `IsTest`, `TestGroup` and the
+test's id (`TestId`); the day check writes the existing `NoComplaints` day mark. The running
+test, its day, the next amount and the pause are computed at request time by the pure
+`Reintroduction` rule from these entries; nothing else is stored. Test entries stay out of the
+timeline, the report and the CSV export (`DiaryStore.For`), but go with the household data
+export and its restore. As with day marks (addendum 4), kinds are stored as names: an image older
+than this kind cannot read a diary that holds a test and moves the file aside as
+`food-diary.json.defekt`, so a rollback past this change means restoring that copy.
+
