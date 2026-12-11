@@ -1,0 +1,219 @@
+name: App
+
+# Builds and tests the native .NET MAUI app (ADR 0037, wish 18c): Android on Linux, iOS
+# (simulator) and Mac Catalyst on macOS. No signing, no Apple or Google account: the
+# builds are unsigned or debug-signed and kept as short-lived artifacts. Signed store
+# builds are stage 18g and get their own workflow.
+#
+# Cost: the repo is public, so GitHub-hosted Linux and macOS runners are free. What is
+# scarce is concurrency (GitHub Free: 20 jobs at a time, at most 5 of them on macOS), so
+# this workflow stays out of the way of the main CI:
+# - It runs only when the app itself changes (paths below), plus once a week, so drift in
+#   the shared libraries or a new runner image shows up without a macOS run on every PR.
+#   Domain and Runtime are built and tested on Linux by ci.yml on every PR.
+# - Draft PRs are skipped; "ready for review" starts the run. Agents can start it on a
+#   draft branch by hand (workflow_dispatch with the branch as ref).
+# - A newer push to the same PR cancels the running build.
+# - Until src/DAOlicious.App exists, every job ends after the checkout with a notice.
+# It is not a required check of the master ruleset: a path-filtered workflow that does
+# not run would block every other PR.
+
+on:
+  push:
+    branches: [master]
+    # Keep both lists the same.
+    paths:
+      - "src/DAOlicious.App/**"
+      - "src/DAOlicious.App.Core/**"
+      - "tests/DAOlicious.App*/**"
+      - "native/**"
+      - "DAOlicious.App.slnf"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "scripts/maui-tokens.py"
+      - ".github/workflows/app.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/DAOlicious.App/**"
+      - "src/DAOlicious.App.Core/**"
+      - "tests/DAOlicious.App*/**"
+      - "native/**"
+      - "DAOlicious.App.slnf"
+      - "Directory.Build.props"
+      - "Directory.Packages.props"
+      - "scripts/maui-tokens.py"
+      - ".github/workflows/app.yml"
+  schedule:
+    - cron: "37 3 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  APP_PROJECT: src/DAOlicious.App/DAOlicious.App.csproj
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  android:
+    name: App (Android build, app tests)
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      # One place for the .NET version (Directory.Build.props): the target framework
+      # there decides the SDK and the platform frameworks, so a major upgrade needs no
+      # change here.
+      - id: app
+        run: |
+          if [ ! -f "$APP_PROJECT" ]; then
+            echo "::notice::$APP_PROJECT does not exist yet (wish 18c stage 3); nothing to build."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tfm=$(sed -nE 's#.*<TargetFramework>(net[0-9.]+)</TargetFramework>.*#\1#p' Directory.Build.props | head -1)
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+          echo "tfm=$tfm" >> "$GITHUB_OUTPUT"
+          echo "sdk=${tfm#net}.x" >> "$GITHUB_OUTPUT"
+      - if: steps.app.outputs.exists == 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ steps.app.outputs.sdk }}
+      - if: steps.app.outputs.exists == 'true'
+        run: dotnet workload install maui-android
+      # The runner image has the Android SDK and several JDKs; this installs the platform
+      # and build tools the project asks for and accepts their licences.
+      - if: steps.app.outputs.exists == 'true'
+        run: >
+          dotnet build "$APP_PROJECT" -f ${{ steps.app.outputs.tfm }}-android
+          -t:InstallAndroidDependencies
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+          -p:JavaSdkDirectory="$JAVA_HOME_21_X64"
+          -p:AcceptAndroidSDKLicenses=true
+      - if: steps.app.outputs.exists == 'true'
+        run: >
+          dotnet publish "$APP_PROJECT" -f ${{ steps.app.outputs.tfm }}-android
+          -c Release -o out/android
+          -p:AndroidPackageFormats=apk
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+          -p:JavaSdkDirectory="$JAVA_HOME_21_X64"
+      # App unit tests that need no device (view models, navigation, the app's own
+      # services). App.Core tests also run in ci.yml, because DAOlicious.slnx has them.
+      - if: steps.app.outputs.exists == 'true'
+        run: |
+          shopt -s nullglob
+          projects=(tests/DAOlicious.App*.Tests/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "::notice::No app test projects yet."
+            exit 0
+          fi
+          for p in "${projects[@]}"; do dotnet test "$p"; done
+      - if: steps.app.outputs.exists == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-android-apk
+          path: out/android/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  apple:
+    name: App (iOS simulator, Mac Catalyst)
+    if: github.event.pull_request.draft != true
+    # macos-latest is macOS 26 on Apple silicon (arm64) since August 2026.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      # Empty: the runner image's default Xcode, which GitHub keeps on the newest stable
+      # release, the one the current .NET iOS workload is built against. Set a version
+      # (e.g. "26.2") to pin one when a runner image update breaks the build.
+      XCODE_VERSION: ""
+      # Top-level .app bundle of a platform build ($1: ios or maccatalyst), skipping
+      # bundles nested inside it (Watch app, extensions).
+      FIND_APP: >-
+        find src/DAOlicious.App/bin/Debug -type d -name '*.app' -path "*-$1/*"
+        -not -path '*.app/*' | head -1
+    steps:
+      - uses: actions/checkout@v7
+      - id: app
+        run: |
+          if [ ! -f "$APP_PROJECT" ]; then
+            echo "::notice::$APP_PROJECT does not exist yet (wish 18c stage 3); nothing to build."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tfm=$(sed -nE 's#.*<TargetFramework>(net[0-9.]+)</TargetFramework>.*#\1#p' Directory.Build.props | head -1)
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+          echo "tfm=$tfm" >> "$GITHUB_OUTPUT"
+          echo "sdk=${tfm#net}.x" >> "$GITHUB_OUTPUT"
+      - if: steps.app.outputs.exists == 'true' && env.XCODE_VERSION != ''
+        run: sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+      - if: steps.app.outputs.exists == 'true'
+        run: xcodebuild -version && xcrun simctl list runtimes
+      - if: steps.app.outputs.exists == 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ steps.app.outputs.sdk }}
+      - if: steps.app.outputs.exists == 'true'
+        run: dotnet workload install maui-ios maui-maccatalyst
+      - if: steps.app.outputs.exists == 'true'
+        run: >
+          dotnet build "$APP_PROJECT" -f ${{ steps.app.outputs.tfm }}-ios
+          -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+      - if: steps.app.outputs.exists == 'true'
+        run: >
+          dotnet build "$APP_PROJECT" -f ${{ steps.app.outputs.tfm }}-maccatalyst
+          -c Debug
+      # Smoke run in the simulator: install, launch, and check that the app is still
+      # running after 30 s (a crash at start-up, a missing resource or a broken
+      # dependency injection setup fails here). The screenshot is kept for a look at the
+      # first screen.
+      - if: steps.app.outputs.exists == 'true'
+        run: |
+          app=$(bash -c "$FIND_APP" _ ios)
+          [ -n "$app" ] || { echo "::error::No iOS .app bundle in the build output"; exit 1; }
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in devices if "iOS" in r), reverse=True)
+          print(next(d["udid"] for r in ios for d in devices[r] if d["name"].startswith("iPhone")))')
+          echo "Simulator $udid, app $bundle"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$app"
+          xcrun simctl launch "$udid" "$bundle"
+          sleep 30
+          mkdir -p out/screens
+          xcrun simctl io "$udid" screenshot out/screens/ios-start.png
+          if ! xcrun simctl spawn "$udid" launchctl list | grep -q "$bundle"; then
+            echo "::error::The app is no longer running 30 s after launch."
+            xcrun simctl spawn "$udid" log show --last 2m --style compact \
+              --predicate "process CONTAINS \"DAOlicious\"" | tail -200 || true
+            exit 1
+          fi
+      - if: steps.app.outputs.exists == 'true'
+        run: |
+          mkdir -p out/artifacts
+          ditto -c -k --keepParent "$(bash -c "$FIND_APP" _ ios)" out/artifacts/ios-simulator.zip
+          ditto -c -k --keepParent "$(bash -c "$FIND_APP" _ maccatalyst)" out/artifacts/maccatalyst.zip
+      - if: steps.app.outputs.exists == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-apple-builds
+          path: out/artifacts/
+          if-no-files-found: error
+          retention-days: 7
+      - if: always() && steps.app.outputs.exists == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-ios-screenshot
+          path: out/screens/
+          if-no-files-found: ignore
+          retention-days: 7
