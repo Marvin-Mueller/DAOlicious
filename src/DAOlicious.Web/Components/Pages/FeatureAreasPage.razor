@@ -1,0 +1,58 @@
+@page "/profile/bereiche"
+@using DAOlicious.Web.Household
+@inject FeatureAreaStore Areas
+
+@* Which big areas the household uses (ADR 0078), opened from the settings overview. One
+   switch per area; a switch sends the form on its own (data-autosubmit), like the other
+   settings switches. Costs need the shopping list, so they sit under it as a dependent switch
+   (.toggle--sub, hidden by CSS when shopping is off). Rating and substitutes are the core:
+   no switch, one line says so. *@
+<div class="narrow">
+<SettingsSubpageHeader Title="@T["Area.Title"]" Lead="@T["Area.Lead"]" />
+
+    <form method="post" action="@FeatureAreaEndpoints.Path" data-enhance data-autosubmit class="form areas" data-tour="areas">
+        <AntiforgeryToken />
+        <input type="hidden" name="@FeatureAreaEndpoints.Marker" value="1" />
+        @foreach (var area in FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) is null))
+        {
+            var subs = FeatureAreaChoice.All.Where(a => FeatureAreaChoice.Parent(a) == area).ToList();
+            @if (subs.Count == 0)
+            {
+                @Switch(area, "")
+            }
+            else
+            {
+                <div class="toggle-group">
+                    @Switch(area, " toggle--master")
+                    @foreach (var sub in subs)
+                    {
+                        @Switch(sub, " toggle--sub")
+                    }
+                </div>
+            }
+        }
+        <noscript><button type="submit" class="btn btn--primary">@T["Common.Save"]</button></noscript>
+    </form>
+    <p class="hint">@T["Area.Core"]</p>
+</div>
+
+@code {
+    private FeatureAreaChoice _choice = FeatureAreaChoice.AllOn;
+
+    protected override void OnInitialized() => _choice = Areas.Get();
+
+    // A sub-area keeps its own switch state while its main area is off, so switching shopping
+    // back on brings costs back as they were.
+    private RenderFragment Switch(FeatureArea area, string kind) => __builder =>
+    {
+        var id = $"area-{area}";
+        var on = !_choice.Off.Contains(area.ToString(), StringComparer.Ordinal);
+        <label class="toggle@(kind)" for="@id">
+            <span class="toggle__text">
+                <span>@T.Text(FeatureAreaText.Name(area))</span>
+                <span class="toggle__hint">@T.Text(FeatureAreaText.Hint(area))</span>
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="@id" name="@FeatureAreaEndpoints.Field" value="@area" checked="@on" />
+        </label>
+    };
+}

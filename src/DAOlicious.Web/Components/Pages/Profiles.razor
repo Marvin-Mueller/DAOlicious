@@ -4,6 +4,7 @@
 @using DAOlicious.Web.Accounts
 @inject AudienceResolver Audiences
 @inject AccountStore Accounts
+@inject FeatureAreaStore Areas
 
 <PageTitle>@T["Page.Title", T["Nav.Settings"]]</PageTitle>
 
@@ -94,6 +95,7 @@
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
             <li>@Row("/profile/sprache", T["Language.Title"], LanguageName())</li>
+            <li>@Row(FeatureAreaEndpoints.Path, T["Area.Title"], AreasSummary())</li>
             <ReminderSettingsRow />
         </ul>
         <div class="settings__theme">
@@ -216,6 +218,14 @@
             <Icon Name="chevron-right" Class="row__chevron" />
         </a>
     };
+
+    // "All on", or how many of the areas the household uses (ADR 0078).
+    private string AreasSummary()
+    {
+        var shown = Areas.Get().Shown.Count;
+        var all = FeatureAreaChoice.All.Count;
+        return shown == all ? T["Area.AllOn"] : T["Area.SomeOn", shown, all];
+    }
 
     private string LanguageName()
     {

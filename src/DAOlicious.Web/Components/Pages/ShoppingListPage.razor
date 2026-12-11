@@ -167,7 +167,7 @@ else
                     <li>@LineRow(line)</li>
                 }
             </ul>
-            <ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" />
+            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
             <ShopDoneActions />
         </details>
     }

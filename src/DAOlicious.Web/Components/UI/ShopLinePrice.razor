@@ -1,7 +1,8 @@
 @using DAOlicious.Web.Shopping
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @* The last paid price on an open line ("Last 2.80 at Coop"), plus what the item last cost at
    up to two other markets ("· Migros 2.40"). Only the household's own notes, no shop data. *@
-@if (Price is { } paid)
+@if (Price is { } paid && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Budget))
 {
     @* One inline run of text inside the note (a flex row), so the comparison wraps like a sentence. *@
     <span class="shop-item__note shop-item__note--price"><span>@Shown(paid)

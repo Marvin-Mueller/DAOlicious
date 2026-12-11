@@ -92,6 +92,45 @@ STATE_WORDS = frozenset(
 )
 # More words than this in an alternative is a sentence, not a food.
 MAX_ALTERNATIVE_WORDS = 3
+# Seasonings a slash joins because the cook uses both ("Salz/Pfeffer", "Salz/Pfeffer/Muskat"):
+# such a line is joined with "und" (both rated, no pick offered), not offered as a choice.
+SEASONED_TOGETHER = frozenset(
+    {
+        "salz",
+        "meersalz",
+        "pfeffer",
+        "muskat",
+        "muskatnuss",
+        "chili",
+        "chilipulver",
+        "cayennepfeffer",
+        "paprikapulver",
+    }
+)
+
+
+def names_one_food(name: str) -> bool:
+    """True when the canonical *name* of an alternative names one food the line can join.
+
+    False for no food ("mehr", "nach belieben"), the same food in another state ("getrocknet",
+    "tk"), a kind instead of a food ("vegane alternative"), an either-or of its own and a
+    sentence of more than MAX_ALTERNATIVE_WORDS words.
+    """
+    words = name.replace("-", " ").split()
+    return bool(
+        words
+        and words[0] not in NOT_A_FOOD
+        and not all(w in STATE_WORDS for w in words)
+        and " oder " not in f" {name} "
+        and len(name.split()) <= MAX_ALTERNATIVE_WORDS
+        and name.rsplit(maxsplit=1)[-1] not in VAGUE_HEADS
+    )
+
+
+def join_choice(names: list[str]) -> str:
+    """Join the parts of a slash or "bzw." line: "salz und pfeffer", else "rahm oder milch"."""
+    joiner = " und " if all(n in SEASONED_TOGETHER for n in names) else _OR
+    return joiner.join(names)
 
 
 def alternatives(canonical_name: str) -> list[str]:
