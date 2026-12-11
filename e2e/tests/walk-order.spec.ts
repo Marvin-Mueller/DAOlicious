@@ -339,3 +339,115 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   await page.goto('/einkauf/maerkte');
   await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
 });
+
+// The aisle of an item at the trip's market (ADR 0079, docs/features/learned-walk.md): written
+// down in the item sheet, shown again on reopening, and lines of one aisle stay together.
+test('Aisle: written down in the item sheet, kept on reopening, lines of one aisle together', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  const stamp = Date.now();
+  const lines = [`Gang-A ${stamp}`, `Gang-B ${stamp}`, `Gang-C ${stamp}`];
+
+  await page.goto('/einkauf');
+  for (const name of lines) {
+    await page.locator('#shop-add-name').fill(name);
+    await page.getByLabel('Abteilung', { exact: true }).selectOption('other');
+    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  }
+  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+
+  try {
+    // The first and the last line are in the same aisle; the one between is not.
+    const sheet = page.locator('#shop-move');
+    const field = sheet.getByLabel(`Gang bei ${market}`);
+    for (const name of [lines[0], lines[2]]) {
+      await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
+      await expect(sheet).toBeVisible();
+      await expect(field).toHaveValue('');
+      await field.fill('7');
+      await afterPost(page, () => sheet.getByRole('button', { name: 'Merken' }).click());
+      await expect(sheet).toBeHidden();
+    }
+
+    // Reopened, the sheet shows the aisle written down; the other line has none.
+    await page.getByRole('button', { name: `${lines[2]}: Abteilung und Produkt` }).click();
+    await expect(field).toHaveValue('7');
+    await expect(sheet.locator('input[name="key"][data-move-key]').first()).not.toHaveValue('');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: `${lines[1]}: Abteilung und Produkt` }).click();
+    await expect(field).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expectNoHorizontalScroll(page);
+
+    // Both lines of aisle 7 follow each other in the list.
+    const names = (await page.locator('.shop-item__name').allInnerTexts()).map(n => n.trim());
+    const a = names.indexOf(lines[0]);
+    const c = names.indexOf(lines[2]);
+    expect(a).toBeGreaterThanOrEqual(0);
+    expect(c).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(a - c)).toBe(1);
+  } finally {
+    // Clean up: tick the lines off and end the trip, so other tests see the plain list.
+    for (const name of lines) {
+      await afterPost(page, () => page.locator('.shop-item', { hasText: name }).first().click()).catch(() => {});
+    }
+    await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click()).catch(() => {});
+  }
+});
+
+// The learnt walk (ADR 0079): a trip's ticks reach the server with how long ago each was made
+// (seeded here through the sync the phone uses); the Laufweg sheet says what it learnt from and
+// "Gelerntes vergessen" drops it.
+test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" drops it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
+  const stamp = Date.now();
+  const lines = [`Weg-A ${stamp}`, `Weg-B ${stamp}`, `Weg-C ${stamp}`];
+
+  await page.goto('/einkauf');
+  for (const name of lines) {
+    await page.locator('#shop-add-name').fill(name);
+    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  }
+  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
+  const sheet = page.locator('#walk-order');
+  const learned = sheet.locator('.walk-order__learned');
+
+  try {
+    // One trip: three lines ticked off over four minutes, in the order C, A, B.
+    const keys: string[] = [];
+    for (const name of [lines[2], lines[0], lines[1]]) {
+      const key = await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).getAttribute('data-move-key');
+      expect(key).toBeTruthy();
+      keys.push(key!);
+    }
+    const status = await page.evaluate(async (keys: string[]) => {
+      const body = new FormData();
+      body.append('__RequestVerificationToken',
+        document.querySelector<HTMLInputElement>('input[name="__RequestVerificationToken"]')?.value ?? '');
+      keys.forEach(key => { body.append('key', key); body.append('done', 'true'); });
+      keys.forEach((key, i) => { body.append('walkKey', key); body.append('walkAgo', String((4 - 2 * i) * 60_000)); });
+      return (await fetch('/einkauf/abgleich', { method: 'POST', body, credentials: 'same-origin' })).status;
+    }, keys);
+    expect(status).toBe(204);
+
+    await page.reload();
+    await open.click();
+    await expect(sheet).toBeVisible();
+    await expect(learned).toHaveText(/^Gelernt aus \d+ Eink(auf|äufen) hier\.$/);
+    await expectNoHorizontalScroll(page);
+
+    // Forgetting drops what the trips taught: no "learnt" line, no button, the default order.
+    await afterPost(page, () => sheet.getByRole('button', { name: 'Gelerntes vergessen' }).click());
+    await expect(sheet.getByRole('button', { name: 'Gelerntes vergessen' })).toHaveCount(0);
+    await expect(learned).toHaveCount(0);
+    await expect(sheet.locator('.walk-order__row').first()).toHaveAttribute('data-department', 'produce');
+  } finally {
+    // Clean up: close the sheet, tick off what is left and end the trip.
+    await page.goto('/einkauf');
+    for (const name of lines) {
+      const row = page.locator('.shop-item:not(.shop-item--done)', { hasText: name });
+      if (await row.count()) await afterPost(page, () => row.first().click()).catch(() => {});
+    }
+    await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click()).catch(() => {});
+  }
+});

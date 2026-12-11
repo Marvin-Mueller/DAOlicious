@@ -189,11 +189,11 @@ else
 
 @if (_open.Count > 0 || _shareActive)
 {
-    @ShareSheet()
+    <ShopShareSheet OpenCount="_open.Count" Text="@_text" BringUrl="@_bringUrl" Active="_shareActive" OpenOnLoad="OpenShare is not null" />
 }
 @if (_open.Count > 0)
 {
-    <ShopMoveAisle WalkOrder="_walkOrder" Markets="_favourites" Trip="_tripMarkets" TripMarketId="@(_favourites.Any(m => m.Id == _trip?.Id) ? _trip!.Id : null)" />
+    <ShopMoveAisle WalkOrder="_walkOrder" Markets="_favourites" Trip="_tripMarkets" TripMarketId="@(_favourites.Any(m => m.Id == _trip?.Id) ? _trip!.Id : null)" AisleMarket="@(_favourites.FirstOrDefault(m => m.Id == _trip?.Id))" />
 }
 
 @code {
@@ -260,9 +260,10 @@ else
             MarketChains.Parse(HttpContext?.Request.Cookies[MarketChains.Cookie]), Audiences.LocalNow());
         _markets = favourites.Count > 0 ? MarketTrip.Order(favourites, Audiences.LocalNow(), _lastMarket) : _suggested;
         _trip = MarketTrip.Chosen(_markets, Store.TripMarketId());
-        // At the chosen market the list follows the household's walk through it.
+        // At the chosen market the list follows the household's walk through it: set by hand or
+        // learnt from the order of past ticks, line by line (ADR 0079).
         _walkOrder = WalkOrders.For(_trip?.Id);
-        _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder);
+        _lines = ShoppingList.InWalkingOrder(_lines, _walkOrder, WalkOrders.Within(_trip?.Id));
         _open = [.. _lines.Where(l => !l.Done)];
         _done = [.. _lines.Where(l => l.Done)];
         _prices = Prices.All(_trip?.Name); // at a chosen market its own last prices first
@@ -282,7 +283,7 @@ else
         // 48b: the trip's markets (favourites only) and one section per market of the open lines.
         _tripMarkets = ShoppingMarketEndpoints.TripMarkets(Store, favourites);
         _sections = ShoppingSections.Build(_open, [.. _tripMarkets.Select(m => m.Id)], WalkOrders.For,
-            favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal));
+            favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal), WalkOrders.Within);
         _text = T["Shopping.Title"] + "\n" + T.ShoppingShareText(_sections, MarketName);
         _marketNotes = MarketNotes.ByMarket();
         // "Added by" only helps when several people sign in (ADR 0015).
@@ -314,59 +315,29 @@ else
         <TripMarkets Markets="_markets" Chosen="_trip" Last="@_lastMarket" Notes="_marketNotes" ShowHints="_hasSubstitutes" Suggested="_suggested.Count > 0" OnTrip="@([.. _tripMarkets.Select(m => m.Id)])" />
     };
 
-    // Sharing in one sheet: the system share sheet (WhatsApp, Messages, Mail, ...) or copying,
-    // both via js/app.js; the text field is the fallback without either. Below it Bring!, whose
-    // link can always be ended, even when nothing is left to buy (list cleared or all ticked).
-    private RenderFragment ShareSheet() => __builder =>
-    {
-        <div id="share" popover class="sheet shop-share" aria-labelledby="share-title" data-open="@(OpenShare is null ? null : "")">
-            <div class="sheet__head">
-                <h2 id="share-title" class="sheet__title">@T["Shopping.Share"]</h2>
-                <button type="button" class="btn btn--quiet" popovertarget="share" popovertargetaction="hide">@T["Common.Done"]</button>
-            </div>
-            @if (_open.Count > 0)
-            {
-                <p class="hint">@T["Shopping.Share.Hint"]</p>
-                <div class="sheet__actions" data-share-from="shop-text" data-share-title="@T["Shopping.Title"]">
-                    <button type="button" class="btn btn--primary" data-share hidden><Icon Name="share" />@T["Shopping.Share.Apps"]</button>
-                    <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Shopping.Share.Copy"]</button>
-                    <p class="hint shop-share__status" role="status" data-copy-status="@T["Shopping.Share.Copied"]"></p>
-                </div>
-                <label for="shop-text" class="visually-hidden">@T["Shopping.ShareLabel"]</label>
-                <textarea id="shop-text" class="input shop-text" readonly rows="@Math.Min(_open.Count + 1, 8)">@_text</textarea>
-            }
-            <section class="shop-share__bring" id="bring" aria-labelledby="bring-title">
-                <h3 id="bring-title" class="shop-share__label">@T["Shopping.Bring"]</h3>
-                @* One tap: the link opens Bring! in a new tab (plain GET, no cookies needed) and
-                   js/app.js turns the prepared secret link on from this page, then reloads it to
-                   offer "end link". Until that tap the prepared link opens nothing. *@
-                <div class="shop-bring">
-                    @if (_bringUrl is not null)
-                    {
-                        <form id="bring-activate" method="post" data-enhance action="@ShoppingShareEndpoints.BringPath"
-                              data-after="@ShoppingShareEndpoints.ShareSheetPath" hidden>
-                            <AntiforgeryToken />
-                        </form>
-                        <a href="@_bringUrl" class="btn btn--secondary" target="_blank" rel="noopener noreferrer"
-                           data-activate="bring-activate">@T["Shopping.Bring.Open"]<Icon Name="external" /></a>
-                    }
-                    @if (_shareActive)
-                    {
-                        <form method="post" data-enhance action="/einkauf/link-beenden">
-                            <AntiforgeryToken />
-                            <button type="submit" class="btn btn--quiet">@T["Shopping.Bring.Revoke"]</button>
-                        </form>
-                    }
-                </div>
-                <p class="hint">@(_shareActive ? T["Shopping.Bring.Active"] : T["Shopping.Bring.Hint"])</p>
-            </section>
-        </div>
-    };
-
     // An open line also gets the small button that moves it to another aisle (ShopMoveAisle);
     // the sheet offers to forget a department remembered for the item (read once per render).
     private IReadOnlyDictionary<string, string>? _remembered;
     private IReadOnlyDictionary<string, string> Remembered => _remembered ??= Aisles.Snapshot();
+
+    // The aisle written down for a line at the market it is bought at (ADR 0079), read once per market;
+    // only the item sheet shows it (market and aisle are no label on every row), the list sorts by it.
+    private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _aisleNotes = new(StringComparer.Ordinal);
+    private string? AisleOf(ShoppingLine line)
+    {
+        var market = line.MarketId is { } m && _favourites.Any(f => f.Id == m) ? m : _trip?.Id;
+        if (market is null)
+        {
+            return null;
+        }
+
+        if (!_aisleNotes.TryGetValue(market, out var notes))
+        {
+            _aisleNotes[market] = notes = WalkOrders.Aisles(market);
+        }
+
+        return notes.GetValueOrDefault(line.Key);
+    }
 
     private RenderFragment LineRow(ShoppingLine line) => __builder =>
     {
@@ -380,7 +351,7 @@ else
                 @CheckRow(line)
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
                         data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department" data-move-market="@line.MarketId"
-                        data-move-remembered="@Remembered.GetValueOrDefault(line.Key)"
+                        data-move-remembered="@Remembered.GetValueOrDefault(line.Key)" data-move-aisle="@AisleOf(line)"
                         data-product="@ShoppingProductStore.For(_products, line.Name)?.Product"
                         data-product-market="@ShoppingProductStore.For(_products, line.Name)?.Market"
                         aria-label="@T["Shopping.Item.Open", line.Name]" title="@T["Shopping.Item.Open", line.Name]">

@@ -307,15 +307,18 @@ public static class ShoppingList
 
     /// <summary>
     /// Lines in the walking order of the chosen market: open lines first, then by department in
-    /// <paramref name="walkingOrder"/>, keeping the order of <paramref name="lines"/> otherwise
-    /// (so shared text follows the same walk as the page).
+    /// <paramref name="walkingOrder"/>, inside a department as learnt for the market (<paramref name="within"/>,
+    /// ADR 0079), keeping the order of <paramref name="lines"/> otherwise (shared text follows the page).
     /// </summary>
-    public static IReadOnlyList<ShoppingLine> InWalkingOrder(IEnumerable<ShoppingLine> lines, IReadOnlyList<string>? walkingOrder)
+    public static IReadOnlyList<ShoppingLine> InWalkingOrder(
+        IEnumerable<ShoppingLine> lines, IReadOnlyList<string>? walkingOrder, WalkSort? within = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
 
         var order = ShoppingDepartments.Complete(walkingOrder);
-        return [.. lines.OrderBy(l => l.Done).ThenBy(l => ShoppingDepartments.Rank(l.Department, order))];
+        var sort = within ?? WalkSort.None;
+        return [.. lines.OrderBy(l => l.Done).ThenBy(l => ShoppingDepartments.Rank(l.Department, order))
+            .ThenBy(l => sort.KeyOf(l.Key))];
     }
 
     /// <summary>Most frequent known department of merged entries (first seen on a tie), else "other".</summary>

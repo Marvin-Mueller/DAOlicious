@@ -71,6 +71,7 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `native-app-core` |
 | 18f | `native-watch` | **Cooking mode on the Watch**: small SwiftUI companion with steps and timers, fed by the phone app | `native-app-core` |
 | 18g | `native-distribution` | **On your phone**: TestFlight and Play internal testing for the household; needs Marvin's Apple developer account (99 USD per year) and Google Play (25 USD once) | `native-app-core`, Marvin |
+| 18h | `native-store-map` | **Sketch map of the store** (big wish, 2026-12-10, only when Marvin says go): in the native app, motion sensors (steps, heading) during a trip draw the path, straightened to a grid and anchored on entrance, checkout and the ticks; averaged over trips into a schematic map per store, drawn like a metro map with the open lines as stops. Builds on the learnt walking order (ADR 0079); positions stay on the device and in the household's files. See [plans/native-app.md](../plans/native-app.md#18h-native-store-map-big-wish) | `native-app-core`, Marvin |
 
 ## In progress (manual threads, do not duplicate)
 

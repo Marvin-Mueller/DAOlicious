@@ -44,7 +44,7 @@ public sealed class ShoppingSectionsTests
 
         var sections = ShoppingSections.Build(lines, ["node/2", "node/1"], DefaultOrder);
 
-        Assert.Equal(["Milch", "Reisnudeln"], sections[0].Lines.Select(l => l.Name));
+        Assert.Equal(["Reisnudeln", "Milch"], sections[0].Lines.Select(l => l.Name));
         Assert.Equal(["Brot"], sections[1].Lines.Select(l => l.Name));
     }
 

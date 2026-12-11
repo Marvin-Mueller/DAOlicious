@@ -137,3 +137,29 @@ test('Ticking off online stays quiet: no "not synced yet" hint flashes up', asyn
   await page.reload();
   await expect(row).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Ticks made offline keep their time and teach the walk once back online', async ({ page, context }, testInfo) => {
+  // ADR 0079: the phone notes when each line was ticked and sends how long ago with the sync.
+  const items = ['Walk-Reis', 'Walk-Essig'].map(name => `${name} ${testInfo.project.name}`);
+  await page.goto('/einkauf');
+  for (const item of items) {
+    await page.locator('#shop-add-name').fill(item);
+    await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
+    await expect(page.locator('form[action="/einkauf/abhaken"] button', { hasText: item })).toBeVisible();
+  }
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+
+  await context.setOffline(true);
+  for (const item of items) await page.locator('form[action="/einkauf/abhaken"] button', { hasText: item }).click();
+  const walk = await page.evaluate(() => JSON.parse(localStorage.getItem('dao-shop-walk') ?? '{}'));
+  expect(Object.keys(walk)).toHaveLength(2);
+  expect(Object.values(walk).every(at => typeof at === 'number')).toBe(true);
+
+  const sync = page.waitForRequest(r => r.url().endsWith('/einkauf/abgleich') && r.method() === 'POST');
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  const body = (await sync).postData() ?? '';
+  expect(body).toContain('walkKey');
+  expect(body).toContain('walkAgo');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-shop-walk'))).toBeNull();
+});

@@ -110,7 +110,7 @@ public sealed class ShoppingDepartmentTests : IDisposable
             Entry("Äpfel", "produce"), Entry("Birnen", "produce"), Entry("Brot", "bakery", done: true),
         ]);
 
-        Assert.Equal(["Äpfel", "Birnen", "Milch", "Zucker", "Batterien", "Brot"], lines.Select(l => l.Name));
+        Assert.Equal(["Äpfel", "Birnen", "Zucker", "Milch", "Batterien", "Brot"], lines.Select(l => l.Name));
     }
 
     [Fact]
