@@ -1,0 +1,12 @@
+@* "3 von 8 bereit · Alle Häkchen weg" above the recipe page's ingredients, so a ticked line
+   reads as "ready" and not as "crossed out for a reason". Shown only while something is
+   ticked; js/recipe-checks.js fills in the counts from the shared ticks (cooking mode too). *@
+<p class="checks-progress" data-checks-progress="@RecipeId" data-text="@T["Recipe.CheckOff.Progress"]" hidden aria-live="polite">
+    <Icon Name="check" /><span class="checks-progress__count"></span>
+    <ChecksReset RecipeId="@RecipeId" />
+</p>
+
+@code {
+    /// <summary>The recipe whose ticks are counted.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+}

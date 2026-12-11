@@ -995,6 +995,7 @@
   "Recipe.Categories.Own.Placeholder": "p. ej. noche de barbacoa",
   "Recipe.Categories.Reset": "Restaurar sugerencia",
   "Recipe.CheckOff.Hint": "Toca ingredientes y pasos para tacharlos.",
+  "Recipe.CheckOff.Progress": "{0} de {1} listos",
   "Recipe.CheckOff.Reset": "Desmarcar todo",
   "Recipe.Delete": "Eliminar receta",
   "Recipe.DeleteOurs": "Borrar nuestra versión",
