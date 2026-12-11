@@ -82,7 +82,7 @@ internal static class AppApiDiary
                 Complaints: DiaryEntry.ComplaintKinds.Where(k => add.Complaints.HasFlag(k)).Aggregate(Complaints.None, (all, k) => all | k),
                 Strength: add.Strength, Note: add.Note),
             DiaryKind.NoComplaints => new DiaryEntry(id, person.Id, at, DiaryKind.NoComplaints),
-            DiaryKind.Phase or DiaryKind.ThresholdDismissed or DiaryKind.DayMark or _ => null,
+            DiaryKind.Phase or DiaryKind.ThresholdDismissed or DiaryKind.DayMark or DiaryKind.Test or _ => null,
         };
     }
 

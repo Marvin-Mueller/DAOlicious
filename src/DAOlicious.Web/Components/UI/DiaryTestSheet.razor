@@ -1,0 +1,54 @@
+@using DAOlicious.Web.Diary
+
+@* "Nächsten Test starten" (docs/plans/reintroduction.md, stage 1): which food of which group,
+   the three day amounts, today or tomorrow. Untested groups that are still avoided come first.
+   Empty amounts take the food's suggestion (day 1) and twice or three times day 1; with script,
+   js/diary-test.js fills the suggestion of the chosen food into the fields. *@
+<form id="diary-test" popover class="sheet test-sheet" method="post" action="/tagebuch/test/start" data-enhance aria-labelledby="diary-test-title" data-test-sheet>
+    <AntiforgeryToken />
+    <input type="hidden" name="personId" value="@Person.Id" />
+    <div class="sheet__head">
+        <h2 id="diary-test-title" class="sheet__title">@T["Diary.Test.Start"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="diary-test" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <fieldset class="field">
+        <legend class="field__label">@T["Diary.Test.Which"]</legend>
+        <div class="chip-choices">
+            @foreach (var food in _foods)
+            {
+                <label class="chip">
+                    <input type="radio" name="pick" value="@DiaryTestEndpoints.PickValue(food)" class="visually-hidden" checked="@(food == _foods[0])"
+                           data-test-grams="@food.FirstDayGrams" />
+                    @T["Diary.Test.Food", DiaryText.Group(food.Group, T), DiaryText.TestFood(food.Name, T)]
+                </label>
+            }
+        </div>
+    </fieldset>
+    <fieldset class="field test-sheet__amounts">
+        <legend class="field__label">@T["Diary.Test.Amounts"]</legend>
+        @for (var day = 1; day <= Reintroduction.TestDays; day++)
+        {
+            var id = $"diary-test-grams{day}";
+            <div class="test-sheet__amount">
+                <label for="@id">@T["Diary.Test.Day", day]</label>
+                <ToleratedAmountStepper Word="@T["Diary.Test.Day", day]" Id="@id" Name="@($"grams{day}")" DescribedBy="diary-test-amounts-hint" />
+            </div>
+        }
+        <p id="diary-test-amounts-hint" class="hint">@T["Diary.Test.AmountsHint"]</p>
+    </fieldset>
+    <div class="sheet__actions test-card__actions">
+        <button type="submit" name="start" value="heute" class="btn btn--primary">@T["Diary.Test.StartToday"]</button>
+        <button type="submit" name="start" value="@DiaryTestEndpoints.Tomorrow" class="btn btn--secondary">@T["Diary.Test.StartTomorrow"]</button>
+    </div>
+</form>
+
+@code {
+    /// <summary>The person who tests (their settings decide which foods are offered).</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    private List<ReintroductionFood> _foods = [];
+
+    protected override void OnParametersSet() =>
+        // Groups the settings still avoid first: those are the ones left to test.
+        _foods = [.. Reintroduction.Offered(Person.Settings).OrderBy(f => FodmapPhases.Avoids(Person.Settings, f.Group) ? 0 : 1)];
+}

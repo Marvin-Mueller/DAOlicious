@@ -47,6 +47,10 @@ else
         <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Nutrition"><DiaryNutrientGap Gaps="Gaps" /></AreaGate>
         @if (IsFodmap && Current.Phase != DietPhase.Avoidance)
         {
+            @if (Current.Phase == DietPhase.Testing)
+            {
+                <DiaryTestCard PersonId="@PersonId" />
+            }
             <DiaryFodmapGroups Results="Results" PersonId="@PersonId" />
         }
         else if (Tests.Count > 0)
