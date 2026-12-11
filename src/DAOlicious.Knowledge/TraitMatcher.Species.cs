@@ -25,7 +25,8 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// The species of the recipe: the title's (<see cref="SpeciesOfTitle"/>), or, when the title
     /// names no meat species at all, the one species the portal's own categories and keywords
-    /// name ("Geflügel", "Schwein"). Null when neither names exactly one, when the title names
+    /// name as a whole ("Geflügel", "Schwein"; compounds such as "Geflügelfond" count for
+    /// nothing, see <see cref="SpeciesOfCategory"/>). Null when neither names exactly one, when the title names
     /// several, or when any of them is meat-free ("Vegetarisch").
     /// </summary>
     public FoodTraits? SpeciesOfRecipe(string title, IEnumerable<string>? categories)
@@ -40,15 +41,58 @@ public sealed partial class TraitMatcher
         var inCategories = new HashSet<FoodTraits>();
         foreach (var category in categories ?? [])
         {
-            if (KindsNamedIn(category ?? string.Empty) is not { } kinds)
+            if (KindsNamedIn(category ?? string.Empty) is null)
             {
                 return null;
             }
 
-            inCategories.UnionWith(kinds);
+            if (SpeciesOfCategory(category ?? string.Empty) is { } kinds)
+            {
+                _ = inCategories.Add(kinds);
+            }
         }
 
         return inCategories.Count == 1 ? inCategories.Single() : null;
+    }
+
+    /// <summary>
+    /// The kinds of meat of a category that as a whole is a species name ("Geflügel",
+    /// "Rindfleisch", "Schwein"). Null for anything else: categories and keywords are free
+    /// text, and a compound ("Geflügelfond", "Rinderbrühe", "Geflügelwurst",
+    /// "Schweinefleischfrei") says nothing about the dish's meat.
+    /// </summary>
+    private FoodTraits? SpeciesOfCategory(string category)
+    {
+        var stem = Fold(category).Trim();
+        if (stem.EndsWith("fleisch", StringComparison.Ordinal) && stem.Length > "fleisch".Length)
+        {
+            stem = stem[..^"fleisch".Length].TrimEnd();
+        }
+
+        if (stem.Length == 0 || stem.Contains(' ', StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var matches = FindLongestMatches(stem);
+        if (matches is not [var (entry, end)] || end != stem.Length || entry.Key.Length != stem.Length)
+        {
+            return null;
+        }
+
+        var isSpecies = entry.Contains.HasFlag(FoodTraits.Meat)
+            && (entry.Species || entry.Contains.HasFlag(FoodTraits.Pork))
+            && (entry.MayContain & MeatKinds.All) == FoodTraits.None
+            && !entry.Cut;
+
+        // A root species word only: "Geflügelschinken" or "Rinderfilet" carry a shorter
+        // species key at their start and are products or cuts, not the species.
+        var isRoot = !Entries.Any(e => e != entry
+            && e.Key.Length < entry.Key.Length
+            && entry.Key.StartsWith(e.Key, StringComparison.Ordinal)
+            && e.Contains.HasFlag(FoodTraits.Meat)
+            && (e.Species || e.Contains.HasFlag(FoodTraits.Pork)));
+        return isSpecies && isRoot ? entry.Contains & MeatKinds.All : null;
     }
 
     /// <summary>

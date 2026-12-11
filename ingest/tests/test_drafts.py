@@ -506,3 +506,20 @@ def test_generated_draft_is_stored_with_its_origin(tmp_path: Path) -> None:
     out = import_draft(draft, db_path=db, ingested_at=NOW, draft_name="beef",
                        score_fn=_score, role_classifier=_NoRoles())  # fmt: skip
     assert out["origin"] == "generated"
+
+
+def test_edit_keeps_the_portals_categories_for_the_scorer(tmp_path: Path) -> None:
+    seen: list[dict[str, Any]] = []
+
+    def score(recipe: dict[str, Any]) -> dict[str, Any]:
+        seen.append(recipe)
+        return _score(recipe)
+
+    db = str(tmp_path / "r.db")
+    first = {**DRAFT, "id": "eigen-abc", "source_categories": ["Geflügel"]}
+    import_draft(first, db_path=db, ingested_at=NOW, draft_name="abc", score_fn=score,
+                 role_classifier=_NoRoles(), translate=False)  # fmt: skip
+    edited = {**DRAFT, "id": "eigen-abc", "source_kind": "edited"}
+    import_draft(edited, db_path=db, ingested_at=NOW, draft_name="x", score_fn=score,
+                 role_classifier=_NoRoles(), translate=False, keep_roles=True)  # fmt: skip
+    assert [s["source_categories"] for s in seen] == [["Geflügel"], ["Geflügel"]]

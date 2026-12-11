@@ -106,6 +106,8 @@ public class TitleSpeciesTests
     [InlineData("Geschnetzeltes Zürcher Art", new[] { "Fleisch", "Kalb" }, FoodTraits.MammalMeat)]
     [InlineData("Ofenbraten", new[] { "Schwein", "Braten", "Herbst" }, FoodTraits.MammalMeat | FoodTraits.Pork)]
     [InlineData("Hähnchen-Curry", new[] { "Rind" }, FoodTraits.None)]
+    [InlineData("Gulasch", new[] { "Rindfleisch" }, FoodTraits.MammalMeat)]
+    [InlineData("Curry mit Reis", new[] { "Geflügel", "Geflügelfond" }, FoodTraits.None)]
     public void Recipe_TakesTheTitlesSpeciesElseTheCategories(string title, string[] categories, FoodTraits kinds) =>
         Assert.Equal(kinds, Matcher.SpeciesOfRecipe(title, categories));
 
@@ -116,6 +118,12 @@ public class TitleSpeciesTests
     [InlineData("Curry mit Reis", new string[0])]
     [InlineData("Hähnchen im Speckmantel", new[] { "Geflügel" })]
     [InlineData("Vegetarisches Geschnetzeltes", new[] { "Geflügel" })]
+    [InlineData("Lasagne", new[] { "Geflügelfond" })]
+    [InlineData("Lasagne", new[] { "Rinderbrühe" })]
+    [InlineData("Lasagne", new[] { "Geflügelwurst" })]
+    [InlineData("Lasagne", new[] { "Geflügelschinken" })]
+    [InlineData("Lasagne", new[] { "Schweinefleischfrei" })]
+    [InlineData("Lasagne", new[] { "Rinderfilet" })]
     public void Recipe_WithoutOneSpecies_SettlesNothing(string title, string[] categories) =>
         Assert.Null(Matcher.SpeciesOfRecipe(title, categories));
 
