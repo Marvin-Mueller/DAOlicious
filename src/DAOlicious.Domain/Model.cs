@@ -100,6 +100,13 @@ public sealed record Substitution(
     public bool Cooks { get; init; }
 
     /// <summary>
+    /// Pollen kinds of <see cref="Remaining"/> that cooking took away because the line is heated
+    /// (ADR 0071): the substitute takes the heat state of its line, so apple sauce in a baked cake
+    /// counts as cooked. Lifted per person like the flag's own (<see cref="TraitHeatRule.RemainingFor"/>). Persisted.
+    /// </summary>
+    public FoodTraits CookedAway { get; init; }
+
+    /// <summary>
     /// What to look for when buying the substitute ("in a can, at least 15 % fat"), from the
     /// knowledge base; null = no hint. Display only, never part of the rating.
     /// </summary>

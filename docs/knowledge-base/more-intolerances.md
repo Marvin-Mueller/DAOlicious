@@ -161,8 +161,9 @@ sorbitol, the FODMAP groups and the pollen kinds (swap-families-fodmap, sources 
   for soy and milk. Gluten-free bread can also hold inulin or legume flour (fructans, GOS);
   not flagged, as a "depends" would block the only bread swap (idea for later).
 - Egg: flaxseed carries nothing; aquafaba carries GOS and legumes (chickpea); apple sauce
-  carries fructose, sorbitol and the birch kind. Apple sauce is cooked, but the swap's own
-  load has no heat state, so the birch kind counts even for someone who tolerates cooked apple.
+  carries fructose, sorbitol and the birch kind. A swap takes the heat state of its line, so in a
+  baked cake its birch kind does not count for someone who tolerates cooked apple; on a raw or
+  unknown line it still counts ([pollen-food-fit.md](../features/pollen-food-fit.md) point 8).
 
 **10c Legumes.** One trait: beans, lentils, peas, chickpeas, soy, peanut, lupin, fenugreek.
 Peanut, soy and lupin keep their own allergen traits; legumes add on top.

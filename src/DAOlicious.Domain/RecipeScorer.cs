@@ -73,7 +73,7 @@ public sealed class RecipeScorer(
                 // Cooking it only helps a line that is not heated yet and whose kinds cooking removes.
                 .Where(s => !(s.NotWhenDefining && ingredient.Role == StructuralRole.Defining)
                     && (!s.Cooks || (heatLabile != FoodTraits.None && ingredient.Heat != HeatState.Heated)))
-                .Select(s => s with { Remaining = RemainingLoad(s, load) })
+                .Select(s => WithRemaining(s, load, heatLabile, ingredient.Heat))
                 .ToList();
 
             flags.Add(new FlaggedIngredient(
@@ -129,15 +129,31 @@ public sealed class RecipeScorer(
         grams is { } g ? Math.Round(g, 1, MidpointRounding.AwayFromZero) : null;
 
     /// <summary>
+    /// The substitute with the load it still carries and, on a heated line, the pollen kinds of that
+    /// load cooking took away (ADR 0071): a substitute takes the heat state of its line. The cooked
+    /// form of the same food keeps its own rule (<see cref="TraitHeatRule.RemainingFor"/>).
+    /// </summary>
+    private Substitution WithRemaining(Substitution substitution, IngredientLoad original, FoodTraits lineHeatLabile, HeatState heat)
+    {
+        var (remaining, heatLabile) = RemainingLoad(substitution, original, lineHeatLabile);
+        var cookedAway = heat == HeatState.Heated && !substitution.Cooks && remaining is { } r
+            ? heatLabile & r.AnyTraits & PollenKinds.Kinds
+            : FoodTraits.None;
+        return substitution with { Remaining = remaining, CookedAway = cookedAway };
+    }
+
+    /// <summary>
     /// The load a substitute still carries: whatever it does not fix stays from the original,
-    /// plus the substitute's own load from the knowledge base (e.g. soy in a soy drink).
+    /// plus the substitute's own load from the knowledge base (e.g. soy in a soy drink), with the
+    /// pollen kinds of that load cooking removes (the original's that stay, and the substitute's own).
     /// null when the substitution does not declare what it fixes (legacy behaviour: solves all).
     /// </summary>
-    private IngredientLoad? RemainingLoad(Substitution substitution, IngredientLoad original)
+    private (IngredientLoad? Load, FoodTraits HeatLabile) RemainingLoad(
+        Substitution substitution, IngredientLoad original, FoodTraits lineHeatLabile)
     {
         if (substitution.Fixes is not { } fixes)
         {
-            return null;
+            return (null, FoodTraits.None);
         }
 
         var rest = new IngredientLoad(
@@ -146,13 +162,23 @@ public sealed class RecipeScorer(
             Lactose: fixes.Lactose ? LactoseLoad.None : original.Lactose,
             Contains: original.Contains & ~fixes.RemovedTraits,
             MayContain: original.MayContain & ~fixes.RemovedTraits);
+        var restLabile = lineHeatLabile & rest.AnyTraits;
 
         if (string.IsNullOrWhiteSpace(fixes.SubstituteKey))
         {
-            return rest;
+            return (rest, restLabile);
         }
 
         var own = profiles.LookupProfile(fixes.SubstituteKey, substitution.ToDisplay);
-        return own is null ? rest : rest.Combine(own.ToLoad());
+        if (own is null)
+        {
+            return (rest, restLabile);
+        }
+
+        // Stable wins (as in TraitMatcher): a kind one part brings heat stable does not cook away.
+        var ownLoad = own.ToLoad();
+        var ownLabile = own.HeatLabile & ownLoad.AnyTraits;
+        var stable = (rest.AnyTraits & ~lineHeatLabile) | (ownLoad.AnyTraits & ~ownLabile);
+        return (rest.Combine(ownLoad), (restLabile | ownLabile) & ~stable);
     }
 }

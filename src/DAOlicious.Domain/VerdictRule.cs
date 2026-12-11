@@ -140,7 +140,8 @@ public static class VerdictRule
     private static FoodTraits SmallLift(FlaggedIngredient flag, IntoleranceSettings settings) =>
         flag.SmallDose & settings.SmallAmountsFine & TraitDoseRule.Dosable;
 
-    private static IngredientLoad Without(IngredientLoad load, FoodTraits lifted) =>
+    /// <summary>The load without the lifted traits.</summary>
+    internal static IngredientLoad Without(IngredientLoad load, FoodTraits lifted) =>
         lifted == FoodTraits.None
             ? load
             : load with { Contains = load.Contains & ~lifted, MayContain = load.MayContain & ~lifted };

@@ -98,6 +98,7 @@ public static class RecipeEvaluation
                 : null,
             LabelCheck = dto.LabelCheck,
             Cooks = dto.Cooks,
+            CookedAway = ParseTraits(dto.CookedAway) & PollenKinds.Kinds,
         };
     }
 

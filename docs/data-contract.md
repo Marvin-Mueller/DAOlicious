@@ -33,7 +33,10 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   unit for an original measured in one of `from`; `Stück` also matches a line without a unit), and
   `cooks` (`true` for the cooked form of the same food, [features/pollen-food-fit.md](features/pollen-food-fit.md)
   point 6: its `remaining` keeps the line's pollen kinds and the runtime lifts the flag's `heat_labile`
-  kinds for a person who takes them cooked; a reader that ignores it never chooses that substitute).
+  kinds for a person who takes them cooked; a reader that ignores it never chooses that substitute), and
+  `cooked_away` (pollen kinds of `remaining` that cooking took away because the line is `heated`: the
+  substitute takes the heat state of its line, and the runtime lifts them for a person who takes them
+  cooked; a reader that ignores it counts the substitute as raw, as before).
   Optional field of a flag added the same way: `histamine_measured`
   (`{"group": "raw-milk-cheese", "source": "CB20", "samples": 20, "median": 18.38, "mean": 59.37, "max": 389.86}`,
   mg/kg, `median` left out when the source gives none; [ADR 0075](adr/0075-measured-histamine-as-detail.md)):
