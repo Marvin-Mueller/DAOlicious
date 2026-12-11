@@ -78,3 +78,15 @@ day. A meal without complaints afterwards now counts only when its day has such 
 complaint entry (`DiaryPatterns.Known`); otherwise it is unknown and left out of the hints and
 the threshold offers, and the hints say how many meals that is. "Tolerated it?" answers are
 explicit and count as before. The store, visibility, retention and export are unchanged.
+
+## Addendum 4 2026-12-11: other triggers on a day
+
+One more entry kind, `DayMark` (at most one per person and local day, stored at noon), with the
+field `Factors` (`DayFactors` flags: alcohol, painkillers, exercise, period, stress, sick), set in
+the timeline's day row or with the complaint sheet ([plan](../plans/diary-cofactors.md)). A meal
+counts for neither the hints nor the threshold offers when its day is marked, or when a complaint
+that followed it within the window falls on a marked day (`DiaryDays`); the hints say how many
+meals and days that is, the report lists the marks. Counting only: no weights, no verdict changes.
+Store, visibility, retention and the household backup are unchanged. Kinds are stored as names:
+an image older than this kind cannot read a diary that holds a mark and moves the file aside as
+`food-diary.json.defekt` (`JsonListFile`), so a rollback past this change means restoring that copy.

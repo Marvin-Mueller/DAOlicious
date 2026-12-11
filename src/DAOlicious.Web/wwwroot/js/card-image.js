@@ -10,6 +10,7 @@
     const STYLES = {
         title: { size: 64, weight: 700, gap: 28, line: 1.2 },
         heading: { size: 40, weight: 700, gap: 16, line: 1.3, before: 28 },
+        person: { size: 34, weight: 700, gap: 10, line: 1.3, before: 16, muted: true },
         text: { size: 38, weight: 400, gap: 20, line: 1.4 },
         item: { size: 40, weight: 400, gap: 12, line: 1.35, indent: 44 },
         thanks: { size: 40, weight: 600, gap: 12, line: 1.3, before: 16 },
@@ -32,6 +33,7 @@
         if (el.tagName === 'UL') return [...el.children].map(li => ({ kind: 'item', text: li.textContent.trim() }));
         const kind = el.tagName === 'H2' ? 'title'
             : el.tagName === 'H3' ? 'heading'
+            : el.tagName === 'H4' ? 'person'
             : el.classList.contains('allergy-card__note') ? 'note'
             : el.classList.contains('allergy-card__thanks') ? 'thanks' : 'text';
         return [{ kind, text: el.textContent.trim() }];

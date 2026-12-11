@@ -208,6 +208,13 @@ public enum FoodTraits : long
     /// allergy, so neither trait covers the other. Bit 56: 51-55 are pollen and mammal meat.
     /// </summary>
     Wheat = 1L << 56,
+
+    /// <summary>
+    /// Buckwheat: a knotweed seed, gluten-free and no EU label allergen, so a label never warns
+    /// "may contain" for it; a rare but often severe allergy in its own right. Flour, groats,
+    /// soba, buckwheat galettes and blinis. Bit 57: 56 is the wheat allergy.
+    /// </summary>
+    Buckwheat = 1L << 57,
 }
 
 /// <summary>

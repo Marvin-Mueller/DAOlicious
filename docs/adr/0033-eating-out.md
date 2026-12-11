@@ -110,3 +110,14 @@ signal and the pinned card stays one tap away.
 The UI word "Küchenkarte" read like a menu; Marvin chose „Allergiekarte“ (2026-12-09), the
 term guests and staff know, although the card also covers intolerances (en "allergy card",
 es "tarjeta de alergias", dialects "Allergiechärtli").
+
+## Addendum 2026-12-10: the card starts with you
+
+In a restaurant each person usually shows their own card; a card for the whole household
+mixed everyone's lines into one list (Marvin, 2026-12-10). The card no longer follows "Today
+for": it starts with the signed-in person (or the person whose settings page opened it;
+without accounts, "Today for" as before). A "For" pill that looks like the "Today for" pill
+adds others, but the choice lives in the address only (`fuer`, repeated) and never changes
+"Today for". With more than one concerned person the "leave out" lines come in one part per
+person under their name; the questions are about the dish and stay one shared list. Pure
+logic in `EatingOut/CardParty.cs` and `KitchenCard`.

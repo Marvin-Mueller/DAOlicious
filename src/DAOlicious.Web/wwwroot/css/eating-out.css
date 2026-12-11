@@ -2,7 +2,6 @@
    large type, meant to be handed to or read by restaurant staff; full screen keeps the
    screen awake (js/allergy-card.js). Only tokens, both themes. */
 
-.eat__for,
 .eat__hint {
     margin-block: var(--space-3);
 }
@@ -51,6 +50,18 @@
     margin: var(--space-5) 0 var(--space-2);
     font-size: var(--text-lg);
     font-weight: var(--weight-strong);
+}
+
+/* Whose lines follow, once the card is for more than one person. */
+.allergy-card__person {
+    margin: var(--space-4) 0 var(--space-1);
+    font-size: var(--text-md);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+}
+
+.allergy-card__heading + .allergy-card__person {
+    margin-top: 0;
 }
 
 .allergy-card__list {

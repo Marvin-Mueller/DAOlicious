@@ -30,6 +30,7 @@ public static class DiaryEndpoints
     {
         _ = app.MapPlateEndpoints();
         _ = app.MapDiaryCooked();
+        DiaryDayEndpoints.Map(app);
         MapPost(app, "/tagebuch/mahlzeit", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
@@ -74,7 +75,13 @@ public static class DiaryEndpoints
             var strength = int.TryParse(form["strength"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 0;
             var at = ParseTime(form["at"].ToString(), ctx.RequestServices.GetRequiredService<AudienceResolver>(), now);
             var entry = new DiaryEntry("", person.Id, at, DiaryKind.Complaint, Complaints: kinds, Strength: strength, Note: form["note"].ToString());
-            return ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now) ? "beschwerden" : "fehlt";
+            var saved = ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now);
+            if (saved)
+            {
+                DiaryDayEndpoints.FromComplaint(ctx, form, person, at, now);
+            }
+
+            return saved ? "beschwerden" : "fehlt";
         });
 
         // "Without complaints" for one day (today or an earlier day of the timeline): only such a
@@ -274,7 +281,7 @@ public static class DiaryEndpoints
     }
 
     /// <summary>Every diary post: the person must be visible to the request (ADR 0025); the handler returns the confirmation for the page.</summary>
-    private static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
+    internal static void MapPost(IEndpointRouteBuilder app, string path, Func<HttpContext, IFormCollection, PersonProfile, DateTimeOffset, string> handle) =>
         _ = app.MapPost(path, (HttpContext ctx, IFormCollection form, AudienceResolver audiences, TimeProvider time) =>
             DiaryAccess.Find(ctx, audiences.People, form["personId"].ToString()) is { } person
                 ? Results.LocalRedirect(PageHref(person.Id, handle(ctx, form, person, time.GetUtcNow())))
