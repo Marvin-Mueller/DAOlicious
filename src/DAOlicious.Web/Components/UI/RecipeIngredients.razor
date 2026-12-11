@@ -8,6 +8,7 @@
 
 <aside id="@RecipeSections.Ingredients" class="section recipe__aside" aria-labelledby="ingredients-heading">
     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
+    @ChildContent
     <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     <p class="hint check-hint">@T["Recipe.CheckOff.Hint"]</p>
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
@@ -22,6 +23,7 @@
                     <CheckLine CheckKey="index">
                         <AmountLine Segments="adapted.Segments" Unit="@ing.Unit">@(" ")<span class="adapted__was">@T["Recipe.Adapt.Instead", adapted.Original]</span></AmountLine>
                     </CheckLine>
+                    @WhyButton(flag)
                 </li>
             }
             else if (flag is null)
@@ -45,6 +47,7 @@
                         </span>
                     </AmountLine>
                     </CheckLine>
+                    @WhyButton(flag)
                 </li>
             }
         }
@@ -70,6 +73,9 @@
     /// <summary>People plus guests under "Today for" (children count by their age band).</summary>
     [Parameter, EditorRequired] public DAOlicious.Web.Profiles.ActiveAudience Audience { get; set; } = null!;
 
+    /// <summary>What sits right under the heading: the original/adapted switch of the recipe page.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
     /// <summary>The adapted view when it is shown (ADR 0034); null = the original lines.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
@@ -77,6 +83,14 @@
     private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
 
     protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+
+    // "i" beside a marked line: reason, substitute and notes in the line's RecipeWhySheet
+    // (rendered once in the traffic light). Not on paper: the reasons print in full there.
+    private RenderFragment? WhyButton(FlaggedIngredientDto? flag) => flag is null || Flags.IndexOf(flag) < 0 ? null : __builder =>
+    {
+        <button type="button" class="ingredients__why" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog"
+                aria-label="@T["Recipe.Why.Open", flag.DisplayName]"><Icon Name="info" /></button>
+    };
 
     private string Line(RecipeIngredientDto line) =>
         Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Audience.Portions));

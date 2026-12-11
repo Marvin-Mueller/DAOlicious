@@ -22,15 +22,15 @@ test('"Einfach" switches the rating texts to plain language and back', async ({ 
   await page.goto('/recipe/green-haehnchen-reis');
   await expect(page.getByText('Laut Liste verträglich. Du kochst es so, wie es ist.').first()).toBeVisible();
   await page.goto('/recipe/red-shakshuka');
-  await expect(page.getByText('Hat Histamin drin und lässt den Körper Histamin freisetzen.').first()).toBeVisible();
-  await expect(page.getByText('Das Gericht braucht diese Zutat. Es gibt keinen Ersatz.').first()).toBeVisible();
+  await expect(page.getByText('Hat Histamin drin und lässt den Körper Histamin freisetzen.').first()).toBeAttached(); // in the why sheet
+  await expect(page.getByText('Das Gericht braucht diese Zutat. Es gibt keinen Ersatz.').first()).toBeAttached(); // in the why sheet
 
   // Back to normal: the original wording returns.
   await page.goto('/profile');
   await page.getByRole('navigation', { name: 'Texte' }).getByRole('link', { name: 'Normal' }).click();
   await expect(page.locator('#bewertung')).toContainText('Wir prüfen jede Zutat auf Histamin');
   await page.goto('/recipe/red-shakshuka');
-  await expect(page.getByText('Enthält Histamin und setzt Histamin frei.').first()).toBeVisible();
+  await expect(page.getByText('Enthält Histamin und setzt Histamin frei.').first()).toBeAttached(); // in the why sheet
 });
 
 // The a11y gate once more with plain language on (plan point 5): the plain texts sit in the

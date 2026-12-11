@@ -13,13 +13,16 @@ test('Recipe: the round back button returns to the list', async ({ page, isMobil
   expect(Math.abs(box!.width - box!.height)).toBeLessThan(1);
   expect(await back.evaluate(el => getComputedStyle(el).borderRadius)).toBe('50%');
   await expectNoHorizontalScroll(page);
-  if (isMobile) {
-    // Phone: in the top bar in place of the logo, not on a row of its own above the page.
-    const bar = await page.locator('header.topbar').boundingBox();
-    expect(box!.y).toBeGreaterThanOrEqual(bar!.y);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + bar!.height + 1);
-    await expect(page.locator('header.topbar .brand')).toBeHidden();
-  }
+  // Photo first: no app bar on the recipe page, the button sits on the photo's top left,
+  // save and "⋯" on its top right.
+  await expect(page.locator('header.topbar')).toBeHidden();
+  const hero = (await page.locator('.recipe-hero').boundingBox())!;
+  expect(box!.y).toBeGreaterThanOrEqual(hero.y);
+  expect(box!.y + box!.height).toBeLessThan(hero.y + hero.height / 2);
+  const more = (await page.locator('.recipe__bar .more-btn').boundingBox())!;
+  expect(Math.abs(more.y - box!.y)).toBeLessThan(1);
+  expect(more.x).toBeGreaterThan(box!.x + hero.width / 2);
+  if (isMobile) expect(hero.y).toBeLessThanOrEqual(0); // up to the top edge, under the status bar
 
   await back.click();
   await expect(page).toHaveURL(/\/$/);

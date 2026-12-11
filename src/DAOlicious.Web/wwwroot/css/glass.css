@@ -67,12 +67,12 @@
    above the page (Marvin, 2026-12-10). It stays in the page's markup, so every detail page
    gets it without a layout change; the logo steps aside while a back button is there. */
 @media (max-width: 47.99rem) {
-    .main .back-link:not(.demo-stack > .back-link) {
+    .main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link) {
         position: fixed;
         z-index: 101; /* above the sticky top bar (100) */
         top: calc(env(safe-area-inset-top) + (var(--topbar-h) - var(--tap-min)) / 2);
         left: var(--gutter);
         margin: 0;
     }
-    body:has(.main .back-link:not(.demo-stack > .back-link)) .topbar .brand { visibility: hidden; }
+    body:has(.main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link)) .topbar .brand { visibility: hidden; }
 }

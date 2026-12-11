@@ -107,10 +107,15 @@ for (const scheme of schemes) {
 
       const found: string[] = [];
       for (const id of ids) {
-        await page.evaluate(sheetId => document.getElementById(sheetId)?.showPopover(), id);
+        // A sheet inside another (a substitute inside its "why" sheet) opens after its parents.
+        await page.evaluate(sheetId => {
+          const chain: HTMLElement[] = [];
+          for (let el = document.getElementById(sheetId); el; el = el.parentElement?.closest<HTMLElement>('[popover]') ?? null) chain.unshift(el);
+          chain.forEach(el => { if (!el.matches(':popover-open')) el.showPopover(); });
+        }, id);
         await expect(page.locator(`#${id}`)).toBeVisible();
         found.push(...(await seriousViolations(page, `#${id}`)).map(v => `#${id} ${v}`));
-        await page.evaluate(sheetId => document.getElementById(sheetId)?.hidePopover(), id);
+        await page.evaluate(() => document.querySelectorAll<HTMLElement>(':popover-open').forEach(el => el.hidePopover()));
       }
 
       expect(found).toEqual([]);

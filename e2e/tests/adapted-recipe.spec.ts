@@ -6,10 +6,10 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 const recipe = '/recipe/yellow-kartoffelgratin';
 
-/** The switch is fully visible below the sticky top bar (toBeInViewport also passes when covered). */
+/** The switch is fully visible below the floating back/save buttons (toBeInViewport also passes when covered). */
 async function expectBelowTopBar(page: import('@playwright/test').Page, toggle: import('@playwright/test').Locator) {
   await expect(async () => {
-    const bar = await page.locator('.topbar').boundingBox();
+    const bar = await page.locator('.recipe__bar').boundingBox();
     const box = await toggle.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y).toBeGreaterThanOrEqual((bar ? bar.y + bar.height : 0) - 1);

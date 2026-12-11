@@ -135,7 +135,7 @@ relative luminance) and writes the result into the PR.
 | Star row | `<StarRow>`, `.star-row` (`__star`, `__star--on`, `__words`) in `css/star-row.css`, icon `star` | how much one person liked a dish ([features/rating.md](../features/rating.md)): five 44 px submit buttons with `aria-pressed` and a label per star, filled up to the chosen one, the words beside them say "cook again?" („gern wieder“, „geht so“, „lieber nicht wieder“); the chosen star again clears. Plain form with `data-enhance`; never next to the traffic light |
 | Word chips | `<ChipInput>` + `<IngredientSuggestions>`, `.chip-input`, `js/chip-input.js` | free words a person adds and removes ("Mag nicht", "Verträgt trotzdem", "Verträgt nicht"): ticked chips with x, field with "+" and `<datalist>` suggestions; Enter or a picked suggestion adds, a tap removes. Works without JS |
 | Word tags | `.word-tag` (+ `__gloss`) in `css/label-words.css` | a foreign word to read, not to tap (label words under the kitchen card, [features/travel-packs.md](../features/travel-packs.md)): static pill on `--color-surface-2`, the word with its `lang`, an optional muted gloss after a middle dot; never a `.chip` (chips are tap targets), never a traffic-light colour |
-| Why rows | `.why` in the `.verdict-panel` (`FlagText`) | one row per tricky ingredient: name (> substitute), one sentence of reason + action; blocking ones first |
+| Verdict sentence + why sheets | `<VerdictSentence>` in the `.verdict-panel`, `<RecipeWhySheet>` (`[popover].sheet.why-sheet` holding the `.why` row, `FlagText`), `.ingredients__why` | the panel says the verdict in one sentence, the tricky ingredients named as `.swap-link` buttons (red: only the blocking ones); each opens its sheet with name (> substitute), reason, notes and product hint. The same sheet opens from the "i" on the ingredient line, so the reason is said once, where the ingredient is. On paper every sheet prints in order |
 | Ingredient list | `.ingredients__item--warn/stop` (`IngredientMarks`) | dot + short action; only marks if every tricky ingredient finds its row, otherwise not at all |
 | Nutrition row | `<RecipeNutrition>`, `details.nutri` (css/nutrition.css) | end of the recipe's ingredients (ADR 0031): one collapsed row, label left, short value right in `--color-text-2` with tabular numbers; opened a table with hairlines, „davon …“ sub-rows indented in `--color-text-2`, a „vom Tag“ column never coloured, one note on what was counted. Hidden below 80 % counted lines. Never traffic-light colours |
 | Market section | `<ShopMarketSection>`, `.market-section__head` (`__title` in `--text-lg`, `__count` in `--color-text-2`), `.market-section__off` (css/trip.css) | shopping list with two or more markets on the trip (48b): one section per market above its department headings; a market off the trip says so and offers "Zur Runde hinzufügen" |
@@ -252,15 +252,19 @@ over content, not for content.
   glass buttons (`css/glass.css`). Icon-only round buttons use the thinner
   `--glass-bg-icon` (65 %): no text sits on them and the icon keeps 6.6:1 (light, over
   black) and 4.8:1 (dark, over white). On the phone the back button sits in the top bar
-  in place of the logo, never on a row of its own. The cooking mode's top bar and its
+  in place of the logo, never on a row of its own; the recipe page has no top bar at all
+  (below). The cooking mode's top bar and its
   back/next bar are glass too (same 88 % tint, they carry text).
 - **Look:** frosted, inspired by "liquid glass" without its refraction (too costly and
   jumpy in a PWA): blur and saturation (`--glass-filter`), a thin light rim on top
   (`--glass-rim`) and a soft shadow on floating controls. Reduced transparency turns all
   three off.
-- **Built (49c), photo first:** on the recipe page the photo (`RecipeHero`, `css/recipe-hero.css`)
-  runs edge to edge up under the glass top bar on the phone, the back button in the bar
-  above it, and is a card on wider screens. Its lower part fades into the page colour (a mask, so it
+- **Built (49c), photo first:** the recipe page has no top bar (Marvin, 2026-12-10). The
+  photo (`RecipeHero`, `css/recipe-hero.css`) runs edge to edge up to the top edge on the
+  phone (square, under the status bar) and is a card on wider screens. Back, save and "⋯"
+  float on it as round glass buttons (`.recipe__bar`): fixed at the top on the phone, where
+  a glass band fades in behind them once the photo has scrolled away, on the photo's
+  corners on wider screens. Its lower part fades into the page colour (a mask, so it
   meets any page tone) and the title sits where the photo is almost gone. Until the photo is
   painted its place shows the photo's own colour (stored by the ingest, `recipe_image_tones`);
   without a photo the `pot` drawing stands in. On scroll the photo gives way a little

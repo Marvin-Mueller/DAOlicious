@@ -39,3 +39,6 @@ mark.adapted .adapted__arrow {
         text-decoration-thickness: 1px;
     }
 }
+
+/* On the recipe page the switch heads the ingredients it changes. */
+.recipe__aside .adapt { margin: 0 0 var(--space-4); }

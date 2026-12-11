@@ -12,10 +12,9 @@
 
 <PageTitle>@T["Page.Title", _recipe?.Title ?? T["Recipe.NotFound"]]</PageTitle>
 
-<a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
-
 @if (_loadError)
 {
+    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <EmptyState Title="@T["Recipe.LoadError"]" Error="true">
         <ChildContent><p>@T["Common.TryLater"]</p></ChildContent>
         <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
@@ -23,6 +22,7 @@
 }
 else if (_recipe is null)
 {
+    <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
     <RecipeNotFound />
 }
 else
@@ -47,29 +47,34 @@ else
     }
 
     <article class="recipe">
+        @* Photo first (Marvin, 2026-12-10): no app bar on the recipe page; back, save and "⋯"
+           float on the photo as round glass buttons (css/recipe-hero.css). *@
+        <div class="recipe__bar">
+            <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+        <div class="recipe__tools">
+            <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
+                <AntiforgeryToken />
+                <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
+                <button type="submit" class="icon-btn fav-btn glass-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
+                        aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
+                    <Icon Name="heart" />
+                </button>
+            </form>
+            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
+                             Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
+                             SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
+            <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
+        </div>
+        </div>
         <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
 
         <div class="recipe__layout">
         <div class="recipe__main">
         <header class="recipe__header">
-            <div class="recipe__title-row">
-                <h1 class="recipe__title">@_recipe.Title</h1>
-                <div class="recipe__tools">
-                    <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                        <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
-                        <button type="submit" class="icon-btn fav-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
-                                aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
-                            <Icon Name="heart" />
-                        </button>
-                    </form>
-                    <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
-                                     Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
-                                     SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
-                    <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
-                </div>
-            </div>
+            <h1 class="recipe__title">@_recipe.Title</h1>
+            @* Time, language and categories share one row: the header stays short. *@
+            <div class="recipe__facts">
             @if (_recipe.TotalTimeMinutes is { } total)
             {
                 <p class="recipe__meta"><Icon Name="clock" />@T.Minutes(total)</p>
@@ -83,6 +88,7 @@ else
                 <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.OriginalShown"] <a href="/recipe/@Uri.EscapeDataString(Id)">@T["Recipe.ShowTranslation"]</a></p>
             }
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
+            </div>
         </header>
 
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
@@ -100,49 +106,13 @@ else
             }
             else
             {
-                @* The "why?" at a glance: one row per problematic ingredient, reason and what to do. *@
-                <ul class="why" aria-label="@T["Recipe.Why"]">
-                    @foreach (var flag in flags)
-                    {
-                        <li class="why__item why__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
-                            <p class="why__head">
-                                <strong>@flag.DisplayName</strong>
-                                <WhyAmount Flag="flag" />
-                                @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sub)
-                                {
-                                    <Icon Name="chevron-right" Class="why__arrow" />
-                                    <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                                    <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("swap", flag, sub)" />
-                                }
-                            </p>
-                            @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { } sheetSub)
-                            {
-                                <SubstituteSheet Flag="flag" Sub="sheetSub" People="_audience.People" Id="@SubstituteText.SheetId("swap", flag, sheetSub)" RecipeId="@Id" />
-                            }
-                            @{
-                                var concerns = RecipeEvaluation.ConcernsFor(flag, _audience.Settings);
-                            }
-                            <p class="why__reason">
-                                @T.Reason(flag, concerns)
-                                @T.WithoutSwap(flag)
-                            </p>
-                            @if (T.Measured(flag, concerns.Histamine) is { } measured)
-                            {
-                                @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
-                                <p class="why__note">@measured</p>
-                            }
-                            <RecipePartialSwap Flag="flag" People="_audience.People" />
-                            @if (flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
-                            {
-                                <p class="why__note">@noted.Note</p>
-                            }
-                            @if (FlagText.HasSwap(flag) && flag.SuggestedSubstitution is { Product.Length: > 0 } product)
-                            {
-                                <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
-                            }
-                        </li>
-                    }
-                </ul>
+                @* The verdict in one sentence; each name opens its reason and substitute (the
+                   same sheet as the "i" on the ingredient line), so it is said once. *@
+                <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
+                @for (var i = 0; i < flags.Count; i++)
+                {
+                    <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Id="@RecipeWhySheet.SheetId(i)" />
+                }
             }
             @if (tolerated.Count > 0)
             {
@@ -166,9 +136,11 @@ else
                 <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
                 <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
             </div>
-            @if (_perPerson.Count > 1)
+            @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
             {
-                <ul class="people" aria-label="@T["Recipe.PerPerson"]">
+                @* Only when the people differ: otherwise the pill already says who it is for. One
+                   short line ("Sandra ● Mit Anpassung · Marvin ● Passt"), not a table. *@
+                <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
                     @foreach (var (name, verdict, uncertain) in _perPerson)
                     {
                         <li class="people__item">
@@ -204,15 +176,6 @@ else
             <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
         }
 
-        @if (_adapted is not null || _own is not null)
-        {
-            <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
-            @if (ShowAdapted)
-            {
-                <RecipeWrittenVariant RecipeId="@Id" State="_written" />
-            }
-        }
-
         @* Shopping and planning belong to their areas (ADR 0078); off, the page ends its actions without them. *@
         <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
         @if (AddedToList is { } added)
@@ -224,7 +187,11 @@ else
                 </span>
             </Notice>
         }
+        </AreaGate>
 
+        @* Shopping and planning side by side: one row of actions instead of two full-width buttons. *@
+        <div class="recipe-actions">
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
         @if (_recipe.Ingredients.Any())
         {
             @* Red means "not tolerated as is": still possible to shop, but not the suggested next step. *@
@@ -251,6 +218,7 @@ else
             <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
         </VoteSwapRecipe>
         </AreaGate>
+        </div>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
            nothing to tap. The notice stays for a recipe the automatic update could not handle. *@
@@ -269,7 +237,17 @@ else
         </div>
         @if (_recipe.Ingredients.Any())
         {
-            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted" />
+            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted">
+                @* Original or adapted text: it changes the lines right below, so it sits with them. *@
+                @if (_adapted is not null || _own is not null)
+                {
+                    <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
+                    @if (ShowAdapted)
+                    {
+                        <RecipeWrittenVariant RecipeId="@Id" State="_written" />
+                    }
+                }
+            </RecipeIngredients>
         }
 
         <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />

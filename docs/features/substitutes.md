@@ -7,7 +7,7 @@ Wish 36 ([big-directions.md](../plans/big-directions.md#36-substitutes-look-up-a
 "What instead of parmesan?" in depth, and the household's own experience with substitutes.
 
 What exists today:
-- **The "why" rows** on the recipe page (`.why`, `FlagText`): ingredient > substitute
+- **The "why" sheets** on the recipe page (`<RecipeWhySheet>`, opened from the ingredient's name in the verdict sentence or the "i" on its ingredient line; `.why`, `FlagText`): ingredient > substitute
   (`SwapTarget`: name, context such as "zum Backen", "schmeckt anders"), the note and the
   product hint (#98) below it, "only some of you" (`RecipePartialSwap`).
 - **"Check an ingredient"** (#53, `IngredientCheck`): from the recipe search, per person of
