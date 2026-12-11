@@ -116,7 +116,7 @@ high" classes. Sources are thin: the classic measurements (Swain et al. 1985) an
 elimination diet lists disagree with later studies, values depend on variety and ripeness.
 So: only foods that are high in every source; everything else unflagged; the "why?" text
 and `sources.md` say the list is less certain than SIGHI. Typical: most dried herbs and
-spices (curry, paprika powder, cinnamon), dried fruit, berries, tomato paste, honey, mint,
+spices (curry, paprika powder, cinnamon, black pepper, ginger), dried fruit, berries, tomato paste, honey, mint,
 tea, wine. Aspirin and medicines are not food and out of scope.
 
 **9b Nickel.** One trait `Nickel` for foods that low-nickel diets in dermatology agree on:
