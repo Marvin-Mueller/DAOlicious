@@ -13,14 +13,18 @@
 |---|---|---|---|
 | 0 | `reintroduce-fit` | this plan, mock-up | done |
 | 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), writing the existing "no complaints" day mark from the day check; **low FODMAP only** (see below) | done (#562) |
-| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | in review |
-| 3 | `reintroduce-histamine` | histamine tests with a typed food (needs a runtime lookup of a typed name's allergen and diet traits), the note field of the day check (Design 6), the single-food column of the result table, chips on the day check's "Ohne Beschwerden" answer and "Später nochmal testen" for a marked test day (idea from #573) | open, depends on 2 |
+| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | done (#606) |
+| 3 | `reintroduce-histamine` | histamine tests with a typed food (looked up with `IIngredientCatalog`, the stored recipe flags), the single-food column of the result table, the finished foods list, help text and news | in review |
+| 4 | `reintroduce-day-check` | chips on the day check's "Ohne Beschwerden" answer and "Später nochmal testen" for a marked test day (idea from #573), more start suggestions for histamine (foods from the diary hints, test meals without a result) | open, depends on 3 |
 
 Stage 1 builds the test for **low FODMAP** only, with the foods of the day-1 table below.
-A histamine test needs a typed food, and the runtime has no lookup of a typed name's allergen
-and diet traits (the rule "never an allergen food" could not be kept); histamine tests come
-with stage 2 or their own row once such a lookup exists. The note field in the day check
-(Design 6) waits for the same row.
+Stage 3 adds the histamine test with a typed food: the runtime looks the name up in what
+ingest stored for the recipes (`IIngredientCatalog`, the same lookup as the ingredient check;
+no knowledge-base lookup at runtime) and reads the food's stored allergen and diet traits from
+its flag. A name no recipe knows, or one known only from flags older than traits, cannot be
+tested ("never an allergen food" could not be kept for it). The note field of the day check
+(Design 6) is not built: the day marks of `diary-cofactors` (alcohol, painkillers, period,
+stress, ...) now record what else played a part, in one place for every day.
 
 ## Problem and benefit
 
@@ -235,13 +239,26 @@ test entry keep showing in the count list as today.
   `diary-cofactors-fit` exists, the day check carries a one-line note field ("Anderes, das
   heute mitspielt?"), stored as the complaint or day mark's note.
 
+### 5b. Histamine results (stage 3)
+
+The single-food column above, with one change: the test is the newest experience of that food,
+so a result **replaces** what the person's lists said about it. "Vertragen" puts the word on
+`Tolerated` without an amount, "Bis X g" with the amount, "Nicht vertragen" on `NotTolerated`;
+each takes the word off the other list (`ReintroductionFoodResult`). So "Bis X g" is offered for
+a food on `NotTolerated` too, and a re-test of such a food is the common case: the start sheet
+suggests those words. The test entry's `Prior` keeps whether the word was on either list and
+its amount, so "Rückgängig" restores both lists. The finished histamine tests show as a
+"Results" list under the card (latest result per food since the histamine avoidance start);
+the "Getestet" count of marked test meals stays below it.
+
 ### 7. Data
 
 `DiaryEntry` gains optional fields, all null for other kinds (JSON stays readable by older
 images: unknown kinds are dropped by the existing `IsValid` filter, so a rollback loses the
 test entries but no meals; named in the ADR addendum):
 
-- `DiaryKind.Test`: `Title` = food (canonical name), `TestGroup` (FODMAP) or none,
+- `DiaryKind.Test`: `Title` = food (canonical name), `TestGroup` (FODMAP) or none (a histamine
+  test; an older image drops such entries as invalid, losing the histamine tests but no meals),
   `DayGrams` = three amounts, `At` = start, `TestResult` (none, tolerated, up to, small
   amounts, not tolerated, retest) and `ResultGrams`, `ResultAt`.
 - Test meals: existing meal entries with `IsTest`, `TestGroup`, `Foods = [name, grams]`, plus

@@ -26,6 +26,9 @@
 /* Start sheet: one row per day amount. */
 .test-sheet__amounts { display: grid; gap: var(--space-2); }
 .test-sheet__amount { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+/* The typed food of a histamine test (stage 3) keeps the same distance to the amounts as the group chips. */
+.test-sheet__food { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+.test-sheet__food .hint { margin: 0; }
 
 /* Result at the end of a test (DiaryTestResult.razor, stage 2): the suggested choice first and marked. */
 .test-result { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--color-line); }

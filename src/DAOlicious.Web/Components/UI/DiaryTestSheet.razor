@@ -15,7 +15,7 @@
     </div>
     @if (Diet == EliminationDiet.Histamine)
     {
-        <div class="field">
+        <div class="field test-sheet__food">
             <label class="field__label" for="diary-test-food">@T["Diary.Test.WhichFood"]</label>
             <input id="diary-test-food" class="input" type="text" name="food" required maxlength="80" autocomplete="off"
                    list="@(_refused.Count > 0 ? "diary-test-foods" : null)" aria-describedby="diary-test-food-hint" data-test-food />
