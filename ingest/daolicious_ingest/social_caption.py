@@ -11,12 +11,13 @@ not know. Such a link is only looked up for its redirect target (one request, th
 ``Location`` header is read, no page content); the post's own address then goes to
 oEmbed. A link that does not redirect to a post stays as it is.
 
-All network I/O goes through an injectable ``fetch_json``; tests never touch the
-network.
+All network I/O goes through the injectable ``fetch_json`` and ``redirect_target``;
+tests never touch the network.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
@@ -26,15 +27,19 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import quote, urljoin, urlsplit, urlunsplit
 
 from daolicious_ingest.scrape_web import USER_AGENT, is_social_url, validate_recipe_url
 
 TIKTOK_OEMBED = "https://www.tiktok.com/oembed?url="
 INSTAGRAM_OEMBED = "https://graph.facebook.com/v25.0/instagram_oembed?url="
 
-#: Post addresses Instagram's oEmbed understands (``/p/``, ``/reel/``, ``/tv/``).
-_INSTAGRAM_POST_RE = re.compile(r"^/(?:[A-Za-z0-9._]+/)?(p|reels?|tv)/([A-Za-z0-9_-]+)/?$")
+#: Post addresses Instagram's oEmbed understands (``/p/``, ``/reel/``, ``/tv/``), also behind a
+#: user name; ``/share/…`` and other reserved first segments are no user names.
+_INSTAGRAM_POST_RE = re.compile(
+    r"^/(?:(?!(?:share|p|reels?|tv|explore|accounts|stories)/)[A-Za-z0-9._]+/)?"
+    r"(p|reels?|tv)/([A-Za-z0-9_-]+)/?$"
+)
 
 #: Shorter captions cannot hold a recipe ("Rezept in den Kommentaren 👇").
 MIN_CAPTION_CHARS = 60
@@ -57,7 +62,11 @@ class SocialPost:
 def _default_fetch_json(url: str) -> dict[str, Any]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=15) as response:
-        data: dict[str, Any] = json.loads(response.read(1_000_000))
+        raw = response.read(1_000_000)
+    try:
+        data: dict[str, Any] = json.loads(raw)
+    except json.JSONDecodeError as exc:  # an error page instead of oEmbed JSON
+        raise OSError(f"oEmbed answer is not JSON: {exc}") from exc
     return data
 
 
@@ -76,9 +85,11 @@ def _default_redirect_target(url: str) -> str | None:
         with opener.open(request, timeout=10):
             return None  # no redirect
     except urllib.error.HTTPError as exc:
-        if exc.code in (301, 302, 303, 307, 308):
-            return exc.headers.get("Location")
-        return None
+        with exc:
+            location = exc.headers.get("Location")
+            if exc.code in (301, 302, 303, 307, 308) and location:
+                return urljoin(url, location)
+            return None
 
 
 def instagram_post_url(url: str) -> str | None:
@@ -110,7 +121,7 @@ def resolve_instagram_share(
     lookup = redirect_target if redirect_target is not None else _default_redirect_target
     try:
         target = lookup(url)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         _log.warning("Instagram share link not resolved: %s", exc)
         return url
     return (instagram_post_url(target) if target else None) or url
