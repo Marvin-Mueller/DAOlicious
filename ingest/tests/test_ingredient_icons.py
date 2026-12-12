@@ -38,7 +38,15 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("glutenfreie Nudeln", None, "pasta"),
         # A generic canonical name leaves the decision to the line's own words.
         ("gemüse allgemein", "1 Zwiebel, gehackt", "onion"),
-        (None, "Salz und Pfeffer", "pepper"),
+        (None, "Salz und Pfeffer", "salt"),
+        ("Nüsse (allgemein)", "30 g Pinienkerne", None),
+        ("Nüsse (allgemein)", None, "nut"),
+        # The raw fallback reads only the line's head, never a preparation note.
+        ("Gelatine", "6 Blatt Gelatine, in kaltem Wasser eingeweicht", None),
+        ("Gemüsebrühe", "1 Würfel Gemüsebrühe (für 500 ml Wasser)", None),
+        ("Hefe", "1 Würfel Hefe, in lauwarmer Milch aufgelöst", None),
+        ("Zimt", "1 TL Zimt und Zucker", None),
+        (None, "200 g Mehl für die Form", "flour"),
         # Known traps: a shorter stem must not catch them.
         ("Tomatenmark", "2 EL Tomatenmark", None),
         ("Erdnussbutter", None, None),
@@ -46,6 +54,12 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Muskatnuss", None, None),
         ("Wildschwein", None, None),
         ("Paprikapulver", "1 TL Paprika", None),
+        ("Paprika", "1 TL Paprika", None),
+        ("Paprika", "1 Prise Paprika", None),
+        ("Paprika", "2 rote Paprika, gewürfelt", "bell-pepper"),
+        ("Cayennepfeffer", None, "chili"),
+        ("Kräuterbutter", None, None),
+        ("Nussbutter", None, None),
         (None, "1 TL Paprika edelsüss", None),
         ("Brei", None, None),
         ("Schnittlauch", None, None),
@@ -81,6 +95,12 @@ def test_annotate_stamps_lines_and_substitutes() -> None:
     assert flag["suggested_substitution"]["icon"] == "can"
     assert flag["alternatives"][0]["icon"] == "cream"
     assert "icon" not in flag["alternatives"][1]
+
+
+def test_annotate_drops_a_stale_substitute_icon() -> None:
+    recipe = {"ingredients": [], "flags": [{"suggested_substitution": {"to_display": "", "icon": "can"}}]}
+    departments.annotate(recipe)
+    assert "icon" not in recipe["flags"][0]["suggested_substitution"]
 
 
 def test_vocabulary_has_no_duplicate_stem_and_folded_spelling() -> None:

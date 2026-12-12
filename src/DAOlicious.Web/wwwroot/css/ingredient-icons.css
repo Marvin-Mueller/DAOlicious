@@ -2,7 +2,10 @@
    column of the ingredient line between the amount and the name. A list gets the column only
    when one of its lines has an icon, so a recipe without matches looks as before; the name
    always takes the last column, so a line without an icon keeps an empty slot and the names
-   of a list stay aligned. One muted colour, on the name's first line, never a target. */
+   of a list stay aligned. A line with an icon gets the column on its own (modifier class), so it
+   holds outside a list and without :has(). One muted colour, on the name's first line, never a
+   target. */
+.amount-line--icon,
 .list:has(.amount-line__icon) .amount-line {
     grid-template-columns: minmax(4.75em, max-content) 1.25em minmax(0, 1fr);
 }
@@ -21,5 +24,6 @@
 
 @media print {
     .amount-line__icon { display: none; }
+    .amount-line--icon,
     .list:has(.amount-line__icon) .amount-line { grid-template-columns: minmax(4.75em, max-content) minmax(0, 1fr); }
 }

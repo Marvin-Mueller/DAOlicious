@@ -92,9 +92,12 @@ ADR 0019), with no backfill of its own.
   no icon: "Tomatenmark" is not a tomato).
 - The matcher reuses the department matcher's stem logic (moved to a shared helper; head of
   a German compound, plural endings, short stems whole words only). It reads the line's
-  canonical name, then its German shopping term (`item`), then the raw text. A generic
-  canonical name (`gemüse allgemein`, found on "Zwiebel" and "Zucchini" in the demo data)
-  is skipped, so the line's own word decides.
+  canonical name, then the head of the raw text (up to the first comma, bracket or joining
+  word such as "und", "für", "in", so a preparation note like "in kaltem Wasser eingeweicht"
+  never picks the icon). A generic canonical name (`gemüse allgemein`, found on "Zwiebel" and
+  "Zucchini" in the demo data) is skipped when there is a raw line, so the line's own word
+  decides (and gives no icon when it matches nothing). A bare "Paprika" measured in spoons or
+  pinches is the spice and gets none.
 - Stamped as optional `icon` (string id) on each line in `ingredients_json` and on each
   substitute (suggestion and alternatives) in `flags_json`, also on written variants and own
   versions (both are written by the ingest). The id is language-independent, so a translated

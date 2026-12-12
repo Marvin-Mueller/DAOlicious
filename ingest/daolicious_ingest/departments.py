@@ -114,11 +114,14 @@ def _line_department(line: dict[str, Any]) -> str:
 
 
 def _substitution_department(substitution: object) -> None:
-    if isinstance(substitution, dict) and substitution.get("to_display"):
-        from daolicious_ingest import ingredient_icons  # noqa: PLC0415 -- reuses this module
+    if not isinstance(substitution, dict):
+        return
+    from daolicious_ingest import ingredient_icons  # noqa: PLC0415 -- reuses this module
 
+    # Every substitute, so a stale icon goes when its shown name became empty.
+    ingredient_icons.annotate_substitution(substitution)
+    if substitution.get("to_display"):
         substitution["department"] = department_of(substitution["to_display"])
-        ingredient_icons.annotate_substitution(substitution)
 
 
 def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str, Any]:

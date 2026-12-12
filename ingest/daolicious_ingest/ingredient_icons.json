@@ -71,7 +71,8 @@
       "chili",
       "chilischote",
       "jalapeno",
-      "peperoncino"
+      "peperoncino",
+      "cayennepfeffer"
     ],
     "cream": [
       "sahne",
@@ -296,6 +297,8 @@
     "paprikapulver",
     "chilipulver",
     "knoblauchpulver",
-    "zwiebelpulver"
+    "zwiebelpulver",
+    "kraeuterbutter",
+    "nussbutter"
   ]
 }
