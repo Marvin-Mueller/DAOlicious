@@ -318,6 +318,7 @@ Fructans gersten
 Fructans gipfeli
 Fructans graupen
 Fructans gruenkern
+Fructans honigkuchen
 Fructans inulin
 Fructans kamut
 Fructans khorasan
@@ -327,6 +328,7 @@ Fructans laugen
 Fructans lebkuchen
 Fructans linguine
 Fructans maccheroni
+Fructans magenbrot
 Fructans makkaroni
 Fructans maultasche
 Fructans mehlschwitze
@@ -338,8 +340,12 @@ Fructans panko
 Fructans pappardelle
 Fructans parisette
 Fructans pfannkuchen
+Fructans pfefferkuchen
+Fructans pfeffernuesse
+Fructans pfeffernuss
 Fructans pita
 Fructans pizzoccheri
+Fructans printen
 Fructans pumpernickel
 Fructans ramen
 Fructans ravioli
@@ -383,6 +389,7 @@ Fructose feigen getrocknet
 Fructose fruktoseglukose
 Fructose getrocknete feige
 Fructose getrocknete feigen
+Fructose honigkuchen
 Fructose korinthe
 Fructose mango
 Fructose rosine
@@ -465,6 +472,8 @@ Gluten graupen
 Gluten gruenkern
 Wheat gruenkern
 Gluten hafersahne
+Gluten honigkuchen
+Wheat honigkuchen
 Gluten kamut
 Wheat kamut
 Gluten khorasan
@@ -483,6 +492,8 @@ Gluten linguine
 Wheat linguine
 Gluten maccheroni
 Wheat maccheroni
+Gluten magenbrot
+Wheat magenbrot
 Gluten maggi
 Wheat maggi
 Gluten makkaroni
@@ -511,10 +522,18 @@ Gluten parisette
 Wheat parisette
 Gluten pfannkuchen
 Wheat pfannkuchen
+Gluten pfefferkuchen
+Wheat pfefferkuchen
+Gluten pfeffernuesse
+Wheat pfeffernuesse
+Gluten pfeffernuss
+Wheat pfeffernuss
 Gluten pita
 Gluten pizzoccheri
 Wheat pizzoccheri
 Wheat pita
+Gluten printen
+Wheat printen
 Gluten pumpernickel
 Gluten ramen
 Wheat ramen
@@ -610,6 +629,7 @@ Hazelnut haselnussoel
 Hazelnut nutella
 
 ## open: No substitute fixes Honey for these entries yet.
+Honey honigkuchen
 Honey met
 
 ## open: No substitute fixes Lactose for these entries yet (backlog plant-dairy-swaps).
@@ -1150,7 +1170,11 @@ Salicylates getrocknete pflaume
 Salicylates getrocknete pflaumen
 Salicylates gruener tee
 Salicylates gruentee
+Salicylates honigkuchen
 Salicylates ingwer
+Salicylates ingwerguetzli
+Salicylates ingwerkeks
+Salicylates ingwerplaetzchen
 Salicylates ingwerpulver
 Salicylates ingwerwurzel
 Salicylates korinthe
