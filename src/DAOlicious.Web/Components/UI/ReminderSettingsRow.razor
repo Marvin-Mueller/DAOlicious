@@ -9,13 +9,7 @@
 @if (_shown)
 {
     <li>
-        <a href="@ReminderEndpoints.PagePath" class="row row--compact" data-testid="reminders-row" data-tour="reminders">
-            <span class="row__body">
-                <span class="row__title">@T["Reminders.Title"]</span>
-                <span class="row__meta settings__meta">@Meta()</span>
-            </span>
-            <Icon Name="chevron-right" Class="row__chevron" />
-        </a>
+        <SettingsRow Href="@ReminderEndpoints.PagePath" Icon="bell" Title="@T["Reminders.Title"]" Meta="@Meta()" TestId="reminders-row" Tour="reminders" />
     </li>
 }
 

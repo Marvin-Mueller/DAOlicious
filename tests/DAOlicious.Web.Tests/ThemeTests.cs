@@ -132,7 +132,7 @@ public sealed class ThemeTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains(expectedAttribute, html, StringComparison.Ordinal);
-        Assert.Contains($"akzent={cookie}&amp;returnUrl=%2Fprofile\" class=\"accent-picker__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains($"akzent={cookie}&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"accent-picker__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -17,7 +17,7 @@ public sealed partial class LocalizationTests
     private static readonly IReadOnlyDictionary<string, string> German = TextCatalog.ReadFile(UiLanguage.German);
 
     /// <summary>Internal tool page with sample content, not part of the user-facing app.</summary>
-    private static readonly string[] ExemptRazor = ["DesignSystem.razor"];
+    private static readonly string[] ExemptRazor = ["DesignSystem.razor", "DesignSettingsRows.razor"];
 
     public static TheoryData<string> CompleteLanguages() =>
         [.. UiLanguage.All.Where(l => l.MustBeComplete && l != UiLanguage.German).Select(l => l.Code)];

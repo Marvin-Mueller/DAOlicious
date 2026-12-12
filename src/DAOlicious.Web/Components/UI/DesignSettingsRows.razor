@@ -1,0 +1,14 @@
+@* Catalogue sample of the settings pattern (wish 49l, docs/plans/settings-as-sheets.md): rows with
+   an icon or initial tile and the value in grey; a row opens a page or, as here, a sheet with
+   the title centred and ×. *@
+<section class="section" aria-labelledby="ds-settings">
+    <h2 id="ds-settings" class="section__title">Einstellungen: Zeilen und Blatt</h2>
+    <ul class="list">
+        <li><SettingsRow Href="/design" Initial="A" Title="Alex" Meta="Laktoseintoleranz" /></li>
+        <li><SettingsRow Sheet="ds-settings-sheet" Icon="sun" Title="Darstellung" Meta="Automatisch · Salbei" /></li>
+        <li><SettingsRow Href="/design" Icon="grid" Title="Bereiche" Meta="Alle an" /></li>
+    </ul>
+    <SettingsSheet Id="ds-settings-sheet" Title="Darstellung">
+        <p class="hint">Jede Einstellung öffnet sich gleich: Griff oben, Titel in der Mitte, × rechts.</p>
+    </SettingsSheet>
+</section>

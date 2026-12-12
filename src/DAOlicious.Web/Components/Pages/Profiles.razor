@@ -12,7 +12,9 @@
    group, each opening its own page, like the settings of a phone. Access (passkeys,
    invitations) sits with each person, not on a page of its own. Language, appearance and
    "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
-   in the top bar (/hilfe). Two columns on wide screens. *@
+   in the top bar (/hilfe). Two columns on wide screens.
+   Wish 49l (docs/plans/settings-as-sheets.md): one pattern for every row, an icon or initial in
+   a soft tile, the value in grey, a chevron; the short settings open as sheets in place. *@
 <div class="settings">
 <header class="page-header">
     <h1 class="page-title">@T["Nav.Settings"]</h1>
@@ -91,48 +93,46 @@
 </div>
 
 <div class="settings__col">
+    @* Everything about this device, one row each; the short ones open as sheets (wish 49l). *@
     <section class="section settings__first" id="app" aria-labelledby="app-heading">
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
-            <li>@Row("/profile/sprache", T["Language.Title"], LanguageName())</li>
-            <li>@Row(FeatureAreaEndpoints.Path, T["Area.Title"], AreasSummary())</li>
+            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageName()" TestId="language-row" /></li>
+            @* The news spots for text size and plain texts point at this row: both live in its sheet. *@
+            <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
+            <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
             <ReminderSettingsRow />
         </ul>
-        <div class="settings__theme">
-            <p id="theme-heading" class="settings__label">@T["Theme.Title"]</p>
-            <nav class="segmented segmented--fill" aria-label="@T["Theme.Scheme"]">
-                @foreach (var (mode, label) in ThemeOptions())
-                {
-                    <a href="@($"/darstellung?modus={ThemePreference.Key(mode)}&returnUrl=%2Fprofile")"
-                       class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
-                }
-            </nav>
-            <OnceHint Key="theme-auto">@T["Theme.Hint"]</OnceHint>
-            @* Declutter: accent, text size and plain texts are set once; they wait behind one
-               line, open while one of them differs from the default. *@
-            <details class="more settings__more" open="@LookChanged">
-                @* The news spots for text size and plain texts point here while the line is closed. *@
-                <summary class="more__summary" data-tour="text-size"><span data-tour="plain-language">@T.Text(TextRef.List([T["Theme.Accent"], T["Theme.TextSize"], T["Theme.Simple"]]))</span><Icon Name="chevron-down" /></summary>
-                <AccentPicker />
-                <TextSizePicker />
-                <PlainLanguagePicker />
-            </details>
-        </div>
     </section>
 
-    <section class="section" id="bewertung" aria-labelledby="about-heading" data-tour="about-rating">
-        <h2 id="about-heading" class="section__title">@T["About.Title"]</h2>
-        <p>@T["About.Text"]</p>
-        <p class="hint">@T["About.Disclaimer"]</p>
-        <p><a href="@DAOlicious.Web.Articles.ArticleTopics.Href("rating", "/profile")">@T["Articles.ReadMore"]</a></p>
+    <section class="section" id="bewertung" aria-labelledby="about-heading">
+        <h2 id="about-heading" class="section__title">@T["Settings.About"]</h2>
+        <ul class="list">
+            <li><SettingsRow Sheet="@AboutSheet" Icon="info" Title="@T["About.Title"]" Tour="about-rating" TestId="about-row" /></li>
+        </ul>
     </section>
 </div>
 </div>
+
+<SettingsSheet Id="@LanguageSheet" Title="@T["Language.Title"]" Open="@(Sheet == LanguageSheet)">
+    <LanguageOptions ReturnUrl="@($"/profile?blatt={LanguageSheet}")" />
+</SettingsSheet>
+<SettingsLookSheet Open="@(Sheet == SettingsLookSheet.Id)" />
+<SettingsSheet Id="@AboutSheet" Title="@T["About.Title"]">
+    <p>@T["About.Text"]</p>
+    <p class="hint">@T["About.Disclaimer"]</p>
+    <p><a href="@DAOlicious.Web.Articles.ArticleTopics.Href("rating", "/profile")">@T["Articles.ReadMore"]</a></p>
+</SettingsSheet>
 
 @code {
     [SupplyParameterFromQuery(Name = "gespeichert")] private string? SavedParam { get; set; }
     [SupplyParameterFromQuery(Name = "geloescht")] private string? DeletedParam { get; set; }
     [SupplyParameterFromQuery(Name = "gruppe")] private string? GroupSavedParam { get; set; }
+    // The sheet to open on load: the way back from a choice inside it (SettingsSheet).
+    [SupplyParameterFromQuery(Name = "blatt")] private string? Sheet { get; set; }
+
+    private const string LanguageSheet = "sprache";
+    private const string AboutSheet = "bewertung-blatt";
 
     private bool Saved => SavedParam == "1";
     private bool Deleted => DeletedParam == "1";
@@ -150,6 +150,7 @@
     private IReadOnlyList<PersonProfile> _guests = [];
     private HashSet<string> _signsIn = [];
     private ThemeMode _theme;
+    private DAOlicious.Web.Appearance.AccentColor _accent;
     private string? _myPerson;
 
     protected override void OnInitialized()
@@ -165,15 +166,12 @@
         _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];
         _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);
+        _accent = DAOlicious.Web.Appearance.AccentPreference.Resolve(HttpContext);
     }
 
-    private bool LookChanged =>
-        DAOlicious.Web.Appearance.AccentPreference.Resolve(HttpContext) != DAOlicious.Web.Appearance.AccentColor.Sage
-        || DAOlicious.Web.Appearance.TextSizePreference.Resolve(HttpContext) != DAOlicious.Web.Appearance.TextSize.Normal
-        || DAOlicious.Web.Appearance.PlainLanguagePreference.Resolve(HttpContext);
-
-    private (ThemeMode Mode, string Label)[] ThemeOptions() =>
-        [(ThemeMode.Auto, T["Theme.Auto"]), (ThemeMode.Light, T["Theme.Light"]), (ThemeMode.Dark, T["Theme.Dark"])];
+    // "Automatisch · Salbei": the colour scheme and the accent, the two things one sees at once.
+    private string LookSummary() =>
+        $"{SettingsLookSheet.Options(T).First(o => o.Mode == _theme).Label} · {AccentPicker.Label(T, _accent)}";
 
     // What sets the person apart, in the words of the person page; "Keine Einschränkungen" when nothing.
     private string PersonSummary(PersonProfile p)
@@ -206,18 +204,18 @@
     private RenderFragment PersonRow(PersonProfile p) => __builder =>
     {
         var meta = p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p);
-        <a href="/profile/person/@p.Id" class="row row--compact">
-            <span class="row__body">
-                <span class="row__title">@p.Name</span>
-                <span class="row__meta settings__meta">@meta</span>
-            </span>
-            @if (_signsIn.Contains(p.Id))
-            {
-                <span class="settings__key" title="@T["Access.SignsIn"]"><Icon Name="key" /><span class="visually-hidden">@T["Access.SignsIn"]</span></span>
-            }
-            <Icon Name="chevron-right" Class="row__chevron" />
-        </a>
+        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Initial(p.Name)" Title="@p.Name" Meta="@meta">
+            <Trailing>
+                @if (_signsIn.Contains(p.Id))
+                {
+                    <span class="settings__key" title="@T["Access.SignsIn"]"><Icon Name="key" /><span class="visually-hidden">@T["Access.SignsIn"]</span></span>
+                }
+            </Trailing>
+        </SettingsRow>
     };
+
+    private static string Initial(string name) =>
+        string.IsNullOrWhiteSpace(name) ? "?" : char.ToUpperInvariant(name.Trim()[0]).ToString();
 
     // "All on", or how many of the areas the household uses (ADR 0078).
     private string AreasSummary()
@@ -235,17 +233,11 @@
 
     private static RenderFragment Row(string href, string title, string meta) => __builder =>
     {
-        <a href="@href" class="row row--compact">
-            <span class="row__body">
-                <span class="row__title">@title</span>
-                <span class="row__meta settings__meta">@meta</span>
-            </span>
-            <Icon Name="chevron-right" Class="row__chevron" />
-        </a>
+        <SettingsRow Href="@href" Icon="users" Title="@title" Meta="@meta" />
     };
 
     private static RenderFragment AddRow(string href, string label) => __builder =>
     {
-        <a href="@href" class="row row--compact settings__add"><Icon Name="plus" />@label</a>
+        <a href="@href" class="row row--compact settings__add"><span class="settings-row__tile settings-row__tile--add" aria-hidden="true"><Icon Name="plus" /></span>@label</a>
     };
 }

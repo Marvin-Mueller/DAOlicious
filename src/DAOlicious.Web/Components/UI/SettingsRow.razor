@@ -1,0 +1,67 @@
+@* A row of the settings list (wish 49l): an icon in a soft tile (or a person's initial), title,
+   the current value in grey and a chevron. With Sheet it opens that sheet in place
+   (popovertarget), with Href it opens a page. Every row looks the same either way. *@
+@if (Sheet is not null)
+{
+    <button type="button" class="row row--compact settings-row" popovertarget="@Sheet" data-tour="@Tour" data-testid="@TestId">
+        @Body
+    </button>
+}
+else
+{
+    <a href="@Href" class="row row--compact settings-row" data-tour="@Tour" data-testid="@TestId">
+        @Body
+    </a>
+}
+
+@code {
+    /// <summary>Page the row opens (when there is no sheet).</summary>
+    [Parameter] public string? Href { get; set; }
+
+    /// <summary>Id of the <see cref="SettingsSheet"/> the row opens.</summary>
+    [Parameter] public string? Sheet { get; set; }
+
+    /// <summary>Line icon in the tile.</summary>
+    [Parameter] public string? Icon { get; set; }
+
+    /// <summary>Letter in the tile instead of an icon (people).</summary>
+    [Parameter] public string? Initial { get; set; }
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Current value, in grey under the title.</summary>
+    [Parameter] public string? Meta { get; set; }
+
+    /// <summary>Extra mark before the chevron (a key for people who sign in).</summary>
+    [Parameter] public RenderFragment? Trailing { get; set; }
+
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>A second tour target on the title (a row that stands for two settings).</summary>
+    [Parameter] public string? TitleTour { get; set; }
+
+    [Parameter] public string? TestId { get; set; }
+
+    private RenderFragment Body => __builder =>
+    {
+        <span class="settings-row__tile" aria-hidden="true">
+            @if (Initial is not null)
+            {
+                <span class="settings-row__initial">@Initial</span>
+            }
+            else if (Icon is not null)
+            {
+                <DAOlicious.Web.Components.UI.Icon Name="@Icon" />
+            }
+        </span>
+        <span class="row__body">
+            <span class="row__title" data-tour="@TitleTour">@Title</span>
+            @if (!string.IsNullOrEmpty(Meta))
+            {
+                <span class="row__meta settings__meta">@Meta</span>
+            }
+        </span>
+        @Trailing
+        <DAOlicious.Web.Components.UI.Icon Name="chevron-right" Class="row__chevron" />
+    };
+}
