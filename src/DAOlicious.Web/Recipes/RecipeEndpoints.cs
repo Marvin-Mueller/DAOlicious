@@ -54,7 +54,8 @@ public static class RecipeEndpoints
         _ = app.MapPost("/recipes/categories", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
-            if (recipes.GetById(id) is not { } recipe)
+            var recipe = recipes.GetById(id);
+            if (recipe is null)
             {
                 return Results.LocalRedirect("/");
             }
