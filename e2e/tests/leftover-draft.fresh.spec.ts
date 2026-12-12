@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtures';
 
 // Wish 28c (docs/features/leftovers.md): when no recipe uses the words under "Ich habe noch", the empty state
 // offers "Rezept daraus entwerfen". scripts/e2e.sh gives the fresh household a fixed model
@@ -23,7 +23,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
 
   // Saving rates it like any recipe; the recipe page names the origin.
   await page.locator('button[name="Form.Action"][value="save"]').click();
-  await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 30_000 });
+  await openSavedRecipe(page, 'Hirse-Pfanne mit Pastinake', 30_000);
   await expect(page.locator('h1')).toHaveText('Hirse-Pfanne mit Pastinake');
   await expect(page.getByText('Von der KI entworfen, von dir geprüft')).toBeVisible();
 

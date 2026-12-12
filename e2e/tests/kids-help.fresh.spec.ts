@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, openSavedRecipe } from './fixtures';
 
 // Kids can help (docs/plans/kids.md point 5, wish 26b stage 4): the ingest tags the safe steps of
 // recipes that need no knife, heat or raw meat at all; the cooking mode shows "Kinder können
@@ -18,7 +18,7 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
   await page.locator('textarea[name="Form.Steps"]').fill(
     'Die Beeren waschen.\nJoghurt und Haferflocken verrühren.\nDie Beeren darüber verteilen.');
   await page.locator('button[name="Form.Action"][value="save"]').click();
-  await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
+  await openSavedRecipe(page, title, 20_000);
   const cook = `${new URL(page.url()).pathname}/cook`;
 
   // Adults only: no tag anywhere.
