@@ -3,10 +3,11 @@
 @* An ingredient line with its amount in a column of its own (wish 49f): the amount right-aligned
    in tabular figures, the name and whatever follows it (substitute, season mark) beside it, so
    the names of a list start at one edge. A flagged line keeps its dot at the column's left edge.
-   Lines without a leading amount leave the column empty (IngredientAmount). *@
+   Lines without a leading amount leave the column empty (IngredientAmount). A line with a
+   drawn ingredient icon puts it in a column between the two (IngredientIcon). *@
 @* Written without line breaks between the parts: the text reads "300 g Rahm" with exactly one
    real space, for screen readers, copying and text matching (the grid ignores the space). *@
-<span class="amount-line"><span class="amount-line__qty">@DotMark@_amount</span> <span class="amount-line__name"><span class="@NameClass">@_rest@AdaptedPart</span>@ChildContent</span></span>
+<span class="amount-line"><span class="amount-line__qty">@DotMark@_amount</span> <IngredientIcon Id="@Icon" /><span class="amount-line__name"><span class="@NameClass">@_rest@AdaptedPart</span>@ChildContent</span></span>
 
 @code {
     /// <summary>The line as shown (already scaled); ignored when <see cref="Segments"/> is set.</summary>
@@ -20,6 +21,9 @@
 
     /// <summary>Class of the name, e.g. the list's own name style.</summary>
     [Parameter] public string? NameClass { get; set; }
+
+    /// <summary>Id of the line's drawn icon (docs/plans/ingredient-icons.md); null = none.</summary>
+    [Parameter] public string? Icon { get; set; }
 
     /// <summary>"warn" or "stop" for a flagged line; null = no dot.</summary>
     [Parameter] public string? Dot { get; set; }

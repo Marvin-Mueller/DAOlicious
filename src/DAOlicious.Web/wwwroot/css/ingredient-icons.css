@@ -1,0 +1,25 @@
+/* Small drawn ingredient icons (IngredientIcon.razor, docs/plans/ingredient-icons.md): a third
+   column of the ingredient line between the amount and the name. A list gets the column only
+   when one of its lines has an icon, so a recipe without matches looks as before; the name
+   always takes the last column, so a line without an icon keeps an empty slot and the names
+   of a list stay aligned. One muted colour, on the name's first line, never a target. */
+.list:has(.amount-line__icon) .amount-line {
+    grid-template-columns: minmax(4.75em, max-content) 1.25em minmax(0, 1fr);
+}
+.amount-line__name { grid-column: -2 / -1; }
+.amount-line__icon {
+    width: 1.25em;
+    height: 1.25em;
+    align-self: start;
+    margin-top: calc((1lh - 1.25em) / 2);
+    color: var(--color-text-2);
+}
+
+/* A ticked line dims its icon with it; the icon is not struck. */
+.shop-item--done .amount-line__icon,
+.check:has(.check__box:checked) .amount-line__icon { opacity: 0.5; }
+
+@media print {
+    .amount-line__icon { display: none; }
+    .list:has(.amount-line__icon) .amount-line { grid-template-columns: minmax(4.75em, max-content) minmax(0, 1fr); }
+}

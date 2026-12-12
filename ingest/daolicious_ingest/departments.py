@@ -73,22 +73,29 @@ def _word_matches(word: str, stem: str, department: str) -> bool:
     return word_matches(word, stem)
 
 
+def content_words(name: str | None) -> list[str]:
+    """Normalized words of a name without "-frei" adjectives: they say what is missing, not
+    what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
+    return [word for word in normalize(name or "").split(" ") if word and not _FREE_ADJECTIVE.search(word)]
+
+
+def stem_in(words: list[str], stem: str) -> bool:
+    """A stem of several words matches as a phrase, one word at the end of any word."""
+    if " " in stem:
+        padded = f" {' '.join(words)} "
+        return any(f" {stem}{ending} " in padded for ending in _PLURAL_ENDINGS)
+    return any(word_matches(word, stem) for word in words)
+
+
 def department_of(name: str | None) -> str:
     """Department key for an ingredient name; ``other`` when nothing matches."""
-    text = normalize(name or "")
-    if not text:
-        return OTHER
-    # "-frei" adjectives ("glutenfreier Reis") say what is missing, not what is bought;
-    # "freier" must not reach the stem "eier".
-    words = [word for word in text.split(" ") if not _FREE_ADJECTIVE.search(word)]
+    words = content_words(name)
     if not words:
         return OTHER
-    text = " ".join(words)
-    padded = f" {text} "
     best: tuple[int, str] | None = None
     for stem, department in _vocabulary()[1]:
         if " " in stem:
-            hit = any(f" {stem}{ending} " in padded for ending in _PLURAL_ENDINGS)
+            hit = stem_in(words, stem)
         else:
             hit = any(_word_matches(word, stem, department) for word in words)
         if hit and department == FROZEN:
@@ -107,16 +114,20 @@ def _line_department(line: dict[str, Any]) -> str:
 
 def _substitution_department(substitution: object) -> None:
     if isinstance(substitution, dict) and substitution.get("to_display"):
+        from daolicious_ingest import ingredient_icons  # noqa: PLC0415 -- reuses this module
+
         substitution["department"] = department_of(substitution["to_display"])
+        ingredient_icons.annotate_substitution(substitution)
 
 
 def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str, Any]:
     """Add ``department`` (and ``basic``, docs/features/budget.md, ``tastes``,
-    docs/plans/kids.md, and ``split``, ADR 0076) to every ingredient line and ``department``
-    to every substitute (in place, idempotent). Written variants pass ``split=False``: they
-    carry no split point."""
+    docs/plans/kids.md, ``icon``, docs/plans/ingredient-icons.md, and ``split``, ADR 0076) to
+    every ingredient line and ``department`` and ``icon`` to every substitute (in place,
+    idempotent). Written variants pass ``split=False``: they carry no split point."""
     from daolicious_ingest import (  # noqa: PLC0415 -- all reuse this module's matching
         basics,
+        ingredient_icons,
         split_point,
         tastes,
     )
@@ -126,6 +137,7 @@ def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str
             line["department"] = _line_department(line)
             basics.annotate_line(line)
             tastes.annotate_line(line)
+            ingredient_icons.annotate_line(line)
     split_point.annotate(enriched_recipe, enabled=split)
     for flag in enriched_recipe.get("flags") or []:
         if not isinstance(flag, dict):
