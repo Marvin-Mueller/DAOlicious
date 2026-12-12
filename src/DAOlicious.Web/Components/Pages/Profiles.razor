@@ -58,24 +58,26 @@
            will be listed (2026-12-12, Marvin: "Wie fügt man weitere Leute hinzu?"). *@
         <div class="settings__group" id="weitere">
             <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
+            <p class="hint">@T["People.Others.Hint"]</p>
             <ul class="list" aria-labelledby="others-heading">
                 @foreach (var p in _others)
                 {
                     <li>@PersonRow(p)</li>
                 }
                 <li>@AddRow("/profile/person/neu?haushalt=0", T["People.Add"])</li>
+                @* Groups mostly bring these people together with the household (the Sunday
+                   round with grandma), so they sit here (2026-12-12, Marvin). *@
+                <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
             </ul>
-            <p class="hint">@T["People.Others.Hint"]</p>
         </div>
 
-        <ul class="list settings__group">
-            <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
-            @if (!IsAgent)
-            {
-                @* The agent works in its demo household and never sees other households (ADR 0038). *@
+        @if (!IsAgent)
+        {
+            @* The agent works in its demo household and never sees other households (ADR 0038). *@
+            <ul class="list settings__group">
                 <HouseholdsRow />
-            }
-        </ul>
+            </ul>
+        }
     </section>
 
     <SettingsGuests Guests="_guests" Today="@Audiences.Today()" />
