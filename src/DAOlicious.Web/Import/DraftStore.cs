@@ -16,7 +16,8 @@ public sealed record RecipeDraft(
     string? SourceUrl,
     bool Blank = false,
     RecipeNumbers? Numbers = null,
-    string? TranslatedFrom = null);
+    string? TranslatedFrom = null,
+    string? UnitOrigin = null);
 
 /// <summary>
 /// A stored recipe as changed on the edit page. Saved as a draft with the recipe id, so the
@@ -192,7 +193,9 @@ public sealed partial class DraftStore(string root, TimeProvider time)
                 new RecipeNumbers(
                     (int?)json["prep_time_minutes"], (int?)json["cook_time_minutes"],
                     (int?)json["total_time_minutes"], (int?)json["servings"]),
-                (string?)json["translated_from"]);
+                (string?)json["translated_from"],
+                // Only with the source's own lines can the measures be converted again (draft_units).
+                Lines(json["source_ingredients"]).Count > 0 ? (string?)json["unit_origin"] : null);
     }
 
     /// <summary>
@@ -219,6 +222,36 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
         File.WriteAllText(path, json.ToJsonString(Indented));
         Touch(id);
+    }
+
+    /// <summary>
+    /// Measuring conventions a read draft can be converted with again (keys of
+    /// <c>draft_units.CONVENTIONS</c>): US, UK, Australia/New Zealand/Canada, India, Japan.
+    /// </summary>
+    public static readonly IReadOnlyList<string> UnitOrigins = ["us", "uk", "au", "in", "jp"];
+
+    /// <summary>
+    /// Asks the reading job to convert the draft's measures again with <paramref name="origin"/>
+    /// (<c>units.txt</c>); false for an unknown convention.
+    /// </summary>
+    public bool RequestUnits(string id, string? origin)
+    {
+        if (origin is null || !UnitOrigins.Contains(origin))
+        {
+            return false;
+        }
+
+        File.WriteAllText(Path.Combine(FolderOf(id), "units.txt"), origin);
+        return true;
+    }
+
+    /// <summary>Stores the link the person gave as the source (null = none); only for photo and text drafts.</summary>
+    public void SaveSourceUrl(string id, string? url)
+    {
+        var path = DraftFileOf(id);
+        var json = JsonNode.Parse(File.ReadAllText(path))?.AsObject() ?? [];
+        json["source_url"] = url;
+        File.WriteAllText(path, json.ToJsonString(Indented));
     }
 
     /// <summary>The Instagram/TikTok link the draft was started with, if any.</summary>

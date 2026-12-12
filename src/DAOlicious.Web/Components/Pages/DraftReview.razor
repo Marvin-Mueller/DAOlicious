@@ -38,7 +38,25 @@ else
     @* Read in another language: written in German with metric measures (ADR 0080), so the rating can read it. *@
     @if (_draft.TranslatedFrom is not null)
     {
-        <Notice Kind="info" Title="@T["Draft.Translated"]">@T["Draft.Translated.Text"]</Notice>
+        <Notice Kind="info" Title="@T["Draft.Translated"]">
+            <p>@T["Draft.Translated.Text"]</p>
+            @if (_draft.UnitOrigin is { } origin)
+            {
+                @* A wrong guess (an Indian recipe read as British) is corrected here: changing it
+                   sends the draft form (what was typed is kept) and converts the source's own
+                   lines again (draft_units), no extra button. *@
+                <div class="draft-units">
+                    <label for="draft-units" class="draft-units__label">@T["Draft.Units"]</label>
+                    <select id="draft-units" name="Form.Units" form="draft-form" class="input select draft-units__select" data-submit-via="draft-units-submit">
+                        @foreach (var key in DraftStore.UnitOrigins)
+                        {
+                            <option value="@key" selected="@(key == origin)">@UnitsLabel(key)</option>
+                        }
+                    </select>
+                    <noscript><button type="submit" form="draft-form" name="Form.Action" value="units" class="btn btn--quiet" formnovalidate>@T["Draft.Units.Convert"]</button></noscript>
+                </div>
+            }
+        </Notice>
     }
 
     @if (_draft.Uncertain.Count > 0)
@@ -58,14 +76,14 @@ else
         <Notice Kind="error">@T.Text(_error)</Notice>
     }
 
-    <form method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
+    <form id="draft-form" method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)"
                            ShowServings="true" Servings="@(Form?.Servings)" />
-        <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" />
+        <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" ShowLink="OwnSource" />
 
-        @if (_draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
+        @if (!OwnSource && _draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
         {
             <p class="hint">@T["Draft.Source"] <a href="@source" target="_blank" rel="noopener noreferrer">@SourceHost(source)</a></p>
         }
@@ -74,6 +92,8 @@ else
             <button type="submit" name="Form.Action" value="save" class="btn btn--primary">@T["Draft.Save"]</button>
             <button type="submit" name="Form.Action" value="discard" class="btn btn--quiet" formnovalidate>@T["Draft.Discard"]</button>
         </div>
+        @* Sent by changing "Maße aus" (data-submit-via); after Save, so Enter in a field still saves. *@
+        <button type="submit" id="draft-units-submit" name="Form.Action" value="units" formnovalidate hidden></button>
     </form>
 }
 </div>
@@ -85,6 +105,9 @@ else
     private DraftForm? Form { get; set; }
 
     private RecipeDraft? _draft;
+
+    // Photos, text and own recipes take a link the person sets; a post keeps its own address (its id).
+    private bool OwnSource => _draft?.SourceKind is "photo" or "text";
     private TextRef? _error;
 
     protected override void OnInitialized()
@@ -102,6 +125,7 @@ else
             Form.Total = RecipeFormNumbers.Format(_draft.Numbers?.TotalTimeMinutes);
             Form.Servings = RecipeFormNumbers.Format(_draft.Numbers?.Servings);
             Form.SetBook(Drafts.Book(DraftId));
+            Form.SourceLink = _draft.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null;
         }
     }
 
@@ -109,6 +133,12 @@ else
     {
         if (_draft is null || Form is null)
         {
+            return;
+        }
+
+        if (Form.Action == "units")
+        {
+            ConvertAgain();
             return;
         }
 
@@ -129,8 +159,38 @@ else
 
         Drafts.SaveCorrections(DraftId, Form.Title!, Form.IngredientLines, Form.StepLines, numbers);
         Drafts.SaveBook(DraftId, Form.Book);
+        if (OwnSource)
+        {
+            Drafts.SaveSourceUrl(DraftId, Form.SourceUrl);
+        }
         Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(DraftId).Id}");
     }
+
+    // Keeps what was typed (title, steps, times, book, link), then converts the measures again;
+    // the ingredient lines come anew from the source's own lines. Not once the draft is (being) saved.
+    private void ConvertAgain()
+    {
+        if (_draft?.UnitOrigin is null || Form is null || Drafts.IsSaved(DraftId) || Jobs.IsSaving(DraftId))
+        {
+            return;
+        }
+
+        Drafts.KeepTyped(DraftId, Form);
+        Drafts.SaveBook(DraftId, Form.Book);
+        if (Drafts.RequestUnits(DraftId, Form.Units))
+        {
+            Nav.NavigateTo($"/import/status/{Jobs.EnqueueExtractDraft(DraftId).Id}");
+        }
+    }
+
+    private string UnitsLabel(string origin) => origin switch
+    {
+        "us" => T["Draft.Units.us"],
+        "uk" => T["Draft.Units.uk"],
+        "au" => T["Draft.Units.au"],
+        "in" => T["Draft.Units.in"],
+        _ => T["Draft.Units.jp"],
+    };
 
     private static string SourceHost(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host.Replace("www.", "", StringComparison.Ordinal) : url;
@@ -138,5 +198,7 @@ else
     private sealed class DraftForm : RecipeFormInput
     {
         public string? Action { get; set; }
+
+        public string? Units { get; set; }
     }
 }

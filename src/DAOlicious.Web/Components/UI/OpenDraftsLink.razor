@@ -1,0 +1,20 @@
+@using DAOlicious.Web.Import
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@* Next to "+" on the recipe list: drafts read but not saved yet, so they are not forgotten
+   behind the import page. One draft opens it directly, several open the list on the import
+   page. Nothing shows without any. *@
+@if (_open.Count > 0)
+{
+    <a href="@Address" class="chip open-drafts-link" data-testid="open-drafts-link">
+        <Icon Name="pencil" />@T.Plural("Draft.Waiting", _open.Count)
+    </a>
+}
+
+@code {
+    private IReadOnlyList<OpenDraft> _open = [];
+
+    private string Address => _open.Count == 1 ? $"/import/draft/{_open[0].Id}" : "/import#drafts-heading";
+
+    protected override void OnInitialized() => _open = Jobs.OpenDrafts(Drafts);
+}

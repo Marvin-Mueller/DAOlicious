@@ -57,6 +57,19 @@ public sealed class DataRestoreOwnRecipesTests : IDisposable
     }
 
     [Fact]
+    public void AnOwnRecipeWithASourceLink_IsStoredFromItsText_NotImportedFromTheLink()
+    {
+        var result = new RestoreResult(null, 1, [new("eigen-abc", "https://www.instagram.com/p/abc/", "Ei-Nudeln", ["2 Eier"])]);
+
+        var counts = DataRestoreEndpoints.QueueMissing(result, _query, _jobs, _drafts);
+
+        Assert.Equal((0, 1, 0), counts);
+        Assert.Equal(ImportJobKind.SaveDraft, Assert.Single(_jobs.Recent(10)).Kind);
+        var draft = JsonNode.Parse(File.ReadAllText(Assert.Single(Directory.GetFiles(_drafts.Root, "draft.json", SearchOption.AllDirectories))))!;
+        Assert.Equal("https://www.instagram.com/p/abc/", (string?)draft["source_url"]);
+    }
+
+    [Fact]
     public void AnOwnRecipeThatIsStillThere_IsLeftAlone()
     {
         _query.Setup("eigen-abc", new RecipeDetail("eigen-abc", "Da", "manual", Verdict.Green, false, [], [], []));

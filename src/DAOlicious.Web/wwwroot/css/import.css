@@ -33,3 +33,14 @@
 .open-draft__link:hover .row__title { text-decoration: underline; }
 .open-draft__discard[open] { flex-basis: 100%; }
 .open-draft__discard > form { margin-top: 0; }
+
+/* Recipe list header: "1 Entwurf offen" sits quietly before "+" (OpenDraftsLink). */
+.page-header__actions { display: flex; align-items: center; gap: var(--space-2); }
+.open-drafts-link { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); text-decoration: none; }
+.open-drafts-link:hover { background: var(--color-accent-soft); border-color: var(--color-accent); }
+
+/* Draft check page: "Maße aus" under the translation notice; changing it converts again. */
+.draft-units { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.draft-units__label { font-weight: var(--weight-medium); }
+.draft-units__select { flex: 1 1 100%; min-width: 0; width: auto; }
+.notice__body:has(.draft-units) { flex: 1; min-width: 0; }

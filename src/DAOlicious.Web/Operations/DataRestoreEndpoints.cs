@@ -114,7 +114,7 @@ public static class DataRestoreEndpoints
                 continue;
             }
 
-            if (recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null)
+            if (!recipe.IsOwnText && recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null)
             {
                 // The same link listed twice is imported once (the queue runs one by one anyway).
                 if (seen.Add(url))
@@ -183,7 +183,7 @@ public static class DataRestoreEndpoints
     internal static bool ComesBackUnderSameId(RestoreRecipe recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
-        return recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null
+        return !recipe.IsOwnText && recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null
             ? recipe.Id.StartsWith("web-", StringComparison.Ordinal) || recipe.Id.StartsWith("chefkoch-", StringComparison.Ordinal)
             : recipe.CanBeStoredFromText;
     }

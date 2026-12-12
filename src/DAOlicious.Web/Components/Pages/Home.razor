@@ -18,9 +18,12 @@
         <div class="page-header__row">
             <h1 class="page-title">@T["Nav.Recipes"]</h1>
             @* Importing is an action on the list, not a place: "+" like adding in a native app. *@
-            <a href="/import" class="icon-btn icon-btn--accent" data-tour="import" aria-label="@T["Import.Title"]" title="@T["Import.Title"]">
-                <Icon Name="plus" />
-            </a>
+            <div class="page-header__actions">
+                <OpenDraftsLink />
+                <a href="/import" class="icon-btn icon-btn--accent" data-tour="import" aria-label="@T["Import.Title"]" title="@T["Import.Title"]">
+                    <Icon Name="plus" />
+                </a>
+            </div>
         </div>
     </header>
 
