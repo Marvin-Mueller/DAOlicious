@@ -59,7 +59,7 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   await expect(sheet.getByRole('heading', { name: 'Linsensuppe Etikett' })).toBeVisible({ timeout: 60_000 });
   await expect(sheet.getByText(/Daten: euer Etikettfoto, gespeichert am/)).toBeVisible();
   await expect(sheet.getByText('Etikett fotografieren')).toHaveCount(0);
-  await expect(page).not.toHaveURL(/etikett=/);
+  await expect(page).not.toHaveURL(/label=/);
 
   // Scanning it again answers at once from the stored product.
   await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());

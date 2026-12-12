@@ -20,7 +20,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
   await expect(page.locator('label[for="tracesToo-Peanut"]')).toBeHidden();
   await expectNoHorizontalScroll(page);
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
   const row = page.locator('a.row[href^="/profile/person/"]', { hasText: name });
   const href = await row.getAttribute('href');
   const id = href!.split('/').pop()!;
@@ -46,7 +46,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
     await page.locator('label[for="tracesToo-TreeNuts"]').click();
     await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
     await savePerson(page);
-    await expect(page).toHaveURL(/gespeichert=1/);
+    await expect(page).toHaveURL(/saved=1/);
     await page.goto(href!);
     await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
 

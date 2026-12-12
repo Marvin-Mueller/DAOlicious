@@ -84,7 +84,7 @@ test('Diary: the report for the doctor opens, switches period and offers printin
   await page.getByRole('link', { name: 'Bericht fürs Arztgespräch' }).click();
   await expect(page.locator('h1')).toHaveText('Bericht fürs Arztgespräch');
   await page.locator('.diary-report__tools a', { hasText: '12 Wochen' }).click();
-  await expect(page).toHaveURL(/wochen=12/);
+  await expect(page).toHaveURL(/weeks=12/);
   await expect(page.locator('.diary-report__tools a[aria-current="page"]')).toHaveText('12 Wochen');
   await expect(page.locator('[data-print]')).toBeVisible();
   await expectNoHorizontalScroll(page);

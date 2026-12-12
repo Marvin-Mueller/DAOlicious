@@ -24,7 +24,7 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
   await page.locator('label[for="smallFine-Fructose"]').click();
   await expect(fructose).toBeChecked();
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
   await expect(page.locator('#smallFine-Fructose')).toBeChecked();
@@ -55,7 +55,7 @@ test('Settings: small amounts of fructans can be marked as fine', async ({ page 
   await page.locator('label[for="smallFine-Fructans"]').click();
   await expect(fructans).toBeChecked();
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
   await expect(page.locator('#smallFine-Fructans')).toBeChecked();

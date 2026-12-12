@@ -48,7 +48,7 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   const requests: string[] = [];
   page.on('request', (r) => { if (['document', 'fetch'].includes(r.resourceType())) requests.push(r.url()); });
   await tap(original);
-  await expect(page).toHaveURL(/fassung=original/);
+  await expect(page).toHaveURL(/version=original/);
   await expect(original).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('mark.adapted')).toHaveCount(0);
   await expect(page.locator('.adapt__summary')).toHaveCount(0);
@@ -56,7 +56,7 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expectBelowTopBar(page, toggle);
 
   await tap(adapted);
-  await expect(page).not.toHaveURL(/fassung=/);
+  await expect(page).not.toHaveURL(/version=/);
   await expect(marks).toHaveCount(1);
   await expectBelowTopBar(page, toggle);
   expect(requests).toEqual([]);
@@ -88,9 +88,9 @@ test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
 
   // Closing leads back to the same version; "Original" there opens cooking as written.
   await tap(page.getByRole('link', { name: 'Kochmodus beenden' }));
-  await expect(page).not.toHaveURL(/fassung=/);
+  await expect(page).not.toHaveURL(/version=/);
   await tap(page.getByRole('navigation', { name: 'Fassung' }).getByRole('link', { name: 'Original' }));
-  await expect(page).toHaveURL(/fassung=original/);
+  await expect(page).toHaveURL(/version=original/);
   await tap(cook);
   await expect(page).toHaveURL(/\/cook\?version=original$/);
   await expect(page.locator('mark.adapted')).toHaveCount(0);

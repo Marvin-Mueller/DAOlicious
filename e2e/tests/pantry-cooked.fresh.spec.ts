@@ -28,7 +28,7 @@ test('After cooking: what is used up leaves "At home"', async ({ page }) => {
   await row.locator('label.cook-used-up__empty').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
   await afterPost(page, () => sheet.getByRole('button', { name: 'Speichern' }).click());
-  await expect(page).toHaveURL(/aufgebraucht=1/);
+  await expect(page).toHaveURL(/used-up=1/);
 
   // Back on the last screen, not on the first one.
   const status = page.locator('.cook-step.is-current').getByRole('status').filter({ hasText: 'Zu Hause angepasst: 1 Sache' });

@@ -216,14 +216,14 @@ public sealed class DraftEndpointsTests
     [Fact]
     public void ShareAddress_UnencodedLink_AsksToUpdateTheShortcut() =>
         Assert.Equal(
-            "/import?url=https%3A%2F%2Fwww.chefkoch.de%2Frecipes%2F1&shortcut=old",
+            "/import?url=https%3A%2F%2Fwww.chefkoch.de%2Frezepte%2F1&shortcut=old",
             DraftEndpoints.ShareAddress(new QueryString("?url=https://www.chefkoch.de/rezepte/1"), "https://www.chefkoch.de/rezepte/1", ""));
 
     [Fact]
     public void ShareAddress_EncodedLink_NoHint() =>
         Assert.Equal(
-            "/import?url=https%3A%2F%2Fwww.chefkoch.de%2Frecipes%2F1",
-            DraftEndpoints.ShareAddress(new QueryString("?url=https%3A%2F%2Fwww.chefkoch.de%2Frecipes%2F1"), "https://www.chefkoch.de/rezepte/1", ""));
+            "/import?url=https%3A%2F%2Fwww.chefkoch.de%2Frezepte%2F1",
+            DraftEndpoints.ShareAddress(new QueryString("?url=https%3A%2F%2Fwww.chefkoch.de%2Frezepte%2F1"), "https://www.chefkoch.de/rezepte/1", ""));
 
     [Theory]
     [InlineData("/import?url=x#foto", "/import?url=x&shortcut=old#foto")]

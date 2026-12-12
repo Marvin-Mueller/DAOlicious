@@ -220,7 +220,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await afterPost(page, () => guests.locator('form[action="/for/guest"] button[type="submit"]').click());
   await expect(guests).toBeVisible();
   await expect(page.locator('#recipe-share')).toBeHidden();
-  await expect(page).not.toHaveURL(/geschickt=/);
+  await expect(page).not.toHaveURL(/sent=/);
   await neighbour.goto(recipe);
   await expect(neighbour.locator('.recipe-shared-from')).toBeVisible();
   await neighbour.goto('/profile');
@@ -239,7 +239,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await deleteHousehold.locator('summary').click();
   await deleteHousehold.locator('input[name="name"]').fill('Andere');
   await deleteHousehold.locator('button[type="submit"]').click();
-  await expect(neighbour).toHaveURL(/fehler=haushalt-name/);
+  await expect(neighbour).toHaveURL(/error=haushalt-name/);
   await expect(neighbour.locator('#haushalte .notice')).toBeInViewport();
   await deleteHousehold.locator('summary').click();
   await deleteHousehold.locator('input[name="name"]').fill(' nachbarn ');

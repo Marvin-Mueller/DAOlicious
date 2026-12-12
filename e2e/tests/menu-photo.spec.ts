@@ -56,11 +56,11 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
 
   // Delete and undo: the menu goes, a toast offers it back, undo shows it again.
   await page.locator('.menu-saved form button[aria-label="Speisekarte löschen"]').click();
-  await expect(page).toHaveURL(/geloescht=demo-menu/);
+  await expect(page).toHaveURL(/deleted=demo-menu/);
   await expect(page.locator('.menu-dish')).toHaveCount(0);
   await expect(page.getByText('Noch keine Speisekarte')).toBeVisible();
   await page.locator('.notice--toast button', { hasText: 'Rückgängig' }).click();
-  await expect(page).toHaveURL(/karte=demo-menu/);
+  await expect(page).toHaveURL(/menu=demo-menu/);
   await expect(page.locator('.menu-dish')).toHaveCount(4);
 });
 

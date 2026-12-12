@@ -45,7 +45,7 @@ test('Person page: groups open as sheets and one save keeps the choices', async 
 // A tick in a closed sheet is not saved yet: its row says so (typed amounts out of range:
 // tolerated-amount.spec.ts). "?sheet=person-own" (a recipe's "Ansehen") opens the own-experience
 // sheet. Read-only.
-test('Person page: changed rows are marked and ?blatt opens a sheet', async ({ page }) => {
+test('Person page: changed rows are marked and ?sheet opens a sheet', async ({ page }) => {
   await page.goto('/profile/person/new');
   const allergies = page.getByTestId('person-row-allergies');
   await expect(allergies.locator('[data-changed-mark]')).toBeHidden();

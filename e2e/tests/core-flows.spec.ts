@@ -120,7 +120,7 @@ test('Diet filter hides meat', async ({ page }) => {
   await page.locator('#filter-sheet label.chip', { hasText: 'Vegetarisch' }).click();
   await page.locator('#filter-sheet button[type="submit"]').click();
 
-  await expect(page).toHaveURL(/ernaehrung=vegetarisch/);
+  await expect(page).toHaveURL(/diet=vegetarisch/);
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toBeVisible();
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toHaveCount(0);
   await page.goto('/?showRed=true&diet=vegan');
@@ -156,7 +156,7 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
   const chip = page.locator('.recipe-tags__list a', { hasText: word });
   await expect(chip).toBeVisible();
   await chip.click();
-  await expect(page).toHaveURL(/kategorie=/);
+  await expect(page).toHaveURL(/category=/);
   await page.goto(`/?showRed=true&category=${encodeURIComponent(word)}`);
   await expect(page.locator('.row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
@@ -226,7 +226,7 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
   await page.locator('button[data-tour="recipe-more"]').click();
   await page.locator('#recipe-more form[action="/recipes/delete"] button').click();
 
-  await expect(page).toHaveURL(/geloescht=/);
+  await expect(page).toHaveURL(/deleted=/);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toHaveCount(0);
   await page.locator('.notice--undo button').click();
 

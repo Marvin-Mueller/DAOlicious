@@ -47,7 +47,7 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     await expectNoHorizontalScroll(page);
 
     await afterPost(page, () => surprise.click());
-    await expect(page).toHaveURL(/modus=geschmeckt/);
+    await expect(page).toHaveURL(/mode=geschmeckt/);
     await expect(page.getByText('1 Gericht eingeplant, das allen geschmeckt hat.')).toBeVisible();
     await expect(page.locator(`a[href^="/recipe/${recipe}"]`).first()).toBeVisible();
     // Nothing liked is left for this week, so the button is gone; "Woche füllen" stays for the rest.

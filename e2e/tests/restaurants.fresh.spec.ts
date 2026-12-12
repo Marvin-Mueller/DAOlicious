@@ -49,7 +49,7 @@ test('Eating out: remember a restaurant, a visit and how it went', async ({ page
   // Delete on the detail page, undo on the list.
   await row.locator('a').click();
   await page.locator('form[action$="/delete"] button[type=submit]').click();
-  await expect(page).toHaveURL(/geloescht=/);
+  await expect(page).toHaveURL(/deleted=/);
   await expect(page.locator('.restaurant-row', { hasText: name })).toHaveCount(0);
   await page.locator('form[action$="/restore"] button[type=submit]').click();
   await expect(page.locator('h1')).toHaveText(name);

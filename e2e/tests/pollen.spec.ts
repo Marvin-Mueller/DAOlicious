@@ -46,7 +46,7 @@ test('Settings: cooked food can be marked as fine for birch pollen', async ({ pa
   await page.locator('label[for="cookedFine-BirchPollenFoods"]').click();
   await expect(birch).toBeChecked();
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
   await expect(page.locator('#cookedFine-BirchPollenFoods')).toBeChecked();

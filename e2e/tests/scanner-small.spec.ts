@@ -16,7 +16,7 @@ test('Check a product: a small amount late on the label is Yellow with the switc
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') }).click();
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
   const row = page.locator('a.row[href^="/profile/person/"]', { hasText: name });
   const href = await row.getAttribute('href');
   const id = href!.split('/').pop()!;
@@ -45,7 +45,7 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     await openPersonSheet(page, 'allergies');
     await page.locator('label[for="smallFine-Fructose"]').click();
     await savePerson(page);
-    await expect(page).toHaveURL(/gespeichert=1/);
+    await expect(page).toHaveURL(/saved=1/);
 
     // The answer again, this time through the scan address (the sheet keeps it in the URL).
     await page.goto('/shopping?scan=2000000000046');

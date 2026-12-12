@@ -44,7 +44,7 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
   await expect(toggle).toBeChecked();
   await page.locator('#filter-sheet button[type="submit"]').click();
 
-  await expect(page).toHaveURL(/saison=1/);
+  await expect(page).toHaveURL(/season=1/);
   await expect(gratin).toBeVisible();
   await expect(chicken).toHaveCount(0);
   await expect(page.locator('.finder__count')).toHaveText('1');
@@ -52,7 +52,7 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
 
   // The active chip takes the filter away again.
   await page.locator('.active-filters a', { hasText: 'In Saison' }).click();
-  await expect(page).not.toHaveURL(/saison=1/);
+  await expect(page).not.toHaveURL(/season=1/);
   await expect(chicken).toBeVisible();
 
   // "Filter zurücksetzen" clears it too.
@@ -63,6 +63,6 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
   await page.locator('#filter-sheet a', { hasText: 'Filter zurücksetzen' }).click();
   await expect(page.locator('#filter-sheet #filter-season')).not.toBeChecked();
   await page.locator('#filter-sheet button[type="submit"]').click();
-  await expect(page).not.toHaveURL(/saison=1/);
+  await expect(page).not.toHaveURL(/season=1/);
   await expect(chicken).toBeVisible();
 });

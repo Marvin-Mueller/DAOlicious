@@ -36,7 +36,7 @@ test('Filter sheet: live counts, reset in place, then show', async ({ page }) =>
   await sheet.locator('label.chip', { hasText: 'bis 30 Min.' }).click();
   await shows('time=30');
   await apply.click();
-  await expect(page).toHaveURL(/zeit=30/);
+  await expect(page).toHaveURL(/time=30/);
   await expect(page.locator('.active-filters a', { hasText: 'bis 30 Min.' })).toBeVisible();
 });
 
@@ -53,7 +53,7 @@ test('Order above the list, kept by search and filters', async ({ page }) => {
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   await page.locator('#filter-sheet label.chip', { hasText: 'Vegetarisch' }).click();
   await page.locator('#filter-sheet [data-filter-apply]').click();
-  await expect(page).toHaveURL(/ernaehrung=vegetarisch/);
+  await expect(page).toHaveURL(/diet=vegetarisch/);
   await expect(page).toHaveURL(/sort=zeit/);
 });
 

@@ -60,7 +60,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public const string GuestCookieName = "dao-gaeste";
 
     /// <summary>Key for "everyone together".</summary>
-    public const string AllKey = "all";
+    public const string AllKey = "alle";
 
     /// <summary>Local hour at which a day's selection falls back to the default group.</summary>
     public const int ResetHour = 4;

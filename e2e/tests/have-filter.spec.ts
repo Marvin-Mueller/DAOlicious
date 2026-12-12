@@ -22,7 +22,7 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
   await expectNoHorizontalScroll(page);
   await sheet.locator('button[type="submit"]').click();
 
-  await expect(page).toHaveURL(/habe=Reis&have=Knoblauch/);
+  await expect(page).toHaveURL(/have=Reis&have=Knoblauch/);
   const chicken = page.locator('.recipe-list li', { has: page.locator('a[href="/recipe/green-haehnchen-reis"]') });
   const pasta = page.locator('.recipe-list li', { has: page.locator('a[href="/recipe/yellow-pasta-cremefraiche"]') });
   await expect(chicken.locator('.row__pantry')).toContainText('Hast du: Reis');
@@ -32,8 +32,8 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
   await expectNoHorizontalScroll(page);
 
   await page.getByRole('link', { name: 'Noch da: Reis entfernen' }).click();
-  await expect(page).toHaveURL(/habe=Knoblauch/);
-  await expect(page).not.toHaveURL(/habe=Reis/);
+  await expect(page).toHaveURL(/have=Knoblauch/);
+  await expect(page).not.toHaveURL(/have=Reis/);
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toHaveCount(0);
   await expect(pasta.locator('.row__pantry')).toBeVisible();
 
@@ -47,6 +47,6 @@ test('Ich habe noch: nothing uses the word, the empty state says so and resets',
   await page.goto('/?showRed=true&have=Spargelspitzen');
   await expect(page.getByText('Kein Rezept braucht das', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Filter zurücksetzen' }).click();
-  await expect(page).not.toHaveURL(/habe=/);
+  await expect(page).not.toHaveURL(/have=/);
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toBeVisible();
 });

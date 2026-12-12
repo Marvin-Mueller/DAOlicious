@@ -24,7 +24,7 @@ test('Restore form refuses a file that is not an export and says why', async ({ 
 
   await page.getByRole('button', { name: 'Wiederherstellen' }).click();
 
-  await expect(page).toHaveURL(/wiederherstellen=kaputt/);
+  await expect(page).toHaveURL(/restore=kaputt/);
   await expect(page.getByRole('alert')).toContainText('Es wurde nichts geändert');
   // The form stays open for the next try.
   await expect(page.getByLabel('ZIP-Datei')).toBeVisible();

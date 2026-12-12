@@ -26,12 +26,12 @@ test('Report: notes go in only when switched on in the contents sheet', async ({
     await expect(notes).toBeChecked();
     await tap(page.getByTestId('report-parts-apply'));
 
-    await expect(page).toHaveURL(/teile=.*notizen/);
+    await expect(page).toHaveURL(/parts=.*notizen/);
     await expect(sheet).toBeHidden();
     await expect(page.getByText('Notiz fürs Testen')).toBeVisible();
     await expect(page.getByTestId('report-footer')).toContainText('Weggelassen: Nährwerte.');
     // The period links keep the choice.
-    await expect(page.getByRole('link', { name: '4 Wochen' })).toHaveAttribute('href', /teile=.*notizen/);
+    await expect(page.getByRole('link', { name: '4 Wochen' })).toHaveAttribute('href', /parts=.*notizen/);
     expect(errors).toEqual([]);
   } finally {
     await post('/profile/delete', { id: personId });

@@ -35,7 +35,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
 
   // The original is one tap away, as written.
   await switcher.getByRole('link', { name: 'Original' }).click();
-  await expect(page).toHaveURL(/fassung=original/);
+  await expect(page).toHaveURL(/version=original/);
   await expect(page.locator('nav.adapt__switch').getByRole('link', { name: 'Original' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.steps__item', { hasText: step })).toHaveCount(0);
   await page.locator('nav.adapt__switch').getByRole('link', { name: 'Unsere' }).click();
