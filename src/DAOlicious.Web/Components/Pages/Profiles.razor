@@ -97,7 +97,7 @@
     <section class="section settings__first" id="app" aria-labelledby="app-heading">
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
-            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageName()" TestId="language-row" /></li>
+            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageSummary()" Tour="measures" TestId="language-row" /></li>
             @* The news spots for text size and plain texts point at this row: both live in its sheet. *@
             <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
             <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
@@ -116,6 +116,7 @@
 
 <SettingsSheet Id="@LanguageSheet" Title="@T["Language.Title"]" Open="@(Sheet == LanguageSheet)">
     <LanguageOptions ReturnUrl="@($"/profile?blatt={LanguageSheet}")" />
+    <MeasurePicker ReturnUrl="@($"/profile?blatt={LanguageSheet}")" />
 </SettingsSheet>
 <SettingsLookSheet Open="@(Sheet == SettingsLookSheet.Id)" />
 <SettingsSheet Id="@AboutSheet" Title="@T["About.Title"]">
@@ -224,6 +225,10 @@
         var all = FeatureAreaChoice.All.Count;
         return shown == all ? T["Area.AllOn"] : T["Area.SomeOn", shown, all];
     }
+
+    /// <summary>"Deutsch · Metrisch": the language and the measures the sheet sets.</summary>
+    private string LanguageSummary() =>
+        T["Language.Meta", LanguageName(), MeasurePicker.Name(T, MeasurePreference.Resolve(HttpContext))];
 
     private string LanguageName()
     {

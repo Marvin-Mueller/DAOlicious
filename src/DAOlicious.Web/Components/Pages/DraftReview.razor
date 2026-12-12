@@ -35,6 +35,12 @@ else
         <Notice Kind="info" Title="@T["Draft.Generated"]">@T["Draft.Generated.Text"]</Notice>
     }
 
+    @* Read in another language: written in German with metric measures (ADR 0080), so the rating can read it. *@
+    @if (_draft.TranslatedFrom is not null)
+    {
+        <Notice Kind="info" Title="@T["Draft.Translated"]">@T["Draft.Translated.Text"]</Notice>
+    }
+
     @if (_draft.Uncertain.Count > 0)
     {
         <Notice Kind="warn" Title="@T["Draft.Uncertain"]">

@@ -144,7 +144,8 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
         ``llm_role.default_role_classifier`` (``None`` without an API key, i.e.
         heuristic only).
     translator:
-        Translates the stored recipe (``translate_recipes``); never fails the import.
+        Translates the stored recipe (``translate_recipes``), and a page in another language
+        into German before rating (``to_german``); never fails the import.
 
     Returns
     -------
@@ -173,7 +174,10 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
         role_classifier if role_classifier is not None else default_role_classifier(db_path)
     )
 
-    raw_recipe = effective_scrape(url)
+    effective_translator = translation.resolve(translator, db_path)
+
+    # A page in another language is rated and stored in German with metric measures (ADR 0080).
+    raw_recipe = translation.to_german(effective_scrape(url), effective_translator)
     recipe_dict = build_recipe_dict(url, recipe_id, raw_recipe, effective_classifier)
     enriched = effective_score(recipe_dict)
 
@@ -207,8 +211,6 @@ def import_url(  # noqa: PLR0913 -- all parameters are distinct injection points
     enriched["step_media"] = step_media.download(
         raw_recipe.get("step_media"), effective_image_dir, recipe_id, fetch_fn=image_fetch_fn
     )
-
-    effective_translator = translation.resolve(translator, db_path)
 
     conn = connect(db_path)
     try:

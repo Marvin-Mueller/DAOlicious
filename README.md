@@ -137,7 +137,8 @@ and that is often lacking in histamine intolerance, where the project started.
   sign-in with invitations for the household, a separate household of their own for
   friends and family (vetted recipes can be sent across), light and dark mode with accent colours, larger text, plain language for the rating texts,
   multilingual (English, German, Spanish, Swiss Standard German, Zurich and Bernese
-  German), print view, data export and restore.
+  German) with metric or US units, recipes in any language imported and rated, print
+  view, data export and restore.
 - **Only what you use.** Switch off the areas your household does not need (week plan,
   shopping, costs, eating out, diary, nutrition): they leave the tabs, the recipe page and
   the news, their data stays. Rating and substitutes are always on.

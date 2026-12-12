@@ -16,6 +16,9 @@ Design constraints:
     German original. API errors, refusals and malformed answers are reported on
     stderr and retried on a later import; they never abort an import.
   - The verdict never depends on a translation: flags and roles stay German.
+  - A recipe page in another language is turned into German (and metric measures)
+    before it is rated and stored (``to_german``, ADR 0080), with the same
+    translator, cache and budget; the other languages are then made from that text.
 
 Configuration (environment variables):
   ANTHROPIC_API_KEY              Enables translation.
@@ -35,9 +38,11 @@ import argparse
 import json
 import sqlite3
 from collections.abc import Sequence
+from typing import Any
 
 from daolicious_ingest.llm_translate import (
     DEFAULT_MODEL,
+    SOURCE_LANGUAGE,
     TARGET_LANGUAGES,
     ClaudeRecipeTranslator,
     RecipeSource,
@@ -49,6 +54,7 @@ from daolicious_ingest.llm_translate import (
     build_prompt,
     cache_key,
     default_translator,
+    language_code,
     parse_translation,
     resolve,
 )
@@ -67,10 +73,42 @@ __all__ = [
     "parse_translation",
     "read_source",
     "resolve",
+    "to_german",
     "translate_after_import",
     "translate_all",
     "translate_recipe",
 ]
+
+# ─── Pages in other languages ─────────────────────────────────────────────────
+
+
+def to_german(raw_recipe: dict[str, Any], translator: RecipeTranslator | None) -> dict[str, Any]:
+    """The scraped recipe in German with metric measures, when its page is in another language.
+
+    Pages without a language and German pages come back unchanged, so do all pages when
+    there is no translator or the answer does not line up (the recipe is then stored in
+    its own language, as before). The result names the language in ``translated_from``.
+    """
+    language = language_code(raw_recipe.get("language"))
+    if not language or language == SOURCE_LANGUAGE or translator is None:
+        return raw_recipe
+    source = RecipeSource(
+        title=str(raw_recipe.get("title", "")),
+        ingredient_lines=tuple(str(line) for line in raw_recipe.get("ingredients", [])),
+        instructions=tuple(str(step) for step in raw_recipe.get("instructions", [])),
+    )
+    german = translator.translate(source, [SOURCE_LANGUAGE]).get(SOURCE_LANGUAGE)
+    if german is None:
+        _warn(f"Recipe page in '{language}' stays untranslated (no German text).")
+        return raw_recipe
+    return {
+        **raw_recipe,
+        "title": german.title,
+        "ingredients": [text for text, _ in german.ingredients],
+        "instructions": list(german.instructions),
+        "translated_from": language,
+    }
+
 
 # ─── Storage ──────────────────────────────────────────────────────────────────
 

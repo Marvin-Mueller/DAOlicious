@@ -102,6 +102,9 @@ A CI test checks for missing keys and hard-coded texts.
 The ingest translates recipe contents and knowledge base names (Claude or `names.json`) and
 stores them (`recipe_translations`, `display_names` in `flags_json`); `ContentLanguage`
 only selects at runtime.
+Every stored recipe is German and metric: a source in another language is translated (and
+cups, oz, °F converted) at ingest before rating; metric or US measures are only a display
+choice per device (`dao-masse`, `Measures`, [ADR 0080](adr/0080-german-metric-recipes-and-display-measures.md)).
 
 ## Access
 

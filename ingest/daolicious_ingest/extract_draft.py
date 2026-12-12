@@ -41,6 +41,7 @@ from typing import Any
 
 from daolicious_ingest import generate_draft
 from daolicious_ingest.llm_role import DEFAULT_MODEL
+from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.servings import parse_servings
 from daolicious_ingest.social_caption import SocialPost, caption_is_usable, fetch_social_post
@@ -57,16 +58,17 @@ _REQUEST_TIMEOUT_S = 90.0
 _IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
                 ".webp": "image/webp", ".gif": "image/gif", ".heic": "image/heic"}  # fmt: skip
 
-_SYSTEM_PROMPT = """\
+_SYSTEM_PROMPT = f"""\
 You transcribe recipes from photos, scans, PDFs and social media captions into \
 a structured draft. A person checks the draft before it is saved, and an \
-allergy/intolerance filter reads every ingredient line, so accuracy matters \
-more than completeness.
+allergy/intolerance filter reads every ingredient line in German, so accuracy \
+matters more than completeness.
 
 Rules:
-- Keep the recipe's own language and wording. Do not translate.
-- One ingredient per line, written as on the source: amount, unit, ingredient \
-("200 g Sahne", "1 Prise Salz"). Split lines that name several ingredients. \
+{GERMAN_METRIC_RULES}
+- source_language: the ISO 639-1 code of the language the source is written in ("de", "en").
+- Otherwise keep the source's wording. One ingredient per line: amount, unit, \
+ingredient ("200 g Sahne", "1 Prise Salz"). Split lines that name several ingredients. \
 Keep notes such as "oder Kokosmilch" in the line.
 - Never invent ingredients, amounts or steps. If something is unreadable, \
 write your best reading and list that line in "uncertain".
@@ -89,6 +91,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "total_time_minutes": {"type": ["integer", "null"]},
         "servings": {"type": ["integer", "null"]},
         "uncertain": {"type": "array", "items": {"type": "string"}},
+        "source_language": {"type": "string"},
     },
     "required": [
         "is_recipe",
@@ -100,6 +103,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "total_time_minutes",
         "servings",
         "uncertain",
+        "source_language",
     ],
     "additionalProperties": False,
 }
@@ -247,10 +251,18 @@ def to_draft(answer: dict[str, Any], kind: str, post: SocialPost | None) -> dict
         "total_time_minutes": _minutes(answer.get("total_time_minutes")),
         "servings": parse_servings(answer.get("servings")),
         "uncertain": _clean_lines(answer.get("uncertain")),
+        # Read in another language and written in German with metric measures (ADR 0080).
+        "translated_from": _foreign_language(answer.get("source_language")),
         "source_kind": kind,
         "source_url": post.url if post is not None else "",
         "image_url": post.thumbnail_url if post is not None else None,
     }
+
+
+def _foreign_language(value: Any) -> str | None:  # noqa: ANN401 -- JSON value
+    """The source's language when it is not German ("en-US" -> "en"), else None."""
+    code = language_code(value)
+    return code if code and code != SOURCE_LANGUAGE else None
 
 
 # --- Orchestration ------------------------------------------------------------

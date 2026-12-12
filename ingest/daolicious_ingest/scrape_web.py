@@ -306,6 +306,8 @@ def scrape_web_recipe(
         "total_time_minutes": _minutes(_call(scraper, "total_time")),
         "servings": servings_from_scraper(scraper),
         "source_categories": source_categories(scraper),
+        # The page's language ("en-US"); a foreign page is translated into German (ADR 0080).
+        "language": _call(scraper, "language"),
     }
 
 
