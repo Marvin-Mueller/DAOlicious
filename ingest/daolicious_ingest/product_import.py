@@ -61,8 +61,8 @@ TIMEOUT_S = 10.0
 # Only the fields the rating needs; keeps the answer small.
 FIELDS = (
     "code,product_name,product_name_de,brands,quantity,lang,ingredients_text,"
-    "ingredients_text_de,traces_tags,labels_tags,last_modified_t,serving_size,serving_quantity,"
-    "serving_quantity_unit"
+    "ingredients_text_de,traces_tags,labels_tags,categories_tags,last_modified_t,serving_size,"
+    "serving_quantity,serving_quantity_unit"
 )
 
 #: (status, body) for one GET; status 0 = no answer (timeout, connection).
@@ -153,6 +153,7 @@ def rate_product(parsed: ParsedProduct, score: ScoreFn = score_recipe) -> dict[s
                     "amount": amount,
                     "unit": None if amount is None else "g",
                     "role": "defining",
+                    "heat": line.heat,
                 }
                 for line, amount in zip(parsed.lines, grams, strict=True)
             ],

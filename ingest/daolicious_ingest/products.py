@@ -11,6 +11,9 @@ Design rules (ADR 0032):
   - A lactose-free claim (label, name or lactase in the list) marks the dairy lines like the
     ``laktosefrei`` qualifier of a recipe line; nothing else changes.
   - "May contain" (traces) is kept apart as trait names and never changes the light.
+  - A line is ``heated`` when the product's category is heated when made (compote, canned
+    tomato products) or the line names such a food ("Tomatenmark"), from the same list as a
+    recipe line (``heated_products.json``, ADR 0071); anything else stays ``unknown``.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from daolicious_ingest.heat_state import HEATED, UNKNOWN, is_heated_category, is_heated_product
 from daolicious_ingest.label_names import additive_name
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.product_doses import serving_grams
@@ -102,6 +106,8 @@ class ProductLine:
     percent: float | None = None
     #: True for an ingredient inside the brackets of another ("Gewürze (Pfeffer, …)").
     nested: bool = False
+    #: Raw or heated in the product (ADR 0071): ``heated`` or ``unknown`` (counts as raw).
+    heat: str = UNKNOWN
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -109,6 +115,7 @@ class ProductLine:
             "canonical_name": self.canonical_name,
             "percent": self.percent,
             "nested": self.nested,
+            "heat": self.heat,
         }
 
 
@@ -235,7 +242,22 @@ def parse_product(barcode: str, payload: dict[str, Any] | None) -> ParsedProduct
     claim = lactose_free_claim(product, name, lines)
     if claim:
         lines = [_mark_lactose_free(line) for line in lines]
+    lines = with_heat(lines, product.get("categories_tags") or [])
     return replace(base, state=STATE_OK, lines=lines, lactose_free_claim=claim)
+
+
+def with_heat(lines: list[ProductLine], category_tags: list[object]) -> list[ProductLine]:
+    """Mark lines ``heated`` that the product's making heats (ADR 0071 for scanned products).
+
+    A product whose Open Food Facts category is heated when made (apple sauce, passata) heats
+    every line; otherwise only a line that names such a food ("Tomatenmark" in a ketchup) is
+    heated. Everything else stays ``unknown``: nothing turns heated by guessing.
+    """
+    whole = isinstance(category_tags, list) and is_heated_category(category_tags)
+    return [
+        replace(line, heat=HEATED) if whole or is_heated_product(line.canonical_name) else line
+        for line in lines
+    ]
 
 
 def split_label(text: str) -> list[ProductLine]:
