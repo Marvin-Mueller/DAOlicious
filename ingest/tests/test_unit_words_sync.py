@@ -1,6 +1,6 @@
 """The shopping list's unit words (C#) stay in sync with the ingest's unit patterns.
 
-`ShoppingList.UnitWords` in the runtime drops the written unit word from a recipe line
+`WrittenUnits.Words` in the runtime drops the written unit word from a recipe line
 ("3 Tranchen Speck" -> "Speck"). It must know every word `_UNIT_PATTERNS` recognises,
 and nothing the ingest never reads as a unit; otherwise a new pattern in the ingest
 leaves the unit word in the shopping list name (idea from #329).
@@ -14,13 +14,13 @@ from pathlib import Path
 from daolicious_ingest.parse_ingredients import _UNIT_PATTERNS, _UNIT_RE
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOPPING_LIST = ROOT / "src" / "DAOlicious.Runtime" / "ShoppingList.cs"
+SHOPPING_LIST = ROOT / "src" / "DAOlicious.Runtime" / "WrittenUnits.cs"
 
 
 def _csharp_unit_words() -> set[str]:
     source = SHOPPING_LIST.read_text(encoding="utf-8")
-    block = re.search(r"HashSet<string> UnitWords = new\(\s*\[(.*?)\]", source, re.S)
-    assert block, "UnitWords not found in ShoppingList.cs"
+    block = re.search(r"HashSet<string> Words = new\(\s*\[(.*?)\]", source, re.S)
+    assert block, "Words not found in WrittenUnits.cs"
     words = re.findall(r'"([^"]+)"', block.group(1))
     assert len(words) > 20, words
     return set(words)
@@ -65,7 +65,7 @@ def _ingest_unit_words() -> set[str]:
 def test_every_ingest_unit_word_is_known_to_the_shopping_list():
     known = {w.casefold() for w in _csharp_unit_words()}
     missing = sorted(w for w in _ingest_unit_words() if w.casefold() not in known)
-    assert not missing, f"add to ShoppingList.UnitWords: {missing}"
+    assert not missing, f"add to WrittenUnits.Words: {missing}"
 
 
 def test_every_shopping_list_unit_word_is_an_ingest_unit():
@@ -73,7 +73,7 @@ def test_every_shopping_list_unit_word_is_an_ingest_unit():
         return bool(_UNIT_RE.fullmatch(word) or _UNIT_RE.fullmatch(word + "."))
 
     stray = sorted(w for w in _csharp_unit_words() if not is_unit(w))
-    assert not stray, f"not in _UNIT_PATTERNS, drop from UnitWords or add a pattern: {stray}"
+    assert not stray, f"not in _UNIT_PATTERNS, drop from WrittenUnits or add a pattern: {stray}"
 
 
 def test_expansion_reads_the_patterns():

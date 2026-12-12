@@ -26,6 +26,7 @@ from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
+from daolicious_ingest.spellings import fold_spelling
 
 # --- Vulgar-fraction map -----------------------------------------------------
 
@@ -113,15 +114,6 @@ _PEEL_AFTER_SCHALE_RE = re.compile(
 
 # What follows "Pack" when it is the cabbage "Pack Choi", not a pack.
 _CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
-
-# Spellings of one food folded onto the form the knowledge base knows, so every spelling
-# shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are "noriblätter", the
-# cabbage "Pack Choi" is "pak choi".
-_SPELLINGS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter\b"), "noriblätter"),
-    (re.compile(r"^nori[-\s]*blatt\b"), "noriblatt"),
-    (re.compile(r"^pa(?:c?ks?)[-\s]*cho[iy]\b"), "pak choi"),
-]
 
 # Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
 # measuring qualifiers right after a unit ("TL, gestr.", "EL, gehäuft") and size
@@ -444,14 +436,6 @@ def _canonicalise(text: str) -> str:
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())
-    # Prefix folds, so "nori blätter geröstet" keeps its tail and still meets the alias.
-    name = next(
-        (
-            pattern.sub(canonical, name, count=1)
-            for pattern, canonical in _SPELLINGS
-            if pattern.match(name)
-        ),
-        name,
-    )
+    name = fold_spelling(name)
     # Plural -> Singular normalization (curated, no heuristics)
     return _PLURAL_TO_SINGULAR.get(name, name)
