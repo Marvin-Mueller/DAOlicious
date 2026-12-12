@@ -156,7 +156,32 @@ public sealed record RecipeDetail(
     /// Calm colour of the photo as <c>#rrggbb</c> (schema 15, <c>recipe_image_tones</c>): tints the
     /// photo's place before it is painted; null = no photo, not computed yet or unreadable.
     /// </summary>
-    string? ImageTone = null);
+    string? ImageTone = null,
+    /// <summary>
+    /// Hard-to-find lines with what they are and alternatives (finds_json, docs/features/hard-to-find.md);
+    /// null = none or an older row. Indexes the stored lines, so a version with other lines drops them.
+    /// </summary>
+    IReadOnlyList<IngredientFind>? Finds = null);
+
+/// <summary>
+/// A hard-to-find recipe line as stored at ingest (docs/features/hard-to-find.md): what it is, where it is
+/// sold, and alternatives, best first, each carrying its own load in <see cref="SubstitutionDto.Remaining"/>.
+/// </summary>
+/// <param name="Line">Index of the line in the recipe's ingredients.</param>
+/// <param name="Key">Stable id of the entry in the knowledge base.</param>
+/// <param name="What">What it is, in the shown language.</param>
+/// <param name="Alternatives">What to take instead; filter with <c>IngredientFinds.FittingAlternatives</c> for "Today for".</param>
+/// <param name="Where">Where it is sold; null = no hint.</param>
+/// <param name="WhatNames">Translations of <paramref name="What"/> (code → text).</param>
+/// <param name="WhereNames">Translations of <paramref name="Where"/> (code → text).</param>
+public sealed record IngredientFind(
+    int Line,
+    string Key,
+    string What,
+    IReadOnlyList<SubstitutionDto> Alternatives,
+    string? Where = null,
+    IReadOnlyDictionary<string, string>? WhatNames = null,
+    IReadOnlyDictionary<string, string>? WhereNames = null);
 
 /// <summary>What a household's own version changed against the original (wish 43b), for the switch's summary.</summary>
 /// <param name="ChangedLines">Ingredient lines changed, added or removed.</param>

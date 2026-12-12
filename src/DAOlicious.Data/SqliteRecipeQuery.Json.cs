@@ -93,6 +93,32 @@ public sealed partial class SqliteRecipeQuery
         }
     }
 
+    /// <summary>Stored hard-to-find lines (finds_json); null when missing, empty or unreadable (older rows).</summary>
+    internal static IReadOnlyList<IngredientFind>? DeserializeFinds(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            IngredientFind[] finds = [.. (JsonSerializer.Deserialize<FindJson[]>(json, JsonOptions) ?? [])
+                .Where(f => f is { Line: >= 0, Key.Length: > 0, What.Length: > 0 })
+                .Select(f => new IngredientFind(
+                    f.Line, f.Key!, f.What!,
+                    [.. (f.Alternatives ?? []).Select(ToDto).OfType<SubstitutionDto>().Where(a => a.Remaining is not null)],
+                    string.IsNullOrWhiteSpace(f.Where) ? null : f.Where, f.WhatNames, f.WhereNames))
+                .Where(f => f.Alternatives.Count > 0)];
+            return finds.Length == 0 ? null : finds;
+        }
+        catch (JsonException ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DAOlicious] Error deserialising Finds: {ex.Message}");
+            return null;
+        }
+    }
+
     internal static FlaggedIngredientDto[] DeserializeFlags(string json)
     {
         if (string.IsNullOrWhiteSpace(json) || json == "[]")
@@ -238,6 +264,17 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("median")] public decimal? Median { get; set; }
         [JsonPropertyName("mean")] public decimal? Mean { get; set; }
         [JsonPropertyName("max")] public decimal? Max { get; set; }
+    }
+
+    private sealed class FindJson
+    {
+        [JsonPropertyName("line")] public int Line { get; set; } = -1;
+        [JsonPropertyName("key")] public string? Key { get; set; }
+        [JsonPropertyName("what")] public string? What { get; set; }
+        [JsonPropertyName("what_names")] public Dictionary<string, string>? WhatNames { get; set; }
+        [JsonPropertyName("where")] public string? Where { get; set; }
+        [JsonPropertyName("where_names")] public Dictionary<string, string>? WhereNames { get; set; }
+        [JsonPropertyName("alternatives")] public SubstitutionJson[]? Alternatives { get; set; }
     }
 
     private sealed class SubstitutionJson

@@ -36,7 +36,7 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | Project | Job | may use |
 |---|---|---|
 | `DAOlicious.Domain` | model, `RecipeScorer`, `VerdictRule`; pure, without I/O | nothing |
-| `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007; seasonal calendar, ADR 0039) | Domain |
+| `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007; seasonal calendar, ADR 0039; hard-to-find ingredients, ADR 0083) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
 | `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic, the `/api/app/v1` contract; no I/O, types keep their namespace (`DAOlicious.Data`, contract `DAOlicious.Web.Api`) | Domain |
 | `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |

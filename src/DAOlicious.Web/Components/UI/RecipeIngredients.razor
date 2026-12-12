@@ -34,7 +34,7 @@
             }
             else if (flag is null)
             {
-                <li class="ingredients__item"><CheckLine CheckKey="index"><AmountLine Text="@Line(ing)" Unit="@ing.Unit" Icon="@ing.Icon"><SeasonMark Season="Recipe.Season" Line="index" /></AmountLine></CheckLine></li>
+                <li class="ingredients__item"><CheckLine CheckKey="index"><AmountLine Text="@Line(ing)" Unit="@ing.Unit" Icon="@ing.Icon"><SeasonMark Season="Recipe.Season" Line="index" /></AmountLine></CheckLine>@FindButton(index, ing)</li>
             }
             else
             {
@@ -53,11 +53,20 @@
                         </span>
                     </AmountLine>
                     </CheckLine>
+                    @FindButton(index, ing)
                     @WhyButton(flag)
                 </li>
             }
         }
     </ul>
+    @* Sheets of the hard-to-find lines (docs/features/hard-to-find.md), once per list. *@
+    @foreach (var find in Recipe.Finds ?? [])
+    {
+        if (find.Line < Recipe.Ingredients.Count && Adapted?.LineAt(find.Line) is null)
+        {
+            <IngredientFindSheet Find="find" Name="@NameOf(Recipe.Ingredients[find.Line])" Audience="Audience.Settings" Id="@IngredientFindSheet.SheetId(find.Line)" />
+        }
+    }
     @if (Recipe.Season is { } season && season.InSeason(Month.Current) && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
     {
         <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
@@ -157,6 +166,21 @@
     {
         <button type="button" class="ingredients__why" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog"
                 aria-label="@T["Recipe.Why.Open", flag.DisplayName]"><Icon Name="info" /></button>
+    };
+
+    // "?" beside a hard-to-find line: what it is and what to take instead, in its IngredientFindSheet.
+    private RenderFragment? FindButton(int index, RecipeIngredientDto line) => Recipe.FindAt(index) is null ? null : __builder =>
+    {
+        <button type="button" class="ingredients__why" popovertarget="@IngredientFindSheet.SheetId(index)" aria-haspopup="dialog"
+                aria-label="@T["Find.Open", NameOf(line)]" data-testid="find-open"><Icon Name="help" /></button>
+    };
+
+    // The ingredient without amount and unit: what to buy, else the stored name (capitalised), else the line.
+    private static string NameOf(RecipeIngredientDto line) => line switch
+    {
+        { Item.Length: > 0 } => line.Item,
+        { CanonicalName.Length: > 0 } => string.Concat(char.ToUpperInvariant(line.CanonicalName[0]).ToString(), line.CanonicalName[1..]),
+        _ => line.RawText,
     };
 
     private string Line(RecipeIngredientDto line) =>
