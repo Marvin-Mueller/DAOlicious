@@ -412,7 +412,7 @@ public static class ShoppingList
     private static readonly HashSet<string> UnitWords = new(
     [
         "kg", "g", "ml", "dl", "cl", "l", "Liter", "Litern", "EL", "Esslöffel", "Essloffel", "TL", "Teelöffel", "Teeloffel",
-        "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pck", "Päckchen", "Päckli", "Paeckli", "Briefchen", "Becher", "Bund", "Kistchen", "Kistli",
+        "Dose", "Dosen", "Prise", "Prisen", "Packung", "Packungen", "Pack", "Packs", "Pck", "Päckchen", "Päckli", "Paeckli", "Briefchen", "Becher", "Bund", "Kistchen", "Kistli",
         "Schale", "Schalen", "Schälchen", "Schaelchen",
         "Zweig", "Zweige", "Zweiglein", "Zweig/e",
         "Msp", "Messerspitze", "Messerspitzen", "Kugel", "Kugeln", "Stange", "Stangen", "Stängel", "Stiel", "Stiele",

@@ -61,7 +61,8 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     # containers / vague
     (r"Dose[n]?", "dose"),
     (r"Prise[n]?", "prise"),
-    (r"Packung(?:en)?|Pck\.?", "packung"),
+    # "Pack" too ("1 Pack Blätterteig"), but not the cabbage "Pack Choi" (_not_a_unit).
+    (r"Packung(?:en)?|Packs?|Pck\.?", "packung"),
     (r"Becher", "becher"),
     (r"Bund", "bund"),
     (r"Zweig(?:lein|/e|e)?", "zweig"),
@@ -82,7 +83,7 @@ _UNIT_PATTERNS: list[tuple[str, str]] = [
     (r"Päckchen|P(?:ä|ae)ckli|Briefchen", "packung"),  # Swiss "Päckli", "Briefchen Safran"
     (r"Kistchen|Kistli", "kistchen"),  # Swiss punnet: "1 Kistchen Erdbeeren"
     # A small bowl or punnet: "1 Schälchen Himbeeren", "1 Schale Erdbeeren". "Schale" is
-    # also peel ("1 Schale einer Zitrone"): _is_peel() keeps those lines as they were.
+    # also peel ("1 Schale einer Zitrone"): _not_a_unit() keeps those lines as they were.
     (r"Sch(?:ä|ae)lchen|Schale[n]?", "schale"),
     (r"Tranche[n]?", "scheibe"),  # Swiss "Tranchen Bratspeck"
     (r"cm", "cm"),  # "2 cm Ingwer"
@@ -109,6 +110,18 @@ _PEEL_AFTER_SCHALE_RE = re.compile(
     r"|[,;]|(?:von|vom|einer|eines|der|des|davon|abgerieben\w*|unbehandelt\w*|fein)\b)",
     re.IGNORECASE,
 )
+
+# What follows "Pack" when it is the cabbage "Pack Choi", not a pack.
+_CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
+
+# Spellings of one food folded onto the form the knowledge base knows, so every spelling
+# shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are "noriblätter", the
+# cabbage "Pack Choi" is "pak choi".
+_SPELLINGS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter$"), "noriblätter"),
+    (re.compile(r"^nori[-\s]*blatt$"), "noriblatt"),
+    (re.compile(r"^pa(?:c?k)[-\s]*cho[iy]$"), "pak choi"),
+]
 
 # Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
 # measuring qualifiers right after a unit ("TL, gestr.", "EL, gehäuft") and size
@@ -302,7 +315,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             if unit_match.group(f"u{i}") is not None:
                 unit = canonical
                 break
-        if _is_peel(unit_match.group(0), remainder[unit_match.end() :]):
+        if _not_a_unit(unit_match.group(0), remainder[unit_match.end() :]):
             unit = None
         else:
             remainder = remainder[unit_match.end() :].strip()
@@ -329,9 +342,16 @@ _MIN_CHOICE_PARTS = 2
 _MAX_CHOICE_PARTS = 3
 
 
-def _is_peel(word: str, rest: str) -> bool:
-    """True when "Schale" before ``rest`` is citrus peel, not a punnet ("Schälchen" never is)."""
-    return word.lower().startswith("schale") and bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
+def _not_a_unit(word: str, rest: str) -> bool:
+    """True when the unit word before ``rest`` is part of the food's name.
+
+    "Schale" is citrus peel, not a punnet ("Schälchen" never is), and "Pack Choi" is the
+    cabbage (usually "Pak Choi"), not a pack of it.
+    """
+    word = word.lower()
+    if word.startswith("schale"):
+        return bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
+    return word == "pack" and bool(_CHOI_RE.match(rest.strip()))
 
 
 def _bracket_alternative(text: str) -> str | None:
@@ -424,5 +444,6 @@ def _canonicalise(text: str) -> str:
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())
+    name = next((canonical for pattern, canonical in _SPELLINGS if pattern.match(name)), name)
     # Plural -> Singular normalization (curated, no heuristics)
     return _PLURAL_TO_SINGULAR.get(name, name)
