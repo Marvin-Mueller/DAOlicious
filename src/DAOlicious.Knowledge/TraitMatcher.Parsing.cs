@@ -36,7 +36,7 @@ public sealed partial class TraitMatcher
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
                 e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)),
                 e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
-                e.ByTitle, e.Sausage);
+                e.ByTitle, e.Sausage, e.Bridges);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -60,7 +60,7 @@ public sealed partial class TraitMatcher
         {
             if (e.AlternativesOf is not { } of)
             {
-                return e;
+                return e.Bridges ? throw new InvalidOperationException($"'{e.Key}': bridges needs alternativesOf.") : e;
             }
 
             var main = byKey[of].ToList() switch
@@ -69,9 +69,12 @@ public sealed partial class TraitMatcher
                 [] => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry."),
                 _ => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' names more than one entry."),
             };
-            return main.AlternativesOf is null
-                ? e with { Alternatives = [.. e.Alternatives, .. main.Alternatives] }
-                : throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' must point to a main entry, not another variant.");
+            return (main.AlternativesOf, e.Bridges && !e.Key.EndsWith(of, StringComparison.Ordinal)) switch
+            {
+                (null, false) => e with { Alternatives = [.. e.Alternatives, .. main.Alternatives] },
+                (null, true) => throw new InvalidOperationException($"'{e.Key}': bridges needs a key ending in its alternativesOf '{of}'."),
+                _ => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' must point to a main entry, not another variant."),
+            };
         });
     }
 
@@ -160,7 +163,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("heatLabile")] List<string>? HeatLabile = null,
         [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null,
         [property: JsonPropertyName("byTitle")] bool ByTitle = false,
-        [property: JsonPropertyName("sausage")] bool Sausage = false);
+        [property: JsonPropertyName("sausage")] bool Sausage = false,
+        [property: JsonPropertyName("bridges")] bool Bridges = false);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

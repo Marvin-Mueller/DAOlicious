@@ -158,10 +158,11 @@
     { "key": "maisgriess",  "match": "part" },
     { "key": "reisgriess",  "match": "part" },
     { "key": "hirsegriess", "match": "part" },
-    // Flours of rye, barley and oats: gluten, no wheat (swallow "mehl", keep its swaps).
-    { "key": "roggenmehl",  "match": "part",   "contains": ["Gluten", "Fructans"], "alternativesOf": "mehl" },
-    { "key": "gerstenmehl", "match": "part",   "contains": ["Gluten", "Fructans"], "alternativesOf": "mehl" },
-    { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "alternativesOf": "mehl" },
+    // Flours of rye, barley and oats: gluten, no wheat (swallow "mehl", keep its swaps). "bridges":
+    // also with word parts in between ("Roggenvollkornmehl", "Hafer-Vollkornmehl"), TraitMatcher.Bridges.cs.
+    { "key": "roggenmehl",  "match": "part",   "contains": ["Gluten", "Fructans"], "alternativesOf": "mehl", "bridges": true },
+    { "key": "gerstenmehl", "match": "part",   "contains": ["Gluten", "Fructans"], "alternativesOf": "mehl", "bridges": true },
+    { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "alternativesOf": "mehl", "bridges": true },
     { "key": "mehlig",      "match": "part",   "note": "\"mehligkochend\" (floury potatoes)" },
     { "key": "backpulver",  "match": "part",   "may": ["Gluten", "Wheat"], "note": "Rarely with wheat starch [DZG]" },
     { "key": "mehl",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Without a named grain, wheat flour is meant",
@@ -207,7 +208,9 @@
     { "key": "panko",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "brot",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"],
       "alternatives": [ { "toDisplay": "Glutenfreies Brot", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl." } ] },
-    { "key": "roggenbrot",  "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"], "note": "Often a rye-wheat mix", "alternativesOf": "brot" },
+    { "key": "roggenbrot",  "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"], "note": "Often a rye-wheat mix", "alternativesOf": "brot", "bridges": true },
+    // A mixed bread is rye or spelt with wheat by name: stays wheat, also in "Roggenmischbrot".
+    { "key": "mischbrot",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"], "alternativesOf": "brot" },
     { "key": "brotzeit",    "match": "part" },
     { "key": "brotgewuerz", "match": "part",   "note": "Spice mix" },
     { "key": "broetchen",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"],

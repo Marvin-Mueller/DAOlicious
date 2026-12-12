@@ -62,7 +62,12 @@ public sealed record TraitEntry(
     /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
     bool ByTitle = false,
     /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
-    bool Sausage = false);
+    bool Sausage = false,
+    /// <summary>
+    /// true = a grain compound ("roggenbrot" = "roggen" + its <see cref="AlternativesOf"/> "brot") that also
+    /// holds with other word parts between grain and head ("Roggen<b>vollkorn</b>brot"), see TraitMatcher.Bridges.cs.
+    /// </summary>
+    bool Bridges = false);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
@@ -263,20 +268,20 @@ public sealed partial class TraitMatcher
 
     private List<(TraitEntry Entry, int End)> FindLongestMatches(string text)
     {
-        var candidates = new List<(int Start, int Length, TraitEntry Entry)>();
+        var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode))
             {
-                candidates.Add((start, entry.Key.Length, entry));
+                candidates.Add((start, start + entry.Key.Length, entry.Key.Length * 2, entry));
             }
         }
 
+        candidates.AddRange(BridgedCandidates(text));
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
-        foreach (var (start, length, entry) in candidates.OrderByDescending(c => c.Length).ThenBy(c => c.Start))
+        foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start))
         {
-            var end = start + length;
             if (accepted.Any(a => start < a.End && a.Start < end))
             {
                 continue;

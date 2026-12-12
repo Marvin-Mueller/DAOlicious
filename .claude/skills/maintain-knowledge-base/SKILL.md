@@ -47,6 +47,10 @@ Keep the groups and comment headers in the files.
   points to its main entry with `"alternativesOf": "<key>"` instead of copying the alternatives
   (it then inherits that entry's `substitutions.json` swaps too). The `substitutions.json` lookup
   folds umlauts and accents, so write each ingredient once ("hüttenkäse", not also "huettenkaese").
+- Grain compounds such as "roggenbrot" or "hafermehl" (grain + `alternativesOf` head) carry
+  `"bridges": true`, so they also hold with word parts in between ("Roggenvollkornbrot",
+  "Roggen-Vollkornmehl") instead of the generic wheat of "brot"/"mehl"; a longer entry
+  ("mischbrot") still wins.
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.
