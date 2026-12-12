@@ -65,7 +65,10 @@ def test_annotate_stamps_lines_and_substitutes() -> None:
         "flags": [
             {
                 "suggested_substitution": {"to_display": "Kokosmilch"},
-                "alternatives": [{"to_display": "Laktosefreier Rahm"}, {"to_display": "Hafercuisine"}],
+                "alternatives": [
+                    {"to_display": "Laktosefreier Rahm"},
+                    {"to_display": "Hafercuisine"},
+                ],
             }
         ],
     }

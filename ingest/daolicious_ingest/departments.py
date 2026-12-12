@@ -76,7 +76,8 @@ def _word_matches(word: str, stem: str, department: str) -> bool:
 def content_words(name: str | None) -> list[str]:
     """Normalized words of a name without "-frei" adjectives: they say what is missing, not
     what is bought ("glutenfreier Reis"), and "freier" must not reach the stem "eier"."""
-    return [word for word in normalize(name or "").split(" ") if word and not _FREE_ADJECTIVE.search(word)]
+    words = normalize(name or "").split(" ")
+    return [word for word in words if word and not _FREE_ADJECTIVE.search(word)]
 
 
 def stem_in(words: list[str], stem: str) -> bool:
