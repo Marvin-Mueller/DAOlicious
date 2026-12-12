@@ -50,6 +50,61 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         return ended;
     }
 
+    /// <summary>
+    /// Stores the result the person chose for a test, with what it replaces in the settings;
+    /// only when the test has no result yet (checked under the store's lock, so a double tap or
+    /// a second device cannot store two). Returns the test as it was before, null otherwise.
+    /// </summary>
+    public DiaryEntry? SetTestResult(string? id, string? personId, TestChoice choice, TestPrior prior, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(prior);
+        return choice.Outcome == TestOutcome.None
+            ? null
+            : ChangeTest(id, personId, now, e => e.Outcome == TestOutcome.None, e => e with
+            {
+                Outcome = choice.Outcome,
+                ResultGrams = choice.Outcome == TestOutcome.UpTo ? choice.Grams : null,
+                ResultAt = now,
+                Prior = prior,
+            });
+    }
+
+    /// <summary>
+    /// Takes a test's result back ("Rückgängig", or a failed settings save), only when it still is
+    /// <paramref name="outcome"/> (any result when null); returns the test as it was before, null otherwise.
+    /// </summary>
+    public DiaryEntry? ClearTestResult(string? id, string? personId, DateTimeOffset now, TestOutcome? outcome = null) =>
+        ChangeTest(id, personId, now, e => e.Outcome != TestOutcome.None && (outcome is null || e.Outcome == outcome), e => e with
+        {
+            Outcome = TestOutcome.None,
+            ResultGrams = null,
+            ResultAt = null,
+            Prior = null,
+        });
+
+    /// <summary>Puts a taken-back result back (a failed settings save after "Rückgängig"), only while the test has none.</summary>
+    public bool PutBackTestResult(DiaryEntry before, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        return ChangeTest(before.Id, before.PersonId, now, e => e.Outcome == TestOutcome.None, _ => before) is not null;
+    }
+
+    private DiaryEntry? ChangeTest(string? id, string? personId, DateTimeOffset now, Func<DiaryEntry, bool> when, Func<DiaryEntry, DiaryEntry> change)
+    {
+        DiaryEntry? before = null;
+        Change(now, all =>
+        {
+            var index = all.FindIndex(e => e is { Kind: DiaryKind.Test } && e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal));
+            if (index >= 0 && when(all[index]))
+            {
+                before = all[index];
+                all[index] = change(before);
+            }
+        });
+        return before;
+    }
+
     /// <summary>One person's "Not now" answers on threshold offers (docs/features/personal-thresholds.md).</summary>
     public IReadOnlyList<ThresholdDismissal> Dismissals(string? personId) =>
         ThresholdSuggestions.Dismissals(Of(personId));
