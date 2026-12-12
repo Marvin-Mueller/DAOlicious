@@ -6,8 +6,8 @@ namespace DAOlicious.Web.Diary;
 
 /// <summary>
 /// Form posts of a guided test in the low FODMAP test phase (docs/plans/reintroduction.md,
-/// stage 1): start a test, log today's test amount, answer the day check without complaints,
-/// end the test early. Complaints go through the diary's complaint sheet as always. Every post
+/// stages 1 and 2): start a test, log today's test amount, answer the day check without complaints,
+/// end the test early, choose the result in the pause or take it back. Complaints go through the diary's complaint sheet as always. Every post
 /// checks the person's diary access like the other diary posts.
 /// </summary>
 public static class DiaryTestEndpoints
@@ -74,6 +74,36 @@ public static class DiaryTestEndpoints
         DiaryEndpoints.MapPost(app, "/tagebuch/test/beenden", (ctx, form, person, now) =>
             ctx.RequestServices.GetRequiredService<DiaryStore>().EndTest(form["testId"].ToString(), person.Id, now) ? "phase" : "fehlt");
 
+        // The result at the end of a test (stage 2): only a choice that fits what happened,
+        // written into the person's settings and kept on the test entry for the list of finished tests.
+        DiaryEndpoints.MapPost(app, "/tagebuch/test/ergebnis", (ctx, form, person, now) =>
+        {
+            var services = ctx.RequestServices;
+            var diary = services.GetRequiredService<DiaryStore>();
+            if (RunningStep(diary, person.Id, services, form, TestStep.Pause) is not { Test.Outcome: TestOutcome.None } test
+                || Choice(form) is not { } choice
+                || !ReintroductionResult.Fits(test, person.Settings, choice)
+                || diary.SetTestResult(test.Test.Id, person.Id, choice, now) is null)
+            {
+                return "fehlt";
+            }
+
+            var settings = ReintroductionResult.Apply(person.Settings, test.Test, choice);
+            return Save(services, person, settings) ? "ergebnis" : "fehlt";
+        });
+
+        // "Rückgängig": while the pause runs, the result can be taken back; the settings return to the test phase's.
+        DiaryEndpoints.MapPost(app, "/tagebuch/test/rueckgaengig", (ctx, form, person, now) =>
+        {
+            var services = ctx.RequestServices;
+            var diary = services.GetRequiredService<DiaryStore>();
+            return RunningStep(diary, person.Id, services, form, TestStep.Pause) is { Test.Outcome: not TestOutcome.None } test
+                && diary.SetTestResult(test.Test.Id, person.Id, new TestChoice(TestOutcome.None), now) is not null
+                && Save(services, person, ReintroductionResult.Undo(person.Settings, test.Test))
+                ? "phase"
+                : "fehlt";
+        });
+
         return app;
     }
 
@@ -121,6 +151,27 @@ public static class DiaryTestEndpoints
 
         return Reintroduction.ValidAmounts(grams) ? grams : null;
     }
+
+    /// <summary>The result a form names: an outcome and, for "up to", its grams.</summary>
+    public static TestChoice? Choice(IFormCollection form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        if (!Enum.TryParse<TestOutcome>(form["outcome"].ToString(), out var outcome) || outcome == TestOutcome.None || !Enum.IsDefined(outcome))
+        {
+            return null;
+        }
+
+        var grams = int.TryParse(form["grams"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var g) ? g : (int?)null;
+        return (outcome, grams) switch
+        {
+            (TestOutcome.UpTo, null) => null,
+            (TestOutcome.UpTo, _) => new TestChoice(outcome, grams),
+            _ => new TestChoice(outcome),
+        };
+    }
+
+    private static bool Save(IServiceProvider services, PersonProfile person, IntoleranceSettings settings) =>
+        settings == person.Settings || services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes).Id == person.Id;
 
     private static RunningTest? RunningStep(DiaryStore diary, string personId, IServiceProvider services, IFormCollection form, TestStep step) =>
         Running(diary, personId, services.GetRequiredService<AudienceResolver>()) is { } test && test.Step == step && test.Test.Id == form["testId"].ToString()

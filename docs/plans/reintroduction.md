@@ -13,7 +13,8 @@
 |---|---|---|---|
 | 0 | `reintroduce-fit` | this plan, mock-up | done |
 | 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), writing the existing "no complaints" day mark from the day check; **low FODMAP only** (see below) | done (#562) |
-| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | in progress |
+| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | in review |
+| 3 | `reintroduce-histamine` | histamine tests with a typed food (needs a runtime lookup of a typed name's allergen and diet traits), the note field of the day check (Design 6), the single-food column of the result table, chips on the day check's "Ohne Beschwerden" answer and "Später nochmal testen" for a marked test day (idea from #573) | open, depends on 2 |
 
 Stage 1 builds the test for **low FODMAP** only, with the foods of the day-1 table below.
 A histamine test needs a typed food, and the runtime has no lookup of a typed name's allergen
@@ -182,6 +183,15 @@ without complaints only on such a day or a day with complaints, `DiaryPatterns.K
 day check only adds another entry point to the same kind.
 
 ### 5. Result (state `result`, stage 2)
+
+Built in stage 2 for low FODMAP tests (the group column of the second table): the result
+block sits under the pause text of the test card (`DiaryTestResult.razor`), the suggested
+choice is the primary button with a "Vorschlag" tag, "Später nochmal testen" is quiet. A
+chosen result shows what it changed and "Rückgängig" while the pause runs; after the pause
+the group row shows the latest result ("Mango · Nicht vertragen · 12. Dezember"). The row
+keeps its "Vertragen"/"Wieder meiden" button: without it a group tested before stage 2, or
+without a guided test, could not be set from the diary, and the button writes the same
+setting, so nothing is stored twice.
 
 After the last day (or an early stop), a short summary of what happened and the choices that
 fit the test. The app **suggests** one choice by counting (marked "Vorschlag"); the person

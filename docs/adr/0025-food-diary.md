@@ -105,3 +105,7 @@ export and its restore. As with day marks (addendum 4), kinds are stored as name
 than this kind cannot read a diary that holds a test and moves the file aside as
 `food-diary.json.defekt`, so a rollback past this change means restoring that copy.
 
+Stage 2 (2026-12-12) adds three optional fields to the test entry: the result the person chose
+(`Outcome`, stored as a name), the amount of an "up to" result (`ResultGrams`) and when it was
+chosen (`ResultAt`). The effect itself lives only in the person's settings (ADR 0029 rule 2);
+the fields are the history for the list of finished tests. An older image ignores them.

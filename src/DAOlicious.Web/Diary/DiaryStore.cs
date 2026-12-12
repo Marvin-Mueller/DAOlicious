@@ -50,6 +50,31 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         return ended;
     }
 
+    /// <summary>
+    /// Stores the result the person chose for a test, or clears it ("Rückgängig" with
+    /// <see cref="TestOutcome.None"/>); returns the test as it was before, null when there is no such test.
+    /// </summary>
+    public DiaryEntry? SetTestResult(string? id, string? personId, TestChoice choice, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        DiaryEntry? before = null;
+        Change(now, all =>
+        {
+            var index = all.FindIndex(e => e is { Kind: DiaryKind.Test } && e.Id == id && string.Equals(e.PersonId, personId, StringComparison.Ordinal));
+            if (index >= 0)
+            {
+                before = all[index];
+                all[index] = before with
+                {
+                    Outcome = choice.Outcome,
+                    ResultGrams = choice.Outcome == TestOutcome.UpTo ? choice.Grams : null,
+                    ResultAt = choice.Outcome == TestOutcome.None ? null : now,
+                };
+            }
+        });
+        return before;
+    }
+
     /// <summary>One person's "Not now" answers on threshold offers (docs/features/personal-thresholds.md).</summary>
     public IReadOnlyList<ThresholdDismissal> Dismissals(string? personId) =>
         ThresholdSuggestions.Dismissals(Of(personId));
