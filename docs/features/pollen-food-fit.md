@@ -31,7 +31,11 @@ offers the cooked form of raw fruit as a substitute.
    naming the food must heat it; a step that only prepares the food counts neither way). Unknown
    counts as raw. A flag stores `heat` and `heat_labile` (kinds of the line cooking removes; labile
    only when every matched entry that brings the kind marks it labile, so apple next to hazelnut stays
-   stable). Flags version 8. Scanned product lines (ADR 0032) stay `unknown`.
+   stable). Flags version 8. Scanned product lines (ADR 0032) are `heated` when the product's
+   Open Food Facts category is heated when made (`categories` in the same file: compotes, canned
+   tomato products; tomato sauces stay out because the category holds raw grated tomato) or the line
+   names such a food ("Tomatenmark" in a ketchup); everything else stays `unknown`. The state is
+   stored in the product's `lines_json`.
 5. **"Cooked is fine":** switches "<pollen>: Gekocht geht" under the allergy chips (the same pattern as
    "small amounts" and "traces"); the parent chip's switch covers its kinds. `VerdictRule.LoadFor`
    drops a heated, labile kind for that person. Guests get no switch (rated strictly). "Why?" lists a
