@@ -1,0 +1,32 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Appearance
+
+@* Measures under Settings → Sprache (ADR 0080): metric or US, a display choice per device like
+   the text size. Plain links that set the dao-masse cookie (/darstellung?masse=…); recipes stay
+   stored in metric, AmountLine and the steps convert what they show. *@
+<div class="measure-picker">
+    <p id="measures-heading" class="settings__label">@T["Measures.Title"]</p>
+    <nav class="segmented segmented--fill" aria-labelledby="measures-heading">
+        @foreach (var system in MeasurePreference.All)
+        {
+            <a href="@($"/darstellung?masse={MeasurePreference.Key(system)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+               class="segmented__item" aria-current="@(system == _chosen ? "page" : null)" data-testid="measures-@MeasurePreference.Key(system)">@Name(T, system)</a>
+        }
+    </nav>
+    <p class="hint">@T["Measures.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>Page to come back to after the choice.</summary>
+    [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "/profile";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private MeasureSystem _chosen;
+
+    protected override void OnInitialized() => _chosen = MeasurePreference.Resolve(HttpContext);
+
+    /// <summary>Name of a system ("Metrisch", "US").</summary>
+    internal static string Name(Texts t, MeasureSystem system) =>
+        system == MeasureSystem.Us ? t["Measures.Us"] : t["Measures.Metric"];
+}

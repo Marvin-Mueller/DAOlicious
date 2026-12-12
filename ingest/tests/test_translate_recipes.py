@@ -18,6 +18,7 @@ from daolicious_ingest.translate_recipes import (
     build_prompt,
     default_translator,
     parse_translation,
+    to_german,
     translate_all,
     translate_recipe,
 )
@@ -144,6 +145,61 @@ def test_dialect_prompt_keeps_swiss_shopping_terms_and_units() -> None:
     assert "EL, TL" in zurich
     assert "Bernese German" in build_prompt(SOURCE, "gsw-be")
     assert "Dialect rules" not in build_prompt(SOURCE, "en")
+
+
+def test_german_prompt_converts_us_measures_only_for_german() -> None:
+    german = build_prompt(SOURCE, "de")
+    assert "German" in german
+    assert "cups of solid food into grams" in german
+    assert "tbsp -> EL" in german
+    assert "cups of solid food" not in build_prompt(SOURCE, "en")
+
+
+# ─── Pages in other languages (ADR 0080) ─────────────────────────────────────
+
+
+_ENGLISH_PAGE = {
+    "title": "Egg noodles",
+    "ingredients": ["1 cup mushrooms", "1 tbsp soy sauce"],
+    "instructions": ["Boil the noodles."],
+    "language": "en-US",
+}
+
+
+@pytest.mark.parametrize("language", [None, "", "de", "de-CH", "de_DE", "German", "Deutsch", "x1"])
+def test_german_or_unknown_page_stays_as_it_is(language: str | None) -> None:
+    translator = FakeTranslator()
+    page = {**_ENGLISH_PAGE, "language": language}
+    assert to_german(page, translator) is page
+    assert translator.calls == []
+
+
+def test_foreign_page_becomes_german_line_by_line() -> None:
+    translator = FakeTranslator()
+    german = to_german(_ENGLISH_PAGE, translator)
+    assert translator.calls == [("de",)]
+    assert german["title"] == "Egg noodles [de]"
+    assert german["ingredients"] == ["1 cup mushrooms [de]", "1 tbsp soy sauce [de]"]
+    assert german["instructions"] == ["Boil the noodles. [de]"]
+    assert german["translated_from"] == "en"
+
+
+@pytest.mark.parametrize(
+    ("name", "code"), [("Italiano", "it"), ("Français", "fr"), ("Dutch", "nl")]
+)
+def test_native_language_names_count_as_foreign(name: str, code: str) -> None:
+    german = to_german({**_ENGLISH_PAGE, "language": name}, FakeTranslator())
+    assert german["translated_from"] == code
+
+
+def test_foreign_page_without_translator_or_answer_stays_in_its_language() -> None:
+    assert to_german(_ENGLISH_PAGE, None) is _ENGLISH_PAGE
+
+    class NoAnswer:
+        def translate(self, source: RecipeSource, languages: Any) -> dict[str, Translation]:
+            return {}
+
+    assert to_german(_ENGLISH_PAGE, NoAnswer()) is _ENGLISH_PAGE
 
 
 # ─── Claude translator ───────────────────────────────────────────────────────
@@ -304,3 +360,31 @@ def test_import_url_translates_the_new_recipe(tmp_path: Any) -> None:
     conn = sqlite3.connect(db)
     langs = sorted(row[0] for row in conn.execute("SELECT lang FROM recipe_translations"))
     assert langs == ["en", "es", "gsw-be", "gsw-zh"]
+
+
+def test_import_url_stores_a_foreign_page_in_german(tmp_path: Any) -> None:
+    db = str(tmp_path / "import.db")
+    scored: list[dict[str, Any]] = []
+
+    def score(d: dict[str, Any]) -> dict[str, Any]:
+        scored.append(d)
+        green = {"verdict": 0, "verdict_name": "Green", "has_unfixable_core": False, "flags": []}
+        return {**d, **green}
+
+    import_url(
+        "https://example.com/egg-noodles",
+        db_path=db,
+        ingested_at="2026-12-12T00:00:00+00:00",
+        scrape_fn=lambda u: {**_ENGLISH_PAGE, "source_url": u},
+        score_fn=score,
+        image_fetch_fn=lambda _u: b"",
+        translator=FakeTranslator(),
+    )
+
+    # The rating already reads the German lines.
+    assert [i["raw"] for i in scored[0]["ingredients"]] == [
+        "1 cup mushrooms [de]",
+        "1 tbsp soy sauce [de]",
+    ]
+    conn = sqlite3.connect(db)
+    assert conn.execute("SELECT title FROM recipes").fetchone()[0] == "Egg noodles [de]"
