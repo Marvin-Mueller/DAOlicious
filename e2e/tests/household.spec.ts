@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // The switch "Gehört zum Haushalt" on a person page (people, household and access are one
-// thing): off moves the person to "Weitere Leute", on brings them back. It writes
+// thing): off moves the person under "Weitere Leute", on brings them back. It writes
 // groups.json of the shared demo server, so only the phone project runs it, and it
 // leaves the data as it found it (person and household group deleted again).
 test('The household switch moves a person between household and others', async ({ page }, testInfo) => {
@@ -16,7 +16,7 @@ test('The household switch moves a person between household and others', async (
   await page.locator('.person-form__footer button').click();
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
   await expect(page.locator('#weitere a.row', { hasText: 'Kim' })).toBeVisible();
-  await expect(page.locator('#leute a.row', { hasText: 'Kim' })).toHaveCount(0);
+  await expect(page.locator('[data-testid="household-people"] a.row', { hasText: 'Kim' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   // Back into the household from Kim's page.

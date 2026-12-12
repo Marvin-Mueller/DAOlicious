@@ -57,17 +57,21 @@
     {
         @* Photo or PDF: the label is the button; js/app.js sends the form as soon as files
            are chosen. Without JavaScript the "Auslesen" button below does it. *@
-        <form method="post" action="/import/auslesen" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="import-source">
+        <form method="post" action="/import/auslesen" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="import-source" id="foto">
             <AntiforgeryToken />
+            @if (InstagramUrl is not null)
+            {
+                <input type="hidden" name="url" value="@InstagramUrl" />
+            }
             <label class="btn btn--secondary btn--block upload">
                 <Icon Name="camera" />@T["Draft.Photo"]
                 <input type="file" name="files" accept="image/*,application/pdf" multiple class="upload__input" />
             </label>
-            <p class="hint" data-tour="import-photo">@T["Draft.Photo.Hint"]</p>
+            <p class="hint" data-tour="import-photo">@(InstagramUrl is not null ? T["Draft.Photo.ForPost"] : T["Draft.Photo.Hint"])</p>
             <noscript><button type="submit" class="btn btn--quiet">@T["Draft.Read"]</button></noscript>
         </form>
 
-        <details class="group group--add import-source" id="text" open="@(PrefillText is not null || SocialUrl is not null)">
+        <details class="group group--add import-source" id="text" open="@(PrefillText is not null || (SocialUrl is not null && InstagramUrl is null))">
             <summary class="group__summary"><Icon Name="text" />@T["Draft.Text"]</summary>
             <form method="post" action="/import/auslesen" data-enhance class="form">
                 <AntiforgeryToken />
@@ -151,12 +155,16 @@
     /// <summary>An Instagram/TikTok link whose caption has to be pasted.</summary>
     private string? SocialUrl => DraftEndpoints.IsSocial(Prefill) ? Prefill : null;
 
+    /// <summary>An Instagram link: its caption comes as screenshots (photo reading).</summary>
+    private string? InstagramUrl => DraftEndpoints.IsInstagram(Prefill) ? Prefill : null;
+
     private string? ProblemText => Problem switch
     {
         "off" => T["Draft.Error.Off"],
         "empty" => T["Draft.Error.Empty"],
         "large" => T["Draft.Error.TooLarge"],
         "type" => T["Draft.Error.FileType"],
+        "instagram" => T["Draft.Error.NoCaptionInstagram"],
         _ => null,
     };
 
@@ -182,7 +190,14 @@
     {
         var url = Url?.Trim() ?? string.Empty;
 
-        // Instagram/TikTok: the recipe is in the caption, read via a draft.
+        // Instagram gives no caption: straight to the screenshots, no job that can only fail.
+        if (DraftEndpoints.IsInstagram(url))
+        {
+            Nav.NavigateTo(DraftEndpoints.InstagramAddress(url));
+            return;
+        }
+
+        // TikTok: the recipe is in the caption, read via a draft.
         if (DraftEndpoints.IsSocial(url))
         {
             if (!Reading.Enabled)

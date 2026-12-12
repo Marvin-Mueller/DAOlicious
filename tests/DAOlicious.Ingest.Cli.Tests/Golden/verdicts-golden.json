@@ -2308,9 +2308,9 @@
         "TreeNuts": "Yellow: Gemahlene haselnüsse (omit)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Nickel": "Yellow: Gemahlene haselnüsse (omit)",
-        "Hazelnut": "Yellow: Gemahlene haselnüsse (omit)",
-        "PollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
-        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse (omit)",
+        "Hazelnut": "Yellow: Gemahlene haselnüsse → Macadamianüsse",
+        "PollenFoods": "Yellow: Gemahlene haselnüsse → Macadamianüsse",
+        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse → Macadamianüsse",
         "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },

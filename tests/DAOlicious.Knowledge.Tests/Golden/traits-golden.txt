@@ -656,11 +656,20 @@ Salz und Pfeffer                       => Salicylates ; -
 1 TL Pfefferkörner                     => Salicylates ; -
 1 Stück Ingwer                         => Salicylates ; -
 1 TL Ingwerpulver                      => Salicylates ; -
-200 g Ingwerkekse                      => Gluten, Fructans, Wheat ; Egg, Milk, Soy
+200 g Ingwerkekse                      => Gluten, Fructans, Wheat, Salicylates ; Egg, Milk, Soy
 1 Bund Pfefferminze                    => Salicylates ; -
 1 TL Sichuan-Pfeffer                   => - ; -
 1 TL Szechuanpfeffer                   => - ; -
 1 EL frischer Ingwer, gerieben        => Salicylates ; -
+#
+# --- gingerbread and ginger biscuits (Leitsaetze Feine Backwaren III.3, SAL) ---
+200 g Lebkuchen                        => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy, Honey, Salicylates
+100 g Pfeffernüsse                     => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy, Honey, Salicylates
+150 g Printen                          => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy, Honey, Salicylates
+200 g Magenbrot                        => Gluten, Fructans, Wheat ; Egg, Milk, Soy, Honey, Nickel, Salicylates
+200 g Honigkuchen                      => Gluten, Fructans, Wheat, Honey, Fructose, Salicylates ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy
+150 g Spekulatius                      => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Milk, Soy, Salicylates
+100 g Ingwerplätzchen                  => Gluten, Fructans, Wheat, Salicylates ; Egg, Milk, Soy
 #
 # --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
 1 Msp. Natriummetabisulfit             => Sulphites ; -
@@ -743,3 +752,8 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 Hefezopf                             => Gluten, Wheat, Fructans ; Milk, Egg
 500 g Zopfmehl                         => Gluten, Wheat, Fructans ; -
 4 Laugengipfeli                        => Gluten, Wheat, Fructans ; Milk, Egg
+# --- nut butters (nut-swap-histamine) ---
+2 EL Haselnussmus                      => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+2 EL Haselnussbutter                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+3 EL Nussmus                           => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
+2 EL Erdnussmus                        => Peanut, Nickel, GrassPollenFoods ; -

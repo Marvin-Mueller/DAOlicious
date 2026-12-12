@@ -64,8 +64,9 @@ other gaps).
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
 | Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, [plans/cookbook-pages.md](../plans/cookbook-pages.md)) |
-| Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | oEmbed or shared text, no scraping |
+| Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | TikTok via oEmbed; Instagram via screenshots of the caption (its oEmbed has none); shared text; no scraping |
 | **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/anleitung/teilen` (import page, "Help and tours") |
+| Share screenshots and photos from the iPhone's Photos app to the photo import (Shortcut "Bild an DAOlicious" with a personal share key) | ⬜ M | wish 52, [plans/share-image-shortcut.md](../plans/share-image-shortcut.md), ADR 0081: design done, key, endpoint and guide next |
 
 ### Media and notes
 | Feature | Status | Note |

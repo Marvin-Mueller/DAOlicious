@@ -114,6 +114,7 @@
     private string RetryDraftAddress => _job?.DraftId switch
     {
         { } id when Drafts.GeneratedBackOf(id) is { } back => back,
+        { } id when Drafts.LinkOf(id) is { } link && DraftEndpoints.IsInstagram(link) => DraftEndpoints.InstagramAddress(link),
         { } id when Drafts.LinkOf(id) is { } link => $"/import?url={Uri.EscapeDataString(link)}#text",
         _ => "/import",
     };

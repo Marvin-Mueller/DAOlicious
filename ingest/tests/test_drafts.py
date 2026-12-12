@@ -135,8 +135,8 @@ def test_social_caption_goes_into_prompt(tmp_path: Path) -> None:
 
 
 def test_short_caption_asks_for_text(tmp_path: Path) -> None:
-    (tmp_path / "url.txt").write_text("https://www.instagram.com/p/abc/")
-    post = SocialPost("https://www.instagram.com/p/abc/", "Rezept in den Kommentaren")
+    (tmp_path / "url.txt").write_text("https://www.tiktok.com/@koch/video/1")
+    post = SocialPost("https://www.tiktok.com/@koch/video/1", "Rezept in den Kommentaren")
     with pytest.raises(DraftError) as err:
         extract(tmp_path, client=FakeClient(ANSWER), fetch_post=lambda _u: post)
     assert err.value.code == "no_caption"

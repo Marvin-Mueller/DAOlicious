@@ -1,0 +1,39 @@
+@using DAOlicious.Web.Accounts
+@using DAOlicious.Web.Household
+@inject AccountStore Accounts
+@* The last row of the household section in Settings (2026-12-12): household one sees
+   "Weitere Haushalte" with how many there are, an invited household "Dein Haushalt" with its
+   name (where it can delete itself). Only for a signed-in account; both open
+   /profile/haushalte. *@
+@if (_title is not null)
+{
+    <li>
+        <SettingsRow Href="@HouseholdDeleteEndpoints.Back" Icon="home" Title="@_title" Meta="@_meta" Tour="household-invite" TestId="households-row" />
+    </li>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _title;
+    private string? _meta;
+
+    protected override void OnInitialized()
+    {
+        if (HouseholdsView.For(HttpContext, Accounts) is not { } view)
+        {
+            return;
+        }
+
+        if (view.IsOperator)
+        {
+            _title = T["Household.Invite.Title"];
+            _meta = view.Others.Count == 0 ? T["Household.None"] : T.Plural("Household.Count", view.Others.Count);
+        }
+        else if (view.Own is { } own)
+        {
+            _title = T["Household.Own.Title"];
+            _meta = HouseholdDeletion.ConfirmWord(own);
+        }
+    }
+}

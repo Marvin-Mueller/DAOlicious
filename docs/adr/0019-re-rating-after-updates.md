@@ -63,3 +63,14 @@ robots.txt via the scrapers. Only the `servings` column changes. A row is marked
 `servings_tried:<id>` once its page answered or is gone; network trouble (offline, timeout,
 429/5xx) leaves it for a later start. So a deploy that re-rates gives the job's time to
 the re-rating, and an import queued after a quiet start waits at most about a minute.
+
+## Addendum 2026-12-12: portal categories for older recipes
+
+Since schema 16 the scorer settles a generic cut's species from the portal's categories
+(`recipes.source_categories_json`), which rows imported before it lack. The same quiet-start
+step now reads those too (`daolicious_ingest.categories_backfill`), after the portions and
+within the **same** 45 s budget, with the same rules (shared loop in
+`daolicious_ingest.page_backfill`, marker `categories_tried:<id>`). Unlike the portions,
+categories change the rating: a row that got some has its `rules_stamp` cleared, so the next
+start re-rates it from its stored lines as usual. A page without categories leaves the row
+untouched (NULL, no re-rating).

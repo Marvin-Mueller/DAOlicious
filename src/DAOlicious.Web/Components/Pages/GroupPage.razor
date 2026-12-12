@@ -1,12 +1,21 @@
 @page "/profile/gruppe/{Id}"
 @inject AudienceResolver Audiences
 
-@* One saved group ("Haushalt") on a page of its own, opened from the settings overview;
-   "neu" creates one. Plain form posts, antiforgery-protected; saving goes back to the overview. *@
+@* One saved group on a page of its own: the household from the heading of the settings overview,
+   the others from the page "Gruppen"; "neu" creates one. Plain form posts, antiforgery-protected;
+   saving goes back to where the group is listed. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 
 <div class="narrow">
-<a href="/profile#gruppen" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+@* The household (default group) is opened from the overview's heading, the others from "Gruppen". *@
+@if (_group?.IsDefault == true)
+{
+    <a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
+}
+else
+{
+    <a href="@ProfileEndpoints.GroupsPath" class="back-link"><Icon Name="chevron-left" />@T["Groups.Title"]</a>
+}
 <header class="page-header">
     <h1 class="page-title">@_title</h1>
 </header>

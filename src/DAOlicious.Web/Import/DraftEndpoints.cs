@@ -106,12 +106,28 @@ public static partial class DraftEndpoints
     }
 
     /// <summary>Import page with the shared link or text filled in (nothing started).</summary>
-    internal static string PrefillAddress(ShareInput input) =>
-        input.Link is { } link && !IsSocial(link)
-            ? $"/import?url={Uri.EscapeDataString(link)}"
-            : $"/import?text={Uri.EscapeDataString(Truncate(input.TextWithoutLink ?? string.Empty, 2000))}"
-                + (input.Link is { } social ? $"&url={Uri.EscapeDataString(social)}" : string.Empty)
-                + "#text";
+    internal static string PrefillAddress(ShareInput input) => input.Link switch
+    {
+        { } link when !IsSocial(link) => $"/import?url={Uri.EscapeDataString(link)}",
+        // Instagram hands out no caption: screenshots of it are the way (InstagramAddress).
+        { } link when IsInstagram(link) && (input.TextWithoutLink?.Length ?? 0) < MinSharedTextChars => InstagramAddress(link),
+        var social => $"/import?text={Uri.EscapeDataString(Truncate(input.TextWithoutLink ?? string.Empty, 2000))}"
+            + (social is not null ? $"&url={Uri.EscapeDataString(social)}" : string.Empty)
+            + "#text",
+    };
+
+    /// <summary>
+    /// Import page for an Instagram link: says why and offers screenshots of the caption
+    /// (photo reading keeps the link as the source). Instagram's oEmbed gives no caption.
+    /// </summary>
+    public static string InstagramAddress(string link) =>
+        $"/import?url={Uri.EscapeDataString(link)}&problem=instagram#foto";
+
+    /// <summary>Instagram links: no caption through oEmbed, screenshots instead.</summary>
+    public static bool IsInstagram(string? link) =>
+        Uri.TryCreate(link?.Trim(), UriKind.Absolute, out var uri)
+        && (uri.Host.Equals("instagram.com", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.EndsWith(".instagram.com", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Instagram and TikTok links: the recipe is in the caption, not on a page.</summary>
     public static bool IsSocial(string? link) =>

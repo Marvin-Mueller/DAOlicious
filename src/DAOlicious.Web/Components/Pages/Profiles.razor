@@ -8,8 +8,8 @@
 
 <PageTitle>@T["Page.Title", T["Nav.Settings"]]</PageTitle>
 
-@* Settings overview (2026-12-07, Marvin: "endless scrolling"): one short row per person and
-   group, each opening its own page, like the settings of a phone. Access (passkeys,
+@* Settings overview (2026-12-07, Marvin: "endless scrolling"): one short row per person,
+   each opening its own page, like the settings of a phone. Access (passkeys,
    invitations) sits with each person, not on a page of its own. Language, appearance and
    "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
    in the top bar (/hilfe). Two columns on wide screens.
@@ -30,8 +30,12 @@
 }
 
 <div class="settings__col">
-    @* People, household and access are one thing (2026-12-07, Marvin): the household first,
-       then everyone else; each row opens the person with their access. *@
+    @* Household, people, groups and other households are one area (2026-12-12, Marvin: "das
+       gehört alles zusammen", as simple as possible): one section under the household's name.
+       The people come first because they are what one opens most; people who only eat along
+       now and then follow under a small label; groups and other households, rarely touched,
+       are one row each that opens its own page. Guests of one meal and access show below
+       only while something needs them. *@
     <section class="section settings__first" id="leute" aria-labelledby="people-heading">
         @* The household is the default group: its heading opens it (rename, members). *@
         <div class="settings__heading">
@@ -41,7 +45,7 @@
                 <a href="/profile/gruppe/@_home.Id" class="btn btn--quiet btn--sm" aria-describedby="people-heading">@T["Groups.Household.Edit"]</a>
             }
         </div>
-        <ul class="list" data-tour="people-list">
+        <ul class="list" data-tour="people-list" data-testid="household-people">
             @foreach (var p in _household)
             {
                 <li>@PersonRow(p)</li>
@@ -49,21 +53,30 @@
             <li>@AddRow("/profile/person/neu", T["People.Add"])</li>
         </ul>
         <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
-    </section>
 
-    @if (_others.Count > 0)
-    {
-        <section class="section" id="weitere" aria-labelledby="others-heading">
-            <h2 id="others-heading" class="section__title">@T["People.Others"]</h2>
-            <ul class="list">
-                @foreach (var p in _others)
-                {
-                    <li>@PersonRow(p)</li>
-                }
-            </ul>
-            <p class="hint">@T["People.Others.Hint"]</p>
-        </section>
-    }
+        @if (_others.Count > 0)
+        {
+            <div class="settings__group" id="weitere">
+                <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
+                <ul class="list" aria-labelledby="others-heading">
+                    @foreach (var p in _others)
+                    {
+                        <li>@PersonRow(p)</li>
+                    }
+                </ul>
+                <p class="hint">@T["People.Others.Hint"]</p>
+            </div>
+        }
+
+        <ul class="list settings__group">
+            <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
+            @if (!IsAgent)
+            {
+                @* The agent works in its demo household and never sees other households (ADR 0038). *@
+                <HouseholdsRow />
+            }
+        </ul>
+    </section>
 
     <SettingsGuests Guests="_guests" Today="@Audiences.Today()" />
 
@@ -71,25 +84,7 @@
     {
         @* The agent works in its demo household and never sees who has access (ADR 0038). *@
         <AccessOverview />
-        <HouseholdInvite />
     }
-
-    @* The extra circles (the household is the section above). Always shown, so groups left
-       over from earlier stay reachable; adding one needs two people. *@
-    <section class="section" id="gruppen" aria-labelledby="groups-heading">
-        <h2 id="groups-heading" class="section__title">@T["Groups.Title"]</h2>
-        <ul class="list">
-            @foreach (var g in _groups.Where(g => !g.IsDefault))
-            {
-                <li>@Row($"/profile/gruppe/{g.Id}", g.Name, GroupSummary(g))</li>
-            }
-            @if (_people.Count >= 2)
-            {
-                <li>@AddRow("/profile/gruppe/neu", T["Groups.Add"])</li>
-            }
-        </ul>
-        <p class="hint">@(_people.Count < 2 ? T["Groups.NeedTwo"] : T["Groups.Hint"])</p>
-    </section>
 </div>
 
 <div class="settings__col">
@@ -198,8 +193,12 @@
         return parts.Count == 0 ? T["People.Summary.None"] : string.Join(", ", parts);
     }
 
-    private string GroupSummary(CookingGroup g) =>
-        string.Join(", ", g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
+    // The extra circles by name ("Sonntagsrunde, Grosseltern"), or "Keine".
+    private string GroupsSummary()
+    {
+        var names = _groups.Where(g => !g.IsDefault).Select(g => g.Name).ToList();
+        return names.Count == 0 ? T["Groups.None"] : string.Join(", ", names);
+    }
 
     // "Das bist du" first, then what sets the person apart; a key when they sign in themselves.
     private RenderFragment PersonRow(PersonProfile p) => __builder =>
@@ -235,11 +234,6 @@
         var chosen = LanguagePreference.Chosen(HttpContext);
         return chosen is null ? T["Language.Auto"] : chosen.Extended ? chosen.VariantName ?? chosen.NativeName : chosen.NativeName;
     }
-
-    private static RenderFragment Row(string href, string title, string meta) => __builder =>
-    {
-        <SettingsRow Href="@href" Icon="users" Title="@title" Meta="@meta" />
-    };
 
     private static RenderFragment AddRow(string href, string label) => __builder =>
     {

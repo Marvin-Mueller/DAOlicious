@@ -7,9 +7,10 @@ SQL query and nothing else.
 
 Re-rating works from the stored recipe lines, as for photo and text recipes: no web
 page is fetched again, images, origin, categories and the first import time stay.
-The only fetching is the servings backfill
-(``servings.backfill``, ADR 0019 addendum): on a start with nothing to re-rate, a few older
-web recipes get their number of portions within a 45 s budget. Costs stay low:
+The only fetching is the page backfill
+(``page_backfill.py``, ADR 0019 addenda): on a start with nothing to re-rate, a few older
+web recipes get their number of portions and their portal categories within a 45 s budget
+(a row that got categories is re-rated on the next start). Costs stay low:
   - the C# scorer starts once per batch, not once per recipe;
   - structural roles come from the LLM role cache; Claude is asked only about
     borderline ingredients it has never seen (with the usual time budget);
@@ -37,7 +38,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import coverage, image_tones, servings, write_variant
+from daolicious_ingest import (
+    categories_backfill,
+    coverage,
+    image_tones,
+    page_backfill,
+    servings,
+    write_variant,
+)
 from daolicious_ingest import translate_recipes as translation
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.logs import get_logger
@@ -317,25 +325,35 @@ def _warn(message: str) -> None:
     _log.warning(message)
 
 
-def _backfill_servings(db_path: str) -> None:
-    """Read the portions of a few older web recipes (servings.py); never fails the run."""
+def _backfill_from_pages(db_path: str, clock: Callable[[], float] = time.monotonic) -> None:
+    """Fill what a few older web recipes lack from their pages; never fails the run.
+
+    Portions first, then the portal's categories, within one shared time budget
+    (page_backfill.py, ADR 0019 addenda).
+    """
     if not Path(db_path).exists():
         return
     deleted = deleted_recipe_ids(db_path)
+    deadline = clock() + page_backfill.BUDGET_SECONDS
     conn = connect(db_path)
     try:
         create_schema(conn)
-        found = servings.backfill(
-            conn,
-            scrape_any,
-            skip=lambda rid: rid in deleted,
-            pause=lambda: time.sleep(servings.PAUSE_SECONDS),
-            budget_seconds=servings.BUDGET_SECONDS,
-        )
-        if found:
-            print(f"Servings: {found} recipes got their number of portions.", flush=True)
+        for backfill, done in (
+            (servings.backfill, "Servings: {} recipes got their number of portions."),
+            (categories_backfill.backfill, "Categories: {} recipes got their portal categories."),
+        ):
+            found = backfill(
+                conn,
+                scrape_any,
+                skip=lambda rid: rid in deleted,
+                pause=lambda: time.sleep(page_backfill.PAUSE_SECONDS),
+                budget_seconds=max(0.0, deadline - clock()),
+                clock=clock,
+            )
+            if found:
+                print(done.format(found), flush=True)
     except (sqlite3.Error, OSError) as exc:
-        _warn(f"servings backfill: {exc}")
+        _warn(f"page backfill: {exc}")
     finally:
         conn.close()
 
@@ -354,7 +372,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     print(f"Summary: {summary.rerated} refreshed, 0 skipped, {summary.failed} failed.")
     if summary.rerated == 0 and summary.failed == 0:
         # Fetching only on a quiet start: after a rule change the re-rating gets the job's time.
-        _backfill_servings(args.db)
+        _backfill_from_pages(args.db)
     if summary.failed:
         sys.exit(1)
 

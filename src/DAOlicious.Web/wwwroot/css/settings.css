@@ -59,6 +59,9 @@
 .measure-picker { margin-top: var(--space-6); display: grid; gap: var(--space-2); }
 .measure-picker > .hint { margin-top: 0; }
 .settings__label { font-weight: var(--weight-strong); }
+/* Parts of one section (household: people who eat along, then groups and other households). */
+.settings__group { margin-top: var(--space-6); }
+.settings__group > .settings__label { margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
 /* Household heading with "Bearbeiten" (opens the default group). */
 .settings__heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .settings__heading .btn { min-height: 44px; }

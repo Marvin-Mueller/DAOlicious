@@ -15,7 +15,7 @@ const pages = [
   // The rest (backlog `a11y-ci-remaining-pages`): forms opened without saving, the menu draft
   // only read by menu-photo.spec.ts (014c is changed there), links in their "no longer valid"
   // state, the sign-in, offline and not-found pages.
-  '/profile/gruppe/neu', '/recipe/yellow-kartoffelstock/bearbeiten', '/einkauf/zuhause',
+  '/profile/gruppe/neu', '/profile/gruppen', '/profile/haushalte', '/recipe/yellow-kartoffelstock/bearbeiten', '/einkauf/zuhause',
   '/auswaerts/speisekarte/entwurf/0000000000000000000000000000014d',
   '/gast/kein-gueltiger-link', '/einladung/kein-gueltiger-link', '/anmelden', '/offline', '/not-found',
 ];

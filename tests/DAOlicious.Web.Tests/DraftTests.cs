@@ -208,6 +208,20 @@ public sealed class DraftEndpointsTests
             DraftEndpoints.PrefillAddress(Input(null, "Rezept https://www.tiktok.com/v/1")));
 
     [Fact]
+    public void Prefill_InstagramPost_OffersScreenshots() =>
+        Assert.Equal(
+            "/import?url=https%3A%2F%2Fwww.instagram.com%2Fshare%2FBAX&problem=instagram#foto",
+            DraftEndpoints.PrefillAddress(Input(null, "Schau mal https://www.instagram.com/share/BAX")));
+
+    [Theory]
+    [InlineData("https://www.instagram.com/share/BAX", true)]
+    [InlineData("https://m.instagram.com/reel/x", true)]
+    [InlineData("https://www.tiktok.com/v/1", false)]
+    [InlineData("https://notinstagram.com/p/1", false)]
+    public void IsInstagram_OnlyInstagramHosts(string link, bool expected) =>
+        Assert.Equal(expected, DraftEndpoints.IsInstagram(link));
+
+    [Fact]
     public void Check_ReportsProblems()
     {
         var on = new DraftReading(Enabled: true);
@@ -221,6 +235,7 @@ public sealed class DraftEndpointsTests
 
     [Theory]
     [InlineData("no_caption", "Draft.Error.NoCaption")]
+    [InlineData("no_caption_instagram", "Draft.Error.NoCaptionInstagram")]
     [InlineData("not_recipe", "Draft.Error.NotRecipe")]
     [InlineData("llm_off", "Draft.Error.Off")]
     [InlineData("llm_failed", "Draft.Error.Failed")]
