@@ -1,0 +1,54 @@
+@* Settings → App → Berechtigungen (wish 49l, stage 2, docs/plans/settings-as-sheets.md): what
+   this device lets DAOlicious do. Only the browser knows the state, so the server renders every
+   state of each permission hidden except "Unbekannt", and js/permissions.js shows the right one
+   (Permissions API where it exists, Notification.permission for notifications) and follows
+   changes while the page is open. Nothing here asks for a permission: the features ask when
+   they are used. *@
+<SettingsSheet Id="@Id" Title="@T["Permissions.Title"]">
+    <p class="hint">@T["Permissions.Lead"]</p>
+    <ul class="list permissions">
+        @foreach (var (name, icon, title, use) in Items())
+        {
+            <li class="row row--compact settings-row permissions__item" data-permission="@name" data-testid="@($"permission-{name}")">
+                <span class="settings-row__tile" aria-hidden="true"><Icon Name="@icon" /></span>
+                <span class="row__body">
+                    <span class="row__title">@title</span>
+                    <span class="row__meta settings__meta">@use</span>
+                </span>
+                <span class="permissions__state" aria-live="polite">
+                    @foreach (var (state, label) in States())
+                    {
+                        <span data-state="@state" hidden="@(state != Unknown)">@label</span>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+    <div class="permissions__change">
+        <p class="settings__label">@T["Permissions.Change"]</p>
+        <p class="hint">@T["Permissions.Iphone"]</p>
+        <p class="hint">@T["Permissions.Browser"]</p>
+    </div>
+</SettingsSheet>
+
+@code {
+    /// <summary>Sheet id and the value of <c>?blatt=</c>.</summary>
+    public const string Id = "berechtigungen";
+
+    private const string Unknown = "unknown";
+
+    // Names as the Permissions API knows them.
+    private (string Name, string Icon, string Title, string Use)[] Items() =>
+    [
+        ("notifications", "bell", T["Permissions.Notifications"], T["Permissions.NotificationsUse"]),
+        ("camera", "camera", T["Permissions.Camera"], T["Permissions.CameraUse"]),
+    ];
+
+    private (string State, string Label)[] States() =>
+    [
+        ("granted", T["Permissions.Granted"]),
+        ("denied", T["Permissions.Denied"]),
+        ("prompt", T["Permissions.Prompt"]),
+        (Unknown, T["Permissions.Unknown"]),
+    ];
+}

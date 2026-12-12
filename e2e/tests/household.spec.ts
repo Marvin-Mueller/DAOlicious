@@ -27,7 +27,7 @@ test('The household switch moves a person between household and others', async (
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
   await expect(page.locator('#leute a.row', { hasText: 'Kim' })).toBeVisible();
-  await expect(page.locator('#weitere')).toHaveCount(0);
+  await expect(page.locator('#weitere a.row', { hasText: 'Kim' })).toHaveCount(0);
 
   // Clean up: Kim, then the household group the switch created (its heading opens it).
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
@@ -42,4 +42,11 @@ test('The household switch moves a person between household and others', async (
 test('A failed passkey setup says so on the overview', async ({ page }) => {
   await page.goto('/profile?fehler=passkey');
   await expect(page.locator('.notice[role="alert"]')).toBeVisible();
+});
+
+test('"Jemand hinzufügen" under Weitere Leute starts outside the household', async ({ page }) => {
+  await page.goto('/profile');
+  await page.locator('#weitere a.settings__add').click();
+  await expect(page).toHaveURL(/\/profile\/person\/neu\?haushalt=0/);
+  await expect(page.locator('#household')).not.toBeChecked();
 });

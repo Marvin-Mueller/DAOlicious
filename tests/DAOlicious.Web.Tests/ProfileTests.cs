@@ -325,7 +325,11 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
 
         await Save(kim.Id, household: true);
         Assert.True(groups.InHousehold(kim.Id));
-        Assert.DoesNotContain("id=\"weitere\"", await client.GetStringAsync(new Uri("/profile", UriKind.Relative)), StringComparison.Ordinal);
+        // "Weitere Leute" stays (with "add someone"), without Kim.
+        var after = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
+        var othersAfter = after[after.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
+        Assert.DoesNotContain($"href=\"/profile/person/{kim.Id}\"", othersAfter, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/person/neu?haushalt=0\"", othersAfter, StringComparison.Ordinal);
     }
 
     [Fact]
