@@ -24,7 +24,7 @@ test('Areas: chosen on the first-setup card, switched in the settings, gone from
   // Settings → Bereiche: a switch saves on its own; the week tab goes and stays gone.
   await page.goto('/profile');
   await page.getByRole('link', { name: /^Bereiche/ }).click();
-  await expect(page).toHaveURL(/\/profile\/bereiche$/);
+  await expect(page).toHaveURL(/\/profile\/areas$/);
   const week = page.locator('#area-WeekPlan');
   await expect(page.locator('#area-Diary')).not.toBeChecked();
   await afterPost(page, () => page.locator('label[for="area-WeekPlan"]').click());
@@ -45,7 +45,7 @@ test('Areas: chosen on the first-setup card, switched in the settings, gone from
   await expect(page.locator('h1').first()).toBeVisible();
 
   // Tidy up: every area on again for the fresh specs.
-  await page.goto('/profile/bereiche');
+  await page.goto('/profile/areas');
   await afterPost(page, () => page.locator('label[for="area-Shopping"]').click());
   await afterPost(page, () => page.locator('label[for="area-Diary"]').click());
   for (const area of ['WeekPlan', 'Shopping', 'Budget', 'EatingOut', 'Diary', 'Nutrition']) {

@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Articles;
 /// dishes, read from <c>Articles/Paths/&lt;id&gt;.md</c>. Never a fixed recipe: a
 /// <see cref="CourseStep"/> to cook names stored fields, and the household's own recipes fill it.
 /// </summary>
-/// <param name="Id">File name without extension, also the URL: <c>/wissen/kurs/&lt;id&gt;</c>.</param>
+/// <param name="Id">File name without extension, also the URL: <c>/knowledge/course/&lt;id&gt;</c>.</param>
 /// <param name="For">The elimination diet whose phase card links the path; null for none.</param>
 /// <param name="Reviewed">Month of the last check of the why lines (day is always 1).</param>
 /// <param name="Steps">The steps in order (3 to 7).</param>

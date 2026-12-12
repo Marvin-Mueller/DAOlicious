@@ -58,7 +58,7 @@
                             <span class="viewer__actions">
                                 @if (photo.Step is null && !photo.Shown)
                                 {
-                                    <form method="post" action="/rezept/foto/titelbild" data-enhance>
+                                    <form method="post" action="/recipes/photo/cover" data-enhance>
                                         <AntiforgeryToken />
                                         <input type="hidden" name="recipeId" value="@RecipeId" />
                                         <input type="hidden" name="photo" value="@photo.Photo" />
@@ -67,13 +67,13 @@
                                 }
                                 else if (photo.Shown && HasSourceImage)
                                 {
-                                    <form method="post" action="/rezept/foto/titelbild" data-enhance>
+                                    <form method="post" action="/recipes/photo/cover" data-enhance>
                                         <AntiforgeryToken />
                                         <input type="hidden" name="recipeId" value="@RecipeId" />
                                         <button type="submit" class="btn btn--quiet viewer__btn">@T["Recipe.Gallery.SourceCover"]</button>
                                     </form>
                                 }
-                                <form method="post" action="/rezept/foto/loeschen" data-enhance>
+                                <form method="post" action="/recipes/photo/delete" data-enhance>
                                     <AntiforgeryToken />
                                     <input type="hidden" name="recipeId" value="@RecipeId" />
                                     @if (photo.Step is { } step)
@@ -104,7 +104,7 @@
             <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddPhoto"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
-        <form method="post" action="/rezept/fotos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000" class="form">
+        <form method="post" action="/recipes/photos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000" class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             @if (Steps.Count > 0)
@@ -152,7 +152,7 @@
     /// <summary>Own photo files of the recipe, step pictures included (the limit counts both).</summary>
     [Parameter] public int PhotoCount { get; set; }
 
-    /// <summary>Problem code from the last upload (<c>?medien=</c>), for photos.</summary>
+    /// <summary>Problem code from the last upload (<c>?media=</c>), for photos.</summary>
     [Parameter] public string? Problem { get; set; }
 
     private bool HasRoom => PhotoCount < RecipePhotoStore.MaxPerRecipe;

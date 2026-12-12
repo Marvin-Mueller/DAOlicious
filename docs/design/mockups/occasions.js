@@ -1,7 +1,7 @@
 // Mock-up of occasions and holiday menus (docs/features/occasions.md).
 // Not shipped code: it rewrites the live week plan in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
-// `/woche` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
+// `/week` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
 // `page.evaluate(...)`, in light and dark. The UI texts are German on purpose: they are
 // draft wording for the locale files, not code strings. Dishes, times and names are made up.
 //   block     the occasion as a block on its day, with courses and "Ablauf"

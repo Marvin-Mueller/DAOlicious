@@ -82,7 +82,7 @@ questions for the staff in the local language.
 - **Limits:** kitchens vary; the text says the estimate is a starting point for the
   conversation, not a promise.
 - **Designed** (14a): [ADR 0033](../adr/0033-eating-out.md):
-  page `/auswaerts` under the Recipes tab, UI word „Küchenkarte“.
+  page `/eating-out` under the Recipes tab, UI word „Küchenkarte“.
 
 ## 15 Rewrite whole recipes
 
@@ -262,7 +262,7 @@ Short, vetted explanations with sources, reachable from every verdict.
 - **Decided (23a, [ADR 0041](../adr/0041-knowledge-articles-as-content-files.md)):**
   one content file per article with de, en and es, linked from the "why" through the flag
   axes (no lookup at runtime), a "Mehr dazu" line in the verdict panel, an article page
-  `/wissen/{id}` and a "Gut zu wissen" list in the help; first six articles in 23b.
+  `/knowledge/{id}` and a "Gut zu wissen" list in the help; first six articles in 23b.
 
 ## 24 Meal prep
 
@@ -320,7 +320,7 @@ Plan the week against what the household actually pays.
 - **Decided (27a, [features/budget.md](../features/budget.md)):** shopping cost
   from last paid prices per item (whole packs, basics stamped at ingest and left out,
   unknown never guessed, nothing shown below half coverage), weekly budget in
-  `plan-settings.json` set on `/woche`, "Fill the week" cheaper only within a rank; cost
+  `plan-settings.json` set on `/week`, "Fill the week" cheaper only within a rank; cost
   per serving waits for pack sizes (27c).
 
 ## 28 Recipe from leftovers
@@ -398,7 +398,7 @@ What was cooked, what was tolerated, which recipes became favourites. Counting o
   in the diary (its own tab from 12a) as a month card; shareable as an image.
 - **Decided (32a, [features/monthly-review.md](../features/monthly-review.md)):** a pure
   `MonthReview` counts per person and month from the week plan, the diary and "Tolerated
-  it?" (new favourites through an optional `FavoriteSince` date); a card on `/tagebuch`,
+  it?" (new favourites through an optional `FavoriteSince` date); a card on `/diary`,
   by itself in a month's first week, otherwise through "Monatsrückblick"; the shared image
   never carries complaints or "not tolerated". No new store.
 
@@ -414,7 +414,7 @@ A menu for an occasion (Christmas, birthday, Easter) with a prep timeline.
 - **Decided (33a, [features/occasions.md](../features/occasions.md)):** an
   occasion is the meal slot of [features/guests.md](../features/guests.md) with a name and serving time (`plan-occasions.json`,
   optional `Course` on plan entries, up to a year ahead), created in a day's add sheet on
-  `/woche`; a pure `PrepTimeline` counts back from stored times and the recipe's own waits,
+  `/week`; a pure `PrepTimeline` counts back from stored times and the recipe's own waits,
   shows "Zeit fehlt" instead of guessing, and moves things ahead only under [features/meal-prep.md](../features/meal-prep.md)'s
   storage rules for the party.
 
@@ -507,7 +507,7 @@ Guided series such as "Low-histamine basics in 5 dishes".
   technique, freshness, main ingredient, a load solved by a substitute), filled with the
   household's own matching recipes, so nothing third-party is republished; progress per
   person is read from "Vertragen?" answers, no new store; a third help group "Kochkurse",
-  a page `/wissen/kurs/{id}` and one link on the diary's elimination phase card; no badges
+  a page `/knowledge/course/{id}` and one link on the diary's elimination phase card; no badges
   or streaks.
 
 ## 40 Cookbook pages
@@ -553,7 +553,7 @@ ones.
   back online. One machine stays one machine (cost brake).
 - **Where it lives:** in the trip ("Shop together"), not a new page.
 - **Decided (42a, [features/shopping-together.md](../features/shopping-together.md)):** the list
-  is already live (version stream `/einkauf/live`, explicit tick states), so 42 adds only the
+  is already live (version stream `/shopping/live`, explicit tick states), so 42 adds only the
   split: "Gemeinsam einkaufen" in the trip card, parts are contiguous runs of departments in
   walking order balanced by open lines (42b) or markets from 48b (42c), stored with the trip
   in `shopping-together.json` (ends with "Beenden", "Liste leeren" or after 6 h), "Nur meinen

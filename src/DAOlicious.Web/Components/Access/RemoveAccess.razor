@@ -2,7 +2,7 @@
 @* "Entfernen" with a confirm step: ends someone's access, their devices sign out within minutes. *@
 <details class="confirm">
     <summary class="btn btn--quiet btn--danger btn--sm">@T["Access.Passkey.Remove"]</summary>
-    <form method="post" data-enhance action="/konto/entfernen">
+    <form method="post" data-enhance action="/account/remove">
         <AntiforgeryToken />
         <input type="hidden" name="zurueck" value="@Back" />
         <input type="hidden" name="id" value="@Account.Id" />

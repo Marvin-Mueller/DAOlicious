@@ -9,7 +9,7 @@ public sealed partial class MealPlanEndpointsTests
     [Fact]
     public async Task WeekPage_EmptyWeek_ShowsDrawnEmptyState()
     {
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/woche", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/week", UriKind.Relative)));
 
         Assert.Contains("data-testid=\"plan-empty\"", page, StringComparison.Ordinal);
         Assert.Contains("Diese Woche ist noch frei", page, StringComparison.Ordinal);
@@ -22,7 +22,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
         _query.Failure = new InvalidOperationException("database is locked");
 
-        using var resp = await _client.GetAsync(new Uri("/woche", UriKind.Relative));
+        using var resp = await _client.GetAsync(new Uri("/week", UriKind.Relative));
         var page = WebUtility.HtmlDecode(await resp.Content.ReadAsStringAsync());
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
@@ -30,8 +30,8 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("Kartoffelgratin", page, StringComparison.Ordinal);
         // No misleading "deleted" mark, no actions that need the recipes.
         Assert.DoesNotContain("Rezept gelöscht", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("action=\"/woche/einkauf\"", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("action=\"/woche/fuellen\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/week/shopping\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/week/fill\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("database is locked", page, StringComparison.Ordinal);
     }
 }

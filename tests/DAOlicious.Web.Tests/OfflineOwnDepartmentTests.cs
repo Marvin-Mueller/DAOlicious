@@ -8,7 +8,7 @@ public sealed partial class ShoppingEndpointsTests
 {
     private async Task<HttpResponseMessage> SyncOwnAsync(params (string Field, string Value)[] fields)
     {
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         using var form = new FormUrlEncodedContent([
             new("__RequestVerificationToken", TokenPattern().Match(html).Groups[1].Value),
             .. fields.Select(f => new KeyValuePair<string, string>(f.Field, f.Value)),
@@ -35,13 +35,13 @@ public sealed partial class ShoppingEndpointsTests
     {
         (string, string)[] picked = [("ownId", "abcd1234"), ("ownName", "Kerzen"), ("ownDepartment", "pantry")];
         _ = await SyncOwnAsync(picked);
-        _ = await PostAsync("/einkauf", "/einkauf/gang", new() { ["key"] = "KERZEN", ["department"] = "other" });
+        _ = await PostAsync("/shopping", "/shopping/aisle", new() { ["key"] = "KERZEN", ["department"] = "other" });
 
         // A replay of the same sync must not undo the move the aisle memory learnt since.
         _ = await SyncOwnAsync(picked);
         _list.Toggle("KERZEN");
         _list.RemoveDone();
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Kerzen", ["department"] = "" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Kerzen", ["department"] = "" });
 
         Assert.Null(Assert.Single(_list.GetAll()).Department);
     }

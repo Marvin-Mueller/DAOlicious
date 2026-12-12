@@ -4,7 +4,7 @@
 
 @* Menus on their way (wish 14c): being read or rated, read and still to check, or rated and
    not looked at yet. A person who left the status page finds them here again; a rated one
-   is kept as soon as it is opened (?entwurf=). Nothing shows when nothing is pending. *@
+   is kept as soon as it is opened (?draft=). Nothing shows when nothing is pending. *@
 @if (_rows.Count > 0)
 {
     <section class="section" aria-labelledby="menu-pending" data-testid="menu-pending">
@@ -42,8 +42,8 @@
                 ? new Row($"/import/status/{j.Id}", Names(read), read.Language, T["Menu.Job.Rate"])
                 : new Row($"/import/status/{j.Id}", T["Menu.Job.Read"], null, T["Menu.Pending.Wait"])),
             .. open.Where(m => !busy.Contains(m.Id)).Select(m => m.Rated
-                ? new Row($"{EatingOut.MenuEndpoints.PagePath}?entwurf={m.Id}", Names(m), m.Language, T["Menu.Pending.Rated"])
-                : new Row($"{EatingOut.MenuEndpoints.PagePath}/entwurf/{m.Id}", Names(m), m.Language, T["Menu.Pending.Check"])),
+                ? new Row($"{EatingOut.MenuEndpoints.PagePath}?draft={m.Id}", Names(m), m.Language, T["Menu.Pending.Rated"])
+                : new Row($"{EatingOut.MenuEndpoints.PagePath}/draft/{m.Id}", Names(m), m.Language, T["Menu.Pending.Check"])),
         ];
     }
 

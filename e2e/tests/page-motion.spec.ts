@@ -54,8 +54,8 @@ test('List to recipe slides forward, back slides back, tabs switch without a mov
   await settled(page);
   expect(await moves(page)).toEqual(['forward', 'back']);
 
-  await page.locator('.tabbar a[href="/woche"], .topnav a[href="/woche"]').filter({ visible: true }).first().click();
-  await expect(page).toHaveURL(/\/woche$/);
+  await page.locator('.tabbar a[href="/week"], .topnav a[href="/week"]').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/\/week$/);
   await settled(page);
   expect(await moves(page)).toEqual(['forward', 'back']);
   // All of it inside one document: enhanced navigation, no reload.
@@ -72,11 +72,11 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/recipe/a', '/')).toBe('back');
   expect(await move('/recipe/a', '/recipe/b')).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a')).toBe('none');
-  expect(await move('/recipe/a', '/woche', { inBars: true })).toBe('none');
+  expect(await move('/recipe/a', '/week', { inBars: true })).toBe('none');
   expect(await move('/recipe/a', '/', { popped: true })).toBe('back');
   expect(await move('/', '/recipe/a', { popped: true })).toBe('forward');
-  expect(await move('/recipe/a', '/recipe/a/kochen')).toBe('rise');
-  expect(await move('/recipe/a/kochen', '/recipe/a', { popped: true })).toBe('sink');
+  expect(await move('/recipe/a', '/recipe/a/cook')).toBe('rise');
+  expect(await move('/recipe/a/cook', '/recipe/a', { popped: true })).toBe('sink');
 });
 
 test('Reduced motion: pages switch at once', async ({ page }) => {
@@ -139,7 +139,7 @@ test('A sheet closes when pulled down by its top edge', async ({ page, isMobile 
 
 test('The cooking mode closes when its top bar is pulled down', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a pull is a touch gesture');
-  await page.goto('/recipe/yellow-kartoffelgratin/kochen');
+  await page.goto('/recipe/yellow-kartoffelgratin/cook');
   const top = page.locator('.cook__top');
   await expect(top).toBeVisible();
   const box = (await top.boundingBox())!;

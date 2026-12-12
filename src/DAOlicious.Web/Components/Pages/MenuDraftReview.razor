@@ -1,4 +1,4 @@
-@page "/auswaerts/speisekarte/entwurf/{DraftId}"
+@page "/eating-out/menu/draft/{DraftId}"
 @using DAOlicious.Web.EatingOut
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
@@ -10,14 +10,14 @@
 <PageTitle>@T["Page.Title", T["Menu.Review.Title"]]</PageTitle>
 
 <div class="narrow">
-<a href="/auswaerts/speisekarte" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Menu"]</a>
+<a href="/eating-out/menu" class="back-link"><Icon Name="chevron-left" />@T["EatingOut.Tab.Menu"]</a>
 
 @if (_menu is null)
 {
     <EmptyState Title="@T["Draft.Gone"]" IconName="info">
         <ChildContent><p>@T["Menu.Review.Gone"]</p></ChildContent>
         <Actions>
-            <a href="/auswaerts/speisekarte?neu=1" class="btn btn--primary">@T["Menu.Photo"]</a>
+            <a href="/eating-out/menu?new=1" class="btn btn--primary">@T["Menu.Photo"]</a>
         </Actions>
     </EmptyState>
 }
@@ -33,7 +33,7 @@ else
         <Notice Kind="error">@T["Menu.Review.Empty"]</Notice>
     }
 
-    <form method="post" action="/auswaerts/speisekarte/entwurf/@DraftId" data-enhance class="form menu-review">
+    <form method="post" action="/eating-out/menu/draft/@DraftId" data-enhance class="form menu-review">
         <AntiforgeryToken />
         <div class="field">
             <label for="menu-language" class="field__label">@T["Menu.Review.Language"]</label>

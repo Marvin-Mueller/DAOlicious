@@ -1,6 +1,6 @@
 // Mock-up of voice in the cooking mode (docs/features/voice-in-cooking-mode.md). Not shipped code: it rewrites the live
 // cooking mode in the browser so the mock-up uses the real tokens and components. Render:
-// start the app with demo data (skill check-ui), open /recipe/<id>/kochen#schritt-1 at
+// start the app with demo data (skill check-ui), open /recipe/<id>/cook#schritt-1 at
 // 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
 // `page.evaluate(...)`, in light and dark. The UI texts are German on purpose: they are
 // draft wording for the locale files, not code strings.

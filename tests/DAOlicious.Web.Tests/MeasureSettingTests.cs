@@ -29,10 +29,10 @@ public sealed class MeasureSettingTests : IDisposable
     [Fact]
     public async Task Choose_Us_SetsCookie_AndGoesBackToTheSheet()
     {
-        var resp = await _host.Client.GetAsync(new Uri("/darstellung?masse=us&returnUrl=%2Fprofile%3Fblatt%3Dsprache", UriKind.Relative));
+        var resp = await _host.Client.GetAsync(new Uri("/appearance?units=us&returnUrl=%2Fprofile%3Fsheet%3Dsprache", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal("/profile?blatt=sprache", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/profile?sheet=sprache", resp.Headers.Location?.OriginalString);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{MeasurePreference.CookieName}=us", cookie, StringComparison.Ordinal);
     }
@@ -40,7 +40,7 @@ public sealed class MeasureSettingTests : IDisposable
     [Fact]
     public async Task Choose_Metric_DeletesCookie()
     {
-        var resp = await _host.Client.GetAsync(new Uri("/darstellung?masse=metrisch", UriKind.Relative));
+        var resp = await _host.Client.GetAsync(new Uri("/appearance?units=metrisch", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.Contains("expires=Thu, 01 Jan 1970", cookie, StringComparison.OrdinalIgnoreCase);
@@ -61,7 +61,7 @@ public sealed class MeasureSettingTests : IDisposable
         var html = await GetAsync("/profile", us: true);
 
         Assert.Contains("Automatisch · US", html, StringComparison.Ordinal);
-        Assert.Contains("masse=us&amp;returnUrl=%2Fprofile%3Fblatt%3Dsprache\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("units=us&amp;returnUrl=%2Fprofile%3Fsheet%3Dsprache\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class MeasureSettingTests : IDisposable
         json["translated_from"] = from;
         await File.WriteAllTextAsync(file, json.ToJsonString());
 
-        var page = await _host.Client.GetStringAsync(new Uri($"/import/entwurf/{id}", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri($"/import/draft/{id}", UriKind.Relative));
 
         Assert.Equal(shown, page.Contains("Übersetzt und umgerechnet", StringComparison.Ordinal));
     }

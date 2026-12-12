@@ -7,7 +7,7 @@ Wish 45 ([big-directions.md](../plans/big-directions.md#45-accessibility-for-eve
 larger text beyond the browser zoom, read-aloud in the cooking mode, and plain-language
 versions of the key texts (verdict, "why", disclaimer). The app already has:
 - **Display preferences per device** (`Appearance/`): theme and accent are cookies
-  (`dao-theme`, `dao-accent`) set by plain links on `/darstellung`; `App.razor` writes them
+  (`dao-theme`, `dao-accent`) set by plain links on `/appearance`; `App.razor` writes them
   onto `<html>` (`data-theme`, `data-accent`), so the first paint is right and nothing flashes.
 - **Type scale in `rem`** (`tokens.css`, `--text-xs` to `--text-3xl`; spacing in `rem` too), so
   one root size scales the whole layout.
@@ -28,7 +28,7 @@ scrolls sideways by 17 px because the five tab bar labels no longer fit, the rec
    person: the phone in the hand is what needs it, and several people share one household
    account. Settings → App → "Darstellung" gets a segmented control "Textgrösse" with
    *Normal*, *Gross* (125 %) and *Sehr gross* (150 %). Cookie `dao-text`, link
-   `/darstellung?text=…` like the accent; `App.razor` writes `data-text="large|larger"` on
+   `/appearance?text=…` like the accent; `App.razor` writes `data-text="large|larger"` on
    `<html>` and `tokens.css` sets the root `font-size` for it. Everything in `rem` follows; no
    page gets its own large-text rules except where the gate finds a break.
 2. **The layout holds at 200 %** (WCAG 1.4.4 and 1.4.10): browser zoom on top of *Sehr gross*
@@ -97,7 +97,7 @@ eat (verdict, "why", disclaimer), make the core promise usable for them.
 
 ### What exists (checked on master, 2026-12-08)
 - Theme and accent as device cookies set from Settings → App (`Appearance/`,
-  `/darstellung`), written onto `<html>` before the first paint.
+  `/appearance`), written onto `<html>` before the first paint.
 - Type scale and spacing in `rem` (`tokens.css`).
 - Read-aloud in the cooking mode on tap and by voice (#281, [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)), local voices only.
 - UI texts as keys in five locales with a fallback chain (ADR 0008).
@@ -127,13 +127,13 @@ Measured with the root font size raised on the phone (390 px, demo data):
 
 ### Design of the stages
 - **45b Large text:** `TextSizePreference` (`normal`, `large` 125 %, `larger` 150 %), cookie
-  `dao-text`, `/darstellung?text=…`, `data-text` on `<html>`, root size in `tokens.css`.
+  `dao-text`, `/appearance?text=…`, `data-text` on `<html>`, root size in `tokens.css`.
   Segmented control "Textgrösse" under theme and accent. Fix the tab bar (two-line labels, then
   icons only below a container width, labels stay as accessible names) and the recipe page's
   overflow. Gate: a reflow spec opening each main page at 320 px with `larger` and failing on
   sideways scroll; axe on the main pages with `larger`.
   *Built (2026-12-08):* the picker is its own component (`TextSizePicker`), the way back
-  (`?schrift=1`) scrolls to it again because the page has just grown. The two display sizes
+  (`?text-size=1`) scrolls to it again because the page has just grown. The two display sizes
   (`--text-2xl`, `--text-3xl`) keep their normal pixel size, so a recipe title is not squeezed
   into half-words. The tab bar keeps its labels as long as the longest one fits (`3cqi`) and
   shows icons only below 360 px; list thumbnails keep 56 px, stars shrink to the 44 px floor,

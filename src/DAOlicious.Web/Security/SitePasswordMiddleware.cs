@@ -135,7 +135,7 @@ public sealed class SitePasswordMiddleware
         var back = request.Path + request.QueryString;
         return back is "/" or ""
             ? Accounts.AccountEndpoints.SignInPath
-            : $"{Accounts.AccountEndpoints.SignInPath}?zurueck={Uri.EscapeDataString(back)}";
+            : $"{Accounts.AccountEndpoints.SignInPath}?back={Uri.EscapeDataString(back)}";
     }
 
     /// <summary>A browser opening a page (not a form post, script or image).</summary>
@@ -159,7 +159,7 @@ public sealed class SitePasswordMiddleware
         || path.StartsWithSegments("/icons", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The shared shopping list for Bring! (<c>/teilen/einkauf/&lt;token&gt;</c>): Bring!'s
+    /// The shared shopping list for Bring! (<c>/share/shopping/&lt;token&gt;</c>): Bring!'s
     /// server fetches it without credentials. The endpoint checks the unguessable token itself
     /// and shows only what to buy.
     /// </summary>

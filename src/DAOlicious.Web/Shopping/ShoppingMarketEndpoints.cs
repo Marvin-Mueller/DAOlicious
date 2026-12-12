@@ -11,16 +11,16 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingMarketEndpoints
 {
     /// <summary>Sets the market a line is bought at ("Wo kaufen?" in the item sheet); empty = anywhere.</summary>
-    public const string LineMarketPath = "/einkauf/zeile-markt";
+    public const string LineMarketPath = "/shopping/line-market";
 
     /// <summary>Changes the trip's stops: <c>step</c> is <c>add</c> ("Auch hier"), <c>now</c> ("Jetzt hier"), <c>remove</c> or <c>order</c> (48d, the whole trip by opening hours).</summary>
-    public const string StopPath = "/einkauf/runde";
+    public const string StopPath = "/shopping/trip";
 
     /// <summary>Takes the suggested market (48c) of the line <c>key</c>, or of every line with <c>all=1</c>.</summary>
-    public const string SuggestPath = "/einkauf/markt-vorschlag";
+    public const string SuggestPath = "/shopping/market-suggestion";
 
     /// <summary>Query flag after a take from the suggestion block (48c): the block renders open again.</summary>
-    public const string SuggestParam = "vorschlag";
+    public const string SuggestParam = "suggestion";
 
     /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
     private const string Back = ShoppingEndpoints.PagePath + "#trip-market-heading";

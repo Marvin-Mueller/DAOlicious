@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // sees the household untouched. Read-only: the fresh specs then start from the same state.
 
 test('Week plan: an empty week explains where to start and offers to fill it', async ({ page }) => {
-  await page.goto('/woche');
+  await page.goto('/week');
 
   const empty = page.getByTestId('plan-empty');
   await expect(empty).toBeVisible();
@@ -29,13 +29,13 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
   await expect(pick).toBeVisible();
   await expectNoHorizontalScroll(page);
   await pick.getByRole('link', { name: 'Abbrechen' }).click();
-  await expect(page).toHaveURL(/\/woche/);
+  await expect(page).toHaveURL(/\/week/);
   await expect(page.getByTestId('plan-empty')).toBeVisible();
   await expect(page.locator('.plan-pick')).toHaveCount(0);
 });
 
 test('Shopping list: an empty list says how lines get there and leads to the recipes', async ({ page }) => {
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
 
   const empty = page.locator('[data-shop-empty]');
   await expect(empty).toBeVisible();

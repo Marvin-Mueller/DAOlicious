@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // not an export: the page must explain it, keep the form open and change nothing.
 // The successful restore is covered by DataRestoreTests.
 test('Restore form refuses a file that is not an export and says why', async ({ page, hasTouch }) => {
-  await page.goto('/datenschutz');
+  await page.goto('/privacy');
   const open = page.locator('.privacy__restore > summary');
   await expect(open).toBeVisible();
   await (hasTouch ? open.tap() : open.click());
@@ -24,9 +24,9 @@ test('Restore form refuses a file that is not an export and says why', async ({ 
 
   await page.getByRole('button', { name: 'Wiederherstellen' }).click();
 
-  await expect(page).toHaveURL(/wiederherstellen=kaputt/);
+  await expect(page).toHaveURL(/restore=kaputt/);
   await expect(page.getByRole('alert')).toContainText('Es wurde nichts geändert');
   // The form stays open for the next try.
   await expect(page.getByLabel('ZIP-Datei')).toBeVisible();
-  await expect(page.locator('a[href="/daten/export"]')).toBeVisible();
+  await expect(page.locator('a[href="/data/export"]')).toBeVisible();
 });

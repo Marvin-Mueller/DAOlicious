@@ -4,7 +4,7 @@ namespace DAOlicious.Web.Articles;
 /// A knowledge article (ADR 0041): short, sourced background behind the stored reasons
 /// ("why aged cheese?", "what is DAO?"). Read from <c>Articles/&lt;id&gt;.md</c>.
 /// </summary>
-/// <param name="Id">File name without extension, also the URL: <c>/wissen/&lt;id&gt;</c>.</param>
+/// <param name="Id">File name without extension, also the URL: <c>/knowledge/&lt;id&gt;</c>.</param>
 /// <param name="Topics">Keys of the stored reasons it explains (<see cref="ArticleTopics"/>).</param>
 /// <param name="Sources">Ids in <c>Articles/sources.json</c>, in the order they are listed.</param>
 /// <param name="Reviewed">Month of the last check against the sources (day is always 1).</param>

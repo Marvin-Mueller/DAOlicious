@@ -56,7 +56,7 @@ test('Recipe: the jump bar replaces the tab bar and jumps to the sections', asyn
 
   // Cooking opens the cooking mode.
   await dock.getByRole('link', { name: 'Kochen' }).click();
-  await expect(page).toHaveURL(/\/kochen/);
+  await expect(page).toHaveURL(/\/cook/);
   await page.goBack();
   await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche$/);
 

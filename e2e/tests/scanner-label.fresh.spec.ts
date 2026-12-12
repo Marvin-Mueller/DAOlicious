@@ -25,7 +25,7 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const code = freshBarcode();
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
   const sheet = page.locator('#scan');
   await sheet.getByLabel('Oder Nummer eintippen').fill(code);
@@ -33,7 +33,7 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
 
   // The lookup cannot reach Open Food Facts; the package itself still answers.
   await expect(sheet.getByText('Nachschlagen hat nicht geklappt')).toBeVisible({ timeout: 45_000 });
-  const photo = sheet.locator('form[action="/einkauf/etikett"] input[type=file]');
+  const photo = sheet.locator('form[action="/shopping/label"] input[type=file]');
   await expect(sheet.getByText('Etikett fotografieren')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
@@ -59,7 +59,7 @@ test('Scanner: an unknown product is read from a label photo, checked and rated'
   await expect(sheet.getByRole('heading', { name: 'Linsensuppe Etikett' })).toBeVisible({ timeout: 60_000 });
   await expect(sheet.getByText(/Daten: euer Etikettfoto, gespeichert am/)).toBeVisible();
   await expect(sheet.getByText('Etikett fotografieren')).toHaveCount(0);
-  await expect(page).not.toHaveURL(/etikett=/);
+  await expect(page).not.toHaveURL(/label=/);
 
   // Scanning it again answers at once from the stored product.
   await afterPost(page, () => sheet.getByRole('link', { name: 'Nächstes Produkt' }).click());

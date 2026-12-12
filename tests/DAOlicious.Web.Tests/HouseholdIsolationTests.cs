@@ -117,7 +117,7 @@ public sealed class HouseholdIsolationTests : IDisposable
         Assert.NotNull(home.Restaurants.Add(Marker + " Beiz", null));
         _ = Demo(registry);
 
-        foreach (var path in new[] { "/", "/profile", "/woche", "/einkauf", "/einkauf/beleg", "/tagebuch", "/hilfe", "/auswaerts/restaurants" })
+        foreach (var path in new[] { "/", "/profile", "/week", "/shopping", "/shopping/receipt", "/diary", "/help", "/eating-out/restaurants" })
         {
             using var page = await AgentSendAsync(client, HttpMethod.Get, path, key);
             var html = await page.Content.ReadAsStringAsync();
@@ -143,7 +143,7 @@ public sealed class HouseholdIsolationTests : IDisposable
         demo.ShoppingList.Toggle(demo.ShoppingList.GetAll().Single(e => e.Name == "Demohafer").Id);
         Assert.True(demo.Pantry.Add("Demoreis", "Vorrat", DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime)));
         _ = demo.Groups.Save(null, "Demogruppe", [demo.People.GetAll()[0].Id], isDefault: false);
-        using (var page = await AgentSendAsync(client, HttpMethod.Get, "/einkauf", key))
+        using (var page = await AgentSendAsync(client, HttpMethod.Get, "/shopping", key))
         {
             var html = await page.Content.ReadAsStringAsync();
             Assert.Contains("Demohafer", html, StringComparison.Ordinal);

@@ -5,14 +5,14 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // the edit page opens with the substitutes in place. Nothing is saved here (the test cancels),
 // so it runs on the shared demo household.
 
-const cook = '/recipe/yellow-pasta-cremefraiche/kochen';
+const cook = '/recipe/yellow-pasta-cremefraiche/cook';
 
 test('The last cooking screen opens the edit page with the substitutes in place', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   // As written: nothing to keep.
-  await page.goto('/recipe/yellow-pasta-cremefraiche/bearbeiten');
+  await page.goto('/recipe/yellow-pasta-cremefraiche/edit');
   const plain = await page.locator('textarea[name="Form.Ingredients"]').inputValue();
 
   await page.goto(cook);
@@ -24,7 +24,7 @@ test('The last cooking screen opens the edit page with the substitutes in place'
   await expectNoHorizontalScroll(page);
   await keep.click();
 
-  await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche\/bearbeiten\?mit=ersatz$/);
+  await expect(page).toHaveURL(/\/recipe\/yellow-pasta-cremefraiche\/edit\?with=ersatz$/);
   await expect(page.getByText('Der Ersatz von heute steht schon drin.', { exact: false })).toBeVisible();
   const adapted = await page.locator('textarea[name="Form.Ingredients"]').inputValue();
   expect(adapted).not.toEqual(plain);
@@ -40,6 +40,6 @@ test('The last cooking screen opens the edit page with the substitutes in place'
 });
 
 test('Cooking a recipe as written offers nothing to keep', async ({ page }) => {
-  await page.goto(`${cook}?fassung=original`);
+  await page.goto(`${cook}?version=original`);
   await expect(page.locator('[data-cook-keep-ours]')).toHaveCount(0);
 });

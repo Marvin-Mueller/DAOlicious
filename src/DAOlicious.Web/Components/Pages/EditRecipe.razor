@@ -1,4 +1,4 @@
-@page "/recipe/{Id}/bearbeiten"
+@page "/recipe/{Id}/edit"
 @using DAOlicious.Data
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
@@ -67,10 +67,10 @@ else
 
     // "Mit Ersatz": the form opens with the substitutes the party cooked with (cooking mode's last
     // screen, docs/features/our-version.md point 10).
-    [SupplyParameterFromQuery(Name = "mit")]
+    [SupplyParameterFromQuery(Name = "with")]
     private string? With { get; set; }
 
-    /// <summary>The value of <c>?mit=</c> that opens the form with the party's substitutes in place.</summary>
+    /// <summary>The value of <c>?with=</c> that opens the form with the party's substitutes in place.</summary>
     public const string WithSubstitutes = "ersatz";
 
     private bool _fromCooking;

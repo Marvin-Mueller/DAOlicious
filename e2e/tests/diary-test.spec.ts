@@ -9,10 +9,10 @@ test('Diary: a low FODMAP test is started, eaten and checked day by day', async 
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Test ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/phase', { personId, phase: 'Avoidance', diet: 'LowFodmap' });
-    await post('/tagebuch/phase', { personId, phase: 'Testing', diet: 'LowFodmap' });
+    await post('/diary/phase', { personId, phase: 'Avoidance', diet: 'LowFodmap' });
+    await post('/diary/phase', { personId, phase: 'Testing', diet: 'LowFodmap' });
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
     const sheet = page.locator('#diary-test');
     await expect(sheet).toBeVisible();
@@ -41,7 +41,7 @@ test('Diary: a low FODMAP test is started, eaten and checked day by day', async 
     await tap(card.getByRole('button', { name: 'Test beenden' }));
     await expect(page.getByRole('button', { name: 'Nächsten Test starten' })).toBeVisible();
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
@@ -51,17 +51,17 @@ test('Diary: the result of a stopped test is chosen and undone', async ({ page, 
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Ergebnis ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/phase', { personId, phase: 'Avoidance', diet: 'LowFodmap' });
-    await post('/tagebuch/phase', { personId, phase: 'Testing', diet: 'LowFodmap' });
-    await page.goto(`/tagebuch?person=${personId}`);
+    await post('/diary/phase', { personId, phase: 'Avoidance', diet: 'LowFodmap' });
+    await post('/diary/phase', { personId, phase: 'Testing', diet: 'LowFodmap' });
+    await page.goto(`/diary?person=${personId}`);
     await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
     await tap(page.locator('#diary-test').getByRole('button', { name: 'Heute starten' }));
     const card = page.locator('[data-test-card]');
     await tap(card.getByRole('button', { name: 'Gegessen' }));
     await expect(card).toContainText('Wie ging');
-    await post('/tagebuch/beschwerden', { personId, complaint: 'Bloating', strength: '2' });
+    await post('/diary/symptoms', { personId, complaint: 'Bloating', strength: '2' });
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const result = card.locator('[data-test-result]');
     await expect(card).toHaveAttribute('data-step', 'Pause');
     await expect(result).toContainText('Was nimmst du mit?');
@@ -77,7 +77,7 @@ test('Diary: the result of a stopped test is chosen and undone', async ({ page, 
     await tap(result.getByRole('button', { name: 'Rückgängig' }));
     await expect(card.locator('[data-test-result]')).toContainText('Was nimmst du mit?');
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
@@ -87,10 +87,10 @@ test('Diary: a histamine test is started with a typed food', async ({ page, hasT
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Histamin ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/phase', { personId, phase: 'Avoidance', diet: 'Histamine' });
-    await post('/tagebuch/phase', { personId, phase: 'Testing', diet: 'Histamine' });
+    await post('/diary/phase', { personId, phase: 'Avoidance', diet: 'Histamine' });
+    await post('/diary/phase', { personId, phase: 'Testing', diet: 'Histamine' });
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
     const sheet = page.locator('#diary-test');
     await expect(sheet).toBeVisible();
@@ -114,6 +114,6 @@ test('Diary: a histamine test is started with a typed food', async ({ page, hasT
     await tap(card.getByRole('button', { name: 'Test beenden' }));
     await expect(page.getByRole('button', { name: 'Nächsten Test starten' })).toBeVisible();
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

@@ -6,7 +6,7 @@
 @inject GroupStore Groups
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
-@* One person on a page of their own (opened from the settings overview); "neu" adds one.
+@* One person on a page of their own (opened from the settings overview); "new" adds one.
    Everything about the person in one place: what they eat, whether they belong to the
    household, and their access (PersonAccess). Saving goes back to the overview. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
@@ -46,7 +46,7 @@ else
     {
         <PersonCommonCauses Person="_person" Causes="_causes" />
     }
-    <form method="post" data-enhance action="/profile/speichern" class="person-form">
+    <form method="post" data-enhance action="/profile/save" class="person-form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
@@ -60,7 +60,7 @@ else
            changes; from the saved settings. *@
         <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings([_person.Settings])" Class="person-form__articles" />
         @* Eating out (ADR 0033): this person's kitchen card, a quiet link after their settings. *@
-        <a href="/auswaerts?person=@Uri.EscapeDataString(_person.Id)" class="row row--compact person-form__card">
+        <a href="/eating-out?person=@Uri.EscapeDataString(_person.Id)" class="row row--compact person-form__card">
             <span class="row__body"><span class="row__title">@T["People.KitchenCard", _person.Name]</span></span>
             <Icon Name="chevron-right" Class="row__chevron" />
         </a>
@@ -71,7 +71,7 @@ else
     }
     @if (_person is not null && _count > 1)
     {
-        <form method="post" data-enhance action="/profile/loeschen" class="person-form__danger">
+        <form method="post" data-enhance action="/profile/delete" class="person-form__danger">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@_person.Id" />
             <button type="submit" class="btn btn--quiet btn--danger">@T["People.Delete", _person.Name]</button>
@@ -83,26 +83,26 @@ else
 @code {
     [Parameter] public string Id { get; set; } = "";
 
-    private bool IsNew => Id == "neu";
+    private bool IsNew => Id == "new";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
-    // "?haushalt=0": added from "Weitere Personen" in Settings, so not part of the household.
-    [SupplyParameterFromQuery(Name = "haushalt")] private string? HouseholdParam { get; set; }
+    // "?household=0": added from "Weitere Personen" in Settings, so not part of the household.
+    [SupplyParameterFromQuery(Name = "household")] private string? HouseholdParam { get; set; }
 
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
-    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+    [SupplyParameterFromQuery(Name = "welcome")] private string? WelcomeParam { get; set; }
 
     /// <summary>The account was just linked to this person under "Zugang".</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
 
-    /// <summary>A sheet to open on load (<c>?blatt=person-own</c> from a recipe's "Ansehen").</summary>
-    [SupplyParameterFromQuery(Name = "blatt")] private string? OpenSheet { get; set; }
+    /// <summary>A sheet to open on load (<c>?sheet=person-own</c> from a recipe's "Ansehen").</summary>
+    [SupplyParameterFromQuery(Name = "sheet")] private string? OpenSheet { get; set; }
 
     /// <summary>"What didn't agree with you?": the word that was just noted (confirmation).</summary>
-    [SupplyParameterFromQuery(Name = "ursache")] private string? NotedCause { get; set; }
+    [SupplyParameterFromQuery(Name = "cause")] private string? NotedCause { get; set; }
 
     /// <summary>The name the card showed for <see cref="NotedCause"/>.</summary>
     [SupplyParameterFromQuery(Name = "name")] private string? NotedDisplay { get; set; }

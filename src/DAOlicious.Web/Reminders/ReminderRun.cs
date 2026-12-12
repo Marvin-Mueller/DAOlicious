@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Reminders;
 
 /// <summary>
 /// One wake-up of the reminders (ADR 0049): the scheduled workflow calls
-/// <c>POST /ops/erinnerungen</c> every 30 minutes, which wakes the suspended machine; this sends
+/// <c>POST /ops/reminders</c> every 30 minutes, which wakes the suspended machine; this sends
 /// every reminder that is due in every kept household and returns. Reads stored data only
 /// (<see cref="ReminderDigest"/>); nothing runs between wake-ups.
 /// </summary>

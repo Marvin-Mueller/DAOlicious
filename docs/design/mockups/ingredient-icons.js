@@ -3,7 +3,7 @@
 // Not shipped code: it rewrites the live page in the browser so the mock-up uses the real tokens
 // and components. Render: start the app with demo data (skill check-ui), open
 // `/recipe/yellow-pasta-cremefraiche` or `/recipe/yellow-kartoffelgratin` (state recipe) or
-// `/recipe/yellow-kartoffelgratin/kochen` (state cook) at 390 px, set `window.MOCK_STATE` and
+// `/recipe/yellow-kartoffelgratin/cook` (state cook) at 390 px, set `window.MOCK_STATE` and
 // evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light and dark. State sheet
 // (any page) replaces the content with all drafted icons at 20 and 40 px, to judge the drawing.
 //   recipe  the recipe page's ingredient list with icons

@@ -71,8 +71,8 @@ public sealed partial class DiaryEndpointTests
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var location = resp.Headers.Location!.OriginalString;
-        Assert.StartsWith($"/tagebuch?person={ProfileStore.DefaultId}&teller=", location, StringComparison.Ordinal);
-        var id = location.Split("teller=")[1].Split('&')[0];
+        Assert.StartsWith($"/diary?person={ProfileStore.DefaultId}&plate=", location, StringComparison.Ordinal);
+        var id = location.Split("plate=")[1].Split('&')[0];
         var drafts = app.Services.GetRequiredService<DraftStore>();
         var sent = await File.ReadAllTextAsync(Path.Combine(drafts.FolderOf(id), "plate-candidates.json"));
         Assert.True(sent.IndexOf("\"shak\"", StringComparison.Ordinal) < sent.IndexOf("\"pasta\"", StringComparison.Ordinal), "planned first");
@@ -80,7 +80,7 @@ public sealed partial class DiaryEndpointTests
 
         // The job ran with the fake importer (no candidates written): the sheet says what to do instead.
         _ = await app.Services.GetRequiredService<IImportJobScheduler>().WaitForCompletionAsync(
-            Guid.Parse(location.Split("auftrag=")[1]), CancellationToken.None);
+            Guid.Parse(location.Split("job=")[1]), CancellationToken.None);
         page = await client.GetStringAsync(new Uri(location, UriKind.Relative));
         Assert.Contains("data-open", page, StringComparison.Ordinal);
         Assert.Contains("Erkennen hat gerade nicht geklappt.", page, StringComparison.Ordinal);
@@ -95,14 +95,14 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("form=\"diary-meal-form\" name=\"recipeId\" value=\"pasta\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"unknown\"", page, StringComparison.Ordinal);
         Assert.Contains("Keins davon", page, StringComparison.Ordinal);
-        Assert.Contains($"name=\"teller\" value=\"{id}\"", page, StringComparison.Ordinal);
+        Assert.Contains($"name=\"plate\" value=\"{id}\"", page, StringComparison.Ordinal);
 
         using var meal = new FormUrlEncodedContent([
             new("__RequestVerificationToken", await TokenOfAsync(client)),
-            new("personId", ProfileStore.DefaultId), new("recipeId", "pasta"), new("teller", id)]);
-        resp = await client.PostAsync(new Uri("/tagebuch/mahlzeit", UriKind.Relative), meal);
+            new("personId", ProfileStore.DefaultId), new("recipeId", "pasta"), new("plate", id)]);
+        resp = await client.PostAsync(new Uri("/diary/meal", UriKind.Relative), meal);
 
-        Assert.EndsWith("eingetragen=mahlzeit", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=mahlzeit", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
         Assert.Contains(Diary.For(ProfileStore.DefaultId), m => m.RecipeId == "pasta");
         Assert.False(Directory.Exists(drafts.FolderOf(id)));
     }
@@ -117,7 +117,7 @@ public sealed partial class DiaryEndpointTests
         await File.WriteAllTextAsync(Path.Combine(drafts.FolderOf(id), "candidates.json"), """{"v":1,"recipes":[]}""");
         using var client = app.CreateClient();
 
-        var page = await client.GetStringAsync(new Uri($"{DiaryEndpoints.PageHref(ProfileStore.DefaultId)}&teller={id}", UriKind.Relative));
+        var page = await client.GetStringAsync(new Uri($"{DiaryEndpoints.PageHref(ProfileStore.DefaultId)}&plate={id}", UriKind.Relative));
 
         Assert.Contains("Kein eigenes Rezept erkannt.", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Ist es eines davon?", page, StringComparison.Ordinal);
@@ -130,7 +130,7 @@ public sealed partial class DiaryEndpointTests
         using var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
         var resp = await UploadAsync(client, await TokenOfAsync(client), "beleg.pdf", "application/pdf");
-        Assert.EndsWith("teller-problem=type", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("plate-problem=type", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
         var page = await client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative));
         Assert.Contains("Das geht nur mit einem Foto", page, StringComparison.Ordinal);
 

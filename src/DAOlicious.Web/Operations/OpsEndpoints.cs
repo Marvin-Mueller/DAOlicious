@@ -79,14 +79,14 @@ public static class OpsEndpoints
             });
         });
 
-        // Backup bundle (?bilder=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.
-        _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, Household.HouseholdRegistry households, string? bilder) =>
+        // Backup bundle (?images=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.
+        _ = app.MapGet("/ops/backup", (HttpContext ctx, TimeProvider time, Household.HouseholdRegistry households, string? images) =>
         {
             var file = Path.Combine(Path.GetTempPath(), $"dao-backup-{Guid.NewGuid():N}.tar.gz");
             long recipes;
             using (var output = File.Create(file))
             {
-                recipes = BackupArchive.Write(paths, households.Kept.Select(HouseholdFiles.Of), bilder is "1" or "true", output);
+                recipes = BackupArchive.Write(paths, households.Kept.Select(HouseholdFiles.Of), images is "1" or "true", output);
             }
 
             ctx.Response.Headers["X-Recipe-Count"] = recipes.ToString(System.Globalization.CultureInfo.InvariantCulture);

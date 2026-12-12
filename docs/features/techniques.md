@@ -59,7 +59,7 @@ Four things have to be settled before code:
    recipe before re-tagging) → the step's first part. Deterministic, no lookup.
 3. **How-tos are knowledge articles of kind `technique`.** One file per technique in the
    existing `src/DAOlicious.Web/Articles/` folder, same parser, renderer, review rules and
-   `/wissen/{id}` page (ADR 0041), with two additions in the front matter:
+   `/knowledge/{id}` page (ADR 0041), with two additions in the front matter:
    ```markdown
    ---
    id: fold-in
@@ -85,7 +85,7 @@ Four things have to be settled before code:
 4. **The how-to opens as a sheet on the step's screen.** Under the step text (above "Dafür
    brauchst du"), one quiet row per tagged technique: book icon and "So geht's:
    Unterheben" (`short:` title). Tapping it opens a bottom sheet (`[popover].sheet`, design
-   system) with the how-to text and a link "Ganzer Artikel" to `/wissen/{id}` with
+   system) with the how-to text and a link "Ganzer Artikel" to `/knowledge/{id}` with
    `returnUrl` back to the step. The sheets of a recipe's techniques are rendered into the
    cooking page itself (a recipe has a handful, usually none to three), so they work
    offline wherever the cooking page does and the timers keep running. The same technique
@@ -121,7 +121,7 @@ Four things have to be settled before code:
 - **A second content type next to the articles** (`Techniques/*.md`): a parallel parser,
   catalog, page and help list for the same kind of reviewed, translated prose (developer.md
   4b, question 2).
-- **Navigating to `/wissen/{id}` from the step:** leaves the cooking mode mid-step; the page
+- **Navigating to `/knowledge/{id}` from the step:** leaves the cooking mode mid-step; the page
   stays one tap further for the full text.
 - **Videos or animations:** no hosting of media (big-directions.md); step media is wish 41
   and links to the source.

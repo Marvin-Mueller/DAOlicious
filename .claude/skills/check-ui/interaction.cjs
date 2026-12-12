@@ -16,15 +16,15 @@ const paths = [
   ['Theme dark', '/profile', p => p.locator('a.segmented__item', { hasText: 'Dunkel' })],
   ['Open person', '/profile', p => p.locator('a.row[href^="/profile/person/"]').first()],
   // "Mag nicht": Enter turns the word into a chip without a request, then save.
-  ['Dislike chip', '/profile/person/neu', p => p.locator('.chip-input__chip').first(), async p => { await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
-  ['Save person', '/profile', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
+  ['Dislike chip', '/profile/person/new', p => p.locator('.chip-input__chip').first(), async p => { await p.fill('#dislikes-input', 'Oliven'); await p.press('#dislikes-input', 'Enter'); }],
+  ['Save person', '/profile', p => p.locator('form[action="/profile/save"] .person-form__footer button'), async p => { await p.locator('a.row[href^="/profile/person/"]').first().click(); await p.waitForURL(/person/); await p.locator('.person-form__footer button').waitFor(); }],
   ['Help button', '/', p => p.locator('a.topbar__help')],
   ['Accent plum', '/profile', p => p.locator('a.accent-picker__item', { hasText: 'Pflaume' })],
   ['Today for', '/', p => p.locator('.audience button.chip').last(), async p => { await p.locator('.audience__pill').click(); }],
   ['Plus import', '/', p => p.locator('a.icon-btn[href="/import"]')],
   // "What's new": first-visit cards away, hint switch on the help page (no reload, same place).
   // First-visit setup (while only "Standard" exists): "Later" in this browser, then save for everyone.
-  ['Setup later', '/', p => p.locator('.setup-hint a[href^="/einrichten/spaeter"]'), async p => {
+  ['Setup later', '/', p => p.locator('.setup-hint a[href^="/setup/later"]'), async p => {
     await p.locator('.setup-hint').waitFor({ timeout: 3000 }).catch(() => {});
   }],
   ['Setup save', '/', p => p.locator('.setup-hint button[type=submit]'), async p => {
@@ -32,42 +32,42 @@ const paths = [
     if (await p.locator('#setup-name').count()) await p.fill('#setup-name', 'Kim');
   }],
   ['Hide news hint', '/', p => p.locator('.news-hint__close'), async p => {
-    const later = p.locator('.setup-hint a[href^="/einrichten/spaeter"]');
+    const later = p.locator('.setup-hint a[href^="/setup/later"]');
     if (await later.count()) await later.click();
     await p.locator('.news-hint__close').waitFor();
   }],
-  ['Hint switch', '/hilfe', p => p.locator('label[for="news-hint-toggle"]')],
-  ['Start tour', '/hilfe', p => p.locator('a[href="/?tour=start"]')],
+  ['Hint switch', '/help', p => p.locator('label[for="news-hint-toggle"]')],
+  ['Start tour', '/help', p => p.locator('a[href="/?tour=start"]')],
   ['Import status', '/import', p => p.locator('a.row--compact').first()],
   // Shopping list: put a recipe on it, then the list's own actions in order.
-  ['Tab shopping', '/', p => p.locator('.tabbar a[href="/einkauf"]')],
-  ['Add to list', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
-  ['Own entry', '/einkauf', p => p.locator('.shop-add button[type=submit]'), p => p.fill('#shop-add-name', 'Brot')],
-  ['Check off', '/einkauf', p => p.locator('[aria-label="Noch einkaufen"] .shop-item').first()],
-  ['Uncheck', '/einkauf', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
-  ['Check off bread', '/einkauf', p => p.locator('.shop-item', { hasText: 'Brot' })],
-  ['Remove done', '/einkauf', p => p.locator('form[action="/einkauf/erledigte-entfernen"] button'), p => p.locator('.shop-done__summary').click()],
-  ['Remove recipe', '/einkauf', p => p.locator('.shop-recipe form button').first()],
-  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/einkauf/rezept"] button')],
+  ['Tab shopping', '/', p => p.locator('.tabbar a[href="/shopping"]')],
+  ['Add to list', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
+  ['Own entry', '/shopping', p => p.locator('.shop-add button[type=submit]'), p => p.fill('#shop-add-name', 'Brot')],
+  ['Check off', '/shopping', p => p.locator('[aria-label="Noch einkaufen"] .shop-item').first()],
+  ['Uncheck', '/shopping', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
+  ['Check off bread', '/shopping', p => p.locator('.shop-item', { hasText: 'Brot' })],
+  ['Remove done', '/shopping', p => p.locator('form[action="/shopping/remove-done"] button'), p => p.locator('.shop-done__summary').click()],
+  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first()],
+  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
   // Markets: favourite from the list (the map stays, no reload).
-  ['Market favourite', '/einkauf/maerkte', p => p.locator('.market__fav').first()],
+  ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
   ['Cooking mode', '/recipe/yellow-kartoffelgratin', p => p.locator('a.cook-cta')],
-  ['Cook tick off', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
-  ['Cook next', '/recipe/yellow-kartoffelgratin/kochen', p => p.locator('.cook-step.is-current a.btn--primary')],
-  ['Cook timer', '/recipe/yellow-kartoffelgratin/kochen#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
-  ['Clear list', '/einkauf', p => p.locator('form[action="/einkauf/leeren"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
+  ['Cook tick off', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current [data-cook-check]').first()],
+  ['Cook next', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current a.btn--primary')],
+  ['Cook timer', '/recipe/yellow-kartoffelgratin/cook#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
+  ['Clear list', '/shopping', p => p.locator('form[action="/shopping/clear"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
-  ['Add person', '/profile/person/neu', p => p.locator('form[action="/profile/speichern"] .person-form__footer button'), p => p.fill('#name', 'Robin')],
-  ['Add group', '/profile/gruppe/neu', p => p.locator('form[action="/gruppen/speichern"] .person-form__footer button'), async p => {
+  ['Add person', '/profile/person/new', p => p.locator('form[action="/profile/save"] .person-form__footer button'), p => p.fill('#name', 'Robin')],
+  ['Add group', '/profile/group/new', p => p.locator('form[action="/groups/save"] .person-form__footer button'), async p => {
     await p.fill('#group-name', 'Abendessen');
     for (const member of await p.locator('input[name="member"]').all()) await member.check();
   }],
-  ['Open group', '/profile', p => p.locator('a.row[href^="/profile/gruppe/"]').first()],
-  ['Save group', '/profile', p => p.locator('form[action="/gruppen/speichern"] .person-form__footer button'), async p => {
-    await p.locator('a.row[href^="/profile/gruppe/"]').first().click();
-    await p.waitForURL(/gruppe/);
+  ['Open group', '/profile', p => p.locator('a.row[href^="/profile/group/"]').first()],
+  ['Save group', '/profile', p => p.locator('form[action="/groups/save"] .person-form__footer button'), async p => {
+    await p.locator('a.row[href^="/profile/group/"]').first().click();
+    await p.waitForURL(/group/);
     await p.locator('.person-form__footer button').first().waitFor();
   }],
 ];

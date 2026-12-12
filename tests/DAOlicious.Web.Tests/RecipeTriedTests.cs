@@ -85,7 +85,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
         var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
 
         Assert.Contains("id=\"vertragen\"", page, StringComparison.Ordinal);
-        Assert.Contains("action=\"/rezept/vertragen\"", page, StringComparison.Ordinal);
+        Assert.Contains("action=\"/recipes/tolerated\"", page, StringComparison.Ordinal);
         Assert.Contains($"name=\"personId\" value=\"{ProfileStore.DefaultId}\"", page, StringComparison.Ordinal);
     }
 
@@ -94,7 +94,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/gratin");
 
-        var resp = await _host.PostAsync("/rezept/vertragen", token,
+        var resp = await _host.PostAsync("/recipes/tolerated", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "false"), ("note", "Bauchweh"));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
@@ -105,7 +105,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
         Assert.Contains("tried__state--no", page, StringComparison.Ordinal);
         Assert.Contains("Bauchweh", page, StringComparison.Ordinal);
 
-        _ = await _host.PostAsync("/rezept/vertragen", token,
+        _ = await _host.PostAsync("/recipes/tolerated", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("delete", "true"));
         Assert.Null(_host.Extras.Get("gratin").Tried);
     }
@@ -113,25 +113,25 @@ public sealed class RecipeTriedEndpointTests : IDisposable
     [Fact]
     public async Task CookingMode_AsksWhoHasNotAnswered_UntilEveryoneDidBoth()
     {
-        var cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
+        var cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
 
         Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
-        Assert.Contains("action=\"/rezept/vertragen\"", cook, StringComparison.Ordinal);
+        Assert.Contains("action=\"/recipes/tolerated\"", cook, StringComparison.Ordinal);
         Assert.Contains($"name=\"personId\" value=\"{ProfileStore.DefaultId}\"", cook, StringComparison.Ordinal);
 
-        var token = await _host.TokenAsync("/recipe/gratin/kochen");
-        var resp = await _host.PostAsync("/rezept/vertragen", token,
+        var token = await _host.TokenAsync("/recipe/gratin/cook");
+        var resp = await _host.PostAsync("/recipes/tolerated", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
         Assert.Equal("/recipe/gratin#vertragen", resp.Headers.Location?.OriginalString);
 
         // Still asked for the stars (docs/features/rating.md), then nothing is left to ask.
-        cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
+        cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
         Assert.Contains("id=\"vertragen-jetzt\"", cook, StringComparison.Ordinal);
-        Assert.Contains("action=\"/rezept/sterne\"", cook, StringComparison.Ordinal);
-        _ = await _host.PostAsync("/rezept/sterne", token,
+        Assert.Contains("action=\"/recipes/stars\"", cook, StringComparison.Ordinal);
+        _ = await _host.PostAsync("/recipes/stars", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("stars", "3"));
 
-        cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/kochen", UriKind.Relative));
+        cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
         Assert.DoesNotContain("vertragen-jetzt", cook, StringComparison.Ordinal);
         Assert.Contains("data-cook=", cook, StringComparison.Ordinal);
     }
@@ -143,7 +143,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/gratin");
 
-        _ = await _host.PostAsync("/rezept/vertragen", token,
+        _ = await _host.PostAsync("/recipes/tolerated", token,
             ("recipeId", "gratin"), ("personId", personId), ("tolerated", tolerated));
 
         Assert.Null(_host.Extras.Get("gratin").Tried);

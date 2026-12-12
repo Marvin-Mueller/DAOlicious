@@ -39,17 +39,17 @@ test('Receipt: a PDF from the shop app is read and checked like pasted text', as
 
   // Letters only: digits in the name would read as a quantity on the receipt line.
   const item = `Belegdatei ${Date.now().toString().replace(/\d/g, d => 'abcdefghij'[Number(d)])}`;
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   const line = page.locator('.shop-item', { hasText: item });
   await afterPost(page, () => line.tap());
   await expect(line).toHaveAttribute('aria-pressed', 'true');
 
-  await page.goto('/einkauf/beleg');
+  await page.goto('/shopping/receipt');
   await expectNoHorizontalScroll(page);
   // Choosing the file sends the form (like the photo import); then the page waits for reading.
-  await page.locator('form[action="/einkauf/beleg/datei"] input[type=file]').setInputFiles({
+  await page.locator('form[action="/shopping/receipt/file"] input[type=file]').setInputFiles({
     name: 'beleg.pdf',
     mimeType: 'application/pdf',
     buffer: textPdf(['COOP', `${item} Bio   3.10 A`, 'Total CHF   3.10']),

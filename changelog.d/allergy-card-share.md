@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /auswaerts kitchen-card-share
+spot: /eating-out kitchen-card-share
 ---
 
 ## en

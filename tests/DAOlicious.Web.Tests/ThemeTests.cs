@@ -42,7 +42,7 @@ public sealed class ThemeTests : IDisposable
     [Fact]
     public async Task Choose_Dark_SetsCookie_AndRedirectsBack()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?modus=dunkel&returnUrl=%2Fprofile", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?mode=dunkel&returnUrl=%2Fprofile", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
@@ -54,7 +54,7 @@ public sealed class ThemeTests : IDisposable
     [Fact]
     public async Task Choose_Auto_DeletesCookie()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?modus=auto", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?mode=auto", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.Contains("expires=Thu, 01 Jan 1970", cookie, StringComparison.OrdinalIgnoreCase);
@@ -65,7 +65,7 @@ public sealed class ThemeTests : IDisposable
     [InlineData("%2F%09evil")] // control character: used to throw in LocalRedirect (500)
     public async Task Choose_RejectsForeignReturnUrl(string returnUrl)
     {
-        var resp = await _client.GetAsync(new Uri($"/darstellung?modus=hell&returnUrl={returnUrl}", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri($"/appearance?mode=hell&returnUrl={returnUrl}", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
 
@@ -102,7 +102,7 @@ public sealed class ThemeTests : IDisposable
     [Fact]
     public async Task ChooseAccent_SetsCookie_AndKeepsTheme()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?akzent=pflaume&returnUrl=%2Fprofile", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?accent=pflaume&returnUrl=%2Fprofile", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
@@ -113,7 +113,7 @@ public sealed class ThemeTests : IDisposable
     [Fact]
     public async Task ChooseAccent_Default_DeletesCookie()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?akzent=salbei", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?accent=salbei", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{AccentPreference.CookieName}=", cookie, StringComparison.Ordinal);
@@ -132,7 +132,7 @@ public sealed class ThemeTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains(expectedAttribute, html, StringComparison.Ordinal);
-        Assert.Contains($"akzent={cookie}&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"accent-picker__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains($"accent={cookie}&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"accent-picker__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

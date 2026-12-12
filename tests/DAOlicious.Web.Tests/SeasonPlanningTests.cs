@@ -43,15 +43,15 @@ public sealed class SeasonPlanningTests
     [Fact]
     public void Filter_IsReadFromAndWrittenToTheUrl_CountedAndReset()
     {
-        var query = new QueryCollection(new Dictionary<string, StringValues> { ["saison"] = "1", ["favoriten"] = "1" });
+        var query = new QueryCollection(new Dictionary<string, StringValues> { ["season"] = "1", ["favorites"] = "1" });
         var view = RecipeListView.From(query);
 
         Assert.True(view.OnlyInSeason);
         Assert.Equal(2, view.FilterCount);
-        Assert.Contains("saison=1", view.Url(), StringComparison.Ordinal);
+        Assert.Contains("season=1", view.Url(), StringComparison.Ordinal);
         Assert.False(view.WithoutFilters().OnlyInSeason);
         Assert.DoesNotContain("saison", view.WithoutFilters().Url(), StringComparison.Ordinal);
-        Assert.False(RecipeListView.From(new QueryCollection(new Dictionary<string, StringValues> { ["saison"] = "ja" })).OnlyInSeason);
+        Assert.False(RecipeListView.From(new QueryCollection(new Dictionary<string, StringValues> { ["season"] = "ja" })).OnlyInSeason);
     }
 
     [Fact]

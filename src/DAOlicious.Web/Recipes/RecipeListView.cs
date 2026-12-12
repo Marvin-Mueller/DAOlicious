@@ -76,7 +76,7 @@ public sealed partial record RecipeListView(
     public const int MaxQueryLength = 80;
 
     /// <summary>Query parameter of <see cref="FromPantry"/>.</summary>
-    public const string PantryParam = "zuhause";
+    public const string PantryParam = "pantry";
 
     /// <summary>Time limits offered in the filter sheet.</summary>
     public static readonly IReadOnlyList<int> TimeOptions = [30, 60];
@@ -107,7 +107,7 @@ public sealed partial record RecipeListView(
             text = text[..MaxQueryLength];
         }
 
-        int? minutes = int.TryParse(query["zeit"], NumberStyles.None, CultureInfo.InvariantCulture, out var m) && m is > 0 and <= 600
+        int? minutes = int.TryParse(query["time"], NumberStyles.None, CultureInfo.InvariantCulture, out var m) && m is > 0 and <= 600
             ? m
             : null;
         var sort = query["sort"].ToString() switch
@@ -119,20 +119,20 @@ public sealed partial record RecipeListView(
             "saison" => RecipeSort.Season,
             _ => RecipeSort.Fit,
         };
-        var category = query["kategorie"].ToString().Trim();
-        var diet = query["ernaehrung"].ToString();
+        var category = query["category"].ToString().Trim();
+        var diet = query["diet"].ToString();
 
         return new RecipeListView(
             text.Length == 0 ? null : text,
             query["showRed"] == "true",
             minutes,
-            query["favoriten"] == "1",
+            query["favorites"] == "1",
             sort,
             category.Length is 0 or > RecipeTags.MaxLength ? null : category,
             DietOptions.Where(o => o.Value == diet).Select(o => (Diet?)o.Diet).FirstOrDefault(),
-            query["schmeckt"] == "1",
-            query["vertragen"] == "1",
-            query["saison"] == "1",
+            query["liked"] == "1",
+            query["tolerated"] == "1",
+            query["season"] == "1",
             query[PantryParam] == "1",
             ReadHave(query[HaveParam]));
     }
@@ -154,27 +154,27 @@ public sealed partial record RecipeListView(
 
         if (MaxMinutes is { } minutes)
         {
-            parameters["zeit"] = minutes.ToString(CultureInfo.InvariantCulture);
+            parameters["time"] = minutes.ToString(CultureInfo.InvariantCulture);
         }
 
         if (OnlyFavorites)
         {
-            parameters["favoriten"] = "1";
+            parameters["favorites"] = "1";
         }
 
         if (OnlyLiked)
         {
-            parameters["schmeckt"] = "1";
+            parameters["liked"] = "1";
         }
 
         if (OnlyTriedByAll)
         {
-            parameters["vertragen"] = "1";
+            parameters["tolerated"] = "1";
         }
 
         if (OnlyInSeason)
         {
-            parameters["saison"] = "1";
+            parameters["season"] = "1";
         }
 
         if (FromPantry)
@@ -184,12 +184,12 @@ public sealed partial record RecipeListView(
 
         if (Category is not null)
         {
-            parameters["kategorie"] = Category;
+            parameters["category"] = Category;
         }
 
         if (DietValue is { } diet)
         {
-            parameters["ernaehrung"] = diet;
+            parameters["diet"] = diet;
         }
 
         if (SortValue is { } sort)

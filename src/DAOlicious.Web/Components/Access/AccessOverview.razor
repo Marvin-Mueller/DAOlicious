@@ -30,7 +30,7 @@
             else
             {
                 <p class="hint">@T["Access.SignedOut"]</p>
-                <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?zurueck=%2Fprofile")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
+                <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?back=%2Fprofile")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
             }
         }
         else
@@ -41,7 +41,7 @@
                 {
                     <Notice Kind="info">@T["Access.Welcome"]</Notice>
                 }
-                <form method="post" data-enhance action="/konto/person" class="form access-person">
+                <form method="post" data-enhance action="/account/person" class="form access-person">
                     <AntiforgeryToken />
                     <div class="field">
                         <label for="access-person" class="field__label">@T["Access.Me", _me.Name]</label>
@@ -89,7 +89,7 @@
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
-    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+    [SupplyParameterFromQuery(Name = "welcome")] private string? WelcomeParam { get; set; }
 
     private bool Welcome => WelcomeParam == "1";
 

@@ -7,14 +7,14 @@ Wish 21 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#21-c
 guests should enter their intolerances themselves through a link, and the host plans a menu
 that suits everyone. What exists today:
 
-- "Today for" (ADR 0006) already takes guests: the guest sheet (`POST /fuer/gast`) either
+- "Today for" (ADR 0006) already takes guests: the guest sheet (`POST /for/guest`) either
   counts a guest for the amounts or, with a name and settings, saves a normal
   `PersonProfile` in `profiles.json` that stays there for good. The host types what the guest
   said, and nothing ever removes the guest again.
 - The week plan stores each dish with the party as a "Today for" key (`PlannedMeal.AudienceKey`);
   the verdict is computed when the week is shown (ADR 0001).
 - Unauthenticated pages exist in three forms, all with a random token of which only a
-  SHA-256 hash is stored and an expiry: account invitations (`/einladung/{token}`, ADR 0015),
+  SHA-256 hash is stored and an expiry: account invitations (`/invite/{token}`, ADR 0015),
   the shopping share link and the agent key (ADR 0038). `LoginThrottle` limits guessing.
 - Recipe pages are never public (rejected `share-recipe-link`, 2026-12-07).
 - ADR 0036 makes the household folder the tenant: everything personal lives in it.
@@ -24,10 +24,10 @@ with consent, for one meal, and for that data to disappear afterwards.
 
 ## How it works
 1. **A guest invitation belongs to one meal.** It names a day and a meal slot of the week
-   plan (`MealSlot`, default dinner) and is created on `/woche` for that day ("Gäste
+   plan (`MealSlot`, default dinner) and is created on `/week` for that day ("Gäste
    einladen"); the "Today for" guest sheet links to the same sheet for today. No new tab,
    page or event concept: the dinner is the week-plan slot.
-2. **Link like the other secrets.** `/gast/{token}`: 24 random bytes, only the SHA-256 hash
+2. **Link like the other secrets.** `/guest/{token}`: 24 random bytes, only the SHA-256 hash
    stored (constant-time compare), `noindex`, `no-referrer`, `[AllowAnonymous]` on exactly
    this GET and POST, antiforgery on the form, `LoginThrottle` on the POST. One link per
    meal; it expires at the end of that day (household time zone) or when the host ends it.

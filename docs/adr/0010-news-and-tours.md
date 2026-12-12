@@ -34,7 +34,7 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   and spots of up to six unseen changes, new features first, grouped by page, with "All
   news" one tap away in every step. Spot steps are rendered only for the ids the page's
   `?tour=` asks for; `tour.js` keeps the running tour's steps in `sessionStorage`.
-- **Callable at any time:** the help page `/hilfe` behind the "?" at the top right of
+- **Callable at any time:** the help page `/help` behind the "?" at the top right of
   every page (news, every tour, the hint switch, short questions and answers, feedback).
   Until 2026-12-07 this sat under Settings → "Help and tours"; Marvin found it did not
   belong there, so help became a place of its own outside the tabs.

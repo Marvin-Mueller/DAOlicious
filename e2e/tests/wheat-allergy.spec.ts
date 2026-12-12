@@ -3,7 +3,7 @@ import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtu
 // Wheat allergy is not coeliac disease: its own chip under "Sonstiges" with a hint that says
 // so, and ticking it leaves "Gluten" alone. Read-only: the form is filled in but never saved.
 test('Wheat is its own choice next to gluten', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await openPersonSheet(page, 'allergies');
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();

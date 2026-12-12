@@ -77,7 +77,7 @@ public sealed partial class SecurityHeadersTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        using var response = await client.GetAsync(new Uri("/anmelden", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/sign-in", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("DENY", Header(response, "X-Frame-Options"));

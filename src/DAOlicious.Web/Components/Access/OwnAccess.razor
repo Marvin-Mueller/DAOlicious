@@ -12,7 +12,7 @@
             </div>
             @if (Me.Passkeys.Count > 1)
             {
-                <form method="post" data-enhance action="/konto/passkey-entfernen">
+                <form method="post" data-enhance action="/account/remove-passkey">
                     <AntiforgeryToken />
                     <input type="hidden" name="zurueck" value="@Back" />
                     <input type="hidden" name="id" value="@p.CredentialId" />
@@ -31,7 +31,7 @@
     <PasskeyForm Mode="create" Back="@Back">
         <button type="submit" class="btn btn--secondary"><Icon Name="key" />@T["Access.Passkey.Add"]</button>
     </PasskeyForm>
-    <form method="post" data-enhance action="/konto/geraet-link">
+    <form method="post" data-enhance action="/account/device-link">
         <AntiforgeryToken />
         <input type="hidden" name="zurueck" value="@Back" />
         <button type="submit" class="btn btn--quiet">@T["Access.Device.Link"]</button>
@@ -44,7 +44,7 @@
     @* The agent key is app-wide: only household one, the operator household, holds it (ADR 0038). *@
     <AgentKeyCard Back="@Back" />
 }
-<form method="post" data-enhance action="/konto/abmelden">
+<form method="post" data-enhance action="/account/sign-out">
     <AntiforgeryToken />
     <button type="submit" class="btn btn--quiet">@T["Access.SignOut"]</button>
 </form>

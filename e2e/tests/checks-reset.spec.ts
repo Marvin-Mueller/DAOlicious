@@ -30,7 +30,7 @@ test('Untick all clears the ticks on the recipe page and in the cooking mode', a
   await expect(reset).toBeHidden();
 
   // In the cooking mode: tick a line, the button shows on the first screen; clear it there.
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   const first = page.locator('#schritt-0 [data-cook-check="0"]');
   const cookReset = page.locator('#schritt-0').getByRole('button', { name: 'Alle Häkchen weg' });
   await expect(cookReset).toBeHidden();

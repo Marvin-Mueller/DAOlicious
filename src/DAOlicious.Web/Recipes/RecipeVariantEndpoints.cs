@@ -18,10 +18,10 @@ public sealed record VariantServices(
 public static class RecipeVariantEndpoints
 {
     /// <summary>Asks for the written version for today's party.</summary>
-    public const string RequestPath = "/rezept/fassung/schreiben";
+    public const string RequestPath = "/recipes/version/write";
 
     /// <summary>The household's one-time answer: <c>answer=ja</c> takes it over, anything else declines.</summary>
-    public const string AnswerPath = "/rezept/fassung/antwort";
+    public const string AnswerPath = "/recipes/version/answer";
 
     /// <summary>How many recent jobs are searched for a running request.</summary>
     private const int RecentJobs = 50;

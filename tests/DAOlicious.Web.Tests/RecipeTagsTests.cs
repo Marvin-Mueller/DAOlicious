@@ -25,15 +25,15 @@ public sealed partial class RecipeTagsTests
 
     [Fact]
     public void Category_FiltersBySuggestion() =>
-        Assert.Equal(["kuchen"], Ids(View("?kategorie=dessert")));
+        Assert.Equal(["kuchen"], Ids(View("?category=dessert")));
 
     [Fact]
     public void Category_OwnChoiceReplacesSuggestion()
     {
         var extras = new Dictionary<string, RecipeExtras> { ["suppe"] = new("suppe", Tags: ["Vorrat"]) };
 
-        Assert.Empty(Ids(View("?kategorie=suppe"), extras));
-        Assert.Equal(["suppe"], Ids(View("?kategorie=vorrat"), extras));
+        Assert.Empty(Ids(View("?category=suppe"), extras));
+        Assert.Equal(["suppe"], Ids(View("?category=vorrat"), extras));
     }
 
     [Fact]

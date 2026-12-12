@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /hilfe
+spot: /help
 ---
 
 ## en

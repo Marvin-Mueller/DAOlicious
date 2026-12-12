@@ -63,7 +63,7 @@
     {
         @* Photo or PDF: the label is the button; js/app.js sends the form as soon as files
            are chosen. Without JavaScript the "Auslesen" button below does it. *@
-        <form method="post" action="/import/auslesen" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="import-source" id="foto">
+        <form method="post" action="/import/extract" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="import-source" id="foto">
             <AntiforgeryToken />
             @if (InstagramUrl is not null)
             {
@@ -79,7 +79,7 @@
 
         <details class="group group--add import-source" id="text" open="@(PrefillText is not null || (SocialUrl is not null && InstagramUrl is null))">
             <summary class="group__summary"><Icon Name="text" />@T["Draft.Text"]</summary>
-            <form method="post" action="/import/auslesen" data-enhance class="form">
+            <form method="post" action="/import/extract" data-enhance class="form">
                 <AntiforgeryToken />
                 @if (SocialUrl is not null)
                 {
@@ -237,7 +237,7 @@
     }
 
     private void HandleOwnRecipe() =>
-        Nav.NavigateTo($"/import/entwurf/{Drafts.CreateBlank()}");
+        Nav.NavigateTo($"/import/draft/{Drafts.CreateBlank()}");
 
     // "https://www.chefkoch.de/rezepte/123/name.html" -> "chefkoch.de/rezepte/123/name.html"
     private static string ShortUrl(string? url) =>

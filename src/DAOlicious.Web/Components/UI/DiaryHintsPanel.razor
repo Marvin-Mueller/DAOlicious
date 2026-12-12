@@ -36,7 +36,7 @@
             <summary class="diary-hints__summary">@T["Diary.Hints.More"]</summary>
         @if (Learnable.Count > 0)
         {
-            <form class="diary-hints__learn" method="post" action="/tagebuch/merken" data-enhance>
+            <form class="diary-hints__learn" method="post" action="/diary/remember" data-enhance>
                 <AntiforgeryToken />
                 <input type="hidden" name="personId" value="@PersonId" />
                 <fieldset aria-describedby="diary-learn-hint">

@@ -93,7 +93,7 @@ public sealed class FirstSetupTests : IDisposable
         var html = await Get("/", null);
 
         Assert.Contains(Card, html, StringComparison.Ordinal);
-        Assert.Contains("action=\"/einrichten\"", html, StringComparison.Ordinal);
+        Assert.Contains("action=\"/setup\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("tour%3Dstart", html, StringComparison.Ordinal); // one card at a time
     }
 
@@ -111,7 +111,7 @@ public sealed class FirstSetupTests : IDisposable
     [Fact]
     public async Task Later_SetsTheCookie_AndHidesTheCard()
     {
-        var resp = await _client.GetAsync(new Uri("/einrichten/spaeter?returnUrl=%2F%3Fq%3Dreis", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/setup/later?returnUrl=%2F%3Fq%3Dreis", UriKind.Relative));
 
         Assert.Equal("/?q=reis", resp.Headers.Location?.OriginalString);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
@@ -122,7 +122,7 @@ public sealed class FirstSetupTests : IDisposable
     [Fact]
     public async Task Later_IgnoresForeignReturnUrls()
     {
-        var resp = await _client.GetAsync(new Uri("/einrichten/spaeter?returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/setup/later?returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
     }
@@ -164,7 +164,7 @@ public sealed class FirstSetupTests : IDisposable
     public async Task Save_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Mallory" });
-        var resp = await _client.PostAsync(new Uri("/einrichten", UriKind.Relative), form);
+        var resp = await _client.PostAsync(new Uri("/setup", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.True(FirstSetup.Untouched(_store.GetAll()));
@@ -180,7 +180,7 @@ public sealed class FirstSetupTests : IDisposable
         var token = WebUtility.HtmlDecode(html[start..html.IndexOf('"', start, StringComparison.Ordinal)]);
 
         using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), .. fields]);
-        return await client.PostAsync(new Uri("/einrichten", UriKind.Relative), form);
+        return await client.PostAsync(new Uri("/setup", UriKind.Relative), form);
     }
 
     private async Task<string> Get(string url, string? cookie)

@@ -14,20 +14,20 @@ namespace DAOlicious.Web.Diary;
 public static class DiaryExportEndpoints
 {
     /// <summary>Path of the download.</summary>
-    public const string Path = "/tagebuch/naehrwerte.csv";
+    public const string Path = "/diary/nutrition.csv";
 
-    /// <summary>Query value of <c>je</c> for one row per day; anything else gives one row per meal.</summary>
+    /// <summary>Query value of <c>per</c> for one row per day; anything else gives one row per meal.</summary>
     public const string PerDay = "tag";
 
     /// <summary>Link to the download for a person, period and kind of row.</summary>
     public static string Href(string personId, int weeks, bool perDay) =>
-        $"{Path}?person={Uri.EscapeDataString(personId)}&wochen={weeks}" + (perDay ? $"&je={PerDay}" : "");
+        $"{Path}?person={Uri.EscapeDataString(personId)}&weeks={weeks}" + (perDay ? $"&per={PerDay}" : "");
 
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapDiaryExportEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapGet(Path, (HttpContext ctx, AudienceResolver audiences, DiaryStore diary, Texts t,
-            string? person, string? wochen, string? je) =>
+            string? person, string? weeks, string? per) =>
         {
             if (DiaryAccess.Find(ctx, audiences.People, person) is not { } who)
             {
@@ -35,9 +35,9 @@ public static class DiaryExportEndpoints
             }
 
             var today = audiences.Today();
-            var from = DiaryPeriod.From(today, DiaryPeriod.Weeks(wochen));
+            var from = DiaryPeriod.From(today, DiaryPeriod.Weeks(weeks));
             var entries = diary.For(who.Id).Where(e => audiences.LocalDate(e.At) >= from).ToList();
-            var perDay = je == PerDay;
+            var perDay = per == PerDay;
             var csv = perDay
                 ? DiaryNutritionExport.DaysCsv(DiaryNutritionExport.Days(entries, audiences.LocalDate), DayHeader(t))
                 : DiaryNutritionExport.MealsCsv(DiaryNutritionExport.Meals(entries, audiences.ToLocal), MealHeader(t));

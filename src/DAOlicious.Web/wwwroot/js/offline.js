@@ -5,7 +5,7 @@
 //    and names the recipe being read for the list on /offline;
 //  - on /offline lists the recipes stored on this device;
 //  - ticks off shopping list lines right away, also without a connection: changes wait in
-//    localStorage as explicit states (line -> done) and are sent to /einkauf/abgleich as
+//    localStorage as explicit states (line -> done) and are sent to /shopping/sync as
 //    soon as the server is reachable. The last word per line wins (replaying is harmless);
 //  - keeps own lines typed in without a connection (with an id made on the device, so a
 //    replay adds them once, and the department picked in the form) and sends them along
@@ -80,14 +80,14 @@
     };
 
     // Shopping list: tick off now, send when possible ---------------------------------
-    const tickPath = '/einkauf/abhaken';
-    const syncPath = '/einkauf/abgleich';
-    const ownPath = '/einkauf/eigener';
-    const marketPath = '/einkauf/zeile-markt';
+    const tickPath = '/shopping/tick';
+    const syncPath = '/shopping/sync';
+    const ownPath = '/shopping/own';
+    const marketPath = '/shopping/line-market';
     const storeKey = 'dao-shop-pending';
     const ownKey = 'dao-shop-own';
     const marketKey = 'dao-shop-market';
-    const staplePath = '/einkauf/immer-im-haus';
+    const staplePath = '/shopping/staples';
     const stapleKey = 'dao-shop-staples';
     const walkKey = 'dao-shop-walk';
     const maxNameLength = 80; // ShoppingListStore.MaxNameLength
@@ -241,7 +241,7 @@
 
     // A stored page may carry an old antiforgery token: fetch a fresh one once.
     const freshToken = async () => {
-        const res = await fetch('/einkauf', { cache: 'no-store', credentials: 'same-origin' });
+        const res = await fetch('/shopping', { cache: 'no-store', credentials: 'same-origin' });
         return token(new DOMParser().parseFromString(await res.text(), 'text/html'));
     };
 
@@ -318,7 +318,7 @@
         if (hasPending()) { scheduleSync(); return; }
         window.dispatchEvent(new Event('dao:synced')); // js/app.js reopens the live stream now
         // Show the server's list (sorted, other people's changes) once everything is through.
-        if (location.pathname === '/einkauf' && window.Blazor) {
+        if (location.pathname === '/shopping' && window.Blazor) {
             window.dao?.remember();
             Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
         } else {

@@ -98,11 +98,11 @@ public sealed class LeftoverDraftTests : IDisposable
     {
         var store = new DraftStore(_root, _time);
 
-        var id = store.CreateGenerated(new(["Reis"], [], 2), "/?habe=Reis")!;
+        var id = store.CreateGenerated(new(["Reis"], [], 2), "/?have=Reis")!;
         var plain = store.CreateGenerated(new(["Reis"], [], 2))!;
 
         Assert.True(store.IsGenerated(id));
-        Assert.Equal("/?habe=Reis", store.GeneratedBackOf(id));
+        Assert.Equal("/?have=Reis", store.GeneratedBackOf(id));
         Assert.Null(store.GeneratedBackOf(plain));
         Assert.False(store.IsGenerated(Guid.NewGuid().ToString("N")));
     }

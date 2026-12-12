@@ -17,14 +17,14 @@
         <p class="hint">@T["Access.Extension.Hint"]</p>
     }
     <div class="actions">
-        <form method="post" data-enhance action="/konto/token">
+        <form method="post" data-enhance action="/account/token">
             <AntiforgeryToken />
             <input type="hidden" name="zurueck" value="@Back" />
             <button type="submit" class="btn btn--secondary">@(Me.ApiTokenHash is null ? T["Access.Extension.Create"] : T["Access.Extension.Renew"])</button>
         </form>
         @if (Me.ApiTokenHash is not null)
         {
-            <form method="post" data-enhance action="/konto/token-entfernen">
+            <form method="post" data-enhance action="/account/remove-token">
                 <AntiforgeryToken />
                 <input type="hidden" name="zurueck" value="@Back" />
                 <button type="submit" class="btn btn--quiet btn--danger">@T["Access.Extension.Revoke"]</button>

@@ -1,4 +1,4 @@
-@* The language choice (settings sheet and /profile/sprache). Plain links that set a cookie;
+@* The language choice (settings sheet and /profile/language). Plain links that set a cookie;
    enhanced navigation follows the redirect and patches the page in the new language (js/app.js
    updates <html lang>). Each language is named in itself, the chosen one carries a check mark.
    German variants and Swiss dialects sit behind "Erweitert" (native <details>, no JS). *@
@@ -39,7 +39,7 @@
     {
         var current = lang == _chosen;
         var code = lang?.Code ?? LanguagePreference.AutoCode;
-        <a href="@($"/sprache?code={code}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+        <a href="@($"/language?code={code}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
            class="row row--compact" aria-current="@(current ? "true" : null)" lang="@lang?.HtmlLang">
             <span class="row__body">
                 <span class="row__title">@label</span>

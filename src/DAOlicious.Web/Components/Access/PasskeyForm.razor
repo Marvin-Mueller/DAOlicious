@@ -25,6 +25,6 @@
     [Parameter] public string? Class { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private string Action => Mode == "create" ? "/konto/passkey/speichern" : "/konto/anmelden";
-    private string Options => Mode == "create" ? "/konto/passkey/optionen" : "/konto/anmelden/optionen";
+    private string Action => Mode == "create" ? "/account/passkey/save" : "/account/sign-in";
+    private string Options => Mode == "create" ? "/account/passkey/options" : "/account/sign-in/options";
 }

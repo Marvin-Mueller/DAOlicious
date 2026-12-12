@@ -15,7 +15,7 @@ no SIGHI data in the open repo (ADR 0016).
 ## How it works
 1. **No destination concept: the card language is the pack key.** A travel pack belongs to
    a card language of `allergy-card.json` (`it`, `fr`, `es`, `pt` first; `de` and `en` get
-   label words only). Picking the card language on `/auswaerts` already says "where": the
+   label words only). Picking the card language on `/eating-out` already says "where": the
    page then also shows that language's label words and its typical dishes. No country
    list, no trip, no new setting, no new store. The last chosen card language is
    remembered per device by the kitchen-card share stage (14b·); travel adds nothing to it.
@@ -49,7 +49,7 @@ no SIGHI data in the open repo (ADR 0016).
    like the menus (`menus.json`, ADR 0033), and at runtime `VerdictRule` plus `DishEstimate`
    give each dish "probably not" or "ask about X" per party. **A typical dish is never
    Green**, exactly like a photographed menu dish: recipes differ between kitchens.
-4. **Place: inside the two segments of `/auswaerts`, no new page.** Label words are a
+4. **Place: inside the two segments of `/eating-out`, no new page.** Label words are a
    collapsed block under the kitchen card ("Auf Etiketten im Laden"); typical dishes are a
    block in the "Speisekarte" segment below the photographed menus ("Typisch in Italien"),
    using the same dish row as menu dishes. Both render in the same response as the card,
@@ -74,7 +74,7 @@ no SIGHI data in the open repo (ADR 0016).
 - **A destination picker (country list) next to the language chips:** a second chip row
   that mostly repeats the language, a new concept and setting; the language already is the
   destination for the card, the words and the cuisine.
-- **A separate "Travel" page or download button for packs:** the pinned `/auswaerts` page
+- **A separate "Travel" page or download button for packs:** the pinned `/eating-out` page
   already works offline; a second offline mechanism (pack download, own cache) would
   duplicate ADR 0017.
 - **Rating typical dishes at runtime from the knowledge base:** a knowledge base lookup in

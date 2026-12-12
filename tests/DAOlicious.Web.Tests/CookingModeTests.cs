@@ -113,7 +113,7 @@ public sealed class CookingModeTests : IDisposable
             Instructions = ["Alles verrühren."],
         });
         using var client = _factory.CreateClient();
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
 
         Assert.Contains("Darauf achten", html, StringComparison.Ordinal);
         Assert.Contains("Eier (Huhn)", html, StringComparison.Ordinal);
@@ -126,7 +126,7 @@ public sealed class CookingModeTests : IDisposable
     public async Task AllFlagsOnTheirLines_NoExtraList()
     {
         using var client = _factory.CreateClient();
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
 
         Assert.DoesNotContain("Darauf achten", html, StringComparison.Ordinal);
         // A flagged line reads as words (read aloud, copied): a real space between the name and its note.
@@ -170,7 +170,7 @@ public sealed class CookingModeTests : IDisposable
     public async Task CookingPage_ShowsStepsTimersAndSubstitutes()
     {
         using var client = _factory.CreateClient();
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
 
         Assert.Contains("data-cook=\"" + TestData.ValidId + "\"", html, StringComparison.Ordinal);
         Assert.Contains("Zutaten bereitlegen", html, StringComparison.Ordinal);
@@ -195,7 +195,7 @@ public sealed class CookingModeTests : IDisposable
             ],
         });
         using var client = _factory.CreateClient();
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/kochen", UriKind.Relative)));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
 
         Assert.Contains("Teil 1 von 2", html, StringComparison.Ordinal);
         Assert.Contains("Teil 2 von 2", html, StringComparison.Ordinal);
@@ -210,14 +210,14 @@ public sealed class CookingModeTests : IDisposable
         using var client = _factory.CreateClient();
         var html = await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}", UriKind.Relative));
 
-        Assert.Contains($"href=\"/recipe/{TestData.ValidId}/kochen\"", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/recipe/{TestData.ValidId}/cook\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task UnknownRecipe_ShowsNotFound()
     {
         using var client = _factory.CreateClient();
-        var response = await client.GetAsync(new Uri("/recipe/missing/kochen", UriKind.Relative));
+        var response = await client.GetAsync(new Uri("/recipe/missing/cook", UriKind.Relative));
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

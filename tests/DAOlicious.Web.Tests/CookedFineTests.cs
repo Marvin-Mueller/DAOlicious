@@ -49,7 +49,7 @@ public sealed class CookedFineTests : IDisposable
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
         using var form = new FormUrlEncodedContent(
             [new("__RequestVerificationToken", token), new("id", Standard().Id), new("name", "Standard"), .. fields]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
         return resp.StatusCode;
     }
 
@@ -80,7 +80,7 @@ public sealed class CookedFineTests : IDisposable
         Assert.Contains("<strong>Apfel</strong>", html, StringComparison.Ordinal);
         Assert.Contains("hier aber gekocht", html, StringComparison.Ordinal);
         Assert.Contains("Heikles nur gekocht oder gebacken", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/wissen/pollen", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/knowledge/pollen", html, StringComparison.Ordinal);
     }
 
     [Fact]

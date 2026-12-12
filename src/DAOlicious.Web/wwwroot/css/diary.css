@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Food and symptom diary (/tagebuch, ADR 0025) and its link under "Tolerated it?".
+   Food and symptom diary (/diary, ADR 0025) and its link under "Tolerated it?".
    Tokens only, like app.css. Days are plain sections with hairline lists and reuse the week
    plan's day title (plan.css); complaints carry a small strength badge instead of colouring the whole row.
 --------------------------------------------------------------------------- */
@@ -98,7 +98,7 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary-item__test,
 .diary-fodmap__state--allowed { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); }
 
-/* Report for the doctor (/tagebuch/bericht): readable on screen, plain on paper. */
+/* Report for the doctor (/diary/report): readable on screen, plain on paper. */
 .diary-report { display: grid; gap: var(--space-4); }
 .diary-report__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .diary-report__note { font-size: var(--text-sm); color: var(--color-text-2); }

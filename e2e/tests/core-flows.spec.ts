@@ -45,18 +45,18 @@ test('Settings: a person opens on their own page, saving goes back to the overvi
   await page.locator('a.row[href^="/profile/person/"]').first().click();
   await expect(page).toHaveURL(/\/profile\/person\//);
   await expectNoHorizontalScroll(page);
-  const save = page.locator('form[action="/profile/speichern"] .person-form__footer button');
+  const save = page.locator('form[action="/profile/save"] .person-form__footer button');
   await save.click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
 });
 
 test('Settings: "Mag nicht" turns typed words into chips', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await openPersonSheet(page, 'taste');
   const input = page.locator('#dislikes-input');
   await input.fill('Oliven');
   await input.press('Enter');
-  await expect(page).toHaveURL(/\/profile\/person\/neu/);
+  await expect(page).toHaveURL(/\/profile\/person\/new/);
   const chip = page.locator('.chip-input__chip', { hasText: 'Oliven' });
   await expect(chip).toBeVisible();
   await expect(input).toHaveValue('');
@@ -66,7 +66,7 @@ test('Settings: "Mag nicht" turns typed words into chips', async ({ page }) => {
 
 test('Settings: own tolerance is entered as chips and saved', async ({ page }, info) => {
   const name = `Chips ${info.project.name}`;
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.fill('#name', name);
   await openPersonSheet(page, 'own');
   const tolerated = page.locator('#tolerated-input');
@@ -82,13 +82,13 @@ test('Settings: own tolerance is entered as chips and saved', async ({ page }, i
   await page.locator('.chip-input__chip', { hasText: 'Spinat' }).click();
   await expect(page.locator('.chip-input__chip', { hasText: 'Spinat' })).toHaveCount(0);
   await savePerson(page);
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('a.row', { hasText: name }).first().click();
   await expect(page.locator('[data-chip-input]:has(#tolerated-input) .chip-input__chip')).toHaveText(['Tomate']);
   await expect(page.locator('[data-chip-input]:has(#notTolerated-input) .chip-input__chip')).toHaveText(['Knoblauch']);
   // Leave the shared demo household as it was.
   await page.locator('.person-form__danger button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });
 
 test('Import page is reachable', async ({ page }) => {
@@ -120,10 +120,10 @@ test('Diet filter hides meat', async ({ page }) => {
   await page.locator('#filter-sheet label.chip', { hasText: 'Vegetarisch' }).click();
   await page.locator('#filter-sheet button[type="submit"]').click();
 
-  await expect(page).toHaveURL(/ernaehrung=vegetarisch/);
+  await expect(page).toHaveURL(/diet=vegetarisch/);
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toBeVisible();
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toHaveCount(0);
-  await page.goto('/?showRed=true&ernaehrung=vegan');
+  await page.goto('/?showRed=true&diet=vegan');
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 });
@@ -131,12 +131,12 @@ test('Diet filter hides meat', async ({ page }) => {
 test('Mark favorite and filter', async ({ page }, testInfo) => {
   // Phone and desktop run at the same time against one app: each marks its own recipe.
   const id = testInfo.project.name === 'handy' ? 'yellow-pasta-cremefraiche' : 'green-haehnchen-reis';
-  const heart = page.locator('form[action="/rezept/favorit"] button');
+  const heart = page.locator('form[action="/recipes/favorite"] button');
   await page.goto(`/recipe/${id}`);
   await heart.click();
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
 
-  await page.goto('/?favoriten=1');
+  await page.goto('/?favorites=1');
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
   await expect(page.locator('a[href="/recipe/yellow-kartoffelgratin"]')).toHaveCount(0);
 
@@ -156,8 +156,8 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
   const chip = page.locator('.recipe-tags__list a', { hasText: word });
   await expect(chip).toBeVisible();
   await chip.click();
-  await expect(page).toHaveURL(/kategorie=/);
-  await page.goto(`/?showRed=true&kategorie=${encodeURIComponent(word)}`);
+  await expect(page).toHaveURL(/category=/);
+  await page.goto(`/?showRed=true&category=${encodeURIComponent(word)}`);
   await expect(page.locator('.row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
@@ -207,7 +207,7 @@ test('Upload own photo (shrunk in the browser) and remove it', async ({ page }, 
   // The demo recipe has no picture of its own source, so the photo becomes the recipe picture.
   const photo = page.locator('.recipe-hero__open img');
   await expect(photo).toHaveCount(1);
-  await expect(photo).toHaveAttribute('src', /\/rezept\/foto\/[0-9a-f]{32}\.jpg$/);
+  await expect(photo).toHaveAttribute('src', /\/recipes\/photo\/[0-9a-f]{32}\.jpg$/);
   // Wait until the image has loaded before removing it: otherwise its request can
   // arrive after the file is gone and log a 404 console error (CI flake on desktop).
   await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).complete ? (img as HTMLImageElement).naturalWidth : 0)).toBeGreaterThan(0);
@@ -224,9 +224,9 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
   const id = testInfo.project.name === 'handy' ? 'yellow-pasta-cremefraiche' : 'green-haehnchen-reis';
   await page.goto(`/recipe/${id}`);
   await page.locator('button[data-tour="recipe-more"]').click();
-  await page.locator('#recipe-more form[action="/rezept/loeschen"] button').click();
+  await page.locator('#recipe-more form[action="/recipes/delete"] button').click();
 
-  await expect(page).toHaveURL(/geloescht=/);
+  await expect(page).toHaveURL(/deleted=/);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toHaveCount(0);
   await page.locator('.notice--undo button').click();
 
@@ -247,7 +247,7 @@ test('Edit recipe and re-score', async ({ page }, testInfo) => {
   await page.goto(`/recipe/${id}`);
   const before = await page.locator('h1').innerText();
   await page.locator('button[data-tour="recipe-more"]').click();
-  await page.locator(`#recipe-more a[href="/recipe/${id}/bearbeiten"]`).click();
+  await page.locator(`#recipe-more a[href="/recipe/${id}/edit"]`).click();
 
   const title = page.locator('input[name="Form.Title"]');
   const changed = `${await title.inputValue()} (${testInfo.project.name})`;
@@ -273,7 +273,7 @@ test('First visit: setup, then the tour, neither comes back', async ({ page }) =
   const setup = page.locator('.setup-hint');
   if (await setup.count()) {
     await expect(page.locator('a[href*="tour%3Dstart"]')).toHaveCount(0);
-    await setup.locator('a[href^="/einrichten/spaeter"]').click();
+    await setup.locator('a[href^="/setup/later"]').click();
     await expect(setup).toHaveCount(0);
   }
   await page.locator('.news-hint a[href*="tour%3Dstart"]').click();
@@ -290,7 +290,7 @@ test('First visit: setup, then the tour, neither comes back', async ({ page }) =
 
 test('News: chained tours continue across pages and are remembered', async ({ page, context }) => {
   // What "Show me" in the news hint links to: the shopping list tour, then "Today for" on /.
-  await page.goto('/einkauf?tour=einkauf,heute-fuer&neu=1');
+  await page.goto('/shopping?tour=einkauf,heute-fuer&new=1');
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
   const counter = tip.locator('.tour-tip__count');
@@ -338,11 +338,11 @@ test('Tours: doing what a step says on the same page keeps the tour', async ({ p
 });
 
 test('Sending feedback stays on the help page and confirms', async ({ page }) => {
-  await page.goto('/hilfe');
+  await page.goto('/help');
   const form = page.locator('form[action="/feedback"]');
   await form.locator('textarea[name="text"]').fill('E2E: share button missing');
   await form.locator('button[type=submit]').click();
-  await expect(page).toHaveURL(/\/hilfe\?feedback=1/);
+  await expect(page).toHaveURL(/\/help\?feedback=1/);
   await expect(page.locator('#feedback [role="status"], #feedback .notice').first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });

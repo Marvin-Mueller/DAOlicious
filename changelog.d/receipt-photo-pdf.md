@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /einkauf/beleg receipt-file
+spot: /shopping/receipt receipt-file
 ---
 
 ## en

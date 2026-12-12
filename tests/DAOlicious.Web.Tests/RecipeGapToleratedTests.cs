@@ -51,7 +51,7 @@ public sealed class RecipeGapToleratedTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var location = resp.Headers.Location?.OriginalString;
-        Assert.Equal($"/recipe/reis?vertraegt={ProfileStore.DefaultId}&zutat=Sumach#{RecipeSections.Verdict}", location);
+        Assert.Equal($"/recipe/reis?tolerates={ProfileStore.DefaultId}&ingredient=Sumach#{RecipeSections.Verdict}", location);
         Assert.Equal(["sumach"], People.Find(ProfileStore.DefaultId)?.Settings.Tolerated);
 
         var page = await _host.Client.GetStringAsync(new Uri(location!.Split('#')[0], UriKind.Relative));

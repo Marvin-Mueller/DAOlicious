@@ -84,7 +84,7 @@ public sealed class FeedbackTests : IDisposable
         var id = list.RootElement[0].GetProperty("id").GetString();
         Assert.Equal("Knopf fehlt", list.RootElement[0].GetProperty("text").GetString());
 
-        using var done = await client.PostAsJsonAsync(new Uri("/ops/feedback/erledigt", UriKind.Relative), new { ids = new[] { id } });
+        using var done = await client.PostAsJsonAsync(new Uri("/ops/feedback/done", UriKind.Relative), new { ids = new[] { id } });
         Assert.Equal(HttpStatusCode.OK, done.StatusCode);
         Assert.Empty(store.Pending());
     }

@@ -3,10 +3,10 @@
 // demo data (skill check-ui), open the page at 390 px, set `window.MOCK_STATE` and evaluate
 // this file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts are
 // German on purpose: they are draft wording for the locale files, not code strings.
-//   plan    /woche: today's dinner with the guest strip (two answers, link still open)
-//   sheet   /woche: the "Gäste einladen" sheet for today's dinner, link ready to share
-//   form    /einladung/x (any invalid token, only for the AuthLayout): the guest's form
-//   thanks  /einladung/x: what the guest sees after sending
+//   plan    /week: today's dinner with the guest strip (two answers, link still open)
+//   sheet   /week: the "Gäste einladen" sheet for today's dinner, link ready to share
+//   form    /invite/x (any invalid token, only for the AuthLayout): the guest's form
+//   thanks  /invite/x: what the guest sees after sending
 (() => {
 const state = window.MOCK_STATE ?? 'plan';
 const icon = (d) => `<svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -83,7 +83,7 @@ if (state === 'sheet') {
   </fieldset>
   <div class="field">
     <label for="guest-link" class="field__label">Link für deine Gäste</label>
-    <input id="guest-link" class="input" readonly value="https://daolicious.fly.dev/gast/7KQ2…" />
+    <input id="guest-link" class="input" readonly value="https://daolicious.fly.dev/guest/7KQ2…" />
     <p class="field__hint">Gilt bis heute 23:59. Gäste sehen nur das Formular, keine Rezepte und keine Angaben von anderen.</p>
   </div>
   <div class="sheet__actions">

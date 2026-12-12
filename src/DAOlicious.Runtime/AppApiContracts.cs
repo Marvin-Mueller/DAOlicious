@@ -40,7 +40,7 @@ public static class AppApiContract
 }
 
 /// <summary>Sign-in of an app: the passkey assertion (as the browser's WebAuthn answer, JSON) and the device name.</summary>
-/// <param name="Credential">The WebAuthn assertion, as <c>/konto/anmelden</c> takes it.</param>
+/// <param name="Credential">The WebAuthn assertion, as <c>/account/sign-in</c> takes it.</param>
 /// <param name="Device">A short device name to show in the list of signed-in apps (e.g. "iPhone").</param>
 public sealed record AppSignInRequest(string? Credential, string? Device);
 

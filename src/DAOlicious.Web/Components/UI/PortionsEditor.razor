@@ -3,7 +3,7 @@
 @using DAOlicious.Web.Profiles
 
 @* Amounts follow "Today for" (people + guests); the household can correct the recipe's
-   portions (POST /rezept/portionen). *@
+   portions (POST /recipes/servings). *@
 
 <div class="portions">
     <p class="portions__for">
@@ -31,7 +31,7 @@
         <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Portions.Label"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
-    <form method="post" action="/rezept/portionen" data-enhance class="portions__form">
+    <form method="post" action="/recipes/servings" data-enhance class="portions__form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
         <label for="portions-input" class="visually-hidden">@T["Portions.Label"]</label>

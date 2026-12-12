@@ -13,7 +13,7 @@ script cover both cases in the browser and in the installed app on iOS and Andro
 
 ## Decision
 1. **Service worker** `wwwroot/sw.js`, registered by `js/offline.js`:
-   - Pages worth keeping (`/`, `/recipe/*`, `/einkauf`, `/offline`) are loaded from the
+   - Pages worth keeping (`/`, `/recipe/*`, `/shopping`, `/offline`) are loaded from the
      network first and stored; without a connection, after a server error or after
      6 seconds of waiting, the stored copy is shown. At most 80 pages (oldest go first;
      list, shopping list and offline page are pinned).
@@ -23,12 +23,12 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      and the recipes stored on this device (a small index the service worker keeps).
    - Favourites and the recipes on the shopping list are stored ahead of time
      (`a[data-offline-keep]`, only missing pages, at most 30 per page view).
-   - POSTs, `/api`, `/ops`, `/teilen`, the Blazor circuit and other origins are never
+   - POSTs, `/api`, `/ops`, `/share`, the Blazor circuit and other origins are never
      touched. Verdicts shown offline are the ones rendered when the page was stored;
      the runtime rule (ADR 0001) is unchanged, nothing is evaluated on the device.
 2. **Shopping list offline**: tapping a line ticks it off on screen at once. The change
    is kept in `localStorage` as an explicit state (line key → done) and sent to
-   `POST /einkauf/abgleich` (antiforgery-protected, `key[i]`/`done[i]`, 204) as soon as
+   `POST /shopping/sync` (antiforgery-protected, `key[i]`/`done[i]`, 204) as soon as
    the server answers; then the list reloads in place. A stored page with an old
    antiforgery token gets a fresh one once. Without script the old form post still works.
 3. **Conflicts**: explicit states instead of "toggle", so a change sent twice after a

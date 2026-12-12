@@ -7,7 +7,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/?showRed=true&habe=Pastinake&habe=Hirse');
+  await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   const draft = page.locator('form.leftover-draft');
   await expect(draft.locator('.leftover-draft__hint')).toContainText('Du prüfst ihn');
@@ -15,7 +15,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   await draft.getByRole('button', { name: 'Rezept daraus entwerfen' }).click();
 
   // The draft page says where it came from; nothing is rated or stored yet.
-  await expect(page).toHaveURL(/\/import\/entwurf\//, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.locator('.notice', { hasText: 'Von der KI entworfen' })).toBeVisible();
   await expect(page.locator('input[name="Form.Title"]')).toHaveValue('Hirse-Pfanne mit Pastinake');
   await expect(page.locator('textarea[name="Form.Ingredients"]')).toHaveValue(/150 g Hirse/);
@@ -30,8 +30,8 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   // Clean up: the fresh household is shared, so a retry must find the empty state again.
   await page.locator('button[data-tour="recipe-more"]').click();
   await page.getByRole('button', { name: 'Rezept löschen' }).click();
-  await expect(page).toHaveURL(/[?&]geloescht=/);
-  await page.goto('/?showRed=true&habe=Pastinake&habe=Hirse');
+  await expect(page).toHaveURL(/[?&]deleted=/);
+  await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   expect(errors).toEqual([]);
 });

@@ -7,10 +7,10 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 const recipe = '/recipe/green-haehnchen-reis';
 
 test('A step picture shows in the cooking mode and opens at full size', async ({ page, context }) => {
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   const step = await page.locator('[data-step]').filter({ has: page.locator('.cook-step__media') }).first().getAttribute('id');
   expect(step).not.toBeNull();
-  await page.goto(`${recipe}/kochen#${step}`);
+  await page.goto(`${recipe}/cook#${step}`);
   const screen = page.locator(`#${step}`);
   await expect(screen).toBeVisible();
   await expect(screen.locator('.cook-step__label')).toContainText('Schritt 5 von 5');

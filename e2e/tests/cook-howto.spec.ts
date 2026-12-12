@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // anschwitzen"; the step shows "So geht's: Anschwitzen", the sheet opens over the step and
 // closes again, and a running timer keeps running.
 
-const cook = '/recipe/yellow-pasta-cremefraiche/kochen';
+const cook = '/recipe/yellow-pasta-cremefraiche/cook';
 
 test('How-to opens as a sheet on the step and closes without losing the step or the timer', async ({ page }) => {
   await page.goto(cook);
@@ -29,7 +29,7 @@ test('How-to opens as a sheet on the step and closes without losing the step or 
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole('heading', { name: 'Anschwitzen' })).toBeVisible();
   await expect(sheet.locator('ol li')).toHaveCount(4);
-  await expect(sheet.getByRole('link', { name: /Ganzer Artikel/ })).toHaveAttribute('href', /\/wissen\/sweat\?returnUrl=/);
+  await expect(sheet.getByRole('link', { name: /Ganzer Artikel/ })).toHaveAttribute('href', /\/knowledge\/sweat\?returnUrl=/);
   await expectNoHorizontalScroll(page);
 
   await sheet.getByRole('button', { name: 'Fertig' }).click();
@@ -39,9 +39,9 @@ test('How-to opens as a sheet on the step and closes without losing the step or 
 });
 
 test('Help lists the how-tos as kitchen techniques', async ({ page }) => {
-  await page.goto('/hilfe');
+  await page.goto('/help');
   await expect(page.getByRole('heading', { name: 'Küchentechniken' })).toBeVisible();
   await page.getByRole('link', { name: /Anschwitzen/ }).click();
-  await expect(page).toHaveURL(/\/wissen\/sweat/);
+  await expect(page).toHaveURL(/\/knowledge\/sweat/);
   await expect(page.getByRole('heading', { level: 1, name: 'Anschwitzen' })).toBeVisible();
 });

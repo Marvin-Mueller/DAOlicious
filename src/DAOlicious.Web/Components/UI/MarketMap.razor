@@ -14,7 +14,7 @@
      data-text-own="@T["Markets.Own.Here"]"
      data-max-radius="@MarketRadius.MaxM">
     <div class="market-map__canvas" role="region" aria-label="@T["Markets.Map.Label"]"></div>
-    <form method="post" data-enhance action="/einkauf/maerkte/laden" class="market-map__search" data-busy-timeout="95000" hidden>
+    <form method="post" data-enhance action="/shopping/markets/load" class="market-map__search" data-busy-timeout="95000" hidden>
         <AntiforgeryToken />
         <input type="hidden" name="lat" value="" />
         <input type="hidden" name="lon" value="" />

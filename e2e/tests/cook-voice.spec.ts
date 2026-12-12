@@ -52,7 +52,7 @@ const say = (page: Page, text: string) => page.evaluate(t => (window as unknown 
 
 test('Voice moves through the steps, starts and stops a timer, and turns off', async ({ page }) => {
   await stubSpeech(page, { state: 'available', voices: true });
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   const mic = page.locator('.cook__bar [data-voice-toggle]');
   await expect(mic).toBeVisible();
   await expect(mic).toHaveAttribute('aria-pressed', 'false');
@@ -106,7 +106,7 @@ test('Voice moves through the steps, starts and stops a timer, and turns off', a
 
 test('Read-aloud speaks the current step with a voice on the device', async ({ page }) => {
   await stubSpeech(page, { state: 'available', voices: true });
-  await page.goto(`${recipe}/kochen#schritt-2`);
+  await page.goto(`${recipe}/cook#schritt-2`);
   const read = page.locator('#schritt-2 [data-voice-read]');
   await expect(read).toBeVisible();
   await read.click();
@@ -120,7 +120,7 @@ test('Read-aloud speaks the current step with a voice on the device', async ({ p
 
 test('Without speech on the device there is no microphone and no read-aloud', async ({ page }) => {
   await stubSpeech(page, { state: 'none', voices: false });
-  await page.goto(`${recipe}/kochen#schritt-1`);
+  await page.goto(`${recipe}/cook#schritt-1`);
   await expect(page.locator('#schritt-1')).toHaveClass(/is-current/);
   await expect(page.locator('[data-voice-toggle]')).toBeHidden();
   await expect(page.locator('#schritt-1 [data-voice-read]')).toBeHidden();
@@ -129,7 +129,7 @@ test('Without speech on the device there is no microphone and no read-aloud', as
 test('Opening the cooking mode never asks the speech engine', async ({ page }) => {
   // Some Chromium builds without an engine crash the tab on that question, so it waits for a tap.
   await stubSpeech(page, { state: 'available', voices: true });
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   await expect(page.locator('[data-voice-toggle]')).toBeVisible();
   await page.locator('#schritt-0 a.btn--primary').click();
   await expect(page.locator('#schritt-1')).toHaveClass(/is-current/);
@@ -138,7 +138,7 @@ test('Opening the cooking mode never asks the speech engine', async ({ page }) =
 
 test('Cloud-only recognition says so on the first tap and puts the microphone away', async ({ page }) => {
   await stubSpeech(page, { state: 'unavailable', voices: true });
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   await expect(page.locator('#schritt-0 [data-voice-read]')).toBeVisible();
   const mic = page.locator('[data-voice-toggle]');
   await mic.click();
@@ -150,7 +150,7 @@ test('Cloud-only recognition says so on the first tap and puts the microphone aw
 
 test('A speech pack the browser still has to load is installed on the first switch-on', async ({ page }) => {
   await stubSpeech(page, { state: 'downloadable', voices: false });
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   await page.locator('[data-voice-toggle]').click();
   await page.locator('#voice-intro [data-voice-go]').click();
   await expect(page.locator('[data-voice-toggle]')).toHaveAttribute('aria-pressed', 'true');
@@ -158,7 +158,7 @@ test('A speech pack the browser still has to load is installed on the first swit
 });
 
 test('Commands match at the end of what was said, without accents or punctuation', async ({ page }) => {
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   const result = await page.evaluate(() => {
     const { matchCommand } = (window as unknown as { daoVoice: { matchCommand: (t: string, p: Record<string, string[]>) => string | null } }).daoVoice;
     const de = { next: ['weiter', 'nächster Schritt'], back: ['zurück'], 'stop-timer': ['Timer stoppen'], off: ['Stopp'], timer: ['Timer starten'] };
@@ -178,7 +178,7 @@ const spokenTexts = (page: Page) => page.evaluate(() => (window as unknown as { 
 test('"Read new steps aloud" reads each step moved to, without the microphone, and stays on for this device', async ({ page }) => {
   // As on an iPhone: a local voice, no recognition on the device.
   await stubSpeech(page, { state: 'none', voices: true });
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   await expect(page.locator('[data-voice-toggle]')).toBeHidden();
   const auto = page.locator('.cook__bar [data-voice-auto]');
   await expect(auto).toBeVisible();
@@ -221,7 +221,7 @@ test('"Read new steps aloud" reads each step moved to, without the microphone, a
 
 test('Without a voice on the device there is no "Read new steps aloud" switch', async ({ page }) => {
   await stubSpeech(page, { state: 'available', voices: false });
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   await expect(page.locator('[data-voice-toggle]')).toBeVisible();
   await expect(page.locator('[data-voice-auto]')).toBeHidden();
 });

@@ -5,7 +5,7 @@
 // `page.evaluate(...)`, in light and dark. The UI texts are German on purpose: they are
 // draft wording for the locale files, not code strings.
 //   settings  /profile: row "Erinnerungen" in the section "App", next to the language
-//   page      /profile: the page /profile/erinnerungen (device state, switch, hour, kinds)
+//   page      /profile: the page /profile/reminders (device state, switch, hour, kinds)
 //   push      /: the today card with its quiet bell link, and the digest as a notification
 (() => {
 const state = window.MOCK_STATE ?? 'settings';
@@ -16,7 +16,7 @@ const chevron = icon('<path d="m9 18 6-6-6-6"></path>');
 if (state === 'settings') {
   const list = document.querySelector('#app .list');
   list.insertAdjacentHTML('beforeend', `
-<li><a href="/profile/erinnerungen" class="row row--compact">
+<li><a href="/profile/reminders" class="row row--compact">
   <span class="row__body"><span class="row__title">Erinnerungen</span>
   <span class="row__meta settings__meta">17 Uhr · frisch kaufen, auftauen</span></span>${chevron.replace('class="icon"', 'class="icon row__chevron"')}
 </a></li>`);
@@ -70,7 +70,7 @@ if (state === 'push') {
   const card = document.querySelector('.today-card');
   if (card) {
     card.insertAdjacentHTML('beforeend', `
-<a href="/profile/erinnerungen" class="btn btn--quiet btn--sm" style="margin-top:var(--space-2)">${bell}Auch als Erinnerung</a>`);
+<a href="/profile/reminders" class="btn btn--quiet btn--sm" style="margin-top:var(--space-2)">${bell}Auch als Erinnerung</a>`);
   }
   window.scrollTo(0, 0);
 }

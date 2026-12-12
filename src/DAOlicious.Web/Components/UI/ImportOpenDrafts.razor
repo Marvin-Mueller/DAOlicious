@@ -13,13 +13,13 @@
             {
                 var title = draft.Title.Length > 0 ? draft.Title : T["Draft.Open.Untitled"];
                 <li class="row row--compact open-draft">
-                    <a href="@($"/import/entwurf/{draft.Id}")" class="row__body open-draft__link">
+                    <a href="@($"/import/draft/{draft.Id}")" class="row__body open-draft__link">
                         <span class="row__title row__title--truncate">@title</span>
                         <span class="row__meta">@Meta(draft)</span>
                     </a>
                     <details class="confirm open-draft__discard">
                         <summary class="btn btn--quiet btn--danger">@T["Draft.Discard"]<span class="visually-hidden"> (@title)</span></summary>
-                        <form method="post" action="/import/entwurf/verwerfen" data-enhance>
+                        <form method="post" action="/import/draft/discard" data-enhance>
                             <AntiforgeryToken />
                             <input type="hidden" name="id" value="@draft.Id" />
                             <button type="submit" class="btn btn--secondary btn--danger">@T["Draft.Open.DiscardConfirm"]<span class="visually-hidden"> (@title)</span></button>

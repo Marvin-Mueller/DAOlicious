@@ -210,7 +210,7 @@ public sealed class HouseholdInviteTests : IDisposable
 
     [Theory]
     [InlineData("/api/verdicts/batch", true)]
-    [InlineData("/einkauf", false)]
+    [InlineData("/shopping", false)]
     public async Task ExtensionToken_WorksOnItsAccountsHousehold(string path, bool pinned)
     {
         var registry = Registry();

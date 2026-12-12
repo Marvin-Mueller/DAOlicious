@@ -1,11 +1,11 @@
 // Mock-up of personal thresholds (docs/features/personal-thresholds.md). Not shipped code: it rewrites the live
 // diary and person pages in the browser so the mock-up uses the real tokens and components.
-// Render: start the app with demo data (skill check-ui), open /tagebuch or
+// Render: start the app with demo data (skill check-ui), open /diary or
 // /profile/person/standard at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g.
 // with Playwright `page.evaluate(...)`, in light and dark. The UI texts are German on
 // purpose: they are draft wording for the locale files, not code strings.
-//   offer    /tagebuch: the "Vorschlag" block with a trait and an ingredient offer
-//   saved    /tagebuch: after "Ja, zählen" on the ingredient offer, with "Rückgängig"
+//   offer    /diary: the "Vorschlag" block with a trait and an ingredient offer
+//   saved    /diary: after "Ja, zählen" on the ingredient offer, with "Rückgängig"
 //   person   /profile/person/standard: "Verträgt trotzdem" chip with an amount
 (() => {
 const state = window.MOCK_STATE ?? 'offer';

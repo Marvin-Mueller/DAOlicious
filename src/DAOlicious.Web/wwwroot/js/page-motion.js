@@ -18,7 +18,7 @@
     const waitMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-wait')) || 250;
 
     const segments = path => path.split('/').filter(Boolean).length;
-    const isCooking = path => /\/kochen\/?$/.test(path);
+    const isCooking = path => /\/cook\/?$/.test(path);
 
     // The kind of move, decided from the navigation only (plan look-and-feel, "Which move").
     // from/to: paths; popped: back/forward button or swipe; inBars: the tap was in the tab bar or

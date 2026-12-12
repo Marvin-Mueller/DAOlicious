@@ -32,10 +32,10 @@ test('Settings: tapping a text size grows the page and marks the choice', async 
 const blankTile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 
 const reflowPages = [
-  '/', '/einkauf', '/woche', '/tagebuch', '/profile', '/import', '/hilfe', '/entwicklung',
-  '/einkauf/maerkte', '/neuigkeiten', '/profile/person/standard', '/auswaerts', '/wissen/dao',
-  '/wissen/kurs/histamine-basics', '/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelgratin',
-  '/recipe/green-haehnchen-reis/kochen',
+  '/', '/shopping', '/week', '/diary', '/profile', '/import', '/help', '/roadmap',
+  '/shopping/markets', '/news', '/profile/person/standard', '/eating-out', '/knowledge/dao',
+  '/knowledge/course/histamine-basics', '/recipe/green-haehnchen-reis', '/recipe/yellow-kartoffelgratin',
+  '/recipe/green-haehnchen-reis/cook',
 ];
 
 test.describe('with "Sehr gross" at 320 px', () => {

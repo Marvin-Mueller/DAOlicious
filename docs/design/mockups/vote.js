@@ -49,7 +49,7 @@ const candidates = [
 const head = `
 <div class="today-card__head">
   <h2 id="today-card-heading" class="today-card__title">Heute</h2>
-  <a href="/woche" class="today-card__more">Wochenplan</a>
+  <a href="/week" class="today-card__more">Wochenplan</a>
 </div>`;
 
 let body = '';

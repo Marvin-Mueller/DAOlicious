@@ -13,16 +13,16 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
 
   // Other phone specs clear ticked-off lines; retry the whole step with a fresh line then.
   await expect(async () => {
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
 
     await page.locator('.shop-done__summary').tap({ timeout: 3_000 });
     const prices = page.locator('#shop-prices');
     await prices.locator('summary').tap({ timeout: 3_000 });
     await prices.getByRole('link', { name: 'Vom Kassenzettel übernehmen' }).tap({ timeout: 3_000 });
-    await expect(page).toHaveURL(/\/einkauf\/beleg$/);
+    await expect(page).toHaveURL(/\/shopping\/receipt$/);
 
     await page.getByLabel('Text vom Kassenzettel').fill(`COOP\n${item} Bio   3.10 A\nTotal CHF   3.10\n`);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
@@ -38,11 +38,11 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
   await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).tap());
   await expect(page.getByRole('status').filter({ hasText: /\d+ Preise? gespeichert/ })).toBeVisible();
   await page.getByRole('link', { name: 'Zur Einkaufsliste' }).tap();
-  await expect(page).toHaveURL(/\/einkauf$/);
+  await expect(page).toHaveURL(/\/shopping$/);
 
   // Clean up: remove the ticked-off lines (ours among them, if no other spec did already).
   await page.locator('.shop-done__summary').tap();
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });
 
@@ -57,15 +57,15 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
   const line = `Ware ${suffix} Spezial`;
   const receipt = `MIGROS\n${line}   2.40 A\nTotal CHF   2.40\n`;
   const readReceipt = async () => {
-    await page.goto('/einkauf/beleg');
+    await page.goto('/shopping/receipt');
     await page.getByLabel('Text vom Kassenzettel').fill(receipt);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
   };
 
   await expect(async () => {
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
     await readReceipt();
 
@@ -86,9 +86,9 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
   await expect(page.getByLabel(`Zeile vom Kassenzettel für ${item}`)).toHaveCount(0);
 
   // Clean up: remove the ticked-off lines (ours among them, if no other spec did already).
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('.shop-done__summary').tap();
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });
 
@@ -102,16 +102,16 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
   const item = `Belegprodukt ${suffix}`;
   const line = `${item} Bio`;
   const readReceipt = async () => {
-    await page.goto('/einkauf/beleg');
+    await page.goto('/shopping/receipt');
     await page.getByLabel('Text vom Kassenzettel').fill(`COOP\n${line}   1.95 A\nTotal CHF   1.95\n`);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
   };
   const keep = page.getByRole('switch', { name: `${item}: diese Zeile als unser Produkt merken` });
 
   await expect(async () => {
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
     await readReceipt();
     await expect(keep).not.toBeChecked({ timeout: 3_000 });
@@ -129,7 +129,7 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
   await expect(keep).toHaveCount(0);
 
   // Open lines show the product: untick ours, read the note, tick it again.
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('.shop-done__summary').tap();
   const shopLine = page.locator('.shop-item', { hasText: item });
   await afterPost(page, () => shopLine.tap());
@@ -138,6 +138,6 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
 
   // Clean up: remove the ticked-off lines (ours among them, if no other spec did already).
   await page.locator('.shop-done__summary').tap();
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });

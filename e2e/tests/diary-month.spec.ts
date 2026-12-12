@@ -11,9 +11,9 @@ test('Diary: the monthly review counts the month and opens its share sheet', asy
   page.on('pageerror', e => errors.push(e.message));
   const { personId, post } = await ownPerson(page, `Monat ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/mahlzeit', { personId, recipeId: 'green-haehnchen-reis' });
-    await post('/tagebuch/beschwerden', { personId, complaint: 'Headache', strength: '2' });
-    await page.goto(`/tagebuch?person=${personId}`);
+    await post('/diary/meal', { personId, recipeId: 'green-haehnchen-reis' });
+    await post('/diary/symptoms', { personId, complaint: 'Headache', strength: '2' });
+    await page.goto(`/diary?person=${personId}`);
 
     await tap(page.getByRole('button', { name: 'Mehr' }));
     await tap(page.getByRole('link', { name: 'Monatsrückblick' }));
@@ -37,6 +37,6 @@ test('Diary: the monthly review counts the month and opens its share sheet', asy
     await expect(sheet).toBeHidden();
     expect(errors).toEqual([]);
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

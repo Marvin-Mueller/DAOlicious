@@ -46,7 +46,7 @@ traffic light. Three things have to be settled before any code:
    season is never shown as a warning; the app only marks what is in season.
 4. **Region: Switzerland only, no setting yet.** Stage 19b ships the Swiss calendar and no
    region choice. A second region (Germany next) adds its block to `seasons.json` and a
-   single household choice "Region" next to the language on `/profile/sprache`
+   single household choice "Region" next to the language on `/profile/language`
    (default from the UI culture: `de-CH`, `gsw-*` and others Switzerland, `de-DE`
    Germany). No per-person region: the household shops in one place.
 5. **The month is the household's today**, the same date the "Today for" cookie and the

@@ -45,35 +45,35 @@ public static class Tours
     ]);
 
     /// <summary>Shopping list: from the recipe to the supermarket.</summary>
-    public static readonly Tour Shopping = new("einkauf", "/einkauf", new TextRef("Tour.Shopping.Name"),
+    public static readonly Tour Shopping = new("einkauf", "/shopping", new TextRef("Tour.Shopping.Name"),
     [
-        new("nav-shopping", new TextRef("Tour.Shopping.Title"), new TextRef("Tour.Shopping.Text"), "/einkauf"),
-        new("shop-add", new TextRef("Tour.ShopAdd.Title"), new TextRef("Tour.ShopAdd.Text"), "/einkauf"),
-        new("shop-share", new TextRef("Tour.ShopShare.Title"), new TextRef("Tour.ShopShare.Text"), "/einkauf"),
+        new("nav-shopping", new TextRef("Tour.Shopping.Title"), new TextRef("Tour.Shopping.Text"), "/shopping"),
+        new("shop-add", new TextRef("Tour.ShopAdd.Title"), new TextRef("Tour.ShopAdd.Text"), "/shopping"),
+        new("shop-share", new TextRef("Tour.ShopShare.Title"), new TextRef("Tour.ShopShare.Text"), "/shopping"),
     ]);
 
     /// <summary>Week plan: plan meals for their party, then shop the week in one tap.</summary>
-    public static readonly Tour Plan = new("woche", "/woche", new TextRef("Tour.Plan.Name"),
+    public static readonly Tour Plan = new("woche", "/week", new TextRef("Tour.Plan.Name"),
     [
-        new("nav-plan", new TextRef("Tour.Plan.Title"), new TextRef("Tour.Plan.Text"), "/woche"),
-        new("plan-add", new TextRef("Tour.PlanAdd.Title"), new TextRef("Tour.PlanAdd.Text"), "/woche"),
-        new("plan-shop", new TextRef("Tour.PlanShop.Title"), new TextRef("Tour.PlanShop.Text"), "/woche"),
+        new("nav-plan", new TextRef("Tour.Plan.Title"), new TextRef("Tour.Plan.Text"), "/week"),
+        new("plan-add", new TextRef("Tour.PlanAdd.Title"), new TextRef("Tour.PlanAdd.Text"), "/week"),
+        new("plan-shop", new TextRef("Tour.PlanShop.Title"), new TextRef("Tour.PlanShop.Text"), "/week"),
     ]);
 
     /// <summary>Diary: its own tab, logging in two taps, the report for the doctor.</summary>
-    public static readonly Tour Diary = new("tagebuch", "/tagebuch", new TextRef("Tour.Diary.Name"),
+    public static readonly Tour Diary = new("tagebuch", "/diary", new TextRef("Tour.Diary.Name"),
     [
-        new("nav-diary", new TextRef("Tour.Diary.Title"), new TextRef("Tour.Diary.Text"), "/tagebuch"),
-        new("diary-add", new TextRef("Tour.DiaryAdd.Title"), new TextRef("Tour.DiaryAdd.Text"), "/tagebuch"),
-        new("diary-report", new TextRef("Tour.DiaryReport.Title"), new TextRef("Tour.DiaryReport.Text"), "/tagebuch"),
+        new("nav-diary", new TextRef("Tour.Diary.Title"), new TextRef("Tour.Diary.Text"), "/diary"),
+        new("diary-add", new TextRef("Tour.DiaryAdd.Title"), new TextRef("Tour.DiaryAdd.Text"), "/diary"),
+        new("diary-report", new TextRef("Tour.DiaryReport.Title"), new TextRef("Tour.DiaryReport.Text"), "/diary"),
     ]);
 
     /// <summary>Eating out: the restaurant's language, then the kitchen card itself.</summary>
-    public static readonly Tour EatingOut = new("auswaerts", "/auswaerts", new TextRef("Tour.EatingOut.Name"),
+    public static readonly Tour EatingOut = new("auswaerts", "/eating-out", new TextRef("Tour.EatingOut.Name"),
     [
-        new("nav-eating-out", new TextRef("Tour.EatingOutTab.Title"), new TextRef("Tour.EatingOutTab.Text"), "/auswaerts"),
-        new("kitchen-card-language", new TextRef("Tour.KitchenCardLanguage.Title"), new TextRef("Tour.KitchenCardLanguage.Text"), "/auswaerts"),
-        new("kitchen-card", new TextRef("Tour.KitchenCard.Title"), new TextRef("Tour.KitchenCard.Text"), "/auswaerts"),
+        new("nav-eating-out", new TextRef("Tour.EatingOutTab.Title"), new TextRef("Tour.EatingOutTab.Text"), "/eating-out"),
+        new("kitchen-card-language", new TextRef("Tour.KitchenCardLanguage.Title"), new TextRef("Tour.KitchenCardLanguage.Text"), "/eating-out"),
+        new("kitchen-card", new TextRef("Tour.KitchenCard.Title"), new TextRef("Tour.KitchenCard.Text"), "/eating-out"),
     ]);
 
     /// <summary>All tours.</summary>
@@ -93,7 +93,7 @@ public static class Tours
     }
 
     /// <summary>
-    /// Link that walks through the changes the person has not seen yet (<c>?tour=a,b&amp;neu=1</c>):
+    /// Link that walks through the changes the person has not seen yet (<c>?tour=a,b&amp;new=1</c>):
     /// a change with a tour adds that tour, one with a spot a single step with its own title
     /// and text. New features first, at most <see cref="MaxNewsItems"/>, grouped by page so
     /// the tour does not jump back and forth. Every step also links to all news. Null when
@@ -117,7 +117,7 @@ public static class Tours
 
         // "/recipe/*": start on the list, js/tour.js opens the first recipe from there.
         var start = first.Path.EndsWith("/*", StringComparison.Ordinal) ? "/" : first.Path;
-        return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&neu=1";
+        return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&new=1";
     }
 
     /// <summary>Where a change starts in a "What's new" tour: its own tour, else its spot.</summary>

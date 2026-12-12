@@ -192,12 +192,12 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public void Fragment_WithSpot_BecomesASpotEntry()
     {
-        var f = ChangelogFragment.Parse("spot", Fragment.Replace("tour: start", "spot: /woche plan-fill", StringComparison.Ordinal));
+        var f = ChangelogFragment.Parse("spot", Fragment.Replace("tour: start", "spot: /week plan-fill", StringComparison.Ordinal));
         var de = ChangelogParser.Parse(ChangelogFragment.Merge("# DE\n", "de", [f], new DateOnly(2026, 12, 8)));
 
         var entry = Assert.Single(de.Single().Entries);
         Assert.Null(entry.Tour);
-        Assert.Equal(new ChangeSpot("/woche", "plan-fill"), entry.Spot);
+        Assert.Equal(new ChangeSpot("/week", "plan-fill"), entry.Spot);
     }
 
     [Theory]
@@ -341,7 +341,7 @@ public sealed class NewsTests : IDisposable
     {
         ChangeEntry[] entries =
         [
-            new("aaa111", ChangeKind.Improved, null, "Besser.", null, new ChangeSpot("/einkauf", null)),
+            new("aaa111", ChangeKind.Improved, null, "Besser.", null, new ChangeSpot("/shopping", null)),
             new("bbb222", ChangeKind.New, "Liste", "Neu.", "einkauf"),
             new("ccc333", ChangeKind.New, "Ohne", "Nichts.", null),
             new("ddd444", ChangeKind.New, "Rezept", "Drucken.", null, new ChangeSpot("/recipe/*", null)),
@@ -349,8 +349,8 @@ public sealed class NewsTests : IDisposable
             new("fff666", ChangeKind.New, "Zweimal", "Doppelt.", "einkauf"),
         ];
 
-        Assert.Equal("/einkauf?tour=einkauf,n-aaa111,n-ddd444,heute-fuer&neu=1", Tours.NewsHref(entries));
-        Assert.Equal("/?tour=n-ddd444&neu=1", Tours.NewsHref([entries[3]]));
+        Assert.Equal("/shopping?tour=einkauf,n-aaa111,n-ddd444,heute-fuer&new=1", Tours.NewsHref(entries));
+        Assert.Equal("/?tour=n-ddd444&new=1", Tours.NewsHref([entries[3]]));
         Assert.Null(Tours.NewsHref([entries[2]]));
     }
 
@@ -367,11 +367,11 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public void Parser_ReadsSpots()
     {
-        var entry = ChangelogParser.Parse("## 2026.12.08\n\n### Neu\n- **Drucken**: Auf der Rezeptseite.\n  Weiter. <!-- spot:/recipe/* -->\n- **Teilen**: Oben. <!-- spot:/einkauf shop-share -->\n")[0].Entries;
+        var entry = ChangelogParser.Parse("## 2026.12.08\n\n### Neu\n- **Drucken**: Auf der Rezeptseite.\n  Weiter. <!-- spot:/recipe/* -->\n- **Teilen**: Oben. <!-- spot:/shopping shop-share -->\n")[0].Entries;
 
         Assert.Equal(new ChangeSpot("/recipe/*", null), entry[0].Spot);
         Assert.Equal("Auf der Rezeptseite. Weiter.", entry[0].Text);
-        Assert.Equal(new ChangeSpot("/einkauf", "shop-share"), entry[1].Spot);
+        Assert.Equal(new ChangeSpot("/shopping", "shop-share"), entry[1].Spot);
     }
 
     /// <summary>
@@ -469,17 +469,17 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task Seen_SetsMarkerOfLatestVersion_AndRedirects()
     {
-        var resp = await _client.GetAsync(new Uri("/neuigkeiten/gesehen?returnUrl=%2Fneuigkeiten", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/news/seen?returnUrl=%2Fnews", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal("/neuigkeiten", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/news", resp.Headers.Location?.OriginalString);
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{NewsPreference.SeenCookie}={NewsCatalog.Shared.Latest}~", cookie, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("/neuigkeiten/hinweis?returnUrl=%2Fprofile", "dao-news-hint=aus")]
-    [InlineData("/neuigkeiten/hinweis?an=1&returnUrl=%2Fprofile", "expires=Thu, 01 Jan 1970")]
+    [InlineData("/news/hint?returnUrl=%2Fprofile", "dao-news-hint=aus")]
+    [InlineData("/news/hint?on=1&returnUrl=%2Fprofile", "expires=Thu, 01 Jan 1970")]
     public async Task HintSwitch_SetsOrClearsCookie(string url, string expected)
     {
         var resp = await _client.GetAsync(new Uri(url, UriKind.Relative));
@@ -490,7 +490,7 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task Seen_RejectsForeignReturnUrl()
     {
-        var resp = await _client.GetAsync(new Uri("/neuigkeiten/gesehen?returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/news/seen?returnUrl=https%3A%2F%2Fevil.example", UriKind.Relative));
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
     }
@@ -544,7 +544,7 @@ public sealed class NewsTests : IDisposable
     [InlineData("es", "Novedades")]
     public async Task NewsPage_ListsEntries_InTheReadersLanguage(string lang, string title)
     {
-        var html = await Get("/neuigkeiten", $"dao-lang={lang}");
+        var html = await Get("/news", $"dao-lang={lang}");
 
         Assert.Contains($"<h1 class=\"page-title\">{title}</h1>", html, StringComparison.Ordinal);
         Assert.Contains("?tour=einkauf", html, StringComparison.Ordinal);
@@ -554,7 +554,7 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task HelpPage_OffersEveryTour_AndTheSwitch()
     {
-        var html = await Get("/hilfe", $"{NewsPreference.ToursCookie}=start");
+        var html = await Get("/help", $"{NewsPreference.ToursCookie}=start");
 
         Assert.All(Tours.All, t => Assert.Contains($"href=\"{t.StartPath}?tour={t.Id}\"", html, StringComparison.Ordinal));
         Assert.Contains("id=\"news-hint-toggle\"", html, StringComparison.Ordinal);
@@ -564,9 +564,9 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task HelpPage_ShowsTheRunningVersion_LinkedToNews()
     {
-        var html = await Get("/hilfe", "dao-lang=en");
+        var html = await Get("/help", "dao-lang=en");
 
-        var expected = $"<a href=\"/neuigkeiten\">Version {NewsCatalog.Shared.Latest} · dev</a>";
+        var expected = $"<a href=\"/news\">Version {NewsCatalog.Shared.Latest} · dev</a>";
         Assert.Contains(expected, html, StringComparison.Ordinal);
     }
 

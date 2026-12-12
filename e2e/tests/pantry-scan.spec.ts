@@ -10,7 +10,7 @@ test('Scan into the pantry: put away from the answer, shows at home', async ({ p
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf?scan=2000000000022');
+  await page.goto('/shopping?scan=2000000000022');
   const sheet = page.locator('#scan');
   await expect(sheet.getByRole('heading', { name: 'Reis-Kartoffel-Pfanne Demo' })).toBeVisible();
 
@@ -18,12 +18,12 @@ test('Scan into the pantry: put away from the answer, shows at home', async ({ p
 
   // The sheet stays open on the same answer and confirms it.
   await expect(sheet).toBeVisible();
-  await expect(page).toHaveURL(/scan=2000000000022&eingeraeumt=1/);
+  await expect(page).toHaveURL(/scan=2000000000022&stocked=1/);
   await expect(sheet.getByRole('status')).toContainText('Ist jetzt zu Hause eingeräumt.');
   await expectNoHorizontalScroll(page);
 
   await sheet.getByRole('link', { name: 'Zu Hause ansehen' }).click();
-  await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
   const row = page.getByRole('button', { name: 'Reis-Kartoffel-Pfanne Demo: Menge, geöffnet, aufgebraucht' });
   // The package size becomes the amount (250 g, more if an earlier run left one behind).
   await expect(row).toContainText(/\d+ g/);

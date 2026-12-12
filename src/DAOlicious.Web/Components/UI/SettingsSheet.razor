@@ -1,6 +1,6 @@
 @* One way every setting opens (wish 49l, docs/plans/settings-as-sheets.md): a bottom sheet with
    the grabber (css/page-motion.css), the title centred and × on the right, like the settings of
-   a phone. A choice inside is a plain link that comes back with ?blatt=<id>, so the sheet opens
+   a phone. A choice inside is a plain link that comes back with ?sheet=<id>, so the sheet opens
    again after the page has been patched (data-open, js/app.js) and the person sees the check
    mark move. Long content scrolls inside the sheet. *@
 <div id="@Id" popover class="sheet settings-sheet" aria-labelledby="@($"{Id}-title")" data-open="@(Open ? "" : null)">
@@ -18,7 +18,7 @@
 </div>
 
 @code {
-    /// <summary>Element id; also the value of <c>?blatt=</c> that opens the sheet on load.</summary>
+    /// <summary>Element id; also the value of <c>?sheet=</c> that opens the sheet on load.</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = "";
 
     /// <summary>Centred title.</summary>

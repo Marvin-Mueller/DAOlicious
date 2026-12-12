@@ -1,4 +1,4 @@
-@page "/tagebuch/bericht"
+@page "/diary/report"
 @using DAOlicious.Data
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
@@ -181,13 +181,13 @@
 
 @code {
     /// <summary>Path of the report.</summary>
-    public const string ReportPath = "/tagebuch/bericht";
+    public const string ReportPath = "/diary/report";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "wochen")] private string? WeeksParam { get; set; }
+    [SupplyParameterFromQuery(Name = "weeks")] private string? WeeksParam { get; set; }
 
     [SupplyParameterFromQuery(Name = ReportParts.QueryName)] private string[]? PartsParam { get; set; }
 
@@ -235,7 +235,7 @@
 
     private string PeriodHref(int weeks)
     {
-        var href = $"{ReportPath}?person={Uri.EscapeDataString(_person!.Id)}&wochen={weeks}";
+        var href = $"{ReportPath}?person={Uri.EscapeDataString(_person!.Id)}&weeks={weeks}";
         return _parts == ReportParts.Default ? href : $"{href}&{ReportParts.QueryName}={Uri.EscapeDataString(_parts.ToQuery())}";
     }
 

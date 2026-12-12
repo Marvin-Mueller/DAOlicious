@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtu
 // hint that labels never warn about it; picking it leaves gluten alone. Read-only: the form
 // is filled in but never saved.
 test('Buckwheat is its own choice, apart from gluten', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await openPersonSheet(page, 'allergies');
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();

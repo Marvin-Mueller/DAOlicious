@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 test('Own entry: a picked department puts the line under that heading', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const picker = page.getByLabel('Abteilung', { exact: true });
   // Part of adding, not of the list: the picker only shows once something is typed.
   await expect(picker).toBeHidden();
@@ -21,10 +21,10 @@ test('Own entry: a picked department puts the line under that heading', async ({
   const other = `Batterien ${stamp}`;
   await page.locator('#shop-add-name').fill(other);
   await picker.selectOption('other');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await page.locator('#shop-add-name').fill(frozen);
   await page.getByLabel('Abteilung', { exact: true }).selectOption('frozen');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   const group = page.locator('.shop-group', { has: page.locator('#shop-dept-frozen') });
   await expect(group.getByText(frozen)).toBeVisible();

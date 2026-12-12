@@ -13,10 +13,10 @@ namespace DAOlicious.Web.Accounts;
 public static class AccountEndpoints
 {
     /// <summary>The sign-in page.</summary>
-    public const string SignInPath = "/anmelden";
+    public const string SignInPath = "/sign-in";
 
-    /// <summary>Invitation links: <c>/einladung/&lt;token&gt;</c>.</summary>
-    public const string InvitationPath = "/einladung";
+    /// <summary>Invitation links: <c>/invite/&lt;token&gt;</c>.</summary>
+    public const string InvitationPath = "/invite";
 
     /// <summary>Where the access settings live.</summary>
     public const string SettingsPath = "/profile";
@@ -25,7 +25,7 @@ public static class AccountEndpoints
     /// Former page "Zugang". Access now lives with each person (their page in the settings);
     /// this address forwards to your own person, so old links and bookmarks keep working.
     /// </summary>
-    public const string AccessPath = SettingsPath + "/zugang";
+    public const string AccessPath = SettingsPath + "/access";
 
     /// <summary>Your own page in the settings: your person, or the overview while you have none.</summary>
     public static string MinePath(string? profileId) =>
@@ -38,17 +38,17 @@ public static class AccountEndpoints
     /// <summary>Maps the routes.</summary>
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/konto/anmelden/optionen", async (SignInManager<Account> signIn) =>
+        _ = app.MapPost("/account/sign-in/options", async (SignInManager<Account> signIn) =>
             Results.Content(await signIn.MakePasskeyRequestOptionsAsync(user: null).ConfigureAwait(false), "application/json"))
             .AllowAnonymous().DisableAntiforgery();
 
-        _ = app.MapPost("/konto/anmelden", async (
+        _ = app.MapPost("/account/sign-in", async (
             IFormCollection form, SignInManager<Account> signIn, UserManager<Account> users) =>
         {
             var back = LocalPath(form["zurueck"]) ?? "/";
             var failed = Results.LocalRedirect(back == "/"
-                ? SignInPath + "?fehler=1"
-                : $"{SignInPath}?fehler=1&zurueck={Uri.EscapeDataString(back)}");
+                ? SignInPath + "?error=1"
+                : $"{SignInPath}?error=1&back={Uri.EscapeDataString(back)}");
             var credential = form["credential"].ToString();
             if (string.IsNullOrEmpty(credential))
             {
@@ -67,7 +67,7 @@ public static class AccountEndpoints
             return Results.LocalRedirect(back);
         }).AllowAnonymous();
 
-        _ = app.MapPost("/konto/abmelden", async (IFormCollection _, HttpContext ctx, SignInManager<Account> signIn) =>
+        _ = app.MapPost("/account/sign-out", async (IFormCollection _, HttpContext ctx, SignInManager<Account> signIn) =>
         {
             await signIn.SignOutAsync().ConfigureAwait(false);
             // A shared device keeps no household pages in the offline cache (ADR 0017).
@@ -76,7 +76,7 @@ public static class AccountEndpoints
         }).AllowAnonymous();
 
         // Antiforgery stays on: js/passkey.js sends the whole form, token included.
-        _ = app.MapPost("/konto/passkey/optionen", async (
+        _ = app.MapPost("/account/passkey/options", async (
             IFormCollection form, HttpContext ctx, AccountStore store, SignInManager<Account> signIn, IOptions<SitePasswordOptions> site) =>
         {
             if (PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value) is not { } target)
@@ -93,7 +93,7 @@ public static class AccountEndpoints
             return Results.Content(json, "application/json");
         }).AllowAnonymous();
 
-        _ = app.MapPost("/konto/passkey/speichern", SavePasskeyAsync).AllowAnonymous();
+        _ = app.MapPost("/account/passkey/save", SavePasskeyAsync).AllowAnonymous();
 
         _ = app.MapGet(AccessPath, (HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
             Results.LocalRedirect(MinePath(KnownPerson(AccessEndpoints.Me(ctx, store, users), people))));
@@ -170,7 +170,7 @@ public static class AccountEndpoints
         Profiles.ProfileStore people)
     {
         var back = LocalPath(form["zurueck"]) ?? SettingsPath;
-        var failed = Results.LocalRedirect(WithQuery(back, "fehler=passkey"));
+        var failed = Results.LocalRedirect(WithQuery(back, "error=passkey"));
         var credential = form["credential"].ToString();
         if (string.IsNullOrEmpty(credential)
             || PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value) is not { } target)
@@ -241,7 +241,7 @@ public static class AccountEndpoints
 
     /// <summary>Settings page for a new account: their own person, or the "that's me" choice.</summary>
     internal static string WelcomePath(string? profileId) =>
-        WithQuery(MinePath(profileId), "willkommen=1");
+        WithQuery(MinePath(profileId), "welcome=1");
 
     private static async Task<Account?> SaveAsync(
         PasskeyTarget target, PasskeyUserEntity entity, UserPasskeyInfo passkey, UserManager<Account> users, string? householdId)

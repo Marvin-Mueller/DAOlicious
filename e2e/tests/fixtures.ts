@@ -50,5 +50,5 @@ export async function savePerson(page: Page): Promise<void> {
   if (await page.locator('.settings-sheet:popover-open').count() > 0) {
     await closePersonSheet(page);
   }
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
 }

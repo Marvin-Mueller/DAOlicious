@@ -13,7 +13,7 @@ cover it and suit the person.
 
 What exists today:
 - **Elimination phases** (ADR 0025 stage 4, wish 8b): histamine and low FODMAP, three
-  phases (avoid, test, long term), shown in the phase card on `/tagebuch`
+  phases (avoid, test, long term), shown in the phase card on `/diary`
   (`DiaryPhaseCard`, `DiaryPhases.Current`). Low FODMAP avoids fructans and GOS (wheat,
   rye, onion, legumes) and switches lactose on.
 - **Nutrition** (ADR 0031): eight values per line at ingest (energy, fat, saturates,
@@ -50,7 +50,7 @@ What exists today:
    - a gap when *last week* is below 75 % of *before* (fibre in g, calcium in mg, meals
      whose snapshot lacks the value are not counted for it).
    Without enough meals on either side there is no hint, and no guess.
-4. **The phase card holds it, as one quiet block.** On `/tagebuch` the running phase card
+4. **The phase card holds it, as one quiet block.** On `/diary` the running phase card
    (`DiaryPhaseCard`) gets a small block below the phase text (`DiaryNutrientGap`), only
    when decision 3 finds a gap. No banner, no notice colour, no new tab, page, setting or
    push. It goes away by itself once a week is back above 75 %, and it ends with the phase.

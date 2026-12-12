@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /auswaerts/speisekarte menu-dishes
+spot: /eating-out/menu menu-dishes
 ---
 
 ## en

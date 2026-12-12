@@ -17,14 +17,14 @@
         <p class="hint">@T["Access.Agent.Hint"]</p>
     }
     <div class="actions">
-        <form method="post" data-enhance action="/konto/agent">
+        <form method="post" data-enhance action="/account/agent">
             <AntiforgeryToken />
             <input type="hidden" name="zurueck" value="@Back" />
             <button type="submit" class="btn btn--secondary">@(_current is null ? T["Access.Agent.Create"] : T["Access.Agent.Renew"])</button>
         </form>
         @if (_current is not null)
         {
-            <form method="post" data-enhance action="/konto/agent-entfernen">
+            <form method="post" data-enhance action="/account/remove-agent">
                 <AntiforgeryToken />
                 <input type="hidden" name="zurueck" value="@Back" />
                 <button type="submit" class="btn btn--quiet btn--danger">@T["Access.Agent.Revoke"]</button>

@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt check (/einkauf/beleg): a ticked line becomes the item's product, never over one set before (wish 11c).</summary>
+/// <summary>Receipt check (/shopping/receipt): a ticked line becomes the item's product, never over one set before (wish 11c).</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]
@@ -14,7 +14,7 @@ public sealed partial class MarketEndpointsTests
         Assert.Contains("name=\"line\" value=\"Valflora Milch UHT 1l\"", check, StringComparison.Ordinal);
 
         _ = await PostFieldsAsync(Shopping.ShoppingPriceEndpoints.Path, ReceiptForm(("Milch", "Valflora Milch UHT 1l", true), ("Butter", "Butter Floralp 250g", false)));
-        var page = await PageAsync("/einkauf");
+        var page = await PageAsync("/shopping");
         Assert.Contains("Unser Produkt: Valflora Milch UHT 1l", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Butter Floralp", page, StringComparison.Ordinal);
 
@@ -22,7 +22,7 @@ public sealed partial class MarketEndpointsTests
         var again = await ReadReceiptAsync("COOP\nM-Budget Milch 1l   1.10\n");
         Assert.DoesNotContain("Milch: diese Zeile als unser Produkt merken", again, StringComparison.Ordinal);
         _ = await PostFieldsAsync(Shopping.ShoppingPriceEndpoints.Path, ReceiptForm(("Milch", "M-Budget Milch 1l", true)));
-        Assert.Contains("Unser Produkt: Valflora Milch UHT 1l", await PageAsync("/einkauf"), StringComparison.Ordinal);
+        Assert.Contains("Unser Produkt: Valflora Milch UHT 1l", await PageAsync("/shopping"), StringComparison.Ordinal);
     }
 
     private static List<KeyValuePair<string, string>> ReceiptForm(params (string Name, string Line, bool Keep)[] rows)

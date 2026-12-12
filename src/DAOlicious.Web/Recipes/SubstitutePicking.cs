@@ -12,13 +12,13 @@ public static class SubstitutePicking
     public const string Anchor = "warum";
 
     /// <summary>
-    /// Maps <c>POST /rezept/ersatz-waehlen</c>: <c>recipeId</c>, <c>original</c> (canonical name)
+    /// Maps <c>POST /recipes/choose-substitute</c>: <c>recipeId</c>, <c>original</c> (canonical name)
     /// and <c>substitute</c> (German name; empty = back to the suggestion). Only a stored
     /// substitute of an ingredient of the recipe is kept.
     /// </summary>
     public static IEndpointRouteBuilder MapSubstitutePick(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/rezept/ersatz-waehlen", (IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks) =>
+        _ = app.MapPost("/recipes/choose-substitute", (IFormCollection form, IRecipeQuery recipes, SubstitutePickStore picks) =>
             SubstituteWorked.PostForRecipe(form, recipes, Anchor, (id, recipe, original, substitute) =>
             {
                 if (substitute.Length == 0

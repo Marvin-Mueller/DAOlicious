@@ -50,7 +50,7 @@ public sealed class ProductTickTests : IDisposable
     {
         var next = Tick(("code", Barcode), ("key", "MILCH"));
 
-        Assert.Equal($"/einkauf?scan={Barcode}&abgehakt=MILCH", next);
+        Assert.Equal($"/shopping?scan={Barcode}&ticked=MILCH", next);
         Assert.True(LineOf("Milch").Done);
         Assert.False(LineOf("Brot").Done);
         Assert.Empty(_kept.All());
@@ -82,7 +82,7 @@ public sealed class ProductTickTests : IDisposable
     {
         var next = Tick(("code", code), ("key", key), ("keep", "1"));
 
-        Assert.Equal("/einkauf", next);
+        Assert.Equal("/shopping", next);
         Assert.All(ShoppingList.Merge(_list.GetAll()), l => Assert.False(l.Done));
         Assert.Empty(_kept.All());
     }

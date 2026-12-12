@@ -76,12 +76,12 @@ public sealed class FeatureAreaTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/woche", null, FeatureArea.WeekPlan)]
-    [InlineData("/woche", "plan-budget", FeatureArea.Budget)]
-    [InlineData("/einkauf/zuhause", "pantry-items", FeatureArea.Shopping)]
-    [InlineData("/einkauf", "shop-prices", FeatureArea.Budget)]
-    [InlineData("/auswaerts/speisekarte", "menu-dishes", FeatureArea.EatingOut)]
-    [InlineData("/tagebuch/bericht", "report-parts", FeatureArea.Diary)]
+    [InlineData("/week", null, FeatureArea.WeekPlan)]
+    [InlineData("/week", "plan-budget", FeatureArea.Budget)]
+    [InlineData("/shopping/pantry", "pantry-items", FeatureArea.Shopping)]
+    [InlineData("/shopping", "shop-prices", FeatureArea.Budget)]
+    [InlineData("/eating-out/menu", "menu-dishes", FeatureArea.EatingOut)]
+    [InlineData("/diary/report", "report-parts", FeatureArea.Diary)]
     [InlineData("/recipe/*", "nutrition", FeatureArea.Nutrition)]
     public void News_BelongsToTheAreaItPointsAt(string path, string? target, FeatureArea area) =>
         Assert.Equal(area, NewsAreas.Of(path, target));
@@ -154,7 +154,7 @@ public sealed class FeatureAreaTests : IDisposable
     {
         Assert.Contains("name=\"area\" value=\"Diary\"", await Get("/"), StringComparison.Ordinal);
 
-        using var resp = await Post("/einrichten", [new("name", "Kim"), new("areas", "1"), new("area", "WeekPlan"), new("returnUrl", "/")]);
+        using var resp = await Post("/setup", [new("name", "Kim"), new("areas", "1"), new("area", "WeekPlan"), new("returnUrl", "/")]);
 
         Assert.Equal("Kim", Assert.Single(_people.GetAll()).Name);
         Assert.Equal([FeatureArea.WeekPlan], Store.Get().Shown);
@@ -163,7 +163,7 @@ public sealed class FeatureAreaTests : IDisposable
     [Fact]
     public async Task FirstSetup_WithoutTheAreaSwitches_KeepsEveryArea()
     {
-        using var resp = await Post("/einrichten", [new("name", "Kim"), new("returnUrl", "/")]);
+        using var resp = await Post("/setup", [new("name", "Kim"), new("returnUrl", "/")]);
 
         Assert.False(Store.Get().Chosen);
     }

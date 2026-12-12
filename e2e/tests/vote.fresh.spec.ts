@@ -7,11 +7,11 @@ import { ownPerson } from './diary-person';
 // for both people ("Wer wählt?"). The test takes the dinner and the person away again.
 
 async function clearTonight(page: import('@playwright/test').Page, post: (url: string, fields: Record<string, string>) => Promise<unknown>) {
-  await page.goto('/woche');
+  await page.goto('/week');
   // Only tonight's dinner: other fresh specs plan other meals of today at the same time.
   const dinner = page.locator('.plan-day--today .plan-meal', { has: page.locator('.plan-meal__slot', { hasText: 'Abendessen' }) });
-  for (const id of await dinner.locator('form[action="/woche/entfernen"] input[name="id"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value))) {
-    await post('/woche/entfernen', { id });
+  for (const id of await dinner.locator('form[action="/week/remove"] input[name="id"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value))) {
+    await post('/week/remove', { id });
   }
 }
 
@@ -91,7 +91,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
     await expect(page.getByTestId('vote-result').locator('summary')).toHaveText('Gewählt mit 1 von 1 Stimmen, steht im Wochenplan.');
   } finally {
     await clearTonight(page, post);
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
     await context.clearCookies({ name: 'dao-fuer' });
   }
 });
@@ -158,12 +158,12 @@ test('Vote: a guest of tonight picks on the invitation page and sits at the winn
   } finally {
     await guestContext.close();
     await clearTonight(page, post);
-    await page.goto('/woche');
+    await page.goto('/week');
     const end = page.locator('.plan-day--today').getByRole('button', { name: 'Link beenden' });
     if (await end.count()) {
       await afterPost(page, () => end.click());
     }
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
     await context.clearCookies({ name: 'dao-fuer' });
   }
 });
@@ -221,13 +221,13 @@ test('Vote: swap a candidate through the pick mode and share the link', async ({
     await expectNoHorizontalScroll(page);
   } finally {
     await clearTonight(page, post);
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
     await context.clearCookies({ name: 'dao-fuer' });
     await context.clearCookies({ name: 'dao-wahl-tausch' });
   }
 });
 
 test('Help explains how choosing together works', async ({ page }) => {
-  await page.goto('/hilfe');
+  await page.goto('/help');
   await expect(page.getByText('Wie funktioniert „Gemeinsam wählen“?')).toBeVisible();
 });

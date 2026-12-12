@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('Own recipe: times and servings typed on the check page show on the recipe', async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
 
   const title = `Hafersuppe ${testInfo.project.name}`;
   await page.locator('input[name="Form.Title"]').fill(title);

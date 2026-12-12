@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /einkauf/maerkte market-chains
+spot: /shopping/markets market-chains
 ---
 
 ## en

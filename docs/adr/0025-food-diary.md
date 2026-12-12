@@ -49,7 +49,7 @@ so it is now the fourth place in the main navigation (`NavMenu.razor`): Recipes,
 Shopping, Diary, Settings. That is the five-tab maximum of the design system; a sixth
 place must replace one or move under another. The Settings row and its "Health" section
 are gone, the app-icon shortcut and the "Tolerated it?" link already pointed at
-`/tagebuch`. Visibility (rule 2) is unchanged: an account without a visible diary sees
+`/diary`. Visibility (rule 2) is unchanged: an account without a visible diary sees
 the empty state, as before.
 
 ## Addendum 2 2026-12-08: settings leave the tab bar
@@ -64,7 +64,7 @@ with the signed-in person's initial (the people icon without one), as iOS apps p
 profile. Help stays the "?" next to it. The page and its address `/profile` are unchanged;
 the tour target `nav-settings` moved to the button.
 
-The freed slot goes to eating out (`/auswaerts`, ADR 0033). It used to hang off the "Today
+The freed slot goes to eating out (`/eating-out`, ADR 0033). It used to hang off the "Today
 for" sheet and the person page, which nobody would search under Recipes, and the household
 eats out often. The tabs are now Recipes, Week, Shopping, Eating out, Diary: full again,
 so a sixth place must still replace one or move under another.

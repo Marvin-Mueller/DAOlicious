@@ -6,9 +6,9 @@
 // `page.evaluate(...)`, in light and dark. The UI texts are German on purpose: they are
 // draft wording for the locale files, not code strings. Amounts are made up.
 //   recipe   /recipe/yellow-pasta-cremefraiche: cost line under "Auf die Einkaufsliste"
-//   week     /woche: cost and budget line under the dates
-//   over     /woche: the same line over the budget
-//   sheet    /woche: budget sheet open
+//   week     /week: cost and budget line under the dates
+//   over     /week: the same line over the budget
+//   sheet    /week: budget sheet open
 (() => {
 const state = window.MOCK_STATE ?? 'recipe';
 const style = `

@@ -76,24 +76,24 @@ public sealed class TasteListTests : IDisposable
 
     [Fact]
     public void OnlyLiked_KeepsHotRecipes_ForSomeoneWhoLikesItMild() =>
-        Assert.Contains("curry", Ids("?schmeckt=1", [Lina]));
+        Assert.Contains("curry", Ids("?liked=1", [Lina]));
 
     [Theory]
-    [InlineData("?schmeckt=1", new[] { "alt", "curry", "reis" })]
+    [InlineData("?liked=1", new[] { "alt", "curry", "reis" })]
     [InlineData("", new[] { "alt", "curry", "dal", "reis", "salat" })]
     public void OnlyLiked_DropsRecipesSomeoneOfThePartyDoesNotLike(string query, string[] expected) =>
         Assert.Equal(expected, Ids(query, [Robin, Kim]));
 
     [Fact]
     public void OnlyLiked_ForAPartyWithoutDislikes_KeepsEverything() =>
-        Assert.Equal(["alt", "curry", "dal", "reis", "salat"], Ids("?schmeckt=1", [Alex]));
+        Assert.Equal(["alt", "curry", "dal", "reis", "salat"], Ids("?liked=1", [Alex]));
 
     [Fact]
     public void OnlyLiked_RoundTripsThroughTheUrl_AndCountsAsFilter()
     {
         var view = new RecipeListView(OnlyLiked: true);
 
-        Assert.Equal("/?schmeckt=1", view.Url());
+        Assert.Equal("/?liked=1", view.Url());
         Assert.Equal(1, view.FilterCount);
         Assert.False(view.WithoutFilters().OnlyLiked);
     }
@@ -106,7 +106,7 @@ public sealed class TasteListTests : IDisposable
 
         // Declutter: the note waits on the recipe page, the card shows photo, title, verdict, time.
         Assert.DoesNotContain("row__taste", html, StringComparison.Ordinal);
-        Assert.Contains("name=\"schmeckt\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"liked\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/recipe/salat\"", html, StringComparison.Ordinal);
     }
 
@@ -114,7 +114,7 @@ public sealed class TasteListTests : IDisposable
     public async Task ListPage_OnlyLiked_HidesTheRecipe_AndShowsTheChip()
     {
         using var client = _factory.CreateClient();
-        var html = await client.GetStringAsync(new Uri("/?schmeckt=1", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/?liked=1", UriKind.Relative));
 
         Assert.DoesNotContain("href=\"/recipe/salat\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/recipe/reis\"", html, StringComparison.Ordinal);
@@ -130,7 +130,7 @@ public sealed class TasteListTests : IDisposable
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.DoesNotContain("row__taste", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"schmeckt\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"liked\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -142,6 +142,6 @@ public sealed class TasteListTests : IDisposable
         var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.DoesNotContain("Scharf für Robin", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"schmeckt\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"liked\"", html, StringComparison.Ordinal);
     }
 }

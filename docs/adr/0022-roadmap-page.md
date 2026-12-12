@@ -17,7 +17,7 @@ committed by a workflow (extra commits on master on every idea run and PR change
 the public repository from the app.
 
 ## Decision
-1. **Page `/entwicklung`** ("Entwicklung" / "Roadmap") in the app, linked from Settings →
+1. **Page `/roadmap`** ("Entwicklung" / "Roadmap") in the app, linked from Settings →
    "Help and tours". Three columns: planned, in progress, live. Phones show one column
    at a time via a segmented control (links, no JS; "in progress" first); from 64rem all
    three sit side by side. Titles only, a tag where it matters ("Wish", "Needs a decision",

@@ -36,5 +36,5 @@ public sealed class ShareGuideTests
 
     [Fact]
     public void Address_names_the_device() =>
-        Assert.Equal("/anleitung/teilen?geraet=android", ShareGuide.Address(GuideDevice.Android));
+        Assert.Equal("/guide/share?device=android", ShareGuide.Address(GuideDevice.Android));
 }

@@ -24,7 +24,7 @@ public sealed class ProxySchemeTests : IDisposable
 
         Assert.Equal(System.Net.HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal(Uri.UriSchemeHttps, response.Headers.Location?.Scheme);
-        Assert.StartsWith("/import/entwurf/", response.Headers.Location?.AbsolutePath, StringComparison.Ordinal);
+        Assert.StartsWith("/import/draft/", response.Headers.Location?.AbsolutePath, StringComparison.Ordinal);
     }
 
     [Fact]
