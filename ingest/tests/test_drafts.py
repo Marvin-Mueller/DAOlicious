@@ -164,8 +164,9 @@ def test_not_a_recipe() -> None:
 
 
 def test_draft_from_another_language_is_marked_translated() -> None:
-    assert to_draft(ANSWER, "photo", None)["translated_from"] is None
-    assert to_draft({**ANSWER, "source_language": "de"}, "photo", None)["translated_from"] is None
+    for german in (None, "de", "German"):
+        answer = {**ANSWER, "source_language": german}
+        assert to_draft(answer, "photo", None)["translated_from"] is None
     english = to_draft({**ANSWER, "source_language": "en-US"}, "photo", None)
     assert english["translated_from"] == "en"
 

@@ -17,7 +17,7 @@ public enum MeasureSystem
 public sealed record UsUnitNames(string Cup, string Cups, string Tablespoon, string Teaspoon, string Ounce, string Pound);
 
 /// <summary>
-/// Shows an amount in the chosen measures ("300 g" → "10 ½ oz", "1 cup" → "235 ml") and oven
+/// Shows an amount in the chosen measures ("300 g" → "11 oz", "1 cup" → "235 ml") and oven
 /// temperatures in °C or °F. Presentation only, plain arithmetic on the text as it is shown:
 /// stored recipes are German and metric (ADR 0080), the rating never sees this. Spoons, pinches
 /// and pieces stay as they are; anything not understood comes back unchanged.
@@ -102,8 +102,10 @@ public static partial class Measures
             }
 
             var low = Degrees(int.Parse(match.Groups["low"].Value, CultureInfo.InvariantCulture), target);
+            // "180-200 °C" is a range, "200/180 °C" the pair for conventional and fan oven: both ends convert.
+            var separator = match.Groups["sep"].Value.Trim() == "/" ? "/" : "–";
             var high = match.Groups["high"].Success
-                ? $"–{Degrees(int.Parse(match.Groups["high"].Value, CultureInfo.InvariantCulture), target)}"
+                ? $"{separator}{Degrees(int.Parse(match.Groups["high"].Value, CultureInfo.InvariantCulture), target)}"
                 : "";
             return $"{low}{high} °{target}";
         });
@@ -134,7 +136,9 @@ public static partial class Measures
     {
         var (size, name) = UsUnit(values[^1], kind, names);
         var shown = values.Select(v => Kitchen(v / size)).ToArray();
-        return shown.Any(s => s is null) ? null : Join(shown, name);
+        // "1 cup" for what rounds to one ("265 ml"), "cups" above.
+        var plural = name == names.Cup && Math.Round(values[^1] / size * 12) / 12 > 1.1;
+        return shown.Any(s => s is null) ? null : Join(shown, plural ? names.Cups : name);
     }
 
     /// <summary>The US unit for an amount, chosen by its upper end (g or ml): pounds from 2 lb, teaspoons below 15 ml, tablespoons below 60 ml, else cups.</summary>
@@ -150,7 +154,7 @@ public static partial class Measures
             return (MlPerTeaspoon, names.Teaspoon);
         }
 
-        return upper < 60 ? (MlPerTablespoon, names.Tablespoon) : (MlPerCup, upper / MlPerCup > 1.1 ? names.Cups : names.Cup);
+        return upper < 60 ? (MlPerTablespoon, names.Tablespoon) : (MlPerCup, names.Cup);
     }
 
     private static string Join(IEnumerable<string?> values, string unit) => $"{string.Join('–', values)} {unit}";
@@ -187,13 +191,18 @@ public static partial class Measures
             return false;
         }
 
-        // "200g": the unit glued on.
+        // "200g", "250-300g", "1½cups": the unit glued on after the last number.
         var last = tokens[^1].TrimEnd('.', ',', ';', ':');
-        var digits = IngredientAmount.NumberLength(last);
-        if (digits > 0 && digits < last.Length)
+        var cut = last.Length;
+        while (cut > 0 && char.IsLetter(last[cut - 1]))
         {
-            tokens[^1] = last[..digits];
-            tokens.Add(last[digits..]);
+            cut--;
+        }
+
+        if (cut > 0 && cut < last.Length)
+        {
+            tokens[^1] = last[..cut];
+            tokens.Add(last[cut..]);
             last = tokens[^1];
         }
 
@@ -243,7 +252,10 @@ public static partial class Measures
             "⅛" => 0.125,
             _ => null,
         };
-        return fraction ?? Plain(token);
+        // "1½": a whole number with the fraction glued on.
+        return fraction ?? (token.Length > 1 && token[^1] is '½' or '¼' or '¾' or '⅓' or '⅔' or '⅛' && Number(token[^1..]) is { } part && Plain(token[..^1]) is { } whole
+            ? whole + part
+            : Plain(token));
     }
 
     /// <summary>"2", "1,5", "1/2"; null for anything else.</summary>
@@ -269,7 +281,7 @@ public static partial class Measures
     [GeneratedRegex(@"(?<![\w.,/])\d+(?:[.,]\d+)?(?:\s?[½¼¾⅓⅔])?(?:\s?[-–]\s?\d+(?:[.,]\d+)?)?\s?(?:kg|mg|g|ml|cl|dl|l|oz|lbs|lb|cups|cup)\b", RegexOptions.IgnoreCase)]
     private static partial Regex StepAmount();
 
-    /// <summary>"180 °C", "180°C", "350° F", "180-200 °C".</summary>
-    [GeneratedRegex(@"(?<![\d.,])(?<low>\d{2,3})(?:\s?[-–]\s?(?<high>\d{2,3}))?\s?°\s?(?<scale>[CF])\b")]
+    /// <summary>"180 °C", "180°C", "350° F", "180-200 °C", "200/180 °C"; never a negative one ("-18 °C" stays).</summary>
+    [GeneratedRegex(@"(?<![\d.,/\-−–])(?<low>\d{2,3})(?:(?<sep>\s?[-–/]\s?)(?<high>\d{2,3}))?\s?°\s?(?<scale>[CF])\b")]
     private static partial Regex Temperature();
 }

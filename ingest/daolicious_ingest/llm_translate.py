@@ -163,10 +163,20 @@ class RecipeTranslator(Protocol):
         ...
 
 
+# Language names a model may answer instead of a code.
+_LANGUAGE_WORDS = {
+    "german": "de", "deutsch": "de", "english": "en", "englisch": "en", "spanish": "es",
+    "español": "es", "espanol": "es", "french": "fr", "italian": "it",
+}  # fmt: skip
+
+
 def language_code(language: object) -> str:
-    """The base language of a ``lang`` value ("en-US" -> "en"); empty when unknown."""
-    code = str(language or "").strip().replace("_", "-").split("-", 1)[0].lower()
-    return code if code.isascii() and code.isalpha() else ""
+    """The base language of a ``lang`` value ("en-US" -> "en", "German" -> "de"), or ""."""
+    text = str(language or "").strip().lower()
+    if text in _LANGUAGE_WORDS:
+        return _LANGUAGE_WORDS[text]
+    code = text.replace("_", "-").split("-", 1)[0]
+    return code if code.isascii() and code.isalpha() and len(code) in (2, 3) else ""
 
 
 # ─── Parsing ──────────────────────────────────────────────────────────────────

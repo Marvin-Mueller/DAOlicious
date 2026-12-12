@@ -166,7 +166,7 @@ _ENGLISH_PAGE = {
 }
 
 
-@pytest.mark.parametrize("language", [None, "", "de", "de-CH", "de_DE"])
+@pytest.mark.parametrize("language", [None, "", "de", "de-CH", "de_DE", "German", "Deutsch", "x1"])
 def test_german_or_unknown_page_stays_as_it_is(language: str | None) -> None:
     translator = FakeTranslator()
     page = {**_ENGLISH_PAGE, "language": language}

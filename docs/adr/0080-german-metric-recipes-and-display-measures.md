@@ -41,8 +41,8 @@ How it looks and works for people: [features/recipe-language-and-units.md](../fe
 - One more Claude answer per foreign recipe page (cached; pages are rare); drafts cost
   nothing extra.
 - Volume to weight needs the food's density, which only the ingest knows: US display shows
-  weights in oz/lb, not cups of flour. Shopping list, week plan and print stay metric,
-  because packs in the shops are metric.
+  weights in oz/lb, not cups of flour. The printed recipe page follows the device's
+  measures; shopping list and week plan stay metric, because packs in the shops are metric.
 
 ## Rejected alternatives
 - Storing the source language and rating it: the knowledge base, parser and substitutes

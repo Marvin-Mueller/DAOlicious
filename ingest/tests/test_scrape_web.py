@@ -270,3 +270,28 @@ class TestSafeFetching:
 
         monkeypatch.setattr(sw, "fetch_bytes", boom)
         assert sw._robots_allows("https://example.com/rezept")
+
+
+class _LangScraper:
+    def __init__(self, schema: dict[str, Any] | None, lang: str | None) -> None:
+        self.schema = type("S", (), {"data": schema})()
+        self._lang = lang
+
+    def language(self) -> str | None:
+        if self._lang is None:
+            raise ValueError("no lang")
+        return self._lang
+
+
+@pytest.mark.parametrize(
+    ("schema", "lang", "expected"),
+    [
+        ({"inLanguage": "de-DE"}, "en-US", "de-DE"),  # theme default lang, recipe says German
+        ({}, "en-US", "en-US"),
+        (None, None, None),
+    ],
+)
+def test_page_language_prefers_the_recipe_schema(
+    schema: dict[str, Any] | None, lang: str | None, expected: str | None
+) -> None:
+    assert sw.page_language(_LangScraper(schema, lang)) == expected
