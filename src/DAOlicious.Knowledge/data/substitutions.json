@@ -944,6 +944,123 @@
     "product": "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten."
   },
 
+  // --- Spinach (histamine; core source C3) ---
+  // The histamine list rates spinach, leaf spinach and baby spinach "avoid", pak choi, lamb's
+  // lettuce and the lettuces well tolerated. Pak choi carries cooked spinach (it wilts the same
+  // way), lamb's lettuce the raw leaves; for baby and young spinach, mostly eaten raw, the salad
+  // comes first. Chard is not offered: the list rates it "uncertain". Never where spinach
+  // defines the dish (spinach soup, creamed spinach): there it stays a red line.
+  {
+    "fromCanonical": "spinat",
+    "toDisplay": "Pak Choi",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.",
+    "fixes": ["Histamine"],
+    "toCanonical": "pak choi",
+    "product": "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "spinat",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "blattspinat",
+    "toDisplay": "Pak Choi",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.",
+    "fixes": ["Histamine"],
+    "toCanonical": "pak choi",
+    "product": "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "blattspinat",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "spinatblätter",
+    "toDisplay": "Pak Choi",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.",
+    "fixes": ["Histamine"],
+    "toCanonical": "pak choi",
+    "product": "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "spinatblätter",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "babyspinat",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "babyspinat",
+    "toDisplay": "Pak Choi",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.",
+    "fixes": ["Histamine"],
+    "toCanonical": "pak choi",
+    "product": "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "jungspinat",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "jungspinat",
+    "toDisplay": "Pak Choi",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.",
+    "fixes": ["Histamine"],
+    "toCanonical": "pak choi",
+    "product": "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.",
+    "notWhenDefining": true
+  },
+
   // --- Cooked instead of raw (docs/features/pollen-food-fit.md point 6, ADR 0071) ---
   // "fixes": ["Cooked"] = the same food, cooked: it lifts the line's heat-labile pollen kinds
   // only for a person who marked "cooked is fine", everything else (fructose, sorbitol) stays.
