@@ -944,6 +944,91 @@
     "product": "Eine feste Salatgurke; mit dem Sparschäler oder Gemüsehobel gehen die Streifen am leichtesten."
   },
 
+  // --- Pickled gherkins (histamine; core source C3) ---
+  // The histamine list rates gherkins, cornichons, salted and mustard pickles as "avoid",
+  // cucumber and spirit vinegar as well tolerated. In a salad, sauce or dip, diced fresh
+  // cucumber with a dash of spirit vinegar keeps the crunch and the acidity. Never for a line
+  // that defines the dish (a pickle platter, "Gurkensalat mit Essiggurken"): "notWhenDefining"
+  // drops the swap there. Mustard pickles also lose their mustard. Plural spellings fold to
+  // these through parse_ingredients.py.
+  {
+    "fromCanonical": "essiggurke",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "gewürzgurke",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "cornichon",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "salzgurke",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "senfgurke",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine", "Mustard"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "saure gurke",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "saure gurken",
+    "toDisplay": "Frische Gurke mit Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Salate, Saucen und Dips: frische Gurke klein würfeln und mit einem Spritzer Branntweinessig und etwas Salz kurz ziehen lassen; das gibt Biss und Säure. Die Histaminliste führt eingelegte Gurken als zu meiden, frische Gurke und Branntweinessig als gut verträglich. Das typische Gewürzaroma fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "salatgurke und branntweinessig",
+    "product": "Eine feste Salat- oder Minigurke; Branntweinessig im Essigregal (bei «Tafelessig» prüfen, dass kein Weinessig drin ist).",
+    "notWhenDefining": true
+  },
+
   // --- Spinach (histamine; core source C3) ---
   // The histamine list rates spinach, leaf spinach and baby spinach "avoid", pak choi, lamb's
   // lettuce and the lettuces well tolerated. Pak choi carries cooked spinach (it wilts the same
