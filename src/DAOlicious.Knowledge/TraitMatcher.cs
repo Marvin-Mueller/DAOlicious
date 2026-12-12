@@ -62,7 +62,9 @@ public sealed record TraitEntry(
     /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
     bool ByTitle = false,
     /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
-    bool Sausage = false);
+    bool Sausage = false,
+    /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
+    bool Bridges = false);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(
@@ -175,7 +177,7 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}"))), text);
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
@@ -221,7 +223,8 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = Excludes(FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}")));
+        var excluded = Excludes(FindLongestMatches(
+            Fold($"{canonicalWithout} {rawWithout}"), Fold(JoinHyphens($"{canonicalWithout} {rawWithout}"))));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -261,22 +264,22 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null)
     {
-        var candidates = new List<(int Start, int Length, TraitEntry Entry)>();
+        var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode))
             {
-                candidates.Add((start, entry.Key.Length, entry));
+                candidates.Add((start, start + entry.Key.Length, entry.Key.Length * 2, entry));
             }
         }
 
+        candidates.AddRange(BridgedCandidates(text, joined));
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
-        foreach (var (start, length, entry) in candidates.OrderByDescending(c => c.Length).ThenBy(c => c.Start))
+        foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start))
         {
-            var end = start + length;
             if (accepted.Any(a => start < a.End && a.Start < end))
             {
                 continue;
