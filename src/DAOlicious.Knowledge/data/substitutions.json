@@ -1061,6 +1061,122 @@
     "notWhenDefining": true
   },
 
+  // --- Histamine-friendly fruit for strawberries, banana, pineapple, kiwi, orange ---
+  // The histamine list rates these "avoid"; blueberries, blackberries, redcurrants and apple
+  // are well tolerated. Never on a line that defines the dish (strawberry tart, banana bread).
+  // What the swap itself carries (fructose, sorbitol, birch pollen for apple) is found via
+  // toCanonical, so it is rated on its own.
+  {
+    "fromCanonical": "erdbeere",
+    "toDisplay": "Heidelbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber herber und ohne Erdbeeraroma. Die Histaminliste führt Heidelbeeren als gut verträglich, Erdbeeren als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "heidelbeere",
+    "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "erdbeere",
+    "toDisplay": "Brombeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber herber und ohne Erdbeeraroma. Die Histaminliste führt Brombeeren als gut verträglich, Erdbeeren als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "brombeere",
+    "product": "Frisch im Spätsommer, sonst tiefgekühlt als reine Brombeeren, nicht als Beerenmischung: die enthält oft Erdbeeren oder Himbeeren.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "banane",
+    "toDisplay": "Heidelbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Im Müsli, im Porridge, im Smoothie oder als Topping: fruchtig-frisch statt cremig, und weniger süss. Die Histaminliste führt Heidelbeeren als gut verträglich, Bananen als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "heidelbeere",
+    "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "banane",
+    "toDisplay": "Geriebener Apfel",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "In Muffins, Pancakes oder Rührteig: fein gerieben bringt der Apfel ähnlich viel Feuchtigkeit, aber weniger Süsse und Bindung als zerdrückte Banane. Die Histaminliste führt Äpfel als gut verträglich, Bananen als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfel",
+    "product": "Ein saftiger, süsslicher Apfel wie Gala oder Elstar; mit der Schale fein reiben.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "ananas",
+    "toDisplay": "Apfel",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Obstsalat, Bowl, Curry oder als Topping: in Würfeln ähnlich saftig und süss-säuerlich, aber ohne das tropische Aroma. Die Histaminliste führt Äpfel als gut verträglich, Ananas als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfel",
+    "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "kiwi",
+    "toDisplay": "Rote Johannisbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich frisch-säuerlich, aber kleiner und ohne das Kiwiaroma. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Kiwis als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "rote johannisbeere",
+    "product": "Frisch im Juli, sonst tiefgekühlt; die Beeren mit einer Gabel von den Rispen streifen.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "kiwi",
+    "toDisplay": "Heidelbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne die Säure der Kiwi. Die Histaminliste führt Heidelbeeren als gut verträglich, Kiwis als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "heidelbeere",
+    "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "kiwis",
+    "toDisplay": "Rote Johannisbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich frisch-säuerlich, aber kleiner und ohne das Kiwiaroma. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Kiwis als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "rote johannisbeere",
+    "product": "Frisch im Juli, sonst tiefgekühlt; die Beeren mit einer Gabel von den Rispen streifen.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "kiwis",
+    "toDisplay": "Heidelbeeren",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne die Säure der Kiwi. Die Histaminliste führt Heidelbeeren als gut verträglich, Kiwis als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "heidelbeere",
+    "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "orange",
+    "toDisplay": "Apfel",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Fruchtstücke im Salat, im Obstsalat oder auf dem Kuchen: ähnlich saftig und frisch, aber ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Orangen als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfel",
+    "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
+    "notWhenDefining": true
+  },
+
   // --- Cooked instead of raw (docs/features/pollen-food-fit.md point 6, ADR 0071) ---
   // "fixes": ["Cooked"] = the same food, cooked: it lifts the line's heat-labile pollen kinds
   // only for a person who marked "cooked is fine", everything else (fructose, sorbitol) stays.

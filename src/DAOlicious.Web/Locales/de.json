@@ -1697,7 +1697,7 @@
   "Swap.ReplaceWith": "Ersetzen durch",
   "Swap.ReplaceWith.Plain": "Nimm stattdessen",
   "Swap.Worked": "Hat der Ersatz geklappt?",
-  "Swap.Worked.Hint": "Geschmack und Kochen, nicht das Vertragen. Gute Ersatz-Zutaten kommen bei euch zuerst.",
+  "Swap.Worked.Hint": "Geschmack und Kochen, nicht das Vertragen.",
   "Swap.Worked.Row": "{0} statt {1}",
   "Swap.Worked.Question": "Hat {0} geklappt?",
   "Swap.Worked.Yes.State": "Hat geklappt",
