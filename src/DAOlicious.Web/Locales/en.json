@@ -1697,7 +1697,7 @@
   "Swap.ReplaceWith": "Replace with",
   "Swap.ReplaceWith.Plain": "Use instead",
   "Swap.Worked": "Did the substitute work?",
-  "Swap.Worked.Hint": "Taste and cooking, not tolerance. Substitutes that work for you come first.",
+  "Swap.Worked.Hint": "Taste and cooking, not tolerance.",
   "Swap.Worked.Row": "{0} instead of {1}",
   "Swap.Worked.Question": "Did {0} work?",
   "Swap.Worked.Yes.State": "Worked",
