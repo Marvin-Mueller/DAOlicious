@@ -126,7 +126,7 @@ else
                     @* The verdict in one sentence; each name opens its reason and substitute. *@
                     <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
                 }
-                <RecipeGaps Flags="_recipe.GapFlags ?? []" />
+                <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)
                 {
                     @* Lifted by own experience: still a reason, never silently dropped. *@

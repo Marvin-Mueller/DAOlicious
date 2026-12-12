@@ -86,4 +86,32 @@ public class ToleranceSuspectsTests
 
         Assert.Same(settings, ToleranceSuspects.Note(settings, []));
     }
+
+    [Fact]
+    public void NoteTolerated_AppendsInAnyAmount_AndTakesTheWordOffTheNotToleratedList()
+    {
+        var settings = IntoleranceSettings.Default with
+        {
+            NotTolerated = ["Sumach", "Knoblauch"],
+            Tolerated = ["Tomate", "zimt"],
+            ToleratedUpTo = new Dictionary<string, int> { ["Tomate"] = 50, ["zimt"] = 2 },
+        };
+
+        var noted = ToleranceSuspects.NoteTolerated(settings, ["sumach", "Zimt", " ", null]);
+
+        Assert.Equal(["Knoblauch"], noted.NotTolerated);
+        Assert.Equal(["Tomate", "zimt", "sumach"], noted.Tolerated);
+        // A stored amount for a tapped word is gone: it is now tolerated in any amount.
+        Assert.Equal(new Dictionary<string, int> { ["Tomate"] = 50 }, noted.ToleratedUpTo);
+        Assert.True(noted.Tolerates("sumach", 100m));
+        Assert.True(noted.Tolerates("zimt", 100m));
+    }
+
+    [Fact]
+    public void NoteTolerated_WithNothingChosen_KeepsTheSettings()
+    {
+        var settings = IntoleranceSettings.Default with { NotTolerated = ["Sumach"] };
+
+        Assert.Same(settings, ToleranceSuspects.NoteTolerated(settings, [""]));
+    }
 }
