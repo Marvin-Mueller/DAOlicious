@@ -1,6 +1,6 @@
 # Settings as one pattern (wish 49l)
 
-- Status: stage 1 done (this PR), stages 2 to 4 open
+- Status: stages 1 and 3 done, stages 2 and 4 open
 - Date: 2026-12-12, automatic (developer run), origin: Marvin's wish 49l, part of
   [look-and-feel.md](look-and-feel.md)
 
@@ -49,8 +49,23 @@ the page reads at a glance, and new settings slot in without a new layout.
 |---|---|---|---|
 | 1 | `settings-as-sheets` | grouped overview with icon tiles; language, appearance and "So bewerten wir" as sheets; `SettingsRow`, `SettingsSheet` | done |
 | 2 | `settings-permissions` | a row "Berechtigungen" with the state of notifications and camera on this device ("erlaubt", "nicht erlaubt", "noch nicht gefragt", read in the browser through the Permissions API, progressively) and the way to change it (iPhone: Einstellungen → DAOlicious, or the browser's site settings) | open |
-| 3 | `settings-person-sheets` | person page: diets and traits as chips with small icons (e.g. a crossed-out milk carton for lactose), each group as a `SettingsSheet`; own line icons in `Icon.razor` | open |
+| 3 | `settings-person-sheets` | person page: diets and traits as chips with small icons (e.g. a crossed-out milk carton for lactose), each group as a `SettingsSheet`; own line icons in `Icon.razor` | done |
 | 4 | `settings-book-tiles` | cookbooks (wish 40) and later collections as cover tiles with a count and a dashed "+" tile; needs a list of a household's books first | open, depends on a book list |
+
+## Stage 3: person page
+
+- The person page keeps one form and one "Speichern". Name and "Gehört zum Haushalt" stay on
+  the page; every other group is a `SettingsRow` with its saved value (Portion, Unverträglich-
+  keiten, Allergien und mehr, Eigene Erfahrung, Ernährung, Geschmack, Nährwerte when offered)
+  and opens a `SettingsSheet` that sits inside the form, so a closed sheet still sends its
+  fields. The rows show the saved state; a change shows after saving.
+- `TraitFields` renders both halves (guest sheet) or one (`Part`), so allergies and diet get
+  sheets of their own. The common allergens and the diets carry a small line icon
+  (`TraitIcons`, icons in `Icon.razor`: wheat, milk, egg, nut, peanut, bean, fish, leaf,
+  sprout, utensils); a ticked chip shows the check mark in its place. Rarer traits stay
+  name-only.
+- Specs reach the fields through `openPersonSheet`, `closePersonSheet` and `savePerson`
+  (`e2e/tests/fixtures.ts`); `person-sheets.spec.ts` taps the flow through.
 
 ## Test strategy
 

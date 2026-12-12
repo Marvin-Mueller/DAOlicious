@@ -29,11 +29,11 @@ test('Tolerated amount: the stepper changes the grams and an empty field means a
 
     await afterPost(page, () => savePerson(page));
     await page.goto(`/profile/person/${personId}`);
+    await openPersonSheet(page, 'own');
     await expect(page.locator('.chip-input__chip', { hasText: 'Parmesan · bis 15 g' })).toBeVisible();
     await expect(page.getByTestId('tolerated-amounts').getByLabel('Parmesan', { exact: true })).toHaveValue('15');
 
     // Emptied: Parmesan stays tolerated, now in any amount.
-    await openPersonSheet(page, 'own');
     await page.getByTestId('tolerated-amounts').getByLabel('Parmesan', { exact: true }).fill('');
     await afterPost(page, () => savePerson(page));
     await page.goto(`/profile/person/${personId}`);

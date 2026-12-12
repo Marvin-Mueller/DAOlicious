@@ -220,8 +220,8 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
     await offers.getByRole('button', { name: 'Ja, zählen' }).click();
     await expect(offers.getByRole('status')).toBeVisible();
     await page.goto(`/profile/person/${personId}`);
-    await expect(page.locator('.chip-input__chip', { hasText: 'crème fraîche · bis 75 g' })).toBeVisible();
     await openPersonSheet(page, 'own');
+    await expect(page.locator('.chip-input__chip', { hasText: 'crème fraîche · bis 75 g' })).toBeVisible();
     await expect(page.getByTestId('tolerated-amounts').getByLabel('crème fraîche', { exact: true })).toHaveValue('75');
   } finally {
     await post('/profile/loeschen', { id: personId });

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, closePersonSheet } from './fixtures';
 
 // Allergy picker (wish 10d, ADR 0029): every trait by group behind "Alle N", with a search
 // field that filters while typing; chosen traits lead the picker after saving.
@@ -78,6 +78,7 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await expect(page.getByText('Ausgewählt', { exact: true })).toBeHidden();
 
   // Clean up.
+  await closePersonSheet(page);
   await page.locator('form[action="/profile/loeschen"] button').click();
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });
