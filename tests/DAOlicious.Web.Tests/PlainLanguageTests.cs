@@ -178,7 +178,7 @@ public sealed partial class PlainLanguageTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains("Wir prüfen jede Zutat. Dabei schauen wir", html, StringComparison.Ordinal);
-        Assert.Contains("einfach=an&amp;returnUrl=%2Fprofile\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("einfach=an&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed partial class PlainLanguageTests : IDisposable
         var html = await (await _client.GetAsync(new Uri("/profile", UriKind.Relative))).Content.ReadAsStringAsync();
 
         Assert.Contains("Wir prüfen jede Zutat auf Histamin", html, StringComparison.Ordinal);
-        Assert.Contains("einfach=aus&amp;returnUrl=%2Fprofile\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("einfach=aus&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     private static string[] Placeholders(string text) =>
