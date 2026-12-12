@@ -16,6 +16,7 @@ from daolicious_ingest.translate_recipes import (
     Translation,
     TranslationCache,
     build_prompt,
+    cache_key,
     default_translator,
     parse_translation,
     to_german,
@@ -150,9 +151,28 @@ def test_dialect_prompt_keeps_swiss_shopping_terms_and_units() -> None:
 def test_german_prompt_converts_us_measures_only_for_german() -> None:
     german = build_prompt(SOURCE, "de")
     assert "German" in german
-    assert "cups of solid food into grams" in german
+    assert "Cups of solid food become grams" in german
     assert "tbsp -> EL" in german
-    assert "cups of solid food" not in build_prompt(SOURCE, "en")
+    assert "Cups of solid food" not in build_prompt(SOURCE, "en")
+
+
+def test_german_prompt_names_cup_conventions_and_the_source_address() -> None:
+    page = RecipeSource("Pavlova", ("1 cup sugar",), ("Bake.",), origin="https://example.com.au/p")
+    german = build_prompt(page, "de")
+    assert "cup 250 ml" in german
+    assert "Australian tablespoon is 20 ml" in german
+    assert "rice cup (合, gō) 180 ml" in german
+    assert "take US measures" in german
+    assert "Source address: https://example.com.au/p" in german
+    assert "Source address" not in build_prompt(page, "en")
+
+
+def test_origin_changes_only_the_german_cache_key() -> None:
+    a = RecipeSource("T", ("1 cup",), ("x",), origin="https://a.co.uk/")
+    b = RecipeSource("T", ("1 cup",), ("x",), origin="https://b.com/")
+    assert cache_key("m", a, "de") != cache_key("m", b, "de")
+    assert cache_key("m", a, "en") == cache_key("m", b, "en")
+    assert cache_key("m", a, "en") == cache_key("m", RecipeSource("T", ("1 cup",), ("x",)), "en")
 
 
 # ─── Pages in other languages (ADR 0080) ─────────────────────────────────────

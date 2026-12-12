@@ -82,14 +82,27 @@ form where that is still clear (Rahm, Rüebli, Peperoni, Poulet, Zucchetti, Här
 GERMAN_METRIC_RULES = """\
 - Write in German, as a German cookbook would; translate text in any other language, \
 keep German text as it is.
-- Convert US and imperial measures into metric ones the way a European cook would \
-weigh or measure them: cups of solid food into grams with that food's typical weight \
-(1 cup flour about 125 g, sugar 200 g, rice 190 g, sliced mushrooms 70 g, grated \
-cheese 100 g), cups of liquid into ml (1 cup = 240 ml), oz into g (1 oz = 28 g), lb \
-into g (1 lb = 450 g), fl oz into ml (30 ml), a stick of butter into 115 g, °F into °C \
-(rounded to 5), inches into cm. Round to sensible kitchen amounts and keep ranges.
+- Convert cup and imperial measures into metric ones the way a European cook would \
+weigh or measure them, by the source's own convention. Tell it from the source \
+address (.co.uk, .com.au, .co.nz, .ca, .jp), the language, the wording ("metric cup", \
+"UK", 合) and the other amounts; when nothing points elsewhere, take US measures:
+  - US: cup 240 ml, fl oz 30 ml, pint 475 ml.
+  - UK and imperial: pint 570 ml, fl oz 28 ml; a cup in a UK recipe 250 ml.
+  - Australia, New Zealand, Canada (metric cup): cup 250 ml. An Australian tablespoon \
+is 20 ml: write it as 1 EL + 1 TL, or in ml for liquids.
+  - Japan: cup 200 ml; rice cup (合, gō) 180 ml, about 150 g of rice.
+  - Everywhere: oz 28 g, lb 450 g, a stick of butter 115 g, °F into °C (rounded to 5), \
+inches into cm.
+- Cups of solid food become grams with that food's typical weight for that cup size \
+(a 240 ml cup: flour about 125 g, sugar 200 g, rice 190 g, sliced mushrooms 70 g, \
+grated cheese 100 g), cups of liquid become ml. Round to sensible kitchen amounts and \
+keep ranges.
 - Spoons stay spoons: tbsp -> EL, tsp -> TL, pinch -> Prise. Pieces stay pieces \
 ("2 boiled eggs" -> "2 gekochte Eier"). Metric amounts stay as they are."""
+
+# Bump when GERMAN_METRIC_RULES change, so cached German versions of foreign pages are redone
+# (only German answers depend on it: the other languages keep their cache).
+GERMAN_RULES_VERSION = 2
 
 _SYSTEM_PROMPT = """\
 You translate recipes (usually German) for a recipe app used by people with histamine and \
@@ -136,6 +149,9 @@ class RecipeSource:
     title: str
     ingredient_lines: tuple[str, ...]
     instructions: tuple[str, ...]
+    # Where a page in another language came from: a hint for its measures (cup sizes differ
+    # by country, ADR 0080). Not part of the text hash.
+    origin: str = ""
 
     def source_hash(self) -> str:
         """Hash over the text only: unchanged text means the stored translation still fits."""
@@ -202,6 +218,8 @@ def build_prompt(source: RecipeSource, language: str) -> str:
         if language == SOURCE_LANGUAGE
         else ""
     )
+    if language == SOURCE_LANGUAGE and source.origin:
+        rules += f"\nSource address: {source.origin}"
     return (
         f"Translate this recipe into {name} (keep text that is already in {name}). Return exactly "
         f"{len(source.ingredient_lines)} ingredients and {len(source.instructions)} "
@@ -260,7 +278,17 @@ class TranslationCache(SqliteAnswerCache):
 def cache_key(model: str, source: RecipeSource, language: str) -> str:
     """Stable key over everything that influences the answer."""
     payload = json.dumps(
-        {"v": PROMPT_VERSION, "model": model, "lang": language, "source": source.source_hash()},
+        {
+            "v": PROMPT_VERSION,
+            "model": model,
+            "lang": language,
+            "source": source.source_hash(),
+            **(
+                {"rules": GERMAN_RULES_VERSION, "origin": source.origin}
+                if language == SOURCE_LANGUAGE
+                else {}
+            ),
+        },
         sort_keys=True,
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
