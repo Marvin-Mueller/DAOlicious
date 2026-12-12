@@ -112,6 +112,27 @@ public static partial class DraftEndpoints
     /// </summary>
     internal static string ShareAddress(QueryString query, string? url, string text)
     {
+        var address = FindShared(query, url, text);
+        return IsOldShortcut(query) ? WithQuery(address, "shortcut=old") : address;
+    }
+
+    /// <summary>
+    /// A shortcut from before the guide had the "URL encode" step: its link arrives unencoded
+    /// (<c>url=https://…</c>), which breaks as soon as the shared text holds <c>&amp;</c> or <c>#</c>.
+    /// </summary>
+    internal static bool IsOldShortcut(QueryString query) =>
+        (query.Value ?? string.Empty).Contains("://", StringComparison.Ordinal);
+
+    /// <summary>Adds a query parameter in front of the address's fragment.</summary>
+    internal static string WithQuery(string address, string parameter)
+    {
+        var hash = address.IndexOf('#', StringComparison.Ordinal);
+        var (path, fragment) = hash < 0 ? (address, string.Empty) : (address[..hash], address[hash..]);
+        return $"{path}{(path.Contains('?', StringComparison.Ordinal) ? '&' : '?')}{parameter}{fragment}";
+    }
+
+    private static string FindShared(QueryString query, string? url, string text)
+    {
         var input = new ShareInput(url, text, EmptyFiles);
         if (input.Link is null && string.IsNullOrWhiteSpace(input.Text))
         {
