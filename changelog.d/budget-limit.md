@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-budget
+spot: /week plan-budget
 ---
 
 ## en

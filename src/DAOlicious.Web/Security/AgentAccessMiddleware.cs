@@ -25,14 +25,14 @@ public sealed class AgentAccessMiddleware(
     /// </summary>
     private static readonly string[] DemoAreas =
     [
-        "/recipe", "/rezept", "/woche", "/einkauf", "/fuer", "/profil", "/profile", "/gruppen",
-        "/tagebuch", "/auswaerts", "/entwicklung", "/hilfe", "/neuigkeiten", "/anleitung",
-        "/darstellung", "/sprache", "/hinweis", "/einrichten", "/datenschutz", "/offline",
+        "/recipe", "/recipes", "/week", "/shopping", "/for", "/profile", "/profile", "/groups",
+        "/diary", "/eating-out", "/roadmap", "/help", "/news", "/guide",
+        "/appearance", "/language", "/hint", "/setup", "/privacy", "/offline",
         "/not-found", "/Error", "/design",
     ];
 
     /// <summary>Inside the demo areas, still closed: things that reach outside the app (Bring!, map search).</summary>
-    private static readonly string[] Outbound = ["/einkauf/bring", "/einkauf/maerkte"];
+    private static readonly string[] Outbound = ["/shopping/bring", "/shopping/markets"];
 
     /// <summary>
     /// What the agent key opens: always <c>GET /ops/status</c> (stage 1); with a demo household

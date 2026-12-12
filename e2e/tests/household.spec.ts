@@ -7,7 +7,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('The household switch moves a person between household and others', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');
 
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill('Kim');
   const household = page.locator('#household');
   await expect(household).toBeChecked(); // a new person belongs to the household
@@ -31,11 +31,11 @@ test('The household switch moves a person between household and others', async (
 
   // Clean up: Kim, then the household group the switch created (its heading opens it).
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
-  await page.locator('form[action="/profile/loeschen"] button').click();
+  await page.locator('form[action="/profile/delete"] button').click();
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
   await page.locator('#leute .settings__heading a').click();
-  await expect(page).toHaveURL(/\/profile\/gruppe\//);
-  await page.locator('form[action="/gruppen/loeschen"] button').click();
+  await expect(page).toHaveURL(/\/profile\/group\//);
+  await page.locator('form[action="/groups/delete"] button').click();
   await expect(page.locator('#leute .settings__heading a')).toHaveCount(0);
 });
 
@@ -47,6 +47,6 @@ test('A failed passkey setup says so on the overview', async ({ page }) => {
 test('"Person hinzufügen" under Weitere Personen starts outside the household', async ({ page }) => {
   await page.goto('/profile');
   await page.locator('#weitere a.settings__add').click();
-  await expect(page).toHaveURL(/\/profile\/person\/neu\?haushalt=0/);
+  await expect(page).toHaveURL(/\/profile\/person\/new\?haushalt=0/);
   await expect(page.locator('#household')).not.toBeChecked();
 });

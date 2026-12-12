@@ -7,7 +7,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 test('Market chains: a chain chip narrows the list and "All" resets it', async ({ page }) => {
   // No map tiles from the internet in tests: an empty answer keeps the map quiet and offline.
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   const chips = page.getByRole('group', { name: 'Ketten' });
   const rows = page.locator('section[aria-labelledby="markets-near-heading"] .market__name');
   await expect(rows).toHaveCount(4);
@@ -25,7 +25,7 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
   await expectNoHorizontalScroll(page);
 
   // The choice survives a new visit on this device.
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   await expect(rows).toHaveCount(1);
 
   await afterPost(page, () => chips.getByRole('button', { name: 'Migros' }).click());

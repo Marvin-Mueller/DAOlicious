@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /auswaerts label-words
+spot: /eating-out label-words
 ---
 
 ## en

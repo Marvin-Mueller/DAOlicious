@@ -21,7 +21,7 @@ test('Recipe: a written adapted version shows right away and can be dropped agai
   await expect(page.locator('ol').getByText('nur lauwarm werden lassen', { exact: false })).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  await page.goto('/recipe/yellow-kartoffelstock/kochen');
+  await page.goto('/recipe/yellow-kartoffelstock/cook');
   await expect(page.getByText('nur lauwarm werden lassen', { exact: false }).first()).toBeAttached();
 
   // Dropped: back to the derived view; the written version stays one tap away.

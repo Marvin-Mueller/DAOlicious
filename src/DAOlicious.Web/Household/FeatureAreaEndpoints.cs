@@ -1,13 +1,13 @@
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// <c>POST /profile/bereiche</c>: saves which areas of the app the household uses (ADR 0078),
+/// <c>POST /profile/areas</c>: saves which areas of the app the household uses (ADR 0078),
 /// from the settings page or the first-setup card. Antiforgery-validated by <c>UseAntiforgery()</c>.
 /// </summary>
 public static class FeatureAreaEndpoints
 {
     /// <summary>The settings page and the form's target.</summary>
-    public const string Path = "/profile/bereiche";
+    public const string Path = "/profile/areas";
 
     /// <summary>Form field of one switched-on area (repeated).</summary>
     public const string Field = "area";

@@ -3,14 +3,14 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// Form posts of the "Restaurants" half of <c>/auswaerts</c> (wish 46b, docs/features/restaurant-memory.md):
+/// Form posts of the "Restaurants" half of <c>/eating-out</c> (wish 46b, docs/features/restaurant-memory.md):
 /// add, edit, remove and restore a restaurant, keep a visit, answer "Tolerated it?" per order.
 /// Antiforgery is checked by the form binding; orders only for people of this household.
 /// </summary>
 public static class RestaurantEndpoints
 {
     /// <summary>The list of the household's restaurants.</summary>
-    public const string PagePath = "/auswaerts/restaurants";
+    public const string PagePath = "/eating-out/restaurants";
 
     /// <summary>Prefix of a dish field in the visit form: <c>dish-&lt;person id&gt;</c>.</summary>
     public const string DishField = "dish-";
@@ -25,32 +25,32 @@ public static class RestaurantEndpoints
     public static string PathOf(string id) => $"{PagePath}/{Uri.EscapeDataString(id)}";
 
     /// <summary>Where the "Tolerated it?" answers of one restaurant are posted.</summary>
-    public static string AnswerPath(string id) => $"{PathOf(id)}/vertragen";
+    public static string AnswerPath(string id) => $"{PathOf(id)}/tolerated";
 
     /// <summary>Maps the restaurant routes.</summary>
     public static IEndpointRouteBuilder MapRestaurantEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(PagePath + "/neu", (IFormCollection form, RestaurantStore restaurants) =>
+        _ = app.MapPost(PagePath + "/new", (IFormCollection form, RestaurantStore restaurants) =>
             restaurants.Add(form["name"], form["place"]) is { } added
                 ? Results.LocalRedirect(PathOf(added.Id))
                 : Results.LocalRedirect($"{PagePath}?problem=name"));
 
-        _ = app.MapPost(PagePath + "/{id}/aendern", (string id, IFormCollection form, RestaurantStore restaurants) =>
+        _ = app.MapPost(PagePath + "/{id}/edit", (string id, IFormCollection form, RestaurantStore restaurants) =>
             Results.LocalRedirect(restaurants.Edit(id, form["name"], form["place"]) ? PathOf(id) : PagePath));
 
-        _ = app.MapPost(PagePath + "/loeschen", (IFormCollection form, RestaurantStore restaurants) =>
+        _ = app.MapPost(PagePath + "/delete", (IFormCollection form, RestaurantStore restaurants) =>
         {
             var id = form["id"].ToString();
             return Results.LocalRedirect(restaurants.Remove(id) ? $"{PagePath}?geloescht={Uri.EscapeDataString(id)}" : PagePath);
         });
 
-        _ = app.MapPost(PagePath + "/zurueck", (IFormCollection form, RestaurantStore restaurants) =>
+        _ = app.MapPost(PagePath + "/restore", (IFormCollection form, RestaurantStore restaurants) =>
         {
             var id = form["id"].ToString();
             return Results.LocalRedirect(restaurants.Restore(id) ? PathOf(id) : PagePath);
         });
 
-        _ = app.MapPost(PagePath + "/{id}/besuch", (string id, IFormCollection form, RestaurantStore restaurants, ProfileStore people, AudienceResolver audiences) =>
+        _ = app.MapPost(PagePath + "/{id}/visit", (string id, IFormCollection form, RestaurantStore restaurants, ProfileStore people, AudienceResolver audiences) =>
         {
             if (restaurants.Find(id) is null)
             {
@@ -67,7 +67,7 @@ public static class RestaurantEndpoints
                 : PathOf(id));
         });
 
-        _ = app.MapPost(PagePath + "/{id}/vertragen", (string id, IFormCollection form, RestaurantStore restaurants) =>
+        _ = app.MapPost(PagePath + "/{id}/tolerated", (string id, IFormCollection form, RestaurantStore restaurants) =>
         {
             bool? answer = form["tolerated"].ToString() switch
             {

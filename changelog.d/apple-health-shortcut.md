@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /hilfe apple-health
+spot: /help apple-health
 ---
 
 ## en

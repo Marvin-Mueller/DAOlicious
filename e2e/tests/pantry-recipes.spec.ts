@@ -9,7 +9,7 @@ test('Cook with what I have: from Zu Hause to the filtered list and back', async
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   await page.locator('#pantry-add-name').fill('Hähnchenschenkel');
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
 
@@ -33,7 +33,7 @@ test('Cook with what I have: from Zu Hause to the filtered list and back', async
   await expect(page.locator('.row__pantry')).toHaveCount(0);
 
   // Clean up so the shared pantry stays as it was.
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   await page.getByRole('button', { name: 'Hähnchenschenkel: Menge, geöffnet, aufgebraucht' }).click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());
   expect(errors).toEqual([]);

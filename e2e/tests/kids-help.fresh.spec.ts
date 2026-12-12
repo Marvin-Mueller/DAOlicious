@@ -11,7 +11,7 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
   // A cold own recipe: wash, stir, spread.
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
   const title = `Bircher ${Date.now() % 100000}`;
   await page.locator('input[name="Form.Title"]').fill(title);
   await page.locator('textarea[name="Form.Ingredients"]').fill('100 g Haferflocken\n150 g Joghurt\n100 g Beeren');
@@ -19,7 +19,7 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
     'Die Beeren waschen.\nJoghurt und Haferflocken verrühren.\nDie Beeren darüber verteilen.');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
-  const cook = `${new URL(page.url()).pathname}/kochen`;
+  const cook = `${new URL(page.url()).pathname}/cook`;
 
   // Adults only: no tag anywhere.
   await page.goto(cook);
@@ -27,8 +27,8 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
 
   // A unique name, so a retry does not find the person of the first try.
   const name = `Kind ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await form.locator('select[name=ageGroup]').selectOption('School');
@@ -38,8 +38,8 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
   const id = page.url().split('/').pop()!;
 
   // "Today for" the household plus the child, then cook the muesli.
-  await page.goto(`/fuer/waehlen?person=${id}&returnUrl=${encodeURIComponent(cook)}`);
-  await expect(page).toHaveURL(/\/kochen/);
+  await page.goto(`/for/choose?person=${id}&returnUrl=${encodeURIComponent(cook)}`);
+  await expect(page).toHaveURL(/\/cook/);
   const tagged = page.locator('[data-step]').filter({ has: page.locator('[data-kids-help]') });
   await expect(tagged.first()).toContainText('waschen');
   await expect(tagged.first().locator('.step-tag')).toHaveText('Kinder können mithelfen');
@@ -47,7 +47,7 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
   await expectNoHorizontalScroll(page);
 
   // A recipe with an oven and a knife step gets no tag at all, not even on its mixing step.
-  await page.goto('/recipe/yellow-kartoffelgratin/kochen');
+  await page.goto('/recipe/yellow-kartoffelgratin/cook');
   await expect(page.locator('[data-step]').first()).toBeVisible();
   await expect(page.locator('[data-kids-help]')).toHaveCount(0);
 });

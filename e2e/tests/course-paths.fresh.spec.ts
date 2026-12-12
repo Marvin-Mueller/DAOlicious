@@ -6,9 +6,9 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 test('Cooking course: open it from help, answer on a dish, the step counts as cooked', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
-  await page.goto('/hilfe');
+  await page.goto('/help');
   await page.locator('#kochkurse + ul.list a.row', { hasText: 'Histaminarm kochen' }).click();
-  await expect(page).toHaveURL(/\/wissen\/kurs\/histamine-basics\?returnUrl=/);
+  await expect(page).toHaveURL(/\/knowledge\/course\/histamine-basics\?returnUrl=/);
   await expect(page.locator('h1')).toHaveText('Histaminarm kochen: die Grundlagen');
   await expect(page.locator('[data-path-step]')).toHaveCount(5);
   await expect(page.locator('[data-path-step="1"] a.row')).toContainText('Was ist DAO?');
@@ -26,11 +26,11 @@ test('Cooking course: open it from help, answer on a dish, the step counts as co
   await afterPost(page, () => quick.getByRole('button', { name: 'Ja' }).click());
   await expect(page.locator('#vertragen .tried__row').first()).toContainText('Vertragen');
 
-  await page.goto('/wissen/kurs/histamine-basics');
+  await page.goto('/knowledge/course/histamine-basics');
   await expect(page.locator('[data-path-step="2"] [data-path-answer]').first()).toContainText('gekocht am');
   await expect(page.locator('[data-path-progress]')).toContainText(/[1-3] von 3 gekocht/);
   await expectNoHorizontalScroll(page);
 
   await page.locator('a.back-link').click();
-  await expect(page).toHaveURL(/\/hilfe/);
+  await expect(page).toHaveURL(/\/help/);
 });

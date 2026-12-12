@@ -34,7 +34,7 @@ public sealed class ArticlePageTests : IDisposable
     [Fact]
     public async Task ArticlePage_ShowsText_Disclaimer_Sources_AndTheWayBack()
     {
-        var html = await Get("/wissen/dao?returnUrl=%2Frecipe%2Fx");
+        var html = await Get("/knowledge/dao?returnUrl=%2Frecipe%2Fx");
 
         Assert.Contains("<h1 class=\"page-title\">Was ist DAO?</h1>", html, StringComparison.Ordinal);
         Assert.Contains("<strong>Setzt Histamin frei:</strong>", html, StringComparison.Ordinal);
@@ -47,7 +47,7 @@ public sealed class ArticlePageTests : IDisposable
     [Fact]
     public async Task ArticlePage_IgnoresAForeignReturnUrl()
     {
-        var html = await Get("/wissen/dao?returnUrl=https%3A%2F%2Fevil.example");
+        var html = await Get("/knowledge/dao?returnUrl=https%3A%2F%2Fevil.example");
 
         Assert.Contains("class=\"back-link\" href=\"/\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("evil.example", html, StringComparison.Ordinal);
@@ -56,7 +56,7 @@ public sealed class ArticlePageTests : IDisposable
     [Fact]
     public async Task UnknownArticle_SaysNotFound()
     {
-        var html = await Get("/wissen/gibt-es-nicht");
+        var html = await Get("/knowledge/gibt-es-nicht");
 
         Assert.Contains("Diese Seite gibt es nicht", html, StringComparison.Ordinal);
     }
@@ -64,14 +64,14 @@ public sealed class ArticlePageTests : IDisposable
     [Fact]
     public async Task Help_ListsEveryArticle_RatingFirst()
     {
-        var html = await Get("/hilfe");
+        var html = await Get("/help");
 
         var section = html.IndexOf("id=\"wissen\"", StringComparison.Ordinal);
         Assert.True(section > html.IndexOf("id=\"rundgaenge\"", StringComparison.Ordinal));
         Assert.True(section < html.IndexOf("id=\"fragen\"", StringComparison.Ordinal));
-        var rating = html.IndexOf("href=\"/wissen/rating?returnUrl=%2Fhilfe%23wissen\"", StringComparison.Ordinal);
+        var rating = html.IndexOf("href=\"/knowledge/rating?returnUrl=%2Fhilfe%23wissen\"", StringComparison.Ordinal);
         Assert.True(rating > section);
-        Assert.True(rating < html.IndexOf("href=\"/wissen/dao?", StringComparison.Ordinal));
+        Assert.True(rating < html.IndexOf("href=\"/knowledge/dao?", StringComparison.Ordinal));
         Assert.Contains("Min. Lesezeit", html, StringComparison.Ordinal);
     }
 
@@ -83,9 +83,9 @@ public sealed class ArticlePageTests : IDisposable
         var more = html.IndexOf("verdict-panel__more\"", StringComparison.Ordinal);
         Assert.True(more >= 0);
         var line = html[more..html.IndexOf("</p>", more, StringComparison.Ordinal)];
-        Assert.Contains($"href=\"/wissen/histamine-in-food?returnUrl=%2Frecipe%2F{TestData.ValidId}\"", line, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/knowledge/histamine-in-food?returnUrl=%2Frecipe%2F{TestData.ValidId}\"", line, StringComparison.Ordinal);
         Assert.Contains("Histamin im Essen", line, StringComparison.Ordinal);
-        Assert.DoesNotContain("/wissen/rating", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("/knowledge/rating", line, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class ArticlePageTests : IDisposable
 
         var line = Line(html, "person-form__articles");
         Assert.Contains("histamine-in-food?returnUrl=%2Fprofile%2Fperson%2Fstandard", line, StringComparison.Ordinal);
-        Assert.Contains("/wissen/lactose", line, StringComparison.Ordinal);
+        Assert.Contains("/knowledge/lactose", line, StringComparison.Ordinal);
         // After the form: a tap on a link must never drop unsaved changes.
         Assert.True(html.IndexOf("person-form__articles", StringComparison.Ordinal) > html.IndexOf("</form>", StringComparison.Ordinal));
     }
@@ -111,11 +111,11 @@ public sealed class ArticlePageTests : IDisposable
     [Fact]
     public async Task KitchenCard_LinksTheBackgroundOfTheParty()
     {
-        var html = await Get("/auswaerts");
+        var html = await Get("/eating-out");
 
         var line = Line(html, "eat__articles");
-        Assert.Contains("/wissen/histamine-in-food?returnUrl=%2Fauswaerts", line, StringComparison.Ordinal);
-        Assert.Contains("/wissen/lactose", line, StringComparison.Ordinal);
+        Assert.Contains("/knowledge/histamine-in-food?returnUrl=%2Fauswaerts", line, StringComparison.Ordinal);
+        Assert.Contains("/knowledge/lactose", line, StringComparison.Ordinal);
     }
 
     private static string Line(string html, string cssClass)

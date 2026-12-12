@@ -8,18 +8,18 @@ namespace DAOlicious.Web.Reminders;
 /// The daily reminder's routes (docs/plans/reminders.md, ADR 0049): the settings page's form
 /// (switch, hour, kinds; sent by <c>js/reminders.js</c> together with the device's push
 /// subscription, antiforgery-validated like every form post) and the wake-up
-/// <c>POST /ops/erinnerungen</c> behind the machine's site password.
+/// <c>POST /ops/reminders</c> behind the machine's site password.
 /// </summary>
 public static class ReminderEndpoints
 {
     /// <summary>The settings page.</summary>
-    public const string PagePath = "/profile/erinnerungen";
+    public const string PagePath = "/profile/reminders";
 
     /// <summary>Saves the device's reminder (on with hour and kinds, or off).</summary>
-    public const string SavePath = "/erinnerungen";
+    public const string SavePath = "/reminders";
 
     /// <summary>The scheduled wake-up.</summary>
-    public const string RunPath = "/ops/erinnerungen";
+    public const string RunPath = "/ops/reminders";
 
     /// <summary>Cookie holding this device's subscription id, so pages know its state without asking the browser.</summary>
     public const string CookieName = "dao-erinnerung";

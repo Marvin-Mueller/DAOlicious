@@ -1,11 +1,11 @@
 // Mock-up of the pantry "Zu Hause" (docs/features/pantry.md).
 // Not shipped code: it rewrites the live shopping list in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), put two
-// recipes on the list and tick a few lines, open /einkauf at 390 px, set `window.MOCK_STATE`
+// recipes on the list and tick a few lines, open /shopping at 390 px, set `window.MOCK_STATE`
 // and evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI
 // texts are German on purpose: they are draft wording for the locale files, not code strings.
-//   list     /einkauf: "Liste · Zu Hause" switch, ticked lines "Einräumen" into "Zu Hause"
-//   home     /einkauf/zuhause: what is at home by department, opened hints, cook-from-home link
+//   list     /shopping: "Liste · Zu Hause" switch, ticked lines "Einräumen" into "Zu Hause"
+//   home     /shopping/pantry: what is at home by department, opened hints, cook-from-home link
 //   cooked   after cooking: sheet "Was ist aufgebraucht?" (amounts out, ask where unsure)
 (() => {
 const state = window.MOCK_STATE ?? 'list';
@@ -16,8 +16,8 @@ const plus = icon('<path d="M12 5v14M5 12h14"></path>');
 
 const switcher = (home) => `
 <nav class="segmented segmented--fill pantry-switch" aria-label="Einkauf">
-  <a href="/einkauf" class="segmented__item" ${home ? '' : 'aria-current="page"'}>Liste</a>
-  <a href="/einkauf/zuhause" class="segmented__item" ${home ? 'aria-current="page"' : ''}>Zu Hause · 9</a>
+  <a href="/shopping" class="segmented__item" ${home ? '' : 'aria-current="page"'}>Liste</a>
+  <a href="/shopping/pantry" class="segmented__item" ${home ? 'aria-current="page"' : ''}>Zu Hause · 9</a>
 </nav>`;
 
 const header = document.querySelector('.page-header');
@@ -26,7 +26,7 @@ if (state === 'list') {
   header.insertAdjacentHTML('afterend', switcher(false));
   const done = document.querySelector('details.shop-done');
   done.open = true;
-  const remove = done.querySelector('form[action="/einkauf/erledigte-entfernen"]');
+  const remove = done.querySelector('form[action="/shopping/remove-done"]');
   remove.outerHTML = `
 <div class="pantry-putaway">
   <button type="button" class="btn btn--secondary"><span>Einräumen</span></button>

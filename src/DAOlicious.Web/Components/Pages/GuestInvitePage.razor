@@ -1,4 +1,4 @@
-@page "/gast/{Token}"
+@page "/guest/{Token}"
 @layout AuthLayout
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 @using DAOlicious.Web.Guests
@@ -33,7 +33,7 @@
         <p class="guest-form__lead">@T["GuestForm.Thanks.Text"]</p>
         <div class="guest-form__actions">
             <a href="@($"{GuestEndpoints.PageUrl(Token)}?aendern=1")" class="btn btn--secondary btn--block">@T["GuestForm.Change"]</a>
-            <form method="post" data-enhance action="@($"{GuestEndpoints.PageUrl(Token)}/zurueckziehen")">
+            <form method="post" data-enhance action="@($"{GuestEndpoints.PageUrl(Token)}/withdraw")">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--quiet btn--block">@T["GuestForm.Withdraw"]</button>
             </form>
@@ -93,7 +93,7 @@
             <button type="submit" class="btn btn--primary btn--block">@T["GuestForm.Send"]</button>
         </form>
     }
-    <p class="auth__alt"><a href="/datenschutz">@T["Privacy.Meta"]</a></p>
+    <p class="auth__alt"><a href="/privacy">@T["Privacy.Meta"]</a></p>
 </div>
 
 @code {

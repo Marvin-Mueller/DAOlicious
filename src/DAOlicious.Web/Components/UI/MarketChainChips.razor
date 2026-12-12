@@ -4,7 +4,7 @@
    Each tap is a form post that stores the choice in a cookie on this device and comes back
    to the chips (data-scroll-here). *@
 
-<form method="post" data-enhance action="@($"{MarketEndpoints.PagePath}/ketten")" class="market-chains"
+<form method="post" data-enhance action="@($"{MarketEndpoints.PagePath}/chains")" class="market-chains"
       data-tour="market-chains" data-scroll-here="@(ScrollHere ? "" : null)">
     <AntiforgeryToken />
     <p id="market-chains-label" class="market-chains__label">@T["Markets.Chains"]</p>

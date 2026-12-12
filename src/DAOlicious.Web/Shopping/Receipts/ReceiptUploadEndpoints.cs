@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Shopping.Receipts;
 public static class ReceiptUploadEndpoints
 {
     /// <summary>Upload route of the receipt page.</summary>
-    public const string Path = "/einkauf/beleg/datei";
+    public const string Path = "/shopping/receipt/file";
 
     /// <summary>Query parameter with the receipt folder's id.</summary>
     public const string ReceiptParam = "datei";

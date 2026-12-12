@@ -43,7 +43,7 @@
                 : new Row($"/import/status/{j.Id}", T["Menu.Job.Read"], null, T["Menu.Pending.Wait"])),
             .. open.Where(m => !busy.Contains(m.Id)).Select(m => m.Rated
                 ? new Row($"{EatingOut.MenuEndpoints.PagePath}?entwurf={m.Id}", Names(m), m.Language, T["Menu.Pending.Rated"])
-                : new Row($"{EatingOut.MenuEndpoints.PagePath}/entwurf/{m.Id}", Names(m), m.Language, T["Menu.Pending.Check"])),
+                : new Row($"{EatingOut.MenuEndpoints.PagePath}/draft/{m.Id}", Names(m), m.Language, T["Menu.Pending.Check"])),
         ];
     }
 

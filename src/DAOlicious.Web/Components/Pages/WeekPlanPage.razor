@@ -1,4 +1,4 @@
-@page "/woche"
+@page "/week"
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
@@ -91,7 +91,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 @if (_openEvenings > 0 && !_loadError)
 {
     @* Suggests, the household decides: every dish can be removed with its x. *@
-    <form method="post" data-enhance action="/woche/fuellen" class="plan-fill" data-tour="plan-fill">
+    <form method="post" data-enhance action="/week/fill" class="plan-fill" data-tour="plan-fill">
         <AntiforgeryToken />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--secondary btn--block"><Icon Name="calendar" />@T["Plan.Fill"]</button>
@@ -110,7 +110,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
 @if (_upcoming > 0)
 {
-    <form method="post" data-enhance action="/woche/einkauf" class="plan-shop" data-tour="plan-shop">
+    <form method="post" data-enhance action="/week/shopping" class="plan-shop" data-tour="plan-shop">
         <AntiforgeryToken />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
         <button type="submit" class="btn btn--primary btn--block"><Icon Name="basket" />@T["Plan.ToShopping"]</button>
@@ -153,7 +153,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             {
                 @* One "+" per day: recipe, occasion and guests in its sheet. *@
                 <PlanDayAdd Day="day" Today="_today"
-                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/woche/waehlen?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}" : null)"
+                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}" : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
             }
@@ -200,7 +200,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                                Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
                             }
                             <PlanFreezer Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
-                            <form method="post" data-enhance action="/woche/entfernen">
+                            <form method="post" data-enhance action="/week/remove">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="id" value="@meal.Entry.Id" />
                                 <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />

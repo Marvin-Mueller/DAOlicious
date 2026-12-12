@@ -4,14 +4,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// Form posts of the "Speisekarte" half of <c>/auswaerts</c> (wish 14c, ADR 0033): a menu photo
+/// Form posts of the "Speisekarte" half of <c>/eating-out</c> (wish 14c, ADR 0033): a menu photo
 /// becomes a draft read by the ingest, the checked draft is rated by the ingest, menus can be
 /// removed and put back. They only store inputs and queue jobs; nothing is read or rated here.
 /// </summary>
 public static class MenuEndpoints
 {
     /// <summary>The page of the menu half.</summary>
-    public const string PagePath = "/auswaerts/speisekarte";
+    public const string PagePath = "/eating-out/menu";
 
     /// <summary>At most this many photos per menu (pages of one menu).</summary>
     public const int MaxFiles = 4;
@@ -21,7 +21,7 @@ public static class MenuEndpoints
     /// <summary>Maps the menu endpoints (antiforgery checked by the form binding).</summary>
     public static IEndpointRouteBuilder MapMenuEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(PagePath + "/lesen", async (
+        _ = app.MapPost(PagePath + "/read", async (
             [FromForm] IFormFileCollection? files,
             DraftStore drafts,
             DraftReading reading,
@@ -50,7 +50,7 @@ public static class MenuEndpoints
             }
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
-        _ = app.MapPost(PagePath + "/entwurf/{id}", (string id, [FromForm] string? language, HttpRequest request, DraftStore drafts, IImportJobScheduler jobs) =>
+        _ = app.MapPost(PagePath + "/draft/{id}", (string id, [FromForm] string? language, HttpRequest request, DraftStore drafts, IImportJobScheduler jobs) =>
         {
             if (!DraftStore.IsValidId(id) || drafts.ReadMenu(id) is not { } menu)
             {
@@ -68,17 +68,17 @@ public static class MenuEndpoints
             var corrected = MenuReview.Apply(menu, request.Form);
             if (corrected.Dishes.Count == 0)
             {
-                return Results.Redirect($"{PagePath}/entwurf/{id}?problem=empty");
+                return Results.Redirect($"{PagePath}/draft/{id}?problem=empty");
             }
 
             drafts.WriteMenu(id, corrected);
             return Results.Redirect($"/import/status/{jobs.EnqueueRateMenu(id).Id}");
         });
 
-        _ = app.MapPost(PagePath + "/loeschen", ([FromForm] string? id, MenuStore menus) =>
+        _ = app.MapPost(PagePath + "/delete", ([FromForm] string? id, MenuStore menus) =>
             Results.Redirect(menus.Remove(id) ? $"{PagePath}?geloescht={Uri.EscapeDataString(id!)}" : PagePath));
 
-        _ = app.MapPost(PagePath + "/zurueck", ([FromForm] string? id, MenuStore menus) =>
+        _ = app.MapPost(PagePath + "/restore", ([FromForm] string? id, MenuStore menus) =>
             Results.Redirect(menus.Restore(id) ? $"{PagePath}?karte={Uri.EscapeDataString(id!)}" : PagePath));
 
         // A kept menu picked for one of the household's restaurants (wish 46b); an unknown one unlinks.

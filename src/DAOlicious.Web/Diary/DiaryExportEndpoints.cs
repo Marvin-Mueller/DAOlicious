@@ -14,7 +14,7 @@ namespace DAOlicious.Web.Diary;
 public static class DiaryExportEndpoints
 {
     /// <summary>Path of the download.</summary>
-    public const string Path = "/tagebuch/naehrwerte.csv";
+    public const string Path = "/diary/nutrition.csv";
 
     /// <summary>Query value of <c>je</c> for one row per day; anything else gives one row per meal.</summary>
     public const string PerDay = "tag";

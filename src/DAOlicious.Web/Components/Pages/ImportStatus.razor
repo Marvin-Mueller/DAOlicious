@@ -74,15 +74,15 @@
             }
             else if (_job.Kind == ImportJobKind.ReadMenu)
             {
-                <a href="/auswaerts/speisekarte?neu=1" class="btn btn--primary">@T["Status.Retry"]</a>
+                <a href="/eating-out/menu?neu=1" class="btn btn--primary">@T["Status.Retry"]</a>
             }
             else if (_job.Kind == ImportJobKind.RateMenu)
             {
-                <a href="@($"/auswaerts/speisekarte/entwurf/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
+                <a href="@($"/eating-out/menu/draft/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
             }
             else if (_job.Kind == ImportJobKind.SaveDraft)
             {
-                <a href="@($"/import/entwurf/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
+                <a href="@($"/import/draft/{_job.DraftId}")" class="btn btn--primary">@T["Draft.BackToDraft"]</a>
             }
             <a href="/" class="btn btn--quiet">@T["Common.ToRecipes"]</a>
         </div>
@@ -135,15 +135,15 @@
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId })
         {
-            Nav.NavigateTo($"/import/entwurf/{draftId}");
+            Nav.NavigateTo($"/import/draft/{draftId}");
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ReadMenu, DraftId: { } menuDraft })
         {
-            Nav.NavigateTo($"/auswaerts/speisekarte/entwurf/{menuDraft}");
+            Nav.NavigateTo($"/eating-out/menu/draft/{menuDraft}");
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.RateMenu, DraftId: { } ratedDraft })
         {
-            Nav.NavigateTo($"/auswaerts/speisekarte?entwurf={ratedDraft}");
+            Nav.NavigateTo($"/eating-out/menu?entwurf={ratedDraft}");
         }
     }
 }

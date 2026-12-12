@@ -69,7 +69,7 @@ else
         @foreach (var path in CoursePathCatalog.Shared.For(Current.Diet))
         {
             @* The one contextual way into a cooking course (docs/features/course-paths.md point 4): the moment a stricter diet starts. *@
-            <p class="diary-phase__path"><a href="@CoursePathCatalog.Href(path.Id, "/tagebuch")" data-phase-path>@T["Paths.ForPhase", CoursePathCatalog.Text(path, T.Language).Title]</a></p>
+            <p class="diary-phase__path"><a href="@CoursePathCatalog.Href(path.Id, "/diary")" data-phase-path>@T["Paths.ForPhase", CoursePathCatalog.Text(path, T.Language).Title]</a></p>
         }
         <div class="diary-phase__actions">
             @if (Current.Phase == DietPhase.Avoidance)
@@ -116,7 +116,7 @@ else
 
     private RenderFragment PhaseButton(DietPhase phase, string label, string style, EliminationDiet diet = EliminationDiet.Histamine) => __builder =>
     {
-        <form method="post" action="/tagebuch/phase" data-enhance class="diary-phase__form">
+        <form method="post" action="/diary/phase" data-enhance class="diary-phase__form">
             <AntiforgeryToken />
             <input type="hidden" name="personId" value="@PersonId" />
             <input type="hidden" name="phase" value="@phase" />

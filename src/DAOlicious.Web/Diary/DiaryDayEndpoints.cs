@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Diary;
 public static class DiaryDayEndpoints
 {
     /// <summary>The form post of the day sheet.</summary>
-    public const string Path = "/tagebuch/tag";
+    public const string Path = "/diary/day";
 
     /// <summary>Name of the chip fields.</summary>
     public const string FactorField = "factor";

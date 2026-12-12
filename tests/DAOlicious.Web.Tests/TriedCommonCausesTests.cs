@@ -96,7 +96,7 @@ public sealed class TriedCommonCausesTests : IDisposable
         No("suppe", "pasta", "curry");
         var token = await _host.TokenAsync(PersonPage);
 
-        var resp = await _host.PostAsync("/profile/ursache/merken", token,
+        var resp = await _host.PostAsync("/profile/cause/remember", token,
             ("personId", ProfileStore.DefaultId), ("word", "KNOBLAUCH"));
 
         // The canonical word is stored, not the posted spelling.
@@ -124,8 +124,8 @@ public sealed class TriedCommonCausesTests : IDisposable
         No("suppe", "pasta", "curry");
         var token = await _host.TokenAsync(PersonPage);
 
-        _ = await _host.PostAsync("/profile/ursache/merken", token, ("personId", ProfileStore.DefaultId), ("word", "knoblauch"));
-        _ = await _host.PostAsync("/profile/ursache/merken", token, ("personId", ProfileStore.DefaultId), ("word", "spinat"));
+        _ = await _host.PostAsync("/profile/cause/remember", token, ("personId", ProfileStore.DefaultId), ("word", "knoblauch"));
+        _ = await _host.PostAsync("/profile/cause/remember", token, ("personId", ProfileStore.DefaultId), ("word", "spinat"));
 
         Assert.Equal(["knoblauch", "spinat"], People.Find(ProfileStore.DefaultId)?.Settings.NotTolerated);
     }
@@ -136,7 +136,7 @@ public sealed class TriedCommonCausesTests : IDisposable
         No("suppe", "pasta");
         var token = await _host.TokenAsync(PersonPage);
 
-        var resp = await _host.PostAsync("/profile/ursache/merken", token,
+        var resp = await _host.PostAsync("/profile/cause/remember", token,
             ("personId", ProfileStore.DefaultId), ("word", "rahm"));
 
         Assert.Equal(PersonPage, resp.Headers.Location?.OriginalString);

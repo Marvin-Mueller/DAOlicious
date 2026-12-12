@@ -20,10 +20,10 @@ namespace DAOlicious.Web.Shopping;
 public static class ProductLabelEndpoints
 {
     /// <summary>Upload route of the photo.</summary>
-    public const string PhotoPath = "/einkauf/etikett";
+    public const string PhotoPath = "/shopping/label";
 
     /// <summary>Route that saves the checked text.</summary>
-    public const string SavePath = "/einkauf/etikett/speichern";
+    public const string SavePath = "/shopping/label/save";
 
     /// <summary>Query key of the label folder whose text is read or checked.</summary>
     public const string LabelParam = "etikett";

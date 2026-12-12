@@ -186,7 +186,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     [Fact]
     public async Task TogglePerson_StoresSelectionUntilMorning()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Get, $"/fuer/waehlen?person={ProfileStore.DefaultId}&returnUrl=%2F");
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"/for/choose?person={ProfileStore.DefaultId}&returnUrl=%2F");
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={AudienceResolver.AllKey}");
 
         var resp = await Client.SendAsync(req);
@@ -202,7 +202,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     {
         var household = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: false);
 
-        var resp = await Client.GetAsync(new Uri($"/fuer/waehlen?gruppe={household.Id}", UriKind.Relative));
+        var resp = await Client.GetAsync(new Uri($"/for/choose?gruppe={household.Id}", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{AudienceResolver.CookieName}={household.Id};", cookie, StringComparison.Ordinal);
@@ -225,7 +225,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     public async Task SaveGroup_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Bande" });
-        var resp = await Client.PostAsync(new Uri("/gruppen/speichern", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/groups/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Empty(_groups.GetAll());
@@ -235,7 +235,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     public async Task AddGuest_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Lena" });
-        var resp = await Client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/for/guest", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.DoesNotContain(People.GetAll(), p => p.Name == "Lena");
@@ -261,7 +261,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
                 ["returnUrl"] = "/recipe/x",
             });
             last?.Dispose();
-            last = await client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
+            last = await client.PostAsync(new Uri("/for/guest", UriKind.Relative), form);
         }
 
         Assert.Equal(HttpStatusCode.Redirect, last!.StatusCode);
@@ -316,7 +316,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         fields["__RequestVerificationToken"] = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
         fields["returnUrl"] = "/";
         using var form = new FormUrlEncodedContent(fields);
-        return await client.PostAsync(new Uri("/fuer/gast", UriKind.Relative), form);
+        return await client.PostAsync(new Uri("/for/guest", UriKind.Relative), form);
     }
 
     [Fact]
@@ -325,11 +325,11 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.Contains("popovertarget=\"audience-label-guest\"", html, StringComparison.Ordinal);
-        Assert.Contains("action=\"/fuer/gast\"", html, StringComparison.Ordinal);
+        Assert.Contains("action=\"/for/guest\"", html, StringComparison.Ordinal);
         // One guest form with intolerances, allergies and diet like on the person page.
-        Assert.Matches(@"action=""/fuer/gast""[\s\S]*name=""histamine""[\s\S]*name=""avoid""[\s\S]*name=""diet""", html);
+        Assert.Matches(@"action=""/for/guest""[\s\S]*name=""histamine""[\s\S]*name=""avoid""[\s\S]*name=""diet""", html);
         Assert.DoesNotContain(" required class=\"input\" autocomplete=\"off\" autocapitalize", html, StringComparison.Ordinal);
-        Assert.Matches(@"action=""/fuer/waehlen""[^>]*data-enhance", html);
+        Assert.Matches(@"action=""/for/choose""[^>]*data-enhance", html);
     }
 
     [Theory]
@@ -340,7 +340,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     [InlineData("x", "plus", "1")]
     public async Task GuestStepper_CountsUntilMorning(string current, string change, string expected)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Get, $"/fuer/waehlen?gaeste={change}&returnUrl=%2F");
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"/for/choose?gaeste={change}&returnUrl=%2F");
         req.Headers.Add("Cookie", $"{AudienceResolver.GuestCookieName}={current}");
 
         var resp = await Client.SendAsync(req);
@@ -430,7 +430,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         });
         await using var factory = new ProfileTestFactory(query, People);
         using var client = factory.CreateClient();
-        using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin/kochen");
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/recipe/gratin/cook");
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={ProfileStore.DefaultId}; {AudienceResolver.GuestCookieName}=1");
 
         var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
@@ -445,13 +445,13 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         var html = await Client.GetStringAsync(new Uri("/profile", UriKind.Relative));
 
         // Groups are one row of the household section that opens their own page.
-        Assert.Matches(@"id=""leute""[\s\S]*href=""/profile/gruppen""", html);
-        var groups = await Client.GetStringAsync(new Uri("/profile/gruppen", UriKind.Relative));
+        Assert.Matches(@"id=""leute""[\s\S]*href=""/profile/groups""", html);
+        var groups = await Client.GetStringAsync(new Uri("/profile/groups", UriKind.Relative));
         // Language-independent: "add group" is a row on that page that opens its own page.
-        Assert.Contains("href=\"/profile/gruppe/neu\"", groups, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/group/new\"", groups, StringComparison.Ordinal);
 
-        var page = await Client.GetStringAsync(new Uri("/profile/gruppe/neu", UriKind.Relative));
-        Assert.Contains("action=\"/gruppen/speichern\"", page, StringComparison.Ordinal);
+        var page = await Client.GetStringAsync(new Uri("/profile/group/new", UriKind.Relative));
+        Assert.Contains("action=\"/groups/save\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"member\"", page, StringComparison.Ordinal);
     }
 

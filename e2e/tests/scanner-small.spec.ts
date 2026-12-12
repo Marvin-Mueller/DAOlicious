@@ -10,11 +10,11 @@ test('Check a product: a small amount late on the label is Yellow with the switc
   const name = `Riegel ${Date.now() % 100000}`;
 
   // A person who avoids fructose, without the small-amounts switch yet.
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') }).click();
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
   await expect(page).toHaveURL(/gespeichert=1/);
   const row = page.locator('a.row[href^="/profile/person/"]', { hasText: name });
   const href = await row.getAttribute('href');
@@ -25,7 +25,7 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     await context.addCookies([{ name: 'dao-fuer', value: id, url: baseURL! }]);
 
     const check = async () => {
-      await page.goto('/einkauf');
+      await page.goto('/shopping');
       await page.getByRole('button', { name: 'Produkt prüfen' }).click();
       const sheet = page.locator('#scan');
       await sheet.getByLabel('Oder Nummer eintippen').fill('2000000000046');
@@ -42,11 +42,11 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     // the reason, and the text says it holds for the label's serving.
     await page.goto(href!);
     await page.locator('label[for="smallFine-Fructose"]').click();
-    await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+    await page.locator('form[action="/profile/save"] .person-form__footer button').click();
     await expect(page).toHaveURL(/gespeichert=1/);
 
     // The answer again, this time through the scan address (the sheet keeps it in the URL).
-    await page.goto('/einkauf?scan=2000000000046');
+    await page.goto('/shopping?scan=2000000000046');
     const sheet = page.locator('#scan');
     await expect(sheet.getByRole('heading', { name: 'Haferriegel Demo' })).toBeVisible();
     panel = sheet.locator('.verdict-panel');
@@ -60,7 +60,7 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     // Also on a failed assertion: the person must not stay in the shared demo settings.
     await context.clearCookies({ name: 'dao-fuer' });
     await page.goto(href!);
-    await page.locator('form[action="/profile/loeschen"] button').click();
+    await page.locator('form[action="/profile/delete"] button').click();
     await expect(page).toHaveURL(/\/profile\?geloescht=1/);
   }
 });

@@ -77,7 +77,7 @@ public sealed class NewsBaselineTests : IDisposable
 
     [Theory]
     [InlineData("/?tour=heute-fuer", "/")]
-    [InlineData("/einkauf?tour=einkauf,heute-fuer&neu=1", "/einkauf")]
+    [InlineData("/shopping?tour=einkauf,heute-fuer&neu=1", "/shopping")]
     [InlineData("/?showRed=true&tour=start&q=reis#top", "/?showRed=true&q=reis#top")]
     [InlineData("/?tourist=1", "/?tourist=1")]
     [InlineData("https://evil.example/?tour=start", "/")]
@@ -89,7 +89,7 @@ public sealed class NewsBaselineTests : IDisposable
     [Fact]
     public async Task SeenLink_KeepsTheTourItLeadsInto()
     {
-        var resp = await _client.GetAsync(new Uri("/neuigkeiten/gesehen?returnUrl=%2F%3Ftour%3Dstart", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/news/seen?returnUrl=%2F%3Ftour%3Dstart", UriKind.Relative));
 
         Assert.Equal("/?tour=start", resp.Headers.Location?.OriginalString);
     }
@@ -97,7 +97,7 @@ public sealed class NewsBaselineTests : IDisposable
     [Fact]
     public async Task TodayForChip_ReturnsWithoutRestartingTheTour()
     {
-        var resp = await _client.GetAsync(new Uri("/fuer/waehlen?alle=1&returnUrl=%2F%3Ftour%3Dheute-fuer", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/for/choose?alle=1&returnUrl=%2F%3Ftour%3Dheute-fuer", UriKind.Relative));
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
     }
@@ -111,7 +111,7 @@ public sealed class NewsBaselineTests : IDisposable
         var html = await resp.Content.ReadAsStringAsync();
 
         Assert.Contains("news-hint__close", html, StringComparison.Ordinal);
-        Assert.Contains("/neuigkeiten/gesehen?returnUrl=%2F\"", html, StringComparison.Ordinal);
+        Assert.Contains("/news/seen?returnUrl=%2F\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("tour%3Dheute-fuer", html, StringComparison.Ordinal);
     }
 

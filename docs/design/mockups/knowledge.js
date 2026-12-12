@@ -7,8 +7,8 @@
 // checked.
 //   panel    /recipe/yellow-pasta-cremefraiche: "Mehr dazu" line under the reasons
 //   article  /recipe/yellow-pasta-cremefraiche: the page is replaced by the article page
-//            /wissen/histamine-in-food as it would render
-//   help     /hilfe: section "Gut zu wissen" between tours and common questions
+//            /knowledge/histamine-in-food as it would render
+//   help     /help: section "Gut zu wissen" between tours and common questions
 (() => {
 const state = window.MOCK_STATE ?? 'panel';
 const icon = (paths, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -34,12 +34,12 @@ document.head.insertAdjacentHTML('beforeend', style);
 
 if (state === 'panel') {
   const panel = document.querySelector('.verdict-panel');
-  panel.querySelector('.verdict-panel__info').setAttribute('href', '/wissen/rating?returnUrl=/recipe/yellow-pasta-cremefraiche');
+  panel.querySelector('.verdict-panel__info').setAttribute('href', '/knowledge/rating?returnUrl=/recipe/yellow-pasta-cremefraiche');
   // Crème fraîche: "contains histamine and a lot of lactose" -> two articles, order of the clauses.
   panel.querySelector('.verdict-panel__audience').insertAdjacentHTML('beforebegin', `
 <p class="verdict-panel__more"><span>Mehr dazu:</span>
-  <a href="/wissen/histamine-in-food?returnUrl=/recipe/yellow-pasta-cremefraiche">Histamin im Essen</a>
-  <a href="/wissen/lactose?returnUrl=/recipe/yellow-pasta-cremefraiche">Laktose</a>
+  <a href="/knowledge/histamine-in-food?returnUrl=/recipe/yellow-pasta-cremefraiche">Histamin im Essen</a>
+  <a href="/knowledge/lactose?returnUrl=/recipe/yellow-pasta-cremefraiche">Laktose</a>
 </p>`);
   panel.scrollIntoView({ block: 'start' });
   window.scrollBy(0, -80);
@@ -76,7 +76,7 @@ if (state === 'article') {
 if (state === 'help') {
   const tours = document.getElementById('rundgaenge');
   const row = (id, title, minutes) => `
-    <li><a href="/wissen/${id}?returnUrl=/hilfe" class="row row--compact"><span class="row__body"><span class="row__title">${title}</span><span class="row__meta">${minutes} Min. Lesezeit</span></span>${chevronRight}</a></li>`;
+    <li><a href="/knowledge/${id}?returnUrl=/help" class="row row--compact"><span class="row__body"><span class="row__title">${title}</span><span class="row__meta">${minutes} Min. Lesezeit</span></span>${chevronRight}</a></li>`;
   tours.insertAdjacentHTML('afterend', `
 <section class="section" id="wissen" aria-labelledby="knowledge-heading">
   <h2 id="knowledge-heading" class="section__title">Gut zu wissen</h2>

@@ -16,7 +16,7 @@ public static class AppleHealth
     public const string ShortcutName = "DAOlicious Health";
 
     /// <summary>Help anchor with the set-up steps.</summary>
-    public const string HelpHref = "/hilfe#health";
+    public const string HelpHref = "/help#health";
 
     /// <summary>Keys of the JSON, in the order the help page lists them for the Shortcut's set-up.</summary>
     public static readonly string[] Keys =

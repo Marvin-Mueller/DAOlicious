@@ -8,12 +8,12 @@ namespace DAOlicious.Web.Shopping;
 public static class MarketEndpoints
 {
     /// <summary>Page of the markets.</summary>
-    public const string PagePath = "/einkauf/maerkte";
+    public const string PagePath = "/shopping/markets";
 
     /// <summary>Maps the market routes.</summary>
     public static IEndpointRouteBuilder MapMarketEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost($"{PagePath}/laden", async (IFormCollection form, IMarketLoader loader, MarketStore markets, CancellationToken ct) =>
+        _ = app.MapPost($"{PagePath}/load", async (IFormCollection form, IMarketLoader loader, MarketStore markets, CancellationToken ct) =>
         {
             var location = ParseLocation(form);
             if (location is not var (lat, lon))
@@ -35,7 +35,7 @@ public static class MarketEndpoints
         });
 
         // Chain chips: one chain on or off, or "All" to clear the choice (cookie per device).
-        _ = app.MapPost($"{PagePath}/ketten", (HttpContext ctx, IFormCollection form) =>
+        _ = app.MapPost($"{PagePath}/chains", (HttpContext ctx, IFormCollection form) =>
         {
             var chosen = form.ContainsKey("alle")
                 ? new HashSet<string>()
@@ -52,14 +52,14 @@ public static class MarketEndpoints
             return Results.LocalRedirect($"{PagePath}?{ChainsParam}=1");
         });
 
-        _ = app.MapPost($"{PagePath}/favorit", (IFormCollection form, MarketStore markets) =>
+        _ = app.MapPost($"{PagePath}/favorite", (IFormCollection form, MarketStore markets) =>
         {
             markets.ToggleFavourite(form["id"].ToString());
             return Results.LocalRedirect(form["zurueck"] == ShoppingEndpoints.PagePath ? ShoppingEndpoints.PagePath : PagePath);
         });
 
         // An own shop the chain search does not find (wish 48f): a favourite with an id of its own.
-        _ = app.MapPost($"{PagePath}/eigener", (IFormCollection form, MarketStore markets) =>
+        _ = app.MapPost($"{PagePath}/own", (IFormCollection form, MarketStore markets) =>
         {
             var place = ParseLocation(form);
             return Results.LocalRedirect(OwnMarket.Create(form["name"], form["address"], form["kind"], place?.Lat, place?.Lon) switch
@@ -71,7 +71,7 @@ public static class MarketEndpoints
         });
 
         // Notes only for favourites: the household's own markets, which also show them.
-        _ = app.MapPost($"{PagePath}/notiz", (HttpContext ctx, IFormCollection form, MarketStore markets, MarketNoteStore notes, TimeProvider time) =>
+        _ = app.MapPost($"{PagePath}/note", (HttpContext ctx, IFormCollection form, MarketStore markets, MarketNoteStore notes, TimeProvider time) =>
         {
             var id = form["id"].ToString();
             if (markets.FavouriteIds().Contains(id))
@@ -82,7 +82,7 @@ public static class MarketEndpoints
             return Results.LocalRedirect(BackTo(MarketParam, id));
         });
 
-        _ = app.MapPost($"{PagePath}/notiz/loeschen", (IFormCollection form, MarketNoteStore notes) =>
+        _ = app.MapPost($"{PagePath}/note/delete", (IFormCollection form, MarketNoteStore notes) =>
         {
             var id = form["id"].ToString();
             notes.Remove(id, form["note"]);

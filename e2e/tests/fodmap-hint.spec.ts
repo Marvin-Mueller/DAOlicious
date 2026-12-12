@@ -5,8 +5,8 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // published tables disagree. Said once per chip block, and it stays while any of its chips
 // does when searching. Nothing is saved, so the shared demo data stays as it is.
 test('Settings: the FODMAP chips share one certainty note', async ({ page }) => {
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   const all = form.locator('details.traits__all');
   const group = all.locator('[data-trait-group]', { hasText: 'Zucker und FODMAP' });
   const notes = group.locator('[data-trait-hint]', { hasText: 'veröffentlichten Tabellen' });

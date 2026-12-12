@@ -10,8 +10,8 @@ test('Report: the CSV buttons download the nutrients per meal and per day', asyn
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Export ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/mahlzeit', { personId, recipeId: 'green-haehnchen-reis' });
-    await page.goto(`/tagebuch/bericht?person=${personId}&wochen=2`);
+    await post('/diary/meal', { personId, recipeId: 'green-haehnchen-reis' });
+    await page.goto(`/diary/report?person=${personId}&wochen=2`);
     const group = page.getByRole('group', { name: 'Als Tabelle (CSV) für andere Apps' });
     await expect(group).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -34,8 +34,8 @@ test('Report: the CSV buttons download the nutrients per meal and per day', asyn
     expect(days.file).toMatch(/^naehrwerte-tage-/);
     expect(days.text.trim().split('\r\n')[1]).toMatch(/^\d{4}-\d{2}-\d{2},1,1,\d+/);
     // The page itself stays where it was.
-    await expect(page).toHaveURL(/\/tagebuch\/bericht/);
+    await expect(page).toHaveURL(/\/diary\/report/);
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

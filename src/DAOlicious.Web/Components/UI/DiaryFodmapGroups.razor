@@ -23,7 +23,7 @@
                     ? T["Diary.Fodmap.Avoided"]
                     : T["Diary.Fodmap.Allowed"])</span>
             </span>
-            <form method="post" action="/tagebuch/fodmap-ergebnis" data-enhance class="diary-fodmap__form">
+            <form method="post" action="/diary/fodmap-result" data-enhance class="diary-fodmap__form">
                 <AntiforgeryToken />
                 <input type="hidden" name="personId" value="@PersonId" />
                 <input type="hidden" name="group" value="@result.Group" />

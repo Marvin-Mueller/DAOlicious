@@ -160,7 +160,7 @@ must never be better than the data behind it (no medical promise).
   answer (`SqliteProductQuery` with the household, ADR 0036); another household still gets the
   Open Food Facts answer and can photograph the label itself. Deleting a household deletes its
   label rows. A checked text (or a typo in it) never becomes another household's traffic light.
-- **Never over a German list.** Both routes (`/einkauf/etikett`, `/einkauf/etikett/speichern`)
+- **Never over a German list.** Both routes (`/shopping/label`, `/shopping/label/save`)
   and `product_import --label` refuse a barcode whose Open Food Facts row is rated from a German
   list (`state = ok`), so a stale sheet or a hand-made request cannot replace it.
 - **The answer names its source:** a label row says "From your label photo" with the save

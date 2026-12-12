@@ -154,7 +154,7 @@ public sealed class DataExportTests : IDisposable
         var bytes = await response.Content.ReadAsByteArrayAsync();
         Assert.Contains(DataExport.RecipesEntry, Entries(bytes));
 
-        var html = await client.GetStringAsync(new Uri("/datenschutz", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/privacy", UriKind.Relative));
         Assert.Contains($"href=\"{DataExportEndpoints.Path}\"", html, StringComparison.Ordinal);
     }
 

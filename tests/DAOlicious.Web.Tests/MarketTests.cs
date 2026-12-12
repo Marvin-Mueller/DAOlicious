@@ -302,7 +302,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     {
         _loader.TooSoon = true;
 
-        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
+        var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
 
         Assert.Equal($"{MarketEndpoints.PagePath}?fehler=warten", resp.Headers.Location?.OriginalString);
         Assert.Contains("Einen Moment", await PageAsync($"{MarketEndpoints.PagePath}?fehler=warten"), StringComparison.Ordinal);
@@ -342,7 +342,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     [Fact]
     public async Task Load_FromTheMap_PassesTheRadius_AndThePageCarriesTheMap()
     {
-        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.05", ["lon"] = "8.31", ["radius"] = "12000", ["origin"] = "map" });
+        var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = "47.05", ["lon"] = "8.31", ["radius"] = "12000", ["origin"] = "map" });
 
         Assert.Equal(MarketEndpoints.PagePath, resp.Headers.Location?.OriginalString);
         Assert.Equal((47.05, 8.31), _loader.Last);
@@ -357,7 +357,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     [Fact]
     public async Task Load_WithLocation_ShowsMarkets_AndFavouriteGoesToShoppingList()
     {
-        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
+        var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
 
         Assert.Equal(MarketEndpoints.PagePath, resp.Headers.Location?.OriginalString);
         Assert.Equal((47.38, 8.54), _loader.Last);
@@ -370,11 +370,11 @@ public sealed partial class MarketEndpointsTests : IDisposable
         // Readable hours give a status (fixed clock: Monday 11:00 local), the raw text stays below.
         Assert.Matches("market__hours--open\"[^>]*>.*Offen bis 20:00", page);
 
-        resp = await PostAsync("/einkauf/maerkte/favorit", new() { ["id"] = "node/1", ["zurueck"] = "/einkauf" });
+        resp = await PostAsync("/shopping/markets/favorite", new() { ["id"] = "node/1", ["zurueck"] = "/shopping" });
 
-        Assert.Equal("/einkauf", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/shopping", resp.Headers.Location?.OriginalString);
         _ = _list.AddOwn("Brot");
-        var shop = await PageAsync("/einkauf");
+        var shop = await PageAsync("/shopping");
         Assert.Contains("Migros Limmatplatz", shop, StringComparison.Ordinal);
         Assert.Contains("Mo-Sa 08:00-20:00", shop, StringComparison.Ordinal);
     }
@@ -382,7 +382,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     [Fact]
     public async Task EmptyShoppingList_StillLeadsToTheMarkets()
     {
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
 
         Assert.Contains($"href=\"{MarketEndpoints.PagePath}\"", html, StringComparison.Ordinal);
     }
@@ -395,12 +395,12 @@ public sealed partial class MarketEndpointsTests : IDisposable
         _ = _list.AddOwn("Brot");
         const string Hint = "Ersatz im Regal: aha! (laktosefrei, glutenfrei)";
 
-        Assert.DoesNotContain(Hint, await PageAsync("/einkauf"), StringComparison.Ordinal);
+        Assert.DoesNotContain(Hint, await PageAsync("/shopping"), StringComparison.Ordinal);
         Assert.Contains(Hint, await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);
 
         _list.SetRecipe("r1", [new ShoppingEntry("e1", "Hafermilch", 2, "dl", "Milch", ["Marvin"], false, "r1", "Rösti", false)]);
 
-        Assert.Contains(Hint, await PageAsync("/einkauf"), StringComparison.Ordinal);
+        Assert.Contains(Hint, await PageAsync("/shopping"), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -409,7 +409,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     [InlineData("95", "8.5")]
     public async Task Load_WithoutValidLocation_AsksForIt(string lat, string lon)
     {
-        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = lat, ["lon"] = lon });
+        var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = lat, ["lon"] = lon });
 
         Assert.Equal($"{MarketEndpoints.PagePath}?fehler=ort", resp.Headers.Location?.OriginalString);
         Assert.Null(_loader.Last);
@@ -420,7 +420,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     {
         _loader.Fail = true;
 
-        var resp = await PostAsync("/einkauf/maerkte/laden", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
+        var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
 
         Assert.Equal($"{MarketEndpoints.PagePath}?fehler=laden", resp.Headers.Location?.OriginalString);
         Assert.Contains("Märkte konnten nicht geladen werden", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
@@ -432,7 +432,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["id"] = "node/1" });
 
-        var resp = await _client.PostAsync(new Uri("/einkauf/maerkte/favorit", UriKind.Relative), form);
+        var resp = await _client.PostAsync(new Uri("/shopping/markets/favorite", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Empty(_markets.Favourites());

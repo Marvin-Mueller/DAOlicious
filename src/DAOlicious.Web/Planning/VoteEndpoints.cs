@@ -61,7 +61,7 @@ public static class VoteEndpoints
     {
         _ = app.MapVoteSwapEndpoints();
 
-        _ = app.MapPost("/heute/wahl/starten", (
+        _ = app.MapPost("/today/vote/start", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
@@ -89,7 +89,7 @@ public static class VoteEndpoints
             return Results.LocalRedirect(ReturnUrl);
         });
 
-        _ = app.MapPost("/heute/wahl/stimme", (
+        _ = app.MapPost("/today/vote/cast", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
@@ -107,7 +107,7 @@ public static class VoteEndpoints
                 : Results.LocalRedirect(ReturnUrl);
         });
 
-        _ = app.MapPost("/heute/wahl/entscheiden", (
+        _ = app.MapPost("/today/vote/decide", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {

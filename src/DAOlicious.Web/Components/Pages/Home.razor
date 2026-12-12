@@ -39,7 +39,7 @@
     @* Came from "+" on a day of the week plan: the recipe page then offers that day first. *@
     <Notice Kind="info" Class="plan-pick">
         <span>@T["Plan.Picking", DAOlicious.Web.Planning.PlanDates.Relative(pick.Day, Audiences.Today(), T, inline: true), DAOlicious.Web.Planning.PlanDates.Meal(pick.Meal, T)]</span>
-        <a href="/woche/waehlen" class="notice__action btn btn--quiet">@T["Common.Cancel"]</a>
+        <a href="/week/choose" class="notice__action btn btn--quiet">@T["Common.Cancel"]</a>
     </Notice>
     <PlanFreezerPick />
 }
@@ -58,7 +58,7 @@
     @* Undo right where the person ends up after deleting; stays ten seconds (notice--undo). *@
     <Notice Kind="success" Toast Class="notice--undo">
         <span>@T["Home.Deleted", deleted.Title]</span>
-        <form method="post" action="/rezept/wiederherstellen" data-enhance class="notice__action">
+        <form method="post" action="/recipes/restore" data-enhance class="notice__action">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@deleted.Id" />
             <button type="submit" class="btn btn--quiet">@T["Home.Deleted.Undo"]</button>

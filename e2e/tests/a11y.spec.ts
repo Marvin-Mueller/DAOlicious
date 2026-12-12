@@ -7,17 +7,17 @@ import { schemes, seriousViolations } from './axe';
 // made on the way are checked where it is made: the guest form in plan-guests.spec.ts, a
 // valid invitation in accounts.spec.ts.
 const pages = [
-  '/', '/einkauf', '/woche', '/profile', '/import', '/hilfe', '/datenschutz', '/entwicklung',
+  '/', '/shopping', '/week', '/profile', '/import', '/help', '/privacy', '/roadmap',
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
-  '/einkauf/maerkte', '/einkauf/beleg', '/tagebuch', '/tagebuch/bericht', '/neuigkeiten', '/profile/sprache', '/profile/erinnerungen',
-  '/profile/person/standard', '/recipe/green-haehnchen-reis/kochen', '/anleitung/teilen', '/anleitung/timer',
-  '/auswaerts', '/auswaerts?sprache=fr', '/auswaerts/speisekarte', '/auswaerts/restaurants', '/wissen/dao', '/wissen/kurs/histamine-basics',
+  '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/profile/language', '/profile/reminders',
+  '/profile/person/standard', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',
+  '/eating-out', '/eating-out?sprache=fr', '/eating-out/menu', '/eating-out/restaurants', '/knowledge/dao', '/knowledge/course/histamine-basics',
   // The rest (backlog `a11y-ci-remaining-pages`): forms opened without saving, the menu draft
   // only read by menu-photo.spec.ts (014c is changed there), links in their "no longer valid"
   // state, the sign-in, offline and not-found pages.
-  '/profile/gruppe/neu', '/profile/gruppen', '/profile/haushalte', '/recipe/yellow-kartoffelstock/bearbeiten', '/einkauf/zuhause',
-  '/auswaerts/speisekarte/entwurf/0000000000000000000000000000014d',
-  '/gast/kein-gueltiger-link', '/einladung/kein-gueltiger-link', '/anmelden', '/offline', '/not-found',
+  '/profile/group/new', '/profile/groups', '/profile/households', '/recipe/yellow-kartoffelstock/edit', '/shopping/pantry',
+  '/eating-out/menu/draft/0000000000000000000000000000014d',
+  '/guest/kein-gueltiger-link', '/invite/kein-gueltiger-link', '/sign-in', '/offline', '/not-found',
 ];
 
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the layout that most people use; desktop adds CI time, not new rules.');
@@ -44,7 +44,7 @@ for (const scheme of schemes) {
   // weekday the CI runs on (past days broke contrast only from Tuesday on).
   test(`No serious a11y violation on a past week (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-    await page.goto('/woche?ab=2026-01-05');
+    await page.goto('/week?ab=2026-01-05');
     await expect(page.locator('.plan-day--past').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(await seriousViolations(page)).toEqual([]);
@@ -56,7 +56,7 @@ for (const scheme of schemes) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('/import');
     await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/import\/entwurf\//);
+    await expect(page).toHaveURL(/\/import\/draft\//);
     await expect(page.locator('input[name="Form.Title"]')).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(await seriousViolations(page)).toEqual([]);
@@ -66,7 +66,7 @@ for (const scheme of schemes) {
   // and the danger button are checked too (#136: the button failed contrast unseen).
   test(`No serious a11y violation on the opened restore form (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-    await page.goto('/datenschutz');
+    await page.goto('/privacy');
     await page.locator('.privacy__restore > summary').click();
     await expect(page.locator('#restore-file')).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -86,7 +86,7 @@ for (const scheme of schemes) {
 // Sheets (native popovers) are hidden while a page is checked, so axe never saw them (idea
 // `a11y-sheets` from #130). Open every sheet of these pages one after the other and check
 // only the sheet; new sheets are covered without a test of their own.
-const sheetPages = ['/', '/profile', '/recipe/yellow-kartoffelgratin', '/einkauf', '/einkauf?scan=2000000000015', '/tagebuch?person=standard', '/einkauf/maerkte'];
+const sheetPages = ['/', '/profile', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping?scan=2000000000015', '/diary?person=standard', '/shopping/markets'];
 
 for (const scheme of schemes) {
   for (const path of sheetPages) {
@@ -94,10 +94,10 @@ for (const scheme of schemes) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
       await blankMapTiles(page);
       await page.goto(path);
-      if (path === '/einkauf' && await page.locator('#share').count() === 0) {
+      if (path === '/shopping' && await page.locator('#share').count() === 0) {
         // An empty list has no sheets: one own line brings the share and move sheets.
         await page.locator('#shop-add-name').fill(`Kerzen ${Date.now()}`);
-        await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
+        await page.locator('form[action="/shopping/own"] button[type=submit]').click();
         await expect(page.locator('#share')).toHaveCount(1);
       }
       await page.waitForLoadState('networkidle');

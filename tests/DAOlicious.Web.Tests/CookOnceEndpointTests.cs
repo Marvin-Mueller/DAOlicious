@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Tests;
 public sealed partial class MealPlanEndpointsTests
 {
     private Task<HttpResponseMessage> MarkLeftoversAsync(string id, DateOnly day, bool on = true) =>
-        PostAsync($"/woche?ab={Iso(day)}", "/woche/reste", new() { ["id"] = id, ["reste"] = on ? "1" : "0", [MealPlanEndpoints.WeekParam] = Iso(day) });
+        PostAsync($"/week?ab={Iso(day)}", "/week/leftovers", new() { ["id"] = id, ["reste"] = on ? "1" : "0", [MealPlanEndpoints.WeekParam] = Iso(day) });
 
     [Fact]
     public async Task Leftovers_ToggleOnTheSecondDay_ShowsBothHints()
@@ -20,17 +20,17 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(tomorrow, MealSlot.Lunch, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
         var second = Assert.Single(_plan.GetAll(), m => m.Day == tomorrow);
 
-        var before = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(tomorrow)}", UriKind.Relative)));
+        var before = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(tomorrow)}", UriKind.Relative)));
         Assert.Contains("Vorkochen", before, StringComparison.Ordinal);
 
         var resp = await MarkLeftoversAsync(second.Id, tomorrow);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.True(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Leftovers);
-        var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(tomorrow)}", UriKind.Relative)));
+        var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(tomorrow)}", UriKind.Relative)));
         Assert.Contains("Doch frisch kochen", after, StringComparison.Ordinal);
         Assert.Contains("Gekocht wird am Vortag: Dafür kaufst du nichts ein.", after, StringComparison.Ordinal);
-        var cookingWeek = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(_today)}", UriKind.Relative)));
+        var cookingWeek = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(_today)}", UriKind.Relative)));
         Assert.Contains("Koch gleich 2 Portionen, der Rest ist für morgen.", cookingWeek, StringComparison.Ordinal);
 
         _ = await MarkLeftoversAsync(second.Id, tomorrow, on: false);
@@ -45,7 +45,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
 
-        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+        _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         // One pot for Marvin and Robin: lactose-free cream for both meals, potatoes for two meals.
         var lines = ShoppingList.Merge(_list.GetAll());
@@ -62,7 +62,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
         _plan.SetLeftovers(Assert.Single(_plan.GetAll(), m => m.Day == _today).Id, true, _today);
 
-        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+        _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         Assert.Empty(_list.GetAll());
     }

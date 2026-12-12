@@ -62,10 +62,10 @@ public sealed partial class DiaryEndpointTests
     [Fact]
     public async Task Complaint_WithDayChips_SetsTheMarkOfItsDay_AndOnlyWhenTheSheetShowedThem()
     {
-        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("factor", "Stress"));
+        _ = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("factor", "Stress"));
         Assert.Empty(Marks());
 
-        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"),
+        _ = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"),
             (DiaryDayEndpoints.ShownField, "1"), ("factor", "Sick"));
 
         Assert.Equal(DayFactors.Sick, Assert.Single(Marks()).Factors);

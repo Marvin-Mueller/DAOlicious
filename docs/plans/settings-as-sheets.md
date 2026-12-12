@@ -17,7 +17,7 @@ the page reads at a glance, and new settings slot in without a new layout.
 
 - **Flow and navigation:** no new place. The overview `/profile` stays the entry; its rows
   open either a sheet (short settings) or the page they opened before (people, groups,
-  areas, reminders: forms too long for a sheet). `/profile/sprache` stays as an address
+  areas, reminders: forms too long for a sheet). `/profile/language` stays as an address
   for old links and shows the same list.
 - **Concepts:** nothing new. Language, appearance and "So bewerten wir" are the same
   settings and texts, only behind one row each. The fold "Akzentfarbe, Textgrösse, Texte"

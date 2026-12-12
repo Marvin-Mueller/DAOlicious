@@ -28,7 +28,7 @@ tabs, ADR 0025).
    It is its own file because its rows are per item while list lines are per recipe; the
    list file and its offline contract stay unchanged.
 2. **Where it lives: inside the Shopping tab.** A `.segmented` switch "Liste · Zu Hause"
-   under the page title of `/einkauf`; "Zu Hause" is `/einkauf/zuhause`, the same tab stays
+   under the page title of `/shopping`; "Zu Hause" is `/shopping/pantry`, the same tab stays
    active. No new tab, no settings section. The trip (markets, prices, receipts) stays on
    "Liste"; "Zu Hause" holds only what is there, grouped by department like the list.
 3. **How things come in, without typing twice.**
@@ -66,7 +66,7 @@ tabs, ADR 0025).
    "remove", never "toggle").
 
 ## Consequences
-- The Shopping tab becomes "Liste · Zu Hause"; the switch adds one row to `/einkauf`.
+- The Shopping tab becomes "Liste · Zu Hause"; the switch adds one row to `/shopping`.
   The later consolidation plan of the tab (Ready entry `consolidate-shopping`) takes this
   switch as given.
 - Meal prep (24) and restock (47) build on this file: frozen portions are pantry rows with

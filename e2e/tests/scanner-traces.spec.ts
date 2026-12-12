@@ -10,7 +10,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
   const name = `Spuren ${Date.now() % 100000}`;
 
   // A new person who avoids nuts: the traces switch shows only once the chip is ticked.
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
   const traces = page.locator('label[for="tracesToo-TreeNuts"]');
   await expect(traces).toBeHidden();
@@ -18,7 +18,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
   await expect(traces).toBeVisible();
   await expect(page.locator('label[for="tracesToo-Peanut"]')).toBeHidden();
   await expectNoHorizontalScroll(page);
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
   await expect(page).toHaveURL(/gespeichert=1/);
   const row = page.locator('a.row[href^="/profile/person/"]', { hasText: name });
   const href = await row.getAttribute('href');
@@ -28,7 +28,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
     // "Today for" is only this person (the choice lives in a cookie, like a tap on the chip).
     await context.addCookies([{ name: 'dao-fuer', value: id, url: baseURL! }]);
     const check = async () => {
-      await page.goto('/einkauf?scan=2000000000022');
+      await page.goto('/shopping?scan=2000000000022');
       const sheet = page.locator('#scan');
       await expect(sheet.getByRole('heading', { name: 'Reis-Kartoffel-Pfanne Demo' })).toBeVisible();
       return sheet;
@@ -43,7 +43,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
     await page.goto(href!);
     await page.locator('label[for="tracesToo-TreeNuts"]').click();
     await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
-    await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+    await page.locator('form[action="/profile/save"] .person-form__footer button').click();
     await expect(page).toHaveURL(/gespeichert=1/);
     await page.goto(href!);
     await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
@@ -58,7 +58,7 @@ test('Check a product: traces count once the person avoids traces too', async ({
     // Also on a failed assertion: the person must not stay in the shared demo settings.
     await context.clearCookies({ name: 'dao-fuer' });
     await page.goto(href!);
-    await page.locator('form[action="/profile/loeschen"] button').click();
+    await page.locator('form[action="/profile/delete"] button').click();
     await expect(page).toHaveURL(/\/profile\?geloescht=1/);
   }
 });

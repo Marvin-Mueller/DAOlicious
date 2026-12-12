@@ -11,7 +11,7 @@ public sealed class KidsMildTests : ProfileHostTestBase
 {
     private static async Task<HttpResponseMessage> SaveAsync(HttpClient client, string id, string name, string ageGroup, bool? mild)
     {
-        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
@@ -32,7 +32,7 @@ public sealed class KidsMildTests : ProfileHostTestBase
         }
 
         using var form = new FormUrlEncodedContent(fields);
-        return await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        return await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
     }
 
     [Fact]

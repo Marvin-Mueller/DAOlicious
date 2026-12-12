@@ -87,7 +87,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
     [Fact]
     public async Task Page_ShowsTheCardForTodayFor_InTheUiLanguage()
     {
-        var html = await Client.GetStringAsync(new Uri("/auswaerts", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/eating-out", UriKind.Relative));
 
         Assert.Contains("id=\"kitchen-card\"", html, StringComparison.Ordinal);
         Assert.Contains("lang=\"de\"", html, StringComparison.Ordinal);
@@ -102,7 +102,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
     [Fact]
     public async Task Page_OtherLanguage_ShowsItAndSaysWhenUnchecked()
     {
-        var html = await Client.GetStringAsync(new Uri("/auswaerts?sprache=fr", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/eating-out?sprache=fr", UriKind.Relative));
 
         Assert.Contains("Merci de noter", html, StringComparison.Ordinal);
         Assert.Contains("aria-current=\"true\"", html, StringComparison.Ordinal);
@@ -112,7 +112,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
     [Fact]
     public async Task Page_OnePerson_ShowsOnlyTheirCard_AndLinksBack()
     {
-        var html = await Client.GetStringAsync(new Uri($"/auswaerts?person={LactoseOnly.Id}&sprache=en", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri($"/eating-out?person={LactoseOnly.Id}&sprache=en", UriKind.Relative));
 
         Assert.Contains("(lactose)", html, StringComparison.Ordinal);
         Assert.DoesNotContain("(histamine)", html, StringComparison.Ordinal);
@@ -125,7 +125,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
     public async Task Page_ForTwo_EachGetsAPartOfTheirOwn_AndLanguageSelectKeepsThem()
     {
         var html = await Client.GetStringAsync(new Uri(
-            $"/auswaerts?person={LactoseOnly.Id}&fuer={LactoseOnly.Id}&tippen={ProfileStore.DefaultId}&sprache=en", UriKind.Relative));
+            $"/eating-out?person={LactoseOnly.Id}&fuer={LactoseOnly.Id}&tippen={ProfileStore.DefaultId}&sprache=en", UriKind.Relative));
 
         // The person who opened it comes first, then the one added.
         var lactose = html.IndexOf("<h4 class=\"allergy-card__person\">Nur Laktose</h4>", StringComparison.Ordinal);
@@ -144,7 +144,7 @@ public sealed class EatingOutTests : ProfileHostTestBase
     public async Task Page_TheLastPersonStays()
     {
         var html = await Client.GetStringAsync(new Uri(
-            $"/auswaerts?fuer={LactoseOnly.Id}&tippen={LactoseOnly.Id}&sprache=en", UriKind.Relative));
+            $"/eating-out?fuer={LactoseOnly.Id}&tippen={LactoseOnly.Id}&sprache=en", UriKind.Relative));
 
         Assert.Contains("Für <strong>Nur Laktose</strong>", html, StringComparison.Ordinal);
         Assert.Contains("aria-disabled=\"true\"", html, StringComparison.Ordinal);
@@ -198,14 +198,14 @@ public sealed class EatingOutTests : ProfileHostTestBase
         var home = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
         var person = await Client.GetStringAsync(new Uri($"/profile/person/{LactoseOnly.Id}", UriKind.Relative));
 
-        Assert.Contains("href=\"/auswaerts\" class=\"btn btn--secondary btn--block audience__out\"", home, StringComparison.Ordinal);
-        Assert.Contains($"href=\"/auswaerts?person={LactoseOnly.Id}\"", person, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out\" class=\"btn btn--secondary btn--block audience__out\"", home, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/eating-out?person={LactoseOnly.Id}\"", person, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Page_ShareSheet_OffersImageTextAndPrint()
     {
-        var html = await Client.GetStringAsync(new Uri("/auswaerts?sprache=fr", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/eating-out?sprache=fr", UriKind.Relative));
 
         Assert.Contains("popovertarget=\"card-share\"", html, StringComparison.Ordinal);
         Assert.Contains("data-card-image=\"kitchen-card\" data-file-name=\"kitchen-card-fr.png\"", html, StringComparison.Ordinal);
@@ -217,11 +217,11 @@ public sealed class EatingOutTests : ProfileHostTestBase
     [Fact]
     public async Task Page_ChosenLanguage_IsRememberedOnThisDevice()
     {
-        using var choose = await Client.GetAsync(new Uri("/auswaerts?sprache=it", UriKind.Relative));
+        using var choose = await Client.GetAsync(new Uri("/eating-out?sprache=it", UriKind.Relative));
         var cookie = Assert.Single(choose.Headers.GetValues("Set-Cookie"), c => c.StartsWith(CardLanguageMemory.CookieName, StringComparison.Ordinal));
         Assert.StartsWith($"{CardLanguageMemory.CookieName}=it;", cookie, StringComparison.Ordinal);
 
-        using var again = new HttpRequestMessage(HttpMethod.Get, "/auswaerts");
+        using var again = new HttpRequestMessage(HttpMethod.Get, "/eating-out");
         again.Headers.Add("Cookie", $"{CardLanguageMemory.CookieName}=it");
         var html = await (await Client.SendAsync(again)).Content.ReadAsStringAsync();
 
@@ -230,8 +230,8 @@ public sealed class EatingOutTests : ProfileHostTestBase
     }
 
     [Theory]
-    [InlineData("/auswaerts?sprache=xx", null)]
-    [InlineData("/auswaerts", "xx")]
+    [InlineData("/eating-out?sprache=xx", null)]
+    [InlineData("/eating-out", "xx")]
     public async Task Page_UnknownLanguage_IsNeitherRememberedNorUsed(string url, string? remembered)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);

@@ -48,7 +48,7 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 ### Dark mode
 
 The default is **Automatic** (follows the phone, `prefers-color-scheme`). In the
-settings you can pick light or dark permanently: `/darstellung?modus=auto|hell|dunkel`
+settings you can pick light or dark permanently: `/appearance?modus=auto|hell|dunkel`
 sets the cookie `dao-theme`, `App.razor` writes `data-theme` onto `<html>`.
 The dark palette appears twice in `tokens.css` (media query and attribute); keep both
 blocks identical. Dark means warm near-black (`#141311`), not `#000`,
@@ -59,7 +59,7 @@ and traffic-light/accent colors get lighter, not just inverted.
 The person can pick the accent under Settings → Darstellung (2026-12-07, Marvin: selectable
 accents yes, whole designs no, because every feature would have to look right in every design):
 **Salbei** (herb green, default), **Heidelbeere** (blue), **Pflaume** (plum), **Rote Bete**
-(beetroot). `/darstellung?akzent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
+(beetroot). `/appearance?akzent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
 `App.razor` writes `data-accent="blueberry|plum|beetroot"` onto `<html>` (none for the
 default), so the first paint is already right. Only the accent group changes; surfaces, text and
 the traffic light stay the same, because the traffic light carries meaning. A paprika red was left
@@ -81,7 +81,7 @@ bg / surface / surface-2 / soft, on-accent on accent):
 
 Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or **Sehr gross**
 (150 %) for this device (wish 45b, [plans/display-settings.md](../plans/display-settings.md)).
-`/darstellung?text=normal|gross|sehr-gross` sets the cookie `dao-text`, `App.razor` writes
+`/appearance?text=normal|gross|sehr-gross` sets the cookie `dao-text`, `App.razor` writes
 `data-text="large|larger"` onto `<html>`, and `tokens.css` raises the root size; everything in
 `rem` follows, media queries keep their breakpoints. Rules for building with it:
 - Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow
@@ -104,7 +104,7 @@ relative luminance) and writes the result into the PR.
 
 | Building block | Where | When |
 |---|---|---|
-| Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/hilfe`); from 768px also the navigation |
+| Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation |
 | Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). At the top on desktop. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
 | Jump bar | `<RecipeSectionDock>`, `.section-dock` (`__item`, `__verdict`, `__cook`; `css/section-dock.css`, `js/section-dock.js`) | the second kind of bottom bar: on a detail page on the phone the tab bar slides away and this floating glass pill (inset `--dock-lift`, height `--dock-h`) takes its place with the page's own places; plain anchors, the place in view carries `aria-current="location"` on the active-tab pill, the verdict keeps its opaque chip, one filled action (Cook). Today the recipe page (49e); other detail pages reuse it with their own sections. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
@@ -135,7 +135,7 @@ relative luminance) and writes the result into the PR.
 | Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
 | Input | `.field`, `.input`, `.field__hint` | forms; font ≥ 16px (otherwise iOS zooms) |
 | Group | `.group` | settings that belong together |
-| Settings overview | `Pages/Profiles.razor`, `css/settings.css` (`.settings`, `.settings__add`, `.settings__group`) | `/profile` is a short list: one row per person with a one-line summary, opening its own page (`/profile/person/{id}`, `neu` adds); short settings (language, appearance, "So bewerten wir") open as sheets. Household, people, groups and other households are **one section** under the household's name (heading opens the household group): household people, then „Weitere Personen“ under a small label with its own add row and, as its last row, „Gruppen“ (`/profile/gruppen`, `Pages/GroupsPage.razor`, the extra circles, each opening `/profile/gruppe/{id}`), then one row „Weitere Haushalte“ (an invited household: „Dein Haushalt“) to `/profile/haushalte` (`Pages/HouseholdsPage.razor`, links, list, delete). Guests of one meal and „Zugang“ show below only while something needs them. Access (passkeys, invitations, sign out) sits on each person page (`Access/PersonAccess.razor`), the overview shows „Zugang“ only for setup, "that's me" or access without a person (`Access/AccessOverview.razor`); a key marks people who sign in themselves. Two columns from 1024px |
+| Settings overview | `Pages/Profiles.razor`, `css/settings.css` (`.settings`, `.settings__add`, `.settings__group`) | `/profile` is a short list: one row per person with a one-line summary, opening its own page (`/profile/person/{id}`, `neu` adds); short settings (language, appearance, "So bewerten wir") open as sheets. Household, people, groups and other households are **one section** under the household's name (heading opens the household group): household people, then „Weitere Personen“ under a small label with its own add row and, as its last row, „Gruppen“ (`/profile/groups`, `Pages/GroupsPage.razor`, the extra circles, each opening `/profile/group/{id}`), then one row „Weitere Haushalte“ (an invited household: „Dein Haushalt“) to `/profile/households` (`Pages/HouseholdsPage.razor`, links, list, delete). Guests of one meal and „Zugang“ show below only while something needs them. Access (passkeys, invitations, sign out) sits on each person page (`Access/PersonAccess.razor`), the overview shows „Zugang“ only for setup, "that's me" or access without a person (`Access/AccessOverview.razor`); a key marks people who sign in themselves. Two columns from 1024px |
 | Star row | `<StarRow>`, `.star-row` (`__star`, `__star--on`, `__words`) in `css/star-row.css`, icon `star` | how much one person liked a dish ([features/rating.md](../features/rating.md)): five 44 px submit buttons with `aria-pressed` and a label per star, filled up to the chosen one, the words beside them say "cook again?" („gern wieder“, „geht so“, „lieber nicht wieder“); the chosen star again clears. Plain form with `data-enhance`; never next to the traffic light |
 | Word chips | `<ChipInput>` + `<IngredientSuggestions>`, `.chip-input`, `js/chip-input.js` | free words a person adds and removes ("Mag nicht", "Verträgt trotzdem", "Verträgt nicht"): ticked chips with x, field with "+" and `<datalist>` suggestions; Enter or a picked suggestion adds, a tap removes. Works without JS |
 | Word tags | `.word-tag` (+ `__gloss`) in `css/label-words.css` | a foreign word to read, not to tap (label words under the kitchen card, [features/travel-packs.md](../features/travel-packs.md)): static pill on `--color-surface-2`, the word with its `lang`, an optional muted gloss after a middle dot; never a `.chip` (chips are tap targets), never a traffic-light colour |
@@ -145,7 +145,7 @@ relative luminance) and writes the result into the PR.
 | Market section | `<ShopMarketSection>`, `.market-section__head` (`__title` in `--text-lg`, `__count` in `--color-text-2`), `.market-section__off` (css/trip.css) | shopping list with two or more markets on the trip (48b): one section per market above its department headings; a market off the trip says so and offers "Zur Runde hinzufügen" |
 | Numbered stops | `<TripNextStops>`, `.trip-stops`, `.trip-stop` (`__number`: small round number on `--color-surface`, `__meta`, `__actions`) (css/trip.css) | the next markets of the trip on the trip card ("Danach"), numbered from 2, each with "Jetzt hier" and a way off the trip |
 | Check-off row | `.shop-item` (`--done`, `--absent`, `__check`, `__note--swap/--warn`) as a submit button | shopping list: tap the whole row = check off; substitute hint in yellow, "no substitute" in red; `--absent` ("Zu Hause"): a staple not at home, name in `--color-text-2` (AA), never lower opacity |
-| Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/kochen` ([features/cooking-mode.md](../features/cooking-mode.md)): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
+| Cooking mode | `css/cooking.css`: `.cook`, `.cook-step`, `.timer-chip`, `.cook-timer` | `/recipe/<id>/cook` ([features/cooking-mode.md](../features/cooking-mode.md)): one step per screen, large type, back/next at the thumb, times in the step as tappable timer chips, running timers above back/next; ingredient rows reuse `.shop-item`. Motion: the next step slides in from its side, a started chip pops and stays filled while it runs, a new timer rises into the tray, its ring empties second by second (`--dur-tick`), a finished one closes the ring with a drawn check and breathes three times |
 | How-to on a step | `<CookHowTos>` (`.howto-links`, `.howto-link`: pill with the book icon, 44 px) and `<CookHowToSheets>` (`[popover].sheet.howto-sheet` with the article body) in `css/howto.css` | cooking mode ([features/techniques.md](../features/techniques.md)): "So geht's: Anschwitzen" under the step text opens the kitchen how-to as a bottom sheet, rendered once per page so it works offline and timers keep running; the slot later step helpers (step media, wish 41) reuse |
 | Step picture | `<CookStepMedia>`: `figure.cook-step__media` with `.cook-step__picture` (full width, `--radius-card`, at most 40vh, `object-fit: cover`, tap opens the file) and `.cook-step__caption` ("Bild: chefkoch.de" or "Euer Foto" with a remove `.icon-btn` in `--color-text-2`, `.cook-step__video` link with the external icon); "Foto zu diesem Schritt" as a quiet `.upload` button under the step; `.steps__media` camera mark in `css/step-media.css` | cooking mode under the step text, on the last part of a split step ([features/step-media.md](../features/step-media.md), wish 41b); videos are never embedded. On the recipe page only the camera mark at the start of the step, so the page stays a reading view |
 | Step tag | `<CookKidsHelp>`, `.step-tag` (+ `.kids-help__hint`) in `css/kids-help.css` | a static fact about a cooking step, not a tap target ("Kinder können mithelfen", [plans/kids.md](../plans/kids.md) point 5): pill shared with `.word-tag` (`--color-surface-2`) with an accent icon, under the step text; never a `.chip`, never a traffic-light colour; a one-line muted hint only on the first tagged screen |
@@ -170,14 +170,14 @@ relative luminance) and writes the result into the PR.
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
 | Tour | `data-tour="name"` on the target, steps in `News/Tours.cs`, `js/tour.js`, `.tour-spot`/`.tour-tip` | short guided walk through a feature, see below |
-| Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/anleitung/teilen`, `/anleitung/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
-| Kitchen card | `/auswaerts`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
+| Guide steps | `.guide-steps`, `.guide-step` with `<GuideArt Name="…">` (css/guide.css) | setup guides (`/guide/share`, `/guide/timer`): numbered steps, each with a drawn phone detail; tap spot in the accent with a dashed ring; no screenshots, no third-party logos, no animation |
+| Kitchen card | `/eating-out`, `css/eating-out.css`: `.allergy-card` (`__title`, `__heading`, `__list`, `__thanks`, `__note`, `--full`), `js/allergy-card.js` | text for third parties (restaurant staff): calm surface, large type, high contrast; "Vollbild zeigen" fills the screen and keeps it awake; sentences from reviewed templates, never UI keys (ADR 0033) |
 | "More on this" line | `<ArticleLinks Topics=…>` (topics from `ArticleTopics`), `.articles-more` (css/articles.css): label plus short article titles as underlined links, each at least `--tap-min` high, wrapping like words, at most three | one quiet line linking background articles (ADR 0041): end of the verdict panel (`<RecipeArticles>`), ingredient check, a person's settings (after the form, never inside it: a tap would drop unsaved changes), kitchen card |
-| Article | `/wissen/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
-| Step list | `.steps-list` (css/course-paths.css): `ol` with a numbered accent circle per item, `__body` holding a `__why` line and the step's content (list rows, `<Notice>`), `.path-progress` (`--warn`) for quiet per-person lines | ordered "do this, then this" content in the article family: the cooking course path `/wissen/kurs/{id}` ([features/course-paths.md](../features/course-paths.md)) |
+| Article | `/knowledge/{id}`, `.back-link`, then `.article` with `__body` (paragraphs, lists, bold from `ArticleMarkup`), `__disclaimer`, `__sources` (numbered, small, muted, with the "reviewed" month) | sourced background text; reuse for travel packs, techniques and course paths |
+| Step list | `.steps-list` (css/course-paths.css): `ol` with a numbered accent circle per item, `__body` holding a `__why` line and the step's content (list rows, `<Notice>`), `.path-progress` (`--warn`) for quiet per-person lines | ordered "do this, then this" content in the article family: the cooking course path `/knowledge/course/{id}` ([features/course-paths.md](../features/course-paths.md)) |
 | Today card | `<TodayCard>`, `.today-card` (css/today-card.css), vote inside `<TodayVote>` (css/today-vote.css: `.vote`, `.vote__row`, `.vote__pick` with `aria-pressed`, `.vote__swap` icon link, `.vote__share` share row) | recipe list under "Today for": today's dishes, fresh-buying hints and the vote on tonight's dish ([features/dish-vote.md](../features/dish-vote.md)). Card variant on the soft `--color-accent-soft` surface: `btn--secondary` and chosen chips take `--color-surface` (chips with an accent outline), so they do not vanish into the card; reuse it for any control on a soft card |
-| Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/hilfe`) |
-| Roadmap board | `/entwicklung`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
+| Questions | `.faq`, `details.faq__item` | short answers on „Hilfe und Feedback“ (`/help`) |
+| Roadmap board | `/roadmap`, `css/roadmap.css`: `.roadmap__col`, `.roadmap-item`, `.roadmap-tag` (`--wish`, `--you`, `--rework`) | glanceable status columns: one per segment on phones, side by side from 64rem; a title and one tag per row |
 
 ## News and tours
 
@@ -205,7 +205,7 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 - **Adding a new tour:** steps in `News/Tours.cs` (`Tour` with name, start page,
   steps), texts `Tour.*` in all languages, `data-tour` on the targets,
   `<!-- tour:id -->` on the changelog item. It then appears under „Neuigkeiten“ ("News") and
-  on „Hilfe und Feedback“ (`/hilfe`). Tests check that markers and targets exist.
+  on „Hilfe und Feedback“ (`/help`). Tests check that markers and targets exist.
 
 ## Motion
 
@@ -419,9 +419,9 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Kochkurs, Schritt, gekocht | Lektion, Challenge, Level, Abzeichen | a guided series of articles and kinds of dishes; a step counts as "gekocht" once the person answered "Vertragen?" on a matching recipe ([features/course-paths.md](../features/course-paths.md)) |
 | Gemeinsam einkaufen, dein Teil | Team, Session, Gruppe (for this), Aufgabe | two or more people split the trip by departments in walking order (or by market); each sees their part, ticks are live; ends with „Beenden“ or after 6 h ([features/shopping-together.md](../features/shopping-together.md)) |
 | Einkaufsrunde, Danach, Egal wo | Tour (means a guided tour, „Rundgang“), Route (for the stops), Filiale, Store, irgendwo | the trip's markets in order („Einkaufsrunde“), the next stops („Danach“), a line without a market („Egal wo“, bought at the current stop) ([features/multi-market-trip.md](../features/multi-market-trip.md)) |
-| Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/neuigkeiten`, hint after updates |
+| Neuigkeiten | Changelog, Release Notes, Was ist neu | news: page `/news`, hint after updates |
 | Rundgang | Tour, Tutorial, Onboarding | tour: guided step-by-step explanation |
-| Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/kochen`, one step per screen |
+| Kochmodus, Schritt für Schritt kochen | Kochansicht, Step-Modus | cooking mode: page `/recipe/<id>/cook`, one step per screen |
 | Timer | Wecker, Countdown, Kurzzeitmesser | timer started from a time in a step |
 | Uhr-App, Sperrbildschirm, Kurzbefehl | Wecker-App, Lockscreen, Shortcut | Clock app, lock screen, Shortcut: Apple's own German names |
 | Nährwerte, „Nährwerte pro Person“ | Nährstoffe, Makros, Kalorien (as a heading) | nutrition values of one serving; always per person, never per recipe or per party (ADR 0031) |

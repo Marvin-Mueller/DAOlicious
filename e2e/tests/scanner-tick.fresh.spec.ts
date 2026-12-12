@@ -11,9 +11,9 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill('Kartoffel-Pfanne');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
   const sheet = page.locator('#scan');

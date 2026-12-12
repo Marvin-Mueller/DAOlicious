@@ -29,7 +29,7 @@ public class ProductEndpointsTests
 
         var next = ProductEndpoints.Check(Barcode, _products, _jobs, _time);
 
-        Assert.Equal($"/einkauf?scan={Barcode}", next);
+        Assert.Equal($"/shopping?scan={Barcode}", next);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -42,7 +42,7 @@ public class ProductEndpointsTests
         var job = Assert.Single(_jobs.Recent(10));
         Assert.Equal(ImportJobKind.Product, job.Kind);
         Assert.Equal(Barcode, job.Barcode);
-        Assert.Equal($"/einkauf?scan={Barcode}&job={job.Id}", first);
+        Assert.Equal($"/shopping?scan={Barcode}&job={job.Id}", first);
         Assert.Equal(first, again);
     }
 
@@ -53,7 +53,7 @@ public class ProductEndpointsTests
 
         var next = ProductEndpoints.Check(Barcode, _products, _jobs, _time);
 
-        Assert.Equal($"/einkauf?scan={Barcode}", next);
+        Assert.Equal($"/shopping?scan={Barcode}", next);
         Assert.Equal(Barcode, Assert.Single(_jobs.Recent(10)).Barcode);
     }
 
@@ -65,7 +65,7 @@ public class ProductEndpointsTests
     {
         var next = ProductEndpoints.Check(code, _products, _jobs, _time);
 
-        Assert.StartsWith("/einkauf?scan=1&falsch=", next, StringComparison.Ordinal);
+        Assert.StartsWith("/shopping?scan=1&falsch=", next, StringComparison.Ordinal);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -79,7 +79,7 @@ public class ProductEndpointsTests
 
         var next = ProductEndpoints.Check(Barcode, _products, _jobs, _time);
 
-        Assert.Equal($"/einkauf?scan={Barcode}&warte=1", next);
+        Assert.Equal($"/shopping?scan={Barcode}&warte=1", next);
     }
 
     private static ProductReadModel Product(DateTimeOffset fetched) => new(

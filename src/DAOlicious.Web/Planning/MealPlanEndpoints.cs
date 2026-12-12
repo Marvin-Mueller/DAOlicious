@@ -15,7 +15,7 @@ namespace DAOlicious.Web.Planning;
 public static class MealPlanEndpoints
 {
     /// <summary>Page of the week plan.</summary>
-    public const string PagePath = "/woche";
+    public const string PagePath = "/week";
 
     /// <summary>Query parameter with the Monday of the shown week.</summary>
     public const string WeekParam = "ab";
@@ -91,7 +91,7 @@ public static class MealPlanEndpoints
         _ = app.MapOccasionEndpoints();
 
         // "+" on a day: remember day and meal, then choose the recipe from the list.
-        _ = app.MapGet("/woche/waehlen", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
+        _ = app.MapGet("/week/choose", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
         {
             ctx.Response.Cookies.Delete(VoteSwap.Cookie); // one pick mode at a time
             if (ParseDay(tag) is not { } day || ParseMeal(mahlzeit) is not { } meal)
@@ -111,7 +111,7 @@ public static class MealPlanEndpoints
             return Results.LocalRedirect("/");
         });
 
-        _ = app.MapPost("/woche/planen", (
+        _ = app.MapPost("/week/plan", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, Guests.GuestHost host) =>
         {
             var id = form["recipeId"].ToString();
@@ -145,7 +145,7 @@ public static class MealPlanEndpoints
         });
 
         // "Plan as leftovers" / "Cook fresh instead" on a meal whose dish is planned the day before.
-        _ = app.MapPost("/woche/reste", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        _ = app.MapPost("/week/leftovers", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
             plan.SetLeftovers(form["id"].ToString(), form["reste"] == "1", today);
@@ -153,7 +153,7 @@ public static class MealPlanEndpoints
         });
 
         // Meal prep (docs/features/meal-prep.md): the ticked later days eat from this meal, plus freezer portions.
-        _ = app.MapPost("/woche/vorkochen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        _ = app.MapPost("/week/prep", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
             var days = form["tag"].Select(d => ParseDay(d)).OfType<DateOnly>().ToList();
@@ -162,7 +162,7 @@ public static class MealPlanEndpoints
             return Results.LocalRedirect(WeekUrl(ParseDay(form[WeekParam]) ?? today));
         });
 
-        _ = app.MapPost("/woche/entfernen", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
+        _ = app.MapPost("/week/remove", (IFormCollection form, AudienceResolver audiences, MealPlanStore plan) =>
         {
             var today = audiences.Today();
             plan.Remove(form["id"].ToString(), today);
@@ -170,7 +170,7 @@ public static class MealPlanEndpoints
         });
 
         // "Move" on a planned dish: another day and meal; party, leftovers mark and fresh lines follow.
-        _ = app.MapPost("/woche/verschieben", (IFormCollection form, AudienceResolver audiences, Guests.GuestHost host, ShoppingListStore list) =>
+        _ = app.MapPost("/week/move", (IFormCollection form, AudienceResolver audiences, Guests.GuestHost host, ShoppingListStore list) =>
         {
             var today = audiences.Today();
             var back = WeekUrl(ParseDay(form[WeekParam]) ?? today);
@@ -194,7 +194,7 @@ public static class MealPlanEndpoints
         });
 
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
-        _ = app.MapPost("/woche/fuellen", (
+        _ = app.MapPost("/week/fill", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, PlanSettingsStore settings, Shopping.ShoppingPriceStore prices) =>
         {
@@ -224,7 +224,7 @@ public static class MealPlanEndpoints
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
-        _ = app.MapPost("/woche/einkauf", (
+        _ = app.MapPost("/week/shopping", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, ShoppingListStore list, RecipeExtrasStore extras) =>
         {

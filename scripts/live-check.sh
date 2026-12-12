@@ -47,7 +47,7 @@ for _ in $(seq 1 12); do
 done
 
 page=$(mktemp)
-for path in / /woche /einkauf /profile /tagebuch /auswaerts /hilfe; do
+for path in / /week /shopping /profile /diary /eating-out /help; do
   code=$(curl -s -o "$page" -w '%{http_code}' --max-time 30 "$base$path")
   if [ "$code" != 200 ]; then
     echo "FAIL $path: $code"; fail=1
@@ -64,7 +64,7 @@ else
   echo "FAIL no recipe link on /"; fail=1
 fi
 
-for path in /import /daten/export /ops/backup; do
+for path in /import /data/export /ops/backup; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$base$path")
   [ "$code" = 403 ] || { echo "FAIL $path should be closed to the agent, got $code"; fail=1; }
 done

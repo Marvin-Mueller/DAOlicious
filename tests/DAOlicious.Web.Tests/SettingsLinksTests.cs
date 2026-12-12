@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Help left the settings page for a page of its own (/hilfe), access moved to each person:
+/// Help left the settings page for a page of its own (/help), access moved to each person:
 /// no page may still point at the old anchors, which would land on the overview.
 /// </summary>
 public sealed class SettingsLinksTests : IDisposable
@@ -34,12 +34,12 @@ public sealed class SettingsLinksTests : IDisposable
     [Theory]
     [InlineData("/")]
     [InlineData("/profile")]
-    [InlineData("/profile/person/neu")]
-    [InlineData("/hilfe")]
-    [InlineData("/neuigkeiten")]
-    [InlineData("/entwicklung")]
-    [InlineData("/anleitung/teilen")]
-    [InlineData("/einkauf")]
+    [InlineData("/profile/person/new")]
+    [InlineData("/help")]
+    [InlineData("/news")]
+    [InlineData("/roadmap")]
+    [InlineData("/guide/share")]
+    [InlineData("/shopping")]
     public async Task NoPageLinksToTheOldHelpOrAccessAnchors(string path)
     {
         var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
@@ -52,10 +52,10 @@ public sealed class SettingsLinksTests : IDisposable
     [Fact]
     public async Task HelpPages_BackLinkToHelp()
     {
-        foreach (var path in new[] { "/neuigkeiten", "/entwicklung", "/anleitung/teilen?von=hilfe" })
+        foreach (var path in new[] { "/news", "/roadmap", "/guide/share?von=hilfe" })
         {
             var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
-            Assert.Contains("href=\"/hilfe\" class=\"back-link\"", html, StringComparison.Ordinal);
+            Assert.Contains("href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);
         }
     }
 
@@ -63,7 +63,7 @@ public sealed class SettingsLinksTests : IDisposable
     public async Task OldAccessAddress_ForwardsToTheSettings()
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        using var response = await client.GetAsync(new Uri("/profile/zugang", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/profile/access", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/profile", response.Headers.Location?.OriginalString);
@@ -78,13 +78,13 @@ public sealed class SettingsLinksTests : IDisposable
 
         Assert.Contains("href=\"/profile\" class=\"topbar__me\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/profile\"", tabbar, StringComparison.Ordinal);
-        Assert.Contains("href=\"/auswaerts/speisekarte\"", tabbar, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out/menu\"", tabbar, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task EatingOut_IsATabRoot_WithoutBackLink()
     {
-        foreach (var path in new[] { "/auswaerts", "/auswaerts/speisekarte", RestaurantEndpoints.PagePath })
+        foreach (var path in new[] { "/eating-out", "/eating-out/menu", RestaurantEndpoints.PagePath })
         {
             var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
             Assert.DoesNotContain("class=\"back-link\"", html, StringComparison.Ordinal);

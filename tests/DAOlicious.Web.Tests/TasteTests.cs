@@ -86,7 +86,7 @@ public sealed class TasteTests : IDisposable
             new("dislikes", "kapern"),
             new("dislikes", " Rosenkohl,, kapern ; Fenchel "),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal(["Kapern", "Rosenkohl", "Fenchel"], Robin().Dislikes);

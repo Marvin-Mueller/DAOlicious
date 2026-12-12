@@ -10,17 +10,17 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
   // Plan it the day after tomorrow, dinner.
   await page.goto(recipe);
   await page.locator('.plan-cta > summary').click();
-  const daySelect = page.locator('form[action="/woche/planen"] select[name=day]');
+  const daySelect = page.locator('form[action="/week/plan"] select[name=day]');
   const from = (await daySelect.locator('option').nth(2).getAttribute('value'))!;
   const to = (await daySelect.locator('option').nth(9).getAttribute('value'))!;
   await daySelect.selectOption(from);
-  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   const mealOn = (day: string) => page
     .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
-  await page.goto(`/woche?ab=${from}`);
+  await page.goto(`/week?ab=${from}`);
   const meal = mealOn(from);
   await meal.locator('[data-plan-move]').click();
   const sheet = page.locator('.plan-move:popover-open');
@@ -36,11 +36,11 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
   await expect(mealOn(to).locator('.plan-meal__slot')).toHaveText('Mittagessen');
   await expect(page.locator('.plan-move:popover-open')).toHaveCount(0);
 
-  await page.goto(`/woche?ab=${from}`);
+  await page.goto(`/week?ab=${from}`);
   await expect(mealOn(from)).toHaveCount(0);
 
   // Tidy up.
-  await page.goto(`/woche?ab=${to}`);
-  await afterPost(page, () => mealOn(to).locator('form[action="/woche/entfernen"] button').click());
+  await page.goto(`/week?ab=${to}`);
+  await afterPost(page, () => mealOn(to).locator('form[action="/week/remove"] button').click());
   await expect(mealOn(to)).toHaveCount(0);
 });

@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>"Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2).</summary>
 public sealed partial class ShoppingEndpointsTests
 {
-    private const string CookPath = "/recipe/gratin/kochen";
+    private const string CookPath = "/recipe/gratin/cook";
 
     [Fact]
     public async Task Cooked_SheetShowsWhatTheRecipeUsed_AndSavingTakesItOut()
@@ -75,9 +75,9 @@ public sealed partial class ShoppingEndpointsTests
     }
 
     [Theory]
-    [InlineData(null, null, 4, null, "/recipe/r%201/kochen#schritt-4")]
-    [InlineData("1", "original", 2, 3, "/recipe/r%201/kochen?original=1&fassung=original&aufgebraucht=3#schritt-2")]
-    [InlineData("x", "y", -1, 0, "/recipe/r%201/kochen?aufgebraucht=0#schritt-0")]
+    [InlineData(null, null, 4, null, "/recipe/r%201/cook#schritt-4")]
+    [InlineData("1", "original", 2, 3, "/recipe/r%201/cook?original=1&fassung=original&aufgebraucht=3#schritt-2")]
+    [InlineData("x", "y", -1, 0, "/recipe/r%201/cook?aufgebraucht=0#schritt-0")]
     public void CookAddress_KeepsTheVersionCooked(string? original, string? version, int step, int? changed, string expected) =>
         Assert.Equal(expected, PantryCookedEndpoints.CookAddress("r 1", original, version, step, changed));
 }

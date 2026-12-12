@@ -16,13 +16,13 @@ public sealed partial class AccountTests
         await using var factory = new HostedFactory(_dir);
         await using var hosted = factory.WithWebHostBuilder(b => b.UseEnvironment("Production"));
         using var client = hosted.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var antiforgery = await AntiforgeryTokenAsync(client, "/anmelden");
+        var antiforgery = await AntiforgeryTokenAsync(client, "/sign-in");
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:geheim")));
 
         // Even the right site password sets up no account: it only opens /ops for machines.
         using var body = new FormUrlEncodedContent([new("name", "Mallory"), antiforgery]);
-        using var response = await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), body);
+        using var response = await client.PostAsync(new Uri("/account/passkey/options", UriKind.Relative), body);
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 

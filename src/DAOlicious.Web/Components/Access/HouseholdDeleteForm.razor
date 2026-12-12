@@ -4,7 +4,7 @@
 <details class="confirm household-delete" data-testid="household-delete">
     <summary class="btn btn--quiet btn--danger btn--sm">@T["Household.Delete"]</summary>
     <p class="hint">@T["Household.Delete.Hint"]</p>
-    <form method="post" data-enhance action="/konto/haushalt-loeschen" class="form">
+    <form method="post" data-enhance action="/account/delete-household" class="form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@Entry.Id" />
         <div class="field">

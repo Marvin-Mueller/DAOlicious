@@ -7,7 +7,7 @@
 Marvin wants to share a screenshot or photo from the iPhone's Photos app straight to
 DAOlicious (wish 52, 2026-12-12). Apple keeps home-screen web apps out of the share sheet
 (ADR 0004, 0018), so only a Shortcut that shows up in the share sheet can do it. The
-existing Shortcut "DAOlicious" (`/anleitung/teilen`) only opens a link in Safari with the
+existing Shortcut "DAOlicious" (`/guide/share`) only opens a link in Safari with the
 shared address; images cannot travel in a link.
 
 A Shortcut can post files with "Get Contents of URL" (multipart form, own headers), but it
@@ -24,13 +24,13 @@ to the cloud checks and the demo household, the site password opens backups (ADR
    once (`SecretOnce`); the account stores only its SHA-256 hash, the creation time and the
    account's security stamp at that time. A new key replaces the old one. Removing a passkey
    or the account (new stamp) ends the key, like every app token (`AppDevice`).
-2. **Sent as the header `X-DAO-Share`** to `POST /teilen/bild` (multipart, field `bild`,
+2. **Sent as the header `X-DAO-Share`** to `POST /share/bild` (multipart, field `bild`,
    one or more files). Never in the address: addresses end up in logs and browser history.
 3. **Scope: nothing but this one endpoint.** A request with a valid key gets no identity,
    no cookie and no page; it can only create an image draft (`DraftStore.CreateAsync`) in the
    key owner's household and queue its reading (`EnqueueExtractDraft`). It cannot read a
    recipe, a draft, a person or a list. The key is refused on every other path and method.
-4. **Limits like the photo upload, plus a rate.** Same caps as `/import/auslesen`
+4. **Limits like the photo upload, plus a rate.** Same caps as `/import/extract`
    (`DraftEndpoints.MaxFiles`, `MaxFileBytes`, `DraftStore.IsSupported`, JPEG/PNG/HEIC), and
    at most 30 drafts per key and day: each draft costs a Claude request from the household's
    API budget. A wrong or ended key is a 401 and counts towards the login throttle
@@ -55,7 +55,7 @@ to the cloud checks and the demo household, the site password opens backups (ADR
   ingest, exactly like the photo upload (ADR 0011). No LLM call in the request.
 - A leaked key can only add drafts to one household, at most 30 a day, and is ended by one
   tap; it never exposes data. Drafts are reviewed before anything becomes a recipe.
-- `/teilen/bild` is open without a sign-in only with the header; `SitePasswordMiddleware`
+- `/share/bild` is open without a sign-in only with the header; `SitePasswordMiddleware`
   and the passkey sign-in check gain one narrowly tested exception, pinned by a test like the
   agent key's allowlist.
 - The native app (wish 18c) will bring a real share extension; the share key stays for

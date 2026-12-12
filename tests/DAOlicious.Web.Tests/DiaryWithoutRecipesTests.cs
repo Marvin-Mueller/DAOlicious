@@ -22,7 +22,7 @@ public sealed partial class DiaryEndpointTests
 
         using var resp = await _client.GetAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         var page = WebUtility.HtmlDecode(await resp.Content.ReadAsStringAsync());
-        var report = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}", UriKind.Relative)));
+        var report = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}", UriKind.Relative)));
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
         Assert.Contains("Rezepte gerade nicht erreichbar", page, StringComparison.Ordinal);
@@ -41,7 +41,7 @@ public sealed partial class DiaryEndpointTests
     {
         _query.Failure = new InvalidOperationException("database is locked");
 
-        var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Shakshuka"));
+        var resp = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("what", "Shakshuka"));
 
         Assert.EndsWith("eingetragen=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
@@ -57,7 +57,7 @@ public sealed partial class DiaryEndpointTests
         Assert.True(_factory.Services.GetRequiredService<MealPlanStore>().Add(today, MealSlot.Dinner, "shak", "Shakshuka", "alle", today));
         _query.Failure = new InvalidOperationException("database is locked");
 
-        var resp = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "shak"), ("what", ""));
+        var resp = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("recipeId", "shak"), ("what", ""));
 
         Assert.EndsWith("eingetragen=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
@@ -69,7 +69,7 @@ public sealed partial class DiaryEndpointTests
     {
         _query.Failure = new InvalidOperationException("database is locked");
 
-        var resp = await PostAsync("/tagebuch/merken", ("personId", ProfileStore.DefaultId), ("word", "Tomate"));
+        var resp = await PostAsync("/diary/remember", ("personId", ProfileStore.DefaultId), ("word", "Tomate"));
 
         Assert.EndsWith("eingetragen=rezepte-fehlen", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));

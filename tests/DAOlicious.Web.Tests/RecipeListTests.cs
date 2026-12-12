@@ -204,7 +204,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
             ["__RequestVerificationToken"] = TokenPattern().Match(page).Groups[1].Value,
         });
 
-        var resp = await Client.PostAsync(new Uri("/rezept/favorit", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/recipes/favorite", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/recipe/pasta", resp.Headers.Location?.OriginalString);
@@ -218,7 +218,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["recipeId"] = "pasta", ["favorite"] = "true" });
 
-        var resp = await Client.PostAsync(new Uri("/rezept/favorit", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/recipes/favorite", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.False(Extras.Get("pasta").Favorite);
@@ -265,7 +265,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
             ["__RequestVerificationToken"] = token,
         });
 
-        var resp = await Client.PostAsync(new Uri("/rezept/notiz", UriKind.Relative), save);
+        var resp = await Client.PostAsync(new Uri("/recipes/note", UriKind.Relative), save);
 
         Assert.Equal("/recipe/gratin#notiz", resp.Headers.Location?.OriginalString);
         Assert.Equal("Mit Gruyère überbacken\nweniger Salz", Extras.Get("gratin").Note);
@@ -279,7 +279,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
             ["delete"] = "true",
             ["__RequestVerificationToken"] = token,
         });
-        _ = await Client.PostAsync(new Uri("/rezept/notiz", UriKind.Relative), delete);
+        _ = await Client.PostAsync(new Uri("/recipes/note", UriKind.Relative), delete);
         Assert.Null(Extras.Get("gratin").Note);
     }
 
@@ -288,7 +288,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
         using var form = new FormUrlEncodedContent(
             [new("recipeId", "gratin"), new("__RequestVerificationToken", TokenPattern().Match(page).Groups[1].Value),
              .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
-        return await Client.PostAsync(new Uri("/rezept/kategorien", UriKind.Relative), form);
+        return await Client.PostAsync(new Uri("/recipes/categories", UriKind.Relative), form);
     }
 
     /// <summary>Fake DB whose list mirrors the stored details (the shared fake has an empty list).</summary>

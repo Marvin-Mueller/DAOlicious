@@ -12,7 +12,7 @@ test('Recipe: "Mehr dazu" opens the article and comes back', async ({ page }) =>
   await expect(more.locator('a')).not.toHaveCount(0);
 
   await more.locator('a', { hasText: 'Histamin im Essen' }).click();
-  await expect(page).toHaveURL(/\/wissen\/histamine-in-food\?returnUrl=/);
+  await expect(page).toHaveURL(/\/knowledge\/histamine-in-food\?returnUrl=/);
   await expect(page.locator('h1')).toHaveText('Warum gereifte und fermentierte Lebensmittel?');
   await expect(page.locator('.article__sources li')).not.toHaveCount(0);
   await expect(page.locator('.article__disclaimer')).toContainText('Kein medizinisches Versprechen');
@@ -27,12 +27,12 @@ test('Recipe: "So bewerten wir" opens the rating article', async ({ page }) => {
   await page.goto('/recipe/yellow-pasta-cremefraiche');
   await page.locator('.verdict-panel__details > summary').click();
   await page.locator('.verdict-panel__info').click();
-  await expect(page).toHaveURL(/\/wissen\/rating\?/);
+  await expect(page).toHaveURL(/\/knowledge\/rating\?/);
   await expect(page.locator('h1')).toHaveText('So bewerten wir');
 });
 
 test('Help: "Hintergründe" lists the articles', async ({ page }) => {
-  await page.goto('/hilfe');
+  await page.goto('/help');
   // The background articles come first; the kitchen how-tos follow as their own group.
   const rows = page.locator('#wissen > ul.list').first().locator('a.row');
   await expect(rows).toHaveCount(13);
@@ -41,7 +41,7 @@ test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await rows.filter({ hasText: 'Was ist DAO?' }).click();
   await expect(page.locator('h1')).toHaveText('Was ist DAO?');
   await page.locator('a.back-link').click();
-  await expect(page).toHaveURL(/\/hilfe#wissen$/);
+  await expect(page).toHaveURL(/\/help#wissen$/);
 });
 
 // The same line in more places (articles-links): under the ingredient check and the kitchen
@@ -51,7 +51,7 @@ test('Ingredient check: "Mehr dazu" opens an article and comes back to the searc
   const more = page.locator('section.ingredient-check .articles-more');
   await expect(more).toBeVisible();
   await more.locator('a').first().click();
-  await expect(page).toHaveURL(/\/wissen\/[a-z-]+\?returnUrl=/);
+  await expect(page).toHaveURL(/\/knowledge\/[a-z-]+\?returnUrl=/);
   await expect(page.locator('.article__sources li')).not.toHaveCount(0);
 
   await page.locator('a.back-link').click();
@@ -60,14 +60,14 @@ test('Ingredient check: "Mehr dazu" opens an article and comes back to the searc
 });
 
 test('Kitchen card: "Mehr dazu" opens an article and comes back', async ({ page }) => {
-  await page.goto('/auswaerts');
+  await page.goto('/eating-out');
   const more = page.locator('.eat__articles');
   await expect(more).toBeVisible();
   await expectNoHorizontalScroll(page);
   await more.locator('a').first().click();
-  await expect(page).toHaveURL(/\/wissen\/[a-z-]+\?returnUrl=%2Fauswaerts/);
+  await expect(page).toHaveURL(/\/knowledge\/[a-z-]+\?returnUrl=%2Fauswaerts/);
 
   await page.locator('a.back-link').click();
-  await expect(page).toHaveURL(/\/auswaerts$/);
+  await expect(page).toHaveURL(/\/eating-out$/);
   await expect(page.locator('#kitchen-card')).toBeVisible();
 });

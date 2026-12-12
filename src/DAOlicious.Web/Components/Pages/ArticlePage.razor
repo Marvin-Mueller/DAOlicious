@@ -1,4 +1,4 @@
-@page "/wissen/{Id}"
+@page "/knowledge/{Id}"
 @using DAOlicious.Web.Articles
 
 @* A knowledge article (ADR 0041) or kitchen how-to (docs/features/techniques.md): title, text, the disclaimer as a
@@ -6,7 +6,7 @@
    with the app (no store, no network); the service worker caches the page like any other. *@
 @if (_article is null || _text is null)
 {
-    <ArticleNotFound Href="/hilfe#wissen" Label="@T["Articles.Section"]" />
+    <ArticleNotFound Href="/help#wissen" Label="@T["Articles.Section"]" />
 }
 else
 {
@@ -47,7 +47,7 @@ else
     private Article? _article;
     private ArticleText? _text;
 
-    private string Back => ProfileEndpoints.SafeReturnUrl(ReturnTo ?? "/hilfe#wissen");
+    private string Back => ProfileEndpoints.SafeReturnUrl(ReturnTo ?? "/help#wissen");
 
     protected override void OnParametersSet()
     {

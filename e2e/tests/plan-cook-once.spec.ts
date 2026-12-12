@@ -10,11 +10,11 @@ const recipe = '/recipe/yellow-kartoffelgratin';
 async function plan(page: Page, dayIndex: number): Promise<string> {
   await page.goto(recipe);
   await page.locator('.plan-cta > summary').click();
-  const day = page.locator('form[action="/woche/planen"] select[name=day]');
+  const day = page.locator('form[action="/week/plan"] select[name=day]');
   const value = await day.locator('option').nth(dayIndex).getAttribute('value');
   await day.selectOption(value!);
-  await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Dinner');
-  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+  await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
   return value!;
 }
 
@@ -27,9 +27,9 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
   // Open the sheet like a person: tick the next day, two portions more for the freezer, save.
-  await page.goto(`/woche?ab=${first}`);
+  await page.goto(`/week?ab=${first}`);
   await mealOn(first).locator('[data-tour=plan-meal-prep] > button').click();
-  const sheet = mealOn(first).locator('form[action="/woche/vorkochen"]');
+  const sheet = mealOn(first).locator('form[action="/week/prep"]');
   await expect(sheet).toBeVisible();
   // Seven days on, the chip names the date too, so it is not taken for the cooking day.
   await expect(sheet.locator('.chip').last()).toContainText(/\d/);
@@ -45,12 +45,12 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
   await afterPost(page, () => sheet.locator('button[type=submit]').click());
 
   // The cooking day names the batch and the freezer portions.
-  await page.goto(`/woche?ab=${first}`);
+  await page.goto(`/week?ab=${first}`);
   await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Portionen auf einmal');
   await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Tiefkühler');
 
   // The next day eats from it; "Doch frisch kochen" ends that.
-  await page.goto(`/woche?ab=${second}`);
+  await page.goto(`/week?ab=${second}`);
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toContainText('Gekocht wird am Vortag');
   await afterPost(page, () => mealOn(second).locator('[data-tour=plan-cook-fresh] button').click());
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toHaveCount(0);
@@ -58,8 +58,8 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
 
   // Tidy up: remove both dishes.
   for (const day of [first, second]) {
-    await page.goto(`/woche?ab=${day}`);
-    await afterPost(page, () => mealOn(day).locator('form[action="/woche/entfernen"] button').first().click());
+    await page.goto(`/week?ab=${day}`);
+    await afterPost(page, () => mealOn(day).locator('form[action="/week/remove"] button').first().click());
     await expect(mealOn(day)).toHaveCount(0);
   }
 });

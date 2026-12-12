@@ -4,12 +4,12 @@ namespace DAOlicious.Web.Shopping;
 /// "Note prices" under the ticked-off lines of the shopping list: a plain form post with one
 /// amount per line (antiforgery via <c>UseAntiforgery()</c>, form parameter). Back to the list
 /// with <c>?preise=&lt;count&gt;</c>, which shows a short confirmation. The receipt check
-/// (<c>/einkauf/beleg</c>, ADR 0030) posts the same form with the receipt's market and date.
+/// (<c>/shopping/receipt</c>, ADR 0030) posts the same form with the receipt's market and date.
 /// </summary>
 public static class ShoppingPriceEndpoints
 {
     /// <summary>Where the form posts.</summary>
-    public const string Path = "/einkauf/preise";
+    public const string Path = "/shopping/prices";
 
     /// <summary>Query key of the confirmation on the list.</summary>
     public const string NotedParam = "preise";
@@ -27,7 +27,7 @@ public static class ShoppingPriceEndpoints
             var typed = Enumerable.Range(0, Math.Min(Math.Min(names.Count, amounts.Count), ShoppingEndpoints.MaxSyncChanges))
                 .Select(i => (names[i], amounts[i], (PackSize?)null));
             var now = time.GetUtcNow();
-            // From the receipt check (/einkauf/beleg): the market and date the person confirmed there.
+            // From the receipt check (/shopping/receipt): the market and date the person confirmed there.
             var fromReceipt = form.ContainsKey(Receipts.ReceiptCheck.Marker);
             IReadOnlyList<(string Item, string Product)> kept = [];
             if (fromReceipt)

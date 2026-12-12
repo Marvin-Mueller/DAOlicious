@@ -13,14 +13,14 @@ namespace DAOlicious.Web.Profiles;
 public static class ProfileEndpoints
 {
     /// <summary>The settings page that lists the groups besides the household.</summary>
-    public const string GroupsPath = "/profile/gruppen";
+    public const string GroupsPath = "/profile/groups";
 
     /// <summary>Maps the profile routes.</summary>
     public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder app)
     {
         // Today's selection: tap a person (toggle), a group, or everyone. Stored in a cookie
         // until the next morning, then the default group applies again.
-        _ = app.MapGet("/fuer/waehlen", (
+        _ = app.MapGet("/for/choose", (
             HttpContext ctx, AudienceResolver audiences, string? person, string? gruppe, string? alle, string? gaeste, string? returnUrl) =>
         {
             Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, gruppe, alle));
@@ -37,7 +37,7 @@ public static class ProfileEndpoints
         // Add a guest from the "Today for" sheet. Without details the guest is only counted
         // (amounts); with a name, intolerance, allergy or diet they are saved and selected, so
         // the traffic light takes them into account.
-        _ = app.MapPost("/fuer/gast", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences, Localization.Texts texts) =>
+        _ = app.MapPost("/for/guest", (HttpContext ctx, IFormCollection form, ProfileStore people, AudienceResolver audiences, Localization.Texts texts) =>
         {
             var returnUrl = SafeReturnUrl(form["returnUrl"].ToString());
             var name = form["name"].ToString().Trim();
@@ -60,13 +60,13 @@ public static class ProfileEndpoints
         });
 
         // Older links (single profile id or "alle").
-        _ = app.MapGet("/profil/waehlen", (HttpContext ctx, AudienceResolver audiences, string? id, string? returnUrl) =>
+        _ = app.MapGet("/profile/choose", (HttpContext ctx, AudienceResolver audiences, string? id, string? returnUrl) =>
         {
             Remember(ctx, audiences, audiences.Resolve(id).Key);
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
         });
 
-        _ = app.MapPost("/gruppen/speichern", (IFormCollection form, GroupStore groups, ProfileStore people) =>
+        _ = app.MapPost("/groups/save", (IFormCollection form, GroupStore groups, ProfileStore people) =>
         {
             // Only existing people count; a group without members would silently mean "default".
             var known = people.GetAll().Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
@@ -76,7 +76,7 @@ public static class ProfileEndpoints
                 // Back to the same card: the warning is shown there and the typed name is kept.
                 var key = string.IsNullOrEmpty(form["id"]) ? "neu" : form["id"].ToString();
                 return Results.LocalRedirect(
-                    $"/profile/gruppe/{Uri.EscapeDataString(key)}?leer=1&name={Uri.EscapeDataString(form["name"].ToString())}");
+                    $"/profile/group/{Uri.EscapeDataString(key)}?leer=1&name={Uri.EscapeDataString(form["name"].ToString())}");
             }
 
             // Back to where the group is listed: the household heads the overview, the others
@@ -85,14 +85,14 @@ public static class ProfileEndpoints
             return Results.LocalRedirect(saved.IsDefault ? "/profile?gruppe=1" : GroupsPath + "?gespeichert=1");
         });
 
-        _ = app.MapPost("/gruppen/loeschen", (IFormCollection form, GroupStore groups) =>
+        _ = app.MapPost("/groups/delete", (IFormCollection form, GroupStore groups) =>
         {
             var wasDefault = groups.Find(form["id"].ToString())?.IsDefault ?? false;
             _ = groups.Delete(form["id"].ToString());
             return Results.LocalRedirect(wasDefault ? "/profile" : GroupsPath);
         });
 
-        _ = app.MapPost("/profile/speichern", (
+        _ = app.MapPost("/profile/save", (
             IFormCollection form, ProfileStore store, GroupStore groups, Household.HouseholdFolder household, Localization.Texts texts) =>
         {
             var diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var parsed) && Enum.IsDefined(parsed) ? parsed : Diet.Omnivore;
@@ -138,7 +138,7 @@ public static class ProfileEndpoints
             return Results.LocalRedirect("/profile?gespeichert=1");
         });
 
-        _ = app.MapPost("/profile/loeschen", (
+        _ = app.MapPost("/profile/delete", (
             IFormCollection form, ProfileStore store, Accounts.AccountStore accounts, Diary.DiaryStore diary,
             Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
             Results.LocalRedirect(PersonRemoval.Delete(

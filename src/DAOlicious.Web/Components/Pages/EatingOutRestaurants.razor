@@ -1,4 +1,4 @@
-@page "/auswaerts/restaurants"
+@page "/eating-out/restaurants"
 @using DAOlicious.Web.EatingOut
 @inject AudienceResolver Audiences
 @inject RestaurantStore Restaurants
@@ -14,7 +14,7 @@
 
 @if (Deleted is not null)
 {
-    <UndoNotice Text="@T["Restaurants.Deleted"]" Action="@(RestaurantEndpoints.PagePath + "/zurueck")" Id="@Deleted" />
+    <UndoNotice Text="@T["Restaurants.Deleted"]" Action="@(RestaurantEndpoints.PagePath + "/restore")" Id="@Deleted" />
 }
 
 @if (Problem == "name")
@@ -56,7 +56,7 @@
     <button type="button" class="btn btn--secondary btn--block restaurants__add" popovertarget="restaurant-add" data-tour="restaurants-add">
         <Icon Name="plus" />@T["Restaurants.Add"]
     </button>
-    <RestaurantFormSheet SheetId="restaurant-add" Action="@(RestaurantEndpoints.PagePath + "/neu")" Title="@T["Restaurants.Add"]" />
+    <RestaurantFormSheet SheetId="restaurant-add" Action="@(RestaurantEndpoints.PagePath + "/new")" Title="@T["Restaurants.Add"]" />
 </section>
 <p class="hint eat__hint">@T["Restaurants.Private"]</p>
 </div>

@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-move
+spot: /week plan-move
 ---
 
 ## en

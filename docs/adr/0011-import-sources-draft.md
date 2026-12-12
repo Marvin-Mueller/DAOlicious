@@ -27,7 +27,7 @@ preferably via "Share" in the respective app.
    automated access.
 4. **Sharing**: the app is installable as a PWA (manifest). Android accepts links,
    texts and images via `share_target`; iPhone web apps cannot be a share
-   target, there a shortcut helps that passes the link to `/teilen`.
+   target, there a shortcut helps that passes the link to `/share`.
 
 ## Consequences
 - Cost only for photo and text (one Claude call per draft, images downscaled,

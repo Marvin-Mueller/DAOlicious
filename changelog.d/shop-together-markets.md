@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /einkauf shop-together
+spot: /shopping shop-together
 ---
 
 ## en

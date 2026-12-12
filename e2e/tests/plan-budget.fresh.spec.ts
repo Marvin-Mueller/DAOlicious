@@ -16,11 +16,11 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
   // Plan the dish for today's lunch, so the week has shopping from today on.
   await page.goto(recipe);
   await page.locator('.plan-cta > summary').click();
-  const day = (await page.locator('form[action="/woche/planen"] select[name=day] option').first().getAttribute('value'))!;
-  await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Lunch');
-  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+  const day = (await page.locator('form[action="/week/plan"] select[name=day] option').first().getAttribute('value'))!;
+  await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Lunch');
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
-  await page.goto(`/woche?ab=${day}`);
+  await page.goto(`/week?ab=${day}`);
   const line = page.getByTestId('plan-budget');
   await afterPost(page, async () => {
     await line.getByRole('button', { name: 'Budget festlegen' }).click();
@@ -53,7 +53,7 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
 
   // Tidy up: the planned dish goes again.
   const meal = page.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
+  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
   await expect(meal).toHaveCount(0);
   expect(errors).toEqual([]);
 });

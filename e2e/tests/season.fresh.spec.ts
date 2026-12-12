@@ -25,7 +25,7 @@ test('In season: the ingredient line and the hint show the leaf, the list card s
 });
 
 test('Help explains what "in season" means', async ({ page }) => {
-  await page.goto('/hilfe');
+  await page.goto('/help');
   await expect(page.getByText('Was heisst „Saison“?')).toBeVisible();
 });
 

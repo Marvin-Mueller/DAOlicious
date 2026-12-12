@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /einkauf shop-print
+spot: /shopping shop-print
 ---
 
 ## en

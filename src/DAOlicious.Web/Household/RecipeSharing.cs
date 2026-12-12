@@ -20,7 +20,7 @@ public sealed record ShareTarget(string Id, string Name);
 public sealed class RecipeSharing(HouseholdRegistry registry, SharedRecipes shared, TimeProvider clock)
 {
     /// <summary>Form target of "Send to another household".</summary>
-    public const string Path = "/rezept/teilen/haushalt";
+    public const string Path = "/recipes/share/household";
 
     /// <summary>Query key on the recipe page after sending: the receiving household's id.</summary>
     public const string SentParam = "geschickt";

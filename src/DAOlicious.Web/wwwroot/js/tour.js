@@ -52,7 +52,7 @@
     const findTarget = name => name
         ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? null
         : [...document.querySelectorAll('main h1, h1')].find(visible) ?? null;
-    // "/recipe/*" matches /recipe/<id> (one more segment), not /recipe/<id>/kochen.
+    // "/recipe/*" matches /recipe/<id> (one more segment), not /recipe/<id>/cook.
     const matches = (path, pathname) => path.endsWith('/*')
         ? pathname.startsWith(path.slice(0, -1)) && pathname.split('/').length === path.split('/').length
         : path === pathname;
@@ -189,7 +189,7 @@
             // Ends the tour like "Skip"; enhanced navigation opens the news page.
             const all = document.createElement('a');
             all.className = 'tour-tip__link';
-            all.href = '/neuigkeiten';
+            all.href = '/news';
             all.textContent = labels.news;
             // A new tab (Ctrl/Cmd/Shift-click) leaves the tour running here.
             all.addEventListener('click', e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) close(true); });

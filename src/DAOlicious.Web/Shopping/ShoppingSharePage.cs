@@ -14,7 +14,7 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingSharePage
 {
     /// <summary>Path prefix of the public link; the site password does not apply below it.</summary>
-    public const string PathPrefix = "/teilen/einkauf";
+    public const string PathPrefix = "/share/shopping";
 
     /// <summary>Bring!'s official import endpoint (web-to-app integration).</summary>
     public const string BringDeeplink = "https://api.getbring.com/rest/bringrecipes/deeplink";

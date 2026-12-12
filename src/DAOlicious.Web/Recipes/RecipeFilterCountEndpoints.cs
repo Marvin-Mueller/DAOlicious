@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Recipes;
 public static class RecipeFilterCountEndpoints
 {
     /// <summary>Path the sheet asks (same query string as the recipe list).</summary>
-    public const string Path = "/rezepte/anzahl";
+    public const string Path = "/recipes/count";
 
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapRecipeFilterCounts(this IEndpointRouteBuilder app)

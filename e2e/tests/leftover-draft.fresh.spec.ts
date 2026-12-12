@@ -15,7 +15,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   await draft.getByRole('button', { name: 'Rezept daraus entwerfen' }).click();
 
   // The draft page says where it came from; nothing is rated or stored yet.
-  await expect(page).toHaveURL(/\/import\/entwurf\//, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.locator('.notice', { hasText: 'Von der KI entworfen' })).toBeVisible();
   await expect(page.locator('input[name="Form.Title"]')).toHaveValue('Hirse-Pfanne mit Pastinake');
   await expect(page.locator('textarea[name="Form.Ingredients"]')).toHaveValue(/150 g Hirse/);

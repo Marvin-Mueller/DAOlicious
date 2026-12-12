@@ -9,14 +9,14 @@ test('Move a line: the sheet names the line, and the line lands under the new he
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const stamp = Date.now();
   const item = `Kerzen ${stamp}`;
   const anchor = `Batterien ${stamp}`;
   for (const [name, department] of [[anchor, 'other'], [item, 'other']]) {
     await page.locator('#shop-add-name').fill(name);
     await page.getByLabel('Abteilung', { exact: true }).selectOption(department);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
 
   await page.getByRole('button', { name: `${item}: Abteilung und Produkt` }).click();
@@ -47,11 +47,11 @@ test('Forget a remembered aisle: the sheet names it, and after "Forget" it is go
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const item = `Lampions ${Date.now()}`;
   await page.locator('#shop-add-name').fill(item);
   await page.getByLabel('Abteilung', { exact: true }).selectOption('frozen');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   // Picked by hand, so remembered: the sheet says where it goes next time.
   const opener = page.getByRole('button', { name: `${item}: Abteilung und Produkt` });

@@ -134,7 +134,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     [Fact]
     public async Task Choose_SetsCookie_AndRedirectsBack()
     {
-        var resp = await Client.GetAsync(new Uri($"/profil/waehlen?id={LactoseOnly.Id}&returnUrl=%2Frecipe%2Fx%3Fa%3D1", UriKind.Relative));
+        var resp = await Client.GetAsync(new Uri($"/profile/choose?id={LactoseOnly.Id}&returnUrl=%2Frecipe%2Fx%3Fa%3D1", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/recipe/x?a=1", resp.Headers.Location?.OriginalString);
@@ -148,7 +148,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     [InlineData("%2F%5Cevil.example")]
     public async Task Choose_RejectsForeignReturnUrl(string returnUrl)
     {
-        var resp = await Client.GetAsync(new Uri($"/profil/waehlen?id=alle&returnUrl={returnUrl}", UriKind.Relative));
+        var resp = await Client.GetAsync(new Uri($"/profile/choose?id=alle&returnUrl={returnUrl}", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
@@ -158,7 +158,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task SaveProfile_WithoutAntiforgeryToken_IsRejected()
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Hacker" });
-        var resp = await Client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        var resp = await Client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.DoesNotContain(People.GetAll(), p => p.Name == "Hacker");
@@ -168,7 +168,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task SaveProfile_StoresDietAllergiesAndRennet()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
@@ -185,7 +185,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
             new("avoid", "Unicorn"),
             new("allowRennet", "true"),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var mia = Assert.Single(People.GetAll(), p => p.Name == "Mia").Settings;
@@ -201,7 +201,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task SaveProfile_Vegan_DropsHiddenRennetSwitch_AndDietOnlyTraits()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
@@ -217,7 +217,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
             new("avoid", "AnimalRennet"),
             new("allowRennet", "true"),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var vero = Assert.Single(People.GetAll(), p => p.Name == "Vero").Settings;
@@ -242,7 +242,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     [Fact]
     public async Task PersonPage_OffersDietAndAllergyChoices()
     {
-        var html = await Client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
 
         Assert.Contains("name=\"diet\" value=\"Vegan\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"avoid\" value=\"Gluten\"", html, StringComparison.Ordinal);
@@ -262,7 +262,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task DeletingAPerson_UnlinksTheirAccount_SoItsAccessStaysOnTheOverview()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
@@ -273,7 +273,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         Assert.Equal(gone.Id, AccountEndpoints.KnownPerson(accounts.Find("acc-weg"), People));
 
         using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), new("id", gone.Id)]);
-        using var resp = await client.PostAsync(new Uri("/profile/loeschen", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/delete", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Null(accounts.Find("acc-weg")?.ProfileId);
@@ -294,7 +294,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
     public async Task SaveProfile_HouseholdSwitch_MovesThePersonBetweenHouseholdAndOthers()
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         Assert.Contains("name=\"household\"", html, StringComparison.Ordinal);
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
@@ -311,7 +311,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
             }
 
             using var form = new FormUrlEncodedContent(fields);
-            using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+            using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
             Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         }
 
@@ -329,7 +329,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         var after = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
         var othersAfter = after[after.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
         Assert.DoesNotContain($"href=\"/profile/person/{kim.Id}\"", othersAfter, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile/person/neu?haushalt=0\"", othersAfter, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/person/new?haushalt=0\"", othersAfter, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -340,7 +340,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
 
         Assert.Contains("Nur Laktose", html, StringComparison.Ordinal);
         Assert.Contains($"href=\"/profile/person/{person.Id}\"", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile/person/neu\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/person/new\"", html, StringComparison.Ordinal);
         // The overview holds no person form any more: each person has their own page.
         Assert.DoesNotContain("name=\"diet\"", html, StringComparison.Ordinal);
     }
@@ -355,7 +355,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         Assert.Contains("__RequestVerificationToken", html, StringComparison.Ordinal);
 
         var missing = await Client.GetStringAsync(new Uri("/profile/person/gibtsnicht", UriKind.Relative));
-        Assert.DoesNotContain("action=\"/profile/speichern\"", missing, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/profile/save\"", missing, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -33,7 +33,7 @@
                     {
                         <a href="@video.Url" target="_blank" rel="noopener noreferrer" class="media__link"><Icon Name="external" />@T["Recipe.Media.Open", video.Site]</a>
                     }
-                    <form method="post" action="/rezept/video/loeschen" data-enhance class="media__remove">
+                    <form method="post" action="/recipes/video/delete" data-enhance class="media__remove">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="url" value="@video.Url" />
@@ -54,7 +54,7 @@
             <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddVideo"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
-        <form method="post" action="/rezept/video" data-enhance class="form">
+        <form method="post" action="/recipes/video" data-enhance class="form">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             <div class="field">

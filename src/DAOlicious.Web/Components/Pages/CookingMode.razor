@@ -1,4 +1,4 @@
-@page "/recipe/{Id}/kochen"
+@page "/recipe/{Id}/cook"
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
 @using DAOlicious.Web.Household
@@ -38,7 +38,7 @@ else
     @* Full path: with <base href="/"> a bare "#schritt-1" would point to the start page. *@
     var query = RecipeAdaptSwitch.Query(ShowOriginal, RecipeVersion.Normalize(VersionRaw));
     var recipeUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}{query}";
-    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/kochen{query}";
+    var cookUrl = $"/recipe/{Uri.EscapeDataString(_recipe.Id)}/cook{query}";
     var marks = IngredientMarks.Match(_recipe.Ingredients, _recipe.Flags);
     @* Long steps become several screens (StepSplitter); "Schritt 4 von 4 · 2/3". *@
     var steps = _recipe.Instructions.Count;

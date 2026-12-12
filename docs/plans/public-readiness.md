@@ -51,8 +51,8 @@ privacy page still talked as if everyone were in the same household as the opera
 - `HouseholdInvites.MayCreateStartLink` / `MayInviteAccount` count from `households.json`
   and the open invitations; `Join` refuses to create a household beyond the limit (then no
   account is made, the existing "link no longer valid" path).
-- `/konto/haushalt-einladen` and `/konto/einladen` refuse beyond the limits (redirect back
-  without a link); `HouseholdsPage.razor` (`/profile/haushalte`) and `PersonAccess.razor` show a hint instead of
+- `/account/invite-household` and `/account/invite` refuse beyond the limits (redirect back
+  without a link); `HouseholdsPage.razor` (`/profile/households`) and `PersonAccess.razor` show a hint instead of
   the form.
 - Privacy page: `Privacy.Stored.Operator` in all five locales.
 
@@ -72,7 +72,7 @@ that misbehaves or was created by mistake.
   account"; the same pattern plus a typed name keeps one destructive pattern in Settings.
 
 ### Fit (stage 2)
-1. **Flow:** the households page of Settings (`/profile/haushalte`, earlier the section `#haushalte`) is the one place for
+1. **Flow:** the households page of Settings (`/profile/households`, earlier the section `#haushalte`) is the one place for
    households. For household one it already lists "Other households" (links); it now also
    lists the households themselves, each with "Delete household". For an invited household
    the same section shows "Your household" with its name and "Delete household" (before, the

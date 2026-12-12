@@ -1,5 +1,5 @@
 @* Text size choice under Settings → Darstellung (wish 45b, plans/display-settings.md). Plain links
-   that set the dao-text cookie (/darstellung?text=…); App.razor writes data-text onto <html> and
+   that set the dao-text cookie (/appearance?text=…); App.razor writes data-text onto <html> and
    tokens.css raises the root size, so every rem-based size follows from the first paint on. The
    way back (?schrift=1) lands on the picker again (data-scroll-here, app.js): the whole page has
    just grown, so the old scroll position would point somewhere else. *@
@@ -8,7 +8,7 @@
     <nav class="segmented segmented--fill" aria-labelledby="text-size-heading">
         @foreach (var size in TextSizePreference.All)
         {
-            <a href="@($"/darstellung?text={TextSizePreference.Key(size)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+            <a href="@($"/appearance?text={TextSizePreference.Key(size)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
                class="segmented__item" aria-current="@(size == _chosen ? "page" : null)">@Name(size)</a>
         }
     </nav>

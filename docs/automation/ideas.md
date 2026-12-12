@@ -12,7 +12,7 @@ unique selling point 0–2 (counts double since 2026-12-08), A effort 1–5, R r
 An entry is reserved as soon as an open PR on `auto/<slug>` exists.
 Before everything else come open issues `prod-error`, then `feedback` (from the app).
 Every idea and wish starts with a short bold title of 2 to 6 words (`**Share a recipe**: …`);
-the roadmap page in the app (`/entwicklung`, ADR 0022) shows only that title. Entries
+the roadmap page in the app (`/roadmap`, ADR 0022) shows only that title. Entries
 under "Needs Marvin" read `- YYYY-MM-DD · **Title**: …` and go once they are settled.
 
 ## Marvin's wishes (first in the breadth track, in this order)
@@ -223,7 +223,7 @@ Rows with an open auto PR are reserved.
 | `budget-fill-anyway` | **Fill anyway on a budget**: "Fill the rest anyway" in the budget notice, prefer dishes that share packs (#374) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `read-timer-end` | **Timer end read aloud**: read the timer's end aloud when read-aloud is on (#379) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `help-display-entry` | **Help for display**: a help entry "Darstellung" for theme, accent, text size and texts (#378) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `guests-hint-week` | **Guests on the week card**: a small "with guests" hint on a dish card in `/woche` (#392) | 1 | 0 | 1 | 0 | 1.0 |  |
+| `guests-hint-week` | **Guests on the week card**: a small "with guests" hint on a dish card in `/week` (#392) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `shop-together-done-by` | **Who ticked it**: "Tom hat es": who ticked a line, shown on others' ticked lines (#406) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `shop-together-who-are-you` | **Which person is this device**: a device without an account says once which person it is, so "Du" and the own part work there (#406) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `own-market-edit` | **Edit an own shop**: edit an own shop's name, address and place, optional opening hours (#419) | 1 | 0 | 1 | 0 | 1.0 |  |

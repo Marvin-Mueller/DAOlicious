@@ -194,7 +194,7 @@ public sealed partial class MarketEndpointsTests
         _ = await PostAsync(ShoppingWalkEndpoints.AislePath, new() { ["id"] = "node/1", ["key"] = ShoppingList.KeyOf("Reis"), ["aisle"] = "4" });
         _ = await PostAsync(ShoppingWalkEndpoints.AislePath, new() { ["id"] = "way/2", ["key"] = ShoppingList.KeyOf("Brot"), ["aisle"] = "9" });
 
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
         Assert.Contains("data-move-aisle=\"4\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-move-aisle=\"9\"", html, StringComparison.Ordinal);
         Assert.Contains("data-aisle-field", html, StringComparison.Ordinal);

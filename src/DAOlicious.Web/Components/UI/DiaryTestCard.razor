@@ -32,7 +32,7 @@
             case TestStep.Eat:
                 <p class="test-card__task">@T["Diary.Test.Today", test.Grams, DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
                 <div class="test-card__actions">
-                    @TestForm("/tagebuch/test/gegessen", T["Diary.Test.Eaten"], "btn--primary", test)
+                    @TestForm("/diary/test/eaten", T["Diary.Test.Eaten"], "btn--primary", test)
                 </div>
                 break;
             case TestStep.Tomorrow:
@@ -41,7 +41,7 @@
             case TestStep.Check:
                 <p class="test-card__task">@T["Diary.Test.EatenAt", EatenTime(test)] <strong>@T["Diary.Test.Check"]</strong></p>
                 <div class="test-card__actions">
-                    @TestForm("/tagebuch/test/ohne-beschwerden", T["Diary.NoComplaints.Button"], "btn--primary", test)
+                    @TestForm("/diary/test/no-symptoms", T["Diary.NoComplaints.Button"], "btn--primary", test)
                     <button type="button" class="btn btn--secondary" popovertarget="diary-complaint">@T["Diary.Test.Complaints"]</button>
                 </div>
                 <p class="hint">@T["Diary.Test.CheckHint"]</p>
@@ -57,7 +57,7 @@
         <p class="hint">@T["Diary.Test.Guide"]</p>
         @if (test.Step != TestStep.Pause)
         {
-            @TestForm("/tagebuch/test/beenden", T["Diary.Test.End"], "btn--quiet", test)
+            @TestForm("/diary/test/end", T["Diary.Test.End"], "btn--quiet", test)
         }
     </div>
 }

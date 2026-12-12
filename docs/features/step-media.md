@@ -41,7 +41,7 @@ own picture to any step.
    stays a reading view; when the step has an own picture, the mark opens it in the recipe
    page's photo viewer ([own-photos.md](own-photos.md)). An own step picture can also be added
    there ("Foto hinzufügen", "Gehört zu: Schritt n"). Images load lazily; the service worker caches `/recipe-images/`
-   and `/rezept/foto/` once seen.
+   and `/recipes/photo/` once seen.
 
 ## Limits
 - Disk: worst case 20 × 10 MB per web recipe for source pictures; own photos share the

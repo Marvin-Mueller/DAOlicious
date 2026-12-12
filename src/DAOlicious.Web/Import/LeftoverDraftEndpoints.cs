@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Import;
 public static class LeftoverDraftEndpoints
 {
     /// <summary>Address of the form post.</summary>
-    public const string Path = "/rezepte/entwerfen";
+    public const string Path = "/recipes/draft";
 
     /// <summary>Maps the endpoint (antiforgery checked by the form binding).</summary>
     public static IEndpointRouteBuilder MapLeftoverDraftEndpoints(this IEndpointRouteBuilder app)

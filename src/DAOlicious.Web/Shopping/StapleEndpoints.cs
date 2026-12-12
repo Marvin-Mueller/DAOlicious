@@ -12,10 +12,10 @@ namespace DAOlicious.Web.Shopping;
 public static class StapleEndpoints
 {
     /// <summary>Sets "Immer im Haus" on or off by item name.</summary>
-    public const string StaplePath = "/einkauf/immer-im-haus";
+    public const string StaplePath = "/shopping/staples";
 
     /// <summary>Puts an absent staple on the list as a restock line.</summary>
-    public const string ToListPath = "/einkauf/zuhause/auf-die-liste";
+    public const string ToListPath = "/shopping/pantry/to-list";
 
     /// <summary>Form value of <c>back</c> that returns to "Zu Hause" instead of the list.</summary>
     public const string BackHome = "zuhause";

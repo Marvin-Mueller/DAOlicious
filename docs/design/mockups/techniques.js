@@ -1,7 +1,7 @@
 // Mock-up of technique how-tos in the cooking mode (docs/features/techniques.md). Not shipped code: it rewrites the live
 // cooking page in the browser so the mock-up uses the real tokens and components. Render:
 // start the app with demo data (skill check-ui), open
-// `/recipe/yellow-pasta-cremefraiche/kochen#schritt-4` at 390 px, set `window.MOCK_STATE`
+// `/recipe/yellow-pasta-cremefraiche/cook#schritt-4` at 390 px, set `window.MOCK_STATE`
 // and evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light and dark.
 // The UI texts are German on purpose: they are draft wording for the locale files and the
 // first how-to file, not code strings.

@@ -12,7 +12,7 @@
    each opening its own page, like the settings of a phone. Access (passkeys,
    invitations) sits with each person, not on a page of its own. Language, appearance and
    "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
-   in the top bar (/hilfe). Two columns on wide screens.
+   in the top bar (/help). Two columns on wide screens.
    Wish 49l (docs/plans/settings-as-sheets.md): one pattern for every row, an icon or initial in
    a soft tile, the value in grey, a chevron; the short settings open as sheets in place. *@
 <div class="settings">
@@ -42,7 +42,7 @@
             <h2 id="people-heading" class="section__title">@(_home?.Name ?? T["People.Title"])</h2>
             @if (_home is not null)
             {
-                <a href="/profile/gruppe/@_home.Id" class="btn btn--quiet btn--sm" aria-describedby="people-heading">@T["Groups.Household.Edit"]</a>
+                <a href="/profile/group/@_home.Id" class="btn btn--quiet btn--sm" aria-describedby="people-heading">@T["Groups.Household.Edit"]</a>
             }
         </div>
         <ul class="list" data-tour="people-list" data-testid="household-people">
@@ -50,7 +50,7 @@
             {
                 <li>@PersonRow(p)</li>
             }
-            <li>@AddRow("/profile/person/neu", T["People.Add"])</li>
+            <li>@AddRow("/profile/person/new", T["People.Add"])</li>
         </ul>
         <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
 
@@ -64,7 +64,7 @@
                 {
                     <li>@PersonRow(p)</li>
                 }
-                <li>@AddRow("/profile/person/neu?haushalt=0", T["People.Add"])</li>
+                <li>@AddRow("/profile/person/new?haushalt=0", T["People.Add"])</li>
                 @* Groups mostly bring these people together with the household (the Sunday
                    round with grandma), so they sit here (2026-12-12, Marvin). *@
                 <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>

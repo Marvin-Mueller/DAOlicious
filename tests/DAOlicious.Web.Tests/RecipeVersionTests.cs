@@ -19,5 +19,5 @@ public sealed class RecipeVersionTests
 
     [Fact]
     public void CookingAddress_CarriesOurVersion() =>
-        Assert.Equal("/recipe/a/kochen?fassung=unsere#schritt-2", CookingAddress.For("a", null, "unsere", 2));
+        Assert.Equal("/recipe/a/cook?fassung=unsere#schritt-2", CookingAddress.For("a", null, "unsere", 2));
 }

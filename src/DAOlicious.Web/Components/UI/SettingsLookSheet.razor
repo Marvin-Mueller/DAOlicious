@@ -8,7 +8,7 @@
         <nav class="segmented segmented--fill" aria-labelledby="theme-heading">
             @foreach (var (mode, label) in Options(T))
             {
-                <a href="@($"/darstellung?modus={ThemePreference.Key(mode)}&returnUrl={Back}")"
+                <a href="@($"/appearance?modus={ThemePreference.Key(mode)}&returnUrl={Back}")"
                    class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
             }
         </nav>

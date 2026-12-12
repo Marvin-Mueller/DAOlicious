@@ -14,7 +14,7 @@ public static class RecipeMediaEndpoints
     /// <summary>Maps photo upload (to the recipe or a step), photo file, recipe picture, photo delete, video add and video delete.</summary>
     public static IEndpointRouteBuilder MapRecipeMediaEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/rezept/fotos", (
+        _ = app.MapPost("/recipes/photos", (
             [FromForm] string? recipeId,
             [FromForm] string? schritt,
             [FromForm] string? titelbild,
@@ -88,7 +88,7 @@ public static class RecipeMediaEndpoints
             return Results.LocalRedirect(MediaPath(id, problem));
         }).WithMetadata(new RequestSizeLimitAttribute(MaxRequestBytes));
 
-        _ = app.MapPost("/rezept/foto/titelbild", (IFormCollection form, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/recipes/photo/cover", (IFormCollection form, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
             var name = form["photo"].ToString();
@@ -96,7 +96,7 @@ public static class RecipeMediaEndpoints
             return Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
         });
 
-        _ = app.MapGet("/rezept/foto/{name}", (string name, RecipePhotoStore photos, HttpContext ctx) =>
+        _ = app.MapGet("/recipes/photo/{name}", (string name, RecipePhotoStore photos, HttpContext ctx) =>
         {
             if (photos.Find(name) is not { } photo)
             {
@@ -108,7 +108,7 @@ public static class RecipeMediaEndpoints
             return Results.File(photo.Path, photo.ContentType);
         });
 
-        _ = app.MapPost("/rezept/foto/loeschen", (IFormCollection form, RecipeExtrasStore extras, RecipePhotoStore photos) =>
+        _ = app.MapPost("/recipes/photo/delete", (IFormCollection form, RecipeExtrasStore extras, RecipePhotoStore photos) =>
         {
             var id = form["recipeId"].ToString();
             var name = form["photo"].ToString();
@@ -128,7 +128,7 @@ public static class RecipeMediaEndpoints
             return Results.LocalRedirect(MediaPath(id, null));
         });
 
-        _ = app.MapPost("/rezept/video", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/recipes/video", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -145,7 +145,7 @@ public static class RecipeMediaEndpoints
             return Results.LocalRedirect(MediaPath(id, problem));
         });
 
-        _ = app.MapPost("/rezept/video/loeschen", (IFormCollection form, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/recipes/video/delete", (IFormCollection form, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
             extras.RemoveVideo(id, form["url"].ToString());

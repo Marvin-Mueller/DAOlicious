@@ -316,7 +316,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   (`daolicious_ingest.servings`, after the re-rating).
 - The backup and the restore script read the data files from one central list; a test
   makes sure every new file store is in it.
-- Setup guide for sharing at `/anleitung/teilen` (`ShareGuide`, `GuideArt`, `css/guide.css`):
+- Setup guide for sharing at `/guide/share` (`ShareGuide`, `GuideArt`, `css/guide.css`):
   device from `?geraet=` or the user agent, drawn SVG steps, no screenshots or logos.
 - Service worker and offline sync (ADR 0017); criteria for native apps (ADR 0018).
 - Repository presentation for the public repo: README with screenshots and badges,

@@ -51,7 +51,7 @@ public sealed class TextSizeTests : IDisposable
     [Fact]
     public async Task Choose_Larger_SetsCookie_AndRedirectsBack()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?text=sehr-gross&returnUrl=%2Fprofile", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?text=sehr-gross&returnUrl=%2Fprofile", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
@@ -62,7 +62,7 @@ public sealed class TextSizeTests : IDisposable
     [Fact]
     public async Task Choose_Normal_DeletesCookie()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?text=normal", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?text=normal", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{TextSizePreference.CookieName}=", cookie, StringComparison.Ordinal);
@@ -74,7 +74,7 @@ public sealed class TextSizeTests : IDisposable
     [InlineData("//evil.example")]
     public async Task Choose_RejectsForeignReturnUrl(string returnUrl)
     {
-        var resp = await _client.GetAsync(new Uri($"/darstellung?text=gross&returnUrl={Uri.EscapeDataString(returnUrl)}", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri($"/appearance?text=gross&returnUrl={Uri.EscapeDataString(returnUrl)}", UriKind.Relative));
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
     }

@@ -63,18 +63,18 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         var html = await PageAsync(RestaurantEndpoints.PagePath);
 
         Assert.Contains("Noch keine Restaurants", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/auswaerts/restaurants\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/auswaerts/restaurants\"", await PageAsync("/auswaerts/speisekarte"), StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out/restaurants\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out/restaurants\"", await PageAsync("/eating-out/menu"), StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Add_Visit_Answer_ShowsNotToleratedFirst()
     {
-        var added = await PostAsync(RestaurantEndpoints.PagePath + "/neu", new() { ["name"] = "Da Mario", ["place"] = "Zürich" });
+        var added = await PostAsync(RestaurantEndpoints.PagePath + "/new", new() { ["name"] = "Da Mario", ["place"] = "Zürich" });
         var place = Assert.Single(_restaurants.All());
         Assert.Equal(RestaurantEndpoints.PathOf(place.Id), added.Headers.Location?.OriginalString);
 
-        var visit = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/besuch", new()
+        var visit = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/visit", new()
         {
             ["on"] = "2026-11-28",
             [RestaurantEndpoints.DishField + ProfileStore.DefaultId] = "Risotto",
@@ -86,8 +86,8 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         Assert.Equal(new DateOnly(2026, 11, 28), stored.On);
         Assert.DoesNotContain(stored.Orders, o => o.PersonId == "stranger");
 
-        _ = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/vertragen", new() { ["visitId"] = stored.Id, ["personId"] = _robin.Id, ["tolerated"] = "false" });
-        _ = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/vertragen", new() { ["visitId"] = stored.Id, ["personId"] = ProfileStore.DefaultId, ["tolerated"] = "true" });
+        _ = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/tolerated", new() { ["visitId"] = stored.Id, ["personId"] = _robin.Id, ["tolerated"] = "false" });
+        _ = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/tolerated", new() { ["visitId"] = stored.Id, ["personId"] = ProfileStore.DefaultId, ["tolerated"] = "true" });
 
         var answers = _restaurants.Find(place.Id)!.Visits[0].Orders.ToDictionary(o => o.PersonId, o => o.Tolerated);
         Assert.Equal(false, answers[_robin.Id]);
@@ -104,7 +104,7 @@ public sealed partial class RestaurantEndpointTests : IDisposable
     {
         var place = _restaurants.Add("Da Mario", null)!;
 
-        var resp = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/besuch", new() { [RestaurantEndpoints.DishField + _robin.Id] = " " });
+        var resp = await PostAsync($"{RestaurantEndpoints.PathOf(place.Id)}/visit", new() { [RestaurantEndpoints.DishField + _robin.Id] = " " });
 
         Assert.Equal($"{RestaurantEndpoints.PathOf(place.Id)}?problem=leer", resp.Headers.Location?.OriginalString);
         Assert.Empty(_restaurants.Find(place.Id)!.Visits);
@@ -115,11 +115,11 @@ public sealed partial class RestaurantEndpointTests : IDisposable
     {
         var place = _restaurants.Add("Da Mario", null)!;
 
-        var deleted = await PostAsync(RestaurantEndpoints.PagePath + "/loeschen", new() { ["id"] = place.Id });
+        var deleted = await PostAsync(RestaurantEndpoints.PagePath + "/delete", new() { ["id"] = place.Id });
         Assert.Empty(_restaurants.All());
         Assert.Contains("Restaurant gelöscht", await PageAsync(deleted.Headers.Location!.OriginalString), StringComparison.Ordinal);
 
-        _ = await PostAsync(RestaurantEndpoints.PagePath + "/zurueck", new() { ["id"] = place.Id });
+        _ = await PostAsync(RestaurantEndpoints.PagePath + "/restore", new() { ["id"] = place.Id });
         Assert.NotNull(_restaurants.Find(place.Id));
     }
 
@@ -128,7 +128,7 @@ public sealed partial class RestaurantEndpointTests : IDisposable
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "Da Mario" });
 
-        var resp = await _client.PostAsync(new Uri(RestaurantEndpoints.PagePath + "/neu", UriKind.Relative), form);
+        var resp = await _client.PostAsync(new Uri(RestaurantEndpoints.PagePath + "/new", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Empty(_restaurants.All());
@@ -149,18 +149,18 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         var visit = _restaurants.AddVisit(place.Id, new DateOnly(2026, 11, 28), [(_robin.Id, "risotto ai funghi"), (ProfileStore.DefaultId, "Tiramisu")])!;
         _ = _restaurants.Answer(place.Id, visit.Id, _robin.Id, false);
         _ = _menus.Add("m1", "it", """{"v": 1, "dishes": [{"name": "Risotto ai Funghi", "lines": [], "flags": []}, {"name": "Tiramisù", "lines": [], "flags": []}]}""", DateTimeOffset.UtcNow);
-        Assert.DoesNotContain("Letztes Mal", await PageAsync("/auswaerts/speisekarte?karte=m1"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Letztes Mal", await PageAsync("/eating-out/menu?karte=m1"), StringComparison.Ordinal);
 
-        var linked = await PostAsync("/auswaerts/speisekarte/restaurant", new() { ["id"] = "m1", ["restaurant"] = place.Id });
+        var linked = await PostAsync("/eating-out/menu/restaurant", new() { ["id"] = "m1", ["restaurant"] = place.Id });
 
-        Assert.Equal("/auswaerts/speisekarte?karte=m1", linked.Headers.Location?.OriginalString);
+        Assert.Equal("/eating-out/menu?karte=m1", linked.Headers.Location?.OriginalString);
         Assert.Equal(place.Id, _menus.Find("m1")!.RestaurantId);
-        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={AudienceResolver.AllKey}", UriKind.Relative));
-        var html = await PageAsync("/auswaerts/speisekarte?karte=m1");
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={AudienceResolver.AllKey}", UriKind.Relative));
+        var html = await PageAsync("/eating-out/menu?karte=m1");
         Assert.Contains("Letztes Mal: Robin nicht vertragen", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Letztes Mal: Marvin", html, StringComparison.Ordinal);
 
-        _ = await PostAsync("/auswaerts/speisekarte/restaurant", new() { ["id"] = "m1", ["restaurant"] = "" });
+        _ = await PostAsync("/eating-out/menu/restaurant", new() { ["id"] = "m1", ["restaurant"] = "" });
         Assert.Null(_menus.Find("m1")!.RestaurantId);
     }
 

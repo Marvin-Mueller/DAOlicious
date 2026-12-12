@@ -46,7 +46,7 @@ else
     {
         <PersonCommonCauses Person="_person" Causes="_causes" />
     }
-    <form method="post" data-enhance action="/profile/speichern" class="person-form">
+    <form method="post" data-enhance action="/profile/save" class="person-form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
@@ -61,7 +61,7 @@ else
            changes; from the saved settings. *@
         <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings([_person.Settings])" Class="person-form__articles" />
         @* Eating out (ADR 0033): this person's kitchen card, a quiet link after their settings. *@
-        <a href="/auswaerts?person=@Uri.EscapeDataString(_person.Id)" class="row row--compact person-form__card">
+        <a href="/eating-out?person=@Uri.EscapeDataString(_person.Id)" class="row row--compact person-form__card">
             <span class="row__body"><span class="row__title">@T["People.KitchenCard", _person.Name]</span></span>
             <Icon Name="chevron-right" Class="row__chevron" />
         </a>
@@ -72,7 +72,7 @@ else
     }
     @if (_person is not null && _count > 1)
     {
-        <form method="post" data-enhance action="/profile/loeschen" class="person-form__danger">
+        <form method="post" data-enhance action="/profile/delete" class="person-form__danger">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@_person.Id" />
             <button type="submit" class="btn btn--quiet btn--danger">@T["People.Delete", _person.Name]</button>

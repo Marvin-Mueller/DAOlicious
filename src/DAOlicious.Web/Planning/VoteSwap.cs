@@ -20,7 +20,7 @@ public static class VoteSwap
     public const string Cookie = "dao-wahl-tausch";
 
     /// <summary>Route of the swap: GET starts or cancels the pick mode, POST swaps.</summary>
-    public const string Path = "/heute/wahl/tauschen";
+    public const string Path = "/today/vote/swap";
 
     /// <summary>Query parameter of <see cref="Path"/> with the candidate to replace.</summary>
     public const string ReplaceParam = "statt";

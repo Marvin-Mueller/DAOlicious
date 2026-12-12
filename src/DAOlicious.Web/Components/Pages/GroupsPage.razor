@@ -1,4 +1,4 @@
-@page "/profile/gruppen"
+@page "/profile/groups"
 @inject AudienceResolver Audiences
 
 @* The extra circles (the household is the heading of the settings overview), opened from the
@@ -15,11 +15,11 @@
 <ul class="list">
     @foreach (var g in _groups)
     {
-        <li><SettingsRow Href="@($"/profile/gruppe/{g.Id}")" Icon="users" Title="@g.Name" Meta="@Members(g)" /></li>
+        <li><SettingsRow Href="@($"/profile/group/{g.Id}")" Icon="users" Title="@g.Name" Meta="@Members(g)" /></li>
     }
     @if (_people.Count >= 2)
     {
-        <li><a href="/profile/gruppe/neu" class="row row--compact settings__add"><span class="settings-row__tile settings-row__tile--add" aria-hidden="true"><Icon Name="plus" /></span>@T["Groups.Add"]</a></li>
+        <li><a href="/profile/group/new" class="row row--compact settings__add"><span class="settings-row__tile settings-row__tile--add" aria-hidden="true"><Icon Name="plus" /></span>@T["Groups.Add"]</a></li>
     }
 </ul>
 @if (_people.Count < 2)

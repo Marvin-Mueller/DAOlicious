@@ -38,7 +38,7 @@ public sealed class PantryScanEndpointTests : IDisposable
 
         var next = PutAway("4006 3813 3393 1");
 
-        Assert.Equal($"/einkauf?scan={Barcode}&eingeraeumt=1", next);
+        Assert.Equal($"/shopping?scan={Barcode}&eingeraeumt=1", next);
         var item = Assert.Single(_pantry.All());
         Assert.Equal("Haferdrink", item.Name);
         Assert.Equal([new PantryAmount(1, "l")], item.Amounts);
@@ -60,11 +60,11 @@ public sealed class PantryScanEndpointTests : IDisposable
     [Fact]
     public void UnknownOrUnnamedProduct_ChangesNothing()
     {
-        Assert.Equal($"/einkauf?scan={Barcode}", PutAway(Barcode));
+        Assert.Equal($"/shopping?scan={Barcode}", PutAway(Barcode));
         _products.Add(Product("", "1 l", ProductState.Ok));
-        Assert.Equal($"/einkauf?scan={Barcode}", PutAway(Barcode));
+        Assert.Equal($"/shopping?scan={Barcode}", PutAway(Barcode));
         _products.Add(Product("Nicht gefunden", "", ProductState.NotFound));
-        Assert.Equal($"/einkauf?scan={Barcode}", PutAway(Barcode));
+        Assert.Equal($"/shopping?scan={Barcode}", PutAway(Barcode));
 
         Assert.Empty(_pantry.All());
     }

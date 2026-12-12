@@ -1,4 +1,4 @@
-@page "/auswaerts/restaurants/{Id}"
+@page "/eating-out/restaurants/{Id}"
 @using DAOlicious.Domain
 @using DAOlicious.Web.EatingOut
 @inject AudienceResolver Audiences
@@ -31,14 +31,14 @@
             <Icon Name="signpost" />@T["Markets.Route"]
         </a>
         <button type="button" class="btn btn--quiet" popovertarget="restaurant-edit"><Icon Name="pencil" />@T["Restaurants.Edit"]</button>
-        <form method="post" action="@(RestaurantEndpoints.PagePath)/loeschen" data-enhance>
+        <form method="post" action="@(RestaurantEndpoints.PagePath)/delete" data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@_restaurant.Id" />
             <button type="submit" class="btn btn--quiet"><Icon Name="trash" />@T["Restaurants.Delete"]</button>
         </form>
     </div>
 </header>
-<RestaurantFormSheet SheetId="restaurant-edit" Action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/aendern")" Title="@T["Restaurants.Edit"]" Restaurant="_restaurant" />
+<RestaurantFormSheet SheetId="restaurant-edit" Action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/edit")" Title="@T["Restaurants.Edit"]" Restaurant="_restaurant" />
 
 <AudiencePicker LabelId="restaurant-audience" ShowEatingOut="false" />
 
@@ -50,7 +50,7 @@
 <button type="button" class="btn btn--primary btn--block restaurant__visit" popovertarget="restaurant-visit" data-tour="restaurant-visit">
     <Icon Name="plus" />@T["Restaurants.Visit"]
 </button>
-<form id="restaurant-visit" popover class="sheet" method="post" action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/besuch")" data-enhance aria-labelledby="restaurant-visit-title">
+<form id="restaurant-visit" popover class="sheet" method="post" action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/visit")" data-enhance aria-labelledby="restaurant-visit-title">
     <AntiforgeryToken />
     <div class="sheet__head">
         <h2 id="restaurant-visit-title" class="sheet__title">@T["Restaurants.Visit"]</h2>

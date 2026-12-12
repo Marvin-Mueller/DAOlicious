@@ -7,7 +7,7 @@ test('Import: an unsaved draft can be continued and discarded from the import pa
 
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
   const draftUrl = page.url();
 
   // Saving without steps fails on a wrong number, but keeps the typed text.

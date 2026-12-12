@@ -1,7 +1,7 @@
 // Mock-up of the restaurant memory (docs/features/restaurant-memory.md; live since wish 46b).
 // Not shipped code: it rewrites the live "Auswärts essen" menu page in the browser so the
 // mock-up uses the real tokens and components. Render: start the app with demo data (skill
-// check-ui), open /auswaerts/speisekarte at 390 px, set `window.MOCK_STATE` and evaluate this
+// check-ui), open /eating-out/menu at 390 px, set `window.MOCK_STATE` and evaluate this
 // file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts are German
 // on purpose: draft wording for the locale files. Restaurants, people and dishes are made up.
 //   list     the third segment "Restaurants" with two restaurants

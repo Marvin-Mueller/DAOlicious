@@ -1,4 +1,4 @@
-@page "/datenschutz"
+@page "/privacy"
 @attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
 
 <PageTitle>@T["Page.Title", T["Privacy.Title"]]</PageTitle>
@@ -10,7 +10,7 @@
 <div class="narrow">
 @if (SignedIn)
 {
-    <a href="/hilfe" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
+    <a href="/help" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
 }
 else
 {

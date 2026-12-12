@@ -8,7 +8,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 test('Own shop: add by name, place from the map, remove with one confirm', async ({ page }, info) => {
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   const name = `Asia-Laden Test ${info.project.name}`;
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
 
   const sheet = page.locator('#market-own-sheet');
   await page.getByRole('button', { name: 'Eigenen Laden hinzufügen' }).click();

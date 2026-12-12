@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /tagebuch diary-hints
+spot: /diary diary-hints
 ---
 
 ## en

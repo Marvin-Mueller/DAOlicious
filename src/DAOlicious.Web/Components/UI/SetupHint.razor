@@ -14,7 +14,7 @@
         <div class="news-hint__body">
             <p id="setup-title" class="news-hint__title">@T["Setup.Title"]</p>
             <p class="news-hint__meta">@T["Setup.Text"]</p>
-            <form method="post" action="/einrichten" data-enhance class="form setup-hint__form">
+            <form method="post" action="/setup" data-enhance class="form setup-hint__form">
                 <AntiforgeryToken />
                 <input type="hidden" name="returnUrl" value="@Here" />
                 <div class="field">
@@ -72,7 +72,7 @@
 
     private string Here => ReturnUrl.Without(HttpContext, [.. DropFromReturnUrl, "tour"]);
 
-    private string Later => $"/einrichten/spaeter?returnUrl={Uri.EscapeDataString(Here)}";
+    private string Later => $"/setup/later?returnUrl={Uri.EscapeDataString(Here)}";
 
     protected override void OnInitialized()
     {

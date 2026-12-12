@@ -16,7 +16,7 @@ namespace DAOlicious.Web.Shopping;
 public static class ProductEndpoints
 {
     /// <summary>Where the sheet posts.</summary>
-    public const string Path = "/einkauf/produkt-pruefen";
+    public const string Path = "/shopping/check-product";
 
     /// <summary>Query key that opens the sheet: <c>1</c> = camera and number field, digits = that product.</summary>
     public const string ScanParam = "scan";
@@ -31,7 +31,7 @@ public static class ProductEndpoints
     public const string BusyParam = "warte";
 
     /// <summary>Where a scanned product ticks its list line off (wish 13e).</summary>
-    public const string TickPath = "/einkauf/produkt-abhaken";
+    public const string TickPath = "/shopping/tick-product";
 
     /// <summary>Query key of the line just ticked off from the scan answer (its merge key).</summary>
     public const string TickedParam = "abgehakt";

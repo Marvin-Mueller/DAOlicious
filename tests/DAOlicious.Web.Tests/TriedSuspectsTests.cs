@@ -38,7 +38,7 @@ public sealed class TriedSuspectsTests : IDisposable
         _host.Extras.SetTried("suppe", ProfileStore.DefaultId, tolerated: false, null, Day);
         var page = await _host.Client.GetStringAsync(new Uri("/recipe/suppe", UriKind.Relative));
 
-        Assert.Contains("action=\"/rezept/vertragen/merken\"", page, StringComparison.Ordinal);
+        Assert.Contains("action=\"/recipes/tolerated/remember\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"word\" value=\"spinat\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"word\" value=\"rahm\"", page, StringComparison.Ordinal);
     }
@@ -49,7 +49,7 @@ public sealed class TriedSuspectsTests : IDisposable
         _host.Extras.SetTried("suppe", ProfileStore.DefaultId, tolerated: false, null, Day);
         var token = await _host.TokenAsync("/recipe/suppe");
 
-        var resp = await _host.PostAsync("/rezept/vertragen/merken", token,
+        var resp = await _host.PostAsync("/recipes/tolerated/remember", token,
             ("recipeId", "suppe"), ("personId", ProfileStore.DefaultId), ("word", "rahm"), ("word", "fremdes-wort"));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
@@ -68,7 +68,7 @@ public sealed class TriedSuspectsTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/suppe");
 
-        _ = await _host.PostAsync("/rezept/vertragen/merken", token,
+        _ = await _host.PostAsync("/recipes/tolerated/remember", token,
             ("recipeId", "suppe"), ("personId", ProfileStore.DefaultId), ("word", "knoblauch"));
 
         Assert.Null(People.Find(ProfileStore.DefaultId)?.Settings.NotTolerated);

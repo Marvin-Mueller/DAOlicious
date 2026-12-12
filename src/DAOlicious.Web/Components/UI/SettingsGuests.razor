@@ -17,7 +17,7 @@
                     </span>
                     @if (visit.AwaitsKeepDecision(Today))
                     {
-                        <form method="post" data-enhance action="/profile/gast" class="settings-guest__actions">
+                        <form method="post" data-enhance action="/profile/guest" class="settings-guest__actions">
                             <AntiforgeryToken />
                             <input type="hidden" name="id" value="@guest.Id" />
                             <button type="submit" name="keep" value="1" class="btn btn--secondary btn--sm">@T["Guests.Settings.Keep"]<span class="visually-hidden"> (@guest.Name)</span></button>

@@ -16,7 +16,7 @@ namespace DAOlicious.Web.Diary;
 public static class DiaryEndpoints
 {
     /// <summary>The diary page.</summary>
-    public const string PagePath = "/tagebuch";
+    public const string PagePath = "/diary";
 
     /// <summary>Format of the time field (<c>input type="datetime-local"</c>).</summary>
     public const string TimeFormat = "yyyy-MM-dd'T'HH:mm";
@@ -31,7 +31,7 @@ public static class DiaryEndpoints
         _ = app.MapPlateEndpoints();
         _ = app.MapDiaryCooked();
         DiaryDayEndpoints.Map(app);
-        MapPost(app, "/tagebuch/mahlzeit", (ctx, form, person, now) =>
+        MapPost(app, "/diary/meal", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var at = ParseTime(form["at"].ToString(), services.GetRequiredService<AudienceResolver>(), now);
@@ -61,7 +61,7 @@ public static class DiaryEndpoints
             return recipes.Failed && meal.RecipeId is null ? "mahlzeit-text" : "mahlzeit";
         });
 
-        MapPost(app, "/tagebuch/beschwerden", (ctx, form, person, now) =>
+        MapPost(app, "/diary/symptoms", (ctx, form, person, now) =>
         {
             var kinds = Complaints.None;
             foreach (var value in form["complaint"])
@@ -86,7 +86,7 @@ public static class DiaryEndpoints
 
         // "Without complaints" for one day (today or an earlier day of the timeline): only such a
         // day, or one with complaints, lets its meals count as tolerated (DiaryPatterns.Known).
-        MapPost(app, "/tagebuch/ohne-beschwerden", (ctx, form, person, now) =>
+        MapPost(app, "/diary/no-symptoms", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var audiences = services.GetRequiredService<AudienceResolver>();
@@ -96,7 +96,7 @@ public static class DiaryEndpoints
                 : "fehlt";
         });
 
-        MapPost(app, "/tagebuch/loeschen", (ctx, form, person, now) =>
+        MapPost(app, "/diary/delete", (ctx, form, person, now) =>
         {
             ctx.RequestServices.GetRequiredService<DiaryStore>().Remove(form["id"].ToString(), person.Id, now);
             return "geloescht";
@@ -104,7 +104,7 @@ public static class DiaryEndpoints
 
         // Elimination diet: start a phase or end the diet (ADR 0025, stage 4). Starting the low
         // FODMAP avoidance ticks all six groups in the person's settings, so the traffic light helps.
-        MapPost(app, "/tagebuch/phase", (ctx, form, person, now) =>
+        MapPost(app, "/diary/phase", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var phase = Enum.TryParse<DietPhase>(form["phase"].ToString(), out var p) && Enum.IsDefined(p) ? p : (DietPhase?)null;
@@ -125,7 +125,7 @@ public static class DiaryEndpoints
 
         // Low FODMAP reintroduction: the result of one group goes into the person's settings
         // (tolerated: no longer avoided; otherwise it stays avoided).
-        MapPost(app, "/tagebuch/fodmap-ergebnis", (ctx, form, person, _) =>
+        MapPost(app, "/diary/fodmap-result", (ctx, form, person, _) =>
         {
             if (!Enum.TryParse<FodmapGroup>(form["group"].ToString(), out var group) || !FodmapPhases.Groups.Contains(group))
             {
@@ -139,7 +139,7 @@ public static class DiaryEndpoints
 
         // "Avoid any of these?": suspects from the hints go onto the person's "does not
         // tolerate" list (own experience, #70). Only names the collection or the diary knows.
-        MapPost(app, "/tagebuch/merken", (ctx, form, person, _) =>
+        MapPost(app, "/diary/remember", (ctx, form, person, _) =>
         {
             var services = ctx.RequestServices;
             var recipes = Recipes(services);
@@ -159,7 +159,7 @@ public static class DiaryEndpoints
 
         // Threshold offers (docs/features/personal-thresholds.md): "Yes" sets the trait's "small amounts are fine", "Undo"
         // clears it again, "Not now" is remembered with the count at that time.
-        MapPost(app, "/tagebuch/schwelle", (ctx, form, person, now) =>
+        MapPost(app, "/diary/threshold", (ctx, form, person, now) =>
         {
             if (!Enum.TryParse<FoodTraits>(form["trait"].ToString(), out var trait)
                 || trait == FoodTraits.None
@@ -200,7 +200,7 @@ public static class DiaryEndpoints
 
         // Ingredient offers (docs/features/personal-thresholds.md, wish 16c): "Yes" puts the word on "tolerates" with the
         // offered amount, "Undo" takes it off again, "Not now" is remembered like a trait offer.
-        MapPost(app, "/tagebuch/schwelle-zutat", (ctx, form, person, now) =>
+        MapPost(app, "/diary/threshold-ingredient", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var food = form["food"].ToString().Trim();

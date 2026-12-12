@@ -29,7 +29,7 @@ agents work on pages in parallel; every new line of text must be translatable wi
   "Today for" label) returns `TextRef` (key + arguments), the UI renders
   it with `T.Text(...)`. Client-side JS reads its texts from the `data-text-*` attributes
   of the hidden element `#dao-texts` in the layout (`MainLayout.razor`).
-- **Language choice:** cookie `dao-lang` via `/sprache?code=…` (Settings → Language,
+- **Language choice:** cookie `dao-lang` via `/language?code=…` (Settings → Language,
   dialects under "Advanced"). Without a choice, `Accept-Language` decides; a Swiss
   browser gets Swiss Standard German, never a dialect automatically. Unknown → `de`.
   The middleware sets `CurrentCulture`, so numbers and dates follow the language.

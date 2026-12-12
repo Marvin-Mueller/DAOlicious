@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // hint that labels never warn about it; picking it leaves gluten alone. Read-only: the form
 // is filled in but never saved.
 test('Buckwheat is its own choice, apart from gluten', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();
   await expect(more).toHaveAttribute('open', '');

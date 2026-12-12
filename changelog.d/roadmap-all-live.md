@@ -1,6 +1,6 @@
 ---
 kind: fixed
-spot: /entwicklung
+spot: /roadmap
 ---
 
 ## en

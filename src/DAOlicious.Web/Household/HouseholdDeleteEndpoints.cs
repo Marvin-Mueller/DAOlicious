@@ -10,12 +10,12 @@ namespace DAOlicious.Web.Household;
 internal static class HouseholdDeleteEndpoints
 {
     /// <summary>Where the settings list the households.</summary>
-    internal const string Back = AccountEndpoints.SettingsPath + "/haushalte";
+    internal const string Back = AccountEndpoints.SettingsPath + "/households";
 
     /// <summary>Maps the route.</summary>
     public static void MapHouseholdDeleteEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/konto/haushalt-loeschen", async (
+        _ = app.MapPost("/account/delete-household", async (
             IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users,
             SignInManager<Account> signIn, HouseholdDeletion deletion) =>
         {

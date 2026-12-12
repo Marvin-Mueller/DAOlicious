@@ -9,10 +9,10 @@ test('Our product: set in the item sheet, shown on the line, removed when saved 
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const item = `Hafermilch ${Date.now()}`;
   await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   const opener = page.getByRole('button', { name: `${item}: Abteilung und Produkt` });
   await opener.click();

@@ -42,9 +42,9 @@ public sealed partial class ShoppingEndpointsTests
         // The change names the ingredient only: the written amount is for the recipe's servings.
         Assert.Contains("<strong class=\"written__what\">Laktosefreie Sahne</strong>", accepted, StringComparison.Ordinal);
         Assert.DoesNotContain(">200 ml Laktosefreie Sahne</strong>", accepted, StringComparison.Ordinal);
-        var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen", UriKind.Relative)));
+        var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/cook", UriKind.Relative)));
         Assert.Contains("nur leicht erwärmen", cook, StringComparison.Ordinal);
-        var cookAsWritten = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen?fassung=original", UriKind.Relative)));
+        var cookAsWritten = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/cook?fassung=original", UriKind.Relative)));
         Assert.DoesNotContain("nur leicht erwärmen", cookAsWritten, StringComparison.Ordinal);
         // "Original" still shows the recipe as written.
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=original", UriKind.Relative)));
@@ -83,7 +83,7 @@ public sealed partial class ShoppingEndpointsTests
         var accepted = await RecipePageAsync(id);
         Assert.Contains("Laktosefreie Sahne nur leicht erwärmen.", accepted, StringComparison.Ordinal);
         Assert.Contains("Unser Schritt.", accepted, StringComparison.Ordinal);
-        var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/kochen", UriKind.Relative)));
+        var cook = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}/cook", UriKind.Relative)));
         Assert.Contains("nur leicht erwärmen", cook, StringComparison.Ordinal);
         // Our version as written keeps our text without the written swaps.
         var asWritten = ShownPage.Of(WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/recipe/{id}?fassung=unsere", UriKind.Relative))));

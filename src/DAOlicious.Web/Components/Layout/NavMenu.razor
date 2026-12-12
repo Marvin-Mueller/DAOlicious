@@ -19,15 +19,15 @@
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
     @if (_areas.Shows(FeatureArea.WeekPlan))
     {
-        @Item("/woche", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
+        @Item("/week", "calendar", T["Nav.Plan"], Path.StartsWith("woche", StringComparison.Ordinal), "nav-plan")
     }
     @if (_areas.Shows(FeatureArea.Shopping))
     {
-        @Item("/einkauf", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
+        @Item("/shopping", "basket", T["Nav.Shopping"], Path.StartsWith("einkauf", StringComparison.Ordinal), "nav-shopping")
     }
     @if (_areas.Shows(FeatureArea.EatingOut))
     {
-        @Item("/auswaerts/speisekarte", "utensils", T["Nav.EatingOut"], Path.StartsWith("auswaerts", StringComparison.Ordinal), "nav-eating-out")
+        @Item("/eating-out/menu", "utensils", T["Nav.EatingOut"], Path.StartsWith("auswaerts", StringComparison.Ordinal), "nav-eating-out")
     }
     @if (_areas.Shows(FeatureArea.Diary))
     {

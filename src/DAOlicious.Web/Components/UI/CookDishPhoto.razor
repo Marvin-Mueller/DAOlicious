@@ -6,7 +6,7 @@
    One quiet button, never louder than "Fertig"; js/app.js shrinks and sends it at once. *@
 @if (Show)
 {
-    <form method="post" action="/rezept/fotos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000"
+    <form method="post" action="/recipes/photos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000"
           class="cook-dish-photo">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />

@@ -190,9 +190,9 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [Fact]
     public async Task AddRecipe_ForRobin_PutsSubstituteOnList()
     {
-        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={_robin.Id}", UriKind.Relative));
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
 
-        var resp = await PostAsync("/recipe/gratin", "/einkauf/rezept", new() { ["recipeId"] = "gratin" });
+        var resp = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/recipe/gratin?einkauf=2", resp.Headers.Location?.OriginalString);
@@ -200,7 +200,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         Assert.Equal("Laktosefreie Sahne", cream.Name);
         Assert.Equal(["Robin"], cream.ForPeople);
 
-        var page = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var page = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         Assert.Contains("Laktosefreie Sahne", page, StringComparison.Ordinal);
         Assert.Contains("statt Sahne", page, StringComparison.Ordinal);
         Assert.Contains("Robin", page, StringComparison.Ordinal);
@@ -209,11 +209,11 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [Fact]
     public async Task LineWithoutSubstitute_ShowsWarningAndPeople()
     {
-        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={ProfileStore.DefaultId}", UriKind.Relative));
-        _ = await PostAsync("/recipe/shakshuka", "/einkauf/rezept", new() { ["recipeId"] = "shakshuka" });
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={ProfileStore.DefaultId}", UriKind.Relative));
+        _ = await PostAsync("/recipe/shakshuka", "/shopping/recipes", new() { ["recipeId"] = "shakshuka" });
 
         // Razor encodes dynamic text ("für" → "f&#xFC;r"); compare what the user reads.
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
 
         Assert.Contains("kein Ersatz bekannt, für Marvin", page, StringComparison.Ordinal);
         Assert.DoesNotContain("bekannt@", page, StringComparison.Ordinal);
@@ -231,7 +231,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         ]);
         _ = _list.AddOwn("Batterien");
 
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
 
         string[] headings = ["Obst & Gemüse", "Vorrat", "Kühlregal", "Weiteres"];
         var positions = headings.Select(h => page.IndexOf($">{h}</h2>", StringComparison.Ordinal)).ToList();
@@ -245,7 +245,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     {
         _ = _list.AddOwn("Batterien");
 
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
 
         Assert.Contains("Batterien", page, StringComparison.Ordinal);
         Assert.DoesNotContain("shop-group__title", page, StringComparison.Ordinal);
@@ -266,10 +266,10 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [Fact]
     public async Task OldRating_IsWarnedOnList()
     {
-        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={_robin.Id}", UriKind.Relative));
-        _ = await PostAsync("/recipe/old-gratin", "/einkauf/rezept", new() { ["recipeId"] = "old-gratin" });
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
+        _ = await PostAsync("/recipe/old-gratin", "/shopping/recipes", new() { ["recipeId"] = "old-gratin" });
 
-        var page = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var page = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
 
         Assert.Contains("Alte Bewertung", page, StringComparison.Ordinal);
         Assert.Contains("Altes Gratin", page, StringComparison.Ordinal);
@@ -292,7 +292,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     {
         var html = await _client.GetStringAsync(new Uri("/recipe/gratin?einkauf=2", UriKind.Relative));
 
-        Assert.Contains("<a href=\"/einkauf\">Zur Einkaufsliste</a>", html, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"/shopping\">Zur Einkaufsliste</a>", html, StringComparison.Ordinal);
         Assert.Contains("name=\"returnUrl\" value=\"/recipe/gratin\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("einkauf=2\"", html, StringComparison.Ordinal);
     }
@@ -302,11 +302,11 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [InlineData("gratin", "btn--primary")]
     public async Task ShoppingButton_IsPrimaryOnlyWhenNotRed(string recipe, string expected)
     {
-        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={ProfileStore.DefaultId}", UriKind.Relative));
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={ProfileStore.DefaultId}", UriKind.Relative));
 
         var html = await _client.GetStringAsync(new Uri($"/recipe/{recipe}", UriKind.Relative));
 
-        Assert.Matches($"action=\"/einkauf/rezept\"[\\s\\S]*?<button type=\"submit\" class=\"btn {expected} btn--block\"", html);
+        Assert.Matches($"action=\"/shopping/recipes\"[\\s\\S]*?<button type=\"submit\" class=\"btn {expected} btn--block\"", html);
     }
 
     [Fact]
@@ -314,7 +314,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     {
         _ = _list.AddOwn("Brot");
 
-        var resp = await PostAsync("/einkauf", "/einkauf/leeren", []);
+        var resp = await PostAsync("/shopping", "/shopping/clear", []);
         var html = await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative));
 
         Assert.Contains("Noch nichts auf der Liste", html, StringComparison.Ordinal);
@@ -324,19 +324,19 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [Fact]
     public async Task AddOwnEntry_WithToken_Works()
     {
-        var resp = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Brot" });
+        var resp = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Brot" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("Brot", Assert.Single(_list.GetAll()).Name);
     }
 
     [Theory]
-    [InlineData("/einkauf/leeren")]
-    [InlineData("/einkauf/eigener")]
-    [InlineData("/einkauf/rezept")]
-    [InlineData("/einkauf/zusammen")]
-    [InlineData("/einkauf/zusammen/verschieben")]
-    [InlineData("/einkauf/zusammen/beenden")]
+    [InlineData("/shopping/clear")]
+    [InlineData("/shopping/own")]
+    [InlineData("/shopping/recipes")]
+    [InlineData("/shopping/together")]
+    [InlineData("/shopping/together/move")]
+    [InlineData("/shopping/together/end")]
     public async Task Posts_WithoutAntiforgeryToken_AreRejected(string action)
     {
         _ = _list.AddOwn("Brot");
@@ -351,7 +351,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [Fact]
     public async Task EmptyList_ShowsGuidance()
     {
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
 
         Assert.Contains("Noch nichts auf der Liste", html, StringComparison.Ordinal);
     }

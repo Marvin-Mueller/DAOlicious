@@ -79,7 +79,7 @@ test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
 
   await page.goto(recipe);
   await tap(cook);
-  await expect(page).toHaveURL(/\/kochen$/);
+  await expect(page).toHaveURL(/\/cook$/);
   const prepare = page.locator('#schritt-0');
   await expect(prepare.locator('mark.adapted')).toHaveText([/Laktosefreie Sahne|Laktosefreier Rahm/]);
   await expect(prepare).toContainText(/statt (Sahne|Rahm)/);
@@ -92,7 +92,7 @@ test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
   await tap(page.getByRole('navigation', { name: 'Fassung' }).getByRole('link', { name: 'Original' }));
   await expect(page).toHaveURL(/fassung=original/);
   await tap(cook);
-  await expect(page).toHaveURL(/\/kochen\?fassung=original$/);
+  await expect(page).toHaveURL(/\/cook\?fassung=original$/);
   await expect(page.locator('mark.adapted')).toHaveCount(0);
   await expect(page.locator('#schritt-0')).toContainText(/(Sahne|Rahm)/);
   expect(errors).toEqual([]);

@@ -17,12 +17,12 @@ they open the app. Android already has this (the installed app is a share target
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `share-image-shortcut-fit` | This plan and ADR 0081 | this PR |
-| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /teilen/bild`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | open |
+| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/bild`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | open |
 
 ## Fit
 
 - **Flow:** no new page. The Shortcut is a second, optional part of the share setup page's
-  existing iPhone section "Direkt aus dem Teilen-Menü" (`/anleitung/teilen`), which already
+  existing iPhone section "Direkt aus dem Teilen-Menü" (`/guide/share`), which already
   teaches the link Shortcut. The section gets two stacked guides: "Links" (today's)
   and "Bilder" (new), each a closed `<details>` with the same `guide-step` list and
   `GuideArt` drawings. The result lands where every import lands: the import page's open

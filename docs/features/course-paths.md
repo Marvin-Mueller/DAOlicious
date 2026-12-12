@@ -10,7 +10,7 @@ recipes and knowledge articles with progress per person.
 What exists today:
 - **Knowledge articles and kitchen how-tos** ([ADR 0041](../adr/0041-knowledge-articles-as-content-files.md), [techniques.md](techniques.md)): content files in
   `src/DAOlicious.Web/Articles/`, one section per language, sources in `sources.json`,
-  listed in help under "Hintergründe" and "Küchentechniken", read on `/wissen/{id}`.
+  listed in help under "Hintergründe" and "Küchentechniken", read on `/knowledge/{id}`.
 - **Recipes** belong to the household: imported from portals, photos or text. The project
   publishes no recipe texts of third parties (CLAUDE.md), and there is no shipped recipe
   collection besides the demo seed.
@@ -74,9 +74,9 @@ how progress is stored, and what a path may promise.
    the path, and deleting an answer undoes the step. Progress shows for the people of
    "Today for" ("Lena: 2 von 3 gekocht").
 4. **Lives in help, read on the article page family.**
-   - **Help** (`/hilfe`): a third group "Kochkurse" in the "Hintergründe" section after
+   - **Help** (`/help`): a third group "Kochkurse" in the "Hintergründe" section after
      "Küchentechniken", one row per path (title, "5 Schritte").
-   - **Path page** `/wissen/kurs/{id}`: title, intro, the steps in order (step number, the
+   - **Path page** `/knowledge/course/{id}`: title, intro, the steps in order (step number, the
      why line, then the article link or the matching recipes and the per-person progress),
      the disclaimer line, sources of the linked articles, back link (`returnUrl`), cached
      offline like any page.

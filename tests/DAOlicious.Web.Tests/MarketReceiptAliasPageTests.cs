@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt check (/einkauf/beleg): a line picked by hand fills the price and is recognised next time (wish 11b).</summary>
+/// <summary>Receipt check (/shopping/receipt): a line picked by hand fills the price and is recognised next time (wish 11b).</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]
@@ -22,7 +22,7 @@ public sealed partial class MarketEndpointsTests
             ["source"] = "1.40|1000 ml|Drink UHT 1l",
         });
         Assert.Equal($"{Shopping.Receipts.ReceiptCheck.PagePath}?preise=1", saved.Headers.Location?.OriginalString);
-        Assert.Matches("Zuletzt 1[.,]40", await PageAsync("/einkauf"));
+        Assert.Matches("Zuletzt 1[.,]40", await PageAsync("/shopping"));
 
         var second = await ReadReceiptAsync(text.Replace("1.40", "1.45", StringComparison.Ordinal));
         Assert.Contains("1 Zeile gelesen, 1 passen zu deiner Liste.", second, StringComparison.Ordinal);

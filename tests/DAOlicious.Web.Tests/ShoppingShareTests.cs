@@ -110,7 +110,7 @@ public sealed class ShoppingShareUnitTests : IDisposable
     [Fact]
     public void BringUrl_EncodesThePublicUrl()
     {
-        var url = ShoppingSharePage.BringUrl(new Uri("https://daolicious.fly.dev/teilen/einkauf/abc")).AbsoluteUri;
+        var url = ShoppingSharePage.BringUrl(new Uri("https://daolicious.fly.dev/share/shopping/abc")).AbsoluteUri;
 
         Assert.Equal(
             "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fdaolicious.fly.dev%2Fteilen%2Feinkauf%2Fabc&source=web",
@@ -125,7 +125,7 @@ public sealed class ShoppingShareUnitTests : IDisposable
         ctx.Request.Host = new HostString("daolicious.fly.dev");
         ctx.Request.Headers["X-Forwarded-Proto"] = "https";
 
-        Assert.Equal("https://daolicious.fly.dev/teilen/einkauf/t1", ShoppingSharePage.PublicUrl(ctx.Request, "t1").AbsoluteUri);
+        Assert.Equal("https://daolicious.fly.dev/share/shopping/t1", ShoppingSharePage.PublicUrl(ctx.Request, "t1").AbsoluteUri);
 
         ctx.Request.Headers["X-Forwarded-Proto"] = "HTTPS";
         Assert.Equal("https", ShoppingSharePage.PublicUrl(ctx.Request, "t1").Scheme);
@@ -151,8 +151,8 @@ public sealed class ShoppingShareUnitTests : IDisposable
     public async Task SitePassword_LetsOnlyTheSharePathThrough()
     {
         Assert.True(SitePasswordMiddleware.IsPublicShare(ShoppingSharePage.PathFor("abc")));
-        Assert.False(SitePasswordMiddleware.IsPublicShare("/einkauf"));
-        Assert.False(SitePasswordMiddleware.IsPublicShare("/teilen"));
+        Assert.False(SitePasswordMiddleware.IsPublicShare("/shopping"));
+        Assert.False(SitePasswordMiddleware.IsPublicShare("/share"));
 
         var called = false;
         var middleware = new SitePasswordMiddleware(
@@ -206,7 +206,7 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
 
     private async Task<HttpResponseMessage> PostAsync(string action)
     {
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
@@ -220,7 +220,7 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         _ = _list.AddOwn("Brot");
         _ = _list.AddOwn("Salz");
         _list.Toggle(ShoppingList.KeyOf("Salz"));
-        var before = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var before = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
         Assert.Contains("In Bring! öffnen", before, StringComparison.Ordinal);
         Assert.DoesNotContain("Link beenden", before, StringComparison.Ordinal);
 
@@ -240,7 +240,7 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         Assert.Equal(token, _share.Current()!.Token);
         _ = await PostAsync(ShoppingShareEndpoints.BringPath);
         Assert.Equal(token, _share.Current()!.Token);
-        var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var after = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
         Assert.Contains("Link beenden", after, StringComparison.Ordinal);
 
         var shared = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor(token), UriKind.Relative));
@@ -254,11 +254,11 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
     [Fact]
     public async Task ShareButton_OpensOneSheet_ThatReopensAfterEndingTheLink()
     {
-        var empty = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var empty = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         Assert.DoesNotContain("popovertarget=\"share\"", empty, StringComparison.Ordinal);
 
         _ = _list.AddOwn("Brot");
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
         Assert.Contains("popovertarget=\"share\"", page, StringComparison.Ordinal);
         Assert.Contains("data-share-from=\"shop-text\"", page, StringComparison.Ordinal);
         Assert.Contains("Mit App teilen", page, StringComparison.Ordinal);
@@ -267,10 +267,10 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
 
         Assert.Contains($"data-after=\"{ShoppingShareEndpoints.ShareSheetPath}\"", page, StringComparison.Ordinal);
         _ = _share.Ensure();
-        var resp = await PostAsync("/einkauf/link-beenden");
+        var resp = await PostAsync("/shopping/end-link");
 
-        Assert.Equal("/einkauf?teilen=1", resp.Headers.Location?.OriginalString);
-        var reopened = await _client.GetStringAsync(new Uri("/einkauf?teilen=1", UriKind.Relative));
+        Assert.Equal("/shopping?teilen=1", resp.Headers.Location?.OriginalString);
+        var reopened = await _client.GetStringAsync(new Uri("/shopping?teilen=1", UriKind.Relative));
         Assert.Contains("data-open", reopened, StringComparison.Ordinal);
     }
 
@@ -283,7 +283,7 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         var wrong = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor("falsch"), UriKind.Relative));
         Assert.Equal(HttpStatusCode.NotFound, wrong.StatusCode);
 
-        var resp = await PostAsync("/einkauf/link-beenden");
+        var resp = await PostAsync("/shopping/end-link");
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
 
         var revoked = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor(token), UriKind.Relative));
@@ -297,11 +297,11 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         var token = _share.Ensure().Token;
         _list.Clear();
 
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
         Assert.Contains("Link beenden", page, StringComparison.Ordinal);
         Assert.DoesNotContain("In Bring! öffnen", page, StringComparison.Ordinal);
 
-        _ = await PostAsync("/einkauf/link-beenden");
+        _ = await PostAsync("/shopping/end-link");
 
         Assert.Null(_share.Current());
         var revoked = await _client.GetAsync(new Uri(ShoppingSharePage.PathFor(token), UriKind.Relative));
@@ -309,9 +309,9 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/teilen/einkauf/falsch")]
-    [InlineData("/teilen/einkauf/falsch/mehr")]
-    [InlineData("/teilen/einkauf")]
+    [InlineData("/share/shopping/falsch")]
+    [InlineData("/share/shopping/falsch/mehr")]
+    [InlineData("/share/shopping")]
     public async Task ShareErrors_AreBare_WithoutTheAppShell(string path)
     {
         var resp = await _client.GetAsync(new Uri(path, UriKind.Relative));
@@ -336,8 +336,8 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/einkauf/bring")]
-    [InlineData("/einkauf/link-beenden")]
+    [InlineData("/shopping/bring")]
+    [InlineData("/shopping/end-link")]
     public async Task Posts_WithoutAntiforgeryToken_AreRejected(string action)
     {
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>());

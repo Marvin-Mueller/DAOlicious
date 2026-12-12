@@ -12,28 +12,28 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingEndpoints
 {
     /// <summary>Page of the shopping list.</summary>
-    public const string PagePath = "/einkauf";
+    public const string PagePath = "/shopping";
 
     /// <summary>Where js/offline.js sends lines ticked off or typed in without a connection (ADR 0017).</summary>
-    public const string SyncPath = "/einkauf/abgleich";
+    public const string SyncPath = "/shopping/sync";
 
     /// <summary>Chooses (or ends) the market for this trip.</summary>
-    public const string TripPath = "/einkauf/markt";
+    public const string TripPath = "/shopping/market";
 
     /// <summary>Moves a department up or down in the household's walking order of a market.</summary>
-    public const string WalkPath = "/einkauf/laufweg";
+    public const string WalkPath = "/shopping/walk";
 
     /// <summary>Puts a market back to the default walking order.</summary>
-    public const string WalkResetPath = "/einkauf/laufweg/zuruecksetzen";
+    public const string WalkResetPath = "/shopping/walk/reset";
 
     /// <summary>Moves a line to another department (aisle).</summary>
-    public const string MovePath = "/einkauf/gang";
+    public const string MovePath = "/shopping/aisle";
 
     /// <summary>Forgets the department remembered for an item (from the move sheet).</summary>
-    public const string ForgetAislePath = "/einkauf/gang-vergessen";
+    public const string ForgetAislePath = "/shopping/forget-aisle";
 
     /// <summary>Sets the household's product for an item (from the item sheet, wish 11c).</summary>
-    public const string ProductPath = "/einkauf/produkt";
+    public const string ProductPath = "/shopping/product";
 
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
     public const int MaxSyncChanges = ShoppingSync.MaxChanges;
@@ -57,7 +57,7 @@ public static class ShoppingEndpoints
     /// <summary>Maps the shopping-list routes.</summary>
     public static IEndpointRouteBuilder MapShoppingEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/einkauf/rezept", (
+        _ = app.MapPost("/shopping/recipes", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, ShoppingListStore list,
             RecipeExtrasStore extras) =>
         {
@@ -77,7 +77,7 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
         });
 
-        _ = app.MapPost("/einkauf/eigener", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
+        _ = app.MapPost("/shopping/own", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
             ShoppingAisleMemory memory, TimeProvider time) =>
         {
             var name = form["name"].ToString();
@@ -90,7 +90,7 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        _ = app.MapPost("/einkauf/abhaken", (IFormCollection form, ShoppingListStore list) =>
+        _ = app.MapPost("/shopping/tick", (IFormCollection form, ShoppingListStore list) =>
         {
             list.Toggle(form["key"].ToString());
             return Results.LocalRedirect(PagePath);
@@ -179,14 +179,14 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        _ = app.MapPost("/einkauf/rezept-entfernen", (IFormCollection form, ShoppingListStore list) =>
+        _ = app.MapPost("/shopping/remove-recipe", (IFormCollection form, ShoppingListStore list) =>
         {
             list.RemoveRecipe(form["recipeId"].ToString());
             return Results.LocalRedirect(PagePath);
         });
 
         // The unused form parameter makes the endpoint antiforgery-validated like the others.
-        _ = app.MapPost("/einkauf/erledigte-entfernen", (IFormCollection _, ShoppingListStore list) =>
+        _ = app.MapPost("/shopping/remove-done", (IFormCollection _, ShoppingListStore list) =>
         {
             list.RemoveDone();
             return Results.LocalRedirect(PagePath);
@@ -234,7 +234,7 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        _ = app.MapPost("/einkauf/leeren", (IFormCollection _, ShoppingListStore list) =>
+        _ = app.MapPost("/shopping/clear", (IFormCollection _, ShoppingListStore list) =>
         {
             list.Clear();
             return Results.LocalRedirect(PagePath);

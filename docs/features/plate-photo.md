@@ -9,7 +9,7 @@ decides whether a diary is kept at all (ADR 0025), and a photo is quicker than t
 the phone.
 
 What exists today:
-- The diary's meal sheet (`/tagebuch`, "Mahlzeit eintragen") already offers today's planned
+- The diary's meal sheet (`/diary`, "Mahlzeit eintragen") already offers today's planned
   dishes as chips (week plan, `_planned`) and a text field with the household's recipe
   titles as suggestions. A recipe meal stores a snapshot of ingredients, load classes and
   nutrition at logging time (ADR 0025 decision 3, 12f).

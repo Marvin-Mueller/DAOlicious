@@ -34,7 +34,7 @@ computed without guessing, and how far ahead it can be planned.
    (suggestions: Weihnachten, Geburtstag, Ostern, Brunch, free text), the serving time and
    the slot; the slot then shows as a block with the name, the time and its courses, and
    "Menü vorschlagen" (21c's suggestion for the slot's party) and "Ablauf". Occasions may
-   be dated up to a year ahead; `/woche` lists upcoming ones in one line under the dates
+   be dated up to a year ahead; `/week` lists upcoming ones in one line under the dates
    ("Weihnachten · Do 24.12.") that jumps to their week. Ordinary meals keep the 28 days.
    No new page, tab or settings section.
 3. **The timeline is pure arithmetic over stored data.** A pure `PrepTimeline.For(courses,
@@ -59,7 +59,7 @@ computed without guessing, and how far ahead it can be planned.
    short as the recipe allows). Without rule rows nothing is moved ahead except what the
    recipe says. No rule without a source; the hint is text, never a verdict change.
 5. **Shown where it is used.** "Ablauf" opens the timeline as a sheet from the occasion
-   block on `/woche`, from the "Today" card on the day ([features/dish-vote.md](dish-vote.md)'s card shows the
+   block on `/week`, from the "Today" card on the day ([features/dish-vote.md](dish-vote.md)'s card shows the
    occasion's name and serving time) and from the day before ("Morgen: Weihnachten, am
    Vortag: Dessert"). It prints with the existing print styles. The cooking mode is not
    changed in this design.
@@ -69,7 +69,7 @@ computed without guessing, and how far ahead it can be planned.
 
 ## Consequences
 - One small household file, one optional field on `PlannedMeal` (older files read
-  unchanged), one pure helper, one sheet and the occasion block on `/woche`.
+  unchanged), one pure helper, one sheet and the occasion block on `/week`.
 - The timeline is only as good as the stored times; typed own times (#116) fix gaps, and
   the "Zeit fehlt" line says which recipe needs one.
 - 33b depends on 21c (menu suggestion) and on [features/meal-prep.md](meal-prep.md)'s rule rows for "ahead"; it can

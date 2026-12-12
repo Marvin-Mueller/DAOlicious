@@ -42,7 +42,7 @@ public sealed partial class DiaryEndpointTests
     [Fact]
     public async Task Report_LeavesOutNotesByDefault_AndShowsThemWhenChosen()
     {
-        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("note", "Nachbarin krank"));
+        _ = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("note", "Nachbarin krank"));
 
         var standard = await Report("");
         Assert.DoesNotContain("Nachbarin krank", standard, StringComparison.Ordinal);
@@ -70,5 +70,5 @@ public sealed partial class DiaryEndpointTests
     }
 
     private Task<string> Report(string query) =>
-        _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=4{query}", UriKind.Relative));
+        _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&wochen=4{query}", UriKind.Relative));
 }

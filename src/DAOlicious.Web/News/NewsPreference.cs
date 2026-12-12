@@ -33,22 +33,22 @@ public static class NewsPreference
         (ctx?.Request.Cookies[ToursCookie] ?? "").Split('.', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// Maps <c>/neuigkeiten/gesehen?returnUrl=…</c> (marks everything as seen, also ends
-    /// the first-visit offer) and <c>/neuigkeiten/hinweis?an=1&amp;returnUrl=…</c>
+    /// Maps <c>/news/seen?returnUrl=…</c> (marks everything as seen, also ends
+    /// the first-visit offer) and <c>/news/hint?an=1&amp;returnUrl=…</c>
     /// (switch from the settings; a missing <c>an</c> switches the hint off).
-    /// Plain GET links/forms like <c>/darstellung</c>: work without JS, enhanced navigation
+    /// Plain GET links/forms like <c>/appearance</c>: work without JS, enhanced navigation
     /// follows the redirect without a visible reload.
     /// </summary>
     public static IEndpointRouteBuilder MapNewsEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet("/neuigkeiten/gesehen", (HttpContext ctx, string? returnUrl) =>
+        _ = app.MapGet("/news/seen", (HttpContext ctx, string? returnUrl) =>
         {
             MarkAllSeen(ctx);
             // The card's buttons lead into a tour (?tour=…), so the tour query stays.
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl, keepTour: true));
         });
 
-        _ = app.MapGet("/neuigkeiten/hinweis", (HttpContext ctx, string? an, string? returnUrl) =>
+        _ = app.MapGet("/news/hint", (HttpContext ctx, string? an, string? returnUrl) =>
         {
             if (an is "1" or "true")
             {

@@ -18,7 +18,7 @@ navigation and 12b is design and architecture only; every later stage follows th
 
 - **Information architecture**: no new top-level navigation entry. Nutrition lives where
   the decision happens: a calm summary on the recipe page (per serving for "Today for"),
-  optional score badge in the list, day totals inside the diary (`/tagebuch`, ADR 0025, its own tab from 12a on),
+  optional score badge in the list, day totals inside the diary (`/diary`, ADR 0025, its own tab from 12a on),
   per-person switches and targets in the person's settings. Nobody who does not care sees
   more than one quiet line.
 - **Hierarchy**: the traffic light stays first (principle 1). The score never competes with

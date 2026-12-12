@@ -35,14 +35,14 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Fruktose in kleinen Mengen", page, StringComparison.Ordinal);
         Assert.Contains("5-mal ohne Beschwerden", page, StringComparison.Ordinal);
 
-        var yes = await PostAsync("/tagebuch/schwelle", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "ja"));
+        var yes = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "ja"));
         Assert.EndsWith("eingetragen=schwelle-Fructose", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(FoodTraits.Fructose, SmallAmountsFine);
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PageHref(ProfileStore.DefaultId, "schwelle-Fructose"), UriKind.Relative));
         Assert.Contains("value=\"zurueck\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"ja\"", page, StringComparison.Ordinal);
 
-        var undo = await PostAsync("/tagebuch/schwelle", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "zurueck"));
+        var undo = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "zurueck"));
         Assert.EndsWith("eingetragen=schwelle-zurueck", undo.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(FoodTraits.None, SmallAmountsFine);
     }
@@ -52,7 +52,7 @@ public sealed partial class DiaryEndpointTests
     {
         AvoidFructose_WithFiveSmallMeals();
 
-        var later = await PostAsync("/tagebuch/schwelle", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "spaeter"), ("count", "5"));
+        var later = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "spaeter"), ("count", "5"));
 
         Assert.EndsWith("eingetragen=schwelle-spaeter", later.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
@@ -71,7 +71,7 @@ public sealed partial class DiaryEndpointTests
     {
         AvoidFructose_WithFiveSmallMeals();
 
-        var resp = await PostAsync("/tagebuch/schwelle", ("personId", ProfileStore.DefaultId), ("trait", trait), ("answer", answer));
+        var resp = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", trait), ("answer", answer));
 
         Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(FoodTraits.None, SmallAmountsFine);

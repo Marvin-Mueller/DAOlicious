@@ -71,7 +71,7 @@ public sealed partial class DiaryEndpointTests
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         var location = resp.Headers.Location!.OriginalString;
-        Assert.StartsWith($"/tagebuch?person={ProfileStore.DefaultId}&teller=", location, StringComparison.Ordinal);
+        Assert.StartsWith($"/diary?person={ProfileStore.DefaultId}&teller=", location, StringComparison.Ordinal);
         var id = location.Split("teller=")[1].Split('&')[0];
         var drafts = app.Services.GetRequiredService<DraftStore>();
         var sent = await File.ReadAllTextAsync(Path.Combine(drafts.FolderOf(id), "plate-candidates.json"));
@@ -100,7 +100,7 @@ public sealed partial class DiaryEndpointTests
         using var meal = new FormUrlEncodedContent([
             new("__RequestVerificationToken", await TokenOfAsync(client)),
             new("personId", ProfileStore.DefaultId), new("recipeId", "pasta"), new("teller", id)]);
-        resp = await client.PostAsync(new Uri("/tagebuch/mahlzeit", UriKind.Relative), meal);
+        resp = await client.PostAsync(new Uri("/diary/meal", UriKind.Relative), meal);
 
         Assert.EndsWith("eingetragen=mahlzeit", resp.Headers.Location!.OriginalString, StringComparison.Ordinal);
         Assert.Contains(Diary.For(ProfileStore.DefaultId), m => m.RecipeId == "pasta");

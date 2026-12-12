@@ -1,4 +1,4 @@
-@page "/auswaerts"
+@page "/eating-out"
 @using DAOlicious.Web.EatingOut
 @inject AudienceResolver Audiences
 
@@ -20,7 +20,7 @@
 <CardPartyPicker Chosen="_chosen" Me="_me" Origin="@_origin?.Id" Language="@LanguageParam" />
 
 @* Declutter: the card's language as one select (sent on change) instead of six chips. *@
-<form method="get" action="/auswaerts" data-enhance data-autosubmit class="eat__languages" data-tour="kitchen-card-language">
+<form method="get" action="/eating-out" data-enhance data-autosubmit class="eat__languages" data-tour="kitchen-card-language">
     @* Keeps who the card is for, as the language chips did. *@
     @if (_origin is not null)
     {

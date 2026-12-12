@@ -20,7 +20,7 @@ public sealed class CookStepMediaTests : IDisposable
     {
         _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Green) with
         {
-            SourceUrl = "https://www.example.org/rezept/brot",
+            SourceUrl = "https://www.example.org/recipes/brot",
             Instructions = ["Den Teig kneten.", LongStep],
             StepMedia =
             [
@@ -57,7 +57,7 @@ public sealed class CookStepMediaTests : IDisposable
     [Fact]
     public async Task CookingMode_ShowsThePictureOnTheLastPartOfItsStep()
     {
-        var html = await Get($"/recipe/{TestData.ValidId}/kochen");
+        var html = await Get($"/recipe/{TestData.ValidId}/cook");
 
         // Screen 1 = step 1, screens 2 and 3 = the two parts of the long step 2.
         Assert.DoesNotContain("brot-s2.jpg", Screen(html, 2), StringComparison.Ordinal);
@@ -70,7 +70,7 @@ public sealed class CookStepMediaTests : IDisposable
     [Fact]
     public async Task CookingMode_LinksTheVideo_WithoutEmbeddingIt()
     {
-        var html = await Get($"/recipe/{TestData.ValidId}/kochen");
+        var html = await Get($"/recipe/{TestData.ValidId}/cook");
 
         var first = Screen(html, 1);
         Assert.Contains("href=\"https://video.example.org/kneten\"", first, StringComparison.Ordinal);
@@ -94,6 +94,6 @@ public sealed class CookStepMediaTests : IDisposable
         _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Green) with { Instructions = ["Kneten."] });
 
         Assert.DoesNotContain("steps__media", await Get($"/recipe/{TestData.ValidId}"), StringComparison.Ordinal);
-        Assert.DoesNotContain("cook-step__media", await Get($"/recipe/{TestData.ValidId}/kochen"), StringComparison.Ordinal);
+        Assert.DoesNotContain("cook-step__media", await Get($"/recipe/{TestData.ValidId}/cook"), StringComparison.Ordinal);
     }
 }

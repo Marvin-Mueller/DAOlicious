@@ -2,7 +2,7 @@
 @using DAOlicious.Web.Recipes
 
 @* The how-to sheets of a recipe's techniques (docs/features/techniques.md), rendered once into the cooking page so
-   they open offline and the timers keep running. "Ganzer Artikel" leads to /wissen and back. *@
+   they open offline and the timers keep running. "Ganzer Artikel" leads to /knowledge and back. *@
 @foreach (var article in Articles)
 {
     var text = ArticleCatalog.Text(article, T.Language);

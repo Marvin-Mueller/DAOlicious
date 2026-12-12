@@ -17,11 +17,11 @@ draft system, without a new tab and without keeping more than needed.
    `ShoppingPriceStore.Note` keeps a newer price of the same item and market instead of
    replacing it with an older receipt's price. Products (11c) and aliases (11b) will grow
    next to it, not in a parallel price list.
-2. **The check step is the "Note prices" form.** `/einkauf/beleg` is a sub-step of the
+2. **The check step is the "Note prices" form.** `/shopping/receipt` is a sub-step of the
    shopping list (reached from "Note prices", back link to the list, no navigation entry).
    It shows the same item rows as "Note prices", prefilled from the receipt, plus the date
    and a market picker (favourites, preselected from the chain in the receipt header or the
-   trip's market), and posts to the same endpoint (`/einkauf/preise`) with a marker field.
+   trip's market), and posts to the same endpoint (`/shopping/prices`) with a marker field.
    Nothing is saved before the person confirms.
 3. **Text receipts are read at request time, in C#.** Reading pasted text
    (`Shopping/Receipts/ReceiptText`, `ReceiptMatch`) is a pure, deterministic heuristic over

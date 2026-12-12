@@ -16,7 +16,7 @@ namespace DAOlicious.Web.Diary;
 public static class PlateEndpoints
 {
     /// <summary>Upload route.</summary>
-    public const string Path = "/tagebuch/teller";
+    public const string Path = "/diary/plate";
 
     /// <summary>Query parameter with the plate folder's id.</summary>
     public const string PlateParam = "teller";

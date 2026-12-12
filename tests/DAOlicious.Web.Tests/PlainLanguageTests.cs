@@ -151,7 +151,7 @@ public sealed partial class PlainLanguageTests : IDisposable
     [Fact]
     public async Task Choose_On_SetsCookie_AndRedirectsBack()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?einfach=an&returnUrl=%2Fprofile", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?einfach=an&returnUrl=%2Fprofile", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
@@ -162,7 +162,7 @@ public sealed partial class PlainLanguageTests : IDisposable
     [Fact]
     public async Task Choose_Off_DeletesCookie()
     {
-        var resp = await _client.GetAsync(new Uri("/darstellung?einfach=aus", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?einfach=aus", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{PlainLanguagePreference.CookieName}=", cookie, StringComparison.Ordinal);

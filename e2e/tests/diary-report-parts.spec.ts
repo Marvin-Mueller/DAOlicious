@@ -11,8 +11,8 @@ test('Report: notes go in only when switched on in the contents sheet', async ({
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const { personId, post } = await ownPerson(page, `Parts ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/beschwerden', { personId, complaint: 'Headache', strength: '2', note: 'Notiz fürs Testen' });
-    await page.goto(`/tagebuch/bericht?person=${personId}&wochen=2`);
+    await post('/diary/symptoms', { personId, complaint: 'Headache', strength: '2', note: 'Notiz fürs Testen' });
+    await page.goto(`/diary/report?person=${personId}&wochen=2`);
     await expect(page.getByText('Notiz fürs Testen')).toHaveCount(0);
     await expect(page.getByTestId('report-footer')).toContainText('Weggelassen: Nährwerte, Notizen.');
 
@@ -34,6 +34,6 @@ test('Report: notes go in only when switched on in the contents sheet', async ({
     await expect(page.getByRole('link', { name: '4 Wochen' })).toHaveAttribute('href', /teile=.*notizen/);
     expect(errors).toEqual([]);
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

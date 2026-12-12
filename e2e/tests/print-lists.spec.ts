@@ -18,10 +18,10 @@ const printed = (page: Page) => page.evaluate(() => (window as unknown as { prin
 test('Shopping list: print button opens the dialog, paper shows only the lines', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-plan', 'shared shopping list, phone run only');
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const own = `Druck-Test ${Date.now()}`;
   await page.locator('#shop-add-name').fill(own);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
   await expect(print).toBeVisible();
@@ -40,7 +40,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   // Tidy up: tick the line off and clear the ticked lines.
   await afterPost(page, () => line.click());
   await page.locator('.shop-done__summary').click();
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
   await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
 });
 
@@ -49,9 +49,9 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
 
   await page.goto('/recipe/yellow-kartoffelgratin');
   await page.locator('.plan-cta > summary').click();
-  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
-  await page.locator('.notice a[href^="/woche"]').first().click();
-  await expect(page).toHaveURL(/\/woche/);
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+  await page.locator('.notice a[href^="/week"]').first().click();
+  await expect(page).toHaveURL(/\/week/);
 
   const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
   await expect(meal).toBeVisible();
@@ -71,7 +71,7 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
-  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').click());
+  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
 });
 
 // Safari on the iPhone holds window.print() back while a request is still open, and the
@@ -88,7 +88,7 @@ test('Shopping list: printing lets go of the live stream first, and picks it up 
   });
   const liveOpen = () => page.evaluate(() => (window as unknown as { liveOpen: () => number }).liveOpen());
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await expect.poll(liveOpen).toBe(1);
 
   await page.evaluate(() => {

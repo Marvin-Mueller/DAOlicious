@@ -8,8 +8,8 @@ test('Person: likes it mild starts on for a toddler and can be switched off', as
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const name = `Mild ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await form.locator('select[name=ageGroup]').selectOption('Toddler');
@@ -29,7 +29,7 @@ test('Person: likes it mild starts on for a toddler and can be switched off', as
     // Switch it off like a person would and save: it stays off.
     await page.locator('label[for=mild]').click();
     await expect(mild).not.toBeChecked();
-    await page.locator('form[action="/profile/speichern"] .person-form__footer button[type=submit]').click();
+    await page.locator('form[action="/profile/save"] .person-form__footer button[type=submit]').click();
     await expect(page).toHaveURL(/\/profile(\?|$)/);
     await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
     await expect(page.getByRole('switch', { name: /Mag es mild/ })).not.toBeChecked();

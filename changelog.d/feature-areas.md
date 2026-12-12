@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /profile/bereiche areas
+spot: /profile/areas areas
 ---
 
 ## en

@@ -1,6 +1,6 @@
 // Mock-up of the guided reintroduction (docs/plans/reintroduction.md). Not shipped code: it
 // rewrites the live diary page in the browser so the mock-up uses the real tokens and components.
-// Render: start the app with demo data (skill check-ui), open /tagebuch at 390 px, set
+// Render: start the app with demo data (skill check-ui), open /diary at 390 px, set
 // `window.MOCK_STATE` and evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light
 // and dark. The UI texts are German on purpose: they are draft wording for the locale files,
 // not code strings.

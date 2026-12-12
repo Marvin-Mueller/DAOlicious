@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Import;
 
-/// <summary>The phone the setup guide for sharing (<c>/anleitung/teilen</c>) is written for.</summary>
+/// <summary>The phone the setup guide for sharing (<c>/guide/share</c>) is written for.</summary>
 public enum GuideDevice
 {
     Iphone = 0,
@@ -14,7 +14,7 @@ public enum GuideDevice
 /// </summary>
 public static class ShareGuide
 {
-    public const string Path = "/anleitung/teilen";
+    public const string Path = "/guide/share";
 
     public static string Address(GuideDevice device) =>
         $"{Path}?geraet={(device == GuideDevice.Android ? "android" : "iphone")}";

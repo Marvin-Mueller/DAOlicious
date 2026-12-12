@@ -1,4 +1,4 @@
-// Cooking mode (/recipe/<id>/kochen, docs/features/cooking-mode.md) on top of the static page:
+// Cooking mode (/recipe/<id>/cook, docs/features/cooking-mode.md) on top of the static page:
 //  - one step per screen: back/next anchors, swipe (touch or trackpad), arrow keys; the step sits in the URL hash;
 //  - durations in a step open the large timer already set (js/timer-hero.js); timers live in localStorage (they survive a reload),
 //    ring with sound, vibration and a notification (when allowed) and show on top;
@@ -6,7 +6,7 @@
 //  - ingredients can be ticked off on the first screen and in every step (sessionStorage,
 //    per recipe, shared with the recipe page: js/recipe-checks.js);
 //  - on an iPhone a timer can go to the Clock app through a one-time Shortcut
-//    (/anleitung/timer), so it runs on the lock screen; a web app cannot show one there.
+//    (/guide/timer), so it runs on the lock screen; a web app cannot show one there.
 // Without it the page is a long list of steps. Timers ring on any page of the app.
 (() => {
     const timersKey = 'dao-cook-timers';
@@ -473,7 +473,7 @@
     document.addEventListener('wheel', e => { if (root() && !e.target.closest?.('dialog, [popover]')) onWheel(e); }, { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
 
-    // Guide /anleitung/timer: the switch for the Clock app and a 10-second test.
+    // Guide /guide/timer: the switch for the Clock app and a 10-second test.
     const initClockGuide = () => {
         const toggle = $('[data-clock-switch]');
         if (!toggle) return;

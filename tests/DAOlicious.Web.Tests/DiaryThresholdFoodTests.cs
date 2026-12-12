@@ -37,7 +37,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("<p id=\"offer-logged-0\" class=\"diary-offer__logged\">Deine Mahlzeiten: 8 bis 30 g</p>", page, StringComparison.Ordinal);
         Assert.Matches("<input id=\"offer-amount-0\"[^>]*aria-describedby=\"offer-logged-0\"", page);
 
-        var yes = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "parmesan"), ("grams", "15"), ("answer", "ja"));
+        var yes = await PostAsync("/diary/threshold-ingredient", ("personId", ProfileStore.DefaultId), ("food", "parmesan"), ("grams", "15"), ("answer", "ja"));
         Assert.EndsWith("eingetragen=schwelle-zutat-Parmesan", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(["Parmesan"], DefaultSettings.Tolerated);
         Assert.Equal(15, DefaultSettings.UpTo("Parmesan"));
@@ -45,7 +45,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Parmesan bis 15 g pro Portion zählt jetzt als okay", page, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"ja\"", page, StringComparison.Ordinal);
 
-        var undo = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("answer", "zurueck"));
+        var undo = await PostAsync("/diary/threshold-ingredient", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("answer", "zurueck"));
         Assert.EndsWith("eingetragen=schwelle-zurueck", undo.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Null(DefaultSettings.Tolerated);
         Assert.Null(DefaultSettings.ToleratedUpTo);
@@ -56,7 +56,7 @@ public sealed partial class DiaryEndpointTests
     {
         FiveMealsWithParmesan();
 
-        var yes = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("grams", "9"), ("answer", "ja"));
+        var yes = await PostAsync("/diary/threshold-ingredient", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("grams", "9"), ("answer", "ja"));
 
         Assert.EndsWith("eingetragen=schwelle-zutat-Parmesan", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(9, DefaultSettings.UpTo("Parmesan"));
@@ -69,7 +69,7 @@ public sealed partial class DiaryEndpointTests
     {
         FiveMealsWithParmesan();
 
-        var later = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("answer", "spaeter"), ("count", "5"));
+        var later = await PostAsync("/diary/threshold-ingredient", ("personId", ProfileStore.DefaultId), ("food", "Parmesan"), ("answer", "spaeter"), ("count", "5"));
 
         Assert.EndsWith("eingetragen=schwelle-spaeter", later.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
@@ -86,7 +86,7 @@ public sealed partial class DiaryEndpointTests
     {
         FiveMealsWithParmesan();
 
-        var resp = await PostAsync("/tagebuch/schwelle-zutat", ("personId", ProfileStore.DefaultId), ("food", food), ("grams", grams), ("answer", "ja"));
+        var resp = await PostAsync("/diary/threshold-ingredient", ("personId", ProfileStore.DefaultId), ("food", food), ("grams", grams), ("answer", "ja"));
 
         Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Null(DefaultSettings.Tolerated);

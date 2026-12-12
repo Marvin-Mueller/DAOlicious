@@ -107,7 +107,7 @@ public sealed partial class MarketEndpointsTests
         TwoDepartmentsOnTheList();
         _ = await PostAsync(ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
 
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
         Assert.Contains("Laufweg", html, StringComparison.Ordinal);
         Assert.True(html.IndexOf("Äpfel", StringComparison.Ordinal) < html.IndexOf("Hafermilch", StringComparison.Ordinal));
         Assert.DoesNotContain("Übliche Reihenfolge", html, StringComparison.Ordinal);
@@ -116,18 +116,18 @@ public sealed partial class MarketEndpointsTests
         for (var i = 0; i < 7; i++)
         {
             var resp = await PostAsync(ShoppingEndpoints.WalkPath, new() { ["id"] = "node/1", ["department"] = "chilled", ["direction"] = "up" });
-            Assert.Equal("/einkauf", resp.Headers.Location?.OriginalString);
+            Assert.Equal("/shopping", resp.Headers.Location?.OriginalString);
         }
 
         Assert.Equal("chilled", Walks.For("node/1")?[0]);
-        html = await PageAsync("/einkauf");
+        html = await PageAsync("/shopping");
         var list = html[html.IndexOf("shop-groups", StringComparison.Ordinal)..];
         Assert.True(list.IndexOf("Hafermilch", StringComparison.Ordinal) < list.IndexOf("Äpfel", StringComparison.Ordinal));
         Assert.Contains("Übliche Reihenfolge", html, StringComparison.Ordinal);
 
         // Ending the trip goes back to the usual order; the walk stays stored for next time.
         _ = await PostAsync(ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
-        html = await PageAsync("/einkauf");
+        html = await PageAsync("/shopping");
         list = html[html.IndexOf("shop-groups", StringComparison.Ordinal)..];
         Assert.True(list.IndexOf("Äpfel", StringComparison.Ordinal) < list.IndexOf("Hafermilch", StringComparison.Ordinal));
         Assert.NotNull(Walks.For("node/1"));

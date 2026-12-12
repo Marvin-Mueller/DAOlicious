@@ -36,7 +36,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var job = Assert.Single(_jobs.Recent(10));
         Assert.Equal(ImportJobKind.ExtractLabel, job.Kind);
-        Assert.Equal($"/einkauf?scan={Barcode}&etikett={job.DraftId}&job={job.Id}", next);
+        Assert.Equal($"/shopping?scan={Barcode}&etikett={job.DraftId}&job={job.Id}", next);
         Assert.Equal(Barcode, _drafts.LabelBarcodeOf(job.DraftId));
         Assert.Null(_drafts.LabelOf(job.DraftId));
         Assert.Null(_drafts.Read(job.DraftId!));
@@ -50,7 +50,7 @@ public sealed class ProductLabelTests : IDisposable
     {
         var next = await Upload(new DraftReading(enabled), Photo(name, type, length));
 
-        Assert.Equal($"/einkauf?scan={Barcode}&etikett-problem={problem}", next);
+        Assert.Equal($"/shopping?scan={Barcode}&etikett-problem={problem}", next);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -74,7 +74,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var job = Assert.Single(_jobs.Recent(10));
         Assert.Equal((ImportJobKind.SaveLabel, Barcode, id), (job.Kind, job.Barcode, job.DraftId));
-        Assert.Equal($"/einkauf?scan={Barcode}&job={job.Id}", next);
+        Assert.Equal($"/shopping?scan={Barcode}&job={job.Id}", next);
         var label = _drafts.LabelOf(id);
         Assert.NotNull(label);
         Assert.Equal((Barcode, "Sauce", "Demo", "", "Portion 30 g", "Tomaten, Salz"), (label.Barcode, label.Name, label.Brand, label.Quantity, label.Serving, label.Ingredients));
@@ -91,7 +91,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var next = ProductLabelEndpoints.Save(Form(id, "  "), _drafts, _products, _jobs);
 
-        Assert.Equal($"/einkauf?scan={Barcode}&etikett={id}&etikett-problem=list", next);
+        Assert.Equal($"/shopping?scan={Barcode}&etikett={id}&etikett-problem=list", next);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -115,7 +115,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var next = await Upload(new DraftReading(true), Photo("etikett.jpg", "image/jpeg", 3));
 
-        Assert.Equal($"/einkauf?scan={Barcode}", next);
+        Assert.Equal($"/shopping?scan={Barcode}", next);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -127,7 +127,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var next = ProductLabelEndpoints.Save(Form(id, "Salz"), _drafts, _products, _jobs);
 
-        Assert.Equal($"/einkauf?scan={Barcode}", next);
+        Assert.Equal($"/shopping?scan={Barcode}", next);
         Assert.Empty(_jobs.Recent(10));
         Assert.Null(_drafts.LabelBarcodeOf(id));
     }

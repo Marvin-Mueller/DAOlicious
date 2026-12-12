@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /woche plan-shop
+spot: /week plan-shop
 ---
 
 ## en

@@ -57,7 +57,7 @@
                 </div>
                 @if (entry is null)
                 {
-                    <form class="tried__quick" method="post" action="/rezept/vertragen" data-enhance aria-label="@T["Recipe.Tried.Question", person.Name]">
+                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance aria-label="@T["Recipe.Tried.Question", person.Name]">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="personId" value="@person.Id" />
@@ -70,7 +70,7 @@
                     <button type="button" class="btn btn--quiet" popovertarget="@sheet" aria-label="@T["Recipe.Tried.EditFor", person.Name]">
                         <Icon Name="pencil" />@T["Recipe.Note.Edit"]
                     </button>
-                    <form id="@sheet" popover class="sheet" method="post" action="/rezept/vertragen" data-enhance aria-labelledby="@($"{sheet}-title")">
+                    <form id="@sheet" popover class="sheet" method="post" action="/recipes/tolerated" data-enhance aria-labelledby="@($"{sheet}-title")">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="personId" value="@person.Id" />
@@ -158,7 +158,7 @@
     // "Was it one of these?": tick suspects, they go onto the person's "does not tolerate" list.
     private RenderFragment Learn(PersonProfile person, IReadOnlyList<ToleranceSuspect> suspects, string id) => __builder =>
     {
-        <form class="tried__learn" method="post" action="/rezept/vertragen/merken" data-enhance>
+        <form class="tried__learn" method="post" action="/recipes/tolerated/remember" data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             <input type="hidden" name="personId" value="@person.Id" />

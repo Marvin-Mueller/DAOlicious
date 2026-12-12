@@ -118,7 +118,7 @@ public sealed class RequestTimings(TimeProvider time)
     /// the sign-in page or a redirect to it, which bots and probes produce as well.
     /// </summary>
     private static bool IsUse(string area, int status) =>
-        area is not ("/anmelden" or "/einladung") && (status is >= 200 and < 300 || status == StatusCodes.Status303SeeOther);
+        area is not ("/sign-in" or "/invite") && (status is >= 200 and < 300 || status == StatusCodes.Status303SeeOther);
 
     /// <summary>Per area, the slowest (by 95th percentile) first.</summary>
     public IReadOnlyList<AreaStats> Areas()

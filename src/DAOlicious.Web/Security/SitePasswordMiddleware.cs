@@ -159,7 +159,7 @@ public sealed class SitePasswordMiddleware
         || path.StartsWithSegments("/icons", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The shared shopping list for Bring! (<c>/teilen/einkauf/&lt;token&gt;</c>): Bring!'s
+    /// The shared shopping list for Bring! (<c>/share/shopping/&lt;token&gt;</c>): Bring!'s
     /// server fetches it without credentials. The endpoint checks the unguessable token itself
     /// and shows only what to buy.
     /// </summary>

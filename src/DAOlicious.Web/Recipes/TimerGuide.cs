@@ -2,12 +2,12 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// The guide that hands cooking timers to the iPhone's Clock app through a Shortcut
-/// (<c>/anleitung/timer</c>), so a running timer shows on the lock screen. A web app cannot
+/// (<c>/guide/timer</c>), so a running timer shows on the lock screen. A web app cannot
 /// show one there itself (ADR 0018).
 /// </summary>
 public static class TimerGuide
 {
-    public const string Path = "/anleitung/timer";
+    public const string Path = "/guide/timer";
 
     /// <summary>The name the Shortcut must have; js/cooking.js calls it by this name.</summary>
     public const string ShortcutName = "DAOlicious Timer";
@@ -23,7 +23,7 @@ public static class TimerGuide
         back?.StartsWith("/recipe/", StringComparison.Ordinal) == true
         && !back.Contains("//", StringComparison.Ordinal)
         && !back.Contains('\\', StringComparison.Ordinal)
-        && back.Split('?', '#')[0].EndsWith("/kochen", StringComparison.Ordinal)
+        && back.Split('?', '#')[0].EndsWith("/cook", StringComparison.Ordinal)
             ? back
             : null;
 }

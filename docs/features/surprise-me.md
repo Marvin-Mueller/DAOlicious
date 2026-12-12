@@ -7,7 +7,7 @@ Wish 37 ([big-directions.md](../plans/big-directions.md#37-surprise-me)): a week
 dishes everyone likes and tolerates.
 
 What exists today:
-- **"Woche füllen"** (#48, #107, `WeekFill.Suggest`, `POST /woche/fuellen`): one green
+- **"Woche füllen"** (#48, #107, `WeekFill.Suggest`, `POST /week/fill`): one green
   dinner per open evening of the shown week for the party under "Today for", main dishes
   first, nothing planned this or last week, no main ingredient shared with the day before or
   after, in-season first within a category (ADR 0039), a stable order per week (FNV hash of
@@ -67,8 +67,8 @@ fits the determinism rule, and which words it uses.
 ## Consequences
 - 37b: one optional parameter on `WeekFill.Suggest` (the plain mode stays the default and
   gives identical results, tested), one pure pool function next to it
-  (`WeekFillMode.Liked`), one form value on `/woche/fuellen`, a second button and hint on
-  `/woche`, locale keys in all languages, a help answer in "Wochenplan", a tour step on the
+  (`WeekFillMode.Liked`), one form value on `/week/fill`, a second button and hint on
+  `/week`, locale keys in all languages, a help answer in "Wochenplan", a tour step on the
   button, an E2E on the phone profile. No DB, contract, ingest, store or verdict change.
 - The pool reads the extras the endpoint already loads (`extras.GetAll()`) and the people
   of the resolved party; no second query.
@@ -76,7 +76,7 @@ fits the determinism rule, and which words it uses.
   function when they want "liked by everyone"; they do not have to.
 
 ## Rejected alternatives
-- **A page or tab "Überrasch mich":** a second way to plan a week next to `/woche`; the
+- **A page or tab "Überrasch mich":** a second way to plan a week next to `/week`; the
   plan is where weeks are filled.
 - **A switch "nur Gerichte, die allen geschmeckt haben" on "Woche füllen":** a setting to
   remember for a one-tap action; two buttons say the same with no state.

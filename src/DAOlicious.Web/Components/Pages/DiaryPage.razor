@@ -1,4 +1,4 @@
-@page "/tagebuch"
+@page "/diary"
 @using DAOlicious.Data
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
@@ -105,7 +105,7 @@
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
 
-<form id="diary-complaint" popover class="sheet" method="post" action="/tagebuch/beschwerden" data-enhance aria-labelledby="diary-complaint-title">
+<form id="diary-complaint" popover class="sheet" method="post" action="/diary/symptoms" data-enhance aria-labelledby="diary-complaint-title">
     <AntiforgeryToken />
     <input type="hidden" name="personId" value="@_person.Id" />
     <div class="sheet__head">
@@ -178,7 +178,7 @@ else
                     <li class="diary-day__row" data-tour="diary-day-marks">
                         @if (day.Unknown)
                         {
-                            <form method="post" action="/tagebuch/ohne-beschwerden" data-enhance>
+                            <form method="post" action="/diary/no-symptoms" data-enhance>
                                 <AntiforgeryToken />
                                 <input type="hidden" name="personId" value="@_person.Id" />
                                 <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
@@ -264,7 +264,7 @@ else
                             }
                             @if (item.Entry is { } own)
                             {
-                                <form method="post" action="/tagebuch/loeschen" data-enhance>
+                                <form method="post" action="/diary/delete" data-enhance>
                                     <AntiforgeryToken />
                                     <input type="hidden" name="personId" value="@_person.Id" />
                                     <input type="hidden" name="id" value="@own.Id" />

@@ -18,7 +18,7 @@ public static class DiaryTestEndpoints
     /// <summary>Maps the test endpoints.</summary>
     public static IEndpointRouteBuilder MapDiaryTestEndpoints(this IEndpointRouteBuilder app)
     {
-        DiaryEndpoints.MapPost(app, "/tagebuch/test/start", (ctx, form, person, now) =>
+        DiaryEndpoints.MapPost(app, "/diary/test/start", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var diary = services.GetRequiredService<DiaryStore>();
@@ -38,7 +38,7 @@ public static class DiaryTestEndpoints
         });
 
         // "Gegessen": today's amount as a test meal of the running test, now.
-        DiaryEndpoints.MapPost(app, "/tagebuch/test/gegessen", (ctx, form, person, now) =>
+        DiaryEndpoints.MapPost(app, "/diary/test/eaten", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var diary = services.GetRequiredService<DiaryStore>();
@@ -56,7 +56,7 @@ public static class DiaryTestEndpoints
         });
 
         // "Ohne Beschwerden" in the day check: the same day mark as in the timeline, on the day of the test meal.
-        DiaryEndpoints.MapPost(app, "/tagebuch/test/ohne-beschwerden", (ctx, form, person, now) =>
+        DiaryEndpoints.MapPost(app, "/diary/test/no-symptoms", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var diary = services.GetRequiredService<DiaryStore>();
@@ -71,12 +71,12 @@ public static class DiaryTestEndpoints
             return DiaryEndpoints.MarkNoComplaints(diary, person.Id, at, audiences, now) ? "ohne-beschwerden" : "fehlt";
         });
 
-        DiaryEndpoints.MapPost(app, "/tagebuch/test/beenden", (ctx, form, person, now) =>
+        DiaryEndpoints.MapPost(app, "/diary/test/end", (ctx, form, person, now) =>
             ctx.RequestServices.GetRequiredService<DiaryStore>().EndTest(form["testId"].ToString(), person.Id, now) ? "phase" : "fehlt");
 
         // The result at the end of a test (stage 2): only a choice that fits what happened,
         // written into the person's settings and kept on the test entry for the list of finished tests.
-        DiaryEndpoints.MapPost(app, "/tagebuch/test/ergebnis", (ctx, form, person, now) =>
+        DiaryEndpoints.MapPost(app, "/diary/test/result", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var diary = services.GetRequiredService<DiaryStore>();
@@ -96,7 +96,7 @@ public static class DiaryTestEndpoints
         });
 
         // "Rückgängig": while the pause runs, the result can be taken back; the settings return to what the result replaced.
-        DiaryEndpoints.MapPost(app, "/tagebuch/test/rueckgaengig", (ctx, form, person, now) =>
+        DiaryEndpoints.MapPost(app, "/diary/test/undo", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var diary = services.GetRequiredService<DiaryStore>();

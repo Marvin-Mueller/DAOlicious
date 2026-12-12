@@ -1,4 +1,4 @@
-@page "/profile/gruppe/{Id}"
+@page "/profile/group/{Id}"
 @inject AudienceResolver Audiences
 
 @* One saved group on a page of its own: the household from the heading of the settings overview,
@@ -28,7 +28,7 @@ else
 }
 else
 {
-    <form method="post" data-enhance action="/gruppen/speichern" class="person-form">
+    <form method="post" data-enhance action="/groups/save" class="person-form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_group?.Id" />
         @if (Rejected)
@@ -51,7 +51,7 @@ else
     </form>
     @if (_group is not null)
     {
-        <form method="post" data-enhance action="/gruppen/loeschen" class="person-form__danger">
+        <form method="post" data-enhance action="/groups/delete" class="person-form__danger">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@_group.Id" />
             <button type="submit" class="btn btn--quiet btn--danger">@T["Groups.Delete"]</button>

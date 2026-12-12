@@ -12,7 +12,7 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task PutAway_MovesTickedLinesHome_AndKeepsOpenOnes()
     {
-        _ = await PostAsync("/recipe/gratin", "/einkauf/rezept", new() { ["recipeId"] = "gratin" });
+        _ = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
         var potatoes = _list.GetAll().Single(e => e.Name == "Kartoffeln");
         _list.Toggle(DAOlicious.Data.ShoppingList.KeyOf(potatoes.Name));
 

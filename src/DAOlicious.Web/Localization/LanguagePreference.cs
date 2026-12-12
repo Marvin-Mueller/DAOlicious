@@ -69,10 +69,10 @@ public static class LanguagePreference
             await next(ctx).ConfigureAwait(false);
         });
 
-    /// <summary>Maps <c>/sprache?code=auto|de|de-CH|gsw-zh|gsw-be|en|es&amp;returnUrl=…</c>.</summary>
+    /// <summary>Maps <c>/language?code=auto|de|de-CH|gsw-zh|gsw-be|en|es&amp;returnUrl=…</c>.</summary>
     public static IEndpointRouteBuilder MapLanguageEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet("/sprache", (HttpContext ctx, string? code, string? returnUrl) =>
+        _ = app.MapGet("/language", (HttpContext ctx, string? code, string? returnUrl) =>
         {
             if (UiLanguage.Find(code) is { } lang)
             {

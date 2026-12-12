@@ -11,7 +11,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const step = 'Mit frischem Koriander servieren.';
 
-  await page.goto('/recipe/red-shakshuka/bearbeiten');
+  await page.goto('/recipe/red-shakshuka/edit');
   await expect(page.locator('.edit-ours')).toHaveText('Das Original bleibt erhalten und ist auf der Rezeptseite einen Tipp entfernt.');
   await page.locator('input[name="Form.Title"]').fill('Unsere Shakshuka');
   const steps = page.locator('textarea[name="Form.Steps"]');
@@ -42,7 +42,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
   await expect(page.locator('.steps__item', { hasText: step })).toBeVisible();
 
   // The edit page opens with our text and saves it again as ours.
-  await page.goto('/recipe/red-shakshuka/bearbeiten');
+  await page.goto('/recipe/red-shakshuka/edit');
   await expect(page.locator('textarea[name="Form.Steps"]')).toContainText(step);
   await expect(page.getByRole('button', { name: 'Unsere Fassung speichern' })).toBeVisible();
 

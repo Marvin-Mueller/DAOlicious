@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('Recipe page: "Why?" names an ingredient that is on none of our lists', async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
 
   const title = `Reis mit Sumach ${testInfo.project.name}`;
   await page.locator('input[name="Form.Title"]').fill(title);
@@ -30,7 +30,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
 test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
 
   // A made-up spice per project, so the projects' households never share the noted word.
   const spice = `Testkraut${testInfo.project.name.replace(/[^a-z]/gi, '')}`;

@@ -11,11 +11,11 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) =
   await page.goto(gratin);
   const title = (await page.locator('h1').first().innerText()).trim();
   await page.locator('.plan-cta > summary').click();
-  const day = page.locator('form[action="/woche/planen"] select[name=day]');
+  const day = page.locator('form[action="/week/plan"] select[name=day]');
   const today = (await day.locator('option').first().getAttribute('value'))!;
   await day.selectOption(today);
-  await page.locator('form[action="/woche/planen"] select[name=meal]').selectOption('Dinner');
-  await afterPost(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+  await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   await page.goto('/');
   const row = page.getByTestId('today-card').locator('.today-card__row', { has: page.locator(`a[href="${gratin}"]`) });
@@ -34,10 +34,10 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) =
   expect(errors).toEqual([]);
 
   // Tidy up: remove the dinner again (the diary entry stays, like a meal a person logged).
-  await page.goto(`/woche?ab=${today}`);
+  await page.goto(`/week?ab=${today}`);
   const meal = page
     .locator('.plan-day', { has: page.locator(`a[href*="tag=${today}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/woche/entfernen"] button').first().click());
+  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
   await expect(meal).toHaveCount(0);
 });

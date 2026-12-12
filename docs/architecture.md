@@ -112,7 +112,7 @@ Every page sits behind `SitePasswordMiddleware`: a passkey sign-in (cookie `dao-
 Identity with an own store on `accounts.json`, [ADR 0015](adr/0015-accounts-with-passkeys.md)).
 The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for machines
 (ops check, deploy, backups). Endpoints marked `AllowAnonymous` (sign-in, invitation links,
-passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/teilen/…` stay open;
+passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/share/…` stay open;
 they check for themselves.
 
 The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`; the contract records,

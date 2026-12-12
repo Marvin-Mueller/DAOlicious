@@ -11,7 +11,7 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
   let item = '';
   const add = async () => {
     await page.locator('#shop-add-name').fill(item);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   };
 
   // Other phone specs share the list and clear its ticked-off lines (print-lists, own lines),
@@ -19,7 +19,7 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
   // step runs again with a fresh item, instead of failing on someone else's clean-up.
   await expect(async () => {
     item = `Preistest ${Date.now()}`;
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     await add();
     const line = page.locator('.shop-item', { hasText: item });
     await afterPost(page, () => line.tap({ timeout: 3_000 }));
@@ -44,9 +44,9 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
   // Clear the ticked-off lines, put the item on the list again: the line shows the price.
   // Retried like the step above: another spec may clear or tick lines in between, and one
   // that picks a market for the trip turns the note into "Zuletzt 2.40 bei <market>".
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(async () => {
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     if (await page.locator('.shop-item', { hasText: item }).count() === 0) {
       await add();
     }
@@ -57,6 +57,6 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
   // Clean up: tick it off and remove the ticked-off lines.
   await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap());
   await page.locator('.shop-done__summary').tap();
-  await afterPost(page, () => page.locator('form[action="/einkauf/erledigte-entfernen"] button').tap());
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });

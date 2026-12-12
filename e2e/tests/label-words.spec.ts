@@ -9,7 +9,7 @@ test('Label words open under the kitchen card in the card language', async ({ pa
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/auswaerts?sprache=it');
+  await page.goto('/eating-out?sprache=it');
   const block = page.locator('details.label-words');
   await expect(block).toBeVisible();
   await expect(block).not.toHaveAttribute('open', '');
@@ -26,7 +26,7 @@ test('Label words open under the kitchen card in the card language', async ({ pa
   await expectNoHorizontalScroll(page);
 
   await page.locator('#eat-language').selectOption({ label: 'Français' });
-  await expect(page).toHaveURL(/sprache=fr/);
+  await expect(page).toHaveURL(/language=fr/);
   await expect(page.locator('details.label-words summary')).toContainText('Français');
 
   expect(errors).toEqual([]);
