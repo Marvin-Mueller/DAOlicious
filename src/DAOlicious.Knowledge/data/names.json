@@ -2328,6 +2328,10 @@
     "en": "Seasoning from hydrolysed protein",
     "es": "Condimento de proteína hidrolizada"
   },
+  "Sumach": {
+    "en": "Sumac",
+    "es": "Zumaque"
+  },
   "Branntweinessig": {
     "en": "Spirit vinegar",
     "es": "Vinagre de alcohol"
@@ -3952,6 +3956,18 @@
   "Für Dressings und Marinaden: sauer wie Zitronensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
     "en": "For dressings and marinades: as sour as lemon juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
     "es": "Para aliños y adobos: tan ácido como el zumo de limón, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico."
+  },
+  "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Zitrone, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.": {
+    "en": "Sprinkle instead of drizzling: sour and fruity like lemon, but dry; start with a pinch and taste. Well tolerated according to the histamine list. Of the same family as cashew and pistachio: if you are allergic to them, check first.",
+    "es": "Espolvorear en lugar de rociar: ácido y afrutado como el limón, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes."
+  },
+  "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Limette, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.": {
+    "en": "Sprinkle instead of drizzling: sour and fruity like lime, but dry; start with a pinch and taste. Well tolerated according to the histamine list. Of the same family as cashew and pistachio: if you are allergic to them, check first.",
+    "es": "Espolvorear en lugar de rociar: ácido y afrutado como la lima, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes."
+  },
+  "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen.": {
+    "en": "In the spice aisle or a Middle Eastern shop as ground sumac; the ingredients should list only sumac and salt.",
+    "es": "En la sección de especias o en una tienda de productos de Oriente Medio, como zumaque molido; la lista de ingredientes debería nombrar solo zumaque y sal."
   },
   "Für Dressings und Marinaden: sauer wie Limettensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
     "en": "For dressings and marinades: as sour as lime juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
