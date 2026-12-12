@@ -1,0 +1,12 @@
+@* A small drawn ingredient icon (docs/plans/ingredient-icons.md): a symbol of the sprite
+   img/ingredients.svg, picked by the id the ingest stamped on the line. Decorative only: the
+   text beside it carries the meaning, so it is hidden from screen readers and never a target. *@
+@if (Id is { Length: > 0 })
+{
+    <svg class="amount-line__icon" aria-hidden="true" focusable="false"><use href="@($"{Assets["img/ingredients.svg"]}#{Id}")" /></svg>
+}
+
+@code {
+    /// <summary>Icon id of the sprite; null or empty renders nothing.</summary>
+    [Parameter] public string? Id { get; set; }
+}

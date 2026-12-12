@@ -1,9 +1,10 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, closePersonSheet } from './fixtures';
 
 // Allergy picker (wish 10d, ADR 0029): every trait by group behind "Alle N", with a search
 // field that filters while typing; chosen traits lead the picker after saving.
 test('The search inside "All" filters the allergy chips', async ({ page }) => {
   await page.goto('/profile/person/neu');
+  await openPersonSheet(page, 'allergies');
   const all = page.locator('details.traits__all');
   await all.locator('.more__summary').click();
   await expect(all).toHaveAttribute('open', '');
@@ -58,10 +59,11 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await page.locator('#name').fill('Picker');
   // Outside the household, so no household group is created (nothing else to clean up).
   await page.locator('label[for="household"]').click();
+  await openPersonSheet(page, 'allergies');
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('details.traits__all').getByRole('searchbox').fill('sesam');
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Sesame"]') }).click();
-  await page.locator('.person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
 
   await page.locator('#weitere a.row', { hasText: 'Picker' }).click();
@@ -69,12 +71,14 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await expect(sesame).toHaveCount(1);
   await expect(page.locator('.traits__chosen input[value="Sesame"]')).toBeChecked();
   await expect(page.locator('details.traits__all')).not.toHaveAttribute('open', '');
+  await openPersonSheet(page, 'allergies');
   // While searching, a label without matching chips under it hides with them.
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('details.traits__all').getByRole('searchbox').fill('senf');
   await expect(page.getByText('Ausgewählt', { exact: true })).toBeHidden();
 
   // Clean up.
+  await closePersonSheet(page);
   await page.locator('form[action="/profile/loeschen"] button').click();
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
 });

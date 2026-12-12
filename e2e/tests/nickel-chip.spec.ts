@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
 // Nickel on the person page (wish 9b): the chip sits in the "Other" group behind "All N"
 // (ADR 0029), with a one-line note right under its chips that it is meant for a diagnosed
@@ -6,6 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // demo data stays as it is.
 test('Settings: the nickel chip sits under "Other" with its note', async ({ page }) => {
   await page.goto('/profile/person/neu');
+  await openPersonSheet(page, 'allergies');
   const form = page.locator('form[action="/profile/speichern"]');
   const all = form.locator('details.traits__all');
   const nickel = form.locator('input[name="avoid"][value="Nickel"]');

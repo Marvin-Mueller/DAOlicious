@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace DAOlicious.Data;
 
@@ -7,7 +8,7 @@ namespace DAOlicious.Data;
 /// runtime path: the recipe's portions were stored at ingest, the head count comes from
 /// "Today for"). Without known portions nothing is scaled and the recipe's own amounts stay.
 /// </summary>
-public static class Portions
+public static partial class Portions
 {
     /// <summary>Most guests that can be added on top of the chosen people.</summary>
     public const int MaxGuests = 20;
@@ -48,17 +49,29 @@ public static class Portions
         {
             if (ScaleAt(tokens, i, amount.Value, unit, factor) is { } scaled)
             {
-                return scaled;
+                return SmallerUnit(scaled);
             }
         }
 
         return rawText;
     }
 
+    /// <summary>"0.13 kg" → "130 g", "0.38 l" → "380 ml": below one kilo or litre the line reads in the unit a scale or jug shows.</summary>
+    private static string SmallerUnit(string line) =>
+        BelowOne().Replace(line, m =>
+        {
+            var value = double.Parse("0." + m.Groups["n"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture) * 1000;
+            var small = m.Groups["u"].Value.Equals("kg", StringComparison.OrdinalIgnoreCase) ? "g" : "ml";
+            return FormatAmount(value, small) + m.Groups["gap"].Value + small;
+        });
+
+    [GeneratedRegex(@"(?<![\d.,\-–/])\b0[.,](?<n>\d+)(?<gap>\s?)(?<u>kg|l)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex BelowOne();
+
     /// <summary>
     /// Amount rounded the way it is bought and measured: whole pieces (eggs, cloves, cans) are
-    /// rounded up; metric units keep decimals (steps of 5 from 100, whole from 10, one place
-    /// from 1, two below); spoons and the like go to quarters.
+    /// rounded up; metric units go to steps a scale or jug shows (steps of 5 from 20, whole
+    /// from 10, halves from 1, two places below); spoons and the like go to quarters.
     /// </summary>
     public static double Round(double value, string? unit)
     {
@@ -67,19 +80,31 @@ public static class Portions
             : KindOf(unit) switch
             {
                 UnitKind.Piece => Math.Max(1, Math.Ceiling(value - 0.01)),
-                UnitKind.Metric => value switch
-                {
-                    >= 100 => Math.Round(value / 5, MidpointRounding.AwayFromZero) * 5,
-                    >= 10 => Math.Round(value, MidpointRounding.AwayFromZero),
-                    >= 1 => Math.Round(value, 1, MidpointRounding.AwayFromZero),
-                    _ => Math.Max(0.01, Math.Round(value, 2, MidpointRounding.AwayFromZero)),
-                },
+                UnitKind.Metric => RoundMetric(value * BaseFactor(unit)) / BaseFactor(unit),
                 UnitKind.Measure => value >= 10
                     ? Math.Round(value, MidpointRounding.AwayFromZero)
                     : Math.Max(1, Math.Round(value * 4, MidpointRounding.AwayFromZero)) / 4,
                 _ => value,
             };
     }
+
+    /// <summary>Grams or millilitres to the steps a scale or jug shows.</summary>
+    private static double RoundMetric(double value) => value switch
+    {
+        >= 20 => Math.Round(value / 5, MidpointRounding.AwayFromZero) * 5,
+        >= 10 => Math.Round(value, MidpointRounding.AwayFromZero),
+        >= 1 => Math.Round(value * 2, MidpointRounding.AwayFromZero) / 2,
+        _ => Math.Max(0.01, Math.Round(value, 2, MidpointRounding.AwayFromZero)),
+    };
+
+    /// <summary>How many g or ml one of the unit is (kg and l 1000, dl 100, cl 10), so larger units round like their grams.</summary>
+    private static double BaseFactor(string? unit) => unit?.Trim().TrimEnd('.').ToUpperInvariant() switch
+    {
+        "KG" or "L" => 1000,
+        "DL" => 100,
+        "CL" => 10,
+        _ => 1,
+    };
 
     /// <summary>
     /// <see cref="Round"/> as text: quarters as fractions for spoons and the like ("1 ½ EL"),

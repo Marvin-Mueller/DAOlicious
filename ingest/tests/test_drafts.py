@@ -177,7 +177,7 @@ def test_reading_asks_for_german_and_metric_measures(tmp_path: Path) -> None:
     extract(tmp_path, client=client, model="m")
     request = client.requests[0]
     assert "Write in German" in request["system"]
-    assert "cups of solid food into grams" in request["system"]
+    assert "Cups of solid food become grams" in request["system"]
     assert "source_language" in request["output_config"]["format"]["schema"]["required"]
 
 

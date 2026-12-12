@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson } from './fixtures';
 
 // "Surprise me" on the week plan (wish 37b, docs/features/surprise-me.md): hidden while no dish has stars from
 // everyone of the party; after one person (the whole party) gives a dish 5 stars, the button
@@ -18,7 +18,7 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
   const form = page.locator('form[action="/profile/speichern"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
-  await form.locator('.person-form__footer button[type=submit]').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
   await page.goto('/profile');
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
