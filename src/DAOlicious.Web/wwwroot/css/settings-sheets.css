@@ -55,3 +55,14 @@ button.settings-row {
 .settings-sheet__close { justify-self: end; color: var(--color-text-2); }
 .settings-sheet__body > * + * { margin-top: var(--space-5); }
 .settings-sheet__body > .settings__theme { margin-top: 0; }
+/* Inside the sheet every group reads the same: a strong label, the control, its hint close below. */
+.settings-sheet .accent-picker__label {
+    font-weight: var(--weight-strong);
+    color: var(--color-text);
+}
+.settings-sheet .segmented { margin-bottom: 0; }
+.settings-sheet .segmented + .hint { margin-top: var(--space-2); }
+.settings-sheet .text-size-picker,
+.settings-sheet .plain-picker { display: grid; gap: var(--space-2); }
+.settings-sheet .text-size-picker > .hint,
+.settings-sheet .plain-picker > .hint { margin-top: 0; }
