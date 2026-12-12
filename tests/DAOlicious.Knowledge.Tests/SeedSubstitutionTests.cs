@@ -7,7 +7,11 @@ namespace DAOlicious.Knowledge.Tests;
 /// sunflower seeds for ground almonds and hazelnuts in baking, sunflower seed butter for
 /// peanut butter and tahini, coconut aminos for soy sauce. Coconut aminos are fermented, so
 /// they never fix histamine. Toasted pumpkin seeds replace whole nuts and peanuts on top
-/// (RawTopping), pumpkin seed butter is the second seed butter after sunflower.
+/// (RawTopping), pumpkin seed butter is the second seed butter after sunflower. Pumpkin seeds
+/// are well tolerated on the histamine list while most nuts, peanuts and sunflower seeds are
+/// not, so the pumpkin seed swaps fix histamine too, ground pumpkin seeds stand next to ground
+/// sunflower seeds in baking, and macadamia nuts are a histamine-only swap for walnut, hazelnut
+/// and cashew (they stay tree nuts).
 /// </summary>
 public class SeedSubstitutionTests
 {
@@ -20,9 +24,8 @@ public class SeedSubstitutionTests
     [InlineData("Haselnussmehl", "haselnussmehl")]
     public void GroundNutsInBaking_GetSunflowerSeeds(string text, string canonical)
     {
-        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Baking), s => !s.LabelCheck);
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Baking), s => s.ToDisplay == "Gemahlene Sonnenblumenkerne");
 
-        Assert.Equal("Gemahlene Sonnenblumenkerne", swap.ToDisplay);
         Assert.Equal(SubstitutionQuality.Noticeable, swap.Quality);
         Assert.True(swap.Fixes!.Traits.HasFlag(FoodTraits.TreeNuts));
         Assert.False(swap.Fixes.Traits.HasFlag(FoodTraits.Nickel));
@@ -31,11 +34,27 @@ public class SeedSubstitutionTests
     }
 
     [Theory]
+    [InlineData("gemahlene Mandeln", "mandel")]
+    [InlineData("Mandelmehl", "mandelmehl")]
+    [InlineData("gemahlene Haselnüsse", "haselnuss")]
+    [InlineData("Haselnussmehl", "haselnussmehl")]
+    public void GroundNutsInBaking_GetGroundPumpkinSeeds_ThatFixHistamineToo(string text, string canonical)
+    {
+        var swaps = Kb.FindAll(canonical, text, CookingContext.Baking).Where(s => !s.LabelCheck).ToList();
+        var pumpkin = Assert.Single(swaps, s => s.ToDisplay == "Gemahlene Kürbiskerne");
+
+        Assert.True(pumpkin.Fixes!.Traits.HasFlag(FoodTraits.TreeNuts));
+        Assert.True(pumpkin.Fixes.Histamine);
+        Assert.True(pumpkin.NotWhenDefining);
+        Assert.True(swaps.FindIndex(s => s.ToDisplay == "Gemahlene Sonnenblumenkerne") < swaps.IndexOf(pumpkin));
+    }
+
+    [Theory]
     [InlineData(CookingContext.Any)]
     [InlineData(CookingContext.RawTopping)]
     [InlineData(CookingContext.Sauce)]
     public void NutsOutsideBaking_GetNoGroundSeedSwap(CookingContext context) =>
-        Assert.DoesNotContain(Kb.FindAll("mandel", "gemahlene Mandeln", context), s => s.ToDisplay == "Gemahlene Sonnenblumenkerne");
+        Assert.DoesNotContain(Kb.FindAll("mandel", "gemahlene Mandeln", context), s => s.ToDisplay.StartsWith("Gemahlene", StringComparison.Ordinal));
 
     [Theory]
     [InlineData("tahin", "Tahin", FoodTraits.Sesame)]
@@ -50,23 +69,59 @@ public class SeedSubstitutionTests
     }
 
     [Theory]
-    [InlineData("gehackte Walnüsse", "walnuesse", FoodTraits.TreeNuts)]
-    [InlineData("Haselnüsse", "haselnuesse", FoodTraits.TreeNuts)]
-    [InlineData("Pistazien", "pistazie", FoodTraits.TreeNuts)]
-    [InlineData("Cashewkerne", "cashew", FoodTraits.TreeNuts)]
-    [InlineData("Mandelblättchen", "mandel", FoodTraits.TreeNuts)]
-    [InlineData("geröstete Erdnüsse", "erdnuesse", FoodTraits.Peanut)]
-    [InlineData("Pecannüsse", "pecannuesse", FoodTraits.TreeNuts)]
-    [InlineData("Macadamianüsse", "macadamianuesse", FoodTraits.TreeNuts)]
-    public void WholeNutsOnTop_GetToastedPumpkinSeeds(string text, string canonical, FoodTraits fixes)
+    [InlineData("gehackte Walnüsse", "walnuesse", FoodTraits.TreeNuts, true)]
+    [InlineData("Baumnüsse", "baumnuesse", FoodTraits.TreeNuts, true)]
+    [InlineData("Haselnüsse", "haselnuesse", FoodTraits.TreeNuts, true)]
+    [InlineData("Pistazien", "pistazie", FoodTraits.TreeNuts, false)]
+    [InlineData("Cashewkerne", "cashew", FoodTraits.TreeNuts, true)]
+    [InlineData("Mandelblättchen", "mandel", FoodTraits.TreeNuts, true)]
+    [InlineData("geröstete Erdnüsse", "erdnuesse", FoodTraits.Peanut, true)]
+    [InlineData("gemischte Nüsse", "nuesse", FoodTraits.TreeNuts, true)]
+    [InlineData("Pecannüsse", "pecannuesse", FoodTraits.TreeNuts, false)]
+    [InlineData("Macadamianüsse", "macadamianuesse", FoodTraits.TreeNuts, false)]
+    public void WholeNutsOnTop_GetToastedPumpkinSeeds(string text, string canonical, FoodTraits fixes, bool histamine)
     {
         var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.RawTopping), s => s.ToDisplay == "Geröstete Kürbiskerne");
 
         Assert.Equal(CookingContext.RawTopping, swap.Context);
         Assert.True(swap.Fixes!.Traits.HasFlag(fixes));
         Assert.False(swap.Fixes.Traits.HasFlag(FoodTraits.Nickel));
-        Assert.False(swap.Fixes.Histamine);
+        Assert.Equal(histamine, swap.Fixes.Histamine);
         Assert.True(swap.NotWhenDefining);
+    }
+
+    [Theory]
+    [InlineData("gehackte Walnüsse", "walnuesse")]
+    [InlineData("Walnusskerne", "walnuss")]
+    [InlineData("Baumnüsse", "baumnuesse")]
+    [InlineData("geröstete Haselnüsse", "haselnuesse")]
+    [InlineData("Cashewkerne", "cashew")]
+    [InlineData("Cashewnüsse", "cashewnuesse")]
+    public void HistamineNuts_GetMacadamia_ThatStaysATreeNut(string text, string canonical)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Macadamianüsse");
+
+        Assert.True(swap.Fixes!.Histamine);
+        Assert.False(swap.Fixes.Traits.HasFlag(FoodTraits.TreeNuts));
+        Assert.Equal("macadamia", swap.Fixes.SubstituteKey);
+        Assert.True(swap.NotWhenDefining);
+    }
+
+    [Theory]
+    [InlineData("pistazie", "Pistazien")]
+    [InlineData("mandel", "Mandeln")]
+    [InlineData("erdnuss", "Erdnüsse")]
+    public void OtherNuts_GetNoMacadamia(string canonical, string text) =>
+        Assert.DoesNotContain(Kb.FindAll(canonical, text, CookingContext.Any), s => s.ToDisplay == "Macadamianüsse");
+
+    [Fact]
+    public void WalnutsOnASalad_ForHistamineAndTreeNuts_GetPumpkinSeeds_NeverMacadamia()
+    {
+        var settings = new IntoleranceSettings(true, false, false) with { Avoid = FoodTraits.TreeNuts };
+        var assessment = Walnuts(StructuralRole.Supporting, settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.All(assessment.Flags, f => Assert.Equal("Geröstete Kürbiskerne", f.SuggestedSubstitution?.ToDisplay));
     }
 
     [Theory]
@@ -112,7 +167,31 @@ public class SeedSubstitutionTests
         var nuts = TreeNutKinds.WithKinds(FoodTraits.TreeNuts);
         Assert.Equal(nuts, swaps[0].Fixes!.Traits);
         Assert.Equal(cashew ? nuts | FoodTraits.Gos : nuts, swaps[1].Fixes!.Traits);
-        Assert.All(swaps, s => Assert.False(s.Fixes!.Histamine));
+        Assert.False(swaps[0].Fixes!.Histamine);
+        Assert.True(swaps[1].Fixes!.Histamine);
+    }
+
+    [Theory]
+    [InlineData("haselnussmus", "Haselnussmus")]
+    [InlineData("haselnussbutter", "Haselnussbutter")]
+    [InlineData("nussmus", "Nussmus")]
+    public void SeedButter_ReplacesHazelnutButterAndNutButter(string canonical, string text)
+    {
+        var swaps = Kb.FindAll(canonical, text, CookingContext.Any).Where(s => !s.LabelCheck).ToList();
+
+        Assert.Equal(["Sonnenblumenkernmus", "Kürbiskernmus"], swaps.Select(s => s.ToDisplay));
+        Assert.All(swaps, s => Assert.True(s.Fixes!.Traits.HasFlag(FoodTraits.TreeNuts)));
+        Assert.False(swaps[0].Fixes!.Histamine);
+        Assert.True(swaps[1].Fixes!.Histamine);
+    }
+
+    [Fact]
+    public void PeanutButter_PumpkinSeedButterFixesHistamine_SunflowerSeedButterDoesNot()
+    {
+        var swaps = Kb.FindAll("erdnussbutter", "Erdnussbutter", CookingContext.Any).Where(s => !s.LabelCheck).ToList();
+
+        Assert.False(swaps[0].Fixes!.Histamine);
+        Assert.True(swaps[1].Fixes!.Histamine);
     }
 
     [Fact]
