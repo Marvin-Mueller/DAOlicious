@@ -8,7 +8,7 @@
 
 <aside id="@RecipeSections.Ingredients" @attributes="Attributes" class="section recipe__aside" aria-labelledby="ingredients-heading">
     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
-    @* The switch's summary names the left-out lines when tapped (Marvin, 2026-12-12). *@
+    @* The switch's summary names the left-out lines (with substitutes and steps) when tapped (Marvin, 2026-12-12). *@
     <CascadingValue Name="@LeftOutNamesKey" Value="LeftOutNames()">@ChildContent</CascadingValue>
     <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
@@ -110,7 +110,7 @@
     // "Weggelassen: Ingwer, Sojasauce", each name opening its "why?" sheet; null when nothing is left out.
     private RenderFragment? LeftOutNames() => _leftOut.Count == 0 ? null : __builder =>
     {
-        <p class="hint adapt__left-out-names" data-testid="left-out">
+        <p class="hint adapt__changes-line" data-testid="left-out">
             @T["Recipe.Adapt.LeftOut"]
             @for (var i = 0; i < _leftOut.Count; i++)
             {

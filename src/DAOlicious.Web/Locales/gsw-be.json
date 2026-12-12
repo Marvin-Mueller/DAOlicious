@@ -1451,6 +1451,8 @@
   "Recipe.Adapt.Steps.other": "{0} Schritt aapasst",
   "Recipe.Adapt.Instead": "statt {0}",
   "Recipe.Adapt.LeftOut": "Wäggla:",
+  "Recipe.Adapt.Replaced": "Ersetzt:",
+  "Recipe.Adapt.StepNumbers": "Aapasst: Schritt {0}",
   "Recipe.Adapt.Ours": "Üsi",
   "Recipe.Adapt.ShowOriginal": "Original aaluege",
   "Recipe.Adapt.OursSummary": "Üsi Fassig: {0} u {1}.",

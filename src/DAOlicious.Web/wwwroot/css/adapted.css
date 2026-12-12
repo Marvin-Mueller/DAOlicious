@@ -9,28 +9,29 @@
 }
 .adapt__summary { margin: 0; }
 
-/* "Für Alex: 6 Zutaten weggelassen." opens the names in place: the count reads as a link. */
-.adapt__left-out-summary {
+/* "Für Alex: 1 Zutat ersetzt, 2 weggelassen." opens what changed in place: the counts read as links. */
+.adapt__changes-summary {
     display: block;
     list-style: none;
     cursor: pointer;
     padding-block: var(--space-1);
 }
-.adapt__left-out-summary::-webkit-details-marker { display: none; }
-.adapt__left-out-more {
+.adapt__changes-summary::-webkit-details-marker { display: none; }
+.adapt__changes-part {
     font-weight: var(--weight-medium);
     color: var(--color-accent);
     white-space: nowrap;
 }
-.adapt__left-out-more .icon {
+.adapt__changes-chevron {
     width: 1em;
     height: 1em;
     vertical-align: -0.15em;
-    margin-left: 0.15em;
+    margin-left: 0.25em;
+    color: var(--color-accent);
     transition: transform var(--dur) var(--ease);
 }
-.adapt__left-out[open] .adapt__left-out-more .icon { transform: rotate(180deg); }
-.adapt__left-out-names { margin: 0; }
+.adapt__changes[open] .adapt__changes-chevron { transform: rotate(180deg); }
+.adapt__changes-line { margin: 0; }
 
 mark.adapted {
     background: var(--color-accent-soft);
@@ -55,10 +56,10 @@ mark.adapted .adapted__arrow {
 }
 
 @media print {
-    /* On paper the left-out names are always there; the chevron has nothing to open. */
-    .adapt__left-out::details-content { content-visibility: visible; block-size: auto; }
-    .adapt__left-out-more { color: inherit; }
-    .adapt__left-out-more .icon { display: none; }
+    /* On paper what changed is always there; the chevron has nothing to open. */
+    .adapt__changes::details-content { content-visibility: visible; block-size: auto; }
+    .adapt__changes-part { color: inherit; }
+    .adapt__changes-chevron { display: none; }
     /* On paper the mark is a thin underline, so it still shows in black and white. */
     mark.adapted {
         background: none;

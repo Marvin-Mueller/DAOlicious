@@ -1456,6 +1456,8 @@
   "Recipe.Adapt.Steps.other": "{0} pasos adaptados",
   "Recipe.Adapt.Instead": "en lugar de {0}",
   "Recipe.Adapt.LeftOut": "Sin:",
+  "Recipe.Adapt.Replaced": "Sustituidos:",
+  "Recipe.Adapt.StepNumbers": "Adaptado: paso {0}",
   "Recipe.Adapt.Ours": "Nuestra",
   "Recipe.Adapt.ShowOriginal": "Ver el original",
   "Recipe.Adapt.OursSummary": "Nuestra versión: {0} y {1}.",

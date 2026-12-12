@@ -4,10 +4,10 @@ spot: /recipe/* recipe-adapt
 ---
 
 ## en
-The adapted recipe no longer lists every left-out ingredient under the list: tap "6 ingredients left out" in the line below the switch to see which ones.
+What the adapted recipe changes is now in one place: tap the line below the switch ("1 ingredient replaced, 2 ingredients left out") to see which ingredients were replaced or left out and which steps changed. The left-out ingredients no longer always stand under the list.
 
 ## de
-Das angepasste Rezept zählt die weggelassenen Zutaten nicht mehr immer unter der Liste auf: Tippe unter dem Umschalter auf „6 Zutaten weggelassen“, dann siehst du, welche es sind.
+Was das angepasste Rezept ändert, steht jetzt an einem Ort: Tippe auf die Zeile unter dem Umschalter („1 Zutat ersetzt, 2 Zutaten weggelassen“), dann siehst du, welche Zutaten ersetzt oder weggelassen sind und welche Schritte sich ändern. Die weggelassenen Zutaten stehen nicht mehr immer unter der Liste.
 
 ## es
-La receta adaptada ya no enumera siempre los ingredientes omitidos bajo la lista: toca «6 ingredientes omitidos» debajo del selector para ver cuáles son.
+Lo que cambia la receta adaptada está ahora en un solo sitio: toca la línea debajo del selector («1 ingrediente sustituido, 2 ingredientes omitidos») para ver qué ingredientes se sustituyen u omiten y qué pasos cambian. Los ingredientes omitidos ya no aparecen siempre debajo de la lista.

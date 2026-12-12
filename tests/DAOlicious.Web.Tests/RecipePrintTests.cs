@@ -59,7 +59,7 @@ public sealed partial class RecipePrintTests : IDisposable
         Assert.Contains("2 Zutaten weggelassen", html, StringComparison.Ordinal);
         Assert.Contains("data-testid=\"left-out\"", html, StringComparison.Ordinal);
         // The names wait behind a tap on the count (Marvin, 2026-12-12): closed by default.
-        Assert.Contains("<details class=\"adapt__summary adapt__left-out\">", html, StringComparison.Ordinal);
+        Assert.Contains("<details class=\"adapt__summary adapt__changes\"", html, StringComparison.Ordinal);
         Assert.True(html.IndexOf("2 Zutaten weggelassen", StringComparison.Ordinal) < html.IndexOf("data-testid=\"left-out\"", StringComparison.Ordinal));
         var list = html[html.IndexOf("class=\"list ingredients\"", StringComparison.Ordinal)..];
         Assert.DoesNotContain("Tomaten", list[..list.IndexOf("</ul>", StringComparison.Ordinal)], StringComparison.Ordinal);
