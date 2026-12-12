@@ -274,7 +274,7 @@ def extract(
     if url:
         try:
             post = (fetch_post if fetch_post is not None else fetch_social_post)(url)
-        except OSError as exc:  # private post, short link oEmbed does not know, network
+        except (OSError, ValueError) as exc:  # private post, unknown link, network, bad JSON
             _log.warning("oEmbed failed: %s", exc)
             post = SocialPost(url=url, caption="")
         if not caption_is_usable(post.caption) and not text and not inputs:
