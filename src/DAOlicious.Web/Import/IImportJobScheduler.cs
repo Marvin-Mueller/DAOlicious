@@ -69,6 +69,12 @@ public interface IImportJobScheduler
     /// </summary>
     Guid RunInBackground(ImportJob job);
 
+    /// <summary>
+    /// The recipe list told the person once that this background import runs; returns false when
+    /// it had already (the short "goes on in the background" toast shows only on arrival).
+    /// </summary>
+    bool Announce(Guid id);
+
     /// <summary>The person looked at the finished job (its status page): the recipe list lets it go.</summary>
     void MarkSeen(Guid id);
 

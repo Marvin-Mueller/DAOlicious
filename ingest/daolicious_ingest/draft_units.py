@@ -17,13 +17,12 @@ from pathlib import Path
 from typing import Any
 
 #: Conventions the person can pick, with the measures the conversion uses for each.
-#: Indian recipes and blogs mostly use the 240 ml (US) cup and 15 ml tablespoon.
+#: Indian recipes and blogs use the 240 ml (US) cup and 15 ml tablespoon, so India is "us".
 CONVENTIONS: dict[str, str] = {
-    "us": "United States: cup 240 ml, tbsp 15 ml, fl oz 30 ml, pint 475 ml.",
+    "us": "United States or India: cup 240 ml, tbsp 15 ml, fl oz 30 ml, pint 475 ml.",
     "uk": "United Kingdom (imperial): cup 250 ml, tbsp 15 ml, fl oz 28 ml, pint 570 ml.",
     "au": "Australia, New Zealand or Canada (metric cup): cup 250 ml; in Australia a "
     "tablespoon is 20 ml (write it as 1 EL + 1 TL, or in ml for liquids).",
-    "in": "India: cup 240 ml, tbsp 15 ml, tsp 5 ml.",
     "jp": "Japan: cup 200 ml, rice cup (gō) 180 ml, about 150 g of rice.",
 }
 
@@ -63,6 +62,7 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
 def unit_origin(value: Any) -> str | None:  # noqa: ANN401 -- JSON value
     """The convention key when it is one the person can pick, else None ("none", unknown)."""
     key = str(value or "").strip().lower()
+    key = "us" if key == "in" else key  # same measures, one choice
     return key if key in CONVENTIONS else None
 
 

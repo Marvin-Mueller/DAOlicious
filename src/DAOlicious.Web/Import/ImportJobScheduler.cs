@@ -53,6 +53,21 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     }
 
     /// <inheritdoc />
+    public bool Announce(Guid id)
+    {
+        lock (_gate)
+        {
+            if (!_jobs.TryGetValue(id, out var job) || job.Announced)
+            {
+                return false;
+            }
+
+            _jobs[id] = job with { Announced = true };
+            return true;
+        }
+    }
+
+    /// <inheritdoc />
     public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);
 
     /// <inheritdoc />

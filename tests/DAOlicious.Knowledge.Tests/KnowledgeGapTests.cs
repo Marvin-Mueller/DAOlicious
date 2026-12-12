@@ -120,6 +120,17 @@ public class KnowledgeGapTests
         Assert.Empty(flag.Candidates);
     }
 
+    [Theory]
+    [InlineData("1 EL gerösteter Sesam", "gerösteter sesam", "Gerösteter Sesam")] // the line's own casing
+    [InlineData("1 Prise asant", "asant", "Asant")]
+    [InlineData("1 Schuss Yuzusaft", "yuzu", "Yuzu")] // not in the line as such: canonical, capitalised
+    public void Scorer_NamesAnUnknownLine_WithTheLinesOwnCasing(string raw, string canonical, string expected)
+    {
+        var flag = Assert.Single(Scorer.CollectFlags([new RecipeIngredient(raw, canonical, null, StructuralRole.Supporting, CookingContext.Any)]));
+
+        Assert.Equal(expected, flag.DisplayName);
+    }
+
     [Fact]
     public void Scorer_NamesALineWithoutName_ByItsRawText()
     {

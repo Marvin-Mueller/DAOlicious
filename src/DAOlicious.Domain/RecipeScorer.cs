@@ -77,7 +77,7 @@ public sealed class RecipeScorer(
                 .ToList();
 
             flags.Add(new FlaggedIngredient(
-                DisplayName: profiles.DisplayName(ingredient.CanonicalName),
+                DisplayName: NameOf(ingredient),
                 Role: ingredient.Role,
                 HistamineClass: profile.Histamine.Class,
                 Mechanisms: profile.Histamine.Mechanisms,
@@ -114,7 +114,7 @@ public sealed class RecipeScorer(
         new(
             DisplayName: string.IsNullOrWhiteSpace(ingredient.CanonicalName)
                 ? ingredient.RawText.Trim()
-                : profiles.DisplayName(ingredient.CanonicalName),
+                : NameOf(ingredient),
             Role: ingredient.Role,
             HistamineClass: ToleranceClass.WellTolerated,
             Mechanisms: HistamineMechanisms.None,
@@ -180,5 +180,29 @@ public sealed class RecipeScorer(
         var ownLabile = own.HeatLabile & ownLoad.AnyTraits;
         var stable = (rest.AnyTraits & ~lineHeatLabile) | (ownLoad.AnyTraits & ~ownLabile);
         return (rest.Combine(ownLoad), (restLabile | ownLabile) & ~stable);
+    }
+
+    /// <summary>
+    /// The list's own name when it has one; otherwise the canonical name (stored in lower case)
+    /// with the recipe line's own casing, so German nouns keep their capital ("Gerösteter Sesam",
+    /// not "Gerösteter sesam").
+    /// </summary>
+    private string NameOf(RecipeIngredient ingredient)
+    {
+        var name = profiles.DisplayName(ingredient.CanonicalName);
+        var canonical = ingredient.CanonicalName.Trim();
+        if (!string.Equals(name, canonical, StringComparison.OrdinalIgnoreCase))
+        {
+            return name;
+        }
+
+        var at = ingredient.RawText.IndexOf(canonical, StringComparison.OrdinalIgnoreCase);
+        if (at < 0)
+        {
+            return name;
+        }
+
+        var own = ingredient.RawText.Substring(at, canonical.Length);
+        return char.ToUpperInvariant(own[0]) + own[1..];
     }
 }

@@ -578,10 +578,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
-        "histamine": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
-        "histamine-not-fresh": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
-        "histamine-avoid-only": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
+        "default": "Yellow (uncertain): Garnele, Trockener Weißwein, Petersilie",
+        "histamine": "Yellow (uncertain): Garnele, Trockener Weißwein, Petersilie",
+        "histamine-not-fresh": "Yellow (uncertain): Garnele, Trockener Weißwein, Petersilie",
+        "histamine-avoid-only": "Yellow (uncertain): Garnele, Trockener Weißwein, Petersilie",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Red: Garnele (no substitute)",
@@ -589,15 +589,15 @@
         "gluten": "Green",
         "default+vegan": "Red: Garnele (no substitute)",
         "fructans-small-fine": "Yellow: Knoblauchzehen → Knoblauchöl",
-        "own-experience": "Yellow (uncertain): Garnele, Trockener weißwein, Petersilie",
+        "own-experience": "Yellow (uncertain): Garnele, Trockener Weißwein, Petersilie",
         "household": "Red: Garnele (no substitute)"
       },
       "avoid": {
         "Crustaceans": "Red: Garnele (no substitute)",
-        "Sulphites": "Yellow: Trockener weißwein → Heller Traubensaft",
-        "Alcohol": "Yellow: Trockener weißwein → Heller Traubensaft",
+        "Sulphites": "Yellow: Trockener Weißwein → Heller Traubensaft",
+        "Alcohol": "Yellow: Trockener Weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Knoblauchzehen → Knoblauchöl",
-        "Salicylates": "Red: Trockener weißwein (no substitute)",
+        "Salicylates": "Red: Trockener Weißwein (no substitute)",
         "PollenFoods": "Yellow: Petersilie (omit)",
         "MugwortPollenFoods": "Yellow: Petersilie (omit)"
       }
@@ -749,27 +749,27 @@
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
-        "vegan": "Yellow: Mie-nudeln (check label)",
-        "gluten": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
-        "default+vegan": "Yellow: Mie-nudeln (check label)",
-        "fructans-small-fine": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
+        "vegan": "Yellow: Mie-Nudeln (check label)",
+        "gluten": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
+        "default+vegan": "Yellow: Mie-Nudeln (check label)",
+        "fructans-small-fine": "Yellow: Mie-Nudeln → Glutenfreie Nudeln",
         "own-experience": "Yellow (uncertain): Sojasauce, Sesamöl",
-        "household": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
+        "household": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Tamari ohne Weizen"
       },
       "avoid": {
-        "Gluten": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
-        "Egg": "Yellow: Mie-nudeln (check label)",
+        "Gluten": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen",
+        "Egg": "Yellow: Mie-Nudeln (check label)",
         "Peanut": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
         "Soy": "Yellow: Sojasauce → Kokos-Aminos",
         "Sesame": "Yellow: Sesamöl (omit)",
-        "Fructans": "Yellow: Mie-nudeln → Glutenfreie Nudeln",
+        "Fructans": "Yellow: Mie-Nudeln → Glutenfreie Nudeln",
         "Nickel": "Red: Erdnussbutter (no substitute), Sojasauce → Kokos-Aminos",
         "Legumes": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Sojasauce → Kokos-Aminos",
         "PollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus, Karotte (omit)",
         "BirchPollenFoods": "Yellow: Karotte (omit)",
         "GrassPollenFoods": "Yellow: Erdnussbutter → Sonnenblumenkernmus",
         "MugwortPollenFoods": "Yellow: Karotte (omit)",
-        "Wheat": "Yellow: Mie-nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen"
+        "Wheat": "Yellow: Mie-Nudeln → Glutenfreie Nudeln, Sojasauce → Tamari ohne Weizen"
       }
     },
     {
@@ -1167,10 +1167,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
-        "histamine": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
-        "histamine-not-fresh": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
-        "histamine-avoid-only": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
+        "default": "Yellow (uncertain): Trockener Weißwein, Gemüsebrühe, Parmesan",
+        "histamine": "Yellow (uncertain): Trockener Weißwein, Gemüsebrühe, Parmesan",
+        "histamine-not-fresh": "Yellow (uncertain): Trockener Weißwein, Gemüsebrühe, Parmesan",
+        "histamine-avoid-only": "Yellow (uncertain): Trockener Weißwein, Gemüsebrühe, Parmesan",
         "lactose": "Green",
         "lactose-strict": "Red: Parmesan (no substitute), Butter → Laktosefreie Butter",
         "vegetarian": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
@@ -1178,18 +1178,18 @@
         "gluten": "Yellow: Gemüsebrühe (check label)",
         "default+vegan": "Red: Parmesan (no substitute), Butter → Pflanzenbutter (Block)",
         "fructans-small-fine": "Yellow: Gemüsebrühe (check label)",
-        "own-experience": "Yellow (uncertain): Trockener weißwein, Gemüsebrühe, Parmesan",
+        "own-experience": "Yellow (uncertain): Trockener Weißwein, Gemüsebrühe, Parmesan",
         "household": "Yellow: Gemüsebrühe (check label), Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)"
       },
       "avoid": {
         "Gluten": "Yellow: Gemüsebrühe (check label)",
         "Milk": "Red: Parmesan (no substitute), Butter → Pflanzenbutter (Block)",
         "Celery": "Yellow: Gemüsebrühe (check label)",
-        "Sulphites": "Yellow: Trockener weißwein → Heller Traubensaft",
+        "Sulphites": "Yellow: Trockener Weißwein → Heller Traubensaft",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
-        "Alcohol": "Yellow: Trockener weißwein → Heller Traubensaft",
+        "Alcohol": "Yellow: Trockener Weißwein → Heller Traubensaft",
         "Fructans": "Yellow: Gemüsebrühe (check label)",
-        "Salicylates": "Yellow: Trockener weißwein (omit)",
+        "Salicylates": "Yellow: Trockener Weißwein (omit)",
         "PollenFoods": "Yellow: Gemüsebrühe (check label)",
         "BirchPollenFoods": "Yellow: Gemüsebrühe (check label)",
         "MugwortPollenFoods": "Yellow: Gemüsebrühe (check label)",
@@ -2287,10 +2287,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
-        "histamine": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
-        "histamine-not-fresh": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
-        "histamine-avoid-only": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
+        "default": "Yellow (uncertain): Gemahlene Haselnüsse, Mehl, Zucker",
+        "histamine": "Yellow (uncertain): Gemahlene Haselnüsse, Mehl, Zucker",
+        "histamine-not-fresh": "Yellow (uncertain): Gemahlene Haselnüsse, Mehl, Zucker",
+        "histamine-avoid-only": "Yellow (uncertain): Gemahlene Haselnüsse, Mehl, Zucker",
         "lactose": "Yellow (uncertain): Zucker",
         "lactose-strict": "Yellow: Butter → Laktosefreie Butter",
         "vegetarian": "Yellow (uncertain): Zucker",
@@ -2298,19 +2298,19 @@
         "gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "default+vegan": "Yellow: Butter → Pflanzenbutter (Block), Eier (Huhn) (omit)",
         "fructans-small-fine": "Yellow (uncertain): Zucker",
-        "own-experience": "Yellow (uncertain): Gemahlene haselnüsse, Mehl, Zucker",
-        "household": "Yellow: Gemahlene haselnüsse (omit), Mehl → Glutenfreie Mehlmischung"
+        "own-experience": "Yellow (uncertain): Gemahlene Haselnüsse, Mehl, Zucker",
+        "household": "Yellow: Gemahlene Haselnüsse (omit), Mehl → Glutenfreie Mehlmischung"
       },
       "avoid": {
         "Gluten": "Yellow: Mehl → Glutenfreie Mehlmischung",
         "Egg": "Yellow: Eier (Huhn) (omit)",
         "Milk": "Yellow: Butter → Pflanzenbutter (Block)",
-        "TreeNuts": "Yellow: Gemahlene haselnüsse (omit)",
+        "TreeNuts": "Yellow: Gemahlene Haselnüsse (omit)",
         "Fructans": "Yellow: Mehl → Glutenfreie Mehlmischung",
-        "Nickel": "Yellow: Gemahlene haselnüsse (omit)",
-        "Hazelnut": "Yellow: Gemahlene haselnüsse → Macadamianüsse",
-        "PollenFoods": "Yellow: Gemahlene haselnüsse → Macadamianüsse",
-        "BirchPollenFoods": "Yellow: Gemahlene haselnüsse → Macadamianüsse",
+        "Nickel": "Yellow: Gemahlene Haselnüsse (omit)",
+        "Hazelnut": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
+        "PollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
+        "BirchPollenFoods": "Yellow: Gemahlene Haselnüsse → Macadamianüsse",
         "Wheat": "Yellow: Mehl → Glutenfreie Mehlmischung"
       }
     },
@@ -2569,10 +2569,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
-        "histamine": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
-        "histamine-not-fresh": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
-        "histamine-avoid-only": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "default": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "histamine": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "histamine-not-fresh": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "histamine-avoid-only": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
         "lactose": "Green",
         "lactose-strict": "Green",
         "vegetarian": "Green",
@@ -2580,18 +2580,18 @@
         "gluten": "Red: Haferflocken (no substitute)",
         "default+vegan": "Yellow: Honig → Ahornsirup",
         "fructans-small-fine": "Green",
-        "own-experience": "Yellow (uncertain): Haferflocken, Pekan-nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
-        "household": "Red: Haferflocken (no substitute), Pekan-nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)"
+        "own-experience": "Yellow (uncertain): Haferflocken, Pekan-Nüsse, Macadamianüsse, Paranüsse, Pistazien, Honig",
+        "household": "Red: Haferflocken (no substitute), Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)"
       },
       "avoid": {
         "Gluten": "Red: Haferflocken (no substitute)",
-        "TreeNuts": "Yellow: Pekan-nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
+        "TreeNuts": "Yellow: Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
         "Honey": "Yellow: Honig → Ahornsirup",
         "Fructose": "Yellow: Honig → Ahornsirup",
         "Gos": "Yellow: Pistazien (omit)",
         "Salicylates": "Yellow: Honig → Ahornsirup",
-        "Nickel": "Red: Haferflocken (no substitute), Pekan-nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
-        "Pecan": "Yellow: Pekan-nüsse (omit)",
+        "Nickel": "Red: Haferflocken (no substitute), Pekan-Nüsse (omit), Macadamianüsse (omit), Paranüsse (omit), Pistazien (omit)",
+        "Pecan": "Yellow: Pekan-Nüsse (omit)",
         "BrazilNut": "Yellow: Paranüsse (omit)",
         "Pistachio": "Yellow: Pistazien (omit)",
         "Macadamia": "Yellow: Macadamianüsse (omit)"

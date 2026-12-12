@@ -89,13 +89,14 @@ public sealed record ImportJob(
     bool InBackground = false,
     string? PushTo = null,
     string? PushOrigin = null,
-    bool Seen = false)
+    bool Seen = false,
+    bool Announced = false)
 {
     /// <summary>
     /// Kinds started from the import page that run in the background while the person goes on
     /// (<see cref="IImportJobScheduler.RunInBackground"/>): the recipe list shows them.
     /// </summary>
-    public bool IsBackgroundImport => InBackground && Kind is ImportJobKind.Recipe or ImportJobKind.ExtractDraft;
+    public bool IsBackgroundImport => InBackground && Kind is ImportJobKind.Recipe or ImportJobKind.ExtractDraft or ImportJobKind.SaveDraft;
 
     /// <summary>
     /// Stable recipe ID derived from <see cref="Url"/> (for example

@@ -163,7 +163,9 @@ else
         {
             Drafts.SaveSourceUrl(DraftId, Form.SourceUrl);
         }
-        Nav.NavigateTo($"/import/status/{Jobs.EnqueueSaveDraft(DraftId).Id}");
+        // Saving (rating, translating) runs in the background like reading: back to the list.
+        Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
+        Nav.NavigateTo("/");
     }
 
     // Keeps what was typed (title, steps, times, book, link), then converts the measures again;
@@ -188,7 +190,6 @@ else
         "us" => T["Draft.Units.us"],
         "uk" => T["Draft.Units.uk"],
         "au" => T["Draft.Units.au"],
-        "in" => T["Draft.Units.in"],
         _ => T["Draft.Units.jp"],
     };
 

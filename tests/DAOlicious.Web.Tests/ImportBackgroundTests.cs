@@ -86,6 +86,8 @@ public sealed class ImportBackgroundTests
         var running = await client.GetStringAsync(new Uri("/", UriKind.Relative));
         Assert.Contains("Wird gelesen", running, StringComparison.Ordinal);
         Assert.Contains("data-autorefresh=\"3000\"", running, StringComparison.Ordinal);
+        Assert.Contains("Wird im Hintergrund gelesen", running, StringComparison.Ordinal);
+        Assert.DoesNotContain("Wird im Hintergrund gelesen", await client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
 
         importer.Release(ImportOutcome.Success("ok"));
         await WaitForAsync(jobs, job.Id, ImportJobState.Succeeded);

@@ -80,8 +80,8 @@ public sealed class DraftSourceAndUnitsTests : IDisposable
 
         Assert.False(Drafts.RequestUnits(id, "mars"));
         Assert.False(File.Exists(file));
-        Assert.True(Drafts.RequestUnits(id, "in"));
-        Assert.Equal("in", await File.ReadAllTextAsync(file));
+        Assert.True(Drafts.RequestUnits(id, "jp"));
+        Assert.Equal("jp", await File.ReadAllTextAsync(file));
     }
 
     [Fact]

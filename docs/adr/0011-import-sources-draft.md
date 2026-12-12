@@ -54,3 +54,5 @@ re-renders every few seconds but not while text is typed or a sheet is open) and
 shows as an open draft. The device that started it gets a web push when it ends, if it has
 reminders on (its reminder subscription, ADR 0049); nothing new to subscribe to. Job flags
 live in the in-memory queue only, like the jobs themselves.
+Saving a checked draft works the same way ("Wird gespeichert …"), and right after either
+start the list shows a one-time toast that it runs in the background.

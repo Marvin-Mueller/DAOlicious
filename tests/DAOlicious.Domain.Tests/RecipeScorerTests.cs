@@ -538,7 +538,7 @@ public class RecipeScorerTests
 
         // ... but both candidates are persisted so stricter people can be evaluated later.
         var flags = scorer.CollectFlags(ingredients);
-        Assert.Equal(["kabeljau", "butter"], flags.Select(f => f.DisplayName));
+        Assert.Equal(["kabeljau", "butter"], flags.Select(f => f.CanonicalName));
     }
 
     // ------------------------------------------------------------------
