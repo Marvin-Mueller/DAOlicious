@@ -97,6 +97,7 @@
             <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
             <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
             <ReminderSettingsRow />
+            <li><SettingsRow Sheet="@SettingsPermissionsSheet.Id" Icon="shield" Title="@T["Permissions.Title"]" Meta="@T["Permissions.Summary"]" Tour="permissions" TestId="permissions-row" /></li>
         </ul>
     </section>
 
@@ -113,6 +114,7 @@
     <LanguageOptions ReturnUrl="@($"/profile?blatt={LanguageSheet}")" />
 </SettingsSheet>
 <SettingsLookSheet Open="@(Sheet == SettingsLookSheet.Id)" />
+<SettingsPermissionsSheet />
 <SettingsSheet Id="@AboutSheet" Title="@T["About.Title"]">
     <p>@T["About.Text"]</p>
     <p class="hint">@T["About.Disclaimer"]</p>
