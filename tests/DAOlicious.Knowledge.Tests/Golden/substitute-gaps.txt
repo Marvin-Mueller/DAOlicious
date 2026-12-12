@@ -945,7 +945,9 @@ Nickel hafermehl
 Nickel hafersahne
 Nickel haselnuesse
 Nickel haselnuss
+Nickel haselnussbutter
 Nickel haselnussmehl
+Nickel haselnussmus
 Nickel heidensterz
 Nickel hoisin
 Nickel hummus
@@ -977,6 +979,7 @@ Nickel nougat
 Nickel nuesse
 Nickel nuss
 Nickel nussmischung
+Nickel nussmus
 Nickel nutella
 Nickel para
 Nickel paranuesse

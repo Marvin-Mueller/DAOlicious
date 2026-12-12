@@ -743,3 +743,8 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 Hefezopf                             => Gluten, Wheat, Fructans ; Milk, Egg
 500 g Zopfmehl                         => Gluten, Wheat, Fructans ; -
 4 Laugengipfeli                        => Gluten, Wheat, Fructans ; Milk, Egg
+# --- nut butters (nut-swap-histamine) ---
+2 EL Haselnussmus                      => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+2 EL Haselnussbutter                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+3 EL Nussmus                           => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
+2 EL Erdnussmus                        => Peanut, Nickel, GrassPollenFoods ; -
