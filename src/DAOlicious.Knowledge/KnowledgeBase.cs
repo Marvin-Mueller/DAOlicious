@@ -31,10 +31,18 @@ public sealed partial class KnowledgeBase(
 
     /// <summary>
     /// The knowledge base for one recipe whose title names a single meat species: generic cuts
-    /// and mince in its lines take that species. Null when the title names none.
+    /// and mince in its lines take that species. Null when the title names none. Without the
+    /// portal's categories; <see cref="ForRecipe"/> (<see cref="TraitMatcher.SpeciesOfRecipe"/>) also reads those.
     /// </summary>
-    public RecipeTitleKnowledge? ForTitle(string title) =>
-        traits.SpeciesOfTitle(title ?? string.Empty) is { } species
+    public RecipeTitleKnowledge? ForTitle(string title) => ForRecipe(title, null);
+
+    /// <summary>
+    /// The knowledge base for one recipe whose title, or else the portal's categories and
+    /// keywords, name a single meat species (<see cref="TraitMatcher.SpeciesOfRecipe"/>).
+    /// Null when they name none.
+    /// </summary>
+    public RecipeTitleKnowledge? ForRecipe(string title, IEnumerable<string>? categories) =>
+        traits.SpeciesOfRecipe(title ?? string.Empty, categories) is { } species
             ? new RecipeTitleKnowledge(this, traits, species)
             : null;
 

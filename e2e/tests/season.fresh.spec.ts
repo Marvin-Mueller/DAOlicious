@@ -33,8 +33,8 @@ test('Help explains what "in season" means', async ({ page }) => {
 // E2E), the active chip removes it again, and "Filter zurücksetzen" clears it.
 test('In season: the filter narrows the list, the chip and reset clear it', async ({ page }) => {
   await page.goto('/');
-  const gratin = page.locator('a[href="/recipe/yellow-kartoffelgratin"]');
-  const chicken = page.locator('a[href="/recipe/green-haehnchen-reis"]');
+  const gratin = page.locator('a.row[href="/recipe/yellow-kartoffelgratin"]');
+  const chicken = page.locator('a.row[href="/recipe/green-haehnchen-reis"]');
   await expect(chicken).toBeVisible();
 
   await page.locator('button[popovertarget="filter-sheet"]').first().click();

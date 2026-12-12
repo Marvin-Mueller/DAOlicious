@@ -17,30 +17,35 @@
             @ForText
         }
     </p>
-    <details class="portions__edit">
-        <summary class="portions__summary">
-            @(Servings is { } s ? T.Plural("Portions.Recipe", s) : T["Portions.Set"])
-            <Icon Name="chevron-down" Class="portions__chevron" />
-        </summary>
-        <form method="post" action="/rezept/portionen" data-enhance class="portions__form">
-            <AntiforgeryToken />
-            <input type="hidden" name="recipeId" value="@RecipeId" />
-            <label for="portions-input" class="field__label">@T["Portions.Label"]</label>
-            <div class="portions__row">
-                <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
-                       min="1" max="@Portions.MaxServings" required value="@(Servings ?? Audience.PortionsToBuy)" />
-                <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
-            </div>
-            @if (Servings is null)
-            {
-                <p class="hint">@T["Portions.Set.Hint"]</p>
-            }
-            @if (_kids > 0 || _appetite)
-            {
-                <p class="hint" data-testid="portions-need">@T["Portions.Need", Audience.Portions.ToString("0.##", T.Language.Culture)]</p>
-            }
-        </form>
-    </details>
+    @if (Servings is null)
+    {
+        @* Without portions nothing can scale: the only case worth a control on the page. *@
+        <button type="button" class="portions__set" popovertarget="@SheetId">@T["Portions.Set"]</button>
+    }
+</div>
+
+@* The amounts scale by themselves; correcting the recipe's own portions is rare, so it waits
+   in a sheet that the "⋯" menu (or "Portionen angeben" above) opens. *@
+<div id="@SheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")">
+    <div class="sheet__head">
+        <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Portions.Label"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <form method="post" action="/rezept/portionen" data-enhance class="portions__form">
+        <AntiforgeryToken />
+        <input type="hidden" name="recipeId" value="@RecipeId" />
+        <label for="portions-input" class="visually-hidden">@T["Portions.Label"]</label>
+        <div class="portions__row">
+            <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
+                   min="1" max="@Portions.MaxServings" required value="@(Servings ?? Audience.PortionsToBuy)" />
+            <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
+        </div>
+        <p class="hint">@(Servings is null ? T["Portions.Set.Hint"] : T["Portions.Fix.Hint"])</p>
+        @if (_kids > 0 || _appetite)
+        {
+            <p class="hint" data-testid="portions-need">@T["Portions.Need", Audience.Portions.ToString("0.##", T.Language.Culture)]</p>
+        }
+    </form>
 </div>
 
 @code {
@@ -51,6 +56,9 @@
 
     /// <summary>People plus guests at the table ("Today for").</summary>
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
+
+    /// <summary>Id of the correction sheet; the "⋯" menu opens it too.</summary>
+    public const string SheetId = "portions-sheet";
 
     private int _kids;
 

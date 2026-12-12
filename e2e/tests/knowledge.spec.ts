@@ -5,6 +5,8 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // wir" opens the rating article; the help lists every article.
 test('Recipe: "Mehr dazu" opens the article and comes back', async ({ page }) => {
   await page.goto('/recipe/yellow-pasta-cremefraiche');
+  // Background articles sit under "Details" in the verdict box (collapsed by default).
+  await page.locator('.verdict-panel__details > summary').click();
   const more = page.locator('.verdict-panel__more');
   await expect(more).toBeVisible();
   await expect(more.locator('a')).not.toHaveCount(0);
@@ -23,6 +25,7 @@ test('Recipe: "Mehr dazu" opens the article and comes back', async ({ page }) =>
 
 test('Recipe: "So bewerten wir" opens the rating article', async ({ page }) => {
   await page.goto('/recipe/yellow-pasta-cremefraiche');
+  await page.locator('.verdict-panel__details > summary').click();
   await page.locator('.verdict-panel__info').click();
   await expect(page).toHaveURL(/\/wissen\/rating\?/);
   await expect(page.locator('h1')).toHaveText('So bewerten wir');

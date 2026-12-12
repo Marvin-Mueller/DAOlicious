@@ -32,7 +32,7 @@ public sealed class WrittenVariantStateTests
         Assert.Equal((WrittenVariantStep.CanRequest, "own:home"), (onOriginal.Step, onOriginal.Base));
         Assert.Equal(WrittenVariantStep.Writing, writing.Step);
         Assert.Equal(WrittenVariantStep.CanRequest, State(jobs: [Job(ImportJobState.Running, onBase: "own:home")]).Step);
-        Assert.Equal((WrittenVariantStep.Review, "own:home|1=Hafersahne"), (review.Step, review.Variant?.Key));
+        Assert.Equal((WrittenVariantStep.Accepted, "own:home|1=Hafersahne"), (review.Step, review.Variant?.Key));
     }
 
     private static WrittenVariantState State(
@@ -80,9 +80,9 @@ public sealed class WrittenVariantStateTests
     }
 
     [Fact]
-    public void Variant_IsReviewedOnce_ThenAcceptedOrDeclined()
+    public void Variant_ShowsRightAway_UntilTheHouseholdStopsUsingIt()
     {
-        Assert.Equal(WrittenVariantStep.Review, State(variants: [Variant]).Step);
+        Assert.Equal(WrittenVariantStep.Accepted, State(variants: [Variant]).Step);
         Assert.Same(Variant, State(variants: [Variant]).Variant);
         Assert.Equal(WrittenVariantStep.Accepted, State(variants: [Variant], answers: new() { [Variant.Key] = true }).Step);
         Assert.Equal(WrittenVariantStep.Declined, State(variants: [Variant], answers: new() { [Variant.Key] = false }).Step);

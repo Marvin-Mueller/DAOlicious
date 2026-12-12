@@ -76,7 +76,8 @@
   //             after fish, seafood or a "protein" word in the same or the previous word it
   //             is not meat ("Lachsfiletstreifen", "Tofu-Geschnetzeltes")
   //   byTitle   true = generic meat ("hackfleisch") that, like a cut, takes the one species the
-  //             recipe title names ("Rinds-Hackbraten"): settled at ingest (TraitMatcher.Species)
+  //             recipe title names ("Rinds-Hackbraten"), or else the portal's categories
+  //             ("Geflügel"): settled at ingest (TraitMatcher.Species)
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
@@ -195,12 +196,12 @@
     { "key": "broesel",     "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "panko",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "brot",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"],
-      "alternatives": [ { "toDisplay": "Glutenfreies Brot", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Krume und Geschmack anders." } ] },
+      "alternatives": [ { "toDisplay": "Glutenfreies Brot", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl." } ] },
     { "key": "roggenbrot",  "match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Wheat", "Milk", "Sesame", "Soy", "Lupin"], "note": "Often a rye-wheat mix", "alternativesOf": "brot" },
     { "key": "brotzeit",    "match": "part" },
     { "key": "brotgewuerz", "match": "part",   "note": "Spice mix" },
     { "key": "broetchen",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"],
-      "alternatives": [ { "toDisplay": "Glutenfreie Brötchen", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Krume und Geschmack anders." } ] },
+      "alternatives": [ { "toDisplay": "Glutenfreie Brötchen", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl." } ] },
     { "key": "semmel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "toast",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Soy"] },
     { "key": "baguette",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -1554,15 +1555,27 @@
     // Checked spices without an allergen (kb-top-unknowns, ADR 0070): no EU allergen [EU], no
     // lactose, not a nightshade [SOL] (black pepper is Piperaceae, ginger Zingiberaceae).
     // "lactose": "None" states that, so the line is known for allergens and lactose; the
-    // histamine list names neither, so it stays a histamine gap. Salicylates: not in the
-    // [SAL] block above, which takes only foods high in every source. Whole words only: "Cayennepfeffer" is chili,
-    // "Pfefferminze" is mint, "Ingwerkekse" are biscuits.
-    { "key": "pfeffer",     "match": "word",   "lactose": "None", "note": "Black, white or green pepper" },
-    { "key": "pfefferkorn", "match": "word",   "lactose": "None" },
-    { "key": "pfefferkoerner","match": "word", "lactose": "None" },
-    { "key": "ingwer",      "match": "word",   "lactose": "None", "note": "Fresh or ground ginger" },
-    { "key": "ingwerwurzel","match": "word",   "lactose": "None" },
-    { "key": "ingwerpulver","match": "word",   "lactose": "None" },
+    // histamine list rates both itself. Salicylates (pepper-ginger-salicylate): black pepper
+    // and fresh ginger root are "very high" in Swain 1985, the RPAH lists leave out all spices
+    // and ginger, and the 2015 review behind our article names both [SAL]; white and green
+    // pepper are the same berry of Piper nigrum. The BDA leaflet (2022), which we use only to
+    // check swaps, rates them low: one more reason the list is less certain than SIGHI. No
+    // swap: a seasoning line can be left out, a dish built on ginger cannot.
+    // Whole words only: "Cayennepfeffer" is chili, "Pfefferminze" is mint, "Ingwerkekse" are biscuits.
+    { "key": "pfeffer",     "match": "word",   "lactose": "None", "contains": ["Salicylates"], "note": "Black, white or green pepper" },
+    { "key": "pfefferkorn", "match": "word",   "lactose": "None", "contains": ["Salicylates"] },
+    { "key": "pfefferkoerner","match": "word", "lactose": "None", "contains": ["Salicylates"] },
+    { "key": "ingwer",      "match": "word",   "lactose": "None", "contains": ["Salicylates"], "note": "Fresh or ground ginger" },
+    { "key": "ingwerwurzel","match": "word",   "lactose": "None", "contains": ["Salicylates"] },
+    { "key": "ingwerpulver","match": "word",   "lactose": "None", "contains": ["Salicylates"] },
+    // Not Piper nigrum, so not the pepper above: pink peppercorns are the berries of Schinus
+    // (cashew family), Sichuan pepper the husks of Zanthoxylum (citrus family). Neither is in
+    // the salicylate sources, so neither gets the trait.
+    { "key": "rosa pfeffer","match": "word",   "lactose": "None", "note": "Pink peppercorns (Schinus)" },
+    { "key": "sichuan pfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
+    { "key": "szechuan pfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
+    { "key": "sichuanpfeffer","match": "word", "lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
+    { "key": "szechuanpfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
     // Checked foods of the accuracy audit 2026-12-10 (kb-audit2-unknowns), same rule: no EU
     // allergen [EU], no lactose; the histamine list names none of them, so they stay a
     // histamine gap. Lemongrass and saffron are spices of the grass and iris families, capers

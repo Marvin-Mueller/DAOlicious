@@ -44,10 +44,15 @@ test('Recipe: the jump bar replaces the tab bar and jumps to the sections', asyn
 
   // The last line of the page is not covered by the pill.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const last = page.locator('#medien');
-  const lastBox = (await last.boundingBox())!;
+  // The last section of the recipe page (videos follow only when one is linked).
+  const last = page.locator('#vertragen');
   const dockBox = (await dock.boundingBox())!;
-  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(dockBox.y);
+  // Polled: the page may still be gliding to the end, or grow once late parts arrive.
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    const box = (await last.boundingBox())!;
+    return box.y + box.height;
+  }).toBeLessThanOrEqual(dockBox.y);
 
   // Cooking opens the cooking mode.
   await dock.getByRole('link', { name: 'Kochen' }).click();

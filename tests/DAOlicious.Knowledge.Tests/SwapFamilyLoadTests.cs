@@ -99,6 +99,24 @@ public class SwapFamilyLoadTests
         Assert.Equal("Gemahlene Leinsamen mit Wasser", VerdictRule.ChooseSubstitution(flag, [settings])?.ToDisplay);
     }
 
+    [Theory]
+    [InlineData("Brot", "Glutenfreies Brot")]
+    [InlineData("Brötchen", "Glutenfreie Brötchen")]
+    [InlineData("Roggenbrot", "Glutenfreies Brot")]
+    public void GlutenFreeBread_StaysTheSwapForFodmapButNamesTheLabelCheck(string ingredient, string expected)
+    {
+        // Gluten-free bread may hold inulin or legume flour; a "depends" would block the only bread
+        // swap for low FODMAP people, so the note asks to check the label instead (gf-bread-fodmap-hint).
+        var settings = Avoiding(FoodTraits.Gluten | Fodmap.Traits);
+        var line = new RecipeIngredient("2 Scheiben " + ingredient, ingredient, null, StructuralRole.Supporting, CookingContext.Any);
+        var flag = new RecipeScorer(Kb, Kb).Score([line], settings).Flags.Single();
+        var swap = VerdictRule.ChooseSubstitution(flag, [settings]);
+
+        Assert.Equal(expected, swap?.ToDisplay);
+        Assert.Contains("FODMAP", swap!.Note, StringComparison.Ordinal);
+        Assert.Contains("Inulin", swap.Note, StringComparison.Ordinal);
+    }
+
     private static IngredientLoad RemainingOf(string ingredient, CookingContext context, string swap)
     {
         var line = new RecipeIngredient("200 g " + ingredient, ingredient, null, StructuralRole.Supporting, context);

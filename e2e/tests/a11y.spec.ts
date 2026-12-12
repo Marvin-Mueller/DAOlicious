@@ -111,6 +111,8 @@ for (const scheme of schemes) {
         await page.evaluate(sheetId => {
           const chain: HTMLElement[] = [];
           for (let el = document.getElementById(sheetId); el; el = el.parentElement?.closest<HTMLElement>('[popover]') ?? null) chain.unshift(el);
+          // A sheet inside a closed fold (verdict details, "Wie war's?") shows once the fold is open.
+          for (let d = chain[0]?.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true;
           chain.forEach(el => { if (!el.matches(':popover-open')) el.showPopover(); });
         }, id);
         await expect(page.locator(`#${id}`)).toBeVisible();

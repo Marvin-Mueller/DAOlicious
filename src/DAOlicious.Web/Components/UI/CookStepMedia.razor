@@ -99,15 +99,7 @@
 
     private int? Here => Came is not null ? Screen : null;
 
-    private string? Problem => Came?.Problem switch
-    {
-        "leer" => T["Recipe.Media.Problem.Empty"],
-        "voll" => T["Recipe.Media.Problem.Full", RecipePhotoStore.MaxPerRecipe],
-        "gross" => T["Recipe.Media.Problem.Large"],
-        "typ" => T["Recipe.Media.Problem.Type"],
-        "speicher" => T["Recipe.Media.Problem.Storage"],
-        _ => null,
-    };
+    private string? Problem => PhotoProblem.Text(T, Came?.Problem);
 
     private string? Host =>
         Uri.TryCreate(SourceUrl, UriKind.Absolute, out var uri) && uri.Scheme.StartsWith("http", StringComparison.Ordinal)

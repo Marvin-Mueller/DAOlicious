@@ -1150,6 +1150,9 @@ Salicylates getrocknete pflaume
 Salicylates getrocknete pflaumen
 Salicylates gruener tee
 Salicylates gruentee
+Salicylates ingwer
+Salicylates ingwerpulver
+Salicylates ingwerwurzel
 Salicylates korinthe
 Salicylates kreuzkuemmel
 Salicylates kurkuma
@@ -1161,6 +1164,9 @@ Salicylates met
 Salicylates minz
 Salicylates oregano
 Salicylates paprikapulver
+Salicylates pfeffer
+Salicylates pfefferkoerner
+Salicylates pfefferkorn
 Salicylates pflaumen getrocknet
 Salicylates piment
 Salicylates portwein

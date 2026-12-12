@@ -116,7 +116,7 @@ high" classes. Sources are thin: the classic measurements (Swain et al. 1985) an
 elimination diet lists disagree with later studies, values depend on variety and ripeness.
 So: only foods that are high in every source; everything else unflagged; the "why?" text
 and `sources.md` say the list is less certain than SIGHI. Typical: most dried herbs and
-spices (curry, paprika powder, cinnamon), dried fruit, berries, tomato paste, honey, mint,
+spices (curry, paprika powder, cinnamon, black pepper, ginger), dried fruit, berries, tomato paste, honey, mint,
 tea, wine. Aspirin and medicines are not food and out of scope.
 
 **9b Nickel.** One trait `Nickel` for foods that low-nickel diets in dermatology agree on:
@@ -158,8 +158,9 @@ sorbitol, the FODMAP groups and the pollen kinds (swap-families-fodmap, sources 
   cream cheese and cheese "depend on the product" for soy, gluten or nuts.
 - Gluten: quinoa, millet, polenta, corn starch, rice flour and the gluten-free flour mix carry
   nothing; gluten-free oats carry nickel; gluten-free bread and rolls "depend on the product"
-  for soy and milk. Gluten-free bread can also hold inulin or legume flour (fructans, GOS);
-  not flagged, as a "depends" would block the only bread swap (idea for later).
+  for soy and milk. Gluten-free bread can also hold inulin, chicory fibre or legume flour
+  (fructans, GOS) [FOD]. Not flagged, as a "depends" would block the only bread swap for low
+  FODMAP people; instead the swap's note for bread and rolls says to check the label for these.
 - Egg: flaxseed carries nothing; aquafaba carries GOS and legumes (chickpea); apple sauce
   carries fructose, sorbitol and the birch kind. A swap takes the heat state of its line, so in a
   baked cake its birch kind does not count for someone who tolerates cooked apple; on a raw or

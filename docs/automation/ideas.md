@@ -53,6 +53,7 @@ purposeful page motion and glass), adds glass and motion tokens with fallbacks f
 `prefers-reduced-motion`, `prefers-reduced-transparency` and browsers without `backdrop-filter`,
 and proves on the installed iPhone PWA that page transitions with enhanced navigation do not
 flicker. Glass never sits behind verdict text without a contrast check (AA in light and dark).
+Wish 51a (small drawn ingredient icons, Marvin 2026-12-11) starts with its design row; the build rows follow from it.
 Priority (Marvin, 2026-12-10): wishes 49b to 49l come before all other open wishes in this
 table; they take the breadth share first, the core track keeps its share of about 70 %.
 Marvin's three wishes of the evening of 2026-12-10 (declutter the UI, switch areas on and off,
@@ -66,6 +67,7 @@ add per-person options (Marvin, 2026-12-08: features are not bolted on, the app 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
 | 49l | `settings-as-sheets` | **Profile and settings, one pattern**: the profile page becomes a grouped list with clear section headings and an icon per row; every setting opens the same way, as a bottom sheet with centred title, × and grabber (language with a check mark, diets and traits as chips with small icons such as a crossed-out milk carton); app permissions (notifications, camera) show their state ("erlaubt", "nicht erlaubt") with the way to change it; cookbooks and collections show as cover tiles with a count and a dashed "+" tile to create one | `look-feel-fit`, `soft-shapes` |
+| 51a | `ingredient-icons-fit` | **Small ingredient icons**: design and fit row (docs only) for small drawn icons next to the lines of the ingredient list (Marvin, 2026-12-11), so a line is quick to find while cooking, on the recipe page and in cooking mode; own line illustrations in the style of the setup guide art (`GuideArt.razor`: strokes in `currentColor`, tokens, light and dark), never photos or third-party art; one icon per canonical ingredient for the about 150 most common ones, keyed by the ingredient the ingest already resolves (no runtime lookup), lines without an icon stay plain; must not undo the decluttered recipe page (`ui-declutter`): size, placement and whether shopping list or week plan get them too are decided here, with phone screenshots of a mock-up; decorative only (`aria-hidden`), the text carries the meaning | `ui-declutter` |
 | 18c | `native-app-core` | **App on every device**: stage 1 (shared runtime library `DAOlicious.Runtime`, ADR 0072) done in #403, stage 2a (app API contract in the runtime library) in #576, the rest of stages 2 to 5 in [plans/native-app.md](../plans/native-app.md); MAUI app for iOS, iPadOS, Android and macOS with sign-in, recipe list and page, shopping trip and cooking mode, native screens; CI builds and tests in simulator and emulator, Android APK and Mac build as artifacts; no paid account needed | `native-api` |
 | 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `native-app-core`, `scanner-ingest` |
 | 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `native-app-core` |
@@ -212,7 +214,6 @@ Rows with an open auto PR are reserved.
 | `runtime-namespace` | **Runtime types in their own namespace**: rename the namespace of the types moved into `DAOlicious.Runtime` (#403) from `DAOlicious.Data` to `DAOlicious.Runtime`, mechanical, when few PRs are open (idea from #403) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `restaurant-dish-suggestions` | **Dishes from the menu**: the visit sheet offers the linked menu's dish names (#381) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `budget-fill-anyway` | **Fill anyway on a budget**: "Fill the rest anyway" in the budget notice, prefer dishes that share packs (#374) | 1 | 0 | 1 | 0 | 1.0 |  |
-| `step-photo-from-page` | **Step photo from the page**: "Foto zu diesem Schritt" also on the recipe page's step list (#376) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `read-timer-end` | **Timer end read aloud**: read the timer's end aloud when read-aloud is on (#379) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `help-display-entry` | **Help for display**: a help entry "Darstellung" for theme, accent, text size and texts (#378) | 1 | 0 | 1 | 0 | 1.0 |  |
 | `guests-hint-week` | **Guests on the week card**: a small "with guests" hint on a dish card in `/woche` (#392) | 1 | 0 | 1 | 0 | 1.0 |  |

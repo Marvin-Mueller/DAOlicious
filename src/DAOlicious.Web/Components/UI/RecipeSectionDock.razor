@@ -6,7 +6,7 @@
    the verdict, the ingredients, the steps and the way into cooking mode. Plain anchors, so
    it works without script; js/section-dock.js scrolls smoothly and marks where you are.
    Phones only: on wide screens ingredients and steps stand side by side (css/section-dock.css). *@
-<nav class="section-dock" aria-label="@T["Recipe.Dock"]" data-section-dock data-tour="recipe-dock">
+<nav @attributes="Attributes" class="section-dock" aria-label="@T["Recipe.Dock"]" data-section-dock data-tour="recipe-dock">
     <a href="#@RecipeSections.Verdict" class="section-dock__item section-dock__verdict">
         <VerdictBadge Verdict="Verdict" Uncertain="Uncertain" Chip="true" />
     </a>
@@ -22,6 +22,9 @@
 </nav>
 
 @code {
+    /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
     /// <summary>The verdict for the current party.</summary>
     [Parameter, EditorRequired] public Verdict Verdict { get; set; }
 

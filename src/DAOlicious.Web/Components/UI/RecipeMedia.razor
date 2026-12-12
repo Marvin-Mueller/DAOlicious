@@ -1,35 +1,17 @@
 @using DAOlicious.Web.Recipes
 
-@* Own photos and videos of a recipe. Photos: js/app.js shrinks them in the browser and
-   sends the form as soon as they are chosen (data-upload, data-resize); without JS the
-   button below sends them. Videos: YouTube/Vimeo play in privacy mode only after a tap
-   (iframe inside a closed <details>), every other site is a link. *@
+@* Linked videos of a recipe (ADR 0012; own photos: RecipeGallery). YouTube/Vimeo play in
+   privacy mode only after a tap (iframe inside a closed <details>), every other site is a link.
+   The section shows only with a video; "Video verlinken" is a row of the more sheet that opens
+   the sheet below. *@
+@if (Videos.Count > 0 || ProblemText is not null)
+{
 <section id="medien" class="section media" aria-labelledby="media-heading">
-    <h2 id="media-heading" class="section__title">@T["Recipe.Media"]</h2>
+    <h2 id="media-heading" class="section__title">@T["Recipe.Media.Videos"]</h2>
 
     @if (ProblemText is { } problem)
     {
         <Notice Kind="warn">@problem</Notice>
-    }
-
-    @if (Photos.Count > 0)
-    {
-        <ul class="media__photos" aria-label="@T["Recipe.Media.Photos"]">
-            @foreach (var (photo, index) in Photos.Select((p, i) => (p, i + 1)))
-            {
-                <li class="media__photo">
-                    <a href="/rezept/foto/@photo" target="_blank" rel="noopener">
-                        <img src="/rezept/foto/@photo" alt="@T["Recipe.Media.Photo", index]" loading="lazy" decoding="async" />
-                    </a>
-                    <form method="post" action="/rezept/foto/loeschen" data-enhance class="media__remove">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="recipeId" value="@RecipeId" />
-                        <input type="hidden" name="photo" value="@photo" />
-                        <button type="submit" class="icon-btn" aria-label="@T["Recipe.Media.Photo.Remove", index]"><Icon Name="x" /></button>
-                    </form>
-                </li>
-            }
-        </ul>
     }
 
     @if (Videos.Count > 0)
@@ -51,7 +33,7 @@
                     {
                         <a href="@video.Url" target="_blank" rel="noopener noreferrer" class="media__link"><Icon Name="external" />@T["Recipe.Media.Open", video.Site]</a>
                     }
-                    <form method="post" action="/rezept/video/loeschen" data-enhance class="media__remove media__remove--inline">
+                    <form method="post" action="/rezept/video/loeschen" data-enhance class="media__remove">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="url" value="@video.Url" />
@@ -62,64 +44,47 @@
         </ul>
     }
 
-    <div class="media__add">
-        @if (Photos.Count + StepPhotoCount < RecipePhotoStore.MaxPerRecipe)
-        {
-            <form method="post" action="/rezept/fotos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000">
-                <AntiforgeryToken />
-                <input type="hidden" name="recipeId" value="@RecipeId" />
-                <label class="btn btn--secondary btn--block upload">
-                    <Icon Name="camera" />@T["Recipe.Media.AddPhoto"]
-                    <input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/*" multiple data-resize class="upload__input" />
-                </label>
-                <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
-            </form>
-        }
-        @if (Videos.Count < RecipeVideo.MaxPerRecipe)
-        {
-            <details class="group group--add">
-                <summary class="group__summary"><Icon Name="play" />@T["Recipe.Media.AddVideo"]</summary>
-                <form method="post" action="/rezept/video" data-enhance class="form">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="recipeId" value="@RecipeId" />
-                    <div class="field">
-                        <label for="video-url" class="field__label">@T["Recipe.Media.VideoLink"]</label>
-                        <input id="video-url" name="url" type="url" inputmode="url" class="input" required
-                               maxlength="@RecipeVideo.MaxUrlLength" placeholder="https://youtu.be/…" autocomplete="off" />
-                        <p class="field__hint">@T["Recipe.Media.VideoLink.Hint"]</p>
-                    </div>
-                    <button type="submit" class="btn btn--primary">@T["Recipe.Media.AddVideo.Submit"]</button>
-                </form>
-            </details>
-        }
-    </div>
 </section>
+}
+
+@if (Videos.Count < RecipeVideo.MaxPerRecipe)
+{
+    <div id="@AddSheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{AddSheetId}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddVideo"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" action="/rezept/video" data-enhance class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <div class="field">
+                <label for="video-url" class="field__label">@T["Recipe.Media.VideoLink"]</label>
+                <input id="video-url" name="url" type="url" inputmode="url" class="input" required
+                       maxlength="@RecipeVideo.MaxUrlLength" placeholder="https://youtu.be/…" autocomplete="off" />
+                <p class="field__hint">@T["Recipe.Media.VideoLink.Hint"]</p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">@T["Recipe.Media.AddVideo.Submit"]</button>
+        </form>
+    </div>
+}
 
 @code {
     /// <summary>Id of the recipe.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
-    /// <summary>Stored photo file names.</summary>
-    [Parameter] public IReadOnlyList<string> Photos { get; set; } = [];
-
-    /// <summary>Own step pictures (cooking mode): they count against the photo limit too.</summary>
-    [Parameter] public int StepPhotoCount { get; set; }
+    /// <summary>Id of the add sheet, for the more sheet's row.</summary>
+    public const string AddSheetId = "video-add";
 
     /// <summary>Stored video addresses.</summary>
     [Parameter] public IReadOnlyList<string> Videos { get; set; } = [];
 
-    /// <summary>Problem code from the last upload (<c>?medien=</c>).</summary>
+    /// <summary>Problem code from the last post (<c>?medien=</c>); only the video ones show here.</summary>
     [Parameter] public string? Problem { get; set; }
 
     private IReadOnlyList<RecipeVideo> VideoItems => [.. Videos.Select(RecipeVideo.From).OfType<RecipeVideo>()];
 
     private string? ProblemText => Problem switch
     {
-        "leer" => T["Recipe.Media.Problem.Empty"],
-        "voll" => T["Recipe.Media.Problem.Full", RecipePhotoStore.MaxPerRecipe],
-        "gross" => T["Recipe.Media.Problem.Large"],
-        "typ" => T["Recipe.Media.Problem.Type"],
-        "speicher" => T["Recipe.Media.Problem.Storage"],
         "link" => T["Recipe.Media.Problem.Link"],
         "videos" => T["Recipe.Media.Problem.Videos", RecipeVideo.MaxPerRecipe],
         _ => null,

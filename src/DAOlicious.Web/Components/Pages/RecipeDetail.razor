@@ -9,6 +9,7 @@
 @inject RecipeExtrasStore Extras
 @inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject ILoggerFactory Logs
+@inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", _recipe?.Title ?? T["Recipe.NotFound"]]</PageTitle>
 
@@ -61,13 +62,13 @@ else
                     <Icon Name="heart" />
                 </button>
             </form>
-            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@_recipe.ImagePath" Minutes="_recipe.TotalTimeMinutes"
+            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@ShownImage" CanAddPhoto="@(_extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)" CanAddVideo="@((_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe)" Minutes="_recipe.TotalTimeMinutes"
                              Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
                              SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
-            <RecipeShare Title="@_recipe.Title" RecipeId="@_recipe.Id" Text="@T.RecipeShare(ShownRecipe, T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdapted, _extras.Book)" />
+            @Share(Version)
         </div>
         </div>
-        <RecipeHero ImagePath="@_recipe.ImagePath" Tone="@_recipe.ImageTone" Title="@_recipe.Title" />
+        <RecipeHero ImagePath="@ShownImage" Tone="@(HeroViewerIndex is null ? _recipe.ImageTone : null)" Title="@_recipe.Title" ViewerIndex="HeroViewerIndex" />
 
         <div class="recipe__layout">
         <div class="recipe__main">
@@ -90,66 +91,76 @@ else
             <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
             </div>
         </header>
+        <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
+                       PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
+
+        @* Who eats along decides the verdict AND the amounts, so the pill sits above both,
+           not inside the verdict box. *@
+        <div class="recipe__audience">
+            <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
+        </div>
 
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
-            <p class="verdict-panel__label">
-                <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)
-            </p>
-            @if (_recipe.Uncertain)
+            @* Collapsed it says only the verdict; the sentence, gaps and background open on a tap
+               (Marvin, 2026-12-11). The "why?" sheets stay outside the fold: the "i" on each
+               ingredient line opens them too, and a closed <details> would hide them. *@
+            @for (var i = 0; i < flags.Count; i++)
             {
-                @* Nothing to replace: the lines no list knows, named right below (ADR 0074). *@
-                <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
+                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
             }
-            else if (flags.Count == 0)
-            {
-                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
-            }
-            else
-            {
-                @* The verdict in one sentence; each name opens its reason and substitute (the
-                   same sheet as the "i" on the ingredient line), so it is said once. *@
-                <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
-                @for (var i = 0; i < flags.Count; i++)
+            <details class="verdict-panel__details" data-keep-open="verdict">
+                <summary class="verdict-panel__label">
+                    <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)<Icon Name="chevron-down" Class="verdict-panel__chevron" />
+                </summary>
+                @if (_recipe.Uncertain)
                 {
-                    <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
+                    @* Nothing to replace: the lines no list knows, named right below (ADR 0074). *@
+                    <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
                 }
-            }
-            @if (tolerated.Count > 0)
-            {
-                @* Lifted by own experience: still a reason, never silently dropped. *@
-                <ul class="why" aria-label="@T["Recipe.WhyOwn"]">
-                    @foreach (var flag in tolerated)
-                    {
-                        <li class="why__item why__item--ok">
-                            <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
-                            <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
-                        </li>
-                    }
-                </ul>
-            }
-            <RecipeSmallAmounts Flags="small" />
-            <RecipeSmallAmounts Flags="cooked" Cooked />
-            <RecipeGaps Flags="_recipe.GapFlags ?? []" />
-            <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
-            <div class="verdict-panel__audience">
-                @* Who it is rated for, and how: the pill opens the "Today for" sheet. *@
-                <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
-                <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
-            </div>
-            @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
-            {
-                @* Only when the people differ: otherwise the pill already says who it is for. One
-                   short line ("Sandra ● Mit Anpassung · Marvin ● Passt"), not a table. *@
-                <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
-                    @foreach (var (name, verdict, uncertain) in _perPerson)
-                    {
-                        <li class="people__item">
-                            <span>@name</span>
-                            <VerdictBadge Verdict="verdict" Uncertain="uncertain" />
-                        </li>
-                    }
-                </ul>
-            }
+                else if (flags.Count == 0)
+                {
+                    <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
+                }
+                else
+                {
+                    @* The verdict in one sentence; each name opens its reason and substitute. *@
+                    <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
+                }
+                <RecipeGaps Flags="_recipe.GapFlags ?? []" />
+                @if (tolerated.Count > 0)
+                {
+                    @* Lifted by own experience: still a reason, never silently dropped. *@
+                    <ul class="why" aria-label="@T["Recipe.WhyOwn"]">
+                        @foreach (var flag in tolerated)
+                        {
+                            <li class="why__item why__item--ok">
+                                <p class="why__head"><strong>@flag.DisplayName</strong><WhyAmount Flag="flag" /></p>
+                                <p class="why__reason">@(UpTo(flag) is { } grams ? T["Why.ToleratedUpTo", grams] : T["Why.Tolerated"])</p>
+                            </li>
+                        }
+                    </ul>
+                }
+                <RecipeSmallAmounts Flags="small" />
+                <RecipeSmallAmounts Flags="cooked" Cooked />
+                @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
+                {
+                    @* Only the people eating along, and only when they differ. One short line
+                       ("Robin ● Mit Anpassung · Marvin ● Passt"), not a table. *@
+                    <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
+                        @foreach (var (name, verdict, uncertain) in _perPerson)
+                        {
+                            <li class="people__item">
+                                <span>@name</span>
+                                <VerdictBadge Verdict="verdict" Uncertain="uncertain" />
+                            </li>
+                        }
+                    </ul>
+                }
+                <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
+                <p class="verdict-panel__about">
+                    <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
+                </p>
+            </details>
         </section>
 
         @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
@@ -198,10 +209,7 @@ else
             <form method="post" data-enhance action="/einkauf/rezept" class="shop-cta">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                @if (Version == Recipes.RecipeVersion.Original)
-                {
-                    <input type="hidden" name="fassung" value="@Version" />
-                }
+                @ShopVersion(Version)
                 <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
                     <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
                 </button>
@@ -235,22 +243,8 @@ else
         }
 
         </div>
-        @if (_recipe.Ingredients.Any())
-        {
-            <RecipeIngredients Recipe="ShownRecipe" Flags="flags" Servings="_servings" Audience="_audience" Adapted="ShownAdapted">
-                @* Original or adapted text: it changes the lines right below, so it sits with them. *@
-                @if (_adapted is not null || _own is not null)
-                {
-                    <RecipeAdaptSwitch Adapted="_adapted" Own="_own" Version="@Version" Party="@T.Text(_audience.Label)" />
-                    @if (ShowAdapted)
-                    {
-                        <RecipeWrittenVariant RecipeId="@Id" State="_written" />
-                    }
-                }
-            </RecipeIngredients>
-        }
-
-        <RecipeSteps Recipe="ShownRecipe" CookUrl="@CookUrl" Adapted="ShownAdapted" OwnPhotoSteps="OwnPhotoSteps" />
+        @Ingredients(flags, Version)
+        @Steps(Version)
 
         @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
         @if (_recipe.Verdict == Verdict.Yellow)
@@ -264,9 +258,22 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <RecipeMedia RecipeId="@_recipe.Id" Photos="@(_extras.Photos ?? [])" Videos="@(_extras.Videos ?? [])" StepPhotoCount="@(_extras.StepPhotos?.Count ?? 0)" Problem="@MediaProblem" />
+        <RecipeMedia RecipeId="@_recipe.Id" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
         </div>
-        <RecipeSectionDock Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()" CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrl : null)" />
+        @Dock(Version)
+        @if (Alternative is (true, var other))
+        {
+            @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.
+               A new data-permanent value per response makes enhanced navigation replace the template,
+               whose content it would otherwise keep. *@
+            <template data-version-alt data-href="@UI.RecipeAdaptSwitch.Href(Nav, DoneParams, other)" data-permanent="@Guid.NewGuid().ToString("N")">
+                @Share(other)
+                @ShopVersion(other)
+                @Ingredients(flags, other)
+                @Steps(other)
+                @Dock(other)
+            </template>
+        }
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
@@ -350,7 +357,55 @@ else
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
-    private string CookUrl => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, Version)}";
+    private string CookUrlFor(string? version) => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, version)}";
+
+    // The parts that differ between the adapted view and the text as written (Alternative);
+    // data-version-part names them for js/version-swap.js.
+    private RenderFragment Share(string? version) => __builder =>
+    {
+        <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
+                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book)" />
+    };
+
+    private RenderFragment ShopVersion(string? version) => __builder =>
+    {
+        <div hidden data-version-part="shop">
+            @if (version == Recipes.RecipeVersion.Original)
+            {
+                <input type="hidden" name="fassung" value="@version" />
+            }
+        </div>
+    };
+
+    private RenderFragment Ingredients(List<FlaggedIngredientDto> flags, string? version) => __builder =>
+    {
+        @if (_recipe!.Ingredients.Any())
+        {
+            <RecipeIngredients data-version-part="ingredients" Recipe="ShownRecipeFor(version)" Flags="flags" Servings="_servings" Audience="_audience"
+                               Adapted="ShownAdaptedFor(version)" AdaptedView="ShowAdaptedFor(version)">
+                @* Original or adapted text: it changes the lines right below, so it sits with them. *@
+                @if (Adapts || _own is not null)
+                {
+                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
+                    @if (ShowAdaptedFor(version))
+                    {
+                        <RecipeWrittenVariant RecipeId="@Id" State="_written" />
+                    }
+                }
+            </RecipeIngredients>
+        }
+    };
+
+    private RenderFragment Steps(string? version) => __builder =>
+    {
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" Photos="StepMarkPhotosFor(version)" />
+    };
+
+    private RenderFragment Dock(string? version) => __builder =>
+    {
+        <RecipeSectionDock data-version-part="dock" Verdict="_recipe!.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()"
+                           CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrlFor(version) : null)" />
+    };
 
     protected override void OnParametersSet()
     {
@@ -363,13 +418,14 @@ else
             _extras    = Extras.Get(Id);
             _perPerson = stored is null
                 ? []
-                : [.. Audiences.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings])))
+                : [.. _audience.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings])))
                     .Select(p => (p.Name, p.Item2.Verdict, p.Item2.Uncertain))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
+            _leftOut   = _recipe is null ? 0 : UI.RecipeIngredients.LeftOutLines(_recipe);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
