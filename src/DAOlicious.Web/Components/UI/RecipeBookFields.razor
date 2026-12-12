@@ -1,11 +1,21 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
 
-@* "Aus einem Buch?" on the draft check page and the edit page (docs/plans/cookbook-pages.md): book, author and
-   page of a cookbook recipe. Closed until used; the title suggests the household's earlier
-   books. Only the fields: the page owns the form and stores the book in the extras. *@
-<details class="more recipe-book" open="@(Form?.BookTitle is { Length: > 0 })" data-tour="recipe-book">
-    <summary class="more__summary">@T["Book.Group"]<Icon Name="chevron-down" /></summary>
+@* Where the recipe comes from, on the draft check page and the edit page (docs/plans/cookbook-pages.md):
+   for own recipes a link (Instagram, TikTok, any page; the address says which), and book, author
+   and page of a cookbook. Recipes read from a page or post keep that address, so they show only
+   "Aus einem Buch?". Closed until used; the title suggests the household's earlier books. Only
+   the fields: the page owns the form, stores the link in the draft and the book in the extras. *@
+<details class="more recipe-book" open="@(Form?.BookTitle is { Length: > 0 } || (ShowLink && Form?.SourceLink is { Length: > 0 }))" data-tour="recipe-book">
+    <summary class="more__summary">@(ShowLink ? T["Source.Group"] : T["Book.Group"])<Icon Name="chevron-down" /></summary>
+    @if (ShowLink)
+    {
+        <div class="field">
+            <label for="source-link" class="field__label">@T["Source.Link"]</label>
+            <input id="source-link" name="@($"{Prefix}SourceLink")" value="@Form?.SourceLink" class="input" type="text"
+                   inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://" />
+        </div>
+    }
     <div class="field">
         <label for="book-title" class="field__label">@T["Book.Title"]</label>
         <input id="book-title" name="@($"{Prefix}BookTitle")" value="@Form?.BookTitle" class="input" list="book-titles"
@@ -36,6 +46,9 @@
 
     /// <summary>The form with the typed or stored book.</summary>
     [Parameter] public RecipeFormInput? Form { get; set; }
+
+    /// <summary>Offers the link field too (own recipes, whose source the person sets).</summary>
+    [Parameter] public bool ShowLink { get; set; }
 
     /// <summary>The household's earlier book titles.</summary>
     [Parameter] public IReadOnlyList<string> Titles { get; set; } = [];

@@ -1,4 +1,4 @@
-/* Prices from a receipt (/einkauf/beleg, ADR 0030): date and market side by side where
+/* Prices from a receipt (/shopping/receipt, ADR 0030): date and market side by side where
    there is room, each item row shows the receipt line it was matched to. */
 .shop-prices__receipt { margin: 0 0 var(--space-3); }
 .receipt-check { display: grid; gap: var(--space-3); }

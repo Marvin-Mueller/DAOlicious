@@ -1,7 +1,7 @@
 // Mock-up of a cooking course path (docs/features/course-paths.md). Not shipped code: it rewrites the
 // live article page in the browser so the mock-up uses the real tokens and components (the
 // recipe rows are fetched from the live list). Render: start the app with demo data (skill
-// check-ui), open `/wissen/dao` at 390 px and evaluate this file with Playwright
+// check-ui), open `/knowledge/dao` at 390 px and evaluate this file with Playwright
 // (`await page.evaluate(src)`, it returns a promise), in light and dark. The UI texts are
 // German on purpose: they are draft wording, not code strings. Names are made up.
 (async () => {

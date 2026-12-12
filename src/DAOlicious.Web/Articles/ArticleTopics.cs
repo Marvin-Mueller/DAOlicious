@@ -161,6 +161,6 @@ public static partial class ArticleTopics
     /// <summary>Link to an article that comes back to <paramref name="returnUrl"/> (a local path).</summary>
     public static string Href(string id, string? returnUrl) =>
         string.IsNullOrEmpty(returnUrl)
-            ? $"/wissen/{Uri.EscapeDataString(id)}"
-            : $"/wissen/{Uri.EscapeDataString(id)}?returnUrl={Uri.EscapeDataString(returnUrl)}";
+            ? $"/knowledge/{Uri.EscapeDataString(id)}"
+            : $"/knowledge/{Uri.EscapeDataString(id)}?returnUrl={Uri.EscapeDataString(returnUrl)}";
 }

@@ -141,6 +141,6 @@ public sealed partial class ShoppingEndpointsTests
 
         var list = await _client.GetStringAsync(new Uri(ShoppingEndpoints.PagePath, UriKind.Relative));
 
-        Assert.Matches("action=\"/einkauf/immer-im-haus\"[^>]*>[\\s\\S]*?name=\"key\"[^>]*data-move-key", list);
+        Assert.Matches("action=\"/shopping/staples\"[^>]*>[\\s\\S]*?name=\"key\"[^>]*data-move-key", list);
     }
 }

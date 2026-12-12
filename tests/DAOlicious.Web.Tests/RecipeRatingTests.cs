@@ -127,7 +127,7 @@ public sealed class RecipeRatingTests : IDisposable
     }
 }
 
-/// <summary><c>POST /rezept/sterne</c> and the star row on the recipe page.</summary>
+/// <summary><c>POST /recipes/stars</c> and the star row on the recipe page.</summary>
 public sealed class RecipeRatingEndpointTests : IDisposable
 {
     private readonly RecipeListEndpointTests _host = new();
@@ -140,7 +140,7 @@ public sealed class RecipeRatingEndpointTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/gratin");
 
-        var resp = await _host.PostAsync("/rezept/sterne", token,
+        var resp = await _host.PostAsync("/recipes/stars", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("stars", "4"));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
@@ -150,7 +150,7 @@ public sealed class RecipeRatingEndpointTests : IDisposable
         Assert.Contains("aria-pressed=\"true\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"stars\" value=\"0\"", page, StringComparison.Ordinal);
 
-        _ = await _host.PostAsync("/rezept/sterne", token,
+        _ = await _host.PostAsync("/recipes/stars", token,
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("stars", "0"));
         Assert.Null(_host.Extras.Get("gratin").Ratings);
     }
@@ -164,7 +164,7 @@ public sealed class RecipeRatingEndpointTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/gratin");
 
-        _ = await _host.PostAsync("/rezept/sterne", token,
+        _ = await _host.PostAsync("/recipes/stars", token,
             ("recipeId", "gratin"), ("personId", personId), ("stars", stars));
 
         Assert.Null(_host.Extras.Get("gratin").Ratings);
@@ -174,7 +174,7 @@ public sealed class RecipeRatingEndpointTests : IDisposable
     public async Task Post_WithoutAntiforgery_IsRejected()
     {
         using var content = new FormUrlEncodedContent([new("recipeId", "gratin"), new("personId", ProfileStore.DefaultId), new("stars", "4")]);
-        var resp = await _host.Client.PostAsync(new Uri("/rezept/sterne", UriKind.Relative), content);
+        var resp = await _host.Client.PostAsync(new Uri("/recipes/stars", UriKind.Relative), content);
 
         Assert.NotEqual(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Null(_host.Extras.Get("gratin").Ratings);

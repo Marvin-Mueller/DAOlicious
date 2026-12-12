@@ -1,7 +1,7 @@
 // Mock-up of the report contents choice (docs/features/doctor-report.md).
 // Not shipped code: it rewrites the live report page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
-// /tagebuch/bericht?person=standard at 390 px, set `window.MOCK_STATE` and evaluate this
+// /diary/report?person=standard at 390 px, set `window.MOCK_STATE` and evaluate this
 // file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts are
 // German on purpose: they are draft wording for the locale files, not code strings.
 //   tools    report page: "Inhalt" next to the print button, summary line of the parts

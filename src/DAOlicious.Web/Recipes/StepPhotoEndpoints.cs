@@ -12,13 +12,13 @@ namespace DAOlicious.Web.Recipes;
 public static class StepPhotoEndpoints
 {
     /// <summary>Upload path.</summary>
-    public const string AddPath = "/rezept/schrittfoto";
+    public const string AddPath = "/recipes/step-photo";
 
     /// <summary>Remove path.</summary>
-    public const string RemovePath = "/rezept/schrittfoto/loeschen";
+    public const string RemovePath = "/recipes/step-photo/delete";
 
     /// <summary>Query key on the cooking page after a post: the screen, and a problem code if any.</summary>
-    public const string Param = "schrittfoto";
+    public const string Param = "step-photo";
 
     /// <summary>Maps upload and remove; called from <see cref="RecipeMediaEndpoints.MapRecipeMediaEndpoints"/>.</summary>
     internal static IEndpointRouteBuilder MapStepPhotoEndpoints(this IEndpointRouteBuilder app)

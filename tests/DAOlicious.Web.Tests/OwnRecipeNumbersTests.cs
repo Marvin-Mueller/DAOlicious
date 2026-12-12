@@ -120,7 +120,7 @@ public sealed class DraftPageNumbersTests : IDisposable
     {
         var id = NewDraft(new RecipeNumbers(10, 25, null, 4));
 
-        var page = await _host.Client.GetStringAsync(new Uri($"/import/entwurf/{id}", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri($"/import/draft/{id}", UriKind.Relative));
 
         Assert.Contains("name=\"Form.Prep\" value=\"10\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"Form.Cook\" value=\"25\"", page, StringComparison.Ordinal);
@@ -134,7 +134,7 @@ public sealed class DraftPageNumbersTests : IDisposable
     public async Task Save_WithBadNumber_KeepsTheDraftAndSaysWhy(string field, string value)
     {
         var id = NewDraft(new RecipeNumbers(null, null, null, 2));
-        var url = $"/import/entwurf/{id}";
+        var url = $"/import/draft/{id}";
         var token = await _host.TokenAsync(url);
 
         var resp = await _host.PostAsync(url, token,
@@ -150,5 +150,22 @@ public sealed class DraftPageNumbersTests : IDisposable
         var stored = _host.Services.GetRequiredService<DraftStore>().Read(id)!;
         Assert.Equal("Omas Suppe neu", stored.Title);
         Assert.Equal(2, stored.Numbers?.Servings);
+    }
+
+    [Fact]
+    public async Task Save_RunsInTheBackground_AndGoesBackToTheList()
+    {
+        var id = NewDraft(new RecipeNumbers(null, null, null, 2));
+        var url = $"/import/draft/{id}";
+        var token = await _host.TokenAsync(url);
+
+        using var resp = await _host.PostAsync(url, token,
+            ("_handler", "draft-form"), ("Form.Action", "save"), ("Form.Title", "Omas Suppe"),
+            ("Form.Ingredients", "1 l Wasser"));
+
+        var body = await resp.Content.ReadAsStringAsync();
+        Assert.True(resp.Headers.Location?.OriginalString is "/" or "http://localhost/", $"{resp.StatusCode} {resp.Headers.Location}: {body[..Math.Min(body.Length, 400)]}");
+        var job = Assert.Single(_host.Services.GetRequiredService<IImportJobScheduler>().Recent(10), j => j.Kind == ImportJobKind.SaveDraft);
+        Assert.True(job.IsBackgroundImport);
     }
 }

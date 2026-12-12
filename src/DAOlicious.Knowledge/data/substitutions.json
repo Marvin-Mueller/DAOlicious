@@ -236,39 +236,41 @@
     "fixes": ["Lactose"],
     "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
+  // Plant drinks are soured with spirit vinegar, not lemon juice: the histamine list rates lemon
+  // as a liberator (avoid) and spirit vinegar as well tolerated, and the acid is not looked up.
   {
     "fromCanonical": "buttermilch",
-    "toDisplay": "Sojadrink mit Zitronensaft",
+    "toDisplay": "Sojadrink mit Branntweinessig",
     "context": "Any",
     "quality": "Acceptable",
-    "note": "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.",
+    "note": "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "sojadrink"
   },
   {
     "fromCanonical": "buttermilch",
-    "toDisplay": "Haferdrink mit Zitronensaft",
+    "toDisplay": "Haferdrink mit Branntweinessig",
     "context": "Any",
     "quality": "Noticeable",
-    "note": "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.",
+    "note": "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "haferdrink"
   },
   {
     "fromCanonical": "angesäuerte buttermilch",
-    "toDisplay": "Sojadrink mit Zitronensaft",
+    "toDisplay": "Sojadrink mit Branntweinessig",
     "context": "Any",
     "quality": "Acceptable",
-    "note": "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.",
+    "note": "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "sojadrink"
   },
   {
     "fromCanonical": "angesäuerte buttermilch",
-    "toDisplay": "Haferdrink mit Zitronensaft",
+    "toDisplay": "Haferdrink mit Branntweinessig",
     "context": "Any",
     "quality": "Noticeable",
-    "note": "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.",
+    "note": "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "haferdrink"
   },
@@ -641,6 +643,32 @@
     "fixes": ["Histamine"],
     "toCanonical": "branntweinessig",
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
+  },
+
+  // Sumac on top: the dried berries are sour and fruity, the Middle Eastern answer to a squeeze
+  // of lemon (Ottolenghi "Foodipedia: Sumac"; sources.md, SUM), and the histamine list rates it
+  // well tolerated. A dry spice, so only where the juice is drizzled on at the end (salads, dips,
+  // grilled vegetables), never in a dressing or marinade that needs the liquid. Sumac is of the
+  // cashew family: not flagged (traits.json, ANA), but the note names it.
+  {
+    "fromCanonical": "zitronensaft",
+    "toDisplay": "Sumach",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Zitrone, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.",
+    "fixes": ["Histamine"],
+    "toCanonical": "sumach",
+    "product": "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen."
+  },
+  {
+    "fromCanonical": "limettensaft",
+    "toDisplay": "Sumach",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Limette, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.",
+    "fixes": ["Histamine"],
+    "toCanonical": "sumach",
+    "product": "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen."
   },
 
   // --- Vinegar (histamine; core source C3) ---

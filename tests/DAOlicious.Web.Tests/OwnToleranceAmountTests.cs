@@ -94,7 +94,7 @@ public sealed class OwnToleranceAmountTests : IDisposable
             new("toleratedUpTo", "20:Tomate"),
             new("toleratedUpTo", "x:Reis"),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal(["Spinat"], Standard().Settings.Tolerated);

@@ -3,17 +3,17 @@ using System.Globalization;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// Occasions on <c>/woche</c> (wish 33b, docs/features/occasions.md): name a day's slot with a serving time,
+/// Occasions on <c>/week</c> (wish 33b, docs/features/occasions.md): name a day's slot with a serving time,
 /// or remove the name (the dishes stay). Plain form posts, antiforgery checked by the form
 /// binding; the week page shows the block and the timeline.
 /// </summary>
 public static class OccasionEndpoints
 {
     /// <summary>Route that names a slot.</summary>
-    public const string SetPath = "/woche/anlass";
+    public const string SetPath = "/week/occasion";
 
     /// <summary>Route that removes an occasion.</summary>
-    public const string RemovePath = "/woche/anlass/entfernen";
+    public const string RemovePath = "/week/occasion/remove";
 
     /// <summary>Serving time when none is typed.</summary>
     public static readonly TimeOnly DefaultServeAt = new(18, 30);

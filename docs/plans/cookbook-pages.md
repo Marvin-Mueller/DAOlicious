@@ -26,6 +26,10 @@ plus copied extras. Plan: [`docs/plans/cookbook-pages.md`](cookbook-pages.md).
    photo read-out (ingest, one call that already runs) may suggest the page number when
    one is printed on the page; it is only a pre-filled field the person checks, never
    saved unseen. Existing recipes get the same group on the edit page (`EditRecipe`).
+   Addendum 2026-12-12: for the household's own texts (photo and text drafts, and on the
+   edit page recipes that are edited in place) the group is "Woher stammt es?" and starts
+   with a "Link" field (any address; the platform shows in it), stored as `source_url`.
+   Pages and posts keep their own address, so they show only "Aus einem Buch?".
 3. **Where it is shown:** on the recipe page in the place of the "Original" link, as a
    quiet line with a book icon ("Aus «Titel» von Autor, S. 42"), no link; in the print
    foot as the source; in the share text instead of the source link.

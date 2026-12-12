@@ -9,10 +9,10 @@ public sealed partial class ShoppingEndpointsTests
     public async Task AddOwnEntry_WithAPickedDepartment_SortsItThere()
     {
         _ = _list.AddOwn("Batterien");
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Erbsen", ["department"] = "frozen" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Erbsen", ["department"] = "frozen" });
 
         Assert.Equal("frozen", _list.GetAll().Single(e => e.Name == "Erbsen").Department);
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         Assert.Contains("id=\"shop-dept-frozen\"", html, StringComparison.Ordinal);
     }
 
@@ -21,7 +21,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         _query.Departments["Tomate"] = "produce";
 
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Bio-Tomaten", ["department"] = "" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Bio-Tomaten", ["department"] = "" });
 
         Assert.Equal("produce", Assert.Single(_list.GetAll()).Department);
     }
@@ -29,9 +29,9 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task AddOwnEntry_WithoutAGuess_OrWithAnUnreadableDb_LandsUnderOther()
     {
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Batterien", ["department"] = "" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Batterien", ["department"] = "" });
         _query.Failure = new InvalidOperationException("database is locked");
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Tomaten", ["department"] = "nonsense" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Tomaten", ["department"] = "nonsense" });
 
         Assert.All(_list.GetAll(), e => Assert.Null(e.Department));
         Assert.Equal(2, _list.GetAll().Count);
@@ -42,7 +42,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         _query.Departments["Milch"] = "dairy";
 
-        var resp = await PostAsync("/einkauf", "/einkauf/abgleich", new() { ["ownId"] = "abcd1234", ["ownName"] = "Milch" });
+        var resp = await PostAsync("/shopping", "/shopping/sync", new() { ["ownId"] = "abcd1234", ["ownName"] = "Milch" });
 
         Assert.Equal(System.Net.HttpStatusCode.NoContent, resp.StatusCode);
         Assert.Equal("dairy", Assert.Single(_list.GetAll()).Department);
@@ -51,7 +51,7 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task Page_OffersTheDepartments_WithAutomaticFirst()
     {
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
 
         Assert.Matches("<select id=\"shop-add-dept\" name=\"department\"[^>]*>\\s*<option value=\"\" selected>Abteilung: automatisch</option>", html);
         var start = html.IndexOf("id=\"shop-add-dept\"", StringComparison.Ordinal);
@@ -63,13 +63,13 @@ public sealed partial class ShoppingEndpointsTests
     public async Task MovedOwnEntry_IsAddedToThatDepartmentNextTime_OnAutomatic()
     {
         _query.Departments["Kerzen"] = "pantry";
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Kerzen", ["department"] = "" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Kerzen", ["department"] = "" });
         Assert.Equal("pantry", Assert.Single(_list.GetAll()).Department);
 
-        _ = await PostAsync("/einkauf", "/einkauf/gang", new() { ["key"] = "KERZEN", ["department"] = "other" });
+        _ = await PostAsync("/shopping", "/shopping/aisle", new() { ["key"] = "KERZEN", ["department"] = "other" });
         _list.Toggle("KERZEN");
         _list.RemoveDone();
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "kerzen", ["department"] = "" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "kerzen", ["department"] = "" });
 
         // Moved to "Other" by hand: the remembered choice beats the guess from the recipe DB.
         Assert.Null(Assert.Single(_list.GetAll()).Department);
@@ -78,9 +78,9 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task PickedDepartment_IsRemembered_ForOfflineAndAutomaticAdds()
     {
-        _ = await PostAsync("/einkauf", "/einkauf/eigener", new() { ["name"] = "Hafermilch", ["department"] = "drinks" });
+        _ = await PostAsync("/shopping", "/shopping/own", new() { ["name"] = "Hafermilch", ["department"] = "drinks" });
 
-        _ = await PostAsync("/einkauf", "/einkauf/abgleich", new() { ["ownId"] = "abcd1234", ["ownName"] = "Hafermilch" });
+        _ = await PostAsync("/shopping", "/shopping/sync", new() { ["ownId"] = "abcd1234", ["ownName"] = "Hafermilch" });
 
         Assert.All(_list.GetAll(), e => Assert.Equal("drinks", e.Department));
         Assert.Equal(2, _list.GetAll().Count);

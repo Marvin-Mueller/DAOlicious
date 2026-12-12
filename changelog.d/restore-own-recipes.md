@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /datenschutz privacy-restore
+spot: /privacy privacy-restore
 ---
 
 ## en

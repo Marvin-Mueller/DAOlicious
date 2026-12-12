@@ -6,10 +6,10 @@ import { test, expect } from './fixtures';
 test('Recipe and shopping list work offline, ticks sync when back online', async ({ page, context }, testInfo) => {
   const item = `Offline-Brot ${testInfo.project.name}`;
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(item);
-  await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
-  const row = page.locator('form[action="/einkauf/abhaken"] button', { hasText: item });
+  await page.locator('form[action="/shopping/own"] button[type=submit]').click();
+  const row = page.locator('form[action="/shopping/tick"] button', { hasText: item });
   await expect(row).toHaveAttribute('aria-pressed', 'false');
 
   // The service worker takes over; from now on visited pages are stored.
@@ -17,7 +17,7 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.goto('/recipe/yellow-kartoffelgratin');
   await expect(page.locator('h1')).toBeVisible();
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
 
   await context.setOffline(true);
 
@@ -25,7 +25,7 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
   await expect(page.locator('h1')).toContainText(/gratin/i);
   await expect(page.locator('[data-offline-bar]')).toBeVisible();
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await row.click();
   await expect(row).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-shop-pending]')).toBeVisible();
@@ -34,7 +34,7 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
   await page.goto('/import');
   await expect(page.locator('[data-offline-recipes] a[href="/recipe/yellow-kartoffelgratin"]')).toBeVisible();
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await expect(row).toHaveAttribute('aria-pressed', 'true'); // still waiting, still ticked
   await context.setOffline(false);
   await expect(page.locator('[data-shop-pending]')).toBeHidden();
@@ -47,7 +47,7 @@ test('Recipe and shopping list work offline, ticks sync when back online', async
 test('Own items typed in offline wait on the phone and land on the list once back online', async ({ page, context }, testInfo) => {
   const item = `Offline-Hafermilch ${testInfo.project.name}`;
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   // Reload under the service worker and let the page settle before the connection drops.
@@ -56,7 +56,7 @@ test('Own items typed in offline wait on the phone and land on the list once bac
 
   await context.setOffline(true);
   await page.locator('#shop-add-name').fill(item);
-  await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
+  await page.locator('form[action="/shopping/own"] button[type=submit]').click();
 
   const queued = page.locator('[data-shop-queued] li', { hasText: item });
   await expect(queued).toBeVisible();
@@ -67,7 +67,7 @@ test('Own items typed in offline wait on the phone and land on the list once bac
 
   await context.setOffline(false);
   await expect(page.locator('[data-shop-pending]')).toBeHidden();
-  const row = page.locator('form[action="/einkauf/abhaken"] button', { hasText: item });
+  const row = page.locator('form[action="/shopping/tick"] button', { hasText: item });
   await expect(row).toHaveCount(1);
   await expect(page.locator('[data-shop-queued]')).toBeHidden();
 
@@ -82,7 +82,7 @@ test('An own item typed in offline keeps the department picked for it', async ({
   const frozen = `Offline-Eiswürfel ${stamp}`; // no guess from recipe names, so only the pick puts it there
   const other = `Offline-Batterien ${stamp}`;
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.reload({ waitUntil: 'load' });
@@ -94,7 +94,7 @@ test('An own item typed in offline keeps the department picked for it', async ({
   for (const [name, department] of [[other, 'other'], [frozen, 'frozen']]) {
     await page.locator('#shop-add-name').fill(name);
     await picker.selectOption(department);
-    await page.locator('form[action="/einkauf/eigener"] button[type=submit]').tap();
+    await page.locator('form[action="/shopping/own"] button[type=submit]').tap();
     await expect(page.locator('[data-shop-queued] li', { hasText: name })).toBeVisible();
     // Back on "Automatic" for the next line, like after adding online.
     await expect(picker).toHaveValue('');
@@ -110,10 +110,10 @@ test('An own item typed in offline keeps the department picked for it', async ({
 test('Ticking off online stays quiet: no "not synced yet" hint flashes up', async ({ page }, testInfo) => {
   const item = `Online-Reis ${testInfo.project.name}`;
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(item);
-  await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
-  const row = page.locator('form[action="/einkauf/abhaken"] button', { hasText: item });
+  await page.locator('form[action="/shopping/own"] button[type=submit]').click();
+  const row = page.locator('form[action="/shopping/tick"] button', { hasText: item });
   await expect(row).toHaveAttribute('aria-pressed', 'false');
 
   // Records whether the hint is ever shown, even for a moment, also across re-renders.
@@ -141,21 +141,21 @@ test('Ticking off online stays quiet: no "not synced yet" hint flashes up', asyn
 test('Ticks made offline keep their time and teach the walk once back online', async ({ page, context }, testInfo) => {
   // ADR 0079: the phone notes when each line was ticked and sends how long ago with the sync.
   const items = ['Walk-Reis', 'Walk-Essig'].map(name => `${name} ${testInfo.project.name}`);
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   for (const item of items) {
     await page.locator('#shop-add-name').fill(item);
-    await page.locator('form[action="/einkauf/eigener"] button[type=submit]').click();
-    await expect(page.locator('form[action="/einkauf/abhaken"] button', { hasText: item })).toBeVisible();
+    await page.locator('form[action="/shopping/own"] button[type=submit]').click();
+    await expect(page.locator('form[action="/shopping/tick"] button', { hasText: item })).toBeVisible();
   }
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
 
   await context.setOffline(true);
-  for (const item of items) await page.locator('form[action="/einkauf/abhaken"] button', { hasText: item }).click();
+  for (const item of items) await page.locator('form[action="/shopping/tick"] button', { hasText: item }).click();
   const walk = await page.evaluate(() => JSON.parse(localStorage.getItem('dao-shop-walk') ?? '{}'));
   expect(Object.keys(walk)).toHaveLength(2);
   expect(Object.values(walk).every(at => typeof at === 'number')).toBe(true);
 
-  const sync = page.waitForRequest(r => r.url().endsWith('/einkauf/abgleich') && r.method() === 'POST');
+  const sync = page.waitForRequest(r => r.url().endsWith('/shopping/sync') && r.method() === 'POST');
   await context.setOffline(false);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   const body = (await sync).postData() ?? '';

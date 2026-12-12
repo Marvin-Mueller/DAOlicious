@@ -32,7 +32,7 @@ public sealed class PrivacyPageTests : IDisposable
     [Fact]
     public async Task Page_NamesWhatIsStored_AndWhereDataGoes()
     {
-        var html = await _client.GetStringAsync(new Uri("/datenschutz", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/privacy", UriKind.Relative));
 
         Assert.Contains("<h1 class=\"page-title\">Datenschutz</h1>", html, StringComparison.Ordinal);
         foreach (var id in new[] { "privacy-stored", "privacy-browser", "privacy-out", "privacy-delete" })
@@ -43,7 +43,7 @@ public sealed class PrivacyPageTests : IDisposable
         Assert.Contains("Claude (Anthropic)", html, StringComparison.Ordinal);
         Assert.Contains("OpenStreetMap", html, StringComparison.Ordinal);
         Assert.Contains("Overpass", html, StringComparison.Ordinal);
-        Assert.Contains("<a href=\"/hilfe\" class=\"back-link\"", html, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -52,27 +52,27 @@ public sealed class PrivacyPageTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        using var page = new HttpRequestMessage(HttpMethod.Get, "/datenschutz");
+        using var page = new HttpRequestMessage(HttpMethod.Get, "/privacy");
         page.Headers.Accept.ParseAdd("text/html");
         using var response = await client.SendAsync(page);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("id=\"privacy-out\"", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"/anmelden\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("<a href=\"/hilfe\" class=\"back-link\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/sign-in\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<a href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);
 
-        var signIn = await client.GetStringAsync(new Uri("/anmelden", UriKind.Relative));
-        Assert.Contains("href=\"/datenschutz\"", signIn, StringComparison.Ordinal);
-        var invitation = await client.GetStringAsync(new Uri("/einladung/unbekannt", UriKind.Relative));
-        Assert.Contains("href=\"/datenschutz\"", invitation, StringComparison.Ordinal);
+        var signIn = await client.GetStringAsync(new Uri("/sign-in", UriKind.Relative));
+        Assert.Contains("href=\"/privacy\"", signIn, StringComparison.Ordinal);
+        var invitation = await client.GetStringAsync(new Uri("/invite/unbekannt", UriKind.Relative));
+        Assert.Contains("href=\"/privacy\"", invitation, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task HelpSection_LinksToThePrivacyPage()
     {
-        var html = await _client.GetStringAsync(new Uri("/hilfe", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/help", UriKind.Relative));
 
-        Assert.Contains("href=\"/datenschutz\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/privacy\"", html, StringComparison.Ordinal);
     }
 
     private sealed class HostedFactory(string dir) : WebApplicationFactory<Program>

@@ -23,7 +23,7 @@
         {
             <Notice Kind="error">@T["GuestVote.NotCast"]</Notice>
         }
-        <form method="post" action="@($"{GuestEndpoints.PageUrl(Token)}/wahl")" data-enhance>
+        <form method="post" action="@($"{GuestEndpoints.PageUrl(Token)}/vote")" data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="voteId" value="@open.Id" />
             <ul class="list vote__list">

@@ -24,10 +24,10 @@ const PHONE_SHOTS = [
   { name: 'check', path: '/?q=tomato&showRed=true', scroll: 'input[name=q]' },
   { name: 'why', path: scenario.RECIPES.gratin, scroll: '.verdict-panel' },
   { name: 'person', path: '/profile/person/sam', scroll: 'legend:text("Allergies and more")' },
-  { name: 'week', path: '/woche' },
-  { name: 'shopping', path: '/einkauf' },
-  { name: 'cooking', path: `${scenario.RECIPES.gratin}/kochen` },
-  { name: 'diary', path: '/tagebuch' },
+  { name: 'week', path: '/week' },
+  { name: 'shopping', path: '/shopping' },
+  { name: 'cooking', path: `${scenario.RECIPES.gratin}/cook` },
+  { name: 'diary', path: '/diary' },
   { name: 'import', path: '/import' },
 ];
 const DESKTOP_SHOTS = [{ name: 'desktop', path: scenario.RECIPES.gratin }];

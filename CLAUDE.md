@@ -139,5 +139,5 @@ Rating per person: profiles (`profiles.json` next to the DB, page `/profile`), g
 (`groups.json`, one of them the default). The "Today for" chips pick the party (cookie
 until 04:00, ADR 0006), API with optional `?profile=<id|id,id|g-…|alle>`; without a
 choice the default group applies, otherwise "everyone together" (strictest verdict).
-Shopping list (`/einkauf`, `shopping-list.json`): recipes for "Today for", substitutes
+Shopping list (`/shopping`, `shopping-list.json`): recipes for "Today for", substitutes
 instead of originals.

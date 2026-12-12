@@ -13,7 +13,7 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   // The cooking mode's last screen asks the open substitute in the same card as "Wie war's?".
-  await page.goto('/recipe/yellow-pasta-cremefraiche/kochen');
+  await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
   await expect(page.locator('#vertragen-jetzt .tried__list > .tried__row--swap')).toHaveCount(1);
   await expect(page.locator('#ersatz-geklappt')).toHaveCount(1);
 
@@ -51,7 +51,7 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
   await expectNoHorizontalScroll(page);
 
   // Answered: the cooking mode no longer asks about it.
-  await page.goto('/recipe/yellow-pasta-cremefraiche/kochen');
+  await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
   await expect(page.locator('#ersatz-geklappt')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

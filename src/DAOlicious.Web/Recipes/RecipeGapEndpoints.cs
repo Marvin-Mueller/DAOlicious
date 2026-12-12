@@ -11,15 +11,15 @@ namespace DAOlicious.Web.Recipes;
 public static class RecipeGapEndpoints
 {
     /// <summary>Form target of the tolerated chips under "Why?".</summary>
-    public const string TolerantPath = "/rezept/luecke/vertraegt";
+    public const string TolerantPath = "/recipes/gap/tolerates";
 
     /// <summary>Query parameter after a save: the id of the person whose list changed.</summary>
-    public const string PersonParam = "vertraegt";
+    public const string PersonParam = "tolerates";
 
     /// <summary>Query parameter after a save: the name of the line as shown.</summary>
-    public const string NameParam = "zutat";
+    public const string NameParam = "ingredient";
 
-    /// <summary>Maps <c>POST /rezept/luecke/vertraegt</c>.</summary>
+    /// <summary>Maps <c>POST /recipes/gap/tolerates</c>.</summary>
     public static IEndpointRouteBuilder MapRecipeGapEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(TolerantPath, (IFormCollection form, IRecipeQuery recipes, ProfileStore people) =>

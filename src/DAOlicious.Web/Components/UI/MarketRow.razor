@@ -58,7 +58,7 @@
                         {
                             <li class="market-note">
                                 <span><span class="market-note__text">@note.Text</span><span class="market-note__meta">@NoteMeta(note)</span></span>
-                                <form method="post" data-enhance action="/einkauf/maerkte/notiz/loeschen">
+                                <form method="post" data-enhance action="/shopping/markets/note/delete">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="id" value="@Market.Id" />
                                     <input type="hidden" name="note" value="@note.Id" />
@@ -70,7 +70,7 @@
                 }
                 @if (Notes.Count < MarketNote.MaxPerMarket)
                 {
-                    <form method="post" data-enhance action="/einkauf/maerkte/notiz" class="market-notes__form">
+                    <form method="post" data-enhance action="/shopping/markets/note" class="market-notes__form">
                         <AntiforgeryToken />
                         <input type="hidden" name="id" value="@Market.Id" />
                         <div class="field">
@@ -101,7 +101,7 @@
         @* An own shop exists only as a favourite: taking it off deletes it, so ask once. *@
         <details class="confirm market__own-remove">
             <summary class="btn btn--quiet market__fav" aria-label="@T["Markets.Own.Remove", Market.Name]"><Icon Name="trash" /></summary>
-            <form method="post" data-enhance action="/einkauf/maerkte/favorit">
+            <form method="post" data-enhance action="/shopping/markets/favorite">
                 <AntiforgeryToken />
                 <input type="hidden" name="id" value="@Market.Id" />
                 <input type="hidden" name="zurueck" value="@Back" />
@@ -111,7 +111,7 @@
     }
     else
     {
-        <form method="post" data-enhance action="/einkauf/maerkte/favorit">
+        <form method="post" data-enhance action="/shopping/markets/favorite">
             <AntiforgeryToken />
             <input type="hidden" name="id" value="@Market.Id" />
             <input type="hidden" name="zurueck" value="@Back" />

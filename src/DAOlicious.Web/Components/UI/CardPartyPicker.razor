@@ -23,22 +23,22 @@
             <button type="button" class="btn btn--quiet" popovertarget="card-for" popovertargetaction="hide">@T["Common.Done"]</button>
         </div>
         <p class="hint">@T["EatingOut.For.Hint"]</p>
-        <form method="get" action="/auswaerts" data-enhance class="audience__form">
+        <form method="get" action="/eating-out" data-enhance class="audience__form">
             @if (Origin is not null)
             {
                 <input type="hidden" name="person" value="@Origin" />
             }
             @if (Language is not null)
             {
-                <input type="hidden" name="sprache" value="@Language" />
+                <input type="hidden" name="language" value="@Language" />
             }
             @foreach (var p in Chosen)
             {
-                <input type="hidden" name="fuer" value="@p.Id" />
+                <input type="hidden" name="for" value="@p.Id" />
             }
             <div class="audience__chips" role="group" aria-labelledby="card-for-title">
                 <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. Chosen.Select(p => p.Id)])"
-                                   Name="tippen" LockedId="card-for-locked" />
+                                   Name="toggle" LockedId="card-for-locked" />
             </div>
         </form>
     </div>

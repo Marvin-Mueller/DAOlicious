@@ -39,8 +39,8 @@ household can stop using it.
 - **Pick:** `WrittenVariants.Pick` takes the variant whose swap key equals the party's
   derived swaps and whose own flags are not Red for the party. A variant for the same swaps
   that is Red for the party shows nothing and is not written again.
-- **Swaps come from the server.** Both posts (`/rezept/fassung/schreiben`,
-  `/rezept/fassung/antwort`, antiforgery) derive the swaps from the party's adapted view; an
+- **Swaps come from the server.** Both posts (`/recipes/version/write`,
+  `/recipes/version/answer`, antiforgery) derive the swaps from the party's adapted view; an
   answer counts only for the key the page shows. Malformed keys and `-` ids are refused
   before any process starts.
 - **Shown unless dropped, per household.** Only "stop using it" is stored, in

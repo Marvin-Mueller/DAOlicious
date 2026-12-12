@@ -2,7 +2,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Which text a page shows from <c>?fassung=</c> (ADR 0034, wish 43b).</summary>
+/// <summary>Which text a page shows from <c>?version=</c> (ADR 0034, wish 43b).</summary>
 public sealed class RecipeVersionTests
 {
     [Theory]
@@ -19,5 +19,5 @@ public sealed class RecipeVersionTests
 
     [Fact]
     public void CookingAddress_CarriesOurVersion() =>
-        Assert.Equal("/recipe/a/kochen?fassung=unsere#schritt-2", CookingAddress.For("a", null, "unsere", 2));
+        Assert.Equal("/recipe/a/cook?version=unsere#schritt-2", CookingAddress.For("a", null, "unsere", 2));
 }

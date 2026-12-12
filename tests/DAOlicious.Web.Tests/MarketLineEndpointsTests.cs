@@ -110,13 +110,13 @@ public sealed partial class MarketEndpointsTests
         _ = _list.AddOwn("Brot");
         _ = _list.SetLineMarket(ShoppingList.KeyOf("Reisnudeln"), "way/2");
 
-        var single = await PageAsync("/einkauf");
+        var single = await PageAsync("/shopping");
         Assert.DoesNotContain("market-section__head", single, StringComparison.Ordinal);
         Assert.DoesNotContain("Wo kaufen?", single, StringComparison.Ordinal);
 
         _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["step"] = "add" });
         _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["step"] = "add" });
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
 
         Assert.Contains("market-section__head", html, StringComparison.Ordinal);
         Assert.Contains("Danach", html, StringComparison.Ordinal);

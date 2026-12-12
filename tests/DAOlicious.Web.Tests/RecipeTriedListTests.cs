@@ -63,18 +63,18 @@ public sealed class RecipeTriedListTests
     [Fact]
     public void Filter_ReadsAndWritesTheUrl()
     {
-        var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?vertragen=1")));
+        var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?tolerated=1")));
 
         Assert.True(view.OnlyTriedByAll);
         Assert.Equal(1, view.FilterCount);
-        Assert.Equal("/?vertragen=1", view.Url());
+        Assert.Equal("/?tolerated=1", view.Url());
         Assert.False(view.WithoutFilters().OnlyTriedByAll);
     }
 
     [Fact]
     public void Filter_CombinesWithEveryoneLikesIt()
     {
-        var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?schmeckt=1&vertragen=1")));
+        var view = RecipeListView.From(new QueryCollection(Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?liked=1&tolerated=1")));
 
         Assert.True(view.OnlyLiked);
         Assert.True(view.OnlyTriedByAll);
@@ -123,7 +123,7 @@ public sealed class RecipeTriedListPageTests : IDisposable
         var page = await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.DoesNotContain("row__tried", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"vertragen\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"tolerated\"", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -135,9 +135,9 @@ public sealed class RecipeTriedListPageTests : IDisposable
         var page = await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative));
         // Declutter: the answers wait on the recipe page, the card stays short.
         Assert.DoesNotContain("row__tried", page, StringComparison.Ordinal);
-        Assert.Contains("name=\"vertragen\"", page, StringComparison.Ordinal);
+        Assert.Contains("name=\"tolerated\"", page, StringComparison.Ordinal);
 
-        var filtered = await _host.Client.GetStringAsync(new Uri("/?vertragen=1", UriKind.Relative));
+        var filtered = await _host.Client.GetStringAsync(new Uri("/?tolerated=1", UriKind.Relative));
         Assert.Contains("/recipe/pasta", filtered, StringComparison.Ordinal);
         Assert.DoesNotContain("/recipe/gratin", filtered, StringComparison.Ordinal);
     }

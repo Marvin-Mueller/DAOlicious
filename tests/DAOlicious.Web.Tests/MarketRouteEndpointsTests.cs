@@ -18,11 +18,11 @@ public sealed partial class MarketEndpointsTests
         _ = _list.AddOwn("Brot");
 
         _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["step"] = "add" });
-        Assert.DoesNotContain("trip-route", await PageAsync("/einkauf"), StringComparison.Ordinal); // one market: its own "Weg" is enough
+        Assert.DoesNotContain("trip-route", await PageAsync("/shopping"), StringComparison.Ordinal); // one market: its own "Weg" is enough
 
         _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["step"] = "add" });
         _ = await PostAsync(ShoppingMarketEndpoints.LineMarketPath, new() { ["key"] = DAOlicious.Data.ShoppingList.KeyOf("Brot"), ["market"] = "way/2" });
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
         Assert.Contains("https://maps.apple.com/directions?destination=47.38%2C8.54&waypoint=47.384%2C8.531", html, StringComparison.Ordinal);
         Assert.Matches("Ganze Runde ca. 5[.,]10, für 2 von 3 Artikeln", html);
         Assert.Matches("2 offen<span class=\"market-section__cost\" data-testid=\"section-cost\"> · ca. 5[.,]10</span>", html); // with the lines bought anywhere

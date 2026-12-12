@@ -20,6 +20,9 @@ public sealed partial class ImportJobWorker(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not mark draft {DraftId} as saved")]
     private static partial void LogMarkFailed(ILogger logger, Exception ex, string draftId);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Push for import job {JobId} failed")]
+    private static partial void LogPushFailed(ILogger logger, Exception ex, Guid jobId);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "Import job {JobId} crashed")]
     private static partial void LogJobCrashed(ILogger logger, Exception ex, Guid jobId);
 
@@ -116,6 +119,33 @@ public sealed partial class ImportJobWorker(
 
         queue.Complete(id, outcome);
         LogJobFinished(logger, id, job.Kind, outcome.IsSuccess ? ImportJobState.Succeeded : ImportJobState.Failed);
+        // Not awaited: a slow push service must not hold up the next import in the queue.
+        var finished = queue.Find(id) ?? job;
+        _ = Task.Run(() => TellDeviceAsync(finished, outcome, ct), CancellationToken.None);
+    }
+
+    /// <summary>A background import tells the device that started it (<see cref="ImportDonePush"/>); never throws.</summary>
+    private async Task TellDeviceAsync(ImportJob job, ImportOutcome outcome, CancellationToken ct)
+    {
+        if (!job.IsBackgroundImport || job.PushTo is null)
+        {
+            return;
+        }
+
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var title = job is { Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId } && outcome.IsSuccess
+                ? DraftsOf(scope, job).Read(draftId)?.Title
+                : null;
+            await ImportDonePush.SendAsync(scope.ServiceProvider, job, outcome, title, ct).ConfigureAwait(false);
+        }
+#pragma warning disable CA1031 // A push that fails must not touch the finished job.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            LogPushFailed(logger, ex, job.Id);
+        }
     }
 
     /// <summary>

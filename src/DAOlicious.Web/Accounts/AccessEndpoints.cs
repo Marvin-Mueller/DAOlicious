@@ -22,7 +22,7 @@ internal static class AccessEndpoints
 
         // Invite a person from their page: the link (secret token) is shown once there, and
         // the new account becomes that person.
-        _ = app.MapPost("/konto/einladen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/invite", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -48,7 +48,7 @@ internal static class AccessEndpoints
         // Start a new household (wish 17c, ADR 0036 decision 7): only accounts of household one
         // (the operator household) may; whoever registers a passkey with the link becomes the
         // first account of a fresh, empty household.
-        _ = app.MapPost("/konto/haushalt-einladen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/invite-household", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.MayStartHousehold(me))
             {
@@ -74,7 +74,7 @@ internal static class AccessEndpoints
         });
 
         // A link for another device of my own (e.g. the iPad when the passkey is on the iPhone).
-        _ = app.MapPost("/konto/geraet-link", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/device-link", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -86,7 +86,7 @@ internal static class AccessEndpoints
             return Results.LocalRedirect(Back(form, me));
         });
 
-        _ = app.MapPost("/konto/einladung-beenden", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/end-invite", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -105,7 +105,7 @@ internal static class AccessEndpoints
 
         // Remove one of my passkeys (lost phone). The last one stays, otherwise I could not
         // sign in again. Every device signs in anew; this one stays signed in.
-        _ = app.MapPost("/konto/passkey-entfernen", async (
+        _ = app.MapPost("/account/remove-passkey", async (
             IFormCollection form, HttpContext ctx, AccountStore store, SignInManager<Account> signIn) =>
         {
             if (Me(ctx, store, signIn.UserManager) is not { } me)
@@ -130,7 +130,7 @@ internal static class AccessEndpoints
     {
         // Remove someone else from the household; their devices are signed out within minutes
         // (the security stamp check no longer finds the account). Yourself: sign out instead.
-        _ = app.MapPost("/konto/entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/remove", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -144,13 +144,13 @@ internal static class AccessEndpoints
                 _ = store.Delete(id);
             }
 
-            return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "entfernt=1"));
+            return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "removed=1"));
         });
 
         // Delete your own account: passkeys, device links, extension token and the invitations you
         // created go; the household data (people, recipes, lists) stays. Never the last account,
         // or the next visitor could set the app up anew.
-        _ = app.MapPost("/konto/loeschen", async (
+        _ = app.MapPost("/account/delete", async (
             IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users, SignInManager<Account> signIn) =>
         {
             if (Me(ctx, store, users) is not { } me)
@@ -160,17 +160,17 @@ internal static class AccessEndpoints
 
             if (!CanDeleteSelf(store, me))
             {
-                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "fehler=letztes"));
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "error=letztes"));
             }
 
             _ = store.Delete(me.Id);
             await signIn.SignOutAsync().ConfigureAwait(false);
             ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
-            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?geloescht=1");
+            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?deleted=1");
         });
 
         // "That's me": which person in the settings this account is (stage 3).
-        _ = app.MapPost("/konto/person", (
+        _ = app.MapPost("/account/person", (
             IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
         {
             if (Me(ctx, store, users) is not { } me)
@@ -191,7 +191,7 @@ internal static class AccessEndpoints
         });
 
         // Personal token for the browser extension, shown once on the settings page.
-        _ = app.MapPost("/konto/token", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/token", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me || store.CreateApiToken(me.Id) is not { } token)
             {
@@ -202,7 +202,7 @@ internal static class AccessEndpoints
             return Results.LocalRedirect(Back(form, me));
         });
 
-        _ = app.MapPost("/konto/token-entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/remove-token", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me)
             {
@@ -221,7 +221,7 @@ internal static class AccessEndpoints
     /// </summary>
     private static void MapAgentKeyEndpoints(IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/konto/agent", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/agent", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.IsOperator(me) || store.CreateAgentKey(me.Id) is not { } key)
             {
@@ -232,7 +232,7 @@ internal static class AccessEndpoints
             return Results.LocalRedirect(Back(form, me));
         });
 
-        _ = app.MapPost("/konto/agent-entfernen", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
+        _ = app.MapPost("/account/remove-agent", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
         {
             if (Me(ctx, store, users) is not { } me || !Household.HouseholdInvites.IsOperator(me))
             {

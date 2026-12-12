@@ -11,7 +11,7 @@ The Fly machine suspends when idle and must stay exactly one machine (ADR 0003),
 inside the app does not run. Web push needs a VAPID key pair, a new secret.
 
 ## Decision
-- **A scheduled GitHub Actions workflow in the code repo knocks** on `POST /ops/erinnerungen`
+- **A scheduled GitHub Actions workflow in the code repo knocks** on `POST /ops/reminders`
   every 30 minutes with the machine password that every `/ops` call already uses
   (`SITE_PASSWORD`; amended 2026-12-09, no second token to keep in sync). The call wakes the suspended machine, the app sends
   what is due and goes back to sleep. No second machine, no always-on machine, no change to

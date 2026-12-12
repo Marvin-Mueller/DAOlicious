@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // arrow keys change it in whole minutes; "Timer starten" starts it. The clock in the bar opens
 // it without a time from the step.
 
-const cook = '/recipe/yellow-pasta-cremefraiche/kochen';
+const cook = '/recipe/yellow-pasta-cremefraiche/cook';
 
 test('A named time opens the timer set; dragging and keys change it, start runs it', async ({ page }) => {
   await page.goto(cook);

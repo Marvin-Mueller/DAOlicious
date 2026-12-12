@@ -123,7 +123,7 @@ Every rule is a review finding when violated.
   Write dialects the way people speak there (Zurich: "nöd", "händ", "chasch";
   Bern: "nid", "hei", "aui", "viu"), not Standard German with dialect words.
 - Keep longer languages in mind: Spanish is often 20–30 % longer. For new labels
-  also take the screenshot in Spanish (cookie `dao-lang=es` or `/sprache?code=es`).
+  also take the screenshot in Spanish (cookie `dao-lang=es` or `/language?code=es`).
 - `LocalizationTests` must be green: missing keys, placeholder mismatches,
   unused keys and hard-coded texts are caught in the CI.
 

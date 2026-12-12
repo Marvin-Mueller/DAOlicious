@@ -22,7 +22,7 @@
                         <span>@guest.Name</span>
                         @if (!Past)
                         {
-                            <form method="post" data-enhance action="/woche/gaeste/entfernen">
+                            <form method="post" data-enhance action="/week/guests/remove">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="invite" value="@invite.Id" />
                                 <input type="hidden" name="guest" value="@guest.Id" />
@@ -40,7 +40,7 @@
             {
                 @* Menu for everyone (wish 21c): starter, main and dessert that suit the whole table. *@
                 @* After a tap the dishes above may grow the day, so the page scrolls back to the button and its outcome. *@
-                <form method="post" data-enhance action="/woche/gaeste/menue" class="plan-guests__menu" data-scroll-here="@(MenuResult(invite) is null ? null : "")">
+                <form method="post" data-enhance action="/week/guests/menu" class="plan-guests__menu" data-scroll-here="@(MenuResult(invite) is null ? null : "")">
                     <AntiforgeryToken />
                     <input type="hidden" name="invite" value="@invite.Id" />
                     <button type="submit" class="btn btn--secondary btn--sm" data-tour="@(Day == Today ? "plan-guests-menu" : null)"><Icon Name="calendar" />@T["Guests.Menu"]</button>
@@ -62,7 +62,7 @@
                 }
             }
             <div class="plan-guests__actions">
-                <form method="post" data-enhance action="/woche/gaeste/link">
+                <form method="post" data-enhance action="/week/guests/link">
                     <AntiforgeryToken />
                     <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
                     <input type="hidden" name="meal" value="@invite.Meal" />
@@ -70,7 +70,7 @@
                 </form>
                 @if (!invite.Ended)
                 {
-                    <form method="post" data-enhance action="/woche/gaeste/beenden">
+                    <form method="post" data-enhance action="/week/guests/end">
                         <AntiforgeryToken />
                         <input type="hidden" name="invite" value="@invite.Id" />
                         <button type="submit" class="btn btn--quiet btn--sm">@T["Guests.End"]</button>
@@ -107,7 +107,7 @@
             {
                 <p class="hint" data-testid="guest-link-replaces">@T["Guests.Sheet.Replaces"]</p>
             }
-            <form method="post" data-enhance action="/woche/gaeste/link" class="form">
+            <form method="post" data-enhance action="/week/guests/link" class="form">
                 <AntiforgeryToken />
                 <input type="hidden" name="day" value="@MealPlanEndpoints.Iso(Day)" />
                 <fieldset class="field">

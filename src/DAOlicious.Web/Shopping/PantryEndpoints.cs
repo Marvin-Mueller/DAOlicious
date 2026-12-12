@@ -12,25 +12,25 @@ namespace DAOlicious.Web.Shopping;
 public static class PantryEndpoints
 {
     /// <summary>Page of what is at home, inside the Shopping tab.</summary>
-    public const string PagePath = "/einkauf/zuhause";
+    public const string PagePath = "/shopping/pantry";
 
     /// <summary>Moves the ticked-off lines of the list into the pantry ("Einräumen").</summary>
-    public const string PutAwayPath = "/einkauf/einraeumen";
+    public const string PutAwayPath = "/shopping/stock";
 
     /// <summary>Adds an item by hand.</summary>
-    public const string AddPath = "/einkauf/zuhause/neu";
+    public const string AddPath = "/shopping/pantry/new";
 
     /// <summary>Sets what is left and the opened date (item sheet).</summary>
-    public const string UpdatePath = "/einkauf/zuhause/aendern";
+    public const string UpdatePath = "/shopping/pantry/edit";
 
     /// <summary>Removes a used-up item (item sheet).</summary>
-    public const string UseUpPath = "/einkauf/zuhause/aufgebraucht";
+    public const string UseUpPath = "/shopping/pantry/used-up";
 
     /// <summary>Puts a scanned product away (wish 20c), from the scan sheet's answer.</summary>
-    public const string ScanPath = "/einkauf/zuhause/scan";
+    public const string ScanPath = "/shopping/pantry/scan";
 
     /// <summary>Query key set on the scan answer after the product was put away.</summary>
-    public const string StockedParam = "eingeraeumt";
+    public const string StockedParam = "stocked";
 
     /// <summary>Maps the pantry routes.</summary>
     public static IEndpointRouteBuilder MapPantryEndpoints(this IEndpointRouteBuilder app)

@@ -45,11 +45,11 @@ else if (_mode == Mode.News)
             @if (_tourHref is not null)
             {
                 <a href="@Seen(_tourHref)" class="btn btn--secondary">@T["News.ShowTour"]</a>
-                <a href="@Seen("/neuigkeiten")" class="btn btn--quiet news-hint__all">@T["News.All"]</a>
+                <a href="@Seen("/news")" class="btn btn--quiet news-hint__all">@T["News.All"]</a>
             }
             else
             {
-                <a href="@Seen("/neuigkeiten")" class="btn btn--secondary">@T["News.All"]</a>
+                <a href="@Seen("/news")" class="btn btn--secondary">@T["News.All"]</a>
             }
             <a href="@Seen(Here)" class="icon-btn news-hint__close" aria-label="@T["News.Hint.Dismiss"]" title="@T["News.Hint.Dismiss"]"><Icon Name="x" /></a>
         </div>
@@ -70,9 +70,9 @@ else if (_mode == Mode.News)
     private string? _tourHref;
 
     // Without the tour query: closing the card during a tour must not start it over.
-    private string Here => ReturnUrl.Without(HttpContext, ["tour", "neu"]);
+    private string Here => ReturnUrl.Without(HttpContext, ["tour", "new"]);
 
-    private static string Seen(string returnUrl) => $"/neuigkeiten/gesehen?returnUrl={Uri.EscapeDataString(returnUrl)}";
+    private static string Seen(string returnUrl) => $"/news/seen?returnUrl={Uri.EscapeDataString(returnUrl)}";
 
     protected override void OnInitialized()
     {

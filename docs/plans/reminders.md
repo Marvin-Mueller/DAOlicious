@@ -51,7 +51,7 @@ the decision:
    the household's time zone; at most one push per subscription and day (`lastSentDay`).
    That one hour is the quiet-hours rule: nothing else is ever sent.
 5. **How the sleeping machine wakes: a scheduled workflow knocks.** A GitHub Actions
-   workflow in the public code repo (free minutes) calls `POST /ops/erinnerungen` every
+   workflow in the public code repo (free minutes) calls `POST /ops/reminders` every
    30 minutes with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
    sends what is due for the hours that have passed today and goes back to sleep. No second
    machine, no always-on machine, no change to `fly.toml`. The workflow file is a protected
@@ -64,7 +64,7 @@ the decision:
    call; `404`/`410` from the push service deletes the subscription; errors are logged
    without endpoint or content.
 7. **Where it is switched on: one row in Settings, one quiet link where it matters.**
-   Settings, section "App", gets the row "Erinnerungen" (`/profile/erinnerungen`) next to
+   Settings, section "App", gets the row "Erinnerungen" (`/profile/reminders`) next to
    language: like language and theme it is about this device. The page shows the device's
    state (supported, needs "Add to Home Screen" on iPhone, blocked in the browser), one
    switch "Auf diesem Handy erinnern", the hour and the kinds as checkboxes with one example
@@ -72,7 +72,7 @@ the decision:
    that supports push and has no subscription; a tap opens that page.
 8. **Privacy.** The payload is end-to-end encrypted for the device (RFC 8291); the push
    service (Apple, Google, Mozilla) sees only that a message was sent. The payload holds the
-   digest text and a link (`/` or `/woche`), no names of other people. The privacy page names
+   digest text and a link (`/` or `/week`), no names of other people. The privacy page names
    the push services as processors of that signal (30b, same PR).
 
 ## Consequences
@@ -147,14 +147,14 @@ Walked the recipe list (today card), the week plan and Settings with demo data.
 4. **Code architecture:** pure `ReminderDigest` in `DAOlicious.Data` next to `TodayGlance`
    (date and stored data as input); `Web/Reminders/` gets `ReminderStore` (household file),
    `WebPushSender` (BCL crypto, timeouts) and `ReminderEndpoints` (subscribe, settings,
-   `POST /ops/erinnerungen` behind its token). The wake-up comes from outside (ADR 0049,
+   `POST /ops/reminders` behind its token). The wake-up comes from outside (ADR 0049,
    point 5), so the runtime path stays request-driven and deterministic; no hosted timer.
 
 ### Design
 
 - **Settings row** (mock-up state `settings`): "Erinnerungen", meta "17 Uhr · frisch kaufen,
   auftauen" or "Aus".
-- **Page `/profile/erinnerungen`** (state `page`): back link, title, subtitle "Höchstens eine
+- **Page `/profile/reminders`** (state `page`): back link, title, subtitle "Höchstens eine
   am Tag, nur wenn es etwas zu tun gibt."; device note (iPhone: only from the home screen;
   blocked: how to allow it in the browser; unsupported: says so, nothing else shown); switch
   "Auf diesem Handy erinnern"; hour as `.segmented` 7 · 12 · 17 · 20 Uhr; "Woran?" with one
@@ -165,13 +165,13 @@ Walked the recipe list (today card), the week plan and Settings with demo data.
   person on this device.
 - **Today card** (state `push`): quiet "Auch als Erinnerung" bell link, only where push is
   supported and this device has no subscription; the notification shows "Für morgen" or
-  "Heute" plus at most three lines, tapping opens `/` (or `/woche`).
+  "Heute" plus at most three lines, tapping opens `/` (or `/week`).
 
 ### Stages
 
 | Stage | What it builds | Needs |
 |---|---|---|
-| 30b part 1 (done 2026-12-09) | `ReminderDigest` (fresh, thaw when merged), today card uses it, `reminders.json` + store, settings page and row, subscribe/unsubscribe in the service worker, `WebPushSender` with RFC 8291 test values, `POST /ops/erinnerungen` (inactive without the secrets: answers 503 and logs once) | nothing from Marvin |
+| 30b part 1 (done 2026-12-09) | `ReminderDigest` (fresh, thaw when merged), today card uses it, `reminders.json` + store, settings page and row, subscribe/unsubscribe in the service worker, `WebPushSender` with RFC 8291 test values, `POST /ops/reminders` (inactive without the secrets: answers 503 and logs once) | nothing from Marvin |
 | 30b part 2 (done 2026-12-09, same PR) | VAPID key pair created by `deploy.yml` as a Fly secret, workflow `reminders.yml` (every 30 min, `SITE_PASSWORD`) | Marvin's go-ahead (given) |
 | later | kinds `opened` (with 20d) and `freezer` (with 24c) | their stages |
 

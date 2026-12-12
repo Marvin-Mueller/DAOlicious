@@ -32,7 +32,7 @@ Stage 49k of the look-and-feel wishes ([plans/look-and-feel.md](../plans/look-an
   lookup and no scoring at runtime (ADR 0001). The page renders the counts, so they are
   right without JavaScript.
 - `js/filter-sheet.js` sends the sheet's fields (the list's query string) to
-  `GET /rezepte/anzahl` while the person taps and writes the answer (`total`, `options`
+  `GET /recipes/count` while the person taps and writes the answer (`total`, `options`
   keyed `name=value`) into the `[data-count]` elements and the button. Stale answers are
   dropped; a failed one leaves the chips and sets the button to plain "Anzeigen".
 - Texts for the button come from `data-text-*` on it (zero, one, other with `{0}`, plain).

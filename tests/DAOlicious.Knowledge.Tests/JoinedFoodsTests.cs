@@ -65,7 +65,7 @@ public class JoinedFoodsTests
     }
 
     [Theory]
-    [InlineData("salz und sumach", KnowledgeGap.Unknown)] // one food no list knows
+    [InlineData("salz und asant", KnowledgeGap.Unknown)] // one food no list knows
     [InlineData("gurken und weizenmehl", KnowledgeGap.Histamine)] // flour: traits known, not on this list
     [InlineData("tomaten und gurken", KnowledgeGap.None)]
     public void Gap_IsTheWorstOfTheFoods(string canonical, KnowledgeGap expected) =>

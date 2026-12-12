@@ -15,7 +15,7 @@
         <NavMenu Variant="top" />
         @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
            at the top right. Active on its pages (help, news). *@
-        <a href="/hilfe" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
+        <a href="/help" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
             <Icon Name="help" />
         </a>
         @* Household and settings: set up once, changed rarely, so the round button at the far
@@ -66,7 +66,7 @@
         get
         {
             var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
-            return path is "hilfe" or "entwicklung" || path.StartsWith("neuigkeiten", StringComparison.Ordinal);
+            return path is "help" or "roadmap" || path.StartsWith("news", StringComparison.Ordinal);
         }
     }
 

@@ -19,7 +19,7 @@
         {
             <p class="vote__lead" role="status">@(_notice == VoteEndpoints.TooFew ? T["Vote.TooFew"] : T["Vote.NoWinner"])</p>
         }
-        <form method="post" action="/heute/wahl/starten" data-enhance class="vote__actions">
+        <form method="post" action="/today/vote/start" data-enhance class="vote__actions">
             <AntiforgeryToken />
             <button type="submit" class="btn btn--secondary" data-tour="vote-start">@T["Vote.Start"]</button>
         </form>
@@ -44,7 +44,7 @@ else if (Vote is { IsOpen: true } open)
                 }
             </div>
         }
-        <form method="post" action="/heute/wahl/stimme" data-enhance>
+        <form method="post" action="/today/vote/cast" data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="voteId" value="@open.Id" />
             <input type="hidden" name="personId" value="@_voter?.Id" />
@@ -79,7 +79,7 @@ else if (Vote is { IsOpen: true } open)
             <p class="vote__status" role="status">@Status(open)</p>
             @if (open.Ballots.Count > 0)
             {
-                <form method="post" action="/heute/wahl/entscheiden" data-enhance class="vote__actions">
+                <form method="post" action="/today/vote/decide" data-enhance class="vote__actions">
                     <AntiforgeryToken />
                     <input type="hidden" name="voteId" value="@open.Id" />
                     <button type="submit" class="btn btn--primary">@T["Vote.Decide"]</button>

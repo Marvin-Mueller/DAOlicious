@@ -10,23 +10,23 @@ namespace DAOlicious.Web.Guests;
 
 /// <summary>
 /// Guest invitations (docs/features/guests.md): the host makes, shares and ends the link of a meal on the week
-/// plan; the guest answers on <c>/gast/{token}</c> without an account. Only the guest
+/// plan; the guest answers on <c>/guest/{token}</c> without an account. Only the guest
 /// posts are open without sign-in; they check the token themselves and are throttled.
 /// </summary>
 public static class GuestEndpoints
 {
     /// <summary>Prefix of the guest's form page.</summary>
-    public const string GuestPath = "/gast";
+    public const string GuestPath = "/guest";
 
     /// <summary>Query parameter on the week: the day whose guest sheet opens again ("2026-12-12").</summary>
-    public const string SheetParam = "gaeste";
+    public const string SheetParam = "guests";
 
     /// <summary>
     /// Query parameter on the week: the outcome of "Menu for everyone", as
     /// <c>&lt;invite id&gt;.&lt;dishes planned&gt;</c>, or <c>&lt;invite id&gt;.voll</c> when the
     /// meal already had every course. The guest strip of that invitation shows it.
     /// </summary>
-    public const string MenuParam = "menue";
+    public const string MenuParam = "menu";
 
     /// <summary>Outcome value of <see cref="MenuParam"/>: the meal already has every course.</summary>
     public const string MenuComplete = "voll";
@@ -37,7 +37,7 @@ public static class GuestEndpoints
     /// <summary>Maps the guest routes.</summary>
     public static IEndpointRouteBuilder MapGuestEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/woche/gaeste/link", (IFormCollection form, HttpContext ctx, GuestInviteStore invites, ProfileStore people, AudienceResolver audiences) =>
+        _ = app.MapPost("/week/guests/link", (IFormCollection form, HttpContext ctx, GuestInviteStore invites, ProfileStore people, AudienceResolver audiences) =>
         {
             var today = audiences.Today();
             if (MealPlanEndpoints.PlannableSlot(form, today) is not (var day, var meal))
@@ -51,7 +51,7 @@ public static class GuestEndpoints
             return Results.LocalRedirect(SheetUrl(day));
         });
 
-        _ = app.MapPost("/woche/gaeste/beenden", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
+        _ = app.MapPost("/week/guests/end", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
         {
             if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is { } invite)
             {
@@ -62,7 +62,7 @@ public static class GuestEndpoints
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
         });
 
-        _ = app.MapPost("/woche/gaeste/entfernen", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
+        _ = app.MapPost("/week/guests/remove", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
         {
             if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is { } invite)
             {
@@ -74,7 +74,7 @@ public static class GuestEndpoints
         });
 
         // "Menu for everyone" (wish 21c): starter, main and dessert that suit the whole table.
-        _ = app.MapPost("/woche/gaeste/menue", (
+        _ = app.MapPost("/week/guests/menu", (
             IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, AudienceResolver audiences,
             IRecipeQuery recipes, MealPlanStore plan, RecipeExtrasStore extras) =>
         {
@@ -109,7 +109,7 @@ public static class GuestEndpoints
         });
 
         // A guest of a past meal who asked to stay: the host keeps them as a person or deletes them now.
-        _ = app.MapPost("/profile/gast", (IFormCollection form, ProfileStore people) =>
+        _ = app.MapPost("/profile/guest", (IFormCollection form, ProfileStore people) =>
         {
             _ = GuestHost.Decide(people, form["id"].ToString(), keep: form["keep"].ToString() == "1");
             return Results.LocalRedirect("/profile#gaeste");
@@ -141,7 +141,7 @@ public static class GuestEndpoints
             var name = form["name"].ToString().Trim();
             if (name.Length == 0 || !string.Equals(form["consent"].ToString(), "true", StringComparison.OrdinalIgnoreCase))
             {
-                return Results.LocalRedirect($"{PageUrl(token)}?fehler=1");
+                return Results.LocalRedirect($"{PageUrl(token)}?error=1");
             }
 
             var secret = mine is null ? GuestInviteStore.NewSecret() : ctx.Request.Cookies[EditCookiePrefix + invite.Id]!;
@@ -160,11 +160,11 @@ public static class GuestEndpoints
                 SameSite = SameSiteMode.Lax,
                 MaxAge = TimeSpan.FromDays(GuestInviteStore.MaxDaysAhead + 2),
             });
-            return Results.LocalRedirect($"{PageUrl(token)}?danke=1");
+            return Results.LocalRedirect($"{PageUrl(token)}?thanks=1");
         }).AllowAnonymous();
 
         // Guests vote too (wish 31c): a ballot on tonight's vote, as the guest this device answered as.
-        _ = app.MapPost($"{GuestPath}/{{token}}/wahl", (
+        _ = app.MapPost($"{GuestPath}/{{token}}/vote", (
             string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle,
             AudienceResolver audiences, DishVoteStore votes, VoteGuests guests, IRecipeQuery recipes, MealPlanStore plan, TimeProvider clock) =>
         {
@@ -188,7 +188,7 @@ public static class GuestEndpoints
             return Results.LocalRedirect(notice == VoteEndpoints.NotCast ? $"{PageUrl(token)}?{VoteEndpoints.TooFewParam}={notice}" : PageUrl(token));
         }).AllowAnonymous();
 
-        _ = app.MapPost($"{GuestPath}/{{token}}/zurueckziehen", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host) =>
+        _ = app.MapPost($"{GuestPath}/{{token}}/withdraw", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host) =>
         {
             NoTrace(ctx);
             if (invites.Lookup(token) is { Invite: var invite } && OwnGuest(ctx, invite, host) is { } mine && host.Remove(invite, mine.Id))
@@ -196,7 +196,7 @@ public static class GuestEndpoints
                 ctx.Response.Cookies.Delete(EditCookiePrefix + invite.Id, new CookieOptions { Path = GuestPath });
             }
 
-            return Results.LocalRedirect($"{PageUrl(token)}?zurueck=1");
+            return Results.LocalRedirect($"{PageUrl(token)}?back=1");
         }).AllowAnonymous();
 
         return app;

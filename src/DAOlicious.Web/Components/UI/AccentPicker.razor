@@ -1,5 +1,5 @@
 @* Accent color choice under Settings → Darstellung. Plain links that set the dao-accent cookie
-   (/darstellung?akzent=…); App.razor writes data-accent onto <html>, so the first paint of every
+   (/appearance?accent=…); App.razor writes data-accent onto <html>, so the first paint of every
    page already has the chosen color (no flash). Each swatch shows its color in the current
    theme; the chosen one carries a check mark, a ring and aria-current. *@
 <div class="accent-picker">
@@ -8,7 +8,7 @@
         @foreach (var accent in AccentPreference.All)
         {
             var chosen = accent == _chosen;
-            <a href="@($"/darstellung?akzent={AccentPreference.Key(accent)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+            <a href="@($"/appearance?accent={AccentPreference.Key(accent)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
                class="accent-picker__item" aria-current="@(chosen ? "page" : null)">
                 <span class="accent-picker__swatch accent-picker__swatch--@AccentPreference.TokenName(accent)" aria-hidden="true">
                     @if (chosen)

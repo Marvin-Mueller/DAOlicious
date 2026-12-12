@@ -66,7 +66,7 @@ would leave two ways to say the same thing.
    written when the cooking is confirmed (the "Gekocht" end of the cooking mode, the same
    sheet that asks what was used up), never guessed from the plan. A meal cooked in the
    batch takes one portion per person out when it is logged as eaten (diary) or by hand in
-   the pantry's item sheet. The recipe picker of a plan day (`/woche/waehlen`) lists frozen
+   the pantry's item sheet. The recipe picker of a plan day (`/week/choose`) lists frozen
    dishes first ("Im Tiefkühler · 2 Portionen"); picking one plans a meal with
    `FromFreezer` (no `CookedIn`, nothing to buy). "Too long in the freezer" uses the same
    quiet clock hint as "opened too long".

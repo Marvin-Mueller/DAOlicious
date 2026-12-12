@@ -56,7 +56,7 @@ read-only), the same rating (`VerdictRule`, `FlaggedIngredient`), the five-place
      likely ingredients). A dish is **never Green**, also when nothing is flagged
      ("ask how it is made").
    - Menus are kept until the household deletes them; the list shows the last ten.
-3. **Place: a page under the Recipes tab, no new tab.** `/auswaerts` ("Auswärts essen")
+3. **Place: a page under the Recipes tab, no new tab.** `/eating-out` ("Auswärts essen")
    belongs to the Recipes tab (the tab stays active, as for import and recipe pages). It
    follows "Today for" (party chips on top, ADR 0006) and has a segmented control
    **Küchenkarte · Speisekarte**. Entry points: a row in the "Today for" sheet ("Auswärts
@@ -99,11 +99,11 @@ read-only), the same rating (`VerdictRule`, `FlaggedIngredient`), the five-place
 
 Settings left the tab bar for a round button at the top right (ADR 0025 addendum 2), which
 freed a slot. Marvin's household eats out often, and under Recipes nobody found the kitchen
-card (it hung off the "Today for" sheet and the person page). `/auswaerts` is now the fourth
+card (it hung off the "Today for" sheet and the person page). `/eating-out` is now the fourth
 tab (`nav-eating-out`, between Shopping and Diary); the "Today for" sheet and the person
 page keep their links. This replaces the rejected "sixth tab" alternative above: there is
 no sixth tab, the slot came from settings.
-The tab opens on the menu (`/auswaerts/speisekarte`), which also comes first in the segmented
+The tab opens on the menu (`/eating-out/menu`), which also comes first in the segmented
 control: at the table the menu is read before the card is shown to order (Marvin,
 2026-12-08). The service worker keeps and pins that page too, so the tab opens without
 signal and the pinned card stays one tap away.

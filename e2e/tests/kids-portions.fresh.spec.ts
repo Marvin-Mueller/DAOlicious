@@ -9,8 +9,8 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
 
   // A unique name, so a retry does not find the person of the first try.
   const name = `Kind ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await openPersonSheet(page, 'portion');
@@ -27,7 +27,7 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
   // "Today for" the household plus the toddler (as a chip would add them).
   const id = page.url().split('/').pop()!;
   try {
-    await page.goto(`/fuer/waehlen?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
+    await page.goto(`/for/choose?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
     await expect(page.locator('.portions__for')).toContainText(/und 1 Kind/);
   } finally {
     await deletePerson(page, decodeURIComponent(id));
@@ -40,8 +40,8 @@ test('Person: a big eater counts as a quarter more on the recipe page', async ({
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const name = `Gast ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await openPersonSheet(page, 'portion');
@@ -58,7 +58,7 @@ test('Person: a big eater counts as a quarter more on the recipe page', async ({
 
   const id = page.url().split('/').pop()!;
   try {
-    await page.goto(`/fuer/waehlen?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
+    await page.goto(`/for/choose?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
     await page.locator('.more-btn').click();
     await page.locator('#recipe-more button[popovertarget="portions-sheet"]').click();
     await expect(page.getByTestId('portions-need')).toContainText(/\d[.,]25/);

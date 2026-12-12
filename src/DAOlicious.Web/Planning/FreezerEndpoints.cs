@@ -13,13 +13,13 @@ namespace DAOlicious.Web.Planning;
 public static class FreezerEndpoints
 {
     /// <summary>"Into the freezer" on a cooked batch.</summary>
-    public const string PutInPath = "/woche/einfrieren";
+    public const string PutInPath = "/week/freeze";
 
     /// <summary>"Taken out" on a meal eaten from the freezer.</summary>
-    public const string TakeOutPath = "/woche/auftauen";
+    public const string TakeOutPath = "/week/thaw";
 
     /// <summary>Plans a frozen dish on the day being picked.</summary>
-    public const string PlanPath = "/woche/aus-tiefkuehler";
+    public const string PlanPath = "/week/from-freezer";
 
     /// <summary>Maps the freezer routes of the week plan.</summary>
     public static IEndpointRouteBuilder MapFreezerEndpoints(this IEndpointRouteBuilder app)

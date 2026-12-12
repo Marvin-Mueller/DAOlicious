@@ -17,12 +17,12 @@ they open the app. Android already has this (the installed app is a share target
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `share-image-shortcut-fit` | This plan and ADR 0081 | this PR |
-| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /teilen/bild`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | open |
+| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/image`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | open |
 
 ## Fit
 
 - **Flow:** no new page. The Shortcut is a second, optional part of the share setup page's
-  existing iPhone section "Direkt aus dem Teilen-Menü" (`/anleitung/teilen`), which already
+  existing iPhone section "Direkt aus dem Teilen-Menü" (`/guide/share`), which already
   teaches the link Shortcut. The section gets two stacked guides: "Links" (today's)
   and "Bilder" (new), each a closed `<details>` with the same `guide-step` list and
   `GuideArt` drawings. The result lands where every import lands: the import page's open
@@ -54,7 +54,7 @@ they open the app. Android already has this (the installed app is a share target
 2. "Öffne Kurzbefehle, tippe +, nenne ihn „Bild an DAOlicious“."
 3. "Schalte in den Details „Im Share-Sheet anzeigen“ ein und wähle nur „Bilder“."
 4. "Füge „Inhalte von URL abrufen“ hinzu: diese Adresse, Methode POST, Header
-   `X-DAO-Share` mit deinem Schlüssel, Haupttext „Formular“, Feld `bild` vom Typ Datei mit
+   `X-DAO-Share` mit deinem Schlüssel, Haupttext „Formular“, Feld `image` vom Typ Datei mit
    „Kurzbefehleingabe“." Copy buttons for address and header name.
 5. "Füge „Mitteilung anzeigen“ mit dem Ergebnis hinzu." (The answer is the sentence plus
    the status address; a second optional step "URL öffnen" for people who use DAOlicious in

@@ -4,10 +4,10 @@ import { test, expect, expectNoHorizontalScroll , savePerson } from './fixtures'
 // the person page points it out, and one tap notes it under "Does not tolerate it".
 test('Settings: a cause that keeps coming back in "No" recipes is noted with one tap', async ({ page }, testInfo) => {
   const name = `Ursache ${testInfo.project.name} ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
   const href = await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).getAttribute('href');
   expect(href).toBeTruthy();
   const personPage = href!;
@@ -21,7 +21,7 @@ test('Settings: a cause that keeps coming back in "No" recipes is noted with one
     const html = await (await page.request.get(`/recipe/${recipe}`)).text();
     const token = /name="__RequestVerificationToken"[^>]*value="([^"]+)"/.exec(html)?.[1];
     expect(token).toBeTruthy();
-    const resp = await page.request.post('/rezept/vertragen', {
+    const resp = await page.request.post('/recipes/tolerated', {
       form: { __RequestVerificationToken: token!, recipeId: recipe, personId: id, tolerated: 'false' },
       maxRedirects: 0,
     });
@@ -36,7 +36,7 @@ test('Settings: a cause that keeps coming back in "No" recipes is noted with one
   await expect(cream).toContainText('2');
 
   await cream.getByRole('button').click();
-  await expect(page).toHaveURL(/ursache=sahne/);
+  await expect(page).toHaveURL(/cause=sahne/);
   await expect(page.locator('.notice--success')).toBeVisible();
   await expect(page.locator('.notice--success')).toContainText('Sahne');
   await expect(page.locator('#ursachen input[name="word"][value="sahne"]')).toHaveCount(0);

@@ -5,7 +5,7 @@ import { test, expect, expectNoHorizontalScroll, savePerson, openPersonSheet } f
 test('Settings: small amounts of fructose can be marked as fine', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');
   const name = `Wenig ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
 
   const set = page.locator('.small-amounts');
@@ -24,14 +24,14 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
   await page.locator('label[for="smallFine-Fructose"]').click();
   await expect(fructose).toBeChecked();
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
   await expect(page.locator('#smallFine-Fructose')).toBeChecked();
   await expect(page.locator('#smallFine-Sorbitol')).not.toBeChecked();
 
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });
 
@@ -40,7 +40,7 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
 test('Settings: small amounts of fructans can be marked as fine', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');
   const name = `Fruktan ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
 
   const fructans = page.locator('#smallFine-Fructans');
@@ -55,13 +55,13 @@ test('Settings: small amounts of fructans can be marked as fine', async ({ page 
   await page.locator('label[for="smallFine-Fructans"]').click();
   await expect(fructans).toBeChecked();
   await savePerson(page);
-  await expect(page).toHaveURL(/gespeichert=1/);
+  await expect(page).toHaveURL(/saved=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
   await expect(page.locator('#smallFine-Fructans')).toBeChecked();
   await expect(page.locator('#smallFine-Fructose')).not.toBeChecked();
 
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });

@@ -1,0 +1,236 @@
+// Ingredients that a usual Swiss or German supermarket rarely has (docs/features/hard-to-find.md).
+// Ingest only: a line whose folded canonical name (else its raw text) has a word starting with a
+// "match" stem gets the entry's text and alternatives stored in finds_json; the runtime only reads
+// them and shows the alternatives that fit "Today for". Alternatives are about availability, not
+// tolerance: every alternative is rated with its own load at ingest, so a person only sees the
+// ones that fit them. Substitutes for intolerances stay in substitutions.json and traits.json.
+//
+// key:          stable id (lower case, ASCII).
+// match:        folded word stems (lower case, ae/oe/ue); a stem of four letters or fewer must be
+//               the whole word ("soba", not "sobald"), a longer one may start a compound ("galgant…").
+// what:         one sentence: what it is and how it tastes, in de, en and es.
+// where:        optional, where it is sold.
+// alternatives: what to take instead, best first; "canonical" is looked up in the knowledge base
+//               (a name it does not know is dropped at ingest; a mix names every part joined with
+//               "und", e.g. "thymian und sesam", so the worst part is rated), "quality" as in
+//               substitutions.json,
+//               "note" optional (how to use it).
+{
+  "version": 1,
+  "entries": [
+    {
+      "key": "soba", "match": ["soba", "sobanudel"],
+      "what": { "de": "Japanische Nudeln aus Buchweizenmehl, oft mit Weizenmehl gemischt; nussig im Geschmack.", "en": "Japanese noodles made from buckwheat flour, often mixed with wheat flour; nutty in taste.", "es": "Fideos japoneses de harina de trigo sarraceno, a menudo mezclada con harina de trigo; de sabor a fruto seco." },
+      "where": { "de": "Asia-Laden, manchmal im Bio-Regal.", "en": "Asian grocery, sometimes the organic shelf.", "es": "Tienda asiática, a veces en la sección ecológica." },
+      "alternatives": [
+        { "name": { "de": "Reisnudeln", "en": "Rice noodles", "es": "Fideos de arroz" }, "canonical": "reisnudeln", "quality": "Noticeable",
+          "note": { "de": "Feiner und ohne Nussaroma; kalt abspülen wie Soba.", "en": "Finer and without the nutty taste; rinse cold like soba.", "es": "Más finos y sin el sabor a fruto seco; enjuágalos en frío como la soba." } },
+        { "name": { "de": "Spaghetti", "en": "Spaghetti", "es": "Espaguetis" }, "canonical": "spaghetti", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "udon", "match": ["udon", "udonnudel"],
+      "what": { "de": "Dicke, weiche japanische Weizennudeln.", "en": "Thick, soft Japanese wheat noodles.", "es": "Fideos japoneses de trigo, gruesos y blandos." },
+      "where": { "de": "Asia-Laden, manchmal vorgekocht im Kühlregal.", "en": "Asian grocery, sometimes pre-cooked in the chiller.", "es": "Tienda asiática, a veces precocidos en refrigerados." },
+      "alternatives": [
+        { "name": { "de": "Bandnudeln", "en": "Tagliatelle", "es": "Tallarines" }, "canonical": "bandnudeln", "quality": "Noticeable" },
+        { "name": { "de": "Breite Reisnudeln", "en": "Wide rice noodles", "es": "Fideos de arroz anchos" }, "canonical": "reisnudeln", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "mirin", "match": ["mirin"],
+      "what": { "de": "Süsser japanischer Reiswein zum Kochen, rundet Saucen ab.", "en": "Sweet Japanese rice wine for cooking that rounds off sauces.", "es": "Vino de arroz dulce japonés para cocinar; redondea las salsas." },
+      "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
+      "alternatives": [
+        { "name": { "de": "Reisessig mit Zucker", "en": "Rice vinegar with sugar", "es": "Vinagre de arroz con azúcar" }, "canonical": "reisessig", "quality": "Acceptable",
+          "note": { "de": "1 TL Zucker auf 1 EL Reisessig.", "en": "1 tsp sugar per 1 tbsp rice vinegar.", "es": "1 cucharadita de azúcar por 1 cucharada de vinagre de arroz." } },
+        { "name": { "de": "Weisswein mit Zucker", "en": "White wine with sugar", "es": "Vino blanco con azúcar" }, "canonical": "weisswein", "quality": "Acceptable",
+          "note": { "de": "1 TL Zucker auf 1 EL Wein.", "en": "1 tsp sugar per 1 tbsp wine.", "es": "1 cucharadita de azúcar por 1 cucharada de vino." } }
+      ]
+    },
+    {
+      "key": "shaoxing", "match": ["shaoxing"],
+      "what": { "de": "Chinesischer Reiswein zum Kochen, würzig und leicht nussig.", "en": "Chinese rice wine for cooking, savoury and slightly nutty.", "es": "Vino de arroz chino para cocinar, sabroso y ligeramente a fruto seco." },
+      "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
+      "alternatives": [
+        { "name": { "de": "Trockener Sherry", "en": "Dry sherry", "es": "Jerez seco" }, "canonical": "sherry", "quality": "Acceptable" },
+        { "name": { "de": "Reisessig mit Zucker", "en": "Rice vinegar with sugar", "es": "Vinagre de arroz con azúcar" }, "canonical": "reisessig", "quality": "Noticeable",
+          "note": { "de": "Halb so viel, mit einer Prise Zucker.", "en": "Half as much, with a pinch of sugar.", "es": "La mitad, con una pizca de azúcar." } }
+      ]
+    },
+    {
+      "key": "gochujang", "match": ["gochujang"],
+      "what": { "de": "Koreanische Chilipaste aus fermentierter Soja und Reis: scharf, süsslich und würzig.", "en": "Korean chilli paste of fermented soy and rice: hot, sweetish and savoury.", "es": "Pasta coreana de chile con soja y arroz fermentados: picante, algo dulce y sabrosa." },
+      "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
+      "alternatives": [
+        { "name": { "de": "Sambal Oelek mit Honig", "en": "Sambal oelek with honey", "es": "Sambal oelek con miel" }, "canonical": "sambal oelek und honig", "quality": "Noticeable",
+          "note": { "de": "1 TL Honig auf 1 EL Sambal; schärfer, weniger würzig.", "en": "1 tsp honey per 1 tbsp sambal; hotter, less savoury.", "es": "1 cucharadita de miel por 1 cucharada de sambal; más picante y menos sabroso." } },
+        { "name": { "de": "Paprikapulver mit Chiliflocken", "en": "Paprika with chilli flakes", "es": "Pimentón con copos de chile" }, "canonical": "paprikapulver und chiliflocken", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "gochugaru", "match": ["gochugaru"],
+      "what": { "de": "Koreanische Chiliflocken, eher mild, fruchtig und leicht rauchig.", "en": "Korean chilli flakes, fairly mild, fruity and slightly smoky.", "es": "Copos de chile coreanos, bastante suaves, afrutados y algo ahumados." },
+      "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
+      "alternatives": [
+        { "name": { "de": "Paprikapulver (edelsüss)", "en": "Sweet paprika", "es": "Pimentón dulce" }, "canonical": "paprikapulver", "quality": "Acceptable",
+          "note": { "de": "Mit einer Prise Chiliflocken für die Schärfe.", "en": "With a pinch of chilli flakes for the heat.", "es": "Con una pizca de copos de chile para el picante." } }
+      ]
+    },
+    {
+      "key": "galangal", "match": ["galgant", "galangal", "laos"],
+      "what": { "de": "Wurzel aus Südostasien, ähnlich wie Ingwer, aber zitroniger und harziger.", "en": "Southeast Asian root, like ginger but more lemony and piney.", "es": "Raíz del sudeste asiático, como el jengibre pero más alimonada y resinosa." },
+      "where": { "de": "Asia-Laden, frisch oder tiefgekühlt.", "en": "Asian grocery, fresh or frozen.", "es": "Tienda asiática, fresca o congelada." },
+      "alternatives": [
+        { "name": { "de": "Ingwer", "en": "Ginger", "es": "Jengibre" }, "canonical": "ingwer", "quality": "Acceptable" }
+      ]
+    },
+    {
+      "key": "makrut-lime-leaves", "match": ["kaffirlimette", "kafirlimette", "makrut", "limettenblatt", "limettenblaetter"],
+      "what": { "de": "Blätter der Kaffirlimette, sehr aromatisch; in Currys und Suppen mitgekocht.", "en": "Leaves of the makrut lime, very fragrant; simmered in curries and soups.", "es": "Hojas de lima kaffir, muy aromáticas; se cuecen en currys y sopas." },
+      "where": { "de": "Asia-Laden, oft tiefgekühlt.", "en": "Asian grocery, often frozen.", "es": "Tienda asiática, a menudo congeladas." },
+      "alternatives": [
+        { "name": { "de": "Limettenschale", "en": "Lime zest", "es": "Ralladura de lima" }, "canonical": "limettenschale", "quality": "Noticeable",
+          "note": { "de": "Abrieb einer halben Limette für 3 Blätter.", "en": "Zest of half a lime for 3 leaves.", "es": "La ralladura de media lima por 3 hojas." } }
+      ]
+    },
+    {
+      "key": "tamarind", "match": ["tamarind"],
+      "what": { "de": "Fruchtmark einer Schote, sauer und leicht süss; typisch für Pad Thai und Currys.", "en": "Pulp of a pod, sour and slightly sweet; typical of pad thai and curries.", "es": "Pulpa de una vaina, ácida y algo dulce; típica del pad thai y los currys." },
+      "where": { "de": "Asia- oder Indien-Laden.", "en": "Asian or Indian grocery.", "es": "Tienda asiática o india." },
+      "alternatives": [
+        { "name": { "de": "Limettensaft mit braunem Zucker", "en": "Lime juice with brown sugar", "es": "Zumo de lima con azúcar moreno" }, "canonical": "limettensaft", "quality": "Noticeable" },
+        { "name": { "de": "Reisessig mit braunem Zucker", "en": "Rice vinegar with brown sugar", "es": "Vinagre de arroz con azúcar moreno" }, "canonical": "reisessig", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "asafoetida", "match": ["asafoetida", "asant", "hing"],
+      "what": { "de": "Indisches Harzgewürz, das nach Zwiebel und Knoblauch schmeckt; nur eine Prise.", "en": "Indian resin spice that tastes of onion and garlic; just a pinch.", "es": "Especia india de resina que sabe a cebolla y ajo; solo una pizca." },
+      "where": { "de": "Indien-Laden.", "en": "Indian grocery.", "es": "Tienda india." },
+      "alternatives": [
+        { "name": { "de": "Knoblauchpulver", "en": "Garlic powder", "es": "Ajo en polvo" }, "canonical": "knoblauchpulver", "quality": "Acceptable" },
+        { "name": { "de": "Zwiebelpulver", "en": "Onion powder", "es": "Cebolla en polvo" }, "canonical": "zwiebelpulver", "quality": "Acceptable" }
+      ]
+    },
+    {
+      "key": "sumac", "match": ["sumach", "sumak", "sumac"],
+      "what": { "de": "Gemahlene rote Beeren, säuerlich wie Zitrone; über Salat, Fleisch und Hummus.", "en": "Ground red berries, sour like lemon; over salad, meat and hummus.", "es": "Bayas rojas molidas, ácidas como el limón; sobre ensaladas, carne y hummus." },
+      "where": { "de": "Orient-Laden oder Gewürzhandel.", "en": "Middle Eastern grocery or spice shop.", "es": "Tienda de Oriente Medio o de especias." },
+      "alternatives": [
+        { "name": { "de": "Zitronenschale", "en": "Lemon zest", "es": "Ralladura de limón" }, "canonical": "zitronenschale", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "zaatar", "match": ["zaatar", "zatar"],
+      "what": { "de": "Orientalische Mischung aus Thymian, Sumach und Sesam.", "en": "Middle Eastern blend of thyme, sumac and sesame.", "es": "Mezcla de Oriente Medio de tomillo, zumaque y sésamo." },
+      "where": { "de": "Orient-Laden oder Gewürzhandel.", "en": "Middle Eastern grocery or spice shop.", "es": "Tienda de Oriente Medio o de especias." },
+      "alternatives": [
+        { "name": { "de": "Thymian mit geröstetem Sesam", "en": "Thyme with toasted sesame", "es": "Tomillo con sésamo tostado" }, "canonical": "thymian und sesam", "quality": "Acceptable" },
+        { "name": { "de": "Getrockneter Thymian", "en": "Dried thyme", "es": "Tomillo seco" }, "canonical": "thymian", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "pul-biber", "match": ["pul biber", "pulbiber", "aleppo"],
+      "what": { "de": "Türkische Chiliflocken, mild, fruchtig und leicht ölig.", "en": "Turkish chilli flakes, mild, fruity and slightly oily.", "es": "Copos de chile turcos, suaves, afrutados y algo aceitosos." },
+      "where": { "de": "Türkischer Laden.", "en": "Turkish grocery.", "es": "Tienda turca." },
+      "alternatives": [
+        { "name": { "de": "Paprikapulver (edelsüss)", "en": "Sweet paprika", "es": "Pimentón dulce" }, "canonical": "paprikapulver", "quality": "Acceptable",
+          "note": { "de": "Mit einer Prise Chiliflocken für die Schärfe.", "en": "With a pinch of chilli flakes for the heat.", "es": "Con una pizca de copos de chile para el picante." } }
+      ]
+    },
+    {
+      "key": "yuzu", "match": ["yuzu"],
+      "what": { "de": "Japanische Zitrusfrucht, duftet zwischen Zitrone, Limette und Mandarine.", "en": "Japanese citrus fruit with a scent between lemon, lime and mandarin.", "es": "Cítrico japonés con aroma entre limón, lima y mandarina." },
+      "where": { "de": "Asia-Laden, meist als Saft in Flaschen.", "en": "Asian grocery, mostly as bottled juice.", "es": "Tienda asiática, sobre todo como zumo embotellado." },
+      "alternatives": [
+        { "name": { "de": "Zitronensaft mit etwas Limettensaft", "en": "Lemon juice with a little lime juice", "es": "Zumo de limón con algo de zumo de lima" }, "canonical": "zitronensaft und limettensaft", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "shichimi", "match": ["shichimi", "togarashi"],
+      "what": { "de": "Japanische Gewürzmischung aus Chili, Sesam, Zitrusschale und Nori.", "en": "Japanese spice blend of chilli, sesame, citrus peel and nori.", "es": "Mezcla japonesa de chile, sésamo, piel de cítricos y nori." },
+      "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
+      "alternatives": [
+        { "name": { "de": "Chiliflocken mit Sesam", "en": "Chilli flakes with sesame", "es": "Copos de chile con sésamo" }, "canonical": "chiliflocken und sesam", "quality": "Acceptable" }
+      ]
+    },
+    {
+      "key": "dashi", "match": ["dashi"],
+      "what": { "de": "Japanische Brühe aus Kombu-Alge und Bonitoflocken, Grundlage für Miso-Suppe.", "en": "Japanese stock of kombu seaweed and bonito flakes, the base of miso soup.", "es": "Caldo japonés de alga kombu y copos de bonito, base de la sopa de miso." },
+      "where": { "de": "Asia-Laden, als Pulver.", "en": "Asian grocery, as a powder.", "es": "Tienda asiática, en polvo." },
+      "alternatives": [
+        { "name": { "de": "Gemüsebouillon", "en": "Vegetable stock", "es": "Caldo de verduras" }, "canonical": "gemüsebouillon", "quality": "Noticeable",
+          "note": { "de": "Mild würzen; schmeckt weniger nach Meer.", "en": "Season lightly; it tastes less of the sea.", "es": "Sazona con suavidad; sabe menos a mar." } }
+      ]
+    },
+    {
+      "key": "palm-sugar", "match": ["palmzucker", "jaggery"],
+      "what": { "de": "Unraffinierter Zucker aus Palmsaft, karamellig.", "en": "Unrefined sugar from palm sap, caramel-like.", "es": "Azúcar sin refinar de savia de palma, acaramelado." },
+      "where": { "de": "Asia-Laden, Bio-Regal.", "en": "Asian grocery, organic shelf.", "es": "Tienda asiática, sección ecológica." },
+      "alternatives": [
+        { "name": { "de": "Brauner Zucker", "en": "Brown sugar", "es": "Azúcar moreno" }, "canonical": "brauner zucker", "quality": "Equivalent" }
+      ]
+    },
+    {
+      "key": "curry-leaves", "match": ["curryblatt", "curryblaetter"],
+      "what": { "de": "Frische Blätter aus der indischen Küche, in Öl angebraten; nicht dasselbe wie Currypulver.", "en": "Fresh leaves of Indian cooking, fried in oil; not the same as curry powder.", "es": "Hojas frescas de la cocina india, fritas en aceite; no son curry en polvo." },
+      "where": { "de": "Indien- oder Asia-Laden.", "en": "Indian or Asian grocery.", "es": "Tienda india o asiática." },
+      "alternatives": [
+        { "name": { "de": "Lorbeerblatt mit Limettenschale", "en": "Bay leaf with lime zest", "es": "Laurel con ralladura de lima" }, "canonical": "lorbeerblatt und limettenschale", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "amchur", "match": ["amchur", "amchoor", "mangopulver"],
+      "what": { "de": "Pulver aus getrockneter grüner Mango, säuerlich.", "en": "Powder of dried green mango, sour.", "es": "Polvo de mango verde seco, ácido." },
+      "where": { "de": "Indien-Laden.", "en": "Indian grocery.", "es": "Tienda india." },
+      "alternatives": [
+        { "name": { "de": "Zitronensaft", "en": "Lemon juice", "es": "Zumo de limón" }, "canonical": "zitronensaft", "quality": "Acceptable",
+          "note": { "de": "1 TL Saft für ½ TL Pulver, erst am Schluss.", "en": "1 tsp juice for ½ tsp powder, added at the end.", "es": "1 cucharadita de zumo por ½ de polvo, al final." } }
+      ]
+    },
+    {
+      "key": "pomegranate-molasses", "match": ["granatapfelsirup", "granatapfelmelasse", "nar eksisi"],
+      "what": { "de": "Eingekochter Granatapfelsaft, süss-sauer und dickflüssig.", "en": "Reduced pomegranate juice, sweet-sour and thick.", "es": "Zumo de granada reducido, agridulce y espeso." },
+      "where": { "de": "Orient- oder türkischer Laden.", "en": "Middle Eastern or Turkish grocery.", "es": "Tienda de Oriente Medio o turca." },
+      "alternatives": [
+        { "name": { "de": "Balsamico-Crème", "en": "Balsamic glaze", "es": "Crema de balsámico" }, "canonical": "balsamico", "quality": "Acceptable" },
+        { "name": { "de": "Zitronensaft mit Honig", "en": "Lemon juice with honey", "es": "Zumo de limón con miel" }, "canonical": "zitronensaft und honig", "quality": "Noticeable" }
+      ]
+    },
+    {
+      "key": "schmand", "match": ["schmand"],
+      "what": { "de": "Saure Sahne mit etwa 24 % Fett, in Deutschland üblich, in der Schweiz selten.", "en": "Soured cream with about 24 % fat, common in Germany, rare in Switzerland.", "es": "Nata agria con un 24 % de grasa, común en Alemania y rara en Suiza." },
+      "alternatives": [
+        { "name": { "de": "Saurer Halbrahm", "en": "Sour cream", "es": "Nata agria" }, "canonical": "saurer halbrahm", "quality": "Acceptable" },
+        { "name": { "de": "Crème fraîche", "en": "Crème fraîche", "es": "Crème fraîche" }, "canonical": "crème fraîche", "quality": "Acceptable" }
+      ]
+    },
+    {
+      "key": "labneh", "match": ["labneh", "labne"],
+      "what": { "de": "Abgetropfter Joghurt, dick wie Frischkäse, leicht säuerlich.", "en": "Strained yoghurt, thick as cream cheese, slightly sour.", "es": "Yogur escurrido, espeso como queso crema, algo ácido." },
+      "where": { "de": "Orient- oder türkischer Laden.", "en": "Middle Eastern or Turkish grocery.", "es": "Tienda de Oriente Medio o turca." },
+      "alternatives": [
+        { "name": { "de": "Griechischer Joghurt, abgetropft", "en": "Greek yoghurt, strained", "es": "Yogur griego escurrido" }, "canonical": "griechischer joghurt", "quality": "Equivalent",
+          "note": { "de": "Über Nacht in einem Tuch abtropfen lassen.", "en": "Strain overnight in a cloth.", "es": "Escúrrelo toda la noche en un paño." } },
+        { "name": { "de": "Quark", "en": "Quark", "es": "Quark" }, "canonical": "quark", "quality": "Acceptable" }
+      ]
+    },
+    {
+      "key": "ras-el-hanout", "match": ["ras el hanout", "raselhanout"],
+      "what": { "de": "Nordafrikanische Gewürzmischung, warm und blumig, mit Kreuzkümmel, Zimt und Koriander.", "en": "North African spice blend, warm and floral, with cumin, cinnamon and coriander.", "es": "Mezcla de especias norteafricana, cálida y floral, con comino, canela y cilantro." },
+      "where": { "de": "Orient-Laden oder Gewürzhandel.", "en": "Middle Eastern grocery or spice shop.", "es": "Tienda de Oriente Medio o de especias." },
+      "alternatives": [
+        { "name": { "de": "Kreuzkümmel mit Zimt und Koriander", "en": "Cumin with cinnamon and coriander", "es": "Comino con canela y cilantro" }, "canonical": "kreuzkümmel und zimt und koriander", "quality": "Acceptable" }
+      ]
+    },
+    {
+      "key": "kecap-manis", "match": ["kecap manis", "ketjap manis"],
+      "what": { "de": "Süsse, dicke indonesische Sojasauce.", "en": "Sweet, thick Indonesian soy sauce.", "es": "Salsa de soja indonesia, dulce y espesa." },
+      "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
+      "alternatives": [
+        { "name": { "de": "Sojasauce mit braunem Zucker", "en": "Soy sauce with brown sugar", "es": "Salsa de soja con azúcar moreno" }, "canonical": "sojasauce", "quality": "Acceptable",
+          "note": { "de": "1 EL Zucker auf 2 EL Sojasauce, kurz einköcheln.", "en": "1 tbsp sugar per 2 tbsp soy sauce, reduce briefly.", "es": "1 cucharada de azúcar por 2 de salsa de soja, reduce un poco." } }
+      ]
+    }
+  ]
+}

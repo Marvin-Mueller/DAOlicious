@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>
 /// What the week plan costs to shop for, from the household's own paid prices
-/// (docs/features/budget.md): the week line on <c>/woche</c> and "Fill the week" within the
+/// (docs/features/budget.md): the week line on <c>/week</c> and "Fill the week" within the
 /// budget read the same numbers. Reads stored recipes and prices only.
 /// </summary>
 public static class PlanCost

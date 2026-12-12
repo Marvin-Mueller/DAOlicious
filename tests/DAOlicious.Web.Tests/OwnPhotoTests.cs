@@ -14,13 +14,13 @@ public sealed class RecipeImageTests
         var extras = new RecipeExtras("r", Photos: ["a.jpg", "b.jpg"]);
 
         Assert.Equal("/recipe-images/r.jpg", RecipeImage.For("/recipe-images/r.jpg", extras));
-        Assert.Equal("/rezept/foto/b.jpg", RecipeImage.For("/recipe-images/r.jpg", extras with { Cover = "b.jpg" }));
+        Assert.Equal("/recipes/photo/b.jpg", RecipeImage.For("/recipe-images/r.jpg", extras with { Cover = "b.jpg" }));
     }
 
     [Fact]
     public void WithoutASourcePicture_TheFirstOwnPhotoStandsIn()
     {
-        Assert.Equal("/rezept/foto/a.jpg", RecipeImage.For(null, new RecipeExtras("r", Photos: ["a.jpg", "b.jpg"])));
+        Assert.Equal("/recipes/photo/a.jpg", RecipeImage.For(null, new RecipeExtras("r", Photos: ["a.jpg", "b.jpg"])));
         Assert.Null(RecipeImage.For("", new RecipeExtras("r")));
     }
 
@@ -80,7 +80,7 @@ public sealed class OwnPhotoEndpointTests : IDisposable
         var extras = _host.Extras.Get("gratin");
         var name = Assert.Single(extras.Photos ?? []);
         Assert.Equal(name, extras.Cover);
-        Assert.Contains($"/rezept/foto/{name}", await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains($"/recipes/photo/{name}", await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class OwnPhotoEndpointTests : IDisposable
         var step = extras.StepPhotoOf(1);
         Assert.NotNull(step);
 
-        _ = await _host.PostAsync("/rezept/foto/loeschen", token, ("recipeId", "brot"), ("schritt", "1"));
+        _ = await _host.PostAsync("/recipes/photo/delete", token, ("recipeId", "brot"), ("schritt", "1"));
         Assert.Null(_host.Extras.Get("brot").StepPhotoOf(1));
     }
 
@@ -120,10 +120,10 @@ public sealed class OwnPhotoEndpointTests : IDisposable
         var token = await _host.TokenAsync("/recipe/gratin");
         _host.Extras.AddPhotos("gratin", ["0123456789abcdef0123456789abcdef.jpg"]);
 
-        _ = await _host.PostAsync("/rezept/foto/titelbild", token, ("recipeId", "gratin"), ("photo", "0123456789abcdef0123456789abcdef.jpg"));
+        _ = await _host.PostAsync("/recipes/photo/cover", token, ("recipeId", "gratin"), ("photo", "0123456789abcdef0123456789abcdef.jpg"));
         Assert.Equal("0123456789abcdef0123456789abcdef.jpg", _host.Extras.Get("gratin").Cover);
 
-        _ = await _host.PostAsync("/rezept/foto/titelbild", token, ("recipeId", "gratin"));
+        _ = await _host.PostAsync("/recipes/photo/cover", token, ("recipeId", "gratin"));
         Assert.Null(_host.Extras.Get("gratin").Cover);
     }
 
@@ -145,6 +145,6 @@ public sealed class OwnPhotoEndpointTests : IDisposable
             form.Add(content, name);
         }
 
-        return await _host.Client.PostAsync(new Uri("/rezept/fotos", UriKind.Relative), form);
+        return await _host.Client.PostAsync(new Uri("/recipes/photos", UriKind.Relative), form);
     }
 }

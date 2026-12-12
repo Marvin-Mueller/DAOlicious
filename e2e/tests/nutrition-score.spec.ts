@@ -13,7 +13,7 @@ test('The person setting picks the score badge in the recipe list', async ({ pag
     await group.getByText(label, { exact: true }).click();
     await expect(group.getByRole('radio', { name: label })).toBeChecked();
     await savePerson(page);
-    await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+    await expect(page).toHaveURL(/\/profile\?saved=1/);
   };
 
   try {

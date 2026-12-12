@@ -1,4 +1,4 @@
-@page "/tagebuch"
+@page "/diary"
 @using DAOlicious.Data
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
@@ -104,14 +104,14 @@
     </div>
     <ul class="more-sheet__list" aria-label="@T["Diary.More"]">
         <li><a class="more-row diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-more-close><Icon Name="printer" /><span>@T["Diary.Report"]</span></a></li>
-        <li><a class="more-row diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&monat={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-more-close><Icon Name="calendar" /><span>@T["Diary.Month.Open"]</span></a></li>
+        <li><a class="more-row diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-more-close><Icon Name="calendar" /><span>@T["Diary.Month.Open"]</span></a></li>
     </ul>
 </div>
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
 
-<form id="diary-complaint" popover class="sheet" method="post" action="/tagebuch/beschwerden" data-enhance aria-labelledby="diary-complaint-title">
+<form id="diary-complaint" popover class="sheet" method="post" action="/diary/symptoms" data-enhance aria-labelledby="diary-complaint-title">
     <AntiforgeryToken />
     <input type="hidden" name="personId" value="@_person.Id" />
     <div class="sheet__head">
@@ -184,7 +184,7 @@ else
                     <li class="diary-day__row" data-tour="diary-day-marks">
                         @if (day.Unknown)
                         {
-                            <form method="post" action="/tagebuch/ohne-beschwerden" data-enhance>
+                            <form method="post" action="/diary/no-symptoms" data-enhance>
                                 <AntiforgeryToken />
                                 <input type="hidden" name="personId" value="@_person.Id" />
                                 <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
@@ -270,7 +270,7 @@ else
                             }
                             @if (item.Entry is { } own)
                             {
-                                <form method="post" action="/tagebuch/loeschen" data-enhance>
+                                <form method="post" action="/diary/delete" data-enhance>
                                     <AntiforgeryToken />
                                     <input type="hidden" name="personId" value="@_person.Id" />
                                     <input type="hidden" name="id" value="@own.Id" />
@@ -285,7 +285,7 @@ else
     </div>
     @if (_hasOlder)
     {
-        <a class="btn btn--quiet diary__older" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&alle=1")">@T["Diary.Earlier"]</a>
+        <a class="btn btn--quiet diary__older" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&all=1")">@T["Diary.Earlier"]</a>
     }
 }
 
@@ -307,9 +307,9 @@ else
 
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "eingetragen")] private string? SavedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "added")] private string? SavedParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "alle")] private string? AllParam { get; set; }
+    [SupplyParameterFromQuery(Name = "all")] private string? AllParam { get; set; }
 
     [SupplyParameterFromQuery(Name = PlateEndpoints.PlateParam)] private string? PlateParam { get; set; }
 

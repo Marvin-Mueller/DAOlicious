@@ -67,7 +67,7 @@ public static class MonthReview
     /// <summary>How many titles a group shows before "and n more".</summary>
     public const int ShownTitles = 5;
 
-    /// <summary>Format of the month in the page address (<c>?monat=2026-11</c>).</summary>
+    /// <summary>Format of the month in the page address (<c>?month=2026-11</c>).</summary>
     public const string QueryFormat = "yyyy-MM";
 
     /// <summary>The first day of the month <paramref name="day"/> lies in.</summary>

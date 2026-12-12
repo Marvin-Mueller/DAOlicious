@@ -1,7 +1,7 @@
 // Mock-up of the plate photo in the diary (docs/features/plate-photo.md).
 // Not shipped code: it rewrites the live diary's meal sheet in the browser so the mock-up
 // uses the real tokens and components. Render: start the app with demo data (skill
-// check-ui), open `/tagebuch` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g.
+// check-ui), open `/diary` at 390 px, set `window.MOCK_STATE` and evaluate this file, e.g.
 // with Playwright `page.evaluate(...)`, in light and dark. The UI texts are German on purpose:
 // they are draft wording for the locale files, not code strings. Dishes are made up.
 //   sheet    the meal sheet: today's planned and cooked dishes, then "Foto vom Teller"

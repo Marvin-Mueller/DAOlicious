@@ -4,8 +4,8 @@ import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtu
 // lactose switch, opens "All" so the new groups are visible, and a second tap clears them.
 // Nothing is saved, so the shared demo data stays as it is.
 test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async ({ page }) => {
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   const lactose = form.locator('input[name="lactose"]');
   // Tap the switch like a person (no forced click): with the age group above it, the switch
   // starts below the fold on the phone, where a forced click lands on the bottom tab bar.

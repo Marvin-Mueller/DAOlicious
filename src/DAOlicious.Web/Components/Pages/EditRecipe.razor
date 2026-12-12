@@ -1,4 +1,4 @@
-@page "/recipe/{Id}/bearbeiten"
+@page "/recipe/{Id}/edit"
 @using DAOlicious.Data
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
@@ -46,7 +46,7 @@ else
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
 
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)" />
-        <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" />
+        <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" ShowLink="OwnRecipe" />
 
         @if (KeepsOriginal)
         {
@@ -67,10 +67,10 @@ else
 
     // "Mit Ersatz": the form opens with the substitutes the party cooked with (cooking mode's last
     // screen, docs/features/our-version.md point 10).
-    [SupplyParameterFromQuery(Name = "mit")]
+    [SupplyParameterFromQuery(Name = "with")]
     private string? With { get; set; }
 
-    /// <summary>The value of <c>?mit=</c> that opens the form with the party's substitutes in place.</summary>
+    /// <summary>The value of <c>?with=</c> that opens the form with the party's substitutes in place.</summary>
     public const string WithSubstitutes = "ersatz";
 
     private bool _fromCooking;
@@ -83,6 +83,9 @@ else
 
     // A recipe from elsewhere keeps its original: the edit becomes our version (wish 43b).
     private bool KeepsOriginal => _recipe is not null && OwnVersions.KeepsOriginal(_recipe.Origin);
+
+    // The household's own texts take a link to where they come from; a page or post keeps its address.
+    private bool OwnRecipe => _recipe is not null && !KeepsOriginal;
 
     private string SaveLabel => !KeepsOriginal ? T["Draft.Save"] : _recipe!.Own is null ? T["Edit.SaveOurs"] : T["Edit.SaveOursAgain"];
 
@@ -102,6 +105,7 @@ else
             Form.Cook = RecipeFormNumbers.Format(_recipe.CookTimeMinutes);
             Form.Total = RecipeFormNumbers.Format(_recipe.TotalTimeMinutes);
             Form.SetBook(Extras.Get(Id).Book);
+            Form.SourceLink = _recipe.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null;
             if (With == WithSubstitutes && KeepsOriginal
                 && AdaptedRecipe.For(_recipe.EvaluatedFor(Audiences.Resolve(HttpContext).Settings)) is { } adapted)
             {
@@ -131,7 +135,7 @@ else
         Extras.SetBook(_recipe.Id, Form.Book);
         var edit = new RecipeEdit(
             _recipe.Id, Form.Title!, Form.IngredientLines, Form.StepLines, numbers.PrepTimeMinutes, numbers.CookTimeMinutes,
-            _recipe.RestTimeMinutes, numbers.TotalTimeMinutes, _recipe.SourceUrl, _recipe.Servings);
+            _recipe.RestTimeMinutes, numbers.TotalTimeMinutes, OwnRecipe ? Form.SourceUrl : _recipe.SourceUrl, _recipe.Servings);
         string draftId;
         if (KeepsOriginal)
         {

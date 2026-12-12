@@ -4,7 +4,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // next to it that opens the same sheet as on the recipe page; ticking the line still works and
 // closing the sheet keeps the step on screen.
 
-const cook = '/recipe/yellow-pasta-cremefraiche/kochen';
+const cook = '/recipe/yellow-pasta-cremefraiche/cook';
 
 test('A substitute line opens its sheet while cooking, the line stays tickable', async ({ page }) => {
   await page.goto(cook);

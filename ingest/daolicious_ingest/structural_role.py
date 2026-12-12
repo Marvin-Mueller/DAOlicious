@@ -33,7 +33,8 @@ Signal weights for the non-title scoring path (tuned against Shakshuka fixture):
           weight). The relative amount is in rough grams (``amount_units``), so "7 dl"
           weighs 700 against "300 g". The square root lets a sauce share of 5-15 %
           (cream, wine, stock) count as more than garnish (accuracy audit 2026-12-10).
-    +2.0  step_mention_ratio  (scaled: score += weight * ratio / 0.5; capped at weight)
+    +2.0  step_mention_ratio  (scaled: score += weight * ratio / 0.6; capped at weight).
+          Steps are the non-empty pieces between "." (a final "." adds no step).
     -1.2  position penalty: applies only to ingredients in the bottom third of the list
           (position_ratio > 0.67). The penalty ramps steeply (x3.0) so that
           late-list + low-amount items reliably fall below GARNISH_THRESHOLD.
@@ -66,7 +67,7 @@ from daolicious_ingest.parse_ingredients import ParsedIngredient
 # stay small).
 
 DEFINING_THRESHOLD = 3.5
-GARNISH_THRESHOLD = 0.4
+GARNISH_THRESHOLD = 0.5
 
 # Scores within this distance of DEFINING_THRESHOLD count as borderline and may
 # be handed to the optional LLM classifier during ingest (llm_role.py).
@@ -74,7 +75,8 @@ BORDERLINE_MARGIN = 0.75
 
 # Signal weights (used only for the non-title scoring path in _compute_score)
 _W_AMOUNT = 2.5  # scaled by sqrt(rel_amount / 0.5); capped at weight
-_W_STEPS = 2.0  # scaled by step_mention_ratio / 0.5; capped at weight
+_W_STEPS = 2.0  # scaled by step_mention_ratio / _STEP_SATURATION; capped at weight
+_STEP_SATURATION = 0.6
 _W_POSITION = 1.2  # penalty applies only to the last third of the list
 
 # Position penalty kicks in only for ingredients in the bottom third of the list.
@@ -285,7 +287,9 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     in_title = any(ingredient_matches_title(n, title, other_names) for n in names)
 
     if instructions_text and names:
-        steps = instructions_text.split(".")
+        # A text ending in "." leaves an empty piece after it; counting it would cap a
+        # three-step recipe at 3/4. Only pieces with text are steps.
+        steps = [s for s in instructions_text.split(".") if s.strip()]
         patterns = [p for n in names for p in names_line(n)] + whole_words(
             [p for n in names for p in head_parts(n, other_names)]
         )
@@ -314,7 +318,7 @@ def _compute_score(signals: IngredientSignals) -> float:
     Positive signals:
       - relative_amount:     square root of the share of 50% of the total grams; above
                              that, full weight.
-      - step_mention_ratio:  linear up to 50% of steps; above that, full weight.
+      - step_mention_ratio:  linear up to 60% of steps; above that, full weight.
 
     Position penalty:
       Only ingredients in the bottom third of the list are penalised.
@@ -330,7 +334,7 @@ def _compute_score(signals: IngredientSignals) -> float:
     score += amount_contrib
 
     # Step mention ratio: scale linearly, capped at the weight
-    step_contrib = _W_STEPS * min(signals.step_mention_ratio / 0.5, 1.0)
+    step_contrib = _W_STEPS * min(signals.step_mention_ratio / _STEP_SATURATION, 1.0)
     score += step_contrib
 
     # Position penalty: only applies to ingredients in the last third of the list.

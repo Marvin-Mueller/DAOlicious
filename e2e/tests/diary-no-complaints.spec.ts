@@ -11,9 +11,9 @@ test('Diary: a day is confirmed as without complaints with one tap and taken bac
   try {
     const d = new Date(Date.now() - 86_400_000);
     const day = d.toISOString().slice(0, 10);
-    await post('/tagebuch/mahlzeit', { personId, what: 'Reis', at: `${day}T12:00` });
+    await post('/diary/meal', { personId, what: 'Reis', at: `${day}T12:00` });
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const hints = page.locator('[data-tour="diary-hints"]');
     await expect(hints).toContainText('1 Mahlzeit zählt nicht mit');
     const button = page.getByRole('button', { name: /ohne Beschwerden eintragen$/ });
@@ -32,6 +32,6 @@ test('Diary: a day is confirmed as without complaints with one tap and taken bac
     await expect(page.locator('.diary-item', { hasText: 'Ohne Beschwerden' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /ohne Beschwerden eintragen$/ })).toBeVisible();
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

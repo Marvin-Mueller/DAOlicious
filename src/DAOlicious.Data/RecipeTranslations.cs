@@ -144,6 +144,7 @@ public static class RecipeTranslations
                 : line with { RawText = lines[i].Text, Item = lines[i].Item })],
             Instructions = steps ?? [.. recipe.Instructions.Select(language.Spell)],
             Flags = [.. recipe.Flags.Select(f => Localize(f, language))],
+            Finds = recipe.Finds is { } finds ? [.. finds.Select(f => Localize(f, language))] : null,
             IsTranslated = translation is not null,
         };
     }
@@ -163,6 +164,14 @@ public static class RecipeTranslations
                 Alternatives = flag.Alternatives is { } all ? [.. all.Select(a => Localize(a, language))] : null,
             };
     }
+
+    private static IngredientFind Localize(IngredientFind find, ContentLanguage language) =>
+        find with
+        {
+            What = language.Pick(find.What, find.WhatNames),
+            Where = find.Where is { } where ? language.Pick(where, find.WhereNames) : null,
+            Alternatives = [.. find.Alternatives.Select(a => Localize(a, language))],
+        };
 
     private static SubstitutionDto Localize(SubstitutionDto sub, ContentLanguage language) =>
         sub with

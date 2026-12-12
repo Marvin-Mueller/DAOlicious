@@ -16,7 +16,7 @@ namespace DAOlicious.Web.Diary;
 public sealed record ReportParts(bool Settings, bool Overview, bool Nutrition, bool Entries, bool Notes)
 {
     /// <summary>The query name.</summary>
-    public const string QueryName = "teile";
+    public const string QueryName = "parts";
 
     /// <summary>Settings, overview and entries; nutrition and notes stay out.</summary>
     public static readonly ReportParts Default = new(true, true, false, true, false);

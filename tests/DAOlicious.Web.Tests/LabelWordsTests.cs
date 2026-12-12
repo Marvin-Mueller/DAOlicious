@@ -83,7 +83,7 @@ public sealed class LabelWordsTests : ProfileHostTestBase
     [Fact]
     public async Task Page_ShowsTheBlockInTheCardLanguage()
     {
-        var html = await Client.GetStringAsync(new Uri("/auswaerts?sprache=it", UriKind.Relative));
+        var html = await Client.GetStringAsync(new Uri("/eating-out?language=it", UriKind.Relative));
 
         Assert.Contains("data-tour=\"label-words\"", html, StringComparison.Ordinal);
         Assert.Contains("Auf Etiketten im Laden (Italiano)", html, StringComparison.Ordinal);

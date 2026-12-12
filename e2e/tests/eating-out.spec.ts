@@ -14,13 +14,13 @@ test('The kitchen card opens from "Today for", changes language and goes full sc
   await expect(row).toBeVisible();
   await row.click();
 
-  await expect(page).toHaveURL(/\/auswaerts$/);
+  await expect(page).toHaveURL(/\/eating-out$/);
   const card = page.locator('#kitchen-card');
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');
 
   await page.locator('#eat-language').selectOption({ label: 'Italiano' });
-  await expect(page).toHaveURL(/sprache=it/);
+  await expect(page).toHaveURL(/language=it/);
   await expect(card).toHaveAttribute('lang', 'it');
   await expect(card.locator('.allergy-card__title')).toHaveText('Per favore, attenzione');
   await expect(page.locator('#eat-language option:checked')).toHaveText('Italiano');
@@ -45,17 +45,17 @@ test('The kitchen card opens from "Today for", changes language and goes full sc
 test('A person\'s kitchen card opens from their settings page', async ({ page }) => {
   await page.goto('/profile/person/standard');
   await page.locator('a.person-form__card').click();
-  await expect(page).toHaveURL(/\/auswaerts\?person=standard$/);
+  await expect(page).toHaveURL(/\/eating-out\?person=standard$/);
   await expect(page.locator('#kitchen-card')).toBeVisible();
 
   // "For" adds a second person for this card only: each gets a part of their own.
   await page.locator('.audience__pill').click();
   const sheet = page.locator('#card-for');
   await expect(sheet).toBeVisible();
-  const other = sheet.locator('button[name="tippen"][aria-pressed="false"]').first();
+  const other = sheet.locator('button[name="toggle"][aria-pressed="false"]').first();
   if (await other.count() > 0) {
     await other.click();
-    await expect(page).toHaveURL(/fuer=standard/);
+    await expect(page).toHaveURL(/for=standard/);
     await expect(sheet).toBeVisible();
     await expect(page.locator('#kitchen-card .allergy-card__person').first()).toBeVisible();
   }
@@ -65,9 +65,9 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/auswaerts');
+  await page.goto('/eating-out');
   await page.locator('#eat-language').selectOption({ label: 'Français' });
-  await expect(page).toHaveURL(/sprache=fr/);
+  await expect(page).toHaveURL(/language=fr/);
 
   // The actions stay on one row on the phone: full screen and share, nothing wraps alone.
   const full = page.locator('[data-card-full]');
@@ -98,7 +98,7 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   await expect(sheet).toBeHidden();
 
   // Next time the card opens in French without choosing again.
-  await page.goto('/auswaerts');
+  await page.goto('/eating-out');
   await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('#eat-language option:checked')).toHaveText('Français');
 

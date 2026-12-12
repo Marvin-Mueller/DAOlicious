@@ -16,7 +16,7 @@ test('Diary: a plate photo offers own recipes and one tap logs it', async ({ pag
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/tagebuch');
+  await page.goto('/diary');
   await page.getByRole('button', { name: 'Mahlzeit', exact: true }).click();
   const sheet = page.locator('#diary-meal');
   await expect(sheet).toBeVisible();

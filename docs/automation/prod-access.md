@@ -9,7 +9,7 @@ Decision and reasons: [ADR 0038](../adr/0038-agent-key-for-cloud-checks.md).
 |---|---|---|
 | `GET /healthz` | none | `Healthy` / `Unhealthy` |
 | `GET /ops/status` | agent key (added by the proxy) | JSON: version, health, errors, disk, timings, households against the sign-up limit and `capacity` (`tight` from 80 %; `scripts/live-check.sh` prints a WARN line) and `knowledgeCoverage` (recipe lines no rating list knows, with the 50 most frequent names; [features/unknown-lines.md](../features/unknown-lines.md)) ([operations.md](operations.md#reading-the-status-agents)) |
-| `GET /`, recipes, `/woche`, `/einkauf`, `/profile`, `/tagebuch`, `/auswaerts`, help and news, and their forms | agent key | the **demo household** (made-up Alex and Sam, five demo recipes), read and write |
+| `GET /`, recipes, `/week`, `/shopping`, `/profile`, `/diary`, `/eating-out`, help and news, and their forms | agent key | the **demo household** (made-up Alex and Sam, five demo recipes), read and write |
 | accounts, import, export, feedback, backups, API, Bring!, market search | agent key | 403 |
 
 The demo household is rebuilt about 20 s after every start (deploy, wake from a cold
@@ -26,7 +26,7 @@ curl -fsS https://daolicious.fly.dev/ops/status | jq '{version, health, errors: 
 ```
 
 - Compare `version` with `git rev-parse origin/master` to see whether the last merge is live.
-- Pages: `curl -fsS -H 'Accept: text/html' https://daolicious.fly.dev/woche`, or Playwright
+- Pages: `curl -fsS -H 'Accept: text/html' https://daolicious.fly.dev/week`, or Playwright
   with `baseURL` set to the live app (the proxy adds the header to the browser's requests too).
   Look at the live UI there instead of asking Marvin for screenshots.
 - Never print, log or ask for the key; you never see it. Never add the header yourself.

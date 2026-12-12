@@ -39,12 +39,12 @@ public static class FirstSetup
     }
 
     /// <summary>
-    /// Maps <c>POST /einrichten</c> (name + two switches, antiforgery-validated by
-    /// <c>UseAntiforgery()</c>) and <c>GET /einrichten/spaeter?returnUrl=…</c>.
+    /// Maps <c>POST /setup</c> (name + two switches, antiforgery-validated by
+    /// <c>UseAntiforgery()</c>) and <c>GET /setup/later?returnUrl=…</c>.
     /// </summary>
     public static IEndpointRouteBuilder MapFirstSetupEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/einrichten", (IFormCollection form, ProfileStore people, Household.FeatureAreaStore areas) =>
+        _ = app.MapPost("/setup", (IFormCollection form, ProfileStore people, Household.FeatureAreaStore areas) =>
         {
             var returnUrl = ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString());
             var name = form["name"].ToString();
@@ -64,7 +64,7 @@ public static class FirstSetup
             return Results.LocalRedirect(returnUrl);
         });
 
-        _ = app.MapGet("/einrichten/spaeter", (HttpContext ctx, string? returnUrl) =>
+        _ = app.MapGet("/setup/later", (HttpContext ctx, string? returnUrl) =>
         {
             PreferenceCookie.Append(ctx, Cookie, Later);
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));

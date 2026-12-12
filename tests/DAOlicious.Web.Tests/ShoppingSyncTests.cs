@@ -142,7 +142,7 @@ public sealed partial class ShoppingEndpointsTests
         var fields = new List<KeyValuePair<string, string>>();
         if (withToken)
         {
-            var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+            var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
             fields.Add(new("__RequestVerificationToken", TokenPattern().Match(html).Groups[1].Value));
         }
 
@@ -174,7 +174,7 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task Sync_AddsOwnLinesTypedInOffline_Once()
     {
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         var token = TokenPattern().Match(html).Groups[1].Value;
         async Task<HttpResponseMessage> PostAsync()
         {
@@ -197,7 +197,7 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task Sync_WithOwnIdWithoutName_IsRejected()
     {
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
@@ -225,7 +225,7 @@ public sealed partial class ShoppingEndpointsTests
     public async Task Sync_WithMismatchedFields_IsRejected()
     {
         _ = _list.AddOwn("Brot");
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = TokenPattern().Match(html).Groups[1].Value,
@@ -242,11 +242,11 @@ public sealed partial class ShoppingEndpointsTests
     {
         _ = _list.AddOwn("Brot");
 
-        var html = await _client.GetStringAsync(new Uri("/einkauf", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative));
 
         Assert.Contains("data-shop-pending", html, StringComparison.Ordinal);
         Assert.Contains("data-shop-queued", html, StringComparison.Ordinal);
-        Assert.Contains("action=\"/einkauf/abhaken\"", html, StringComparison.Ordinal);
+        Assert.Contains("action=\"/shopping/tick\"", html, StringComparison.Ordinal);
         Assert.Contains("js/offline", html, StringComparison.Ordinal);
     }
 
@@ -255,7 +255,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         var html = await _client.GetStringAsync(new Uri("/offline", UriKind.Relative));
 
-        Assert.Contains("href=\"/einkauf\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/shopping\"", html, StringComparison.Ordinal);
         Assert.Contains("data-offline-recipes", html, StringComparison.Ordinal);
     }
 }

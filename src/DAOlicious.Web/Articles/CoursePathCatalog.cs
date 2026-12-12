@@ -33,7 +33,7 @@ public sealed class CoursePathCatalog
 
     /// <summary>Link to a path page, with the page to return to.</summary>
     public static string Href(string id, string? returnUrl) =>
-        "/wissen/kurs/" + Uri.EscapeDataString(id) + (string.IsNullOrEmpty(returnUrl) ? "" : "?returnUrl=" + Uri.EscapeDataString(returnUrl));
+        "/knowledge/course/" + Uri.EscapeDataString(id) + (string.IsNullOrEmpty(returnUrl) ? "" : "?returnUrl=" + Uri.EscapeDataString(returnUrl));
 
     /// <summary>The text of a path in a UI language, with the articles' fallbacks.</summary>
     public static CoursePathText Text(CoursePath path, UiLanguage language)

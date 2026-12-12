@@ -7,7 +7,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('Roadmap Live: newest day open, an older day opens on tap', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone layout, one column at a time');
 
-  await page.goto('/entwicklung?zeige=live');
+  await page.goto('/roadmap?show=live');
   const days = page.locator('#col-live ~ details.roadmap__all');
   expect(await days.count()).toBeGreaterThan(1);
 

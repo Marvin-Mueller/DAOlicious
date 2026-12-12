@@ -9,8 +9,8 @@
 {
     <nav class="segmented eat__tabs" aria-label="@T["EatingOut.Title"]" data-tour="eat-tabs">
         @* Menu first: at the table you read the menu before you order with the card. *@
-        <a href="/auswaerts/speisekarte" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
-        <a href="/auswaerts" class="segmented__item" aria-current="@(Menu || Restaurants ? null : "page")">@T["EatingOut.Tab.Card"]</a>
+        <a href="/eating-out/menu" class="segmented__item" aria-current="@(Menu ? "page" : null)">@T["EatingOut.Tab.Menu"]</a>
+        <a href="/eating-out" class="segmented__item" aria-current="@(Menu || Restaurants ? null : "page")">@T["EatingOut.Tab.Card"]</a>
         <a href="@DAOlicious.Web.EatingOut.RestaurantEndpoints.PagePath" class="segmented__item" aria-current="@(Restaurants ? "page" : null)" data-tour="eat-restaurants">@T["EatingOut.Tab.Restaurants"]</a>
     </nav>
 }

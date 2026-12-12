@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /einkauf shop-fresh
+spot: /shopping shop-fresh
 ---
 
 ## en

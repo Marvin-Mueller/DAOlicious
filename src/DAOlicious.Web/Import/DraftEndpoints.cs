@@ -8,7 +8,7 @@ public sealed record DraftReading(bool Enabled);
 
 /// <summary>
 /// Form posts that start reading a draft (photo, PDF, text, Instagram/TikTok) and the
-/// share target of the installed app (<c>/teilen</c>, ADR 0011). They only store the
+/// share target of the installed app (<c>/share</c>, ADR 0011). They only store the
 /// inputs and queue a job; the reading itself runs in the Python ingest.
 /// </summary>
 public static partial class DraftEndpoints
@@ -34,7 +34,7 @@ public static partial class DraftEndpoints
     public static IEndpointRouteBuilder MapDraftEndpoints(this IEndpointRouteBuilder app)
     {
         // Upload or pasted text from the import page (antiforgery checked by the form binding).
-        _ = app.MapPost("/import/auslesen", async (
+        _ = app.MapPost("/import/extract", async (
             [FromForm] IFormFileCollection? files,
             [FromForm] string? text,
             [FromForm] string? url,
@@ -51,7 +51,7 @@ public static partial class DraftEndpoints
         // started in another app, so it carries no antiforgery token. A cross-site form
         // could post here too; it is only accepted when the browser says the person
         // started it (Sec-Fetch-Site: none) or it comes from this site.
-        _ = app.MapPost("/teilen", async (
+        _ = app.MapPost("/share", async (
             HttpContext ctx,
             DraftStore drafts,
             DraftReading reading,
@@ -67,14 +67,14 @@ public static partial class DraftEndpoints
 
         // "Discard" in the open drafts on the import page (antiforgery checked by the form binding).
         // Drafts being saved or already saved stay: the page simply no longer lists them.
-        _ = app.MapPost("/import/entwurf/verwerfen", ([FromForm] string? id, DraftStore drafts, IImportJobScheduler jobs) =>
+        _ = app.MapPost("/import/draft/discard", ([FromForm] string? id, DraftStore drafts, IImportJobScheduler jobs) =>
         {
             _ = jobs.TryDiscard(drafts, id);
             return Results.Redirect("/import");
         });
 
         // iPhone shortcut and links: GET never starts work, it fills the import page.
-        _ = app.MapGet("/teilen", (HttpRequest request, string? url, string? text, string? title) =>
+        _ = app.MapGet("/share", (HttpRequest request, string? url, string? text, string? title) =>
             Results.Redirect(ShareAddress(request.QueryString, url, $"{title}\n{text}".Trim())));
 
         _ = app.MapLeftoverDraftEndpoints();
@@ -199,7 +199,8 @@ public static partial class DraftEndpoints
         if (files.Count == 0 && link is not null && !IsSocial(link)
             && RecipeImportHelper.ValidateRecipeAddress(link) is null)
         {
-            return Results.Redirect($"/import/status/{jobs.EnqueueRecipe(link).Id}");
+            _ = jobs.RunInBackground(jobs.EnqueueRecipe(link));
+            return Results.Redirect("/");
         }
 
         var problem = Check(files, text, link, reading);
@@ -213,7 +214,9 @@ public static partial class DraftEndpoints
         {
             var id = await drafts.CreateAsync(uploads, text, link is not null && IsSocial(link) ? link : null, ct)
                 .ConfigureAwait(false);
-            return Results.Redirect($"/import/status/{jobs.EnqueueExtractDraft(id).Id}");
+            // Back to the list, which shows the reading until it is done (ImportActivityLink).
+            _ = jobs.RunInBackground(jobs.EnqueueExtractDraft(id));
+            return Results.Redirect("/");
         }
         finally
         {

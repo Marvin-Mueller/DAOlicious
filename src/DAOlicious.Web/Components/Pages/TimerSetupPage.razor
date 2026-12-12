@@ -1,4 +1,4 @@
-@page "/anleitung/timer"
+@page "/guide/timer"
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
 
@@ -16,7 +16,7 @@
 }
 else
 {
-    <a href="/hilfe" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
+    <a href="/help" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
 }
 <header class="page-header">
     <h1 class="page-title">@T["TimerGuide.Title"]</h1>
@@ -61,19 +61,19 @@ else
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    [SupplyParameterFromQuery(Name = "geraet")]
+    [SupplyParameterFromQuery(Name = "device")]
     private string? Choice { get; set; }
 
-    [SupplyParameterFromQuery(Name = "zurueck")]
+    [SupplyParameterFromQuery(Name = "back")]
     private string? Back { get; set; }
 
     private GuideDevice _device;
 
     private string Link(GuideDevice device)
     {
-        var query = $"?geraet={(device == GuideDevice.Android ? "android" : "iphone")}";
+        var query = $"?device={(device == GuideDevice.Android ? "android" : "iphone")}";
         return TimerGuide.SafeBack(Back) is { } back
-            ? $"{TimerGuide.Path}{query}&zurueck={Uri.EscapeDataString(back)}"
+            ? $"{TimerGuide.Path}{query}&back={Uri.EscapeDataString(back)}"
             : $"{TimerGuide.Path}{query}";
     }
 

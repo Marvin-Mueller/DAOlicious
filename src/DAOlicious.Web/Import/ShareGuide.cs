@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Import;
 
-/// <summary>The phone the setup guide for sharing (<c>/anleitung/teilen</c>) is written for.</summary>
+/// <summary>The phone the setup guide for sharing (<c>/guide/share</c>) is written for.</summary>
 public enum GuideDevice
 {
     Iphone = 0,
@@ -8,16 +8,16 @@ public enum GuideDevice
 }
 
 /// <summary>
-/// Picks the guide for the phone at hand: an explicit choice (<c>?geraet=</c>) wins, else the
+/// Picks the guide for the phone at hand: an explicit choice (<c>?device=</c>) wins, else the
 /// browser's user agent. Computers and unknown devices get the iPhone guide plus a note to
 /// open the page on the phone.
 /// </summary>
 public static class ShareGuide
 {
-    public const string Path = "/anleitung/teilen";
+    public const string Path = "/guide/share";
 
     public static string Address(GuideDevice device) =>
-        $"{Path}?geraet={(device == GuideDevice.Android ? "android" : "iphone")}";
+        $"{Path}?device={(device == GuideDevice.Android ? "android" : "iphone")}";
 
     /// <summary>The device from the query value, the user agent, or <see langword="null"/>.</summary>
     public static GuideDevice? Detect(string? choice, string? userAgent) =>

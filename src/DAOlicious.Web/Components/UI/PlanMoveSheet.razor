@@ -3,7 +3,7 @@
 
 @* "Move" on a planned dish: another day and meal in the planning window, as a sheet next to
    the dish's remove button. Party and leftovers mark go with it; lines on the shopping list
-   to buy fresh on the cooking day follow the new day (MealPlanEndpoints, "/woche/verschieben"). *@
+   to buy fresh on the cooking day follow the new day (MealPlanEndpoints, "/week/move"). *@
 <button type="button" class="btn btn--quiet btn--sm" popovertarget="@_id"
         aria-label="@T["Plan.Move.Label", Title]" title="@T["Plan.Move.Label", Title]" data-plan-move data-tour="@Tour">
     <Icon Name="swap" />
@@ -13,7 +13,7 @@
         <h2 id="@($"{_id}-title")" class="sheet__title">@T["Plan.Move.Title", Title]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@_id" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
-    <form method="post" data-enhance data-close-sheet action="/woche/verschieben" class="plan-form">
+    <form method="post" data-enhance data-close-sheet action="/week/move" class="plan-form">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@Meal.Id" />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />

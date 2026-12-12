@@ -28,9 +28,9 @@
 
 @code {
     [SupplyParameterFromQuery(Name = DataRestoreEndpoints.ResultKey)] private string? Result { get; set; }
-    [SupplyParameterFromQuery(Name = "rezepte")] private int Queued { get; set; }
-    [SupplyParameterFromQuery(Name = "eigene")] private int Own { get; set; }
-    [SupplyParameterFromQuery(Name = "fehlen")] private int Missing { get; set; }
+    [SupplyParameterFromQuery(Name = "recipes")] private int Queued { get; set; }
+    [SupplyParameterFromQuery(Name = "own")] private int Own { get; set; }
+    [SupplyParameterFromQuery(Name = "missing")] private int Missing { get; set; }
     [SupplyParameterFromQuery(Name = DataRestoreEndpoints.DiaryKey)] private int DiaryEntries { get; set; }
 
     private string? Message() => Result switch

@@ -7,7 +7,7 @@ import { test, expect, expectNoHorizontalScroll, openPersonSheet, closePersonShe
 test('Person page: groups open as sheets and one save keeps the choices', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'writes the shared demo household');
   const name = `Blatt ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
   await expect(page.getByTestId('person-row-allergies')).toContainText('Keine');
   await expect(page.getByTestId('person-row-diet')).toContainText('Alles');
@@ -33,20 +33,20 @@ test('Person page: groups open as sheets and one save keeps the choices', async 
   await expect(page.locator('#person-diet')).toBeHidden();
 
   await savePerson(page);
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
   await expect(page.getByTestId('person-row-allergies')).toContainText('Ei');
   await expect(page.getByTestId('person-row-diet')).toContainText('Vegetarisch');
 
-  await page.locator('form[action="/profile/loeschen"] button').click();
+  await page.locator('form[action="/profile/delete"] button').click();
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });
 
 // A tick in a closed sheet is not saved yet: its row says so (typed amounts out of range:
-// tolerated-amount.spec.ts). "?blatt=person-own" (a recipe's "Ansehen") opens the own-experience
+// tolerated-amount.spec.ts). "?sheet=person-own" (a recipe's "Ansehen") opens the own-experience
 // sheet. Read-only.
-test('Person page: changed rows are marked and ?blatt opens a sheet', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+test('Person page: changed rows are marked and ?sheet opens a sheet', async ({ page }) => {
+  await page.goto('/profile/person/new');
   const allergies = page.getByTestId('person-row-allergies');
   await expect(allergies.locator('[data-changed-mark]')).toBeHidden();
   await openPersonSheet(page, 'allergies');
@@ -59,6 +59,6 @@ test('Person page: changed rows are marked and ?blatt opens a sheet', async ({ p
   await closePersonSheet(page);
   await expect(allergies.locator('[data-changed-mark]')).toBeHidden();
 
-  await page.goto('/profile/person/neu?blatt=person-own');
+  await page.goto('/profile/person/new?sheet=person-own');
   await expect(page.locator('#person-own')).toBeVisible();
 });

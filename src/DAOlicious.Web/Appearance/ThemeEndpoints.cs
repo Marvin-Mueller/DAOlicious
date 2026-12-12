@@ -8,27 +8,27 @@ namespace DAOlicious.Web.Appearance;
 public static class ThemeEndpoints
 {
     /// <summary>
-    /// Maps <c>/darstellung?modus=auto|hell|dunkel&amp;returnUrl=…</c> and
-    /// <c>/darstellung?akzent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c> and
-    /// <c>/darstellung?text=normal|gross|sehr-gross&amp;returnUrl=…</c> and
-    /// <c>/darstellung?einfach=an|aus&amp;returnUrl=…</c> (plain language) and
-    /// <c>/darstellung?masse=metrisch|us&amp;returnUrl=…</c> (measures, ADR 0080).
+    /// Maps <c>/appearance?mode=auto|hell|dunkel&amp;returnUrl=…</c> and
+    /// <c>/appearance?accent=salbei|heidelbeere|pflaume|rande&amp;returnUrl=…</c> and
+    /// <c>/appearance?text=normal|gross|sehr-gross&amp;returnUrl=…</c> and
+    /// <c>/appearance?plain=an|aus&amp;returnUrl=…</c> (plain language) and
+    /// <c>/appearance?units=metrisch|us&amp;returnUrl=…</c> (measures, ADR 0080).
     /// </summary>
     public static IEndpointRouteBuilder MapThemeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet("/darstellung", (HttpContext ctx, string? modus, string? akzent, string? text, string? einfach, string? masse, string? returnUrl) =>
+        _ = app.MapGet("/appearance", (HttpContext ctx, string? mode, string? accent, string? text, string? plain, string? units, string? returnUrl) =>
         {
-            if (masse is not null)
+            if (units is not null)
             {
-                var system = MeasurePreference.Parse(masse);
+                var system = MeasurePreference.Parse(units);
                 Store(ctx, MeasurePreference.CookieName, system == MeasureSystem.Metric ? null : MeasurePreference.Key(system));
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 
-            if (einfach is not null)
+            if (plain is not null)
             {
-                var plain = PlainLanguagePreference.Parse(einfach);
-                Store(ctx, PlainLanguagePreference.CookieName, plain ? PlainLanguagePreference.Key(plain) : null);
+                var isPlain = PlainLanguagePreference.Parse(plain);
+                Store(ctx, PlainLanguagePreference.CookieName, isPlain ? PlainLanguagePreference.Key(isPlain) : null);
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 
@@ -39,15 +39,15 @@ public static class ThemeEndpoints
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 
-            if (akzent is not null)
+            if (accent is not null)
             {
-                var accent = AccentPreference.Parse(akzent);
-                Store(ctx, AccentPreference.CookieName, accent == AccentColor.Sage ? null : AccentPreference.Key(accent));
+                var color = AccentPreference.Parse(accent);
+                Store(ctx, AccentPreference.CookieName, color == AccentColor.Sage ? null : AccentPreference.Key(color));
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 
-            var mode = ThemePreference.Parse(modus);
-            Store(ctx, ThemePreference.CookieName, mode == ThemeMode.Auto ? null : ThemePreference.Key(mode));
+            var theme = ThemePreference.Parse(mode);
+            Store(ctx, ThemePreference.CookieName, theme == ThemeMode.Auto ? null : ThemePreference.Key(theme));
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
         });
 

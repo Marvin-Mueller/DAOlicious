@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /einkauf/zuhause pantry-recipes
+spot: /shopping/pantry pantry-recipes
 ---
 
 ## en

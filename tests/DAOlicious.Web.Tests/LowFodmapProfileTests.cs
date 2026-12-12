@@ -10,14 +10,14 @@ public sealed class LowFodmapProfileTests : ProfileHostTestBase
     private async Task<IntoleranceSettings> SaveAsync(string name, params KeyValuePair<string, string>[] fields)
     {
         using var client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
-        var html = await client.GetStringAsync(new Uri("/profile/person/neu", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/profile/person/new", UriKind.Relative));
         const string marker = "name=\"__RequestVerificationToken\" value=\"";
         var start = html.IndexOf(marker, StringComparison.Ordinal) + marker.Length;
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
 
         using var form = new FormUrlEncodedContent(
             [new("__RequestVerificationToken", token), new("id", ""), new("name", name), .. fields]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         return Assert.Single(People.GetAll(), p => p.Name == name).Settings;

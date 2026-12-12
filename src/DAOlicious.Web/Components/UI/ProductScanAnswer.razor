@@ -128,7 +128,7 @@
         <a href="@ProductEndpoints.StartAddress" class="btn btn--primary" data-scan-next>@T["Scan.Next"]</a>
         @if (Named)
         {
-            <form method="post" data-enhance data-close-sheet action="/einkauf/eigener">
+            <form method="post" data-enhance data-close-sheet action="/shopping/own">
                 <AntiforgeryToken />
                 <input type="hidden" name="name" value="@ListName" />
                 <button type="submit" class="btn btn--secondary">@T["Scan.AddToList"]</button>

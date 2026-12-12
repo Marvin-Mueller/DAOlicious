@@ -173,10 +173,10 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
         _markets.ToggleFavourite("node/1");
         Assert.Contains("Notiz hinzufügen", await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);
 
-        var resp = await PostAsync("/einkauf/maerkte/notiz", new() { ["id"] = "node/1", ["text"] = "Laktosefreier Rahm: Kühlregal hinten links" });
+        var resp = await PostAsync("/shopping/markets/note", new() { ["id"] = "node/1", ["text"] = "Laktosefreier Rahm: Kühlregal hinten links" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"{MarketEndpoints.PagePath}?markt=node%2F1", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?market=node%2F1", resp.Headers.Location?.OriginalString);
         var note = Assert.Single(_notes.For("node/1"));
         Assert.Null(note.Author); // site password only: nobody signed in
         var page = await PageAsync(MarketEndpoints.PagePath);
@@ -188,7 +188,7 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
     [Fact]
     public async Task NoNote_ForAMarketThatIsNoFavourite()
     {
-        var resp = await PostAsync("/einkauf/maerkte/notiz", new() { ["id"] = "way/2", ["text"] = "geht nicht" });
+        var resp = await PostAsync("/shopping/markets/note", new() { ["id"] = "way/2", ["text"] = "geht nicht" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Empty(_notes.ByMarket());
@@ -216,12 +216,12 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
         _ = _notes.Add("node/1", "weg damit", null, DateTimeOffset.UtcNow);
         var id = _notes.For("node/1")[0].Id;
 
-        var resp = await PostAsync("/einkauf/maerkte/notiz/loeschen", new() { ["id"] = "node/1", ["note"] = id });
+        var resp = await PostAsync("/shopping/markets/note/delete", new() { ["id"] = "node/1", ["note"] = id });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Empty(_notes.ByMarket());
         // The sheet opens again, so several notes can be deleted in a row.
-        Assert.Equal($"{MarketEndpoints.PagePath}?notizen=node%2F1", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?notes=node%2F1", resp.Headers.Location?.OriginalString);
         Assert.Contains("aria-labelledby=\"notes-market-node-1-title\" data-open", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
         Assert.DoesNotContain("data-open", await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);
     }
@@ -242,7 +242,7 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
     [Fact]
     public async Task OddMarketId_RedirectsToThePageTop()
     {
-        var resp = await PostAsync("/einkauf/maerkte/notiz/loeschen", new() { ["id"] = "x\"><script>", ["note"] = "1" });
+        var resp = await PostAsync("/shopping/markets/note/delete", new() { ["id"] = "x\"><script>", ["note"] = "1" });
 
         Assert.Equal(MarketEndpoints.PagePath, resp.Headers.Location?.OriginalString);
     }
@@ -253,7 +253,7 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
         _markets.ToggleFavourite("node/1");
         using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["id"] = "node/1", ["text"] = "ohne Token" });
 
-        var resp = await _client.PostAsync(new Uri("/einkauf/maerkte/notiz", UriKind.Relative), form);
+        var resp = await _client.PostAsync(new Uri("/shopping/markets/note", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.BadRequest, resp.StatusCode);
         Assert.Empty(_notes.ByMarket());

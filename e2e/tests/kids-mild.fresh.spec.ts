@@ -8,8 +8,8 @@ test('Person: likes it mild starts on for a toddler and can be switched off', as
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const name = `Mild ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await openPersonSheet(page, 'portion');

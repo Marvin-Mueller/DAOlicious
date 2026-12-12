@@ -39,7 +39,7 @@ the shopping list by itself, once and quietly.
 6. **Offline.** The list sheet's switch works without a connection: `js/offline.js` keeps
    it per line key as an explicit state (`dao-shop-staples`, last switch wins) and sends it
    with the next shopping-list sync (`stapleName`/`stapleDepartment`/`stapleOn` on
-   `/einkauf/abgleich`; `Staples` in the native app's `/shopping-list/sync`), applied by
+   `/shopping/sync`; `Staples` in the native app's `/shopping-list/sync`), applied by
    `ShoppingSync` with the same rule as the online switch, so a replay changes nothing. The
    pantry sheets (switch and threshold) post online only, like every pantry change; they
    move to the outbox together with the pantry when the pantry gets an offline path.

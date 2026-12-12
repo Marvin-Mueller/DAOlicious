@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /auswaerts/speisekarte menu-dishes
+spot: /eating-out/menu menu-dishes
 ---
 
 ## en

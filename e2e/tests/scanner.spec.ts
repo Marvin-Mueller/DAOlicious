@@ -9,7 +9,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 test('Check a product: number field, answer, next product, wrong number', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
   const sheet = page.locator('#scan');
   await expect(sheet).toBeVisible();
@@ -60,7 +60,7 @@ test('Check a product: number field, answer, next product, wrong number', async 
 test('Check a product: the app-icon shortcut opens the sheet right away', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
-  await page.goto('/einkauf?scan=1');
+  await page.goto('/shopping?scan=1');
   await expect(page.locator('#scan')).toBeVisible();
   await expect(page.getByLabel('Oder Nummer eintippen')).toBeVisible();
 });
@@ -68,7 +68,7 @@ test('Check a product: the app-icon shortcut opens the sheet right away', async 
 test('Check a product: an unknown barcode is looked up in the background', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
-  await page.goto('/einkauf?scan=1');
+  await page.goto('/shopping?scan=1');
   const sheet = page.locator('#scan');
   // An in-store barcode no demo product carries (0046 is the demo oat bar). The E2E run sends
   // lookups to a closed local port (scripts/e2e.sh), so the lookup fails; the sheet ends calm, never blank.
@@ -88,7 +88,7 @@ test('Check a product: the self-hosted barcode reader loads and runs under the C
       (window as unknown as { cspViolations: string[] }).cspViolations.push(`${e.effectiveDirective} ${e.blockedURI}`);
     });
   });
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const found = await page.evaluate(async () => {
     await new Promise<void>((resolve, reject) => {
       const script = document.createElement('script');
@@ -144,7 +144,7 @@ test('Check a product: the camera keeps working after "Next product" and after t
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(fakeCamera);
-  await page.goto('/einkauf?scan=2000000000015');
+  await page.goto('/shopping?scan=2000000000015');
   const sheet = page.locator('#scan');
   await expect(sheet.getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible();
 

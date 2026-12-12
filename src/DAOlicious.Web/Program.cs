@@ -134,8 +134,13 @@ _ = builder.Services.AddSingleton(new DraftReading(
 // enqueue a job and show its progress instead of blocking the request.
 _ = builder.Services.AddSingleton(TimeProvider.System);
 // Jobs import for the household of the request that started them (ADR 0036, wish 17c).
+// A background import reports back to the device that started it, if it has reminders on.
 _ = builder.Services.AddSingleton(sp => new ImportJobScheduler(
-    sp.GetRequiredService<TimeProvider>(), () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx ? sp.CurrentHousehold().Id : null));
+    sp.GetRequiredService<TimeProvider>(), () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx ? sp.CurrentHousehold().Id : null,
+    () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx
+        && ctx.Request.Cookies[DAOlicious.Web.Reminders.ReminderEndpoints.CookieName] is { Length: > 0 } subscription
+            ? new PushTarget(subscription, $"{ctx.Request.Scheme}://{ctx.Request.Host}")
+            : null));
 _ = builder.Services.AddSingleton<IImportJobScheduler>(sp => sp.GetRequiredService<ImportJobScheduler>());
 _ = builder.Services.AddHostedService<ImportJobWorker>();
 // After an update: re-rate recipes rated with older rules (from stored lines, no fetching).

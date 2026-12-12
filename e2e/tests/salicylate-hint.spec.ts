@@ -5,9 +5,9 @@ import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtu
 // the histamine list. The note follows the chip when searching. Nothing is saved, so the
 // shared demo data stays as it is.
 test('Settings: the salicylate chip carries its certainty note', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await openPersonSheet(page, 'allergies');
-  const form = page.locator('form[action="/profile/speichern"]');
+  const form = page.locator('form[action="/profile/save"]');
   const all = form.locator('details.traits__all');
   const input = form.locator('input[name="avoid"][value="Salicylates"]');
   const chip = form.locator('label.chip:has(input[name="avoid"][value="Salicylates"])');

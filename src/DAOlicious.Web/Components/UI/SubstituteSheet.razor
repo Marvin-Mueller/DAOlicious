@@ -43,7 +43,7 @@
     }
     @if (_pick?.IsPicked(Flag, Sub) == true)
     {
-        <form class="swap-sheet__picked" method="post" action="/rezept/ersatz-waehlen" data-enhance>
+        <form class="swap-sheet__picked" method="post" action="/recipes/choose-substitute" data-enhance>
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@_pick.RecipeId" />
             <input type="hidden" name="original" value="@_pick.Original" />
@@ -72,7 +72,7 @@
                     }
                     @if (PickKey(other) is { } key)
                     {
-                        <form method="post" action="/rezept/ersatz-waehlen" data-enhance>
+                        <form method="post" action="/recipes/choose-substitute" data-enhance>
                             <AntiforgeryToken />
                             <input type="hidden" name="recipeId" value="@_pick!.RecipeId" />
                             <input type="hidden" name="original" value="@_pick.Original" />

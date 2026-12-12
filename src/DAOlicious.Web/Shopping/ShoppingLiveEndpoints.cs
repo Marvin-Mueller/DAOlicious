@@ -12,7 +12,7 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingLiveEndpoints
 {
     /// <summary>Path of the stream.</summary>
-    public const string LivePath = "/einkauf/live";
+    public const string LivePath = "/shopping/live";
 
     /// <summary>Event type of the keep-alive; <c>EventSource.onmessage</c> ignores it.</summary>
     public const string PingEvent = "ping";

@@ -42,7 +42,7 @@ public sealed partial class DiaryEndpointTests
     [Fact]
     public async Task Report_LeavesOutNotesByDefault_AndShowsThemWhenChosen()
     {
-        _ = await PostAsync("/tagebuch/beschwerden", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("note", "Nachbarin krank"));
+        _ = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("strength", "2"), ("note", "Nachbarin krank"));
 
         var standard = await Report("");
         Assert.DoesNotContain("Nachbarin krank", standard, StringComparison.Ordinal);
@@ -50,7 +50,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("report-footer", standard, StringComparison.Ordinal);
         Assert.Matches(@"Erstellt am \S+ um \S+ für [^,]+, 4 Wochen\. Enthält:", standard);
 
-        var withNotes = await Report("&teile=eintraege,notizen");
+        var withNotes = await Report("&parts=eintraege,notizen");
         Assert.Contains("Nachbarin krank", withNotes, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"report-person\"", withNotes, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"report-overview\"", withNotes, StringComparison.Ordinal);
@@ -60,15 +60,15 @@ public sealed partial class DiaryEndpointTests
     [Fact]
     public async Task Report_ChoiceSurvivesThePeriodLinks_AndTheSheetPreselectsIt()
     {
-        var html = await Report("&teile=uebersicht,eintraege");
+        var html = await Report("&parts=uebersicht,eintraege");
 
-        Assert.Contains("wochen=12&amp;teile=uebersicht%2Ceintraege", html, StringComparison.Ordinal);
+        Assert.Contains("weeks=12&amp;parts=uebersicht%2Ceintraege", html, StringComparison.Ordinal);
         Assert.Matches("value=\"uebersicht\" checked", html);
         Assert.DoesNotMatch("value=\"einstellungen\" checked", html);
-        Assert.DoesNotContain("id=\"report-entries\"", await Report("&teile="), StringComparison.Ordinal);
-        Assert.Contains("Alle Teile weggelassen.", await Report("&teile="), StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"report-entries\"", await Report("&parts="), StringComparison.Ordinal);
+        Assert.Contains("Alle Teile weggelassen.", await Report("&parts="), StringComparison.Ordinal);
     }
 
     private Task<string> Report(string query) =>
-        _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=4{query}", UriKind.Relative));
+        _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&weeks=4{query}", UriKind.Relative));
 }

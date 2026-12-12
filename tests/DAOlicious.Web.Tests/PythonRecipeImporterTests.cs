@@ -57,7 +57,7 @@ public sealed class PythonRecipeImporterTests
     }
 
     [Theory]
-    [InlineData("https://www.chefkoch.de/")]                         // root — no /rezepte/
+    [InlineData("https://www.chefkoch.de/")]                         // root — no /recipes/
     [InlineData("https://www.chefkoch.de/rezepte/")]                 // category path, no digits
     [InlineData("https://www.chefkoch.de/rezepte/nodigits/foo")]     // non-numeric ID
     [InlineData("https://www.chefkoch.de/suche?q=pasta")]            // search page

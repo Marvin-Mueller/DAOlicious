@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /hilfe course-paths
+spot: /help course-paths
 ---
 
 ## en

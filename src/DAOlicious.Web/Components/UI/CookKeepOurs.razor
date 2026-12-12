@@ -22,5 +22,5 @@
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
 
     /// <summary>The edit page, opened with the party's substitutes in place.</summary>
-    public static string Address(string id) => $"/recipe/{Uri.EscapeDataString(id)}/bearbeiten?mit={DAOlicious.Web.Components.Pages.EditRecipe.WithSubstitutes}";
+    public static string Address(string id) => $"/recipe/{Uri.EscapeDataString(id)}/edit?with={DAOlicious.Web.Components.Pages.EditRecipe.WithSubstitutes}";
 }

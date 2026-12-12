@@ -34,7 +34,7 @@
     [Parameter] public bool WithLinked { get; set; }
 
     [SupplyParameterFromQuery(Name = "passkey")] private string? PasskeyParam { get; set; }
-    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
-    [SupplyParameterFromQuery(Name = "entfernt")] private string? RemovedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "removed")] private string? RemovedParam { get; set; }
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 }

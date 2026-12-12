@@ -9,8 +9,8 @@ public sealed partial class DiaryEndpointTests
 {
     private async Task HistamineTestingAsync()
     {
-        _ = await PostAsync("/tagebuch/phase", ("personId", Person), ("phase", "Avoidance"), ("diet", "Histamine"));
-        _ = await PostAsync("/tagebuch/phase", ("personId", Person), ("phase", "Testing"), ("diet", "Histamine"));
+        _ = await PostAsync("/diary/phase", ("personId", Person), ("phase", "Avoidance"), ("diet", "Histamine"));
+        _ = await PostAsync("/diary/phase", ("personId", Person), ("phase", "Testing"), ("diet", "Histamine"));
     }
 
     [Fact]
@@ -21,9 +21,9 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Welches Lebensmittel testest du?", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"pick\"", page, StringComparison.Ordinal);
 
-        var start = await PostAsync("/tagebuch/test/start", ("personId", Person), ("food", "tomate"), ("grams1", "20"), ("grams2", ""), ("grams3", ""), ("start", "heute"));
+        var start = await PostAsync("/diary/test/start", ("personId", Person), ("food", "tomate"), ("grams1", "20"), ("grams2", ""), ("grams3", ""), ("start", "heute"));
 
-        Assert.EndsWith("eingetragen=phase", start.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=phase", start.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var test = Assert.Single(Diary.Tests(Person));
         Assert.Equal(("tomate", FodmapGroup.None), (test.Title, test.TestGroup));
         Assert.Equal([20, 40, 60], test.DayGrams);
@@ -43,9 +43,9 @@ public sealed partial class DiaryEndpointTests
         var person = Profiles.Find(Person)!;
         _ = Profiles.Save(person.Id, person.Name, person.Settings with { Avoid = person.Settings.Avoid | FoodTraits.Milk }, person.Dislikes);
 
-        var resp = await PostAsync("/tagebuch/test/start", ("personId", Person), ("food", food), ("grams1", grams), ("start", "heute"));
+        var resp = await PostAsync("/diary/test/start", ("personId", Person), ("food", food), ("grams1", grams), ("start", "heute"));
 
-        Assert.EndsWith("eingetragen=" + status, resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=" + status, resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Empty(Diary.Tests(Person));
         Assert.Contains(notice, await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)), StringComparison.Ordinal);
     }
@@ -66,15 +66,15 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Was nimmst du mit?", page, StringComparison.Ordinal);
         Assert.Contains("das nächste Lebensmittel testen", page, StringComparison.Ordinal);
 
-        var chosen = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "NotTolerated"));
+        var chosen = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", "NotTolerated"));
 
-        Assert.EndsWith("eingetragen=test-ergebnis", chosen.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=test-ergebnis", chosen.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(["tomate"], Profiles.Find(Person)!.Settings.NotTolerated);
         page = await PageAsync();
         Assert.Contains("Tomate steht jetzt unter „Verträgt nicht“", page, StringComparison.Ordinal);
         Assert.Contains("data-finished-foods", page, StringComparison.Ordinal);
 
-        _ = await PostAsync("/tagebuch/test/rueckgaengig", ("personId", Person), ("testId", id));
+        _ = await PostAsync("/diary/test/undo", ("personId", Person), ("testId", id));
 
         Assert.Equal(["tomate"], Profiles.Find(Person)!.Settings.NotTolerated);
         Assert.Equal(TestOutcome.None, Assert.Single(Diary.Tests(Person)).Outcome);

@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Recipes;
 public static class OwnVersionEndpoints
 {
     /// <summary>Path of the delete post.</summary>
-    public const string DeletePath = "/rezept/unsere-fassung/loeschen";
+    public const string DeletePath = "/recipes/our-version/delete";
 
     /// <summary>Maps the route; called from <see cref="RecipeEndpoints.MapRecipeEndpoints"/>.</summary>
     internal static IEndpointRouteBuilder MapOwnVersionEndpoints(this IEndpointRouteBuilder app)

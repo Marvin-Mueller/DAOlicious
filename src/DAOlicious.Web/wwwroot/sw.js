@@ -15,7 +15,7 @@
 //   straight to the network. Ticking off the shopping list offline lives in js/offline.js.
 // The device keeps its own copy only: sign-out clears it ('clear' message below).
 
-const PAGES = 'dao-pages-v1';
+const PAGES = 'dao-pages-v2'; // v2: page addresses went English (ADR 0082), old pages hold dead links
 const ASSETS = 'dao-assets-v1';
 const META = 'dao-meta-v1';
 const OFFLINE_URL = '/offline';
@@ -27,12 +27,12 @@ const NETWORK_WAIT_MS = 6000;
 const RESTART_WAIT_MS = 45000;
 const RESTART_CODES = [502, 503, 504];
 
-const keepPage = path => path === '/' || path === '/einkauf' || path === '/einkauf/zuhause' || path === '/woche' || path === '/auswaerts' || path === '/auswaerts/speisekarte' || path === OFFLINE_URL || path.startsWith('/recipe/');
-// The kitchen card (/auswaerts) is pinned: restaurants often have no signal (ADR 0033). So is
+const keepPage = path => path === '/' || path === '/shopping' || path === '/shopping/pantry' || path === '/week' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL || path.startsWith('/recipe/');
+// The kitchen card (/eating-out) is pinned: restaurants often have no signal (ADR 0033). So is
 // the menu page the eating-out tab opens on, so the tab still opens and the card stays one tap away.
-const pinned = path => path === '/' || path === '/einkauf' || path === '/auswaerts' || path === '/auswaerts/speisekarte' || path === OFFLINE_URL;
-const bypass = path => /^\/(_blazor|api|ops|healthz|teilen)(\/|$)/.test(path);
-const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|rezept\/foto)\//.test(path)
+const pinned = path => path === '/' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL;
+const bypass = path => /^\/(_blazor|api|ops|healthz|share)(\/|$)/.test(path);
+const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|recipes\/photo)\//.test(path)
     || /\.(css|js|woff2?|png|jpe?g|webp|gif|svg|ico|webmanifest)$/.test(path);
 const fingerprinted = path => path.startsWith('/_framework/') || /\.[a-z0-9]{8,}\.(css|js|woff2|png|svg)$/.test(path);
 
@@ -165,13 +165,13 @@ const worthKeeping = (res, url) => res.ok && res.type === 'basic' && !res.redire
 async function matchPage(url) {
     const cache = await caches.open(PAGES);
     // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
-    const loose = url.pathname === '/' || url.pathname === '/woche';
+    const loose = url.pathname === '/' || url.pathname === '/week';
     const exact = await cache.match(pageKey(url));
     if (exact) return exact;
     // The kitchen card never matches loosely like the list: another person's card would
     // look the same in full screen. Only a stored card of the same person (or the same
     // "Today for" card) in another language stands in (ADR 0033).
-    if (url.pathname === '/auswaerts') return samePersonCard(cache, url);
+    if (url.pathname === '/eating-out') return samePersonCard(cache, url);
     return loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined;
 }
 
@@ -179,14 +179,14 @@ async function samePersonCard(cache, url) {
     const person = url.searchParams.get('person');
     for (const req of await cache.keys()) {
         const stored = new URL(req.url);
-        if (stored.pathname === '/auswaerts' && stored.searchParams.get('person') === person) return cache.match(req);
+        if (stored.pathname === '/eating-out' && stored.searchParams.get('person') === person) return cache.match(req);
     }
     return undefined;
 }
 
 // The cooking mode of a recipe that was read but never cooked offline: the stored recipe.
 async function fallback(url) {
-    const recipe = url.pathname.match(/^(\/recipe\/[^/]+)\/kochen$/)?.[1];
+    const recipe = url.pathname.match(/^(\/recipe\/[^/]+)\/cook$/)?.[1];
     const stored = recipe ? await caches.open(PAGES).then(c => c.match(recipe + url.search)) : undefined;
     return stored ?? offlinePage();
 }

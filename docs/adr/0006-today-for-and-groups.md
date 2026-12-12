@@ -57,7 +57,7 @@ stored per recipe line (`ingredients_json`), so the ingest did not change. Diet 
 ## Consequences
 - The recipe DB stays unchanged; no re-ingest needed.
 - Without a selection, the API (extension) also follows the default group.
-- The selection changes via GET (`/fuer/waehlen`), so a tap works without JS. A
+- The selection changes via GET (`/for/choose`), so a tap works without JS. A
   foreign page could switch it via a link; the cookie only holds a preference, and
   the traffic light always visibly shows whom it applies to. Switch to POST for public
   operation.

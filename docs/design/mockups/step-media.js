@@ -1,7 +1,7 @@
 // Mock-up of step photos and videos (docs/features/step-media.md).
 // Not shipped code: it rewrites the live cooking mode in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), open
-// `/recipe/<id>/kochen` at 390 px, go to step 1, set `window.MOCK_STATE` and evaluate this
+// `/recipe/<id>/cook` at 390 px, go to step 1, set `window.MOCK_STATE` and evaluate this
 // file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts are
 // German on purpose: draft wording for the locale files. The picture is a neutral tile.
 //   source   a step with the source's picture, caption and "Video zum Schritt"

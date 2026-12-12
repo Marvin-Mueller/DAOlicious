@@ -53,7 +53,7 @@ public sealed class AppManifestTests : IDisposable
         Assert.Equal(lang, root.GetProperty("lang").GetString());
         var shortcuts = root.GetProperty("shortcuts").EnumerateArray().ToList();
         Assert.Equal(names, shortcuts.Select(s => s.GetProperty("name").GetString()));
-        Assert.Equal(["/einkauf", "/woche", "/import", "/tagebuch", "/einkauf?scan=1", "/auswaerts"], shortcuts.Select(s => s.GetProperty("url").GetString()));
+        Assert.Equal(["/shopping", "/week", "/import", "/diary", "/shopping?scan=1", "/eating-out"], shortcuts.Select(s => s.GetProperty("url").GetString()));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class AppManifestTests : IDisposable
         Assert.Equal("/", root.GetProperty("id").GetString());
         Assert.Equal("standalone", root.GetProperty("display").GetString());
         Assert.Equal(3, root.GetProperty("icons").GetArrayLength());
-        Assert.Equal("/teilen", root.GetProperty("share_target").GetProperty("action").GetString());
+        Assert.Equal("/share", root.GetProperty("share_target").GetProperty("action").GetString());
         Assert.Equal("files", root.GetProperty("share_target").GetProperty("params").GetProperty("files")[0].GetProperty("name").GetString());
     }
 

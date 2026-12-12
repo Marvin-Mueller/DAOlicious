@@ -38,7 +38,7 @@ changed by each household for itself.
    share, the week plan, the shopping list and the diary all follow it; `GetOriginal` reads
    the original. The switch reads "Original · Unsere" when our version needs no substitutes
    for the party, "Unsere · Angepasst" when it does, with a summary line and a quiet "Original
-   ansehen" link; `?fassung=original|unsere` picks a text. Without an own version nothing
+   ansehen" link; `?version=original|unsere` picks a text. Without an own version nothing
    changes.
 5. **The original changes: keep ours, say so.** A re-import never removes an own version or
    what stands on it; it removes adapted variants of the original's changed text, as before.
@@ -64,7 +64,7 @@ changed by each household for itself.
    since the export, our version is diffed against the new text.
 10. **Keep what we cooked.** When the person cooked the adapted view of a recipe from elsewhere,
    the cooking mode's last screen offers one quiet link, "Mit Ersatz als unsere Fassung behalten" ("… in unsere Fassung übernehmen" once there is one). It opens the edit page with
-   `?mit=ersatz`, which fills the form with the party's substitutes in place: the line names the
+   `?with=ersatz`, which fills the form with the party's substitutes in place: the line names the
    substitute instead of the original, a step names it with the step note the cooking mode showed
    ("(Menge × 0,5)", `AdaptedDraftText`), always in German like the form. Nothing is stored until
    the person saves; saving then works as in point 2. Not offered for the household's own texts

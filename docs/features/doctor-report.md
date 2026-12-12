@@ -16,7 +16,7 @@ What exists today:
 - The diary is personal (ADR 0025): `DiaryAccess` shows a diary only to the account linked
   to the person, or to every account of the household for people without one (children,
   people who never sign in). Every diary page and endpoint goes through it.
-- The report `/tagebuch/bericht` (ADR 0025 stage 3) shows one person over 2, 4 or 12 weeks:
+- The report `/diary/report` (ADR 0025 stage 3) shows one person over 2, 4 or 12 weeks:
   the person's settings (intolerances, phase, test foods, FODMAP groups, not tolerated and
   tolerated foods), counts of meals and complaints, the counted hints, nutrition per day
   (wish 12f), and every entry with its free-text note. "Print or save as PDF" uses the
@@ -45,7 +45,7 @@ What exists today:
    - *All entries*, on; with a separate switch *Notes* (the free-text note of each entry),
      **off by default**, because notes are where people write things about others or
      unrelated private matters.
-   The choice is part of the URL (`?teile=…`) like the period, so reloading and printing
+   The choice is part of the URL (`?parts=…`) like the period, so reloading and printing
    keep it; nothing is stored, no new store. An unknown or missing value means the
    defaults.
 3. **The document says what it is.** The printed report ends with one line: created on

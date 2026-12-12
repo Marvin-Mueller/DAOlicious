@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /tagebuch/bericht diary-export
+spot: /diary/report diary-export
 ---
 
 ## en

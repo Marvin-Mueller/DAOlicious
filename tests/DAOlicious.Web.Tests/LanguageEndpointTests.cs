@@ -32,7 +32,7 @@ public sealed class LanguageEndpointTests : IDisposable
     [Fact]
     public async Task Choose_SetsCookie_AndRedirectsBack()
     {
-        var resp = await _client.GetAsync(new Uri("/sprache?code=gsw-be&returnUrl=%2Fprofile", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/language?code=gsw-be&returnUrl=%2Fprofile", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
@@ -46,7 +46,7 @@ public sealed class LanguageEndpointTests : IDisposable
     [InlineData("<script>")]
     public async Task Choose_AutoOrUnknown_DeletesCookie(string code)
     {
-        var resp = await _client.GetAsync(new Uri($"/sprache?code={Uri.EscapeDataString(code)}", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri($"/language?code={Uri.EscapeDataString(code)}", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.Contains("expires=Thu, 01 Jan 1970", cookie, StringComparison.OrdinalIgnoreCase);

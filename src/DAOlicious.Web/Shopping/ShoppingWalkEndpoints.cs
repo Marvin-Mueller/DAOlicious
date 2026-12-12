@@ -7,10 +7,10 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingWalkEndpoints
 {
     /// <summary>Writes down (or clears) the aisle of an item at a market.</summary>
-    public const string AislePath = "/einkauf/regal";
+    public const string AislePath = "/shopping/shelf";
 
     /// <summary>Forgets the order learnt from the trips through a market.</summary>
-    public const string ForgetPath = "/einkauf/laufweg/vergessen";
+    public const string ForgetPath = "/shopping/walk/forget";
 
     /// <summary>Maps the endpoints (antiforgery-validated form posts).</summary>
     public static IEndpointRouteBuilder MapShoppingWalkEndpoints(this IEndpointRouteBuilder app)

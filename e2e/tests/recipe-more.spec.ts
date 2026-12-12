@@ -8,8 +8,8 @@ const recipe = '/recipe/yellow-kartoffelgratin';
 test('Recipe: ⋯ opens the sheet with the rarer actions', async ({ page }) => {
   await page.goto(recipe);
   // Off the page now: edit, delete and print sit only in the sheet.
-  await expect(page.locator('main a[href$="/bearbeiten"]:visible')).toHaveCount(0);
-  await expect(page.locator('main form[action="/rezept/loeschen"] button:visible')).toHaveCount(0);
+  await expect(page.locator('main a[href$="/edit"]:visible')).toHaveCount(0);
+  await expect(page.locator('main form[action="/recipes/delete"] button:visible')).toHaveCount(0);
   await expect(page.locator('main [data-print]:visible')).toHaveCount(0);
 
   const more = page.getByRole('button', { name: 'Mehr', exact: true });

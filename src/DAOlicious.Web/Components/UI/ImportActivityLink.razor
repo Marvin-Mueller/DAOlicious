@@ -1,0 +1,55 @@
+@using DAOlicious.Web.Import
+@using DAOlicious.Web.Household
+@inject DraftStore Drafts
+@inject IImportJobScheduler Jobs
+@inject IServiceProvider Services
+@* Next to "+" on the recipe list: what the household's imports are doing, so the person can go on
+   while one runs. One quiet chip, most urgent first: a background import still reading or saving (breathes,
+   the list re-renders until it ends), one that failed or brought a new recipe and was not looked
+   at yet (both open the status page, which leads on), then drafts read but not saved yet (one
+   opens it directly, several the import page). Nothing shows without any. *@
+@if (_running is { } running)
+{
+    <a href="@($"/import/status/{running.Id}")" class="chip import-activity import-activity--busy" data-testid="import-activity"
+       data-autorefresh="3000" data-autorefresh-polite aria-live="polite">
+        <Icon Name="import" />@(running.Kind == ImportJobKind.SaveDraft ? T["Import.Activity.Saving"] : T["Import.Activity.Reading"])
+    </a>
+    @if (_announce)
+    {
+        @* Once, right after starting: the chip alone was easy to miss. *@
+        <Notice Kind="info" Toast>@(running.Kind == ImportJobKind.SaveDraft ? T["Import.Activity.SaveToast"] : T["Import.Activity.Toast"])</Notice>
+    }
+}
+else if (_finished is { } finished)
+{
+    <a href="@($"/import/status/{finished.Id}")" class="chip import-activity@(finished.State == ImportJobState.Failed ? " import-activity--failed" : "")" data-testid="import-activity">
+        <Icon Name="@(finished.State == ImportJobState.Failed ? "alert" : "check")" />@(finished.State == ImportJobState.Failed ? T["Import.Activity.Failed"] : T["Import.Activity.Done"])
+    </a>
+}
+else if (_open.Count > 0)
+{
+    <a href="@DraftsAddress" class="chip import-activity" data-testid="open-drafts-link">
+        <Icon Name="pencil" />@T.Plural("Draft.Waiting", _open.Count)
+    </a>
+}
+
+@code {
+    private ImportJob? _running;
+    private ImportJob? _finished;
+    private bool _announce;
+    private IReadOnlyList<OpenDraft> _open = [];
+
+    private string DraftsAddress => _open.Count == 1 ? $"/import/draft/{_open[0].Id}" : "/import#drafts-heading";
+
+    protected override void OnInitialized()
+    {
+        var household = Services.CurrentHousehold().Id;
+        var mine = Jobs.Recent(50).Where(j => j.IsBackgroundImport && j.IsFor(household)).ToList();
+        _running = mine.FirstOrDefault(j => !j.IsFinished);
+        _announce = _running is not null && Jobs.Announce(_running.Id);
+        // A read draft shows as an open draft below; a new recipe or a failure until it is looked at.
+        _finished = mine.FirstOrDefault(j => j is { IsFinished: true, Seen: false }
+            && (j.State == ImportJobState.Failed || j.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft));
+        _open = Jobs.OpenDrafts(Drafts);
+    }
+}

@@ -24,7 +24,7 @@ public sealed partial class DiaryEndpointTests
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
-        Assert.Contains("action=\"/tagebuch/ohne-beschwerden\"", page, StringComparison.Ordinal);
+        Assert.Contains("action=\"/diary/no-symptoms\"", page, StringComparison.Ordinal);
         Assert.Contains($"name=\"day\" value=\"{Day(1)}\"", page, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeit zählt nicht mit", page, StringComparison.Ordinal);
     }
@@ -34,15 +34,15 @@ public sealed partial class DiaryEndpointTests
     {
         MealYesterday();
 
-        var first = await PostAsync("/tagebuch/ohne-beschwerden", ("personId", ProfileStore.DefaultId), ("day", Day(1)));
-        var again = await PostAsync("/tagebuch/ohne-beschwerden", ("personId", ProfileStore.DefaultId), ("day", Day(1)));
+        var first = await PostAsync("/diary/no-symptoms", ("personId", ProfileStore.DefaultId), ("day", Day(1)));
+        var again = await PostAsync("/diary/no-symptoms", ("personId", ProfileStore.DefaultId), ("day", Day(1)));
 
-        Assert.EndsWith("eingetragen=ohne-beschwerden", first.Headers.Location?.OriginalString, StringComparison.Ordinal);
-        Assert.EndsWith("eingetragen=ohne-beschwerden", again.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=ohne-beschwerden", first.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=ohne-beschwerden", again.Headers.Location?.OriginalString, StringComparison.Ordinal);
         _ = Assert.Single(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.NoComplaints);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PageHref(ProfileStore.DefaultId, "ohne-beschwerden"), UriKind.Relative));
         Assert.Contains("Tag ohne Beschwerden eingetragen.", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("action=\"/tagebuch/ohne-beschwerden\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/diary/no-symptoms\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("zählt nicht mit", page, StringComparison.Ordinal);
         Assert.Contains("Bisher: 1 Mahlzeiten, 0 mit Beschwerden.", page, StringComparison.Ordinal);
     }
@@ -55,9 +55,9 @@ public sealed partial class DiaryEndpointTests
     {
         var value = day == "morgen" ? Day(-1) : day;
 
-        var resp = await PostAsync("/tagebuch/ohne-beschwerden", ("personId", ProfileStore.DefaultId), ("day", value));
+        var resp = await PostAsync("/diary/no-symptoms", ("personId", ProfileStore.DefaultId), ("day", value));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.DoesNotContain(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.NoComplaints);
     }
 
@@ -69,6 +69,6 @@ public sealed partial class DiaryEndpointTests
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
-        Assert.DoesNotContain("action=\"/tagebuch/ohne-beschwerden\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/diary/no-symptoms\"", page, StringComparison.Ordinal);
     }
 }

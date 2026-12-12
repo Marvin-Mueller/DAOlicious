@@ -3,7 +3,7 @@ import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, c
 // Allergy picker (wish 10d, ADR 0029): every trait by group behind "Alle N", with a search
 // field that filters while typing; chosen traits lead the picker after saving.
 test('The search inside "All" filters the allergy chips', async ({ page }) => {
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await openPersonSheet(page, 'allergies');
   const all = page.locator('details.traits__all');
   await all.locator('.more__summary').click();
@@ -22,7 +22,7 @@ test('The search inside "All" filters the allergy chips', async ({ page }) => {
 
   // Enter must not submit the person form.
   await search.press('Enter');
-  await expect(page).toHaveURL(/\/profile\/person\/neu/);
+  await expect(page).toHaveURL(/\/profile\/person\/new/);
 
   // Fructose lives in the sugars group, not among the six common chips (ADR 0029).
   await search.fill('fruk');
@@ -55,7 +55,7 @@ test('The search inside "All" filters the allergy chips', async ({ page }) => {
 test('A trait ticked deep in the picker leads it after saving', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');
 
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill('Picker');
   // Outside the household, so no household group is created (nothing else to clean up).
   await page.locator('label[for="household"]').click();
@@ -64,7 +64,7 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await page.locator('details.traits__all').getByRole('searchbox').fill('sesam');
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Sesame"]') }).click();
   await savePerson(page);
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
 
   await page.locator('#weitere a.row', { hasText: 'Picker' }).click();
   const sesame = page.locator('input[name="avoid"][value="Sesame"]');
@@ -79,6 +79,6 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
 
   // Clean up.
   await closePersonSheet(page);
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });

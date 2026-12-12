@@ -66,10 +66,26 @@ def _heated_parts() -> tuple[str, ...]:
     return tuple(part.lower() for part in data["parts"])
 
 
+@cache
+def _heated_categories() -> frozenset[str]:
+    data = json.loads(_HEATED_PRODUCTS.read_text(encoding="utf-8"))
+    return frozenset(tag.lower() for tag in data["categories"])
+
+
 def is_heated_product(canonical_name: str) -> bool:
     """Whether the food is heated when it is made (apple sauce, compote, passata, tomato paste)."""
     name = (canonical_name or "").strip().lower()
     return bool(name) and any(part in name for part in _heated_parts())
+
+
+def is_heated_category(category_tags: Sequence[object]) -> bool:
+    """Whether a scanned product's Open Food Facts categories say it is heated when made.
+
+    ``category_tags`` is the product's ``categories_tags`` ("en:compotes", parents included).
+    Non-string entries are ignored; no tags means not heated (nothing turns heated by guessing).
+    """
+    heated = _heated_categories()
+    return any(isinstance(tag, str) and tag.strip().lower() in heated for tag in category_tags)
 
 
 # Signs that a line is eaten raw. Matched at the start of a word in the lowercased line or

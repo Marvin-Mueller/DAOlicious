@@ -1,14 +1,14 @@
 import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Food and symptom diary (/tagebuch, ADR 0025): both sheets open with a tap, an entry
+// Food and symptom diary (/diary, ADR 0025): both sheets open with a tap, an entry
 // lands in today's list without a reload, and its x deletes it again. Unique texts per
 // project, because phone and desktop share the demo app.
 
 test('Diary: log a meal and complaints, then delete them', async ({ page }, testInfo) => {
   const meal = `Testbrot ${testInfo.project.name}`;
   const note = `Testnotiz ${testInfo.project.name}`;
-  await page.goto('/tagebuch');
+  await page.goto('/diary');
   await expect(page.locator('h1')).toHaveText('Tagebuch');
 
   // Meal: free text, time stays "now".
@@ -50,18 +50,18 @@ test('Diary: hints offer suspects and note them in the profile', async ({ page }
       return `${d.toISOString().slice(0, 10)}T${String(hour).padStart(2, '0')}:00`;
     };
     for (let i = 1; i <= 10; i++) {
-      await post('/tagebuch/mahlzeit', i <= 4
+      await post('/diary/meal', i <= 4
         ? { personId, recipeId: 'yellow-kartoffelgratin', at: at(i, 12) }
         : { personId, what: 'Reis', at: at(i, 12) });
       if (i <= 3) {
-        await post('/tagebuch/beschwerden', { personId, complaint: 'Stomach', strength: '2', at: at(i, 14) });
+        await post('/diary/symptoms', { personId, complaint: 'Stomach', strength: '2', at: at(i, 14) });
       } else {
         // A meal counts as without complaints only on a day confirmed as such.
-        await post('/tagebuch/ohne-beschwerden', { personId, day: at(i, 12).slice(0, 10) });
+        await post('/diary/no-symptoms', { personId, day: at(i, 12).slice(0, 10) });
       }
     }
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const hints = page.locator('[data-tour="diary-hints"]');
     await expect(hints).toContainText('Vor Beschwerden öfter dabei');
     await hints.locator('summary', { hasText: 'Mehr dazu' }).click();
@@ -74,17 +74,17 @@ test('Diary: hints offer suspects and note them in the profile', async ({ page }
     await expect(hints.locator('.diary-hints__learn label.chip').filter({ hasText: new RegExp(`^\\s*${word}\\s*$`) })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
 test('Diary: the report for the doctor opens, switches period and offers printing', async ({ page }) => {
-  await page.goto('/tagebuch');
+  await page.goto('/diary');
   await page.locator('[data-tour="diary-report"]').click();
   await page.getByRole('link', { name: 'Bericht fürs Arztgespräch' }).click();
   await expect(page.locator('h1')).toHaveText('Bericht fürs Arztgespräch');
   await page.locator('.diary-report__tools a', { hasText: '12 Wochen' }).click();
-  await expect(page).toHaveURL(/wochen=12/);
+  await expect(page).toHaveURL(/weeks=12/);
   await expect(page.locator('.diary-report__tools a[aria-current="page"]')).toHaveText('12 Wochen');
   await expect(page.locator('[data-print]')).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -93,7 +93,7 @@ test('Diary: the report for the doctor opens, switches period and offers printin
 test('Diary: the elimination diet starts, moves to testing, marks a test food and ends', async ({ page }, testInfo) => {
   const { personId, post } = await ownPerson(page, `Auslass ${testInfo.project.name}`);
   try {
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const phase = page.locator('[data-tour="diary-phase"]');
     await phase.locator('summary').click();
     await phase.getByRole('button', { name: 'Karenzphase beginnen' }).click();
@@ -115,7 +115,7 @@ test('Diary: the elimination diet starts, moves to testing, marks a test food an
     await expect(page.locator('.diary-item--phase', { hasText: 'Auslassdiät beendet' })).toBeVisible();
     await expect(page.locator('details[data-tour="diary-phase"]')).toBeVisible();
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
@@ -126,11 +126,11 @@ test('Diary: a threshold offer is accepted, undone and put off', async ({ page }
   try {
     for (let i = 1; i <= 5; i++) {
       const d = new Date(Date.now() - i * 86_400_000);
-      await post('/tagebuch/mahlzeit', { personId, recipeId: 'red-shakshuka', at: `${d.toISOString().slice(0, 10)}T12:00` });
-      await post('/tagebuch/ohne-beschwerden', { personId, day: d.toISOString().slice(0, 10) });
+      await post('/diary/meal', { personId, recipeId: 'red-shakshuka', at: `${d.toISOString().slice(0, 10)}T12:00` });
+      await post('/diary/no-symptoms', { personId, day: d.toISOString().slice(0, 10) });
     }
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const offers = page.locator('.diary-offers');
     await expect(offers).toContainText('Fruktose in kleinen Mengen');
     await expect(offers).toContainText('5-mal ohne Beschwerden');
@@ -148,14 +148,14 @@ test('Diary: a threshold offer is accepted, undone and put off', async ({ page }
     await expect(page.locator('.diary-offers')).toHaveCount(0);
     await expect(page.locator('.diary-item', { hasText: 'Shakshuka' }).first()).toBeVisible();
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
 test('Diary: low FODMAP starts, tests a group and its result changes the settings', async ({ page }, testInfo) => {
   const { personId, post } = await ownPerson(page, `FODMAP ${testInfo.project.name}`);
   try {
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const phase = page.locator('[data-tour="diary-phase"]');
     await phase.locator('summary').click();
     await phase.getByRole('button', { name: 'Low FODMAP beginnen' }).click();
@@ -183,7 +183,7 @@ test('Diary: low FODMAP starts, tests a group and its result changes the setting
     await phase.getByRole('button', { name: 'Auslassdiät beenden' }).click();
     await expect(page.locator('details[data-tour="diary-phase"]')).toBeVisible();
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
@@ -194,11 +194,11 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
   try {
     for (let i = 1; i <= 5; i++) {
       const d = new Date(Date.now() - i * 86_400_000);
-      await post('/tagebuch/mahlzeit', { personId, recipeId: 'yellow-pasta-cremefraiche', at: `${d.toISOString().slice(0, 10)}T12:00` });
-      await post('/tagebuch/ohne-beschwerden', { personId, day: d.toISOString().slice(0, 10) });
+      await post('/diary/meal', { personId, recipeId: 'yellow-pasta-cremefraiche', at: `${d.toISOString().slice(0, 10)}T12:00` });
+      await post('/diary/no-symptoms', { personId, day: d.toISOString().slice(0, 10) });
     }
 
-    await page.goto(`/tagebuch?person=${personId}`);
+    await page.goto(`/diary?person=${personId}`);
     const offers = page.locator('.diary-offers');
     await expect(offers).toContainText('mit 75 g oder mehr pro Portion');
     await expect(offers).toContainText('mittlere Menge');
@@ -224,6 +224,6 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
     await expect(page.locator('.chip-input__chip', { hasText: 'crème fraîche · bis 75 g' })).toBeVisible();
     await expect(page.getByTestId('tolerated-amounts').getByLabel('crème fraîche', { exact: true })).toHaveValue('75');
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

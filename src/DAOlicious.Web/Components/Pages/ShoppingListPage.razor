@@ -1,4 +1,4 @@
-@page "/einkauf"
+@page "/shopping"
 @using DAOlicious.Web.Household
 @using DAOlicious.Data
 @inject ShoppingListStore Store
@@ -55,7 +55,7 @@
                             <span class="shop-recipe__portions">@T.Plural("Portions.For", n)</span>
                         }
                     </a>
-                    <form method="post" data-enhance action="/einkauf/rezept-entfernen">
+                    <form method="post" data-enhance action="/shopping/remove-recipe">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@id" />
                         <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Shopping.RemoveRecipe", title]">
@@ -75,7 +75,7 @@
     </Notice>
 }
 
-<form method="post" data-enhance action="/einkauf/eigener" class="shop-add" data-tour="shop-add">
+<form method="post" data-enhance action="/shopping/own" class="shop-add" data-tour="shop-add">
     <AntiforgeryToken />
     <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
     <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
@@ -179,7 +179,7 @@ else
         <details class="shop-more">
             <summary class="btn btn--quiet btn--danger">@T["Shopping.Clear"]</summary>
             <p class="hint">@T["Shopping.Clear.Hint"]</p>
-            <form method="post" data-enhance action="/einkauf/leeren">
+            <form method="post" data-enhance action="/shopping/clear">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--danger btn--secondary">@T["Shopping.Clear.Confirm"]</button>
             </form>
@@ -363,7 +363,7 @@ else
 
     private RenderFragment CheckRow(ShoppingLine line) => __builder =>
     {
-        <form method="post" data-enhance action="/einkauf/abhaken">
+        <form method="post" data-enhance action="/shopping/tick">
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
             <button type="submit" class="shop-item @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">

@@ -10,7 +10,7 @@ namespace DAOlicious.Web.News;
 /// ---
 /// kind: new          (new | improved | fixed | technical)
 /// tour: heute-fuer   (optional)
-/// spot: /woche plan-fill   (optional, page and data-tour target, instead of a tour)
+/// spot: /week plan-fill   (optional, page and data-tour target, instead of a tour)
 /// ---
 ///
 /// ## en

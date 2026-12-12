@@ -1,4 +1,4 @@
-@page "/wissen/kurs/{Id}"
+@page "/knowledge/course/{Id}"
 @using DAOlicious.Data
 @using DAOlicious.Web.Articles
 @using DAOlicious.Web.Planning
@@ -14,7 +14,7 @@
    is read from those answers, nothing is stored; no badges, no streaks. *@
 @if (_path is null || _text is null)
 {
-    <ArticleNotFound Href="/hilfe#kochkurse" Label="@T["Paths.Group"]" />
+    <ArticleNotFound Href="/help#kochkurse" Label="@T["Paths.Group"]" />
 }
 else
 {
@@ -76,7 +76,7 @@ else
     private IReadOnlyList<PersonProfile> _people = [];
     private int _cookSteps;
 
-    private string Back => ProfileEndpoints.SafeReturnUrl(ReturnTo ?? "/hilfe#kochkurse");
+    private string Back => ProfileEndpoints.SafeReturnUrl(ReturnTo ?? "/help#kochkurse");
 
     // Articles opened from a step come back here, keeping the way out of the path.
     private string Self => CoursePathCatalog.Href(Id, ReturnTo);

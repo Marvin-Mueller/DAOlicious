@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Week plan (/woche) and "Add to week plan" on the recipe page.
+   Week plan (/week) and "Add to week plan" on the recipe page.
    Tokens only, like app.css. Days are plain sections with hairline lists; on wide
    screens they sit in a grid so a whole week fits at a glance.
 --------------------------------------------------------------------------- */
@@ -44,7 +44,7 @@
 }
 .plan-day--today .plan-day__title { border-bottom-color: var(--color-accent); }
 /* Past days step back through colour, not opacity: opacity dimmed the secondary text
-   below AA contrast (axe failed /woche on every day after Monday). */
+   below AA contrast (axe failed /week on every day after Monday). */
 .plan-day--past .plan-day__title,
 .plan-day--past .plan-meal__link { color: var(--color-text-2); }
 .plan-day--past .plan-day__title { border-bottom-color: var(--color-line); }

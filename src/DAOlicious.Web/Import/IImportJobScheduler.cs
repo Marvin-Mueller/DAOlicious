@@ -62,6 +62,22 @@ public interface IImportJobScheduler
     /// </summary>
     ImportJob EnqueueVariant(string recipeId, string swaps, string? onBase = null);
 
+    /// <summary>
+    /// Marks an import started from the import page as running in the background: the person
+    /// lands on the recipe list, which shows it until it is done and seen, and this device gets
+    /// a push when it ends (if it has reminders on). Returns the job's id for chaining.
+    /// </summary>
+    Guid RunInBackground(ImportJob job);
+
+    /// <summary>
+    /// The recipe list told the person once that this background import runs; returns false when
+    /// it had already (the short "goes on in the background" toast shows only on arrival).
+    /// </summary>
+    bool Announce(Guid id);
+
+    /// <summary>The person looked at the finished job (its status page): the recipe list lets it go.</summary>
+    void MarkSeen(Guid id);
+
     /// <summary>Returns the current snapshot of a job, or null if it is unknown or expired.</summary>
     ImportJob? Find(Guid id);
 

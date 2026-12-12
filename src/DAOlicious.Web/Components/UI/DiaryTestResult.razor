@@ -16,7 +16,7 @@
         <div class="test-result__choices">
             @foreach (var (choice, index) in _choices.Select((c, i) => (c, i)))
             {
-                <form method="post" action="/tagebuch/test/ergebnis" data-enhance class="test-result__form">
+                <form method="post" action="/diary/test/result" data-enhance class="test-result__form">
                     <AntiforgeryToken />
                     <input type="hidden" name="personId" value="@Person.Id" />
                     <input type="hidden" name="testId" value="@Test.Test.Id" />
@@ -41,7 +41,7 @@ else
 {
     <div class="test-result test-result--saved" data-test-result="saved">
         <p class="test-result__effect" role="status">@Effect()</p>
-        <form method="post" action="/tagebuch/test/rueckgaengig" data-enhance class="test-result__form">
+        <form method="post" action="/diary/test/undo" data-enhance class="test-result__form">
             <AntiforgeryToken />
             <input type="hidden" name="personId" value="@Person.Id" />
             <input type="hidden" name="testId" value="@Test.Test.Id" />

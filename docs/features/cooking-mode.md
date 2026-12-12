@@ -9,7 +9,7 @@ the ingredients of that step with their substitute, timers for the times named i
 and a screen that does not turn off. The phone is often offline in the kitchen (ADR 0017).
 
 ## How it works
-1. **Own page `/recipe/<id>/kochen`** (`CookingMode.razor`), linked from the method section
+1. **Own page `/recipe/<id>/cook`** (`CookingMode.razor`), linked from the method section
    of the recipe page. A page of its own gives a clean back button and a link that works
    offline: `sw.js` keeps it like every `/recipe/*` page once it was opened. It is not
    pre-stored for every recipe read (that would take half of the 80 page slots); offline
@@ -60,7 +60,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    on the lock screen (iOS Live Activities and Android's ongoing chronometer notification
    need native code, ADR 0018). On an iPhone a one-time Shortcut named „DAOlicious Timer“
    (action "Start Timer", duration = shortcut input in seconds) takes over: with the switch
-   on `/anleitung/timer` turned on (per device, `localStorage`), a tapped time opens
+   on `/guide/timer` turned on (per device, `localStorage`), a tapped time opens
    `shortcuts://run-shortcut?name=DAOlicious%20Timer&input=text&text=<seconds>`, the Clock
    app runs and rings the timer on the lock screen, and the page keeps showing it without
    ringing twice. iOS always shows the Shortcuts app while it runs; in Safari the call uses

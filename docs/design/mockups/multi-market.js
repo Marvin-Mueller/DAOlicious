@@ -2,7 +2,7 @@
 // Not shipped code: it rewrites the live shopping list in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data and the E2E favourite market
 // (skill check-ui, `e2e/fixtures/market-favourites.json` next to the DB), put the demo recipes
-// on the list, tap "Hier einkaufen", open `/einkauf` at 390 px, set `window.MOCK_STATE` and
+// on the list, tap "Hier einkaufen", open `/shopping` at 390 px, set `window.MOCK_STATE` and
 // evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts
 // are German on purpose: they are draft wording for the locale files, not code strings. The
 // second market is made up.

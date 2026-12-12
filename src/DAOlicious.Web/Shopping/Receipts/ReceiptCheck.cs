@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Shopping.Receipts;
 public static class ReceiptCheck
 {
     /// <summary>Page of the receipt check.</summary>
-    public const string PagePath = "/einkauf/beleg";
+    public const string PagePath = "/shopping/receipt";
 
     /// <summary>Form field that marks a post from the receipt check.</summary>
     public const string Marker = "beleg";

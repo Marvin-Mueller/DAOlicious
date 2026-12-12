@@ -13,10 +13,10 @@ test('Filter sheet: live counts, reset in place, then show', async ({ page }) =>
   // not with fixed numbers.
   const shows = async (key: string) =>
     expect(apply).toHaveText(new RegExp(`^${await sheet.locator(`[data-count="${key}"]`).textContent()} Rezepte? anzeigen$`));
-  await shows('ernaehrung=');
+  await shows('diet=');
 
   await sheet.locator('label.chip', { hasText: 'Vegetarisch' }).click();
-  await shows('ernaehrung=vegetarisch');
+  await shows('diet=vegetarisch');
   // A choice that leaves nothing steps back, every other one does not. Which choices are empty
   // depends on the recipes the other specs added (a vegan one, say), so read it off the chips.
   await expect.poll(() => sheet.locator('label.chip').evaluateAll(chips => chips
@@ -28,15 +28,15 @@ test('Filter sheet: live counts, reset in place, then show', async ({ page }) =>
 
   await sheet.locator('[data-filter-reset]').click();
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('input[name="ernaehrung"][value=""]')).toBeChecked();
+  await expect(sheet.locator('input[name="diet"][value=""]')).toBeChecked();
   // Nothing loads on reset: the list behind the sheet is not dimmed as if it were (js/calm-loading.js).
   await expect(page.locator('.recipe-list')).not.toHaveAttribute('data-stale', '');
-  await shows('ernaehrung=');
+  await shows('diet=');
 
   await sheet.locator('label.chip', { hasText: 'bis 30 Min.' }).click();
-  await shows('zeit=30');
+  await shows('time=30');
   await apply.click();
-  await expect(page).toHaveURL(/zeit=30/);
+  await expect(page).toHaveURL(/time=30/);
   await expect(page.locator('.active-filters a', { hasText: 'bis 30 Min.' })).toBeVisible();
 });
 
@@ -53,7 +53,7 @@ test('Order above the list, kept by search and filters', async ({ page }) => {
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   await page.locator('#filter-sheet label.chip', { hasText: 'Vegetarisch' }).click();
   await page.locator('#filter-sheet [data-filter-apply]').click();
-  await expect(page).toHaveURL(/ernaehrung=vegetarisch/);
+  await expect(page).toHaveURL(/diet=vegetarisch/);
   await expect(page).toHaveURL(/sort=zeit/);
 });
 

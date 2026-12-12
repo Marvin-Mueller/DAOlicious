@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /einkauf/maerkte market-own
+spot: /shopping/markets market-own
 ---
 
 ## en

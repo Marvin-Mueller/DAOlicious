@@ -8,7 +8,7 @@ const current = (page: Page) => page.locator('.cook-step.is-current');
 
 test('Phone: a swipe anywhere turns the step, also one that ends in touchcancel', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a swipe is a touch gesture');
-  await page.goto('/recipe/yellow-pasta-cremefraiche/kochen');
+  await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
   await expect(current(page)).toHaveId('schritt-0');
 
   const cdp = await page.context().newCDPSession(page);
@@ -37,7 +37,7 @@ test('Phone: a swipe anywhere turns the step, also one that ends in touchcancel'
 
 test('Laptop: two fingers sideways on the trackpad turn one step per gesture', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a trackpad gesture');
-  await page.goto('/recipe/yellow-pasta-cremefraiche/kochen');
+  await page.goto('/recipe/yellow-pasta-cremefraiche/cook');
   await expect(current(page)).toHaveId('schritt-0');
   await page.mouse.move(600, 400);
   const gesture = async (dx: number) => {

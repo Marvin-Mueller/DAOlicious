@@ -12,11 +12,11 @@ test('Walking order: a department moves up and the list follows', async ({ page 
 
   // Two departments on the list: own entries land in "other", a recipe brings produce.
   await page.goto('/recipe/yellow-kartoffelgratin');
-  await afterPost(page, () => page.locator('form[action="/einkauf/rezept"] button[type="submit"]').first().click());
-  await page.goto('/einkauf');
+  await afterPost(page, () => page.locator('form[action="/shopping/recipes"] button[type="submit"]').first().click());
+  await page.goto('/shopping');
   const own = `Laufweg-Test ${Date.now()}`;
   await page.locator('#shop-add-name').fill(own);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   // Choose the market for this trip.
   await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
@@ -65,17 +65,17 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
 
   // A second person to shop with (deleted again at the end).
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill('Kim');
   await savePerson(page);
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
 
   // Two departments on the list, then the market for this trip.
   await page.goto('/recipe/yellow-kartoffelgratin');
-  await afterPost(page, () => page.locator('form[action="/einkauf/rezept"] button[type="submit"]').first().click());
-  await page.goto('/einkauf');
+  await afterPost(page, () => page.locator('form[action="/shopping/recipes"] button[type="submit"]').first().click());
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(`Zusammen-Test ${Date.now()}`);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
 
   // The sheet: pick both people, start.
@@ -111,8 +111,8 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await page.goto('/profile');
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });
 
 // One trip, several markets (48b, docs/features/multi-market-trip.md): in the same file as the
@@ -124,13 +124,13 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
 
   // A second favourite market (one of the made-up nearby ones), removed again at the end.
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const own = `Mehrmarkt-Test ${Date.now()}`;
   await page.locator('#shop-add-name').fill(own);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
   await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
 
@@ -189,7 +189,7 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await expect(stops).toBeHidden();
   await afterPost(page, () => page.locator('.shop-item', { hasText: own }).click());
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
 });
 
@@ -206,18 +206,18 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
 
   try {
     // A second person and a second favourite market (both removed again at the end).
-    await page.goto('/profile/person/neu');
+    await page.goto('/profile/person/new');
     await page.locator('#name').fill(person);
     await savePerson(page);
-    await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
-    await page.goto('/einkauf/maerkte');
+    await expect(page).toHaveURL(/\/profile\?saved=1/);
+    await page.goto('/shopping/markets');
     await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
 
     // One line for anywhere (joins the current market), one moved to the second market.
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     for (const name of [here, there]) {
       await page.locator('#shop-add-name').fill(name);
-      await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+      await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     }
     await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
     await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
@@ -270,18 +270,18 @@ async function cleanUpMarketSplit(page: Page, second: string, person: string, li
   const tap = async (target: Locator) => {
     if (await target.isVisible().catch(() => false)) await afterPost(page, () => target.click(quick)).catch(() => {});
   };
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await tap(page.locator('.together').getByRole('button', { name: 'Beenden' }));
   for (let i = 0; i < 3; i++) await tap(page.getByRole('button', { name: 'Nicht mehr hier' }).first());
   for (const name of lines) await tap(page.locator('.shop-item', { hasText: name }).first());
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   await tap(page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first());
   await page.goto('/profile');
   const row = page.locator('#leute a.row', { hasText: person });
   if (await row.first().isVisible().catch(() => false)) {
     await row.first().click();
-    await page.locator('form[action="/profile/loeschen"] button').click();
-    await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+    await page.locator('form[action="/profile/delete"] button').click();
+    await expect(page).toHaveURL(/\/profile\?deleted=1/);
   }
 }
 
@@ -292,15 +292,15 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
   const second = 'dm Beispielgasse';
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const stamp = Date.now();
   const lines = [`Laktosefreier Rahm ${stamp}`, `Glutenfreies Brot ${stamp}`, `Laktosefreie Butter ${stamp}`];
   for (const name of lines) {
     await page.locator('#shop-add-name').fill(name);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
   await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
   await expect(page.locator('.shop-suggest')).toHaveCount(0); // one market: nothing to suggest
@@ -336,7 +336,7 @@ test('Suggested market: free-from items go to the drugstore on the round', async
   for (const name of lines) {
     await afterPost(page, () => page.locator('.shop-item', { hasText: name }).click());
   }
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   await afterPost(page, () => page.getByRole('button', { name: `${second} nicht mehr als Lieblingsmarkt` }).first().click());
 });
 
@@ -347,11 +347,11 @@ test('Aisle: written down in the item sheet, kept on reopening, lines of one ais
   const stamp = Date.now();
   const lines = [`Gang-A ${stamp}`, `Gang-B ${stamp}`, `Gang-C ${stamp}`];
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   for (const name of lines) {
     await page.locator('#shop-add-name').fill(name);
     await page.getByLabel('Abteilung', { exact: true }).selectOption('other');
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
   await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
 
@@ -402,10 +402,10 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
   const stamp = Date.now();
   const lines = [`Weg-A ${stamp}`, `Weg-B ${stamp}`, `Weg-C ${stamp}`];
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   for (const name of lines) {
     await page.locator('#shop-add-name').fill(name);
-    await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
   await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
   const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
@@ -426,7 +426,7 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
         document.querySelector<HTMLInputElement>('input[name="__RequestVerificationToken"]')?.value ?? '');
       keys.forEach(key => { body.append('key', key); body.append('done', 'true'); });
       keys.forEach((key, i) => { body.append('walkKey', key); body.append('walkAgo', String((4 - 2 * i) * 60_000)); });
-      return (await fetch('/einkauf/abgleich', { method: 'POST', body, credentials: 'same-origin' })).status;
+      return (await fetch('/shopping/sync', { method: 'POST', body, credentials: 'same-origin' })).status;
     }, keys);
     expect(status).toBe(204);
 
@@ -443,7 +443,7 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
     await expect(sheet.locator('.walk-order__row').first()).toHaveAttribute('data-department', 'produce');
   } finally {
     // Clean up: close the sheet, tick off what is left and end the trip.
-    await page.goto('/einkauf');
+    await page.goto('/shopping');
     for (const name of lines) {
       const row = page.locator('.shop-item:not(.shop-item--done)', { hasText: name });
       if (await row.count()) await afterPost(page, () => row.first().click()).catch(() => {});

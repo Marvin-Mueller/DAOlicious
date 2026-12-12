@@ -48,20 +48,20 @@ async function remindersOnThisDevice(page: Page) {
   const row = page.getByTestId('reminders-row');
   await expect(row).toContainText('Aus');
   await row.click();
-  await expect(page).toHaveURL(/\/profile\/erinnerungen$/);
+  await expect(page).toHaveURL(/\/profile\/reminders$/);
   const on = page.getByTestId('reminders-on');
   await expect(on).not.toBeChecked();
   await expect(page.getByText('Um wie viel Uhr?')).toBeHidden();
 
   // On: the hour and the kinds appear, and the device is remembered.
-  const saved = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  const saved = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
   await page.locator('label[for="reminders-on"]').click();
   expect((await saved).status()).toBe(200);
   await expect(page.getByText('Um wie viel Uhr?')).toBeVisible();
-  const hour = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  const hour = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
   await page.locator('.reminders__hour label', { hasText: '20' }).click();
   expect((await hour).status()).toBe(200);
-  const kind = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  const kind = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
   await page.locator('label[for="reminders-Thaw"]').click();
   expect((await kind).status()).toBe(200);
   await page.reload();
@@ -74,7 +74,7 @@ async function remindersOnThisDevice(page: Page) {
 
   // Off again: the server forgets the device.
   await row.click();
-  const off = page.waitForResponse(r => r.url().endsWith('/erinnerungen') && r.request().method() === 'POST');
+  const off = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
   await page.locator('label[for="reminders-on"]').click();
   expect((await off).status()).toBe(200);
   await page.goto('/profile');
@@ -90,54 +90,54 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#setup-name').fill('Alex');
   await page.locator('#zugang form[data-passkey="create"] button[type="submit"]').click();
   // A new account picks who it is, then lands on that person's settings.
-  await expect(page).toHaveURL(/\/profile\?willkommen=1/);
+  await expect(page).toHaveURL(/\/profile\?welcome=1/);
   await expect(page.locator('#access-person')).toBeInViewport();
   // First a new person of your own, which then gets deleted: your access must stay in reach.
   await page.locator('#access-person').selectOption('neu');
-  await page.locator('form[action="/konto/person"] button[type="submit"]').click();
+  await page.locator('form[action="/account/person"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/profile\/person\/[^/?]+\?person=1/);
-  await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
-  await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
-  await expect(page.locator('#zugang form[action="/konto/token"]')).toBeVisible();
+  await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
+  await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
+  await expect(page.locator('#zugang form[action="/account/token"]')).toBeVisible();
   await expect(page.locator('#zugang form[data-passkey="create"]')).toBeVisible(); // add a passkey
-  await page.goto('/profile/zugang'); // the old address no longer leads to the deleted person
+  await page.goto('/profile/access'); // the old address no longer leads to the deleted person
   await expect(page).toHaveURL(/\/profile$/);
   await page.locator('#access-person').selectOption('standard');
-  await page.locator('form[action="/konto/person"] button[type="submit"]').click();
+  await page.locator('form[action="/account/person"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/profile\/person\/standard\?person=1/);
   await expect(page.locator('.page-subtitle')).toBeVisible(); // "Das bist du"
 
   await remindersOnThisDevice(page);
   await page.goto('/profile/person/standard');
-  await expect(page.locator('#zugang form[action="/konto/abmelden"]')).toBeVisible();
+  await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
 
   // The agent key for cloud checks (ADR 0038): shown once, then only "active since", deletable.
-  await page.locator('#zugang form[action="/konto/agent"] button').click();
+  await page.locator('#zugang form[action="/account/agent"] button').click();
   await expect(page.locator('#agent-key')).toHaveValue(/^daoagent_/);
   await page.reload();
   await expect(page.locator('#agent-key')).toHaveCount(0);
-  await expect(page.locator('#zugang form[action="/konto/agent-entfernen"]')).toBeVisible();
+  await expect(page.locator('#zugang form[action="/account/remove-agent"]')).toBeVisible();
   // The extension token uses the same one-time field.
-  await page.locator('#zugang form[action="/konto/token"] button').click();
+  await page.locator('#zugang form[action="/account/token"] button').click();
   await expect(page.locator('#extension-token')).toHaveValue(/^dao_/);
-  await page.locator('#zugang form[action="/konto/agent-entfernen"] button').click();
-  await expect(page.locator('#zugang form[action="/konto/agent-entfernen"]')).toHaveCount(0);
-  await expect(page.locator('#zugang form[action="/konto/agent"]')).toBeVisible();
+  await page.locator('#zugang form[action="/account/remove-agent"] button').click();
+  await expect(page.locator('#zugang form[action="/account/remove-agent"]')).toHaveCount(0);
+  await expect(page.locator('#zugang form[action="/account/agent"]')).toBeVisible();
 
   // Invite someone from their own page: add the person, open them, one-time link.
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill('Robin');
   await savePerson(page);
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('#leute a.row', { hasText: 'Robin' }).click();
-  await page.locator('#zugang form[action="/konto/einladen"] button').click();
+  await page.locator('#zugang form[action="/account/invite"] button').click();
   const link = await page.locator('#access-link').inputValue();
-  expect(link).toContain('/einladung/');
+  expect(link).toContain('/invite/');
   // One open invitation is enough: the button gives way to the invitation with "Beenden".
-  await expect(page.locator('#zugang form[action="/konto/einladen"]')).toHaveCount(0);
-  await expect(page.locator('#zugang form[action="/konto/einladung-beenden"]')).toBeVisible();
+  await expect(page.locator('#zugang form[action="/account/invite"]')).toHaveCount(0);
+  await expect(page.locator('#zugang form[action="/account/end-invite"]')).toBeVisible();
 
   const guestContext = await browser.newContext();
   // The guest plays an older browser without the WebAuthn JSON helpers (manual path in passkey.js).
@@ -156,33 +156,33 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expectAccessibleInBothSchemes(guest);
   await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
   // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
-  await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?willkommen=1/);
+  await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?welcome=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
-  await guest.locator('form[action="/profile/loeschen"] button').click(); // keep the shared demo data as it was
+  await guest.locator('form[action="/profile/delete"] button').click(); // keep the shared demo data as it was
   // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.
   await guest.goto('/profile');
   const remove = guest.locator('#zugang .delete-account');
-  await expect(remove.locator('form[action="/konto/loeschen"]')).toBeHidden();
+  await expect(remove.locator('form[action="/account/delete"]')).toBeHidden();
   await remove.locator('summary').click();
-  await remove.locator('form[action="/konto/loeschen"] button').click();
-  await expect(guest).toHaveURL(/\/anmelden\?geloescht=1/);
+  await remove.locator('form[action="/account/delete"] button').click();
+  await expect(guest).toHaveURL(/\/sign-in\?deleted=1/);
   await expect(guest.locator('.notice')).toBeVisible();
   await guest.goto(link);
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
   await guestContext.close();
 
   // Another household (wish 17c): a link from the overview starts a fresh, separate household.
-  await page.goto('/profile/person/neu');
+  await page.goto('/profile/person/new');
   await page.locator('#name').fill('Mika');
   await savePerson(page);
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   // Other households sit behind the last row of the household section.
   await page.getByTestId('households-row').click();
-  await expect(page).toHaveURL(/\/profile\/haushalte$/);
+  await expect(page).toHaveURL(/\/profile\/households$/);
   await page.locator('#household-name').fill('Nachbarn');
-  await page.locator('#haushalte form[action="/konto/haushalt-einladen"] button').click();
+  await page.locator('#haushalte form[action="/account/invite-household"] button').click();
   const householdLink = await page.locator('#household-link').inputValue();
-  expect(householdLink).toContain('/einladung/');
+  expect(householdLink).toContain('/invite/');
   await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toBeVisible();
 
   const neighbourContext = await browser.newContext();
@@ -192,13 +192,13 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(neighbour.locator('.page-subtitle')).toContainText('Nachbarn');
   await neighbour.locator('#invite-name').fill('Kim');
   await neighbour.locator('form[data-passkey="create"] button[type="submit"]').click();
-  await expect(neighbour).toHaveURL(/\/profile\?willkommen=1/);
+  await expect(neighbour).toHaveURL(/\/profile\?welcome=1/);
   // A household of its own: none of ours (Mika, Alex), and it cannot start further households.
   await expect(neighbour.locator('main')).not.toContainText('Mika');
   await expect(neighbour.locator('main')).not.toContainText('Alex');
   await expect(neighbour.getByTestId('households-row')).toContainText('Nachbarn');
-  await neighbour.goto('/profile/haushalte');
-  await expect(neighbour.locator('#haushalte form[action="/konto/haushalt-einladen"]')).toHaveCount(0);
+  await neighbour.goto('/profile/households');
+  await expect(neighbour.locator('#haushalte form[action="/account/invite-household"]')).toHaveCount(0);
   await expect(neighbour.locator('.household-own [data-testid="household-delete"]')).toBeVisible();
   // Sending a vetted recipe (wish 17e): not theirs yet, then in their list with who sent it.
   const recipe = '/recipe/green-haehnchen-reis';
@@ -217,10 +217,10 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#recipe-share button[popovertargetaction="hide"]').click();
   const guests = page.locator('#audience-label-guest');
   await page.locator('.audience__pill').first().click();
-  await afterPost(page, () => guests.locator('form[action="/fuer/gast"] button[type="submit"]').click());
+  await afterPost(page, () => guests.locator('form[action="/for/guest"] button[type="submit"]').click());
   await expect(guests).toBeVisible();
   await expect(page.locator('#recipe-share')).toBeHidden();
-  await expect(page).not.toHaveURL(/geschickt=/);
+  await expect(page).not.toHaveURL(/sent=/);
   await neighbour.goto(recipe);
   await expect(neighbour.locator('.recipe-shared-from')).toBeVisible();
   await neighbour.goto('/profile');
@@ -229,43 +229,43 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // The household from the operator's side: listed with its delete step, the used link is gone.
   await page.goto('/profile');
   await expect(page.getByTestId('households-row')).toContainText('1 Haushalt');
-  await page.goto('/profile/haushalte');
+  await page.goto('/profile/households');
   await expect(page.locator('#haushalte [data-testid="households"] .row', { hasText: 'Nachbarn' })).toBeVisible();
-  await expect(page.locator('#haushalte form[action="/konto/einladung-beenden"]')).toHaveCount(0);
+  await expect(page.locator('#haushalte form[action="/account/end-invite"]')).toHaveCount(0);
   // Delete the household (wish 17f): a wrong name deletes nothing, its name deletes it and signs out.
-  await neighbour.goto('/profile/haushalte');
+  await neighbour.goto('/profile/households');
   const deleteHousehold = neighbour.locator('#haushalte [data-testid="household-delete"]');
   await expect(deleteHousehold.locator('form')).toBeHidden();
   await deleteHousehold.locator('summary').click();
   await deleteHousehold.locator('input[name="name"]').fill('Andere');
   await deleteHousehold.locator('button[type="submit"]').click();
-  await expect(neighbour).toHaveURL(/fehler=haushalt-name/);
+  await expect(neighbour).toHaveURL(/error=haushalt-name/);
   await expect(neighbour.locator('#haushalte .notice')).toBeInViewport();
   await deleteHousehold.locator('summary').click();
   await deleteHousehold.locator('input[name="name"]').fill(' nachbarn ');
   await deleteHousehold.locator('button[type="submit"]').click();
-  await expect(neighbour).toHaveURL(/\/anmelden\?geloescht=haushalt/);
+  await expect(neighbour).toHaveURL(/\/sign-in\?deleted=haushalt/);
   await expect(neighbour.locator('.notice')).toBeVisible();
   await neighbourContext.close();
   // Gone for the operator too; Mika goes again to keep the shared demo data as it was.
-  await page.goto('/profile/haushalte');
+  await page.goto('/profile/households');
   await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toHaveCount(0);
   await page.goto('/profile');
   await page.locator('#leute a.row', { hasText: 'Mika' }).click();
-  await page.locator('form[action="/profile/loeschen"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await page.locator('form[action="/profile/delete"] button').click();
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 
   // Sign out and back in with the first passkey.
   await page.goto('/profile/person/standard');
-  await page.locator('form[action="/konto/abmelden"] button').click();
-  await expect(page).toHaveURL(/\/anmelden/);
+  await page.locator('form[action="/account/sign-out"] button').click();
+  await expect(page).toHaveURL(/\/sign-in/);
   await page.locator('form[data-passkey="get"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/$/);
-  await page.goto('/profile/zugang'); // the old address forwards to your own person
+  await page.goto('/profile/access'); // the old address forwards to your own person
   await expect(page).toHaveURL(/\/profile\/person\/standard$/);
-  await expect(page.locator('form[action="/konto/abmelden"]')).toBeVisible();
+  await expect(page.locator('form[action="/account/sign-out"]')).toBeVisible();
   // The last account cannot delete itself: a hint instead of the button.
   await expect(page.locator('.delete-account .hint')).toBeVisible();
-  await expect(page.locator('form[action="/konto/loeschen"]')).toHaveCount(0);
+  await expect(page.locator('form[action="/account/delete"]')).toHaveCount(0);
   expect((await first.cdp.send('WebAuthn.getCredentials', { authenticatorId: first.authenticatorId })).credentials).toHaveLength(1);
 });
