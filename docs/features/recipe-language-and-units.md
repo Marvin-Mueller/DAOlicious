@@ -8,10 +8,15 @@ translated recipe texts: [ADR 0008](../adr/0008-multilingual-ui.md).
   post or a recipe page in English (or any other language) arrives in German with metric
   measures: "1 cup mushrooms" becomes about "70 g Champignons", "1 tbsp" becomes "1 EL",
   "350 °F" becomes "180 °C". The draft review says "Übersetzt und umgerechnet" above the
-  fields, so the person checks the amounts. After saving, the recipe is rated like any
+  fields, so the person checks the amounts. Cups and imperial measures are read by the
+  source's convention (address such as .co.uk, .com.au or .jp, language, wording), US when
+  nothing says otherwise: US cup 240 ml; UK pint 570 ml and fl oz 28 ml; metric cup
+  (Australia, New Zealand, Canada) 250 ml with the Australian tablespoon of 20 ml; Japanese
+  cup 200 ml and rice cup (gō) 180 ml. The rules live in `llm_translate.GERMAN_METRIC_RULES`;
+  changing them means bumping `GERMAN_RULES_VERSION`. After saving, the recipe is rated like any
   other and shown in the app language through the normal recipe translation.
 - **Settings → "Sprache und Masse"**: the language list and below it a segmented control
-  *Metrisch* | *US*, per device (cookie `dao-masse`, default metric). The row shows both
+  *Metrisch (g, ml, °C)* | *US (Cups, oz, °F)*, per device (cookie `dao-masse`, default metric). The row shows both
   ("Deutsch · Metrisch").
 - **US**: the amount column of the recipe page and the cooking mode shows ounces and
   pounds for weights (pounds from 2 lb, so 500 g reads "18 oz", not "1 lb"), teaspoons, tablespoons or cups for volumes
@@ -34,3 +39,7 @@ translated recipe texts: [ADR 0008](../adr/0008-multilingual-ui.md).
   the shops are metric, and the list adds amounts up across recipes.
 - Recipes stored in another language before 2026-12-12 stay as they are; importing them
   again brings them into German.
+
+## Rejected
+- An "Imperial" display option (2026-12-12): UK recipes and shops are metric today; imperial
+  measures matter only when reading old or British sources, which the import converts.
