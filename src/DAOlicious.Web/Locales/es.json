@@ -2347,6 +2347,7 @@
   "GuestVote.Result": "Decidido: hay {0}.",
   "GuestVote.ForYou": "para ti",
   "People.Others": "Otras personas",
+  "People.Others.Add": "Añadir a alguien",
   "People.Others.Hint": "Comen contigo de vez en cuando. En «Hoy para» aparecen después del hogar.",
   "Season.Row": "De temporada",
   "Season.Line": "De temporada ahora",
