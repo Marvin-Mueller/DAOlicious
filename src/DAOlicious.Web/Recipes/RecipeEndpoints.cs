@@ -195,6 +195,7 @@ public static class RecipeEndpoints
 
         _ = app.MapRecipeMediaEndpoints();
         _ = app.MapOwnVersionEndpoints();
+        _ = app.MapRecipeGapEndpoints();
         return app.MapRecipeSharing();
     }
 

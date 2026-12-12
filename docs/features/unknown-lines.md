@@ -13,6 +13,11 @@
 - A recipe that is Yellow or Red by the lists stays so and keeps its label; the gap lines are
   still named under "Why?". A gap never makes a recipe Red.
 - "Vertrage ich" on an unknown line lifts it for that person (own experience comes first).
+  Right below the group, each person of "Today for" the gaps count for gets one chip per
+  line ("Schon vertragen? Antippen, was … verträgt"); a tap puts the canonical name on their
+  "Verträgt trotzdem" list in any amount (`ToleranceSuspects.NoteTolerated`, POST
+  `/rezept/luecke/vertraegt`) and confirms under the group. Lines without a canonical name get no
+  chip, because the list could never match them again.
 
 ## Two kinds of gap (decided at ingest, `KnowledgeBase.GapOf`)
 - **Unknown:** no list knows the line at all (no histamine entry, no trait entry that states
