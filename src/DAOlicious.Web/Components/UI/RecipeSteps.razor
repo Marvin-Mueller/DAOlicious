@@ -36,8 +36,8 @@
         <ol class="steps">
             @foreach (var (i, written) in Recipe.Instructions.Index())
             {
-                @* Oven temperatures in the device's measures (ADR 0080). *@
-                var step = Measures.ConvertTemperatures(written, _measures);
+                @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
+                var step = Measures.ConvertStep(written, _measures, _usNames);
                 @* A step with a picture or video gets a quiet mark; the cooking mode shows it (docs/features/step-media.md).
                    The household's own picture opens in the photo viewer from the mark (docs/features/own-photos.md). *@
                 var own = RecipeGalleryItems.IndexOfStep(Photos, i + 1);
@@ -95,8 +95,13 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private MeasureSystem _measures;
+    private UsUnitNames _usNames = null!;
 
-    protected override void OnInitialized() => _measures = MeasurePreference.Resolve(HttpContext);
+    protected override void OnInitialized()
+    {
+        _measures = MeasurePreference.Resolve(HttpContext);
+        _usNames = MeasurePreference.UsNames(T);
+    }
 
     // True when a part of the time is known; the total already sits in the header.
     private bool HasPrepTimes =>

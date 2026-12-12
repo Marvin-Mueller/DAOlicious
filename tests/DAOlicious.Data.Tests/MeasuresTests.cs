@@ -11,7 +11,8 @@ public sealed class MeasuresTests
     [InlineData("300 g", "11 oz")]
     [InlineData("50 g", "1 ¾ oz")]
     [InlineData("200g", "7 oz")]
-    [InlineData("500 g", "1 lb")]
+    [InlineData("500 g", "18 oz")]
+    [InlineData("950 g", "2 lb")]
     [InlineData("1 kg", "2 ¼ lb")]
     [InlineData("250-300 g", "8 ¾–11 oz")]
     [InlineData("2 bis 3 dl", "¾–1 ¼ cups")]
@@ -51,6 +52,14 @@ public sealed class MeasuresTests
         Assert.Equal("1 Cup", Measures.Convert("250 ml", MeasureSystem.Us, german));
         Assert.Equal("2 EL", Measures.Convert("30 ml", MeasureSystem.Us, german));
     }
+
+    [Theory]
+    [InlineData("200 g Mehl und 1,5 l Milch unterrühren.", MeasureSystem.Us, "7 oz Mehl und 6 ⅓ cups Milch unterrühren.")]
+    [InlineData("In 3 mm dünne Scheiben schneiden, 10 Minuten backen.", MeasureSystem.Us, "In 3 mm dünne Scheiben schneiden, 10 Minuten backen.")]
+    [InlineData("Add 1 cup of stock and bake at 350 °F.", MeasureSystem.Metric, "Add 235 ml of stock and bake at 180 °C.")]
+    [InlineData("250-300 g Rahm", MeasureSystem.Metric, "250-300 g Rahm")]
+    public void Steps_show_amounts_and_temperatures_in_the_measures(string step, MeasureSystem system, string expected) =>
+        Assert.Equal(expected, Measures.ConvertStep(step, system, English));
 
     [Theory]
     [InlineData("Bei 180 °C backen.", MeasureSystem.Us, "Bei 350 °F backen.")]

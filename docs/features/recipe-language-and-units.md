@@ -14,9 +14,10 @@ translated recipe texts: [ADR 0008](../adr/0008-multilingual-ui.md).
   *Metrisch* | *US*, per device (cookie `dao-masse`, default metric). The row shows both
   ("Deutsch · Metrisch").
 - **US**: the amount column of the recipe page and the cooking mode shows ounces and
-  pounds for weights (pounds from 16 oz), teaspoons, tablespoons or cups for volumes
+  pounds for weights (pounds from 2 lb, so 500 g reads "18 oz", not "1 lb"), teaspoons, tablespoons or cups for volumes
   (by size: below 15 ml, below 60 ml, else cups), in quarters and thirds below 10, whole
-  numbers above. Oven temperatures in the steps show in °F (to 25 from 300 °F). Spoons,
+  numbers above. In the steps, amounts with a weight or volume unit ("200 g Mehl") and oven
+  temperatures (°F, to 25 from 300 °F) follow too. Spoons,
   pinches and pieces stay; so does anything the converter cannot read.
 - **Metric**: stored amounts as they are; US amounts left in older rows ("1 cup", "8 oz")
   show in ml and g, °F in steps in °C.
@@ -24,9 +25,10 @@ translated recipe texts: [ADR 0008](../adr/0008-multilingual-ui.md).
 ## Rules and limits
 - Stored text, flags, roles and amounts are always German and metric; conversion is display
   only (`Measures`, `AmountLine`, `RecipeSteps`, cooking mode).
+- Steps convert only a number directly followed by a unit (g, kg, ml, l, dl, cl, oz, lb,
+  cups); "10 Gramm" or "3 mm" stay.
 - No cups for solids in US mode: that needs a density per food (ingest knowledge).
-- Shopping list, week plan, print and share stay metric (shop packs are metric).
-- Amounts written inside step text ("add 200 g flour") are not converted, only oven
-  temperatures.
+- Shopping list, week plan, pantry, print and share stay metric on purpose: packs in the
+  shops are metric, and the list adds amounts up across recipes.
 - Recipes stored in another language before 2026-12-12 stay as they are; importing them
   again brings them into German.

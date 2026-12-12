@@ -29,7 +29,8 @@ public static partial class Measures
     private const double MlPerCup = 236.588;
     private const double MlPerTablespoon = 14.787;
     private const double MlPerTeaspoon = 4.929;
-    private const double OuncesPerPound = 16;
+    /// <summary>Pounds only from 2 lb: below that ounces stay closer to the stored grams ("18 oz", not "1 lb" for 500 g).</summary>
+    private const double OuncesFromWhichPounds = 32;
 
     private enum Kind
     {
@@ -74,6 +75,17 @@ public static partial class Measures
         var grams = values.Select(v => v * unit.Base).ToArray();
         var converted = system == MeasureSystem.Metric ? ToMetric(grams, unit.Kind) : ToUs(grams, unit.Kind, names);
         return converted ?? amount;
+    }
+
+    /// <summary>
+    /// A step's text in the system's measures: oven temperatures and amounts written with a
+    /// weight or volume unit ("200 g Mehl unterrühren" → "7 oz Mehl unterrühren").
+    /// </summary>
+    public static string ConvertStep(string text, MeasureSystem system, UsUnitNames names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        var temperatures = ConvertTemperatures(text, system);
+        return StepAmount().Replace(temperatures, match => Convert(match.Value, system, names));
     }
 
     /// <summary>Oven temperatures in a step ("bei 180 °C backen") in the system's scale, rounded the way ovens are set.</summary>
@@ -125,12 +137,12 @@ public static partial class Measures
         return shown.Any(s => s is null) ? null : Join(shown, name);
     }
 
-    /// <summary>The US unit for an amount, chosen by its upper end (g or ml): pounds from 16 oz, teaspoons below 15 ml, tablespoons below 60 ml, else cups.</summary>
+    /// <summary>The US unit for an amount, chosen by its upper end (g or ml): pounds from 2 lb, teaspoons below 15 ml, tablespoons below 60 ml, else cups.</summary>
     private static (double Size, string Name) UsUnit(double upper, Kind kind, UsUnitNames names)
     {
         if (kind == Kind.Weight)
         {
-            return upper / GramsPerOunce >= OuncesPerPound ? (GramsPerPound, names.Pound) : (GramsPerOunce, names.Ounce);
+            return upper / GramsPerOunce >= OuncesFromWhichPounds ? (GramsPerPound, names.Pound) : (GramsPerOunce, names.Ounce);
         }
 
         if (upper < 15)
@@ -252,6 +264,10 @@ public static partial class Measures
         double.TryParse(token.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)
             ? value
             : null;
+
+    /// <summary>"200 g", "1,5 l", "250-300 ml", "1 ½ cups" inside a sentence; not "3 mm" or "10 Gramm".</summary>
+    [GeneratedRegex(@"(?<![\w.,/])\d+(?:[.,]\d+)?(?:\s?[½¼¾⅓⅔])?(?:\s?[-–]\s?\d+(?:[.,]\d+)?)?\s?(?:kg|mg|g|ml|cl|dl|l|oz|lbs|lb|cups|cup)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex StepAmount();
 
     /// <summary>"180 °C", "180°C", "350° F", "180-200 °C".</summary>
     [GeneratedRegex(@"(?<![\d.,])(?<low>\d{2,3})(?:\s?[-–]\s?(?<high>\d{2,3}))?\s?°\s?(?<scale>[CF])\b")]

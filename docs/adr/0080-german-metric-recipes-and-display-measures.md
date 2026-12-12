@@ -29,7 +29,8 @@ How it looks and works for people: [features/recipe-language-and-units.md](../fe
    text as before; "Show original" shows the stored German text.
 2. **US measures are a display preference per device** (cookie `dao-masse`, like text size,
    plans/display-settings.md): `Measures.Convert` turns the amount column into ounces, pounds, cups,
-   tablespoons or teaspoons, and `Measures.ConvertTemperatures` oven temperatures into °F.
+   tablespoons or teaspoons, and `Measures.ConvertStep` amounts and oven temperatures in the
+   steps.
    This is plain arithmetic on the text as shown, deterministic and without knowledge base,
    so it respects ADR 0001; the stored lines, flags, roles and amounts never change. With
    the default "Metric", US amounts in older rows (cups, oz, lb) are shown in g and ml.
