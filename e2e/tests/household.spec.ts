@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // The switch "Gehört zum Haushalt" on a person page (people, household and access are one
-// thing): off moves the person under "Weitere Leute", on brings them back. It writes
+// thing): off moves the person under "Weitere Personen", on brings them back. It writes
 // groups.json of the shared demo server, so only the phone project runs it, and it
 // leaves the data as it found it (person and household group deleted again).
 test('The household switch moves a person between household and others', async ({ page }, testInfo) => {
@@ -44,7 +44,7 @@ test('A failed passkey setup says so on the overview', async ({ page }) => {
   await expect(page.locator('.notice[role="alert"]')).toBeVisible();
 });
 
-test('"Person hinzufügen" under Weitere Leute starts outside the household', async ({ page }) => {
+test('"Person hinzufügen" under Weitere Personen starts outside the household', async ({ page }) => {
   await page.goto('/profile');
   await page.locator('#weitere a.settings__add').click();
   await expect(page).toHaveURL(/\/profile\/person\/neu\?haushalt=0/);

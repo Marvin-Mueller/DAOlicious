@@ -306,7 +306,7 @@
   "Groups.DefaultLegend": "Default",
   "Groups.DefaultName": "Household",
   "Groups.Delete": "Delete group",
-  "Groups.Hint": "For circles that often eat together, e.g. the family on Sundays.",
+  "Groups.Hint": "Several people you pick with one tap under “Cooking for”, e.g. the family on Sundays.",
   "Groups.Members": "Members",
   "Groups.NeedTwo": "Add a second person first, then you can create groups.",
   "Groups.NeedsOne": "A group needs at least one person.",
