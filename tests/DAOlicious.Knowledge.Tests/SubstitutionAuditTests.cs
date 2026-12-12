@@ -132,15 +132,32 @@ public class SubstitutionAuditTests
     {
         var displays = AllOf(from).Select(s => s.ToDisplay).ToList();
 
-        Assert.Contains("Sojadrink mit Zitronensaft", displays);
+        Assert.Contains("Sojadrink mit Branntweinessig", displays);
         Assert.DoesNotContain("Sojadrink", displays);
         Assert.DoesNotContain("Mandeldrink", displays);
+    }
+
+    [Theory]
+    [InlineData("buttermilch")]
+    [InlineData("angesäuerte buttermilch")]
+    public void Buttermilk_PlantDrinks_AreSouredWithSpiritVinegar_NotLemon(string from)
+    {
+        // Lemon is a histamine liberator on the list and the acid is not looked up, so a lemon
+        // juice in the swap would hide it; spirit vinegar is the list's well-tolerated acid.
+        var soured = AllOf(from).Where(s => s.ToDisplay.Contains("drink", StringComparison.Ordinal)).ToList();
+
+        Assert.Equal(2, soured.Count);
+        Assert.All(soured, s =>
+        {
+            Assert.EndsWith("mit Branntweinessig", s.ToDisplay, StringComparison.Ordinal);
+            Assert.StartsWith("1 EL Branntweinessig", s.Note, StringComparison.Ordinal);
+        });
     }
 
     [Fact]
     public void Buttermilk_SoyVariant_CarriesSoy()
     {
-        var soy = AllOf("buttermilch").First(s => s.ToDisplay == "Sojadrink mit Zitronensaft");
+        var soy = AllOf("buttermilch").First(s => s.ToDisplay == "Sojadrink mit Branntweinessig");
         var own = Kb.LookupProfile(soy.Fixes!.SubstituteKey!, soy.ToDisplay)!;
 
         Assert.True(own.Contains.HasFlag(FoodTraits.Soy));

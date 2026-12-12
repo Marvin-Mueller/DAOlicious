@@ -236,39 +236,41 @@
     "fixes": ["Lactose"],
     "product": "Im Kühlregal neben dem normalen Produkt, oft in der Laktosefrei-Linie der Eigenmarke."
   },
+  // Plant drinks are soured with spirit vinegar, not lemon juice: the histamine list rates lemon
+  // as a liberator (avoid) and spirit vinegar as well tolerated, and the acid is not looked up.
   {
     "fromCanonical": "buttermilch",
-    "toDisplay": "Sojadrink mit Zitronensaft",
+    "toDisplay": "Sojadrink mit Branntweinessig",
     "context": "Any",
     "quality": "Acceptable",
-    "note": "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.",
+    "note": "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "sojadrink"
   },
   {
     "fromCanonical": "buttermilch",
-    "toDisplay": "Haferdrink mit Zitronensaft",
+    "toDisplay": "Haferdrink mit Branntweinessig",
     "context": "Any",
     "quality": "Noticeable",
-    "note": "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.",
+    "note": "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "haferdrink"
   },
   {
     "fromCanonical": "angesäuerte buttermilch",
-    "toDisplay": "Sojadrink mit Zitronensaft",
+    "toDisplay": "Sojadrink mit Branntweinessig",
     "context": "Any",
     "quality": "Acceptable",
-    "note": "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.",
+    "note": "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "sojadrink"
   },
   {
     "fromCanonical": "angesäuerte buttermilch",
-    "toDisplay": "Haferdrink mit Zitronensaft",
+    "toDisplay": "Haferdrink mit Branntweinessig",
     "context": "Any",
     "quality": "Noticeable",
-    "note": "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.",
+    "note": "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.",
     "fixes": ["Lactose", "Milk"],
     "toCanonical": "haferdrink"
   },
