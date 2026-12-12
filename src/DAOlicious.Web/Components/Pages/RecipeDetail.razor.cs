@@ -23,6 +23,9 @@ public partial class RecipeDetail
     /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing); 0 for Red.</summary>
     private int _leftOut;
 
+    /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
+    private IReadOnlyList<string> _leftOutNames = [];
+
     /// <summary>There is an adapted view: a substitute, or a line to leave out (Marvin, 2026-12-11).</summary>
     private bool Adapts => _adapted is not null || _leftOut > 0;
 
@@ -105,6 +108,10 @@ public partial class RecipeDetail
     /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
     private DAOlicious.Data.AdaptedRecipe? ShownAdaptedFor(string? version) =>
         ShowAdaptedFor(version) && _writtenRecipe is null ? _adapted : null;
+
+    /// <summary>The left-out names the shown steps mark; none for the original or a written version.</summary>
+    private IReadOnlyList<string> ShownLeftOutFor(string? version) =>
+        ShowAdaptedFor(version) && _writtenRecipe is null ? _leftOutNames : [];
 
     private void LoadWritten()
     {
