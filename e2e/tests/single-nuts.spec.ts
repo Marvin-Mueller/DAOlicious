@@ -1,9 +1,10 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
 // Single tree nuts (wish 10a): under "Alle N" on the person page a person can pick one
 // nut instead of all nuts (indented under "Nüsse", ADR 0029). Read-only: the form is filled in but never saved.
 test('A single nut can be picked without ticking all nuts', async ({ page }) => {
   await page.goto('/profile/person/neu');
+  await openPersonSheet(page, 'allergies');
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();
   await expect(more).toHaveAttribute('open', '');
@@ -25,6 +26,7 @@ test('A single nut can be picked without ticking all nuts', async ({ page }) => 
 test('Pine nuts are their own choice next to nuts', async ({ page }) => {
   await page.goto('/profile/person/neu');
   // The common "Nüsse" chip points to pine nuts before the panel is opened.
+  await openPersonSheet(page, 'allergies');
   await expect(page.locator('[data-trait-hint="TreeNuts"]').first()).toBeVisible();
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();

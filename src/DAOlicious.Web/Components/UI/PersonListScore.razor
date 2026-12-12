@@ -5,11 +5,15 @@
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* Group "Nährwerte" on the person page (wish 12e, nutrition design): which score the recipe
-   list shows for this person. Part of the person form. Hidden while no recipe has stored scores
-   (no food table at ingest yet), unless the person already chose one and wants it off again. *@
+   list shows for this person. Part of the person form: a row of the person list with its sheet
+   (wish 49l stage 3). Hidden while no recipe has stored scores (no food table at ingest yet),
+   unless the person already chose one and wants it off again. *@
 @if (_offered && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition))
 {
-<fieldset class="group__set" data-tour="person-list-score">
+<li>
+<SettingsRow Sheet="person-nutrition" Icon="grid" Title="@T["People.Nutrition"]" Meta="@Label(Value)" Tour="person-list-score" TestId="person-row-nutrition" />
+<SettingsSheet Id="person-nutrition" Title="@T["People.Nutrition"]">
+<fieldset class="group__set">
     <legend class="group__legend">@T["People.Nutrition"]</legend>
     <p class="hint">@T["People.Nutrition.Hint"]</p>
     <div class="segmented segmented--fill segmented--radio">
@@ -21,6 +25,8 @@
         }
     </div>
 </fieldset>
+</SettingsSheet>
+</li>
 }
 
 @code {

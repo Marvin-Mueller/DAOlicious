@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 
 // Products with small amounts (wish 13d): the demo "Haferriegel" prints honey at 2 % and a
 // 25 g serving, so one serving has at most 0.5 g honey. For a person who avoids fructose it is
@@ -12,9 +12,10 @@ test('Check a product: a small amount late on the label is Yellow with the switc
   // A person who avoids fructose, without the small-amounts switch yet.
   await page.goto('/profile/person/neu');
   await page.locator('#name').fill(name);
+  await openPersonSheet(page, 'allergies');
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') }).click();
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/gespeichert=1/);
   const row = page.locator('a.row[href^="/profile/person/"]', { hasText: name });
   const href = await row.getAttribute('href');
@@ -41,8 +42,9 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     // Small amounts of fructose are fine for this person: the same product is Yellow, honey stays
     // the reason, and the text says it holds for the label's serving.
     await page.goto(href!);
+    await openPersonSheet(page, 'allergies');
     await page.locator('label[for="smallFine-Fructose"]').click();
-    await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+    await savePerson(page);
     await expect(page).toHaveURL(/gespeichert=1/);
 
     // The answer again, this time through the scan address (the sheet keeps it in the URL).

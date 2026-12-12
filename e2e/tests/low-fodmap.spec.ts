@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
 // "Low FODMAP" on the person page (wish 8a): one tap ticks the five FODMAP groups and the
 // lactose switch, opens "All" so the new groups are visible, and a second tap clears them.
@@ -11,6 +11,7 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   // starts below the fold on the phone, where a forced click lands on the bottom tab bar.
   const lactoseToggle = form.locator('label[for="lactose"]');
   await expect(lactose).toBeChecked();
+  await openPersonSheet(page, 'intolerances');
   await lactoseToggle.click();
   await expect(lactose).not.toBeChecked();
 
@@ -21,6 +22,7 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   const chip = chipOf('input[name="lowFodmap"]');
   const groupChip = (value: string) => chipOf(`input[name="avoid"][value="${value}"]`);
 
+  await openPersonSheet(page, 'allergies');
   await chip.click();
   await expect(shortcut).toBeChecked();
   for (const g of groups) await expect(box(g)).toBeChecked();
@@ -36,6 +38,7 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   await groupChip('Mannitol').click();
   await expect(shortcut).toBeChecked();
 
+  await openPersonSheet(page, 'intolerances');
   // Turning lactose off unticks the shortcut but keeps the five groups (no silent switch back on).
   await lactoseToggle.click();
   await expect(lactose).not.toBeChecked();
@@ -47,6 +50,7 @@ test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async 
   await expect(shortcut).toBeChecked();
 
   // The picker search treats the shortcut like a chip and brings it back when cleared.
+  await openPersonSheet(page, 'allergies');
   const search = form.locator('[data-trait-search]');
   await search.fill('sesam');
   await expect(chip).toBeHidden();

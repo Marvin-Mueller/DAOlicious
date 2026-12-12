@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson } from './fixtures';
 
 // The switch "Gehört zum Haushalt" on a person page (people, household and access are one
 // thing): off moves the person under "Weitere Personen", on brings them back. It writes
@@ -13,7 +13,7 @@ test('The household switch moves a person between household and others', async (
   await expect(household).toBeChecked(); // a new person belongs to the household
   await page.locator('label[for="household"]').click();
   await expect(household).not.toBeChecked();
-  await page.locator('.person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
   await expect(page.locator('#weitere a.row', { hasText: 'Kim' })).toBeVisible();
   await expect(page.locator('[data-testid="household-people"] a.row', { hasText: 'Kim' })).toHaveCount(0);
@@ -24,7 +24,7 @@ test('The household switch moves a person between household and others', async (
   await expect(household).not.toBeChecked();
   await page.locator('label[for="household"]').click();
   await expect(household).toBeChecked();
-  await page.locator('.person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
   await expect(page.locator('#leute a.row', { hasText: 'Kim' })).toBeVisible();
   await expect(page.locator('#weitere a.row', { hasText: 'Kim' })).toHaveCount(0);

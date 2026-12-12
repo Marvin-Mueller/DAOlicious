@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson } from './fixtures';
 
 // "What didn't agree with you?": after two "No" answers on recipes that share an ingredient,
 // the person page points it out, and one tap notes it under "Does not tolerate it".
@@ -6,7 +6,7 @@ test('Settings: a cause that keeps coming back in "No" recipes is noted with one
   const name = `Ursache ${testInfo.project.name} ${Date.now() % 100000}`;
   await page.goto('/profile/person/neu');
   await page.locator('#name').fill(name);
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/gespeichert=1/);
   const href = await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).getAttribute('href');
   expect(href).toBeTruthy();

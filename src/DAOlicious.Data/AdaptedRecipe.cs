@@ -20,9 +20,10 @@ public sealed record AdaptedSegment(string Text, string? Substitute = null, doub
 /// <param name="Ratio">Amount of the substitute per amount of the original.</param>
 /// <param name="Units">The substitute in its own unit for originals in given units; empty = none.</param>
 /// <param name="InUnit">The unit change the recipe's own line used, so steps and cooking mode name it.</param>
+/// <param name="Icon">The substitute's own drawn icon; null = none.</param>
 public sealed record AdaptedSwap(
     string Original, string Substitute, IReadOnlyList<string> Names, double Ratio,
-    IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null)
+    IReadOnlyList<UnitSwapDto>? Units = null, UnitSwapDto? InUnit = null, string? Icon = null)
 {
     /// <summary>How much of the substitute, in which unit, for a line measured in <paramref name="unit"/>.</summary>
     public SubstituteMeasure MeasureFor(string? unit) => SubstituteMeasure.For(Units, Ratio, unit);
@@ -32,7 +33,8 @@ public sealed record AdaptedSwap(
 /// <param name="Index">Position of the line in <see cref="RecipeDetail.Ingredients"/>.</param>
 /// <param name="Segments">The line with the amount scaled by the substitute's ratio and the original's name replaced.</param>
 /// <param name="Original">What the line used to say ("Sahne"), for "statt Sahne".</param>
-public sealed record AdaptedLine(int Index, IReadOnlyList<AdaptedSegment> Segments, string Original);
+/// <param name="Icon">The substitute's own drawn icon, never the original's; null = none.</param>
+public sealed record AdaptedLine(int Index, IReadOnlyList<AdaptedSegment> Segments, string Original, string? Icon = null);
 
 /// <summary>
 /// The recipe as the party of "Today for" can cook it, derived from stored data only
@@ -194,7 +196,8 @@ public sealed record AdaptedRecipe(
                 Core(f.SuggestedSubstitution!.ToDisplay),
                 NamesOf(f),
                 f.SuggestedSubstitution.Ratio is > 0 and var r ? r : 1.0,
-                f.SuggestedSubstitution.Units))
+                f.SuggestedSubstitution.Units,
+                Icon: f.SuggestedSubstitution.Icon))
             .Where(s => s.Names.Count > 0)];
 
     private static AdaptedLine? AdaptLine(int index, RecipeIngredientDto line, List<AdaptedSwap> swaps, double factor)
@@ -210,7 +213,7 @@ public sealed record AdaptedRecipe(
         {
             // The substitute has its own unit ("6 Blatt Gelatine" → "¾ TL Agar-Agar"): the
             // written amount and unit cannot stay, so the line is rebuilt from the stored ones.
-            return new AdaptedLine(index, Fallback(line with { Unit = measure.Unit }, swap, factor * measure.Ratio), swap.Original);
+            return new AdaptedLine(index, Fallback(line with { Unit = measure.Unit }, swap, factor * measure.Ratio), swap.Original, swap.Icon);
         }
 
         var scaled = Portions.ScaleLine(line.RawText, line.Amount, line.Unit, factor * swap.Ratio);
@@ -222,7 +225,7 @@ public sealed record AdaptedRecipe(
             segments = Fallback(line, swap, factor * swap.Ratio);
         }
 
-        return new AdaptedLine(index, segments, swap.Original);
+        return new AdaptedLine(index, segments, swap.Original, swap.Icon);
     }
 
     /// <summary>The unit change the recipe's lines used for <paramref name="swap"/>, or null.</summary>

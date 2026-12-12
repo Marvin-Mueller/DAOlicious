@@ -1,6 +1,6 @@
 # Settings as one pattern (wish 49l)
 
-- Status: stages 1 and 2 done, stages 3 and 4 open
+- Status: stages 1 to 3 done, stage 4 open
 - Date: 2026-12-12, automatic (developer run), origin: Marvin's wish 49l, part of
   [look-and-feel.md](look-and-feel.md)
 
@@ -49,7 +49,7 @@ the page reads at a glance, and new settings slot in without a new layout.
 |---|---|---|---|
 | 1 | `settings-as-sheets` | grouped overview with icon tiles; language, appearance and "So bewerten wir" as sheets; `SettingsRow`, `SettingsSheet` | done |
 | 2 | `settings-permissions` | a row "Berechtigungen" with the state of notifications and camera on this device ("erlaubt", "nicht erlaubt", "noch nicht gefragt", read in the browser through the Permissions API, progressively) and the way to change it (iPhone: Einstellungen → DAOlicious, or the browser's site settings) | done |
-| 3 | `settings-person-sheets` | person page: diets and traits as chips with small icons (e.g. a crossed-out milk carton for lactose), each group as a `SettingsSheet`; own line icons in `Icon.razor` | open |
+| 3 | `settings-person-sheets` | person page: diets and traits as chips with small icons (e.g. a crossed-out milk carton for lactose), each group as a `SettingsSheet`; own line icons in `Icon.razor` | done |
 | 4 | `settings-book-tiles` | cookbooks (wish 40) and later collections as cover tiles with a count and a dashed "+" tile; needs a list of a household's books first | open, depends on a book list |
 
 Stage 2 notes: the row "Berechtigungen" sits under App after Erinnerungen; its sheet
@@ -59,6 +59,26 @@ every state hidden but "Unbekannt"; `js/permissions.js` shows the browser's stat
 browser knows the name) and follows `change` events while the page is open. The sheet never
 asks for a permission: the features ask when they are used. The way to change it is one line
 for the iPhone and one for the browser.
+
+## Stage 3: person page
+
+- The person page keeps one form and one "Speichern". Name and "Gehört zum Haushalt" stay on
+  the page; every other group is a `SettingsRow` with its saved value (Portion, Unverträglich-
+  keiten, Allergien und mehr, Eigene Erfahrung, Ernährung, Geschmack, Nährwerte when offered)
+  and opens a `SettingsSheet` that sits inside the form, so a closed sheet still sends its
+  fields. The rows show the saved state; a row whose sheet holds unsaved changes adds
+  "Geändert, noch nicht gespeichert" once the sheet closes (`js/settings-sheets.js`). A field
+  the browser finds invalid on "Speichern" opens its closed sheet, so the message shows instead
+  of a silent block; the tolerated-amount stepper also clamps typed values. `?blatt=<sheet id>`
+  opens a sheet on load (a recipe's "Ansehen" links to `person-own`). The common-cause redirect
+  keeps `#ursachen`: that card stays on the page and confirms with a toast.
+- `TraitFields` renders both halves (guest sheet) or one (`Part`), so allergies and diet get
+  sheets of their own. The common allergens and the diets carry a small line icon
+  (`TraitIcons`, icons in `Icon.razor`: wheat, milk, egg, nut, peanut, bean, fish, leaf,
+  sprout, utensils); a ticked chip shows the check mark in its place. Rarer traits stay
+  name-only.
+- Specs reach the fields through `openPersonSheet`, `closePersonSheet` and `savePerson`
+  (`e2e/tests/fixtures.ts`); `person-sheets.spec.ts` taps the flow through.
 
 ## Test strategy
 

@@ -736,6 +736,7 @@
   "People.Causes.Note.Label": "Note {0} under “Does not tolerate it”",
   "People.Causes.Noted": "{0} is now under “Does not tolerate it”.",
   "People.Own": "Your own experience",
+  "People.Changed": "Changed, not saved yet",
   "People.Own.Hint": "The list is a start, your threshold is your own. Type in German like the recipe sources. Diets and allergies still apply.",
   "People.KitchenCard": "Allergy card for {0}",
   "People.Placeholder": "e.g. Marvin",
@@ -2535,5 +2536,12 @@
   "Recipe.Why.Yellow": "Suits with small changes to {0}.",
   "Recipe.Why.Red": "Can’t be replaced here: {0}.",
   "Recipe.Why.Open": "Why {0}?",
-  "Plan.Day.Add": "Plan for {0}"
+  "Plan.Day.Add": "Plan for {0}",
+  "People.Age.Adult.Short": "Adult",
+  "People.Histamine.Short": "Histamine",
+  "People.Lactose.Short": "Lactose",
+  "People.Diet.Title": "Diet",
+  "People.Taste": "Taste",
+  "People.Meta.None": "None",
+  "People.Meta.More": "{0} +{1}"
 }

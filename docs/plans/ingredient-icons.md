@@ -1,6 +1,6 @@
 # Small ingredient icons (wish 51a)
 
-Status: stage 0 (design and fit) in review, 2026-12-12. Origin: automatic, backlog entry 51a
+Status: stage 1 (first 40 icons, recipe page and cooking mode) in review, 2026-12-12. Origin: automatic, backlog entry 51a
 `ingredient-icons-fit` (Marvin, 2026-12-11).
 Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/ingredient-icons.js)
 
@@ -16,8 +16,8 @@ art, so they fit the app and work in light and dark.
 
 | Stage | Slug | What | State |
 |---|---|---|---|
-| 0 | `ingredient-icons-fit` | This plan and the mock-up with phone screenshots | this PR |
-| 1 | `ingredient-icons` | Ingest stamps `icon` per line and per substitute; sprite with the first ~40 icons; icon column in `AmountLine` on the recipe page and in the cooking mode; design catalogue entry | open |
+| 0 | `ingredient-icons-fit` | This plan and the mock-up with phone screenshots | done (#608) |
+| 1 | `ingredient-icons` | Ingest stamps `icon` per line and per substitute; sprite with the first ~40 icons; icon column in `AmountLine` on the recipe page and in the cooking mode; design catalogue entry | in review |
 | 2 | `ingredient-icons-more` | Icons 41 to ~100 (vocabulary and sprite only, contact sheet light and dark) | open, after 1 |
 | 3 | `ingredient-icons-rest` | Icons ~101 to ~150, coverage check on the demo and fixture recipes | open, after 2 |
 
@@ -92,9 +92,12 @@ ADR 0019), with no backfill of its own.
   no icon: "Tomatenmark" is not a tomato).
 - The matcher reuses the department matcher's stem logic (moved to a shared helper; head of
   a German compound, plural endings, short stems whole words only). It reads the line's
-  canonical name, then its German shopping term (`item`), then the raw text. A generic
-  canonical name (`gemüse allgemein`, found on "Zwiebel" and "Zucchini" in the demo data)
-  is skipped, so the line's own word decides.
+  canonical name, then the head of the raw text (up to the first comma, bracket or joining
+  word such as "und", "für", "in", so a preparation note like "in kaltem Wasser eingeweicht"
+  never picks the icon). A generic canonical name (`gemüse allgemein`, found on "Zwiebel" and
+  "Zucchini" in the demo data) is skipped when there is a raw line, so the line's own word
+  decides (and gives no icon when it matches nothing). A bare "Paprika" measured in spoons or
+  pinches is the spice and gets none.
 - Stamped as optional `icon` (string id) on each line in `ingredients_json` and on each
   substitute (suggestion and alternatives) in `flags_json`, also on written variants and own
   versions (both are written by the ingest). The id is language-independent, so a translated
@@ -152,3 +155,15 @@ light (pasta, swapped "Kokosmilch", flagged garlic) and dark (gratin), contact s
 as a paper clip (redrawn rounder with a stalk); the icon sat in the middle of two-row lines
 (moved to the name's first line); the matcher caught "Crème fraîche" from the "statt …"
 note of a swapped line (shipped stamps avoid this by design: the substitute's own icon).
+
+## Stage 1 as built (2026-12-12)
+
+- 40 icons: the 21 mock-up drafts (the crème fraîche tub became `tub` and serves quark,
+  yogurt, cream cheese and sour cream) plus milk, flour, sugar, bread, apple, banana,
+  mushroom, fish, meat, bell pepper, cucumber, broccoli, leaf (salads, spinach), chili,
+  avocado, pea pod, nut, wine and water.
+- The column is pure CSS: `.list:has(.amount-line__icon)` gets the third column and the name
+  always takes the last one, so no list has to know whether its lines have icons.
+- No `item` fallback: lines carry no German shopping term at ingest time. Canonical name,
+  then raw text; a `none` stem on the canonical name ends the search ("Paprikapulver" never
+  falls back to "1 TL Paprika").

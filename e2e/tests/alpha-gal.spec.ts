@@ -1,9 +1,10 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
 // Mammal meat (alpha-gal): its own chip under "Sonstiges" with a hint that poultry and fish
 // are fine and dairy is not marked. Read-only: the form is filled in but never saved.
 test('Mammal meat can be avoided on its own', async ({ page }) => {
   await page.goto('/profile/person/neu');
+  await openPersonSheet(page, 'allergies');
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();
   await expect(more).toHaveAttribute('open', '');
