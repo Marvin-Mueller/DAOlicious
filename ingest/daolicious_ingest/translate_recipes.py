@@ -96,6 +96,7 @@ def to_german(raw_recipe: dict[str, Any], translator: RecipeTranslator | None) -
         title=str(raw_recipe.get("title", "")),
         ingredient_lines=tuple(str(line) for line in raw_recipe.get("ingredients", [])),
         instructions=tuple(str(step) for step in raw_recipe.get("instructions", [])),
+        origin=str(raw_recipe.get("source_url") or ""),
     )
     german = translator.translate(source, [SOURCE_LANGUAGE]).get(SOURCE_LANGUAGE)
     if german is None:
