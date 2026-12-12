@@ -11,9 +11,11 @@ Heuristic signals used:
 
 import pytest
 
+from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import (
     IngredientSignals,
     assign_role,
+    build_ingredient_signals,
     ingredient_matches_title,
 )
 
@@ -263,3 +265,19 @@ class TestNonTitlePathsUnchanged:
     def test_onions_not_in_title_remain_supporting(self):
         sig = _signals(pos=1, rel_amount=0.08, in_title=False, step_ratio=0.40)
         assert assign_role(sig) == "supporting"
+
+
+class TestStepSplit:
+    """Steps are the non-empty pieces between full stops."""
+
+    def test_final_full_stop_adds_no_step(self):
+        """Three steps ending in "." are three steps: a line in all of them reaches 1.0."""
+        text = "zwiebel schneiden. zwiebel andünsten. zwiebel servieren."
+        sig = build_ingredient_signals(parse_ingredient("1 Zwiebel"), 0, 2, 200.0, "Suppe", text)
+        assert sig.step_mention_ratio == pytest.approx(1.0)
+
+    def test_blank_pieces_are_no_steps(self):
+        """An ellipsis or a stray space between stops does not dilute the ratio."""
+        text = "zwiebel schneiden... dann warten. . zwiebel servieren."
+        sig = build_ingredient_signals(parse_ingredient("1 Zwiebel"), 0, 2, 200.0, "Suppe", text)
+        assert sig.step_mention_ratio == pytest.approx(2 / 3)
