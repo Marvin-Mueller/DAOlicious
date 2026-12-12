@@ -1,7 +1,9 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Recipes
 @* Lines a rating list does not know (ADR 0070, docs/features/unknown-lines.md): named under
    "Why?" for the people they matter to. A quiet group below the reasons; when they alone make the
-   recipe Yellow, the panel says "Ungeprüft" and these are the lines to check (ADR 0074). *@
+   recipe Yellow, the panel says "Ungeprüft" and these are the lines to check (ADR 0074). Who has
+   eaten a line before marks it right here: one tap puts it on their "tolerates" list. *@
 
 @if (Unknown.Count > 0 || Histamine.Count > 0)
 {
@@ -21,16 +23,66 @@
             </li>
         }
     </ul>
+    @foreach (var (person, chips) in Offers)
+    {
+        var hint = $"why-gaps-ok-{person.Id}";
+        <form class="why-gaps__ok" method="post" action="@RecipeGapEndpoints.TolerantPath" data-enhance data-testid="why-gaps-ok">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <input type="hidden" name="personId" value="@person.Id" />
+            <p id="@hint" class="why-gaps__ask">@T["Why.Gap.Tolerated.Ask", person.Name]</p>
+            <div class="chip-choices">
+                @foreach (var flag in chips)
+                {
+                    <button type="submit" name="word" value="@flag.CanonicalName" class="chip" aria-describedby="@hint"
+                            aria-label="@T["Why.Gap.Tolerated.Label", person.Name, flag.DisplayName.Trim()]">
+                        @flag.DisplayName.Trim()
+                    </button>
+                }
+            </div>
+        </form>
+    }
+}
+@if (Saved is { } saved)
+{
+    <p class="why-gaps__noted" role="status" data-testid="why-gaps-noted">
+        <Icon Name="check" />@T["Why.Gap.Tolerated.Noted", NotedName ?? "", saved.Name]
+        <a href="@RecipeEndpoints.PersonPath(saved.Id)">@T["Recipe.Tried.Suspects.Profile"]</a>
+    </p>
 }
 
 @code {
     /// <summary>The gap flags that count for the shown party (<see cref="RecipeDetail.GapFlags"/>).</summary>
     [Parameter] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
 
+    /// <summary>Id of the recipe (form target of "Vertrage ich").</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The people of "Today for": each one the gaps count for gets their own chips.</summary>
+    [Parameter] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>After a tap: whose "tolerates" list just changed, and the line's name.</summary>
+    [SupplyParameterFromQuery(Name = RecipeGapEndpoints.PersonParam)] private string? NotedPerson { get; set; }
+
+    [SupplyParameterFromQuery(Name = RecipeGapEndpoints.NameParam)] private string? NotedName { get; set; }
+
+    private PersonProfile? Saved => string.IsNullOrEmpty(NotedPerson) || string.IsNullOrWhiteSpace(NotedName)
+        ? null
+        : People.FirstOrDefault(p => string.Equals(p.Id, NotedPerson, StringComparison.Ordinal));
+
     // A gap name this app does not know reads as unknown (as in RecipeEvaluation.ToDomain).
     private List<FlaggedIngredientDto> Histamine => [.. Flags.Where(IsHistamine)];
 
     private List<FlaggedIngredientDto> Unknown => [.. Flags.Where(f => !IsHistamine(f))];
+
+    // Per person the lines that are a gap for them; only lines with a canonical name, because
+    // that is the word the "tolerates" list stores (a raw line cannot be matched later).
+    private IEnumerable<(PersonProfile Person, List<FlaggedIngredientDto> Chips)> Offers =>
+        People.Select(p => (p, Flags
+                .Where(f => f.CanonicalName is { Length: > 0 } && RecipeGapEndpoints.Offered([f], p.Settings, f.CanonicalName) is not null)
+                .DistinctBy(f => f.CanonicalName, StringComparer.OrdinalIgnoreCase)
+                .ToList()))
+            .Where(o => o.Item2.Count > 0);
 
     private static bool IsHistamine(FlaggedIngredientDto flag) =>
         string.Equals(flag.Gap, "histamine", StringComparison.OrdinalIgnoreCase);
