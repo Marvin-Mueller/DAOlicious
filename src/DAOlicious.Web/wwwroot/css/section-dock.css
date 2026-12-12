@@ -11,14 +11,15 @@
 .section-dock[data-section-dock] { display: none; }
 
 @media (max-width: 47.999rem) {
-    /* The tab bar gives way: it slides down, then leaves the tab order. */
+    /* The tab bar gives way: it slides down in the first half of the page move, then leaves
+       the tab order; coming back it waits for the pill to leave (css/page-motion.css). */
     .tabbar {
-        transition: transform var(--dur-page) var(--ease), visibility 0s;
+        transition: transform calc(var(--dur-page) / 2) var(--ease) calc(var(--dur-page) / 2), visibility 0s;
     }
     body:has([data-section-dock]) .tabbar {
         transform: translateY(100%);
         visibility: hidden;
-        transition: transform var(--dur-page) var(--ease), visibility 0s linear var(--dur-page);
+        transition: transform calc(var(--dur-page) / 2) var(--ease), visibility 0s linear calc(var(--dur-page) / 2);
     }
 
     /* The page reserves room for the pill, so it never covers the last lines or chips,

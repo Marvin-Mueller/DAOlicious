@@ -41,7 +41,7 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 250 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
@@ -128,6 +128,7 @@ relative luminance) and writes the result into the PR.
 | Bottom sheet | `[popover].sheet`, `.sheet__head`, `.sheet__title`, token `--color-scrim`; grabber, rise and pull-down in `css/page-motion.css` and `js/page-motion.js` | short input without a page change (e.g. adding a guest); open via `popovertarget`, after an enhanced submit `App.razor` closes it; rises from below and closes when pulled down by its top 56 px (touch; the grabber shows only on touch screens) |
 | Filter group with counts | `<details class="filter-group">`, `.filter-group__mark`, `.filter-chip__count`, `.filter-toggle__count`, `.is-none` (`css/filter-sheet.css`, `js/filter-sheet.js`) | a group of choices in a sheet that folds, marks with a dot when something in it is chosen and shows per choice how many results it leaves; the primary button counts too ("12 Rezepte anzeigen"); recipe filter sheet ([features/filter-counts.md](../features/filter-counts.md)) |
 | More sheet | `<RecipeMoreSheet>`: round `.more-btn` (icon `more`, 44 px) opens `[popover].sheet.more-sheet` with a recipe header (`__photo`, `__title`, time, verdict), `.more-sheet__list` of `.more-row` (icon + label, 44 px, one per action) and `.more-sheet__danger` for destructive rows; `css/recipe-more.css`, `js/recipe-more.js` | the rarer actions of a detail page (wish 49i: share, note, rate, print, original, edit, delete); only the page's main actions stay on the page. A row that opens another sheet carries `data-more-then` and hands over (this sheet closes, the other rises alone); a row that leaves carries `data-more-close` |
+| Photo strip and viewer | `<RecipeGallery>`: `.gallery__strip` of square `.gallery__thumb` buttons (step number in `.gallery__step`, `.gallery__add` tile) and `[popover].viewer` (full screen on `--color-media`, `.viewer__track` swiping `.viewer__slide`s, `.viewer__bar` with label and actions); `css/recipe-gallery.css`, `js/recipe-gallery.js` | the household's own photos of a recipe ([features/own-photos.md](../features/own-photos.md)): thumbnails carry no buttons, actions live in the viewer's bar; any element with `popovertarget="photo-viewer" data-viewer-index` opens it at that photo (hero, a step's camera mark) |
 | Facts list | `dl.facts` (`css/substitute-sheet.css`): term in `--color-text-2` left, value right, one row per fact | a few named facts in a sheet (substitute sheet, [features/substitutes.md](../features/substitutes.md)); rows without data are left out, never filled with a placeholder; later sheets (techniques, restaurants) reuse it |
 | Substitute sheet | `<SwapTarget SheetId>` (`.swap-link`: the substitute's name as a 44 px text button) opens `<SubstituteSheet>` (`[popover].sheet.swap-sheet`: facts, product hint, "Andere Möglichkeiten" with fit per candidate) | the "why" rows on the recipe page and "Check an ingredient" (wish 36b); print, share text and shopping list keep the plain name |
 | Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
@@ -236,6 +237,15 @@ Motion answers something the person just did or where they are going; it never d
   type; `css/page-motion.css` draws it with `:active-view-transition-type(…)`. Never mark the
   move as an attribute on `<html>`: the enhanced patch rewrites its attributes mid-move. The
   cooking mode's close link carries `data-swipe-close`, the target of its pull-down.
+- **Back and forward** keep the scroll position themselves (`history.scrollRestoration =
+  'manual'`, spot per path in sessionStorage): the browser's own restoration scrolls the
+  leaving page before its picture is taken, so the photo vanished and the page slid in the
+  wrong place. The page group never morphs up or down between two differently scrolled
+  pages; only the sideways move is animated.
+- **Edges and bars:** slides travel by the viewport width (`100vw`), so a narrower page
+  column on wide screens still leaves at the window's edge. Bars and the photo: the bars stay
+  on top of everything that moves. On phones the tab bar and the recipe page's pill take
+  turns: the leaving one goes in the first half of the move, the coming one in the second.
 
 ## Glass
 
@@ -427,6 +437,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 
 With "Texte: Einfach" on, `Texts` shows a key's `.Plain` version where one exists. Only the
 texts that decide what is safe to eat have one: the verdict meanings, the "why" lines, the
+substitutes (sheet, short actions next to a line, step notes, also in cooking mode), the
 disclaimer, "So bewerten wir" and the recipe list's empty states (the set is listed in
 `PlainLanguageTests`; a new key there needs its `.Plain` in de, en and es; Swiss German shows
 German plain). Rules for a plain version:

@@ -2,20 +2,18 @@
 @using DAOlicious.Web.Recipes
 
 @* The written version of the adapted view (wish 15c stage 2, ADR 0034), right below the
-   "Original · Angepasst" switch: ask for it once, see it being written, review it once.
+   "Original · Angepasst" switch: written by itself on the first visit, shown right away with
+   its reasons one tap away, and dropped again if the household does not want it.
    Plain form posts; while it is written, js/app.js re-renders the page in place
    (data-autorefresh) until the job is done. *@
 @switch (State.Step)
 {
     case WrittenVariantStep.CanRequest:
+        @* Only after a failed attempt: the page asks by itself otherwise (RecipeDetail.LoadWritten). *@
         <form class="written" method="post" action="@RecipeVariantEndpoints.RequestPath" data-enhance data-tour="recipe-written">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
-            @if (State.LastFailed)
-            {
-                <Notice Kind="warn">@T["Recipe.Variant.Failed"]</Notice>
-            }
-            <p class="hint">@T["Recipe.Variant.Request.Hint"]</p>
+            <Notice Kind="warn">@T["Recipe.Variant.Failed"]</Notice>
             <button type="submit" class="btn btn--secondary"><Icon Name="pencil" />@T["Recipe.Variant.Request"]</button>
         </form>
         break;
@@ -24,20 +22,6 @@
             <LoadingShape Shape="lines" Count="4" />
             <p class="hint">@T["Recipe.Variant.Writing"]</p>
         </div>
-        break;
-    case WrittenVariantStep.Review when State.Variant is { } variant:
-        <section class="written written--review" aria-labelledby="written-heading">
-            <h2 id="written-heading" class="section__title">@T["Recipe.Variant.Review.Title"]</h2>
-            <p class="hint">@T["Recipe.Variant.Review.Hint"]</p>
-            <RecipeWrittenChanges Variant="variant" />
-            <form class="written__answer" method="post" action="@RecipeVariantEndpoints.AnswerPath" data-enhance>
-                <AntiforgeryToken />
-                <input type="hidden" name="recipeId" value="@RecipeId" />
-                <input type="hidden" name="key" value="@variant.Key" />
-                <button type="submit" name="answer" value="ja" class="btn btn--primary"><Icon Name="check" />@T["Recipe.Variant.Accept"]</button>
-                <button type="submit" name="answer" value="nein" class="btn btn--quiet">@T["Recipe.Variant.Decline"]</button>
-            </form>
-        </section>
         break;
     case WrittenVariantStep.Accepted or WrittenVariantStep.Declined when State.Variant is { } variant:
         var taken = State.Step == WrittenVariantStep.Accepted;

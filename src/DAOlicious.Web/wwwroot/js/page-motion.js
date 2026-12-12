@@ -56,7 +56,9 @@
     const named = () => document.querySelectorAll('[data-move-photo]');
     const name = el => { if (el) { el.style.viewTransitionName = photoName; el.dataset.movePhoto = ''; } };
     const unname = () => named().forEach(el => { el.style.viewTransitionName = ''; delete el.dataset.movePhoto; });
-    const hero = () => document.querySelector('.recipe__hero');
+    // The photo's frame, not the bare image: the frame carries the fade into the page (a mask),
+    // so the moving photo keeps it and never covers the title that sits on the faded part.
+    const hero = () => document.querySelector('.recipe__hero')?.closest('.recipe-hero') ?? null;
     const thumbFor = path => [...document.querySelectorAll('.row img.row__thumb, .photo-card img.photo-card__img')]
         .find(img => img.closest('a')?.pathname === path && inView(img));
 
@@ -65,11 +67,52 @@
         running = null;
     };
 
+    // Back and forward: the browser would scroll the leaving page to the old spot before its
+    // picture is taken (the photo jumps out of view, the page slides in the wrong place). So the
+    // spot is kept here per path and restored once the page that comes back is in.
+    const scrollKey = path => `dao-scroll:${path}`;
+    const keepSpot = path => { try { sessionStorage.setItem(scrollKey(path), String(Math.round(window.scrollY))); } catch { } };
+    const savedSpot = path => { try { return Number(sessionStorage.getItem(scrollKey(path))) || 0; } catch { return 0; } };
+    let restoreTo = null;
+    if (window.Blazor && 'scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+        window.addEventListener('pagehide', () => keepSpot(location.pathname));
+        const entry = performance.getEntriesByType?.('navigation')[0];
+        if (entry && (entry.type === 'reload' || entry.type === 'back_forward') && !location.hash) {
+            window.addEventListener('load', () => window.scrollTo({ top: savedSpot(location.pathname), behavior: 'instant' }), { once: true });
+        }
+    }
+
+    // The page moves sideways only: two pages scrolled differently would otherwise also slide
+    // up or down (the group morphs between their boxes). The group stays where the new page is
+    // and the old picture keeps its height offset for the whole move.
+    const keepLevel = transition => {
+        const group = document.getAnimations().find(a => a.effect?.pseudoElement === '::view-transition-group(page)');
+        const frames = group?.effect?.getKeyframes();
+        if (!frames?.length || !frames[0].transform || !frames.at(-1).transform) return;
+        const dy = new DOMMatrixReadOnly(frames[0].transform).m42 - new DOMMatrixReadOnly(frames.at(-1).transform).m42;
+        const { duration } = group.effect.getTiming();
+        group.cancel();
+        if (Math.abs(dy) < 1) return;
+        // Lives on <html>: it must end with this move, or it shifts the next one.
+        const offset = document.documentElement.animate(
+            { transform: [`translateY(${dy}px)`, `translateY(${dy}px)`] },
+            { pseudoElement: '::view-transition-old(page)', duration, composite: 'add' });
+        transition.finished.finally(() => offset.cancel());
+    };
+
     const start = () => {
         const from = shownPath;
         const to = location.pathname;
         const recentTap = tap && Date.now() - tap.at < 1000 ? tap : null;
-        const move = pageMove(from, to, { popped, inBars: recentTap?.inBars ?? false });
+        // Blazor can announce the navigation from its own popstate listener, before ours ran:
+        // the event being handled tells it too.
+        const traversed = popped || window.event?.type === 'popstate';
+        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false });
+        if (history.scrollRestoration === 'manual') {
+            keepSpot(from);
+            restoreTo = traversed ? savedSpot(to) : null;
+        }
         popped = false;
         tap = null;
         shownPath = to;
@@ -85,7 +128,8 @@
 
         let timedOut = false;
         const update = () => new Promise(resolve => {
-            const timer = setTimeout(() => { timedOut = true; resolve(); }, waitMs());
+            // Too slow: no move, and the late page must not name a photo nobody unnames.
+            const timer = setTimeout(() => { timedOut = true; pending = null; resolve(); }, waitMs());
             pending = () => {
                 clearTimeout(timer);
                 unname();
@@ -96,12 +140,14 @@
         });
         const transition = document.startViewTransition({ update, types: [move] });
         running = transition;
-        transition.ready.then(() => { if (timedOut) transition.skipTransition(); }, () => { });
+        transition.ready.then(() => { if (timedOut) transition.skipTransition(); else keepLevel(transition); }, () => { });
         transition.finished.finally(() => { if (running === transition) finish(); });
     };
 
     const landed = () => {
         shownPath = location.pathname;
+        if (restoreTo !== null && !location.hash) window.scrollTo({ top: restoreTo, behavior: 'instant' });
+        restoreTo = null;
         const done = pending;
         pending = null;
         done?.();

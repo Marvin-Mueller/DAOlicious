@@ -14,6 +14,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
   await expect(page.locator('h1')).toHaveText(title);
 
+  await page.locator('.verdict-panel__details > summary').click(); // the verdict box opens on its label
   const gaps = page.getByTestId('why-gaps');
   await expect(gaps).toBeVisible();
   await expect(gaps).toContainText('Sumach');

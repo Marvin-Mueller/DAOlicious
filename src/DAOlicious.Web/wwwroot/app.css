@@ -803,19 +803,17 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
 .verdict-panel__text { margin-top: var(--space-1); }
-.verdict-panel__audience {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--color-text-2);
-}
-.verdict-panel__audience .audience { margin-bottom: 0; min-width: 0; }
-.verdict-panel__audience .verdict-panel__info { margin-left: 0; }
-.verdict-panel__audience .sheet { font-size: var(--text-md); }
+/* "Today for" above the verdict: it decides the verdict and the amounts alike. */
+.recipe__audience .audience { margin-bottom: var(--space-3); }
+/* Collapsed, the box says only the verdict; the label is the toggle (summary). */
+summary.verdict-panel__label { cursor: pointer; list-style: none; min-height: var(--tap-min); margin-block: calc(-1 * var(--space-2)); }
+summary.verdict-panel__label::-webkit-details-marker { display: none; }
+.verdict-panel__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; transition: transform var(--dur) var(--ease); }
+.verdict-panel__details[open] .verdict-panel__chevron { transform: rotate(180deg); }
+.verdict-panel__details[open] > summary { margin-bottom: var(--space-1); }
+.verdict-panel__details > .verdict-panel__more { margin-top: var(--space-3); }
+.verdict-panel__about { margin-top: var(--space-3); }
+.verdict-panel__about .verdict-panel__info { margin-left: 0; }
 
 .people {
     list-style: none;
@@ -1385,7 +1383,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .shop-recipe__portions { font-size: var(--text-sm); color: var(--color-text-2); }
 
-/* Recipe page: who the amounts are for, the recipe's own portions behind a disclosure */
+/* Recipe page: who the amounts are for; the recipe's own portions in a sheet behind "⋯" */
 .portions {
     display: flex;
     flex-wrap: wrap;
@@ -1402,22 +1400,18 @@ fieldset.field > .field__label { padding: 0; }
     font-weight: var(--weight-medium);
 }
 .portions__for .icon { width: 1rem; height: 1rem; color: var(--color-text-2); }
-.portions__summary {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
+.portions__set {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
     min-height: var(--tap-min);
     font-size: var(--text-sm);
-    color: var(--color-text-2);
-    cursor: pointer;
-    list-style: none;
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
 }
-.portions__summary::-webkit-details-marker { display: none; }
-.portions__summary:hover { color: var(--color-text); }
-.portions__chevron { width: 1rem; height: 1rem; transition: transform var(--dur-fast) var(--ease); }
-.portions__edit[open] .portions__chevron { transform: rotate(180deg); }
-.portions__edit[open] { flex-basis: 100%; }
-.portions__form { padding-bottom: var(--space-3); }
+.portions__form { padding-bottom: var(--space-2); }
 .portions__row { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 .portions__input { width: 6rem; }
 /* ==========================================================================
@@ -1545,6 +1539,14 @@ fieldset.field > .field__label { padding: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }
 
 /* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */
+/* On the recipe page "Wie war's?" folds away; the heading is the toggle. */
+.tried__summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
+.tried__summary::-webkit-details-marker { display: none; }
+.tried__summary .section__title { margin: 0; }
+.tried__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
+.tried__fold[open] .tried__chevron { transform: rotate(180deg); }
+.tried__fold[open] > .tried__summary { margin-bottom: var(--space-2); }
+.ingredients__left-out { margin-top: var(--space-2); }
 .tried__hint { margin-bottom: var(--space-3); }
 .tried__list { list-style: none; display: grid; gap: var(--space-2); }
 .tried__row {
@@ -1586,29 +1588,8 @@ fieldset.field > .field__label { padding: 0; }
     pointer-events: none;
 }
 
-/* Own photos and videos on the recipe page. */
-.media__photos {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-    gap: var(--space-2);
-    list-style: none;
-    margin: 0 0 var(--space-3);
-    padding: 0;
-}
-.media__photo { position: relative; }
-.media__photo img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius-card);
-    background: var(--color-surface-2);
-}
-.media__remove { position: absolute; top: var(--space-1); right: var(--space-1); }
-.media__remove .icon-btn { border: 0; background: var(--color-surface); box-shadow: var(--shadow-control); }
-.media__remove .icon-btn .icon { width: 1.125rem; height: 1.125rem; }
-.media__remove--inline { position: static; }
-.media__remove--inline .icon-btn { background: transparent; box-shadow: none; color: var(--color-text-2); }
+/* Linked videos on the recipe page (own photos: css/recipe-gallery.css). */
+.media__remove .icon-btn { background: transparent; box-shadow: none; color: var(--color-text-2); }
 .media__videos { display: grid; gap: var(--space-2); list-style: none; margin: 0 0 var(--space-3); padding: 0; }
 .media__video { display: flex; align-items: flex-start; gap: var(--space-2); }
 .media__player { flex: 1; min-width: 0; }
@@ -1630,7 +1611,6 @@ fieldset.field > .field__label { padding: 0; }
     border-radius: var(--radius-card);
 }
 .media__link { flex: 1; min-width: 0; overflow-wrap: anywhere; text-decoration: none; }
-.media__add { display: grid; gap: var(--space-3); }
 
 /* Single choice as a wrap of chips (category filter); the radio sits inside the label. */
 .chip-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }

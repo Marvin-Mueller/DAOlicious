@@ -61,9 +61,6 @@ else
             <header class="cook__bar">
                 <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
                 <h1 class="cook__title">@_recipe.Title</h1>
-                <span class="cook__awake" data-cook-awake hidden title="@T["Cook.Awake"]">
-                    <Icon Name="sun" /><span class="visually-hidden">@T["Cook.Awake"]</span>
-                </span>
                 <CookVoice />
                 @* A timer without a time in the step: opens the large timer to set by hand (js/timer-hero.js). *@
                 <button type="button" class="icon-btn" data-timer-new aria-label="@T["Cook.Timer.New"]" title="@T["Cook.Timer.New"]"><Icon Name="clock" /></button>
@@ -169,6 +166,7 @@ else
                         @AskTried()
                         <CookUsedUp RecipeId="@_recipe.Id" Step="n" Original="@OriginalRaw" Version="@VersionRaw" />
                         <CookKeepOurs Recipe="_recipe" Adapted="_adapted" />
+                        <CookDishPhoto RecipeId="@_recipe.Id" SourceImage="@_recipe.ImagePath" Extras="_extras" />
                     }
                     @Nav(n, last, recipeUrl, cookUrl)
                 </li>

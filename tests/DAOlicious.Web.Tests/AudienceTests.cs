@@ -414,7 +414,9 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
         Assert.Contains("name=\"gaeste\" value=\"plus\"", html, StringComparison.Ordinal);
         Assert.Contains("Für 2 Personen", html, StringComparison.Ordinal);
-        Assert.Contains("Rezept: 4 Portionen", html, StringComparison.Ordinal);
+        // The recipe's own 4 portions wait in the correction sheet, not as a line on the page.
+        Assert.Matches("id=\"portions-input\"[^>]*value=\"4\"", html);
+        Assert.DoesNotContain("Rezept: 4 Portionen", html, StringComparison.Ordinal);
     }
 
     [Fact]

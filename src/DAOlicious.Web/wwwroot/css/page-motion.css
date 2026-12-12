@@ -41,21 +41,43 @@ html:active-view-transition-type(rise)::view-transition-new(page) { animation-na
 html:active-view-transition-type(sink)::view-transition-old(page) { animation-name: page-sink; z-index: 1; }
 html:active-view-transition-type(sink)::view-transition-new(page) { animation-name: none; }
 
-@keyframes page-in-right   { from { transform: translateX(100%); } }
+/* By the viewport's width, not the page's: on wide screens the page column is narrower than the
+   window, and 100% of it would stop short of the edge and then vanish. */
+@keyframes page-in-right   { from { transform: translateX(100vw); } }
 @keyframes page-drift-left { to   { transform: translateX(-25%); opacity: 0.6; } }
-@keyframes page-out-right  { to   { transform: translateX(100%); } }
+@keyframes page-out-right  { to   { transform: translateX(100vw); } }
 @keyframes page-drift-in   { from { transform: translateX(-25%); opacity: 0.6; } }
 @keyframes page-rise       { from { transform: translateY(100%); } }
 @keyframes page-sink       { to   { transform: translateY(100%); } }
 
-/* The list thumbnail grows into the recipe photo: both keep their crop while the box morphs. */
+/* The list thumbnail grows into the recipe photo: both fill the moving box and keep their crop,
+   so the two pictures cross-fade on top of each other instead of showing two frames. The
+   clip matters: unlike an img, these pictures paint what "cover" crops away outside the box. */
 html:active-view-transition::view-transition-old(recipe-photo),
 html:active-view-transition::view-transition-new(recipe-photo) {
+    width: 100%;
     height: 100%;
     object-fit: cover;
+    overflow: clip;
     animation-duration: var(--dur-page);
 }
 html:active-view-transition::view-transition-group(recipe-photo) { z-index: 2; }
+/* The bars stay above everything that moves, the growing photo included. */
+html:active-view-transition::view-transition-group(topbar),
+html:active-view-transition::view-transition-group(tabbar),
+html:active-view-transition::view-transition-group(section-dock) { z-index: 3; }
+
+/* Phones: the recipe page swaps the tab bar for the floating pill (css/section-dock.css).
+   One after the other, never both at once: the leaving one goes in the first half of the move,
+   the coming one in the second. */
+html:active-view-transition::view-transition-old(section-dock):only-child {
+    animation: dock-away calc(var(--dur-page) / 2) var(--ease) both;
+}
+html:active-view-transition::view-transition-new(section-dock):only-child {
+    animation: dock-come calc(var(--dur-page) / 2) var(--ease) calc(var(--dur-page) / 2) both;
+}
+@keyframes dock-away { to   { transform: translateY(150%); opacity: 0; } }
+@keyframes dock-come { from { transform: translateY(150%); opacity: 0; } }
 
 /* ---------------------------------------------------------------------------
    Sheets rise from below and sink back; a grabber says they can be pulled down.

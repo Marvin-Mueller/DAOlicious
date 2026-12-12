@@ -34,6 +34,7 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     await expect(fill.getByRole('button', { name: 'Überrasch mich' })).toHaveCount(0);
 
     await page.goto(`/recipe/${recipe}`);
+    await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is a fold
     const stars = page.locator(`form.star-row:has(input[name=personId][value="${id}"])`);
     await stars.scrollIntoViewIfNeeded();
     await stars.getByRole('button', { name: `5 von 5 Sternen für ${name}` }).click();

@@ -28,5 +28,5 @@ test('Own recipe: times and servings typed on the check page show on the recipe'
   await expect(page.locator('h1')).toHaveText(title);
   await expect(page.locator('.times')).toContainText('10');
   await expect(page.locator('.times')).toContainText('20');
-  await expect(page.locator('.portions__summary')).toContainText('3');
+  await expect(page.locator('#portions-input')).toHaveValue('3');
 });

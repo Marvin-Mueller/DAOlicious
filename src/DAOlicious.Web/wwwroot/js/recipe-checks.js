@@ -15,6 +15,15 @@
             for (const box of list.querySelectorAll('[data-check-key]')) box.checked = done.has(box.dataset.checkKey);
         }
         for (const reset of document.querySelectorAll('[data-checks-reset]')) reset.hidden = readId(reset.dataset.checksReset).size === 0;
+        // "3 of 8 ready" (ChecksProgress.razor): ticked lines of the list out of all its lines.
+        for (const progress of document.querySelectorAll('[data-checks-progress]')) {
+            const list = document.querySelector(`[data-checks="${CSS.escape(progress.dataset.checksProgress)}"]`);
+            const boxes = list ? [...list.querySelectorAll('[data-check-key]')] : [];
+            const done = boxes.filter(b => b.checked).length;
+            progress.hidden = done === 0;
+            const count = progress.querySelector('.checks-progress__count');
+            if (count) count.textContent = (progress.dataset.text ?? '{0}/{1}').replace('{0}', done).replace('{1}', boxes.length);
+        }
     };
 
     document.addEventListener('change', e => {
@@ -43,5 +52,6 @@
     document.addEventListener('dao-checks-changed', apply);
     window.addEventListener('pageshow', apply);
     window.Blazor?.addEventListener('enhancedload', apply);
+    document.addEventListener('dao-swapped', apply); // the other text swapped in (js/version-swap.js)
     apply();
 })();

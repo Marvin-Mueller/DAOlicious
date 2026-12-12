@@ -38,7 +38,9 @@ own picture to any step.
    split step), full width, at most 40 % of the screen height, tap opens the photo; a step
    video as a quiet "Video zum Schritt" link with the external icon. On the recipe page
    only a small camera mark after the step number (source or own picture), so the page
-   stays a reading view. Images load lazily; the service worker caches `/recipe-images/`
+   stays a reading view; when the step has an own picture, the mark opens it in the recipe
+   page's photo viewer ([own-photos.md](own-photos.md)). An own step picture can also be added
+   there ("Foto hinzufügen", "Gehört zu: Schritt n"). Images load lazily; the service worker caches `/recipe-images/`
    and `/rezept/foto/` once seen.
 
 ## Limits

@@ -22,6 +22,7 @@ test('"Einfach" switches the rating texts to plain language and back', async ({ 
 
   // The recipe page explains the same verdict and its reasons in plain words.
   await page.goto('/recipe/green-haehnchen-reis');
+  await page.locator('.verdict-panel__details > summary').click(); // the meaning sits in the fold
   await expect(page.getByText('Laut Liste verträglich. Du kochst es so, wie es ist.').first()).toBeVisible();
   await page.goto('/recipe/red-shakshuka');
   await expect(page.getByText('Hat Histamin drin und lässt den Körper Histamin freisetzen.').first()).toBeAttached(); // in the why sheet

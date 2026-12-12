@@ -44,6 +44,27 @@
             </button>
         </li>
         <li>
+            <button type="button" class="more-row" popovertarget="@PortionsEditor.SheetId" data-more-then>
+                <Icon Name="users" /><span>@T["Portions.Fix"]</span>
+            </button>
+        </li>
+        @if (CanAddPhoto)
+        {
+            <li>
+                <button type="button" class="more-row" popovertarget="@RecipeGallery.AddSheetId" data-more-then>
+                    <Icon Name="camera" /><span>@T["Recipe.Media.AddPhoto"]</span>
+                </button>
+            </li>
+        }
+        @if (CanAddVideo)
+        {
+            <li>
+                <button type="button" class="more-row" popovertarget="@RecipeMedia.AddSheetId" data-more-then>
+                    <Icon Name="play" /><span>@T["Recipe.Media.AddVideo"]</span>
+                </button>
+            </li>
+        }
+        <li>
             <a href="@TriedHref" class="more-row" data-more-close>
                 <Icon Name="star" /><span>@T["Recipe.Tried"]</span>
             </a>
@@ -95,6 +116,12 @@
 
     /// <summary>Title shown in the sheet's header.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The recipe has room for another own photo (the row opens RecipeGallery's add sheet).</summary>
+    [Parameter] public bool CanAddPhoto { get; set; }
+
+    /// <summary>The recipe has room for another video link (the row opens RecipeMedia's add sheet).</summary>
+    [Parameter] public bool CanAddVideo { get; set; }
 
     /// <summary>Photo for the header, if any.</summary>
     [Parameter] public string? ImagePath { get; set; }

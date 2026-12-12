@@ -63,15 +63,13 @@ public sealed class WrittenVariantsTests
     }
 
     [Fact]
-    public void Review_IsNeededOnce_AndOnlyAnAcceptedVariantShows()
+    public void Variant_ShowsWithoutReview_UntilTheHouseholdStopsUsingIt()
     {
         var variant = Variant("1=Hafersahne");
 
-        Assert.True(WrittenVariants.NeedsReview(variant, null));
-        Assert.False(WrittenVariants.IsAccepted(variant, null));
-        Assert.False(WrittenVariants.NeedsReview(variant, new Dictionary<string, bool> { [variant.Key] = false }));
-        Assert.False(WrittenVariants.IsAccepted(variant, new Dictionary<string, bool> { [variant.Key] = false }));
+        Assert.True(WrittenVariants.IsAccepted(variant, null));
+        Assert.True(WrittenVariants.IsAccepted(variant, new Dictionary<string, bool> { ["gratin|2=Reismehl"] = false }));
         Assert.True(WrittenVariants.IsAccepted(variant, new Dictionary<string, bool> { [variant.Key] = true }));
-        Assert.True(WrittenVariants.NeedsReview(variant, new Dictionary<string, bool> { ["gratin|2=Reismehl"] = true }));
+        Assert.False(WrittenVariants.IsAccepted(variant, new Dictionary<string, bool> { [variant.Key] = false }));
     }
 }
