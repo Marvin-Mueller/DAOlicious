@@ -10,7 +10,7 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
   await page.goto('/?showRed=true');
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   const sheet = page.locator('#filter-sheet');
-  const field = sheet.locator('#habe-input');
+  const field = sheet.locator('#have-input');
   await field.fill('Reis');
   await field.press('Enter');
   await field.fill('Knoblauch');

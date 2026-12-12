@@ -30,7 +30,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   // Clean up: the fresh household is shared, so a retry must find the empty state again.
   await page.locator('button[data-tour="recipe-more"]').click();
   await page.getByRole('button', { name: 'Rezept löschen' }).click();
-  await expect(page).toHaveURL(/[?&]geloescht=/);
+  await expect(page).toHaveURL(/[?&]deleted=/);
   await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   expect(errors).toEqual([]);

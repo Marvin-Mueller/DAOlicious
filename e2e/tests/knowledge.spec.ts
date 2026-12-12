@@ -65,7 +65,7 @@ test('Kitchen card: "Mehr dazu" opens an article and comes back', async ({ page 
   await expect(more).toBeVisible();
   await expectNoHorizontalScroll(page);
   await more.locator('a').first().click();
-  await expect(page).toHaveURL(/\/knowledge\/[a-z-]+\?returnUrl=%2Fauswaerts/);
+  await expect(page).toHaveURL(/\/knowledge\/[a-z-]+\?returnUrl=%2Feating-out/);
 
   await page.locator('a.back-link').click();
   await expect(page).toHaveURL(/\/eating-out$/);
