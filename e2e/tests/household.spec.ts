@@ -44,7 +44,7 @@ test('A failed passkey setup says so on the overview', async ({ page }) => {
   await expect(page.locator('.notice[role="alert"]')).toBeVisible();
 });
 
-test('"Jemand hinzufügen" under Weitere Leute starts outside the household', async ({ page }) => {
+test('"Person hinzufügen" under Weitere Leute starts outside the household', async ({ page }) => {
   await page.goto('/profile');
   await page.locator('#weitere a.settings__add').click();
   await expect(page).toHaveURL(/\/profile\/person\/neu\?haushalt=0/);
