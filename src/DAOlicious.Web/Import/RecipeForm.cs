@@ -64,6 +64,30 @@ public class RecipeFormInput
     public string? BookAuthor { get; set; }
     public string? BookPage { get; set; }
 
+    /// <summary>A link to where the recipe comes from (Instagram, TikTok, any page); only for own recipes.</summary>
+    public string? SourceLink { get; set; }
+
+    /// <summary>
+    /// The typed link as an absolute http(s) address ("instagram.com/p/…" gets https://), or
+    /// null when empty or not one.
+    /// </summary>
+    public string? SourceUrl
+    {
+        get
+        {
+            var text = SourceLink?.Trim() ?? string.Empty;
+            if (text.Length > 0 && !text.Contains("://", StringComparison.Ordinal))
+            {
+                text = "https://" + text;
+            }
+
+            return Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
+                && uri.Host.Contains('.', StringComparison.Ordinal)
+                ? uri.AbsoluteUri
+                : null;
+        }
+    }
+
     /// <summary>The cookbook typed into the form (docs/plans/cookbook-pages.md); null when the title is empty.</summary>
     public BookReference? Book => BookReference.From(BookTitle, BookAuthor, BookPage);
 
@@ -99,6 +123,11 @@ public class RecipeFormInput
         if (!RecipeFormNumbers.TryServings(Servings, out var servings))
         {
             return new TextRef("Draft.Error.Servings");
+        }
+
+        if (!string.IsNullOrWhiteSpace(SourceLink) && SourceUrl is null)
+        {
+            return new TextRef("Source.Error");
         }
 
         numbers = new RecipeNumbers(prep, cook, total, servings);

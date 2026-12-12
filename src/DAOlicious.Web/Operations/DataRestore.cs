@@ -213,6 +213,12 @@ public sealed record RestoreRecipe(
         && ours.Ingredients?.Any(i => !string.IsNullOrWhiteSpace(i)) == true
         && HasStorableId;
 
+    /// <summary>
+    /// True for the household's own recipes (<c>eigen-…</c>): their link only names where they
+    /// come from, so they are stored again from their text, never imported from the link.
+    /// </summary>
+    public bool IsOwnText => Id.StartsWith("eigen-", StringComparison.Ordinal);
+
     private bool HasStorableId =>
         Id is { Length: > 0 and <= MaxIdLength }
         && Id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');

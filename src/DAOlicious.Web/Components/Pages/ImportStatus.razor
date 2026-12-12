@@ -109,10 +109,12 @@
 
     private bool IsGenerated => _job?.DraftId is { } id && Drafts.IsGenerated(id);
 
-    // A draft from leftovers: back to the list with the words. A post without usable caption:
+    // A draft already read (measures converted again): back to it. A draft from leftovers: back to the list with the words. A post without usable caption:
     // open "Paste text" with the link kept.
     private string RetryDraftAddress => _job?.DraftId switch
     {
+        // Converting the measures again failed: the draft read before is still there.
+        { } id when Drafts.Read(id) is not null => $"/import/draft/{id}",
         { } id when Drafts.GeneratedBackOf(id) is { } back => back,
         { } id when Drafts.LinkOf(id) is { } link && DraftEndpoints.IsInstagram(link) => DraftEndpoints.InstagramAddress(link),
         { } id when Drafts.LinkOf(id) is { } link => $"/import?url={Uri.EscapeDataString(link)}#text",
