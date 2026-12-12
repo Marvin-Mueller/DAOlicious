@@ -77,11 +77,11 @@ def test_units_request_converts_the_draft_again(tmp_path: Path) -> None:
     stored = json.loads((folder / "draft.json").read_text(encoding="utf-8"))
     assert stored["ingredients"] == ["70 g Champignons", "2 Eier"]
     assert stored["uncertain"] == ["Sesam unklar"]
-    assert stored["unit_origin"] == "in"
+    assert stored["unit_origin"] == "us"
     assert stored["title"] == "Ei-Nudeln"
     assert not (folder / draft_units.REQUEST_FILE).exists()
     prompt = client.requests[0]["messages"][0]["content"][0]["text"]
-    assert "India: cup 240 ml" in prompt
+    assert "United States or India: cup 240 ml" in prompt
     assert "1 cup mushrooms" in prompt
 
 

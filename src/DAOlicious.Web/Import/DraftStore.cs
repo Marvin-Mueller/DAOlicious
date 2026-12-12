@@ -226,9 +226,9 @@ public sealed partial class DraftStore(string root, TimeProvider time)
 
     /// <summary>
     /// Measuring conventions a read draft can be converted with again (keys of
-    /// <c>draft_units.CONVENTIONS</c>): US, UK, Australia/New Zealand/Canada, India, Japan.
+    /// <c>draft_units.CONVENTIONS</c>): US and India (same cup), UK, Australia/New Zealand/Canada, Japan.
     /// </summary>
-    public static readonly IReadOnlyList<string> UnitOrigins = ["us", "uk", "au", "in", "jp"];
+    public static readonly IReadOnlyList<string> UnitOrigins = ["us", "uk", "au", "jp"];
 
     /// <summary>
     /// Asks the reading job to convert the draft's measures again with <paramref name="origin"/>
