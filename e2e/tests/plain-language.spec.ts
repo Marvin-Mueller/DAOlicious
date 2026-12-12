@@ -6,18 +6,19 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // sentences, the verdict itself stays the same.
 test('"Einfach" switches the rating texts to plain language and back', async ({ page }) => {
   await page.goto('/profile');
-  // Behind one line while everything is at its default (declutter); open once "Einfach" is on.
-  await page.locator('.settings__more > summary').click();
+  // In the "Darstellung" sheet (wish 49l); a choice comes back with the sheet open.
+  await page.getByTestId('look-row').click();
   const texts = page.getByRole('navigation', { name: 'Texte' });
   const simple = texts.getByRole('link', { name: 'Einfach' });
   const normal = texts.getByRole('link', { name: 'Normal' });
   await expect(normal).toHaveAttribute('aria-current', 'page');
 
   await simple.click();
-  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page).toHaveURL(/\/profile\?blatt=darstellung$/);
+  await expect(page.locator('#darstellung')).toBeVisible();
   await expect(simple).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('#bewertung')).toContainText('Wir prüfen jede Zutat. Dabei schauen wir');
-  await expect(page.locator('#bewertung')).toContainText('Das ist kein medizinisches Versprechen.');
+  await expect(page.locator('#bewertung-blatt')).toContainText('Wir prüfen jede Zutat. Dabei schauen wir');
+  await expect(page.locator('#bewertung-blatt')).toContainText('Das ist kein medizinisches Versprechen.');
   await expectNoHorizontalScroll(page);
 
   // The recipe page explains the same verdict and its reasons in plain words.
@@ -30,8 +31,9 @@ test('"Einfach" switches the rating texts to plain language and back', async ({ 
 
   // Back to normal: the original wording returns.
   await page.goto('/profile');
+  await page.getByTestId('look-row').click();
   await page.getByRole('navigation', { name: 'Texte' }).getByRole('link', { name: 'Normal' }).click();
-  await expect(page.locator('#bewertung')).toContainText('Wir prüfen jede Zutat auf Histamin');
+  await expect(page.locator('#bewertung-blatt')).toContainText('Wir prüfen jede Zutat auf Histamin');
   await page.goto('/recipe/red-shakshuka');
   await expect(page.getByText('Enthält Histamin und setzt Histamin frei.').first()).toBeAttached(); // in the why sheet
 });

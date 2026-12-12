@@ -1,0 +1,73 @@
+# Settings as one pattern (wish 49l)
+
+- Status: stage 1 done (this PR), stages 2 to 4 open
+- Date: 2026-12-12, automatic (developer run), origin: Marvin's wish 49l, part of
+  [look-and-feel.md](look-and-feel.md)
+
+## Problem and benefit
+
+The settings overview mixed three patterns: plain text rows to pages, a segmented control
+and a fold with three more controls in the page itself, and a block of reading text
+("So bewerten wir"). Rows had no icons, so the list was hard to scan, and every setting
+opened differently. Phone settings apps solve this with one pattern: a grouped list,
+an icon per row with the current value, and every setting opening the same way. Benefit:
+the page reads at a glance, and new settings slot in without a new layout.
+
+## Fit
+
+- **Flow and navigation:** no new place. The overview `/profile` stays the entry; its rows
+  open either a sheet (short settings) or the page they opened before (people, groups,
+  areas, reminders: forms too long for a sheet). `/profile/sprache` stays as an address
+  for old links and shows the same list.
+- **Concepts:** nothing new. Language, appearance and "So bewerten wir" are the same
+  settings and texts, only behind one row each. The fold "Akzentfarbe, Textgrösse, Texte"
+  (declutter) is replaced by the appearance sheet, which holds all four look settings.
+- **Design system:** two building blocks, added to the design README and `/design`:
+  `SettingsRow` (icon or initial in a soft tile, value in grey, chevron; link or sheet
+  trigger) and `SettingsSheet` (the existing bottom sheet with grabber, title centred,
+  × on the right, scrolling body). Later stages and other settings reuse them.
+- **Code architecture:** Razor components and one CSS file; no server, data or rating
+  change. The way back from a choice reuses what exists: the cookie endpoints redirect to
+  `returnUrl`, here `/profile?blatt=<id>`, and the page marks that sheet `data-open`, which
+  `js/app.js` opens after the enhanced patch.
+
+## Design
+
+- Overview: section headings stay (household, others, guests, access, groups, app, about).
+  People rows show their initial in the tile, groups the people icon, "add" rows a dashed
+  tile with +. App: Sprache (languages icon, value: chosen language), Darstellung (sun,
+  value: "Automatisch · Salbei"), Bereiche (grid), Erinnerungen (bell). "Über die App":
+  So bewerten wir (info) opens the text and the disclaimer in a sheet.
+- Sheets: language with a check mark on the chosen one; appearance with colour scheme,
+  accent, text size and plain texts. A choice keeps the sheet open.
+- News spots `text-size` and `plain-language` point at the Darstellung row,
+  `about-rating` at the So bewerten wir row (tour.js picks the first visible target).
+
+## Stages
+
+| Stage | Slug | What | State |
+|---|---|---|---|
+| 1 | `settings-as-sheets` | grouped overview with icon tiles; language, appearance and "So bewerten wir" as sheets; `SettingsRow`, `SettingsSheet` | done |
+| 2 | `settings-permissions` | a row "Berechtigungen" with the state of notifications and camera on this device ("erlaubt", "nicht erlaubt", "noch nicht gefragt", read in the browser through the Permissions API, progressively) and the way to change it (iPhone: Einstellungen → DAOlicious, or the browser's site settings) | open |
+| 3 | `settings-person-sheets` | person page: diets and traits as chips with small icons (e.g. a crossed-out milk carton for lactose), each group as a `SettingsSheet`; own line icons in `Icon.razor` | open |
+| 4 | `settings-book-tiles` | cookbooks (wish 40) and later collections as cover tiles with a count and a dashed "+" tile; needs a list of a household's books first | open, depends on a book list |
+
+## Test strategy
+
+- `e2e/tests/settings-sheets.spec.ts`: rows open their sheets; a colour scheme and a
+  language are chosen inside and the sheet stays open with the mark moved; × and Escape
+  close. `text-size.spec.ts` and `plain-language.spec.ts` open the appearance sheet.
+- `a11y.spec.ts` checks the sheets of `/profile` (light and dark).
+- Phone screenshots light and dark of the overview and each sheet.
+
+## Risks
+
+- A sheet that opens on load could surprise; it only opens with `?blatt=`, which only the
+  way back from a choice inside it sets.
+- WebKit could not run in the cloud; the sheet is the same native popover the app uses
+  elsewhere, so the installed iPhone PWA behaves as with the other sheets.
+
+## Out of scope
+
+- Moving people, groups, access or reminders into sheets: their forms are long and have
+  their own pages; they get the same row look only.
