@@ -11,13 +11,13 @@ Heuristic signals used:
 
 import pytest
 
+from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import (
     IngredientSignals,
     assign_role,
     build_ingredient_signals,
     ingredient_matches_title,
 )
-from daolicious_ingest.parse_ingredients import parse_ingredient
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
 
