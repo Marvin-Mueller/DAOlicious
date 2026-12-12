@@ -55,7 +55,7 @@ ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
 _TIME_KEYS = ("prep_time_minutes", "cook_time_minutes", "rest_time_minutes", "total_time_minutes")
 _COLUMNS = (
     "id, title, source_url, ingredients_json, instructions_json, origin, image_path, tags_json, "
-    "servings, step_media_json, " + ", ".join(_TIME_KEYS)
+    "servings, step_media_json, source_categories_json, " + ", ".join(_TIME_KEYS)
 )
 _TRANSLATIONS_KEY = "translations_stamp"
 #: ``ingest_meta`` key prefix: a row that failed to re-rate under a stamp is not retried
@@ -132,6 +132,8 @@ def _scorer_input(row: dict[str, Any], classifier: RoleClassifier | None) -> dic
         **{key: row[key] for key in _TIME_KEYS},
         # The scorer needs the portions for the dose per serving (ADR 0028).
         "servings": row["servings"],
+        # The portal's categories settle a generic cut's species like at the import.
+        "source_categories": json.loads(row["source_categories_json"] or "[]"),
     }
     return build_recipe_dict(str(row["source_url"]), str(row["id"]), raw, classifier)
 

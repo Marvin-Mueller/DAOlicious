@@ -127,6 +127,7 @@ class TestCreateSchema:
             "step_media_json",
             "step_tags_json",
             "source_hash",
+            "source_categories_json",
         }
         assert expected == columns, f"Fehlende/extra Spalten: {columns ^ expected}"
 

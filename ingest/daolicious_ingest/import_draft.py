@@ -88,6 +88,7 @@ def _lines(value: Any) -> list[str]:  # noqa: ANN401 -- JSON value
 _STORED_QUERIES = {
     "image_path": "SELECT image_path FROM recipes WHERE id = ?",
     "ingredients_json": "SELECT ingredients_json FROM recipes WHERE id = ?",
+    "source_categories_json": "SELECT source_categories_json FROM recipes WHERE id = ?",
 }
 
 
@@ -108,6 +109,19 @@ def _stored(db_path: str, recipe_id: str, column: str) -> str | None:
 def _kept_roles(db_path: str, recipe_id: str) -> KeptRoles:
     """Roles of the stored lines, so an edit keeps them for lines it did not change."""
     return stored_roles(_stored(db_path, recipe_id, "ingredients_json"))
+
+
+def _source_categories(draft: dict[str, Any], db_path: str, recipe_id: str) -> list[str]:
+    """The portal's categories: the draft's own, else the stored row's, so an edit of a web
+    recipe is rated with the same categories as its import (TraitMatcher.SpeciesOfRecipe)."""
+    given = draft.get("source_categories")
+    if given:
+        return [str(c) for c in given]
+    try:
+        stored = json.loads(_stored(db_path, recipe_id, "source_categories_json") or "[]")
+    except json.JSONDecodeError:
+        return []
+    return [str(c) for c in stored] if isinstance(stored, list) else []
 
 
 def import_draft(  # noqa: PLR0913 -- all parameters are injection points
@@ -153,6 +167,8 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
         **{key: draft.get(key) for key in _TIME_KEYS},
         # Portions the amounts are for: the scorer needs them for the dose per serving (ADR 0028).
         "servings": parse_servings(draft.get("servings")),
+        # The portal's categories settle a generic cut's species, like on the first import.
+        "source_categories": _source_categories(draft, db_path, recipe_id),
     }
     classifier = (
         role_classifier if role_classifier is not None else default_role_classifier(db_path)
@@ -164,6 +180,7 @@ def import_draft(  # noqa: PLR0913 -- all parameters are injection points
     enriched["origin"] = origin
     enriched["servings"] = parse_servings(draft.get("servings"))
     enriched.setdefault("instructions", recipe["instructions"])
+    enriched.setdefault("source_categories", recipe["source_categories"])
     for key in _TIME_KEYS:
         enriched.setdefault(key, recipe.get(key))
 

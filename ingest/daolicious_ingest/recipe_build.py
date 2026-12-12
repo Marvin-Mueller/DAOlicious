@@ -167,4 +167,7 @@ def build_recipe_dict(
         "servings": raw_recipe.get("servings"),
         # Source image URL; the actual download happens in import_url.
         "image_url": raw_recipe.get("image_url"),
+        # The portal's own categories ("Geflügel"): the scorer settles a generic cut's
+        # species from them when the title names none (TraitMatcher.SpeciesOfRecipe).
+        "source_categories": [str(c) for c in raw_recipe.get("source_categories") or []],
     }

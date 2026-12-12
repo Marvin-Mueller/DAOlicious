@@ -83,6 +83,7 @@ def _store(db: str, recipe_id: str, *, stamp: str | None, origin: str = "web") -
             "tags": ["fruehstueck"],
             "rules_stamp": stamp,
             "step_media": [{"image": f"/recipe-images/{recipe_id}-s1.jpg", "video": None}],
+            "source_categories": ["Hauptspeise", "Geflügel"],
         },
         NOW,
     )
@@ -189,6 +190,17 @@ def test_scorer_gets_the_servings_for_the_dose_per_serving(tmp_path: Path) -> No
     _run(db, scorer)
 
     assert [r["servings"] for r in scorer.inputs] == [4]
+
+
+def test_scorer_gets_the_stored_portal_categories_and_they_stay(tmp_path: Path) -> None:
+    db = str(tmp_path / "recipes.db")
+    _store(db, "web-1", stamp="old")
+    scorer = _Scorer()
+
+    _run(db, scorer)
+
+    assert [r["source_categories"] for r in scorer.inputs] == [["Hauptspeise", "Geflügel"]]
+    assert json.loads(_row(db, "web-1")["source_categories_json"]) == ["Hauptspeise", "Geflügel"]
 
 
 def test_second_run_does_nothing(tmp_path: Path) -> None:
