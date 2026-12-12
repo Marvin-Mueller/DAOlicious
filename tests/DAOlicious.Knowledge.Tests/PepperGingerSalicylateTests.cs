@@ -5,7 +5,8 @@ namespace DAOlicious.Knowledge.Tests;
 /// <summary>
 /// Black pepper and ginger are high in salicylates in Swain 1985, the RPAH lists and the 2015
 /// review behind the article (sources.md SAL). They get no swap: as a seasoning they can be left
-/// out, a dish built on ginger cannot. Pink and Sichuan pepper are other plants.
+/// out, a dish built on ginger cannot. Pink and Sichuan pepper are other plants, and pink pepper
+/// is no tree nut (sources.md, ANA).
 /// </summary>
 public sealed class PepperGingerSalicylateTests
 {
@@ -54,5 +55,6 @@ public sealed class PepperGingerSalicylateTests
         Assert.NotNull(profile);
         Assert.False(profile.Contains.HasFlag(FoodTraits.Salicylates));
         Assert.Equal(FoodTraits.None, profile.MayContain);
+        Assert.Equal(FoodTraits.None, profile.Contains & (FoodTraits.TreeNuts | FoodTraits.Cashew | FoodTraits.Pistachio));
     }
 }
