@@ -23,6 +23,10 @@ public sealed record RecipeInputDto(
     [property: JsonPropertyName("rest_time_minutes")] int? RestTimeMinutes = null,
     [property: JsonPropertyName("total_time_minutes")] int? TotalTimeMinutes = null)
 {
+    /// <summary>The portal's own categories and keywords ("Geflügel"); they settle a generic cut's species when the title names none.</summary>
+    [JsonPropertyName("source_categories")]
+    public IReadOnlyList<string>? SourceCategories { get; init; }
+
     /// <summary>true = name the lines the knowledge base does not know (products, ADR 0032).</summary>
     [JsonPropertyName("report_unknown")]
     public bool ReportUnknown { get; init; }

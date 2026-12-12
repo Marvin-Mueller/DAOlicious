@@ -94,6 +94,8 @@ def run_pipeline(  # noqa: PLR0913 -- distinct injection points, mirrors import_
     enriched = score_fn(recipe_dict)
     # Portions are not part of the scorer contract: carried like import_url does.
     enriched.setdefault("servings", recipe_dict.get("servings"))
+    # The page's own categories: category suggestion and, on re-rating, the meat species.
+    enriched.setdefault("source_categories", recipe_dict.get("source_categories", []))
 
     # 4. Write to DB
     ingested_at = now_fn()

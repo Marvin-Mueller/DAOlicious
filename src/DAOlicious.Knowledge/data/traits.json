@@ -76,7 +76,8 @@
   //             after fish, seafood or a "protein" word in the same or the previous word it
   //             is not meat ("Lachsfiletstreifen", "Tofu-Geschnetzeltes")
   //   byTitle   true = generic meat ("hackfleisch") that, like a cut, takes the one species the
-  //             recipe title names ("Rinds-Hackbraten"): settled at ingest (TraitMatcher.Species)
+  //             recipe title names ("Rinds-Hackbraten"), or else the portal's categories
+  //             ("Geflügel"): settled at ingest (TraitMatcher.Species)
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
