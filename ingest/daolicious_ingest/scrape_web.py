@@ -316,6 +316,10 @@ def page_language(scraper: Any) -> str | None:  # noqa: ANN401 -- duck-typed scr
     leave ``<html lang>`` at the theme's "en-US"; the page's ``lang`` otherwise."""
     schema = getattr(getattr(scraper, "schema", None), "data", None)
     declared = schema.get("inLanguage") if isinstance(schema, dict) else None
+    if isinstance(declared, list):  # ["de-DE"]
+        declared = declared[0] if declared else None
+    if isinstance(declared, dict):  # {"@type": "Language", "name": "German"}
+        declared = declared.get("alternateName") or declared.get("name")
     if isinstance(declared, str) and declared.strip():
         return declared.strip()
     language = _call(scraper, "language")

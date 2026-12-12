@@ -137,7 +137,7 @@ public static partial class Measures
         var (size, name) = UsUnit(values[^1], kind, names);
         var shown = values.Select(v => Kitchen(v / size)).ToArray();
         // "1 cup" for what rounds to one ("265 ml"), "cups" above.
-        var plural = name == names.Cup && Math.Round(values[^1] / size * 12) / 12 > 1.1;
+        var plural = name == names.Cup && shown[^1] is { } top && top is not ("1" or "¼" or "⅓" or "½" or "⅔" or "¾");
         return shown.Any(s => s is null) ? null : Join(shown, plural ? names.Cups : name);
     }
 
@@ -281,7 +281,7 @@ public static partial class Measures
     [GeneratedRegex(@"(?<![\w.,/])\d+(?:[.,]\d+)?(?:\s?[½¼¾⅓⅔])?(?:\s?[-–]\s?\d+(?:[.,]\d+)?)?\s?(?:kg|mg|g|ml|cl|dl|l|oz|lbs|lb|cups|cup)\b", RegexOptions.IgnoreCase)]
     private static partial Regex StepAmount();
 
-    /// <summary>"180 °C", "180°C", "350° F", "180-200 °C", "200/180 °C"; never a negative one ("-18 °C" stays).</summary>
-    [GeneratedRegex(@"(?<![\d.,/\-−–])(?<low>\d{2,3})(?:(?<sep>\s?[-–/]\s?)(?<high>\d{2,3}))?\s?°\s?(?<scale>[CF])\b")]
+    /// <summary>"180 °C", "180°C", "350° F", "180-200 °C", "200/180 °C", "200°C/180°C"; never a negative one ("-18 °C", "minus 18 °C" stay).</summary>
+    [GeneratedRegex(@"(?<![\d.,])(?<!(?:^|[\s(])[-−])(?<![Mm][Ii][Nn][Uu][Ss]\s)(?<low>\d{2,3})(?:(?<sep>\s?[-–/]\s?)(?<high>\d{2,3}))?\s?°\s?(?<scale>[CF])\b")]
     private static partial Regex Temperature();
 }

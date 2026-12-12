@@ -184,6 +184,14 @@ def test_foreign_page_becomes_german_line_by_line() -> None:
     assert german["translated_from"] == "en"
 
 
+@pytest.mark.parametrize(
+    ("name", "code"), [("Italiano", "it"), ("Français", "fr"), ("Dutch", "nl")]
+)
+def test_native_language_names_count_as_foreign(name: str, code: str) -> None:
+    german = to_german({**_ENGLISH_PAGE, "language": name}, FakeTranslator())
+    assert german["translated_from"] == code
+
+
 def test_foreign_page_without_translator_or_answer_stays_in_its_language() -> None:
     assert to_german(_ENGLISH_PAGE, None) is _ENGLISH_PAGE
 

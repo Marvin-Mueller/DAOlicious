@@ -22,6 +22,7 @@ public sealed class MeasuresTests
     [InlineData("30 ml", "2 tbsp")]
     [InlineData("5 ml", "1 tsp")]
     [InlineData("265 ml", "1 cup")]
+    [InlineData("266.16 ml", "1 cup")]
     [InlineData("250-300g", "8 ¾–11 oz")]
     public void Metric_amounts_are_shown_in_US_measures(string amount, string expected) =>
         Assert.Equal(expected, Measures.Convert(amount, MeasureSystem.Us, English));
@@ -71,6 +72,9 @@ public sealed class MeasuresTests
     [InlineData("Ofen auf 200/180 °C vorheizen.", MeasureSystem.Us, "Ofen auf 400/350 °F vorheizen.")]
     [InlineData("Bei -18 °C einfrieren.", MeasureSystem.Us, "Bei -18 °C einfrieren.")]
     [InlineData("Bei −18 °C einfrieren.", MeasureSystem.Us, "Bei −18 °C einfrieren.")]
+    [InlineData("Bei minus 18 °C einfrieren.", MeasureSystem.Us, "Bei minus 18 °C einfrieren.")]
+    [InlineData("Ofen auf 200°C/180°C vorheizen.", MeasureSystem.Us, "Ofen auf 400 °F/350 °F vorheizen.")]
+    [InlineData("Bei 160 °C–180 °C backen.", MeasureSystem.Us, "Bei 325 °F–350 °F backen.")]
     [InlineData("Bake at 350 °F.", MeasureSystem.Metric, "Bake at 180 °C.")]
     [InlineData("Bake at 425°F for 20 minutes.", MeasureSystem.Metric, "Bake at 220 °C for 20 minutes.")]
     [InlineData("Bei 180 °C backen.", MeasureSystem.Metric, "Bei 180 °C backen.")]

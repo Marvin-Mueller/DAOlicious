@@ -287,6 +287,8 @@ class _LangScraper:
     ("schema", "lang", "expected"),
     [
         ({"inLanguage": "de-DE"}, "en-US", "de-DE"),  # theme default lang, recipe says German
+        ({"inLanguage": ["de-DE"]}, "en-US", "de-DE"),
+        ({"inLanguage": {"@type": "Language", "name": "German"}}, "en-US", "German"),
         ({}, "en-US", "en-US"),
         (None, None, None),
     ],

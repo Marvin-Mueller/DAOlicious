@@ -166,7 +166,12 @@ class RecipeTranslator(Protocol):
 # Language names a model may answer instead of a code.
 _LANGUAGE_WORDS = {
     "german": "de", "deutsch": "de", "english": "en", "englisch": "en", "spanish": "es",
-    "español": "es", "espanol": "es", "french": "fr", "italian": "it",
+    "español": "es", "espanol": "es", "french": "fr", "français": "fr", "francais": "fr",
+    "italian": "it", "italiano": "it", "dutch": "nl", "nederlands": "nl", "portuguese": "pt",
+    "português": "pt", "portugues": "pt", "polish": "pl", "polski": "pl", "turkish": "tr",
+    "türkçe": "tr", "swedish": "sv", "svenska": "sv", "danish": "da", "dansk": "da",
+    "norwegian": "no", "norsk": "no", "greek": "el", "japanese": "ja", "chinese": "zh",
+    "korean": "ko", "russian": "ru",
 }  # fmt: skip
 
 
