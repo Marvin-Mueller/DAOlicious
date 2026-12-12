@@ -29,7 +29,7 @@ public sealed class NeutralFoods
     /// </summary>
     private static readonly HashSet<string> QuantityWords = new(
         ["bogen", "blatt", "blätter", "rolle", "rollen", "stück", "stk", "packung", "packungen",
-         "pck", "pkg", "paar", "etwas", "einige", "ein", "eine", "einen", "wenig", "viel", "viele"],
+         "pack", "packs", "pck", "pkg", "paar", "etwas", "einige", "ein", "eine", "einen", "wenig", "viel", "viele"],
         StringComparer.OrdinalIgnoreCase);
 
     private readonly HashSet<string> _names;

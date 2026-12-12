@@ -34,6 +34,9 @@ public static class IngredientAmount
     ],
     StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>"Pack" is a unit only when the line was stored with one: "1 Pack Choi" is the cabbage.</summary>
+    private static readonly HashSet<string> PackWords = new(["pack", "packs"], StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// The amount at the start of <paramref name="line"/> and the rest, or (null, line) when the
     /// line has no leading amount ("Salz") or nothing would remain after it.
@@ -100,7 +103,9 @@ public static class IngredientAmount
     {
         var word = UnitWord(token);
         return word.Length > 0
-            && (Units.Contains(word) || (unit is { Length: > 0 } && string.Equals(word, unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase)));
+            && (Units.Contains(word)
+                || (unit is { Length: > 0 } && string.Equals(word, unit.Trim().TrimEnd('.'), StringComparison.OrdinalIgnoreCase))
+                || (PackWords.Contains(word) && string.Equals(unit?.Trim(), "packung", StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>The unit without a trailing dot or separator ("EL," → "EL", "Bl." → "Bl").</summary>

@@ -29,6 +29,7 @@ from daolicious_ingest.write_db import create_schema, upsert_recipe
         ("Paprikaschote", "produce"),
         ("Paprika edelsüß", "spices"),
         ("Tomatenmark", "pantry"),
+        ("Gemüsebouillon", "pantry"),
         ("Crème fraîche", "dairy"),
         ("Rote Bete", "produce"),
         ("Muskatnuss", "spices"),

@@ -961,6 +961,7 @@
     { "key": "bruehe",      "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "gemuesebruehe","match": "part",  "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
+    { "key": "gemuesebouillon","match": "part", "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
     { "key": "bouillon",    "match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Gemüsebrühe", "context": "Any", "quality": "Equivalent", "fixes": ["Meat", "Pork"], "note": "Für eine fleischlose Variante." } ] },
     { "key": "fond",        "match": "suffix", "may": ["Meat", "Celery"],
