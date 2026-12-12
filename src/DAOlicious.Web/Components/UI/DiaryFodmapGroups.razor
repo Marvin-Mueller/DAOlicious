@@ -6,7 +6,7 @@
 @* Low FODMAP reintroduction (wish 8b): one row per group with its test meals and the person's
    result. The result is the setting itself: "Tolerated" stops avoiding the group, "Avoid
    again" brings it back; nothing is stored twice. A group with a finished guided test shows
-   that test's result instead of the meal count (docs/plans/reintroduction.md, stage 2). *@
+   that test's result instead of the meal count while it matches the group's state (docs/plans/reintroduction.md, stage 2). *@
 <h3 class="diary-hints__title">@T["Diary.Fodmap.Groups"]</h3>
 <ul class="diary-hints__list diary-fodmap" data-fodmap-groups>
     @foreach (var result in Results)
@@ -14,7 +14,7 @@
         <li class="diary-hint diary-fodmap__group" data-group="@result.Group">
             <span class="diary-fodmap__text">
                 <span class="diary-hint__name">@DiaryText.Group(result.Group, T)</span>
-                <span class="diary-hint__count" data-finished="@(Finished(result.Group) is null ? null : "true")">@(Finished(result.Group) is { } done
+                <span class="diary-hint__count" data-finished="@(Finished(result) is null ? null : "true")">@(Finished(result) is { } done
                     ? T["Diary.Test.Finished.Line", DiaryText.TestFood(done.Food, T), DiaryText.FinishedOutcome(done, T), PlanDates.Date(Audiences.LocalDate(done.At), T)]
                     : result.Tests > 0
                         ? T["Diary.Phase.TestResult", result.Tests, result.WithComplaints]
@@ -47,7 +47,9 @@
     private IReadOnlyList<FinishedTest> _finished = [];
 
     protected override void OnParametersSet() =>
-        _finished = ReintroductionResult.Finished(Diary.Tests(PersonId));
+        _finished = ReintroductionResult.Finished(Diary.For(PersonId).Concat(Diary.Tests(PersonId)));
 
-    private FinishedTest? Finished(FodmapGroup group) => _finished.FirstOrDefault(f => f.Group == group);
+    // Only a real result that still matches the group's state; otherwise the row shows the meal count.
+    private FinishedTest? Finished(FodmapGroupResult result) =>
+        _finished.FirstOrDefault(f => f.Group == result.Group) is { } done && ReintroductionResult.Agrees(done, result.Avoided) ? done : null;
 }

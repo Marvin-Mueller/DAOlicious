@@ -214,7 +214,9 @@ What each choice writes (only into settings that exist):
 | Später nochmal testen | nothing | nothing | nothing |
 
 The test entry stores the choice and the amount (history for the report to the doctor and
-for "Getestet" rows); the settings hold the effect. Undo: "Rückgängig" until the page is
+for "Getestet" rows) and what the choice replaced (group avoided or not, an amount the food
+already had), so "Rückgängig" restores exactly that; the settings hold the effect. "Bis X g"
+is not offered for a food on the "does not tolerate" list. Undo: "Rückgängig" until the page is
 left, later in the place where the setting lives (person page), as for threshold offers.
 After the choice: "Gespeichert. Rezepte mit Milch bis 250 g zählen jetzt für dich als
 passend." The finished tests list replaces the FODMAP group buttons (`DiaryFodmapGroups`)

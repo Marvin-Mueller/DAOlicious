@@ -37,7 +37,7 @@ public sealed partial class DiaryEndpointTests
 
         var chosen = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
 
-        Assert.EndsWith("eingetragen=ergebnis", chosen.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("eingetragen=test-ergebnis", chosen.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var settings = Profiles.Find(Person)!.Settings;
         Assert.True(settings.Tolerates("Milch", 100));
         Assert.False(settings.Tolerates("Milch", 200));
@@ -95,6 +95,54 @@ public sealed partial class DiaryEndpointTests
         var twice = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "Retest"));
 
         Assert.EndsWith("eingetragen=fehlt", twice.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(TestOutcome.NotTolerated, Assert.Single(Diary.Tests(Person)).Outcome);
+    }
+
+    [Fact]
+    public async Task Result_UndoRestoresAnAmountThePersonHadBefore()
+    {
+        var id = await StoppedOnDayTwoAsync();
+        var person = Profiles.Find(Person)!;
+        _ = Profiles.Save(person.Id, person.Name, ToleratedAmounts.Add(person.Settings, "Milch", 200), person.Dislikes);
+
+        _ = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
+        Assert.False(Profiles.Find(Person)!.Settings.Tolerates("Milch", 200));
+        _ = await PostAsync("/tagebuch/test/rueckgaengig", ("personId", Person), ("testId", id));
+
+        var settings = Profiles.Find(Person)!.Settings;
+        Assert.True(settings.Tolerates("Milch", 200));
+        Assert.False(settings.Tolerates("Milch", 250));
+    }
+
+    [Fact]
+    public async Task Result_NoUpToForAFoodThePersonDoesNotTolerate()
+    {
+        var id = await StoppedOnDayTwoAsync();
+        var person = Profiles.Find(Person)!;
+        _ = Profiles.Save(person.Id, person.Name, person.Settings with { NotTolerated = ["Milch"] }, person.Dislikes);
+
+        var page = await PageAsync();
+        Assert.DoesNotContain("data-outcome=\"UpTo\"", page, StringComparison.Ordinal);
+        var resp = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
+
+        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(TestOutcome.None, Assert.Single(Diary.Tests(Person)).Outcome);
+    }
+
+    [Fact]
+    public async Task Store_StoresAResultOnlyOnce()
+    {
+        var id = await StoppedOnDayTwoAsync();
+        var now = DateTimeOffset.UtcNow;
+        var prior = new TestPrior(Avoided: true);
+
+        Assert.NotNull(Diary.SetTestResult(id, Person, new TestChoice(TestOutcome.NotTolerated), prior, now));
+        Assert.Null(Diary.SetTestResult(id, Person, new TestChoice(TestOutcome.Retest), prior, now));
+        Assert.Null(Diary.ClearTestResult(id, Person, now, TestOutcome.Retest));
+        var before = Diary.ClearTestResult(id, Person, now);
+
+        Assert.Equal(TestOutcome.NotTolerated, before?.Outcome);
+        Assert.True(Diary.PutBackTestResult(before!, now));
         Assert.Equal(TestOutcome.NotTolerated, Assert.Single(Diary.Tests(Person)).Outcome);
     }
 }

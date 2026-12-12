@@ -36,6 +36,15 @@ public sealed record TestChoice(TestOutcome Outcome, int? Grams = null);
 public sealed record FinishedTest(FodmapGroup Group, string Food, TestOutcome Outcome, int? Grams, DateTimeOffset At);
 
 /// <summary>
+/// What a result replaced in the settings, kept on the test entry so "Rückgängig" restores
+/// exactly that and never drops a setting the person had before the test.
+/// </summary>
+/// <param name="Avoided">Whether the group was avoided.</param>
+/// <param name="Listed">Whether the tested food was on the "tolerates" list.</param>
+/// <param name="Grams">The amount the tested food had there, if any.</param>
+public sealed record TestPrior(bool Avoided, bool Listed = false, int? Grams = null);
+
+/// <summary>
 /// The result of a guided test (docs/plans/reintroduction.md, stage 2): which results fit what
 /// happened, and what a result writes into the settings that already drive every traffic light
 /// (ADR 0029 rule 2, personal thresholds). The app only suggests; the person picks, nothing
@@ -59,11 +68,19 @@ public static class ReintroductionResult
 
         var stoppedOn = test.Days.FirstOrDefault(d => d.State == TestDayState.Stopped)?.Number;
         var small = OffersSmallAmounts(test.Test.TestGroup, settings) ? new TestChoice(TestOutcome.SmallAmounts) : null;
+
+        // "Bis X g" would change nothing for a food on the "does not tolerate" list (that experience wins).
+        var noUpTo = settings.DoesNotTolerate(test.Test.Title);
+        TestChoice? UpTo(int grams)
+        {
+            return noUpTo ? null : new TestChoice(TestOutcome.UpTo, grams);
+        }
+
         TestChoice?[] choices = stoppedOn switch
         {
-            null => [new(TestOutcome.Tolerated), new(TestOutcome.UpTo, test.Days[^1].Grams), new(TestOutcome.Retest)],
+            null => [new(TestOutcome.Tolerated), UpTo(test.Days[^1].Grams), new(TestOutcome.Retest)],
             1 => [new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
-            { } day => [new(TestOutcome.UpTo, test.Days[day - 2].Grams), small, new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
+            { } day => [UpTo(test.Days[day - 2].Grams), small, new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
         };
         return [.. choices.OfType<TestChoice>()];
     }
@@ -101,34 +118,85 @@ public static class ReintroductionResult
         };
     }
 
+    /// <summary>What <see cref="Apply"/> is about to replace, for <see cref="Undo"/>.</summary>
+    public static TestPrior Prior(IntoleranceSettings settings, DiaryEntry test)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(test);
+        var word = TasteRule.Clean([test.Title ?? ""]);
+        var listed = word.Count == 1 && (settings.Tolerated ?? []).Any(t => string.Equals(t, word[0], StringComparison.OrdinalIgnoreCase));
+        int? grams = null;
+        if (listed && settings.ToleratedUpTo?.FirstOrDefault(e => string.Equals(e.Key, word[0], StringComparison.OrdinalIgnoreCase)) is { Key: not null } entry)
+        {
+            grams = entry.Value;
+        }
+
+        return new TestPrior(FodmapPhases.Avoids(settings, test.TestGroup), listed, grams);
+    }
+
     /// <summary>
-    /// "Rückgängig": the settings without the stored result of a test, back to how the test
-    /// phase had them (the group avoided, no amount, no small amounts).
+    /// "Rückgängig": the settings without the stored result of a test, back to what the result
+    /// replaced (<see cref="DiaryEntry.Prior"/>): the group avoided or not as before, the tested
+    /// food with the amount it had before (or off the list), small amounts off again.
     /// </summary>
     public static IntoleranceSettings Undo(IntoleranceSettings settings, DiaryEntry test)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(test);
         var group = test.TestGroup;
+        var prior = test.Prior ?? new TestPrior(Avoided: true);
         return test.Outcome switch
         {
-            TestOutcome.Tolerated => FodmapPhases.WithResult(settings, group, tolerated: false),
-            TestOutcome.UpTo => ToleratedAmounts.Remove(settings, test.Title ?? ""),
+            TestOutcome.Tolerated or TestOutcome.NotTolerated => FodmapPhases.WithResult(settings, group, tolerated: !prior.Avoided),
+            TestOutcome.UpTo => RestoreWord(settings, test.Title ?? "", prior),
             TestOutcome.SmallAmounts when group == FodmapGroup.Lactose => settings with { AvoidLowLactose = true },
             TestOutcome.SmallAmounts => settings with { SmallAmountsFine = settings.SmallAmountsFine & ~FodmapPhases.Trait(group) },
-            TestOutcome.None or TestOutcome.NotTolerated or TestOutcome.Retest => settings,
+            TestOutcome.None or TestOutcome.Retest => settings,
             _ => settings,
         };
     }
 
-    /// <summary>The latest test with a chosen result per group, in <see cref="FodmapPhases.Groups"/> order.</summary>
-    public static IReadOnlyList<FinishedTest> Finished(IEnumerable<DiaryEntry> tests)
+    /// <summary>
+    /// Whether a finished test still describes the group's state, so the group row can show it:
+    /// a real result (not "test again later") that agrees with whether the group is avoided now.
+    /// </summary>
+    public static bool Agrees(FinishedTest test, bool avoided)
     {
-        ArgumentNullException.ThrowIfNull(tests);
+        ArgumentNullException.ThrowIfNull(test);
+        return test.Outcome switch
+        {
+            TestOutcome.Tolerated => !avoided,
+            TestOutcome.UpTo or TestOutcome.SmallAmounts or TestOutcome.NotTolerated => avoided,
+            TestOutcome.None or TestOutcome.Retest => false,
+            _ => false,
+        };
+    }
+
+    private static IntoleranceSettings RestoreWord(IntoleranceSettings settings, string word, TestPrior prior)
+    {
+        var without = ToleratedAmounts.Remove(settings, word);
+        return (prior.Listed, prior.Grams) switch
+        {
+            (true, { } grams) => ToleratedAmounts.Add(without, word, grams),
+            (true, null) => without with { Tolerated = TasteRule.Clean([.. without.Tolerated ?? [], word]) },
+            _ => without,
+        };
+    }
+
+    /// <summary>
+    /// The latest test with a chosen result per group, in <see cref="FodmapPhases.Groups"/> order;
+    /// like <see cref="FodmapPhases.Results"/> only results chosen since the latest low FODMAP avoidance start.
+    /// </summary>
+    /// <param name="entries">The person's diary: tests and phase entries.</param>
+    public static IReadOnlyList<FinishedTest> Finished(IEnumerable<DiaryEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var all = entries.ToList();
+        var start = FodmapPhases.CycleStart(all);
         return
         [
-            .. tests
-                .Where(t => t is { Kind: DiaryKind.Test, Outcome: not TestOutcome.None, ResultAt: not null } && !string.IsNullOrWhiteSpace(t.Title))
+            .. all
+                .Where(t => t is { Kind: DiaryKind.Test, Outcome: not TestOutcome.None, ResultAt: { } at } && at >= start && !string.IsNullOrWhiteSpace(t.Title))
                 .GroupBy(t => t.TestGroup)
                 .Select(g => g.MaxBy(t => t.ResultAt)!)
                 .OrderBy(t => FodmapPhases.Groups.ToList().IndexOf(t.TestGroup))

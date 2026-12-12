@@ -83,23 +83,26 @@ public static class DiaryTestEndpoints
             if (RunningStep(diary, person.Id, services, form, TestStep.Pause) is not { Test.Outcome: TestOutcome.None } test
                 || Choice(form) is not { } choice
                 || !ReintroductionResult.Fits(test, person.Settings, choice)
-                || diary.SetTestResult(test.Test.Id, person.Id, choice, now) is null)
+                || diary.SetTestResult(test.Test.Id, person.Id, choice, ReintroductionResult.Prior(person.Settings, test.Test), now) is null)
             {
                 return "fehlt";
             }
 
-            var settings = ReintroductionResult.Apply(person.Settings, test.Test, choice);
-            return Save(services, person, settings) ? "ergebnis" : "fehlt";
+            // The diary entry is the "only once" gate; when the settings cannot be saved, take it back
+            // so the diary never keeps a result the settings did not get.
+            return SaveOrRollBack(services, person, ReintroductionResult.Apply(person.Settings, test.Test, choice), () => diary.ClearTestResult(test.Test.Id, person.Id, now, choice.Outcome))
+                ? "test-ergebnis"
+                : "fehlt";
         });
 
-        // "Rückgängig": while the pause runs, the result can be taken back; the settings return to the test phase's.
+        // "Rückgängig": while the pause runs, the result can be taken back; the settings return to what the result replaced.
         DiaryEndpoints.MapPost(app, "/tagebuch/test/rueckgaengig", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
             var diary = services.GetRequiredService<DiaryStore>();
             return RunningStep(diary, person.Id, services, form, TestStep.Pause) is { Test.Outcome: not TestOutcome.None } test
-                && diary.SetTestResult(test.Test.Id, person.Id, new TestChoice(TestOutcome.None), now) is not null
-                && Save(services, person, ReintroductionResult.Undo(person.Settings, test.Test))
+                && diary.ClearTestResult(test.Test.Id, person.Id, now) is { } before
+                && SaveOrRollBack(services, person, ReintroductionResult.Undo(person.Settings, before), () => diary.PutBackTestResult(before, now))
                 ? "phase"
                 : "fehlt";
         });
@@ -170,8 +173,23 @@ public static class DiaryTestEndpoints
         };
     }
 
-    private static bool Save(IServiceProvider services, PersonProfile person, IntoleranceSettings settings) =>
-        settings == person.Settings || services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes).Id == person.Id;
+    private static bool SaveOrRollBack(IServiceProvider services, PersonProfile person, IntoleranceSettings settings, Action rollBack)
+    {
+        var saved = false;
+        try
+        {
+            saved = settings == person.Settings || services.GetRequiredService<ProfileStore>().Save(person.Id, person.Name, settings, person.Dislikes).Id == person.Id;
+        }
+        finally
+        {
+            if (!saved)
+            {
+                rollBack();
+            }
+        }
+
+        return saved;
+    }
 
     private static RunningTest? RunningStep(DiaryStore diary, string personId, IServiceProvider services, IFormCollection form, TestStep step) =>
         Running(diary, personId, services.GetRequiredService<AudienceResolver>()) is { } test && test.Step == step && test.Test.Id == form["testId"].ToString()

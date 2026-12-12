@@ -159,4 +159,75 @@ public sealed class ReintroductionResultTests
             [(FodmapGroup.Fructose, "Mango", TestOutcome.Tolerated, null), (FodmapGroup.Lactose, "Joghurt", TestOutcome.UpTo, 250)],
             finished.Select(f => (f.Group, f.Food, f.Outcome, f.Grams)));
     }
+
+    [Fact]
+    public void UpTo_UndoRestoresTheAmountTheFoodHadBefore()
+    {
+        var before = ToleratedAmounts.Add(Testing, "Milch", 200);
+        var test = Entry();
+
+        var after = ReintroductionResult.Apply(before, test, new TestChoice(TestOutcome.UpTo, 125));
+        var undone = ReintroductionResult.Undo(after, test with { Outcome = TestOutcome.UpTo, ResultGrams = 125, Prior = ReintroductionResult.Prior(before, test) });
+
+        Assert.Equal(["Milch"], undone.Tolerated);
+        Assert.Equal(200, undone.ToleratedUpTo?["Milch"]);
+    }
+
+    [Fact]
+    public void UpTo_UndoKeepsAFoodListedWithoutAmount()
+    {
+        var before = Testing with { Tolerated = ["Milch"] };
+        var test = Entry();
+
+        var after = ReintroductionResult.Apply(before, test, new TestChoice(TestOutcome.UpTo, 125));
+        var undone = ReintroductionResult.Undo(after, test with { Outcome = TestOutcome.UpTo, Prior = ReintroductionResult.Prior(before, test) });
+
+        Assert.Equal(["Milch"], undone.Tolerated);
+        Assert.Null(undone.ToleratedUpTo);
+    }
+
+    [Theory]
+    [InlineData(TestOutcome.Tolerated)]
+    [InlineData(TestOutcome.NotTolerated)]
+    public void Undo_RestoresTheGroupStateFromBeforeTheResult(TestOutcome outcome)
+    {
+        var allowed = FodmapPhases.WithResult(Testing, FodmapGroup.Fructose, tolerated: true);
+        var test = Entry(FodmapGroup.Fructose, "Mango");
+
+        var after = ReintroductionResult.Apply(allowed, test, new TestChoice(outcome));
+        var undone = ReintroductionResult.Undo(after, test with { Outcome = outcome, Prior = ReintroductionResult.Prior(allowed, test) });
+
+        Assert.Equal(allowed, undone);
+    }
+
+    [Fact]
+    public void NoUpTo_ForAFoodOnTheDoesNotTolerateList()
+    {
+        var settings = Testing with { NotTolerated = ["Milch"] };
+
+        var choices = ReintroductionResult.Choices(Pause(TestDayState.NoComplaints, TestDayState.Stopped), settings);
+
+        Assert.DoesNotContain(choices, c => c.Outcome == TestOutcome.UpTo);
+        Assert.Contains(new TestChoice(TestOutcome.NotTolerated), choices);
+    }
+
+    [Fact]
+    public void Finished_OnlySinceTheLatestAvoidanceStart()
+    {
+        var old = Entry(FodmapGroup.Fructose, "Mango", TestOutcome.Tolerated) with { ResultAt = DateTimeOffset.UnixEpoch.AddDays(5) };
+        var restart = new DiaryEntry("p", "kim", DateTimeOffset.UnixEpoch.AddDays(10), DiaryKind.Phase, Phase: DietPhase.Avoidance, Diet: EliminationDiet.LowFodmap);
+
+        _ = Assert.Single(ReintroductionResult.Finished([old]));
+        Assert.Empty(ReintroductionResult.Finished([old, restart]));
+    }
+
+    [Theory]
+    [InlineData(TestOutcome.Tolerated, false, true)]
+    [InlineData(TestOutcome.Tolerated, true, false)]
+    [InlineData(TestOutcome.UpTo, true, true)]
+    [InlineData(TestOutcome.NotTolerated, true, true)]
+    [InlineData(TestOutcome.NotTolerated, false, false)]
+    [InlineData(TestOutcome.Retest, true, false)]
+    public void Agrees_OnlyARealResultThatMatchesTheGroupState(TestOutcome outcome, bool avoided, bool agrees) =>
+        Assert.Equal(agrees, ReintroductionResult.Agrees(new FinishedTest(FodmapGroup.Fructose, "Mango", outcome, null, DateTimeOffset.UnixEpoch), avoided));
 }

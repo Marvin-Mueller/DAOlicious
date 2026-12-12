@@ -155,6 +155,7 @@ DiaryEntry
   outcome: TestOutcome
   personId: string
   phase: DietPhase
+  prior: TestPrior?
   recipeId: string?
   resultAt: date-time?
   resultGrams: int?
@@ -412,6 +413,11 @@ SubstitutionDto
   units: UnitSwapDto[]?
 
 TestOutcome = "None" | "Tolerated" | "UpTo" | "SmallAmounts" | "NotTolerated" | "Retest"
+
+TestPrior
+  avoided: bool
+  grams: int?
+  listed: bool
 
 UnitSwapDto
   amount: number
