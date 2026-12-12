@@ -10,7 +10,8 @@ Design constraints (CLAUDE.md, ADR 0001/0011):
     sizes and counts are capped. Without ``ANTHROPIC_API_KEY`` it reports
     ``llm_off`` and does nothing.
   - Instagram/TikTok captions come from oEmbed (``social_caption``), never from
-    scraping.
+    scraping. Instagram's oEmbed gives no caption today: ``no_caption_instagram`` asks
+    for screenshots, which come back as photos with the link kept as the source.
   - The client is injectable; tests never call the API.
 
 CLI (used by the web app)::
@@ -43,7 +44,12 @@ from daolicious_ingest import generate_draft
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.servings import parse_servings
-from daolicious_ingest.social_caption import SocialPost, caption_is_usable, fetch_social_post
+from daolicious_ingest.social_caption import (
+    SocialPost,
+    caption_is_usable,
+    fetch_social_post,
+    is_instagram_url,
+)
 
 _log = get_logger(__name__)
 
@@ -280,7 +286,8 @@ def extract(
         except ValueError as exc:  # unsafe link or not an Instagram/TikTok post
             raise DraftError("invalid_url", str(exc)) from exc
         if not caption_is_usable(post.caption) and not text and not inputs:
-            raise DraftError("no_caption")
+            # Instagram gives no caption at all: screenshots of it are the way (photo reading).
+            raise DraftError("no_caption_instagram" if is_instagram_url(url) else "no_caption")
     if not inputs and not text and post is None:
         raise DraftError("not_recipe", "nothing to read")
     if client is None:

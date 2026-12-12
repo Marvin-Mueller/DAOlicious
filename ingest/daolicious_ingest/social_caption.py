@@ -3,31 +3,24 @@
 Platform rules: no scraping of Instagram or TikTok pages. Both platforms offer
 a public oEmbed endpoint without a key (TikTok: ``www.tiktok.com/oembed``,
 Meta: tokenless ``instagram_oembed`` since 2026-06). TikTok returns the
-caption as ``title``; Instagram's embed HTML carries it inside the blockquote
-when the post is public. Anything missing means "ask the person to paste it".
+caption as ``title``. Instagram's tokenless oEmbed (checked 2026-12-12) returns only an
+empty "View this post on Instagram" blockquote, no caption, also for public posts; the
+caption is kept should it come back. Anything missing means "ask the person for the text or
+screenshots of it". oEmbed accepts the app's ``instagram.com/share/…`` links as they are.
 
-Instagram's app shares links like ``instagram.com/share/<token>``, which oEmbed does
-not know. Such a link is only looked up for its redirect target (one request, the
-``Location`` header is read, no page content); the post's own address then goes to
-oEmbed. A link that does not redirect to a post stays as it is.
-
-All network I/O goes through the injectable ``fetch_json`` and ``redirect_target``;
-tests never touch the network.
+All network I/O goes through the injectable ``fetch_json``; tests never touch the network.
 """
 
 from __future__ import annotations
 
-import http.client
 import json
-import logging
 import re
-import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from daolicious_ingest.scrape_web import USER_AGENT, is_social_url, validate_recipe_url
 
@@ -43,8 +36,6 @@ _INSTAGRAM_POST_RE = re.compile(
 
 #: Shorter captions cannot hold a recipe ("Rezept in den Kommentaren 👇").
 MIN_CAPTION_CHARS = 60
-
-_log = logging.getLogger(__name__)
 
 _SPACES_RE = re.compile(r"[ \t]+")
 
@@ -70,28 +61,6 @@ def _default_fetch_json(url: str) -> dict[str, Any]:
     return data
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Hands a redirect back instead of following it."""
-
-    def redirect_request(self, *_args: Any, **_kwargs: Any) -> None:  # noqa: ANN401 -- urllib API
-        return None
-
-
-def _default_redirect_target(url: str) -> str | None:
-    """The ``Location`` of *url*'s redirect, or None; the body is never read."""
-    opener = urllib.request.build_opener(_NoRedirect)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    try:
-        with opener.open(request, timeout=10):
-            return None  # no redirect
-    except urllib.error.HTTPError as exc:
-        with exc:
-            location = exc.headers.get("Location")
-            if exc.code in (301, 302, 303, 307, 308) and location:
-                return urljoin(url, location)
-            return None
-
-
 def instagram_post_url(url: str) -> str | None:
     """``https://www.instagram.com/<kind>/<code>/`` for a post link, else None.
 
@@ -107,24 +76,6 @@ def instagram_post_url(url: str) -> str | None:
         return None
     kind = "reel" if match.group(1).startswith("reel") else match.group(1)
     return urlunsplit(("https", "www.instagram.com", f"/{kind}/{match.group(2)}/", "", ""))
-
-
-def resolve_instagram_share(
-    url: str, *, redirect_target: Callable[[str], str | None] | None = None
-) -> str:
-    """The post address behind an ``instagram.com/share/…`` link, else *url* unchanged."""
-    parts = urlsplit(url)
-    host = (parts.hostname or "").lower()
-    is_instagram = host == "instagram.com" or host.endswith(".instagram.com")
-    if not is_instagram or not parts.path.startswith("/share/"):
-        return instagram_post_url(url) or url
-    lookup = redirect_target if redirect_target is not None else _default_redirect_target
-    try:
-        target = lookup(url)
-    except (OSError, ValueError, http.client.HTTPException) as exc:
-        _log.warning("Instagram share link not resolved: %s", exc)
-        return url
-    return (instagram_post_url(target) if target else None) or url
 
 
 class _TextExtractor(HTMLParser):
@@ -187,7 +138,6 @@ def fetch_social_post(
     url: str,
     *,
     fetch_json: Callable[[str], dict[str, Any]] | None = None,
-    redirect_target: Callable[[str], str | None] | None = None,
 ) -> SocialPost:
     """Ask the platform's oEmbed endpoint for the caption of *url*.
 
@@ -204,7 +154,7 @@ def fetch_social_post(
         data = getter(TIKTOK_OEMBED + quote(url, safe=""))
         caption = str(data.get("title") or "").strip()
     else:
-        url = resolve_instagram_share(url, redirect_target=redirect_target)
+        url = instagram_post_url(url) or url
         data = getter(INSTAGRAM_OEMBED + quote(url, safe=""))
         caption = _instagram_caption(str(data.get("html") or ""))
 
@@ -216,6 +166,12 @@ def fetch_social_post(
         author=str(author) if author else None,
         thumbnail_url=str(thumbnail) if isinstance(thumbnail, str) and thumbnail else None,
     )
+
+
+def is_instagram_url(url: str) -> bool:
+    """True for instagram.com links (their caption never comes through oEmbed today)."""
+    host = (urlsplit(url.strip()).hostname or "").lower()
+    return host == "instagram.com" or host.endswith(".instagram.com")
 
 
 def caption_is_usable(caption: str) -> bool:
