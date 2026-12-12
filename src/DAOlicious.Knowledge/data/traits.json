@@ -1627,7 +1627,11 @@
     { "key": "ingwerpulver","match": "word",   "lactose": "None", "contains": ["Salicylates"] },
     // Not Piper nigrum, so not the pepper above: pink peppercorns are the berries of Schinus
     // (cashew family), Sichuan pepper the husks of Zanthoxylum (citrus family). Neither is in
-    // the salicylate sources, so neither gets the trait.
+    // the salicylate sources, so neither gets the trait. Pink pepper and cashew/pistachio
+    // allergy (pink-pepper-cashew, checked 2026-12-12): skin tests show co-sensitisation and
+    // single case reports exist, but no food challenge proves a clinical cross-reaction, and
+    // "may" would mean "check the label", which cannot help here. Not a tree nut [EU], so no
+    // trait, like mango from the same family (sources.md, ANA).
     { "key": "rosa pfeffer","match": "word",   "lactose": "None", "note": "Pink peppercorns (Schinus)" },
     { "key": "sichuan pfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
     { "key": "szechuan pfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
