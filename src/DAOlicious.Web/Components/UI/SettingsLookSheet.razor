@@ -12,7 +12,7 @@
                    class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
             }
         </nav>
-        <p class="hint">@T["Theme.Hint"]</p>
+        <OnceHint Key="theme-auto">@T["Theme.Hint"]</OnceHint>
     </div>
     <AccentPicker ReturnUrl="@ReturnUrl" />
     <TextSizePicker ReturnUrl="@ReturnUrl" />
