@@ -429,7 +429,7 @@ Butter zum Ausbraten                   => Milk ; -
 1 TL Ras el Hanout                     => - ; Nightshades
 1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
 500 g Süßkartoffeln                    => - ; -
-1 TL schwarzer Pfeffer                 => - ; -
+1 TL schwarzer Pfeffer                 => Salicylates ; -
 1 TL Piment, gemahlen                  => Salicylates ; -
 1 Msp. Muskat                          => - ; -
 500 g Süßkartoffelpüree                => - ; -
@@ -633,12 +633,12 @@ Butter zum Ausbraten                   => Milk ; -
 800 g kleine Frühkartoffeln , längs halbiert       => Nightshades ; -
 500 g Zwetschgen , halbiert                        => Sorbitol, BirchPollenFoods ; -
 4 weisse Chicorée , längs halbiert                 => - ; -
-Pfeffer, abschmecken und probieren                 => - ; -
+Pfeffer, abschmecken und probieren                 => Salicylates ; -
 150 g Ziegen-Frischkäse (z. B. Formaggini), zerbröckelt => Milk ; -
 1 Bund Maggikraut                                  => - ; -
 500 g Eglifilets ohne Haut                         => Fish ; -
 # --- full SIGHI food list (spices, pepper kinds); H= is checked only where the full list is present ---
-1 Prise Pfeffer aus der Mühle                      => - ; - ; H=Avoid
+1 Prise Pfeffer aus der Mühle                      => Salicylates ; - ; H=Avoid
 1 Msp. Muskatnuss                                  => - ; - ; H=Uncertain
 1 TL Zimt                                          => Salicylates ; - ; H=WellTolerated
 1 TL Kreuzkümmel, gemahlen                         => MugwortPollenFoods, Salicylates ; - ; H=Avoid
@@ -646,12 +646,15 @@ Pfeffer, abschmecken und probieren                 => - ; -
 500 g Schweinsbraten                               => MammalMeat, Meat, Pork ; - ; H=Uncertain
 #
 # --- kb-top-unknowns: checked spices are whole words only ---
-Salz und Pfeffer                       => - ; -
-1 TL Pfefferkörner                     => - ; -
-1 Stück Ingwer                         => - ; -
-1 TL Ingwerpulver                      => - ; -
+Salz und Pfeffer                       => Salicylates ; -
+1 TL Pfefferkörner                     => Salicylates ; -
+1 Stück Ingwer                         => Salicylates ; -
+1 TL Ingwerpulver                      => Salicylates ; -
 200 g Ingwerkekse                      => Gluten, Fructans, Wheat ; Egg, Milk, Soy
 1 Bund Pfefferminze                    => Salicylates ; -
+1 TL Sichuan-Pfeffer                   => - ; -
+1 TL Szechuanpfeffer                   => - ; -
+1 EL frischer Ingwer, gerieben        => Salicylates ; -
 #
 # --- sulphites and polyols by name (LGL, ENR, ACI, GLX) ---
 1 Msp. Natriummetabisulfit             => Sulphites ; -

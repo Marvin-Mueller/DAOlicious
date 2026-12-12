@@ -3,14 +3,14 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge;
 
 /// <summary>
-/// The knowledge base for one recipe whose title names a single meat species
-/// ("Hähnchen-Curry"): a generic cut or mince in its lines ("Brustfilet", "Hackfleisch") is
+/// The knowledge base for one recipe whose title, or else the portal's categories, name a
+/// single meat species ("Hähnchen-Curry", category "Geflügel"): a generic cut or mince in its lines ("Brustfilet", "Hackfleisch") is
 /// that species instead of "may be pork, may be mammal meat" (<see cref="MeatKinds.Settle"/>).
 /// Everything else is the plain knowledge base. Ingest only, like <see cref="KnowledgeBase"/>.
 /// </summary>
 /// <param name="knowledge">The knowledge base.</param>
 /// <param name="traits">Its trait matcher, which knows which lines are generic meat.</param>
-/// <param name="species">Kinds of meat of the title's species (<see cref="TraitMatcher.SpeciesOfTitle"/>).</param>
+/// <param name="species">Kinds of meat of the recipe's species (<see cref="TraitMatcher.SpeciesOfRecipe"/>).</param>
 public sealed class RecipeTitleKnowledge(KnowledgeBase knowledge, TraitMatcher traits, FoodTraits species)
     : IIntoleranceProfileLookup, ISubstitutionLookup
 {

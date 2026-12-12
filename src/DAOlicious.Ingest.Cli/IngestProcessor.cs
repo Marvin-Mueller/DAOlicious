@@ -18,9 +18,9 @@ namespace DAOlicious.Ingest.Cli;
 /// <param name="nutrition">Nutrition per line (ADR 0031); null = no nutrition stored.</param>
 /// <param name="doses">Content data for "small amounts are fine" (ADR 0028).</param>
 /// <param name="seasons">Seasonal calendar (ADR 0039); null = no season stored.</param>
-/// <param name="forTitle">
-/// The knowledge base for one recipe title (generic meat takes the species the title names,
-/// <see cref="RecipeTitleKnowledge"/>); null or a null result = the plain lookups.
+/// <param name="forRecipe">
+/// The knowledge base for one recipe title and its portal categories (generic meat takes the
+/// species they name, <see cref="RecipeTitleKnowledge"/>); null or a null result = the plain lookups.
 /// </param>
 /// <param name="measured">Measured histamine contents (ADR 0075); null = none stored.</param>
 public sealed class IngestProcessor(
@@ -30,7 +30,7 @@ public sealed class IngestProcessor(
     NutritionCalculator? nutrition = null,
     ITraitDoseLookup? doses = null,
     SeasonCalendar? seasons = null,
-    Func<string, RecipeTitleKnowledge?>? forTitle = null,
+    Func<string, IReadOnlyList<string>?, RecipeTitleKnowledge?>? forRecipe = null,
     IMeasuredHistamineLookup? measured = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
@@ -50,7 +50,7 @@ public sealed class IngestProcessor(
 
         // 2. Collect all potentially problematic ingredients (person-independent).
         //    The per-person verdict is derived from these flags at runtime (VerdictRule).
-        var scorer = forTitle?.Invoke(input.Title) is { } titled ? new RecipeScorer(titled, titled, doses) : _scorer;
+        var scorer = forRecipe?.Invoke(input.Title, input.SourceCategories) is { } titled ? new RecipeScorer(titled, titled, doses) : _scorer;
         var collected = scorer.CollectFlags(ingredients, input.Servings);
         var nutritionResult = nutrition?.Calculate(
             [.. input.Ingredients.Select(l => new NutritionInputLine(l.CanonicalName, l.Amount is { } a ? (decimal)a : null, l.Unit))],

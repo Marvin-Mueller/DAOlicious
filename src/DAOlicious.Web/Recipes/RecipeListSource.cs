@@ -17,7 +17,15 @@ public sealed record RecipeListSource(IReadOnlyList<RecipeListItem> Recipes, IRe
         var extras = store.GetAll();
         var filter = new RecipeFilter(HideRed: !showRed, Audience: audience.Settings, Language: language);
         return new RecipeListSource(
-            [.. query.Query(filter).Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))],
+            [.. query.Query(filter)
+                .Where(r => !(extras.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))
+                .Select(r => WithOwnImage(r, extras))],
             extras);
     }
+
+    /// <summary>An own photo chosen as the recipe's picture, or the only picture, shows in the list and the shelves too.</summary>
+    private static RecipeListItem WithOwnImage(RecipeListItem recipe, IReadOnlyDictionary<string, RecipeExtras> extras) =>
+        extras.TryGetValue(recipe.Id, out var e) && RecipeImage.OwnShown(recipe.ImagePath, e) is { } own
+            ? recipe with { ImagePath = RecipeImage.PhotoPath(own) }
+            : recipe;
 }

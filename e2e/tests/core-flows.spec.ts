@@ -197,18 +197,25 @@ test('Upload own photo (shrunk in the browser) and remove it', async ({ page }, 
     const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
     return Array.from(new Uint8Array(await blob.arrayBuffer()));
   });
-  await page.locator('#medien input[type="file"]').setInputFiles({ name: 'large.png', mimeType: 'image/png', buffer: Buffer.from(png) });
+  // "⋯" → "Foto hinzufügen" opens the add sheet; the photo is sent as soon as it is chosen.
+  await page.locator('button[data-tour="recipe-more"]').click();
+  await page.locator('#recipe-more [popovertarget="photo-add"]').click();
+  await page.locator('#photo-add input[type="file"]').setInputFiles({ name: 'large.png', mimeType: 'image/png', buffer: Buffer.from(png) });
 
-  const photo = page.locator('.media__photo img');
+  // The demo recipe has no picture of its own source, so the photo becomes the recipe picture.
+  const photo = page.locator('.recipe-hero__open img');
   await expect(photo).toHaveCount(1);
   await expect(photo).toHaveAttribute('src', /\/rezept\/foto\/[0-9a-f]{32}\.jpg$/);
-  // Wait until the (lazy) image has loaded before removing it: otherwise its request can
+  // Wait until the image has loaded before removing it: otherwise its request can
   // arrive after the file is gone and log a 404 console error (CI flake on desktop).
-  await photo.scrollIntoViewIfNeeded();
   await expect.poll(() => photo.evaluate(img => (img as HTMLImageElement).complete ? (img as HTMLImageElement).naturalWidth : 0)).toBeGreaterThan(0);
   expect(await photo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeLessThanOrEqual(1600);
 
-  await page.locator('.media__photo .media__remove button').click();
+  // The hero opens the viewer; removing lives in its bar.
+  await photo.click();
+  const viewer = page.locator('#photo-viewer');
+  await expect(viewer).toBeVisible();
+  await viewer.locator('.viewer__remove').first().click();
   await expect(photo).toHaveCount(0);
 });
 test('Delete recipe and undo', async ({ page }, testInfo) => {

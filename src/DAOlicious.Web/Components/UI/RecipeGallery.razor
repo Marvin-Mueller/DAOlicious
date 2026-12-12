@@ -1,0 +1,182 @@
+@using DAOlicious.Web.Recipes
+
+@* The household's own photos on the recipe page (docs/features/own-photos.md): a strip that
+   scrolls sideways right under the title, a viewer that fills the screen and swipes through
+   every own photo (recipe and step pictures), and the sheet that adds one, to the recipe or
+   to a step. "Als Rezeptbild" and removing live in the viewer, so the thumbnails stay clean.
+   The viewer opens at the tapped photo (js/recipe-gallery.js); without script it opens at
+   the first. The hero and the steps' camera marks open it too (data-viewer-index). *@
+<div id="@RecipeMediaEndpoints.PhotosAnchor" class="gallery">
+    @if (ProblemText is { } problem)
+    {
+        <Notice Kind="warn">@problem</Notice>
+    }
+
+    @if (Strip.Count > 0)
+    {
+        <ul class="shelf__track gallery__strip" aria-label="@T["Recipe.Gallery"]">
+            @foreach (var (photo, index) in Strip)
+            {
+                <li class="gallery__item">
+                    <button type="button" class="gallery__thumb" popovertarget="@ViewerId" data-viewer-index="@index"
+                            aria-label="@Label(photo, index)">
+                        <img src="@RecipeImage.PhotoPath(photo.Photo)" alt="" loading="lazy" decoding="async" width="112" height="112" />
+                        @if (photo.Step is { } step)
+                        {
+                            <span class="gallery__step" aria-hidden="true">@step</span>
+                        }
+                    </button>
+                </li>
+            }
+            @if (HasRoom)
+            {
+                <li class="gallery__item">
+                    <button type="button" class="gallery__add" popovertarget="@AddSheetId" aria-label="@T["Recipe.Media.AddPhoto"]" title="@T["Recipe.Media.AddPhoto"]">
+                        <Icon Name="plus" />
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@if (Items.Count > 0)
+{
+    <div id="@ViewerId" popover class="viewer" role="dialog" aria-label="@T["Recipe.Gallery"]" data-viewer>
+        <button type="button" class="icon-btn glass-btn viewer__close" popovertarget="@ViewerId" popovertargetaction="hide"
+                aria-label="@T["Common.Close"]" title="@T["Common.Close"]">
+            <Icon Name="x" />
+        </button>
+        <ul class="viewer__track" data-viewer-track tabindex="-1">
+            @foreach (var (index, photo) in Items.Index())
+            {
+                <li class="viewer__slide">
+                    <figure class="viewer__figure">
+                        <img src="@RecipeImage.PhotoPath(photo.Photo)" alt="@Label(photo, index)" loading="lazy" decoding="async" />
+                        <figcaption class="viewer__bar">
+                            <span class="viewer__label">@Caption(photo, index)</span>
+                            <span class="viewer__actions">
+                                @if (photo.Step is null && !photo.Shown)
+                                {
+                                    <form method="post" action="/rezept/foto/titelbild" data-enhance>
+                                        <AntiforgeryToken />
+                                        <input type="hidden" name="recipeId" value="@RecipeId" />
+                                        <input type="hidden" name="photo" value="@photo.Photo" />
+                                        <button type="submit" class="btn btn--quiet viewer__btn">@T["Recipe.Gallery.MakeCover"]</button>
+                                    </form>
+                                }
+                                else if (photo.Shown && HasSourceImage)
+                                {
+                                    <form method="post" action="/rezept/foto/titelbild" data-enhance>
+                                        <AntiforgeryToken />
+                                        <input type="hidden" name="recipeId" value="@RecipeId" />
+                                        <button type="submit" class="btn btn--quiet viewer__btn">@T["Recipe.Gallery.SourceCover"]</button>
+                                    </form>
+                                }
+                                <form method="post" action="/rezept/foto/loeschen" data-enhance>
+                                    <AntiforgeryToken />
+                                    <input type="hidden" name="recipeId" value="@RecipeId" />
+                                    @if (photo.Step is { } step)
+                                    {
+                                        <input type="hidden" name="schritt" value="@step" />
+                                    }
+                                    else
+                                    {
+                                        <input type="hidden" name="photo" value="@photo.Photo" />
+                                    }
+                                    <button type="submit" class="icon-btn viewer__remove" aria-label="@T["Recipe.Gallery.Remove"]" title="@T["Recipe.Gallery.Remove"]">
+                                        <Icon Name="trash" />
+                                    </button>
+                                </form>
+                            </span>
+                        </figcaption>
+                    </figure>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@if (HasRoom)
+{
+    <div id="@AddSheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{AddSheetId}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddPhoto"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" action="/rezept/fotos" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="60000" class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            @if (Steps.Count > 0)
+            {
+                <div class="field">
+                    <label for="photo-for" class="field__label">@T["Recipe.Gallery.For"]</label>
+                    <select id="photo-for" name="schritt" class="input select">
+                        <option value="">@T["Recipe.Gallery.For.Recipe"]</option>
+                        @foreach (var (step, text) in Steps.Index())
+                        {
+                            <option value="@(step + 1)">@T["Recipe.Gallery.For.Step", step + 1, Short(text)]</option>
+                        }
+                    </select>
+                    <p class="field__hint">@T["Recipe.Gallery.For.Hint"]</p>
+                </div>
+            }
+            <label class="btn btn--primary btn--block upload">
+                <Icon Name="camera" />@T["Recipe.Gallery.Choose"]
+                <input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/*" multiple data-resize class="upload__input" />
+            </label>
+            <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>Id of the photo viewer, for the hero and the steps' marks.</summary>
+    public const string ViewerId = "photo-viewer";
+
+    /// <summary>Id of the add sheet, for the more sheet's row.</summary>
+    public const string AddSheetId = "photo-add";
+
+    /// <summary>Id of the recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>All own photos in viewer order (<see cref="RecipeGalleryItems.For"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<GalleryPhoto> Items { get; set; } = [];
+
+    /// <summary>The recipe's steps as stored (the sheet's "Gehört zu" list).</summary>
+    [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];
+
+    /// <summary>true when the recipe has a picture from its source, so an own one can step back.</summary>
+    [Parameter] public bool HasSourceImage { get; set; }
+
+    /// <summary>Own photo files of the recipe, step pictures included (the limit counts both).</summary>
+    [Parameter] public int PhotoCount { get; set; }
+
+    /// <summary>Problem code from the last upload (<c>?medien=</c>), for photos.</summary>
+    [Parameter] public string? Problem { get; set; }
+
+    private bool HasRoom => PhotoCount < RecipePhotoStore.MaxPerRecipe;
+
+    // The hero already shows the photo that stands for the recipe; the strip holds the rest.
+    private List<(GalleryPhoto Photo, int Index)> Strip => [.. Items.Index().Where(x => !x.Item.Shown).Select(x => (x.Item, x.Index))];
+
+    private string Label(GalleryPhoto photo, int index) => photo.Step is { } step
+        ? T["Cook.Media.OwnAlt", step]
+        : T["Recipe.Media.Photo", index + 1];
+
+    private string Caption(GalleryPhoto photo, int index) => photo switch
+    {
+        { Step: { } step } => T["Recipe.Gallery.Step", step],
+        { Shown: true } => T["Recipe.Gallery.Cover"],
+        _ => T["Recipe.Gallery.Count", index + 1, Items.Count],
+    };
+
+    // A step in the list: its first words are enough to tell which one it is.
+    private static string Short(string text)
+    {
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return words.Length <= 5 ? string.Join(' ', words) : string.Join(' ', words[..5]) + " …";
+    }
+
+    private string? ProblemText => PhotoProblem.Text(T, Problem);
+}

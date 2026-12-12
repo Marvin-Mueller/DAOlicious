@@ -2,7 +2,8 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // "Original · Angepasst" on a Yellow recipe (ADR 0034, wish 15b): the adapted view is the
 // default, the substitute stands in the ingredient line and next to the original in the
-// steps; "Original" shows the recipe as written and keeps the switch in view.
+// steps; "Original" shows the recipe as written and keeps the switch in view. The page carries
+// both texts, so switching happens on the device: no request, the page stays where it is.
 
 const recipe = '/recipe/yellow-kartoffelgratin';
 
@@ -34,6 +35,8 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(page.locator('.steps mark.adapted').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
   await expectNoHorizontalScroll(page);
 
+  const requests: string[] = [];
+  page.on('request', (r) => { if (['document', 'fetch'].includes(r.resourceType())) requests.push(r.url()); });
   await tap(original);
   await expect(page).toHaveURL(/fassung=original/);
   await expect(original).toHaveAttribute('aria-current', 'page');
@@ -46,6 +49,7 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(page).not.toHaveURL(/fassung=/);
   await expect(marks).toHaveCount(1);
   await expectBelowTopBar(page, toggle);
+  expect(requests).toEqual([]);
   expect(errors).toEqual([]);
 });
 
