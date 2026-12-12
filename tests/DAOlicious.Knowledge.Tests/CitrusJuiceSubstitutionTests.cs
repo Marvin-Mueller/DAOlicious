@@ -6,7 +6,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// Acid without citrus: the histamine list rates lemon and lime as liberators but spirit vinegar
 /// as well tolerated, so lemon and lime juice get it as a histamine swap in dressings and
 /// marinades. Wine, cider and balsamic vinegar never; citric acid (E 330) neither, the list rates
-/// it 1, "controversial" (docs/product/rejected.md).
+/// it 1, "controversial" (docs/product/rejected.md). Drizzled on top, sumac gives the sourness dry.
 /// </summary>
 public sealed class CitrusJuiceSubstitutionTests
 {
@@ -16,7 +16,8 @@ public sealed class CitrusJuiceSubstitutionTests
           { "name": "Zitrone", "canonical_name": "zitronensaft", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Limette", "canonical_name": "limettensaft", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
           { "name": "Citronensäure (E 330)", "canonical_name": "zitronensäure", "category": "Other", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Branntweinessig", "canonical_name": "branntweinessig", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Branntweinessig", "canonical_name": "branntweinessig", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Gerber-Sumach", "canonical_name": "sumach", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
@@ -59,5 +60,29 @@ public sealed class CitrusJuiceSubstitutionTests
     public void CitrusJuice_ItselfStaysAvoid()
     {
         Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile("zitronensaft", "Zitronensaft")!.Histamine.Class);
+    }
+
+    [Theory]
+    [InlineData("zitronensaft", "Zitronensaft zum Beträufeln")]
+    [InlineData("limettensaft", "Limettensaft")]
+    public void CitrusJuice_GetsSumac_OnlyOnTop(string canonical, string text)
+    {
+        var swap = Assert.Single(Kb.FindAll(canonical, text, CookingContext.RawTopping), s => s.ToDisplay == "Sumach");
+        Assert.True(swap.Fixes!.Histamine);
+        Assert.Contains("Cashew", swap.Note, StringComparison.Ordinal);
+        Assert.DoesNotContain(Kb.FindAll(canonical, text, CookingContext.Sauce), s => s.ToDisplay == "Sumach");
+        Assert.DoesNotContain(Kb.FindAll(canonical, text, CookingContext.Baking), s => s.ToDisplay == "Sumach");
+    }
+
+    [Theory]
+    [InlineData("sumach", "1 TL Sumach")]
+    [InlineData("sumak", "Sumak")]
+    public void Sumac_IsCheckedForAllergens_AndBringsNoTrait(string canonical, string text)
+    {
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf("sumach", text));
+        var own = Kb.LookupProfile(canonical, text);
+
+        Assert.NotNull(own);
+        Assert.Equal(FoodTraits.None, own.Contains | own.MayContain);
     }
 }

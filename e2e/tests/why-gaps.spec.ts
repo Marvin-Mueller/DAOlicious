@@ -7,9 +7,9 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/entwurf\//);
 
-  const title = `Reis mit Sumach ${testInfo.project.name}`;
+  const title = `Reis mit Asant ${testInfo.project.name}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('200 g Reis\n1 TL Sumach');
+  await page.locator('textarea[name="Form.Ingredients"]').fill('200 g Reis\n1 Prise Asant');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
   await expect(page.locator('h1')).toHaveText(title);
@@ -17,7 +17,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
   await page.locator('.verdict-panel__details > summary').click(); // the verdict box opens on its label
   const gaps = page.getByTestId('why-gaps');
   await expect(gaps).toBeVisible();
-  await expect(gaps).toContainText('Sumach');
+  await expect(gaps).toContainText('Asant');
   await expect(gaps).toContainText('Selbst prüfen');
   // Nothing to replace, but not checked either: "Ungeprüft", in the yellow tone.
   await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');

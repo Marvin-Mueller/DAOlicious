@@ -50,7 +50,7 @@ public class KnowledgeGapTests
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
 
     [Theory]
-    [InlineData("sumach", "1 TL Sumach")]
+    [InlineData("asant", "1 Prise Asant")]
     [InlineData("", "2 Prisen von dem da")]
     [InlineData("  ", "etwas")]
     [InlineData("proteindrink", "Proteindrink")] // only the trait-less guard entry "drink"
@@ -110,10 +110,10 @@ public class KnowledgeGapTests
     [Fact]
     public void Scorer_KeepsAnUnknownLine_AsALoadlessGapFlag()
     {
-        var flag = Assert.Single(Scorer.CollectFlags([new RecipeIngredient("1 TL Sumach", "sumach", null, StructuralRole.Supporting, CookingContext.Any)]));
+        var flag = Assert.Single(Scorer.CollectFlags([new RecipeIngredient("1 Prise Asant", "asant", null, StructuralRole.Supporting, CookingContext.Any)]));
 
         Assert.Equal(KnowledgeGap.Unknown, flag.Gap);
-        Assert.Equal("sumach", flag.CanonicalName);
+        Assert.Equal("asant", flag.CanonicalName);
         Assert.Equal(StructuralRole.Supporting, flag.Role);
         Assert.Equal(new IngredientLoad(ToleranceClass.WellTolerated, false, LactoseLoad.None, FoodTraits.None, FoodTraits.None), flag.Load);
         Assert.Null(flag.SuggestedSubstitution);
@@ -151,7 +151,7 @@ public class KnowledgeGapTests
     {
         var flags = Scorer.CollectFlags(
         [
-            new RecipeIngredient("1 TL Sumach", "sumach", null, StructuralRole.Defining, CookingContext.Any),
+            new RecipeIngredient("1 Prise Asant", "asant", null, StructuralRole.Defining, CookingContext.Any),
             new RecipeIngredient("1 Gurke", "gurke", null, StructuralRole.Defining, CookingContext.Any),
         ]);
         var strict = new IntoleranceSettings(true, true, true, AvoidLowLactose: true, Avoid: FoodTraits.Gluten);

@@ -643,6 +643,32 @@
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
   },
 
+  // Sumac on top: the dried berries are sour and fruity, the Middle Eastern answer to a squeeze
+  // of lemon (Ottolenghi "Foodipedia: Sumac"; sources.md, SUM), and the histamine list rates it
+  // well tolerated. A dry spice, so only where the juice is drizzled on at the end (salads, dips,
+  // grilled vegetables), never in a dressing or marinade that needs the liquid. Sumac is of the
+  // cashew family: not flagged (traits.json, ANA), but the note names it.
+  {
+    "fromCanonical": "zitronensaft",
+    "toDisplay": "Sumach",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Zitrone, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.",
+    "fixes": ["Histamine"],
+    "toCanonical": "sumach",
+    "product": "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen."
+  },
+  {
+    "fromCanonical": "limettensaft",
+    "toDisplay": "Sumach",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Limette, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.",
+    "fixes": ["Histamine"],
+    "toCanonical": "sumach",
+    "product": "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen."
+  },
+
   // --- Vinegar (histamine; core source C3) ---
   // The histamine list rates wine, sherry, champagne and balsamic vinegar and plain "Essig" as
   // "avoid", cider vinegar as uncertain, and spirit vinegar (Branntweinessig) as well tolerated:
