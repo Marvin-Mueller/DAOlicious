@@ -445,6 +445,13 @@ def _canonicalise(text: str) -> str:
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())
     # Prefix folds, so "nori blätter geröstet" keeps its tail and still meets the alias.
-    name = next((pattern.sub(canonical, name, count=1) for pattern, canonical in _SPELLINGS if pattern.match(name)), name)
+    name = next(
+        (
+            pattern.sub(canonical, name, count=1)
+            for pattern, canonical in _SPELLINGS
+            if pattern.match(name)
+        ),
+        name,
+    )
     # Plural -> Singular normalization (curated, no heuristics)
     return _PLURAL_TO_SINGULAR.get(name, name)
