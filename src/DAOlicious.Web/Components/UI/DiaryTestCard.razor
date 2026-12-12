@@ -3,9 +3,9 @@
 @inject DiaryStore Diary
 @inject AudienceResolver Audiences
 
-@* The running guided test in the low FODMAP test phase (docs/plans/reintroduction.md, stage 1):
-   the food, the day strip and one task at a time (eat today's amount, the day check, the
-   pause). Without a running test it offers "Nächsten Test starten" with its sheet. *@
+@* The running guided test in the low FODMAP test phase (docs/plans/reintroduction.md, stages 1
+   and 2): the food, the day strip and one task at a time (eat today's amount, the day check,
+   the pause with the result). Without a running test it offers "Nächsten Test starten" with its sheet. *@
 @if (_test is { } test)
 {
     <div class="test-card" data-test-card data-step="@test.Step">
@@ -48,6 +48,10 @@
                 break;
             case TestStep.Pause:
                 <p class="test-card__task">@(test.StoppedEarly ? T["Diary.Test.Stopped", test.Day] : T["Diary.Test.Done"]) <strong>@T["Diary.Test.PauseUntil", PlanDates.Date(test.PauseUntil ?? _today, T)]</strong> @T["Diary.Test.PauseText"]</p>
+                @if (_person is { } owner)
+                {
+                    <DiaryTestResult Test="test" Person="owner" />
+                }
                 break;
         }
         <p class="hint">@T["Diary.Test.Guide"]</p>

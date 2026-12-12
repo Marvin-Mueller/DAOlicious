@@ -6,7 +6,8 @@ namespace DAOlicious.Data;
 /// <param name="Ratio">Amount of the substitute per amount of the original; a step names it when it is not 1,
 /// because an amount written in the step ("200 g Mehl") stays the original's.</param>
 /// <param name="InUnit">Set when the substitute is measured in its own unit ("¾ TL statt 6 Blatt"); the step names that instead of the ratio.</param>
-public sealed record AdaptedSegment(string Text, string? Substitute = null, double Ratio = 1.0, UnitSwapDto? InUnit = null)
+/// <param name="LeftOut">True when <paramref name="Text"/> names an ingredient the adapted view leaves out (a step only).</param>
+public sealed record AdaptedSegment(string Text, string? Substitute = null, double Ratio = 1.0, UnitSwapDto? InUnit = null, bool LeftOut = false)
 {
     /// <summary>True when the substitute is used in another amount than the original.</summary>
     public bool HasRatio => Substitute is not null && InUnit is null && Math.Abs(Ratio - 1.0) > 0.001;
@@ -112,18 +113,25 @@ public sealed record AdaptedRecipe(
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(swaps);
-        var names = swaps
-            .SelectMany(s => s.Names.Select(n => (Name: n, s.Substitute, s.Ratio, s.InUnit)))
-            .OrderByDescending(n => n.Name.Length)
-            .ToList();
+        return Split(text, [.. swaps.SelectMany(s => s.Names.Select(n => (n, new AdaptedSegment("", s.Substitute, s.Ratio, s.InUnit))))]);
+    }
 
+    /// <summary>
+    /// Splits <paramref name="text"/> at every whole-word occurrence of a name; the piece takes
+    /// the name's segment with the text as written. Longer names win where names overlap.
+    /// </summary>
+    private static List<AdaptedSegment> Split(string text, IReadOnlyList<(string Name, AdaptedSegment Mark)> marks, bool inflected = false)
+    {
+        var names = marks.OrderByDescending(n => n.Name.Length).ToList();
         var segments = new List<AdaptedSegment>();
         var plainStart = 0;
         var pos = 0;
         while (pos < text.Length)
         {
-            var (name, substitute, ratio, inUnit) = names.FirstOrDefault(n => IsWordAt(text, pos, n.Name));
-            if (name is null)
+            var (length, mark) = names
+                .Select(n => (Length: WordLengthAt(text, pos, n.Name, inflected), n.Mark))
+                .FirstOrDefault(n => n.Length > 0);
+            if (mark is null)
             {
                 pos++;
                 continue;
@@ -134,8 +142,8 @@ public sealed record AdaptedRecipe(
                 segments.Add(new AdaptedSegment(text[plainStart..pos]));
             }
 
-            segments.Add(new AdaptedSegment(text.Substring(pos, name.Length), substitute, ratio, inUnit));
-            pos += name.Length;
+            segments.Add(mark with { Text = text.Substring(pos, length) });
+            pos += length;
             plainStart = pos;
         }
 
@@ -147,17 +155,44 @@ public sealed record AdaptedRecipe(
         return segments;
     }
 
+    /// <summary>
+    /// A step (or a piece of one) of the adapted view: the originals of <paramref name="adapted"/>
+    /// get their substitute, and every whole-word name in <paramref name="leftOut"/> is marked as
+    /// left out, so the steps do not ask for an ingredient the list no longer has.
+    /// </summary>
+    public static IReadOnlyList<AdaptedSegment> MarkStep(string text, AdaptedRecipe? adapted, IReadOnlyList<string> leftOut)
+    {
+        ArgumentNullException.ThrowIfNull(leftOut);
+        var segments = adapted?.MarkStep(text) ?? [new AdaptedSegment(text)];
+        if (leftOut.Count == 0)
+        {
+            return segments;
+        }
+
+        // Left-out names are looked for only in the plain text, never inside a substitute's original.
+        var marks = leftOut.Select(n => (n, new AdaptedSegment("", LeftOut: true))).ToList();
+        // A step says "Tomaten" where the list said "Tomate": plural and case endings count too.
+        return [.. segments.SelectMany(part => part.Substitute is null ? Split(part.Text, marks, inflected: true) : [part])];
+    }
+
+    /// <summary>The names an ingredient goes by in a recipe's text: canonical and shown name, without a bracket.</summary>
+    public static IReadOnlyList<string> NamesOf(FlaggedIngredientDto flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return [.. new[] { flag.CanonicalName, flag.DisplayName }
+            .OfType<string>()
+            .Select(Core)
+            .Where(n => n.Length > 1)
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     private static List<AdaptedSwap> SwapsOf(IReadOnlyList<FlaggedIngredientDto> flags) =>
         [.. flags
             .Where(f => f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
             .Select(f => new AdaptedSwap(
                 Core(f.DisplayName),
                 Core(f.SuggestedSubstitution!.ToDisplay),
-                [.. new[] { f.CanonicalName, f.DisplayName }
-                    .OfType<string>()
-                    .Select(Core)
-                    .Where(n => n.Length > 1)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)],
+                NamesOf(f),
                 f.SuggestedSubstitution.Ratio is > 0 and var r ? r : 1.0,
                 f.SuggestedSubstitution.Units))
             .Where(s => s.Names.Count > 0)];
@@ -209,11 +244,39 @@ public sealed record AdaptedRecipe(
             : [new AdaptedSegment(prefix + " "), new AdaptedSegment(swap.Original, swap.Substitute)];
     }
 
-    private static bool IsWordAt(string text, int pos, string word) =>
+    /// <summary>
+    /// German plural and case endings a step may add to a name ("Tomate" → "Tomaten", "Pilz" → "Pilze").
+    /// Names of three letters or fewer stay exact, so "Ei" never matches "Ein".
+    /// </summary>
+    private static readonly string[] Endings = ["", "n", "en", "e", "s", "es", "er"];
+
+    /// <summary>Length of the whole word <paramref name="word"/> (with an ending when <paramref name="inflected"/>) at <paramref name="pos"/>, or 0.</summary>
+    private static int WordLengthAt(string text, int pos, string word, bool inflected)
+    {
+        if (!StartsWordAt(text, pos, word))
+        {
+            return 0;
+        }
+
+        var end = pos + word.Length;
+        foreach (var ending in inflected && word.Length > 3 ? Endings : [""])
+        {
+            var stop = end + ending.Length;
+            if (stop <= text.Length
+                && string.Compare(text, end, ending, 0, ending.Length, StringComparison.OrdinalIgnoreCase) == 0
+                && (stop == text.Length || !char.IsLetterOrDigit(text[stop])))
+            {
+                return word.Length + ending.Length;
+            }
+        }
+
+        return 0;
+    }
+
+    private static bool StartsWordAt(string text, int pos, string word) =>
         pos + word.Length <= text.Length
         && string.Compare(text, pos, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) == 0
-        && (pos == 0 || !char.IsLetterOrDigit(text[pos - 1]))
-        && (pos + word.Length == text.Length || !char.IsLetterOrDigit(text[pos + word.Length]));
+        && (pos == 0 || !char.IsLetterOrDigit(text[pos - 1]));
 
     private static bool Same(string a, string b) =>
         string.Equals(Core(a), Core(b), StringComparison.OrdinalIgnoreCase);

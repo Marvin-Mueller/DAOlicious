@@ -44,3 +44,39 @@ test('Diary: a low FODMAP test is started, eaten and checked day by day', async 
     await post('/profile/loeschen', { id: personId });
   }
 });
+
+// Stage 2: the result in the pause. Medium complaints after day 1 stop the test; the card
+// suggests "Nicht vertragen", says what it changed and takes it back with "Rückgängig".
+test('Diary: the result of a stopped test is chosen and undone', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Ergebnis ${testInfo.project.name}`);
+  try {
+    await post('/tagebuch/phase', { personId, phase: 'Avoidance', diet: 'LowFodmap' });
+    await post('/tagebuch/phase', { personId, phase: 'Testing', diet: 'LowFodmap' });
+    await page.goto(`/tagebuch?person=${personId}`);
+    await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
+    await tap(page.locator('#diary-test').getByRole('button', { name: 'Heute starten' }));
+    const card = page.locator('[data-test-card]');
+    await tap(card.getByRole('button', { name: 'Gegessen' }));
+    await expect(card).toContainText('Wie ging');
+    await post('/tagebuch/beschwerden', { personId, complaint: 'Bloating', strength: '2' });
+
+    await page.goto(`/tagebuch?person=${personId}`);
+    const result = card.locator('[data-test-result]');
+    await expect(card).toHaveAttribute('data-step', 'Pause');
+    await expect(result).toContainText('Was nimmst du mit?');
+    const suggested = result.locator('button[data-outcome="NotTolerated"]');
+    await expect(suggested).toContainText('Vorschlag');
+    await expect(result.locator('button[data-outcome="Tolerated"]')).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+
+    await tap(suggested);
+    await expect(result).toHaveAttribute('data-test-result', 'saved');
+    await expect(result).toContainText('meidest du weiter');
+
+    await tap(result.getByRole('button', { name: 'Rückgängig' }));
+    await expect(card.locator('[data-test-result]')).toContainText('Was nimmst du mit?');
+  } finally {
+    await post('/profile/loeschen', { id: personId });
+  }
+});

@@ -1,0 +1,76 @@
+@using DAOlicious.Web.Diary
+
+@* The result at the end of a guided test (docs/plans/reintroduction.md, stage 2, Design 5):
+   the choices that fit what happened, the suggested one first and marked; nothing changes
+   before the person picks. A chosen result says what it changed and can be taken back while
+   the pause runs. *@
+@if (Test.Test.Outcome == TestOutcome.None)
+{
+    <div class="test-result" data-test-result>
+        <h3 class="test-result__title">@T["Diary.Test.Result.Title"]</h3>
+        <p class="hint">@T["Diary.Test.Result.Intro"]</p>
+        <div class="test-result__choices">
+            @foreach (var (choice, index) in _choices.Select((c, i) => (c, i)))
+            {
+                <form method="post" action="/tagebuch/test/ergebnis" data-enhance class="test-result__form">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="personId" value="@Person.Id" />
+                    <input type="hidden" name="testId" value="@Test.Test.Id" />
+                    <input type="hidden" name="outcome" value="@choice.Outcome" />
+                    @if (choice.Grams is { } grams)
+                    {
+                        <input type="hidden" name="grams" value="@grams" />
+                    }
+                    <button type="submit" class="btn @(index == 0 ? "btn--primary" : choice.Outcome == TestOutcome.Retest ? "btn--quiet" : "btn--secondary")" data-outcome="@choice.Outcome">
+                        @Label(choice)
+                        @if (index == 0)
+                        {
+                            <span class="test-result__suggested">@T["Diary.Test.Result.Suggested"]</span>
+                        }
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="test-result test-result--saved" data-test-result="saved">
+        <p class="test-result__effect" role="status">@Effect()</p>
+        <form method="post" action="/tagebuch/test/rueckgaengig" data-enhance class="test-result__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="personId" value="@Person.Id" />
+            <input type="hidden" name="testId" value="@Test.Test.Id" />
+            <button type="submit" class="btn btn--quiet" data-test-undo>@T["Diary.Test.Undo"]</button>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>The test in its pause.</summary>
+    [Parameter, EditorRequired] public RunningTest Test { get; set; } = null!;
+
+    /// <summary>Whose test it is.</summary>
+    [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
+
+    private IReadOnlyList<TestChoice> _choices = [];
+
+    protected override void OnParametersSet() =>
+        _choices = ReintroductionResult.Choices(Test, Person.Settings);
+
+    private string Food => DiaryText.TestFood(Test.Test.Title ?? "", T);
+
+    private string Group => DiaryText.Group(Test.Test.TestGroup, T);
+
+    private string Label(TestChoice choice) => DiaryText.Outcome(choice.Outcome, choice.Grams, Food, T);
+
+    private string Effect() => Test.Test.Outcome switch
+    {
+        TestOutcome.Tolerated => T["Diary.Test.Effect.Tolerated", Group],
+        TestOutcome.UpTo => T["Diary.Test.Effect.UpTo", Test.Test.ResultGrams ?? 0, Food, Group],
+        TestOutcome.SmallAmounts => T["Diary.Test.Effect.SmallAmounts", Group],
+        TestOutcome.NotTolerated => T["Diary.Test.Effect.NotTolerated", Group],
+        TestOutcome.Retest or TestOutcome.None => T["Diary.Test.Effect.Retest"],
+        _ => T["Diary.Test.Effect.Retest"],
+    };
+}

@@ -208,6 +208,10 @@ public sealed record DiaryFood(
 /// <param name="TestId">The test a test meal belongs to (meal entries of a guided test only).</param>
 /// <param name="EndedAt">When the person ended a test early (test entries only).</param>
 /// <param name="Factors">What else played a part that day (day marks only).</param>
+/// <param name="Outcome">The result the person chose at the end of a test (test entries only).</param>
+/// <param name="ResultGrams">The amount of an "up to" result (test entries only).</param>
+/// <param name="ResultAt">When the person chose the result (test entries only).</param>
+/// <param name="Prior">What the result replaced in the settings, for "Rückgängig" (test entries only).</param>
 public sealed record DiaryEntry(
     string Id,
     string PersonId,
@@ -228,7 +232,11 @@ public sealed record DiaryEntry(
     IReadOnlyList<int>? DayGrams = null,
     string? TestId = null,
     DateTimeOffset? EndedAt = null,
-    DayFactors Factors = DayFactors.None)
+    DayFactors Factors = DayFactors.None,
+    TestOutcome Outcome = TestOutcome.None,
+    int? ResultGrams = null,
+    DateTimeOffset? ResultAt = null,
+    TestPrior? Prior = null)
 {
     /// <summary>Longest note and meal text that is kept.</summary>
     public const int MaxTextLength = 300;

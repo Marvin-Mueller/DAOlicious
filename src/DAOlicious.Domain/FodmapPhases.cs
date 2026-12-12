@@ -107,6 +107,20 @@ public static class FodmapPhases
     }
 
     /// <summary>
+    /// The latest low FODMAP avoidance start, to the minute (meal times are typed to the
+    /// minute); <see cref="DateTimeOffset.MinValue"/> when there is none.
+    /// </summary>
+    public static DateTimeOffset CycleStart(IEnumerable<DiaryEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        return entries
+            .Where(e => e is { Kind: DiaryKind.Phase, Phase: DietPhase.Avoidance, Diet: EliminationDiet.LowFodmap })
+            .MaxBy(e => e.At)?.At is { } at
+            ? at.AddTicks(-(at.Ticks % TimeSpan.TicksPerMinute))
+            : DateTimeOffset.MinValue;
+    }
+
+    /// <summary>
     /// Every group with its test meals since the latest low FODMAP avoidance start (all test
     /// meals when there is none) and whether the settings avoid it now, in <see cref="Groups"/> order.
     /// </summary>
@@ -115,11 +129,7 @@ public static class FodmapPhases
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(settings);
         var all = entries.ToList();
-        var start = all
-            .Where(e => e is { Kind: DiaryKind.Phase, Phase: DietPhase.Avoidance, Diet: EliminationDiet.LowFodmap })
-            .MaxBy(e => e.At)?.At is { } at
-            ? at.AddTicks(-(at.Ticks % TimeSpan.TicksPerMinute)) // meal times are typed to the minute
-            : DateTimeOffset.MinValue;
+        var start = CycleStart(all);
         var followed = DiaryPatterns.ComplaintsAfter(all);
         var tests = all.Where(e => e is { Kind: DiaryKind.Meal, IsTest: true } && e.TestGroup != FodmapGroup.None && e.At >= start).ToList();
         return
