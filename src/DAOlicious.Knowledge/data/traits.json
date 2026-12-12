@@ -163,6 +163,8 @@
     { "key": "roggenmehl",  "match": "part",   "contains": ["Gluten", "Fructans"], "alternativesOf": "mehl", "bridges": true },
     { "key": "gerstenmehl", "match": "part",   "contains": ["Gluten", "Fructans"], "alternativesOf": "mehl", "bridges": true },
     { "key": "hafermehl",   "match": "part",   "contains": ["Gluten", "Nickel"], "alternativesOf": "mehl", "bridges": true },
+    // Wheat flour by its own name, so a grain before it ("Roggen-Weissmehl") cannot bridge to "mehl".
+    { "key": "weissmehl",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "mehl" },
     { "key": "mehlig",      "match": "part",   "note": "\"mehligkochend\" (floury potatoes)" },
     { "key": "backpulver",  "match": "part",   "may": ["Gluten", "Wheat"], "note": "Rarely with wheat starch [DZG]" },
     { "key": "mehl",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Without a named grain, wheat flour is meant",

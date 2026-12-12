@@ -5,13 +5,14 @@ namespace DAOlicious.Knowledge;
 /// entry (rye, may hold wheat), but "Roggenvollkornbrot" or "Roggen-Vollkornmehl" would only
 /// find the generic "brot" or "mehl", which mean wheat. An entry marked <c>bridges</c> whose key
 /// is a grain plus its head (<c>roggen</c> + <c>brot</c>) therefore also takes the place of the head
-/// when the grain stands earlier in the same word or ends the word right before it. It ranks just
+/// when the grain stands earlier in the same word or is joined to it by a hyphen
+/// ("Roggen-Vollkornbrot"; a comma or space, as in "Roggen, Mehl", is no compound). It ranks just
 /// above the plain head and below every longer entry, so "Roggenmischbrot" stays the wheat of
 /// "mischbrot", and the word parts in between ("vollkorn") keep their own traits.
 /// </summary>
 public sealed partial class TraitMatcher
 {
-    private IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> BridgedCandidates(string text)
+    private IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> BridgedCandidates(string text, string? joined)
     {
         foreach (var entry in Entries.Where(e => e.Bridges))
         {
@@ -19,7 +20,7 @@ public sealed partial class TraitMatcher
             var grain = entry.Key[..^head.Length];
             foreach (var start in Occurrences(text, head, TraitMatchMode.Part))
             {
-                if (GrainBefore(text, grain, start))
+                if (GrainBefore(text, joined, grain, start, head.Length))
                 {
                     yield return (start, start + head.Length, (head.Length * 2) + 1, entry);
                 }
@@ -28,15 +29,38 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>
-    /// True when <paramref name="grain"/> stands before the head at <paramref name="headStart"/>,
-    /// with something in between: in the same word ("roggen|vollkorn|brot") or at the end of the
-    /// word right before it ("roggen vollkornbrot", from "Roggen-Vollkornbrot").
+    /// True when <paramref name="grain"/> stands before the head at <paramref name="headStart"/>:
+    /// in the same word with something in between ("roggen|vollkorn|brot"), or ending the word
+    /// right before it when the line wrote both as one hyphenated compound ("Roggen-Vollkornbrot",
+    /// "Roggen-Mehl"). Folding turns the hyphen into a space, so <paramref name="joined"/>, the
+    /// line folded with its hyphens dropped, tells a compound from a list ("Roggen, Mehl").
+    /// Without it only the same word counts.
     /// </summary>
-    private static bool GrainBefore(string text, string grain, int headStart)
+    private static bool GrainBefore(string text, string? joined, string grain, int headStart, int headLength)
     {
         var wordStart = text.AsSpan(0, headStart).LastIndexOf(' ') + 1;
         var inWord = text.IndexOf(grain, wordStart, headStart - wordStart, StringComparison.Ordinal);
         return (inWord >= 0 && inWord + grain.Length < headStart)
-            || (wordStart > 0 && text[..(wordStart - 1)].EndsWith(grain, StringComparison.Ordinal));
+            || (joined is not null
+            && wordStart > 0
+            && text[..(wordStart - 1)].EndsWith(grain, StringComparison.Ordinal)
+            && joined.Contains(grain + text[wordStart..(headStart + headLength)], StringComparison.Ordinal));
+    }
+
+    /// <summary>Drops a hyphen between two letters ("Roggen-Vollkornbrot" → "RoggenVollkornbrot").</summary>
+    private static string JoinHyphens(string text)
+    {
+        var builder = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '-' && i > 0 && i + 1 < text.Length && char.IsLetter(text[i - 1]) && char.IsLetter(text[i + 1]))
+            {
+                continue;
+            }
+
+            _ = builder.Append(text[i]);
+        }
+
+        return builder.ToString();
     }
 }

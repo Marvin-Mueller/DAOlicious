@@ -15,6 +15,7 @@ public class RyeCompoundTests
     [InlineData("200 g Roggen-Vollkornmehl")]
     [InlineData("100 g Hafervollkornmehl")]
     [InlineData("100 g Gerstenvollkornmehl")]
+    [InlineData("200 g Roggen-Mehl")]
     public void GrainFlourWithPartsInBetween_IsNoWheat(string line)
     {
         var match = Matcher.Match(string.Empty, line);
@@ -38,6 +39,11 @@ public class RyeCompoundTests
     [InlineData("300 g Weizenvollkornmehl")]
     [InlineData("4 Scheiben Vollkornbrot")]
     [InlineData("Haferflocken und Mehl")]
+    [InlineData("Roggen, Mehl")]
+    [InlineData("100 g Hafer, Mehl")]
+    [InlineData("Roggen Mehl")]
+    [InlineData("200 g Roggen-Weißmehl")]
+    [InlineData("200 g Weissmehl")]
     public void WithoutAGrainRightBefore_StaysWheat(string line)
     {
         Assert.True(Matcher.Match(string.Empty, line).Contains.HasFlag(FoodTraits.Wheat), line);

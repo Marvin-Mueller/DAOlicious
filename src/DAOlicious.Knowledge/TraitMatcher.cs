@@ -177,7 +177,7 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}"))), text);
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
@@ -223,7 +223,8 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var excluded = Excludes(FindLongestMatches(Fold($"{canonicalWithout} {rawWithout}")));
+        var excluded = Excludes(FindLongestMatches(
+            Fold($"{canonicalWithout} {rawWithout}"), Fold(JoinHyphens($"{canonicalWithout} {rawWithout}"))));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -263,7 +264,7 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null)
     {
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
@@ -274,7 +275,7 @@ public sealed partial class TraitMatcher
             }
         }
 
-        candidates.AddRange(BridgedCandidates(text));
+        candidates.AddRange(BridgedCandidates(text, joined));
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
         foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start))

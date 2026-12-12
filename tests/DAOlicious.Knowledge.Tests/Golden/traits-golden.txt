@@ -784,3 +784,5 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 2 Scheiben Roggen-Sauerteigbrot        => Gluten, Fructans ; Wheat, Milk, Sesame, Soy, Lupin
 1 Roggenmischbrot                      => Gluten, Fructans, Wheat ; Milk, Sesame, Soy, Lupin
 300 g Weizenvollkornmehl               => Gluten, Fructans, Nickel, Wheat ; -
+200 g Roggen-Weißmehl                  => Gluten, Fructans, Wheat ; -
+Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
