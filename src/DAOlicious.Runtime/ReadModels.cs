@@ -170,7 +170,7 @@ public sealed record RecipeDetail(
 /// <param name="Line">Index of the line in the recipe's ingredients.</param>
 /// <param name="Key">Stable id of the entry in the knowledge base.</param>
 /// <param name="What">What it is, in the shown language.</param>
-/// <param name="Alternatives">What to take instead; filter with <c>RecipeEvaluation.FindAlternatives</c> for "Today for".</param>
+/// <param name="Alternatives">What to take instead; filter with <c>IngredientFinds.FittingAlternatives</c> for "Today for".</param>
 /// <param name="Where">Where it is sold; null = no hint.</param>
 /// <param name="WhatNames">Translations of <paramref name="What"/> (code → text).</param>
 /// <param name="WhereNames">Translations of <paramref name="Where"/> (code → text).</param>

@@ -11,7 +11,9 @@
 // what:         one sentence: what it is and how it tastes, in de, en and es.
 // where:        optional, where it is sold.
 // alternatives: what to take instead, best first; "canonical" is looked up in the knowledge base
-//               (a name it does not know is dropped at ingest), "quality" as in substitutions.json,
+//               (a name it does not know is dropped at ingest; a mix names every part joined with
+//               "und", e.g. "thymian und sesam", so the worst part is rated), "quality" as in
+//               substitutions.json,
 //               "note" optional (how to use it).
 {
   "version": 1,
@@ -61,9 +63,9 @@
       "what": { "de": "Koreanische Chilipaste aus fermentierter Soja und Reis: scharf, süsslich und würzig.", "en": "Korean chilli paste of fermented soy and rice: hot, sweetish and savoury.", "es": "Pasta coreana de chile con soja y arroz fermentados: picante, algo dulce y sabrosa." },
       "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
       "alternatives": [
-        { "name": { "de": "Sambal Oelek mit Honig", "en": "Sambal oelek with honey", "es": "Sambal oelek con miel" }, "canonical": "sambal oelek", "quality": "Noticeable",
+        { "name": { "de": "Sambal Oelek mit Honig", "en": "Sambal oelek with honey", "es": "Sambal oelek con miel" }, "canonical": "sambal oelek und honig", "quality": "Noticeable",
           "note": { "de": "1 TL Honig auf 1 EL Sambal; schärfer, weniger würzig.", "en": "1 tsp honey per 1 tbsp sambal; hotter, less savoury.", "es": "1 cucharadita de miel por 1 cucharada de sambal; más picante y menos sabroso." } },
-        { "name": { "de": "Paprikapulver mit Chiliflocken", "en": "Paprika with chilli flakes", "es": "Pimentón con copos de chile" }, "canonical": "paprikapulver", "quality": "Noticeable" }
+        { "name": { "de": "Paprikapulver mit Chiliflocken", "en": "Paprika with chilli flakes", "es": "Pimentón con copos de chile" }, "canonical": "paprikapulver und chiliflocken", "quality": "Noticeable" }
       ]
     },
     {
@@ -123,7 +125,7 @@
       "what": { "de": "Orientalische Mischung aus Thymian, Sumach und Sesam.", "en": "Middle Eastern blend of thyme, sumac and sesame.", "es": "Mezcla de Oriente Medio de tomillo, zumaque y sésamo." },
       "where": { "de": "Orient-Laden oder Gewürzhandel.", "en": "Middle Eastern grocery or spice shop.", "es": "Tienda de Oriente Medio o de especias." },
       "alternatives": [
-        { "name": { "de": "Thymian mit geröstetem Sesam", "en": "Thyme with toasted sesame", "es": "Tomillo con sésamo tostado" }, "canonical": "sesam", "quality": "Acceptable" },
+        { "name": { "de": "Thymian mit geröstetem Sesam", "en": "Thyme with toasted sesame", "es": "Tomillo con sésamo tostado" }, "canonical": "thymian und sesam", "quality": "Acceptable" },
         { "name": { "de": "Getrockneter Thymian", "en": "Dried thyme", "es": "Tomillo seco" }, "canonical": "thymian", "quality": "Noticeable" }
       ]
     },
@@ -141,7 +143,7 @@
       "what": { "de": "Japanische Zitrusfrucht, duftet zwischen Zitrone, Limette und Mandarine.", "en": "Japanese citrus fruit with a scent between lemon, lime and mandarin.", "es": "Cítrico japonés con aroma entre limón, lima y mandarina." },
       "where": { "de": "Asia-Laden, meist als Saft in Flaschen.", "en": "Asian grocery, mostly as bottled juice.", "es": "Tienda asiática, sobre todo como zumo embotellado." },
       "alternatives": [
-        { "name": { "de": "Zitronensaft mit etwas Limettensaft", "en": "Lemon juice with a little lime juice", "es": "Zumo de limón con algo de zumo de lima" }, "canonical": "zitronensaft", "quality": "Noticeable" }
+        { "name": { "de": "Zitronensaft mit etwas Limettensaft", "en": "Lemon juice with a little lime juice", "es": "Zumo de limón con algo de zumo de lima" }, "canonical": "zitronensaft und limettensaft", "quality": "Noticeable" }
       ]
     },
     {
@@ -149,7 +151,7 @@
       "what": { "de": "Japanische Gewürzmischung aus Chili, Sesam, Zitrusschale und Nori.", "en": "Japanese spice blend of chilli, sesame, citrus peel and nori.", "es": "Mezcla japonesa de chile, sésamo, piel de cítricos y nori." },
       "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
       "alternatives": [
-        { "name": { "de": "Chiliflocken mit Sesam", "en": "Chilli flakes with sesame", "es": "Copos de chile con sésamo" }, "canonical": "chiliflocken", "quality": "Acceptable" }
+        { "name": { "de": "Chiliflocken mit Sesam", "en": "Chilli flakes with sesame", "es": "Copos de chile con sésamo" }, "canonical": "chiliflocken und sesam", "quality": "Acceptable" }
       ]
     },
     {
@@ -162,8 +164,8 @@
       ]
     },
     {
-      "key": "palm-sugar", "match": ["palmzucker", "kokosbluetenzucker", "jaggery"],
-      "what": { "de": "Ungebleichter Zucker aus Palmsaft, karamellig.", "en": "Unrefined sugar from palm sap, caramel-like.", "es": "Azúcar sin refinar de savia de palma, acaramelado." },
+      "key": "palm-sugar", "match": ["palmzucker", "jaggery"],
+      "what": { "de": "Unraffinierter Zucker aus Palmsaft, karamellig.", "en": "Unrefined sugar from palm sap, caramel-like.", "es": "Azúcar sin refinar de savia de palma, acaramelado." },
       "where": { "de": "Asia-Laden, Bio-Regal.", "en": "Asian grocery, organic shelf.", "es": "Tienda asiática, sección ecológica." },
       "alternatives": [
         { "name": { "de": "Brauner Zucker", "en": "Brown sugar", "es": "Azúcar moreno" }, "canonical": "brauner zucker", "quality": "Equivalent" }
@@ -174,7 +176,7 @@
       "what": { "de": "Frische Blätter aus der indischen Küche, in Öl angebraten; nicht dasselbe wie Currypulver.", "en": "Fresh leaves of Indian cooking, fried in oil; not the same as curry powder.", "es": "Hojas frescas de la cocina india, fritas en aceite; no son curry en polvo." },
       "where": { "de": "Indien- oder Asia-Laden.", "en": "Indian or Asian grocery.", "es": "Tienda india o asiática." },
       "alternatives": [
-        { "name": { "de": "Lorbeerblatt mit Limettenschale", "en": "Bay leaf with lime zest", "es": "Laurel con ralladura de lima" }, "canonical": "lorbeerblatt", "quality": "Noticeable" }
+        { "name": { "de": "Lorbeerblatt mit Limettenschale", "en": "Bay leaf with lime zest", "es": "Laurel con ralladura de lima" }, "canonical": "lorbeerblatt und limettenschale", "quality": "Noticeable" }
       ]
     },
     {
@@ -192,14 +194,14 @@
       "where": { "de": "Orient- oder türkischer Laden.", "en": "Middle Eastern or Turkish grocery.", "es": "Tienda de Oriente Medio o turca." },
       "alternatives": [
         { "name": { "de": "Balsamico-Crème", "en": "Balsamic glaze", "es": "Crema de balsámico" }, "canonical": "balsamico", "quality": "Acceptable" },
-        { "name": { "de": "Zitronensaft mit Honig", "en": "Lemon juice with honey", "es": "Zumo de limón con miel" }, "canonical": "zitronensaft", "quality": "Noticeable" }
+        { "name": { "de": "Zitronensaft mit Honig", "en": "Lemon juice with honey", "es": "Zumo de limón con miel" }, "canonical": "zitronensaft und honig", "quality": "Noticeable" }
       ]
     },
     {
       "key": "schmand", "match": ["schmand"],
       "what": { "de": "Saure Sahne mit etwa 24 % Fett, in Deutschland üblich, in der Schweiz selten.", "en": "Soured cream with about 24 % fat, common in Germany, rare in Switzerland.", "es": "Nata agria con un 24 % de grasa, común en Alemania y rara en Suiza." },
       "alternatives": [
-        { "name": { "de": "Saurer Halbrahm", "en": "Sour cream", "es": "Nata agria" }, "canonical": "saurer halbrahm", "quality": "Equivalent" },
+        { "name": { "de": "Saurer Halbrahm", "en": "Sour cream", "es": "Nata agria" }, "canonical": "saurer halbrahm", "quality": "Acceptable" },
         { "name": { "de": "Crème fraîche", "en": "Crème fraîche", "es": "Crème fraîche" }, "canonical": "crème fraîche", "quality": "Acceptable" }
       ]
     },
@@ -218,11 +220,11 @@
       "what": { "de": "Nordafrikanische Gewürzmischung, warm und blumig, mit Kreuzkümmel, Zimt und Koriander.", "en": "North African spice blend, warm and floral, with cumin, cinnamon and coriander.", "es": "Mezcla de especias norteafricana, cálida y floral, con comino, canela y cilantro." },
       "where": { "de": "Orient-Laden oder Gewürzhandel.", "en": "Middle Eastern grocery or spice shop.", "es": "Tienda de Oriente Medio o de especias." },
       "alternatives": [
-        { "name": { "de": "Kreuzkümmel mit Zimt und Koriander", "en": "Cumin with cinnamon and coriander", "es": "Comino con canela y cilantro" }, "canonical": "kreuzkümmel", "quality": "Acceptable" }
+        { "name": { "de": "Kreuzkümmel mit Zimt und Koriander", "en": "Cumin with cinnamon and coriander", "es": "Comino con canela y cilantro" }, "canonical": "kreuzkümmel und zimt und koriander", "quality": "Acceptable" }
       ]
     },
     {
-      "key": "kecap-manis", "match": ["kecap", "ketjap"],
+      "key": "kecap-manis", "match": ["kecap manis", "ketjap manis"],
       "what": { "de": "Süsse, dicke indonesische Sojasauce.", "en": "Sweet, thick Indonesian soy sauce.", "es": "Salsa de soja indonesia, dulce y espesa." },
       "where": { "de": "Asia-Laden.", "en": "Asian grocery.", "es": "Tienda asiática." },
       "alternatives": [

@@ -18,7 +18,7 @@ best first. Nothing else changes: the line, its tick and the traffic light stay 
    [data-contract.md](../data-contract.md)), one entry per line index. Each alternative is
    stored like a substitute in `flags_json`, with its **own load** from the knowledge base in
    `remaining` (it replaces the whole line). An alternative the lists do not know (a gap) is
-   left out, so an unrated food is never offered as fitting. A change to the file re-rates all
+   left out, so an unrated food is never offered as fitting; a line with no rated alternative stores nothing. A mix ("Thymian mit Sesam") names every part joined with "und" in `canonical`, so the worst part is rated. A change to the file re-rates all
    recipes through the rules stamp (ADR 0019).
 3. **Runtime:** `IngredientFinds.FittingAlternatives` keeps the alternatives that fit everyone
    of "Today for", with the rule of a substitute for one person
