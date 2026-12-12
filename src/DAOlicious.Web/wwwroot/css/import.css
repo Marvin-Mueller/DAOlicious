@@ -34,13 +34,20 @@
 .open-draft__discard[open] { flex-basis: 100%; }
 .open-draft__discard > form { margin-top: 0; }
 
-/* Recipe list header: "1 Entwurf offen" sits quietly before "+" (OpenDraftsLink). */
+/* Recipe list header: what the imports are doing sits quietly before "+" (ImportActivityLink).
+   A running one breathes like every loading shape (calm-loading.css), never a spinner. */
 .page-header__actions { display: flex; align-items: center; gap: var(--space-2); }
-.open-drafts-link { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); text-decoration: none; }
-.open-drafts-link:hover { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.import-activity { border-color: transparent; background: var(--color-accent-soft); color: var(--color-accent); text-decoration: none; }
+.import-activity:hover { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.import-activity--busy .icon { animation: calm-pulse var(--dur-pulse) var(--ease) infinite alternate; }
+.import-activity--failed { background: var(--color-warn-bg); color: var(--color-warn); }
+.import-activity--failed:hover { background: var(--color-warn-bg); border-color: var(--color-warn); }
 
 /* Draft check page: "Maße aus" under the translation notice; changing it converts again. */
 .draft-units { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
 .draft-units__label { font-weight: var(--weight-medium); }
 .draft-units__select { flex: 1 1 100%; min-width: 0; width: auto; }
 .notice__body:has(.draft-units) { flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+    .import-activity--busy .icon { animation: none; }
+}

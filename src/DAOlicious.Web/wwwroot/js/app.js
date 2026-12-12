@@ -412,6 +412,9 @@
         const el = document.querySelector('[data-autorefresh]');
         if (!el) return;
         timer = setTimeout(() => {
+            // A list that only follows a background import (data-autorefresh-polite) waits while
+            // text is typed or a sheet is open; status areas inside a sheet refresh as before.
+            if (el.hasAttribute('data-autorefresh-polite') && busyHere()) { armAutoRefresh(); return; }
             remember();
             Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
         }, Number(el.dataset.autorefresh) || 2000);

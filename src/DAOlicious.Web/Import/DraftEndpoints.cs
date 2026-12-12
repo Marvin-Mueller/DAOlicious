@@ -199,7 +199,8 @@ public static partial class DraftEndpoints
         if (files.Count == 0 && link is not null && !IsSocial(link)
             && RecipeImportHelper.ValidateRecipeAddress(link) is null)
         {
-            return Results.Redirect($"/import/status/{jobs.EnqueueRecipe(link).Id}");
+            _ = jobs.RunInBackground(jobs.EnqueueRecipe(link));
+            return Results.Redirect("/");
         }
 
         var problem = Check(files, text, link, reading);
@@ -213,7 +214,9 @@ public static partial class DraftEndpoints
         {
             var id = await drafts.CreateAsync(uploads, text, link is not null && IsSocial(link) ? link : null, ct)
                 .ConfigureAwait(false);
-            return Results.Redirect($"/import/status/{jobs.EnqueueExtractDraft(id).Id}");
+            // Back to the list, which shows the reading until it is done (ImportActivityLink).
+            _ = jobs.RunInBackground(jobs.EnqueueExtractDraft(id));
+            return Results.Redirect("/");
         }
         finally
         {

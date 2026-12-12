@@ -2,6 +2,9 @@ using System.Threading.Channels;
 
 namespace DAOlicious.Web.Import;
 
+/// <summary>The device a background import reports back to: its reminder subscription and the app's origin.</summary>
+public sealed record PushTarget(string SubscriptionId, string Origin);
+
 /// <summary>
 /// Thread-safe, in-memory implementation of <see cref="IImportJobScheduler"/>.
 /// Registered as a singleton; <see cref="ImportJobWorker"/> consumes it.
@@ -19,6 +22,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
         new UnboundedChannelOptions { SingleReader = true });
     private readonly TimeProvider _time;
     private readonly Func<string?> _household;
+    private readonly Func<PushTarget?> _device;
 
     /// <summary>Creates the queue. <paramref name="time"/> is injectable for tests.</summary>
     /// <param name="time">The clock.</param>
@@ -26,12 +30,30 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     /// The household a new job imports for: the request's (ADR 0036, wish 17c); null or
     /// missing = household one.
     /// </param>
-    public ImportJobScheduler(TimeProvider time, Func<string?>? household = null)
+    /// <param name="device">
+    /// The requesting device's push subscription and the app's origin, for the "done" push of a
+    /// background import (<see cref="RunInBackground"/>); null = none.
+    /// </param>
+    public ImportJobScheduler(TimeProvider time, Func<string?>? household = null, Func<PushTarget?>? device = null)
     {
         ArgumentNullException.ThrowIfNull(time);
         _time = time;
         _household = household ?? (() => null);
+        _device = device ?? (() => null);
     }
+
+    /// <inheritdoc />
+    public Guid RunInBackground(ImportJob job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        var target = _device();
+        // The same import started again from another device keeps the first device's push.
+        _ = Update(job.Id, j => j.InBackground ? j : j with { InBackground = true, PushTo = target?.SubscriptionId, PushOrigin = target?.Origin });
+        return job.Id;
+    }
+
+    /// <inheritdoc />
+    public void MarkSeen(Guid id) => _ = Update(id, j => j.IsFinished ? j with { Seen = true } : j);
 
     /// <inheritdoc />
     public ImportJob EnqueueRecipe(string url)
