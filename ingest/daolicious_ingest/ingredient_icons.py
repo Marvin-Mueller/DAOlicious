@@ -16,9 +16,9 @@ on every line and every substitute that has one; the runtime only reads the id.
 from __future__ import annotations
 
 import json
+import re
 from functools import cache
 from pathlib import Path
-import re
 from typing import Any
 
 from daolicious_ingest.departments import content_words, normalize, stem_in
