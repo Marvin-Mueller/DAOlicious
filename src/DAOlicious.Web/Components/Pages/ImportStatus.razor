@@ -129,6 +129,10 @@
     {
         _job = Jobs.Find(JobId);
         _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
+        if (_job is { IsFinished: true })
+        {
+            Jobs.MarkSeen(JobId); // the recipe list lets go of it now
+        }
 
         // A finished single-recipe import goes straight to the recipe, a read draft to its review.
         if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.Recipe or ImportJobKind.SaveDraft, RecipeId: { } recipeId })
