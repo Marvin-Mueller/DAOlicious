@@ -8,7 +8,8 @@
 
 <aside id="@RecipeSections.Ingredients" @attributes="Attributes" class="section recipe__aside" aria-labelledby="ingredients-heading">
     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
-    @ChildContent
+    @* The switch's summary names the left-out lines (with substitutes and steps) when tapped (Marvin, 2026-12-12). *@
+    <CascadingValue Name="@LeftOutNamesKey" Value="LeftOutNames()">@ChildContent</CascadingValue>
     <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
     <ChecksProgress RecipeId="@Recipe.Id" />
@@ -29,7 +30,7 @@
             }
             else if (LeftOut(flag))
             {
-                @* Adapted view: a line to leave out is left out, named once below the list. *@
+                @* Adapted view: a line to leave out is left out, named behind the switch's summary. *@
             }
             else if (flag is null)
             {
@@ -57,17 +58,6 @@
             }
         }
     </ul>
-    @if (_leftOut.Count > 0)
-    {
-        <p class="hint ingredients__left-out" data-testid="left-out">
-            @T["Recipe.Adapt.LeftOut"]
-            @for (var i = 0; i < _leftOut.Count; i++)
-            {
-                var flag = _leftOut[i];
-                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
-            }
-        </p>
-    }
     @if (Recipe.Season is { } season && season.InSeason(Month.Current) && !season.Lines.Keys.Any(i => Adapted?.LineAt(i) is not null))
     {
         <p class="hint season-hint"><Icon Name="leaf" />@T["Season.Hint"]</p>
@@ -76,6 +66,9 @@
 </aside>
 
 @code {
+    /// <summary>Name of the cascading value with the left-out lines (<see cref="RecipeAdaptSwitch"/>).</summary>
+    public const string LeftOutNamesKey = "RecipeLeftOutNames";
+
     /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
@@ -99,7 +92,7 @@
 
     /// <summary>
     /// The adapted view is shown (also when a written version replaces <see cref="Adapted"/>): lines whose
-    /// only advice is to leave them out leave the list (Marvin, 2026-12-11) and are named once below it.
+    /// only advice is to leave them out leave the list (Marvin, 2026-12-11); the switch's summary names them on a tap.
     /// </summary>
     [Parameter] public bool AdaptedView { get; set; }
 
@@ -113,6 +106,19 @@
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
         _leftOut = [.. Marks.OfType<FlaggedIngredientDto>().Where(LeftOut).Distinct()];
     }
+
+    // "Weggelassen: Ingwer, Sojasauce", each name opening its "why?" sheet; null when nothing is left out.
+    private RenderFragment? LeftOutNames() => _leftOut.Count == 0 ? null : __builder =>
+    {
+        <p class="hint adapt__changes-line" data-testid="left-out">
+            @T["Recipe.Adapt.LeftOut"]
+            @for (var i = 0; i < _leftOut.Count; i++)
+            {
+                var flag = _leftOut[i];
+                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
+            }
+        </p>
+    };
 
     private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeavesOut(flag, Flags);
 

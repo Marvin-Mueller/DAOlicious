@@ -9,6 +9,37 @@
 }
 .adapt__summary { margin: 0; }
 
+/* "Für Alex: 1 Zutat ersetzt, 2 weggelassen." opens what changed in place: the counts read as links. */
+.adapt__changes-summary {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+    padding-block: var(--space-1);
+}
+.adapt__changes-summary::-webkit-details-marker { display: none; }
+.adapt__changes-part {
+    font-weight: var(--weight-medium);
+    color: var(--color-accent);
+    white-space: nowrap;
+}
+.adapt__changes-chevron {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.15em;
+    margin-left: 0.25em;
+    color: var(--color-accent);
+    transition: transform var(--dur) var(--ease);
+}
+.adapt__changes[open] .adapt__changes-chevron { transform: rotate(180deg); }
+.adapt__changes-line { margin: 0; }
+/* The left-out names stay 44 px to tap, but the extra height overlaps the line instead of
+   pushing "Weggelassen: …" further down than the other lines (one rhythm in the open part). */
+.adapt__changes-line .swap-link {
+    min-height: 0;
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+}
+
 mark.adapted {
     background: var(--color-accent-soft);
     color: inherit;
@@ -32,6 +63,10 @@ mark.adapted .adapted__arrow {
 }
 
 @media print {
+    /* On paper what changed is always there; the chevron has nothing to open. */
+    .adapt__changes::details-content { content-visibility: visible; block-size: auto; }
+    .adapt__changes-part { color: inherit; }
+    .adapt__changes-chevron { display: none; }
     /* On paper the mark is a thin underline, so it still shows in black and white. */
     mark.adapted {
         background: none;
