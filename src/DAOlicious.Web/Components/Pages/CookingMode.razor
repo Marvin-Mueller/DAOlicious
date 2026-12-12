@@ -127,9 +127,9 @@ else
                                         data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
                                         data-step-no="@screen.Step" aria-label="@T["Cook.Timer.SetTo", part.Text]"><Icon Name="clock" />@part.Text</button>
                             }
-                            else if (_adapted is { } adapted)
+                            else if (_adapted is not null || _leftOut.Count > 0)
                             {
-                                <AdaptedText Segments="adapted.MarkStep(part.Text)" InStep="true" />
+                                <AdaptedText Segments="AdaptedRecipe.MarkStep(part.Text, _adapted, _leftOut)" InStep="true" />
                             }
                             else
                             {
@@ -211,6 +211,9 @@ else
     // The adapted view the recipe page showed; null = as written (nothing to adapt, Red, or chosen).
     private AdaptedRecipe? _adapted;
 
+    // Names of the lines the adapted view leaves out, marked in the steps as on the recipe page.
+    private IReadOnlyList<string> _leftOut = [];
+
     private DAOlicious.Data.RecipeDetail? _recipe;
     private bool _loadError;
 
@@ -239,6 +242,7 @@ else
             _ownPhotos = true;
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
+            _leftOut = _recipe is null || AsWritten ? [] : RecipeIngredients.LeftOutNames(_recipe);
             // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
             // Written versions adapt the household's base text, our version included (wish 43b).
             if (_adapted is not null
@@ -249,6 +253,7 @@ else
                 _ownPhotos = version.Instructions.Count == _recipe!.Instructions.Count;
                 _recipe = version;
                 _adapted = null;
+                _leftOut = [];
             }
             _cooking = audience.People;
             _settings = audience.Settings;

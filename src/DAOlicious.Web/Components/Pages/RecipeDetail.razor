@@ -398,7 +398,7 @@ else
 
     private RenderFragment Steps(string? version) => __builder =>
     {
-        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" Photos="StepMarkPhotosFor(version)" />
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)" Photos="StepMarkPhotosFor(version)" />
     };
 
     private RenderFragment Dock(string? version) => __builder =>
@@ -426,6 +426,7 @@ else
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
             _leftOut   = _recipe is null ? 0 : UI.RecipeIngredients.LeftOutLines(_recipe);
+            _leftOutNames = _recipe is null ? [] : UI.RecipeIngredients.LeftOutNames(_recipe);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
