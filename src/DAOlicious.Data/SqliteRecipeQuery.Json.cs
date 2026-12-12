@@ -50,7 +50,8 @@ public sealed partial class SqliteRecipeQuery
                     Department: r.Department,
                     Basic: r.Basic,
                     Tastes: r.Tastes is { Length: > 0 } tastes ? tastes : null,
-                    Split: SplitOf(r.Split)))];
+                    Split: SplitOf(r.Split),
+                    Icon: IconOf(r.Icon)))];
         }
         catch (JsonException ex)
         {
@@ -162,7 +163,12 @@ public sealed partial class SqliteRecipeQuery
                 s.Ratio is > 0 and var ratio ? ratio : null,
                 UnitsOf(s.Units),
                 s.Cooks,
-                s.CookedAway is { Length: > 0 } cookedAway ? cookedAway : null);
+                s.CookedAway is { Length: > 0 } cookedAway ? cookedAway : null,
+                IconOf(s.Icon));
+
+    /// <summary>A stored icon id (docs/plans/ingredient-icons.md); anything but a plain id reads as none.</summary>
+    private static string? IconOf(string? icon) =>
+        icon is { Length: > 0 and <= 40 } && icon.All(c => c is (>= 'a' and <= 'z') or '-') ? icon : null;
 
     /// <summary>Stored unit changes; entries without units, a positive amount or a unit are dropped.</summary>
     private static List<UnitSwapDto>? UnitsOf(UnitSwapJson[]? units)
@@ -188,6 +194,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("department")] public string? Department { get; set; }
         [JsonPropertyName("basic")] public bool Basic { get; set; }
         [JsonPropertyName("tastes")] public string[]? Tastes { get; set; }
+        [JsonPropertyName("icon")] public string? Icon { get; set; }
         [JsonPropertyName("split")] public SplitJson? Split { get; set; }
     }
 
@@ -250,6 +257,7 @@ public sealed partial class SqliteRecipeQuery
         [JsonPropertyName("units")] public UnitSwapJson[]? Units { get; set; }
         [JsonPropertyName("cooks")] public bool Cooks { get; set; }
         [JsonPropertyName("cooked_away")] public string[]? CookedAway { get; set; }
+        [JsonPropertyName("icon")] public string? Icon { get; set; }
     }
 
     private sealed class UnitSwapJson
