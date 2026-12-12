@@ -2347,6 +2347,7 @@
   "GuestVote.Result": "Decided: it's {0}.",
   "GuestVote.ForYou": "for you",
   "People.Others": "Other people",
+  "People.Others.Add": "Add someone",
   "People.Others.Hint": "Eat with you now and then. Under “Cooking for” they come after the household.",
   "Season.Row": "In season",
   "Season.Line": "In season now",

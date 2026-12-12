@@ -54,19 +54,19 @@
         </ul>
         <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
 
-        @if (_others.Count > 0)
-        {
-            <div class="settings__group" id="weitere">
-                <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
-                <ul class="list" aria-labelledby="others-heading">
-                    @foreach (var p in _others)
-                    {
-                        <li>@PersonRow(p)</li>
-                    }
-                </ul>
-                <p class="hint">@T["People.Others.Hint"]</p>
-            </div>
-        }
+        @* Always there, so adding someone who only eats along now and then is found where they
+           will be listed (2026-12-12, Marvin: "Wie fügt man weitere Leute hinzu?"). *@
+        <div class="settings__group" id="weitere">
+            <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
+            <ul class="list" aria-labelledby="others-heading">
+                @foreach (var p in _others)
+                {
+                    <li>@PersonRow(p)</li>
+                }
+                <li>@AddRow("/profile/person/neu?haushalt=0", T["People.Others.Add"])</li>
+            </ul>
+            <p class="hint">@T["People.Others.Hint"]</p>
+        </div>
 
         <ul class="list settings__group">
             <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
