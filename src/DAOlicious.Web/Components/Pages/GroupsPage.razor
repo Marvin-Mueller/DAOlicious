@@ -1,0 +1,47 @@
+@page "/profile/gruppen"
+@inject AudienceResolver Audiences
+
+@* The extra circles (the household is the heading of the settings overview), opened from the
+   row "Gruppen" there (2026-12-12: household, people, groups and other households as one area).
+   Each row opens the group's page; adding one needs two people. *@
+<div class="narrow">
+<SettingsSubpageHeader Title="@T["Groups.Title"]" Lead="@T["Groups.Hint"]" />
+
+@if (Saved)
+{
+    <Notice Kind="success" Toast>@T["Common.Saved"]</Notice>
+}
+
+<ul class="list">
+    @foreach (var g in _groups)
+    {
+        <li><SettingsRow Href="@($"/profile/gruppe/{g.Id}")" Icon="users" Title="@g.Name" Meta="@Members(g)" /></li>
+    }
+    @if (_people.Count >= 2)
+    {
+        <li><a href="/profile/gruppe/neu" class="row row--compact settings__add"><span class="settings-row__tile settings-row__tile--add" aria-hidden="true"><Icon Name="plus" /></span>@T["Groups.Add"]</a></li>
+    }
+</ul>
+@if (_people.Count < 2)
+{
+    <p class="hint">@T["Groups.NeedTwo"]</p>
+}
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "gespeichert")] private string? SavedParam { get; set; }
+
+    private bool Saved => SavedParam == "1";
+
+    private IReadOnlyList<PersonProfile> _people = [];
+    private IReadOnlyList<CookingGroup> _groups = [];
+
+    protected override void OnInitialized()
+    {
+        _people = Audiences.People;
+        _groups = [.. Audiences.Groups.Where(g => !g.IsDefault)];
+    }
+
+    private string Members(CookingGroup g) =>
+        string.Join(", ", g.MemberIds.Select(id => _people.FirstOrDefault(p => p.Id == id)?.Name).OfType<string>());
+}

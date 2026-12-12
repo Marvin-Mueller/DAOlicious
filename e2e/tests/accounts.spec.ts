@@ -176,6 +176,9 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#name').fill('Mika');
   await page.locator('.person-form__footer button').click();
   await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  // Other households sit behind the last row of the household section.
+  await page.getByTestId('households-row').click();
+  await expect(page).toHaveURL(/\/profile\/haushalte$/);
   await page.locator('#household-name').fill('Nachbarn');
   await page.locator('#haushalte form[action="/konto/haushalt-einladen"] button').click();
   const householdLink = await page.locator('#household-link').inputValue();
@@ -193,8 +196,10 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // A household of its own: none of ours (Mika, Alex), and it cannot start further households.
   await expect(neighbour.locator('main')).not.toContainText('Mika');
   await expect(neighbour.locator('main')).not.toContainText('Alex');
+  await expect(neighbour.getByTestId('households-row')).toContainText('Nachbarn');
+  await neighbour.goto('/profile/haushalte');
   await expect(neighbour.locator('#haushalte form[action="/konto/haushalt-einladen"]')).toHaveCount(0);
-  await expect(neighbour.locator('#household-own-heading')).toBeVisible();
+  await expect(neighbour.locator('.household-own [data-testid="household-delete"]')).toBeVisible();
   // Sending a vetted recipe (wish 17e): not theirs yet, then in their list with who sent it.
   const recipe = '/recipe/green-haehnchen-reis';
   await neighbour.goto(recipe);
@@ -223,9 +228,12 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(neighbour.locator('#zugang .delete-account .hint')).toBeVisible();
   // The household from the operator's side: listed with its delete step, the used link is gone.
   await page.goto('/profile');
+  await expect(page.getByTestId('households-row')).toContainText('1 Haushalt');
+  await page.goto('/profile/haushalte');
   await expect(page.locator('#haushalte [data-testid="households"] .row', { hasText: 'Nachbarn' })).toBeVisible();
   await expect(page.locator('#haushalte form[action="/konto/einladung-beenden"]')).toHaveCount(0);
   // Delete the household (wish 17f): a wrong name deletes nothing, its name deletes it and signs out.
+  await neighbour.goto('/profile/haushalte');
   const deleteHousehold = neighbour.locator('#haushalte [data-testid="household-delete"]');
   await expect(deleteHousehold.locator('form')).toBeHidden();
   await deleteHousehold.locator('summary').click();
@@ -240,8 +248,9 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(neighbour.locator('.notice')).toBeVisible();
   await neighbourContext.close();
   // Gone for the operator too; Mika goes again to keep the shared demo data as it was.
-  await page.goto('/profile');
+  await page.goto('/profile/haushalte');
   await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toHaveCount(0);
+  await page.goto('/profile');
   await page.locator('#leute a.row', { hasText: 'Mika' }).click();
   await page.locator('form[action="/profile/loeschen"] button').click();
   await expect(page).toHaveURL(/\/profile\?geloescht=1/);
