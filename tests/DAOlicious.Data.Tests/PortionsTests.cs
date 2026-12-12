@@ -42,8 +42,8 @@ public sealed class PortionsTests
     [InlineData("Mehl, 500 g", 500.0, "g", 0.5, "Mehl, 250 g")]
     [InlineData("1 Dose (400 g) Tomaten", 1.0, "dose", 2.0, "2 Dose (400 g) Tomaten")]
     [InlineData("800 g Kartoffeln", 800.0, "g", 1.0 / 3, "265 g Kartoffeln")]
-    [InlineData("0,3 l Milch", 0.3, "l", 0.5, "0.15 l Milch")]
-    [InlineData("1,2 kg Mehl", 1.2, "kg", 0.5, "0.6 kg Mehl")]
+    [InlineData("0,3 l Milch", 0.3, "l", 0.5, "150 ml Milch")]
+    [InlineData("1,2 kg Mehl", 1.2, "kg", 0.5, "600 g Mehl")]
     public void ScaleLine_ReplacesTheAmount_KeepsTheWording(string raw, double amount, string? unit, double factor, string expected) =>
         Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
 
@@ -52,27 +52,27 @@ public sealed class PortionsTests
     /// demo data and older rows) still scale, and keep the unit as written (#372).
     /// </summary>
     [Theory]
-    [InlineData("1 kg Kartoffeln", 1000.0, "g", 0.25, "0.25 kg Kartoffeln")]
+    [InlineData("1 kg Kartoffeln", 1000.0, "g", 0.25, "250 g Kartoffeln")]
     [InlineData("1 kg Kartoffeln", 1000.0, "g", 2.0, "2 kg Kartoffeln")]
-    [InlineData("1,5 l Milch", 1500.0, "ml", 0.25, "0.38 l Milch")]
+    [InlineData("1,5 l Milch", 1500.0, "ml", 0.25, "380 ml Milch")]
     [InlineData("1,5 l Milch", 1500.0, "ml", 2.0, "3 l Milch")]
-    [InlineData("0.5 kg Mehl", 500.0, "g", 0.25, "0.13 kg Mehl")]
+    [InlineData("0.5 kg Mehl", 500.0, "g", 0.25, "130 g Mehl")]
     [InlineData("0.5 kg Mehl", 500.0, "g", 2.0, "1 kg Mehl")]
     [InlineData("2 dl Rahm", 200.0, "ml", 0.25, "0.5 dl Rahm")]
     [InlineData("2 dl Rahm", 200.0, "ml", 2.0, "4 dl Rahm")]
     [InlineData("5 cl Weisswein", 50.0, "ml", 2.0, "10 cl Weisswein")]
-    [InlineData("1kg Kartoffeln", 1000.0, "g", 0.5, "0.5kg Kartoffeln")]
+    [InlineData("1kg Kartoffeln", 1000.0, "g", 0.5, "500g Kartoffeln")]
     [InlineData("1 ½ kg Kartoffeln", 1500.0, "g", 2.0, "3 kg Kartoffeln")]
     [InlineData("1-1,5 kg Kartoffeln", 1000.0, "g", 2.0, "2–3 kg Kartoffeln")]
     [InlineData("1 - 2 l Wasser", 1000.0, "ml", 0.5, "0.5 - 1 l Wasser")]
-    [InlineData("Kartoffeln, 1 kg.", 1000.0, "g", 0.5, "Kartoffeln, 0.5 kg.")]
+    [InlineData("Kartoffeln, 1 kg.", 1000.0, "g", 0.5, "Kartoffeln, 500 g.")]
     public void ScaleLine_ScalesLargerWrittenUnits_KeepsTheWrittenUnit(string raw, double amount, string unit, double factor, string expected) =>
         Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
 
     [Theory]
     [InlineData("1 Packung à 1000 g Kartoffeln", 1.0, "packung", 2.0, "2 Packung à 1000 g Kartoffeln")]
-    [InlineData("1 kg Kartoffeln", 1.0, "kg", 0.5, "0.5 kg Kartoffeln")]
-    [InlineData("1 Zwiebel, 1 kg Kartoffeln", 1000.0, "g", 0.5, "1 Zwiebel, 0.5 kg Kartoffeln")]
+    [InlineData("1 kg Kartoffeln", 1.0, "kg", 0.5, "500 g Kartoffeln")]
+    [InlineData("1 Zwiebel, 1 kg Kartoffeln", 1000.0, "g", 0.5, "1 Zwiebel, 500 g Kartoffeln")]
     public void ScaleLine_ConvertsOnlyLargerUnitsOfTheStoredOne(string raw, double amount, string unit, double factor, string expected) =>
         Assert.Equal(expected, Portions.ScaleLine(raw, amount, unit, factor));
 
@@ -94,7 +94,9 @@ public sealed class PortionsTests
     [InlineData(12.4, "g", "12")]
     [InlineData(333.3, "g", "335")]
     [InlineData(0.15, "l", "0.15")]
-    [InlineData(1.25, "kg", "1.3")]
+    [InlineData(1.25, "kg", "1.25")]
+    [InlineData(37.0, "g", "35")]
+    [InlineData(2.3, "g", "2.5")]
     public void FormatAmount_RoundsTheWayItIsBought(double value, string? unit, string expected) =>
         Assert.Equal(expected, Portions.FormatAmount(value, unit));
 
