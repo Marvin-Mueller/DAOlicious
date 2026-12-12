@@ -19,6 +19,7 @@ public class TitleSpeciesTests
     [InlineData("Rindsgulasch", FoodTraits.MammalMeat)]
     [InlineData("Lammkeule mit Rosmarin", FoodTraits.MammalMeat)]
     [InlineData("Schweinsbraten mit Knödeln", FoodTraits.MammalMeat | FoodTraits.Pork)]
+    [InlineData("St. Galler Bratwurst mit Zwiebelsauce", FoodTraits.MammalMeat | FoodTraits.Pork)]
     public void TitleWithOneSpecies_NamesItsKinds(string title, FoodTraits kinds) =>
         Assert.Equal(kinds, Matcher.SpeciesOfTitle(title));
 
@@ -28,6 +29,7 @@ public class TitleSpeciesTests
     [InlineData("Surf and Turf: Rinderfilet und Garnelen mit Pute")]
     [InlineData("Vegetarisches Geschnetzeltes")]
     [InlineData("Veganes Hähnchen-Curry")]
+    [InlineData("Kalbsbratwurst mit Rösti")]
     public void TitleWithoutOneSpecies_SettlesNothing(string title) =>
         Assert.Null(Matcher.SpeciesOfTitle(title));
 

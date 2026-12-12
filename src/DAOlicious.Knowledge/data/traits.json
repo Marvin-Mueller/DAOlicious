@@ -32,7 +32,8 @@
   //   [BOT]  Botanical family Fabaceae (Leguminosae): pulses and fenugreek
   //   [PDO]  PDO/AOP product specifications (Parmigiano Reggiano, Grana Padano,
   //          Pecorino Romano, Gruyère, Sbrinz: animal rennet required;
-  //          Grana Padano: lysozyme from egg permitted)
+  //          Grana Padano: lysozyme from egg permitted; St. Galler Bratwurst IGP:
+  //          veal, pork, pork bacon and milk in every sausage)
   //   [AGS]  Alpha-gal syndrome: Fischer et al. 2022 (Hautarzt 73:195): mammal meat, offal,
   //          gelatine; poultry and fish are safe; most people tolerate dairy (not flagged).
   //          Meat that names no species may be mammal meat (MeatKinds)
@@ -1091,6 +1092,22 @@
     { "key": "kalbsleberwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
+    // Veal sausages: "Kalbs-" names the main meat, not the only one. A veal bratwurst usually
+    // carries pork bacon and milk, so the species must not cancel the sausage's "may be pork".
+    // The St. Galler Bratwurst IGP (also as "Kalbsbratwurst") always
+    // has pork meat, pork bacon and milk in the filling, celery and onion are optional [PDO].
+    { "key": "kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
+    { "key": "kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
+    { "key": "kalbs bratwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
+    { "key": "kalbs bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "bratwurst" },
+    { "key": "kalbswurst",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "galler bratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low",
+      "alternatives": [
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Milk", "Lactose"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+    { "key": "galler bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
+    { "key": "galler kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
+    { "key": "galler kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
     { "key": "schwein",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "lamm",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "lammfleisch", "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
