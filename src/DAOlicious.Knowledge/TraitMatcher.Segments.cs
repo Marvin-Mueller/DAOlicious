@@ -43,6 +43,8 @@ public sealed partial class TraitMatcher
     /// The entries whose generic meat guess a named species settles: every entry that occurs in a
     /// part of the line (<see cref="SegmentStarts"/>) together with a species word. An entry the
     /// canonical name and the raw text both carry counts once it sits next to a species anywhere.
+    /// A sausage is never settled: "Rindswurst" comes in pork casing, a poultry or lamb sausage
+    /// may carry pork fat or casing, so its "may be pork" stays (<see cref="TraitEntry.Sausage"/>).
     /// </summary>
     private static HashSet<TraitEntry> NamedBySpecies(List<(TraitEntry Entry, int End)> found, List<int> starts)
     {
@@ -52,7 +54,7 @@ public sealed partial class TraitMatcher
         }
 
         var withSpecies = found.Where(f => f.Entry.Species).Select(SegmentOf).ToHashSet();
-        return found.Where(f => withSpecies.Contains(SegmentOf(f)))
+        return found.Where(f => !f.Entry.Sausage && withSpecies.Contains(SegmentOf(f)))
             .Select(f => f.Entry)
             .ToHashSet(ReferenceEqualityComparer.Instance as IEqualityComparer<TraitEntry>);
     }

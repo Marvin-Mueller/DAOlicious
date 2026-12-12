@@ -66,6 +66,19 @@ public class OwnToleranceTests
     }
 
     [Fact]
+    public void NotTolerated_ReachesTomatoPaste_WhileToleratedDoesNot()
+    {
+        // Not tolerating tomatoes covers paste made of nothing else; the lift stays strict.
+        IReadOnlyList<FlaggedIngredient> flags = [Flag("tomatenmark", role: StructuralRole.Defining)];
+        Assert.Equal(Verdict.Green, VerdictRule.Evaluate(flags, Strict).Verdict);
+
+        var result = VerdictRule.Evaluate(flags, Strict with { NotTolerated = ["Tomaten"] });
+
+        Assert.Equal(Verdict.Red, result.Verdict);
+        Assert.False((Strict with { Tolerated = ["Tomaten"] }).Tolerates("tomatenmark"));
+    }
+
+    [Fact]
     public void NotTolerated_WinsOverTolerated()
     {
         var both = Strict with { Tolerated = ["Tomate"], NotTolerated = ["Tomate"] };
