@@ -98,6 +98,9 @@ else
     /// <summary>The account was just linked to this person under "Zugang".</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
 
+    /// <summary>A sheet to open on load (<c>?blatt=person-own</c> from a recipe's "Ansehen").</summary>
+    [SupplyParameterFromQuery(Name = "blatt")] private string? OpenSheet { get; set; }
+
     /// <summary>"What didn't agree with you?": the word that was just noted (confirmation).</summary>
     [SupplyParameterFromQuery(Name = "ursache")] private string? NotedCause { get; set; }
 
@@ -167,18 +170,18 @@ else
            so one "Speichern" keeps every change; a closed sheet still sends its fields. Who the person
            is comes before what they avoid (docs/plans/kids.md). *@
         <ul class="list settings__group" data-testid="person-rows">
-            <li><SettingsRow Sheet="person-portion" Icon="bowl" Title="@T["People.Age"]" Meta="@PortionMeta()" Tour="person-age-group" TestId="person-row-portion" /></li>
-            <li><SettingsRow Sheet="person-intolerances" Icon="milk-off" Title="@T["People.Intolerances"]" Meta="@IntoleranceMeta(s)" TestId="person-row-intolerances" /></li>
-            <li><SettingsRow Sheet="person-allergies" Icon="wheat" Title="@T["People.Allergies"]" Meta="@AllergyMeta(s)" TestId="person-row-allergies" /></li>
-            <li><SettingsRow Sheet="person-own" Icon="notebook" Title="@T["People.Own"]" Meta="@OwnMeta(s)" TestId="person-row-own" /></li>
-            <li><SettingsRow Sheet="person-diet" Icon="@TraitIcons.For(s.Diet)" Title="@T["People.Diet.Title"]" Meta="@T.DietName(s.Diet)" TestId="person-row-diet" /></li>
-            <li><SettingsRow Sheet="person-taste" Icon="heart" Title="@T["People.Taste"]" Meta="@TasteMeta(dislikes)" Tour="person-mild" TestId="person-row-taste" /></li>
+            <li><SettingsRow Sheet="person-portion" Changed="@T["People.Changed"]" Icon="bowl" Title="@T["People.Age"]" Meta="@PortionMeta()" Tour="person-age-group" TestId="person-row-portion" /></li>
+            <li><SettingsRow Sheet="person-intolerances" Changed="@T["People.Changed"]" Icon="shield" Title="@T["People.Intolerances"]" Meta="@IntoleranceMeta(s)" TestId="person-row-intolerances" /></li>
+            <li><SettingsRow Sheet="person-allergies" Changed="@T["People.Changed"]" Icon="wheat" Title="@T["People.Allergies"]" Meta="@AllergyMeta(s)" TestId="person-row-allergies" /></li>
+            <li><SettingsRow Sheet="person-own" Changed="@T["People.Changed"]" Icon="notebook" Title="@T["People.Own"]" Meta="@OwnMeta(s)" TestId="person-row-own" /></li>
+            <li><SettingsRow Sheet="person-diet" Changed="@T["People.Changed"]" Icon="@TraitIcons.For(s.Diet)" Title="@T["People.Diet.Title"]" Meta="@T.DietName(s.Diet)" TestId="person-row-diet" /></li>
+            <li><SettingsRow Sheet="person-taste" Changed="@T["People.Changed"]" Icon="heart" Title="@T["People.Taste"]" Meta="@TasteMeta(dislikes)" Tour="person-mild" TestId="person-row-taste" /></li>
             <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
         </ul>
-        <SettingsSheet Id="person-portion" Title="@T["People.Age"]">
+        <SettingsSheet Id="person-portion" Open="@(OpenSheet == "person-portion")" Title="@T["People.Age"]">
             <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Appetite="_person?.Appetite ?? Appetite.Normal" Name="@name" />
         </SettingsSheet>
-        <SettingsSheet Id="person-intolerances" Title="@T["People.Intolerances"]">
+        <SettingsSheet Id="person-intolerances" Open="@(OpenSheet == "person-intolerances")" Title="@T["People.Intolerances"]">
             <fieldset class="group__set">
                 <legend class="group__legend">@T["People.Intolerances"]</legend>
                 <div class="toggle-group">
@@ -194,7 +197,7 @@ else
                 </div>
             </fieldset>
         </SettingsSheet>
-        <SettingsSheet Id="person-allergies" Title="@T["People.Allergies"]">
+        <SettingsSheet Id="person-allergies" Open="@(OpenSheet == "person-allergies")" Title="@T["People.Allergies"]">
             <TraitFields Part="TraitPart.Allergies" Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
                 <AllergyExtra>
                     <SmallAmountFields Fine="s.SmallAmountsFine" />
@@ -203,7 +206,7 @@ else
                 </AllergyExtra>
             </TraitFields>
         </SettingsSheet>
-        <SettingsSheet Id="person-own" Title="@T["People.Own"]">
+        <SettingsSheet Id="person-own" Open="@(OpenSheet == "person-own")" Title="@T["People.Own"]">
             @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
             <fieldset class="group__set group__set--rows">
                 <legend class="group__legend">@T["People.Own"]</legend>
@@ -218,7 +221,7 @@ else
                            Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
             </fieldset>
         </SettingsSheet>
-        <SettingsSheet Id="person-diet" Title="@T["People.Diet.Title"]">
+        <SettingsSheet Id="person-diet" Open="@(OpenSheet == "person-diet")" Title="@T["People.Diet.Title"]">
             <TraitFields Part="TraitPart.Diet" Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
                 <DietExtra>
                     @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
@@ -228,7 +231,7 @@ else
                 </DietExtra>
             </TraitFields>
         </SettingsSheet>
-        <SettingsSheet Id="person-taste" Title="@T["People.Taste"]">
+        <SettingsSheet Id="person-taste" Open="@(OpenSheet == "person-taste")" Title="@T["People.Taste"]">
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
             @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@

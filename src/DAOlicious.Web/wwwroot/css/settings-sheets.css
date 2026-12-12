@@ -75,3 +75,8 @@ button.settings-row {
 .person-form .settings__group { margin-block: var(--space-4); }
 .person-form .settings-sheet .group__set { margin: 0; border: 0; padding: 0; }
 .person-form .settings-sheet .group__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* A row whose sheet holds unsaved changes (js/settings-sheets.js): a short line in the text colour
+   under the saved value until "Speichern". */
+.settings-row__changed { color: var(--color-text); font-weight: var(--weight-strong); }
+.settings-row__changed[hidden] { display: none; }

@@ -724,6 +724,7 @@
   "People.Causes.Note.Label": "{0} unter „Verträgt nicht“ merken",
   "People.Causes.Noted": "{0} steht jetzt unter „Verträgt nicht“.",
   "People.Own": "Eigene Erfahrung",
+  "People.Changed": "Geändert, noch nicht gespeichert",
   "People.Own.Hint": "Die Liste ist ein Anfang, deine Schwelle ist eigen. Diäten und Allergien gelten weiter.",
   "People.KitchenCard": "Allergiekarte für {0}",
   "People.Placeholder": "z. B. Marvin",

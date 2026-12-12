@@ -66,7 +66,12 @@ for the iPhone and one for the browser.
   the page; every other group is a `SettingsRow` with its saved value (Portion, Unverträglich-
   keiten, Allergien und mehr, Eigene Erfahrung, Ernährung, Geschmack, Nährwerte when offered)
   and opens a `SettingsSheet` that sits inside the form, so a closed sheet still sends its
-  fields. The rows show the saved state; a change shows after saving.
+  fields. The rows show the saved state; a row whose sheet holds unsaved changes adds
+  "Geändert, noch nicht gespeichert" once the sheet closes (`js/settings-sheets.js`). A field
+  the browser finds invalid on "Speichern" opens its closed sheet, so the message shows instead
+  of a silent block; the tolerated-amount stepper also clamps typed values. `?blatt=<sheet id>`
+  opens a sheet on load (a recipe's "Ansehen" links to `person-own`). The common-cause redirect
+  keeps `#ursachen`: that card stays on the page and confirms with a toast.
 - `TraitFields` renders both halves (guest sheet) or one (`Part`), so allergies and diet get
   sheets of their own. The common allergens and the diets carry a small line icon
   (`TraitIcons`, icons in `Icon.razor`: wheat, milk, egg, nut, peanut, bean, fish, leaf,

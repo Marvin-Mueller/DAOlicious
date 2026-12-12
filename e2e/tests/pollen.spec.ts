@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, savePerson, openPersonSheet } from './fixtures';
 
 // Pollen allergy: a family chip under "Sonstiges" with birch, grass and mugwort as its kinds,
 // like nuts and the single nuts. Read-only: the form is filled in but never saved.
@@ -33,9 +33,9 @@ test('Settings: cooked food can be marked as fine for birch pollen', async ({ pa
 
   const set = page.locator('.cooked-fine');
   const birch = page.locator('#cookedFine-BirchPollenFoods');
-  await expect(set).toBeHidden();
 
   await openPersonSheet(page, 'allergies');
+  await expect(set).toBeHidden();
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="BirchPollenFoods"]') }).click();
   await expect(set).toBeVisible();

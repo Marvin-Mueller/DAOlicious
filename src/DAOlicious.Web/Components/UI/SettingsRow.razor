@@ -35,6 +35,10 @@ else
     /// <summary>Extra mark before the chevron (a key for people who sign in).</summary>
     [Parameter] public RenderFragment? Trailing { get; set; }
 
+    /// <summary>Shown under the value once the row's sheet holds unsaved changes (a sheet inside
+    /// a form, js/settings-sheets.js); null = never.</summary>
+    [Parameter] public string? Changed { get; set; }
+
     [Parameter] public string? Tour { get; set; }
 
     /// <summary>A second tour target on the title (a row that stands for two settings).</summary>
@@ -59,6 +63,10 @@ else
             @if (!string.IsNullOrEmpty(Meta))
             {
                 <span class="row__meta settings__meta">@Meta</span>
+            }
+            @if (Changed is not null)
+            {
+                <span class="row__meta settings-row__changed" data-changed-mark hidden>@Changed</span>
             }
         </span>
         @Trailing

@@ -41,3 +41,24 @@ test('Person page: groups open as sheets and one save keeps the choices', async 
   await page.locator('form[action="/profile/loeschen"] button').click();
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });
+
+// A tick in a closed sheet is not saved yet: its row says so (typed amounts out of range:
+// tolerated-amount.spec.ts). "?blatt=person-own" (a recipe's "Ansehen") opens the own-experience
+// sheet. Read-only.
+test('Person page: changed rows are marked and ?blatt opens a sheet', async ({ page }) => {
+  await page.goto('/profile/person/neu');
+  const allergies = page.getByTestId('person-row-allergies');
+  await expect(allergies.locator('[data-changed-mark]')).toBeHidden();
+  await openPersonSheet(page, 'allergies');
+  await page.locator('#person-allergies label.chip', { has: page.locator('input[name="avoid"][value="Egg"]') }).click();
+  await closePersonSheet(page);
+  await expect(allergies.locator('[data-changed-mark]')).toBeVisible();
+  // Ticked off again: nothing left to save.
+  await openPersonSheet(page, 'allergies');
+  await page.locator('#person-allergies label.chip', { has: page.locator('input[name="avoid"][value="Egg"]') }).click();
+  await closePersonSheet(page);
+  await expect(allergies.locator('[data-changed-mark]')).toBeHidden();
+
+  await page.goto('/profile/person/neu?blatt=person-own');
+  await expect(page.locator('#person-own')).toBeVisible();
+});

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, savePerson, openPersonSheet } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // "Tolerated up to X g" changed in place on the person page (docs/features/personal-thresholds.md):
@@ -26,6 +26,17 @@ test('Tolerated amount: the stepper changes the grams and an empty field means a
     await amounts.getByRole('button', { name: 'Parmesan: mehr' }).click();
     await expect(grams).toHaveValue('15');
     await expectNoHorizontalScroll(page);
+
+    // A typed amount stays within the stepper's bounds.
+    await grams.fill('6000');
+    await grams.blur();
+    await expect(grams).toHaveValue((await grams.getAttribute('max')) ?? '5000');
+    // An invalid amount that slipped past (no change event) opens its closed sheet on "Speichern"
+    // instead of blocking the save without a word.
+    await grams.evaluate(el => { (el as HTMLInputElement).value = '0'; });
+    await savePerson(page);
+    await expect(page.locator('#person-own')).toBeVisible();
+    await grams.fill('15');
 
     await afterPost(page, () => savePerson(page));
     await page.goto(`/profile/person/${personId}`);
