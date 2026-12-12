@@ -139,6 +139,7 @@ public class TraitDoseRepositoryTests
     [InlineData(1, "", "Dattel", 4, DoseClass.Large)] // 6 g date, 0.32 g per serving
     [InlineData(1, "", "Dattel", 10, DoseClass.Small)] // 2.4 g date, 0.13 g per serving
     [InlineData(4, "", "Rosinen", 4, DoseClass.Unknown)] // a bare count of raisins has no weight
+    [InlineData(1, "Prise", "Honig", 8, DoseClass.Unknown)] // a pinch is a measure only for powders
     public void Embedded_Fructose_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
         var classes = TraitDoseRule.Classify(
@@ -171,7 +172,9 @@ public class TraitDoseRepositoryTests
     [InlineData(1, "Zehe", "Knoblauch", 4, DoseClass.Large)]
     [InlineData(2, "", "Knoblauchzehen", 4, DoseClass.Large)]
     [InlineData(1, "", "Knoblauch", 4, DoseClass.Unknown)] // a bare "1 Knoblauch" may be a whole bulb
-    [InlineData(1, "Prise", "Mehl", 4, DoseClass.Unknown)]
+    [InlineData(1, "Prise", "Mehl", 4, DoseClass.Small)] // 0.4 g flour: next to no fructans
+    [InlineData(1, "Prise", "Knoblauch", 4, DoseClass.Unknown)] // a pinch is a measure only for powders
+    [InlineData(1, "Msp", "Mehl", 4, DoseClass.Small)]
     public void Embedded_Fructans_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
         var classes = TraitDoseRule.Classify(
@@ -189,7 +192,11 @@ public class TraitDoseRepositoryTests
     [InlineData(2, "EL", "Isomalt", 8, DoseClass.Large)]
     [InlineData(1, "EL", "Maltit", 4, DoseClass.Large)]
     [InlineData(1, "TL", "Lactit", 4, DoseClass.Large)]
-    [InlineData(1, "Prise", "Xylit", 4, DoseClass.Unknown)] // a pinch has no citable weight
+    [InlineData(1, "Prise", "Xylit", 4, DoseClass.Small)] // 0.7 g (1/8 tsp, upper bound) over 4: 0.175 g
+    [InlineData(1, "prise", "Birkenzucker", 2, DoseClass.Large)] // 0.35 g per serving
+    [InlineData(2, "Prise", "Xylit", 4, DoseClass.Large)] // 0.35 g per serving
+    [InlineData(1, "Msp", "Sorbit", 4, DoseClass.Small)] // 0.5 g (top of 0.1-0.5 g) over 4: 0.125 g
+    [InlineData(1, "msp", "Isomalt", 2, DoseClass.Large)] // 0.25 g per serving
     [InlineData(2, "EL", "Maltitsirup", 4, DoseClass.Unknown)] // syrups hold water and other sugars: no value
     public void Embedded_Polyols_PerServing(double amount, string unit, string name, int servings, DoseClass expected)
     {
