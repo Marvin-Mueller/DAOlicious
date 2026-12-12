@@ -20,7 +20,9 @@ preferably via "Share" in the respective app.
    Python strand like the link import; the read path stays without an LLM (ADR 0001).
 3. **Instagram and TikTok** are not scraped. The description comes from the
    official oEmbed interface (without a key) or from the shared or
-   pasted text.
+   pasted text. Instagram's app shares `instagram.com/share/…` links that oEmbed does
+   not know; for those only the redirect target is read (one request, no page
+   content) and the post address goes to oEmbed.
 4. **Sharing**: the app is installable as a PWA (manifest). Android accepts links,
    texts and images via `share_target`; iPhone web apps cannot be a share
    target, there a shortcut helps that passes the link to `/teilen`.

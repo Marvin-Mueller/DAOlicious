@@ -247,6 +247,9 @@ catch (Microsoft.Data.Sqlite.SqliteException)
 var homeHousehold = app.Services.GetRequiredService<HouseholdRegistry>().Home;
 GuestHost.Sweep(homeHousehold.GuestInvites, homeHousehold.People, app.Services.GetRequiredService<AudienceResolver>().Today());
 
+// Behind Fly's proxy: https from X-Forwarded-Proto, so redirects and cookies say https.
+_ = app.UseProxyScheme();
+
 // Server time per page area for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
