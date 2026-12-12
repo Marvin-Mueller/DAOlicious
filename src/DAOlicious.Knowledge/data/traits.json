@@ -226,6 +226,12 @@
       "alternatives": [ { "toDisplay": "Glutenfreie Kekse", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei oder Soja." } ] },
     { "key": "butterkeks",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Soy"], "lactose": "Low",
       "alternatives": [ { "toDisplay": "Glutenfreie Butterkekse", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; die Butter bleibt." } ] },
+    // Ginger biscuits cannot be made without ginger, which is high in salicylates (sources.md SAL).
+    // "Ingwer" itself matches whole words only, so the biscuits need their own entries.
+    { "key": "ingwerkeks",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg", "Soy"],
+      "alternatives": [ { "toDisplay": "Glutenfreie Ingwerkekse", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; der Ingwer bleibt." } ] },
+    { "key": "ingwerguetzli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg", "Soy"], "alternativesOf": "ingwerkeks" },
+    { "key": "ingwerplaetzchen","match": "part","contains": ["Gluten", "Wheat", "Fructans", "Salicylates"], "may": ["Milk", "Egg", "Soy"], "alternativesOf": "ingwerkeks" },
     { "key": "guetzli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"], "note": "Swiss word for biscuits (Keks)", "alternativesOf": "keks" },
     { "key": "butterguetzli","match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Soy"], "lactose": "Low", "alternativesOf": "butterkeks" },
     // Swiss bakery names (bakery-words, accuracy audit 2026-12-10; [BAK]). Every one is
@@ -331,12 +337,24 @@
     { "key": "oblate",      "match": "part",   "contains": ["Gluten", "Wheat"] },
     { "key": "waffel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"] },
     { "key": "pumpernickel","match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Wheat"] },
-    { "key": "lebkuchen",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey"] },
+    // Gingerbread is a spiced bake by definition (Leitsaetze fuer Feine Backwaren III.3: "suesse
+    // gewuerzte Erzeugnisse", spices and/or natural flavourings; [SPX]), so salicylates "depend on
+    // the product": the spices are high (sources.md SAL), the amount and the mix vary. Pfeffernuesse,
+    // Printen, Magenbrot and Honigkuchen are gingerbread types; "nuesse" in the name is no nut.
+    { "key": "lebkuchen",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey", "Salicylates"] },
+    { "key": "pfefferkuchen","match": "part",  "contains": ["Gluten", "Wheat", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey", "Salicylates"], "note": "Gingerbread; the pepper only means strong spicing" },
+    { "key": "pfeffernuss", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey", "Salicylates"], "note": "Gingerbread biscuit, not a nut" },
+    { "key": "pfeffernuesse","match": "part",  "contains": ["Gluten", "Wheat", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey", "Salicylates"], "note": "Gingerbread biscuit, not a nut" },
+    { "key": "printen",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["TreeNuts", "Egg", "Milk", "Soy", "Honey", "Salicylates"], "note": "Aachen gingerbread" },
+    { "key": "magenbrot",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "Honey", "Nickel", "Salicylates"], "note": "Gingerbread pieces, usually with a cocoa glaze" },
+    // Honey is at least half of the sugar of a Honigkuchen (Leitsaetze III.3), so its traits stay.
+    { "key": "honigkuchen", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Honey", "Fructose", "Salicylates"], "may": ["TreeNuts", "Egg", "Milk", "Soy"] },
     // Gingerbread spice is a mix of ground spices (cinnamon, clove, allspice, anise, coriander, cardamom,
     // nutmeg, ginger), no flour: REWE spice lexicon and product labels (sources.md, SPX). Without this entry
     // "lebkuchen" gave it gluten.
     { "key": "lebkuchengewuerz", "match": "part", "contains": ["Salicylates"], "may": ["MugwortPollenFoods"], "note": "Spice mix; anise and coriander are in most mixes" },
-    { "key": "spekulatius", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "TreeNuts", "Soy"] },
+    // Spekulatius may be spiced or not (Leitsaetze III.1), so salicylates "depend on the product".
+    { "key": "spekulatius", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "TreeNuts", "Soy", "Salicylates"] },
     { "key": "amarettini",  "match": "part",   "contains": ["Egg"], "may": ["TreeNuts", "Gluten", "Wheat"] },
     { "key": "saucenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"] },
     { "key": "sossenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"] },
