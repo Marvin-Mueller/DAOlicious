@@ -166,6 +166,12 @@ public sealed partial class SighiProfileRepository
             // so neither entry is safe for every jar.
             ("joghurt", ["tzatziki", "zaziki", "tsatsiki", "tzaziki", "raita"]),
             ("avocado", ["guacamole", "guacamol"]),
+            // Salsa is chopped tomato with onion, chili, coriander and lime (salsa roja, pico de gallo;
+            // Oxford Companion to Food), the jarred dip cooked tomato with peppers and onion (product
+            // labels of the common brands): both stand on tomato like the list's tomato sauce. Only the
+            // plain or tomato names; "Salsa verde" is herbs and fruit salsas ("Mango-Salsa") are their
+            // fruit, so they stay out (whole name and earlier food word win, see CommonNameKey).
+            ("tomate", ["salsa", "salsa-dip", "salsadip", "salsa dip", "tomatensalsa", "tomaten-salsa", "salsa roja", "salsa fresca", "salsa mexicana", "pico de gallo"]),
             ("aubergine", ["baba ganoush", "baba ghanoush", "baba ganouj", "baba ghanouj", "babaganoush"]),
             ("hackfleisch vorverpackt", ["rinderhackfleisch", "rindshackfleisch", "schweinehackfleisch", "schweinshackfleisch", "kalbshackfleisch", "putenhackfleisch"]),
             // Names of the accuracy audit 2026-12-10, each under the list entry whose wording covers it.
