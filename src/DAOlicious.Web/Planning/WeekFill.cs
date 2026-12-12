@@ -86,7 +86,7 @@ public static class WeekFill
             // Stable sort: the week's shuffle stays the tie-break between equal costs.
             candidates = [.. candidates
                 .OrderBy(c => c.Rank)
-                .ThenBy(c => c.Recipe.Verdict)
+                .ThenBy(c => c.Recipe.PickOrder)
                 .ThenBy(c => costs[c.Recipe.Id])];
         }
 
@@ -140,9 +140,9 @@ public static class WeekFill
 
     /// <summary>
     /// The dinners the mode may pick for the week, in order: category rank, then Green before
-    /// Yellow (only "Surprise me" keeps Yellow), then a hash of mode, week and id that is stable
+    /// Yellow and "Mit Anpassung" before "Ungeprüft" (only "Surprise me" keeps Yellow), then a hash of mode, week and id that is stable
     /// for a week. Nothing planned this week or the week before. The plain fill's seed is the
-    /// week alone, so its order is the one of <see cref="Ranked(IEnumerable{RecipeListItem}, Verdict, IReadOnlyDictionary{string, RecipeExtras}, IReadOnlySet{string}, string)"/> with Green.
+    /// week alone, so its order is the one of <see cref="Ranked(IEnumerable{RecipeListItem}, int, IReadOnlyDictionary{string, RecipeExtras}, IReadOnlySet{string}, string)"/> with Green (0).
     /// </summary>
     internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Candidates(
         IReadOnlyList<RecipeListItem> evaluated,
@@ -157,18 +157,20 @@ public static class WeekFill
         plan.Where(m => m.Day >= from && m.Day <= to).Select(m => m.RecipeId).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// Dinner candidates of one verdict that are not in <paramref name="recent"/>: main dishes
-    /// first, then untagged ones, soups and salads (never sides or desserts), shuffled stably by
+    /// Dinner candidates of one <see cref="RecipeListItem.PickOrder"/> (Green, "Mit Anpassung",
+    /// "Ungeprüft") that are not in <paramref name="recent"/>: main dishes first, then untagged
+    /// ones, soups and salads (never sides or desserts), shuffled stably by
     /// <paramref name="seed"/> within a category.
     /// </summary>
     internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Ranked(
-        IEnumerable<RecipeListItem> evaluated, Verdict verdict, IReadOnlyDictionary<string, RecipeExtras> extras,
+        IEnumerable<RecipeListItem> evaluated, int pickOrder, IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlySet<string> recent, string seed) =>
-        Ranked(evaluated, r => r.Verdict == verdict, extras, recent, seed);
+        Ranked(evaluated, r => r.PickOrder == pickOrder, extras, recent, seed);
 
     /// <summary>
     /// Dinner candidates that <paramref name="keep"/> allows and that are not in
-    /// <paramref name="recent"/>: by category as above, then Green before Yellow, then shuffled
+    /// <paramref name="recent"/>: by category as above, then <see cref="RecipeListItem.PickOrder"/>
+    /// (Green, "Mit Anpassung", "Ungeprüft"), then shuffled
     /// stably by <paramref name="seed"/>.
     /// </summary>
     internal static List<(RecipeListItem Recipe, int Rank, HashSet<string> Mains)> Ranked(
@@ -179,7 +181,7 @@ public static class WeekFill
             .Select(r => (Recipe: r, Rank: Rank(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)))))
             .Where(c => c.Rank is not null)
             .OrderBy(c => c.Rank)
-            .ThenBy(c => c.Recipe.Verdict)
+            .ThenBy(c => c.Recipe.PickOrder)
             .ThenBy(c => Shuffle(seed, c.Recipe.Id))
             .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
             .Select(c => (c.Recipe, Rank: c.Rank!.Value, Mains: MainsOf(c.Recipe)))];

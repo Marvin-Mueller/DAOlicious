@@ -68,7 +68,8 @@ with consent, for one meal, and for that data to disappear afterwards.
    says so.
 7. **Menu for everyone is a suggestion into the plan (21c).** Starter, main and dessert
    (categories `vorspeise`, `hauptgericht`, `dessert`, ADR 0012) Green or Yellow for the
-   whole party, strictest verdict as today, offered in the guest strip of that meal and
+   whole party, strictest verdict as today (Green first, then "Mit Anpassung", then
+   "Ungeprüft", ADR 0074), offered in the guest strip of that meal and
    written as normal `PlannedMeal`s; the shopping list follows the plan as it does now.
 8. **Guests are not households.** Nothing here creates an account. A guest who wants the
    app gets an invitation through wish 17c.
