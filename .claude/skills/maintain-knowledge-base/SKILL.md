@@ -50,7 +50,8 @@ Keep the groups and comment headers in the files.
 - Grain compounds such as "roggenbrot" or "hafermehl" (grain + `alternativesOf` head) carry
   `"bridges": true`, so they also hold with word parts in between ("Roggenvollkornbrot",
   "Roggen-Vollkornmehl") instead of the generic wheat of "brot"/"mehl"; a longer entry
-  ("mischbrot") still wins.
+  ("mischbrot") still wins. Only the parts in `BridgeParts` (TraitMatcher.Bridges.cs) may stand
+  in between; add one there only if it can never name wheat.
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.

@@ -29,22 +29,51 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>
-    /// True when <paramref name="grain"/> stands before the head at <paramref name="headStart"/>:
-    /// in the same word with something in between ("roggen|vollkorn|brot"), or ending the word
-    /// right before it when the line wrote both as one hyphenated compound ("Roggen-Vollkornbrot",
-    /// "Roggen-Mehl"). Folding turns the hyphen into a space, so <paramref name="joined"/>, the
-    /// line folded with its hyphens dropped, tells a compound from a list ("Roggen, Mehl").
-    /// Without it only the same word counts.
+    /// Word parts that may stand between grain and head. An allowlist, not a denylist: any other
+    /// part ("misch", "emmer", "spelz", "weiss") may name wheat, so the generic head keeps it.
+    /// </summary>
+    private static readonly string[] BridgeParts = ["vollkorn", "sauerteig", "schrot", "fein", "grob"];
+
+    /// <summary>
+    /// True when <paramref name="grain"/> stands before the head at <paramref name="headStart"/>
+    /// with only <see cref="BridgeParts"/> in between: in the same word ("roggen|vollkorn|brot"),
+    /// or ending the word right before it when the line wrote both as one hyphenated compound
+    /// ("Roggen-Vollkornbrot", "Roggen-Mehl"). Folding turns the hyphen into a space, so
+    /// <paramref name="joined"/>, the line folded with its hyphens dropped, tells a compound from
+    /// a list ("Roggen, Mehl"). Without it only the same word counts.
     /// </summary>
     private static bool GrainBefore(string text, string? joined, string grain, int headStart, int headLength)
     {
         var wordStart = text.AsSpan(0, headStart).LastIndexOf(' ') + 1;
-        var inWord = text.IndexOf(grain, wordStart, headStart - wordStart, StringComparison.Ordinal);
-        return (inWord >= 0 && inWord + grain.Length < headStart)
-            || (joined is not null
+        var inWord = text.AsSpan(wordStart, headStart - wordStart).LastIndexOf(grain, StringComparison.Ordinal);
+        if (inWord >= 0)
+        {
+            var middle = text.AsSpan(wordStart + inWord + grain.Length, headStart - wordStart - inWord - grain.Length);
+            return !middle.IsEmpty && OnlyBridgeParts(middle);
+        }
+
+        return joined is not null
             && wordStart > 0
             && text[..(wordStart - 1)].EndsWith(grain, StringComparison.Ordinal)
-            && joined.Contains(grain + text[wordStart..(headStart + headLength)], StringComparison.Ordinal));
+            && OnlyBridgeParts(text.AsSpan(wordStart, headStart - wordStart))
+            && joined.Contains(grain + text[wordStart..(headStart + headLength)], StringComparison.Ordinal);
+    }
+
+    private static bool OnlyBridgeParts(ReadOnlySpan<char> middle)
+    {
+        var rest = middle.ToString();
+        while (rest.Length > 0)
+        {
+            var part = Array.Find(BridgeParts, p => rest.StartsWith(p, StringComparison.Ordinal));
+            if (part is null)
+            {
+                return false;
+            }
+
+            rest = rest[part.Length..];
+        }
+
+        return true;
     }
 
     /// <summary>Drops a hyphen between two letters ("Roggen-Vollkornbrot" → "RoggenVollkornbrot").</summary>
