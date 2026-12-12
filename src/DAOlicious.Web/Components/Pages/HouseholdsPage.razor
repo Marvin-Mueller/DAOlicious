@@ -1,26 +1,28 @@
+@page "/profile/haushalte"
+@using DAOlicious.Web.Components.Access
 @using DAOlicious.Web.Accounts
 @using DAOlicious.Web.Household
-@using Microsoft.AspNetCore.Identity
 @inject AccountStore Accounts
 @inject DAOlicious.Web.Profiles.AudienceResolver Audiences
-@* The households section of the settings. Household one (wish 17c, ADR 0036 decision 7):
-   other households for friends or family, each deletable (abuse case, wish 17f), and links
-   that start one, shown once, open ones can be ended. An invited household (wish 17f): its
-   own name and "Delete household". *@
+@* Other households, opened from the row at the end of the household section in Settings
+   (2026-12-12: household, people, groups and other households as one area). Household one
+   (wish 17c, ADR 0036 decision 7): other households for friends or family, each deletable
+   (abuse case, wish 17f), and links that start one, shown once, open ones can be ended. An
+   invited household (wish 17f): its own name and "Delete household". *@
+<div class="narrow" id="haushalte">
+<AccessNotices />
 @if (_own is not null)
 {
-    <section class="section household-own" id="haushalte" aria-labelledby="household-own-heading" data-tour="household-invite">
-        <h2 id="household-own-heading" class="section__title">@T["Household.Own.Title"]</h2>
-        <p class="hint">@T["Household.Own.Hint", HouseholdDeletion.ConfirmWord(_own)]</p>
+    <SettingsSubpageHeader Title="@T["Household.Own.Title"]" Lead="@T["Household.Own.Hint", HouseholdDeletion.ConfirmWord(_own)]" />
+    <div class="household-own">
         @WrongName
         <HouseholdDeleteForm Entry="_own" />
-    </section>
+    </div>
 }
 else if (_me is not null)
 {
-    <section class="section household-invite" id="haushalte" aria-labelledby="household-invite-heading" data-tour="household-invite">
-        <h2 id="household-invite-heading" class="section__title">@T["Household.Invite.Title"]</h2>
-        <p class="hint">@T["Household.Invite.Hint"]</p>
+    <SettingsSubpageHeader Title="@T["Household.Invite.Title"]" Lead="@T["Household.Invite.Hint"]" />
+    <div class="household-invite">
         @WrongName
         @if (_households.Count > 0)
         {
@@ -74,15 +76,21 @@ else if (_me is not null)
                 <button type="submit" class="btn btn--secondary">@T["Household.Invite.Button"]</button>
             </form>
         }
-    </section>
+    </div>
 }
+else
+{
+    <SettingsSubpageHeader Title="@T["Household.Invite.Title"]" />
+    <p class="hint">@T["Access.SignedOut"]</p>
+}
+</div>
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private const string Back = AccountEndpoints.SettingsPath + "#haushalte";
+    private const string Back = HouseholdDeleteEndpoints.Back;
 
-    // Shown here, not with the access notices above: the page comes back scrolled to this section.
+    // The delete form says why nothing was deleted.
     [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
 
     private RenderFragment? WrongName => Error == "haushalt-name"
@@ -101,21 +109,20 @@ else if (_me is not null)
 
     protected override void OnInitialized()
     {
-        if (HttpContext is not { } ctx
-            || AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>()) is not { } me)
+        if (HttpContext is not { } ctx || HouseholdsView.For(ctx, Accounts) is not { } view)
         {
             return;
         }
 
-        var deletion = ctx.RequestServices.GetRequiredService<HouseholdDeletion>();
-        if (!HouseholdInvites.MayStartHousehold(me))
+        if (!view.IsOperator)
         {
-            _own = deletion.Find(me.HouseholdId);
+            _own = view.Own;
             return;
         }
 
+        var me = view.Me;
         _me = me;
-        _households = deletion.All();
+        _households = view.Others;
         _limits = ctx.RequestServices.GetRequiredService<SignUpLimits>();
         _limit = HouseholdInvites.StartLinkLimit(me, Accounts, ctx.RequestServices.GetRequiredService<HouseholdRegistry>(), _limits);
         _open = [.. Accounts.OpenInvitations().Where(i => i.StartsHousehold && HouseholdInvites.BelongsTo(i, me))];

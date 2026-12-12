@@ -444,9 +444,11 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     {
         var html = await Client.GetStringAsync(new Uri("/profile", UriKind.Relative));
 
-        Assert.Contains("id=\"gruppen\"", html, StringComparison.Ordinal);
-        // Language-independent: "add group" is a row in the groups section that opens its own page.
-        Assert.Matches(@"id=""gruppen""[\s\S]*href=""/profile/gruppe/neu""", html);
+        // Groups are one row of the household section that opens their own page.
+        Assert.Matches(@"id=""leute""[\s\S]*href=""/profile/gruppen""", html);
+        var groups = await Client.GetStringAsync(new Uri("/profile/gruppen", UriKind.Relative));
+        // Language-independent: "add group" is a row on that page that opens its own page.
+        Assert.Contains("href=\"/profile/gruppe/neu\"", groups, StringComparison.Ordinal);
 
         var page = await Client.GetStringAsync(new Uri("/profile/gruppe/neu", UriKind.Relative));
         Assert.Contains("action=\"/gruppen/speichern\"", page, StringComparison.Ordinal);

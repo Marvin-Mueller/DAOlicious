@@ -12,6 +12,9 @@ namespace DAOlicious.Web.Profiles;
 /// </summary>
 public static class ProfileEndpoints
 {
+    /// <summary>The settings page that lists the groups besides the household.</summary>
+    public const string GroupsPath = "/profile/gruppen";
+
     /// <summary>Maps the profile routes.</summary>
     public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder app)
     {
@@ -76,14 +79,17 @@ public static class ProfileEndpoints
                     $"/profile/gruppe/{Uri.EscapeDataString(key)}?leer=1&name={Uri.EscapeDataString(form["name"].ToString())}");
             }
 
-            _ = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
-            return Results.LocalRedirect("/profile?gruppe=1");
+            // Back to where the group is listed: the household heads the overview, the others
+            // have the page "Gruppen".
+            var saved = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
+            return Results.LocalRedirect(saved.IsDefault ? "/profile?gruppe=1" : GroupsPath + "?gespeichert=1");
         });
 
         _ = app.MapPost("/gruppen/loeschen", (IFormCollection form, GroupStore groups) =>
         {
+            var wasDefault = groups.Find(form["id"].ToString())?.IsDefault ?? false;
             _ = groups.Delete(form["id"].ToString());
-            return Results.LocalRedirect("/profile");
+            return Results.LocalRedirect(wasDefault ? "/profile" : GroupsPath);
         });
 
         _ = app.MapPost("/profile/speichern", (
