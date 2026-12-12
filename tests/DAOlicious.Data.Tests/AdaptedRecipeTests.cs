@@ -175,4 +175,33 @@ public sealed class AdaptedRecipeTests
         Assert.Equal(" und die Sahne unterrühren", string.Concat(piece.Select(s => s.Text)));
         Assert.Equal(["Sahne"], adapted.Swaps.Select(s => s.Original));
     }
+
+    [Fact]
+    public void MarkStep_MarksLeftOutNames_WithTheirEndings()
+    {
+        var parts = AdaptedRecipe.MarkStep("Tomaten würfeln, Knoblauch hacken, Tomatensauce dazu.", null, ["Tomate", "Knoblauch"]);
+
+        Assert.Equal(["Tomaten", "Knoblauch"], parts.Where(p => p.LeftOut).Select(p => p.Text));
+        Assert.Equal("Tomaten würfeln, Knoblauch hacken, Tomatensauce dazu.", string.Concat(parts.Select(p => p.Text)));
+    }
+
+    [Fact]
+    public void MarkStep_KeepsShortNamesExact_AndSubstitutesFirst()
+    {
+        var adapted = AdaptedRecipe.For(Recipe([Cream], [CreamFlag], ["Ein Ei mit Sahne verquirlen."]));
+
+        var parts = AdaptedRecipe.MarkStep("Ein Ei mit Sahne verquirlen.", adapted, ["Ei", "Sahne"]);
+
+        Assert.Equal(["Ei"], parts.Where(p => p.LeftOut).Select(p => p.Text));
+        Assert.Equal("Laktosefreie Sahne", Assert.Single(parts, p => p.Substitute is not null).Substitute);
+    }
+
+    [Fact]
+    public void MarkStep_WithoutLeftOut_IsTheAdaptedStep()
+    {
+        var adapted = AdaptedRecipe.For(Recipe([Cream], [CreamFlag], ["Sahne aufkochen."]))!;
+
+        Assert.Equal(adapted.Steps[0], AdaptedRecipe.MarkStep("Sahne aufkochen.", adapted, []));
+        Assert.Equal([new AdaptedSegment("Sahne aufkochen.")], AdaptedRecipe.MarkStep("Sahne aufkochen.", null, []));
+    }
 }
