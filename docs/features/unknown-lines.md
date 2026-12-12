@@ -16,7 +16,9 @@
 
 ## Two kinds of gap (decided at ingest, `KnowledgeBase.GapOf`)
 - **Unknown:** no list knows the line at all (no histamine entry, no trait entry that states
-  something, not in `neutral.json`), or the parser found no canonical name. Counts for anyone
+  something, not in `neutral.json`), or the parser found no canonical name. A line that
+  is not eaten (skewers, toothpicks, kitchen twine, baking paper, foil: `neutral.json`,
+  section `nonFood`) is never a gap and never takes a trait from its text. Counts for anyone
   with any setting (histamine, lactose or an avoided trait).
 - **Histamine:** a trait entry knows the line (allergens and lactose checked), the histamine
   list does not, also not through a synonym or a common name. Counts only with histamine on.
