@@ -32,6 +32,55 @@ public sealed class ReintroductionFoodResultTests
         Assert.True(Reintroduction.Testable(settings, FoodTraits.None));
     }
 
+    [Theory]
+    [InlineData(FoodTraits.Mannitol)]
+    [InlineData(FoodTraits.Gos)]
+    [InlineData(FoodTraits.Fructans)]
+    public void Testable_AllowsEveryAvoidedFodmapTrait(FoodTraits trait)
+    {
+        var settings = Histamine with { Avoid = trait | FoodTraits.Milk };
+
+        Assert.True(Reintroduction.Testable(settings, trait));
+        Assert.False(Reintroduction.Testable(settings, trait | FoodTraits.Milk));
+    }
+
+    [Theory]
+    [InlineData("tomatenmark")]
+    [InlineData("kirschtomate")]
+    public void BroaderRefusedWord_OffersNeitherToleratedNorUpTo(string food)
+    {
+        var settings = Histamine with { NotTolerated = ["tomate"] };
+
+        Assert.Equal("tomate", ReintroductionFoodResult.StillRefusedBy(settings, food));
+        Assert.Equal(
+            [new TestChoice(TestOutcome.Retest)],
+            ReintroductionResult.Choices(Pause(Entry(food), TestDayState.NoComplaints, TestDayState.NoComplaints, TestDayState.NoComplaints), settings));
+        Assert.Equal(
+            [new TestChoice(TestOutcome.NotTolerated), new TestChoice(TestOutcome.Retest)],
+            ReintroductionResult.Choices(Pause(Entry(food), TestDayState.NoComplaints, TestDayState.Stopped), settings));
+    }
+
+    [Theory]
+    [InlineData(TestOutcome.Tolerated, null)]
+    [InlineData(TestOutcome.UpTo, 20)]
+    public void BroaderRefusedWord_IsNeverDropped(TestOutcome outcome, int? grams)
+    {
+        var settings = Histamine with { NotTolerated = ["tomate"] };
+
+        var after = ReintroductionResult.Apply(settings, Entry("tomatenmark"), new TestChoice(outcome, grams));
+
+        Assert.Same(settings, after);
+    }
+
+    [Fact]
+    public void ExactRefusedWord_IsNoBroaderWord()
+    {
+        var settings = Histamine with { NotTolerated = ["Tomate"] };
+
+        Assert.Null(ReintroductionFoodResult.StillRefusedBy(settings, "tomate"));
+        Assert.Equal("Tomate", ReintroductionFoodResult.StillRefusedBy(settings with { NotTolerated = ["Tomatenmark", "Tomate"] }, "tomatenmark"));
+    }
+
     [Fact]
     public void FoodOnDoesNotTolerate_StillOffersUpTo()
     {

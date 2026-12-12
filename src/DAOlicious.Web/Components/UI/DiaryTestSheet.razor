@@ -1,4 +1,6 @@
 @using DAOlicious.Web.Diary
+@inject DAOlicious.Data.IIngredientCatalog Catalog
+@inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
 @* "Nächsten Test starten" (docs/plans/reintroduction.md, stage 1): which food of which group,
    the three day amounts, today or tomorrow. Untested groups that are still avoided come first.
@@ -74,13 +76,26 @@
 
     private List<ReintroductionFood> _foods = [];
 
-    // A histamine test often re-checks a food on the "does not tolerate" list: offer those words.
+    // A histamine test often re-checks a food on the "does not tolerate" list: offer those words,
+    // only the ones the recipes know (a broad word like "Käse" would be refused or land on another name).
     private IReadOnlyList<string> _refused = [];
 
     protected override void OnParametersSet()
     {
         // Groups the settings still avoid first: those are the ones left to test.
         _foods = [.. Reintroduction.Offered(Person.Settings).OrderBy(f => FodmapPhases.Avoids(Person.Settings, f.Group) ? 0 : 1)];
-        _refused = Person.Settings.NotTolerated ?? [];
+        _refused = Diet == EliminationDiet.Histamine ? Known(Person.Settings.NotTolerated ?? []) : [];
+    }
+
+    private List<string> Known(IReadOnlyList<string> words)
+    {
+        if (words.Count == 0)
+        {
+            return [];
+        }
+
+        var deleted = Extras.DeletedIds();
+        return [.. words.Where(w => Catalog.FindIngredient(w, excludeIds: deleted) is { LegacyOnly: false } info
+            && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase))];
     }
 }

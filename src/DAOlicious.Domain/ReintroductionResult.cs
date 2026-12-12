@@ -71,8 +71,11 @@ public static class ReintroductionResult
         var small = OffersSmallAmounts(test.Test.TestGroup, settings) ? new TestChoice(TestOutcome.SmallAmounts) : null;
 
         // "Bis X g" would change nothing for a food on the "does not tolerate" list (that experience wins);
-        // a single-food test is itself the newer experience of that food, so its result replaces the entry.
-        var noUpTo = test.Test.TestGroup != FodmapGroup.None && settings.DoesNotTolerate(test.Test.Title);
+        // a single-food test is itself the newer experience of that food, so its result replaces the exact
+        // entry, but not a broader word that still covers the food (then "Vertragen" changes nothing either).
+        var single = test.Test.TestGroup == FodmapGroup.None;
+        var stillRefused = single && ReintroductionFoodResult.StillRefusedBy(settings, test.Test.Title) is not null;
+        var noUpTo = stillRefused || (!single && settings.DoesNotTolerate(test.Test.Title));
         TestChoice? UpTo(int grams)
         {
             return noUpTo ? null : new TestChoice(TestOutcome.UpTo, grams);
@@ -80,7 +83,7 @@ public static class ReintroductionResult
 
         TestChoice?[] choices = stoppedOn switch
         {
-            null => [new(TestOutcome.Tolerated), UpTo(test.Days[^1].Grams), new(TestOutcome.Retest)],
+            null => [stillRefused ? null : new(TestOutcome.Tolerated), UpTo(test.Days[^1].Grams), new(TestOutcome.Retest)],
             1 => [new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
             { } day => [UpTo(test.Days[day - 2].Grams), small, new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
         };

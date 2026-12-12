@@ -1402,6 +1402,7 @@
   "Diary.Test.Food.Onion": "Zwible",
   "Diary.Test.Result.Title": "Was nimmsch mit?",
   "Diary.Test.Result.Intro": "Erscht dini Wahl änderet öppis a dine Iistellige.",
+  "Diary.Test.Result.StillRefused": "„{0}“ under „Verträit s nöd“ deckt das Läbesmittel au ab und gilt wiiter.",
   "Diary.Test.Result.Suggested": "Vorschlag",
   "Diary.Test.Outcome.Tolerated": "Vertreit",
   "Diary.Test.Outcome.UpTo": "Bis {0} g {1}",

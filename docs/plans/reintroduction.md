@@ -251,6 +251,18 @@ its amount, so "Rückgängig" restores both lists. The finished histamine tests 
 "Results" list under the card (latest result per food since the histamine avoidance start);
 the "Getestet" count of marked test meals stays below it.
 
+A broader `NotTolerated` word that still covers the tested food ("tomate" for a test of
+"Tomatenmark", `TasteRule.MatchesFood`) is never dropped by a test result: it says more than
+the one food. Then "Vertragen" and "Bis X g" would change nothing, so they are not offered and
+the result block names the word that still applies (`ReintroductionFoodResult.StillRefusedBy`).
+The start sheet suggests only `NotTolerated` words the recipes know by that exact name; foods
+known only from recipes in the trash do not count (ADR 0013). Avoided FODMAP traits (mannitol,
+GOS, ...) do not block a histamine test: they are an intolerance with an amount, not an allergy.
+
+Known limit: the running test is not tied to the diet. A FODMAP test still in its pause shows on
+the histamine card (and blocks "Nächsten Test starten") after the person switches diets, and the
+other way round; stage 4 can tie the running test to the diet it was started in.
+
 ### 7. Data
 
 `DiaryEntry` gains optional fields, all null for other kinds (JSON stays readable by older

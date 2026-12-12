@@ -28,12 +28,30 @@ public static class ReintroductionFoodResult
         return choice.Outcome switch
         {
             _ when word.Count != 1 => settings,
+            TestOutcome.Tolerated or TestOutcome.UpTo when StillRefusedBy(settings, word[0]) is not null => settings,
             TestOutcome.Tolerated => Tolerated(Unrefused(settings, word[0]), word[0]),
             TestOutcome.UpTo when choice.Grams is { } grams => ToleratedAmounts.Add(Unrefused(settings, word[0]), word[0], grams),
             TestOutcome.NotTolerated => Refused(ToleratedAmounts.Remove(settings, word[0]), word[0]),
             TestOutcome.None or TestOutcome.Retest or TestOutcome.SmallAmounts or TestOutcome.UpTo => settings,
             _ => settings,
         };
+    }
+
+    /// <summary>
+    /// The broader "does not tolerate" word that still covers the tested food once the test's own
+    /// word is gone (e.g. "tomate" for a test of "Tomatenmark", <see cref="TasteRule.MatchesFood"/>),
+    /// or null. The test result never drops such a word: it says more than the one food, so
+    /// "Vertragen" and "Bis X g" would change nothing and are not offered.
+    /// </summary>
+    /// <param name="settings">The person's settings.</param>
+    /// <param name="food">The tested food (canonical name).</param>
+    public static string? StillRefusedBy(IntoleranceSettings settings, string? food)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var word = TasteRule.Clean([food ?? ""]);
+        return word.Count != 1
+            ? null
+            : Unrefused(settings, word[0]).NotTolerated?.FirstOrDefault(t => TasteRule.MatchesFood(t, word[0]));
     }
 
     /// <summary>"Rückgängig": both lists back to what the result replaced (<see cref="TestPrior"/>).</summary>

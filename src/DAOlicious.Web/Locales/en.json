@@ -1407,6 +1407,7 @@
   "Diary.Test.Food.Onion": "onion",
   "Diary.Test.Result.Title": "What do you take from it?",
   "Diary.Test.Result.Intro": "Only your choice changes anything in your settings.",
+  "Diary.Test.Result.StillRefused": "\"{0}\" under \"Does not tolerate it\" also covers this food and still applies.",
   "Diary.Test.Result.Suggested": "Suggested",
   "Diary.Test.Outcome.Tolerated": "Went well",
   "Diary.Test.Outcome.UpTo": "Up to {0} g {1}",

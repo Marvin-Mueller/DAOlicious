@@ -134,16 +134,20 @@ public static class Reintroduction
     /// <summary>
     /// Whether a typed food may be tested in a histamine test (stage 3): never one that carries an
     /// allergen or diet trait the person avoids without a threshold (an allergy is not tested at
-    /// home, same rule as personal thresholds rule 2). Dosable traits (fructose, sorbitol, fructans)
-    /// have an amount and do not block.
+    /// home, same rule as personal thresholds rule 2). FODMAP traits (fructose, sorbitol, mannitol,
+    /// GOS, fructans) are an intolerance with an amount, not an allergy, and do not block.
     /// </summary>
     /// <param name="settings">The person's settings.</param>
     /// <param name="traits">The food's stored traits (contains and may contain together).</param>
     public static bool Testable(IntoleranceSettings settings, FoodTraits traits)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return (traits & settings.EffectiveAvoid & ~TraitDoseRule.Dosable) == FoodTraits.None;
+        return (traits & settings.EffectiveAvoid & ~FodmapTraits) == FoodTraits.None;
     }
+
+    /// <summary>The traits of all FODMAP groups (lactose is the lactose switch, not a trait).</summary>
+    private static readonly FoodTraits FodmapTraits =
+        FodmapPhases.Groups.Aggregate(FoodTraits.None, (all, group) => all | FodmapPhases.Trait(group));
 
     /// <summary>The offered food of a group with that name, or null.</summary>
     public static ReintroductionFood? Find(IntoleranceSettings settings, FodmapGroup group, string? name) =>

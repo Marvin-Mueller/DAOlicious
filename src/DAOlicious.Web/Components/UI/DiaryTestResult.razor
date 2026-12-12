@@ -9,6 +9,10 @@
     <div class="test-result" data-test-result>
         <h3 class="test-result__title">@T["Diary.Test.Result.Title"]</h3>
         <p class="hint">@T["Diary.Test.Result.Intro"]</p>
+        @if (_stillRefused is { } word)
+        {
+            <p class="hint" data-still-refused>@T["Diary.Test.Result.StillRefused", DiaryText.TestFood(word, T)]</p>
+        }
         <div class="test-result__choices">
             @foreach (var (choice, index) in _choices.Select((c, i) => (c, i)))
             {
@@ -55,8 +59,14 @@ else
 
     private IReadOnlyList<TestChoice> _choices = [];
 
-    protected override void OnParametersSet() =>
+    // A broader "does not tolerate" word that still covers the food: "Vertragen" would change nothing.
+    private string? _stillRefused;
+
+    protected override void OnParametersSet()
+    {
         _choices = ReintroductionResult.Choices(Test, Person.Settings);
+        _stillRefused = Test.Test.TestGroup == FodmapGroup.None ? ReintroductionFoodResult.StillRefusedBy(Person.Settings, Test.Test.Title) : null;
+    }
 
     private string Food => DiaryText.TestFood(Test.Test.Title ?? "", T);
 

@@ -1407,6 +1407,7 @@
   "Diary.Test.Food.Onion": "Zwiebel",
   "Diary.Test.Result.Title": "Was nimmst du mit?",
   "Diary.Test.Result.Intro": "Erst deine Wahl ändert etwas an deinen Einstellungen.",
+  "Diary.Test.Result.StillRefused": "„{0}“ unter „Verträgt nicht“ deckt dieses Lebensmittel mit ab und gilt weiter.",
   "Diary.Test.Result.Suggested": "Vorschlag",
   "Diary.Test.Outcome.Tolerated": "Vertragen",
   "Diary.Test.Outcome.UpTo": "Bis {0} g {1}",

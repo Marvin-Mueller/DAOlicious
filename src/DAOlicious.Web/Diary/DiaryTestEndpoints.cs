@@ -2,6 +2,7 @@ using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Diary;
 
@@ -38,7 +39,7 @@ public static class DiaryTestEndpoints
 
             var (food, status) = phase.Diet == EliminationDiet.LowFodmap
                 ? (Pick(person.Settings, form["pick"].ToString()), "fehlt")
-                : Typed(services.GetRequiredService<IIngredientCatalog>(), person.Settings, form["food"].ToString());
+                : Typed(services.GetRequiredService<IIngredientCatalog>(), person.Settings, form["food"].ToString(), services.GetRequiredService<RecipeExtrasStore>().DeletedIds());
             if (food is null || Amounts(form, food) is not { } grams)
             {
                 return food is null ? status : "fehlt";
@@ -137,13 +138,14 @@ public static class DiaryTestEndpoints
     /// The typed food of a histamine test (stage 3), looked up in what ingest stored for the recipes
     /// (no knowledge-base lookup at runtime): its canonical name, no suggested amount. Null with a
     /// status when the recipes do not know it, know it only from older flags that may lack traits,
-    /// or it carries an allergen or diet trait the person avoids.
+    /// or it carries an allergen or diet trait the person avoids. Recipes in the trash do not count
+    /// (<paramref name="deleted"/>, ADR 0013).
     /// </summary>
-    public static (ReintroductionFood? Food, string Status) Typed(IIngredientCatalog catalog, IntoleranceSettings settings, string? text)
+    public static (ReintroductionFood? Food, string Status) Typed(IIngredientCatalog catalog, IntoleranceSettings settings, string? text, IReadOnlySet<string>? deleted = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(settings);
-        if (catalog.FindIngredient(text) is not { LegacyOnly: false } info)
+        if (catalog.FindIngredient(text, excludeIds: deleted) is not { LegacyOnly: false } info)
         {
             return (null, UnknownFood);
         }
