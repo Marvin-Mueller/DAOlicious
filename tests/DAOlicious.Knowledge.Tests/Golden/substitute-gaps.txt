@@ -769,6 +769,8 @@ Meat aufschnitt
 Meat bacon
 Meat beef
 Meat bierschinken
+Meat braet
+Meat braetkuegel
 Meat bratenfond
 Meat bratensaft
 Meat bratensauce
@@ -800,6 +802,7 @@ Meat hirsch
 Meat hirschschinken
 Meat kalb
 Meat kalbs
+Meat kalbsbraet
 Meat kaninchen
 Meat kasseler
 Meat kassler
