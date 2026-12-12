@@ -12,8 +12,8 @@
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `reintroduce-fit` | this plan, mock-up | done |
-| 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), writing the existing "no complaints" day mark from the day check; **low FODMAP only** (see below) | in review |
-| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | open, depends on 1 |
+| 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), writing the existing "no complaints" day mark from the day check; **low FODMAP only** (see below) | done (#562) |
+| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | in progress |
 
 Stage 1 builds the test for **low FODMAP** only, with the foods of the day-1 table below.
 A histamine test needs a typed food, and the runtime has no lookup of a typed name's allergen
