@@ -50,7 +50,6 @@ else
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_person?.Id" />
         @Fields(_person?.Name ?? "", _person?.Settings ?? IntoleranceSettings.Default, _person?.Dislikes ?? [])
-        <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
         <div class="person-form__footer">
             <button type="submit" class="btn btn--primary">@(IsNew ? T["People.Add"] : T["Common.Save"])</button>
         </div>
@@ -160,60 +159,120 @@ else
             @Toggle("household", _inHousehold, T["People.Household"],
                 _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
-        @* Who the person is comes before what they avoid (docs/plans/kids.md): age and appetite. *@
-        <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Appetite="_person?.Appetite ?? Appetite.Normal" Name="@name" />
-        <fieldset class="group__set">
-            <legend class="group__legend">@T["People.Intolerances"]</legend>
-            <div class="toggle-group">
-                @Toggle("histamine", s.HistamineActive, T["People.Histamine"], null, master: true)
-                <div class="toggle-group toggle-group--nested">
-                    @Toggle("avoidUncertain", s.AvoidUncertainHistamine, T["People.AvoidUncertain"], T["People.AvoidUncertain.Hint"], master: true)
-                    @Toggle("assumeFresh", s.AssumeFresh, T["People.AssumeFresh"], T["People.AssumeFresh.Hint"])
+        @* Everything they eat as one list of rows (wish 49l stage 3, docs/plans/settings-as-sheets.md):
+           each group opens as a sheet, the row shows the saved value. The sheets stay inside this form,
+           so one "Speichern" keeps every change; a closed sheet still sends its fields. Who the person
+           is comes before what they avoid (docs/plans/kids.md). *@
+        <ul class="list settings__group" data-testid="person-rows">
+            <li><SettingsRow Sheet="person-portion" Icon="bowl" Title="@T["People.Age"]" Meta="@PortionMeta()" Tour="person-age-group" TestId="person-row-portion" /></li>
+            <li><SettingsRow Sheet="person-intolerances" Icon="milk-off" Title="@T["People.Intolerances"]" Meta="@IntoleranceMeta(s)" TestId="person-row-intolerances" /></li>
+            <li><SettingsRow Sheet="person-allergies" Icon="wheat" Title="@T["People.Allergies"]" Meta="@AllergyMeta(s)" TestId="person-row-allergies" /></li>
+            <li><SettingsRow Sheet="person-own" Icon="notebook" Title="@T["People.Own"]" Meta="@OwnMeta(s)" TestId="person-row-own" /></li>
+            <li><SettingsRow Sheet="person-diet" Icon="@TraitIcons.For(s.Diet)" Title="@T["People.Diet.Title"]" Meta="@T.DietName(s.Diet)" TestId="person-row-diet" /></li>
+            <li><SettingsRow Sheet="person-taste" Icon="heart" Title="@T["People.Taste"]" Meta="@TasteMeta(dislikes)" Tour="person-mild" TestId="person-row-taste" /></li>
+            <PersonListScore Value="_person?.ListScore ?? ListScore.None" />
+        </ul>
+        <SettingsSheet Id="person-portion" Title="@T["People.Age"]">
+            <PersonAgeGroup Value="_person?.AgeGroup ?? AgeGroup.Adult" Appetite="_person?.Appetite ?? Appetite.Normal" Name="@name" />
+        </SettingsSheet>
+        <SettingsSheet Id="person-intolerances" Title="@T["People.Intolerances"]">
+            <fieldset class="group__set">
+                <legend class="group__legend">@T["People.Intolerances"]</legend>
+                <div class="toggle-group">
+                    @Toggle("histamine", s.HistamineActive, T["People.Histamine"], null, master: true)
+                    <div class="toggle-group toggle-group--nested">
+                        @Toggle("avoidUncertain", s.AvoidUncertainHistamine, T["People.AvoidUncertain"], T["People.AvoidUncertain.Hint"], master: true)
+                        @Toggle("assumeFresh", s.AssumeFresh, T["People.AssumeFresh"], T["People.AssumeFresh.Hint"])
+                    </div>
                 </div>
-            </div>
-            <div class="toggle-group">
-                @Toggle("lactose", s.LactoseActive, T["People.Lactose"], null, master: true)
-                @Toggle("avoidLowLactose", s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
-            </div>
-        </fieldset>
-        <TraitFields Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
-            <AllergyExtra>
-                <SmallAmountFields Fine="s.SmallAmountsFine" />
-                <TraceFields Strict="s.TracesToo" />
-                <CookedFineFields Fine="s.CookedFine" />
-            </AllergyExtra>
-            <AfterAllergies>
-                @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
-                <fieldset class="group__set group__set--rows">
-                    <legend class="group__legend">@T["People.Own"]</legend>
-                    <p class="hint">@T["People.Own.Hint"]</p>
-                    @* An amount from a diary offer (docs/features/personal-thresholds.md) shows on its chip and is changed
-                       right below with a stepper; the server keeps it only while its word stays ticked. *@
-                    <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
-                               Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId"
-                               Display="@(w => s.UpTo(w) is { } g ? T["People.Tolerated.UpTo", w, g] : w)" />
-                    <ToleratedAmountFields Amounts="@(s.ToleratedUpTo ?? new Dictionary<string, int>())" />
-                    <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
-                               Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
-                </fieldset>
-            </AfterAllergies>
-            <DietExtra>
-                @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
-                <div class="diet__rennet">
-                    @Toggle("allowRennet", s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
+                <div class="toggle-group">
+                    @Toggle("lactose", s.LactoseActive, T["People.Lactose"], null, master: true)
+                    @Toggle("avoidLowLactose", s.AvoidLowLactose, T["People.AvoidLowLactose"], T["People.AvoidLowLactose.Hint"])
                 </div>
-            </DietExtra>
-        </TraitFields>
-        <div class="group__set">
+            </fieldset>
+        </SettingsSheet>
+        <SettingsSheet Id="person-allergies" Title="@T["People.Allergies"]">
+            <TraitFields Part="TraitPart.Allergies" Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
+                <AllergyExtra>
+                    <SmallAmountFields Fine="s.SmallAmountsFine" />
+                    <TraceFields Strict="s.TracesToo" />
+                    <CookedFineFields Fine="s.CookedFine" />
+                </AllergyExtra>
+            </TraitFields>
+        </SettingsSheet>
+        <SettingsSheet Id="person-own" Title="@T["People.Own"]">
+            @* Own experience beats the list (individual threshold): plain words, strict for "tolerates", broad for "does not". *@
+            <fieldset class="group__set group__set--rows">
+                <legend class="group__legend">@T["People.Own"]</legend>
+                <p class="hint">@T["People.Own.Hint"]</p>
+                @* An amount from a diary offer (docs/features/personal-thresholds.md) shows on its chip and is changed
+                   right below with a stepper; the server keeps it only while its word stays ticked. *@
+                <ChipInput Field="tolerated" Small Label="@T["People.Tolerated"]" Placeholder="@T["People.Tolerated.Placeholder"]"
+                           Values="s.Tolerated ?? []" SuggestionsId="@SuggestionsId"
+                           Display="@(w => s.UpTo(w) is { } g ? T["People.Tolerated.UpTo", w, g] : w)" />
+                <ToleratedAmountFields Amounts="@(s.ToleratedUpTo ?? new Dictionary<string, int>())" />
+                <ChipInput Field="notTolerated" Small Label="@T["People.NotTolerated"]" Placeholder="@T["People.NotTolerated.Placeholder"]"
+                           Values="s.NotTolerated ?? []" SuggestionsId="@SuggestionsId" />
+            </fieldset>
+        </SettingsSheet>
+        <SettingsSheet Id="person-diet" Title="@T["People.Diet.Title"]">
+            <TraitFields Part="TraitPart.Diet" Avoid="s.Avoid" Diet="s.Diet" LactoseActive="s.LactoseActive">
+                <DietExtra>
+                    @* Only meaningful for meat-free diets that still eat cheese; hidden via CSS otherwise. *@
+                    <div class="diet__rennet">
+                        @Toggle("allowRennet", s.AllowAnimalRennet, T["People.Rennet"], T["People.Rennet.Hint"])
+                    </div>
+                </DietExtra>
+            </TraitFields>
+        </SettingsSheet>
+        <SettingsSheet Id="person-taste" Title="@T["People.Taste"]">
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Hint="@T["People.Dislikes.Hint"]" Values="dislikes" SuggestionsId="@SuggestionsId" />
             @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />
-            <div data-tour="person-mild">
-                @Toggle("mild", _person?.LikesMild() ?? false, T["People.Mild"], T["People.Mild.Hint"])
-            </div>
-        </div>
+            @Toggle("mild", _person?.LikesMild() ?? false, T["People.Mild"], T["People.Mild.Hint"])
+        </SettingsSheet>
         <IngredientSuggestions Id="@SuggestionsId" Names="_suggestions" />
+    };
+
+    // The values the rows show (saved state): a few words, the rest as "+n".
+    private string PortionMeta()
+    {
+        var age = _person?.AgeGroup ?? AgeGroup.Adult;
+        var appetite = _person?.Appetite ?? Appetite.Normal;
+        var ageText = age switch
+        {
+            AgeGroup.Older => T["People.Age.Older"],
+            AgeGroup.School => T["People.Age.School"],
+            AgeGroup.Small => T["People.Age.Small"],
+            AgeGroup.Toddler => T["People.Age.Toddler"],
+            _ => T["People.Age.Adult.Short"],
+        };
+        return appetite switch
+        {
+            Appetite.Small => $"{ageText} · {T["People.Appetite.Small"]}",
+            Appetite.Big => $"{ageText} · {T["People.Appetite.Big"]}",
+            _ => ageText,
+        };
+    }
+
+    private string IntoleranceMeta(IntoleranceSettings s) => Few(
+        [.. s.HistamineActive ? [T["People.Histamine.Short"]] : Array.Empty<string>(),
+         .. s.LactoseActive ? [T["People.Lactose.Short"]] : Array.Empty<string>()]);
+
+    private string AllergyMeta(IntoleranceSettings s) =>
+        Few([.. TraitText.Choices.Where(t => s.Avoid.HasFlag(t)).Select(t => T.TraitName(t))]);
+
+    private string OwnMeta(IntoleranceSettings s) => Few([.. s.Tolerated ?? [], .. s.NotTolerated ?? []]);
+
+    private string TasteMeta(IReadOnlyList<string> dislikes) =>
+        Few([.. _person?.LikesMild() == true ? [T["People.Mild"]] : Array.Empty<string>(), .. dislikes]);
+
+    private string Few(IReadOnlyList<string> parts) => parts switch
+    {
+        [] => T["People.Meta.None"],
+        { Count: <= 2 } => string.Join(", ", parts),
+        _ => T["People.Meta.More", string.Join(", ", parts.Take(2)), parts.Count - 2],
     };
 
     private static RenderFragment Toggle(string field, bool on, string label, string? hint, bool master = false, bool disabled = false) => __builder =>

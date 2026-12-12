@@ -1,9 +1,10 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
 
 // Pollen allergy: a family chip under "Sonstiges" with birch, grass and mugwort as its kinds,
 // like nuts and the single nuts. Read-only: the form is filled in but never saved.
 test('Pollen allergy offers its kinds and says what it is for', async ({ page }) => {
   await page.goto('/profile/person/neu');
+  await openPersonSheet(page, 'allergies');
   const more = page.locator('details.traits__all');
   await more.locator('.more__summary').click();
   await expect(more).toHaveAttribute('open', '');
@@ -34,6 +35,7 @@ test('Settings: cooked food can be marked as fine for birch pollen', async ({ pa
   const birch = page.locator('#cookedFine-BirchPollenFoods');
   await expect(set).toBeHidden();
 
+  await openPersonSheet(page, 'allergies');
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="BirchPollenFoods"]') }).click();
   await expect(set).toBeVisible();
@@ -43,10 +45,11 @@ test('Settings: cooked food can be marked as fine for birch pollen', async ({ pa
 
   await page.locator('label[for="cookedFine-BirchPollenFoods"]').click();
   await expect(birch).toBeChecked();
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/gespeichert=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
+  await openPersonSheet(page, 'allergies');
   await expect(page.locator('#cookedFine-BirchPollenFoods')).toBeChecked();
 
   await page.locator('form[action="/profile/loeschen"] button').click();

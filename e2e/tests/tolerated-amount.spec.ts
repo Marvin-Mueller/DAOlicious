@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // "Tolerated up to X g" changed in place on the person page (docs/features/personal-thresholds.md):
@@ -10,6 +10,7 @@ test('Tolerated amount: the stepper changes the grams and an empty field means a
   const { personId, post } = await ownPerson(page, `Menge ${info.project.name}`, { tolerated: 'Parmesan', toleratedUpTo: '10:Parmesan' });
   try {
     await page.goto(`/profile/person/${personId}`);
+    await openPersonSheet(page, 'own');
     const amounts = page.getByTestId('tolerated-amounts');
     const grams = amounts.getByLabel('Parmesan', { exact: true });
     await expect(grams).toHaveValue('10');
@@ -26,16 +27,18 @@ test('Tolerated amount: the stepper changes the grams and an empty field means a
     await expect(grams).toHaveValue('15');
     await expectNoHorizontalScroll(page);
 
-    await afterPost(page, () => page.locator('.person-form__footer').getByRole('button', { name: 'Speichern' }).click());
+    await afterPost(page, () => savePerson(page));
     await page.goto(`/profile/person/${personId}`);
     await expect(page.locator('.chip-input__chip', { hasText: 'Parmesan · bis 15 g' })).toBeVisible();
     await expect(page.getByTestId('tolerated-amounts').getByLabel('Parmesan', { exact: true })).toHaveValue('15');
 
     // Emptied: Parmesan stays tolerated, now in any amount.
+    await openPersonSheet(page, 'own');
     await page.getByTestId('tolerated-amounts').getByLabel('Parmesan', { exact: true }).fill('');
-    await afterPost(page, () => page.locator('.person-form__footer').getByRole('button', { name: 'Speichern' }).click());
+    await afterPost(page, () => savePerson(page));
     await page.goto(`/profile/person/${personId}`);
     await expect(page.getByTestId('tolerated-amounts')).toHaveCount(0);
+    await openPersonSheet(page, 'own');
     const chip = page.locator('.chip-input__chip', { hasText: 'Parmesan' });
     await expect(chip).toBeVisible();
     await expect(chip).not.toContainText('bis');

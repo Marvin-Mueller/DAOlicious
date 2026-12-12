@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson } from './fixtures';
 import { deletePerson } from './diary-person';
 
 // Stars per person (docs/features/rating.md, wish 35b): one tap on the fourth star stores it, the words say
@@ -14,7 +14,7 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
   await form.locator('input[name=name]').fill(name);
   // Outside the household, so the chip below adds them to "Today for" instead of taking them out.
   await form.locator('input[name=household]').uncheck({ force: true });
-  await form.locator('.person-form__footer button[type=submit]').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
   await page.goto('/profile');
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();

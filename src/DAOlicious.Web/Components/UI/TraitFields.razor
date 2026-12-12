@@ -4,6 +4,8 @@
    search field (js/trait-picker.js; without JS all groups simply show). Every trait is
    rendered exactly once, so one checkbox per trait reaches the form. *@
 
+@if (Part != TraitPart.Diet)
+{
 <fieldset class="group__set traits" data-trait-picker>
     <legend class="group__legend">@T["People.Allergies"]</legend>
     <p class="hint">@T["People.Allergies.Hint"]</p>
@@ -73,6 +75,9 @@
     @AllergyExtra
 </fieldset>
 @AfterAllergies
+}
+@if (Part != TraitPart.Allergies)
+{
 <fieldset class="group__set diet">
     <legend class="group__legend">@T["People.Diet"]</legend>
     @* Chips, not a segmented control: four words do not fit side by side on a phone. *@
@@ -81,14 +86,21 @@
         {
             <label class="chip">
                 <input type="radio" name="diet" value="@diet" checked="@(Diet == diet)" class="visually-hidden" />
-                <Icon Name="check" Class="chip__check" />@T.DietName(diet)
+                <Icon Name="check" Class="chip__check" /><Icon Name="@TraitIcons.For(diet)" Class="chip__icon" />@T.DietName(diet)
             </label>
         }
     </div>
     @DietExtra
 </fieldset>
+}
 
 @code {
+    /// <summary>
+    /// Which half to render: both (the guest sheet) or one of them, so the person page can put
+    /// allergies and diet into sheets of their own (wish 49l stage 3).
+    /// </summary>
+    [Parameter] public TraitPart Part { get; set; } = TraitPart.All;
+
     /// <summary>Traits ticked so far.</summary>
     [Parameter] public FoodTraits Avoid { get; set; }
 
@@ -132,7 +144,10 @@
             {
                 <label class="chip" data-trait-chip>
                     <input type="checkbox" name="avoid" value="@trait" checked="@Avoid.HasFlag(trait)" class="visually-hidden" />
-                    <Icon Name="check" Class="chip__check" />@T.TraitName(trait)
+                    <Icon Name="check" Class="chip__check" />@if (TraitIcons.For(trait) is { } icon)
+                    {
+                        <Icon Name="@icon" Class="chip__icon" />
+                    }@T.TraitName(trait)
                 </label>
             }
         </div>

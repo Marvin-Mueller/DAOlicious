@@ -2507,5 +2507,12 @@
   "Recipe.Why.Yellow": "Suits with small changes to {0}.",
   "Recipe.Why.Red": "Can’t be replaced here: {0}.",
   "Recipe.Why.Open": "Why {0}?",
-  "Plan.Day.Add": "Plan for {0}"
+  "Plan.Day.Add": "Plan for {0}",
+  "People.Age.Adult.Short": "Adult",
+  "People.Histamine.Short": "Histamine",
+  "People.Lactose.Short": "Lactose",
+  "People.Diet.Title": "Diet",
+  "People.Taste": "Taste",
+  "People.Meta.None": "None",
+  "People.Meta.More": "{0} +{1}"
 }

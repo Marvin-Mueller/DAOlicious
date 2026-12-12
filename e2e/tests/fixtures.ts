@@ -29,3 +29,26 @@ export async function afterPost(page: Page, action: () => Promise<void>): Promis
   await action();
   await done;
 }
+
+/** Opens a group of the person page as its sheet (wish 49l stage 3), e.g. 'allergies', 'own', 'taste'. */
+export async function openPersonSheet(page: Page, id: string): Promise<void> {
+  if (await page.locator('.settings-sheet:popover-open').count() > 0) {
+    await closePersonSheet(page);
+  }
+  await page.getByTestId(`person-row-${id}`).click();
+  await expect(page.locator(`#person-${id}`)).toBeVisible();
+}
+
+/** Closes the open sheet of the person page with its ×, so the page's save button is reachable again. */
+export async function closePersonSheet(page: Page): Promise<void> {
+  await page.locator('.settings-sheet:popover-open .settings-sheet__close').click();
+  await expect(page.locator('.settings-sheet:popover-open')).toHaveCount(0);
+}
+
+/** Saves the person page: closes an open sheet first, then taps "Speichern" under the rows. */
+export async function savePerson(page: Page): Promise<void> {
+  if (await page.locator('.settings-sheet:popover-open').count() > 0) {
+    await closePersonSheet(page);
+  }
+  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+}

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // Food and symptom diary (/tagebuch, ADR 0025): both sheets open with a tap, an entry
@@ -221,6 +221,7 @@ test('Diary: an ingredient offer is accepted with the amount set in it, shows on
     await expect(offers.getByRole('status')).toBeVisible();
     await page.goto(`/profile/person/${personId}`);
     await expect(page.locator('.chip-input__chip', { hasText: 'crème fraîche · bis 75 g' })).toBeVisible();
+    await openPersonSheet(page, 'own');
     await expect(page.getByTestId('tolerated-amounts').getByLabel('crème fraîche', { exact: true })).toHaveValue('75');
   } finally {
     await post('/profile/loeschen', { id: personId });

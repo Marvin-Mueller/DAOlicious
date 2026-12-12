@@ -2455,5 +2455,12 @@
   "Recipe.Why.Yellow": "Passt mit chlyne Aapassige bi {0}.",
   "Recipe.Why.Red": "Lat sech hie nid ersetze: {0}.",
   "Recipe.Why.Open": "Wieso {0}?",
-  "Plan.Day.Add": "Am {0} plane"
+  "Plan.Day.Add": "Am {0} plane",
+  "People.Age.Adult.Short": "Erwachse",
+  "People.Histamine.Short": "Histamin",
+  "People.Lactose.Short": "Laktose",
+  "People.Diet.Title": "Ernährig",
+  "People.Taste": "Gschmack",
+  "People.Meta.None": "Kei",
+  "People.Meta.More": "{0} +{1}"
 }
