@@ -418,6 +418,7 @@ TestPrior
   avoided: bool
   grams: int?
   listed: bool
+  refused: bool
 
 UnitSwapDto
   amount: number
