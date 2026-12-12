@@ -77,7 +77,7 @@ public sealed class NewsBaselineTests : IDisposable
 
     [Theory]
     [InlineData("/?tour=heute-fuer", "/")]
-    [InlineData("/shopping?tour=einkauf,heute-fuer&neu=1", "/shopping")]
+    [InlineData("/shopping?tour=einkauf,heute-fuer&new=1", "/shopping")]
     [InlineData("/?showRed=true&tour=start&q=reis#top", "/?showRed=true&q=reis#top")]
     [InlineData("/?tourist=1", "/?tourist=1")]
     [InlineData("https://evil.example/?tour=start", "/")]
@@ -97,7 +97,7 @@ public sealed class NewsBaselineTests : IDisposable
     [Fact]
     public async Task TodayForChip_ReturnsWithoutRestartingTheTour()
     {
-        var resp = await _client.GetAsync(new Uri("/for/choose?alle=1&returnUrl=%2F%3Ftour%3Dheute-fuer", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/for/choose?all=1&returnUrl=%2F%3Ftour%3Dheute-fuer", UriKind.Relative));
 
         Assert.Equal("/", resp.Headers.Location?.OriginalString);
     }
@@ -105,7 +105,7 @@ public sealed class NewsBaselineTests : IDisposable
     [Fact]
     public async Task ClosingTheCardDuringATour_DoesNotStartItOver()
     {
-        using var req = new HttpRequestMessage(HttpMethod.Get, "/?tour=heute-fuer&neu=1");
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/?tour=heute-fuer&new=1");
         req.Headers.Add("Cookie", Confirmed);
         using var resp = await _client.SendAsync(req);
         var html = await resp.Content.ReadAsStringAsync();

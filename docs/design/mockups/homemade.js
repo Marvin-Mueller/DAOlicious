@@ -2,7 +2,7 @@
 // "Unsere Gemüsebouillon" stands for an ingredient, and recipe lines with that ingredient take
 // its stored rating. Not shipped code: it rewrites the live recipe page in the browser so the
 // mock-up uses the real tokens and components. Render: start the app with demo data (skill
-// check-ui), open `/recipe/yellow-kartoffelgratin?fassung=original` at 390 px, set
+// check-ui), open `/recipe/yellow-kartoffelgratin?version=original` at 390 px, set
 // `window.MOCK_STATE` and evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light
 // and dark. The UI texts are German on purpose: they are draft wording for the locale files.
 //   swap  before: a bought stock line is "Mit Anpassung" (yeast extract); its substitute sheet

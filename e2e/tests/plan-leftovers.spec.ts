@@ -28,22 +28,22 @@ test('Week plan: same dish two days in a row shows the leftovers hint', async ({
   const tomorrow = await plan(page, 1);
 
   const mealOn = (day: string) => page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
-  await page.goto(`/week?ab=${tomorrow}`);
+  await page.goto(`/week?from=${tomorrow}`);
   await expect(mealOn(tomorrow).locator('[data-tour=plan-leftovers]')).toContainText('Reste von gestern');
   await expectNoHorizontalScroll(page);
 
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   await expect(mealOn(today).locator('[data-tour=plan-leftovers]')).toContainText('Morgen gibt');
 
   // Tidy up: remove both dishes; the hint goes with them.
   for (const day of [today, tomorrow]) {
-    await page.goto(`/week?ab=${day}`);
+    await page.goto(`/week?from=${day}`);
     await afterPost(page, () => mealOn(day).locator('form[action="/week/remove"] button').first().click());
   }
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   await expect(mealOn(today)).toHaveCount(0);
 });
 
@@ -51,9 +51,9 @@ test('Week plan: fish or meat later in the week says to buy it fresh', async ({ 
 
   // Two days ahead: a later day, and not part of a leftovers pair with the test above.
   const later = await plan(page, 2);
-  await page.goto(`/week?ab=${later}`);
+  await page.goto(`/week?from=${later}`);
   const meal = page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${later}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${later}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
   await expect(meal.locator('[data-tour=plan-fresh]')).toContainText(/schenkel: erst am Kochtag frisch kaufen/);
   await expectNoHorizontalScroll(page);
@@ -83,9 +83,9 @@ test('Recipe list: today\'s dish shows on the Today card, tapping it opens the r
   await expect(page.getByTestId('today-card')).toHaveCount(0);
 
   // Tidy up: remove the breakfast again.
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   const meal = page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${today}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${today}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) })
     // The slot label, not the whole card: the move sheet's meal options say "Frühstück" too.
     .filter({ has: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
@@ -100,9 +100,9 @@ test('Recipe list: meat planned in a few days gets a buy-fresh reminder on the T
   await expect(page.getByTestId('today-fresh').first()).toContainText(/schenkel\. Erst am Kochtag frisch kaufen/);
   await expectNoHorizontalScroll(page);
 
-  await page.goto(`/week?ab=${later}`);
+  await page.goto(`/week?from=${later}`);
   const meal = page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${later}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${later}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })
     // The slot label, not the whole card: the move sheet's meal options say "Frühstück" too.
     .filter({ has: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
@@ -119,7 +119,7 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
 
   // Three days ahead: a weekday name, not "tomorrow", and no leftovers pair with the tests above.
   const later = await plan(page, 3);
-  await page.goto(`/week?ab=${later}`);
+  await page.goto(`/week?from=${later}`);
   await afterPost(page, () => page.locator('form[action="/week/shopping"] button[type=submit]').click());
 
   await page.goto('/shopping');
@@ -136,9 +136,9 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
   for (const id of (await recipeIds()).filter(id => !before.has(id))) {
     await afterPost(page, () => page.locator(`.shop-recipe:has(input[value="${id}"]) button`).click());
   }
-  await page.goto(`/week?ab=${later}`);
+  await page.goto(`/week?from=${later}`);
   const meal = page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${later}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${later}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
   await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
   await expect(meal).toHaveCount(0);

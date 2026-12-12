@@ -23,7 +23,7 @@ public static class DiaryEndpoints
 
     /// <summary>Link to a person's diary, optionally with a confirmation.</summary>
     public static string PageHref(string personId, string? saved = null) =>
-        $"{PagePath}?person={Uri.EscapeDataString(personId)}" + (saved is null ? "" : $"&eingetragen={saved}");
+        $"{PagePath}?person={Uri.EscapeDataString(personId)}" + (saved is null ? "" : $"&added={saved}");
 
     /// <summary>Maps the diary endpoints.</summary>
     public static IEndpointRouteBuilder MapDiaryEndpoints(this IEndpointRouteBuilder app)

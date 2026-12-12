@@ -99,11 +99,11 @@ else
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    [SupplyParameterFromQuery(Name = "geraet")]
+    [SupplyParameterFromQuery(Name = "device")]
     private string? Choice { get; set; }
 
     // Opened from "Help and tours": the back link leads there instead of to the import page.
-    [SupplyParameterFromQuery(Name = "von")]
+    [SupplyParameterFromQuery(Name = "from")]
     private string? From { get; set; }
 
     private bool _onPhone;
@@ -116,7 +116,7 @@ else
     private string ShortcutAddress => $"{Nav.BaseUri}teilen?url=";
 
     private string Link(GuideDevice device) =>
-        ShareGuide.Address(device) + (FromHelp ? "&von=hilfe" : "");
+        ShareGuide.Address(device) + (FromHelp ? "&from=hilfe" : "");
 
     protected override void OnInitialized()
     {

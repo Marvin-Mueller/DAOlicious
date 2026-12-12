@@ -135,7 +135,7 @@ public sealed class SitePasswordMiddleware
         var back = request.Path + request.QueryString;
         return back is "/" or ""
             ? Accounts.AccountEndpoints.SignInPath
-            : $"{Accounts.AccountEndpoints.SignInPath}?zurueck={Uri.EscapeDataString(back)}";
+            : $"{Accounts.AccountEndpoints.SignInPath}?back={Uri.EscapeDataString(back)}";
     }
 
     /// <summary>A browser opening a page (not a form post, script or image).</summary>

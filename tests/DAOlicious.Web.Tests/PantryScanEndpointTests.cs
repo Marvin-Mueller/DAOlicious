@@ -38,7 +38,7 @@ public sealed class PantryScanEndpointTests : IDisposable
 
         var next = PutAway("4006 3813 3393 1");
 
-        Assert.Equal($"/shopping?scan={Barcode}&eingeraeumt=1", next);
+        Assert.Equal($"/shopping?scan={Barcode}&stocked=1", next);
         var item = Assert.Single(_pantry.All());
         Assert.Equal("Haferdrink", item.Name);
         Assert.Equal([new PantryAmount(1, "l")], item.Amounts);

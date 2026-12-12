@@ -11,7 +11,7 @@ const recipe = '/recipe/yellow-kartoffelstock';
 const title = 'Kartoffelstock mit Sahne';
 
 const mealOn = (page: Page, day: string) => page
-  .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
+  .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
   .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
 test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', async ({ page }) => {
@@ -27,7 +27,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Breakfast');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   await mealOn(page, today).locator('[data-tour=plan-meal-prep] > button').click();
   const sheet = mealOn(page, today).locator('form[action="/week/prep"]');
   await sheet.locator('[data-step="1"]').click();
@@ -48,9 +48,9 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await expect(row).toContainText('eingefroren heute');
 
   // "+" on tomorrow: the frozen dish comes first in the picker.
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   const tomorrowAdd = page.locator('.plan-day__add').nth(1);
-  const tomorrow = new URL((await tomorrowAdd.getAttribute('href'))!, page.url()).searchParams.get('tag')!;
+  const tomorrow = new URL((await tomorrowAdd.getAttribute('href'))!, page.url()).searchParams.get('day')!;
   await page.locator('.plan-day__plus').nth(1).click();
   await tomorrowAdd.click();
   const pick = page.getByRole('region', { name: 'Im Tiefkühler' });
@@ -68,7 +68,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   const thaw = page.getByTestId('today-thaw');
   await expect(thaw).toHaveText(`Für morgen: ${title} heute Abend im Kühlschrank auftauen lassen, nicht bei Zimmertemperatur.`);
   await expectNoHorizontalScroll(page);
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   await afterPost(page, () => frozen.getByRole('button', { name: `${title}: aus dem Tiefkühler genommen` }).click());
   await expect(mealOn(page, tomorrow)).toContainText('Herausgenommen: Im Kühlschrank auftauen lassen');
 
@@ -79,7 +79,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
 
   // Tidy up: remove both meals.
   for (const d of [today, tomorrow]) {
-    await page.goto(`/week?ab=${d}`);
+    await page.goto(`/week?from=${d}`);
     await afterPost(page, () => mealOn(page, d).locator('form[action="/week/remove"] button').click());
   }
 

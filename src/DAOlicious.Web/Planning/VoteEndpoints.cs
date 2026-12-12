@@ -21,7 +21,7 @@ public static class VoteEndpoints
     public const string ReturnUrl = "/";
 
     /// <summary>Query parameter on the list when too few recipes suit the party for a vote.</summary>
-    public const string TooFewParam = "wahl";
+    public const string TooFewParam = "vote";
 
     /// <summary>Value of <see cref="TooFewParam"/> when too few recipes suit the party.</summary>
     public const string TooFew = "zuwenig";
@@ -33,7 +33,7 @@ public static class VoteEndpoints
     public const string AlreadyPlanned = "geplant";
 
     /// <summary>Query parameter that picks who votes on this device ("Wer wählt?").</summary>
-    public const string VoterParam = "waehlt";
+    public const string VoterParam = "voter";
 
     /// <summary>The meal a vote is for (docs/features/dish-vote.md, decision 1: tonight's dinner).</summary>
     public const MealSlot Meal = MealSlot.Dinner;

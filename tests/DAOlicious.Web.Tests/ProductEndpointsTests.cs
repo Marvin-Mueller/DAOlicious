@@ -65,7 +65,7 @@ public class ProductEndpointsTests
     {
         var next = ProductEndpoints.Check(code, _products, _jobs, _time);
 
-        Assert.StartsWith("/shopping?scan=1&falsch=", next, StringComparison.Ordinal);
+        Assert.StartsWith("/shopping?scan=1&invalid=", next, StringComparison.Ordinal);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -79,7 +79,7 @@ public class ProductEndpointsTests
 
         var next = ProductEndpoints.Check(Barcode, _products, _jobs, _time);
 
-        Assert.Equal($"/shopping?scan={Barcode}&warte=1", next);
+        Assert.Equal($"/shopping?scan={Barcode}&wait=1", next);
     }
 
     private static ProductReadModel Product(DateTimeOffset fetched) => new(

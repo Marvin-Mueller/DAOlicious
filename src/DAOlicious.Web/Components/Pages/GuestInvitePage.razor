@@ -32,7 +32,7 @@
         </header>
         <p class="guest-form__lead">@T["GuestForm.Thanks.Text"]</p>
         <div class="guest-form__actions">
-            <a href="@($"{GuestEndpoints.PageUrl(Token)}?aendern=1")" class="btn btn--secondary btn--block">@T["GuestForm.Change"]</a>
+            <a href="@($"{GuestEndpoints.PageUrl(Token)}?edit=1")" class="btn btn--secondary btn--block">@T["GuestForm.Change"]</a>
             <form method="post" data-enhance action="@($"{GuestEndpoints.PageUrl(Token)}/withdraw")">
                 <AntiforgeryToken />
                 <button type="submit" class="btn btn--quiet btn--block">@T["GuestForm.Withdraw"]</button>
@@ -101,11 +101,11 @@
 
     [Parameter] public string Token { get; set; } = "";
 
-    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] private string? ErrorParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "aendern")] private string? EditParam { get; set; }
+    [SupplyParameterFromQuery(Name = "edit")] private string? EditParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "zurueck")] private string? WithdrawnParam { get; set; }
+    [SupplyParameterFromQuery(Name = "back")] private string? WithdrawnParam { get; set; }
 
     private bool Failed => ErrorParam is not null;
 

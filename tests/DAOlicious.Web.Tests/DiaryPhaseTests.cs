@@ -17,7 +17,7 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain("name=\"test\"", page, StringComparison.Ordinal);
 
         var resp = await PostAsync("/diary/phase", ("personId", ProfileStore.DefaultId), ("phase", "Avoidance"));
-        Assert.EndsWith("eingetragen=phase", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=phase", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains("Tag 1", page, StringComparison.Ordinal);
         Assert.Contains("Weiter zur Testphase", page, StringComparison.Ordinal);
@@ -50,7 +50,7 @@ public sealed partial class DiaryEndpointTests
         var resp = await PostAsync("/diary/phase", ("personId", ProfileStore.DefaultId), ("phase", phase));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Empty(Diary.For(ProfileStore.DefaultId));
     }
 

@@ -47,29 +47,29 @@ public sealed record RecipeFilterCounts(int Total, IReadOnlyDictionary<string, i
             options[Key(name, value)] = choice.Count(recipes, extras, people, month, pantry);
         }
 
-        Add("zeit", "", view with { MaxMinutes = null });
+        Add("time", "", view with { MaxMinutes = null });
         foreach (var minutes in RecipeListView.TimeOptions)
         {
-            Add("zeit", minutes.ToString(System.Globalization.CultureInfo.InvariantCulture), view with { MaxMinutes = minutes });
+            Add("time", minutes.ToString(System.Globalization.CultureInfo.InvariantCulture), view with { MaxMinutes = minutes });
         }
 
-        Add("kategorie", "", view with { Category = null });
+        Add("category", "", view with { Category = null });
         foreach (var category in categories)
         {
-            Add("kategorie", category, view with { Category = category });
+            Add("category", category, view with { Category = category });
         }
 
-        Add("ernaehrung", "", view with { Diet = null });
+        Add("diet", "", view with { Diet = null });
         foreach (var (diet, value, _) in RecipeListView.DietOptions)
         {
-            Add("ernaehrung", value, view with { Diet = diet });
+            Add("diet", value, view with { Diet = diet });
         }
 
-        Add("schmeckt", "1", view with { OnlyLiked = true });
-        Add("favoriten", "1", view with { OnlyFavorites = true });
-        Add("saison", "1", view with { OnlyInSeason = true });
+        Add("liked", "1", view with { OnlyLiked = true });
+        Add("favorites", "1", view with { OnlyFavorites = true });
+        Add("season", "1", view with { OnlyInSeason = true });
         Add(RecipeListView.PantryParam, "1", view with { FromPantry = true });
-        Add("vertragen", "1", view with { OnlyTriedByAll = true });
+        Add("tolerated", "1", view with { OnlyTriedByAll = true });
 
         return new RecipeFilterCounts(view.Count(recipes, extras, people, month, pantry), options);
     }

@@ -18,7 +18,7 @@ public static class StepPhotoEndpoints
     public const string RemovePath = "/recipes/step-photo/delete";
 
     /// <summary>Query key on the cooking page after a post: the screen, and a problem code if any.</summary>
-    public const string Param = "schrittfoto";
+    public const string Param = "step-photo";
 
     /// <summary>Maps upload and remove; called from <see cref="RecipeMediaEndpoints.MapRecipeMediaEndpoints"/>.</summary>
     internal static IEndpointRouteBuilder MapStepPhotoEndpoints(this IEndpointRouteBuilder app)

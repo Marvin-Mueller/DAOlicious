@@ -21,14 +21,14 @@ public static class ProfileEndpoints
         // Today's selection: tap a person (toggle), a group, or everyone. Stored in a cookie
         // until the next morning, then the default group applies again.
         _ = app.MapGet("/for/choose", (
-            HttpContext ctx, AudienceResolver audiences, string? person, string? gruppe, string? alle, string? gaeste, string? returnUrl) =>
+            HttpContext ctx, AudienceResolver audiences, string? person, string? group, string? all, string? guests, string? returnUrl) =>
         {
-            Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, gruppe, alle));
-            if (gaeste is not null)
+            Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, group, all));
+            if (guests is not null)
             {
-                var guests = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), gaeste);
+                var count = AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), guests);
                 ctx.Response.Cookies.Append(
-                    AudienceResolver.GuestCookieName, guests.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
+                    AudienceResolver.GuestCookieName, count.ToString(CultureInfo.InvariantCulture), CookieFor(ctx, audiences));
             }
 
             return Results.LocalRedirect(SafeReturnUrl(returnUrl));
@@ -74,15 +74,15 @@ public static class ProfileEndpoints
             if (members.Count == 0)
             {
                 // Back to the same card: the warning is shown there and the typed name is kept.
-                var key = string.IsNullOrEmpty(form["id"]) ? "neu" : form["id"].ToString();
+                var key = string.IsNullOrEmpty(form["id"]) ? "new" : form["id"].ToString();
                 return Results.LocalRedirect(
-                    $"/profile/group/{Uri.EscapeDataString(key)}?leer=1&name={Uri.EscapeDataString(form["name"].ToString())}");
+                    $"/profile/group/{Uri.EscapeDataString(key)}?empty=1&name={Uri.EscapeDataString(form["name"].ToString())}");
             }
 
             // Back to where the group is listed: the household heads the overview, the others
             // have the page "Gruppen".
             var saved = groups.Save(form["id"].ToString(), form["name"].ToString(), members, IsChecked(form, "isDefault"));
-            return Results.LocalRedirect(saved.IsDefault ? "/profile?gruppe=1" : GroupsPath + "?gespeichert=1");
+            return Results.LocalRedirect(saved.IsDefault ? "/profile?group=1" : GroupsPath + "?saved=1");
         });
 
         _ = app.MapPost("/groups/delete", (IFormCollection form, GroupStore groups) =>
@@ -135,7 +135,7 @@ public static class ProfileEndpoints
                 }
             }
 
-            return Results.LocalRedirect("/profile?gespeichert=1");
+            return Results.LocalRedirect("/profile?saved=1");
         });
 
         _ = app.MapPost("/profile/delete", (
@@ -143,7 +143,7 @@ public static class ProfileEndpoints
             Household.HouseholdFolder household, TimeProvider time, HttpContext context) =>
             Results.LocalRedirect(PersonRemoval.Delete(
                 form["id"].ToString(), context.RequestServices.CurrentHousehold().Id, household, store, accounts, diary, time.GetUtcNow())
-                ? "/profile?geloescht=1"
+                ? "/profile?deleted=1"
                 : "/profile"));
 
         return app;
@@ -296,7 +296,7 @@ public static class ProfileEndpoints
 
     /// <summary>
     /// Only local, rooted paths ("/…", not "//…") are allowed as redirect target. A tour
-    /// link (<c>?tour=…&amp;neu=1</c>) loses its tour query unless <paramref name="keepTour"/>:
+    /// link (<c>?tour=…&amp;new=1</c>) loses its tour query unless <paramref name="keepTour"/>:
     /// forms render the page's own address as return URL, and a form posted during a tour
     /// would otherwise start that tour again from its first step (js/tour.js).
     /// </summary>
@@ -311,7 +311,7 @@ public static class ProfileEndpoints
         return keepTour ? target : WithoutTour(target);
     }
 
-    private static readonly string[] TourKeys = ["tour", "neu"];
+    private static readonly string[] TourKeys = ["tour", "new"];
 
     private static string WithoutTour(string url)
     {

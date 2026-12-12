@@ -151,7 +151,7 @@ public sealed partial class PlainLanguageTests : IDisposable
     [Fact]
     public async Task Choose_On_SetsCookie_AndRedirectsBack()
     {
-        var resp = await _client.GetAsync(new Uri("/appearance?einfach=an&returnUrl=%2Fprofile", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?plain=an&returnUrl=%2Fprofile", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/profile", resp.Headers.Location?.OriginalString);
@@ -162,7 +162,7 @@ public sealed partial class PlainLanguageTests : IDisposable
     [Fact]
     public async Task Choose_Off_DeletesCookie()
     {
-        var resp = await _client.GetAsync(new Uri("/appearance?einfach=aus", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?plain=aus", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{PlainLanguagePreference.CookieName}=", cookie, StringComparison.Ordinal);
@@ -178,7 +178,7 @@ public sealed partial class PlainLanguageTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains("Wir prüfen jede Zutat. Dabei schauen wir", html, StringComparison.Ordinal);
-        Assert.Contains("einfach=an&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("plain=an&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed partial class PlainLanguageTests : IDisposable
         var html = await (await _client.GetAsync(new Uri("/profile", UriKind.Relative))).Content.ReadAsStringAsync();
 
         Assert.Contains("Wir prüfen jede Zutat auf Histamin", html, StringComparison.Ordinal);
-        Assert.Contains("einfach=aus&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("plain=aus&amp;returnUrl=%2Fprofile%3Fsheet%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     private static string[] Placeholders(string text) =>

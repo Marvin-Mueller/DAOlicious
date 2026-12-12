@@ -59,7 +59,7 @@ public sealed class CoursePathPageTests : IDisposable
         var html = await Get("/help");
 
         Assert.Contains("id=\"kochkurse\"", html, StringComparison.Ordinal);
-        Assert.Contains("/knowledge/course/histamine-basics?returnUrl=%2Fhilfe%23kochkurse", html, StringComparison.Ordinal);
+        Assert.Contains("/knowledge/course/histamine-basics?returnUrl=%2Fhelp%23kochkurse", html, StringComparison.Ordinal);
         Assert.Contains("5 Schritte", html, StringComparison.Ordinal);
     }
 

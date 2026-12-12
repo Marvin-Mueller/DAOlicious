@@ -23,11 +23,11 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
   const first = await plan(page, 5);
 
   const mealOn = (day: string) => page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
   // Open the sheet like a person: tick the next day, two portions more for the freezer, save.
-  await page.goto(`/week?ab=${first}`);
+  await page.goto(`/week?from=${first}`);
   await mealOn(first).locator('[data-tour=plan-meal-prep] > button').click();
   const sheet = mealOn(first).locator('form[action="/week/prep"]');
   await expect(sheet).toBeVisible();
@@ -45,12 +45,12 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
   await afterPost(page, () => sheet.locator('button[type=submit]').click());
 
   // The cooking day names the batch and the freezer portions.
-  await page.goto(`/week?ab=${first}`);
+  await page.goto(`/week?from=${first}`);
   await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Portionen auf einmal');
   await expect(mealOn(first).locator('[data-tour=plan-cook-once-hint]')).toContainText('Tiefkühler');
 
   // The next day eats from it; "Doch frisch kochen" ends that.
-  await page.goto(`/week?ab=${second}`);
+  await page.goto(`/week?from=${second}`);
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toContainText('Gekocht wird am Vortag');
   await afterPost(page, () => mealOn(second).locator('[data-tour=plan-cook-fresh] button').click());
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toHaveCount(0);
@@ -58,7 +58,7 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
 
   // Tidy up: remove both dishes.
   for (const day of [first, second]) {
-    await page.goto(`/week?ab=${day}`);
+    await page.goto(`/week?from=${day}`);
     await afterPost(page, () => mealOn(day).locator('form[action="/week/remove"] button').first().click());
     await expect(mealOn(day)).toHaveCount(0);
   }

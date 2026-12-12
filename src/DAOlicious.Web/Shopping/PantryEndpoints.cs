@@ -30,7 +30,7 @@ public static class PantryEndpoints
     public const string ScanPath = "/shopping/pantry/scan";
 
     /// <summary>Query key set on the scan answer after the product was put away.</summary>
-    public const string StockedParam = "eingeraeumt";
+    public const string StockedParam = "stocked";
 
     /// <summary>Maps the pantry routes.</summary>
     public static IEndpointRouteBuilder MapPantryEndpoints(this IEndpointRouteBuilder app)

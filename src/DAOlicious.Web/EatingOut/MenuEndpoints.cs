@@ -60,7 +60,7 @@ public static class MenuEndpoints
             // A kept (or kept and deleted) menu is not rated again: show it, if it is still there.
             if (drafts.IsSaved(id))
             {
-                return Results.Redirect($"{PagePath}?karte={Uri.EscapeDataString(id)}");
+                return Results.Redirect($"{PagePath}?menu={Uri.EscapeDataString(id)}");
             }
 
             // The [FromForm] parameter makes the form binding check the antiforgery token.
@@ -76,17 +76,17 @@ public static class MenuEndpoints
         });
 
         _ = app.MapPost(PagePath + "/delete", ([FromForm] string? id, MenuStore menus) =>
-            Results.Redirect(menus.Remove(id) ? $"{PagePath}?geloescht={Uri.EscapeDataString(id!)}" : PagePath));
+            Results.Redirect(menus.Remove(id) ? $"{PagePath}?deleted={Uri.EscapeDataString(id!)}" : PagePath));
 
         _ = app.MapPost(PagePath + "/restore", ([FromForm] string? id, MenuStore menus) =>
-            Results.Redirect(menus.Restore(id) ? $"{PagePath}?karte={Uri.EscapeDataString(id!)}" : PagePath));
+            Results.Redirect(menus.Restore(id) ? $"{PagePath}?menu={Uri.EscapeDataString(id!)}" : PagePath));
 
         // A kept menu picked for one of the household's restaurants (wish 46b); an unknown one unlinks.
         _ = app.MapPost(PagePath + "/restaurant", (IFormCollection form, MenuStore menus, RestaurantStore restaurants) =>
         {
             var id = form["id"].ToString();
             var restaurant = restaurants.Find(form["restaurant"].ToString());
-            return Results.LocalRedirect(menus.Link(id, restaurant?.Id) ? $"{PagePath}?karte={Uri.EscapeDataString(id)}" : PagePath);
+            return Results.LocalRedirect(menus.Link(id, restaurant?.Id) ? $"{PagePath}?menu={Uri.EscapeDataString(id)}" : PagePath);
         });
 
         // The third half of "Auswärts essen" (wish 46b) maps with the menu half.

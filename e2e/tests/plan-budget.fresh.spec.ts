@@ -20,7 +20,7 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Lunch');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
-  await page.goto(`/week?ab=${day}`);
+  await page.goto(`/week?from=${day}`);
   const line = page.getByTestId('plan-budget');
   await afterPost(page, async () => {
     await line.getByRole('button', { name: 'Budget festlegen' }).click();

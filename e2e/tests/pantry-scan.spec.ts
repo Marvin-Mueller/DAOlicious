@@ -18,7 +18,7 @@ test('Scan into the pantry: put away from the answer, shows at home', async ({ p
 
   // The sheet stays open on the same answer and confirms it.
   await expect(sheet).toBeVisible();
-  await expect(page).toHaveURL(/scan=2000000000022&eingeraeumt=1/);
+  await expect(page).toHaveURL(/scan=2000000000022&stocked=1/);
   await expect(sheet.getByRole('status')).toContainText('Ist jetzt zu Hause eingeräumt.');
   await expectNoHorizontalScroll(page);
 

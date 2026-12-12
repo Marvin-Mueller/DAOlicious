@@ -118,8 +118,8 @@ public sealed class RecipeMediaEndpointTests : IDisposable
 
         var resp = await _host.PostAsync("/recipes/delete", token, ("recipeId", "gratin"));
 
-        Assert.Equal("/?geloescht=gratin", resp.Headers.Location?.OriginalString);
-        var list = await _host.Client.GetStringAsync(new Uri("/?geloescht=gratin", UriKind.Relative));
+        Assert.Equal("/?deleted=gratin", resp.Headers.Location?.OriginalString);
+        var list = await _host.Client.GetStringAsync(new Uri("/?deleted=gratin", UriKind.Relative));
         Assert.DoesNotContain("href=\"/recipe/gratin\"", list, StringComparison.Ordinal);
         Assert.Contains("action=\"/recipes/restore\"", list, StringComparison.Ordinal);
         Assert.Contains("Kartoffelgratin", list, StringComparison.Ordinal);
@@ -136,8 +136,8 @@ public sealed class RecipeMediaEndpointTests : IDisposable
         _ = await _host.PostAsync("/recipes/video", token, ("recipeId", "gratin"), ("url", "https://youtu.be/dQw4w9WgXcQ"));
         var bad = await _host.PostAsync("/recipes/video", token, ("recipeId", "gratin"), ("url", "ftp://x"));
 
-        Assert.Equal("/recipe/gratin?medien=link#medien", bad.Headers.Location?.OriginalString);
-        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin?medien=link", UriKind.Relative));
+        Assert.Equal("/recipe/gratin?media=link#medien", bad.Headers.Location?.OriginalString);
+        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin?media=link", UriKind.Relative));
         Assert.Contains("youtube-nocookie.com/embed/dQw4w9WgXcQ", page, StringComparison.Ordinal);
         Assert.Contains("https://", page, StringComparison.Ordinal);
         Assert.Contains("role=\"alert\"", page, StringComparison.Ordinal);

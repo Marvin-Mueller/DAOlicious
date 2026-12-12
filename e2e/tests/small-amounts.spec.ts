@@ -30,7 +30,7 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
   await expect(page.locator('#smallFine-Sorbitol')).not.toBeChecked();
 
   await page.locator('form[action="/profile/delete"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });
 
@@ -60,6 +60,6 @@ test('Settings: small amounts of fructans can be marked as fine', async ({ page 
   await expect(page.locator('#smallFine-Fructose')).not.toBeChecked();
 
   await page.locator('form[action="/profile/delete"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });

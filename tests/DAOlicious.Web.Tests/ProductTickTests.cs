@@ -50,7 +50,7 @@ public sealed class ProductTickTests : IDisposable
     {
         var next = Tick(("code", Barcode), ("key", "MILCH"));
 
-        Assert.Equal($"/shopping?scan={Barcode}&abgehakt=MILCH", next);
+        Assert.Equal($"/shopping?scan={Barcode}&ticked=MILCH", next);
         Assert.True(LineOf("Milch").Done);
         Assert.False(LineOf("Brot").Done);
         Assert.Empty(_kept.All());

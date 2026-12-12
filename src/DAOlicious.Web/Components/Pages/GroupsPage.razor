@@ -29,7 +29,7 @@
 </div>
 
 @code {
-    [SupplyParameterFromQuery(Name = "gespeichert")] private string? SavedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "saved")] private string? SavedParam { get; set; }
 
     private bool Saved => SavedParam == "1";
 

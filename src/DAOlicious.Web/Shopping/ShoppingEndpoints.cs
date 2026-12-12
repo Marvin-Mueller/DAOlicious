@@ -39,7 +39,7 @@ public static class ShoppingEndpoints
     public const int MaxSyncChanges = ShoppingSync.MaxChanges;
 
     /// <summary>Query parameter that reopens the share sheet after a share action.</summary>
-    public const string ShareParam = "teilen";
+    public const string ShareParam = "share";
 
     /// <summary>
     /// The recipe of a form's <c>recipeId</c> in the reader's language (or as written when
@@ -50,7 +50,7 @@ public static class ShoppingEndpoints
         var id = form["recipeId"].ToString();
         return string.IsNullOrWhiteSpace(id)
             ? null
-            // The text the page showed: the original when the form says so (?fassung=original, wish 43b).
+            // The text the page showed: the original when the form says so (?version=original, wish 43b).
             : RecipeVersion.Load(recipes, id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content, form["fassung"].ToString());
     }
 
@@ -74,7 +74,7 @@ public static class ShoppingEndpoints
                     recipe, people, StoreText.NewId, audience.PortionsToBuy, extras.Get(recipe.Id).Servings)
                 .Select(e => e with { AddedBy = by }).ToList();
             list.SetRecipe(recipe.Id, entries);
-            return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?einkauf={entries.Count}");
+            return Results.LocalRedirect($"/recipe/{Uri.EscapeDataString(recipe.Id)}?shopping={entries.Count}");
         });
 
         _ = app.MapPost("/shopping/own", (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,

@@ -195,7 +195,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         var resp = await PostAsync("/recipe/gratin", "/shopping/recipes", new() { ["recipeId"] = "gratin" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal("/recipe/gratin?einkauf=2", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/gratin?shopping=2", resp.Headers.Location?.OriginalString);
         var cream = Assert.Single(_list.GetAll(), e => e.Replaces == "Sahne");
         Assert.Equal("Laktosefreie Sahne", cream.Name);
         Assert.Equal(["Robin"], cream.ForPeople);
@@ -282,7 +282,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [InlineData("99999999999999")]
     public async Task RecipePage_WithMalformedCount_StillLoads(string value)
     {
-        var resp = await _client.GetAsync(new Uri($"/recipe/gratin?einkauf={value}", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri($"/recipe/gratin?shopping={value}", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
     }
@@ -290,11 +290,11 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     [Fact]
     public async Task AudiencePicker_DropsSuccessNotice_FromReturnUrl()
     {
-        var html = await _client.GetStringAsync(new Uri("/recipe/gratin?einkauf=2", UriKind.Relative));
+        var html = await _client.GetStringAsync(new Uri("/recipe/gratin?shopping=2", UriKind.Relative));
 
         Assert.Contains("<a href=\"/shopping\">Zur Einkaufsliste</a>", html, StringComparison.Ordinal);
         Assert.Contains("name=\"returnUrl\" value=\"/recipe/gratin\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("einkauf=2\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("shopping=2\"", html, StringComparison.Ordinal);
     }
 
     [Theory]

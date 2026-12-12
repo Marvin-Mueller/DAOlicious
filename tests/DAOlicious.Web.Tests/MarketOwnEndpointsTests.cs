@@ -45,7 +45,7 @@ public sealed partial class MarketEndpointsTests
     {
         var resp = await PostAsync("/shopping/markets/own", new() { ["name"] = "  ", ["address"] = "Feldweg 1" });
 
-        Assert.Equal($"{MarketEndpoints.PagePath}?fehler=eigener", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?error=eigener", resp.Headers.Location?.OriginalString);
         Assert.Empty(_markets.Favourites());
         Assert.Contains("Name fehlt", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
     }

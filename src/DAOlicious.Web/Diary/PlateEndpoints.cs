@@ -19,13 +19,13 @@ public static class PlateEndpoints
     public const string Path = "/diary/plate";
 
     /// <summary>Query parameter with the plate folder's id.</summary>
-    public const string PlateParam = "teller";
+    public const string PlateParam = "plate";
 
     /// <summary>Query parameter with the matching job's id.</summary>
-    public const string JobParam = "auftrag";
+    public const string JobParam = "job";
 
     /// <summary>Query parameter with a problem code of the upload (empty, type, large).</summary>
-    public const string ProblemParam = "teller-problem";
+    public const string ProblemParam = "plate-problem";
 
     /// <summary>Maps the upload route.</summary>
     public static IEndpointRouteBuilder MapPlateEndpoints(this IEndpointRouteBuilder app)

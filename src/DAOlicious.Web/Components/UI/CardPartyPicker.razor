@@ -30,15 +30,15 @@
             }
             @if (Language is not null)
             {
-                <input type="hidden" name="sprache" value="@Language" />
+                <input type="hidden" name="language" value="@Language" />
             }
             @foreach (var p in Chosen)
             {
-                <input type="hidden" name="fuer" value="@p.Id" />
+                <input type="hidden" name="for" value="@p.Id" />
             }
             <div class="audience__chips" role="group" aria-labelledby="card-for-title">
                 <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. Chosen.Select(p => p.Id)])"
-                                   Name="tippen" LockedId="card-for-locked" />
+                                   Name="toggle" LockedId="card-for-locked" />
             </div>
         </form>
     </div>

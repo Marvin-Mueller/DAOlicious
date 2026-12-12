@@ -70,7 +70,7 @@ ${switcher(true)}
   <input id="pantry-add" class="input" placeholder="Was ist zu Hause?" autocomplete="off" />
   <button type="button" class="btn btn--secondary shop-add__btn" aria-label="Hinzufügen">${plus}</button>
 </form>
-<a href="/?zuhause=1" class="row pantry-cook">
+<a href="/?pantry=1" class="row pantry-cook">
   <span class="row__body"><span class="row__title">Kochen mit dem, was da ist</span><span class="row__meta">3 Rezepte passen für Standard, 1 fast</span></span>
   <span class="row__chevron">${chevron}</span>
 </a>

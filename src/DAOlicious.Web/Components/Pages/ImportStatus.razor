@@ -74,7 +74,7 @@
             }
             else if (_job.Kind == ImportJobKind.ReadMenu)
             {
-                <a href="/eating-out/menu?neu=1" class="btn btn--primary">@T["Status.Retry"]</a>
+                <a href="/eating-out/menu?new=1" class="btn btn--primary">@T["Status.Retry"]</a>
             }
             else if (_job.Kind == ImportJobKind.RateMenu)
             {
@@ -143,7 +143,7 @@
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.RateMenu, DraftId: { } ratedDraft })
         {
-            Nav.NavigateTo($"/eating-out/menu?entwurf={ratedDraft}");
+            Nav.NavigateTo($"/eating-out/menu?draft={ratedDraft}");
         }
     }
 }

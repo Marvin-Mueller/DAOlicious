@@ -11,7 +11,7 @@ const pages = [
   // More pages (backlog `a11y-ci-more-pages`, idea from #120).
   '/shopping/markets', '/shopping/receipt', '/diary', '/diary/report', '/news', '/profile/language', '/profile/reminders',
   '/profile/person/standard', '/recipe/green-haehnchen-reis/cook', '/guide/share', '/guide/timer',
-  '/eating-out', '/eating-out?sprache=fr', '/eating-out/menu', '/eating-out/restaurants', '/knowledge/dao', '/knowledge/course/histamine-basics',
+  '/eating-out', '/eating-out?language=fr', '/eating-out/menu', '/eating-out/restaurants', '/knowledge/dao', '/knowledge/course/histamine-basics',
   // The rest (backlog `a11y-ci-remaining-pages`): forms opened without saving, the menu draft
   // only read by menu-photo.spec.ts (014c is changed there), links in their "no longer valid"
   // state, the sign-in, offline and not-found pages.
@@ -44,7 +44,7 @@ for (const scheme of schemes) {
   // weekday the CI runs on (past days broke contrast only from Tuesday on).
   test(`No serious a11y violation on a past week (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-    await page.goto('/week?ab=2026-01-05');
+    await page.goto('/week?from=2026-01-05');
     await expect(page.locator('.plan-day--past').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(await seriousViolations(page)).toEqual([]);

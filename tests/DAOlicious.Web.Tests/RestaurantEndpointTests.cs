@@ -149,14 +149,14 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         var visit = _restaurants.AddVisit(place.Id, new DateOnly(2026, 11, 28), [(_robin.Id, "risotto ai funghi"), (ProfileStore.DefaultId, "Tiramisu")])!;
         _ = _restaurants.Answer(place.Id, visit.Id, _robin.Id, false);
         _ = _menus.Add("m1", "it", """{"v": 1, "dishes": [{"name": "Risotto ai Funghi", "lines": [], "flags": []}, {"name": "Tiramisù", "lines": [], "flags": []}]}""", DateTimeOffset.UtcNow);
-        Assert.DoesNotContain("Letztes Mal", await PageAsync("/eating-out/menu?karte=m1"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Letztes Mal", await PageAsync("/eating-out/menu?menu=m1"), StringComparison.Ordinal);
 
         var linked = await PostAsync("/eating-out/menu/restaurant", new() { ["id"] = "m1", ["restaurant"] = place.Id });
 
-        Assert.Equal("/eating-out/menu?karte=m1", linked.Headers.Location?.OriginalString);
+        Assert.Equal("/eating-out/menu?menu=m1", linked.Headers.Location?.OriginalString);
         Assert.Equal(place.Id, _menus.Find("m1")!.RestaurantId);
         _ = await _client.GetAsync(new Uri($"/profile/choose?id={AudienceResolver.AllKey}", UriKind.Relative));
-        var html = await PageAsync("/eating-out/menu?karte=m1");
+        var html = await PageAsync("/eating-out/menu?menu=m1");
         Assert.Contains("Letztes Mal: Robin nicht vertragen", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Letztes Mal: Marvin", html, StringComparison.Ordinal);
 

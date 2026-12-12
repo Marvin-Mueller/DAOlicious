@@ -56,7 +56,7 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
   await expect(chicken).toBeVisible();
 
   // "Filter zurücksetzen" clears it too.
-  await page.goto('/?saison=1');
+  await page.goto('/?season=1');
   await expect(chicken).toHaveCount(0);
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   // "Filter zurücksetzen" clears the sheet in place; the button then shows the result.

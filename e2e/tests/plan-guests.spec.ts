@@ -22,8 +22,8 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
-  await page.goto(`/week?ab=${day}`);
-  const dayBox = page.locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) });
+  await page.goto(`/week?from=${day}`);
+  const dayBox = page.locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) });
   await dayBox.locator('.plan-day__plus').click();
   await dayBox.getByRole('button', { name: 'Gäste einladen' }).click();
   const sheet = page.locator(`#guests-${day}`);
@@ -54,7 +54,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expectNoHorizontalScroll(guest);
 
   // The host sees the guest in the strip and at the dish's table.
-  await page.goto(`/week?ab=${day}`);
+  await page.goto(`/week?from=${day}`);
   const strip = dayBox.locator('[data-testid=plan-guests]');
   await expect(strip).toContainText('Gäste zum Abendessen');
   await expect(strip).toContainText('Lena');
@@ -113,8 +113,8 @@ async function dinnerWithLink(page: Page, index: number) {
   await select.selectOption(day);
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
-  await page.goto(`/week?ab=${day}`);
-  const dayBox = page.locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) });
+  await page.goto(`/week?from=${day}`);
+  const dayBox = page.locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) });
   const link = await makeLink(page, dayBox, day);
   return { day, dayBox, link };
 }
@@ -157,7 +157,7 @@ test('Week plan: the host removes a guest with × in the guest strip', async ({ 
   await answer(await guestContext.newPage(), link, 'Kim');
   await guestContext.close();
 
-  await page.goto(`/week?ab=${day}`);
+  await page.goto(`/week?from=${day}`);
   const strip = dayBox.locator('[data-testid=plan-guests]');
   const dish = dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
   await expect(strip).toContainText('Kim');
@@ -180,7 +180,7 @@ test('Week plan: "Neuer Link" replaces the link, the guest who answered keeps th
 
   // The host makes a new link from the strip: the sheet opens again with a different link,
   // and the strip says what happens to the old one.
-  await page.goto(`/week?ab=${day}`);
+  await page.goto(`/week?from=${day}`);
   const strip = dayBox.locator('[data-testid=plan-guests]');
   await expect(strip).toContainText('Ein neuer Link ersetzt ihn');
   await strip.getByRole('button', { name: 'Neuer Link' }).click();
@@ -209,7 +209,7 @@ test('Week plan: "Neuer Link" replaces the link, the guest who answered keeps th
   await expect(guest.locator('h1')).toHaveText('Danke, Noa B.!');
   await guestContext.close();
 
-  await page.goto(`/week?ab=${day}`);
+  await page.goto(`/week?from=${day}`);
   await expect(strip.locator('.plan-guests__guest')).toHaveCount(1);
   await expect(strip).toContainText('Noa B.');
 

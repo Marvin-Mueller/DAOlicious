@@ -13,7 +13,7 @@ public static class TimerGuide
     public const string ShortcutName = "DAOlicious Timer";
 
     /// <summary>The guide, with the cooking page to return to.</summary>
-    public static string Address(string back) => $"{Path}?zurueck={Uri.EscapeDataString(back)}";
+    public static string Address(string back) => $"{Path}?back={Uri.EscapeDataString(back)}";
 
     /// <summary>
     /// The page to return to: only a cooking page of this app, so the parameter cannot lead

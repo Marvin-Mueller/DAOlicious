@@ -3,7 +3,7 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>
 /// "Note prices" under the ticked-off lines of the shopping list: a plain form post with one
 /// amount per line (antiforgery via <c>UseAntiforgery()</c>, form parameter). Back to the list
-/// with <c>?preise=&lt;count&gt;</c>, which shows a short confirmation. The receipt check
+/// with <c>?prices=&lt;count&gt;</c>, which shows a short confirmation. The receipt check
 /// (<c>/shopping/receipt</c>, ADR 0030) posts the same form with the receipt's market and date.
 /// </summary>
 public static class ShoppingPriceEndpoints
@@ -12,7 +12,7 @@ public static class ShoppingPriceEndpoints
     public const string Path = "/shopping/prices";
 
     /// <summary>Query key of the confirmation on the list.</summary>
-    public const string NotedParam = "preise";
+    public const string NotedParam = "prices";
 
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)

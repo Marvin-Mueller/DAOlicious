@@ -22,7 +22,7 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
   await expectNoHorizontalScroll(page);
   await sheet.locator('button[type="submit"]').click();
 
-  await expect(page).toHaveURL(/habe=Reis&habe=Knoblauch/);
+  await expect(page).toHaveURL(/habe=Reis&have=Knoblauch/);
   const chicken = page.locator('.recipe-list li', { has: page.locator('a[href="/recipe/green-haehnchen-reis"]') });
   const pasta = page.locator('.recipe-list li', { has: page.locator('a[href="/recipe/yellow-pasta-cremefraiche"]') });
   await expect(chicken.locator('.row__pantry')).toContainText('Hast du: Reis');
@@ -44,7 +44,7 @@ test('Ich habe noch: type two words, see what uses them, remove one', async ({ p
 });
 
 test('Ich habe noch: nothing uses the word, the empty state says so and resets', async ({ page }) => {
-  await page.goto('/?showRed=true&habe=Spargelspitzen');
+  await page.goto('/?showRed=true&have=Spargelspitzen');
   await expect(page.getByText('Kein Rezept braucht das', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Filter zurücksetzen' }).click();
   await expect(page).not.toHaveURL(/habe=/);

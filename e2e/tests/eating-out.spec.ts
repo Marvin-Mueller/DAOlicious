@@ -52,7 +52,7 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
   await page.locator('.audience__pill').click();
   const sheet = page.locator('#card-for');
   await expect(sheet).toBeVisible();
-  const other = sheet.locator('button[name="tippen"][aria-pressed="false"]').first();
+  const other = sheet.locator('button[name="toggle"][aria-pressed="false"]').first();
   if (await other.count() > 0) {
     await other.click();
     await expect(page).toHaveURL(/for=standard/);

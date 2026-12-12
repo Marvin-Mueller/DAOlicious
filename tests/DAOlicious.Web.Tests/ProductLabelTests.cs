@@ -36,7 +36,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var job = Assert.Single(_jobs.Recent(10));
         Assert.Equal(ImportJobKind.ExtractLabel, job.Kind);
-        Assert.Equal($"/shopping?scan={Barcode}&etikett={job.DraftId}&job={job.Id}", next);
+        Assert.Equal($"/shopping?scan={Barcode}&label={job.DraftId}&job={job.Id}", next);
         Assert.Equal(Barcode, _drafts.LabelBarcodeOf(job.DraftId));
         Assert.Null(_drafts.LabelOf(job.DraftId));
         Assert.Null(_drafts.Read(job.DraftId!));
@@ -50,7 +50,7 @@ public sealed class ProductLabelTests : IDisposable
     {
         var next = await Upload(new DraftReading(enabled), Photo(name, type, length));
 
-        Assert.Equal($"/shopping?scan={Barcode}&etikett-problem={problem}", next);
+        Assert.Equal($"/shopping?scan={Barcode}&label-problem={problem}", next);
         Assert.Empty(_jobs.Recent(10));
     }
 
@@ -91,7 +91,7 @@ public sealed class ProductLabelTests : IDisposable
 
         var next = ProductLabelEndpoints.Save(Form(id, "  "), _drafts, _products, _jobs);
 
-        Assert.Equal($"/shopping?scan={Barcode}&etikett={id}&etikett-problem=list", next);
+        Assert.Equal($"/shopping?scan={Barcode}&label={id}&label-problem=list", next);
         Assert.Empty(_jobs.Recent(10));
     }
 

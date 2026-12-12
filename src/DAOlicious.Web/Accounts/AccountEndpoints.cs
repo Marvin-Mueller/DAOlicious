@@ -47,8 +47,8 @@ public static class AccountEndpoints
         {
             var back = LocalPath(form["zurueck"]) ?? "/";
             var failed = Results.LocalRedirect(back == "/"
-                ? SignInPath + "?fehler=1"
-                : $"{SignInPath}?fehler=1&zurueck={Uri.EscapeDataString(back)}");
+                ? SignInPath + "?error=1"
+                : $"{SignInPath}?error=1&back={Uri.EscapeDataString(back)}");
             var credential = form["credential"].ToString();
             if (string.IsNullOrEmpty(credential))
             {
@@ -170,7 +170,7 @@ public static class AccountEndpoints
         Profiles.ProfileStore people)
     {
         var back = LocalPath(form["zurueck"]) ?? SettingsPath;
-        var failed = Results.LocalRedirect(WithQuery(back, "fehler=passkey"));
+        var failed = Results.LocalRedirect(WithQuery(back, "error=passkey"));
         var credential = form["credential"].ToString();
         if (string.IsNullOrEmpty(credential)
             || PasskeyTarget.Resolve(ctx, form, store, signIn.UserManager, site.Value) is not { } target)
@@ -241,7 +241,7 @@ public static class AccountEndpoints
 
     /// <summary>Settings page for a new account: their own person, or the "that's me" choice.</summary>
     internal static string WelcomePath(string? profileId) =>
-        WithQuery(MinePath(profileId), "willkommen=1");
+        WithQuery(MinePath(profileId), "welcome=1");
 
     private static async Task<Account?> SaveAsync(
         PasskeyTarget target, PasskeyUserEntity entity, UserPasskeyInfo passkey, UserManager<Account> users, string? householdId)

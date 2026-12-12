@@ -12,7 +12,7 @@ test('Report: notes go in only when switched on in the contents sheet', async ({
   const { personId, post } = await ownPerson(page, `Parts ${testInfo.project.name}`);
   try {
     await post('/diary/symptoms', { personId, complaint: 'Headache', strength: '2', note: 'Notiz fürs Testen' });
-    await page.goto(`/diary/report?person=${personId}&wochen=2`);
+    await page.goto(`/diary/report?person=${personId}&weeks=2`);
     await expect(page.getByText('Notiz fürs Testen')).toHaveCount(0);
     await expect(page.getByTestId('report-footer')).toContainText('Weggelassen: Nährwerte, Notizen.');
 

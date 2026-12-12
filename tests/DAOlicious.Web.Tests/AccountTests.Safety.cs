@@ -95,8 +95,8 @@ public sealed partial class AccountTests
     }
 
     [Theory]
-    [InlineData(null, "/profile?willkommen=1")]
-    [InlineData("p1", "/profile/person/p1?willkommen=1")]
+    [InlineData(null, "/profile?welcome=1")]
+    [InlineData("p1", "/profile/person/p1?welcome=1")]
     public void ANewPersonLandsOnTheirOwnSettings(string? person, string expected) =>
         Assert.Equal(expected, AccountEndpoints.WelcomePath(person));
 

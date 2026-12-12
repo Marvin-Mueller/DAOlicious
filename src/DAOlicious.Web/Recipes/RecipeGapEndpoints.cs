@@ -14,10 +14,10 @@ public static class RecipeGapEndpoints
     public const string TolerantPath = "/recipes/gap/tolerates";
 
     /// <summary>Query parameter after a save: the id of the person whose list changed.</summary>
-    public const string PersonParam = "vertraegt";
+    public const string PersonParam = "tolerates";
 
     /// <summary>Query parameter after a save: the name of the line as shown.</summary>
-    public const string NameParam = "zutat";
+    public const string NameParam = "ingredient";
 
     /// <summary>Maps <c>POST /recipes/gap/tolerates</c>.</summary>
     public static IEndpointRouteBuilder MapRecipeGapEndpoints(this IEndpointRouteBuilder app)

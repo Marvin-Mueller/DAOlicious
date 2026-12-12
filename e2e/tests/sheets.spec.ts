@@ -20,11 +20,11 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
   const value = sheet.locator('.stepper__value');
   await expect(value).toHaveText('1');
 
-  await afterPost(page, () => sheet.locator('button[name="gaeste"][value="plus"]').click());
+  await afterPost(page, () => sheet.locator('button[name="guests"][value="plus"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   await expect(value).toHaveText('2');
 
-  await afterPost(page, () => sheet.locator('button[name="gaeste"][value="minus"]').click());
+  await afterPost(page, () => sheet.locator('button[name="guests"][value="minus"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   await expect(value).toHaveText('1');
   await expectNoHorizontalScroll(page);

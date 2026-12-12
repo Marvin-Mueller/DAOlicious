@@ -43,7 +43,7 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("what", "Shakshuka"));
 
-        Assert.EndsWith("eingetragen=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
         Assert.Equal(("Shakshuka", null), (meal.Title, meal.RecipeId));
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));
@@ -59,7 +59,7 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("recipeId", "shak"), ("what", ""));
 
-        Assert.EndsWith("eingetragen=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=mahlzeit-text", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
         Assert.Equal(("Shakshuka", null), (meal.Title, meal.RecipeId));
     }
@@ -71,7 +71,7 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/diary/remember", ("personId", ProfileStore.DefaultId), ("word", "Tomate"));
 
-        Assert.EndsWith("eingetragen=rezepte-fehlen", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=rezepte-fehlen", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative)));
         Assert.Contains("Nichts gespeichert: Die Lebensmittel lassen sich gerade nicht prüfen", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Wähl ein Rezept", page, StringComparison.Ordinal);

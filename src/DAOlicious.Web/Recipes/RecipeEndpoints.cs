@@ -146,7 +146,7 @@ public static class RecipeEndpoints
             }
 
             _ = people.Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, chosen));
-            return Results.LocalRedirect($"{RecipePath(id)}?gemerkt={Uri.EscapeDataString(person.Id)}#vertragen");
+            return Results.LocalRedirect($"{RecipePath(id)}?noted={Uri.EscapeDataString(person.Id)}#vertragen");
         });
 
         // "What didn't agree with you?" on the person page: one tap notes an ingredient that keeps
@@ -170,7 +170,7 @@ public static class RecipeEndpoints
             var saved = people.SaveIf(all => all.Any(p => p.Id == person.Id && p.Name == person.Name), person.Id, person.Name, settings => ToleranceSuspects.Note(settings, [cause.CanonicalName]));
             return saved is null
                 ? Results.LocalRedirect(PersonPath(person.Id))
-                : Results.LocalRedirect($"{PersonPath(person.Id)}?ursache={Uri.EscapeDataString(cause.CanonicalName)}&name={Uri.EscapeDataString(cause.DisplayName)}#ursachen");
+                : Results.LocalRedirect($"{PersonPath(person.Id)}?cause={Uri.EscapeDataString(cause.CanonicalName)}&name={Uri.EscapeDataString(cause.DisplayName)}#ursachen");
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
@@ -200,7 +200,7 @@ public static class RecipeEndpoints
     }
 
     /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>
-    public const string DeletedParam = "geloescht";
+    public const string DeletedParam = "deleted";
 
     /// <summary>Form target of "What didn't agree with you?" on the person page.</summary>
     public const string CommonCausePath = "/profile/cause/remember";

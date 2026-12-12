@@ -15,7 +15,7 @@
 //   straight to the network. Ticking off the shopping list offline lives in js/offline.js.
 // The device keeps its own copy only: sign-out clears it ('clear' message below).
 
-const PAGES = 'dao-pages-v1';
+const PAGES = 'dao-pages-v2'; // v2: page addresses went English (ADR 0082), old pages hold dead links
 const ASSETS = 'dao-assets-v1';
 const META = 'dao-meta-v1';
 const OFFLINE_URL = '/offline';
@@ -31,7 +31,7 @@ const keepPage = path => path === '/' || path === '/shopping' || path === '/shop
 // The kitchen card (/eating-out) is pinned: restaurants often have no signal (ADR 0033). So is
 // the menu page the eating-out tab opens on, so the tab still opens and the card stays one tap away.
 const pinned = path => path === '/' || path === '/shopping' || path === '/eating-out' || path === '/eating-out/menu' || path === OFFLINE_URL;
-const bypass = path => /^\/(_blazor|api|ops|healthz|teilen)(\/|$)/.test(path);
+const bypass = path => /^\/(_blazor|api|ops|healthz|share)(\/|$)/.test(path);
 const isAsset = path => /^\/(_framework|_content|css|js|fonts|icons|recipe-images|recipes\/photo)\//.test(path)
     || /\.(css|js|woff2?|png|jpe?g|webp|gif|svg|ico|webmanifest)$/.test(path);
 const fingerprinted = path => path.startsWith('/_framework/') || /\.[a-z0-9]{8,}\.(css|js|woff2|png|svg)$/.test(path);

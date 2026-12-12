@@ -171,7 +171,7 @@ public sealed class RoadmapTests : IDisposable
                 s.AddHttpClient(RoadmapSource.ClientName).ConfigurePrimaryHttpMessageHandler(() => new FakeGitHub { BacklogDown = true })));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var planned = await client.GetStringAsync(new Uri("/roadmap?zeige=geplant", UriKind.Relative));
+        var planned = await client.GetStringAsync(new Uri("/roadmap?show=geplant", UriKind.Relative));
 
         Assert.Contains("GitHub ist gerade nicht erreichbar", planned, StringComparison.Ordinal);
         Assert.Contains("#29", planned, StringComparison.Ordinal); // in progress still read
@@ -314,7 +314,7 @@ public sealed class RoadmapTests : IDisposable
         Assert.Contains("Wartet auf Entscheidung", html, StringComparison.Ordinal);
         Assert.Contains("#29", html, StringComparison.Ordinal);
 
-        var planned = await client.GetStringAsync(new Uri("/roadmap?zeige=geplant", UriKind.Relative));
+        var planned = await client.GetStringAsync(new Uri("/roadmap?show=geplant", UriKind.Relative));
         Assert.Contains("roadmap__col roadmap__col--active\" aria-labelledby=\"col-planned\"", planned, StringComparison.Ordinal);
     }
 
@@ -352,7 +352,7 @@ public sealed class RoadmapTests : IDisposable
         var total = days.Sum(d => d.Titles.Count);
         Assert.True(days.Count > 1, "The shipped changelog has features on more than one day.");
 
-        var html = await client.GetStringAsync(new Uri("/roadmap?zeige=live", UriKind.Relative));
+        var html = await client.GetStringAsync(new Uri("/roadmap?show=live", UriKind.Relative));
 
         var live = html[html.IndexOf("id=\"col-live\"", StringComparison.Ordinal)..];
         Assert.Contains($"Live<span class=\"roadmap__count\">{total}</span>", live, StringComparison.Ordinal);

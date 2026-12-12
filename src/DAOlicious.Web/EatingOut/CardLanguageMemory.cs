@@ -18,7 +18,7 @@ public static class CardLanguageMemory
     /// templates fall back to the UI language).
     /// </summary>
     /// <param name="ctx">The current request, if any.</param>
-    /// <param name="fromLink">The <c>sprache</c> query value.</param>
+    /// <param name="fromLink">The <c>language</c> query value.</param>
     /// <param name="templates">The card languages on offer.</param>
     public static string? Choose(HttpContext? ctx, string? fromLink, AllergyCardTemplates templates)
     {

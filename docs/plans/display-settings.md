@@ -133,7 +133,7 @@ Measured with the root font size raised on the phone (390 px, demo data):
   overflow. Gate: a reflow spec opening each main page at 320 px with `larger` and failing on
   sideways scroll; axe on the main pages with `larger`.
   *Built (2026-12-08):* the picker is its own component (`TextSizePicker`), the way back
-  (`?schrift=1`) scrolls to it again because the page has just grown. The two display sizes
+  (`?text-size=1`) scrolls to it again because the page has just grown. The two display sizes
   (`--text-2xl`, `--text-3xl`) keep their normal pixel size, so a recipe title is not squeezed
   into half-words. The tab bar keeps its labels as long as the longest one fits (`3cqi`) and
   shows icons only below 360 px; list thumbnails keep 56 px, stars shrink to the 44 px floor,

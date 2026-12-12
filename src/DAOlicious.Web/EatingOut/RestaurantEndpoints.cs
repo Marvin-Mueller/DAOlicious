@@ -41,7 +41,7 @@ public static class RestaurantEndpoints
         _ = app.MapPost(PagePath + "/delete", (IFormCollection form, RestaurantStore restaurants) =>
         {
             var id = form["id"].ToString();
-            return Results.LocalRedirect(restaurants.Remove(id) ? $"{PagePath}?geloescht={Uri.EscapeDataString(id)}" : PagePath);
+            return Results.LocalRedirect(restaurants.Remove(id) ? $"{PagePath}?deleted={Uri.EscapeDataString(id)}" : PagePath);
         });
 
         _ = app.MapPost(PagePath + "/restore", (IFormCollection form, RestaurantStore restaurants) =>

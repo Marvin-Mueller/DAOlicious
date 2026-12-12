@@ -304,8 +304,8 @@ public sealed partial class MarketEndpointsTests : IDisposable
 
         var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
 
-        Assert.Equal($"{MarketEndpoints.PagePath}?fehler=warten", resp.Headers.Location?.OriginalString);
-        Assert.Contains("Einen Moment", await PageAsync($"{MarketEndpoints.PagePath}?fehler=warten"), StringComparison.Ordinal);
+        Assert.Equal($"{MarketEndpoints.PagePath}?error=warten", resp.Headers.Location?.OriginalString);
+        Assert.Contains("Einen Moment", await PageAsync($"{MarketEndpoints.PagePath}?error=warten"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -411,7 +411,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
     {
         var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = lat, ["lon"] = lon });
 
-        Assert.Equal($"{MarketEndpoints.PagePath}?fehler=ort", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?error=ort", resp.Headers.Location?.OriginalString);
         Assert.Null(_loader.Last);
     }
 
@@ -422,7 +422,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
 
         var resp = await PostAsync("/shopping/markets/load", new() { ["lat"] = "47.38", ["lon"] = "8.54" });
 
-        Assert.Equal($"{MarketEndpoints.PagePath}?fehler=laden", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?error=laden", resp.Headers.Location?.OriginalString);
         Assert.Contains("Märkte konnten nicht geladen werden", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
     }
 

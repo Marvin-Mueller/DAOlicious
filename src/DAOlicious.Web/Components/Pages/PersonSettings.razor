@@ -6,7 +6,7 @@
 @inject GroupStore Groups
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
-@* One person on a page of their own (opened from the settings overview); "neu" adds one.
+@* One person on a page of their own (opened from the settings overview); "new" adds one.
    Everything about the person in one place: what they eat, whether they belong to the
    household, and their access (PersonAccess). Saving goes back to the overview. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
@@ -84,23 +84,23 @@ else
 @code {
     [Parameter] public string Id { get; set; } = "";
 
-    private bool IsNew => Id == "neu";
+    private bool IsNew => Id == "new";
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
-    // "?haushalt=0": added from "Weitere Personen" in Settings, so not part of the household.
-    [SupplyParameterFromQuery(Name = "haushalt")] private string? HouseholdParam { get; set; }
+    // "?household=0": added from "Weitere Personen" in Settings, so not part of the household.
+    [SupplyParameterFromQuery(Name = "household")] private string? HouseholdParam { get; set; }
 
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
-    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+    [SupplyParameterFromQuery(Name = "welcome")] private string? WelcomeParam { get; set; }
 
     /// <summary>The account was just linked to this person under "Zugang".</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? LinkedParam { get; set; }
 
     /// <summary>"What didn't agree with you?": the word that was just noted (confirmation).</summary>
-    [SupplyParameterFromQuery(Name = "ursache")] private string? NotedCause { get; set; }
+    [SupplyParameterFromQuery(Name = "cause")] private string? NotedCause { get; set; }
 
     /// <summary>The name the card showed for <see cref="NotedCause"/>.</summary>
     [SupplyParameterFromQuery(Name = "name")] private string? NotedDisplay { get; set; }

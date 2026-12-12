@@ -16,7 +16,7 @@ public static class PantryCookedEndpoints
     public const string CookedPath = "/shopping/pantry/cooked";
 
     /// <summary>Query key on the cooking page after saving: how many rows changed.</summary>
-    public const string DoneParam = "aufgebraucht";
+    public const string DoneParam = "used-up";
 
     /// <summary>
     /// The lines a recipe used when cooked for "Today for", exactly as the cooking mode shows

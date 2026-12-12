@@ -45,7 +45,7 @@ What exists today:
    - *All entries*, on; with a separate switch *Notes* (the free-text note of each entry),
      **off by default**, because notes are where people write things about others or
      unrelated private matters.
-   The choice is part of the URL (`?teile=…`) like the period, so reloading and printing
+   The choice is part of the URL (`?parts=…`) like the period, so reloading and printing
    keep it; nothing is stored, no new store. An unknown or missing value means the
    defaults.
 3. **The document says what it is.** The printed report ends with one line: created on

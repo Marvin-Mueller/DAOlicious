@@ -53,12 +53,12 @@ public sealed class TriedSuspectsTests : IDisposable
             ("recipeId", "suppe"), ("personId", ProfileStore.DefaultId), ("word", "rahm"), ("word", "fremdes-wort"));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"/recipe/suppe?gemerkt={ProfileStore.DefaultId}#vertragen", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"/recipe/suppe?noted={ProfileStore.DefaultId}#vertragen", resp.Headers.Location?.OriginalString);
         var person = People.Find(ProfileStore.DefaultId);
         Assert.NotNull(person);
         Assert.Equal(["rahm"], person.Settings.NotTolerated);
 
-        var page = await _host.Client.GetStringAsync(new Uri($"/recipe/suppe?gemerkt={ProfileStore.DefaultId}", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri($"/recipe/suppe?noted={ProfileStore.DefaultId}", UriKind.Relative));
         Assert.Contains("tried__noted", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"word\" value=\"rahm\"", page, StringComparison.Ordinal);
     }

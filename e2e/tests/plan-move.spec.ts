@@ -17,10 +17,10 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   const mealOn = (day: string) => page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${day}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
 
-  await page.goto(`/week?ab=${from}`);
+  await page.goto(`/week?from=${from}`);
   const meal = mealOn(from);
   await meal.locator('[data-plan-move]').click();
   const sheet = page.locator('.plan-move:popover-open');
@@ -31,16 +31,16 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
   await afterPost(page, () => sheet.locator('button[type=submit]').click());
 
   // The week of the new day shows, with the dish at lunch and a notice.
-  await expect(page).toHaveURL(new RegExp(`verschoben=${to}`));
+  await expect(page).toHaveURL(new RegExp(`moved=${to}`));
   await expect(page.locator('.notice')).toContainText('Verschoben auf');
   await expect(mealOn(to).locator('.plan-meal__slot')).toHaveText('Mittagessen');
   await expect(page.locator('.plan-move:popover-open')).toHaveCount(0);
 
-  await page.goto(`/week?ab=${from}`);
+  await page.goto(`/week?from=${from}`);
   await expect(mealOn(from)).toHaveCount(0);
 
   // Tidy up.
-  await page.goto(`/week?ab=${to}`);
+  await page.goto(`/week?from=${to}`);
   await afterPost(page, () => mealOn(to).locator('form[action="/week/remove"] button').click());
   await expect(mealOn(to)).toHaveCount(0);
 });

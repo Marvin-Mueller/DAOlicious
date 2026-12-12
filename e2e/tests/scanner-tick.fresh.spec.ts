@@ -32,7 +32,7 @@ test('Scan to tick off: the matching line is offered, ticked off and the product
 
   // Same answer, sheet still open, the line confirmed and no longer offered.
   await expect(sheet).toBeVisible();
-  await expect(page).toHaveURL(/scan=2000000000022&abgehakt=/);
+  await expect(page).toHaveURL(/scan=2000000000022&ticked=/);
   await expect(sheet.getByRole('status')).toHaveText('Kartoffel-Pfanne abgehakt.');
   await expect(lines.getByRole('button', { name: 'Kartoffel-Pfanne abhaken' })).toHaveCount(0);
   await expect(sheet.getByRole('button', { name: 'Zu Hause einräumen' })).toHaveCount(0);

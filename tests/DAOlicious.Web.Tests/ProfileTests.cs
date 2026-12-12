@@ -329,7 +329,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
         var after = await client.GetStringAsync(new Uri("/profile", UriKind.Relative));
         var othersAfter = after[after.IndexOf("id=\"weitere\"", StringComparison.Ordinal)..];
         Assert.DoesNotContain($"href=\"/profile/person/{kim.Id}\"", othersAfter, StringComparison.Ordinal);
-        Assert.Contains("href=\"/profile/person/new?haushalt=0\"", othersAfter, StringComparison.Ordinal);
+        Assert.Contains("href=\"/profile/person/new?household=0\"", othersAfter, StringComparison.Ordinal);
     }
 
     [Fact]

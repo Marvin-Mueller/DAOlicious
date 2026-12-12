@@ -93,7 +93,7 @@ public static class Tours
     }
 
     /// <summary>
-    /// Link that walks through the changes the person has not seen yet (<c>?tour=a,b&amp;neu=1</c>):
+    /// Link that walks through the changes the person has not seen yet (<c>?tour=a,b&amp;new=1</c>):
     /// a change with a tour adds that tour, one with a spot a single step with its own title
     /// and text. New features first, at most <see cref="MaxNewsItems"/>, grouped by page so
     /// the tour does not jump back and forth. Every step also links to all news. Null when
@@ -117,7 +117,7 @@ public static class Tours
 
         // "/recipe/*": start on the list, js/tour.js opens the first recipe from there.
         var start = first.Path.EndsWith("/*", StringComparison.Ordinal) ? "/" : first.Path;
-        return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&neu=1";
+        return $"{start}?tour={string.Join(',', items.Select(x => x.Id))}&new=1";
     }
 
     /// <summary>Where a change starts in a "What's new" tour: its own tour, else its spot.</summary>

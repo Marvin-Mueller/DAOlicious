@@ -144,7 +144,7 @@ internal static class AccessEndpoints
                 _ = store.Delete(id);
             }
 
-            return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "entfernt=1"));
+            return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "removed=1"));
         });
 
         // Delete your own account: passkeys, device links, extension token and the invitations you
@@ -160,13 +160,13 @@ internal static class AccessEndpoints
 
             if (!CanDeleteSelf(store, me))
             {
-                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "fehler=letztes"));
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back(form, me), "error=letztes"));
             }
 
             _ = store.Delete(me.Id);
             await signIn.SignOutAsync().ConfigureAwait(false);
             ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
-            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?geloescht=1");
+            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?deleted=1");
         });
 
         // "That's me": which person in the settings this account is (stage 3).

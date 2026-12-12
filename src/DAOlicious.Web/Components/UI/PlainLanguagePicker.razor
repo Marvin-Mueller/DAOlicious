@@ -1,5 +1,5 @@
 @* Plain language under Settings → Darstellung (docs/plans/display-settings.md, point 4). Plain
-   links that set the dao-plain cookie (/appearance?einfach=an|aus); Texts then shows the
+   links that set the dao-plain cookie (/appearance?plain=an|aus); Texts then shows the
    ".Plain" version of the verdict meanings, the "why" lines, the disclaimer and a few empty
    states. Same segmented control as the color scheme. *@
 <div class="plain-picker" data-tour="plain-language">
@@ -7,7 +7,7 @@
     <nav class="segmented segmented--fill" aria-labelledby="plain-heading">
         @foreach (var on in Options)
         {
-            <a href="@($"/appearance?einfach={PlainLanguagePreference.Key(on)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+            <a href="@($"/appearance?plain={PlainLanguagePreference.Key(on)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
                class="segmented__item" aria-current="@(_on == on ? "page" : null)">@(on ? T["Theme.Simple.On"] : T["Theme.Simple.Off"])</a>
         }
     </nav>

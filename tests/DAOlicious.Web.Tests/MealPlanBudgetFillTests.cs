@@ -43,7 +43,7 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Equal(expected, _plan.GetAll().OrderBy(m => m.Day).Select(m => m.RecipeId));
         var stopped = open > expected.Length;
         Assert.Equal(
-            $"{week}&gefuellt={expected.Length}{(stopped ? "&budgetvoll=1" : "")}",
+            $"{week}&filled={expected.Length}{(stopped ? "&budget-full=1" : "")}",
             resp.Headers.Location?.OriginalString);
         if (stopped)
         {

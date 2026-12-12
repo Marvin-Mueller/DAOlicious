@@ -11,7 +11,7 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   await expect(page).toHaveURL(/\/eating-out\/menu$/);
   await expect(page.locator('.eat__tabs a[aria-current="page"]')).toHaveText('Speisekarte');
   // The review test below may have added a newer menu; this one looks at the fixture menu.
-  await page.goto('/eating-out/menu?karte=demo-menu');
+  await page.goto('/eating-out/menu?menu=demo-menu');
 
   const dishes = page.locator('.menu-dish');
   await expect(dishes).toHaveCount(4);
@@ -78,7 +78,7 @@ test('A read menu is checked, a dish left out and a line fixed, then every dish 
   await page.getByRole('button', { name: 'Gerichte einschätzen' }).click();
 
   // The rating job runs the ingest (demo excerpt), then the menu shows with three dishes.
-  await expect(page).toHaveURL(/\/eating-out\/menu\?entwurf=0000000000000000000000000000014c/, { timeout: 60_000 });
+  await expect(page).toHaveURL(/\/eating-out\/menu\?draft=0000000000000000000000000000014c/, { timeout: 60_000 });
   const dishes = page.locator('.menu-dish');
   await expect(dishes).toHaveCount(3);
   await expect(dishes.filter({ hasText: 'Insalata verde' })).toHaveCount(0);

@@ -147,5 +147,5 @@ Point 8 is built (`WeekFill.Fill` with a `WeekFillBudget`, costs from `PlanCost`
   the same sum as the week line). The fill stops as soon as the next pick would take the week
   over the budget; a recipe's cost counts all its items, also those another meal of the week
   buys, so the fill rather stops early than goes over. The notice then says that the other
-  evenings stay open (`?budgetvoll=1`).
+  evenings stay open (`?budget-full=1`).
 - "Überrasch mich" (`docs/features/surprise-me.md`) keeps the same budget rule.

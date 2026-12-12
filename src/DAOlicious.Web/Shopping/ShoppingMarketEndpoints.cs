@@ -20,7 +20,7 @@ public static class ShoppingMarketEndpoints
     public const string SuggestPath = "/shopping/market-suggestion";
 
     /// <summary>Query flag after a take from the suggestion block (48c): the block renders open again.</summary>
-    public const string SuggestParam = "vorschlag";
+    public const string SuggestParam = "suggestion";
 
     /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
     private const string Back = ShoppingEndpoints.PagePath + "#trip-market-heading";

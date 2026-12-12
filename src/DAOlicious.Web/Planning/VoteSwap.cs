@@ -23,7 +23,7 @@ public static class VoteSwap
     public const string Path = "/today/vote/swap";
 
     /// <summary>Query parameter of <see cref="Path"/> with the candidate to replace.</summary>
-    public const string ReplaceParam = "statt";
+    public const string ReplaceParam = "instead";
 
     /// <summary>Notice on the list when the swap was not taken (vote over, dish does not suit everyone).</summary>
     public const string NotSwapped = "nichtgetauscht";
@@ -57,11 +57,11 @@ public static class VoteSwap
     {
         // "Tauschen" on a candidate: remember it, then choose the new dish from the list.
         // Without a candidate (or one that cannot be swapped) it cancels the pick mode.
-        _ = app.MapGet(Path, (HttpContext ctx, string? statt, AudienceResolver audiences, DishVoteStore votes) =>
+        _ = app.MapGet(Path, (HttpContext ctx, string? instead, AudienceResolver audiences, DishVoteStore votes) =>
         {
             var today = audiences.Today();
             if (votes.Find(today, VoteEndpoints.Meal, today) is not { IsOpen: true } vote
-                || !vote.Candidates.Contains(statt ?? "")
+                || !vote.Candidates.Contains(instead ?? "")
                 || !MaySwap(ctx, vote))
             {
                 ctx.Response.Cookies.Delete(Cookie);
@@ -70,7 +70,7 @@ public static class VoteSwap
 
             // One pick mode at a time: choosing for the vote ends choosing for a day of the week.
             ctx.Response.Cookies.Delete(MealPlanEndpoints.PickCookie);
-            ctx.Response.Cookies.Append(Cookie, $"{vote.Id}|{statt}", new CookieOptions
+            ctx.Response.Cookies.Append(Cookie, $"{vote.Id}|{instead}", new CookieOptions
             {
                 HttpOnly = true,
                 IsEssential = true,

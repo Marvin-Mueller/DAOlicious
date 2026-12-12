@@ -45,7 +45,7 @@ public sealed class RecipeListViewTests
 
     [Fact]
     public void TimeFilter_DropsSlowAndUnknown() =>
-        Assert.Equal(["pasta"], Ids(View("?zeit=30")));
+        Assert.Equal(["pasta"], Ids(View("?time=30")));
 
     [Fact]
     public void SortByTime_PutsUnknownLast() =>
@@ -59,14 +59,14 @@ public sealed class RecipeListViewTests
     public void Favorites_OnlyMarked()
     {
         var extras = new Dictionary<string, RecipeExtras> { ["pasta"] = new("pasta", Favorite: true) };
-        Assert.Equal(["pasta"], Ids(View("?favoriten=1"), extras));
+        Assert.Equal(["pasta"], Ids(View("?favorites=1"), extras));
     }
 
     [Theory]
-    [InlineData("?zeit=abc", null)]
-    [InlineData("?zeit=-5", null)]
-    [InlineData("?zeit=9999", null)]
-    [InlineData("?zeit=30", 30)]
+    [InlineData("?time=abc", null)]
+    [InlineData("?time=-5", null)]
+    [InlineData("?time=9999", null)]
+    [InlineData("?time=30", 30)]
     public void InvalidTime_IsIgnored(string query, int? expected) =>
         Assert.Equal(expected, View(query).MaxMinutes);
 
@@ -209,7 +209,7 @@ public sealed partial class RecipeListEndpointTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/recipe/pasta", resp.Headers.Location?.OriginalString);
         Assert.True(Extras.Get("pasta").Favorite);
-        Assert.Equal(["Pasta mit Zucchini"], await TitlesAsync("/?favoriten=1"));
+        Assert.Equal(["Pasta mit Zucchini"], await TitlesAsync("/?favorites=1"));
         Assert.Contains("aria-pressed=\"true\"", await Client.GetStringAsync(new Uri("/recipe/pasta", UriKind.Relative)), StringComparison.Ordinal);
     }
 
@@ -227,16 +227,16 @@ public sealed partial class RecipeListEndpointTests : IDisposable
     [Fact]
     public async Task Categories_Post_StoresOwnChoice_AndFilterUsesIt()
     {
-        Assert.Equal(["Pasta mit Zucchini"], await TitlesAsync("/?kategorie=hauptgericht"));
+        Assert.Equal(["Pasta mit Zucchini"], await TitlesAsync("/?category=hauptgericht"));
         var page = await Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative));
-        Assert.Contains("href=\"/?kategorie=beilage\"", page, StringComparison.Ordinal);
+        Assert.Contains("href=\"/?category=beilage\"", page, StringComparison.Ordinal);
 
         var resp = await PostTagsAsync(page, ("tag", "hauptgericht"), ("own", " Grillabend ,  "));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal(["hauptgericht", "Grillabend"], Extras.Get("gratin").Tags);
-        Assert.Equal(["Kartoffelgratin", "Pasta mit Zucchini"], await TitlesAsync("/?kategorie=hauptgericht&sort=az"));
-        Assert.Equal(["Kartoffelgratin"], await TitlesAsync("/?kategorie=grillabend"));
+        Assert.Equal(["Kartoffelgratin", "Pasta mit Zucchini"], await TitlesAsync("/?category=hauptgericht&sort=az"));
+        Assert.Equal(["Kartoffelgratin"], await TitlesAsync("/?category=grillabend"));
     }
 
     [Fact]

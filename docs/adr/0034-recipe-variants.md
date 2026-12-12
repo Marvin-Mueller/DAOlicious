@@ -54,7 +54,7 @@ shopping list each grow their own idea of "which text is this".
    disclosure; Marvin, 2026-12-12);
    that the other surfaces follow the switch is explained once in the tour and help, not on
    every recipe. The
-   choice is a query parameter (`?fassung=original`, default adapted), not a cookie, so cooking
+   choice is a query parameter (`?version=original`, default adapted), not a cookie, so cooking
    mode (`/recipe/{id}/cook`), print, the share text and "Auf die Einkaufsliste" carry it
    in their links and the same URL always shows the same text. The page carries the other text of the
    same base (adapted view and that text as written) in a `<template data-version-alt>`;

@@ -51,7 +51,7 @@
 
 @code {
     [Parameter] public string Token { get; set; } = "";
-    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorParam { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] private string? ErrorParam { get; set; }
 
     private Invitation? _invitation;
     private Account? _owner;

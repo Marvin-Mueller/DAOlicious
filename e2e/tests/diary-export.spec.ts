@@ -11,7 +11,7 @@ test('Report: the CSV buttons download the nutrients per meal and per day', asyn
   const { personId, post } = await ownPerson(page, `Export ${testInfo.project.name}`);
   try {
     await post('/diary/meal', { personId, recipeId: 'green-haehnchen-reis' });
-    await page.goto(`/diary/report?person=${personId}&wochen=2`);
+    await page.goto(`/diary/report?person=${personId}&weeks=2`);
     const group = page.getByRole('group', { name: 'Als Tabelle (CSV) für andere Apps' });
     await expect(group).toBeVisible();
     await expectNoHorizontalScroll(page);

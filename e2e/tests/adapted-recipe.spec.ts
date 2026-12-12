@@ -92,7 +92,7 @@ test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
   await tap(page.getByRole('navigation', { name: 'Fassung' }).getByRole('link', { name: 'Original' }));
   await expect(page).toHaveURL(/fassung=original/);
   await tap(cook);
-  await expect(page).toHaveURL(/\/cook\?fassung=original$/);
+  await expect(page).toHaveURL(/\/cook\?version=original$/);
   await expect(page.locator('mark.adapted')).toHaveCount(0);
   await expect(page.locator('#schritt-0')).toContainText(/(Sahne|Rahm)/);
   expect(errors).toEqual([]);

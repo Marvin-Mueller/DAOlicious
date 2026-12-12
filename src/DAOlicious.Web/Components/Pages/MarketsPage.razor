@@ -100,7 +100,7 @@ else if (ErrorCode == "ort")
 </div>
 
 @code {
-    [SupplyParameterFromQuery(Name = "fehler")] private string? ErrorCode { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] private string? ErrorCode { get; set; }
     [SupplyParameterFromQuery(Name = MarketEndpoints.NotesParam)] private string? OpenNotesFor { get; set; }
     [SupplyParameterFromQuery(Name = MarketEndpoints.MarketParam)] private string? ScrollTo { get; set; }
     [SupplyParameterFromQuery(Name = MarketEndpoints.ChainsParam)] private string? ChainsBack { get; set; }

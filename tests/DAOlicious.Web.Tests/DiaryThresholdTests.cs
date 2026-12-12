@@ -36,14 +36,14 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("5-mal ohne Beschwerden", page, StringComparison.Ordinal);
 
         var yes = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "ja"));
-        Assert.EndsWith("eingetragen=schwelle-Fructose", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=schwelle-Fructose", yes.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(FoodTraits.Fructose, SmallAmountsFine);
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PageHref(ProfileStore.DefaultId, "schwelle-Fructose"), UriKind.Relative));
         Assert.Contains("value=\"zurueck\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"ja\"", page, StringComparison.Ordinal);
 
         var undo = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "zurueck"));
-        Assert.EndsWith("eingetragen=schwelle-zurueck", undo.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=schwelle-zurueck", undo.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(FoodTraits.None, SmallAmountsFine);
     }
 
@@ -54,7 +54,7 @@ public sealed partial class DiaryEndpointTests
 
         var later = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", "Fructose"), ("answer", "spaeter"), ("count", "5"));
 
-        Assert.EndsWith("eingetragen=schwelle-spaeter", later.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=schwelle-spaeter", later.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.DoesNotContain("Fruktose in kleinen Mengen", page, StringComparison.Ordinal);
         Assert.DoesNotContain(Diary.For(ProfileStore.DefaultId), e => e.Kind == DiaryKind.ThresholdDismissed);
@@ -73,7 +73,7 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/diary/threshold", ("personId", ProfileStore.DefaultId), ("trait", trait), ("answer", answer));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(FoodTraits.None, SmallAmountsFine);
     }
 

@@ -153,7 +153,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             {
                 @* One "+" per day: recipe, occasion and guests in its sheet. *@
                 <PlanDayAdd Day="day" Today="_today"
-                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?tag={MealPlanEndpoints.Iso(day)}&mahlzeit={DefaultMeal(meals)}" : null)"
+                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={DefaultMeal(meals)}" : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
             }
@@ -229,7 +229,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.WeekParam)] private string? WeekRaw { get; set; }
 
     // Bound as string: a malformed value must not fail the page.
-    [SupplyParameterFromQuery(Name = "einkauf")] private string? AddedRaw { get; set; }
+    [SupplyParameterFromQuery(Name = "shopping")] private string? AddedRaw { get; set; }
 
     [SupplyParameterFromQuery(Name = MealPlanEndpoints.FilledParam)] private string? FilledRaw { get; set; }
 

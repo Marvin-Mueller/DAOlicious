@@ -152,7 +152,7 @@
     /// <summary>Own photo files of the recipe, step pictures included (the limit counts both).</summary>
     [Parameter] public int PhotoCount { get; set; }
 
-    /// <summary>Problem code from the last upload (<c>?medien=</c>), for photos.</summary>
+    /// <summary>Problem code from the last upload (<c>?media=</c>), for photos.</summary>
     [Parameter] public string? Problem { get; set; }
 
     private bool HasRoom => PhotoCount < RecipePhotoStore.MaxPerRecipe;

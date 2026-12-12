@@ -19,7 +19,7 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
-  await page.goto(`/week?ab=${day}`);
+  await page.goto(`/week?from=${day}`);
   const sheet = page.locator(`#occasion-${day}`);
   await afterPost(page, async () => {
     await page.locator(`.plan-day__plus[popovertarget="plan-add-${day}"]`).click();

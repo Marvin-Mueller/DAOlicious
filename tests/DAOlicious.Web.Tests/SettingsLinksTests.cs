@@ -52,7 +52,7 @@ public sealed class SettingsLinksTests : IDisposable
     [Fact]
     public async Task HelpPages_BackLinkToHelp()
     {
-        foreach (var path in new[] { "/news", "/roadmap", "/guide/share?von=hilfe" })
+        foreach (var path in new[] { "/news", "/roadmap", "/guide/share?from=hilfe" })
         {
             var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));
             Assert.Contains("href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);

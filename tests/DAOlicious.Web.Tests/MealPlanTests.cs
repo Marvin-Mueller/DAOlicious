@@ -166,7 +166,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         var resp = await PlanAsync(_today);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"/recipe/gratin?geplant={Iso(_today)}", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"/recipe/gratin?planned={Iso(_today)}", resp.Headers.Location?.OriginalString);
         var entry = Assert.Single(_plan.GetAll());
         Assert.Equal(_robin.Id, entry.AudienceKey);
         Assert.Equal(MealSlot.Dinner, entry.Meal);
@@ -208,7 +208,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         var resp = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.EndsWith("&einkauf=1", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("&shopping=1", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var lines = ShoppingList.Merge(_list.GetAll());
         Assert.Contains(lines, l => l.Name == "Kartoffeln" && l.Quantity == "1600 g");
         Assert.Contains(lines, l => l.Name == "Laktosefreie Sahne" && l.Quantity == "400 ml");
@@ -235,7 +235,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     public async Task PickFromWeek_PresetsDay_AndReturnsToWeek()
     {
         var day = _today.AddDays(1);
-        var pick = await _client.GetAsync(new Uri($"/week/choose?tag={Iso(day)}&mahlzeit=Lunch", UriKind.Relative));
+        var pick = await _client.GetAsync(new Uri($"/week/choose?day={Iso(day)}&meal=Lunch", UriKind.Relative));
         Assert.Equal("/", pick.Headers.Location?.OriginalString);
         var cookie = pick.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(MealPlanEndpoints.PickCookie, StringComparison.Ordinal));
         _client.DefaultRequestHeaders.Add("Cookie", cookie.Split(';')[0]);
@@ -262,7 +262,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         var resp = await PostAsync(week, "/week/fill", new() { [MealPlanEndpoints.WeekParam] = Iso(MealPlan.WeekStart(_today)) });
 
         var open = MealPlan.Days(MealPlan.WeekStart(_today)).Count(d => d >= _today);
-        Assert.Equal($"{week}&gefuellt={open}", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{week}&filled={open}", resp.Headers.Location?.OriginalString);
         var planned = _plan.GetAll();
         Assert.Equal(open, planned.Count);
         Assert.All(planned, m => Assert.Equal((MealSlot.Dinner, _robin.Id), (m.Meal, m.AudienceKey)));
@@ -290,7 +290,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
 
         var resp = await MoveAsync(week, id, target, "Lunch", day);
 
-        Assert.Equal($"{MealPlanEndpoints.WeekUrl(target)}&verschoben={Iso(target)}", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MealPlanEndpoints.WeekUrl(target)}&moved={Iso(target)}", resp.Headers.Location?.OriginalString);
         var moved = Assert.Single(_plan.GetAll());
         Assert.Equal((target, MealSlot.Lunch, _robin.Id), (moved.Day, moved.Meal, moved.AudienceKey));
         Assert.Equal(target, Assert.Single(_list.GetAll(), e => e.Name == "Lachs").FreshOn);
@@ -314,7 +314,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         var refused = await MoveAsync("/week", id, full, "Dinner", _today);
 
         Assert.Equal(MealPlanEndpoints.WeekUrl(_today), past.Headers.Location?.OriginalString);
-        Assert.EndsWith("&verschoben=voll", refused.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("&moved=voll", refused.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(_today, Assert.Single(_plan.GetAll(), m => m.Id == id).Day);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(refused.Headers.Location));
         Assert.Contains("An diesem Tag ist schon viel geplant.", page, StringComparison.Ordinal);

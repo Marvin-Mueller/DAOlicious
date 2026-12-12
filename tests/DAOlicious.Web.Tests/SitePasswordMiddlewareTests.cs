@@ -205,7 +205,7 @@ public sealed class SitePasswordMiddlewareTests
             });
         Assert.Equal(StatusCodes.Status302Found, status);
         Assert.False(nextCalled);
-        Assert.Equal("/sign-in?zurueck=%2Feinkauf%3Fx%3D1", context.Response.Headers.Location.ToString());
+        Assert.Equal("/sign-in?back=%2Fshopping%3Fx%3D1", context.Response.Headers.Location.ToString());
     }
 
 }

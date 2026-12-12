@@ -34,9 +34,9 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) =
   expect(errors).toEqual([]);
 
   // Tidy up: remove the dinner again (the diary entry stays, like a meal a person logged).
-  await page.goto(`/week?ab=${today}`);
+  await page.goto(`/week?from=${today}`);
   const meal = page
-    .locator('.plan-day', { has: page.locator(`a[href*="tag=${today}"]`) })
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${today}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) });
   await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
   await expect(meal).toHaveCount(0);

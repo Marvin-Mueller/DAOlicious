@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Components.Pages;
 /// </summary>
 public partial class RecipeDetail
 {
-    /// <summary>"?fassung=original|unsere": a text as written instead of the adapted view (ADR 0034, wish 43b).</summary>
+    /// <summary>"?version=original|unsere": a text as written instead of the adapted view (ADR 0034, wish 43b).</summary>
     [SupplyParameterFromQuery(Name = UI.RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
 
@@ -65,7 +65,7 @@ public partial class RecipeDetail
 
     /// <summary>
     /// The text to show, unevaluated: the household's base text (our version where it keeps one),
-    /// or the original for "?fassung=original"; <see cref="_own"/> says whether our version exists.
+    /// or the original for "?version=original"; <see cref="_own"/> says whether our version exists.
     /// </summary>
     private DAOlicious.Data.RecipeDetail? LoadText(DAOlicious.Data.ContentLanguage language)
     {
@@ -116,7 +116,7 @@ public partial class RecipeDetail
     private void LoadWritten()
     {
         // Written versions (wish 15c) adapt the household's base text: our version where it keeps
-        // one (wish 43b), else the original. "?fassung=" shows a text as written, so no adapted view.
+        // one (wish 43b), else the original. "?version=" shows a text as written, so no adapted view.
         _written = _adapted is null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;

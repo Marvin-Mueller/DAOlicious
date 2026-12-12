@@ -68,7 +68,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Kim');
   await page.locator('.person-form__footer button').click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
 
   // Two departments on the list, then the market for this trip.
   await page.goto('/recipe/yellow-kartoffelgratin');
@@ -112,7 +112,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await page.goto('/profile');
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
   await page.locator('form[action="/profile/delete"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });
 
 // One trip, several markets (48b, docs/features/multi-market-trip.md): in the same file as the
@@ -209,7 +209,7 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
     await page.goto('/profile/person/new');
     await page.locator('#name').fill(person);
     await page.locator('.person-form__footer button').click();
-    await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+    await expect(page).toHaveURL(/\/profile\?saved=1/);
     await page.goto('/shopping/markets');
     await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());
 
@@ -281,7 +281,7 @@ async function cleanUpMarketSplit(page: Page, second: string, person: string, li
   if (await row.first().isVisible().catch(() => false)) {
     await row.first().click();
     await page.locator('form[action="/profile/delete"] button').click();
-    await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+    await expect(page).toHaveURL(/\/profile\?deleted=1/);
   }
 }
 

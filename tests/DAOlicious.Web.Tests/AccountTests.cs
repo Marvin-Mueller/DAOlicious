@@ -220,11 +220,11 @@ public sealed partial class AccountTests : IDisposable
         Assert.Equal(expected, AccountEndpoints.LocalPath(value));
 
     [Theory]
-    [InlineData("/profile#zugang", "/profile?fehler=passkey#zugang")]
-    [InlineData("/profile?a=1#zugang", "/profile?a=1&fehler=passkey#zugang")]
-    [InlineData("/shopping", "/shopping?fehler=passkey")]
+    [InlineData("/profile#zugang", "/profile?error=passkey#zugang")]
+    [InlineData("/profile?a=1#zugang", "/profile?a=1&error=passkey#zugang")]
+    [InlineData("/shopping", "/shopping?error=passkey")]
     public void TheQueryGoesBeforeTheFragment(string path, string expected) =>
-        Assert.Equal(expected, AccountEndpoints.WithQuery(path, "fehler=passkey"));
+        Assert.Equal(expected, AccountEndpoints.WithQuery(path, "error=passkey"));
 
     [Fact]
     public async Task AnUpdateFromAnOlderCopyIsRefused()
@@ -277,7 +277,7 @@ public sealed partial class AccountTests : IDisposable
         page.Headers.Accept.ParseAdd("text/html");
         using var redirected = await client.SendAsync(page);
         Assert.Equal(HttpStatusCode.Redirect, redirected.StatusCode);
-        Assert.Equal("/sign-in?zurueck=%2Feinkauf", redirected.Headers.Location?.OriginalString);
+        Assert.Equal("/sign-in?back=%2Fshopping", redirected.Headers.Location?.OriginalString);
 
         // Open on purpose: sign-in, invitations, the app's static files.
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/sign-in", UriKind.Relative))).StatusCode);

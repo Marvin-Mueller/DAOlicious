@@ -13,7 +13,7 @@ public sealed class RequestTimingsTests
     [InlineData("/", "/")]
     [InlineData("", "/")]
     [InlineData("/recipe/green-risotto", "/recipe")]
-    [InlineData("/Einkauf", "/shopping")]
+    [InlineData("/Shopping", "/shopping")]
     [InlineData("/week/", "/week")]
     [InlineData("/healthz", null)]
     [InlineData("/ops/status", null)]

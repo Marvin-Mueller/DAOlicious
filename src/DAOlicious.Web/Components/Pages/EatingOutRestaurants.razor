@@ -65,7 +65,7 @@
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     /// <summary>A restaurant that was just removed (undo).</summary>
-    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
+    [SupplyParameterFromQuery(Name = "deleted")] private string? Deleted { get; set; }
 
     [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
 

@@ -170,7 +170,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         var resp = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("what", " shakshuka "), ("at", ""));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"/diary?person={ProfileStore.DefaultId}&eingetragen=mahlzeit", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"/diary?person={ProfileStore.DefaultId}&added=mahlzeit", resp.Headers.Location?.OriginalString);
         var meal = Assert.Single(Diary.For(ProfileStore.DefaultId));
         Assert.Equal(("shak", "Shakshuka"), (meal.RecipeId, meal.Title));
         Assert.Equal([new DiaryFood("Tomate", FoodLoads.Liberator), new DiaryFood("Ei")], meal.Foods);
@@ -208,7 +208,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.Contains("diary-item__energy\">400 kcal", page, StringComparison.Ordinal);
         Assert.Contains("href=\"shortcuts://run-shortcut?name=DAOlicious%20Health&amp;input=text&amp;text=", page, StringComparison.Ordinal);
 
-        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&teile=naehrwerte,eintraege", UriKind.Relative));
+        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&parts=naehrwerte,eintraege", UriKind.Relative));
         Assert.Contains("Durchschnitt pro Tag, aus 1 Tag mit erfassten Mahlzeiten.", report, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeit ohne Werte", report, StringComparison.Ordinal);
         Assert.Contains("Pasta mit Zucchini · 400 kcal", report, StringComparison.Ordinal);
@@ -220,7 +220,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         var resp = await PostAsync("/diary/symptoms",
             ("personId", ProfileStore.DefaultId), ("complaint", "Headache"), ("complaint", "Skin"), ("complaint", "None"), ("strength", "3"), ("note", "Flush"));
 
-        Assert.Equal($"/diary?person={ProfileStore.DefaultId}&eingetragen=beschwerden", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"/diary?person={ProfileStore.DefaultId}&added=beschwerden", resp.Headers.Location?.OriginalString);
         var entry = Assert.Single(Diary.For(ProfileStore.DefaultId));
         Assert.Equal((Complaints.Headache | Complaints.Skin, 3, "Flush"), (entry.Complaints, entry.Strength, entry.Note));
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
@@ -234,7 +234,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
     {
         var resp = await PostAsync(url, ("personId", ProfileStore.DefaultId), (key, value));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Empty(Diary.For(ProfileStore.DefaultId));
     }
 
@@ -255,7 +255,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
 
         var resp = await PostAsync("/diary/delete", ("personId", ProfileStore.DefaultId), ("id", id));
 
-        Assert.EndsWith("eingetragen=geloescht", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=geloescht", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Empty(Diary.For(ProfileStore.DefaultId));
     }
 
@@ -309,7 +309,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
 
         var resp = await PostAsync("/diary/remember", ("personId", ProfileStore.DefaultId), ("word", "Tomate"), ("word", "Unbekannt"));
 
-        Assert.EndsWith("eingetragen=gemerkt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=gemerkt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var settings = _factory.Services.GetRequiredService<ProfileStore>().Find(ProfileStore.DefaultId)!.Settings;
         Assert.Equal(["Tomate"], settings.NotTolerated);
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
@@ -336,7 +336,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         var diary = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains($"href=\"/diary/report?person={ProfileStore.DefaultId}\"", diary, StringComparison.Ordinal);
 
-        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&wochen=2", UriKind.Relative));
+        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&weeks=2", UriKind.Relative));
         Assert.Contains("Bericht fürs Arztgespräch", report, StringComparison.Ordinal);
         Assert.Contains("keine Diagnose", report, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeiten und 1-mal Beschwerden eingetragen.", report, StringComparison.Ordinal);
@@ -346,7 +346,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.DoesNotContain("Alter Eintrag", report, StringComparison.Ordinal);
         Assert.Contains("data-print", report, StringComparison.Ordinal);
 
-        var month = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&wochen=4", UriKind.Relative));
+        var month = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&weeks=4", UriKind.Relative));
         Assert.Contains("Alter Eintrag", month, StringComparison.Ordinal);
     }
 

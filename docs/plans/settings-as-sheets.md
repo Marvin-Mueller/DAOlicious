@@ -28,7 +28,7 @@ the page reads at a glance, and new settings slot in without a new layout.
   × on the right, scrolling body). Later stages and other settings reuse them.
 - **Code architecture:** Razor components and one CSS file; no server, data or rating
   change. The way back from a choice reuses what exists: the cookie endpoints redirect to
-  `returnUrl`, here `/profile?blatt=<id>`, and the page marks that sheet `data-open`, which
+  `returnUrl`, here `/profile?sheet=<id>`, and the page marks that sheet `data-open`, which
   `js/app.js` opens after the enhanced patch.
 
 ## Design
@@ -72,7 +72,7 @@ for the iPhone and one for the browser.
 
 ## Risks
 
-- A sheet that opens on load could surprise; it only opens with `?blatt=`, which only the
+- A sheet that opens on load could surprise; it only opens with `?sheet=`, which only the
   way back from a choice inside it sets.
 - WebKit could not run in the cloud; the sheet is the same native popover the app uses
   elsewhere, so the installed iPhone PWA behaves as with the other sheets.

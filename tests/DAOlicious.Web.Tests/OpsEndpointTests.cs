@@ -177,7 +177,7 @@ public sealed class OpsEndpointTests : IDisposable
         await using var factory = new OpsFactory(DbPath);
         using var client = Authorized(factory);
 
-        using var response = await client.GetAsync(new Uri("/ops/backup?bilder=1", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/ops/backup?images=1", UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("2", response.Headers.GetValues("X-Recipe-Count").Single());
 

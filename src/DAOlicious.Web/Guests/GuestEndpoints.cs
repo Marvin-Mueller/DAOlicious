@@ -19,14 +19,14 @@ public static class GuestEndpoints
     public const string GuestPath = "/guest";
 
     /// <summary>Query parameter on the week: the day whose guest sheet opens again ("2026-12-12").</summary>
-    public const string SheetParam = "gaeste";
+    public const string SheetParam = "guests";
 
     /// <summary>
     /// Query parameter on the week: the outcome of "Menu for everyone", as
     /// <c>&lt;invite id&gt;.&lt;dishes planned&gt;</c>, or <c>&lt;invite id&gt;.voll</c> when the
     /// meal already had every course. The guest strip of that invitation shows it.
     /// </summary>
-    public const string MenuParam = "menue";
+    public const string MenuParam = "menu";
 
     /// <summary>Outcome value of <see cref="MenuParam"/>: the meal already has every course.</summary>
     public const string MenuComplete = "voll";
@@ -141,7 +141,7 @@ public static class GuestEndpoints
             var name = form["name"].ToString().Trim();
             if (name.Length == 0 || !string.Equals(form["consent"].ToString(), "true", StringComparison.OrdinalIgnoreCase))
             {
-                return Results.LocalRedirect($"{PageUrl(token)}?fehler=1");
+                return Results.LocalRedirect($"{PageUrl(token)}?error=1");
             }
 
             var secret = mine is null ? GuestInviteStore.NewSecret() : ctx.Request.Cookies[EditCookiePrefix + invite.Id]!;
@@ -160,7 +160,7 @@ public static class GuestEndpoints
                 SameSite = SameSiteMode.Lax,
                 MaxAge = TimeSpan.FromDays(GuestInviteStore.MaxDaysAhead + 2),
             });
-            return Results.LocalRedirect($"{PageUrl(token)}?danke=1");
+            return Results.LocalRedirect($"{PageUrl(token)}?thanks=1");
         }).AllowAnonymous();
 
         // Guests vote too (wish 31c): a ballot on tonight's vote, as the guest this device answered as.
@@ -196,7 +196,7 @@ public static class GuestEndpoints
                 ctx.Response.Cookies.Delete(EditCookiePrefix + invite.Id, new CookieOptions { Path = GuestPath });
             }
 
-            return Results.LocalRedirect($"{PageUrl(token)}?zurueck=1");
+            return Results.LocalRedirect($"{PageUrl(token)}?back=1");
         }).AllowAnonymous();
 
         return app;

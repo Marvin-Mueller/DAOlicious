@@ -7,7 +7,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/?showRed=true&habe=Pastinake&habe=Hirse');
+  await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   const draft = page.locator('form.leftover-draft');
   await expect(draft.locator('.leftover-draft__hint')).toContainText('Du prüfst ihn');
@@ -31,7 +31,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   await page.locator('button[data-tour="recipe-more"]').click();
   await page.getByRole('button', { name: 'Rezept löschen' }).click();
   await expect(page).toHaveURL(/[?&]geloescht=/);
-  await page.goto('/?showRed=true&habe=Pastinake&habe=Hirse');
+  await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   expect(errors).toEqual([]);
 });

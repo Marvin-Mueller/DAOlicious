@@ -66,7 +66,7 @@
         get
         {
             var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
-            return path is "hilfe" or "entwicklung" || path.StartsWith("neuigkeiten", StringComparison.Ordinal);
+            return path is "help" or "roadmap" || path.StartsWith("news", StringComparison.Ordinal);
         }
     }
 

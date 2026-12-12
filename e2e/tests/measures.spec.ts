@@ -14,7 +14,7 @@ test('US shows oz and °F on the recipe page, Metrisch brings grams back', async
   await row.click();
   const units = page.locator('#sprache').getByRole('navigation', { name: 'Masseinheiten' });
   await units.getByRole('link', { name: 'US' }).click();
-  await expect(page).toHaveURL(/\/profile\?blatt=sprache$/);
+  await expect(page).toHaveURL(/\/profile\?sheet=sprache$/);
   await expect(units.getByRole('link', { name: 'US' })).toHaveAttribute('aria-current', 'page');
   await expectNoHorizontalScroll(page);
 

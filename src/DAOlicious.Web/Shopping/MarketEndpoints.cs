@@ -18,7 +18,7 @@ public static class MarketEndpoints
             var location = ParseLocation(form);
             if (location is not var (lat, lon))
             {
-                return Results.LocalRedirect($"{PagePath}?fehler=ort");
+                return Results.LocalRedirect($"{PagePath}?error=ort");
             }
 
             var radius = int.TryParse(form["radius"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var r)
@@ -29,8 +29,8 @@ public static class MarketEndpoints
             return Results.LocalRedirect(result switch
             {
                 MarketLoad.Loaded => PagePath,
-                MarketLoad.TooSoon => $"{PagePath}?fehler=warten",
-                MarketLoad.Failed or _ => $"{PagePath}?fehler=laden",
+                MarketLoad.TooSoon => $"{PagePath}?error=warten",
+                MarketLoad.Failed or _ => $"{PagePath}?error=laden",
             });
         });
 
@@ -64,9 +64,9 @@ public static class MarketEndpoints
             var place = ParseLocation(form);
             return Results.LocalRedirect(OwnMarket.Create(form["name"], form["address"], form["kind"], place?.Lat, place?.Lon) switch
             {
-                null => $"{PagePath}?fehler=eigener",
+                null => $"{PagePath}?error=eigener",
                 var market when markets.AddOwn(market) => BackTo(MarketParam, market.Id),
-                _ => $"{PagePath}?fehler=eigene-voll",
+                _ => $"{PagePath}?error=eigene-voll",
             });
         });
 
@@ -94,13 +94,13 @@ public static class MarketEndpoints
     }
 
     /// <summary>Query parameter: the market whose row the page scrolls to (after a new note).</summary>
-    public const string MarketParam = "markt";
+    public const string MarketParam = "market";
 
     /// <summary>Query parameter: back from a chain chip, the page scrolls to the chips.</summary>
-    public const string ChainsParam = "ketten";
+    public const string ChainsParam = "chains";
 
     /// <summary>Query parameter: the market whose notes sheet opens again (after a delete).</summary>
-    public const string NotesParam = "notizen";
+    public const string NotesParam = "notes";
 
     /// <summary>
     /// Back to the markets page, naming the market in <paramref name="param"/> (a fragment is

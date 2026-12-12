@@ -30,7 +30,7 @@
             else
             {
                 <p class="hint">@T["Access.SignedOut"]</p>
-                <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?zurueck=%2Fprofile")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
+                <a class="btn btn--secondary" href="@($"{AccountEndpoints.SignInPath}?back=%2Fprofile")"><Icon Name="key" />@T["SignIn.WithPasskey"]</a>
             }
         }
         else
@@ -89,7 +89,7 @@
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
-    [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
+    [SupplyParameterFromQuery(Name = "welcome")] private string? WelcomeParam { get; set; }
 
     private bool Welcome => WelcomeParam == "1";
 

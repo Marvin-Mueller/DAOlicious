@@ -69,7 +69,7 @@ public sealed class ArticlePageTests : IDisposable
         var section = html.IndexOf("id=\"wissen\"", StringComparison.Ordinal);
         Assert.True(section > html.IndexOf("id=\"rundgaenge\"", StringComparison.Ordinal));
         Assert.True(section < html.IndexOf("id=\"fragen\"", StringComparison.Ordinal));
-        var rating = html.IndexOf("href=\"/knowledge/rating?returnUrl=%2Fhilfe%23wissen\"", StringComparison.Ordinal);
+        var rating = html.IndexOf("href=\"/knowledge/rating?returnUrl=%2Fhelp%23wissen\"", StringComparison.Ordinal);
         Assert.True(rating > section);
         Assert.True(rating < html.IndexOf("href=\"/knowledge/dao?", StringComparison.Ordinal));
         Assert.Contains("Min. Lesezeit", html, StringComparison.Ordinal);
@@ -114,7 +114,7 @@ public sealed class ArticlePageTests : IDisposable
         var html = await Get("/eating-out");
 
         var line = Line(html, "eat__articles");
-        Assert.Contains("/knowledge/histamine-in-food?returnUrl=%2Fauswaerts", line, StringComparison.Ordinal);
+        Assert.Contains("/knowledge/histamine-in-food?returnUrl=%2Feating-out", line, StringComparison.Ordinal);
         Assert.Contains("/knowledge/lactose", line, StringComparison.Ordinal);
     }
 

@@ -25,16 +25,16 @@ public static class ProductEndpoints
     public const string JobParam = "job";
 
     /// <summary>Query key of a number that is not a barcode (shown back with a hint).</summary>
-    public const string InvalidParam = "falsch";
+    public const string InvalidParam = "invalid";
 
     /// <summary>Query key set when the per-minute limit was reached.</summary>
-    public const string BusyParam = "warte";
+    public const string BusyParam = "wait";
 
     /// <summary>Where a scanned product ticks its list line off (wish 13e).</summary>
     public const string TickPath = "/shopping/tick-product";
 
     /// <summary>Query key of the line just ticked off from the scan answer (its merge key).</summary>
-    public const string TickedParam = "abgehakt";
+    public const string TickedParam = "ticked";
 
     /// <summary>Stored products older than this are fetched again in the background (ADR 0032, item 7).</summary>
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromDays(30);

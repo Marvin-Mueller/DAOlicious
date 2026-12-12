@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// Own photos and video links of a recipe (ADR 0012) as plain form posts. Problems come back
-/// as <c>?medien=&lt;code&gt;</c> on the recipe page, which explains them next to the photos.
+/// as <c>?media=&lt;code&gt;</c> on the recipe page, which explains them next to the photos.
 /// </summary>
 public static class RecipeMediaEndpoints
 {
@@ -159,5 +159,5 @@ public static class RecipeMediaEndpoints
     public const string PhotosAnchor = "fotos";
 
     private static string MediaPath(string id, string? problem) =>
-        RecipeEndpoints.RecipePath(id) + (problem is null ? "" : $"?medien={problem}") + (problem is "link" or "videos" ? "#medien" : $"#{PhotosAnchor}");
+        RecipeEndpoints.RecipePath(id) + (problem is null ? "" : $"?media={problem}") + (problem is "link" or "videos" ? "#medien" : $"#{PhotosAnchor}");
 }

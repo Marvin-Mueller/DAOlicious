@@ -25,7 +25,7 @@ test('Darstellung: the sheet stays open while the look changes', async ({ page }
   const schemes = sheet.getByRole('navigation', { name: 'Farbschema' });
   await schemes.getByRole('link', { name: 'Dunkel' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page).toHaveURL(/\/profile\?blatt=darstellung$/);
+  await expect(page).toHaveURL(/\/profile\?sheet=darstellung$/);
   expect(await isOpen(page, 'darstellung')).toBe(true);
   await expect(schemes.getByRole('link', { name: 'Dunkel' })).toHaveAttribute('aria-current', 'page');
   await expectNoHorizontalScroll(page);

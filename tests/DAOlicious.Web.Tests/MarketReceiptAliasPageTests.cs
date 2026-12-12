@@ -21,7 +21,7 @@ public sealed partial class MarketEndpointsTests
             ["price"] = "",
             ["source"] = "1.40|1000 ml|Drink UHT 1l",
         });
-        Assert.Equal($"{Shopping.Receipts.ReceiptCheck.PagePath}?preise=1", saved.Headers.Location?.OriginalString);
+        Assert.Equal($"{Shopping.Receipts.ReceiptCheck.PagePath}?prices=1", saved.Headers.Location?.OriginalString);
         Assert.Matches("Zuletzt 1[.,]40", await PageAsync("/shopping"));
 
         var second = await ReadReceiptAsync(text.Replace("1.40", "1.45", StringComparison.Ordinal));

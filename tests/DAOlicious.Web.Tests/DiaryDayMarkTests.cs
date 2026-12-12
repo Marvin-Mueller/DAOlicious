@@ -27,7 +27,7 @@ public sealed partial class DiaryEndpointTests
         var first = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(1)), ("factor", "Stress"));
         _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(1)), ("factor", "Alcohol"), ("factor", "Period"), ("factor", "Nonsense"));
 
-        Assert.EndsWith("eingetragen=tag", first.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=tag", first.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(DayFactors.Alcohol | DayFactors.Period, Assert.Single(Marks()).Factors);
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PageHref(ProfileStore.DefaultId, "tag"), UriKind.Relative));
         Assert.Contains("Tag gespeichert.", page, StringComparison.Ordinal);
@@ -46,7 +46,7 @@ public sealed partial class DiaryEndpointTests
     {
         var resp = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", day == "morgen" ? Day(-1) : day), ("factor", "Stress"));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Empty(Marks());
     }
 

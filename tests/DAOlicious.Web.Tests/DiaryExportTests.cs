@@ -14,10 +14,10 @@ public sealed partial class DiaryEndpointTests
         Assert.DoesNotContain(DiaryExportEndpoints.Path, empty, StringComparison.Ordinal);
 
         _ = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
-        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&wochen=12", UriKind.Relative));
+        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&weeks=12", UriKind.Relative));
 
-        Assert.Contains($"href=\"/diary/nutrition.csv?person={ProfileStore.DefaultId}&amp;wochen=12\" download", report, StringComparison.Ordinal);
-        Assert.Contains($"href=\"/diary/nutrition.csv?person={ProfileStore.DefaultId}&amp;wochen=12&amp;je=tag\" download", report, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/diary/nutrition.csv?person={ProfileStore.DefaultId}&amp;weeks=12\" download", report, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/diary/nutrition.csv?person={ProfileStore.DefaultId}&amp;weeks=12&amp;per=tag\" download", report, StringComparison.Ordinal);
     }
 
     [Fact]

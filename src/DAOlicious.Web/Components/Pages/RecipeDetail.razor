@@ -300,8 +300,8 @@ else
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    // Bound as string: a malformed value ("?einkauf=x") must not fail the page.
-    [SupplyParameterFromQuery(Name = "einkauf")]
+    // Bound as string: a malformed value ("?shopping=x") must not fail the page.
+    [SupplyParameterFromQuery(Name = "shopping")]
     private string? AddedToListRaw { get; set; }
 
     private int? AddedToList =>
@@ -309,7 +309,7 @@ else
             ? n
             : null;
 
-    // "?geplant=<day>" after planning, "?geplant=voll" when that day was full.
+    // "?planned=<day>" after planning, "?planned=voll" when that day was full.
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
@@ -322,7 +322,7 @@ else
     // One-time "done" states (added to the list, planned, sent to a household): a later
     // in-place post must not show them again or reopen their sheet.
     private static readonly string[] DoneParams =
-        ["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
 
     // "?original=1": show the German original instead of a stored translation.
     [SupplyParameterFromQuery(Name = "original")]
@@ -330,8 +330,8 @@ else
 
     private bool ShowOriginal => OriginalRaw == "1";
 
-    // "?medien=<code>": a photo or video could not be added (RecipeMediaEndpoints).
-    [SupplyParameterFromQuery(Name = "medien")]
+    // "?media=<code>": a photo or video could not be added (RecipeMediaEndpoints).
+    [SupplyParameterFromQuery(Name = "media")]
     private string? MediaProblem { get; set; }
 
     private ActiveAudience _audience = null!;

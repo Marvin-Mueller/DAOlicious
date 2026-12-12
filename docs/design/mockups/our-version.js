@@ -26,11 +26,11 @@ title.textContent = 'Unser Kartoffelgratin';
 const base = location.pathname;
 adapt.innerHTML = `
   <nav class="segmented segmented--fill adapt__switch" aria-label="Fassung">
-    <a href="${base}?fassung=unsere#fassung" class="segmented__item">Unsere</a>
+    <a href="${base}?version=unsere#fassung" class="segmented__item">Unsere</a>
     <a href="${base}#fassung" class="segmented__item" aria-current="page">Angepasst</a>
   </nav>
   <p class="hint adapt__summary">Unsere Fassung: 2 Zutaten und 1 Schritt geändert. Für Standard: 1 Zutat ersetzt.
     ${state === 'changed' ? 'Das Original wurde seither geändert.' : ''}
-    <a href="${base}?fassung=original#fassung">Original ansehen</a></p>`;
+    <a href="${base}?version=original#fassung">Original ansehen</a></p>`;
 return 'ok';
 })();

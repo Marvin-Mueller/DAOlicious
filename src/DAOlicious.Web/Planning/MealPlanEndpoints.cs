@@ -18,25 +18,25 @@ public static class MealPlanEndpoints
     public const string PagePath = "/week";
 
     /// <summary>Query parameter with the Monday of the shown week.</summary>
-    public const string WeekParam = "ab";
+    public const string WeekParam = "from";
 
     /// <summary>Cookie with the day and meal being filled from the week ("pick a recipe for Tuesday").</summary>
     public const string PickCookie = "dao-plan";
 
     /// <summary>Query parameter on the recipe page after planning it.</summary>
-    public const string PlannedParam = "geplant";
+    public const string PlannedParam = "planned";
 
     /// <summary>Query parameter on the week after moving a dish: the new day when moved, "voll" when that day was full.</summary>
-    public const string MovedParam = "verschoben";
+    public const string MovedParam = "moved";
 
     /// <summary>Query parameter on the week after "Fill the week": how many dinners were planned.</summary>
-    public const string FilledParam = "gefuellt";
+    public const string FilledParam = "filled";
 
     /// <summary>"Fill the week" stopped at the weekly budget and left evenings open.</summary>
-    public const string BudgetReachedParam = "budgetvoll";
+    public const string BudgetReachedParam = "budget-full";
 
     /// <summary>Form field and query parameter of the fill mode ("Surprise me", docs/features/surprise-me.md).</summary>
-    public const string ModeParam = "modus";
+    public const string ModeParam = "mode";
 
     /// <summary>How far ahead a recipe can be planned.</summary>
     public const int DaysAhead = 28;
@@ -91,16 +91,16 @@ public static class MealPlanEndpoints
         _ = app.MapOccasionEndpoints();
 
         // "+" on a day: remember day and meal, then choose the recipe from the list.
-        _ = app.MapGet("/week/choose", (HttpContext ctx, string? tag, string? mahlzeit, AudienceResolver audiences) =>
+        _ = app.MapGet("/week/choose", (HttpContext ctx, string? day, string? meal, AudienceResolver audiences) =>
         {
             ctx.Response.Cookies.Delete(VoteSwap.Cookie); // one pick mode at a time
-            if (ParseDay(tag) is not { } day || ParseMeal(mahlzeit) is not { } meal)
+            if (ParseDay(day) is not { } date || ParseMeal(meal) is not { } slot)
             {
                 ctx.Response.Cookies.Delete(PickCookie);
                 return Results.LocalRedirect(WeekUrl(audiences.Today()));
             }
 
-            ctx.Response.Cookies.Append(PickCookie, $"{Iso(day)}|{meal}", new CookieOptions
+            ctx.Response.Cookies.Append(PickCookie, $"{Iso(date)}|{slot}", new CookieOptions
             {
                 HttpOnly = true,
                 IsEssential = true,
@@ -237,7 +237,7 @@ public static class MealPlanEndpoints
                 list.SetRecipe(recipeId, entries, $"week:{Iso(weekStart)}");
             }
 
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&einkauf={byRecipe.Count}");
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&shopping={byRecipe.Count}");
         });
 
         return app;

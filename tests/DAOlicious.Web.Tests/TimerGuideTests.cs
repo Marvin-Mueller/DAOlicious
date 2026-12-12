@@ -46,14 +46,14 @@ public sealed class TimerGuideTests : IDisposable
 
     [Fact]
     public void Address_carries_the_way_back() =>
-        Assert.Equal("/guide/timer?zurueck=%2Frecipe%2Fabc%2Fkochen", TimerGuide.Address("/recipe/abc/cook"));
+        Assert.Equal("/guide/timer?back=%2Frecipe%2Fabc%2Fcook", TimerGuide.Address("/recipe/abc/cook"));
 
     [Fact]
     public async Task Iphone_guide_names_the_shortcut_and_offers_the_switch()
     {
         using var client = _factory.CreateClient();
         var html = WebUtility.HtmlDecode(await client.GetStringAsync(
-            new Uri("/guide/timer?geraet=iphone&zurueck=%2Frecipe%2Fabc%2Fkochen", UriKind.Relative)));
+            new Uri("/guide/timer?device=iphone&back=%2Frecipe%2Fabc%2Fcook", UriKind.Relative)));
 
         Assert.Contains($"„{TimerGuide.ShortcutName}“", html, StringComparison.Ordinal);
         Assert.Contains("data-clock-switch", html, StringComparison.Ordinal);
@@ -64,7 +64,7 @@ public sealed class TimerGuideTests : IDisposable
     public async Task Android_guide_says_it_is_not_possible()
     {
         using var client = _factory.CreateClient();
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/guide/timer?geraet=android", UriKind.Relative)));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/guide/timer?device=android", UriKind.Relative)));
 
         Assert.DoesNotContain("data-clock-switch", html, StringComparison.Ordinal);
         Assert.Contains("Uhr-App nicht starten", html, StringComparison.Ordinal);

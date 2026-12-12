@@ -95,7 +95,7 @@ public sealed class StepPhotoStoreTests : IDisposable
     [Fact]
     public void CookingAddress_KeepsVersionAndEscapesTheExtra() =>
         Assert.Equal(
-            "/recipe/r%201/cook?original=1&fassung=original&schrittfoto=2%3Avoll#schritt-2",
+            "/recipe/r%201/cook?original=1&version=original&step-photo=2%3Avoll#schritt-2",
             CookingAddress.For("r 1", "1", "original", 2, (StepPhotoEndpoints.Param, "2:voll")));
 }
 
@@ -146,10 +146,10 @@ public sealed class StepPhotoEndpointTests : IDisposable
 
         var resp = await Upload(token, 2, 2, RecipeMediaTests.Jpeg);
 
-        Assert.Equal("/recipe/brot/cook?schrittfoto=2#schritt-2", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/brot/cook?step-photo=2#schritt-2", resp.Headers.Location?.OriginalString);
         var name = _host.Extras.Get("brot").StepPhotoOf(2);
         Assert.NotNull(name);
-        var page = await Cook("?schrittfoto=2");
+        var page = await Cook("?step-photo=2");
         Assert.Contains($"<img src=\"/recipes/photo/{name}\"", page, StringComparison.Ordinal);
         Assert.Contains("Euer Foto", page, StringComparison.Ordinal);
         Assert.DoesNotContain("brot-s2.jpg", page, StringComparison.Ordinal);
@@ -186,9 +186,9 @@ public sealed class StepPhotoEndpointTests : IDisposable
 
         var resp = await Upload(token, 1, 1, RecipeMediaTests.Jpeg);
 
-        Assert.Equal("/recipe/brot/cook?schrittfoto=1%3Avoll#schritt-1", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/brot/cook?step-photo=1%3Avoll#schritt-1", resp.Headers.Location?.OriginalString);
         Assert.Null(_host.Extras.Get("brot").StepPhotoOf(1));
-        var page = await Cook("?schrittfoto=1%3Avoll");
+        var page = await Cook("?step-photo=1%3Avoll");
         Assert.Contains("role=\"alert\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("Foto zu diesem Schritt", page, StringComparison.Ordinal);
     }
@@ -200,7 +200,7 @@ public sealed class StepPhotoEndpointTests : IDisposable
 
         var resp = await Upload(token, 1, 1, [1, 2, 3, 4]);
 
-        Assert.Equal("/recipe/brot/cook?schrittfoto=1%3Atyp#schritt-1", resp.Headers.Location?.OriginalString);
+        Assert.Equal("/recipe/brot/cook?step-photo=1%3Atyp#schritt-1", resp.Headers.Location?.OriginalString);
         Assert.Null(_host.Extras.Get("brot").StepPhotoOf(1));
     }
 

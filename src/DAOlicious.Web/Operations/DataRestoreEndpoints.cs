@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Operations;
 /// "Restore from the ZIP" on the privacy page: a plain form post with the export ZIP and a
 /// confirmation box (it replaces the household's data). Behind the site password and sign-in
 /// like the download, with antiforgery (form parameters). The outcome comes back as
-/// <c>?wiederherstellen=&lt;code&gt;</c> on the privacy page, which explains it.
+/// <c>?restore=&lt;code&gt;</c> on the privacy page, which explains it.
 /// </summary>
 public static class DataRestoreEndpoints
 {
@@ -16,10 +16,10 @@ public static class DataRestoreEndpoints
     public const string Path = "/data/import";
 
     /// <summary>Query key of the outcome on the privacy page.</summary>
-    public const string ResultKey = "wiederherstellen";
+    public const string ResultKey = "restore";
 
     /// <summary>Query key of the number of diary entries brought back.</summary>
-    public const string DiaryKey = "tagebuch";
+    public const string DiaryKey = "diary";
 
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static WebApplication MapDataRestoreEndpoints(this WebApplication app)
@@ -84,7 +84,7 @@ public static class DataRestoreEndpoints
             DataRestoreMarker.LogRestored(logger, result.Files, queued, own, missing, entries);
             DataRestoreMarker.LogOursQueued(logger, ours, oursSkipped);
             return Results.LocalRedirect(
-                $"/privacy?{ResultKey}=ok&rezepte={queued}&eigene={own}&fehlen={missing}&{DiaryKey}={entries}#privacy-restore");
+                $"/privacy?{ResultKey}=ok&recipes={queued}&own={own}&missing={missing}&{DiaryKey}={entries}#privacy-restore");
         }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
 
         return app;

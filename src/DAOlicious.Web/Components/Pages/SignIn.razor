@@ -42,9 +42,9 @@
 
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
-    [SupplyParameterFromQuery(Name = "zurueck")] private string? BackParam { get; set; }
-    [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
-    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
+    [SupplyParameterFromQuery(Name = "back")] private string? BackParam { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] private string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "deleted")] private string? Deleted { get; set; }
 
     private bool Failed => Error is not null;
     private string? Back => AccountEndpoints.LocalPath(BackParam);

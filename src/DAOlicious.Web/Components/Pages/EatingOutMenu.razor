@@ -104,7 +104,7 @@ else
             @foreach (var saved in _recent)
             {
                 <li class="row menu-saved">
-                    <a href="/eating-out/menu?karte=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
+                    <a href="/eating-out/menu?menu=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
                         <span class="menu-saved__title" lang="@saved.Language">@T.Text(TextRef.List([.. saved.Dishes.Take(2).Select(d => d.Name)]))</span>
                         <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @LocalDate(saved.At)</span>
                     </a>
@@ -118,7 +118,7 @@ else
         </ul>
         @if (_menu is not null && Reading.Enabled)
         {
-            <a href="/eating-out/menu?neu=1" class="btn btn--secondary btn--block menu-new"><Icon Name="camera" />@T["Menu.Another"]</a>
+            <a href="/eating-out/menu?new=1" class="btn btn--secondary btn--block menu-new"><Icon Name="camera" />@T["Menu.Another"]</a>
         }
     }
 </section>
@@ -128,16 +128,16 @@ else
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     /// <summary>The menu to show (its id).</summary>
-    [SupplyParameterFromQuery(Name = "karte")] private string? MenuParam { get; set; }
+    [SupplyParameterFromQuery(Name = "menu")] private string? MenuParam { get; set; }
 
     /// <summary>A menu draft whose dishes were just rated: kept, then shown.</summary>
-    [SupplyParameterFromQuery(Name = "entwurf")] private string? DraftParam { get; set; }
+    [SupplyParameterFromQuery(Name = "draft")] private string? DraftParam { get; set; }
 
     /// <summary>Show the photo button instead of the latest menu.</summary>
-    [SupplyParameterFromQuery(Name = "neu")] private string? NewParam { get; set; }
+    [SupplyParameterFromQuery(Name = "new")] private string? NewParam { get; set; }
 
     /// <summary>A menu that was just removed (undo).</summary>
-    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
+    [SupplyParameterFromQuery(Name = "deleted")] private string? Deleted { get; set; }
 
     [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
 

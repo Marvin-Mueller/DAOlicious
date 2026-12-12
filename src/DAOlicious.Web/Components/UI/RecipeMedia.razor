@@ -78,7 +78,7 @@
     /// <summary>Stored video addresses.</summary>
     [Parameter] public IReadOnlyList<string> Videos { get; set; } = [];
 
-    /// <summary>Problem code from the last post (<c>?medien=</c>); only the video ones show here.</summary>
+    /// <summary>Problem code from the last post (<c>?media=</c>); only the video ones show here.</summary>
     [Parameter] public string? Problem { get; set; }
 
     private IReadOnlyList<RecipeVideo> VideoItems => [.. Videos.Select(RecipeVideo.From).OfType<RecipeVideo>()];

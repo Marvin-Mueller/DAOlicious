@@ -59,14 +59,14 @@ public sealed partial class ShoppingEndpointsTests
         _ = Pantry.Add("Laktosefreie Sahne", "dairy", new DateOnly(2026, 12, 1));
         _ = Pantry.Add("Tee", "drinks", new DateOnly(2026, 12, 1));
 
-        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?fassung=original", UriKind.Relative)));
+        var sheet = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"{CookPath}?version=original", UriKind.Relative)));
         Assert.Contains("value=\"SAHNE\"", sheet, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"LAKTOSEFREIE SAHNE\"", sheet, StringComparison.Ordinal);
 
         var resp = await PostAsync(CookPath, PantryCookedEndpoints.CookedPath,
             new() { ["recipeId"] = "gratin", ["schritt"] = "2", ["fassung"] = "original", ["leer"] = "SAHNE" });
 
-        Assert.Equal($"{CookPath}?fassung=original&{PantryCookedEndpoints.DoneParam}=1#schritt-2", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{CookPath}?version=original&{PantryCookedEndpoints.DoneParam}=1#schritt-2", resp.Headers.Location?.OriginalString);
         Assert.Equal(["Laktosefreie Sahne", "Tee"], Pantry.All().Select(p => p.Name));
 
         _ = Pantry.UseUp("LAKTOSEFREIE SAHNE");
@@ -76,8 +76,8 @@ public sealed partial class ShoppingEndpointsTests
 
     [Theory]
     [InlineData(null, null, 4, null, "/recipe/r%201/cook#schritt-4")]
-    [InlineData("1", "original", 2, 3, "/recipe/r%201/cook?original=1&fassung=original&aufgebraucht=3#schritt-2")]
-    [InlineData("x", "y", -1, 0, "/recipe/r%201/cook?aufgebraucht=0#schritt-0")]
+    [InlineData("1", "original", 2, 3, "/recipe/r%201/cook?original=1&version=original&used-up=3#schritt-2")]
+    [InlineData("x", "y", -1, 0, "/recipe/r%201/cook?used-up=0#schritt-0")]
     public void CookAddress_KeepsTheVersionCooked(string? original, string? version, int step, int? changed, string expected) =>
         Assert.Equal(expected, PantryCookedEndpoints.CookAddress("r 1", original, version, step, changed));
 }

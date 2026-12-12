@@ -29,14 +29,14 @@ public sealed class RecipePantryFilterTests
     [Fact]
     public void FromPantry_KeepsRecipesWithSomethingAtHome_TrafficLightFirstThenFewestMissing()
     {
-        var ids = View("?zuhause=1").Apply(Recipes, NoExtras, pantry: Pantry).Select(r => r.Id);
+        var ids = View("?pantry=1").Apply(Recipes, NoExtras, pantry: Pantry).Select(r => r.Id);
 
         Assert.Equal(["pilaw", "risotto", "curry"], ids);
     }
 
     [Fact]
     public void FromPantry_WithEmptyPantry_KeepsNothing() =>
-        Assert.Empty(View("?zuhause=1").Apply(Recipes, NoExtras, pantry: []));
+        Assert.Empty(View("?pantry=1").Apply(Recipes, NoExtras, pantry: []));
 
     [Fact]
     public void WithoutFilter_PantryChangesNothing()
@@ -61,9 +61,9 @@ public sealed class RecipePantryFilterTests
     {
         var view = new RecipeListView(FromPantry: true);
 
-        Assert.Equal("/?zuhause=1", view.Url());
+        Assert.Equal("/?pantry=1", view.Url());
         Assert.Equal(1, view.FilterCount);
         Assert.False(view.WithoutFilters().FromPantry);
-        Assert.True(View("?zuhause=1").FromPantry);
+        Assert.True(View("?pantry=1").FromPantry);
     }
 }

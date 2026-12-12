@@ -34,7 +34,7 @@ public static class NewsPreference
 
     /// <summary>
     /// Maps <c>/news/seen?returnUrl=…</c> (marks everything as seen, also ends
-    /// the first-visit offer) and <c>/news/hint?an=1&amp;returnUrl=…</c>
+    /// the first-visit offer) and <c>/news/hint?on=1&amp;returnUrl=…</c>
     /// (switch from the settings; a missing <c>an</c> switches the hint off).
     /// Plain GET links/forms like <c>/appearance</c>: work without JS, enhanced navigation
     /// follows the redirect without a visible reload.
@@ -48,9 +48,9 @@ public static class NewsPreference
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl, keepTour: true));
         });
 
-        _ = app.MapGet("/news/hint", (HttpContext ctx, string? an, string? returnUrl) =>
+        _ = app.MapGet("/news/hint", (HttpContext ctx, string? on, string? returnUrl) =>
         {
-            if (an is "1" or "true")
+            if (on is "1" or "true")
             {
                 ctx.Response.Cookies.Delete(HintCookie);
             }

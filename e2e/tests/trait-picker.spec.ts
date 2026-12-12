@@ -62,7 +62,7 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
   await page.locator('details.traits__all').getByRole('searchbox').fill('sesam');
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Sesame"]') }).click();
   await page.locator('.person-form__footer button').click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
 
   await page.locator('#weitere a.row', { hasText: 'Picker' }).click();
   const sesame = page.locator('input[name="avoid"][value="Sesame"]');
@@ -76,5 +76,5 @@ test('A trait ticked deep in the picker leads it after saving', async ({ page },
 
   // Clean up.
   await page.locator('form[action="/profile/delete"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });

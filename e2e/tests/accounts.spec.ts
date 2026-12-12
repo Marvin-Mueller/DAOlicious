@@ -90,7 +90,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#setup-name').fill('Alex');
   await page.locator('#zugang form[data-passkey="create"] button[type="submit"]').click();
   // A new account picks who it is, then lands on that person's settings.
-  await expect(page).toHaveURL(/\/profile\?willkommen=1/);
+  await expect(page).toHaveURL(/\/profile\?welcome=1/);
   await expect(page.locator('#access-person')).toBeInViewport();
   // First a new person of your own, which then gets deleted: your access must stay in reach.
   await page.locator('#access-person').selectOption('neu');
@@ -98,7 +98,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page).toHaveURL(/\/profile\/person\/[^/?]+\?person=1/);
   await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
   await page.locator('form[action="/profile/delete"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
   await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
   await expect(page.locator('#zugang form[action="/account/token"]')).toBeVisible();
   await expect(page.locator('#zugang form[data-passkey="create"]')).toBeVisible(); // add a passkey
@@ -130,7 +130,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Robin');
   await page.locator('.person-form__footer button').click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('#leute a.row', { hasText: 'Robin' }).click();
   await page.locator('#zugang form[action="/account/invite"] button').click();
   const link = await page.locator('#access-link').inputValue();
@@ -156,7 +156,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expectAccessibleInBothSchemes(guest);
   await guest.locator('form[data-passkey="create"] button[type="submit"]').click();
   // Invited from Robin's page, the new account is Robin and lands on Robin's settings.
-  await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?willkommen=1/);
+  await expect(guest).toHaveURL(/\/profile\/person\/[^/?]+\?welcome=1/);
   await expect(guest.locator('input[name="name"]')).toHaveValue('Robin');
   await guest.locator('form[action="/profile/delete"] button').click(); // keep the shared demo data as it was
   // Robin deletes their own account (two accounts, so it is allowed) after a confirm step.
@@ -165,7 +165,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(remove.locator('form[action="/account/delete"]')).toBeHidden();
   await remove.locator('summary').click();
   await remove.locator('form[action="/account/delete"] button').click();
-  await expect(guest).toHaveURL(/\/sign-in\?geloescht=1/);
+  await expect(guest).toHaveURL(/\/sign-in\?deleted=1/);
   await expect(guest.locator('.notice')).toBeVisible();
   await guest.goto(link);
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
@@ -175,7 +175,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Mika');
   await page.locator('.person-form__footer button').click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   // Other households sit behind the last row of the household section.
   await page.getByTestId('households-row').click();
   await expect(page).toHaveURL(/\/profile\/households$/);
@@ -192,7 +192,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(neighbour.locator('.page-subtitle')).toContainText('Nachbarn');
   await neighbour.locator('#invite-name').fill('Kim');
   await neighbour.locator('form[data-passkey="create"] button[type="submit"]').click();
-  await expect(neighbour).toHaveURL(/\/profile\?willkommen=1/);
+  await expect(neighbour).toHaveURL(/\/profile\?welcome=1/);
   // A household of its own: none of ours (Mika, Alex), and it cannot start further households.
   await expect(neighbour.locator('main')).not.toContainText('Mika');
   await expect(neighbour.locator('main')).not.toContainText('Alex');
@@ -244,7 +244,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await deleteHousehold.locator('summary').click();
   await deleteHousehold.locator('input[name="name"]').fill(' nachbarn ');
   await deleteHousehold.locator('button[type="submit"]').click();
-  await expect(neighbour).toHaveURL(/\/sign-in\?geloescht=haushalt/);
+  await expect(neighbour).toHaveURL(/\/sign-in\?deleted=haushalt/);
   await expect(neighbour.locator('.notice')).toBeVisible();
   await neighbourContext.close();
   // Gone for the operator too; Mika goes again to keep the shared demo data as it was.
@@ -253,7 +253,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.goto('/profile');
   await page.locator('#leute a.row', { hasText: 'Mika' }).click();
   await page.locator('form[action="/profile/delete"] button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 
   // Sign out and back in with the first passkey.
   await page.goto('/profile/person/standard');

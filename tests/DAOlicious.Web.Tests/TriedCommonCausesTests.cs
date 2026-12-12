@@ -101,10 +101,10 @@ public sealed class TriedCommonCausesTests : IDisposable
 
         // The canonical word is stored, not the posted spelling.
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"{PersonPage}?ursache=knoblauch&name=Knoblauch#ursachen", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{PersonPage}?cause=knoblauch&name=Knoblauch#ursachen", resp.Headers.Location?.OriginalString);
         Assert.Equal(["knoblauch"], People.Find(ProfileStore.DefaultId)?.Settings.NotTolerated);
 
-        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?ursache=knoblauch&name=Knoblauch", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?cause=knoblauch&name=Knoblauch", UriKind.Relative));
         Assert.Contains("notice--success", page, StringComparison.Ordinal);
         Assert.Contains("Knoblauch steht jetzt", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"word\" value=\"knoblauch\"", page, StringComparison.Ordinal);
@@ -113,7 +113,7 @@ public sealed class TriedCommonCausesTests : IDisposable
     [Fact]
     public async Task PersonPage_ConfirmsOnlyAWordThatWasReallyNoted()
     {
-        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?ursache=spinat&name=Spinat", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri($"{PersonPage}?cause=spinat&name=Spinat", UriKind.Relative));
 
         Assert.DoesNotContain("steht jetzt", page, StringComparison.Ordinal);
     }

@@ -2,7 +2,7 @@
 @inject AudienceResolver Audiences
 
 @* One saved group on a page of its own: the household from the heading of the settings overview,
-   the others from the page "Gruppen"; "neu" creates one. Plain form posts, antiforgery-protected;
+   the others from the page "Gruppen"; "new" creates one. Plain form posts, antiforgery-protected;
    saving goes back to where the group is listed. *@
 <PageTitle>@T["Page.Title", _title]</PageTitle>
 
@@ -64,12 +64,12 @@ else
     [Parameter] public string Id { get; set; } = "";
 
     /// <summary>The last save was rejected because no member was selected.</summary>
-    [SupplyParameterFromQuery(Name = "leer")] private string? EmptyParam { get; set; }
+    [SupplyParameterFromQuery(Name = "empty")] private string? EmptyParam { get; set; }
 
     /// <summary>Name typed into the rejected form, so it is not lost.</summary>
     [SupplyParameterFromQuery(Name = "name")] private string? RejectedName { get; set; }
 
-    private bool IsNew => Id == "neu";
+    private bool IsNew => Id == "new";
     private bool Rejected => EmptyParam == "1";
 
     private IReadOnlyList<PersonProfile> _people = [];

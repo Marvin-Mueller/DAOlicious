@@ -349,8 +349,8 @@ public sealed class NewsTests : IDisposable
             new("fff666", ChangeKind.New, "Zweimal", "Doppelt.", "einkauf"),
         ];
 
-        Assert.Equal("/shopping?tour=einkauf,n-aaa111,n-ddd444,heute-fuer&neu=1", Tours.NewsHref(entries));
-        Assert.Equal("/?tour=n-ddd444&neu=1", Tours.NewsHref([entries[3]]));
+        Assert.Equal("/shopping?tour=einkauf,n-aaa111,n-ddd444,heute-fuer&new=1", Tours.NewsHref(entries));
+        Assert.Equal("/?tour=n-ddd444&new=1", Tours.NewsHref([entries[3]]));
         Assert.Null(Tours.NewsHref([entries[2]]));
     }
 
@@ -469,7 +469,7 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public async Task Seen_SetsMarkerOfLatestVersion_AndRedirects()
     {
-        var resp = await _client.GetAsync(new Uri("/news/seen?returnUrl=%2Fneuigkeiten", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/news/seen?returnUrl=%2Fnews", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("/news", resp.Headers.Location?.OriginalString);
@@ -479,7 +479,7 @@ public sealed class NewsTests : IDisposable
 
     [Theory]
     [InlineData("/news/hint?returnUrl=%2Fprofile", "dao-news-hint=aus")]
-    [InlineData("/news/hint?an=1&returnUrl=%2Fprofile", "expires=Thu, 01 Jan 1970")]
+    [InlineData("/news/hint?on=1&returnUrl=%2Fprofile", "expires=Thu, 01 Jan 1970")]
     public async Task HintSwitch_SetsOrClearsCookie(string url, string expected)
     {
         var resp = await _client.GetAsync(new Uri(url, UriKind.Relative));

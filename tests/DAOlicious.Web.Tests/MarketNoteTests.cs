@@ -176,7 +176,7 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
         var resp = await PostAsync("/shopping/markets/note", new() { ["id"] = "node/1", ["text"] = "Laktosefreier Rahm: Kühlregal hinten links" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.Equal($"{MarketEndpoints.PagePath}?markt=node%2F1", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?market=node%2F1", resp.Headers.Location?.OriginalString);
         var note = Assert.Single(_notes.For("node/1"));
         Assert.Null(note.Author); // site password only: nobody signed in
         var page = await PageAsync(MarketEndpoints.PagePath);
@@ -221,7 +221,7 @@ public sealed partial class MarketNoteEndpointsTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Empty(_notes.ByMarket());
         // The sheet opens again, so several notes can be deleted in a row.
-        Assert.Equal($"{MarketEndpoints.PagePath}?notizen=node%2F1", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?notes=node%2F1", resp.Headers.Location?.OriginalString);
         Assert.Contains("aria-labelledby=\"notes-market-node-1-title\" data-open", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
         Assert.DoesNotContain("data-open", await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);
     }

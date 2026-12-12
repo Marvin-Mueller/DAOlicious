@@ -70,7 +70,7 @@ else if (_mode == Mode.News)
     private string? _tourHref;
 
     // Without the tour query: closing the card during a tour must not start it over.
-    private string Here => ReturnUrl.Without(HttpContext, ["tour", "neu"]);
+    private string Here => ReturnUrl.Without(HttpContext, ["tour", "new"]);
 
     private static string Seen(string returnUrl) => $"/news/seen?returnUrl={Uri.EscapeDataString(returnUrl)}";
 

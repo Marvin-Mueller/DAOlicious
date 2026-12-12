@@ -30,11 +30,11 @@
     {
         foreach (var p in _chosen)
         {
-            <input type="hidden" name="fuer" value="@p.Id" />
+            <input type="hidden" name="for" value="@p.Id" />
         }
     }
     <label for="eat-language" class="eat__language-label"><Icon Name="languages" />@T["EatingOut.Language"]</label>
-    <select id="eat-language" name="sprache" class="input select eat__language-select">
+    <select id="eat-language" name="language" class="input select eat__language-select">
         @foreach (var lang in Templates.Languages)
         {
             <option value="@lang.Code" lang="@lang.Code" selected="@(lang.Code == _card.Language.Code)">@lang.Name</option>
@@ -114,16 +114,16 @@ else
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     /// <summary>Card language code ("fr"); default the UI language if offered, else English.</summary>
-    [SupplyParameterFromQuery(Name = "sprache")] private string? LanguageParam { get; set; }
+    [SupplyParameterFromQuery(Name = "language")] private string? LanguageParam { get; set; }
 
     /// <summary>Opened from this person's settings page: their card first, and a way back.</summary>
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
     /// <summary>The people the card is for (person ids, repeated); empty means the default.</summary>
-    [SupplyParameterFromQuery(Name = "fuer")] private string[]? ForParam { get; set; }
+    [SupplyParameterFromQuery(Name = "for")] private string[]? ForParam { get; set; }
 
     /// <summary>A chip tapped in the "For" sheet: adds or removes that person.</summary>
-    [SupplyParameterFromQuery(Name = "tippen")] private string? ToggleParam { get; set; }
+    [SupplyParameterFromQuery(Name = "toggle")] private string? ToggleParam { get; set; }
 
     private static AllergyCardTemplates Templates => AllergyCardTemplates.Shared;
 

@@ -113,7 +113,7 @@ public sealed class ShoppingShareUnitTests : IDisposable
         var url = ShoppingSharePage.BringUrl(new Uri("https://daolicious.fly.dev/share/shopping/abc")).AbsoluteUri;
 
         Assert.Equal(
-            "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fdaolicious.fly.dev%2Fteilen%2Feinkauf%2Fabc&source=web",
+            "https://api.getbring.com/rest/bringrecipes/deeplink?url=https%3A%2F%2Fdaolicious.fly.dev%2Fshare%2Fshopping%2Fabc&source=web",
             url);
     }
 
@@ -269,8 +269,8 @@ public sealed partial class ShoppingShareEndpointsTests : IDisposable
         _ = _share.Ensure();
         var resp = await PostAsync("/shopping/end-link");
 
-        Assert.Equal("/shopping?teilen=1", resp.Headers.Location?.OriginalString);
-        var reopened = await _client.GetStringAsync(new Uri("/shopping?teilen=1", UriKind.Relative));
+        Assert.Equal("/shopping?share=1", resp.Headers.Location?.OriginalString);
+        var reopened = await _client.GetStringAsync(new Uri("/shopping?share=1", UriKind.Relative));
         Assert.Contains("data-open", reopened, StringComparison.Ordinal);
     }
 

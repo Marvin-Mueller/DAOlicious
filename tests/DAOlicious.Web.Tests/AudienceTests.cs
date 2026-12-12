@@ -202,7 +202,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     {
         var household = _groups.Save(null, "Haushalt", [ProfileStore.DefaultId, LactoseOnly.Id], isDefault: false);
 
-        var resp = await Client.GetAsync(new Uri($"/for/choose?gruppe={household.Id}", UriKind.Relative));
+        var resp = await Client.GetAsync(new Uri($"/for/choose?group={household.Id}", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{AudienceResolver.CookieName}={household.Id};", cookie, StringComparison.Ordinal);
@@ -216,7 +216,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         var html = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
 
         Assert.Contains("Heute für", html, StringComparison.Ordinal);
-        Assert.Matches(@"name=""gruppe""[^>]*aria-pressed=""true""", html);
+        Assert.Matches(@"name=""group""[^>]*aria-pressed=""true""", html);
         var pressed = html.Split("aria-pressed=\"true\"").Length - 1;
         Assert.Equal(3, pressed); // the default group and both of its people
     }
@@ -340,7 +340,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
     [InlineData("x", "plus", "1")]
     public async Task GuestStepper_CountsUntilMorning(string current, string change, string expected)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Get, $"/for/choose?gaeste={change}&returnUrl=%2F");
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"/for/choose?guests={change}&returnUrl=%2F");
         req.Headers.Add("Cookie", $"{AudienceResolver.GuestCookieName}={current}");
 
         var resp = await Client.SendAsync(req);
@@ -366,7 +366,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         Assert.True(pill > 0 && sheet > pill && own > sheet && other > own);
         Assert.Contains("Für <strong>Haushalt</strong>", html, StringComparison.Ordinal);
         // Guests only change amounts, which the list does not show.
-        Assert.DoesNotContain("name=\"gaeste\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"guests\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -412,7 +412,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         // The amount sits in its own column before the name (AmountLine, wish 49f).
         Assert.Matches("<span class=\"amount-line__qty\">400 g</span>\\s*<span class=\"amount-line__name\"><span[^>]*>Kartoffeln", html);
         Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
-        Assert.Contains("name=\"gaeste\" value=\"plus\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"guests\" value=\"plus\"", html, StringComparison.Ordinal);
         Assert.Contains("Für 2 Personen", html, StringComparison.Ordinal);
         // The recipe's own 4 portions wait in the correction sheet, not as a line on the page.
         Assert.Matches("id=\"portions-input\"[^>]*value=\"4\"", html);

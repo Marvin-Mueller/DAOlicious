@@ -42,7 +42,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "eintopf", "Kartoffeleintopf", AudienceResolver.AllKey, _today);
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
 
-        var week = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(_today)}", UriKind.Relative)));
+        var week = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative)));
         _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         // Two meals of 2.5 portions: one pot of 5 portions, not 6.

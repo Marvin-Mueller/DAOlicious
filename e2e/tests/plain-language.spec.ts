@@ -14,7 +14,7 @@ test('"Einfach" switches the rating texts to plain language and back', async ({ 
   await expect(normal).toHaveAttribute('aria-current', 'page');
 
   await simple.click();
-  await expect(page).toHaveURL(/\/profile\?blatt=darstellung$/);
+  await expect(page).toHaveURL(/\/profile\?sheet=darstellung$/);
   await expect(page.locator('#darstellung')).toBeVisible();
   await expect(simple).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#bewertung-blatt')).toContainText('Wir prüfen jede Zutat. Dabei schauen wir');

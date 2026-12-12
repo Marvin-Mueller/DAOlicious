@@ -18,7 +18,7 @@
 <nav class="segmented segmented--fill roadmap__switch" aria-label="@T["Roadmap.Switch"]">
     @foreach (var (id, label, count) in Columns())
     {
-        <a href="/roadmap?zeige=@id" class="segmented__item" aria-current="@(id == _show ? "page" : null)">
+        <a href="/roadmap?show=@id" class="segmented__item" aria-current="@(id == _show ? "page" : null)">
             @label<span class="roadmap__count">@count</span>
         </a>
     }
@@ -115,7 +115,7 @@
     private const string Working = "arbeit";
     private const string Live = "live";
 
-    [SupplyParameterFromQuery(Name = "zeige")] private string? Show { get; set; }
+    [SupplyParameterFromQuery(Name = "show")] private string? Show { get; set; }
 
     private string _show = Working;
     private RoadmapBoard? _board;

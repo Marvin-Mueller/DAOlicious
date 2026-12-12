@@ -206,7 +206,7 @@ else
 
     private bool ShowOriginal => OriginalRaw == "1";
 
-    // "?fassung=original|unsere": a text as written, as chosen on the recipe page (ADR 0034, 15d, wish 43b).
+    // "?version=original|unsere": a text as written, as chosen on the recipe page (ADR 0034, 15d, wish 43b).
     [SupplyParameterFromQuery(Name = RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
 

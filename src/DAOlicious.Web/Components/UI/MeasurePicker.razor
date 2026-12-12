@@ -2,14 +2,14 @@
 @using DAOlicious.Web.Appearance
 
 @* Measures under Settings → Sprache (ADR 0080): metric or US, a display choice per device like
-   the text size. Plain links that set the dao-masse cookie (/appearance?masse=…); recipes stay
+   the text size. Plain links that set the dao-masse cookie (/appearance?units=…); recipes stay
    stored in metric, AmountLine and the steps convert what they show. *@
 <div class="measure-picker">
     <p id="measures-heading" class="settings__label">@T["Measures.Title"]</p>
     <nav class="segmented segmented--fill" aria-labelledby="measures-heading">
         @foreach (var system in MeasurePreference.All)
         {
-            <a href="@($"/appearance?masse={MeasurePreference.Key(system)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
+            <a href="@($"/appearance?units={MeasurePreference.Key(system)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
                class="segmented__item" aria-current="@(system == _chosen ? "page" : null)" data-testid="measures-@MeasurePreference.Key(system)">@Name(T, system)</a>
         }
     </nav>

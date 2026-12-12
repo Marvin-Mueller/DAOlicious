@@ -9,7 +9,7 @@ test('Label words open under the kitchen card in the card language', async ({ pa
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/eating-out?sprache=it');
+  await page.goto('/eating-out?language=it');
   const block = page.locator('details.label-words');
   await expect(block).toBeVisible();
   await expect(block).not.toHaveAttribute('open', '');

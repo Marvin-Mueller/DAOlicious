@@ -8,7 +8,7 @@
 // cookie dao-tours, so the server can mark them and stop offering the first-visit tour.
 // Doing what a step says (a form post that reloads the same page) keeps the tour going.
 // "What's new" chains the tours of new features and the one-step tours of changes with a
-// spot (ids n-<key>, ?tour=a,n-1f2e3d&neu=1); then every step also links to all news, so
+// spot (ids n-<key>, ?tour=a,n-1f2e3d&new=1); then every step also links to all news, so
 // the changelog is one tap away. A step without a target points at the page title; a
 // path ending in /* (e.g. /recipe/*) opens the first matching link, usually from the list.
 (() => {
@@ -233,9 +233,9 @@
         const url = new URL(location.href);
         const requested = url.searchParams.get('tour');
         if (requested) {
-            const news = url.searchParams.get('neu') === '1';
+            const news = url.searchParams.get('new') === '1';
             url.searchParams.delete('tour');
-            url.searchParams.delete('neu');
+            url.searchParams.delete('new');
             history.replaceState(history.state, '', url.pathname + url.search + url.hash);
             close(false);
             seen = [];

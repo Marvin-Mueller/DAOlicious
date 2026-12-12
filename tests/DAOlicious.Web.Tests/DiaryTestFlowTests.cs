@@ -28,7 +28,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("value=\"Lactose:Milch\"", page, StringComparison.Ordinal);
 
         var start = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("grams1", ""), ("grams2", ""), ("grams3", ""), ("start", "heute"));
-        Assert.EndsWith("eingetragen=phase", start.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=phase", start.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var test = Assert.Single(Diary.Tests(Person));
         Assert.Equal(("Milch", FodmapGroup.Lactose), (test.Title, test.TestGroup));
         Assert.Equal([125, 250, 375], test.DayGrams);
@@ -45,14 +45,14 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Wie ging&#x27;s nach dem Test?", page, StringComparison.Ordinal);
 
         var check = await PostAsync("/diary/test/no-symptoms", ("personId", Person), ("testId", TestId));
-        Assert.EndsWith("eingetragen=ohne-beschwerden", check.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=ohne-beschwerden", check.Headers.Location?.OriginalString, StringComparison.Ordinal);
         _ = Assert.Single(Diary.For(Person), e => e.Kind == DiaryKind.NoComplaints);
         page = await PageAsync();
         Assert.Contains("Morgen: 250 g Milch", page, StringComparison.Ordinal);
 
         // A second "Gegessen" the same day is refused: one test day per day.
         var again = await PostAsync("/diary/test/eaten", ("personId", Person), ("testId", TestId));
-        Assert.EndsWith("eingetragen=fehlt", again.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", again.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/diary/test/start", ("personId", Person), ("pick", pick), ("grams1", grams), ("start", "heute"));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Empty(Diary.Tests(Person));
     }
 
@@ -85,13 +85,13 @@ public sealed partial class DiaryEndpointTests
     public async Task Test_Start_NeedsTheLowFodmapTestPhase_AndNoRunningTest()
     {
         var outside = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("start", "heute"));
-        Assert.EndsWith("eingetragen=fehlt", outside.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", outside.Headers.Location?.OriginalString, StringComparison.Ordinal);
 
         await FodmapTestingAsync();
         _ = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("start", "heute"));
         var second = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Fructose:Mango"), ("start", "heute"));
 
-        Assert.EndsWith("eingetragen=fehlt", second.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", second.Headers.Location?.OriginalString, StringComparison.Ordinal);
         _ = Assert.Single(Diary.Tests(Person));
     }
 
@@ -106,7 +106,7 @@ public sealed partial class DiaryEndpointTests
         var resp = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("start", "heute"));
 
         Assert.DoesNotContain("value=\"Lactose:Milch\"", page, StringComparison.Ordinal);
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
     }
 
     [Fact]

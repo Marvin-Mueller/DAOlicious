@@ -23,7 +23,7 @@ public sealed class RecipeSharing(HouseholdRegistry registry, SharedRecipes shar
     public const string Path = "/recipes/share/household";
 
     /// <summary>Query key on the recipe page after sending: the receiving household's id.</summary>
-    public const string SentParam = "geschickt";
+    public const string SentParam = "sent";
 
     /// <summary>
     /// The households <paramref name="from"/> may send to: household one sends to every

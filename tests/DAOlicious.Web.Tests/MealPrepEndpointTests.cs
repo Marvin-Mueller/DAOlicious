@@ -11,7 +11,7 @@ public sealed partial class MealPlanEndpointsTests
     /// <summary>Saves the sheet; several values under one name ("tag") need a list of pairs, not a dictionary.</summary>
     private async Task<HttpResponseMessage> SaveBatchAsync(string id, DateOnly week, int freezer, params DateOnly[] days)
     {
-        var page = await _client.GetStringAsync(new Uri($"/week?ab={Iso(week)}", UriKind.Relative));
+        var page = await _client.GetStringAsync(new Uri($"/week?from={Iso(week)}", UriKind.Relative));
         List<KeyValuePair<string, string>> pairs =
         [
             new("id", id),
@@ -31,7 +31,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
         var batch = Assert.Single(_plan.GetAll());
 
-        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(_today)}", UriKind.Relative)));
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative)));
         Assert.Contains("Vorkochen: Kartoffelgratin", page, StringComparison.Ordinal);
 
         var resp = await SaveBatchAsync(batch.Id, _today, 2, later);
@@ -41,9 +41,9 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Equal(2, Assert.Single(all, m => m.Id == batch.Id).FreezerPortions);
         Assert.Equal(batch.Id, Assert.Single(all, m => m.Day == later).CookedIn);
 
-        var cooking = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(_today)}", UriKind.Relative)));
+        var cooking = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative)));
         Assert.Contains("Koch 4 Portionen auf einmal, der Rest ist für später. 2 Portionen davon kommen in den Tiefkühler.", cooking, StringComparison.Ordinal);
-        var eating = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?ab={Iso(later)}", UriKind.Relative)));
+        var eating = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(later)}", UriKind.Relative)));
         Assert.Contains("Vorgekocht am", eating, StringComparison.Ordinal);
         Assert.Contains("Doch frisch kochen", eating, StringComparison.Ordinal);
     }

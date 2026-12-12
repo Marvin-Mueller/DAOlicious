@@ -36,14 +36,14 @@
                 {
                     @foreach (var g in _groups)
                     {
-                        <button type="submit" name="gruppe" value="@g.Id" class="chip chip--group"
+                        <button type="submit" name="group" value="@g.Id" class="chip chip--group"
                                 aria-pressed="@Pressed(g.Id == _audience.GroupId)">
                             <Icon Name="users" />@g.Name
                         </button>
                     }
                     @if (!_groups.Any(CoversEveryone))
                     {
-                        <button type="submit" name="alle" value="1" class="chip chip--group"
+                        <button type="submit" name="all" value="1" class="chip chip--group"
                                 aria-pressed="@Pressed(_audience.IsEveryone && _audience.GroupId is null)">
                             <Icon Name="users" />@T["Audience.All"]
                         </button>
@@ -145,12 +145,12 @@
     {
         <span id="@id" class="audience__guests-label">@T["Audience.Guests"]</span>
         <div class="stepper" role="group" aria-labelledby="@id">
-            <button type="submit" name="gaeste" value="minus" class="stepper__btn"
+            <button type="submit" name="guests" value="minus" class="stepper__btn"
                     aria-label="@T["Audience.Guests.Less"]" disabled="@(_audience.Guests == 0)">
                 <Icon Name="minus" />
             </button>
             <output class="stepper__value" aria-live="polite">@_audience.Guests</output>
-            <button type="submit" name="gaeste" value="plus" class="stepper__btn"
+            <button type="submit" name="guests" value="plus" class="stepper__btn"
                     aria-label="@T["Audience.Guests.More"]" disabled="@(_audience.Guests >= Portions.MaxGuests)">
                 <Icon Name="plus" />
             </button>

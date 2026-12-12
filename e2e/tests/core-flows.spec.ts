@@ -47,7 +47,7 @@ test('Settings: a person opens on their own page, saving goes back to the overvi
   await expectNoHorizontalScroll(page);
   const save = page.locator('form[action="/profile/save"] .person-form__footer button');
   await save.click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
 });
 
 test('Settings: "Mag nicht" turns typed words into chips', async ({ page }) => {
@@ -80,13 +80,13 @@ test('Settings: own tolerance is entered as chips and saved', async ({ page }, i
   await page.locator('.chip-input__chip', { hasText: 'Spinat' }).click();
   await expect(page.locator('.chip-input__chip', { hasText: 'Spinat' })).toHaveCount(0);
   await page.locator('form[action="/profile/save"] .person-form__footer button').click();
-  await expect(page).toHaveURL(/\/profile\?gespeichert=1/);
+  await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('a.row', { hasText: name }).first().click();
   await expect(page.locator('[data-chip-input]:has(#tolerated-input) .chip-input__chip')).toHaveText(['Tomate']);
   await expect(page.locator('[data-chip-input]:has(#notTolerated-input) .chip-input__chip')).toHaveText(['Knoblauch']);
   // Leave the shared demo household as it was.
   await page.locator('.person-form__danger button').click();
-  await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+  await expect(page).toHaveURL(/\/profile\?deleted=1/);
 });
 
 test('Import page is reachable', async ({ page }) => {
@@ -121,7 +121,7 @@ test('Diet filter hides meat', async ({ page }) => {
   await expect(page).toHaveURL(/ernaehrung=vegetarisch/);
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toBeVisible();
   await expect(page.locator('a[href="/recipe/green-haehnchen-reis"]')).toHaveCount(0);
-  await page.goto('/?showRed=true&ernaehrung=vegan');
+  await page.goto('/?showRed=true&diet=vegan');
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 });
@@ -134,7 +134,7 @@ test('Mark favorite and filter', async ({ page }, testInfo) => {
   await heart.click();
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
 
-  await page.goto('/?favoriten=1');
+  await page.goto('/?favorites=1');
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
   await expect(page.locator('a[href="/recipe/yellow-kartoffelgratin"]')).toHaveCount(0);
 
@@ -155,7 +155,7 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
   await expect(chip).toBeVisible();
   await chip.click();
   await expect(page).toHaveURL(/kategorie=/);
-  await page.goto(`/?showRed=true&kategorie=${encodeURIComponent(word)}`);
+  await page.goto(`/?showRed=true&category=${encodeURIComponent(word)}`);
   await expect(page.locator('.row__title')).toHaveCount(1);
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
@@ -288,7 +288,7 @@ test('First visit: setup, then the tour, neither comes back', async ({ page }) =
 
 test('News: chained tours continue across pages and are remembered', async ({ page, context }) => {
   // What "Show me" in the news hint links to: the shopping list tour, then "Today for" on /.
-  await page.goto('/shopping?tour=einkauf,heute-fuer&neu=1');
+  await page.goto('/shopping?tour=einkauf,heute-fuer&new=1');
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
   const counter = tip.locator('.tour-tip__count');

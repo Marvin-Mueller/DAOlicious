@@ -98,7 +98,7 @@
     </div>
     <ul class="more-sheet__list" aria-label="@T["Diary.More"]">
         <li><a class="more-row diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-more-close><Icon Name="printer" /><span>@T["Diary.Report"]</span></a></li>
-        <li><a class="more-row diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&monat={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-more-close><Icon Name="calendar" /><span>@T["Diary.Month.Open"]</span></a></li>
+        <li><a class="more-row diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-more-close><Icon Name="calendar" /><span>@T["Diary.Month.Open"]</span></a></li>
     </ul>
 </div>
 
@@ -279,7 +279,7 @@ else
     </div>
     @if (_hasOlder)
     {
-        <a class="btn btn--quiet diary__older" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&alle=1")">@T["Diary.Earlier"]</a>
+        <a class="btn btn--quiet diary__older" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&all=1")">@T["Diary.Earlier"]</a>
     }
 }
 
@@ -301,9 +301,9 @@ else
 
     [SupplyParameterFromQuery(Name = "person")] private string? PersonParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "eingetragen")] private string? SavedParam { get; set; }
+    [SupplyParameterFromQuery(Name = "added")] private string? SavedParam { get; set; }
 
-    [SupplyParameterFromQuery(Name = "alle")] private string? AllParam { get; set; }
+    [SupplyParameterFromQuery(Name = "all")] private string? AllParam { get; set; }
 
     [SupplyParameterFromQuery(Name = PlateEndpoints.PlateParam)] private string? PlateParam { get; set; }
 

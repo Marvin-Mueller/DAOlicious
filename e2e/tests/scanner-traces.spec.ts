@@ -59,6 +59,6 @@ test('Check a product: traces count once the person avoids traces too', async ({
     await context.clearCookies({ name: 'dao-fuer' });
     await page.goto(href!);
     await page.locator('form[action="/profile/delete"] button').click();
-    await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+    await expect(page).toHaveURL(/\/profile\?deleted=1/);
   }
 });

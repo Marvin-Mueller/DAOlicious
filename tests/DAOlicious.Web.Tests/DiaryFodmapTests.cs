@@ -35,7 +35,7 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains(Diary.For(ProfileStore.DefaultId), e => e is { Kind: DiaryKind.Meal, IsTest: true, TestGroup: FodmapGroup.Lactose });
 
         var resp = await PostAsync("/diary/fodmap-result", ("personId", ProfileStore.DefaultId), ("group", "Lactose"), ("tolerated", "true"));
-        Assert.EndsWith("eingetragen=ergebnis", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=ergebnis", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var settings = Profiles.Find(ProfileStore.DefaultId)!.Settings;
         Assert.False(settings.LactoseActive);
         Assert.True(settings.Avoid.HasFlag(FoodTraits.Fructans));
@@ -55,7 +55,7 @@ public sealed partial class DiaryEndpointTests
 
         var resp = await PostAsync("/diary/fodmap-result", ("personId", ProfileStore.DefaultId), ("group", group), ("tolerated", "true"));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(before, Profiles.Find(ProfileStore.DefaultId)?.Settings);
     }
 

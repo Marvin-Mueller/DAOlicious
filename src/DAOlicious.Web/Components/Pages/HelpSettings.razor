@@ -21,7 +21,7 @@
             </a>
         </li>
         <li>
-            <a href="@($"{ShareGuide.Path}?von=hilfe")" class="row row--compact">
+            <a href="@($"{ShareGuide.Path}?from=hilfe")" class="row row--compact">
                 <span class="row__body">
                     <span class="row__title">@T["Guide.Title"]</span>
                     <span class="row__meta">@T["Guide.Meta"]</span>
@@ -81,7 +81,7 @@
                 <span>@T["Help.HintToggle"]</span>
                 <span class="toggle__hint">@T["Help.HintToggle.Hint"]</span>
             </span>
-            <input type="checkbox" role="switch" class="switch" id="news-hint-toggle" name="an" value="1" checked="@_hintOn" />
+            <input type="checkbox" role="switch" class="switch" id="news-hint-toggle" name="on" value="1" checked="@_hintOn" />
         </label>
         <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
     </form>

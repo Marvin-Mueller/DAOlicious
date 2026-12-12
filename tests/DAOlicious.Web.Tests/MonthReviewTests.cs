@@ -215,7 +215,7 @@ public sealed partial class DiaryEndpointTests
         _ = await PostAsync("/diary/symptoms", ("personId", ProfileStore.DefaultId), ("complaint", nameof(Complaints.Headache)), ("strength", "2"));
         var month = MonthReview.Format(MonthReview.MonthOf(_factory.Services.GetRequiredService<AudienceResolver>().Today()));
 
-        var page = await _client.GetStringAsync(new Uri($"{DiaryEndpoints.PageHref(ProfileStore.DefaultId)}&monat={month}", UriKind.Relative));
+        var page = await _client.GetStringAsync(new Uri($"{DiaryEndpoints.PageHref(ProfileStore.DefaultId)}&month={month}", UriKind.Relative));
 
         Assert.Contains("id=\"diary-month\"", page, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeit, davon 1 aus der Sammlung", page, StringComparison.Ordinal);

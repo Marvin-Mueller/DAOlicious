@@ -61,6 +61,6 @@ test('Check a product: a small amount late on the label is Yellow with the switc
     await context.clearCookies({ name: 'dao-fuer' });
     await page.goto(href!);
     await page.locator('form[action="/profile/delete"] button').click();
-    await expect(page).toHaveURL(/\/profile\?geloescht=1/);
+    await expect(page).toHaveURL(/\/profile\?deleted=1/);
   }
 });
