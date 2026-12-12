@@ -1328,7 +1328,7 @@
           "canonical_name": "milch",
           "amount": 250,
           "unit": "ml",
-          "role": "supporting",
+          "role": "defining",
           "context": "baking",
           "heat": "heated"
         },
