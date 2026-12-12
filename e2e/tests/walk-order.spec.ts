@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson } from './fixtures';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
 // moving a department in the sheet keeps the sheet open, moves the row and reorders the list.
@@ -67,7 +67,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   // A second person to shop with (deleted again at the end).
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Kim');
-  await page.locator('.person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
 
   // Two departments on the list, then the market for this trip.
@@ -208,7 +208,7 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
     // A second person and a second favourite market (both removed again at the end).
     await page.goto('/profile/person/new');
     await page.locator('#name').fill(person);
-    await page.locator('.person-form__footer button').click();
+    await savePerson(page);
     await expect(page).toHaveURL(/\/profile\?saved=1/);
     await page.goto('/shopping/markets');
     await afterPost(page, () => page.getByRole('button', { name: `${second} als Lieblingsmarkt markieren` }).click());

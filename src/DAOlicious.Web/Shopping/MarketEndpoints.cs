@@ -37,7 +37,7 @@ public static class MarketEndpoints
         // Chain chips: one chain on or off, or "All" to clear the choice (cookie per device).
         _ = app.MapPost($"{PagePath}/chains", (HttpContext ctx, IFormCollection form) =>
         {
-            var chosen = form.ContainsKey("alle")
+            var chosen = form.ContainsKey("all")
                 ? new HashSet<string>()
                 : MarketChains.Toggle(MarketChains.Parse(ctx.Request.Cookies[MarketChains.Cookie]), form["kette"]);
             if (MarketChains.Format(chosen) is { } value)

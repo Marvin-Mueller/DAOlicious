@@ -60,7 +60,9 @@ public sealed record TraitEntry(
     /// <summary>Key of the main entry this word variant inherits its swaps from ("vollei" → "ei"), see <see cref="KnowledgeBase"/>.</summary>
     string? AlternativesOf = null,
     /// <summary>true = generic meat ("Hackfleisch") whose species the recipe title may settle, like a <see cref="Cut"/>.</summary>
-    bool ByTitle = false);
+    bool ByTitle = false,
+    /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
+    bool Sausage = false);
 
 /// <summary>Result of matching one ingredient text.</summary>
 public sealed record TraitMatch(

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
 
 // Kids can help (docs/plans/kids.md point 5, wish 26b stage 4): the ingest tags the safe steps of
 // recipes that need no knife, heat or raw meat at all; the cooking mode shows "Kinder können
@@ -31,8 +31,9 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
   const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
+  await openPersonSheet(page, 'portion');
   await form.locator('select[name=ageGroup]').selectOption('School');
-  await form.locator('.person-form__footer button[type=submit]').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
   const id = page.url().split('/').pop()!;

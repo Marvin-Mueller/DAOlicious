@@ -51,7 +51,7 @@ else
         </ol>
     </section>
 
-    <section class="section" aria-labelledby="shortcut-heading">
+    <section class="section" aria-labelledby="shortcut-heading" data-tour="share-shortcut">
         <h2 id="shortcut-heading" class="section__title">@T["Guide.Shortcut"]</h2>
         <p class="hint guide-hint">@T["Guide.Shortcut.Text"]</p>
         <details class="group group--add">
@@ -113,7 +113,7 @@ else
 
     private string Host => new Uri(Nav.BaseUri).Host;
 
-    private string ShortcutAddress => $"{Nav.BaseUri}teilen?url=";
+    private string ShortcutAddress => $"{Nav.BaseUri}share?url=";
 
     private string Link(GuideDevice device) =>
         ShareGuide.Address(device) + (FromHelp ? "&from=hilfe" : "");

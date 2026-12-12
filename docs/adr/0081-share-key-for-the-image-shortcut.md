@@ -24,7 +24,7 @@ to the cloud checks and the demo household, the site password opens backups (ADR
    once (`SecretOnce`); the account stores only its SHA-256 hash, the creation time and the
    account's security stamp at that time. A new key replaces the old one. Removing a passkey
    or the account (new stamp) ends the key, like every app token (`AppDevice`).
-2. **Sent as the header `X-DAO-Share`** to `POST /share/bild` (multipart, field `bild`,
+2. **Sent as the header `X-DAO-Share`** to `POST /share/image` (multipart, field `image`,
    one or more files). Never in the address: addresses end up in logs and browser history.
 3. **Scope: nothing but this one endpoint.** A request with a valid key gets no identity,
    no cookie and no page; it can only create an image draft (`DraftStore.CreateAsync`) in the
@@ -55,7 +55,7 @@ to the cloud checks and the demo household, the site password opens backups (ADR
   ingest, exactly like the photo upload (ADR 0011). No LLM call in the request.
 - A leaked key can only add drafts to one household, at most 30 a day, and is ended by one
   tap; it never exposes data. Drafts are reviewed before anything becomes a recipe.
-- `/share/bild` is open without a sign-in only with the header; `SitePasswordMiddleware`
+- `/share/image` is open without a sign-in only with the header; `SitePasswordMiddleware`
   and the passkey sign-in check gain one narrowly tested exception, pinned by a test like the
   agent key's allowlist.
 - The native app (wish 18c) will bring a real share extension; the share key stays for

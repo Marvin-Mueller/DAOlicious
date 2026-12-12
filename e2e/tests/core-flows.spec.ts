@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 
 // Core flows. Selectors use URLs and structure rather than wording, so text and
 // translation changes do not break them. When a flow changes on purpose, adjust
@@ -52,6 +52,7 @@ test('Settings: a person opens on their own page, saving goes back to the overvi
 
 test('Settings: "Mag nicht" turns typed words into chips', async ({ page }) => {
   await page.goto('/profile/person/new');
+  await openPersonSheet(page, 'taste');
   const input = page.locator('#dislikes-input');
   await input.fill('Oliven');
   await input.press('Enter');
@@ -67,6 +68,7 @@ test('Settings: own tolerance is entered as chips and saved', async ({ page }, i
   const name = `Chips ${info.project.name}`;
   await page.goto('/profile/person/new');
   await page.fill('#name', name);
+  await openPersonSheet(page, 'own');
   const tolerated = page.locator('#tolerated-input');
   await tolerated.fill('Tomate, Spinat');
   await tolerated.press('Enter');
@@ -79,7 +81,7 @@ test('Settings: own tolerance is entered as chips and saved', async ({ page }, i
   await expect(notTolerated).toHaveValue('');
   await page.locator('.chip-input__chip', { hasText: 'Spinat' }).click();
   await expect(page.locator('.chip-input__chip', { hasText: 'Spinat' })).toHaveCount(0);
-  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('a.row', { hasText: name }).first().click();
   await expect(page.locator('[data-chip-input]:has(#tolerated-input) .chip-input__chip')).toHaveText(['Tomate']);

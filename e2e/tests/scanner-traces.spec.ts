@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 
 // "Avoid traces too" (ADR 0032 item 6): the demo "Reis-Kartoffel-Pfanne" has no nuts in its
 // list but says "may contain nuts". For a person who avoids nuts it is Green with the traces
@@ -12,13 +12,14 @@ test('Check a product: traces count once the person avoids traces too', async ({
   // A new person who avoids nuts: the traces switch shows only once the chip is ticked.
   await page.goto('/profile/person/new');
   await page.locator('#name').fill(name);
+  await openPersonSheet(page, 'allergies');
   const traces = page.locator('label[for="tracesToo-TreeNuts"]');
   await expect(traces).toBeHidden();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="TreeNuts"]') }).first().click();
   await expect(traces).toBeVisible();
   await expect(page.locator('label[for="tracesToo-Peanut"]')).toBeHidden();
   await expectNoHorizontalScroll(page);
-  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/gespeichert=1/);
   const row = page.locator('a.row[href^="/profile/person/"]', { hasText: name });
   const href = await row.getAttribute('href');
@@ -41,9 +42,10 @@ test('Check a product: traces count once the person avoids traces too', async ({
 
     // Traces of nuts count for this person now: Red, with the traces as the reason.
     await page.goto(href!);
+    await openPersonSheet(page, 'allergies');
     await page.locator('label[for="tracesToo-TreeNuts"]').click();
     await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();
-    await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+    await savePerson(page);
     await expect(page).toHaveURL(/gespeichert=1/);
     await page.goto(href!);
     await expect(page.locator('#tracesToo-TreeNuts')).toBeChecked();

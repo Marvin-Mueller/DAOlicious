@@ -231,7 +231,7 @@
 
     /// <summary>"Deutsch · Metrisch": the language and the measures the sheet sets.</summary>
     private string LanguageSummary() =>
-        T["Language.Meta", LanguageName(), MeasurePicker.Name(T, MeasurePreference.Resolve(HttpContext))];
+        T["Language.Meta", LanguageName(), MeasurePicker.ShortName(T, MeasurePreference.Resolve(HttpContext))];
 
     private string LanguageName()
     {

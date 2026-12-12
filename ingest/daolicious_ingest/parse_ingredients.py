@@ -179,6 +179,11 @@ _PLURAL_TO_SINGULAR: dict[str, str] = {
     "champignons": "champignon",
     "steinpilze": "steinpilz",
     "morcheln": "morchel",
+    "essiggurken": "essiggurke",
+    "gewürzgurken": "gewürzgurke",
+    "cornichons": "cornichon",
+    "salzgurken": "salzgurke",
+    "senfgurken": "senfgurke",
     # Fruits / nuts
     "erdbeeren": "erdbeere",
     "bananen": "banane",

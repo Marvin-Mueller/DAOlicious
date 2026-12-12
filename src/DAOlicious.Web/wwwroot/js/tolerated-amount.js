@@ -19,4 +19,13 @@
         input.value = String(Math.min(max, Math.max(min, next)));
         input.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    // A typed amount is kept within min and max too, so "Speichern" never meets an invalid field
+    // in a closed sheet (js/settings-sheets.js opens it as a fallback).
+    document.addEventListener('change', e => {
+        const input = e.target instanceof HTMLInputElement && e.target.closest('[data-upto-stepper]') ? e.target : null;
+        if (!input || input.type !== 'number' || input.value === '') return;
+        const value = Math.round(Number(input.value));
+        if (!Number.isFinite(value)) return;
+        input.value = String(Math.min(Number(input.max || 5000), Math.max(Number(input.min || 1), value)));
+    });
 })();

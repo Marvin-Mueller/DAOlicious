@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
 
 // Wish 12e: a person picks which nutrition score the recipe list shows (Nichts · Nutri-Score ·
 // Teller). The badge is neutral and sits in the row's meta line. It writes the shared demo
@@ -8,10 +8,11 @@ test('The person setting picks the score badge in the recipe list', async ({ pag
 
   const choose = async (label: string) => {
     await page.goto('/profile/person/standard');
-    const group = page.locator('[data-tour="person-list-score"]');
+    await openPersonSheet(page, 'nutrition');
+    const group = page.locator('#person-nutrition');
     await group.getByText(label, { exact: true }).click();
     await expect(group.getByRole('radio', { name: label })).toBeChecked();
-    await page.locator('.person-form__footer button').click();
+    await savePerson(page);
     await expect(page).toHaveURL(/\/profile\?saved=1/);
   };
 

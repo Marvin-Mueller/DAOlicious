@@ -15,6 +15,12 @@
     <h1 class="page-title">@T["Import.Title"]</h1>
     <p class="page-subtitle">@T["Import.Subtitle"]</p>
 </header>
+@if (Shortcut == "old")
+{
+    <Notice Title="@T["Import.ShortcutOld.Title"]">
+        @T["Import.ShortcutOld.Text"] <a href="@ShareGuide.Address(GuideDevice.Iphone)">@T["Guide.Title"]</a>
+    </Notice>
+}
 
 <form method="post" data-enhance @formname="import-form" @onsubmit="HandleImport" class="form">
     <AntiforgeryToken />
@@ -151,6 +157,10 @@
     // Why an upload or text was not accepted (see DraftEndpoints.Check).
     [SupplyParameterFromQuery(Name = "problem")]
     private string? Problem { get; set; }
+
+    // Set by a share from an iPhone shortcut without the "URL encode" step (DraftEndpoints.IsOldShortcut).
+    [SupplyParameterFromQuery(Name = "shortcut")]
+    private string? Shortcut { get; set; }
 
     /// <summary>An Instagram/TikTok link whose caption has to be pasted.</summary>
     private string? SocialUrl => DraftEndpoints.IsSocial(Prefill) ? Prefill : null;

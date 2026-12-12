@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
 // FODMAP groups on the person page (idea from #393): fructans, GOS, sorbitol and mannitol sit in
 // the "Sugars and FODMAP" group behind "All N" (ADR 0029) and share one quiet line that the
@@ -6,6 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // does when searching. Nothing is saved, so the shared demo data stays as it is.
 test('Settings: the FODMAP chips share one certainty note', async ({ page }) => {
   await page.goto('/profile/person/new');
+  await openPersonSheet(page, 'allergies');
   const form = page.locator('form[action="/profile/save"]');
   const all = form.locator('details.traits__all');
   const group = all.locator('[data-trait-group]', { hasText: 'Zucker und FODMAP' });

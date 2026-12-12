@@ -96,6 +96,7 @@ Briefly, with a reason.
 - [0079 Walking order learnt from ticks, kept as a household tick log](0079-learned-walking-order.md)
 - [0080 Recipes are stored in German and metric; US measures are a display choice](0080-german-metric-recipes-and-display-measures.md)
 - [0081 Share key: an iOS Shortcut sends images to the photo import](0081-share-key-for-the-image-shortcut.md)
+- [0082 English page addresses and query parameters](0082-english-addresses.md)
 
 ## Numbers moved out (2026-12-08)
 

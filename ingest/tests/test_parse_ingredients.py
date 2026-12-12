@@ -145,6 +145,19 @@ class TestParsedIngredientDataclass:
 class TestPluralNormalization:
     """FIX 2 — Plural → Singular normalization for SIGHI lookup compatibility."""
 
+    @pytest.mark.parametrize(
+        ("line", "name"),
+        [
+            ("3 Essiggurken", "essiggurke"),
+            ("2 Gewürzgurken", "gewürzgurke"),
+            ("100 g Cornichons", "cornichon"),
+            ("2 Salzgurken", "salzgurke"),
+            ("Senfgurken", "senfgurke"),
+        ],
+    )
+    def test_pickles_plural_normalized(self, line, name):
+        assert parse_ingredient(line).name == name
+
     def test_tomatoes_plural_normalized(self):
         result = parse_ingredient("1 Dose Tomaten")
         assert result.name == "tomate"

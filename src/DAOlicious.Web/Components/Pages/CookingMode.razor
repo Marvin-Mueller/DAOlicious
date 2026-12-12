@@ -311,24 +311,24 @@ else
             {
                 @* Adapted: the substitute in the original's place, as on the recipe page. *@
                 <span class="shop-item__body">
-                    <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" NameClass="shop-item__name">@(" ")<span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
+                    <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon" NameClass="shop-item__name">@(" ")<span class="shop-item__note shop-item__note--swap"><Icon Name="swap" />@T["Recipe.Adapt.Instead", adapted.Original]</span>
                     </AmountLine>
                 </span>
             }
             else
             {
-                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag, ing.Unit)
+                @LineBody(Portions.ScaleLine(ing.RawText, ing.Amount, ing.Unit, _factor), flag, ing.Unit, icon: ing.Icon)
             }
         </button>
     };
 
     /// <summary>The line as written, its amount in a column (AmountLine), and for a tricky ingredient what to use instead (same words as the recipe page).</summary>
-    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag, string? unit = null, bool amountColumn = true) => __builder =>
+    private RenderFragment LineBody(string text, FlaggedIngredientDto? flag, string? unit = null, bool amountColumn = true, string? icon = null) => __builder =>
     {
         <span class="shop-item__body">
             @if (amountColumn)
             {
-                <AmountLine Text="@text" Unit="@unit" NameClass="shop-item__name">@FlagNote(flag)</AmountLine>
+                <AmountLine Text="@text" Unit="@unit" Icon="@icon" NameClass="shop-item__name">@FlagNote(flag)</AmountLine>
             }
             else
             {

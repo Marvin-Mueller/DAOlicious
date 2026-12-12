@@ -1,4 +1,4 @@
-import { test, expect, afterPost } from './fixtures';
+import { test, expect, afterPost , savePerson } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 import type { Page } from '@playwright/test';
 
@@ -129,7 +129,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Invite someone from their own page: add the person, open them, one-time link.
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Robin');
-  await page.locator('.person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
   await page.locator('#leute a.row', { hasText: 'Robin' }).click();
   await page.locator('#zugang form[action="/account/invite"] button').click();
@@ -174,7 +174,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   // Another household (wish 17c): a link from the overview starts a fresh, separate household.
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Mika');
-  await page.locator('.person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
   // Other households sit behind the last row of the household section.
   await page.getByTestId('households-row').click();

@@ -34,6 +34,12 @@
   //          Pecorino Romano, Gruyère, Sbrinz: animal rennet required;
   //          Grana Padano: lysozyme from egg permitted; St. Galler Bratwurst IGP:
   //          veal, pork, pork bacon and milk in every sausage)
+  //   [WURST] Deutsches Lebensmittelbuch, Leitsätze für Fleisch und Fleischerzeugnisse, as
+  //          explained by the Bavarian food authority LGL ("Was steckt drin in der
+  //          Geflügelwurst?"): natural casings of poultry sausage come from other species and
+  //          are only named in the ingredients; older poultry sausage also carried pork, beef or
+  //          bacon. Product labels: beef sausage in pork casing; Swiss Wienerli of pork, beef,
+  //          bacon and pork rind; Swiss veal cipollata with pork, bacon and milk protein
   //   [AGS]  Alpha-gal syndrome: Fischer et al. 2022 (Hautarzt 73:195): mammal meat, offal,
   //          gelatine; poultry and fish are safe; most people tolerate dairy (not flagged).
   //          Meat that names no species may be mammal meat (MeatKinds)
@@ -79,6 +85,9 @@
   //   byTitle   true = generic meat ("hackfleisch") that, like a cut, takes the one species the
   //             recipe title names ("Rinds-Hackbraten"), or else the portal's categories
   //             ("Geflügel"): settled at ingest (TraitMatcher.Species)
+  //   sausage   true = a sausage: a named species ("Rindswurst", "Geflügelbratwurst") does not
+  //             cancel its "may be pork", because casing and fat need not come from that species
+  //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
@@ -1314,7 +1323,7 @@
     { "key": "bratensosse", "match": "part",   "contains": ["Meat"], "may": ["Gluten", "Wheat"] },
     { "key": "cevapcici",   "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "goetterspeise","match": "part",  "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Traditionally made with gelatine" },
-    { "key": "bratwurst",   "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "bratwurst",   "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
     { "key": "leber",       "match": "part", "byTitle": true,   "contains": ["Meat"] },
@@ -1353,13 +1362,13 @@
     { "key": "prosciutto",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kassler",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kasseler",    "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "wurst",       "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "wurst",       "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
-    { "key": "wuerst",      "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "wuerst",      "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
-    { "key": "wuerstchen",  "match": "part",   "contains": ["Meat"], "may": ["Pork"],
+    { "key": "wuerstchen",  "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
     // Spreadable sausage: the substitute is a spread, not sausages.
@@ -1379,8 +1388,18 @@
     { "key": "mortadella",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "cabanossi",   "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "mett",        "match": "prefix", "contains": ["Meat", "Pork"] },
-    { "key": "cervelat",    "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
-    { "key": "landjaeger",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "cervelat",    "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    { "key": "landjaeger",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
+    // Swiss sausages and sausage meat [WURST]: "Wienerli" are pork, beef, bacon and pork rind in
+    // sheep casing, but poultry and beef ones exist, so "may be pork" like any sausage. "Brät"
+    // is bratwurst meat: veal or pork with bacon, often with milk protein.
+    { "key": "wienerli",    "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true, "alternativesOf": "wurst" },
+    { "key": "kalbswienerli", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
+    { "key": "braet",       "match": "word",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true,
+      "alternatives": [
+        { "toDisplay": "Geflügelhack (Pute oder Poulet)", "toCanonical": "putenhack", "context": "Any", "quality": "Noticeable", "fixes": ["MammalMeat"], "note": "Sehr fein gehackt und gut gekühlt; mit nassen Händen zu Kügeli formen. Magerer und lockerer als Brät." } ] },
+    { "key": "braetkuegel", "match": "part",   "contains": ["Meat"], "may": ["Pork", "Milk"], "sausage": true, "alternativesOf": "braet" },
+    { "key": "kalbsbraet",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "braet" },
     { "key": "aufschnitt",  "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     { "key": "nduja",       "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "pastrami",    "match": "part",   "contains": ["Meat", "MammalMeat"] },

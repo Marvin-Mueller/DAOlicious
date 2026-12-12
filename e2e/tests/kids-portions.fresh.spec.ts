@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
 import { deletePerson } from './diary-person';
 
 // Children's portions (docs/plans/kids.md, wish 26b): a new person outside the household gets the age
@@ -13,9 +13,10 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
   const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
+  await openPersonSheet(page, 'portion');
   await form.locator('select[name=ageGroup]').selectOption('Toddler');
   await expectNoHorizontalScroll(page);
-  await form.locator('.person-form__footer button[type=submit]').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
 
   await page.goto('/profile');
@@ -43,10 +44,11 @@ test('Person: a big eater counts as a quarter more on the recipe page', async ({
   const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
+  await openPersonSheet(page, 'portion');
   await page.getByTestId('person-appetite').getByText('Eher viel').click();
   await expect(form.locator('input[name=appetite][value=Big]')).toBeChecked();
   await expectNoHorizontalScroll(page);
-  await form.locator('.person-form__footer button[type=submit]').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
 
   await page.goto('/profile');

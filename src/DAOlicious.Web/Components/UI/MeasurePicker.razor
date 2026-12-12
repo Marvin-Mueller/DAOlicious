@@ -26,7 +26,11 @@
 
     protected override void OnInitialized() => _chosen = MeasurePreference.Resolve(HttpContext);
 
-    /// <summary>Name of a system ("Metrisch", "US").</summary>
+    /// <summary>Name of a system with its units ("Metrisch (g, ml, °C)").</summary>
     internal static string Name(Texts t, MeasureSystem system) =>
         system == MeasureSystem.Us ? t["Measures.Us"] : t["Measures.Metric"];
+
+    /// <summary>Short name for the settings row ("Metrisch", "US").</summary>
+    internal static string ShortName(Texts t, MeasureSystem system) =>
+        system == MeasureSystem.Us ? t["Measures.Us.Short"] : t["Measures.Metric.Short"];
 }

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, savePerson, openPersonSheet } from './fixtures';
 
 // "Small amounts are fine" (ADR 0028): the switch appears once fructose is ticked, is saved
 // with the person and comes back checked. Phone only; the person is deleted again.
@@ -10,9 +10,10 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
 
   const set = page.locator('.small-amounts');
   const fructose = page.locator('#smallFine-Fructose');
-  await expect(set).toBeHidden();
 
   // Tapping the chip (under "Alle", group "Zucker") shows the matching switch only, without leaving the page.
+  await openPersonSheet(page, 'allergies');
+  await expect(set).toBeHidden();
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Fructose"]') }).click();
   await expect(set).toBeVisible();
@@ -22,7 +23,7 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
 
   await page.locator('label[for="smallFine-Fructose"]').click();
   await expect(fructose).toBeChecked();
-  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/gespeichert=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();
@@ -43,8 +44,9 @@ test('Settings: small amounts of fructans can be marked as fine', async ({ page 
   await page.locator('#name').fill(name);
 
   const fructans = page.locator('#smallFine-Fructans');
-  await expect(fructans).toBeHidden();
 
+  await openPersonSheet(page, 'allergies');
+  await expect(fructans).toBeHidden();
   await page.locator('label.chip', { has: page.locator('input[name="lowFodmap"]') }).click();
   await expect(fructans).toBeVisible();
   await expect(page.locator('#smallFine-Fructose')).toBeVisible();
@@ -52,7 +54,7 @@ test('Settings: small amounts of fructans can be marked as fine', async ({ page 
 
   await page.locator('label[for="smallFine-Fructans"]').click();
   await expect(fructans).toBeChecked();
-  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/gespeichert=1/);
 
   await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).click();

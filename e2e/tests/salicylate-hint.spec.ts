@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
 // Salicylates on the person page (idea from #198): the chip sits in the "Other" group behind
 // "All N" (ADR 0029), with one quiet line under its chips that the data is less certain than
@@ -6,6 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // shared demo data stays as it is.
 test('Settings: the salicylate chip carries its certainty note', async ({ page }) => {
   await page.goto('/profile/person/new');
+  await openPersonSheet(page, 'allergies');
   const form = page.locator('form[action="/profile/save"]');
   const all = form.locator('details.traits__all');
   const input = form.locator('input[name="avoid"][value="Salicylates"]');

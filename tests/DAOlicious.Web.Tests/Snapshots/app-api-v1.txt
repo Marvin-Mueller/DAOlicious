@@ -339,6 +339,7 @@ RecipeIngredientDto
   canonicalName: string
   department: string?
   hot: bool
+  icon: string?
   item: string?
   rawText: string
   role: string
@@ -400,6 +401,7 @@ SubstitutionDto
   cookedAway: string[]?
   cooks: bool
   department: string?
+  icon: string?
   labelCheck: bool
   note: string
   noteNames: {string: string}?

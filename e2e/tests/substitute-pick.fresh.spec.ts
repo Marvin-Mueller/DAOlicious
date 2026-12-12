@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 import { deletePerson, formPost } from './diary-person';
 
 // "Für dieses Rezept nehmen" (docs/features/substitutes.md decision 7): in the substitute sheet,
@@ -16,9 +16,10 @@ test('Substitute sheet: pick another substitute for this recipe and go back', as
   const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
+  await openPersonSheet(page, 'allergies');
   await page.locator('details.traits__all .more__summary').click();
   await page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Nightshades"]') }).click();
-  await form.locator('.person-form__footer button[type=submit]').click();
+  await savePerson(page);
   await expect(page).toHaveURL(/\/profile(\?|$)/);
   await page.locator('a[href^="/profile/person/"]', { hasText: name }).click();
   const id = page.url().split('/').pop()!;
