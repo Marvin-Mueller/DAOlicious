@@ -18,7 +18,8 @@ public sealed record SubstitutionEntry(
     string Note,
     SubstitutionFixes? Fixes = null,
     string? Product = null,
-    double? Ratio = null)
+    double? Ratio = null,
+    bool NotWhenDefining = false)
 {
     /// <summary>Converts this entry to the domain <see cref="Substitution"/> record.</summary>
     public Substitution ToDomain() =>
@@ -28,6 +29,7 @@ public sealed record SubstitutionEntry(
             Product = Product,
             Ratio = Ratio,
             Cooks = Fixes?.Cooks ?? false,
+            NotWhenDefining = NotWhenDefining,
         };
 }
 
@@ -175,7 +177,8 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
                 raw.Note ?? string.Empty,
                 ParseFixes(raw.Fixes, raw.ToCanonical, toDisplay, from),
                 string.IsNullOrWhiteSpace(raw.Product) ? null : raw.Product.Trim(),
-                SubstitutionRatio.Parse(raw.Ratio, from, toDisplay)));
+                SubstitutionRatio.Parse(raw.Ratio, from, toDisplay),
+                raw.NotWhenDefining ?? false));
         }
 
         return result;
@@ -251,5 +254,6 @@ public sealed class SubstitutionRepository : ISubstitutionLookup
         [property: JsonPropertyName("fixes")] List<string>? Fixes = null,
         [property: JsonPropertyName("toCanonical")] string? ToCanonical = null,
         [property: JsonPropertyName("product")] string? Product = null,
-        [property: JsonPropertyName("ratio")] double? Ratio = null);
+        [property: JsonPropertyName("ratio")] double? Ratio = null,
+        [property: JsonPropertyName("notWhenDefining")] bool? NotWhenDefining = null);
 }
