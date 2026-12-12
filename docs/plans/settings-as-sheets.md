@@ -1,6 +1,6 @@
 # Settings as one pattern (wish 49l)
 
-- Status: stage 1 done (this PR), stages 2 to 4 open
+- Status: stages 1 and 2 done, stages 3 and 4 open
 - Date: 2026-12-12, automatic (developer run), origin: Marvin's wish 49l, part of
   [look-and-feel.md](look-and-feel.md)
 
@@ -48,15 +48,25 @@ the page reads at a glance, and new settings slot in without a new layout.
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 1 | `settings-as-sheets` | grouped overview with icon tiles; language, appearance and "So bewerten wir" as sheets; `SettingsRow`, `SettingsSheet` | done |
-| 2 | `settings-permissions` | a row "Berechtigungen" with the state of notifications and camera on this device ("erlaubt", "nicht erlaubt", "noch nicht gefragt", read in the browser through the Permissions API, progressively) and the way to change it (iPhone: Einstellungen → DAOlicious, or the browser's site settings) | open |
+| 2 | `settings-permissions` | a row "Berechtigungen" with the state of notifications and camera on this device ("erlaubt", "nicht erlaubt", "noch nicht gefragt", read in the browser through the Permissions API, progressively) and the way to change it (iPhone: Einstellungen → DAOlicious, or the browser's site settings) | done |
 | 3 | `settings-person-sheets` | person page: diets and traits as chips with small icons (e.g. a crossed-out milk carton for lactose), each group as a `SettingsSheet`; own line icons in `Icon.razor` | open |
 | 4 | `settings-book-tiles` | cookbooks (wish 40) and later collections as cover tiles with a count and a dashed "+" tile; needs a list of a household's books first | open, depends on a book list |
+
+Stage 2 notes: the row "Berechtigungen" sits under App after Erinnerungen; its sheet
+lists notifications and camera with their use and the state on the right. The server renders
+every state hidden but "Unbekannt"; `js/permissions.js` shows the browser's state
+(`Notification.permission` for notifications, the Permissions API for the camera, where the
+browser knows the name) and follows `change` events while the page is open. The sheet never
+asks for a permission: the features ask when they are used. The way to change it is one line
+for the iPhone and one for the browser.
 
 ## Test strategy
 
 - `e2e/tests/settings-sheets.spec.ts`: rows open their sheets; a colour scheme and a
   language are chosen inside and the sheet stays open with the mark moved; × and Escape
   close. `text-size.spec.ts` and `plain-language.spec.ts` open the appearance sheet.
+- `settings-permissions.spec.ts`: the row opens the sheet; granted permissions show
+  "Erlaubt", a permission taken back while the sheet is open shows "Noch nicht gefragt".
 - `a11y.spec.ts` checks the sheets of `/profile` (light and dark).
 - Phone screenshots light and dark of the overview and each sheet.
 

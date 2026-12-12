@@ -1,0 +1,18 @@
+/* ---------------------------------------------------------------------------
+   Settings → Berechtigungen (wish 49l, stage 2): one row per permission with the
+   state on the right, then how to change it. Tokens only (tokens.css).
+--------------------------------------------------------------------------- */
+
+.permissions { margin-top: var(--space-3); }
+.permissions__item { cursor: default; }
+.permissions__state {
+    flex: none;
+    max-width: 45%;
+    text-align: end;
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.permissions__item[data-permission-state="granted"] .permissions__state { color: var(--color-text); }
+.permissions__item[data-permission-state="denied"] .permissions__state { font-weight: var(--weight-strong); color: var(--color-text); }
+.permissions__change { display: grid; gap: var(--space-2); }
+.permissions__change > * { margin: 0; }
