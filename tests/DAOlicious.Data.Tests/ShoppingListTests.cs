@@ -129,6 +129,9 @@ public sealed class ShoppingListTests
     [InlineData("1 Schälchen Himbeeren", 1.0, "schale", "Himbeeren")]
     // "Schale" without a stored unit is peel and stays part of the name.
     [InlineData("1 Schale einer Zitrone", 1.0, null, "Schale einer Zitrone")]
+    [InlineData("1 Pack Blätterteig", 1.0, "packung", "Blätterteig")]
+    // "Pack" without a stored unit is the cabbage and stays part of the name.
+    [InlineData("1 Pack Choi", 1.0, null, "Pack Choi")]
     public void UnflaggedLine_Name(string raw, double? amount, string? unit, string expected)
     {
         var recipe = Gratin() with { Ingredients = [new(raw, "mehl", amount, unit, "Supporting")], Flags = [] };

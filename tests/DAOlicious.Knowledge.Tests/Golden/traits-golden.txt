@@ -776,3 +776,9 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 2 EL Haselnussbutter                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
 3 EL Nussmus                           => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
 2 EL Erdnussmus                        => Peanut, Nickel, GrassPollenFoods ; -
+
+# --- pack unit, nori and bouillon spellings (parser-pack-nori) ---
+1 Pack Blätterteig                     => Gluten, Fructans, Wheat ; Milk, Egg
+2 Nori-Blätter                         => - ; - ; H=Avoid
+2 Nori Blätter                         => - ; - ; H=Avoid
+1 l Gemüsebouillon                     => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
