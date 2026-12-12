@@ -84,10 +84,12 @@ public static class TasteRule
     }
 
     /// <summary>
-    /// Endings that make a paste or spread of the food itself ("Sonnenblumenkernmus",
-    /// "Mandelbutter"). Small on purpose: "öl" stays out (refined oils are often tolerated).
+    /// Endings that make a paste, spread or purée of the food itself ("Sonnenblumenkernmus",
+    /// "Mandelbutter", "Tomatenmark", the Swiss "Tomatenpüree"). Compared with umlauts folded.
+    /// Small on purpose: "öl" stays out (refined oils are often tolerated), and so do "saft" and
+    /// "pulver" (juices and powders can be processed far from the food).
     /// </summary>
-    private static readonly string[] PasteEndings = ["mus", "butter"];
+    private static readonly string[] PasteEndings = ["mus", "butter", "mark", "puree", "pueree"];
 
     /// <summary>"Nussbutter" is brown butter (beurre noisette), not a nut paste.</summary>
     private const string BrownButter = "nussbutter";
@@ -95,7 +97,8 @@ public static class TasteRule
     /// <summary>
     /// <see cref="Matches"/> for what a person does not tolerate: also reaches a paste or butter
     /// made of that food, so "Sonnenblumenkerne" covers "Sonnenblumenkernmus", "Mandeln"
-    /// "Mandelbutter", "Erdnüsse" "Erdnussbutter" and "Pflaume" "Pflaumenmus". Taste stays with
+    /// "Mandelbutter", "Erdnüsse" "Erdnussbutter", "Pflaume" "Pflaumenmus" and "Tomate"
+    /// "Tomatenmark". Taste stays with
     /// <see cref="Matches"/>: disliking almonds says little about almond butter, not tolerating
     /// them says everything.
     /// </summary>
