@@ -63,10 +63,7 @@ public sealed record TraitEntry(
     bool ByTitle = false,
     /// <summary>true = a sausage: casing and fat need not follow the species it names, so a species keeps its "may be pork".</summary>
     bool Sausage = false,
-    /// <summary>
-    /// true = a grain compound ("roggenbrot" = "roggen" + its <see cref="AlternativesOf"/> "brot") that also
-    /// holds with other word parts between grain and head ("Roggen<b>vollkorn</b>brot"), see TraitMatcher.Bridges.cs.
-    /// </summary>
+    /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
     bool Bridges = false);
 
 /// <summary>Result of matching one ingredient text.</summary>
