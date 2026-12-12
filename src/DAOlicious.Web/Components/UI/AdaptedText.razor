@@ -1,13 +1,18 @@
 @using DAOlicious.Data
 
-@* Text of the adapted view (ADR 0034): every change is marked. In an ingredient line the
+@* Text of the adapted view (ADR 0034): every change is marked, a left-out ingredient too. In an ingredient line the
    substitute takes the original's place; in a step the original stays and the substitute
    follows it ("Sahne → Laktosefreie Sahne"), because swapping a noun would break the
    sentence's grammar. A substitute used in another amount or unit says so in the step
    ("× 0,5", "¾ TL statt 6 Blatt"), because an amount written in the step stays the original's. *@
 @foreach (var part in Segments)
 {
-    if (part.Substitute is not { } sub)
+    if (part.LeftOut)
+    {
+        @* A line the adapted view leaves out: the step keeps its words, the mark says to skip it. *@
+        @(part.Text + " ")<mark class="adapted adapted--step adapted--out"><Icon Name="chevron-right" Class="adapted__arrow" />@T["Recipe.Adapt.LeaveOutStep"]</mark>
+    }
+    else if (part.Substitute is not { } sub)
     {
         @part.Text
     }

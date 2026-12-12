@@ -134,12 +134,21 @@
     /// How many lines the adapted view leaves out. A Yellow recipe whose only advice is to leave
     /// lines out has an adapted view too, without any substitute (Marvin, 2026-12-11); a Red one has none.
     /// </summary>
-    public static int LeftOutLines(RecipeDetail recipe)
+    public static int LeftOutLines(RecipeDetail recipe) => LeftOutMarks(recipe).Count();
+
+    /// <summary>
+    /// The names the left-out lines go by, so the steps of the adapted view can mark them
+    /// (<see cref="AdaptedRecipe.MarkStep(string, AdaptedRecipe?, IReadOnlyList{string})"/>); empty for Red.
+    /// </summary>
+    public static IReadOnlyList<string> LeftOutNames(RecipeDetail recipe) =>
+        [.. LeftOutMarks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    private static IEnumerable<FlaggedIngredientDto> LeftOutMarks(RecipeDetail recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         return recipe.Verdict == DAOlicious.Domain.Verdict.Red
-            ? 0
-            : IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Count(m => LeavesOut(m, recipe.Flags));
+            ? []
+            : IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Where(m => LeavesOut(m, recipe.Flags)).OfType<FlaggedIngredientDto>();
     }
 
     // "i" beside a marked line: reason, substitute and notes in the line's RecipeWhySheet
