@@ -94,6 +94,7 @@ Briefly, with a reason.
 - [0076 Split point per recipe line: where a portion can be taken out, decided at ingest](0076-split-point-per-line.md)
 - [0077 Page transitions on top of enhanced navigation, glass as a token layer](0077-page-transitions-and-glass.md)
 - [0079 Walking order learnt from ticks, kept as a household tick log](0079-learned-walking-order.md)
+- [0080 Recipes are stored in German and metric; US measures are a display choice](0080-german-metric-recipes-and-display-measures.md)
 - [0081 Share key: an iOS Shortcut sends images to the photo import](0081-share-key-for-the-image-shortcut.md)
 
 ## Numbers moved out (2026-12-08)

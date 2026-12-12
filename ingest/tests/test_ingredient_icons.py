@@ -98,7 +98,10 @@ def test_annotate_stamps_lines_and_substitutes() -> None:
 
 
 def test_annotate_drops_a_stale_substitute_icon() -> None:
-    recipe = {"ingredients": [], "flags": [{"suggested_substitution": {"to_display": "", "icon": "can"}}]}
+    recipe = {
+        "ingredients": [],
+        "flags": [{"suggested_substitution": {"to_display": "", "icon": "can"}}],
+    }
     departments.annotate(recipe)
     assert "icon" not in recipe["flags"][0]["suggested_substitution"]
 

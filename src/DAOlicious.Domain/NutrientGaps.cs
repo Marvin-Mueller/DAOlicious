@@ -145,10 +145,12 @@ public static class NutrientGaps
 /// <param name="Title">Shown title.</param>
 /// <param name="Verdict">Verdict for the person alone.</param>
 /// <param name="Amount">Amount of the nutrient in one serving, with the person's substitutes.</param>
-public sealed record GapRecipe(string Id, string Title, Verdict Verdict, decimal Amount);
+/// <param name="Unchecked">Yellow only because of lines no list knows ("Ungeprüft", ADR 0074).</param>
+public sealed record GapRecipe(string Id, string Title, Verdict Verdict, decimal Amount, bool Unchecked = false);
 
 /// <summary>
-/// Which recipes a gap names (docs/features/nutrient-gaps.md point 5): Green before Yellow, never Red,
+/// Which recipes a gap names (docs/features/nutrient-gaps.md point 5): Green before Yellow, a
+/// known swap ("Mit Anpassung") before an unchecked line ("Ungeprüft", ADR 0074), never Red,
 /// at least <see cref="NutrientGaps.MinPerServing"/>, most first, ties by title, at most three. Pure.
 /// </summary>
 public static class GapRecipes
@@ -157,23 +159,31 @@ public static class GapRecipes
     public const int Max = 3;
 
     /// <summary>
-    /// Picks from <paramref name="candidates"/> (id, title, verdict for the person, one serving
-    /// for the person or null when its values are not shown).
+    /// Picks from <paramref name="candidates"/> (id, title, verdict for the person, whether that
+    /// Yellow is only unchecked lines, one serving for the person or null when its values are not shown).
     /// </summary>
-    public static IReadOnlyList<GapRecipe> Pick(IEnumerable<(string Id, string Title, Verdict Verdict, MealNutrition? Serving)> candidates, GapNutrient nutrient)
+    public static IReadOnlyList<GapRecipe> Pick(IEnumerable<(string Id, string Title, Verdict Verdict, bool Unchecked, MealNutrition? Serving)> candidates, GapNutrient nutrient)
     {
         ArgumentNullException.ThrowIfNull(candidates);
         var least = NutrientGaps.MinPerServing(nutrient);
         return [.. candidates
             .Where(c => c.Verdict != Verdict.Red && c.Serving is not null)
-            .Select(c => (c.Id, c.Title, c.Verdict, Amount: NutrientGaps.Amount(c.Serving!.Values, nutrient)))
+            .Select(c => (c.Id, c.Title, c.Verdict, Unchecked: c.Verdict == Verdict.Yellow && c.Unchecked, Amount: NutrientGaps.Amount(c.Serving!.Values, nutrient)))
             .Where(c => c.Amount >= least)
-            .OrderBy(c => c.Verdict == Verdict.Green ? 0 : 1)
+            .OrderBy(c => Order(c.Verdict, c.Unchecked))
             .ThenByDescending(c => c.Amount)
             .ThenBy(c => c.Title, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(c => c.Id, StringComparer.Ordinal)
             .DistinctBy(c => c.Id, StringComparer.Ordinal)
             .Take(Max)
-            .Select(c => new GapRecipe(c.Id, c.Title, c.Verdict, c.Amount!.Value))];
+            .Select(c => new GapRecipe(c.Id, c.Title, c.Verdict, c.Amount!.Value, c.Unchecked))];
     }
+
+    /// <summary>Green, then a known swap, then "Ungeprüft".</summary>
+    private static int Order(Verdict verdict, bool @unchecked) => (verdict == Verdict.Green, @unchecked) switch
+    {
+        (true, _) => 0,
+        (false, false) => 1,
+        (false, true) => 2,
+    };
 }

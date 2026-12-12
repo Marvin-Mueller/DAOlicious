@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Planning;
 /// <summary>
 /// Candidates for the vote on tonight's dish (docs/features/dish-vote.md, decision 3): pure runtime logic over
 /// the list evaluated for the party, with the ranking and variety rules of
-/// <see cref="WeekFill"/>. Green before Yellow, never Red; none planned from a week before to
+/// <see cref="WeekFill"/>. Green before Yellow, "Mit Anpassung" before "Ungeprüft", never Red; none planned from a week before to
 /// a week after; varied main ingredients against yesterday, today and tomorrow and among the
 /// candidates themselves, as long as enough varied ones are left. Stable within a day.
 /// </summary>
@@ -41,9 +41,10 @@ public static class VoteSuggest
         HashSet<string> taken = [with(StringComparer.OrdinalIgnoreCase), .. WeekFill.MainsByDay(evaluated, planned, plan, day.AddDays(-1), day.AddDays(1)).Values.SelectMany(m => m)];
 
         var picks = new List<RecipeListItem>();
-        foreach (var verdict in (Verdict[])[Verdict.Green, Verdict.Yellow])
+        // Green, then "Mit Anpassung", then "Ungeprüft" (RecipeListItem.PickOrder); never Red.
+        foreach (var order in (int[])[0, 1, 2])
         {
-            var pool = WeekFill.Ranked(evaluated, verdict, extras, recent, seed);
+            var pool = WeekFill.Ranked(evaluated, order, extras, recent, seed);
             // Varied ones first, then whatever of this colour is left.
             foreach (var varied in (bool[])[true, false])
             {

@@ -306,7 +306,24 @@ def scrape_web_recipe(
         "total_time_minutes": _minutes(_call(scraper, "total_time")),
         "servings": servings_from_scraper(scraper),
         "source_categories": source_categories(scraper),
+        # The page's language ("en-US"); a foreign page is translated into German (ADR 0080).
+        "language": page_language(scraper),
     }
+
+
+def page_language(scraper: Any) -> str | None:  # noqa: ANN401 -- duck-typed scraper
+    """The recipe's language: schema.org ``inLanguage`` first, because many German sites
+    leave ``<html lang>`` at the theme's "en-US"; the page's ``lang`` otherwise."""
+    schema = getattr(getattr(scraper, "schema", None), "data", None)
+    declared = schema.get("inLanguage") if isinstance(schema, dict) else None
+    if isinstance(declared, list):  # ["de-DE"]
+        declared = declared[0] if declared else None
+    if isinstance(declared, dict):  # {"@type": "Language", "name": "German"}
+        declared = declared.get("alternateName") or declared.get("name")
+    if isinstance(declared, str) and declared.strip():
+        return declared.strip()
+    language = _call(scraper, "language")
+    return str(language) if language else None
 
 
 def _parse_html(html: str, url: str) -> Any:  # noqa: ANN401 -- recipe-scrapers has no typed protocol

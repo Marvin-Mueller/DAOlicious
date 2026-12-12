@@ -40,6 +40,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    next to `WeekFill` in `Planning/` reuses `WeekFill`'s ranking and variety rules (dinner
    categories, not planned in this or last week, no shared main ingredient with the day
    before or after) and fills up with Yellow recipes only when fewer than three Green ones
+   ("Mit Anpassung" before "Ungeprüft", ADR 0074)
    are left. Never Red. The person who
    started the vote (anyone, when it was started without accounts) can swap any candidate
    while it runs ("Tauschen" on its row, `VoteSwap`): a pick mode like the week plan's "+"

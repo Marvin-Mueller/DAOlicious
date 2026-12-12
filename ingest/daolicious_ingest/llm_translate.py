@@ -53,7 +53,12 @@ _OPTIONS = ClaudeOptions(
     without_package="no translation",
 )
 
+# German is the language every stored recipe is kept in, because the knowledge base matches
+# German names (ADR 0080). It is a target only for recipes read in another language.
+SOURCE_LANGUAGE = "de"
+
 _LANGUAGE_NAMES = {
+    "de": "German (Standard German, as a German cookbook writes it)",
     "en": "British English",
     "es": "Spanish as spoken in Spain",
     "gsw-zh": "Zurich German (Züritüütsch, written Swiss German dialect)",
@@ -72,6 +77,20 @@ No ß.
 form where that is still clear (Rahm, Rüebli, Peperoni, Poulet, Zucchetti, Härdöpfel). \
 'item' is the plain shopping term, e.g. 'Rahm', 'Poulet-Schenkel', 'Basmatireis'.
 - Keep units and their German abbreviations (g, ml, EL, TL, Prise)."""
+# How a recipe from another language becomes a stored German one (ADR 0080): shared by the
+# draft reading (extract_draft) and the translation of a foreign recipe page (to_german).
+GERMAN_METRIC_RULES = """\
+- Write in German, as a German cookbook would; translate text in any other language, \
+keep German text as it is.
+- Convert US and imperial measures into metric ones the way a European cook would \
+weigh or measure them: cups of solid food into grams with that food's typical weight \
+(1 cup flour about 125 g, sugar 200 g, rice 190 g, sliced mushrooms 70 g, grated \
+cheese 100 g), cups of liquid into ml (1 cup = 240 ml), oz into g (1 oz = 28 g), lb \
+into g (1 lb = 450 g), fl oz into ml (30 ml), a stick of butter into 115 g, °F into °C \
+(rounded to 5), inches into cm. Round to sensible kitchen amounts and keep ranges.
+- Spoons stay spoons: tbsp -> EL, tsp -> TL, pinch -> Prise. Pieces stay pieces \
+("2 boiled eggs" -> "2 gekochte Eier"). Metric amounts stay as they are."""
+
 _SYSTEM_PROMPT = """\
 You translate recipes (usually German) for a recipe app used by people with histamine and \
 lactose intolerance. Translate faithfully and naturally, as a good cookbook in the \
@@ -144,6 +163,27 @@ class RecipeTranslator(Protocol):
         ...
 
 
+# Language names a model may answer instead of a code.
+_LANGUAGE_WORDS = {
+    "german": "de", "deutsch": "de", "english": "en", "englisch": "en", "spanish": "es",
+    "español": "es", "espanol": "es", "french": "fr", "français": "fr", "francais": "fr",
+    "italian": "it", "italiano": "it", "dutch": "nl", "nederlands": "nl", "portuguese": "pt",
+    "português": "pt", "portugues": "pt", "polish": "pl", "polski": "pl", "turkish": "tr",
+    "türkçe": "tr", "swedish": "sv", "svenska": "sv", "danish": "da", "dansk": "da",
+    "norwegian": "no", "norsk": "no", "greek": "el", "japanese": "ja", "chinese": "zh",
+    "korean": "ko", "russian": "ru",
+}  # fmt: skip
+
+
+def language_code(language: object) -> str:
+    """The base language of a ``lang`` value ("en-US" -> "en", "German" -> "de"), or ""."""
+    text = str(language or "").strip().lower()
+    if text in _LANGUAGE_WORDS:
+        return _LANGUAGE_WORDS[text]
+    code = text.replace("_", "-").split("-", 1)[0]
+    return code if code.isascii() and code.isalpha() and len(code) in (2, 3) else ""
+
+
 # ─── Parsing ──────────────────────────────────────────────────────────────────
 
 
@@ -155,7 +195,13 @@ def build_prompt(source: RecipeSource, language: str) -> str:
         "instructions": list(source.instructions),
     }
     name = _LANGUAGE_NAMES.get(language, language)
-    rules = _DIALECT_RULES if language.startswith("gsw") else ""
+    rules = (
+        _DIALECT_RULES
+        if language.startswith("gsw")
+        else f"\n\nRules for German (these replace the unit rule above):\n{GERMAN_METRIC_RULES}"
+        if language == SOURCE_LANGUAGE
+        else ""
+    )
     return (
         f"Translate this recipe into {name} (keep text that is already in {name}). Return exactly "
         f"{len(source.ingredient_lines)} ingredients and {len(source.instructions)} "

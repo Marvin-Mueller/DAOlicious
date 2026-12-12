@@ -163,6 +163,24 @@ def test_not_a_recipe() -> None:
     assert err.value.code == "not_recipe"
 
 
+def test_draft_from_another_language_is_marked_translated() -> None:
+    for german in (None, "de", "German"):
+        answer = {**ANSWER, "source_language": german}
+        assert to_draft(answer, "photo", None)["translated_from"] is None
+    english = to_draft({**ANSWER, "source_language": "en-US"}, "photo", None)
+    assert english["translated_from"] == "en"
+
+
+def test_reading_asks_for_german_and_metric_measures(tmp_path: Path) -> None:
+    (tmp_path / "text.txt").write_text("1 cup mushrooms")
+    client = FakeClient(ANSWER)
+    extract(tmp_path, client=client, model="m")
+    request = client.requests[0]
+    assert "Write in German" in request["system"]
+    assert "cups of solid food into grams" in request["system"]
+    assert "source_language" in request["output_config"]["format"]["schema"]["required"]
+
+
 def test_refusal_or_cut_answer_fails(tmp_path: Path) -> None:
     (tmp_path / "text.txt").write_text("Rezept")
     with pytest.raises(DraftError) as err:

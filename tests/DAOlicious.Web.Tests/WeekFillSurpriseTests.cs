@@ -60,6 +60,15 @@ public sealed class WeekFillSurpriseTests
     }
 
     [Fact]
+    public void Liked_AdaptedBeforeUnchecked()
+    {
+        RecipeListItem[] recipes = [Recipe("unchecked", Verdict.Yellow) with { Unchecked = ["Pfeffer"] }, Recipe("adapted", Verdict.Yellow)];
+        var extras = Extras(Stars("unchecked", 5, 5), Stars("adapted", 5, 5));
+
+        Assert.Equal(["adapted", "unchecked"], Surprise(recipes, extras));
+    }
+
+    [Fact]
     public void Liked_GreenBeforeYellow_NeverRed()
     {
         RecipeListItem[] recipes =

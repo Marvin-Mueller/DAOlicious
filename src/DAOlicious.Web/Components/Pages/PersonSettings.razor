@@ -90,6 +90,9 @@ else
 
     private bool IsAgent => HttpContext is { } ctx && DAOlicious.Web.Security.AgentAccessMiddleware.IsAgent(ctx);
 
+    // "?haushalt=0": added from "Weitere Personen" in Settings, so not part of the household.
+    [SupplyParameterFromQuery(Name = "haushalt")] private string? HouseholdParam { get; set; }
+
     /// <summary>First sign-in with a new passkey lands here (AccountEndpoints.WelcomePath).</summary>
     [SupplyParameterFromQuery(Name = "willkommen")] private string? WelcomeParam { get; set; }
 
@@ -135,7 +138,7 @@ else
         _person = IsNew ? null : all.FirstOrDefault(p => p.Id == Id);
         _title = IsNew ? T["People.Add"] : _person?.Name ?? T["People.NotFound"];
         _suggestions = _person is null && !IsNew ? [] : Recipes.IngredientNames();
-        _inHousehold = _person is null || Groups.InHousehold(_person.Id);
+        _inHousehold = _person is null ? HouseholdParam != "0" : Groups.InHousehold(_person.Id);
         // Alone in the household: the only member of the default group, or the only person at all.
         _lastInHousehold = _person is not null
             && (Groups.Default is { } home ? home.MemberIds is [var only] && only == _person.Id : all.Count == 1);

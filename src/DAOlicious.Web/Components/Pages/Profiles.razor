@@ -54,28 +54,30 @@
         </ul>
         <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
 
-        @if (_others.Count > 0)
-        {
-            <div class="settings__group" id="weitere">
-                <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
-                <ul class="list" aria-labelledby="others-heading">
-                    @foreach (var p in _others)
-                    {
-                        <li>@PersonRow(p)</li>
-                    }
-                </ul>
-                <p class="hint">@T["People.Others.Hint"]</p>
-            </div>
-        }
+        @* Always there, so adding someone who only eats along now and then is found where they
+           will be listed (2026-12-12, Marvin: "Wie fügt man weitere Leute hinzu?"). *@
+        <div class="settings__group" id="weitere">
+            <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
+            <p class="hint">@T["People.Others.Hint"]</p>
+            <ul class="list" aria-labelledby="others-heading">
+                @foreach (var p in _others)
+                {
+                    <li>@PersonRow(p)</li>
+                }
+                <li>@AddRow("/profile/person/neu?haushalt=0", T["People.Add"])</li>
+                @* Groups mostly bring these people together with the household (the Sunday
+                   round with grandma), so they sit here (2026-12-12, Marvin). *@
+                <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
+            </ul>
+        </div>
 
-        <ul class="list settings__group">
-            <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
-            @if (!IsAgent)
-            {
-                @* The agent works in its demo household and never sees other households (ADR 0038). *@
+        @if (!IsAgent)
+        {
+            @* The agent works in its demo household and never sees other households (ADR 0038). *@
+            <ul class="list settings__group">
                 <HouseholdsRow />
-            }
-        </ul>
+            </ul>
+        }
     </section>
 
     <SettingsGuests Guests="_guests" Today="@Audiences.Today()" />
@@ -92,11 +94,12 @@
     <section class="section settings__first" id="app" aria-labelledby="app-heading">
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
-            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageName()" TestId="language-row" /></li>
+            <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageSummary()" Tour="measures" TestId="language-row" /></li>
             @* The news spots for text size and plain texts point at this row: both live in its sheet. *@
             <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
             <li><SettingsRow Href="@FeatureAreaEndpoints.Path" Icon="grid" Title="@T["Area.Title"]" Meta="@AreasSummary()" /></li>
             <ReminderSettingsRow />
+            <li><SettingsRow Sheet="@SettingsPermissionsSheet.Id" Icon="shield" Title="@T["Permissions.Title"]" Meta="@T["Permissions.Summary"]" Tour="permissions" TestId="permissions-row" /></li>
         </ul>
     </section>
 
@@ -111,8 +114,10 @@
 
 <SettingsSheet Id="@LanguageSheet" Title="@T["Language.Title"]" Open="@(Sheet == LanguageSheet)">
     <LanguageOptions ReturnUrl="@($"/profile?blatt={LanguageSheet}")" />
+    <MeasurePicker ReturnUrl="@($"/profile?blatt={LanguageSheet}")" />
 </SettingsSheet>
 <SettingsLookSheet Open="@(Sheet == SettingsLookSheet.Id)" />
+<SettingsPermissionsSheet />
 <SettingsSheet Id="@AboutSheet" Title="@T["About.Title"]">
     <p>@T["About.Text"]</p>
     <p class="hint">@T["About.Disclaimer"]</p>
@@ -223,6 +228,10 @@
         var all = FeatureAreaChoice.All.Count;
         return shown == all ? T["Area.AllOn"] : T["Area.SomeOn", shown, all];
     }
+
+    /// <summary>"Deutsch · Metrisch": the language and the measures the sheet sets.</summary>
+    private string LanguageSummary() =>
+        T["Language.Meta", LanguageName(), MeasurePicker.Name(T, MeasurePreference.Resolve(HttpContext))];
 
     private string LanguageName()
     {

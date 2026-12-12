@@ -3,8 +3,9 @@
 @* An ingredient line with its amount in a column of its own (wish 49f): the amount right-aligned
    in tabular figures, the name and whatever follows it (substitute, season mark) beside it, so
    the names of a list start at one edge. A flagged line keeps its dot at the column's left edge.
-   Lines without a leading amount leave the column empty (IngredientAmount). A line with a
-   drawn ingredient icon puts it in a column between the two (IngredientIcon). *@
+   Lines without a leading amount leave the column empty (IngredientAmount). The amount is shown
+   in the device's measures, metric or US (ADR 0080, Measures); the stored line stays metric.
+   A line with a drawn ingredient icon puts it in a column between the two (IngredientIcon). *@
 @* Written without line breaks between the parts: the text reads "300 g Rahm" with exactly one
    real space, for screen readers, copying and text matching (the grid ignores the space). *@
 <span class="@LineClass"><span class="amount-line__qty">@DotMark@_amount</span> <IngredientIcon Id="@Icon" /><span class="amount-line__name"><span class="@NameClass">@_rest@AdaptedPart</span>@ChildContent</span></span>
@@ -30,6 +31,8 @@
 
     /// <summary>What follows the name: the substitute, the season mark, the print number.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     /// <summary>The flag dot at the column's left edge; null for a plain line.</summary>
     private RenderFragment? DotMark => Dot is null ? null : __builder =>
@@ -74,6 +77,11 @@
         else
         {
             (_amount, _rest) = IngredientAmount.Split(Text, Unit);
+        }
+
+        if (_amount is not null)
+        {
+            _amount = Measures.Convert(_amount, MeasurePreference.Resolve(HttpContext), MeasurePreference.UsNames(T));
         }
     }
 }

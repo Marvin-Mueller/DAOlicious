@@ -41,7 +41,7 @@ public static class NutrientGapRecipes
             {
                 var recipe = stored.EvaluatedFor([settings]);
                 var servings = extras.Get(stored.Id).Servings ?? stored.Servings;
-                return (stored.Id, stored.Title, recipe.Verdict, DiaryNutrition.Snapshot(recipe.NutritionPerServing(servings)));
+                return (stored.Id, stored.Title, recipe.Verdict, recipe.Uncertain, DiaryNutrition.Snapshot(recipe.NutritionPerServing(servings)));
             })
             .ToList();
         return [.. gaps.Select(gap => new NutrientGapView(gap, GapRecipes.Pick(candidates, gap.Nutrient)))];

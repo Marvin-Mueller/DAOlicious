@@ -129,11 +129,12 @@ else
                             }
                             else if (_adapted is not null || _leftOut.Count > 0)
                             {
-                                <AdaptedText Segments="AdaptedRecipe.MarkStep(part.Text, _adapted, _leftOut)" InStep="true" />
+                                <AdaptedText Segments="AdaptedRecipe.MarkStep(Measures.ConvertStep(part.Text, _measures, _usNames), _adapted, _leftOut)" InStep="true" />
                             }
                             else
                             {
-                                @part.Text
+                                @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
+                                @Measures.ConvertStep(part.Text, _measures, _usNames)
                             }
                         }
                     </p>
@@ -197,6 +198,9 @@ else
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
+    private MeasureSystem _measures;
+    private UsUnitNames _usNames = null!;
+
     [SupplyParameterFromQuery(Name = "original")]
     private string? OriginalRaw { get; set; }
 
@@ -232,6 +236,8 @@ else
 
     protected override void OnParametersSet()
     {
+        _measures = MeasurePreference.Resolve(HttpContext);
+        _usNames = MeasurePreference.UsNames(T);
         try
         {
             var audience = Audiences.Resolve(HttpContext);
