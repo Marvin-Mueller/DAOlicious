@@ -9,8 +9,8 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const name = `Stern ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   // Outside the household, so the chip below adds them to "Today for" instead of taking them out.
   await form.locator('input[name=household]').uncheck({ force: true });
@@ -23,7 +23,7 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
 
     // "Today for" the household plus this person, as tapping the chip would do.
     const recipe = 'yellow-kartoffelgratin';
-    await page.goto(`/fuer/waehlen?person=${encodeURIComponent(id)}&returnUrl=%2Frecipe%2F${recipe}`);
+    await page.goto(`/for/choose?person=${encodeURIComponent(id)}&returnUrl=%2Frecipe%2F${recipe}`);
     await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is folded on the recipe page
     const stars = page.locator(`form.star-row:has(input[name=personId][value="${id}"])`);
     await stars.scrollIntoViewIfNeeded();
@@ -42,9 +42,9 @@ test('Recipe: stars per person on the recipe page, in the cooking mode and as a 
     await expect(stars).toContainText('Wie hat es geschmeckt?');
 
     // The cooking mode's last screen asks for the stars too (no tolerance answer is needed first).
-    await page.goto(`/recipe/${recipe}/kochen`);
+    await page.goto(`/recipe/${recipe}/cook`);
     const lastId = await page.locator('[data-step]').last().getAttribute('id');
-    await page.goto(`/recipe/${recipe}/kochen#${lastId}`);
+    await page.goto(`/recipe/${recipe}/cook#${lastId}`);
     const cookStars = page.locator(`#${lastId} form.star-row:has(input[name=personId][value="${id}"])`);
     await expect(cookStars).toBeVisible();
     await expectNoHorizontalScroll(page);

@@ -35,9 +35,9 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("data-outcome=\"NotTolerated\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("data-outcome=\"Tolerated\"", page, StringComparison.Ordinal);
 
-        var chosen = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
+        var chosen = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
 
-        Assert.EndsWith("eingetragen=test-ergebnis", chosen.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=test-ergebnis", chosen.Headers.Location?.OriginalString, StringComparison.Ordinal);
         var settings = Profiles.Find(Person)!.Settings;
         Assert.True(settings.Tolerates("Milch", 100));
         Assert.False(settings.Tolerates("Milch", 200));
@@ -48,9 +48,9 @@ public sealed partial class DiaryEndpointTests
         Assert.Contains("Rezepte mit Milch bis 125 g pro Portion", page, StringComparison.Ordinal);
         Assert.Contains("Milch · bis 125 g", page, StringComparison.Ordinal);
 
-        var undone = await PostAsync("/tagebuch/test/rueckgaengig", ("personId", Person), ("testId", id));
+        var undone = await PostAsync("/diary/test/undo", ("personId", Person), ("testId", id));
 
-        Assert.EndsWith("eingetragen=phase", undone.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=phase", undone.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.False(Profiles.Find(Person)!.Settings.Tolerates("Milch", 100));
         Assert.Equal(TestOutcome.None, Assert.Single(Diary.Tests(Person)).Outcome);
         Assert.Contains("Was nimmst du mit?", await PageAsync(), StringComparison.Ordinal);
@@ -67,9 +67,9 @@ public sealed partial class DiaryEndpointTests
         var id = await StoppedOnDayTwoAsync();
         var before = Profiles.Find(Person)!.Settings;
 
-        var resp = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", outcome), ("grams", grams));
+        var resp = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", outcome), ("grams", grams));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(before, Profiles.Find(Person)!.Settings);
         Assert.Equal(TestOutcome.None, Assert.Single(Diary.Tests(Person)).Outcome);
     }
@@ -78,11 +78,11 @@ public sealed partial class DiaryEndpointTests
     public async Task Result_NotBeforeThePause()
     {
         await FodmapTestingAsync();
-        _ = await PostAsync("/tagebuch/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("start", "heute"));
+        _ = await PostAsync("/diary/test/start", ("personId", Person), ("pick", "Lactose:Milch"), ("start", "heute"));
 
-        var early = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", TestId), ("outcome", "Retest"));
+        var early = await PostAsync("/diary/test/result", ("personId", Person), ("testId", TestId), ("outcome", "Retest"));
 
-        Assert.EndsWith("eingetragen=fehlt", early.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", early.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(TestOutcome.None, Assert.Single(Diary.Tests(Person)).Outcome);
     }
 
@@ -90,11 +90,11 @@ public sealed partial class DiaryEndpointTests
     public async Task Result_OnlyOnce_UntilUndone()
     {
         var id = await StoppedOnDayTwoAsync();
-        _ = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "NotTolerated"));
+        _ = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", "NotTolerated"));
 
-        var twice = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "Retest"));
+        var twice = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", "Retest"));
 
-        Assert.EndsWith("eingetragen=fehlt", twice.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", twice.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(TestOutcome.NotTolerated, Assert.Single(Diary.Tests(Person)).Outcome);
     }
 
@@ -105,9 +105,9 @@ public sealed partial class DiaryEndpointTests
         var person = Profiles.Find(Person)!;
         _ = Profiles.Save(person.Id, person.Name, ToleratedAmounts.Add(person.Settings, "Milch", 200), person.Dislikes);
 
-        _ = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
+        _ = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
         Assert.False(Profiles.Find(Person)!.Settings.Tolerates("Milch", 200));
-        _ = await PostAsync("/tagebuch/test/rueckgaengig", ("personId", Person), ("testId", id));
+        _ = await PostAsync("/diary/test/undo", ("personId", Person), ("testId", id));
 
         var settings = Profiles.Find(Person)!.Settings;
         Assert.True(settings.Tolerates("Milch", 200));
@@ -123,9 +123,9 @@ public sealed partial class DiaryEndpointTests
 
         var page = await PageAsync();
         Assert.DoesNotContain("data-outcome=\"UpTo\"", page, StringComparison.Ordinal);
-        var resp = await PostAsync("/tagebuch/test/ergebnis", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
+        var resp = await PostAsync("/diary/test/result", ("personId", Person), ("testId", id), ("outcome", "UpTo"), ("grams", "125"));
 
-        Assert.EndsWith("eingetragen=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.EndsWith("added=fehlt", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
         Assert.Equal(TestOutcome.None, Assert.Single(Diary.Tests(Person)).Outcome);
     }
 

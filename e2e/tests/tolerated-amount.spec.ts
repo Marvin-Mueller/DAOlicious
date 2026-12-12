@@ -54,6 +54,6 @@ test('Tolerated amount: the stepper changes the grams and an empty field means a
     await expect(chip).toBeVisible();
     await expect(chip).not.toContainText('bis');
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

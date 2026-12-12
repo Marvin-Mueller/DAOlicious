@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /anleitung/teilen share-shortcut
+spot: /guide/share share-shortcut
 ---
 
 ## en

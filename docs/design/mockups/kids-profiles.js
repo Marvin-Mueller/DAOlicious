@@ -6,7 +6,7 @@
 // draft wording for the locale files, not code strings.
 //   person   /profile/person/standard: "Alter" choice and "Mag es mild" under the name
 //   recipe   /recipe/<id>: "Für 2 Erwachsene und 1 Kind" and a "Scharf für Mia" taste note
-//   cook     /recipe/<id>/kochen: "Kinder können mithelfen" on a step
+//   cook     /recipe/<id>/cook: "Kinder können mithelfen" on a step
 (() => {
 const state = window.MOCK_STATE ?? 'person';
 

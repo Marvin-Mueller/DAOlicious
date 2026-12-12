@@ -25,7 +25,7 @@ test('In season: the ingredient line and the hint show the leaf, the list card s
 });
 
 test('Help explains what "in season" means', async ({ page }) => {
-  await page.goto('/hilfe');
+  await page.goto('/help');
   await expect(page.getByText('Was heisst „Saison“?')).toBeVisible();
 });
 
@@ -44,7 +44,7 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
   await expect(toggle).toBeChecked();
   await page.locator('#filter-sheet button[type="submit"]').click();
 
-  await expect(page).toHaveURL(/saison=1/);
+  await expect(page).toHaveURL(/season=1/);
   await expect(gratin).toBeVisible();
   await expect(chicken).toHaveCount(0);
   await expect(page.locator('.finder__count')).toHaveText('1');
@@ -52,17 +52,17 @@ test('In season: the filter narrows the list, the chip and reset clear it', asyn
 
   // The active chip takes the filter away again.
   await page.locator('.active-filters a', { hasText: 'In Saison' }).click();
-  await expect(page).not.toHaveURL(/saison=1/);
+  await expect(page).not.toHaveURL(/season=1/);
   await expect(chicken).toBeVisible();
 
   // "Filter zurücksetzen" clears it too.
-  await page.goto('/?saison=1');
+  await page.goto('/?season=1');
   await expect(chicken).toHaveCount(0);
   await page.locator('button[popovertarget="filter-sheet"]').first().click();
   // "Filter zurücksetzen" clears the sheet in place; the button then shows the result.
   await page.locator('#filter-sheet a', { hasText: 'Filter zurücksetzen' }).click();
   await expect(page.locator('#filter-sheet #filter-season')).not.toBeChecked();
   await page.locator('#filter-sheet button[type="submit"]').click();
-  await expect(page).not.toHaveURL(/saison=1/);
+  await expect(page).not.toHaveURL(/season=1/);
   await expect(chicken).toBeVisible();
 });

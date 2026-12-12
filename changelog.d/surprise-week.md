@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-fill
+spot: /week plan-fill
 ---
 
 ## en

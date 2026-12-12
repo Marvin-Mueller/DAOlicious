@@ -47,7 +47,7 @@ how "new favourite this month" can be counted without a date.
      ("Markierte Tage: Stress 3, Alkohol 1"; [plans/diary-cofactors.md](../plans/diary-cofactors.md)),
      never on the shared image.
    A number that is zero is left out; a month with nothing at all shows one quiet line.
-3. **In the diary, as a card of the person's diary.** On `/tagebuch` for the chosen
+3. **In the diary, as a card of the person's diary.** On `/diary` for the chosen
    person, a "Dein Monat" card above the timeline in the first seven days of a month (for
    the month just ended) and on demand through "Monatsrückblick" next to the report
    button, which opens the current month so far, with arrows to earlier months back to the

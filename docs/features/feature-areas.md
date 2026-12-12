@@ -22,7 +22,7 @@ says so in one line.
 ## Where
 - **First start:** the setup card on the recipe list ("What's your name, what don't you
   tolerate?") ends with "What do you want to use?", one chip per area, all on.
-- **Settings:** row "Areas" in the app section opens `/profile/bereiche`, one switch per
+- **Settings:** row "Areas" in the app section opens `/profile/areas`, one switch per
   area, costs as a dependent switch under shopping. A switch saves on its own.
 - With every tab area off, the tab bar goes away: recipes alone need no bar.
 
@@ -31,6 +31,6 @@ says so in one line.
   that are off. No file = all on.
 - New page parts that belong to an area: wrap them in `<AreaGate Area="…">` or check
   `FeatureAreaStore` in the component.
-- News and tours: their area comes from the page they point at (`/woche`, `/einkauf…`,
-  `/auswaerts…`, `/tagebuch…`); cost and nutrition spots on other pages are listed by target
+- News and tours: their area comes from the page they point at (`/week`, `/shopping…`,
+  `/eating-out…`, `/diary…`); cost and nutrition spots on other pages are listed by target
   in `News/NewsAreas.cs`.

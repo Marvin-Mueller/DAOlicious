@@ -31,7 +31,7 @@ test('Recipe: the round back button returns to the list', async ({ page, isMobil
 
 test('Tab bar: glass over the page and a pill on the active tab', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the tab bar shows on phones only');
-  await page.goto('/woche');
+  await page.goto('/week');
   const bar = page.locator('nav.tabbar');
   // Translucent tint: the page shows through (alpha below 1), unless the browser asked
   // for reduced transparency.
@@ -40,14 +40,14 @@ test('Tab bar: glass over the page and a pill on the active tab', async ({ page,
 
   const active = bar.locator('.nav-item.active');
   await expect(active).toHaveCount(1);
-  await expect(active).toHaveAttribute('href', '/woche');
+  await expect(active).toHaveAttribute('href', '/week');
   const pill = await active.evaluate(el => getComputedStyle(el).backgroundColor);
   expect(pill).not.toBe('rgba(0, 0, 0, 0)');
   const other = await bar.locator('.nav-item:not(.active)').first().evaluate(el => getComputedStyle(el).backgroundColor);
   expect(other).toBe('rgba(0, 0, 0, 0)');
 
   // Tapping another tab moves the pill.
-  await bar.locator('a[href="/einkauf"]').click();
-  await expect(page).toHaveURL(/\/einkauf$/);
-  await expect(page.locator('nav.tabbar .nav-item.active')).toHaveAttribute('href', '/einkauf');
+  await bar.locator('a[href="/shopping"]').click();
+  await expect(page).toHaveURL(/\/shopping$/);
+  await expect(page.locator('nav.tabbar .nav-item.active')).toHaveAttribute('href', '/shopping');
 });

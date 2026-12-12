@@ -21,7 +21,7 @@ public static class VoteEndpoints
     public const string ReturnUrl = "/";
 
     /// <summary>Query parameter on the list when too few recipes suit the party for a vote.</summary>
-    public const string TooFewParam = "wahl";
+    public const string TooFewParam = "vote";
 
     /// <summary>Value of <see cref="TooFewParam"/> when too few recipes suit the party.</summary>
     public const string TooFew = "zuwenig";
@@ -33,7 +33,7 @@ public static class VoteEndpoints
     public const string AlreadyPlanned = "geplant";
 
     /// <summary>Query parameter that picks who votes on this device ("Wer wählt?").</summary>
-    public const string VoterParam = "waehlt";
+    public const string VoterParam = "voter";
 
     /// <summary>The meal a vote is for (docs/features/dish-vote.md, decision 1: tonight's dinner).</summary>
     public const MealSlot Meal = MealSlot.Dinner;
@@ -61,7 +61,7 @@ public static class VoteEndpoints
     {
         _ = app.MapVoteSwapEndpoints();
 
-        _ = app.MapPost("/heute/wahl/starten", (
+        _ = app.MapPost("/today/vote/start", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, RecipeExtrasStore extras, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
@@ -89,7 +89,7 @@ public static class VoteEndpoints
             return Results.LocalRedirect(ReturnUrl);
         });
 
-        _ = app.MapPost("/heute/wahl/stimme", (
+        _ = app.MapPost("/today/vote/cast", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {
@@ -107,7 +107,7 @@ public static class VoteEndpoints
                 : Results.LocalRedirect(ReturnUrl);
         });
 
-        _ = app.MapPost("/heute/wahl/entscheiden", (
+        _ = app.MapPost("/today/vote/decide", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, DishVoteStore votes, VoteGuests guests, TimeProvider clock) =>
         {

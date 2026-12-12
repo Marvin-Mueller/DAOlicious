@@ -73,7 +73,7 @@ public sealed class SitePasswordMiddlewareTests
                 new LoginThrottle(TimeProvider.System),
                 accounts);
             var context = new DefaultHttpContext();
-            context.Request.Path = "/einkauf";
+            context.Request.Path = "/shopping";
             await middleware.InvokeAsync(context);
             Assert.Equal(open, nextCalled);
         }
@@ -126,7 +126,7 @@ public sealed class SitePasswordMiddlewareTests
         _ = await RunAsync("secret", "/ops/status", authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
         Assert.StartsWith("Basic", seen!.Response.Headers.WWWAuthenticate.ToString(), StringComparison.Ordinal);
 
-        _ = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
+        _ = await RunAsync("secret", "/shopping", authHeader: null, new LoginThrottle(TimeProvider.System), c => seen = c);
         Assert.Equal(string.Empty, seen!.Response.Headers.WWWAuthenticate.ToString());
     }
 
@@ -186,7 +186,7 @@ public sealed class SitePasswordMiddlewareTests
     [Fact]
     public async Task APasskeySignInPassesWithoutThePassword()
     {
-        var (_, nextCalled) = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System),
+        var (_, nextCalled) = await RunAsync("secret", "/shopping", authHeader: null, new LoginThrottle(TimeProvider.System),
             ctx => ctx.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "Alex")], "Identity.Application")));
         Assert.True(nextCalled);
     }
@@ -195,7 +195,7 @@ public sealed class SitePasswordMiddlewareTests
     public async Task APageRequestGoesToTheSignInPageAndComesBack()
     {
         var context = new DefaultHttpContext();
-        var (status, nextCalled) = await RunAsync("secret", "/einkauf", authHeader: null, new LoginThrottle(TimeProvider.System),
+        var (status, nextCalled) = await RunAsync("secret", "/shopping", authHeader: null, new LoginThrottle(TimeProvider.System),
             ctx =>
             {
                 ctx.Request.Method = HttpMethods.Get;
@@ -205,7 +205,7 @@ public sealed class SitePasswordMiddlewareTests
             });
         Assert.Equal(StatusCodes.Status302Found, status);
         Assert.False(nextCalled);
-        Assert.Equal("/anmelden?zurueck=%2Feinkauf%3Fx%3D1", context.Response.Headers.Location.ToString());
+        Assert.Equal("/sign-in?back=%2Fshopping%3Fx%3D1", context.Response.Headers.Location.ToString());
     }
 
 }

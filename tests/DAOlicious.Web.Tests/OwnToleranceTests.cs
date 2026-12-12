@@ -58,7 +58,7 @@ public sealed class OwnToleranceTests : IDisposable
             new("notTolerated", "Knoblauch"),
             new("notTolerated", ""),
         ]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal(["Tomate", "Spinat"], Standard().Settings.Tolerated);

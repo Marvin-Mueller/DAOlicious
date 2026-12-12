@@ -78,12 +78,12 @@ public sealed class AgentAccessTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, HttpMethod.Get, "/ops/status", key)).StatusCode);
 
         // Personal data, backups and every change stay closed (Marvin, 2026-12-08: demo household first).
-        foreach (var path in new[] { "/", "/tagebuch", "/profile", "/einkauf", "/ops/backup", "/ops/feedback" })
+        foreach (var path in new[] { "/", "/diary", "/profile", "/shopping", "/ops/backup", "/ops/feedback" })
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Get, path, key)).StatusCode);
         }
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Post, "/ops/feedback/erledigt", key)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Post, "/ops/feedback/done", key)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Post, "/ops/status", key)).StatusCode);
     }
 
@@ -100,7 +100,7 @@ public sealed class AgentAccessTests : IDisposable
         AgentDemoHousehold.Fill(demo);
         registry.UseDemo(demo);
 
-        foreach (var path in new[] { "/", "/profile", "/woche", "/einkauf", "/tagebuch" })
+        foreach (var path in new[] { "/", "/profile", "/week", "/shopping", "/diary" })
         {
             using var page = await SendAsync(client, HttpMethod.Get, path, key);
             var html = await page.Content.ReadAsStringAsync();
@@ -115,9 +115,9 @@ public sealed class AgentAccessTests : IDisposable
         // Accounts, imports, exports, feedback, backups and outbound links stay closed.
         foreach (var (method, path) in new[]
         {
-            (HttpMethod.Post, "/konto/agent"), (HttpMethod.Get, "/import"), (HttpMethod.Get, "/daten/export"),
-            (HttpMethod.Post, "/daten/import"), (HttpMethod.Post, "/feedback"), (HttpMethod.Get, "/ops/backup"),
-            (HttpMethod.Post, "/einkauf/bring"), (HttpMethod.Post, "/einkauf/maerkte"), (HttpMethod.Get, "/recipe-images/x.jpg"),
+            (HttpMethod.Post, "/account/agent"), (HttpMethod.Get, "/import"), (HttpMethod.Get, "/data/export"),
+            (HttpMethod.Post, "/data/import"), (HttpMethod.Post, "/feedback"), (HttpMethod.Get, "/ops/backup"),
+            (HttpMethod.Post, "/shopping/bring"), (HttpMethod.Post, "/shopping/markets"), (HttpMethod.Get, "/recipe-images/x.jpg"),
         })
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, method, path, key)).StatusCode);

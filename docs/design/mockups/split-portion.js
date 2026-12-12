@@ -3,7 +3,7 @@
 // taken out before. Not shipped code: it rewrites the live page in the browser so the mock-up uses
 // the real tokens and components. Render: start the app with demo data (skill check-ui), open
 // `/recipe/yellow-pasta-cremefraiche` (states why, sheet, adapted) or
-// `/recipe/yellow-pasta-cremefraiche/kochen` (state cook) at 390 px, set `window.MOCK_STATE` and
+// `/recipe/yellow-pasta-cremefraiche/cook` (state cook) at 390 px, set `window.MOCK_STATE` and
 // evaluate this file, e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts
 // are German on purpose: they are draft wording for the locale files. Names are made up.
 //   why      the "Why?" row offers the split as a quiet second line under the substitute

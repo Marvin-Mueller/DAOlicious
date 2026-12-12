@@ -22,7 +22,7 @@
             <ul class="plan-timeline__missing" data-testid="timeline-missing">
                 @foreach (var course in View.Timeline.MissingTime)
                 {
-                    <li>@course.Title · <a href="@($"/recipe/{Uri.EscapeDataString(course.RecipeId)}/bearbeiten")">@T["Plan.Timeline.Missing.Edit"]</a></li>
+                    <li>@course.Title · <a href="@($"/recipe/{Uri.EscapeDataString(course.RecipeId)}/edit")">@T["Plan.Timeline.Missing.Edit"]</a></li>
                 }
             </ul>
         </Notice>

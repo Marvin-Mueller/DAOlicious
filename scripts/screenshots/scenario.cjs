@@ -40,17 +40,17 @@ async function savePerson(page, { path, name, histamine, lactose, dislikes = [],
 async function planRecipe(page, recipe, dayIndex) {
   await page.goto(recipe);
   await page.locator('.plan-cta > summary').click();
-  const day = page.locator('form[action="/woche/planen"] select[name=day]');
+  const day = page.locator('form[action="/week/plan"] select[name=day]');
   const value = await day.locator('option').nth(dayIndex).getAttribute('value');
   await day.selectOption(value);
-  await settle(page, () => page.locator('form[action="/woche/planen"] button[type=submit]').click());
+  await settle(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 }
 
 async function run(page) {
   // The person "Standard" becomes Alex; Sam only avoids lactose and dislikes courgette.
   await savePerson(page, { path: '/profile/person/standard', name: 'Alex', histamine: true, lactose: true });
   await savePerson(page, {
-    path: '/profile/person/neu', name: 'Sam', histamine: false, lactose: true,
+    path: '/profile/person/new', name: 'Sam', histamine: false, lactose: true,
     avoid: ['TreeNuts'], dislikes: ['Zucchini'],
   });
 
@@ -60,7 +60,7 @@ async function run(page) {
   if (await closeHint.count()) await settle(page, () => closeHint.click());
 
   await page.goto(RECIPES.gratin);
-  await settle(page, () => page.locator('form[action="/rezept/favorit"] button').click());
+  await settle(page, () => page.locator('form[action="/recipes/favorite"] button').click());
 
   await planRecipe(page, RECIPES.chicken, 0);
   await planRecipe(page, RECIPES.gratin, 1);
@@ -68,10 +68,10 @@ async function run(page) {
 
   for (const recipe of [RECIPES.gratin, RECIPES.chicken]) {
     await page.goto(recipe);
-    await settle(page, () => page.locator('form[action="/einkauf/rezept"] button[type=submit]').click());
+    await settle(page, () => page.locator('form[action="/shopping/recipes"] button[type=submit]').click());
   }
 
-  await page.goto('/tagebuch');
+  await page.goto('/diary');
   await page.locator('button[popovertarget="diary-meal"]').first().click();
   // Today's planned dish is offered as a one-tap chip.
   await settle(page, () => page.locator('#diary-meal .diary__planned').first().click());

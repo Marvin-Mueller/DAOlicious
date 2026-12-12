@@ -34,7 +34,7 @@ jobs:
           # Retries cover a deploy swapping the machine; a repeat sends nothing twice (one per day).
           code=$(curl --silent --show-error --output result.json --write-out '%{http_code}' \
             --retry 4 --retry-delay 15 --retry-all-errors --max-time 60 \
-            --user "dao:$SITE_PASSWORD" --request POST https://daolicious.fly.dev/ops/erinnerungen) || code=000
+            --user "dao:$SITE_PASSWORD" --request POST https://daolicious.fly.dev/ops/reminders) || code=000
           case "$code" in
             200) echo "Reminders: $(cat result.json)" ;;
             503) echo "::notice::Reminders are not set up yet (no push key)." ;;

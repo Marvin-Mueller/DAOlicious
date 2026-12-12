@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /einkauf/zuhause
+spot: /shopping/pantry
 ---
 
 ## en

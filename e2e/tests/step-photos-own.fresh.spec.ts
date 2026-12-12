@@ -17,10 +17,10 @@ test('Cooking mode: an own photo replaces the step picture and goes again', asyn
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto(`${recipe}/kochen`);
+  await page.goto(`${recipe}/cook`);
   const id = await page.locator('[data-step]').filter({ has: page.locator('.cook-step__media') }).last().getAttribute('id');
   expect(id).not.toBeNull();
-  await page.goto(`${recipe}/kochen#${id}`);
+  await page.goto(`${recipe}/cook#${id}`);
   const screen = page.locator(`#${id}`);
   await expect(screen.getByRole('img', { name: 'So sieht Schritt 5 aus' })).toBeVisible();
 
@@ -31,7 +31,7 @@ test('Cooking mode: an own photo replaces the step picture and goes again', asyn
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     const own = screen.getByRole('img', { name: 'Euer Foto zu Schritt 5' });
     await expect(own).toBeVisible();
-    await expect(own).toHaveAttribute('src', /\/rezept\/foto\/[0-9a-f]{32}\.jpg$/);
+    await expect(own).toHaveAttribute('src', /\/recipes\/photo\/[0-9a-f]{32}\.jpg$/);
     await expect.poll(() => own.evaluate(img => (img as HTMLImageElement).complete ? (img as HTMLImageElement).naturalWidth : 0)).toBeGreaterThan(0);
     await expect(screen.getByText('Euer Foto', { exact: true })).toBeVisible();
     await expect(screen.getByRole('img', { name: 'So sieht Schritt 5 aus' })).toHaveCount(0);

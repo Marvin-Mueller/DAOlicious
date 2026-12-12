@@ -177,7 +177,7 @@
             if (sheet()?.matches(':popover-open')) return;
             const url = new URL(location.href);
             if (!url.searchParams.has('scan')) return;
-            ['scan', 'job', 'falsch', 'warte'].forEach(k => url.searchParams.delete(k));
+            ['scan', 'job', 'invalid', 'wait'].forEach(k => url.searchParams.delete(k));
             history.replaceState(history.state, '', url);
         }, 0);
     }, true);

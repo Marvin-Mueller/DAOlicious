@@ -10,8 +10,8 @@ test('Diary: a day is marked with what else played a part, changed and cleared',
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Tag ${testInfo.project.name}`);
   try {
-    await post('/tagebuch/mahlzeit', { personId, what: 'Reis' });
-    await page.goto(`/tagebuch?person=${personId}`);
+    await post('/diary/meal', { personId, what: 'Reis' });
+    await page.goto(`/diary?person=${personId}`);
 
     const ask = page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' });
     await expect(ask).toBeVisible();
@@ -42,7 +42,7 @@ test('Diary: a day is marked with what else played a part, changed and cleared',
     await expect(page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' })).toBeVisible();
     await expect(page.locator('.day-marks__mark')).toHaveCount(0);
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });
 
@@ -52,11 +52,11 @@ test('Diary: a mark with complaints on its days shows up in the hints', async ({
   const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
   try {
     for (const back of [2, 3, 4]) {
-      await post('/tagebuch/tag', { personId, day: day(back), factor: 'Stress' });
-      await post('/tagebuch/beschwerden', { personId, at: `${day(back)}T18:00`, complaint: 'Headache', strength: '2' });
+      await post('/diary/day', { personId, day: day(back), factor: 'Stress' });
+      await post('/diary/symptoms', { personId, at: `${day(back)}T18:00`, complaint: 'Headache', strength: '2' });
     }
-    await post('/tagebuch/ohne-beschwerden', { personId, day: day(5) });
-    await page.goto(`/tagebuch?person=${personId}`);
+    await post('/diary/no-symptoms', { personId, day: day(5) });
+    await page.goto(`/diary?person=${personId}`);
 
     const hints = page.locator('.diary-hints');
     await expect(hints.getByRole('heading', { name: 'Beschwerden an markierten Tagen' })).toBeVisible();
@@ -65,6 +65,6 @@ test('Diary: a mark with complaints on its days shows up in the hints', async ({
     await expect(row.locator('.diary-hint__count')).toHaveText(['an 3 von 3 Tagen']);
     await expectNoHorizontalScroll(page);
   } finally {
-    await post('/profile/loeschen', { id: personId });
+    await post('/profile/delete', { id: personId });
   }
 });

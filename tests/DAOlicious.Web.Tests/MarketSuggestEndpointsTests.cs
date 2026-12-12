@@ -20,11 +20,11 @@ public sealed partial class MarketEndpointsTests
         _ = _list.AddOwn("Kokosmilch");
         _ = _list.AddOwn("Brot");
 
-        Assert.DoesNotContain("class=\"shop-suggest\"", await PageAsync("/einkauf"), StringComparison.Ordinal); // one market: nothing to choose
+        Assert.DoesNotContain("class=\"shop-suggest\"", await PageAsync("/shopping"), StringComparison.Ordinal); // one market: nothing to choose
 
         _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "node/1", ["step"] = "add" });
         _ = await PostAsync(ShoppingMarketEndpoints.StopPath, new() { ["id"] = "way/2", ["step"] = "add" });
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
         Assert.Contains("2 Vorschläge für deine Runde", html, StringComparison.Ordinal);
         Assert.Contains("Reisnudeln bei Coop City", html, StringComparison.Ordinal);
         Assert.Matches("Zuletzt 2[.,]40 dort statt 3[.,]00", html);
@@ -36,7 +36,7 @@ public sealed partial class MarketEndpointsTests
         _ = await PostAsync(ShoppingMarketEndpoints.SuggestPath, new() { ["all"] = "1" });
         Assert.Equal("way/2", Line("Kokosmilch").MarketId);
         Assert.Null(Line("Brot").MarketId); // no data, no suggestion
-        Assert.DoesNotContain("class=\"shop-suggest\"", await PageAsync("/einkauf"), StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"shop-suggest\"", await PageAsync("/shopping"), StringComparison.Ordinal);
     }
 
     private ShoppingEntry Line(string name) => _list.GetAll().Single(e => e.Name == name);

@@ -4,13 +4,13 @@
 // Values: "en", "es", optional "de-CH" (Swiss term, e.g. Rahm instead of Sahne).
 // Ingest copies these into flags_json; the app never looks them up at runtime.
 {
-  "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.": {
-    "en": "1 tbsp lemon juice per 250 ml oat drink: it turns sour but hardly thickens; good enough for baking.",
-    "es": "1 cucharada de zumo de limón por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta."
+  "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.": {
+    "en": "1 tbsp spirit vinegar per 250 ml oat drink: it turns sour but hardly thickens; good enough for baking. Vinegar instead of lemon juice: easier to tolerate according to the histamine list.",
+    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor."
   },
-  "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.": {
-    "en": "1 tbsp lemon juice per 250 ml soy drink, let it stand for 10 minutes: it turns sour and thick like buttermilk.",
-    "es": "1 cucharada de zumo de limón por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla."
+  "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.": {
+    "en": "1 tbsp spirit vinegar per 250 ml soy drink, let it stand for 10 minutes: it turns sour and thick like buttermilk. Vinegar instead of lemon juice: easier to tolerate according to the histamine list.",
+    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor."
   },
   "Agavendicksaft": {
     "en": "Agave syrup",
@@ -544,9 +544,9 @@
     "en": "Oat drink",
     "es": "Bebida de avena"
   },
-  "Haferdrink mit Zitronensaft": {
-    "en": "Oat drink with lemon juice",
-    "es": "Bebida de avena con zumo de limón"
+  "Haferdrink mit Branntweinessig": {
+    "en": "Oat drink with spirit vinegar",
+    "es": "Bebida de avena con vinagre de alcohol"
   },
   "Hafermilch": {
     "en": "Oat milk",
@@ -1332,9 +1332,9 @@
     "en": "Soy drink",
     "es": "Bebida de soja"
   },
-  "Sojadrink mit Zitronensaft": {
-    "en": "Soy drink with lemon juice",
-    "es": "Bebida de soja con zumo de limón"
+  "Sojadrink mit Branntweinessig": {
+    "en": "Soy drink with spirit vinegar",
+    "es": "Bebida de soja con vinagre de alcohol"
   },
   "Sojamilch": {
     "en": "Soy milk",
@@ -2327,6 +2327,10 @@
   "Würze aus Proteinhydrolysat": {
     "en": "Seasoning from hydrolysed protein",
     "es": "Condimento de proteína hidrolizada"
+  },
+  "Sumach": {
+    "en": "Sumac",
+    "es": "Zumaque"
   },
   "Branntweinessig": {
     "en": "Spirit vinegar",
@@ -3952,6 +3956,18 @@
   "Für Dressings und Marinaden: sauer wie Zitronensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
     "en": "For dressings and marinades: as sour as lemon juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",
     "es": "Para aliños y adobos: tan ácido como el zumo de limón, pero sin el aroma de la fruta; empezar con poco y probar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella, a diferencia del vinagre de vino, de manzana y balsámico."
+  },
+  "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Zitrone, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.": {
+    "en": "Sprinkle instead of drizzling: sour and fruity like lemon, but dry; start with a pinch and taste. Well tolerated according to the histamine list. Of the same family as cashew and pistachio: if you are allergic to them, check first.",
+    "es": "Espolvorear en lugar de rociar: ácido y afrutado como el limón, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes."
+  },
+  "Zum Bestreuen statt Beträufeln: säuerlich und fruchtig wie Limette, aber trocken; erst eine Prise nehmen und abschmecken. Laut Histaminliste gut verträglich. Gehört wie Cashew und Pistazie zur Familie der Sumachgewächse: bei einer Allergie darauf vorher abklären.": {
+    "en": "Sprinkle instead of drizzling: sour and fruity like lime, but dry; start with a pinch and taste. Well tolerated according to the histamine list. Of the same family as cashew and pistachio: if you are allergic to them, check first.",
+    "es": "Espolvorear en lugar de rociar: ácido y afrutado como la lima, pero seco; empezar con una pizca y probar. Bien tolerado según la lista de histamina. Es de la misma familia que el anacardo y el pistacho: si eres alérgico a ellos, consúltalo antes."
+  },
+  "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen.": {
+    "en": "In the spice aisle or a Middle Eastern shop as ground sumac; the ingredients should list only sumac and salt.",
+    "es": "En la sección de especias o en una tienda de productos de Oriente Medio, como zumaque molido; la lista de ingredientes debería nombrar solo zumaque y sal."
   },
   "Für Dressings und Marinaden: sauer wie Limettensaft, aber ohne Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei, anders als Wein-, Apfel- und Balsamessig.": {
     "en": "For dressings and marinades: as sour as lime juice, but without the fruit's aroma; start with a little and taste. The histamine list calls it the vinegar lowest in histamine, but not histamine-free, unlike wine, cider and balsamic vinegar.",

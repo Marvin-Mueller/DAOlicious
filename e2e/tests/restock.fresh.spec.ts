@@ -7,7 +7,7 @@ test('A staple goes back on the list when it is used up', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   await page.locator('#pantry-add-name').fill('Hafercreme');
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
   const row = page.getByRole('button', { name: /^Hafercreme: / });
@@ -32,7 +32,7 @@ test('A staple goes back on the list when it is used up', async ({ page }) => {
   await expect(page.locator('.pantry-item:not([data-absent-staple])', { hasText: 'Hafercreme' })).toHaveCount(0);
   await expect(page.locator('[data-absent-staple]', { hasText: 'Hafercreme' })).toContainText('Nicht da · steht auf der Liste');
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const line = page.locator('.shop-item', { hasText: 'Hafercreme' });
   await expect(line).toBeVisible();
   await expect(line.locator('[data-restock-note]')).toHaveText('Nachkaufen');
@@ -45,9 +45,9 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill('Reisnudeln');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await page.getByRole('button', { name: /Reisnudeln/ }).and(page.locator('.shop-move__open')).click();
   const sheet = page.locator('.shop-move:popover-open');
   const staple = sheet.getByRole('switch', { name: /Immer im Haus/ });
@@ -61,7 +61,7 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   await expect(page.locator('.shop-move:popover-open').getByRole('switch', { name: /Immer im Haus/ })).toBeChecked();
   await page.keyboard.press('Escape');
 
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   const row = page.locator('[data-absent-staple]', { hasText: 'Reisnudeln' });
   await expect(row).toContainText('Nicht da · steht auf der Liste');
   await row.click();
@@ -78,9 +78,9 @@ test('A missing staple goes on the list from its sheet at home', async ({ page }
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill('Kokosmilch');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await page.getByRole('button', { name: /Kokosmilch/ }).and(page.locator('.shop-move__open')).click();
   const sheet = page.locator('.shop-move:popover-open');
   await afterPost(page, () => sheet.locator('label.toggle', { hasText: 'Immer im Haus' }).click());
@@ -88,7 +88,7 @@ test('A missing staple goes on the list from its sheet at home', async ({ page }
   // Ticked off (bought, not put away): no longer open on the list, not at home either.
   await afterPost(page, () => page.locator('.shop-item', { hasText: 'Kokosmilch' }).click());
 
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   const row = page.locator('[data-absent-staple]', { hasText: 'Kokosmilch' });
   await expect(row).toContainText('Nicht da');
   await expect(row).not.toContainText('steht auf der Liste');
@@ -101,7 +101,7 @@ test('A missing staple goes on the list from its sheet at home', async ({ page }
   await expect(page.locator('.pantry-sheet:popover-open')).toHaveCount(0);
   await expect(page.locator('[data-absent-staple]', { hasText: 'Kokosmilch' })).toContainText('Nicht da · steht auf der Liste');
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const line = page.locator('.shop-item[aria-pressed="false"]', { hasText: 'Kokosmilch' });
   await expect(line.locator('[data-restock-note]')).toHaveText('Nachkaufen');
   expect(errors).toEqual([]);
@@ -113,9 +113,9 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error' && !/net::ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(m.text())) errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await page.locator('#shop-add-name').fill('Dinkelnudeln');
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.reload({ waitUntil: 'load' });
@@ -144,7 +144,7 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
   await open.click();
   await expect(page.locator('.shop-move:popover-open').getByRole('switch', { name: /Immer im Haus/ })).toBeChecked();
   await page.keyboard.press('Escape');
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   await expect(page.locator('[data-absent-staple]', { hasText: 'Dinkelnudeln' })).toContainText('Nicht da · steht auf der Liste');
   expect(errors).toEqual([]);
 });

@@ -1,7 +1,7 @@
-// Mock-up of the nutrient gap block in the running phase card on /tagebuch (docs/features/nutrient-gaps.md).
+// Mock-up of the nutrient gap block in the running phase card on /diary (docs/features/nutrient-gaps.md).
 // Not shipped code: it rewrites the live
 // diary in the browser so the mock-up uses the real tokens and components. Render: start the
-// app with demo data (skill check-ui), open `/tagebuch` at 390 px, start a phase (the card's
+// app with demo data (skill check-ui), open `/diary` at 390 px, start a phase (the card's
 // "Low FODMAP" button), set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
 // `page.evaluate(...)`, in light and dark. The UI texts are German on purpose: they are draft
 // wording for the locale files, not code strings.

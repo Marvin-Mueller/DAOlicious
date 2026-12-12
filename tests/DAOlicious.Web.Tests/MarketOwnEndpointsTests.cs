@@ -8,7 +8,7 @@ public sealed partial class MarketEndpointsTests
     [Fact]
     public async Task OwnShop_WithPlace_IsAFavouriteOnTheMapAndTheShoppingList()
     {
-        var resp = await PostAsync("/einkauf/maerkte/eigener", new()
+        var resp = await PostAsync("/shopping/markets/own", new()
         {
             ["name"] = "Asia-Laden am Bahnhof",
             ["address"] = "Bahnhofplatz 3",
@@ -33,7 +33,7 @@ public sealed partial class MarketEndpointsTests
     [Fact]
     public async Task OwnShop_ByAddressOnly_StaysOffTheMap_AndRouteSearchesTheAddress()
     {
-        _ = await PostAsync("/einkauf/maerkte/eigener", new() { ["name"] = "Hofladen", ["address"] = "Feldweg 1, Hinterdorf" });
+        _ = await PostAsync("/shopping/markets/own", new() { ["name"] = "Hofladen", ["address"] = "Feldweg 1, Hinterdorf" });
 
         var page = await PageAsync(MarketEndpoints.PagePath);
         Assert.Contains("maps.apple.com/?daddr=Feldweg%201%2C%20Hinterdorf", page, StringComparison.Ordinal);
@@ -43,9 +43,9 @@ public sealed partial class MarketEndpointsTests
     [Fact]
     public async Task OwnShop_WithoutName_ExplainsAndStoresNothing()
     {
-        var resp = await PostAsync("/einkauf/maerkte/eigener", new() { ["name"] = "  ", ["address"] = "Feldweg 1" });
+        var resp = await PostAsync("/shopping/markets/own", new() { ["name"] = "  ", ["address"] = "Feldweg 1" });
 
-        Assert.Equal($"{MarketEndpoints.PagePath}?fehler=eigener", resp.Headers.Location?.OriginalString);
+        Assert.Equal($"{MarketEndpoints.PagePath}?error=eigener", resp.Headers.Location?.OriginalString);
         Assert.Empty(_markets.Favourites());
         Assert.Contains("Name fehlt", await PageAsync(resp.Headers.Location!.OriginalString), StringComparison.Ordinal);
     }
@@ -53,10 +53,10 @@ public sealed partial class MarketEndpointsTests
     [Fact]
     public async Task OwnShop_Remove_DeletesIt()
     {
-        _ = await PostAsync("/einkauf/maerkte/eigener", new() { ["name"] = "Bauernhof Sonnenhang" });
+        _ = await PostAsync("/shopping/markets/own", new() { ["name"] = "Bauernhof Sonnenhang" });
         var id = Assert.Single(_markets.Favourites()).Id;
 
-        _ = await PostAsync("/einkauf/maerkte/favorit", new() { ["id"] = id });
+        _ = await PostAsync("/shopping/markets/favorite", new() { ["id"] = id });
 
         Assert.Empty(_markets.Favourites());
         Assert.DoesNotContain("Bauernhof Sonnenhang", await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);

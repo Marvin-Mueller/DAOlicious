@@ -30,14 +30,14 @@ public sealed class RecipeFilterCountsTests
         var counts = Counts(new RecipeListView(Diet: Diet.Vegetarian));
 
         Assert.Equal(3, counts.Total);
-        Assert.Equal(4, counts.For("ernaehrung", ""));
-        Assert.Equal(2, counts.For("ernaehrung", "vegan"));
+        Assert.Equal(4, counts.For("diet", ""));
+        Assert.Equal(2, counts.For("diet", "vegan"));
         // Time keeps the diet: of the vegetarian three, one is ready in 30 minutes.
-        Assert.Equal(1, counts.For("zeit", "30"));
-        Assert.Equal(2, counts.For("zeit", "60"));
-        Assert.Equal(1, counts.For("kategorie", "hauptgericht"));
-        Assert.Equal(0, counts.For("favoriten", "1"));
-        Assert.Equal(2, counts.For("saison", "1"));
+        Assert.Equal(1, counts.For("time", "30"));
+        Assert.Equal(2, counts.For("time", "60"));
+        Assert.Equal(1, counts.For("category", "hauptgericht"));
+        Assert.Equal(0, counts.For("favorites", "1"));
+        Assert.Equal(2, counts.For("season", "1"));
     }
 
     [Fact]
@@ -46,8 +46,8 @@ public sealed class RecipeFilterCountsTests
         var counts = Counts(new RecipeListView(MaxMinutes: 30));
 
         Assert.Equal(1, counts.Total);
-        Assert.Equal(3, counts.For("zeit", "60"));
-        Assert.Equal(4, counts.For("zeit", ""));
+        Assert.Equal(3, counts.For("time", "60"));
+        Assert.Equal(4, counts.For("time", ""));
     }
 
     [Fact]
@@ -56,8 +56,8 @@ public sealed class RecipeFilterCountsTests
         var counts = Counts(new RecipeListView(Query: "zucchini"));
 
         Assert.Equal(1, counts.Total);
-        Assert.Equal(1, counts.For("zeit", "30"));
-        Assert.Equal(0, counts.For("kategorie", "hauptgericht"));
+        Assert.Equal(1, counts.For("time", "30"));
+        Assert.Equal(0, counts.For("category", "hauptgericht"));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class RecipeFilterCountsTests
 
     [Fact]
     public void UnknownChoice_HasNoCount() =>
-        Assert.Null(Counts(new RecipeListView()).For("kategorie", "dessert"));
+        Assert.Null(Counts(new RecipeListView()).For("category", "dessert"));
 
     [Fact]
     public void SeasonSort_PutsInSeasonFirst_AndRoundTrips()
@@ -96,21 +96,21 @@ public sealed class RecipeFilterCountPageTests : IDisposable
     public async Task Endpoint_CountsEveryChoice_ForTheFieldsSent()
     {
         using var json = System.Text.Json.JsonDocument.Parse(await _host.Client.GetStringAsync(
-            new Uri(RecipeFilterCountEndpoints.Path + "?zeit=30", UriKind.Relative)));
+            new Uri(RecipeFilterCountEndpoints.Path + "?time=30", UriKind.Relative)));
 
         Assert.Equal(1, json.RootElement.GetProperty("total").GetInt32());
         var options = json.RootElement.GetProperty("options");
-        Assert.Equal(2, options.GetProperty("zeit=").GetInt32());
-        Assert.Equal(0, options.GetProperty("kategorie=beilage").GetInt32());
-        Assert.Equal(1, options.GetProperty("kategorie=hauptgericht").GetInt32());
+        Assert.Equal(2, options.GetProperty("time=").GetInt32());
+        Assert.Equal(0, options.GetProperty("category=beilage").GetInt32());
+        Assert.Equal(1, options.GetProperty("category=hauptgericht").GetInt32());
     }
 
     [Fact]
     public async Task Page_RendersCounts_AndTheButtonSaysHowMany()
     {
-        var page = await _host.Client.GetStringAsync(new Uri("/?zeit=30", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri("/?time=30", UriKind.Relative));
 
-        Assert.Contains("data-count=\"zeit=\">2<", page, StringComparison.Ordinal);
+        Assert.Contains("data-count=\"time=\">2<", page, StringComparison.Ordinal);
         Assert.Contains("1 Rezept anzeigen", page, StringComparison.Ordinal);
         Assert.Contains("popovertarget=\"sort-sheet\"", page, StringComparison.Ordinal);
     }

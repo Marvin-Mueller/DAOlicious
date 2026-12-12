@@ -24,7 +24,7 @@ test('Category tiles: an own category gets a photo tile that opens the filtered 
   await expectNoHorizontalScroll(page);
 
   await tile.click();
-  await expect(page).toHaveURL(/kategorie=Sonntagsessen/);
+  await expect(page).toHaveURL(/category=Sonntagsessen/);
   // A filtered list shows no shelves, only what the filter keeps.
   await expect(page.getByTestId('shelves')).toHaveCount(0);
   await expect(page.locator('.recipe-list a.row')).toHaveCount(1);

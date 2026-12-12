@@ -12,11 +12,11 @@ namespace DAOlicious.Web.Recipes;
 /// </summary>
 public static class RecipeEndpoints
 {
-    /// <summary>Maps <c>POST /rezept/favorit</c> and <c>POST /rezept/kategorien</c>, <c>POST /rezept/notiz</c>, <c>POST /rezept/vertragen</c>, <c>POST /rezept/sterne</c>,
+    /// <summary>Maps <c>POST /recipes/favorite</c> and <c>POST /recipes/categories</c>, <c>POST /recipes/note</c>, <c>POST /recipes/tolerated</c>, <c>POST /recipes/stars</c>,
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/rezept/favorit", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
+        _ = app.MapPost("/recipes/favorite", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -30,7 +30,7 @@ public static class RecipeEndpoints
 
         // Portions the recipe is for, when its page states none or a wrong one. The recipe's own
         // number stores nothing, so a later import with a better number still applies.
-        _ = app.MapPost("/rezept/portionen", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/recipes/servings", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is not { } recipe)
@@ -51,10 +51,11 @@ public static class RecipeEndpoints
 
         // Categories: the ticked ones plus own words (comma-separated). Matching the import's
         // suggestion again stores nothing, so a later, better suggestion still applies.
-        _ = app.MapPost("/rezept/kategorien", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/recipes/categories", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
-            if (recipes.GetById(id) is not { } recipe)
+            var recipe = recipes.GetById(id);
+            if (recipe is null)
             {
                 return Results.LocalRedirect("/");
             }
@@ -66,7 +67,7 @@ public static class RecipeEndpoints
             return Results.LocalRedirect(RecipePath(id));
         });
 
-        _ = app.MapPost("/rezept/notiz", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
+        _ = app.MapPost("/recipes/note", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -79,7 +80,7 @@ public static class RecipeEndpoints
         });
 
         // "Tolerated it?" per person after cooking: only stored and shown, never rated.
-        _ = app.MapPost("/rezept/vertragen", (IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
+        _ = app.MapPost("/recipes/tolerated", (IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -105,7 +106,7 @@ public static class RecipeEndpoints
 
         // Stars per person (docs/features/rating.md): taste only, never the traffic light. The chosen star
         // again (or 0) clears them.
-        _ = app.MapPost("/rezept/sterne", (IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
+        _ = app.MapPost("/recipes/stars", (IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
         {
             var recipeId = form["recipeId"].ToString();
             var person = people.Find(form["personId"].ToString());
@@ -125,7 +126,7 @@ public static class RecipeEndpoints
 
         // Learning from "not tolerated": the ticked suspects go onto the person's "does not
         // tolerate" list (own experience, #70). Only words the recipe offers are taken.
-        _ = app.MapPost("/rezept/vertragen/merken", (IFormCollection form, IRecipeQuery recipes, ProfileStore people) =>
+        _ = app.MapPost("/recipes/tolerated/remember", (IFormCollection form, IRecipeQuery recipes, ProfileStore people) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is not { } recipe)
@@ -146,7 +147,7 @@ public static class RecipeEndpoints
             }
 
             _ = people.Save(person.Id, person.Name, ToleranceSuspects.Note(person.Settings, chosen));
-            return Results.LocalRedirect($"{RecipePath(id)}?gemerkt={Uri.EscapeDataString(person.Id)}#vertragen");
+            return Results.LocalRedirect($"{RecipePath(id)}?noted={Uri.EscapeDataString(person.Id)}#vertragen");
         });
 
         // "What didn't agree with you?" on the person page: one tap notes an ingredient that keeps
@@ -170,11 +171,11 @@ public static class RecipeEndpoints
             var saved = people.SaveIf(all => all.Any(p => p.Id == person.Id && p.Name == person.Name), person.Id, person.Name, settings => ToleranceSuspects.Note(settings, [cause.CanonicalName]));
             return saved is null
                 ? Results.LocalRedirect(PersonPath(person.Id))
-                : Results.LocalRedirect($"{PersonPath(person.Id)}?ursache={Uri.EscapeDataString(cause.CanonicalName)}&name={Uri.EscapeDataString(cause.DisplayName)}#ursachen");
+                : Results.LocalRedirect($"{PersonPath(person.Id)}?cause={Uri.EscapeDataString(cause.CanonicalName)}&name={Uri.EscapeDataString(cause.DisplayName)}#ursachen");
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
-        _ = app.MapPost("/rezept/loeschen", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash) =>
+        _ = app.MapPost("/recipes/delete", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -186,7 +187,7 @@ public static class RecipeEndpoints
             return Results.LocalRedirect($"/?{DeletedParam}={Uri.EscapeDataString(id)}");
         });
 
-        _ = app.MapPost("/rezept/wiederherstellen", (IFormCollection form, RecipeTrash trash) =>
+        _ = app.MapPost("/recipes/restore", (IFormCollection form, RecipeTrash trash) =>
         {
             var id = form["recipeId"].ToString();
             trash.Restore(id);
@@ -200,10 +201,10 @@ public static class RecipeEndpoints
     }
 
     /// <summary>Query parameter on the list after a delete: the id, for the undo toast.</summary>
-    public const string DeletedParam = "geloescht";
+    public const string DeletedParam = "deleted";
 
     /// <summary>Form target of "What didn't agree with you?" on the person page.</summary>
-    public const string CommonCausePath = "/profile/ursache/merken";
+    public const string CommonCausePath = "/profile/cause/remember";
 
     /// <summary>Path of a person's settings page.</summary>
     public static string PersonPath(string id) => $"/profile/person/{Uri.EscapeDataString(id)}";

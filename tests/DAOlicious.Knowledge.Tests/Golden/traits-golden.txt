@@ -666,6 +666,8 @@ Pfeffer, abschmecken und probieren                 => Salicylates ; -
 1 TL Zimt                                          => Salicylates ; - ; H=WellTolerated
 1 TL Kreuzkümmel, gemahlen                         => MugwortPollenFoods, Salicylates ; - ; H=Avoid
 1 TL rosa Pfeffer                                  => - ; - ; H=WellTolerated
+1 TL Sumach                                        => - ; - ; H=WellTolerated
+2 Prisen Sumak                                     => - ; - ; H=WellTolerated
 500 g Schweinsbraten                               => MammalMeat, Meat, Pork ; - ; H=Uncertain
 #
 # --- kb-top-unknowns: checked spices are whole words only ---

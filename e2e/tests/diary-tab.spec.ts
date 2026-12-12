@@ -12,16 +12,16 @@ test('Diary: the tab opens it and stays active, Settings no longer lists it', as
   await expect(tab).toBeVisible();
   await tab.click();
 
-  await expect(page).toHaveURL(/\/tagebuch$/);
+  await expect(page).toHaveURL(/\/diary$/);
   await expect(page.locator('h1')).toHaveText('Tagebuch');
   await expect(nav.getByRole('link', { name: 'Tagebuch' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.locator('.nav-item.active')).toHaveCount(1);
   if (phone) await expectNoHorizontalScroll(page);
 
   // The report below the diary keeps the tab active.
-  await page.goto('/tagebuch/bericht');
+  await page.goto('/diary/report');
   await expect(nav.getByRole('link', { name: 'Tagebuch' })).toHaveAttribute('aria-current', 'true');
 
   await page.goto('/profile');
-  await expect(page.locator('main a[href="/tagebuch"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/diary"]')).toHaveCount(0);
 });

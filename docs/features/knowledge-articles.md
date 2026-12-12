@@ -74,13 +74,13 @@ Four things have to be settled before any text is written:
    - **"So bewerten wir"** in the panel, today a jump to `/profile#bewertung`, opens the
      `rating` article instead; the short `About.Text` on the settings page stays and links there
      too.
-   - **Article page** `/wissen/{id}`: title, text, the disclaimer sentence
+   - **Article page** `/knowledge/{id}`: title, text, the disclaimer sentence
      (`About.Disclaimer`, always shown as a quiet line, not the dismissable card), sources
      with date, and a back link to where the person came from (`returnUrl`,
      `ReturnUrl.cs`, same pattern as the tours). A page and not a sheet: articles are long
      enough to scroll, can be shared and bookmarked, and the service worker caches them for
      offline use like any page (ADR 0017).
-   - **Help** (`/hilfe`): a section "Gut zu wissen" between the tours and the common
+   - **Help** (`/help`): a section "Gut zu wissen" between the tours and the common
      questions, listing all articles as rows (the existing `row--compact` pattern). This is
      the only list; there is no feed, no new tab, no header button and no order by date.
    - **The same line elsewhere** (`ArticleLinks.razor`, one component for all places): under

@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-fresh
+spot: /week plan-fresh
 ---
 
 ## en

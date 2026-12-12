@@ -7,7 +7,8 @@
 //  - pages marked data-autorefresh re-render in place instead of reloading;
 //  - a toast replays when the same action is repeated; open sheets close;
 //  - the recipe search runs while typing and never loses what was typed;
-//  - a form marked data-autosubmit (a single switch) is sent when it changes;
+//  - a form marked data-autosubmit (a single switch) is sent when it changes; a field marked
+//    data-submit-via="<button id>" sends that button's form with that button when it changes;
 //  - a form marked data-upload is sent as soon as files are chosen (photo import);
 //    photos in an input[data-resize] are shrunk in the browser first;
 //    data-busy-timeout gives slow uploads more time before "failed" shows;
@@ -219,6 +220,9 @@
     document.addEventListener('change', async e => {
         const form = e.target instanceof Element ? e.target.closest('form[data-autosubmit]') : null;
         form?.requestSubmit();
+        const via = e.target instanceof HTMLElement && e.target.dataset.submitVia
+            ? document.getElementById(e.target.dataset.submitVia) : null;
+        if (via instanceof HTMLButtonElement && via.form) via.form.requestSubmit(via);
         const input = e.target instanceof HTMLInputElement && e.target.files?.length ? e.target : null;
         const upload = input?.closest('form[data-upload]');
         if (!upload) return;
@@ -408,6 +412,9 @@
         const el = document.querySelector('[data-autorefresh]');
         if (!el) return;
         timer = setTimeout(() => {
+            // A list that only follows a background import (data-autorefresh-polite) waits while
+            // text is typed or a sheet is open; status areas inside a sheet refresh as before.
+            if (el.hasAttribute('data-autorefresh-polite') && busyHere()) { armAutoRefresh(); return; }
             remember();
             Blazor.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
         }, Number(el.dataset.autorefresh) || 2000);

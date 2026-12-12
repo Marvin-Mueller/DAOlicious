@@ -25,7 +25,7 @@ public sealed partial class MealPlanEndpointsTests
         AddToddlerAndStew();
         _ = _plan.Add(_today, MealSlot.Dinner, "eintopf", "Kartoffeleintopf", AudienceResolver.AllKey, _today);
 
-        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+        _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         // 2.5 portions are bought as 3 of 4, not as 3 full people plus rounding up to 4.
         var entries = _list.GetAll();
@@ -42,8 +42,8 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "eintopf", "Kartoffeleintopf", AudienceResolver.AllKey, _today);
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
 
-        var week = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/woche?ab={Iso(_today)}", UriKind.Relative)));
-        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+        var week = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative)));
+        _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         // Two meals of 2.5 portions: one pot of 5 portions, not 6.
         Assert.Contains("Koch gleich 5 Portionen, der Rest ist für morgen.", week, StringComparison.Ordinal);
@@ -61,7 +61,7 @@ public sealed partial class MealPlanEndpointsTests
         { Servings = 4 });
         _ = _plan.Add(_today, MealSlot.Dinner, "eintopf", "Kartoffeleintopf", AudienceResolver.AllKey, _today);
 
-        _ = await PostAsync("/woche", "/woche/einkauf", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
+        _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         // Three people, but 3.25 portions: bought as 4 of 4.
         Assert.Contains(ShoppingList.Merge(_list.GetAll()), l => l.Name == "Kartoffeln" && l.Quantity == "800 g");

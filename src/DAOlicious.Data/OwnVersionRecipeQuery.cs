@@ -66,6 +66,7 @@ public static class OwnVersions
         {
             Nutrition = own.Nutrition,
             Season = sameLines ? original.Season : null,
+            Finds = sameLines ? original.Finds : null,
             Techniques = sameSteps ? original.Techniques : null,
             StepMedia = sameSteps ? original.StepMedia : null,
             StepTags = sameSteps ? original.StepTags : null,

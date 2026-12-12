@@ -14,7 +14,7 @@
     </div>
     <form method="get" action="@DAOlicious.Web.Components.Pages.DiaryReport.ReportPath" class="form" data-enhance data-close-sheet>
         <input type="hidden" name="person" value="@PersonId" />
-        <input type="hidden" name="wochen" value="@Weeks" />
+        <input type="hidden" name="weeks" value="@Weeks" />
         @* Always sent, so "every part off" is not read as "no choice yet" (the defaults). *@
         <input type="hidden" name="@ReportParts.QueryName" value="" />
         @Row("einstellungen", "")

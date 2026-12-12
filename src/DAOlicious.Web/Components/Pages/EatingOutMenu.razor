@@ -1,4 +1,4 @@
-@page "/auswaerts/speisekarte"
+@page "/eating-out/menu"
 @using DAOlicious.Data
 @using DAOlicious.Domain
 @using DAOlicious.Web.EatingOut
@@ -21,7 +21,7 @@
 
 @if (Deleted is not null)
 {
-    <UndoNotice Text="@T["Menu.Deleted"]" Action="/auswaerts/speisekarte/zurueck" Id="@Deleted" />
+    <UndoNotice Text="@T["Menu.Deleted"]" Action="/eating-out/menu/restore" Id="@Deleted" />
 }
 
 @if (ProblemText is { } problem)
@@ -72,7 +72,7 @@ else
 {
     @if (Reading.Enabled)
     {
-        <form method="post" action="/auswaerts/speisekarte/lesen" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="menu-upload" data-tour="menu-photo">
+        <form method="post" action="/eating-out/menu/read" enctype="multipart/form-data" data-enhance data-upload data-busy-timeout="90000" class="menu-upload" data-tour="menu-photo">
             <AntiforgeryToken />
             <label class="btn btn--primary btn--block upload">
                 <Icon Name="camera" />@T["Menu.Photo"]
@@ -104,11 +104,11 @@ else
             @foreach (var saved in _recent)
             {
                 <li class="row menu-saved">
-                    <a href="/auswaerts/speisekarte?karte=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
+                    <a href="/eating-out/menu?menu=@saved.Id" class="menu-saved__link" aria-current="@(saved.Id == _menu?.Id ? "page" : null)">
                         <span class="menu-saved__title" lang="@saved.Language">@T.Text(TextRef.List([.. saved.Dishes.Take(2).Select(d => d.Name)]))</span>
                         <span class="hint">@T.Plural("Menu.Count", saved.Dishes.Count) · @LocalDate(saved.At)</span>
                     </a>
-                    <form method="post" action="/auswaerts/speisekarte/loeschen" data-enhance>
+                    <form method="post" action="/eating-out/menu/delete" data-enhance>
                         <AntiforgeryToken />
                         <input type="hidden" name="id" value="@saved.Id" />
                         <button type="submit" class="icon-btn" aria-label="@T["Menu.Delete"]" title="@T["Menu.Delete"]"><Icon Name="trash" /></button>
@@ -118,7 +118,7 @@ else
         </ul>
         @if (_menu is not null && Reading.Enabled)
         {
-            <a href="/auswaerts/speisekarte?neu=1" class="btn btn--secondary btn--block menu-new"><Icon Name="camera" />@T["Menu.Another"]</a>
+            <a href="/eating-out/menu?new=1" class="btn btn--secondary btn--block menu-new"><Icon Name="camera" />@T["Menu.Another"]</a>
         }
     }
 </section>
@@ -128,16 +128,16 @@ else
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     /// <summary>The menu to show (its id).</summary>
-    [SupplyParameterFromQuery(Name = "karte")] private string? MenuParam { get; set; }
+    [SupplyParameterFromQuery(Name = "menu")] private string? MenuParam { get; set; }
 
     /// <summary>A menu draft whose dishes were just rated: kept, then shown.</summary>
-    [SupplyParameterFromQuery(Name = "entwurf")] private string? DraftParam { get; set; }
+    [SupplyParameterFromQuery(Name = "draft")] private string? DraftParam { get; set; }
 
     /// <summary>Show the photo button instead of the latest menu.</summary>
-    [SupplyParameterFromQuery(Name = "neu")] private string? NewParam { get; set; }
+    [SupplyParameterFromQuery(Name = "new")] private string? NewParam { get; set; }
 
     /// <summary>A menu that was just removed (undo).</summary>
-    [SupplyParameterFromQuery(Name = "geloescht")] private string? Deleted { get; set; }
+    [SupplyParameterFromQuery(Name = "deleted")] private string? Deleted { get; set; }
 
     [SupplyParameterFromQuery(Name = "problem")] private string? Problem { get; set; }
 

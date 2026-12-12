@@ -10,7 +10,7 @@
         <h3 id="diary-offers-title" class="diary-hints__title">@T["Diary.Offer"]</h3>
         @if (SavedTrait is { } saved)
         {
-            <form class="diary-offer" method="post" action="/tagebuch/schwelle" data-enhance role="status">
+            <form class="diary-offer" method="post" action="/diary/threshold" data-enhance role="status">
                 <AntiforgeryToken />
                 <input type="hidden" name="personId" value="@PersonId" />
                 <input type="hidden" name="trait" value="@saved" />
@@ -22,7 +22,7 @@
         }
         @if (SavedFood is { } food)
         {
-            <form class="diary-offer" method="post" action="/tagebuch/schwelle-zutat" data-enhance role="status">
+            <form class="diary-offer" method="post" action="/diary/threshold-ingredient" data-enhance role="status">
                 <AntiforgeryToken />
                 <input type="hidden" name="personId" value="@PersonId" />
                 <input type="hidden" name="food" value="@food" />
@@ -35,7 +35,7 @@
         @foreach (var (offer, index) in Offers.Where(o => o.Food is { } f ? !string.Equals(f, SavedFood, StringComparison.OrdinalIgnoreCase) : o.Trait != SavedTrait).Select((o, i) => (o, i)))
         {
             var isFood = offer.Food is not null;
-            <form class="diary-offer" method="post" action="@(isFood ? "/tagebuch/schwelle-zutat" : "/tagebuch/schwelle")" data-enhance>
+            <form class="diary-offer" method="post" action="@(isFood ? "/diary/threshold-ingredient" : "/diary/threshold")" data-enhance>
                 <AntiforgeryToken />
                 <input type="hidden" name="personId" value="@PersonId" />
                 @if (isFood)
@@ -93,7 +93,7 @@
     /// <summary>Whose diary it is.</summary>
     [Parameter, EditorRequired] public string PersonId { get; set; } = "";
 
-    /// <summary>The page's confirmation (<c>eingetragen</c>), to offer "Undo" right after "Yes".</summary>
+    /// <summary>The page's confirmation (<c>added</c>), to offer "Undo" right after "Yes".</summary>
     [Parameter] public string? Saved { get; set; }
 
     /// <summary>The amount the person's settings now hold for a food (for the "Saved" line after "Yes").</summary>

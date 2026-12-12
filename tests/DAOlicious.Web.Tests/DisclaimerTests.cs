@@ -49,7 +49,7 @@ public sealed class DisclaimerTests : IDisposable
     {
         var html = await _client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}", UriKind.Relative));
 
-        const string Link = "href=\"/wissen/rating?";
+        const string Link = "href=\"/knowledge/rating?";
         var first = html.IndexOf(Link, StringComparison.Ordinal);
         Assert.True(first >= 0);
         Assert.Equal(-1, html.IndexOf(Link, first + 1, StringComparison.Ordinal));
@@ -58,7 +58,7 @@ public sealed class DisclaimerTests : IDisposable
     [Fact]
     public async Task HowWeRate_CarriesTheNote()
     {
-        var html = System.Net.WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/wissen/rating", UriKind.Relative)));
+        var html = System.Net.WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/knowledge/rating", UriKind.Relative)));
 
         Assert.Contains(Note, html, StringComparison.Ordinal);
     }

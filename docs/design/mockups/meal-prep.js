@@ -1,11 +1,11 @@
 // Mock-up of meal prep in the week plan (docs/features/meal-prep.md).
 // Not shipped code: it rewrites the live week plan in the browser so the mock-up uses the real
 // tokens and components. Render: start the app with demo data (skill check-ui), plan the
-// gratin on Tuesday dinner, Wednesday lunch (as leftovers) and Saturday dinner, open /woche at
+// gratin on Tuesday dinner, Wednesday lunch (as leftovers) and Saturday dinner, open /week at
 // 390 px in the week of Tuesday 8 December, set `window.MOCK_STATE` and evaluate this file,
 // e.g. with Playwright `page.evaluate(...)`, in light and dark. The UI texts are German on
 // purpose: they are draft wording for the locale files, not code strings.
-//   week   /woche: the cooking day says how many portions and where they go, later meals
+//   week   /week: the cooking day says how many portions and where they go, later meals
 //          say "from the freezer" with the thaw hint, "Vorkochen" on the cooking day
 //   sheet  "Vorkochen" sheet: later days to eat it, extra portions for the freezer, total
 (() => {

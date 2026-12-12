@@ -2,13 +2,13 @@
 @using DAOlicious.Web.Planning
 @* Meal prep (docs/features/meal-prep.md, wish 24b): a quiet "Vorkochen" button under a meal that is cooked
    itself, opening one sheet: which later days eat from it (day chips) and how many extra
-   portions go to the freezer (stepper). Plain form post (POST /woche/vorkochen); the stepper
+   portions go to the freezer (stepper). Plain form post (POST /week/prep); the stepper
    buttons need script (plan-meal-prep.js), the number field works without. *@
 <div class="plan-meal-prep" data-tour="plan-meal-prep">
     <button type="button" class="btn btn--quiet btn--sm" popovertarget="@SheetId">
         <Icon Name="snowflake" />@T["Plan.MealPrep.Open"]<span class="visually-hidden"> (@Title)</span>
     </button>
-    <form id="@SheetId" popover class="sheet plan-meal-prep__sheet" method="post" action="/woche/vorkochen" data-enhance aria-labelledby="@($"{SheetId}-title")">
+    <form id="@SheetId" popover class="sheet plan-meal-prep__sheet" method="post" action="/week/prep" data-enhance aria-labelledby="@($"{SheetId}-title")">
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@Meal.Id" />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />

@@ -17,7 +17,7 @@ the page reads at a glance, and new settings slot in without a new layout.
 
 - **Flow and navigation:** no new place. The overview `/profile` stays the entry; its rows
   open either a sheet (short settings) or the page they opened before (people, groups,
-  areas, reminders: forms too long for a sheet). `/profile/sprache` stays as an address
+  areas, reminders: forms too long for a sheet). `/profile/language` stays as an address
   for old links and shows the same list.
 - **Concepts:** nothing new. Language, appearance and "So bewerten wir" are the same
   settings and texts, only behind one row each. The fold "Akzentfarbe, Textgrösse, Texte"
@@ -28,7 +28,7 @@ the page reads at a glance, and new settings slot in without a new layout.
   × on the right, scrolling body). Later stages and other settings reuse them.
 - **Code architecture:** Razor components and one CSS file; no server, data or rating
   change. The way back from a choice reuses what exists: the cookie endpoints redirect to
-  `returnUrl`, here `/profile?blatt=<id>`, and the page marks that sheet `data-open`, which
+  `returnUrl`, here `/profile?sheet=<id>`, and the page marks that sheet `data-open`, which
   `js/app.js` opens after the enhanced patch.
 
 ## Design
@@ -69,7 +69,7 @@ for the iPhone and one for the browser.
   fields. The rows show the saved state; a row whose sheet holds unsaved changes adds
   "Geändert, noch nicht gespeichert" once the sheet closes (`js/settings-sheets.js`). A field
   the browser finds invalid on "Speichern" opens its closed sheet, so the message shows instead
-  of a silent block; the tolerated-amount stepper also clamps typed values. `?blatt=<sheet id>`
+  of a silent block; the tolerated-amount stepper also clamps typed values. `?sheet=<sheet id>`
   opens a sheet on load (a recipe's "Ansehen" links to `person-own`). The common-cause redirect
   keeps `#ursachen`: that card stays on the page and confirms with a toast.
 - `TraitFields` renders both halves (guest sheet) or one (`Part`), so allergies and diet get
@@ -92,7 +92,7 @@ for the iPhone and one for the browser.
 
 ## Risks
 
-- A sheet that opens on load could surprise; it only opens with `?blatt=`, which only the
+- A sheet that opens on load could surprise; it only opens with `?sheet=`, which only the
   way back from a choice inside it sets.
 - WebKit could not run in the cloud; the sheet is the same native popover the app uses
   elsewhere, so the installed iPhone PWA behaves as with the other sheets.

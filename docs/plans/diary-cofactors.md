@@ -54,7 +54,7 @@ nothing the counting could use honestly.
 
 ## Fit
 
-1. **Flow and navigation.** The diary timeline on `/tagebuch` is where a person looks back at
+1. **Flow and navigation.** The diary timeline on `/diary` is where a person looks back at
    a day; the marks live in **one day row** at the top of each day's list. The complaint
    sheet, where people are when something went wrong, asks the same question for that day. No
    new page, tab, header button or settings section; the hints panel gets one line.
@@ -76,7 +76,7 @@ nothing the counting could use honestly.
 4. **Code architecture.** Domain: a `DayFactors` flags enum and a pure `DiaryDays` rule next to
    `DiaryPatterns` (which meals fall on a marked day); `DiaryPatterns.Count` and
    `ThresholdSuggestions` take the marked days and return how many meals they left out. Web:
-   one endpoint in `DiaryEndpoints` (`/tagebuch/tag`), a component `DiaryDayRow.razor`, its
+   one endpoint in `DiaryEndpoints` (`/diary/day`), a component `DiaryDayRow.razor`, its
    sheet `DiaryDaySheet.razor`, own CSS file. The store gains one entry kind and one field on
    `DiaryEntry`; no new file, no schema or flags change, nothing on the ingest side. The
    runtime stays a read of stored entries and a count (ADR 0001). Stage 1 records the entry
@@ -184,7 +184,7 @@ addendum):
 - Domain (`DAOlicious.Domain`): `DayFactors`, `DiaryDays` (pure), `DiaryPatterns.Count` and
   `ThresholdSuggestions` with an optional set of marked dates (callers without it behave as
   today).
-- Web (`DAOlicious.Web/Diary`): `POST /tagebuch/tag` (person, date, factors; antiforgery,
+- Web (`DAOlicious.Web/Diary`): `POST /diary/day` (person, date, factors; antiforgery,
   `DiaryAccess`, date not in the future and within the retention), the complaint endpoint
   reads the same chips, `DiaryHints.Meals` passes the marked dates, report and export parts.
 - UI: `Components/UI/DiaryDayRow.razor`, `DiaryDaySheet.razor`, `wwwroot/css/diary-day.css`;

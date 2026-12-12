@@ -51,3 +51,12 @@ How it looks and works for people: [features/recipe-language-and-units.md](../fe
   lookups in the read path.
 - A per-person or per-household setting: measures follow the screen in the hand, like
   text size; two people of one household can read in different units.
+
+## Addendum 2026-12-12: correcting the measuring convention of a draft
+Reading a draft guesses the source's convention (US, UK, Australia/New Zealand/Canada,
+India, Japan). The draft keeps that guess (`unit_origin`) and the source's own ingredient
+lines (`source_ingredients`), so the check page offers "Maße aus" when something was
+converted. Changing it writes `units.txt` into the draft folder and queues the reading job
+again; `draft_units` then converts the kept source lines in one small text-only request
+(the uploads are gone by then). Indian recipes use the 240 ml cup and 15 ml tablespoon, as
+the large Indian recipe sites state. Still ingest only: the runtime reads the result.

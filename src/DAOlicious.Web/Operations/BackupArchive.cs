@@ -54,7 +54,7 @@ public static class BackupArchive
                 tar.WriteEntry(cache, "llm-role-cache.sqlite");
             }
 
-            // Own photos only with ?bilder=1 like the images: the daily bundle is a GitHub
+            // Own photos only with ?images=1 like the images: the daily bundle is a GitHub
             // artifact (500 MB storage on the free plan). The Fly volume snapshots cover them.
             var photos = Path.Combine(paths.DataDir, Recipes.RecipePhotoStore.FolderName);
             if (includeImages && Directory.Exists(photos))

@@ -106,11 +106,11 @@ public sealed class OpsEndpointTests : IDisposable
     {
         await using var factory = new OpsFactory(DbPath);
         using var client = Authorized(factory);
-        using var page = await client.GetAsync(new Uri("/einkauf", UriKind.Relative));
+        using var page = await client.GetAsync(new Uri("/shopping", UriKind.Relative));
 
         using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
         var areas = doc.RootElement.GetProperty("timings").GetProperty("areas");
-        var shopping = areas.EnumerateArray().Single(a => a.GetProperty("area").GetString() == "/einkauf");
+        var shopping = areas.EnumerateArray().Single(a => a.GetProperty("area").GetString() == "/shopping");
         Assert.Equal(1, shopping.GetProperty("count").GetInt32());
         Assert.DoesNotContain(areas.EnumerateArray(), a => a.GetProperty("area").GetString() == "/ops");
     }
@@ -177,7 +177,7 @@ public sealed class OpsEndpointTests : IDisposable
         await using var factory = new OpsFactory(DbPath);
         using var client = Authorized(factory);
 
-        using var response = await client.GetAsync(new Uri("/ops/backup?bilder=1", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/ops/backup?images=1", UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("2", response.Headers.GetValues("X-Recipe-Count").Single());
 

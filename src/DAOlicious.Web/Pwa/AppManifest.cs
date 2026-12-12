@@ -19,13 +19,13 @@ public static class AppManifest
     /// <summary>Shortcuts on the app icon: target and the key of its page title.</summary>
     public static readonly IReadOnlyList<(string Url, string TitleKey)> Shortcuts =
     [
-        ("/einkauf", "Shopping.Title"),
-        ("/woche", "Plan.Title"),
+        ("/shopping", "Shopping.Title"),
+        ("/week", "Plan.Title"),
         ("/import", "Import.Title"),
-        ("/tagebuch", "Diary.Title"),
+        ("/diary", "Diary.Title"),
         // Straight into the product check in the shop (wish 13c); launchers show the first four or five.
         (DAOlicious.Web.Shopping.ProductEndpoints.StartAddress, "Scan.Title"),
-        ("/auswaerts", "EatingOut.Title"),
+        ("/eating-out", "EatingOut.Title"),
     ];
 
     private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
@@ -77,7 +77,7 @@ public static class AppManifest
         })]),
         ["share_target"] = new JsonObject
         {
-            ["action"] = "/teilen",
+            ["action"] = "/share",
             ["method"] = "POST",
             ["enctype"] = "multipart/form-data",
             ["params"] = new JsonObject

@@ -99,7 +99,7 @@ public sealed partial class AccountTests : IDisposable
         Assert.True(AccountCommands.TryRun(["invite", "Robin"], new AccountStore(FilePath, _time), output, "example.fly.dev"));
         Assert.False(AccountCommands.TryRun([], app, output, null));
         var link = output.ToString().Split('\n')[0].Trim();
-        Assert.StartsWith("https://example.fly.dev/einladung/", link, StringComparison.Ordinal);
+        Assert.StartsWith("https://example.fly.dev/invite/", link, StringComparison.Ordinal);
 
         // The running app sees the new invitation and keeps it when it writes next.
         File.SetLastWriteTimeUtc(FilePath, DateTime.UtcNow.AddSeconds(5));
@@ -205,7 +205,7 @@ public sealed partial class AccountTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/einkauf", "/einkauf")]
+    [InlineData("/shopping", "/shopping")]
     [InlineData("/", "/")]
     [InlineData("//evil.example", null)]
     [InlineData("/\\evil.example", null)]
@@ -220,11 +220,11 @@ public sealed partial class AccountTests : IDisposable
         Assert.Equal(expected, AccountEndpoints.LocalPath(value));
 
     [Theory]
-    [InlineData("/profile#zugang", "/profile?fehler=passkey#zugang")]
-    [InlineData("/profile?a=1#zugang", "/profile?a=1&fehler=passkey#zugang")]
-    [InlineData("/einkauf", "/einkauf?fehler=passkey")]
+    [InlineData("/profile#zugang", "/profile?error=passkey#zugang")]
+    [InlineData("/profile?a=1#zugang", "/profile?a=1&error=passkey#zugang")]
+    [InlineData("/shopping", "/shopping?error=passkey")]
     public void TheQueryGoesBeforeTheFragment(string path, string expected) =>
-        Assert.Equal(expected, AccountEndpoints.WithQuery(path, "fehler=passkey"));
+        Assert.Equal(expected, AccountEndpoints.WithQuery(path, "error=passkey"));
 
     [Fact]
     public async Task AnUpdateFromAnOlderCopyIsRefused()
@@ -273,19 +273,19 @@ public sealed partial class AccountTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        using var page = new HttpRequestMessage(HttpMethod.Get, "/einkauf");
+        using var page = new HttpRequestMessage(HttpMethod.Get, "/shopping");
         page.Headers.Accept.ParseAdd("text/html");
         using var redirected = await client.SendAsync(page);
         Assert.Equal(HttpStatusCode.Redirect, redirected.StatusCode);
-        Assert.Equal("/anmelden?zurueck=%2Feinkauf", redirected.Headers.Location?.OriginalString);
+        Assert.Equal("/sign-in?back=%2Fshopping", redirected.Headers.Location?.OriginalString);
 
         // Open on purpose: sign-in, invitations, the app's static files.
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/anmelden", UriKind.Relative))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/einladung/unbekannt", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/sign-in", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/invite/unbekannt", UriKind.Relative))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/js/passkey.js", UriKind.Relative))).StatusCode);
 
         // The site password no longer opens pages; only machines use it, on /ops.
-        using var withPassword = new HttpRequestMessage(HttpMethod.Get, "/einkauf");
+        using var withPassword = new HttpRequestMessage(HttpMethod.Get, "/shopping");
         withPassword.Headers.Accept.ParseAdd("text/html");
         withPassword.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue(
             "Basic", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("dao:geheim")));
@@ -300,16 +300,16 @@ public sealed partial class AccountTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var antiforgery = await AntiforgeryTokenAsync(client, "/anmelden");
+        var antiforgery = await AntiforgeryTokenAsync(client, "/sign-in");
         using var body = new FormUrlEncodedContent([new("name", "Mallory"), antiforgery]);
-        using var response = await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), body);
+        using var response = await client.PostAsync(new Uri("/account/passkey/options", UriKind.Relative), body);
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         using var withBadLink = new FormUrlEncodedContent([new("name", "Mallory"), new("einladung", "falsch"), antiforgery]);
-        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), withBadLink)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsync(new Uri("/account/passkey/options", UriKind.Relative), withBadLink)).StatusCode);
 
         // Signing in only needs the options (discoverable passkeys, no user list given out).
-        using var signIn = await client.PostAsync(new Uri("/konto/anmelden/optionen", UriKind.Relative), null);
+        using var signIn = await client.PostAsync(new Uri("/account/sign-in/options", UriKind.Relative), null);
         Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
         Assert.DoesNotContain("Alex", await signIn.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
@@ -321,9 +321,9 @@ public sealed partial class AccountTests : IDisposable
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-        var antiforgery = await AntiforgeryTokenAsync(client, "/einladung/" + token);
+        var antiforgery = await AntiforgeryTokenAsync(client, "/invite/" + token);
         using var body = new FormUrlEncodedContent([new("name", "Robin"), new("einladung", token), antiforgery]);
-        using var response = await client.PostAsync(new Uri("/konto/passkey/optionen", UriKind.Relative), body);
+        using var response = await client.PostAsync(new Uri("/account/passkey/options", UriKind.Relative), body);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("\"challenge\"", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }

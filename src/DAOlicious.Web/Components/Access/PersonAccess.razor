@@ -57,7 +57,7 @@
                 @* One open invitation per person is enough; "Beenden" above ends it. *@
                 @if (_invitations.Count == 0 && !_full)
                 {
-                    <form method="post" data-enhance action="/konto/einladen">
+                    <form method="post" data-enhance action="/account/invite">
                         <AntiforgeryToken />
                         <input type="hidden" name="zurueck" value="@Here" />
                         <input type="hidden" name="person" value="@Person.Id" />
@@ -67,7 +67,7 @@
                 @if (!_meLinked)
                 {
                     @* An account without a person yet can say "that's me" right here. *@
-                    <form method="post" data-enhance action="/konto/person">
+                    <form method="post" data-enhance action="/account/person">
                         <AntiforgeryToken />
                         <input type="hidden" name="profil" value="@Person.Id" />
                         <button type="submit" class="btn btn--quiet">@T["Access.Person"]</button>

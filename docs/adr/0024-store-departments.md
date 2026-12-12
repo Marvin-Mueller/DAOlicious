@@ -24,7 +24,7 @@ runtime path (ADR 0001).
   recipes from their stored lines. No separate backfill.
 - Runtime (`DAOlicious.Data`) only reads the key: `ShoppingEntry.Department` is copied
   from the line, or from the chosen substitute when the line is swapped. The list sorts
-  open lines by the fixed order in `ShoppingDepartments` and groups them on `/einkauf`.
+  open lines by the fixed order in `ShoppingDepartments` and groups them on `/shopping`.
   Entries without a department (own entries, entries added before) show under "Other".
 - Keys are fixed English identifiers (`produce`, `bakery`, `meat-fish`, `dairy`,
   `chilled`, `frozen`, `pantry`, `spices`, `drinks`, `other`); the UI names them through

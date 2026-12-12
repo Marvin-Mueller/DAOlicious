@@ -10,13 +10,13 @@ namespace DAOlicious.Web.News;
 /// </summary>
 public static class NewsAreas
 {
-    /// <summary>Page prefix and its area; "/einkauf" also covers "At home" and the markets below it.</summary>
+    /// <summary>Page prefix and its area; "/shopping" also covers "At home" and the markets below it.</summary>
     private static readonly (string Prefix, FeatureArea Area)[] Pages =
     [
-        ("/woche", FeatureArea.WeekPlan),
-        ("/einkauf", FeatureArea.Shopping),
-        ("/auswaerts", FeatureArea.EatingOut),
-        ("/tagebuch", FeatureArea.Diary),
+        ("/week", FeatureArea.WeekPlan),
+        ("/shopping", FeatureArea.Shopping),
+        ("/eating-out", FeatureArea.EatingOut),
+        ("/diary", FeatureArea.Diary),
     ];
 
     /// <summary>data-tour names of parts that belong to another area than their page.</summary>

@@ -6,7 +6,7 @@
 ## Context
 Wish 42 ([big-directions.md](../plans/big-directions.md#42-shopping-together-live)): two
 or more people shop the same list at the same time, in one market or in several, and see
-each other's ticks live. The live half was already there: `GET /einkauf/live`
+each other's ticks live. The live half was already there: `GET /shopping/live`
 (`ShoppingLiveEndpoints`) streams the list's version and open lists reload in place, ticks
 are explicit states (ADR 0017). What the feature adds is **who takes which part**.
 

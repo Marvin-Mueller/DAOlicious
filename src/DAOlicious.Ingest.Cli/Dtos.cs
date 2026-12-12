@@ -92,6 +92,13 @@ public sealed record RecipeOutputDto(
     public IReadOnlyDictionary<string, SeasonOutputDto>? Season { get; init; }
 
     /// <summary>
+    /// Hard-to-find lines with what they are and alternatives rated by their own load
+    /// (finds_json, docs/features/hard-to-find.md); null when no line is hard to find.
+    /// </summary>
+    [JsonPropertyName("finds"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<FindOutputDto>? Finds { get; init; }
+
+    /// <summary>
     /// 2 = flags hold every potentially problematic ingredient (per-person evaluation);
     /// 3 = each flag also names its recipe line (canonical_name, used by the shopping list);
     /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007);
@@ -243,3 +250,17 @@ public sealed record NutritionLineOutputDto(
 public sealed record SeasonOutputDto(
     [property: JsonPropertyName("recipe"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Recipe,
     [property: JsonPropertyName("lines")] IReadOnlyDictionary<string, int> Lines);
+
+/// <summary>
+/// A hard-to-find recipe line (finds_json, docs/features/hard-to-find.md): what it is, where it is
+/// sold and what to take instead. Each alternative carries its own load in <c>remaining</c>, so the
+/// runtime shows only those that fit "Today for".
+/// </summary>
+public sealed record FindOutputDto(
+    [property: JsonPropertyName("line")] int Line,
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("what")] string What,
+    [property: JsonPropertyName("what_names")] IReadOnlyDictionary<string, string>? WhatNames,
+    [property: JsonPropertyName("alternatives")] IReadOnlyList<SubstitutionOutputDto> Alternatives,
+    [property: JsonPropertyName("where"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Where = null,
+    [property: JsonPropertyName("where_names"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? WhereNames = null);

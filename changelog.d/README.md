@@ -26,7 +26,7 @@ tour: heute-fuer
   bold title (the "News" hint lists it). `technical` needs only `## en` and never shows
   in the app.
 - `tour` (optional): the tour this item opens (see `docs/design/README.md`).
-- `spot` (optional, e.g. `spot: /woche plan-fill`): a page and `data-tour` target that
+- `spot` (optional, e.g. `spot: /week plan-fill`): a page and `data-tour` target that
   "Show me" highlights with the item's own text. Every `new` and `improved` item needs a
   `tour` or a `spot` (CI `EveryNewOrImprovedFragment_HasATourOrASpot`), so "Show me" always
   has something to walk through.

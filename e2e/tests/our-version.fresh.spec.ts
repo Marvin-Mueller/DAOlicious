@@ -11,7 +11,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const step = 'Mit frischem Koriander servieren.';
 
-  await page.goto('/recipe/red-shakshuka/bearbeiten');
+  await page.goto('/recipe/red-shakshuka/edit');
   await expect(page.locator('.edit-ours')).toHaveText('Das Original bleibt erhalten und ist auf der Rezeptseite einen Tipp entfernt.');
   await page.locator('input[name="Form.Title"]').fill('Unsere Shakshuka');
   const steps = page.locator('textarea[name="Form.Steps"]');
@@ -35,14 +35,14 @@ test('Our version: save it from the edit page, switch to the original, delete it
 
   // The original is one tap away, as written.
   await switcher.getByRole('link', { name: 'Original' }).click();
-  await expect(page).toHaveURL(/fassung=original/);
+  await expect(page).toHaveURL(/version=original/);
   await expect(page.locator('nav.adapt__switch').getByRole('link', { name: 'Original' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.steps__item', { hasText: step })).toHaveCount(0);
   await page.locator('nav.adapt__switch').getByRole('link', { name: 'Unsere' }).click();
   await expect(page.locator('.steps__item', { hasText: step })).toBeVisible();
 
   // The edit page opens with our text and saves it again as ours.
-  await page.goto('/recipe/red-shakshuka/bearbeiten');
+  await page.goto('/recipe/red-shakshuka/edit');
   await expect(page.locator('textarea[name="Form.Steps"]')).toContainText(step);
   await expect(page.getByRole('button', { name: 'Unsere Fassung speichern' })).toBeVisible();
 

@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Operations;
 public static class DataExportEndpoints
 {
     /// <summary>Path of the download.</summary>
-    public const string Path = "/daten/export";
+    public const string Path = "/data/export";
 
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static WebApplication MapDataExportEndpoints(this WebApplication app)

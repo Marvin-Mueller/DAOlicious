@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Recipes;
 public static class RecipeImage
 {
     /// <summary>Web path of an own photo.</summary>
-    public static string PhotoPath(string name) => $"/rezept/foto/{name}";
+    public static string PhotoPath(string name) => $"/recipes/photo/{name}";
 
     /// <summary>The own photo shown as the recipe's picture; null when the source's picture (or none) shows.</summary>
     public static string? OwnShown(string? sourcePath, RecipeExtras? extras)

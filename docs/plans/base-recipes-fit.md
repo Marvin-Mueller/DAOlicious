@@ -112,7 +112,7 @@ Gemüsebouillon").
 ### Shopping list and cooking mode (stage d)
 - **Shopping list:** a linked line is not bought. It shows under its department as "Unsere
   Gemüsebouillon (selbst gemacht)" without a tick box; "Zutaten dazunehmen" adds the homemade
-  recipe's lines scaled to the amount, once. The pantry (`/einkauf/zuhause`) is untouched.
+  recipe's lines scaled to the amount, once. The pantry (`/shopping/pantry`) is untouched.
 - **Cooking mode:** the ingredients overview marks the line "selbst gemacht, vorher
   kochen"; tapping it opens the homemade recipe's lines and steps in a sheet, read-only. Steps
   of the host recipe are not merged.

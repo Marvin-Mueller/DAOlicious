@@ -24,10 +24,10 @@ public sealed class RecipeDietFilterTests
             .Apply(Recipes, NoExtras).Select(r => r.Id).Order(StringComparer.Ordinal)];
 
     [Theory]
-    [InlineData("?ernaehrung=pescetarisch", new[] { "dal", "gratin", "lachs" })]
-    [InlineData("?ernaehrung=vegetarisch", new[] { "dal", "gratin" })]
-    [InlineData("?ernaehrung=vegan", new[] { "dal" })]
-    [InlineData("?ernaehrung=unbekannt", new[] { "alt", "dal", "gratin", "huhn", "lachs" })]
+    [InlineData("?diet=pescetarisch", new[] { "dal", "gratin", "lachs" })]
+    [InlineData("?diet=vegetarisch", new[] { "dal", "gratin" })]
+    [InlineData("?diet=vegan", new[] { "dal" })]
+    [InlineData("?diet=unbekannt", new[] { "alt", "dal", "gratin", "huhn", "lachs" })]
     public void Diet_KeepsOnlyFittingRecipes(string query, string[] expected) =>
         Assert.Equal(expected, Ids(query));
 
@@ -36,7 +36,7 @@ public sealed class RecipeDietFilterTests
     {
         var view = new RecipeListView(Diet: Diet.Vegan);
 
-        Assert.Equal("/?ernaehrung=vegan", view.Url());
+        Assert.Equal("/?diet=vegan", view.Url());
         Assert.Equal(1, view.FilterCount);
         Assert.Null(view.WithoutFilters().Diet);
     }
@@ -53,7 +53,7 @@ public sealed class RecipeDietFilterPageTests : IDisposable
     [Fact]
     public async Task DietFilter_ExplainsMissingOlderRecipes()
     {
-        var page = await _host.Client.GetStringAsync(new Uri("/?ernaehrung=vegetarisch", UriKind.Relative));
+        var page = await _host.Client.GetStringAsync(new Uri("/?diet=vegetarisch", UriKind.Relative));
 
         Assert.Contains("2 ältere Rezepte ohne Angaben zur Ernährung", page, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/recipe/gratin\"", page, StringComparison.Ordinal);

@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-leftovers
+spot: /week plan-leftovers
 ---
 
 ## en

@@ -13,12 +13,12 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task MovedOwnItem_AddedAgainOnAutomatic_LandsInTheSameDepartment()
     {
-        _ = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "Lampions", ["department"] = "other" });
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/own", new() { ["name"] = "Lampions", ["department"] = "other" });
         _ = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.MovePath,
             new() { ["key"] = ShoppingList.KeyOf("Lampions"), ["department"] = "frozen" });
         _list.Clear();
 
-        var resp = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "lampions", ["department"] = "" });
+        var resp = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/own", new() { ["name"] = "lampions", ["department"] = "" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Equal("frozen", Assert.Single(_list.GetAll()).Department);
@@ -38,12 +38,12 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task ForgottenAisle_NextAutomaticAdd_GuessesAgain()
     {
-        _ = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "Lampions", ["department"] = "frozen" });
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/own", new() { ["name"] = "Lampions", ["department"] = "frozen" });
         _list.Clear();
 
         var resp = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.ForgetAislePath,
             new() { ["key"] = ShoppingList.KeyOf("Lampions") });
-        _ = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "Lampions", ["department"] = "" });
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/own", new() { ["name"] = "Lampions", ["department"] = "" });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
         Assert.Null(Memory.For("Lampions"));

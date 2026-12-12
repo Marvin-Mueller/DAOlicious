@@ -12,7 +12,7 @@ public sealed partial class ShoppingEndpointsTests
     [Fact]
     public async Task Product_SetInTheSheet_ShowsOnTheLine()
     {
-        _ = await PostAsync(ShoppingEndpoints.PagePath, "/einkauf/eigener", new() { ["name"] = "Hafermilch", ["department"] = "" });
+        _ = await PostAsync(ShoppingEndpoints.PagePath, "/shopping/own", new() { ["name"] = "Hafermilch", ["department"] = "" });
 
         var resp = await PostAsync(ShoppingEndpoints.PagePath, ShoppingEndpoints.ProductPath,
             new() { ["name"] = "Hafermilch", ["product"] = "Oatly Barista 1 l", ["market"] = "" });

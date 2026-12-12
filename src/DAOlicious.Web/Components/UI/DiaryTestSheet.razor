@@ -8,7 +8,7 @@
    js/diary-test.js fills the suggestion of the chosen food into the fields. A histamine test
    (stage 3) types its food instead; the server looks it up in the recipes and refuses an
    allergen or diet food the person avoids. *@
-<form id="diary-test" popover class="sheet test-sheet" method="post" action="/tagebuch/test/start" data-enhance aria-labelledby="diary-test-title" data-test-sheet>
+<form id="diary-test" popover class="sheet test-sheet" method="post" action="/diary/test/start" data-enhance aria-labelledby="diary-test-title" data-test-sheet>
     <AntiforgeryToken />
     <input type="hidden" name="personId" value="@Person.Id" />
     <div class="sheet__head">

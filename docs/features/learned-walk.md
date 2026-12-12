@@ -4,7 +4,7 @@
 > learning on the runtime path) is [ADR 0079](../adr/0079-learned-walking-order.md).
 
 ## What it does
-The shopping list (`/einkauf`) learns how each store is laid out from the order in which the
+The shopping list (`/shopping`) learns how each store is laid out from the order in which the
 household ticks lines off, and shows the lines in that order the next time, one after the
 other inside each department heading. It needs no setup and works for the whole household.
 

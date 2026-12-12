@@ -11,7 +11,7 @@ public sealed class ImportHouseholdTests
     {
         var jobs = new ImportJobScheduler(TimeProvider.System, () => "abcdefghij");
 
-        var job = jobs.EnqueueRecipe("https://example.org/rezept");
+        var job = jobs.EnqueueRecipe("https://example.org/recipes");
 
         Assert.Equal("abcdefghij", job.HouseholdId);
         Assert.True(job.IsFor("abcdefghij"));
@@ -35,10 +35,10 @@ public sealed class ImportHouseholdTests
         // Each household gets its own membership, so one job must not stand in for the other.
         var household = HouseholdRegistry.HomeId;
         var jobs = new ImportJobScheduler(TimeProvider.System, () => household);
-        var home = jobs.EnqueueRecipe("https://example.org/rezept");
+        var home = jobs.EnqueueRecipe("https://example.org/recipes");
         household = "abcdefghij";
 
-        var other = jobs.EnqueueRecipe("https://example.org/rezept");
+        var other = jobs.EnqueueRecipe("https://example.org/recipes");
 
         Assert.NotEqual(home.Id, other.Id);
         Assert.Equal("abcdefghij", jobs.Find(other.Id)?.HouseholdId);

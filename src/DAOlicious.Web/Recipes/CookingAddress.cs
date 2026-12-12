@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Recipes;
 public static class CookingAddress
 {
     /// <summary>
-    /// <c>/recipe/{id}/kochen?…#schritt-{screen}</c>: <c>original=1</c> for the original
+    /// <c>/recipe/{id}/cook?…#schritt-{screen}</c>: <c>original=1</c> for the original
     /// language, <c>fassung=original|unsere</c> for a text as written (<see cref="RecipeVersion"/>), plus one optional
     /// <paramref name="extra"/> query pair (the value is escaped).
     /// </summary>
@@ -30,6 +30,6 @@ public static class CookingAddress
         }
 
         var tail = query.Count == 0 ? "" : "?" + string.Join('&', query);
-        return $"/recipe/{Uri.EscapeDataString(recipeId)}/kochen{tail}#schritt-{Math.Max(screen, 0)}";
+        return $"/recipe/{Uri.EscapeDataString(recipeId)}/cook{tail}#schritt-{Math.Max(screen, 0)}";
     }
 }

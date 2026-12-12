@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /auswaerts eat-restaurants
+spot: /eating-out eat-restaurants
 ---
 
 ## en

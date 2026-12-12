@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingShareEndpoints
 {
     /// <summary>Background post from the "Open in Bring!" tap: turns the prepared link on.</summary>
-    public const string BringPath = "/einkauf/bring";
+    public const string BringPath = "/shopping/bring";
 
     /// <summary>Back to the list with the share sheet open again (a fragment would not survive the redirect).</summary>
     public const string ShareSheetPath = $"{ShoppingEndpoints.PagePath}?{ShoppingEndpoints.ShareParam}=1";
@@ -28,7 +28,7 @@ public static class ShoppingShareEndpoints
             return Results.NoContent();
         });
 
-        _ = app.MapPost("/einkauf/link-beenden", (IFormCollection _, ShoppingShareStore share) =>
+        _ = app.MapPost("/shopping/end-link", (IFormCollection _, ShoppingShareStore share) =>
         {
             share.Revoke();
             return Results.LocalRedirect(ShareSheetPath);

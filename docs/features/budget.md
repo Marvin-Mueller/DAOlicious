@@ -54,7 +54,7 @@ Four things have to be settled before any code:
 6. **Where it shows.**
    - **Recipe page:** one quiet line under "Auf die Einkaufsliste": "Einkauf ca. 14.30 ·
      2 Zutaten ohne Preis". Hidden when the household has no paid price at all.
-   - **Week plan (`/woche`):** one line under the week's dates: "Einkauf ca. 86.40" and,
+   - **Week plan (`/week`):** one line under the week's dates: "Einkauf ca. 86.40" and,
      with a budget, "von 120"; over the budget in plain words ("12.30 über dem Budget"), in
      the muted text colour, never red or green (those belong to the traffic light). A
      link ("Ändern", or "Budget festlegen" without one) opens a sheet with one number field and "Kein Budget".
@@ -62,7 +62,7 @@ Four things have to be settled before any code:
 7. **Weekly budget: one number per household.** Stored in a new small household file
    `plan-settings.json` (`PlanSettings`, a single record, not a list: `meal-plan.json` stays
    the list of meals) in the household folder (ADR 0027, ADR 0036), in `DataFiles`, the
-   backup and the export. It is a household setting, so it is set on `/woche`, not per
+   backup and the export. It is a household setting, so it is set on `/week`, not per
    person and not in the settings tab.
 8. **"Fill the week" may prefer cheaper, never above fit.** With a budget set, `WeekFill`
    orders the candidates **within** the same category rank and after the green-only and
@@ -128,8 +128,8 @@ Four things have to be settled before any code:
 ## Amendment 2026-12-08 (wish 27b stage 2, part 1)
 
 Point 7 is built as decided: `PlanSettingsStore` (`plan-settings.json`, one record) in the
-household folder, in `DataFiles` and `deploy/restore-data.sh`; set on `/woche` in a sheet
-(`POST /woche/budget`). The line shows "Budget 120.00 pro Woche", or how far the estimated
+household folder, in `DataFiles` and `deploy/restore-data.sh`; set on `/week` in a sheet
+(`POST /week/budget`). The line shows "Budget 120.00 pro Woche", or how far the estimated
 week is over it; with too few prices (point 3) it shows only the budget. Point 8 ("Fill the
 week" by cost) follows as part 2 on the same field.
 
@@ -147,5 +147,5 @@ Point 8 is built (`WeekFill.Fill` with a `WeekFillBudget`, costs from `PlanCost`
   the same sum as the week line). The fill stops as soon as the next pick would take the week
   over the budget; a recipe's cost counts all its items, also those another meal of the week
   buys, so the fill rather stops early than goes over. The notice then says that the other
-  evenings stay open (`?budgetvoll=1`).
+  evenings stay open (`?budget-full=1`).
 - "Überrasch mich" (`docs/features/surprise-me.md`) keeps the same budget rule.

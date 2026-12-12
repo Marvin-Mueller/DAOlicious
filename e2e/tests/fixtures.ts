@@ -50,5 +50,20 @@ export async function savePerson(page: Page): Promise<void> {
   if (await page.locator('.settings-sheet:popover-open').count() > 0) {
     await closePersonSheet(page);
   }
-  await page.locator('form[action="/profile/speichern"] .person-form__footer button').click();
+  await page.locator('form[action="/profile/save"] .person-form__footer button').click();
+}
+
+/**
+ * After "Speichern" on a draft check page: saving runs in the background and the app is back on
+ * the recipe list. Waits until the recipe is in (searching for its title), then opens it.
+ */
+export async function openSavedRecipe(page: Page, title: string, timeout = 30_000): Promise<void> {
+  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  const link = page.locator('a[href^="/recipe/"]', { hasText: title }).first();
+  await expect(async () => {
+    await page.goto(`/?q=${encodeURIComponent(title)}`);
+    await expect(link).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout });
+  await link.click();
+  await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
 }

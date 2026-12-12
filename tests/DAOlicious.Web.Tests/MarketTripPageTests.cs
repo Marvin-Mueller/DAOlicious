@@ -13,7 +13,7 @@ public sealed partial class MarketEndpointsTests
         _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
         Assert.Equal("node/1", _list.TripMarketId());
 
-        var html = await PageAsync("/einkauf");
+        var html = await PageAsync("/shopping");
         Assert.Contains("Du kaufst hier ein", html, StringComparison.Ordinal);
         Assert.Contains("Migros Limmatplatz", html, StringComparison.Ordinal);
         Assert.Contains("Nicht mehr hier", html, StringComparison.Ordinal);
@@ -21,7 +21,7 @@ public sealed partial class MarketEndpointsTests
 
         _ = await PostAsync(Shopping.ShoppingEndpoints.TripPath, new() { ["id"] = "node/1" });
         Assert.Null(_list.TripMarketId());
-        html = await PageAsync("/einkauf");
+        html = await PageAsync("/shopping");
         Assert.DoesNotContain("Du kaufst hier ein", html, StringComparison.Ordinal);
         Assert.Contains("Migros Limmatplatz", html, StringComparison.Ordinal);
     }
@@ -30,11 +30,11 @@ public sealed partial class MarketEndpointsTests
     public async Task WithoutFavourites_TheChosenChainSuggestsMarkets_AndATripMakesItAFavourite()
     {
         await File.WriteAllTextAsync(_markets.MarketsPath, MarketStoreTests.SampleJson);
-        var before = await PageAsync("/einkauf");
+        var before = await PageAsync("/shopping");
         Assert.DoesNotContain("Aus deinen Ketten", before, StringComparison.Ordinal);
 
-        _ = await PostAsync("/einkauf/maerkte/ketten", new() { ["kette"] = "migros" });
-        var html = await PageAsync("/einkauf");
+        _ = await PostAsync("/shopping/markets/chains", new() { ["kette"] = "migros" });
+        var html = await PageAsync("/shopping");
 
         Assert.Contains("Aus deinen Ketten in der Nähe", html, StringComparison.Ordinal);
         Assert.Contains("Migros Limmatplatz", html, StringComparison.Ordinal);
@@ -44,7 +44,7 @@ public sealed partial class MarketEndpointsTests
 
         Assert.Equal("node/1", _list.TripMarketId());
         Assert.Contains("node/1", _markets.FavouriteIds());
-        html = await PageAsync("/einkauf");
+        html = await PageAsync("/shopping");
         Assert.Contains("Du kaufst hier ein", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Aus deinen Ketten", html, StringComparison.Ordinal);
     }

@@ -20,8 +20,9 @@ CLI (used by the web app)::
 
 The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
 ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
-(``generate_draft``, wish 28c). A folder with ``kind.txt`` = ``receipt`` is a
-receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
+(``generate_draft``, wish 28c). A read draft with ``units.txt`` is converted again for the
+measuring convention the person picked (``draft_units``). A folder with ``kind.txt`` =
+``receipt`` is a receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
 ``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
 ADR 0032) and writes ``label.json``. On success ``draft.json`` is written next to the inputs and
 ``Draft: ok`` printed; on failure ``Error-Code: <code>`` and exit code 1.
@@ -40,7 +41,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from daolicious_ingest import generate_draft
+from daolicious_ingest import draft_units, generate_draft
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
@@ -73,6 +74,10 @@ matters more than completeness.
 Rules:
 {GERMAN_METRIC_RULES}
 - source_language: the ISO 639-1 code of the language the source is written in ("de", "en").
+- unit_origin: the measuring convention you converted with: "us", "uk", "au" (Australia, \
+New Zealand, Canada), "in" (India), "jp", or "none" when nothing needed converting.
+- source_ingredients: when you converted any measure, every ingredient line as the source \
+writes it, in its own language and order; else an empty list.
 - Otherwise keep the source's wording. One ingredient per line: amount, unit, \
 ingredient ("200 g Sahne", "1 Prise Salz"). Split lines that name several ingredients. \
 Keep notes such as "oder Kokosmilch" in the line.
@@ -98,6 +103,8 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "servings": {"type": ["integer", "null"]},
         "uncertain": {"type": "array", "items": {"type": "string"}},
         "source_language": {"type": "string"},
+        "unit_origin": {"type": "string", "enum": ["us", "uk", "au", "in", "jp", "none"]},
+        "source_ingredients": {"type": "array", "items": {"type": "string"}},
     },
     "required": [
         "is_recipe",
@@ -110,6 +117,8 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
         "servings",
         "uncertain",
         "source_language",
+        "unit_origin",
+        "source_ingredients",
     ],
     "additionalProperties": False,
 }
@@ -248,6 +257,10 @@ def to_draft(answer: dict[str, Any], kind: str, post: SocialPost | None) -> dict
     title = str(answer.get("title") or "").strip()
     if not answer.get("is_recipe") or not ingredients:
         raise DraftError("not_recipe")
+    # The convention the measures were converted with, and the source's own lines, so the
+    # person can correct a wrong guess on the review page (draft_units).
+    origin = draft_units.unit_origin(answer.get("unit_origin"))
+    source_lines = _clean_lines(answer.get("source_ingredients")) if origin else []
     return {
         "title": title,
         "ingredients": ingredients,
@@ -259,6 +272,8 @@ def to_draft(answer: dict[str, Any], kind: str, post: SocialPost | None) -> dict
         "uncertain": _clean_lines(answer.get("uncertain")),
         # Read in another language and written in German with metric measures (ADR 0080).
         "translated_from": _foreign_language(answer.get("source_language")),
+        "unit_origin": origin if source_lines else None,
+        "source_ingredients": source_lines,
         "source_kind": kind,
         "source_url": post.url if post is not None else "",
         "image_url": post.thumbnail_url if post is not None else None,
@@ -284,6 +299,8 @@ def extract(
     """Read the inputs in *draft_dir*, ask Claude once and write ``draft.json``."""
     if (draft_dir / "generate.json").is_file():
         return _generate(draft_dir, client, model)
+    if (origin := draft_units.requested(draft_dir)) and (draft_dir / "draft.json").is_file():
+        return draft_units.reconvert(draft_dir, origin, client=client, model=model)
     inputs = sorted((draft_dir / "input").glob("*")) if (draft_dir / "input").is_dir() else []
     text = _read(draft_dir / "text.txt")
     url = _read(draft_dir / "url.txt")

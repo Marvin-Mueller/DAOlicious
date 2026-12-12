@@ -10,21 +10,21 @@ public sealed partial class DiaryEndpointTests
     [Fact]
     public async Task Report_OffersBothDownloads_ForItsPersonAndPeriod_OnceAMealHasValues()
     {
-        var empty = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}", UriKind.Relative));
+        var empty = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}", UriKind.Relative));
         Assert.DoesNotContain(DiaryExportEndpoints.Path, empty, StringComparison.Ordinal);
 
-        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
-        var report = await _client.GetStringAsync(new Uri($"/tagebuch/bericht?person={ProfileStore.DefaultId}&wochen=12", UriKind.Relative));
+        _ = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
+        var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&weeks=12", UriKind.Relative));
 
-        Assert.Contains($"href=\"/tagebuch/naehrwerte.csv?person={ProfileStore.DefaultId}&amp;wochen=12\" download", report, StringComparison.Ordinal);
-        Assert.Contains($"href=\"/tagebuch/naehrwerte.csv?person={ProfileStore.DefaultId}&amp;wochen=12&amp;je=tag\" download", report, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/diary/nutrition.csv?person={ProfileStore.DefaultId}&amp;weeks=12\" download", report, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/diary/nutrition.csv?person={ProfileStore.DefaultId}&amp;weeks=12&amp;per=tag\" download", report, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Csv_PerMeal_And_PerDay_CarryTheStoredValues()
     {
-        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
-        _ = await PostAsync("/tagebuch/mahlzeit", ("personId", ProfileStore.DefaultId), ("what", "Käsebrot, mit Butter"));
+        _ = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("recipeId", "pasta"));
+        _ = await PostAsync("/diary/meal", ("personId", ProfileStore.DefaultId), ("what", "Käsebrot, mit Butter"));
 
         using var meals = await _client.GetAsync(new Uri(DiaryExportEndpoints.Href(ProfileStore.DefaultId, 4, perDay: false), UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, meals.StatusCode);

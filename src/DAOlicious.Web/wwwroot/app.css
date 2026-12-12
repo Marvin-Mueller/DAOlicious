@@ -1181,7 +1181,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 .audience__guest .btn .icon { width: 1.125rem; height: 1.125rem; }
 
 /* ---------------------------------------------------------------------------
-   Shopping list (/einkauf): add field, tappable rows with a round check,
+   Shopping list (/shopping): add field, tappable rows with a round check,
    swap/warn notes in the verdict tones. Recipe page: full-width call to action.
 --------------------------------------------------------------------------- */
 .shop-cta { margin-top: var(--space-4); }

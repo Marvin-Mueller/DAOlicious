@@ -1,4 +1,4 @@
-@page "/profile/haushalte"
+@page "/profile/households"
 @using DAOlicious.Web.Components.Access
 @using DAOlicious.Web.Accounts
 @using DAOlicious.Web.Household
@@ -64,7 +64,7 @@ else if (_me is not null)
         }
         else
         {
-            <form method="post" data-enhance action="/konto/haushalt-einladen" class="form">
+            <form method="post" data-enhance action="/account/invite-household" class="form">
                 <AntiforgeryToken />
                 <input type="hidden" name="zurueck" value="@Back" />
                 <div class="field">
@@ -91,7 +91,7 @@ else
     private const string Back = HouseholdDeleteEndpoints.Back;
 
     // The delete form says why nothing was deleted.
-    [SupplyParameterFromQuery(Name = "fehler")] private string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "error")] private string? Error { get; set; }
 
     private RenderFragment? WrongName => Error == "haushalt-name"
         ? @<Notice Kind="error">@T["Household.Delete.WrongName"]</Notice>

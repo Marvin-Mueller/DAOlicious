@@ -86,7 +86,7 @@
         @if (!Deleted)
         {
             <li>
-                <a href="@($"/recipe/{Uri.EscapeDataString(RecipeId)}/bearbeiten")" class="more-row">
+                <a href="@($"/recipe/{Uri.EscapeDataString(RecipeId)}/edit")" class="more-row">
                     <Icon Name="pencil" /><span>@T["Recipe.Edit"]</span>
                 </a>
             </li>
@@ -101,7 +101,7 @@
             {
                 <RecipeOwnVersionDelete RecipeId="@RecipeId" />
             }
-            <form method="post" action="/rezept/loeschen" data-enhance data-close-sheet>
+            <form method="post" action="/recipes/delete" data-enhance data-close-sheet>
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@RecipeId" />
                 <button type="submit" class="more-row more-row--danger"><Icon Name="trash" /><span>@T["Recipe.Delete"]</span></button>

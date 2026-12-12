@@ -13,10 +13,10 @@ namespace DAOlicious.Web.Shopping;
 public static class PantryCookedEndpoints
 {
     /// <summary>Takes out what the cooked recipe used.</summary>
-    public const string CookedPath = "/einkauf/zuhause/gekocht";
+    public const string CookedPath = "/shopping/pantry/cooked";
 
     /// <summary>Query key on the cooking page after saving: how many rows changed.</summary>
-    public const string DoneParam = "aufgebraucht";
+    public const string DoneParam = "used-up";
 
     /// <summary>
     /// The lines a recipe used when cooked for "Today for", exactly as the cooking mode shows

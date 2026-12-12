@@ -10,12 +10,12 @@ namespace DAOlicious.Web.Household;
 internal static class HouseholdDeleteEndpoints
 {
     /// <summary>Where the settings list the households.</summary>
-    internal const string Back = AccountEndpoints.SettingsPath + "/haushalte";
+    internal const string Back = AccountEndpoints.SettingsPath + "/households";
 
     /// <summary>Maps the route.</summary>
     public static void MapHouseholdDeleteEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/konto/haushalt-loeschen", async (
+        _ = app.MapPost("/account/delete-household", async (
             IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users,
             SignInManager<Account> signIn, HouseholdDeletion deletion) =>
         {
@@ -32,7 +32,7 @@ internal static class HouseholdDeleteEndpoints
 
             if (!HouseholdDeletion.IsConfirmed(entry, form["name"]))
             {
-                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "fehler=haushalt-name"));
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "error=haushalt-name"));
             }
 
             var own = HouseholdInvites.HouseholdOf(me) == id;
@@ -40,20 +40,20 @@ internal static class HouseholdDeleteEndpoints
             if (result == HouseholdDeleteResult.Failed)
             {
                 // Nothing that matters is gone yet: the household stays, the person can try again.
-                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "fehler=haushalt-loeschen"));
+                return Results.LocalRedirect(AccountEndpoints.WithQuery(Back, "error=haushalt-loeschen"));
             }
 
             if (!own)
             {
                 // NotListed: a double submit or a parallel delete removed it, not this request.
-                return Results.LocalRedirect(result == HouseholdDeleteResult.Deleted ? AccountEndpoints.WithQuery(Back, "entfernt=haushalt") : Back);
+                return Results.LocalRedirect(result == HouseholdDeleteResult.Deleted ? AccountEndpoints.WithQuery(Back, "removed=haushalt") : Back);
             }
 
             // The own household is gone (by this request or a parallel one): sign out.
 
             await signIn.SignOutAsync().ConfigureAwait(false);
             ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
-            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?geloescht=haushalt");
+            return Results.LocalRedirect(AccountEndpoints.SignInPath + "?deleted=haushalt");
         });
     }
 }

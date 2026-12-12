@@ -31,19 +31,19 @@ public sealed partial class MealPlanEndpointsTests
                 [("Rindsfilet", "30"), ("Linsen", "3"), ("Poulet", "9")], null, DateTimeOffset.UtcNow);
         }
 
-        _ = await _client.GetAsync(new Uri($"/profil/waehlen?id={_robin.Id}", UriKind.Relative));
+        _ = await _client.GetAsync(new Uri($"/profile/choose?id={_robin.Id}", UriKind.Relative));
         var week = MealPlanEndpoints.WeekUrl(_today);
         var weekStart = MealPlan.WeekStart(_today);
         var open = MealPlan.Days(weekStart).Count(d => d >= _today);
 
-        var resp = await PostAsync(week, "/woche/fuellen", new() { [MealPlanEndpoints.WeekParam] = Iso(weekStart) });
+        var resp = await PostAsync(week, "/week/fill", new() { [MealPlanEndpoints.WeekParam] = Iso(weekStart) });
 
         // 3 + 9 fit into 13, the fillet (30) would not; with one open evening only the cheapest.
         var expected = open >= 2 ? new[] { "cheap", "middle" } : ["cheap"];
         Assert.Equal(expected, _plan.GetAll().OrderBy(m => m.Day).Select(m => m.RecipeId));
         var stopped = open > expected.Length;
         Assert.Equal(
-            $"{week}&gefuellt={expected.Length}{(stopped ? "&budgetvoll=1" : "")}",
+            $"{week}&filled={expected.Length}{(stopped ? "&budget-full=1" : "")}",
             resp.Headers.Location?.OriginalString);
         if (stopped)
         {

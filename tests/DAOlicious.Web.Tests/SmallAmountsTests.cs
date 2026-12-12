@@ -53,7 +53,7 @@ public sealed class SmallAmountsTests : IDisposable
         var token = html[start..html.IndexOf('"', start, StringComparison.Ordinal)];
         using var form = new FormUrlEncodedContent(
             [new("__RequestVerificationToken", token), new("id", Standard().Id), new("name", "Standard"), .. fields]);
-        using var resp = await client.PostAsync(new Uri("/profile/speichern", UriKind.Relative), form);
+        using var resp = await client.PostAsync(new Uri("/profile/save", UriKind.Relative), form);
         return resp.StatusCode;
     }
 

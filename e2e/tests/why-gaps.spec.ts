@@ -1,23 +1,23 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtures';
 
 // Lines no rating list knows (ADR 0070): "Why?" names them for the people they matter to, and
 // they alone make the recipe yellow "Ungeprüft", never "Passt" or "Mit Anpassung" (ADR 0074).
 test('Recipe page: "Why?" names an ingredient that is on none of our lists', async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
 
-  const title = `Reis mit Sumach ${testInfo.project.name}`;
+  const title = `Reis mit Asant ${testInfo.project.name}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('200 g Reis\n1 TL Sumach');
+  await page.locator('textarea[name="Form.Ingredients"]').fill('200 g Reis\n1 Prise Asant');
   await page.locator('button[name="Form.Action"][value="save"]').click();
-  await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
+  await openSavedRecipe(page, title, 20_000);
   await expect(page.locator('h1')).toHaveText(title);
 
   await page.locator('.verdict-panel__details > summary').click(); // the verdict box opens on its label
   const gaps = page.getByTestId('why-gaps');
   await expect(gaps).toBeVisible();
-  await expect(gaps).toContainText('Sumach');
+  await expect(gaps).toContainText('Asant');
   await expect(gaps).toContainText('Selbst prüfen');
   // Nothing to replace, but not checked either: "Ungeprüft", in the yellow tone.
   await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');
@@ -30,7 +30,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
 test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/import\/entwurf\//);
+  await expect(page).toHaveURL(/\/import\/draft\//);
 
   // A made-up spice per project, so the projects' households never share the noted word.
   const spice = `Testkraut${testInfo.project.name.replace(/[^a-z]/gi, '')}`;
@@ -38,7 +38,7 @@ test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ 
   await page.locator('input[name="Form.Title"]').fill(title);
   await page.locator('textarea[name="Form.Ingredients"]').fill(`500 ml Wasser\n1 TL ${spice}`);
   await page.locator('button[name="Form.Action"][value="save"]').click();
-  await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
+  await openSavedRecipe(page, title, 20_000);
   await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');
 
   // The chips sit in the verdict fold, which opens on its label; after each tap the page comes

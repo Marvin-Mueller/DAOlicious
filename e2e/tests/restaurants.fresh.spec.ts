@@ -7,9 +7,9 @@ test('Eating out: remember a restaurant, a visit and how it went', async ({ page
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   const name = `Beiz ${Date.now() % 100000}`;
 
-  await page.goto('/auswaerts');
+  await page.goto('/eating-out');
   await page.locator('[data-tour="eat-restaurants"]').click();
-  await expect(page).toHaveURL(/\/auswaerts\/restaurants$/);
+  await expect(page).toHaveURL(/\/eating-out\/restaurants$/);
   await expectNoHorizontalScroll(page);
 
   // Add: a sheet with name and place, then the detail page.
@@ -19,7 +19,7 @@ test('Eating out: remember a restaurant, a visit and how it went', async ({ page
   await add.locator('input[name=name]').fill(name);
   await add.locator('input[name=place]').fill('Zürich, Langstrasse');
   await add.locator('button[type=submit]').click();
-  await expect(page).toHaveURL(/\/auswaerts\/restaurants\/[a-z0-9]+$/);
+  await expect(page).toHaveURL(/\/eating-out\/restaurants\/[a-z0-9]+$/);
   await expect(page.locator('h1')).toHaveText(name);
   await expectNoHorizontalScroll(page);
 
@@ -41,17 +41,17 @@ test('Eating out: remember a restaurant, a visit and how it went', async ({ page
   await expectNoHorizontalScroll(page);
 
   // The list counts it for the party.
-  await page.goto('/auswaerts/restaurants');
+  await page.goto('/eating-out/restaurants');
   const row = page.locator('.restaurant-row', { hasText: name });
   await expect(row).toContainText('1 nicht vertragen');
   await expect(row).toContainText('Zürich, Langstrasse');
 
   // Delete on the detail page, undo on the list.
   await row.locator('a').click();
-  await page.locator('form[action$="/loeschen"] button[type=submit]').click();
-  await expect(page).toHaveURL(/geloescht=/);
+  await page.locator('form[action$="/delete"] button[type=submit]').click();
+  await expect(page).toHaveURL(/deleted=/);
   await expect(page.locator('.restaurant-row', { hasText: name })).toHaveCount(0);
-  await page.locator('form[action$="/zurueck"] button[type=submit]').click();
+  await page.locator('form[action$="/restore"] button[type=submit]').click();
   await expect(page.locator('h1')).toHaveText(name);
 });
 
@@ -61,7 +61,7 @@ test('Eating out: the Today card asks the next morning', async ({ page }, info) 
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   const name = `Gestern ${Date.now() % 100000}`;
 
-  await page.goto('/auswaerts/restaurants');
+  await page.goto('/eating-out/restaurants');
   await page.locator('[data-tour="restaurants-add"]').click();
   const add = page.locator('#restaurant-add');
   await add.locator('input[name=name]').fill(name);
@@ -91,7 +91,7 @@ test('Eating out: the Today card asks the next morning', async ({ page }, info) 
   await expect(page).toHaveURL(/\/(#today-card)?$/);
   await expect(page.getByTestId('today-restaurant-ask').filter({ hasText: name })).toHaveCount(0);
 
-  await page.goto('/auswaerts/restaurants');
+  await page.goto('/eating-out/restaurants');
   await page.locator('.restaurant-row', { hasText: name }).locator('a').click();
   const answered = page.getByTestId('restaurant-memory').locator('.restaurant-order', { hasText: 'Kalbsbratwurst' });
   await expect(answered.locator('.tried__state--ok')).toHaveText('Vertragen');

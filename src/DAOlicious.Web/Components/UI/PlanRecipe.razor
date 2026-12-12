@@ -19,7 +19,7 @@ else if (DayFull)
     <summary class="btn @(_pick is null ? "btn--secondary" : "btn--primary") btn--block">
         <Icon Name="calendar" />@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])
     </summary>
-    <form method="post" data-enhance action="/woche/planen" class="plan-form">
+    <form method="post" data-enhance action="/week/plan" class="plan-form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
         <PlanSlotFields Today="_today" Day="_day" Meal="_meal" />

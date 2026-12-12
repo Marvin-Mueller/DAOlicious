@@ -28,7 +28,7 @@ own picture to any step.
    against the 12 photos per recipe (`RecipeExtras.PhotoCount`) and the household's total.
    "Foto zu diesem Schritt" on the step's last screen in the cooking mode adds one (the
    browser shrinks it and sends it at once), the remove button in its caption takes it
-   away; both come back to the same screen (`?schrittfoto=<screen>[:<problem>]`,
+   away; both come back to the same screen (`?step-photo=<screen>[:<problem>]`,
    `js/cook-here.js`). An own photo is shown instead of the source's picture; removing it
    brings the source's back. When an edit leaves fewer steps, the photos of steps that no
    longer exist move to the recipe's own photos (nothing is lost); a reorder keeps them on
@@ -41,7 +41,7 @@ own picture to any step.
    stays a reading view; when the step has an own picture, the mark opens it in the recipe
    page's photo viewer ([own-photos.md](own-photos.md)). An own step picture can also be added
    there ("Foto hinzufügen", "Gehört zu: Schritt n"). Images load lazily; the service worker caches `/recipe-images/`
-   and `/rezept/foto/` once seen.
+   and `/recipes/photo/` once seen.
 
 ## Limits
 - Disk: worst case 20 × 10 MB per web recipe for source pictures; own photos share the

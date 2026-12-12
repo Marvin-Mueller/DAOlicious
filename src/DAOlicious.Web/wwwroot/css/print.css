@@ -55,7 +55,7 @@
         padding: 0;
         background: none;
     }
-    .why-sheet .sheet__head, .why-sheet .sheet, .ingredients__why { display: none !important; }
+    .why-sheet .sheet__head, .why-sheet .sheet, .ingredients__why, .find-sheet { display: none !important; }
     .why__item { counter-increment: why; padding-left: var(--space-5); }
     .why__item::before {
         content: counter(why);

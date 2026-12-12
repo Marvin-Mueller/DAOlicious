@@ -1,7 +1,7 @@
 // Mock-up of restocking the basics (docs/features/restock.md).
 // Not shipped code: it rewrites the live "Zu Hause" page in the browser so the mock-up uses the
 // real tokens and components. Render: start the app with demo data (skill check-ui), add a few
-// items on /einkauf/zuhause (e.g. "Hafercreme", "Laktosefreie Milch", "Reisnudeln"), open it at
+// items on /shopping/pantry (e.g. "Hafercreme", "Laktosefreie Milch", "Reisnudeln"), open it at
 // 390 px, set `window.MOCK_STATE` and evaluate this file, e.g. with Playwright
 // `page.evaluate(...)`, in light and dark. UI texts are German draft wording for the locales.
 //   sheet    the item sheet of "Hafercreme" with "Immer im Haus" on and "Nachkaufen ab"

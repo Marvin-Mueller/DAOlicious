@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('Edit: a recipe gets its cookbook, the recipe page shows it', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
-  await page.goto('/recipe/yellow-kartoffelgratin/bearbeiten');
+  await page.goto('/recipe/yellow-kartoffelgratin/edit');
   const group = page.locator('details.recipe-book');
   await expect(group).not.toHaveAttribute('open', '');
   await group.locator('summary').click();
@@ -20,7 +20,7 @@ test('Edit: a recipe gets its cookbook, the recipe page shows it', async ({ page
   await expect(page.locator('[data-recipe-book]')).toHaveText('Aus „Einfach kochen“, S. 42');
   await expectNoHorizontalScroll(page);
 
-  await page.goto('/recipe/yellow-kartoffelgratin/bearbeiten');
+  await page.goto('/recipe/yellow-kartoffelgratin/edit');
   await expect(page.locator('details.recipe-book')).toHaveAttribute('open', '');
   await expect(page.locator('#book-titles option[value="Einfach kochen"]')).toHaveCount(1);
 });

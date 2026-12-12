@@ -71,10 +71,10 @@ public static class SubstituteWorked
             && Candidates(f).Any(c => Same(c.ToDisplay, substitute)));
     }
 
-    /// <summary>Maps <c>POST /rezept/ersatz-geklappt</c>: stores "yes" or "no" for a substitute of a recipe.</summary>
+    /// <summary>Maps <c>POST /recipes/substitute-worked</c>: stores "yes" or "no" for a substitute of a recipe.</summary>
     public static IEndpointRouteBuilder MapSubstituteWorked(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/rezept/ersatz-geklappt", (IFormCollection form, IRecipeQuery recipes, SubstituteExperienceStore experience, TimeProvider time) =>
+        _ = app.MapPost("/recipes/substitute-worked", (IFormCollection form, IRecipeQuery recipes, SubstituteExperienceStore experience, TimeProvider time) =>
             PostForRecipe(form, recipes, Anchor, (id, recipe, original, substitute) =>
             {
                 if (form["worked"].ToString() is "true" or "false" && Belongs(recipe, original, substitute))

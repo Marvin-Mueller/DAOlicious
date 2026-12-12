@@ -12,5 +12,10 @@
     "pelati",
     "dosentomate",
     "tomatenkonserve"
+  ],
+  "$categoriesComment": "Open Food Facts category tags of products heated when they are made (heat_state.is_heated_category, used for scanned products, ADR 0032). The API lists every parent category too, so \"en:compotes\" covers apple sauce and \"en:canned-tomato-products\" covers passata, tomato paste and canned or peeled tomatoes. Tomato sauces are left out (the category holds raw grated tomato), jams for the same reason as above.",
+  "categories": [
+    "en:compotes",
+    "en:canned-tomato-products"
   ]
 }

@@ -41,7 +41,7 @@ public sealed partial class RecipePrintTests : IDisposable
     public async Task FlaggedIngredients_CarryTheNumberOfTheirReason()
     {
         // The original: the adapted view would leave both lines out (no substitute, not load-bearing).
-        var html = await PageAsync(LeaveOutGratin(), "?fassung=original");
+        var html = await PageAsync(LeaveOutGratin(), "?version=original");
 
         // Same order as the "Why?" list, which print.css numbers 1, 2, ...
         var numbers = FootnotePattern().Matches(html).Select(m => m.Groups[1].Value).ToList();
@@ -75,7 +75,7 @@ public sealed partial class RecipePrintTests : IDisposable
         var steps = adapted[adapted.IndexOf("class=\"steps\"", StringComparison.Ordinal)..];
         _ = Assert.Single(LeftOutMarkPattern().Matches(steps));
 
-        var original = ShownPage.Of(await PageAsync(recipe, "?fassung=original"));
+        var original = ShownPage.Of(await PageAsync(recipe, "?version=original"));
         Assert.DoesNotContain("adapted--out", original, StringComparison.Ordinal);
     }
 

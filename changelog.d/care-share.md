@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /tagebuch/bericht report-parts
+spot: /diary/report report-parts
 ---
 
 ## en

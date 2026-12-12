@@ -212,7 +212,11 @@ def _owners_by_url(db_path: str) -> dict[str, tuple[str, set[str]]]:
     try:
         create_schema(conn)
         conn.commit()
-        rows = conn.execute("SELECT source_url, id FROM recipes").fetchall()
+        # Only web imports: an own recipe may carry the same page as its source link.
+        rows = conn.execute(
+            "SELECT source_url, id FROM recipes"
+            " WHERE origin IS NULL OR origin IN ('chefkoch', 'web')"
+        ).fetchall()
         return {str(url): (str(rid), members(conn, str(rid))) for url, rid in rows}
     finally:
         conn.close()

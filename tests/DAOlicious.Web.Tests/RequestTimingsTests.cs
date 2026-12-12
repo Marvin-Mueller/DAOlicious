@@ -13,8 +13,8 @@ public sealed class RequestTimingsTests
     [InlineData("/", "/")]
     [InlineData("", "/")]
     [InlineData("/recipe/green-risotto", "/recipe")]
-    [InlineData("/Einkauf", "/einkauf")]
-    [InlineData("/woche/", "/woche")]
+    [InlineData("/Shopping", "/shopping")]
+    [InlineData("/week/", "/week")]
     [InlineData("/healthz", null)]
     [InlineData("/ops/status", null)]
     [InlineData("/app.css", null)]
@@ -33,10 +33,10 @@ public sealed class RequestTimingsTests
             timings.Record("/", TimeSpan.FromMilliseconds(ms), 200);
         }
 
-        timings.Record("/woche", TimeSpan.FromMilliseconds(500), 200);
+        timings.Record("/week", TimeSpan.FromMilliseconds(500), 200);
 
         var areas = timings.Areas();
-        Assert.Equal("/woche", areas[0].Area);
+        Assert.Equal("/week", areas[0].Area);
         var home = areas.Single(a => a.Area == "/");
         Assert.Equal(100, home.Count);
         Assert.Equal(50, home.MedianMs);
@@ -69,14 +69,14 @@ public sealed class RequestTimingsTests
         var timings = new RequestTimings(TimeProvider.System);
         timings.Record("/recipe", TimeSpan.FromMilliseconds(999), 200);
         timings.Record("/recipe", TimeSpan.FromSeconds(2), 200);
-        timings.Record("/einkauf", TimeSpan.FromSeconds(3), 500);
+        timings.Record("/shopping", TimeSpan.FromSeconds(3), 500);
         for (var i = 0; i < 100; i++)
         {
             timings.Record("/made-up-" + i, TimeSpan.FromMilliseconds(1), 404);
         }
 
         var slow = timings.Slow();
-        Assert.Equal(["/einkauf", "/recipe"], slow.Select(s => s.Area));
+        Assert.Equal(["/shopping", "/recipe"], slow.Select(s => s.Area));
         Assert.Equal(500, slow[0].Status);
         Assert.True(timings.Areas().Count <= 40);
     }
@@ -94,8 +94,8 @@ public sealed class RequestTimingsTests
     }
 
     [Theory]
-    [InlineData("/anmelden", 200)]
-    [InlineData("/einkauf", 302)]
+    [InlineData("/sign-in", 200)]
+    [InlineData("/shopping", 302)]
     [InlineData("/recipe", 404)]
     public void SignInAndRedirectsAreNoUse(string area, int status)
     {

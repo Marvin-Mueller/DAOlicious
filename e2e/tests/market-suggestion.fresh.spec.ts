@@ -12,7 +12,7 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await context.addCookies([{ name: 'maerkte-ketten', value: 'migros', url: baseURL! }]);
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const section = page.locator('section[aria-labelledby="shop-markets-heading"]');
   await expect(section.getByText('Aus deinen Ketten in der Nähe.')).toBeVisible();
   await expect(section.locator('.market__name')).toHaveText([market, 'Migros Demoweg']);
@@ -25,17 +25,17 @@ test('Market suggestion: without favourites the chosen chain is suggested and be
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toHaveCount(0);
 
   // The market is now one of the household's markets.
-  await page.goto('/einkauf/maerkte');
+  await page.goto('/shopping/markets');
   const unfavourite = page.getByRole('button', { name: `${market} nicht mehr als Lieblingsmarkt` });
   await expect(unfavourite).toBeVisible();
 
   // Back to the empty state: end the trip, then the market is no favourite any more.
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const end = page.getByRole('button', { name: 'Nicht mehr hier' });
   if (await end.count() > 0) {
     await afterPost(page, () => end.click());
   }
   await afterPost(page, () => page.getByRole('button', { name: `${market} nicht mehr als Lieblingsmarkt` }).click());
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   await expect(page.getByText('Aus deinen Ketten in der Nähe.')).toBeVisible();
 });

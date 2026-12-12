@@ -97,18 +97,18 @@ public sealed class RecipeMediaEndpointTests : IDisposable
             { file, "files", "IMG_1234.jpg" },
         };
 
-        var resp = await _host.Client.PostAsync(new Uri("/rezept/fotos", UriKind.Relative), form);
+        var resp = await _host.Client.PostAsync(new Uri("/recipes/photos", UriKind.Relative), form);
 
         Assert.Equal("/recipe/gratin#fotos", resp.Headers.Location?.OriginalString);
         var name = Assert.Single(_host.Extras.Get("gratin").Photos ?? []);
-        var served = await _host.Client.GetAsync(new Uri($"/rezept/foto/{name}", UriKind.Relative));
+        var served = await _host.Client.GetAsync(new Uri($"/recipes/photo/{name}", UriKind.Relative));
         Assert.Equal(HttpStatusCode.OK, served.StatusCode);
         Assert.Equal("image/jpeg", served.Content.Headers.ContentType?.MediaType);
-        Assert.Contains($"/rezept/foto/{name}", await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative)), StringComparison.Ordinal);
+        Assert.Contains($"/recipes/photo/{name}", await _host.Client.GetStringAsync(new Uri("/recipe/gratin", UriKind.Relative)), StringComparison.Ordinal);
 
-        _ = await _host.PostAsync("/rezept/foto/loeschen", token, ("recipeId", "gratin"), ("photo", name));
+        _ = await _host.PostAsync("/recipes/photo/delete", token, ("recipeId", "gratin"), ("photo", name));
         Assert.Empty(_host.Extras.Get("gratin").Photos ?? []);
-        Assert.Equal(HttpStatusCode.NotFound, (await _host.Client.GetAsync(new Uri($"/rezept/foto/{name}", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await _host.Client.GetAsync(new Uri($"/recipes/photo/{name}", UriKind.Relative))).StatusCode);
     }
 
     [Fact]
@@ -116,15 +116,15 @@ public sealed class RecipeMediaEndpointTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/gratin");
 
-        var resp = await _host.PostAsync("/rezept/loeschen", token, ("recipeId", "gratin"));
+        var resp = await _host.PostAsync("/recipes/delete", token, ("recipeId", "gratin"));
 
-        Assert.Equal("/?geloescht=gratin", resp.Headers.Location?.OriginalString);
-        var list = await _host.Client.GetStringAsync(new Uri("/?geloescht=gratin", UriKind.Relative));
+        Assert.Equal("/?deleted=gratin", resp.Headers.Location?.OriginalString);
+        var list = await _host.Client.GetStringAsync(new Uri("/?deleted=gratin", UriKind.Relative));
         Assert.DoesNotContain("href=\"/recipe/gratin\"", list, StringComparison.Ordinal);
-        Assert.Contains("action=\"/rezept/wiederherstellen\"", list, StringComparison.Ordinal);
+        Assert.Contains("action=\"/recipes/restore\"", list, StringComparison.Ordinal);
         Assert.Contains("Kartoffelgratin", list, StringComparison.Ordinal);
 
-        _ = await _host.PostAsync("/rezept/wiederherstellen", token, ("recipeId", "gratin"));
+        _ = await _host.PostAsync("/recipes/restore", token, ("recipeId", "gratin"));
         Assert.Contains("href=\"/recipe/gratin\"", await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
     }
 
@@ -133,11 +133,11 @@ public sealed class RecipeMediaEndpointTests : IDisposable
     {
         var token = await _host.TokenAsync("/recipe/gratin");
 
-        _ = await _host.PostAsync("/rezept/video", token, ("recipeId", "gratin"), ("url", "https://youtu.be/dQw4w9WgXcQ"));
-        var bad = await _host.PostAsync("/rezept/video", token, ("recipeId", "gratin"), ("url", "ftp://x"));
+        _ = await _host.PostAsync("/recipes/video", token, ("recipeId", "gratin"), ("url", "https://youtu.be/dQw4w9WgXcQ"));
+        var bad = await _host.PostAsync("/recipes/video", token, ("recipeId", "gratin"), ("url", "ftp://x"));
 
-        Assert.Equal("/recipe/gratin?medien=link#medien", bad.Headers.Location?.OriginalString);
-        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin?medien=link", UriKind.Relative));
+        Assert.Equal("/recipe/gratin?media=link#medien", bad.Headers.Location?.OriginalString);
+        var page = await _host.Client.GetStringAsync(new Uri("/recipe/gratin?media=link", UriKind.Relative));
         Assert.Contains("youtube-nocookie.com/embed/dQw4w9WgXcQ", page, StringComparison.Ordinal);
         Assert.Contains("https://", page, StringComparison.Ordinal);
         Assert.Contains("role=\"alert\"", page, StringComparison.Ordinal);

@@ -15,13 +15,13 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingTogetherEndpoints
 {
     /// <summary>Starts (or restarts) the split with the people picked in the sheet.</summary>
-    public const string StartPath = "/einkauf/zusammen";
+    public const string StartPath = "/shopping/together";
 
     /// <summary>Moves one department to the next person.</summary>
-    public const string MovePath = "/einkauf/zusammen/verschieben";
+    public const string MovePath = "/shopping/together/move";
 
     /// <summary>Ends the split ("Beenden").</summary>
-    public const string EndPath = "/einkauf/zusammen/beenden";
+    public const string EndPath = "/shopping/together/end";
 
     /// <summary>Anchor of the trip card, so the page comes back to it.</summary>
     private const string Back = ShoppingEndpoints.PagePath + "#trip-market-heading";

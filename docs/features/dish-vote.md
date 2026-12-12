@@ -16,7 +16,7 @@ and the winner goes into the week plan. What exists today:
   flags only: not planned this or last week, main dishes first, no main ingredient twice in
   a row.
 - The week plan (`meal-plan.json`, `PlannedMeal`) holds a dish per day and slot with its
-  party key; the week plan's "+" has a pick mode (`/woche/waehlen`, notice on the list,
+  party key; the week plan's "+" has a pick mode (`/week/choose`, notice on the list,
   "Für heute planen" on the recipe page, `Plan.PickFor`).
 - Accounts (ADR 0015) may be linked to a person (`Account.ProfileId`). The diary already
   decides who may act for whom (`DiaryAccess.Visible`: one's own person and the people
@@ -64,7 +64,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    ballot exists). Winner: most ballots; on a tie Green before Yellow, then the candidate's
    order in the suggestion (stable, explained in one line: "Gleichstand, Grün gewinnt").
    Ending writes one normal `PlannedMeal` (day, slot, recipe, the vote's party key) through
-   `MealPlanStore`, exactly as if it had been planned on `/woche`; shopping list, cooking
+   `MealPlanStore`, exactly as if it had been planned on `/week`; shopping list, cooking
    mode and the "Today" card follow from there. A vote nobody ended lapses with its day:
    it is filtered out of every read once the day is over and removed by the next write.
    No background job, no scheduled close.

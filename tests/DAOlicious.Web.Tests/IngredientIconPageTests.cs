@@ -42,7 +42,7 @@ public sealed class IngredientIconPageTests : IDisposable
 
     [Theory]
     [InlineData("/recipe/gratin")]
-    [InlineData("/recipe/gratin/kochen")]
+    [InlineData("/recipe/gratin/cook")]
     public async Task StampedLine_ShowsItsIcon_HiddenFromScreenReaders(string path)
     {
         var html = await _client.GetStringAsync(new Uri(path, UriKind.Relative));

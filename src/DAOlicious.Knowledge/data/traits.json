@@ -1670,6 +1670,12 @@
     // "may" would mean "check the label", which cannot help here. Not a tree nut [EU], so no
     // trait, like mango from the same family (sources.md, ANA).
     { "key": "rosa pfeffer","match": "word",   "lactose": "None", "note": "Pink peppercorns (Schinus)" },
+    // Sumac (Rhus coriaria) is of the same family, the sour swap for lemon juice on top
+    // (sumac-lemon-topping, checked 2026-12-12): same evidence as pink pepper, co-sensitisation
+    // and single case reports in cashew-allergic children, no food challenge, clinical relevance
+    // unknown (Bastiaan-Net 2019, sources.md ANA). Not flagged; the swap note names the family.
+    { "key": "sumach",      "match": "word",   "lactose": "None", "note": "Sumac (Rhus coriaria), cashew family" },
+    { "key": "sumak",       "match": "word",   "lactose": "None", "note": "Sumac (Rhus coriaria), cashew family" },
     { "key": "sichuan pfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
     { "key": "szechuan pfeffer","match": "word","lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },
     { "key": "sichuanpfeffer","match": "word", "lactose": "None", "note": "Sichuan pepper (Zanthoxylum)" },

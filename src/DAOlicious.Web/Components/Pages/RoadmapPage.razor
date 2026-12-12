@@ -1,4 +1,4 @@
-@page "/entwicklung"
+@page "/roadmap"
 @using DAOlicious.Web.News
 @using DAOlicious.Web.Roadmap
 @inject RoadmapSource Roadmap
@@ -10,7 +10,7 @@
    picked with the segmented control (links, no JS); from desktop width all three sit
    side by side. Titles only, a tag where it matters, the PR number as the link. *@
 <div class="roadmap">
-<a href="/hilfe" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
+<a href="/help" class="back-link"><Icon Name="chevron-left" />@T["Help.Title"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Roadmap.Title"]</h1>
 </header>
@@ -18,7 +18,7 @@
 <nav class="segmented segmented--fill roadmap__switch" aria-label="@T["Roadmap.Switch"]">
     @foreach (var (id, label, count) in Columns())
     {
-        <a href="/entwicklung?zeige=@id" class="segmented__item" aria-current="@(id == _show ? "page" : null)">
+        <a href="/roadmap?show=@id" class="segmented__item" aria-current="@(id == _show ? "page" : null)">
             @label<span class="roadmap__count">@count</span>
         </a>
     }
@@ -105,7 +105,7 @@
                 </ul>
             </details>
         }
-        <a href="/neuigkeiten" class="roadmap__more">@T["Roadmap.AllNews"]<Icon Name="chevron-right" /></a>
+        <a href="/news" class="roadmap__more">@T["Roadmap.AllNews"]<Icon Name="chevron-right" /></a>
     </section>
 </div>
 </div>
@@ -115,7 +115,7 @@
     private const string Working = "arbeit";
     private const string Live = "live";
 
-    [SupplyParameterFromQuery(Name = "zeige")] private string? Show { get; set; }
+    [SupplyParameterFromQuery(Name = "show")] private string? Show { get; set; }
 
     private string _show = Working;
     private RoadmapBoard? _board;

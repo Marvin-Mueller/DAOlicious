@@ -88,6 +88,11 @@ public sealed partial class DraftStore
             json["instructions"] = ToArray(form.StepLines);
         }
 
+        if (form.SourceUrl is { } link && (string?)json["source_kind"] is "photo" or "text")
+        {
+            json["source_url"] = link;
+        }
+
         KeepNumber(json, "prep_time_minutes", form.Prep, RecipeFormNumbers.TryMinutes(form.Prep, out var prep), prep);
         KeepNumber(json, "cook_time_minutes", form.Cook, RecipeFormNumbers.TryMinutes(form.Cook, out var cook), cook);
         KeepNumber(json, "total_time_minutes", form.Total, RecipeFormNumbers.TryMinutes(form.Total, out var total), total);

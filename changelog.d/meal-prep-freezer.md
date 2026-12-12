@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /woche plan-freezer
+spot: /week plan-freezer
 ---
 
 ## en

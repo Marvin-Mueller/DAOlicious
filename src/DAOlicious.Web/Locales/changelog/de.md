@@ -13,24 +13,24 @@
   kommt der Rundgang. <!-- spot:/profile -->
 - **Märkte offen jetzt**: Märkte zeigen jetzt „Offen bis 20:00“, „Schließt in 20 Min.“
   oder „Geschlossen, öffnet morgen 08:00“ statt nur der rohen Öffnungszeiten, die darunter
-  stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“. <!-- spot:/einkauf/maerkte -->
+  stehen bleiben. Für früher geladene Märkte tippst du einmal auf „Märkte in der Nähe laden“. <!-- spot:/shopping/markets -->
 - **Akzentfarbe**: Unter „Einstellungen“ → „Darstellung“ wählst du neben Hell und Dunkel
   die Akzentfarbe der App: Salbei (das bekannte Grün), Heidelbeere, Pflaume oder Rote Bete.
   Die Ampel behält ihre Farben. <!-- spot:/profile -->
 - **Notizen pro Markt**: Unter „Märkte“ hat jeder deiner Märkte jetzt Notizen für den ganzen
   Haushalt („laktosefreier Rahm: Kühlregal hinten links“), mit Name und Datum.
-  Sie stehen auch auf der Einkaufsliste beim Markt. <!-- spot:/einkauf/maerkte -->
+  Sie stehen auch auf der Einkaufsliste beim Markt. <!-- spot:/shopping/markets -->
 - **Eigenes Rezept schreiben**: Unter „Rezept importieren“ öffnet „Eigenes Rezept schreiben“ eine
   leere Seite für ein Familienrezept oder etwas, das du auswendig kochst. Tipp Titel, Zutaten
   und Schritte ein; es wird bewertet wie jedes andere Rezept. Das geht auch ohne Fotos auslesen. <!-- spot:/import -->
 - **Datenschutz**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ erklärt eine kurze Seite,
   was die App speichert, was in deinem Browser bleibt, wohin Daten gehen (etwa beim Import
-  an Claude) und wie du sie löschst. Keine Werbung, kein Tracking. <!-- spot:/datenschutz -->
+  an Claude) und wie du sie löschst. Keine Werbung, kein Tracking. <!-- spot:/privacy -->
 - **Timer auf dem Sperrbildschirm**: Im Kochmodus zeigt jeder laufende Timer jetzt einen
   Ring, der mit der Zeit kleiner wird und sich am Ende mit einem Haken schließt. Auf dem
   iPhone richtest du unter „Timer auf dem Sperrbildschirm“ (in „Hilfe und Rundgänge“ oder
   neben einem laufenden Timer) einmal einen Kurzbefehl ein; danach starten Timer in der
-  Uhr-App und erscheinen auf dem Sperrbildschirm. <!-- spot:/anleitung/timer -->
+  Uhr-App und erscheinen auf dem Sperrbildschirm. <!-- spot:/guide/timer -->
 - **Rezept drucken**: Auf der Rezeptseite gibt „Drucken oder als PDF“ eine ruhige Seite
   ohne Knöpfe: die Bewertung mit ihren Gründen als nummerierte Hinweise, die Zutaten mit dem
   Ersatz für „Heute für“, die Schritte und woher das Rezept stammt. Auf dem Handy wählst du
@@ -39,7 +39,7 @@
   öffnet langes Drücken (oder Rechtsklick) auf das Symbol direkt die Einkaufsliste, den Wochenplan oder den Rezept-Import. <!-- spot:/ -->
 - **Woche füllen**: Im Wochenplan plant „Woche füllen“ für jeden freien Abend ein grünes
   Rezept, passend für alle unter „Heute für“. Hauptgerichte kommen zuerst, und nichts aus
-  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x. <!-- spot:/woche plan-fill -->
+  dieser oder der letzten Woche kommt wieder. Was du nicht willst, entfernst du mit dem x. <!-- spot:/week plan-fill -->
 - **Das passt stattdessen**: Ein rotes oder gelbes Rezept schlägt jetzt bis zu drei Rezepte
   derselben Kategorie vor, die allen unter „Heute für“ passen. Rot ist so keine Sackgasse mehr. <!-- spot:/recipe/* -->
 - **Vertragen? in der Liste**: In der Rezeptliste siehst du bei jedem Rezept, wer von
@@ -56,14 +56,14 @@
 - **Märkte auf der Karte**: Unter „Einkaufsliste“ → „Märkte wählen“ zeigt eine Karte die
   Märkte. Verschiebe sie irgendwohin, tippe auf „In diesem Bereich suchen“ und markiere einen
   Markt direkt an seiner Nadel. Auch Kaufland, Penny, Netto, Norma, Globus, Manor, Landi und
-  weitere Ketten werden gefunden. <!-- spot:/einkauf/maerkte -->
+  weitere Ketten werden gefunden. <!-- spot:/shopping/markets -->
 - **Kochmodus**: Auf der Rezeptseite zeigt „Schritt für Schritt kochen“ einen Schritt pro
   Bildschirm in großer Schrift, mit den Zutaten des Schritts und ihrem Ersatz. Tippe auf
   eine Zeit wie „10 Minuten“, um einen Timer zu starten; der Bildschirm bleibt beim Kochen
   an, auch offline. <!-- spot:/recipe/* -->
 - **Entwicklung**: Unter „Einstellungen“ → „Hilfe und Rundgänge“ siehst du auf einen Blick,
   welche Funktionen geplant sind, gerade gebaut werden und schon live sind, mit einem
-  Hinweis, wo etwas auf eine Entscheidung wartet. <!-- spot:/entwicklung -->
+  Hinweis, wo etwas auf eine Entscheidung wartet. <!-- spot:/roadmap -->
 - **Anmelden mit Passkey**: Jede Person meldet sich jetzt mit dem eigenen Passkey an
   (Face ID, Fingerabdruck oder Geräte-PIN) statt mit dem gemeinsamen Passwort. Unter
   „Einstellungen“ → „Zugang“ richtest du dein Konto ein, lädst andere per Link ein und
@@ -82,9 +82,9 @@
   und in „Hilfe und Rundgänge“ zeigt dir eine bebilderte Anleitung für dein Handy Schritt
   für Schritt, wie du DAOlicious auf den Home-Bildschirm holst und Rezepte aus anderen Apps
   hinschickst. Auf dem iPhone mit dem schnellen Weg über den kopierten Link und einem
-  Kurzbefehl fürs Teilen-Menü. <!-- spot:/anleitung/teilen -->
+  Kurzbefehl fürs Teilen-Menü. <!-- spot:/guide/share -->
 - **Einkaufsliste live**: Hakt jemand im Laden etwas ab oder ergänzt die Liste, siehst du es
-  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz. <!-- spot:/einkauf -->
+  auf deinem Handy sofort, ohne neu zu laden. Während du tippst, wartet die Liste kurz. <!-- spot:/shopping -->
 - **Fruktose und Sorbit**: In den Einstellungen wählst du pro Person unter „Allergien und mehr“
   jetzt auch Fruktose und Sorbit. Rezepte mit Apfel, Birne, Mango, Honig, Steinobst oder
   Trockenobst zeigen es dann an, und für Honig gibt es Ahornsirup als Ersatz. <!-- spot:/profile -->
@@ -103,15 +103,15 @@
 - **Lieblingsmärkte**: Unter „Einkaufsliste“ → „Märkte wählen“ lädst du Migros, Coop,
   Denner, Aldi, Lidl und weitere Supermärkte in deiner Nähe und markierst deine Märkte mit
   dem Herz. Auf der Einkaufsliste stehen sie dann mit Öffnungszeiten und einem Link für
-  den Weg in deiner Karten-App. <!-- spot:/einkauf/maerkte -->
+  den Weg in deiner Karten-App. <!-- spot:/shopping/markets -->
 - **Ersatz im Regal**: Steht auf der Einkaufsliste ein Ersatz wie Hafermilch, zeigen
   deine Märkte, in welcher Eigenmarke du laktose- oder glutenfreie Produkte findest, etwa
-  „aha!“ bei Migros oder „Free From“ bei Coop. <!-- spot:/einkauf -->
+  „aha!“ bei Migros oder „Free From“ bei Coop. <!-- spot:/shopping -->
 - **Teilen**: Auf der Einkaufsliste öffnet das Teilen-Symbol oben rechts alles an einem Ort:
-  per WhatsApp, Nachrichten oder jede andere App senden, als Text kopieren oder an Bring!. <!-- spot:/einkauf shop-share -->
+  per WhatsApp, Nachrichten oder jede andere App senden, als Text kopieren oder an Bring!. <!-- spot:/shopping shop-share -->
 - **Bring!**: Auf der Einkaufsliste schickst du unter „An Bring! senden“ die offenen
   Einträge in die App Bring!, samt Ersatz statt Original. Dafür erstellt die App einen
-  geheimen Link, den du jederzeit beendest. <!-- spot:/einkauf shop-share -->
+  geheimen Link, den du jederzeit beendest. <!-- spot:/shopping shop-share -->
 - **Ernährung und Allergien**: Unter „Einstellungen“ wählst du pro Person, was sie isst
   (alles, pescetarisch, vegetarisch, vegan) und was sie nicht verträgt: Gluten,
   Milcheiweiß, Ei, Nüsse und alle weiteren Hauptallergene, auch Schweinefleisch oder
@@ -147,7 +147,7 @@
 - **Von Instagram und TikTok**: Einen Link zu einem Post oder dessen Beschreibung unter
   „Text einfügen“ macht die App zum Rezept, mit derselben Prüfseite. <!-- spot:/import -->
 - **Teilen an DAOlicious**: Auf Android erscheint die installierte App beim Teilen als
-  Ziel. Für das iPhone steht unter „Importieren“, wie ein Kurzbefehl dasselbe tut. <!-- spot:/anleitung/teilen -->
+  Ziel. Für das iPhone steht unter „Importieren“, wie ein Kurzbefehl dasselbe tut. <!-- spot:/guide/share -->
 - **Rezepte auf Englisch und Spanisch**: Titel, Zutaten und Zubereitung erscheinen in
   deiner Sprache, ebenso Zutaten- und Ersatznamen bei „Warum diese Bewertung?“ und auf der
   Einkaufsliste. Auf der Rezeptseite zeigt „Original anzeigen“ das deutsche Rezept.
@@ -161,7 +161,7 @@
 - **Neuigkeiten**: Nach einem Update zeigt die Rezeptliste kurz, was neu ist; unter
   „Einstellungen“ → „Neuigkeiten“ steht alles und lässt sich der Hinweis abschalten.
   Neue Funktionen kannst du dir in einem kurzen Rundgang zeigen lassen, und beim ersten
-  Besuch führt dich ein Rundgang in fünf Schritten durch die App. <!-- spot:/neuigkeiten -->
+  Besuch führt dich ein Rundgang in fünf Schritten durch die App. <!-- spot:/news -->
 - **Mehrsprachig**: Die App spricht Deutsch, Englisch und Spanisch und wählt die Sprache
   deines Browsers. Unter „Einstellungen“ → „Sprache“ wählst du selbst, unter
   „Erweitert“ auch Schweizer Hochdeutsch, Züritüütsch oder Bärndüütsch. <!-- spot:/profile -->

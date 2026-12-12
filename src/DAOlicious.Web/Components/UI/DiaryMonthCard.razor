@@ -12,7 +12,7 @@
 
 @* Monthly review (docs/features/monthly-review.md, wish 32b): one person's month in plain counts, above the diary's
    timeline. Opens by itself in the first days of a month for the month just ended (only when
-   something is stored) and on demand with "?monat=2026-11". Counts only: no score, no
+   something is stored) and on demand with "?month=2026-11". Counts only: no score, no
    comparison. The image for sharing (js/card-image.js) is drawn from a hidden copy that never
    carries complaints or "not tolerated". *@
 @if (_summary is { } month)
@@ -108,7 +108,7 @@
     /// <summary>Whether the person is the signed-in account's own ("Dein November").</summary>
     [Parameter] public bool Private { get; set; }
 
-    [SupplyParameterFromQuery(Name = "monat")] private string? MonthParam { get; set; }
+    [SupplyParameterFromQuery(Name = "month")] private string? MonthParam { get; set; }
 
     private MonthSummary? _summary;
     private DateOnly _earliest;
@@ -144,7 +144,7 @@
         _name = _summary is null ? "" : Name(_summary.Month);
     }
 
-    private string Href(DateOnly month) => $"{DiaryEndpoints.PageHref(Person.Id)}&monat={MonthReview.Format(month)}#diary-month";
+    private string Href(DateOnly month) => $"{DiaryEndpoints.PageHref(Person.Id)}&month={MonthReview.Format(month)}#diary-month";
 
     // "November", with the year when it is not this year's.
     private string Name(DateOnly month) =>

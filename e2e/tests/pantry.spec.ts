@@ -9,10 +9,10 @@ test('At home: put away from the list, edit in the sheet, use up', async ({ page
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf');
+  await page.goto('/shopping');
   const item = `Basmatireis ${Date.now()}`;
   await page.locator('#shop-add-name').fill(item);
-  await afterPost(page, () => page.locator('form[action="/einkauf/eigener"] button[type=submit]').click());
+  await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   await afterPost(page, () => page.locator('.shop-item', { hasText: item }).click());
 
   const done = page.locator('details.shop-done');
@@ -21,7 +21,7 @@ test('At home: put away from the list, edit in the sheet, use up', async ({ page
   }
   await afterPost(page, () => done.getByRole('button', { name: 'Einräumen' }).click());
 
-  await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
   await expect(page.getByRole('link', { name: /Zu Hause/ })).toHaveAttribute('aria-current', 'page');
   const row = page.getByRole('button', { name: `${item}: Menge, geöffnet, aufgebraucht` });
   await expect(row).toContainText('seit heute');
@@ -46,7 +46,7 @@ test('At home: put away from the list, edit in the sheet, use up', async ({ page
   await expect(row).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Liste', exact: true }).click();
-  await expect(page).toHaveURL(/\/einkauf$/);
+  await expect(page).toHaveURL(/\/shopping$/);
   expect(errors).toEqual([]);
 });
 
@@ -55,7 +55,7 @@ test('At home: add by hand, the switch count grows', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   const home = page.getByRole('link', { name: /^Zu Hause/ });
   const countOf = async () => Number(/· (\d+)/.exec((await home.textContent()) ?? '')?.[1] ?? '0');
   const before = await countOf();
@@ -64,7 +64,7 @@ test('At home: add by hand, the switch count grows', async ({ page }, info) => {
   await page.locator('#pantry-add-name').fill(item);
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
 
-  await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
   const row = page.getByRole('button', { name: `${item}: Menge, geöffnet, aufgebraucht` });
   await expect(row).toContainText('seit heute');
   await expect(home).toHaveText(`Zu Hause · ${before + 1}`);
@@ -85,7 +85,7 @@ test('At home: an item open too long gets a quiet hint', async ({ page }, info) 
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/einkauf/zuhause');
+  await page.goto('/shopping/pantry');
   const item = `Vollmilch ${Date.now()}`;
   await page.locator('#pantry-add-name').fill(item);
   await afterPost(page, () => page.getByRole('button', { name: 'Zu Hause eintragen' }).click());
@@ -114,7 +114,7 @@ test('At home: an item open too long gets a quiet hint', async ({ page }, info) 
   await expect(todayLine).toContainText(item);
   await expectNoHorizontalScroll(page);
   await todayLine.getByRole('link', { name: 'Zu Hause' }).click();
-  await expect(page).toHaveURL(/\/einkauf\/zuhause$/);
+  await expect(page).toHaveURL(/\/shopping\/pantry$/);
 
   await row.click();
   await afterPost(page, () => page.locator('.pantry-sheet:popover-open').getByRole('button', { name: 'Aufgebraucht' }).click());

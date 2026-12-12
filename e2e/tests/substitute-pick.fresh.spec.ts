@@ -12,8 +12,8 @@ test('Substitute sheet: pick another substitute for this recipe and go back', as
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   const name = `Ersatz ${Date.now() % 100000}`;
-  await page.goto('/profile/person/neu');
-  const form = page.locator('form[action="/profile/speichern"]');
+  await page.goto('/profile/person/new');
+  const form = page.locator('form[action="/profile/save"]');
   await form.locator('input[name=name]').fill(name);
   await form.locator('input[name=household]').uncheck({ force: true });
   await openPersonSheet(page, 'allergies');
@@ -26,7 +26,7 @@ test('Substitute sheet: pick another substitute for this recipe and go back', as
   let original = '';
 
   try {
-    await page.goto(`/fuer/waehlen?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
+    await page.goto(`/for/choose?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
     // The reason sits in the line's sheet: the "i" beside the potatoes opens it.
     await page.locator('.ingredients__item', { hasText: 'Kartoffeln' }).locator('.ingredients__why').click();
     const row = page.locator('.why-sheet .why__item', { hasText: 'Kartoffeln' });
@@ -60,7 +60,7 @@ test('Substitute sheet: pick another substitute for this recipe and go back', as
   } finally {
     // A failed try must not leave its pick for the retry.
     if (original) {
-      await formPost(page)('/rezept/ersatz-waehlen', { recipeId: 'yellow-kartoffelgratin', original, substitute: '' });
+      await formPost(page)('/recipes/choose-substitute', { recipeId: 'yellow-kartoffelgratin', original, substitute: '' });
     }
     await deletePerson(page, decodeURIComponent(id));
   }

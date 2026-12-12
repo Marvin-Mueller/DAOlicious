@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /auswaerts eat-tabs
+spot: /eating-out eat-tabs
 ---
 
 ## en

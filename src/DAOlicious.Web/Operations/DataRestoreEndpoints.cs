@@ -8,18 +8,18 @@ namespace DAOlicious.Web.Operations;
 /// "Restore from the ZIP" on the privacy page: a plain form post with the export ZIP and a
 /// confirmation box (it replaces the household's data). Behind the site password and sign-in
 /// like the download, with antiforgery (form parameters). The outcome comes back as
-/// <c>?wiederherstellen=&lt;code&gt;</c> on the privacy page, which explains it.
+/// <c>?restore=&lt;code&gt;</c> on the privacy page, which explains it.
 /// </summary>
 public static class DataRestoreEndpoints
 {
     /// <summary>Path of the upload.</summary>
-    public const string Path = "/daten/import";
+    public const string Path = "/data/import";
 
     /// <summary>Query key of the outcome on the privacy page.</summary>
-    public const string ResultKey = "wiederherstellen";
+    public const string ResultKey = "restore";
 
     /// <summary>Query key of the number of diary entries brought back.</summary>
-    public const string DiaryKey = "tagebuch";
+    public const string DiaryKey = "diary";
 
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static WebApplication MapDataRestoreEndpoints(this WebApplication app)
@@ -84,7 +84,7 @@ public static class DataRestoreEndpoints
             DataRestoreMarker.LogRestored(logger, result.Files, queued, own, missing, entries);
             DataRestoreMarker.LogOursQueued(logger, ours, oursSkipped);
             return Results.LocalRedirect(
-                $"/datenschutz?{ResultKey}=ok&rezepte={queued}&eigene={own}&fehlen={missing}&{DiaryKey}={entries}#privacy-restore");
+                $"/privacy?{ResultKey}=ok&recipes={queued}&own={own}&missing={missing}&{DiaryKey}={entries}#privacy-restore");
         }).WithMetadata(new RequestSizeLimitAttribute(DataRestore.MaxZipBytes + (1024 * 1024)));
 
         return app;
@@ -114,7 +114,7 @@ public static class DataRestoreEndpoints
                 continue;
             }
 
-            if (recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null)
+            if (!recipe.IsOwnText && recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null)
             {
                 // The same link listed twice is imported once (the queue runs one by one anyway).
                 if (seen.Add(url))
@@ -183,12 +183,12 @@ public static class DataRestoreEndpoints
     internal static bool ComesBackUnderSameId(RestoreRecipe recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
-        return recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null
+        return !recipe.IsOwnText && recipe.SourceUrl is { Length: > 0 } url && RecipeImportHelper.ValidateRecipeAddress(url) is null
             ? recipe.Id.StartsWith("web-", StringComparison.Ordinal) || recipe.Id.StartsWith("chefkoch-", StringComparison.Ordinal)
             : recipe.CanBeStoredFromText;
     }
 
-    private static IResult Back(string code) => Results.LocalRedirect($"/datenschutz?{ResultKey}={code}#privacy-restore");
+    private static IResult Back(string code) => Results.LocalRedirect($"/privacy?{ResultKey}={code}#privacy-restore");
 }
 
 /// <summary>Log category of the restore.</summary>

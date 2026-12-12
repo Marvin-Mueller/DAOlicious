@@ -20,16 +20,16 @@ namespace DAOlicious.Web.Shopping;
 public static class ProductLabelEndpoints
 {
     /// <summary>Upload route of the photo.</summary>
-    public const string PhotoPath = "/einkauf/etikett";
+    public const string PhotoPath = "/shopping/label";
 
     /// <summary>Route that saves the checked text.</summary>
-    public const string SavePath = "/einkauf/etikett/speichern";
+    public const string SavePath = "/shopping/label/save";
 
     /// <summary>Query key of the label folder whose text is read or checked.</summary>
-    public const string LabelParam = "etikett";
+    public const string LabelParam = "label";
 
     /// <summary>Query key of a problem with the photo (empty, type, large, off) or the text (list).</summary>
-    public const string ProblemParam = "etikett-problem";
+    public const string ProblemParam = "label-problem";
 
     /// <summary>The allergens a "may contain" statement can name (the EU's 14, as the ingest maps them).</summary>
     public static readonly IReadOnlyList<FoodTraits> TraceTraits =

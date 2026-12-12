@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /entwicklung
+spot: /roadmap
 ---
 
 ## en

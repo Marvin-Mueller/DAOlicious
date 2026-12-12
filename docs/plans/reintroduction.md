@@ -104,7 +104,7 @@ fructose + sorbitol) until single results exist (Monash says the same), and any 
 
 ## Fit
 
-1. **Flow and navigation.** The test phase card on `/tagebuch` (`DiaryPhaseCard`) is where a
+1. **Flow and navigation.** The test phase card on `/diary` (`DiaryPhaseCard`) is where a
    person in the test phase already is; the running test becomes the top of that card. No new
    page, tab, header button or settings section. Starting a test is a sheet from the card,
    like the meal and complaint sheets. Outside the test phase nothing changes.
@@ -125,7 +125,7 @@ fructose + sorbitol) until single results exist (Monash says the same), and any 
    `DiaryPhases` (reads entries, returns the running test, the day, the next amount, the
    suggested result); the day-1 portions as a small static table in the domain with source
    ids, like `FodmapPhases.AvoidanceWeeks`. Web: endpoints in `DiaryEndpoints`
-   (`/tagebuch/test/...`), a component `DiaryTestCard.razor` inside the phase card, own CSS
+   (`/diary/test/...`), a component `DiaryTestCard.razor` inside the phase card, own CSS
    file. The store gains optional fields on `DiaryEntry` (below), no new file, no schema or
    flags change, nothing on the ingest side. Runtime stays a read of stored entries and a
    comparison (ADR 0001). Stage 1 records the entry shape as addendum 3 of ADR 0025.
@@ -182,7 +182,7 @@ until then. The result (below) can be chosen during the pause.
 
 The diary entry kind `NoComplaints` per person and day, written by the day check. It already
 exists: `diary-symptom-free-days` built it for the whole diary (one tap in the day row of the
-timeline, `/tagebuch/ohne-beschwerden`) and changed the counting with it (a meal counts as
+timeline, `/diary/no-symptoms`) and changed the counting with it (a meal counts as
 without complaints only on such a day or a day with complaints, `DiaryPatterns.Known`). The
 day check only adds another entry point to the same kind.
 
@@ -289,7 +289,7 @@ deletes their tests with the diary.
   Constants: 3 test days, 3 pause days, 7 days to abandon, the day-1 table with source ids.
   No I/O, no clock (today passed in), unit tested.
 - **Web:** `DiaryTestCard.razor` (running test, strip, check, pause), `DiaryTestSheet.razor`
-  (start), `DiaryTestResult.razor` (stage 2), endpoints `POST /tagebuch/test/start`,
+  (start), `DiaryTestResult.razor` (stage 2), endpoints `POST /diary/test/start`,
   `/eaten`, `/check`, `/result`, `/abandon`, all with antiforgery and `DiaryAccess`.
   `wwwroot/css/diary-test.css`. Texts in all locales (de, en, es, gsw-zh, gsw-be).
 - **Not touched:** ingest, recipe DB, flags, `VerdictRule` (the result reaches the verdict

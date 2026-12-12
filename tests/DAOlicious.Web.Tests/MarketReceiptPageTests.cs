@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Prices from a receipt on the page (/einkauf/beleg): read, check, save through "Note prices".</summary>
+/// <summary>Prices from a receipt on the page (/shopping/receipt): read, check, save through "Note prices".</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]
@@ -34,8 +34,8 @@ public sealed partial class MarketEndpointsTests
             ["name"] = "Milch",
             ["price"] = "1.65",
         });
-        Assert.Equal($"{Shopping.Receipts.ReceiptCheck.PagePath}?preise=1", saved.Headers.Location?.OriginalString);
-        Assert.Contains("1 Preis gespeichert.", await PageAsync($"{Shopping.Receipts.ReceiptCheck.PagePath}?preise=1"), StringComparison.Ordinal);
-        Assert.Matches("Zuletzt 1[.,]65 bei Coop City", await PageAsync("/einkauf"));
+        Assert.Equal($"{Shopping.Receipts.ReceiptCheck.PagePath}?prices=1", saved.Headers.Location?.OriginalString);
+        Assert.Contains("1 Preis gespeichert.", await PageAsync($"{Shopping.Receipts.ReceiptCheck.PagePath}?prices=1"), StringComparison.Ordinal);
+        Assert.Matches("Zuletzt 1[.,]65 bei Coop City", await PageAsync("/shopping"));
     }
 }

@@ -15,16 +15,16 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
   await expect(sheet).toBeVisible();
 
   // A guest without details only counts; the stepper then appears in the sheet.
-  await afterPost(page, () => sheet.locator('form[action="/fuer/gast"] button[type="submit"]').click());
+  await afterPost(page, () => sheet.locator('form[action="/for/guest"] button[type="submit"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   const value = sheet.locator('.stepper__value');
   await expect(value).toHaveText('1');
 
-  await afterPost(page, () => sheet.locator('button[name="gaeste"][value="plus"]').click());
+  await afterPost(page, () => sheet.locator('button[name="guests"][value="plus"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   await expect(value).toHaveText('2');
 
-  await afterPost(page, () => sheet.locator('button[name="gaeste"][value="minus"]').click());
+  await afterPost(page, () => sheet.locator('button[name="guests"][value="minus"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   await expect(value).toHaveText('1');
   await expectNoHorizontalScroll(page);
@@ -37,7 +37,7 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
 
 // Generic guard: every sheet on these pages that holds its own forms keeps open after the
 // first harmless one is used. New sheets are covered without a test of their own.
-for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/einkauf', '/einkauf/zuhause', '/auswaerts', '/woche']) {
+for (const path of ['/', '/recipe/yellow-kartoffelgratin', '/shopping', '/shopping/pantry', '/eating-out', '/week']) {
   test(`Sheets on ${path} stay open after a tap inside`, async ({ page }) => {
     await page.goto(path);
     const ids = await page.evaluate(() =>

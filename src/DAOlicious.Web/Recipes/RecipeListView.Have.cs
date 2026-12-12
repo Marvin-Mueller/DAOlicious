@@ -11,7 +11,7 @@ namespace DAOlicious.Web.Recipes;
 public sealed partial record RecipeListView
 {
     /// <summary>Query parameter of <see cref="Have"/>, repeated once per word.</summary>
-    public const string HaveParam = "habe";
+    public const string HaveParam = "have";
 
     /// <summary>At most this many words count; more are dropped.</summary>
     public const int MaxHaveWords = 10;

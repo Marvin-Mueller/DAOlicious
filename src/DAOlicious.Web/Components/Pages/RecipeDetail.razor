@@ -39,7 +39,7 @@ else
     {
         <Notice Kind="warn" Title="@T["Recipe.Deleted"]">
             <p>@T["Recipe.Deleted.Text", RecipeTrash.KeepDays]</p>
-            <form method="post" action="/rezept/wiederherstellen" data-enhance>
+            <form method="post" action="/recipes/restore" data-enhance>
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
                 <button type="submit" class="btn btn--secondary">@T["Recipe.Deleted.Restore"]</button>
@@ -53,7 +53,7 @@ else
         <div class="recipe__bar">
             <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
         <div class="recipe__tools">
-            <form method="post" action="/rezept/favorit" data-enhance class="recipe__fav">
+            <form method="post" action="/recipes/favorite" data-enhance class="recipe__fav">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
                 <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
@@ -194,7 +194,7 @@ else
             <Notice Kind="success">
                 <span>
                     @T.Plural("Recipe.ShoppingAdded", added, _audience.Label)
-                    <a href="/einkauf">@T["Recipe.ShoppingOpen"]</a>
+                    <a href="/shopping">@T["Recipe.ShoppingOpen"]</a>
                 </span>
             </Notice>
         }
@@ -206,7 +206,7 @@ else
         @if (_recipe.Ingredients.Any())
         {
             @* Red means "not tolerated as is": still possible to shop, but not the suggested next step. *@
-            <form method="post" data-enhance action="/einkauf/rezept" class="shop-cta">
+            <form method="post" data-enhance action="/shopping/recipes" class="shop-cta">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
                 @ShopVersion(Version)
@@ -300,8 +300,8 @@ else
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    // Bound as string: a malformed value ("?einkauf=x") must not fail the page.
-    [SupplyParameterFromQuery(Name = "einkauf")]
+    // Bound as string: a malformed value ("?shopping=x") must not fail the page.
+    [SupplyParameterFromQuery(Name = "shopping")]
     private string? AddedToListRaw { get; set; }
 
     private int? AddedToList =>
@@ -309,7 +309,7 @@ else
             ? n
             : null;
 
-    // "?geplant=<day>" after planning, "?geplant=voll" when that day was full.
+    // "?planned=<day>" after planning, "?planned=voll" when that day was full.
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
@@ -322,7 +322,7 @@ else
     // One-time "done" states (added to the list, planned, sent to a household): a later
     // in-place post must not show them again or reopen their sheet.
     private static readonly string[] DoneParams =
-        ["einkauf", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
+        ["shopping", DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam, DAOlicious.Web.Household.RecipeSharing.SentParam];
 
     // "?original=1": show the German original instead of a stored translation.
     [SupplyParameterFromQuery(Name = "original")]
@@ -330,8 +330,8 @@ else
 
     private bool ShowOriginal => OriginalRaw == "1";
 
-    // "?medien=<code>": a photo or video could not be added (RecipeMediaEndpoints).
-    [SupplyParameterFromQuery(Name = "medien")]
+    // "?media=<code>": a photo or video could not be added (RecipeMediaEndpoints).
+    [SupplyParameterFromQuery(Name = "media")]
     private string? MediaProblem { get; set; }
 
     private ActiveAudience _audience = null!;
@@ -357,7 +357,7 @@ else
     private double _factor = 1.0;
 
     private string Line(RecipeIngredientDto line) => Portions.ScaleLine(line.RawText, line.Amount, line.Unit, _factor);
-    private string CookUrlFor(string? version) => $"/recipe/{Uri.EscapeDataString(Id)}/kochen{UI.RecipeAdaptSwitch.Query(ShowOriginal, version)}";
+    private string CookUrlFor(string? version) => $"/recipe/{Uri.EscapeDataString(Id)}/cook{UI.RecipeAdaptSwitch.Query(ShowOriginal, version)}";
 
     // The parts that differ between the adapted view and the text as written (Alternative);
     // data-version-part names them for js/version-swap.js.

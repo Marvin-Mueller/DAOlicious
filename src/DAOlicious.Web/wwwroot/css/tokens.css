@@ -4,12 +4,12 @@
    Documentation: docs/design/README.md
 
    Theme: light by default, dark via prefers-color-scheme ("Auto"), overridable
-   with <html data-theme="light|dark"> (cookie, set on /darstellung).
+   with <html data-theme="light|dark"> (cookie, set on /appearance).
    Accent: herb green ("sage") by default; <html data-accent="blueberry|plum|beetroot">
-   (cookie dao-accent, also set on /darstellung) swaps only the accent group. Every accent
+   (cookie dao-accent, also set on /appearance) swaps only the accent group. Every accent
    has a light and a dark value; the mapping blocks at the end pick one by name, so the
    theme blocks only carry raw values. Traffic-light colors never change with the accent.
-   Text size: <html data-text="large|larger"> (cookie dao-text, set on /darstellung) raises
+   Text size: <html data-text="large|larger"> (cookie dao-text, set on /appearance) raises
    the root size to 125 % or 150 %; every size and spacing in rem follows (wish 45b).
    The dark palette is declared twice (media query + attribute) on purpose:
    plain CSS has no mixins. Keep both blocks identical.

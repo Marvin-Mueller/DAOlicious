@@ -33,7 +33,7 @@ them.
    extension token and sign-out on your page; on someone else's page whether they sign in
    themselves (remove it there) or an invitation just for them. An invitation from a
    person page carries that person (`Invitation.ForProfileId`), so the new account becomes
-   them without a "that's me" step. The old address `/profile/zugang` forwards to your own
+   them without a "that's me" step. The old address `/profile/access` forwards to your own
    person.
 6. **One household**: all accounts see the same data as today and are equal. An account
    will refer to a person in `profiles.json` (plan, stage 3). Several households are
@@ -56,7 +56,7 @@ them.
    stored). The very first account of an instance comes from the machine command
    `invite` (in development from the settings). An instance without a site password stays
    open only while no account exists (or in development).
-   Open without a sign-in: `/api` (own token), `/healthz`, installation files, `/teilen/…`,
+   Open without a sign-in: `/api` (own token), `/healthz`, installation files, `/share/…`,
    and endpoints marked `AllowAnonymous` (sign-in, invitations, passkey steps, static files).
 
 ## Consequences
