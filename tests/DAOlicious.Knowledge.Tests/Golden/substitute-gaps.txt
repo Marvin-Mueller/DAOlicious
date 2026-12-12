@@ -1235,7 +1235,7 @@ Sesame babaganoush
 Sesame gomasio
 Sesame halva
 Sesame halwa
-Sesame sesam
+Sesame sesamoel
 
 ## open: No substitute fixes Sorbitol for these entries yet.
 Sorbitol aepfel
