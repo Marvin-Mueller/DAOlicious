@@ -127,6 +127,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 500 g Kartoffelbrei                    => Nightshades ; -
 12 Wachteleier                         => Egg ; -
 200 g Löffelbiskuits                   => Egg, Gluten, Fructans, Wheat ; -
+1 Biskuitboden                         => Egg, Gluten, Fructans, Wheat ; -
 1 Prise Salz                           => - ; -
 #
 # --- meat, poultry, pork ---

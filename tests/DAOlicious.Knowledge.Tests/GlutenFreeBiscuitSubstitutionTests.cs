@@ -6,6 +6,8 @@ namespace DAOlicious.Knowledge.Tests;
 /// Gluten-free biscuits, butter biscuits, ladyfingers and zwieback (backlog gf-biscuit-swap):
 /// each fixes gluten and fructans and brings back what its name still says (milk, egg, or
 /// "depends on the product" for plain biscuits). Swiss "Guetzli" share the swaps of "Keks".
+/// Butter biscuits also have plant swaps for a milk avoider (backlog butter-biscuit-plant-swap),
+/// and a sponge base is baked with a gluten-free flour mix.
 /// </summary>
 public class GlutenFreeBiscuitSubstitutionTests
 {
@@ -43,13 +45,47 @@ public class GlutenFreeBiscuitSubstitutionTests
         Assert.Equal(may, remaining.MayContain & (FoodTraits.Milk | FoodTraits.Egg | FoodTraits.Soy));
     }
 
+    [Theory]
+    [InlineData("Biskuitboden", "Biskuit aus glutenfreier Mehlmischung")]
+    [InlineData("Biskuit", "Biskuit aus glutenfreier Mehlmischung")]
+    public void GlutenAvoider_BakesTheSpongeWithAFlourMix(string ingredient, string expected)
+    {
+        var settings = Avoiding(FoodTraits.Gluten);
+        var assessment = Score(ingredient, settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal(expected, VerdictRule.ChooseSubstitution(assessment.Flags.Single(), [settings])?.ToDisplay);
+        var remaining = RemainingOf(ingredient, expected);
+        Assert.Equal(FoodTraits.None, remaining.AnyTraits & (FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans));
+        Assert.True(remaining.Contains.HasFlag(FoodTraits.Egg));
+    }
+
+    [Theory]
+    [InlineData("Butterkekse")]
+    [InlineData("Butterguetzli")]
+    [InlineData("Sablés")]
+    public void MilkAvoider_GetsVeganButterBiscuits(string ingredient)
+    {
+        var settings = Avoiding(FoodTraits.Milk);
+        var assessment = Score(ingredient, settings);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        var swap = VerdictRule.ChooseSubstitution(assessment.Flags.Single(), [settings]);
+        Assert.Equal("Vegane Butterkekse", swap?.ToDisplay);
+        Assert.NotNull(swap!.Remaining);
+        Assert.Equal(FoodTraits.None, swap.Remaining.AnyTraits & (FoodTraits.Milk | FoodTraits.Egg));
+        Assert.True(swap.Remaining.Contains.HasFlag(FoodTraits.Gluten));
+    }
+
     [Fact]
-    public void ButterBiscuits_StayRedForAMilkAllergyWhenOnlyGlutenIsFixed()
+    public void MilkAndGlutenAvoider_GetsGlutenFreeVeganBiscuits()
     {
         var settings = Avoiding(FoodTraits.Gluten | FoodTraits.Milk);
         var flag = Score("Butterkekse", settings).Flags.Single();
 
-        Assert.Null(VerdictRule.ChooseSubstitution(flag, [settings]));
+        var swap = VerdictRule.ChooseSubstitution(flag, [settings]);
+        Assert.Equal("Glutenfreie vegane Kekse", swap?.ToDisplay);
+        Assert.Equal(FoodTraits.None, swap!.Remaining!.AnyTraits & (FoodTraits.Gluten | FoodTraits.Milk | FoodTraits.Egg));
     }
 
     private static RecipeAssessment Score(string ingredient, IntoleranceSettings settings)
