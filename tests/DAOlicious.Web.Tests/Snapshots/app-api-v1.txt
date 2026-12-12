@@ -216,6 +216,15 @@ GuestVisit
   inviteId: string
   keep: bool
 
+IngredientFind
+  alternatives: SubstitutionDto[]
+  key: string
+  line: int
+  what: string
+  whatNames: {string: string}?
+  where: string?
+  whereNames: {string: string}?
+
 IntoleranceSettings
   allowAnimalRennet: bool
   assumeFresh: bool
@@ -303,6 +312,7 @@ RecipeDetail
   chosenCandidates: int?[]?
   cookTimeMinutes: int?
   cookedFlags: FlaggedIngredientDto[]?
+  finds: IngredientFind[]?
   flags: FlaggedIngredientDto[]
   gapFlags: FlaggedIngredientDto[]?
   hasLegacyFlags: bool

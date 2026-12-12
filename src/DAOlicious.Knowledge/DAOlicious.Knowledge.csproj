@@ -23,6 +23,7 @@
     <EmbeddedResource Include="data\seasons.json" />
     <EmbeddedResource Include="data\neutral.json" />
     <EmbeddedResource Include="data\e-numbers.json" />
+    <EmbeddedResource Include="data\hard-to-find.json" />
   </ItemGroup>
 
   <PropertyGroup>

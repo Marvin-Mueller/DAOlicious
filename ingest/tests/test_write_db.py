@@ -128,6 +128,7 @@ class TestCreateSchema:
             "step_tags_json",
             "source_hash",
             "source_categories_json",
+            "finds_json",
         }
         assert expected == columns, f"Fehlende/extra Spalten: {columns ^ expected}"
 
@@ -581,6 +582,32 @@ class TestSeasonJson:
         create_schema(db_conn)
         row = db_conn.execute("SELECT id, season_json FROM recipes").fetchone()
         assert row == ("old", None)
+
+
+class TestFindsJson:
+    """finds_json (docs/features/hard-to-find.md): hard-to-find lines from the scorer."""
+
+    def _recipe(self, **extra):
+        return {
+            "id": "f1",
+            "title": "T",
+            "source_url": "u",
+            "verdict": 0,
+            "has_unfixable_core": False,
+            "ingredients": [],
+            "flags": [],
+            **extra,
+        }
+
+    def test_stored_as_json_and_null_without(self, db_conn):
+        create_schema(db_conn)
+        finds = [{"line": 1, "key": "mirin", "what": "Süsser Reiswein.", "alternatives": []}]
+        upsert_recipe(db_conn, self._recipe(finds=finds), "2026-12-12T00:00:00Z")
+        (stored,) = db_conn.execute("SELECT finds_json FROM recipes").fetchone()
+        assert json.loads(stored) == finds
+        upsert_recipe(db_conn, self._recipe(), "2026-12-12T00:00:00Z")
+        (stored,) = db_conn.execute("SELECT finds_json FROM recipes").fetchone()
+        assert stored is None
 
 
 class TestSourceHash:

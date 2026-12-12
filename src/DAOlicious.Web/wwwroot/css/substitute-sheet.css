@@ -49,3 +49,7 @@
     font-size: var(--text-sm);
 }
 .swap-sheet__picked .btn { padding-inline: 0; }
+
+/* The hard-to-find sheet (docs/features/hard-to-find.md): what it is, where to buy it, and the
+   alternatives that fit "Today for" in the same rows as the substitute sheet's other options. */
+.find-sheet__what { margin: 0 0 var(--space-3); overflow-wrap: anywhere; }

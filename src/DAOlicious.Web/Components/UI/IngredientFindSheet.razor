@@ -1,0 +1,64 @@
+@using DAOlicious.Data
+
+@* What a hard-to-find ingredient is, where it is sold and what to take instead (docs/features/hard-to-find.md).
+   Opened from the quiet "?" on its ingredient line, so the list stays calm and the answer is one tap away.
+   Only alternatives that fit everyone of "Today for" show (their load was rated at ingest). *@
+<div id="@Id" popover class="sheet find-sheet" role="dialog" aria-labelledby="@($"{Id}-title")" data-testid="find-sheet">
+    <div class="sheet__head">
+        <h2 id="@($"{Id}-title")" class="sheet__title">@Name</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    <p class="find-sheet__what">@Find.What</p>
+    @if (Find.Where is { Length: > 0 } where)
+    {
+        <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Find.Where"]</span>@where</span></p>
+    }
+    <h3 class="swap-sheet__group">@T["Find.Instead"]</h3>
+    @if (Fitting.Count == 0)
+    {
+        <p class="hint">@T["Find.NoneFits"]</p>
+    }
+    else
+    {
+        <ul class="swap-sheet__others">
+            @foreach (var alternative in Fitting)
+            {
+                <li>
+                    <span class="swap-sheet__name">
+                        @alternative.ToDisplay@(" ")
+                        @if (T.Taste(alternative) is { } taste)
+                        {
+                            <span class="why__detail">@taste</span>
+                        }
+                    </span>
+                    @if (alternative.Note is { Length: > 0 } note)
+                    {
+                        <span class="swap-sheet__fit">@note</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    /// <summary>The stored find of the line.</summary>
+    [Parameter, EditorRequired] public IngredientFind Find { get; set; } = null!;
+
+    /// <summary>The line's name as the list shows it.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>"Today for": only alternatives everyone tolerates show.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<DAOlicious.Domain.IntoleranceSettings> Audience { get; set; } = [];
+
+    /// <summary>Sheet id (<see cref="SheetId"/>).</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    private IReadOnlyList<SubstitutionDto> Fitting { get; set; } = [];
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Fitting = IngredientFinds.FittingAlternatives(Find, Audience);
+
+    /// <summary>Id of the sheet of the line at <paramref name="index"/>.</summary>
+    public static string SheetId(int index) => $"find-{index + 1}";
+}

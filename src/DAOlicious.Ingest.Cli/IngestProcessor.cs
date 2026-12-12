@@ -23,6 +23,7 @@ namespace DAOlicious.Ingest.Cli;
 /// species they name, <see cref="RecipeTitleKnowledge"/>); null or a null result = the plain lookups.
 /// </param>
 /// <param name="measured">Measured histamine contents (ADR 0075); null = none stored.</param>
+/// <param name="hardToFind">Hard-to-find ingredients (docs/features/hard-to-find.md); null = no finds stored.</param>
 public sealed class IngestProcessor(
     IIntoleranceProfileLookup profiles,
     ISubstitutionLookup substitutions,
@@ -31,7 +32,8 @@ public sealed class IngestProcessor(
     ITraitDoseLookup? doses = null,
     SeasonCalendar? seasons = null,
     Func<string, IReadOnlyList<string>?, RecipeTitleKnowledge?>? forRecipe = null,
-    IMeasuredHistamineLookup? measured = null)
+    IMeasuredHistamineLookup? measured = null,
+    HardToFind? hardToFind = null)
 {
     private readonly RecipeScorer _scorer = new(profiles, substitutions, doses);
 
@@ -83,7 +85,60 @@ public sealed class IngestProcessor(
         {
             UnknownIngredients = input.ReportUnknown ? UnknownNames(input.Ingredients) : null,
             Season = Season(ingredients, input.Ingredients),
+            Finds = Finds(input.Ingredients),
         };
+    }
+
+    /// <summary>
+    /// Hard-to-find lines with their alternatives (docs/features/hard-to-find.md); null when there is
+    /// none. Each alternative carries its own load as <c>remaining</c> (it replaces the whole line);
+    /// one the lists do not know is left out, so an unrated food is never offered as fitting.
+    /// </summary>
+    private List<FindOutputDto>? Finds(IReadOnlyList<IngredientInputDto> lines)
+    {
+        if (hardToFind is null)
+        {
+            return null;
+        }
+
+        var finds = new List<FindOutputDto>();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (hardToFind.Match(lines[i].CanonicalName, lines[i].Raw) is not { } entry)
+            {
+                continue;
+            }
+
+            List<SubstitutionOutputDto> alternatives = [.. entry.Alternatives.Select(Alternative).OfType<SubstitutionOutputDto>()];
+            if (alternatives.Count > 0)
+            {
+                finds.Add(new FindOutputDto(i, entry.Key, entry.What.German, entry.What.Others, alternatives,
+                    entry.Where?.German, entry.Where?.Others));
+            }
+        }
+
+        return finds.Count == 0 ? null : finds;
+    }
+
+    private SubstitutionOutputDto? Alternative(HardToFindAlternative alternative)
+    {
+        var name = alternative.Name.German;
+        if (profiles.GapOf(alternative.Canonical, name) != KnowledgeGap.None)
+        {
+            return null;
+        }
+
+        var load = profiles.LookupProfile(alternative.Canonical, name)?.ToLoad()
+            ?? new IngredientLoad(ToleranceClass.WellTolerated, false, LactoseLoad.None, FoodTraits.None, FoodTraits.None);
+        return new SubstitutionOutputDto(
+            ToDisplay: name,
+            Context: nameof(CookingContext.Any),
+            Quality: alternative.Quality.ToString(),
+            Note: alternative.Note?.German ?? string.Empty,
+            Remaining: new LoadOutputDto(load.Histamine.ToString(), load.FreshnessDependent, load.Lactose.ToString(),
+                TraitNames(load.Contains), TraitNames(load.MayContain)),
+            ToDisplayNames: alternative.Name.Others,
+            NoteNames: alternative.Note?.Others);
     }
 
     /// <summary>Month masks per region (ADR 0039); null when no line is seasonal anywhere.</summary>
