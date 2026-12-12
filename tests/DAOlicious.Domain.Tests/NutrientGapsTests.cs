@@ -129,8 +129,8 @@ public sealed class NutrientGapsTests
         Assert.Equal(NutrientGaps.For(entries, Today, Local), NutrientGaps.For(entries.AsEnumerable().Reverse(), Today, Local));
     }
 
-    private static (string, string, Verdict, MealNutrition?) Recipe(string id, Verdict verdict, decimal? fibre) =>
-        (id, "Rezept " + id, verdict, fibre is { } f ? new MealNutrition(new Nutrients(400, 10, 2, 40, 4, f, 15, 1)) : null);
+    private static (string, string, Verdict, bool, MealNutrition?) Recipe(string id, Verdict verdict, decimal? fibre, bool @unchecked = false) =>
+        (id, "Rezept " + id, verdict, @unchecked, fibre is { } f ? new MealNutrition(new Nutrients(400, 10, 2, 40, 4, f, 15, 1)) : null);
 
     [Fact]
     public void Recipes_GreenBeforeYellow_NeverRed_AboveTheThreshold_AtMostThree()
@@ -148,6 +148,20 @@ public sealed class NutrientGapsTests
 
         Assert.Equal(["e", "b", "a"], picked.Select(r => r.Id));
         Assert.Equal(9m, picked[0].Amount);
+    }
+
+    [Fact]
+    public void Recipes_AdaptedBeforeUnchecked_EvenWithLess()
+    {
+        var picked = GapRecipes.Pick(
+        [
+            Recipe("u", Verdict.Yellow, 15m, @unchecked: true),
+            Recipe("a", Verdict.Yellow, 6m),
+            Recipe("g", Verdict.Green, 5m),
+        ], GapNutrient.Fibre);
+
+        Assert.Equal(["g", "a", "u"], picked.Select(r => r.Id));
+        Assert.Equal([false, false, true], picked.Select(r => r.Unchecked));
     }
 
     [Fact]
@@ -185,9 +199,9 @@ public sealed class NutrientGapsTests
     [Fact]
     public void Recipes_ForCalcium_NeedTheReferenceShare_AndAKnownValue()
     {
-        static (string, string, Verdict, MealNutrition?) Dish(string id, decimal? calcium)
+        static (string, string, Verdict, bool, MealNutrition?) Dish(string id, decimal? calcium)
         {
-            return (id, "Rezept " + id, Verdict.Green, new MealNutrition(new Nutrients(400, 10, 2, 40, 4, 1, 15, 1, calcium)));
+            return (id, "Rezept " + id, Verdict.Green, false, new MealNutrition(new Nutrients(400, 10, 2, 40, 4, 1, 15, 1, calcium)));
         }
 
         var picked = GapRecipes.Pick([Dish("a", 310m), Dish("b", 119m), Dish("c", null), Dish("d", 120m)], GapNutrient.Calcium);

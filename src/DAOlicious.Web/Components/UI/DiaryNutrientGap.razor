@@ -22,6 +22,11 @@
                     <li class="diary-hint diary-gap__recipe">
                         <a class="diary-hint__name" href="@RecipeEndpoints.RecipePath(recipe.Id)">@recipe.Title</a>
                         <span class="diary-hint__count">@(calcium ? T["Diary.Gap.PerServing.Calcium", Shown(recipe.Amount)] : T["Diary.Gap.PerServing.Fibre", Shown(recipe.Amount)])</span>
+                        @if (recipe.Unchecked)
+                        {
+                            @* Named only when nobody has checked a line (ADR 0074): a known swap stays quiet here. *@
+                            <VerdictBadge Verdict="Verdict.Yellow" Uncertain="true" />
+                        }
                     </li>
                 }
             </ul>

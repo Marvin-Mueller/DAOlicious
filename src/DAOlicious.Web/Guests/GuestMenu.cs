@@ -42,7 +42,7 @@ public static class GuestMenu
 
     /// <summary>
     /// One recipe per course the meal does not have yet, in course order. Green before Yellow,
-    /// then the best category of the course; never Red (not in the list), never a recipe
+    /// "Mit Anpassung" before "Ungeprüft" (<see cref="RecipeListItem.PickOrder"/>), then the best category of the course; never Red (not in the list), never a recipe
     /// planned that day. For variety a course avoids the main ingredients of the other dishes
     /// of the meal while something else is left. A course without a suitable recipe stays open.
     /// </summary>
@@ -81,7 +81,7 @@ public static class GuestMenu
                 .Where(r => r.Verdict != Verdict.Red && !planned.Contains(r.Id))
                 .Select(r => (Recipe: r, Rank: CourseRank(Tags(r, extras), tags)))
                 .Where(c => c.Rank is not null)
-                .OrderBy(c => c.Recipe.Verdict)
+                .OrderBy(c => c.Recipe.PickOrder)
                 .ThenBy(c => c.Rank)
                 .ThenBy(c => WeekFill.Shuffle(seed, c.Recipe.Id))
                 .ThenBy(c => c.Recipe.Id, StringComparer.Ordinal)
