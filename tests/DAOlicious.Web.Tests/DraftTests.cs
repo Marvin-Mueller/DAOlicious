@@ -214,13 +214,31 @@ public sealed class DraftEndpointsTests
             DraftEndpoints.PrefillAddress(Input(null, "Schau mal https://www.instagram.com/share/BAX")));
 
     [Fact]
+    public void ShareAddress_UnencodedLink_AsksToUpdateTheShortcut() =>
+        Assert.Equal(
+            "/import?url=https%3A%2F%2Fwww.chefkoch.de%2Frezepte%2F1&shortcut=old",
+            DraftEndpoints.ShareAddress(new QueryString("?url=https://www.chefkoch.de/rezepte/1"), "https://www.chefkoch.de/rezepte/1", ""));
+
+    [Fact]
+    public void ShareAddress_EncodedLink_NoHint() =>
+        Assert.Equal(
+            "/import?url=https%3A%2F%2Fwww.chefkoch.de%2Frezepte%2F1",
+            DraftEndpoints.ShareAddress(new QueryString("?url=https%3A%2F%2Fwww.chefkoch.de%2Frezepte%2F1"), "https://www.chefkoch.de/rezepte/1", ""));
+
+    [Theory]
+    [InlineData("/import?url=x#foto", "/import?url=x&shortcut=old#foto")]
+    [InlineData("/import", "/import?shortcut=old")]
+    public void WithQuery_KeepsTheFragmentLast(string address, string expected) =>
+        Assert.Equal(expected, DraftEndpoints.WithQuery(address, "shortcut=old"));
+
+    [Fact]
     public void ShareAddress_NothingShared_SaysSo() =>
         Assert.Equal("/import?problem=share-empty", DraftEndpoints.ShareAddress(new QueryString("?url="), "", ""));
 
     [Fact]
     public void ShareAddress_LinkSplitOverParameters_FindsIt() =>
         Assert.Equal(
-            "/import?url=https%3A%2F%2Fwww.instagram.com%2Freel%2FX%2F&problem=instagram#foto",
+            "/import?url=https%3A%2F%2Fwww.instagram.com%2Freel%2FX%2F&problem=instagram&shortcut=old#foto",
             DraftEndpoints.ShareAddress(new QueryString("?url=&x=https://www.instagram.com/reel/X/"), "", ""));
 
     [Theory]
