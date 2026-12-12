@@ -40,6 +40,12 @@ public sealed class TasteRuleTests
     [InlineData("Erdnüsse", "erdnussmus")]
     [InlineData("Haselnüsse", "haselnussmus")]
     [InlineData("Pflaume", "pflaumenmus")]
+    [InlineData("Tomate", "tomatenmark")]
+    [InlineData("Tomaten", "tomatenmark")]
+    [InlineData("Tomate", "tomatenpüree")]           // the Swiss word for tomato paste
+    [InlineData("Tomaten", "Tomatenpueree")]
+    [InlineData("Vanille", "vanillemark")]
+    [InlineData("Kartoffeln", "kartoffelpüree")]
     public void MatchesFood_AlsoReachesAPasteOfTheFood(string word, string canonical)
     {
         Assert.True(TasteRule.MatchesFood(word, canonical));
@@ -52,13 +58,18 @@ public sealed class TasteRuleTests
     [InlineData("Nuss", "nussbutter")]
     [InlineData("Oliven", "olivenöl")]
     [InlineData("Ei", "eimus")]                         // too short for a compound tail
+    [InlineData("Tomate", "tomatensaft")]               // juice stays out
+    [InlineData("Tomate", "mark")]
     [InlineData("Mandeln", "")]
     public void MatchesFood_NotOilsButterOrShortWords(string word, string canonical) =>
         Assert.False(TasteRule.MatchesFood(word, canonical));
 
     [Fact]
-    public void Matches_TasteStaysWithTheHead() =>
+    public void Matches_TasteStaysWithTheHead()
+    {
         Assert.False(TasteRule.Matches("Sonnenblumenkerne", "sonnenblumenkernmus"));
+        Assert.False(TasteRule.Matches("Tomate", "tomatenmark"));
+    }
 
     [Fact]
     public void Clean_SplitsTrimsDeduplicatesAndCaps()
