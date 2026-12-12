@@ -9,8 +9,8 @@ Only counts of portions or people are kept. A yield in pieces ("12 Stück", "1 B
 so it stays unknown (NULL) and the app shows the recipe's own amounts.
 
 Older rows were imported before the column existed. ``backfill`` reads the yield of
-a few of them per run from their web page (polite: robots.txt of the scrapers, a pause
-between pages, a time budget per run, each row read once). It runs after the startup
+a few of them per run from their web page (page_backfill.py: robots.txt of the scrapers,
+a pause between pages, a time budget per run, each row read once). It runs after the startup
 re-rating, and only on a start where there was nothing to re-rate (ADR 0019 addendum).
 """
 
@@ -18,21 +18,15 @@ from __future__ import annotations
 
 import re
 import sqlite3
-import time
-from collections.abc import Callable
 from typing import Any
+
+from daolicious_ingest import page_backfill
 
 #: Largest plausible number of portions; anything above is a misread (e.g. grams).
 MAX_SERVINGS = 50
 
 #: Rows the backfill tries per run (each one is a page fetch with rate limit).
-BACKFILL_LIMIT = 30
-
-#: Seconds one run may spend on the backfill, so an import queued behind it waits little.
-BUDGET_SECONDS = 45.0
-
-#: Seconds between two page fetches of the backfill (polite to the source sites).
-PAUSE_SECONDS = 2.0
+BACKFILL_LIMIT = page_backfill.LIMIT
 
 #: ``ingest_meta`` key prefix: a row whose yield could not be read is not tried again.
 _TRIED_PREFIX = "servings_tried:"
@@ -120,68 +114,18 @@ def servings_from_scraper(scraper: Any) -> int | None:  # noqa: ANN401 -- duck-t
         return None
 
 
-def missing_ids(conn: sqlite3.Connection, limit: int = BACKFILL_LIMIT) -> list[tuple[str, str]]:
-    """(id, url) of web rows without servings that were not tried yet."""
-    rows = conn.execute(
-        "SELECT r.id, r.source_url FROM recipes r LEFT JOIN ingest_meta m ON m.key = ? || r.id "
-        "WHERE r.servings IS NULL AND m.key IS NULL "
-        "AND (r.origin IN ('chefkoch', 'web') OR (r.origin IS NULL AND r.source_url LIKE 'http%')) "
-        "ORDER BY r.id LIMIT ?",
-        (_TRIED_PREFIX, limit),
-    ).fetchall()
-    return [(str(r[0]), str(r[1])) for r in rows]
+def _apply(conn: sqlite3.Connection, recipe_id: str, page: dict[str, Any]) -> bool:
+    servings = parse_servings(page.get("servings"))
+    if servings is None:
+        return False
+    conn.execute("UPDATE recipes SET servings = ? WHERE id = ?", (servings, recipe_id))
+    return True
 
 
-def _is_transient(exc: BaseException) -> bool:
-    """Offline, DNS, timeout or a busy server: worth another try on a later start.
+_PAGES = page_backfill.PageBackfill("servings", _TRIED_PREFIX, _apply)
 
-    A page that answered (404, no recipe, robots.txt says no) is final.
-    """
-    code = getattr(exc, "code", None)
-    if not isinstance(code, int):
-        code = getattr(getattr(exc, "response", None), "status_code", None)
-    if isinstance(code, int):
-        return code == 429 or code >= 500  # noqa: PLR2004 -- HTTP status codes
-    return isinstance(exc, OSError)
+#: (id, url) of web rows still lacking the column that were not tried yet.
+missing_ids = _PAGES.missing_ids
 
-
-def backfill(  # noqa: PLR0913 -- keyword-only injection points
-    conn: sqlite3.Connection,
-    scrape: Callable[[str], dict[str, Any]],
-    *,
-    limit: int = BACKFILL_LIMIT,
-    skip: Callable[[str], bool] | None = None,
-    pause: Callable[[], None] | None = None,
-    budget_seconds: float | None = None,
-    clock: Callable[[], float] = time.monotonic,
-) -> int:
-    """Read the yield of up to *limit* older web rows; returns how many got servings.
-
-    A row is marked once its page answered, with or without a yield, or is gone, so it is
-    fetched once and never again. Network trouble (offline, timeout, 5xx) leaves it for a
-    later start. Stops when *budget_seconds* are used up. Only the ``servings`` column
-    changes: no re-rating, the rest of the row stays as it is.
-    """
-    deadline = clock() + budget_seconds if budget_seconds is not None else None
-    found = 0
-    for index, (recipe_id, url) in enumerate(missing_ids(conn, limit)):
-        if deadline is not None and clock() >= deadline:
-            break
-        servings: int | None = None
-        if skip is None or not skip(recipe_id):
-            if index > 0 and pause is not None:
-                pause()  # rate limit between page fetches
-            try:
-                servings = parse_servings(scrape(url).get("servings"))
-            except Exception as exc:  # page gone, robots.txt, no recipe: final unless transient
-                if _is_transient(exc):
-                    continue
-        if servings is not None:
-            conn.execute("UPDATE recipes SET servings = ? WHERE id = ?", (servings, recipe_id))
-            found += 1
-        conn.execute(
-            "INSERT OR REPLACE INTO ingest_meta (key, value) VALUES (?, ?)",
-            (_TRIED_PREFIX + recipe_id, "1"),
-        )
-        conn.commit()  # per row: a stopped machine resumes where it left off
-    return found
+#: Read the page of up to ``limit`` older web rows; returns how many got the value.
+backfill = _PAGES.backfill
