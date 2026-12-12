@@ -39,6 +39,20 @@ public sealed class GuestMenuTests
     }
 
     [Fact]
+    public void AdaptedBeforeUnchecked_InEveryCourse()
+    {
+        RecipeListItem[] list =
+        [
+            Recipe("main-unchecked", Verdict.Yellow, "huhn", "hauptgericht") with { Unchecked = ["Pfeffer"] },
+            Recipe("main-adapted", Verdict.Yellow, "rind", "hauptgericht"),
+        ];
+
+        var menu = GuestMenu.Suggest(list, NoExtras, [], Day, MealSlot.Dinner);
+
+        Assert.Equal([(MenuCourse.Main, "main-adapted")], Ids(menu));
+    }
+
+    [Fact]
     public void CoursesTheMealHas_AndDishesOfTheDay_AreSkipped()
     {
         RecipeListItem[] list =

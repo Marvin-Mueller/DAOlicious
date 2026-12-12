@@ -55,6 +55,9 @@
 .settings__add .icon { width: 1.25rem; height: 1.25rem; }
 .settings .list + .hint { margin-top: var(--space-2); }
 .settings__theme { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+/* Metric or US measures below the languages (ADR 0080). */
+.measure-picker { margin-top: var(--space-6); display: grid; gap: var(--space-2); }
+.measure-picker > .hint { margin-top: 0; }
 .settings__label { font-weight: var(--weight-strong); }
 /* Parts of one section (household: people who eat along, then groups and other households). */
 .settings__group { margin-top: var(--space-6); }

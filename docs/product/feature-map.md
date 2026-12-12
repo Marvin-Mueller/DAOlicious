@@ -203,8 +203,9 @@ other gaps).
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
 | Shopping list offline (tick off, sync later) | ✅ | ADR 0017 |
 | Native apps (App Store, Play Store) | ⬜ | decided: one .NET MAUI codebase with native screens, Swift extensions for Watch and widgets (ADR 0037); stages 18b to 18g; 18b part 1 (device tokens, passkey sign-in, read API `/api/app/v1`) and part 2 (shopping list, week plan and diary with outbox sync) built |
-| Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language |
+| Multilingual: de, en, es, Swiss Standard German, Zurich German, Bernese German | ✅ | ADR 0008, Settings → Language and units |
 | Knowledge base names (ingredients, substitutes) translated | ✅ | `names.json`, ADR 0008 step 2 |
+| Imports in other languages stored in German with metric measures; metric or US units per device | ✅ | ADR 0080, [features/recipe-language-and-units.md](../features/recipe-language-and-units.md) |
 | Translate recipe content (title, ingredients, steps) | ✅ | ingest via Claude, cached, "Show original" |
 | Large text as a device setting (125 % / 150 %, pages hold at 320 px) | ✅ M | Settings → Appearance → Text size (wish 45b) |
 | Permissions of this device (notifications, camera) at a glance, with the way to change them on the iPhone or in the browser | ✅ | Settings → App → Permissions (wish 49l stage 2, [plans/settings-as-sheets.md](../plans/settings-as-sheets.md)) |

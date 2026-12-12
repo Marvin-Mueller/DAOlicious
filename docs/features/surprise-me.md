@@ -35,7 +35,8 @@ fits the determinism rule, and which words it uses.
    - `RatingSummary.For(...).LikedByEveryone` (every person 4 or 5 stars, [features/rating.md](rating.md));
    - no person of the party has "nicht vertragen" as their latest "Vertragen?" answer;
    - verdict Green or Yellow for this party (Red never; the shopping list and the cooking
-     mode already carry the substitutes of a Yellow dish). Green comes before Yellow, so a
+     mode already carry the substitutes of a Yellow dish). Green comes before Yellow and a
+     known swap ("Mit Anpassung") before an unchecked line ("Ungeprüft", ADR 0074), so a
      Yellow dish never takes an evening a Green one could have;
    - not deleted, a dinner by category (the same ranks as "Woche füllen").
    The heart is **not** a criterion: it is one per household and says nothing about this
@@ -46,7 +47,7 @@ fits the determinism rule, and which words it uses.
    that selects and orders the candidates), and everything after it is shared code: category
    rank, nothing planned this or last week, variety against the neighbouring days, in-season
    first, the budget preference of [features/budget.md](../features/budget.md) point 8 once it exists. Order inside the pool:
-   category rank, Green before Yellow, then the same stable weekly hash.
+   category rank, Green before "Mit Anpassung" before "Ungeprüft", then the same stable weekly hash.
 4. **"Surprise" means a new mix each week, not a new mix each tap.** The order is stable for
    a week (same plan and stars, same suggestions), like "Woche füllen" (determinism,
    CLAUDE.md). It differs from the plain mode by its seed (`geschmeckt|` before the week), so

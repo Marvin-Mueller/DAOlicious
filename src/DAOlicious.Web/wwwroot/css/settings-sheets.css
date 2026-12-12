@@ -63,9 +63,11 @@ button.settings-row {
 .settings-sheet .segmented { margin-bottom: 0; }
 .settings-sheet .segmented + .hint { margin-top: var(--space-2); }
 .settings-sheet .text-size-picker,
-.settings-sheet .plain-picker { display: grid; gap: var(--space-2); }
+.settings-sheet .plain-picker,
+.settings-sheet .measure-picker { display: grid; gap: var(--space-2); }
 .settings-sheet .text-size-picker > .hint,
-.settings-sheet .plain-picker > .hint { margin-top: 0; }
+.settings-sheet .plain-picker > .hint,
+.settings-sheet .measure-picker > .hint { margin-top: 0; }
 
 /* Person page (wish 49l stage 3): small food icons on the trait and diet chips; a ticked
    chip shows the check in their place, so the chip never grows when it is chosen. */

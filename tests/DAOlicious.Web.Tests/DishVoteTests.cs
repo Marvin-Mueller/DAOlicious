@@ -44,6 +44,24 @@ public sealed class DishVoteTests : IDisposable
     }
 
     [Fact]
+    public void Suggest_AdaptedBeforeUnchecked()
+    {
+        RecipeListItem[] recipes =
+        [
+            Recipe("u1", Verdict.Yellow) with { Unchecked = ["Pfeffer"] },
+            Recipe("u2", Verdict.Yellow) with { Unchecked = ["Zimt"] },
+            Recipe("y1", Verdict.Yellow),
+            Recipe("g1"),
+        ];
+
+        var ids = VoteSuggest.For(recipes, NoExtras, [], Today).Select(r => r.Id).ToList();
+
+        Assert.Equal(3, ids.Count);
+        Assert.Equal(["g1", "y1"], ids.Take(2));
+        Assert.StartsWith("u", ids[2], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Suggest_ThreeGreenLeaveYellowOut()
     {
         RecipeListItem[] recipes = [Recipe("y1", Verdict.Yellow), Recipe("g1"), Recipe("g2"), Recipe("g3"), Recipe("g4")];

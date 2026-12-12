@@ -57,7 +57,8 @@ What exists today:
 5. **Recipes that cover it come from the household and suit the person.** Up to three
    recipes from the collection, ranked by the amount per serving of that nutrient, for the
    person alone with their current settings (during low FODMAP those avoid the groups):
-   verdict Green first, then Yellow with the person's substitute (the same
+   verdict Green first, then Yellow with the person's substitute, then "Ungeprüft" (ADR 0074,
+   the only one of them that carries its verdict badge in the list) (the same
    `NutritionSummary.For` with the candidate the evaluation picks); Red never; certainty
    at least "rough estimate"; at least 15 % of the reference per serving (calcium 120 mg of
    the EU nutrient reference value of 800 mg, 1169/2011 annex XIII part A; fibre 3.75 g of

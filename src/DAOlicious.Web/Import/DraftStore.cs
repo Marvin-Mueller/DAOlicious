@@ -15,7 +15,8 @@ public sealed record RecipeDraft(
     string SourceKind,
     string? SourceUrl,
     bool Blank = false,
-    RecipeNumbers? Numbers = null);
+    RecipeNumbers? Numbers = null,
+    string? TranslatedFrom = null);
 
 /// <summary>
 /// A stored recipe as changed on the edit page. Saved as a draft with the recipe id, so the
@@ -190,7 +191,8 @@ public sealed partial class DraftStore(string root, TimeProvider time)
                 (bool?)json["blank"] ?? false,
                 new RecipeNumbers(
                     (int?)json["prep_time_minutes"], (int?)json["cook_time_minutes"],
-                    (int?)json["total_time_minutes"], (int?)json["servings"]));
+                    (int?)json["total_time_minutes"], (int?)json["servings"]),
+                (string?)json["translated_from"]);
     }
 
     /// <summary>

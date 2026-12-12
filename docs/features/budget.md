@@ -140,7 +140,7 @@ Point 8 is built (`WeekFill.Fill` with a `WeekFillBudget`, costs from `PlanCost`
   lines "Auf die Einkaufsliste" adds; it counts only when the sum is shown (point 3),
   otherwise it is unknown and counts as the median of the known costs (0 without any, so the
   order stays as without a budget and the fill never stops).
-- Order: category rank, then Green before Yellow, then cost, then the week's stable shuffle.
+- Order: category rank, then Green before "Mit Anpassung" before "Ungeprüft", then cost, then the week's stable shuffle.
   Season and variety still choose among them as without a budget, so an in-season or varied
   dish may come before a cheaper one of the same rank.
 - The week starts from the known prices of what is already planned from today (`PlanCost.Week`,
