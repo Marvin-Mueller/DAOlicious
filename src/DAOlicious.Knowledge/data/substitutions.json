@@ -17,6 +17,10 @@
   // amount of the original, e.g. 0.5 for "half as much"; left out = same amount. The
   // adapted recipe view (ADR 0034) scales the line with it. Only where the note or a
   // source says so; never a guess.
+  //
+  // Optional "notWhenDefining": true drops the substitute for a line that defines the dish
+  // (as in traits.json alternatives): spirit vinegar dresses a salad but cannot carry a
+  // balsamic reduction.
   // -----------------------------------------------------------------------
 
   // --- Crème fraîche (contains lactose + histamine uncertain) ---
@@ -637,6 +641,247 @@
     "fixes": ["Histamine"],
     "toCanonical": "branntweinessig",
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist."
+  },
+
+  // --- Vinegar (histamine; core source C3) ---
+  // The histamine list rates wine, sherry, champagne and balsamic vinegar and plain "Essig" as
+  // "avoid", cider vinegar as uncertain, and spirit vinegar (Branntweinessig) as well tolerated:
+  // it is the swap for all of them. "weinessig" also covers its compounds (Rotweinessig,
+  // Weissweinessig) through its traits.json entry; balsamic names are not compounds of one head
+  // word, so each common spelling has its own entry. Balsamic cream and reductions get none:
+  // their thick sweetness has no swap. Never for a line that defines the dish ("Tomaten mit
+  // Balsamico"): "notWhenDefining" drops the swap there. Sherry, champagne, prosecco and
+  // raspberry vinegar also carry their source's traits by name; spirit vinegar has none of them.
+  {
+    "fromCanonical": "essig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "weinessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "sherryessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine", "Sulphites", "Alcohol", "Salicylates"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "champagneressig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine", "Sulphites", "Alcohol"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "prosecco-essig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine", "Sulphites", "Alcohol", "Salicylates"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "apfelessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "obstessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "kräuteressig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "himbeeressig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine", "Salicylates"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "tafelessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "balsamico",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "aceto balsamico",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "aceto balsamico di modena",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "balsamico di modena",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "weisser balsamico",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "heller balsamico",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "dunkler balsamico",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "balsamico bianco",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "balsamicoessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "balsamessig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "balsamico-essig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings und Marinaden: ähnlich sauer, aber ohne die Süsse und dunkle Farbe des Balsamicos; mit einer Prise Zucker abrunden. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
   },
 
   // --- Garam masala and nori (histamine; idea from #522) ---

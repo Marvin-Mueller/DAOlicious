@@ -90,7 +90,7 @@ public sealed class TextSizeTests : IDisposable
         var html = await (await _client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains(expectedAttribute, html, StringComparison.Ordinal);
-        Assert.Contains($"text={cookie}&amp;returnUrl=%2Fprofile%3Fschrift%3D1\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains($"text={cookie}&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -99,6 +99,6 @@ public sealed class TextSizeTests : IDisposable
         var html = await (await _client.GetAsync(new Uri("/profile", UriKind.Relative))).Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("data-text=", html, StringComparison.Ordinal);
-        Assert.Contains("text=normal&amp;returnUrl=%2Fprofile%3Fschrift%3D1\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
+        Assert.Contains("text=normal&amp;returnUrl=%2Fprofile%3Fblatt%3Ddarstellung\" class=\"segmented__item\" aria-current=\"page\"", html, StringComparison.Ordinal);
     }
 }

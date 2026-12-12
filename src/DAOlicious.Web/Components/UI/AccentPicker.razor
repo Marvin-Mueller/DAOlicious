@@ -16,7 +16,7 @@
                         <Icon Name="check" />
                     }
                 </span>
-                <span class="accent-picker__name">@Name(accent)</span>
+                <span class="accent-picker__name">@Label(T, accent)</span>
             </a>
         }
     </nav>
@@ -32,12 +32,13 @@
 
     protected override void OnInitialized() => _chosen = AccentPreference.Resolve(HttpContext);
 
-    private string Name(AccentColor accent) => accent switch
+    /// <summary>The accent's name (also the settings row's value).</summary>
+    internal static string Label(Texts t, AccentColor accent) => accent switch
     {
-        AccentColor.Blueberry => T["Theme.Accent.Blueberry"],
-        AccentColor.Plum => T["Theme.Accent.Plum"],
-        AccentColor.Beetroot => T["Theme.Accent.Beetroot"],
-        AccentColor.Sage => T["Theme.Accent.Sage"],
-        _ => T["Theme.Accent.Sage"],
+        AccentColor.Blueberry => t["Theme.Accent.Blueberry"],
+        AccentColor.Plum => t["Theme.Accent.Plum"],
+        AccentColor.Beetroot => t["Theme.Accent.Beetroot"],
+        AccentColor.Sage => t["Theme.Accent.Sage"],
+        _ => t["Theme.Accent.Sage"],
     };
 }

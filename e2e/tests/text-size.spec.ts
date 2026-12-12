@@ -10,8 +10,8 @@ test.skip(({ isMobile }) => !isMobile, 'Phone only: large text is about the smal
 test('Settings: tapping a text size grows the page and marks the choice', async ({ page, context }) => {
   await context.clearCookies({ name: 'dao-text' });
   await page.goto('/profile');
-  // Behind one line while everything is at its default (declutter).
-  await page.locator('.settings__more > summary').click();
+  // In the "Darstellung" sheet (wish 49l).
+  await page.getByTestId('look-row').click();
   const picker = page.locator('.text-size-picker');
   const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
   const before = await rootSize();

@@ -1,0 +1,31 @@
+@* One way every setting opens (wish 49l, docs/plans/settings-as-sheets.md): a bottom sheet with
+   the grabber (css/page-motion.css), the title centred and × on the right, like the settings of
+   a phone. A choice inside is a plain link that comes back with ?blatt=<id>, so the sheet opens
+   again after the page has been patched (data-open, js/app.js) and the person sees the check
+   mark move. Long content scrolls inside the sheet. *@
+<div id="@Id" popover class="sheet settings-sheet" aria-labelledby="@($"{Id}-title")" data-open="@(Open ? "" : null)">
+    <div class="settings-sheet__head">
+        <span aria-hidden="true"></span>
+        <h2 id="@($"{Id}-title")" class="settings-sheet__title">@Title</h2>
+        <button type="button" class="icon-btn settings-sheet__close" popovertarget="@Id" popovertargetaction="hide"
+                aria-label="@T["Common.Close"]" title="@T["Common.Close"]">
+            <Icon Name="x" />
+        </button>
+    </div>
+    <div class="settings-sheet__body">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    /// <summary>Element id; also the value of <c>?blatt=</c> that opens the sheet on load.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>Centred title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Open when the page loads (the way back from a choice inside).</summary>
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

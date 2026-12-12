@@ -88,7 +88,7 @@ and close through their own transition, so they also work where page moves are o
 | 49i | `recipe-more-sheet` | rarer actions behind a ⋯ sheet | 49a, 49b | done |
 | 49j | `calm-loading` | skeletons and image fade instead of jumps | 49a | open |
 | 49k | `filter-sheet-counts` | filter sheet with live counts, active filters and order above the list, search row slides away ([features/filter-counts.md](../features/filter-counts.md)) | 49a | done |
-| 49l | `settings-as-sheets` | profile and settings in one sheet pattern | 49a, 49g | open |
+| 49l | `settings-as-sheets` | profile and settings in one sheet pattern ([plans/settings-as-sheets.md](settings-as-sheets.md)) | 49a, 49g | stage 1 done |
 | 50 | `similar-that-fits` | similar recipes that fit, as a shelf | 49h | open |
 
 ## Tests (per stage)

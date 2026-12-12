@@ -196,6 +196,8 @@ public sealed partial class SighiProfileRepository
             ("karotte", ["karottensaft", "rüeblisaft", "möhrensaft"]),
             ("eiweiß", ["eiweisse", "eiweiße"]),
             ("küchenkräuter", ["kresse", "gartenkresse"]),
+            // The list names balsamic "Aceto balsamico di Modena"; recipes often drop the "aceto".
+            ("aceto balsamico di modena", ["balsamico di modena", "balsamessig di modena"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
