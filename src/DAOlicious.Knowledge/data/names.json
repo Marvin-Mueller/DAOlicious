@@ -4,13 +4,13 @@
 // Values: "en", "es", optional "de-CH" (Swiss term, e.g. Rahm instead of Sahne).
 // Ingest copies these into flags_json; the app never looks them up at runtime.
 {
-  "1 EL Zitronensaft auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das.": {
-    "en": "1 tbsp lemon juice per 250 ml oat drink: it turns sour but hardly thickens; good enough for baking.",
-    "es": "1 cucharada de zumo de limón por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta."
+  "1 EL Branntweinessig auf 250 ml Haferdrink: wird sauer, dickt aber kaum ein; zum Backen reicht das. Essig statt Zitronensaft: laut Histaminliste besser verträglich.": {
+    "en": "1 tbsp spirit vinegar per 250 ml oat drink: it turns sour but hardly thickens; good enough for baking. Vinegar instead of lemon juice: easier to tolerate according to the histamine list.",
+    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de avena: se vuelve ácida pero apenas espesa; para hornear basta. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor."
   },
-  "1 EL Zitronensaft auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch.": {
-    "en": "1 tbsp lemon juice per 250 ml soy drink, let it stand for 10 minutes: it turns sour and thick like buttermilk.",
-    "es": "1 cucharada de zumo de limón por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla."
+  "1 EL Branntweinessig auf 250 ml Sojadrink, 10 Minuten stehen lassen: wird sauer und dicklich wie Buttermilch. Essig statt Zitronensaft: laut Histaminliste besser verträglich.": {
+    "en": "1 tbsp spirit vinegar per 250 ml soy drink, let it stand for 10 minutes: it turns sour and thick like buttermilk. Vinegar instead of lemon juice: easier to tolerate according to the histamine list.",
+    "es": "1 cucharada de vinagre de alcohol por 250 ml de bebida de soja, dejar reposar 10 minutos: se vuelve ácida y espesa como el suero de mantequilla. Vinagre en lugar de zumo de limón: según la lista de histamina se tolera mejor."
   },
   "Agavendicksaft": {
     "en": "Agave syrup",
@@ -544,9 +544,9 @@
     "en": "Oat drink",
     "es": "Bebida de avena"
   },
-  "Haferdrink mit Zitronensaft": {
-    "en": "Oat drink with lemon juice",
-    "es": "Bebida de avena con zumo de limón"
+  "Haferdrink mit Branntweinessig": {
+    "en": "Oat drink with spirit vinegar",
+    "es": "Bebida de avena con vinagre de alcohol"
   },
   "Hafermilch": {
     "en": "Oat milk",
@@ -1332,9 +1332,9 @@
     "en": "Soy drink",
     "es": "Bebida de soja"
   },
-  "Sojadrink mit Zitronensaft": {
-    "en": "Soy drink with lemon juice",
-    "es": "Bebida de soja con zumo de limón"
+  "Sojadrink mit Branntweinessig": {
+    "en": "Soy drink with spirit vinegar",
+    "es": "Bebida de soja con vinagre de alcohol"
   },
   "Sojamilch": {
     "en": "Soy milk",
