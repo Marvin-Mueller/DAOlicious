@@ -268,7 +268,7 @@ public sealed record DiaryEntry(
             DiaryKind.Phase => Enum.IsDefined(Phase) && Enum.IsDefined(Diet),
             DiaryKind.ThresholdDismissed => !string.IsNullOrWhiteSpace(Title) && Count >= 0,
             DiaryKind.NoComplaints => true,
-            DiaryKind.Test => !string.IsNullOrWhiteSpace(Title) && FodmapPhases.Groups.Contains(TestGroup) && Reintroduction.ValidAmounts(DayGrams),
+            DiaryKind.Test => !string.IsNullOrWhiteSpace(Title) && (TestGroup == FodmapGroup.None || FodmapPhases.Groups.Contains(TestGroup)) && Reintroduction.ValidAmounts(DayGrams),
             DiaryKind.DayMark => Factors != DayFactors.None && (Factors & ~AllFactors) == DayFactors.None,
             _ => false,
         };

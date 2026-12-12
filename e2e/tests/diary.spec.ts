@@ -100,7 +100,7 @@ test('Diary: the elimination diet starts, moves to testing, marks a test food an
     await expect(phase).toContainText('Tag 1');
 
     await phase.getByRole('button', { name: 'Weiter zur Testphase' }).click();
-    await expect(phase.locator('h2')).toContainText('Testphase');
+    await expect(phase.locator('#diary-phase-title')).toContainText('Testphase');
 
     await page.getByRole('button', { name: 'Mahlzeit', exact: true }).click();
     const sheet = page.locator('#diary-meal');

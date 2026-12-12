@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Guided test in the low FODMAP test phase (docs/plans/reintroduction.md, stage 1): the start
+// Guided test in the test phase (docs/plans/reintroduction.md, stage 1 for low FODMAP): the start
 // sheet fills the chosen food's amounts, the card then asks for one task at a time: eat today's
 // amount, the day check, tomorrow's amount. A person of its own.
 
@@ -76,6 +76,43 @@ test('Diary: the result of a stopped test is chosen and undone', async ({ page, 
 
     await tap(result.getByRole('button', { name: 'Rückgängig' }));
     await expect(card.locator('[data-test-result]')).toContainText('Was nimmst du mit?');
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+// Stage 3: a histamine test types its food; the recipes' stored data decide whether it is known
+// and free of allergens the person avoids. Day 1 is typed, days 2 and 3 follow from it.
+test('Diary: a histamine test is started with a typed food', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Histamin ${testInfo.project.name}`);
+  try {
+    await post('/diary/phase', { personId, phase: 'Avoidance', diet: 'Histamine' });
+    await post('/diary/phase', { personId, phase: 'Testing', diet: 'Histamine' });
+
+    await page.goto(`/diary?person=${personId}`);
+    await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
+    const sheet = page.locator('#diary-test');
+    await expect(sheet).toBeVisible();
+    await sheet.getByLabel('Welches Lebensmittel testest du?').fill('Gibtsnichtkraut');
+    await sheet.locator('input[name=grams1]').fill('20');
+    await expectNoHorizontalScroll(page);
+    await tap(sheet.getByRole('button', { name: 'Heute starten' }));
+    await expect(page.getByText('Dieses Lebensmittel kennen die Rezepte noch nicht')).toBeVisible();
+
+    await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
+    await sheet.getByLabel('Welches Lebensmittel testest du?').fill('Tomate');
+    await sheet.locator('input[name=grams1]').fill('20');
+    await tap(sheet.getByRole('button', { name: 'Heute starten' }));
+
+    const card = page.locator('[data-test-card]');
+    await expect(card).toContainText('Test: Histamin');
+    await expect(card).toContainText('Heute: 20 g Tomate');
+    await expect(card.locator('.test-strip__amount')).toContainText(['20 g', '40 g', '60 g']);
+    await expectNoHorizontalScroll(page);
+
+    await tap(card.getByRole('button', { name: 'Test beenden' }));
+    await expect(page.getByRole('button', { name: 'Nächsten Test starten' })).toBeVisible();
   } finally {
     await post('/profile/delete', { id: personId });
   }

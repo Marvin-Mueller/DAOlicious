@@ -295,6 +295,10 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
         });
     }
 
+    /// <summary>The ids of the recipes in the trash: they do not count for lookups, like on the list (ADR 0013).</summary>
+    public IReadOnlySet<string> DeletedIds() =>
+        GetAll().Where(e => e.Value.DeletedAt is not null).Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+
     /// <summary>Marks a recipe as deleted (hidden, restorable) or, with null, restores it.</summary>
     public void SetDeleted(string recipeId, DateTimeOffset? deletedAt) =>
         Change(recipeId, e => e with { DeletedAt = deletedAt });

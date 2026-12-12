@@ -66,8 +66,7 @@
         try
         {
             // Recipes in the trash do not count, like on the list.
-            IReadOnlySet<string> deleted = Extras.GetAll().Where(e => e.Value.DeletedAt is not null).Select(e => e.Key).ToHashSet();
-            _ingredient = Catalog.FindIngredient(Query, T.Language.Content, deleted);
+            _ingredient = Catalog.FindIngredient(Query, T.Language.Content, Extras.DeletedIds());
             _advice = _ingredient is { } found
                 ? [.. Audience.People.Select(p => (p, IngredientCatalog.AdviceFor(found, p.Settings)))]
                 : [];

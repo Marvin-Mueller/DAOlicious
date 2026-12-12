@@ -3,13 +3,13 @@
 @inject DiaryStore Diary
 @inject AudienceResolver Audiences
 
-@* The running guided test in the low FODMAP test phase (docs/plans/reintroduction.md, stages 1
-   and 2): the food, the day strip and one task at a time (eat today's amount, the day check,
+@* The running guided test in the test phase (docs/plans/reintroduction.md, stages 1 to 3; a
+   FODMAP group's food in low FODMAP, a typed food in the histamine diet): the food, the day strip and one task at a time (eat today's amount, the day check,
    the pause with the result). Without a running test it offers "Nächsten Test starten" with its sheet. *@
 @if (_test is { } test)
 {
     <div class="test-card" data-test-card data-step="@test.Step">
-        <p class="test-card__what"><strong>@T["Diary.Test.What", DiaryText.Group(test.Test.TestGroup, T)]</strong> @T["Diary.Test.With", DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
+        <p class="test-card__what"><strong>@T["Diary.Test.What", test.Test.TestGroup == FodmapGroup.None ? T["Diary.Test.Histamine"] : DiaryText.Group(test.Test.TestGroup, T)]</strong> @T["Diary.Test.With", DiaryText.TestFood(test.Test.Title ?? "", T)]</p>
         <ol class="test-strip" aria-label="@T["Diary.Test.Strip"]">
             @foreach (var day in test.Days)
             {
@@ -47,7 +47,7 @@
                 <p class="hint">@T["Diary.Test.CheckHint"]</p>
                 break;
             case TestStep.Pause:
-                <p class="test-card__task">@(test.StoppedEarly ? T["Diary.Test.Stopped", test.Day] : T["Diary.Test.Done"]) <strong>@T["Diary.Test.PauseUntil", PlanDates.Date(test.PauseUntil ?? _today, T)]</strong> @T["Diary.Test.PauseText"]</p>
+                <p class="test-card__task">@(test.StoppedEarly ? T["Diary.Test.Stopped", test.Day] : T["Diary.Test.Done"]) <strong>@T["Diary.Test.PauseUntil", PlanDates.Date(test.PauseUntil ?? _today, T)]</strong> @(test.Test.TestGroup == FodmapGroup.None ? T["Diary.Test.PauseTextFood"] : T["Diary.Test.PauseText"])</p>
                 @if (_person is { } owner)
                 {
                     <DiaryTestResult Test="test" Person="owner" />
@@ -66,14 +66,32 @@ else if (_person is { } person)
     <div class="test-card__actions">
         <button type="button" class="btn btn--primary" popovertarget="diary-test" data-test-start>@T["Diary.Test.Start"]</button>
     </div>
-    <DiaryTestSheet Person="person" />
+    <DiaryTestSheet Person="person" Diet="Diet" />
+}
+@if (_foods.Count > 0)
+{
+    @* Finished histamine tests with their result (stage 3), newest first; the result itself lives in the person's lists. *@
+    <h3 class="diary-hints__title">@T["Diary.Test.FinishedFoods"]</h3>
+    <ul class="diary-hints__list" data-finished-foods>
+        @foreach (var done in _foods)
+        {
+            <li class="diary-hint">
+                <span class="diary-hint__name">@DiaryText.TestFood(done.Food, T)</span>
+                <span class="diary-hint__count">@DiaryText.FinishedOutcome(new FinishedTest(FodmapGroup.None, done.Food, done.Outcome, done.Grams, done.At), T) · @PlanDates.Date(Audiences.LocalDate(done.At), T)</span>
+            </li>
+        }
+    </ul>
 }
 
 @code {
     /// <summary>Whose diary it is.</summary>
     [Parameter, EditorRequired] public string PersonId { get; set; } = "";
 
+    /// <summary>The diet of the test phase.</summary>
+    [Parameter] public EliminationDiet Diet { get; set; } = EliminationDiet.LowFodmap;
+
     private RunningTest? _test;
+    private IReadOnlyList<FinishedFoodTest> _foods = [];
     private PersonProfile? _person;
     private DateOnly _today;
 
@@ -82,6 +100,7 @@ else if (_person is { } person)
         _today = Audiences.Today();
         _person = Audiences.People.FirstOrDefault(p => p.Id == PersonId);
         _test = DiaryTestEndpoints.Running(Diary, PersonId, Audiences);
+        _foods = Diet == EliminationDiet.Histamine ? ReintroductionFoodResult.Finished(Diary.For(PersonId).Concat(Diary.Tests(PersonId))) : [];
     }
 
     private string EatenTime(RunningTest test) =>

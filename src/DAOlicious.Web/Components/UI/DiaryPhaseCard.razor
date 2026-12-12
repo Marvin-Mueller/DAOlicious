@@ -53,7 +53,15 @@ else
             }
             <DiaryFodmapGroups Results="Results" PersonId="@PersonId" />
         }
-        else if (Tests.Count > 0)
+        else
+        {
+            @if (Current.Phase == DietPhase.Testing)
+            {
+                @* Histamine tests one typed food at a time (docs/plans/reintroduction.md, stage 3). *@
+                <DiaryTestCard PersonId="@PersonId" Diet="EliminationDiet.Histamine" />
+            }
+        }
+        @if (!(IsFodmap && Current.Phase != DietPhase.Avoidance) && Tests.Count > 0)
         {
             <h3 class="diary-hints__title">@T["Diary.Phase.Tests"]</h3>
             <ul class="diary-hints__list">
