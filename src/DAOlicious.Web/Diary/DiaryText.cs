@@ -110,6 +110,30 @@ public static class DiaryText
         return group == FodmapGroup.Lactose ? t["Diary.Fodmap.Lactose"] : t.TraitName(FodmapPhases.Trait(group));
     }
 
+    /// <summary>A test result as a choice label: "Vertragen", "Bis 250 g Milch", ...</summary>
+    public static string Outcome(TestOutcome outcome, int? grams, string food, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return outcome switch
+        {
+            TestOutcome.Tolerated => t["Diary.Test.Outcome.Tolerated"],
+            TestOutcome.UpTo => t["Diary.Test.Outcome.UpTo", grams ?? 0, food],
+            TestOutcome.SmallAmounts => t["Diary.Test.Outcome.SmallAmounts"],
+            TestOutcome.NotTolerated => t["Diary.Test.Outcome.NotTolerated"],
+            TestOutcome.Retest => t["Diary.Test.Outcome.Retest"],
+            TestOutcome.None => "",
+            _ => "",
+        };
+    }
+
+    /// <summary>A finished test's result for the list of finished tests: "bis 250 g", "Vertragen", ...</summary>
+    public static string FinishedOutcome(FinishedTest test, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+        ArgumentNullException.ThrowIfNull(t);
+        return test.Outcome == TestOutcome.UpTo ? t["Diary.Test.Finished.UpTo", test.Grams ?? 0] : Outcome(test.Outcome, test.Grams, test.Food, t);
+    }
+
     /// <summary>A suggested test food (<see cref="Reintroduction.Foods"/>) in the UI language; other names as stored.</summary>
     public static string TestFood(string name, Texts t)
     {
