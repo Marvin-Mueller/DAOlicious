@@ -49,7 +49,8 @@ shopping list each grow their own idea of "which text is this".
    "Original · Angepasst" below "Heute für", only when an adapted view exists, with one line
    naming what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst");
    a Yellow recipe whose only advice is to leave lines out has one too ("1 Zutat
-   weggelassen", the lines leave the list; Marvin, 2026-12-11);
+   weggelassen", the lines leave the list; Marvin, 2026-12-11), and a tap on that part of
+   the line names them in place (native disclosure; Marvin, 2026-12-12);
    that the other surfaces follow the switch is explained once in the tour and help, not on
    every recipe. The
    choice is a query parameter (`?fassung=original`, default adapted), not a cookie, so cooking

@@ -26,15 +26,22 @@
             <a href="@Link(null)" class="segmented__item" aria-current="@Current(Version is null)">@T["Recipe.Adapt.Adapted"]</a>
         }
     </nav>
-    @if (Summary() is { Length: > 0 } summary)
+    @if (LeftOutSentence() is var (before, leftOut, after))
     {
-        <p class="hint adapt__summary">
-            @summary
-            @if (OursThenAdapted)
-            {
-                @(" ")<a href="@Link(RecipeVersion.Original)" class="adapt__original">@T["Recipe.Adapt.ShowOriginal"]</a>
-            }
-        </p>
+        @* The left-out lines are named on a tap on the sentence (Marvin, 2026-12-12): a native
+           disclosure, so it works without a request, offline and with a screen reader. *@
+        @if (Summary(adapted: false) is { Length: > 0 } lead)
+        {
+            <p class="hint adapt__summary">@lead@OriginalLink()</p>
+        }
+        <details class="adapt__summary adapt__left-out">
+            <summary class="hint adapt__left-out-summary">@before<span class="adapt__left-out-more">@leftOut<Icon Name="chevron-down" /></span>@after</summary>
+            @LeftOutNames
+        </details>
+    }
+    else if (Summary(adapted: true) is { Length: > 0 } summary)
+    {
+        <p class="hint adapt__summary">@summary@OriginalLink()</p>
     }
 </div>
 
@@ -96,14 +103,37 @@
             drop.Select(p => KeyValuePair.Create(p, (object?)null)).Append(KeyValuePair.Create(Param, (object?)version)).ToDictionary());
     }
 
-    private string Summary()
+    // " Original ansehen" after the summary, when the original is not one of the two segments.
+    private RenderFragment? OriginalLink() => !OursThenAdapted ? null : __builder =>
+    {
+        @(" ")<a href="@Link(RecipeVersion.Original)" class="adapt__original">@T["Recipe.Adapt.ShowOriginal"]</a>
+    };
+
+    /// <summary>"Weggelassen: …" from <see cref="RecipeIngredients"/>; null when the view leaves nothing out.</summary>
+    [CascadingParameter(Name = RecipeIngredients.LeftOutNamesKey)] public RenderFragment? LeftOutNames { get; set; }
+
+    private bool ShowsAdaptedSummary => Adapts && Version is null;
+
+    /// <param name="adapted">With the adapted view's sentence ("Für Alex: 2 Zutaten ersetzt.").</param>
+    private string Summary(bool adapted)
     {
         var showsOriginal = Version == RecipeVersion.Original;
         var own = Own is null || showsOriginal ? "" : OwnSummary(Own);
         // Said once, before the one "Original ansehen" link (docs/features/our-version.md point 5).
         var changed = Own is { OriginalChanged: true } && !showsOriginal ? T["Recipe.Adapt.OriginalChanged"] : "";
-        var adapted = !Adapts || Version is not null ? "" : AdaptedSummary();
-        return string.Join(' ', new[] { own, adapted, changed }.Where(s => s.Length > 0));
+        var sentence = adapted && ShowsAdaptedSummary ? AdaptedSummary() : "";
+        return string.Join(' ', new[] { own, sentence, changed }.Where(s => s.Length > 0));
+    }
+
+    // The adapted sentence split around its "6 Zutaten weggelassen" part, which opens the names;
+    // null when nothing is left out (or the names are missing), so the sentence stays plain text.
+    private (string Before, string LeftOut, string After)? LeftOutSentence()
+    {
+        if (!ShowsAdaptedSummary || LeftOut == 0 || LeftOutNames is null) return null;
+        var sentence = AdaptedSummary();
+        var part = T.Plural("Recipe.Adapt.LeftOutLines", LeftOut);
+        var at = sentence.LastIndexOf(part, StringComparison.Ordinal);
+        return at < 0 ? null : (sentence[..at], part, sentence[(at + part.Length)..]);
     }
 
     private string OwnSummary(OwnVersionNote own) => (own.ChangedLines, own.ChangedSteps) switch
