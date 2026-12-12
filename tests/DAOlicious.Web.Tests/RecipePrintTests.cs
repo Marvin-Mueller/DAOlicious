@@ -66,6 +66,19 @@ public sealed partial class RecipePrintTests : IDisposable
         Assert.Empty(FootnotePattern().Matches(html));
     }
 
+    [Fact]
+    public async Task LeftOutLines_AreMarkedInTheSteps_OfTheAdaptedViewOnly()
+    {
+        var recipe = LeaveOutGratin() with { Instructions = ["Tomaten würfeln.", "Kartoffeln schälen."] };
+
+        var adapted = ShownPage.Of(await PageAsync(recipe));
+        var steps = adapted[adapted.IndexOf("class=\"steps\"", StringComparison.Ordinal)..];
+        _ = Assert.Single(LeftOutMarkPattern().Matches(steps));
+
+        var original = ShownPage.Of(await PageAsync(recipe, "?fassung=original"));
+        Assert.DoesNotContain("adapted--out", original, StringComparison.Ordinal);
+    }
+
     private static RecipeDetail LeaveOutGratin() => TestData.MakeDetail("gratin", Verdict.Yellow) with
     {
         Ingredients =
@@ -108,6 +121,9 @@ public sealed partial class RecipePrintTests : IDisposable
         Assert.DoesNotContain("Quelle:", footer.Value, StringComparison.Ordinal);
         Assert.Contains("data-print", html, StringComparison.Ordinal);
     }
+
+    [GeneratedRegex("Tomaten <mark class=\"adapted adapted--step adapted--out\">.*?weglassen</mark>")]
+    private static partial Regex LeftOutMarkPattern();
 
     [GeneratedRegex("<sup class=\"print-only\">(\\d+)</sup>")]
     private static partial Regex FootnotePattern();
