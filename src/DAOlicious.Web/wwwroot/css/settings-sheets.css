@@ -1,0 +1,57 @@
+/* ---------------------------------------------------------------------------
+   Settings as one pattern (wish 49l, docs/plans/settings-as-sheets.md): rows with an
+   icon tile and the value in grey; short settings open as a sheet with the title
+   centred and × on the right. Tokens only (tokens.css).
+--------------------------------------------------------------------------- */
+
+/* A row may be a <button> (opens a sheet): it looks exactly like the link rows. */
+button.settings-row {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.settings-row { gap: var(--space-3); }
+
+/* The icon or initial in a soft tile, one size for every row. */
+.settings-row__tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-small);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+}
+.settings-row__tile .icon { width: 1.25rem; height: 1.25rem; }
+.settings-row__initial { font-weight: var(--weight-strong); line-height: 1; }
+/* "Person hinzufügen": the same tile, dashed, so it reads as "one more". */
+.settings-row__tile--add {
+    background: none;
+    border: 1.5px dashed var(--color-line-strong);
+}
+.settings__add { gap: var(--space-3); }
+
+/* The sheet: grabber (page-motion.css), centred title, × on the right. */
+.settings-sheet {
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.settings-sheet__head {
+    display: grid;
+    grid-template-columns: var(--tap-min) 1fr var(--tap-min);
+    align-items: center;
+    gap: var(--space-2);
+}
+.settings-sheet__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    text-align: center;
+}
+.settings-sheet__close { justify-self: end; color: var(--color-text-2); }
+.settings-sheet__body > * + * { margin-top: var(--space-5); }
+.settings-sheet__body > .settings__theme { margin-top: 0; }

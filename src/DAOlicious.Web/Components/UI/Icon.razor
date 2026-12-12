@@ -176,6 +176,10 @@
             @* Three dots: "more actions" (wish 49i). Filled so they read at icon size. *@
             <circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none" />
             break;
+        case "grid":
+            @* Four tiles: the app's areas (settings row "Bereiche"). *@
+            <rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" />
+            break;
         case "heart":
             @* Filled via CSS (.icon--filled) for the "on" state. *@
             <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z" />

@@ -1,0 +1,41 @@
+@* Settings → Darstellung as a sheet (wish 49l): colour scheme, accent, text size and plain texts
+   together, so the overview shows one row with the current look instead of four controls. Every
+   choice is a plain link back to /profile?blatt=darstellung, so the sheet opens again on the
+   patched page and the new look is visible right behind it. *@
+<SettingsSheet Id="@Id" Title="@T["Theme.Title"]" Open="Open">
+    <div class="settings__theme">
+        <p id="theme-heading" class="settings__label">@T["Theme.Scheme"]</p>
+        <nav class="segmented segmented--fill" aria-labelledby="theme-heading">
+            @foreach (var (mode, label) in Options(T))
+            {
+                <a href="@($"/darstellung?modus={ThemePreference.Key(mode)}&returnUrl={Back}")"
+                   class="segmented__item" aria-current="@(_theme == mode ? "page" : null)">@label</a>
+            }
+        </nav>
+        <p class="hint">@T["Theme.Hint"]</p>
+    </div>
+    <AccentPicker ReturnUrl="@ReturnUrl" />
+    <TextSizePicker ReturnUrl="@ReturnUrl" />
+    <PlainLanguagePicker ReturnUrl="@ReturnUrl" />
+</SettingsSheet>
+
+@code {
+    /// <summary>Sheet id and the value of <c>?blatt=</c>.</summary>
+    public const string Id = "darstellung";
+
+    private const string ReturnUrl = "/profile?blatt=" + Id;
+    private static readonly string Back = Uri.EscapeDataString(ReturnUrl);
+
+    /// <summary>Open on load (the way back from a choice).</summary>
+    [Parameter] public bool Open { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private ThemeMode _theme;
+
+    protected override void OnInitialized() => _theme = ThemePreference.Resolve(HttpContext);
+
+    /// <summary>The colour schemes with their names.</summary>
+    internal static (ThemeMode Mode, string Label)[] Options(Texts t) =>
+        [(ThemeMode.Auto, t["Theme.Auto"]), (ThemeMode.Light, t["Theme.Light"]), (ThemeMode.Dark, t["Theme.Dark"])];
+}
