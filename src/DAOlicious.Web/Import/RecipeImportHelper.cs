@@ -55,6 +55,7 @@ public static partial class RecipeImportHelper
                 "unreachable" => new TextRef("Import.Error.Unreachable"),
                 // Codes of extract_draft / import_draft (photo, PDF, text, posts).
                 "no_caption" => new TextRef("Draft.Error.NoCaption"),
+                "no_caption_instagram" => new TextRef("Draft.Error.NoCaptionInstagram"),
                 "not_recipe" => new TextRef("Draft.Error.NotRecipe"),
                 "no_dish" => new TextRef("Draft.Error.NoDish"),
                 "llm_off" => new TextRef("Draft.Error.Off"),
