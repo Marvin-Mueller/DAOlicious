@@ -1,12 +1,13 @@
 using System.Globalization;
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// Form posts of a guided test in the low FODMAP test phase (docs/plans/reintroduction.md,
-/// stages 1 and 2): start a test, log today's test amount, answer the day check without complaints,
+/// Form posts of a guided test in the test phase (docs/plans/reintroduction.md, stages 1 to 3;
+/// a FODMAP group in low FODMAP, a typed food in the histamine diet): start a test, log today's test amount, answer the day check without complaints,
 /// end the test early, choose the result in the pause or take it back. Complaints go through the diary's complaint sheet as always. Every post
 /// checks the person's diary access like the other diary posts.
 /// </summary>
@@ -14,6 +15,12 @@ public static class DiaryTestEndpoints
 {
     /// <summary>Start value for a test that begins tomorrow.</summary>
     public const string Tomorrow = "morgen";
+
+    /// <summary>Status of a typed food the recipes do not know (or know only from older flags without traits).</summary>
+    public const string UnknownFood = "test-unbekannt";
+
+    /// <summary>Status of a typed food with an allergen or diet trait the person avoids.</summary>
+    public const string AvoidedFood = "test-meiden";
 
     /// <summary>Maps the test endpoints.</summary>
     public static IEndpointRouteBuilder MapDiaryTestEndpoints(this IEndpointRouteBuilder app)
@@ -24,12 +31,17 @@ public static class DiaryTestEndpoints
             var diary = services.GetRequiredService<DiaryStore>();
             var audiences = services.GetRequiredService<AudienceResolver>();
             var entries = diary.For(person.Id);
-            if (DiaryPhases.Current(entries) is not { Phase: DietPhase.Testing, Diet: EliminationDiet.LowFodmap }
-                || Running(diary, person.Id, audiences) is not null
-                || Pick(person.Settings, form["pick"].ToString()) is not { } food
-                || Amounts(form, food) is not { } grams)
+            if (DiaryPhases.Current(entries) is not { Phase: DietPhase.Testing } phase || Running(diary, person.Id, audiences) is not null)
             {
                 return "fehlt";
+            }
+
+            var (food, status) = phase.Diet == EliminationDiet.LowFodmap
+                ? (Pick(person.Settings, form["pick"].ToString()), "fehlt")
+                : Typed(services.GetRequiredService<IIngredientCatalog>(), person.Settings, form["food"].ToString());
+            if (food is null || Amounts(form, food) is not { } grams)
+            {
+                return food is null ? status : "fehlt";
             }
 
             var at = form["start"] == Tomorrow ? audiences.FromLocal(audiences.LocalDate(now).AddDays(1).ToDateTime(new TimeOnly(6, 0))) : now;
@@ -120,6 +132,27 @@ public static class DiaryTestEndpoints
     /// <summary>The offered food a form value names, or null.</summary>
     public static ReintroductionFood? Pick(IntoleranceSettings settings, string? value) =>
         value?.Split(':', 2) is [var group, var name] && Enum.TryParse<FodmapGroup>(group, out var g) ? Reintroduction.Find(settings, g, name) : null;
+
+    /// <summary>
+    /// The typed food of a histamine test (stage 3), looked up in what ingest stored for the recipes
+    /// (no knowledge-base lookup at runtime): its canonical name, no suggested amount. Null with a
+    /// status when the recipes do not know it, know it only from older flags that may lack traits,
+    /// or it carries an allergen or diet trait the person avoids.
+    /// </summary>
+    public static (ReintroductionFood? Food, string Status) Typed(IIngredientCatalog catalog, IntoleranceSettings settings, string? text)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(settings);
+        if (catalog.FindIngredient(text) is not { LegacyOnly: false } info)
+        {
+            return (null, UnknownFood);
+        }
+
+        var traits = info.Flag is { } flag && RecipeEvaluation.ToDomain(flag) is { } f ? f.Contains | f.MayContain : FoodTraits.None;
+        return Reintroduction.Testable(settings, traits)
+            ? (new ReintroductionFood(FodmapGroup.None, info.CanonicalName, 0), "")
+            : (null, AvoidedFood);
+    }
 
     /// <summary>The person's running test (pure rule over the stored entries).</summary>
     public static RunningTest? Running(DiaryStore diary, string personId, AudienceResolver audiences)

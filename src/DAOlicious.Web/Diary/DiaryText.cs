@@ -134,7 +134,7 @@ public static class DiaryText
         return test.Outcome == TestOutcome.UpTo ? t["Diary.Test.Finished.UpTo", test.Grams ?? 0] : Outcome(test.Outcome, test.Grams, test.Food, t);
     }
 
-    /// <summary>A suggested test food (<see cref="Reintroduction.Foods"/>) in the UI language; other names as stored.</summary>
+    /// <summary>A suggested test food (<see cref="Reintroduction.Foods"/>) in the UI language; typed foods capitalized.</summary>
     public static string TestFood(string name, Texts t)
     {
         ArgumentNullException.ThrowIfNull(t);
@@ -150,6 +150,8 @@ public static class DiaryText
             "Kichererbsen" => t["Diary.Test.Food.Chickpeas"],
             "Brot" => t["Diary.Test.Food.Bread"],
             "Zwiebel" => t["Diary.Test.Food.Onion"],
+            // A typed food of a histamine test: the canonical name, capitalized like a German noun.
+            { Length: > 0 } => char.ToUpper(name[0], t.Language.Culture) + name[1..],
             _ => name,
         };
     }

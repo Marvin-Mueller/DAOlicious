@@ -131,6 +131,20 @@ public static class Reintroduction
         return [.. Foods.Where(f => (f.Traits & avoided) == FoodTraits.None)];
     }
 
+    /// <summary>
+    /// Whether a typed food may be tested in a histamine test (stage 3): never one that carries an
+    /// allergen or diet trait the person avoids without a threshold (an allergy is not tested at
+    /// home, same rule as personal thresholds rule 2). Dosable traits (fructose, sorbitol, fructans)
+    /// have an amount and do not block.
+    /// </summary>
+    /// <param name="settings">The person's settings.</param>
+    /// <param name="traits">The food's stored traits (contains and may contain together).</param>
+    public static bool Testable(IntoleranceSettings settings, FoodTraits traits)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return (traits & settings.EffectiveAvoid & ~TraitDoseRule.Dosable) == FoodTraits.None;
+    }
+
     /// <summary>The offered food of a group with that name, or null.</summary>
     public static ReintroductionFood? Find(IntoleranceSettings settings, FodmapGroup group, string? name) =>
         Offered(settings).FirstOrDefault(f => f.Group == group && string.Equals(f.Name, name?.Trim(), StringComparison.OrdinalIgnoreCase));

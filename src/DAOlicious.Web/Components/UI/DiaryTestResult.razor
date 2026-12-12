@@ -66,6 +66,9 @@ else
 
     private string Effect() => Test.Test.Outcome switch
     {
+        TestOutcome.Tolerated when Test.Test.TestGroup == FodmapGroup.None => T["Diary.Test.Effect.Food.Tolerated", Food],
+        TestOutcome.UpTo when Test.Test.TestGroup == FodmapGroup.None => T["Diary.Test.Effect.Food.UpTo", Test.Test.ResultGrams ?? 0, Food],
+        TestOutcome.NotTolerated when Test.Test.TestGroup == FodmapGroup.None => T["Diary.Test.Effect.Food.NotTolerated", Food],
         TestOutcome.Tolerated => T["Diary.Test.Effect.Tolerated", Group],
         TestOutcome.UpTo => T["Diary.Test.Effect.UpTo", Test.Test.ResultGrams ?? 0, Food, Group],
         TestOutcome.SmallAmounts => T["Diary.Test.Effect.SmallAmounts", Group],

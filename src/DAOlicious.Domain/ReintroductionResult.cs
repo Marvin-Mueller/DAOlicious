@@ -42,7 +42,8 @@ public sealed record FinishedTest(FodmapGroup Group, string Food, TestOutcome Ou
 /// <param name="Avoided">Whether the group was avoided.</param>
 /// <param name="Listed">Whether the tested food was on the "tolerates" list.</param>
 /// <param name="Grams">The amount the tested food had there, if any.</param>
-public sealed record TestPrior(bool Avoided, bool Listed = false, int? Grams = null);
+/// <param name="Refused">Whether the tested food was on the "does not tolerate" list (single-food tests).</param>
+public sealed record TestPrior(bool Avoided, bool Listed = false, int? Grams = null, bool Refused = false);
 
 /// <summary>
 /// The result of a guided test (docs/plans/reintroduction.md, stage 2): which results fit what
@@ -69,8 +70,9 @@ public static class ReintroductionResult
         var stoppedOn = test.Days.FirstOrDefault(d => d.State == TestDayState.Stopped)?.Number;
         var small = OffersSmallAmounts(test.Test.TestGroup, settings) ? new TestChoice(TestOutcome.SmallAmounts) : null;
 
-        // "Bis X g" would change nothing for a food on the "does not tolerate" list (that experience wins).
-        var noUpTo = settings.DoesNotTolerate(test.Test.Title);
+        // "Bis X g" would change nothing for a food on the "does not tolerate" list (that experience wins);
+        // a single-food test is itself the newer experience of that food, so its result replaces the entry.
+        var noUpTo = test.Test.TestGroup != FodmapGroup.None && settings.DoesNotTolerate(test.Test.Title);
         TestChoice? UpTo(int grams)
         {
             return noUpTo ? null : new TestChoice(TestOutcome.UpTo, grams);
@@ -108,6 +110,7 @@ public static class ReintroductionResult
         var group = test.TestGroup;
         return choice.Outcome switch
         {
+            _ when group == FodmapGroup.None => ReintroductionFoodResult.Apply(settings, test.Title ?? "", choice),
             TestOutcome.Tolerated => FodmapPhases.WithResult(settings, group, tolerated: true),
             TestOutcome.UpTo when choice.Grams is { } grams => ToleratedAmounts.Add(settings, test.Title ?? "", grams),
             TestOutcome.SmallAmounts when group == FodmapGroup.Lactose => settings with { AvoidLowLactose = false },
@@ -131,7 +134,8 @@ public static class ReintroductionResult
             grams = entry.Value;
         }
 
-        return new TestPrior(FodmapPhases.Avoids(settings, test.TestGroup), listed, grams);
+        var refused = word.Count == 1 && (settings.NotTolerated ?? []).Any(t => string.Equals(t, word[0], StringComparison.OrdinalIgnoreCase));
+        return new TestPrior(FodmapPhases.Avoids(settings, test.TestGroup), listed, grams, refused);
     }
 
     /// <summary>
@@ -147,6 +151,7 @@ public static class ReintroductionResult
         var prior = test.Prior ?? new TestPrior(Avoided: true);
         return test.Outcome switch
         {
+            _ when group == FodmapGroup.None => ReintroductionFoodResult.Undo(settings, test.Title ?? "", test.Outcome, prior),
             TestOutcome.Tolerated or TestOutcome.NotTolerated => FodmapPhases.WithResult(settings, group, tolerated: !prior.Avoided),
             TestOutcome.UpTo => RestoreWord(settings, test.Title ?? "", prior),
             TestOutcome.SmallAmounts when group == FodmapGroup.Lactose => settings with { AvoidLowLactose = true },
@@ -172,7 +177,8 @@ public static class ReintroductionResult
         };
     }
 
-    private static IntoleranceSettings RestoreWord(IntoleranceSettings settings, string word, TestPrior prior)
+    /// <summary>Takes the tested food off the "tolerates" list and back to the amount it had there before, if it was listed.</summary>
+    internal static IntoleranceSettings RestoreWord(IntoleranceSettings settings, string word, TestPrior prior)
     {
         var without = ToleratedAmounts.Remove(settings, word);
         return (prior.Listed, prior.Grams) switch
@@ -196,7 +202,7 @@ public static class ReintroductionResult
         return
         [
             .. all
-                .Where(t => t is { Kind: DiaryKind.Test, Outcome: not TestOutcome.None, ResultAt: { } at } && at >= start && !string.IsNullOrWhiteSpace(t.Title))
+                .Where(t => t is { Kind: DiaryKind.Test, Outcome: not TestOutcome.None, ResultAt: { } at } && at >= start && t.TestGroup != FodmapGroup.None && !string.IsNullOrWhiteSpace(t.Title))
                 .GroupBy(t => t.TestGroup)
                 .Select(g => g.MaxBy(t => t.ResultAt)!)
                 .OrderBy(t => FodmapPhases.Groups.ToList().IndexOf(t.TestGroup))

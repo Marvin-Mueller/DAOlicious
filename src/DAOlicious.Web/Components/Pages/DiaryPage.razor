@@ -57,6 +57,12 @@
     case "gemerkt":
         <Notice Kind="success" Toast>@T["Diary.Hints.Noted"]</Notice>
         break;
+    case DiaryTestEndpoints.UnknownFood:
+        <Notice Kind="warn">@T["Diary.Test.Unknown"]</Notice>
+        break;
+    case DiaryTestEndpoints.AvoidedFood:
+        <Notice Kind="warn">@T["Diary.Test.Allergen"]</Notice>
+        break;
     case "fehlt":
         <Notice Kind="warn">@T["Diary.Missing"]</Notice>
         break;
