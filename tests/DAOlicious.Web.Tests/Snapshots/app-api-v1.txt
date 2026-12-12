@@ -152,9 +152,12 @@ DiaryEntry
   kind: DiaryKind
   note: string?
   nutrition: MealNutrition?
+  outcome: TestOutcome
   personId: string
   phase: DietPhase
   recipeId: string?
+  resultAt: date-time?
+  resultGrams: int?
   strength: int
   testGroup: FodmapGroup
   testId: string?
@@ -407,6 +410,8 @@ SubstitutionDto
   toDisplay: string
   toDisplayNames: {string: string}?
   units: UnitSwapDto[]?
+
+TestOutcome = "None" | "Tolerated" | "UpTo" | "SmallAmounts" | "NotTolerated" | "Retest"
 
 UnitSwapDto
   amount: number
