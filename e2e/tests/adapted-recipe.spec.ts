@@ -35,14 +35,14 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(page.locator('.steps mark.adapted').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
   await expectNoHorizontalScroll(page);
 
-  // What changed waits behind a tap on the sentence: substitutes, steps and left-out lines in one place.
+  // What changed waits behind a tap on the sentence (left-out lines: RecipePrintTests; the demo
+  // excerpt in CI leaves nothing out here, the full SIGHI list does).
   const changes = page.getByTestId('adapt-changes');
   await expect(changes.getByText('Ersetzt:')).toBeHidden();
   await tap(changes.locator('summary'));
   await expect(changes.getByText('Ersetzt:')).toBeVisible();
   await expect(changes).toContainText(/(Laktosefreie Sahne|Laktosefreier Rahm) statt (Sahne|Rahm)/);
   await expect(changes).toContainText('Angepasst: Schritt');
-  await expect(changes.getByTestId('left-out')).toBeVisible();
   await tap(changes.locator('summary'));
 
   const requests: string[] = [];
