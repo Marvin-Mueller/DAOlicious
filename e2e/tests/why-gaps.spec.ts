@@ -41,12 +41,16 @@ test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ 
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/, { timeout: 20_000 });
   await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');
 
+  // The chips sit in the verdict fold, which opens on its label; after each tap the page comes
+  // back on #verdict and the fold stays open (data-keep-open, hash-fold.js).
+  await page.locator('.verdict-panel__details > summary').click();
   const offers = page.getByTestId('why-gaps-ok');
   await expect(offers.first()).toBeVisible();
   const count = await offers.count();
   for (let i = 0; i < count; i++) {
     // Each person of "Today for" the line is a gap for answers once; the page reloads in place.
     await page.getByTestId('why-gaps-ok').first().getByRole('button', { name: new RegExp(spice, 'i') }).click();
+    await expect(page.getByTestId('why-gaps-noted')).toBeVisible();
     await expect(page.getByTestId('why-gaps-noted')).toContainText(spice);
   }
 
