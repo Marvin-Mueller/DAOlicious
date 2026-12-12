@@ -22,7 +22,7 @@ public class NonFoodLinesTests
     [InlineData("bambusspiesse", "Bambusspiesse")]
     [InlineData("zahnstocher", "Zahnstocher, zum Feststecken")]
     [InlineData("backpapier", "Backpapier")]
-    [InlineData("bogen backpapier", "1 Bogen Backpapier")] // last word decides
+    [InlineData("bogen backpapier", "1 Bogen Backpapier")] // packaging word before the stem
     [InlineData("küchengarn", "Küchengarn")]
     [InlineData("küchenschnur", "Küchenschnur")]
     [InlineData("alufolie", "Alufolie")]
@@ -44,6 +44,35 @@ public class NonFoodLinesTests
     [InlineData("")]
     public void FoodOrUnlistedCompound_IsNotNonFood(string canonical) =>
         Assert.False(NeutralFoods.Embedded.IsNonFood(canonical));
+
+    [Theory]
+    [InlineData("garnelen auf holzspiessen", "12 Garnelen auf Holzspiessen")]
+    [InlineData("rindfleisch am spiess", "500 g Rindfleisch am Spiess")]
+    [InlineData("würstchen am spiess", "4 Würstchen am Spiess")]
+    [InlineData("lachs im backpapier", "Lachs im Backpapier")]
+    [InlineData("hähnchen in alufolie", "Hähnchen in Alufolie")]
+    public void FoodBeforeAKitchenAid_StaysAFoodLine(string canonical, string raw)
+    {
+        // Canonical names as the ingest parser produces them: the food comes first.
+        Assert.False(NeutralFoods.Embedded.IsNonFood(canonical));
+        Assert.NotEmpty(Scorer.CollectFlags(
+            [new RecipeIngredient(raw, canonical, null, StructuralRole.Defining, CookingContext.Any)]));
+    }
+
+    [Fact]
+    public void PrawnsOnSkewers_StillFlagCrustaceans()
+    {
+        var flag = Assert.Single(Scorer.CollectFlags(
+            [new RecipeIngredient("12 Garnelen auf Holzspiessen", "garnelen auf holzspiessen", null, StructuralRole.Defining, CookingContext.Any)]));
+        Assert.True(flag.Contains.HasFlag(FoodTraits.Crustaceans));
+    }
+
+    [Theory]
+    [InlineData("bogen backpapier")]
+    [InlineData("1 rolle küchengarn")]
+    [InlineData("etwas alufolie")]
+    public void QuantityWordBeforeAKitchenAid_IsStillNonFood(string canonical) =>
+        Assert.True(NeutralFoods.Embedded.IsNonFood(canonical));
 
     [Fact]
     public void Scorer_AddsNoFlag_ForANonFoodLine_EvenWhenItsTextNamesAFood() =>

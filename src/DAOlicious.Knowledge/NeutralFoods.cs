@@ -22,6 +22,16 @@ public sealed class NeutralFoods
     /// <summary>Endings a non-food stem may take in a recipe line: plural, diminutive, Swiss "-li".</summary>
     private static readonly string[] NonFoodEndings = ["", "e", "en", "n", "s", "chen", "li"];
 
+    /// <summary>
+    /// Quantity and packaging words that may stand before a non-food stem ("1 Bogen
+    /// Backpapier"). Any other word before it, a preposition above all, means a food with its
+    /// preparation ("Garnelen auf Holzspiessen"), which keeps the normal lookup.
+    /// </summary>
+    private static readonly HashSet<string> QuantityWords = new(
+        ["bogen", "blatt", "blätter", "rolle", "rollen", "stück", "stk", "packung", "packungen",
+         "pck", "pkg", "paar", "etwas", "einige", "ein", "eine", "einen", "wenig", "viel", "viele"],
+        StringComparer.OrdinalIgnoreCase);
+
     private readonly HashSet<string> _names;
     private readonly HashSet<string> _nonFood;
 
@@ -56,14 +66,20 @@ public sealed class NeutralFoods
     /// <summary>
     /// Whether the line is a kitchen aid that is not eaten ("8 Holzspiesschen", "1 Bogen
     /// Backpapier"): the last word of the name is a listed stem with a plural or diminutive
-    /// ending, "ß" read as "ss". Compounds count only when listed, so "Schaschlikspiesse",
-    /// which may be bought ready with meat, stays a food.
+    /// ending, "ß" read as "ss", and every word before it is a quantity or packaging word.
+    /// So "Garnelen auf Holzspiessen" stays a food line. Compounds count only when listed, so
+    /// "Schaschlikspiesse", which may be bought ready with meat, stays a food.
     /// </summary>
     public bool IsNonFood(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         var words = Fold(canonicalName).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
+        {
+            return false;
+        }
+
+        if (words[..^1].Any(w => !QuantityWords.Contains(w) && !w.All(char.IsDigit)))
         {
             return false;
         }
