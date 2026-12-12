@@ -1,9 +1,13 @@
 @using DAOlicious.Web.Diary
+@inject DAOlicious.Data.IIngredientCatalog Catalog
+@inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
 
 @* "Nächsten Test starten" (docs/plans/reintroduction.md, stage 1): which food of which group,
    the three day amounts, today or tomorrow. Untested groups that are still avoided come first.
    Empty amounts take the food's suggestion (day 1) and twice or three times day 1; with script,
-   js/diary-test.js fills the suggestion of the chosen food into the fields. *@
+   js/diary-test.js fills the suggestion of the chosen food into the fields. A histamine test
+   (stage 3) types its food instead; the server looks it up in the recipes and refuses an
+   allergen or diet food the person avoids. *@
 <form id="diary-test" popover class="sheet test-sheet" method="post" action="/tagebuch/test/start" data-enhance aria-labelledby="diary-test-title" data-test-sheet>
     <AntiforgeryToken />
     <input type="hidden" name="personId" value="@Person.Id" />
@@ -11,19 +15,40 @@
         <h2 id="diary-test-title" class="sheet__title">@T["Diary.Test.Start"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="diary-test" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
-    <fieldset class="field">
-        <legend class="field__label">@T["Diary.Test.Which"]</legend>
-        <div class="chip-choices">
-            @foreach (var food in _foods)
+    @if (Diet == EliminationDiet.Histamine)
+    {
+        <div class="field test-sheet__food">
+            <label class="field__label" for="diary-test-food">@T["Diary.Test.WhichFood"]</label>
+            <input id="diary-test-food" class="input" type="text" name="food" required maxlength="80" autocomplete="off"
+                   list="@(_refused.Count > 0 ? "diary-test-foods" : null)" aria-describedby="diary-test-food-hint" data-test-food />
+            @if (_refused.Count > 0)
             {
-                <label class="chip">
-                    <input type="radio" name="pick" value="@DiaryTestEndpoints.PickValue(food)" class="visually-hidden" checked="@(food == _foods[0])"
-                           data-test-grams="@food.FirstDayGrams" />
-                    @T["Diary.Test.Food", DiaryText.Group(food.Group, T), DiaryText.TestFood(food.Name, T)]
-                </label>
+                <datalist id="diary-test-foods">
+                    @foreach (var word in _refused)
+                    {
+                        <option value="@word"></option>
+                    }
+                </datalist>
             }
+            <p id="diary-test-food-hint" class="hint">@T["Diary.Test.FoodHint"]</p>
         </div>
-    </fieldset>
+    }
+    else
+    {
+        <fieldset class="field">
+            <legend class="field__label">@T["Diary.Test.Which"]</legend>
+            <div class="chip-choices">
+                @foreach (var food in _foods)
+                {
+                    <label class="chip">
+                        <input type="radio" name="pick" value="@DiaryTestEndpoints.PickValue(food)" class="visually-hidden" checked="@(food == _foods[0])"
+                               data-test-grams="@food.FirstDayGrams" />
+                        @T["Diary.Test.Food", DiaryText.Group(food.Group, T), DiaryText.TestFood(food.Name, T)]
+                    </label>
+                }
+            </div>
+        </fieldset>
+    }
     <fieldset class="field test-sheet__amounts">
         <legend class="field__label">@T["Diary.Test.Amounts"]</legend>
         @for (var day = 1; day <= Reintroduction.TestDays; day++)
@@ -31,10 +56,10 @@
             var id = $"diary-test-grams{day}";
             <div class="test-sheet__amount">
                 <label for="@id">@T["Diary.Test.Day", day]</label>
-                <ToleratedAmountStepper Word="@T["Diary.Test.Day", day]" Id="@id" Name="@($"grams{day}")" DescribedBy="diary-test-amounts-hint" />
+                <ToleratedAmountStepper Word="@T["Diary.Test.Day", day]" Id="@id" Name="@($"grams{day}")" DescribedBy="diary-test-amounts-hint" Required="@(day == 1 && Diet == EliminationDiet.Histamine)" />
             </div>
         }
-        <p id="diary-test-amounts-hint" class="hint">@T["Diary.Test.AmountsHint"]</p>
+        <p id="diary-test-amounts-hint" class="hint">@(Diet == EliminationDiet.Histamine ? T["Diary.Test.AmountsFood"] : T["Diary.Test.AmountsHint"])</p>
     </fieldset>
     <div class="sheet__actions test-card__actions">
         <button type="submit" name="start" value="heute" class="btn btn--primary">@T["Diary.Test.StartToday"]</button>
@@ -46,9 +71,31 @@
     /// <summary>The person who tests (their settings decide which foods are offered).</summary>
     [Parameter, EditorRequired] public PersonProfile Person { get; set; } = null!;
 
+    /// <summary>The diet of the test phase: low FODMAP picks a group's food, histamine types one.</summary>
+    [Parameter] public EliminationDiet Diet { get; set; } = EliminationDiet.LowFodmap;
+
     private List<ReintroductionFood> _foods = [];
 
-    protected override void OnParametersSet() =>
+    // A histamine test often re-checks a food on the "does not tolerate" list: offer those words,
+    // only the ones the recipes know (a broad word like "Käse" would be refused or land on another name).
+    private IReadOnlyList<string> _refused = [];
+
+    protected override void OnParametersSet()
+    {
         // Groups the settings still avoid first: those are the ones left to test.
         _foods = [.. Reintroduction.Offered(Person.Settings).OrderBy(f => FodmapPhases.Avoids(Person.Settings, f.Group) ? 0 : 1)];
+        _refused = Diet == EliminationDiet.Histamine ? Known(Person.Settings.NotTolerated ?? []) : [];
+    }
+
+    private List<string> Known(IReadOnlyList<string> words)
+    {
+        if (words.Count == 0)
+        {
+            return [];
+        }
+
+        var deleted = Extras.DeletedIds();
+        return [.. words.Where(w => Catalog.FindIngredient(w, excludeIds: deleted) is { LegacyOnly: false } info
+            && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase))];
+    }
 }

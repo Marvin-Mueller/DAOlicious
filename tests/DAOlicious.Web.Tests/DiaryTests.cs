@@ -394,6 +394,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
                 // All household stores share the temp folder and its gate (ADR 0027).
                 _ = services.RemoveAll<HouseholdFolder>().AddSingleton(new HouseholdFolder(dir));
                 _ = services.RemoveAll<IRecipeQuery>().AddSingleton(query);
+                _ = services.RemoveAll<IIngredientCatalog>().AddSingleton<IIngredientCatalog>(new FoodCatalog());
             });
         }
     }

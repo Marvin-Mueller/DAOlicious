@@ -168,11 +168,12 @@ public sealed class ReintroductionTests
     }
 
     [Fact]
-    public void TestEntry_IsValidOnlyWithFoodGroupAndThreeAmounts()
+    public void TestEntry_IsValidOnlyWithFoodKnownGroupAndThreeAmounts()
     {
         Assert.True(Test().IsValid);
         Assert.False((Test() with { DayGrams = [125] }).IsValid);
-        Assert.False((Test() with { TestGroup = FodmapGroup.None }).IsValid);
+        Assert.True((Test() with { TestGroup = FodmapGroup.None }).IsValid); // a histamine test (stage 3)
+        Assert.False((Test() with { TestGroup = (FodmapGroup)99 }).IsValid);
         Assert.False((Test() with { Title = " " }).IsValid);
     }
 }
