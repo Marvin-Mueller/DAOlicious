@@ -1,0 +1,304 @@
+{
+  "_comment": "Small ingredient icons (docs/plans/ingredient-icons.md). Icon id -> stems, matched like departments.json: at the end of a word (head of a German compound), plural endings allowed, the longest matching stem wins; stems of one or two letters match whole words only. Lower case, umlauts folded (ae, oe, ue, ss). 'none' holds stems that must win over a shorter stem but get no icon ('erdnussbutter' is no butter). Every id needs a <symbol> in src/DAOlicious.Web/wwwroot/img/ingredients.svg.",
+  "icons": {
+    "apple": [
+      "apfel",
+      "aepfel"
+    ],
+    "avocado": [
+      "avocado"
+    ],
+    "banana": [
+      "banane"
+    ],
+    "bell-pepper": [
+      "paprika",
+      "paprikaschote",
+      "spitzpaprika"
+    ],
+    "bread": [
+      "brot",
+      "broetchen",
+      "baguette",
+      "toast",
+      "zopf"
+    ],
+    "broccoli": [
+      "brokkoli",
+      "broccoli",
+      "blumenkohl"
+    ],
+    "butter": [
+      "butter"
+    ],
+    "can": [
+      "kokosmilch",
+      "kokosnussmilch",
+      "kondensmilch",
+      "kichererbse",
+      "kidneybohne",
+      "mais"
+    ],
+    "carrot": [
+      "karotte",
+      "moehre",
+      "ruebli"
+    ],
+    "cheese": [
+      "kaese",
+      "gouda",
+      "parmesan",
+      "emmentaler",
+      "gruyere",
+      "greyerzer",
+      "pecorino",
+      "cheddar",
+      "sbrinz",
+      "appenzeller",
+      "grana padano"
+    ],
+    "chicken": [
+      "huhn",
+      "haehnchen",
+      "haehnchenbrust",
+      "huehnerbrust",
+      "poulet",
+      "pouletbrust",
+      "pouletschenkel",
+      "haehnchenschenkel"
+    ],
+    "chili": [
+      "chili",
+      "chilischote",
+      "jalapeno",
+      "peperoncino",
+      "cayennepfeffer"
+    ],
+    "cream": [
+      "sahne",
+      "rahm",
+      "schlagsahne",
+      "schlagrahm",
+      "kochsahne",
+      "kochrahm",
+      "halbrahm",
+      "vollrahm"
+    ],
+    "cucumber": [
+      "gurke",
+      "salatgurke"
+    ],
+    "egg": [
+      "ei",
+      "eier",
+      "eigelb",
+      "eiweiss",
+      "eidotter"
+    ],
+    "fish": [
+      "fisch",
+      "lachs",
+      "forelle",
+      "kabeljau",
+      "dorsch",
+      "zander",
+      "barsch",
+      "felchen",
+      "seelachs"
+    ],
+    "flour": [
+      "mehl",
+      "staerke",
+      "maizena"
+    ],
+    "garlic": [
+      "knoblauch",
+      "knoblauchzehe",
+      "knoblauchknolle"
+    ],
+    "herb": [
+      "petersilie",
+      "basilikum",
+      "minze",
+      "dill",
+      "thymian",
+      "rosmarin",
+      "oregano",
+      "salbei",
+      "kraeuter",
+      "estragon",
+      "kerbel",
+      "majoran"
+    ],
+    "honey": [
+      "honig"
+    ],
+    "leaf": [
+      "salat",
+      "spinat",
+      "blattspinat",
+      "rucola",
+      "ruccola",
+      "feldsalat",
+      "nuesslisalat",
+      "mangold",
+      "kopfsalat",
+      "eisbergsalat"
+    ],
+    "lemon": [
+      "zitrone",
+      "limette",
+      "zitronensaft",
+      "limettensaft",
+      "zitronenschale",
+      "limettenschale"
+    ],
+    "meat": [
+      "fleisch",
+      "steak",
+      "hackfleisch",
+      "geschnetzeltes",
+      "schnitzel"
+    ],
+    "milk": [
+      "milch",
+      "vollmilch",
+      "buttermilch"
+    ],
+    "mushroom": [
+      "pilz",
+      "champignon",
+      "egerling",
+      "shiitake",
+      "steinpilz",
+      "austernpilz"
+    ],
+    "nut": [
+      "nuss",
+      "nuesse",
+      "walnuss",
+      "haselnuss",
+      "baumnuss"
+    ],
+    "oil": [
+      "oel",
+      "olivenoel",
+      "rapsoel",
+      "sonnenblumenoel",
+      "pflanzenoel"
+    ],
+    "onion": [
+      "zwiebel",
+      "schalotte"
+    ],
+    "pasta": [
+      "nudel",
+      "teigwaren",
+      "pasta",
+      "spaghetti",
+      "penne",
+      "farfalle",
+      "fusilli",
+      "tagliatelle",
+      "makkaroni",
+      "maccheroni",
+      "hoernli",
+      "rigatoni"
+    ],
+    "pea": [
+      "erbse",
+      "zuckerschote",
+      "kefe",
+      "edamame"
+    ],
+    "pepper": [
+      "pfeffer",
+      "pfefferkorn",
+      "pfefferkoerner"
+    ],
+    "potato": [
+      "kartoffel",
+      "suesskartoffel",
+      "erdapfel",
+      "erdaepfel"
+    ],
+    "rice": [
+      "reis",
+      "basmatireis",
+      "jasminreis",
+      "risottoreis",
+      "milchreis"
+    ],
+    "salt": [
+      "salz",
+      "meersalz",
+      "fleur de sel"
+    ],
+    "sugar": [
+      "zucker",
+      "puderzucker",
+      "rohrzucker",
+      "rohzucker",
+      "vanillezucker"
+    ],
+    "tomato": [
+      "tomate",
+      "cherrytomate",
+      "rispentomate",
+      "datteltomate"
+    ],
+    "tub": [
+      "sauerrahm",
+      "creme fraiche",
+      "schmand",
+      "saure sahne",
+      "frischkaese",
+      "quark",
+      "joghurt",
+      "jogurt",
+      "mascarpone",
+      "skyr",
+      "huettenkaese"
+    ],
+    "water": [
+      "wasser",
+      "mineralwasser"
+    ],
+    "wine": [
+      "wein",
+      "weisswein",
+      "rotwein"
+    ],
+    "zucchini": [
+      "zucchini",
+      "zucchetti"
+    ]
+  },
+  "none": [
+    "tomatenmark",
+    "erdnussbutter",
+    "mandelbutter",
+    "kakaobutter",
+    "granatapfel",
+    "muskatnuss",
+    "kokosnuss",
+    "paniermehl",
+    "rosenpaprika",
+    "scharfe paprika",
+    "scharfer paprika",
+    "scharfes paprika",
+    "paprika edelsuess",
+    "salzwasser",
+    "nudelwasser",
+    "kochwasser",
+    "rosenwasser",
+    "orangenbluetenwasser",
+    "schwein",
+    "paprikapulver",
+    "chilipulver",
+    "knoblauchpulver",
+    "zwiebelpulver",
+    "kraeuterbutter",
+    "nussbutter"
+  ]
+}
