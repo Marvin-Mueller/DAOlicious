@@ -736,6 +736,7 @@
   "People.Causes.Note.Label": "Guardar {0} en «No lo tolera»",
   "People.Causes.Noted": "{0} ya está en «No lo tolera».",
   "People.Own": "Tu propia experiencia",
+  "People.Changed": "Cambiado, aún sin guardar",
   "People.Own.Hint": "La lista es un punto de partida, tu umbral es propio. Escribe en alemán como las recetas originales. Las dietas y alergias siguen contando.",
   "People.KitchenCard": "Tarjeta de alergias de {0}",
   "People.Placeholder": "p. ej. Marvin",
@@ -2535,5 +2536,12 @@
   "Recipe.Why.Yellow": "Apta con pequeños cambios en {0}.",
   "Recipe.Why.Red": "Aquí no se puede sustituir: {0}.",
   "Recipe.Why.Open": "¿Por qué {0}?",
-  "Plan.Day.Add": "Planificar el {0}"
+  "Plan.Day.Add": "Planificar el {0}",
+  "People.Age.Adult.Short": "Adulto",
+  "People.Histamine.Short": "Histamina",
+  "People.Lactose.Short": "Lactosa",
+  "People.Diet.Title": "Alimentación",
+  "People.Taste": "Gusto",
+  "People.Meta.None": "Ninguna",
+  "People.Meta.More": "{0} +{1}"
 }

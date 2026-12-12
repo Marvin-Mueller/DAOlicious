@@ -736,6 +736,7 @@
   "People.Causes.Note.Label": "{0} unter „Verträgt nicht“ merken",
   "People.Causes.Noted": "{0} steht jetzt unter „Verträgt nicht“.",
   "People.Own": "Eigene Erfahrung",
+  "People.Changed": "Geändert, noch nicht gespeichert",
   "People.Own.Hint": "Die Liste ist ein Anfang, deine Schwelle ist eigen. Diäten und Allergien gelten weiter.",
   "People.KitchenCard": "Allergiekarte für {0}",
   "People.Placeholder": "z. B. Marvin",
@@ -2535,5 +2536,12 @@
   "Recipe.Why.Yellow": "Passt mit kleinen Anpassungen bei {0}.",
   "Recipe.Why.Red": "Lässt sich hier nicht ersetzen: {0}.",
   "Recipe.Why.Open": "Warum {0}?",
-  "Plan.Day.Add": "Am {0} planen"
+  "Plan.Day.Add": "Am {0} planen",
+  "People.Age.Adult.Short": "Erwachsen",
+  "People.Histamine.Short": "Histamin",
+  "People.Lactose.Short": "Laktose",
+  "People.Diet.Title": "Ernährung",
+  "People.Taste": "Geschmack",
+  "People.Meta.None": "Keine",
+  "People.Meta.More": "{0} +{1}"
 }
