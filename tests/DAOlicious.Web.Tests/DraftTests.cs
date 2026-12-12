@@ -213,6 +213,16 @@ public sealed class DraftEndpointsTests
             "/import?url=https%3A%2F%2Fwww.instagram.com%2Fshare%2FBAX&problem=instagram#foto",
             DraftEndpoints.PrefillAddress(Input(null, "Schau mal https://www.instagram.com/share/BAX")));
 
+    [Fact]
+    public void ShareAddress_NothingShared_SaysSo() =>
+        Assert.Equal("/import?problem=share-empty", DraftEndpoints.ShareAddress(new QueryString("?url="), "", ""));
+
+    [Fact]
+    public void ShareAddress_LinkSplitOverParameters_FindsIt() =>
+        Assert.Equal(
+            "/import?url=https%3A%2F%2Fwww.instagram.com%2Freel%2FX%2F&problem=instagram#foto",
+            DraftEndpoints.ShareAddress(new QueryString("?url=&x=https://www.instagram.com/reel/X/"), "", ""));
+
     [Theory]
     [InlineData("https://www.instagram.com/share/BAX", true)]
     [InlineData("https://m.instagram.com/reel/x", true)]

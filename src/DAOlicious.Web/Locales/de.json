@@ -156,6 +156,7 @@
   "Draft.Error.Servings": "Portionen bitte als ganze Zahl von 1 bis 50 angeben.",
   "Draft.Error.NoCaption": "Den Text dieses Posts konnten wir nicht lesen. Kopiere die Beschreibung und füge sie unter „Text einfügen“ ein.",
   "Draft.Error.NoCaptionInstagram": "Instagram gibt die Beschreibung von Posts nicht heraus. Mach Screenshots der Beschreibung und wähle sie unter „Foto oder PDF“ aus.",
+  "Draft.Error.ShareEmpty": "Vom Teilen ist nichts angekommen. Kopiere den Link im Beitrag und füge ihn hier ein, oder prüfe den Kurzbefehl unter „Teilen einrichten“.",
   "Draft.Error.NotRecipe": "Darin haben wir kein Rezept gefunden.",
   "Draft.Error.Off": "Auslesen ist auf diesem Server nicht eingerichtet.",
   "Draft.Error.TooLarge": "Zu viel auf einmal: höchstens 6 Dateien mit je 15 MB.",

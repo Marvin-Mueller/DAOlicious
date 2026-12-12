@@ -156,6 +156,7 @@
   "Draft.Error.Servings": "Indica las raciones como un número entero del 1 al 50.",
   "Draft.Error.NoCaption": "No pudimos leer el texto de esta publicación. Copia la descripción y pégala en «Pegar texto».",
   "Draft.Error.NoCaptionInstagram": "Instagram no entrega la descripción de las publicaciones. Haz capturas de pantalla de la descripción y elígelas en «Foto o PDF».",
+  "Draft.Error.ShareEmpty": "No ha llegado nada al compartir. Copia el enlace de la publicación y pégalo aquí, o revisa el atajo en «Configurar compartir».",
   "Draft.Error.NotRecipe": "No encontramos ninguna receta.",
   "Draft.Error.Off": "La lectura de recetas no está configurada en este servidor.",
   "Draft.Error.TooLarge": "Demasiado a la vez: máximo 6 archivos de 15 MB cada uno.",

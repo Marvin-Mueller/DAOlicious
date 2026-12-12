@@ -74,8 +74,8 @@ public static partial class DraftEndpoints
         });
 
         // iPhone shortcut and links: GET never starts work, it fills the import page.
-        _ = app.MapGet("/teilen", (string? url, string? text, string? title) =>
-            Results.Redirect(PrefillAddress(new ShareInput(url, $"{title}\n{text}".Trim(), EmptyFiles))));
+        _ = app.MapGet("/teilen", (HttpRequest request, string? url, string? text, string? title) =>
+            Results.Redirect(ShareAddress(request.QueryString, url, $"{title}\n{text}".Trim())));
 
         _ = app.MapLeftoverDraftEndpoints();
         return app;
@@ -103,6 +103,29 @@ public static partial class DraftEndpoints
     {
         var site = request.Headers["Sec-Fetch-Site"].ToString();
         return site is "none" or "same-origin";
+    }
+
+    /// <summary>
+    /// Where a shared GET lands. A shortcut that puts its input into the address without
+    /// encoding it can split it over several parameters; the link is then looked for in the
+    /// whole query. When nothing arrived, the import page says so instead of staying blank.
+    /// </summary>
+    internal static string ShareAddress(QueryString query, string? url, string text)
+    {
+        var input = new ShareInput(url, text, EmptyFiles);
+        if (input.Link is null && string.IsNullOrWhiteSpace(input.Text))
+        {
+            var raw = Uri.UnescapeDataString(query.Value ?? string.Empty);
+            input = new ShareInput(null, raw, EmptyFiles);
+            if (input.Link is null)
+            {
+                return "/import?problem=share-empty";
+            }
+
+            input = new ShareInput(input.Link, null, EmptyFiles);
+        }
+
+        return PrefillAddress(input);
     }
 
     /// <summary>Import page with the shared link or text filled in (nothing started).</summary>

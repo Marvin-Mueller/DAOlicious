@@ -154,6 +154,7 @@
   "Draft.Error.Servings": "Portione bitte als ganzi Zahl vo 1 bis 50 aagäh.",
   "Draft.Error.NoCaption": "De Text vo dem Post händ mir nöd chöne läse. Kopier d Beschriibig und füeg sie under „Text iifüege“ ii.",
   "Draft.Error.NoCaptionInstagram": "Instagram git d Beschriibig vo Posts nöd use. Mach Screenshots vo de Beschriibig und wähl sie under „Foto oder PDF“ uus.",
+  "Draft.Error.ShareEmpty": "Vom Teile isch nüt aacho. Kopier de Link im Biitrag und füeg en da ii, oder prüef de Kurzbefehl under „Teile iirichte“.",
   "Draft.Error.NotRecipe": "Da drin händ mir kes Rezäpt gfunde.",
   "Draft.Error.Off": "Uslääse isch uf dem Server nöd iigrichtet.",
   "Draft.Error.TooLarge": "Z vill uf eimal: höchstens 6 Dateie mit je 15 MB.",

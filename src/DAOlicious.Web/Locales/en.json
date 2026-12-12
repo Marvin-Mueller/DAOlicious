@@ -156,6 +156,7 @@
   "Draft.Error.Servings": "Please give the servings as a whole number from 1 to 50.",
   "Draft.Error.NoCaption": "We couldn't read this post's text. Copy the caption and paste it under \"Paste text\".",
   "Draft.Error.NoCaptionInstagram": "Instagram doesn't hand out the caption of posts. Take screenshots of the caption and choose them under \"Photo or PDF\".",
+  "Draft.Error.ShareEmpty": "Nothing arrived from sharing. Copy the link in the post and paste it here, or check the shortcut under \"Set up sharing\".",
   "Draft.Error.NotRecipe": "We found no recipe in it.",
   "Draft.Error.Off": "Reading recipes isn't set up on this server.",
   "Draft.Error.TooLarge": "Too much at once: at most 6 files of 15 MB each.",
