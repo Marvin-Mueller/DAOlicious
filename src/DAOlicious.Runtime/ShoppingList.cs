@@ -421,11 +421,18 @@ public static class ShoppingList
         "Handvoll", "Glas", "Gl", "Schuss", "Spritzer",
     ], StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>A unit word after the amount; "Schale" without stored unit is peel ("1 Schale einer Zitrone").</summary>
+    /// <summary>
+    /// A unit word after the amount. Without its stored unit, "Schale" is peel ("1 Schale einer
+    /// Zitrone") and "Pack" is part of the cabbage ("1 Pack Choi").
+    /// </summary>
     private static bool IsWrittenUnit(string token, string? unit) =>
         UnitWords.Contains(token)
-        && (!token.StartsWith("Schale", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(unit?.Trim(), "schale", StringComparison.OrdinalIgnoreCase));
+        && (token.StartsWith("Schale", StringComparison.OrdinalIgnoreCase)
+            ? string.Equals(unit?.Trim(), "schale", StringComparison.OrdinalIgnoreCase)
+            : !IsPack(token) || string.Equals(unit?.Trim(), "packung", StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsPack(string token) =>
+        token.Equals("Pack", StringComparison.OrdinalIgnoreCase) || token.Equals("Packs", StringComparison.OrdinalIgnoreCase);
 
     private static string FormatQuantity(IEnumerable<ShoppingEntry> entries)
     {

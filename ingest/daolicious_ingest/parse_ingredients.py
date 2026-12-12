@@ -118,9 +118,9 @@ _CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
 # shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are "noriblätter", the
 # cabbage "Pack Choi" is "pak choi".
 _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter$"), "noriblätter"),
-    (re.compile(r"^nori[-\s]*blatt$"), "noriblatt"),
-    (re.compile(r"^pa(?:c?k)[-\s]*cho[iy]$"), "pak choi"),
+    (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter\b"), "noriblätter"),
+    (re.compile(r"^nori[-\s]*blatt\b"), "noriblatt"),
+    (re.compile(r"^pa(?:c?ks?)[-\s]*cho[iy]\b"), "pak choi"),
 ]
 
 # Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
@@ -351,7 +351,7 @@ def _not_a_unit(word: str, rest: str) -> bool:
     word = word.lower()
     if word.startswith("schale"):
         return bool(_PEEL_AFTER_SCHALE_RE.match(rest.strip()))
-    return word == "pack" and bool(_CHOI_RE.match(rest.strip()))
+    return word in ("pack", "packs") and bool(_CHOI_RE.match(rest.strip()))
 
 
 def _bracket_alternative(text: str) -> str | None:
@@ -444,6 +444,7 @@ def _canonicalise(text: str) -> str:
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())
-    name = next((canonical for pattern, canonical in _SPELLINGS if pattern.match(name)), name)
+    # Prefix folds, so "nori blätter geröstet" keeps its tail and still meets the alias.
+    name = next((pattern.sub(canonical, name, count=1) for pattern, canonical in _SPELLINGS if pattern.match(name)), name)
     # Plural -> Singular normalization (curated, no heuristics)
     return _PLURAL_TO_SINGULAR.get(name, name)

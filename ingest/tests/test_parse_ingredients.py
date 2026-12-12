@@ -264,6 +264,8 @@ class TestQualifierStripping:
         ("1 Pack Blätterteig", "blätterteig", "packung"),
         ("2 Packs Mozzarella", "mozzarella", "packung"),
         ("1 Pack Choi", "pak choi", None),  # the cabbage, not a pack
+        ("2 Packs Choi", "pak choi", None),
+        ("4 Nori Blätter geröstet", "noriblätter geröstet", None),
         ("2 Pak-Choi, halbiert", "pak choi", None),
         ("4 Nori-Blätter", "noriblätter", None),
         ("4 Nori Blätter", "noriblätter", None),

@@ -23,6 +23,7 @@ public class NonFoodLinesTests
     [InlineData("zahnstocher", "Zahnstocher, zum Feststecken")]
     [InlineData("backpapier", "Backpapier")]
     [InlineData("bogen backpapier", "1 Bogen Backpapier")] // packaging word before the stem
+    [InlineData("pack backpapier", "1 Pack Backpapier")]
     [InlineData("küchengarn", "Küchengarn")]
     [InlineData("küchenschnur", "Küchenschnur")]
     [InlineData("alufolie", "Alufolie")]
