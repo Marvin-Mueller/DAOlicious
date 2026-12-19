@@ -28,7 +28,7 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
    place you are in (iOS 26); scrolling up or a tap on it brings the full bar back. */
 @media (max-width: 47.99rem) {
     .tabbar { transition: right var(--dur-liquid) var(--ease-liquid), transform calc(var(--dur-page) / 2) var(--ease) calc(var(--dur-page) / 2), visibility 0s; }
-    .tabbar .nav-item { transition: opacity var(--dur-fast) var(--ease); }
+    .tabbar .nav-item { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
     html[data-tabbar="min"] .tabbar {
         right: calc(100% - var(--dock-lift) - var(--tabbar-h));
         margin-inline: 0;
@@ -38,6 +38,7 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
     html[data-tabbar="min"] .tabbar .nav-item:not(.active) {
         position: absolute;
         opacity: 0;
+        visibility: hidden; /* out of the tab order and the accessibility tree too */
         pointer-events: none;
     }
     html[data-tabbar="min"] .tabbar .nav-item.active { background: transparent; }
@@ -50,6 +51,8 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
     /* Only when there is a rail: with every area off (ADR 0078) there is no nav at all. */
     body:has(> .tabbar) { padding-left: var(--rail-space); }
     body:has(.cook) { padding-left: 0; }
+    /* Full-screen surfaces (the kitchen card at the table) cover the rail too. */
+    body:has(.allergy-card--full) .tabbar { display: none; }
     .tabbar {
         inset: var(--space-4) auto var(--space-4) var(--space-4);
         grid-auto-flow: row;

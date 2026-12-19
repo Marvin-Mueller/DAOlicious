@@ -43,7 +43,7 @@
 
     // A tap on the shrunken bar opens it instead of reloading the place you are in.
     document.addEventListener('click', event => {
-        if (root.dataset.tabbar !== 'min') return;
+        if (root.dataset.tabbar !== 'min' || !phone.matches) return;
         const bar = event.target instanceof Element ? event.target.closest('.tabbar') : null;
         if (!bar) return;
         event.preventDefault();
@@ -51,6 +51,7 @@
     }, true);
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    phone.addEventListener('change', () => setMin(false));
     const reset = () => { setMin(false); lastY = window.scrollY; watchTitle(); };
     document.addEventListener('DOMContentLoaded', reset);
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
