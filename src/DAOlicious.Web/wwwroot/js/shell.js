@@ -50,8 +50,26 @@
         if (form.classList.contains('is-open') && input.value.trim()) { form.requestSubmit(); return; }
         form.classList.add('is-open');
         input.tabIndex = 0;
-        setTimeout(() => input.focus(), 200);
+        // Inside the tap, so iOS opens the keyboard.
+        input.focus({ preventScroll: true });
     });
+    // On the recipe list the search keeps the list's other choices (sort, filters, "Zeigen").
+    document.addEventListener('submit', event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-fsearch]')) return;
+        form.querySelectorAll('[data-fsearch-carry]').forEach(el => el.remove());
+        const finder = document.querySelector('form[data-filter-form]');
+        if (!finder) return;
+        for (const [name, value] of new FormData(finder)) {
+            if (name === 'q' || typeof value !== 'string') continue;
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = name;
+            hidden.value = value;
+            hidden.dataset.fsearchCarry = '';
+            form.append(hidden);
+        }
+    }, true);
     const onScroll = () => {
         const y = window.scrollY;
         if (y > 4) root.dataset.scrolled = ''; else delete root.dataset.scrolled;

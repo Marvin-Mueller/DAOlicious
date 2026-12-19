@@ -26,16 +26,18 @@ html[data-edge-title][data-scrolled] .topbar__title { opacity: 1; translate: -50
    search, the bottom of the help page). On a page that opens with its large title, the title
    moves up into the bar's line, beside "?" and the profile button; the scroll edge behind
    the bar only shows once the page has scrolled (html[data-scrolled], js/shell.js). */
-.topbar .brand { display: none; }
-.topbar { pointer-events: none; }
-.topbar a, .topbar button { pointer-events: auto; }
-.topbar::before { opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
-html[data-scrolled] .topbar::before { opacity: 1; }
-body:not(:has(.main .back-link)) .main { margin-top: calc(-1 * (var(--topbar-h) + var(--space-4))); }
-body:not(:has(.main .back-link)) .main .page-header:first-of-type { padding-top: calc((var(--topbar-h) - var(--tap-min)) / 2); }
+body:has(> .tabbar) .topbar .brand { display: none; }
+body:has(> .tabbar) .topbar { pointer-events: none; }
+.topbar a, .topbar button, html[data-scrolled] body:has(> .tabbar) .topbar { pointer-events: auto; }
+body:has(> .tabbar) .topbar::before { opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+html[data-scrolled] body:has(> .tabbar) .topbar::before { opacity: 1; }
+body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link, > .offline-bar:not([hidden]))) {
+    margin-top: calc(-1 * (var(--topbar-h) + var(--space-4)));
+}
+body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { padding-top: calc((var(--topbar-h) - var(--tap-min)) / 2); }
 @media (max-width: 47.99rem) {
     /* Room for "?" and the profile button at the end of the title line. */
-    body:not(:has(.main .back-link)) .main .page-header:first-of-type { padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
+    body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
 }
 
 /* The active tab's pill: its own element, so a tab change slides it over (view transition
@@ -160,6 +162,8 @@ body:not(:has(.main .back-link)) .main .page-header:first-of-type { padding-top:
     .topbar__help { bottom: calc(var(--space-4) + var(--space-3) + var(--tap-min) + var(--space-2)); }
     body:not(:has(> .tabbar)) .topbar__help,
     body:not(:has(> .tabbar)) .topbar__me { position: static; }
+    body:has(.allergy-card--full) .topbar__help,
+    body:has(.allergy-card--full) .topbar__me { display: none; }
     /* The rail always has room for its short labels; the phone's fit-the-bar rules for a
        larger text size (css/text-size.css) do not apply to it. */
     :root[data-text] nav.tabbar { container: none; }
