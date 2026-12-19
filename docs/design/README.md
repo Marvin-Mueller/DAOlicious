@@ -256,8 +256,9 @@ over content, not for content.
 
 - **Where:** the top bar and the bottom tab bar, round icon buttons on photos (back, save,
   more), a floating dock or pill. Not cards, lists, sheets with reading text or panels.
-- **How:** `background: var(--glass-bg); backdrop-filter: var(--glass-filter);` and a
-  hairline in `--glass-line`. The tint alone (88 % of the page colour) already meets AA for
+- **How:** only in `css/glass.css`: its first rule lists every glass surface and gives it
+  `--glass-bg` and `--glass-filter`; other files add shape and a hairline in `--glass-line`,
+  never their own tint or filter. The tint alone (88 % of the page colour) already meets AA for
   `--color-text`, `--color-text-2` and every accent over the worst backdrop, pure black in
   light and pure white in dark (checked 2026-12-10: text-2 5.1:1 and 5.3:1, Salbei 4.5:1
   and 5.7:1), so a browser without `backdrop-filter` needs no special case.
@@ -269,10 +270,17 @@ over content, not for content.
   in place of the logo, never on a row of its own; the recipe page has no top bar at all
   (below). The cooking mode's top bar and its
   back/next bar are glass too (same 88 % tint, they carry text).
-- **Look:** frosted, inspired by "liquid glass" without its refraction (too costly and
-  jumpy in a PWA): blur and saturation (`--glass-filter`), a thin light rim on top
-  (`--glass-rim`) and a soft shadow on floating controls. Reduced transparency turns all
-  three off.
+- **Look:** Apple's "Liquid Glass" with platform CSS only, no script and no library
+  (Marvin, 2026-12-19: very cool, as little of our own code as possible, the same on every
+  platform). Real refraction is left out: WebKit, so every browser on the iPhone, cannot
+  draw an SVG displacement inside `backdrop-filter`, and the libraries that refract
+  (glassy-liquid, simple-liquid-glass) fall back to frost there or only bend a named image
+  through WebGL. So: blur and saturation (`--glass-filter`); on floating controls (tab bar,
+  jump bar, round buttons) a lit rim, bright upper left and soft lower right
+  (`--glass-rim`), a sheen from the top (`--glass-sheen`) and a soft shadow; pressed, they
+  swell to 108 % and spring back (`--ease-spring`). Rim and sheen only add light, so the
+  tint's AA holds. Reduced transparency turns tint, rim and sheen solid; reduced motion
+  keeps the press still.
 - **Built (49c), photo first:** the recipe page has no top bar (Marvin, 2026-12-10). The
   photo (`RecipeHero`, `css/recipe-hero.css`) runs edge to edge up to the top edge on the
   phone (square, under the status bar) and is a card on wider screens. Back, save and "⋯"
@@ -283,10 +291,11 @@ over content, not for content.
   painted its place shows the photo's own colour (stored by the ingest, `recipe_image_tones`);
   without a photo the `pot` drawing stands in. On scroll the photo gives way a little
   (scroll-driven CSS, off with reduced motion). In `/design` under "Rezeptfoto".
-- **Built (49e):** two kinds of bottom bar tell where you are. On the five places the tab
-  bar is a full-width, square-edged bar flush with the bottom; on a detail page with a
-  jump bar it slides away and the floating, fully round glass pill `.section-dock` rises
-  in, inset from the sides and lifted off the bottom (`css/section-dock.css`).
+- **Built (49e, floating tab bar 2026-12-19):** two kinds of bottom bar tell where you are,
+  both floating, fully round glass pills, inset from the sides and lifted off the bottom by
+  `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
+  on a detail page with a jump bar the tab bar slides away and `.section-dock` rises in
+  with the page's own places (`css/section-dock.css`).
 - **Built (49h), photo shelves:** at the top of the plain recipe list (no search, no filter,
   default order) a few rows of large photo cards scroll sideways and snap (`RecipeShelves`,
   `css/photo-shelves.css`): "Passt heute", "Schnell gemacht", "Jetzt Saison", "Zuletzt

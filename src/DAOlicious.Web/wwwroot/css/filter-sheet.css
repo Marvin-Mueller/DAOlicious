@@ -9,9 +9,6 @@
     z-index: 50;
     margin-inline: calc(-1 * var(--gutter));
     padding: var(--space-2) var(--gutter);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
     transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility var(--dur);
 }
 .finder.finder--away {

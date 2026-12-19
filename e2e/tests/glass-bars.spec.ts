@@ -1,8 +1,8 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Glass bars (wish 49b, ADR 0077): the bars are translucent over the page, the active tab
-// sits on a pill, and back on a detail page is one round button that still names its
-// destination for screen readers.
+// Glass bars (wish 49b, ADR 0077): the bars are translucent over the page, the tab bar floats
+// as a round pill, the active tab sits on a pill, and back on a detail page is one round
+// button that still names its destination for screen readers.
 test('Recipe: the round back button returns to the list', async ({ page, isMobile }) => {
   await page.goto('/recipe/yellow-pasta-cremefraiche');
   const back = page.locator('a.back-link');
@@ -37,6 +37,12 @@ test('Tab bar: glass over the page and a pill on the active tab', async ({ page,
   // for reduced transparency.
   const bg = await bar.evaluate(el => getComputedStyle(el).backgroundColor);
   expect(bg).toMatch(/rgba\(.+, 0\.\d+\)/);
+  // Liquid glass: the bar floats, inset from the sides and lifted off the bottom, fully round.
+  const box = (await bar.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(box.x).toBeGreaterThan(0);
+  expect(box.y + box.height).toBeLessThan(viewport.height);
+  expect(parseFloat(await bar.evaluate(el => getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThanOrEqual(box.height / 2);
 
   const active = bar.locator('.nav-item.active');
   await expect(active).toHaveCount(1);
