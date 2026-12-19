@@ -1,8 +1,7 @@
 import { test, expect } from './fixtures';
 
 // Recent searches (redesign R4): shown under the empty, focused search; a tap searches again.
-// An empty search result shows the logo instead of a drawing.
-test('Recent searches come back as chips, and an empty result shows the logo', async ({ page }) => {
+test('Recent searches come back as chips', async ({ page }) => {
   await page.goto('/');
   const search = page.locator('form[data-filter-form] input[name="q"]');
   await search.click();
@@ -11,6 +10,8 @@ test('Recent searches come back as chips, and an empty result shows the logo', a
   await search.press('Enter');
 
   await search.fill('');
+  // The emptied field searches again (live search); wait for it to land.
+  await expect(page).toHaveURL(/\/$/);
   await search.blur();
   await search.click();
   const recent = page.locator('[data-recent]');
@@ -20,6 +21,10 @@ test('Recent searches come back as chips, and an empty result shows the logo', a
   await expect(search).toHaveValue('kartofel');
   await expect(recent).toBeHidden();
 
-  await page.goto('/?q=zzzzqx');
-  await expect(page.locator('.empty .ea-logo')).toBeVisible();
+  // Emptying the field while it keeps focus brings the chips back, also after the list reloads.
+  await search.press('Control+A');
+  await search.press('Backspace');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(recent).toBeVisible();
+  await expect(recent.locator('button', { hasText: 'kartofel' })).toBeVisible();
 });

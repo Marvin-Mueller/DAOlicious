@@ -25,7 +25,9 @@
         const panel = box();
         if (!field || !panel) return;
         const list = read();
-        const show = document.activeElement === field && field.value.trim() === '' && list.length > 0;
+        // Shown while the field (or a chip, for keyboard users) has focus and the field is empty.
+        const focused = document.activeElement === field || panel.contains(document.activeElement);
+        const show = focused && field.value.trim() === '' && list.length > 0;
         panel.hidden = !show;
         if (!show) return;
         const chips = panel.querySelector('[data-recent-list]');
@@ -43,10 +45,18 @@
     document.addEventListener('input', e => { if (e.target === input()) render(); });
     // Leaving the field remembers what was searched (a chip tap keeps the field focused first).
     document.addEventListener('focusout', e => {
-        if (e.target !== input()) return;
-        save(e.target.value);
+        const field = input();
+        if (e.target !== field && !box()?.contains(e.target)) return;
+        if (e.target === field) save(field.value);
         setTimeout(render, 150);
     });
+    // Live search patches the page (enhanced navigation), which puts the server markup back:
+    // show the chips again if the field is still focused and empty.
+    const hook = () => {
+        if (window.Blazor?.addEventListener) window.Blazor.addEventListener('enhancedload', render);
+        else setTimeout(hook, 100);
+    };
+    hook();
     document.addEventListener('pointerdown', e => {
         if (e.target instanceof Element && e.target.closest('[data-recent-word]')) e.preventDefault();
     });
