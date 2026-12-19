@@ -35,13 +35,14 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Surface color | `--color-bg`, `--color-surface`, `--color-surface-2` | bg = page, surface = inputs/groups, surface-2 = inset areas |
 | Text color | `--color-text`, `--color-text-2` | text-2 has ≥ 4.5:1 on every surface |
 | Lines | `--color-line`, `--color-line-strong` | hairlines between list rows; strong for input fields |
-| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, one primary button per screen, active tab; components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
+| Ink | `--color-ink`, `-hover`, `--color-on-ink` | neutral primary buttons and chosen chips (ADR 0085); dark on light, light on dark |
+| Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, switches, checks and small selection cues, and the one main action a screen is about (`.btn--accent`); never large fills, the herb green sits too close to "Passt" (ADR 0085); components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
 | Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
@@ -112,8 +113,8 @@ relative luminance) and writes the result into the PR.
 | List/row | `.list`, `.row` (`__thumb`, `__title`, `__meta`, `__chevron`) | everything you tap to go deeper |
 | Traffic light | `<VerdictBadge>` (`Chip` optional), `.verdict-panel` | dot + text; panel once per recipe page |
 | Score badge | `<ScoreBadges>`, `.score-badge` (css/score-badge.css) | nutrition score in a list row's meta line ("Nutri B", "Teller 2/3"), only for scores a person of "Today for" chose on their person page; outlined pill in `--color-line-strong`, never a traffic light colour or a fill; "*" with hidden text when computed without the party's substitute (wish 12e, ADR 0031) |
-| Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` | max. one primary per screen |
-| Icon button | `.icon-btn` (`--accent`) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
+| Button | `.btn` + `--primary` / `--secondary` / `--quiet` / `--danger` / `--accent` | neutral (ADR 0085): primary is ink (`--color-ink`), secondary paper (`--color-surface-2`), quiet plain text; max. one primary per screen; `--accent` only for the one action a screen is about |
+| Icon button | `.icon-btn` (paper), `.icon-btn--accent` (ink, despite the name) | main action of a page next to the title ("+" import, share icon on the shopping list), always with `aria-label` |
 | Once hint | `<OnceHint Key="…">` (js/once-hints.js, cookie `dao-seen`) | a how-to line ("Tap ingredients to tick them off") shown on the first visit only; never for a rating, a warning or a number the person needs |
 | Glass button | `.glass-btn` (round, `--glass-bg`, `--color-line-strong` border, `--shadow-control`; `css/glass.css`) | a control that floats over content or a photo (save, more, the back button). Back is `.back-link`: the same round glass button with the chevron only, the label stays in the markup as its accessible name; top left on every detail page |
 | Nutrition table | `<NutritionTable>`, `.nutri__table` | the eight values with "vom Tag" (share of the reference intake), hairlines, "davon …" sub-rows in `--color-text-2`, no colour on the share; recipe page (inside `details.nutri`) and the diary report |
@@ -251,36 +252,38 @@ Motion answers something the person just did or where they are going; it never d
 
 ## Glass
 
-Translucent layers show that content goes on underneath; they are for things that float
-over content, not for content.
+Two layers (ADR 0085, redesign "cookbook under glass"): content is opaque paper, glass is
+only the floating control layer. Glass is for things that float over content, never for
+content.
 
-- **Where:** the top bar and the bottom tab bar, round icon buttons on photos (back, save,
-  more), a floating dock or pill. Not cards, lists, sheets with reading text or panels.
-- **How:** only in `css/glass.css`: its first rule lists every glass surface and gives it
-  `--glass-bg` and `--glass-filter`; other files add shape and a hairline in `--glass-line`,
-  never their own tint or filter. The tint alone (88 % of the page colour) already meets AA for
-  `--color-text`, `--color-text-2` and every accent over the worst backdrop, pure black in
-  light and pure white in dark (checked 2026-12-10: text-2 5.1:1 and 5.3:1, Salbei 4.5:1
-  and 5.7:1), so a browser without `backdrop-filter` needs no special case.
-- **Built (49b):** `.topbar` and `.tabbar` are glass; the active tab carries a soft pill
-  (`--color-accent-soft`) behind icon and label; `.glass-btn` and `.back-link` are the round
+- **Where:** the floating pill tab bar, round buttons on photos (back, save, more), the
+  recipe page's dock, sheets, toasts, the timer. Not cards, lists, panels or top bars.
+- **Top bars are a scroll edge, not a slab** (iOS 26): the bar itself is transparent; under
+  its controls the page colour is solid and below them it fades out over `--space-6`, where
+  the content blurs slightly as it slides under (`.topbar::before`, a mask). Titles and
+  buttons in the bar keep full contrast, the edge has no hard line.
+- **Two tints:** `--glass-bg` (88 % of the page colour) meets AA for `--color-text`,
+  `--color-text-2` and every accent over the worst backdrop, pure black in light and pure
+  white in dark (text-2 5.1:1 and 5.3:1, Salbei 4.5:1 and 5.7:1); every glass surface with
+  secondary or accent text uses it. `--glass-bg-control` (68 %) is only for surfaces that
+  carry nothing but `--color-text` and icons (the tab bar: 7.2:1 light, 5.3:1 dark). So the
+  tab labels are all `--color-text`; the active tab is marked by a neutral pill
+  (`--glass-pill`) and a stronger weight, not by colour. Browsers without
+  `backdrop-filter` need no special case.
+- **Liquid look without refraction** (WebKit cannot refract a live page): blur and
+  saturation (`--glass-filter`), a rim lit bright upper-left and soft lower-right
+  (`--glass-rim`), a sheen from the top (`--glass-sheen`), one soft shadow, a soft light
+  that follows the finger (`--glass-spot`, `js/glass-sheen.js` sets `--gx`/`--gy`; the only
+  script) and a press that swells and springs back on `--ease-liquid` (a `linear()` spring).
+  Reduced transparency turns tint, rim, sheen and spot solid or off.
+- **Sheets** (`.sheet`) float as glass: inset from the edges, every corner round.
+- **Built (49b, revised R2):** the tab bar is glass, the top bar a scroll edge; `.glass-btn` and `.back-link` are the round
   glass buttons (`css/glass.css`). Icon-only round buttons use the thinner
   `--glass-bg-icon` (65 %): no text sits on them and the icon keeps 6.6:1 (light, over
   black) and 4.8:1 (dark, over white). On the phone the back button sits in the top bar
   in place of the logo, never on a row of its own; the recipe page has no top bar at all
   (below). The cooking mode's top bar and its
   back/next bar are glass too (same 88 % tint, they carry text).
-- **Look:** Apple's "Liquid Glass" with platform CSS only, no script and no library
-  (Marvin, 2026-12-19: very cool, as little of our own code as possible, the same on every
-  platform). Real refraction is left out: WebKit, so every browser on the iPhone, cannot
-  draw an SVG displacement inside `backdrop-filter`, and the libraries that refract
-  (glassy-liquid, simple-liquid-glass) fall back to frost there or only bend a named image
-  through WebGL. So: blur and saturation (`--glass-filter`); on floating controls (tab bar,
-  jump bar, round buttons) a lit rim, bright upper left and soft lower right
-  (`--glass-rim`), a sheen from the top (`--glass-sheen`) and a soft shadow; pressed, they
-  swell to 108 % and spring back (`--ease-spring`). Rim and sheen only add light, so the
-  tint's AA holds. Reduced transparency turns tint, rim and sheen solid; reduced motion
-  keeps the press still.
 - **Built (49c), photo first:** the recipe page has no top bar (Marvin, 2026-12-10). The
   photo (`RecipeHero`, `css/recipe-hero.css`) runs edge to edge up to the top edge on the
   phone (square, under the status bar) and is a card on wider screens. Back, save and "⋯"

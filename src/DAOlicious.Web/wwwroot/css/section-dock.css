@@ -97,17 +97,17 @@
 }
 .section-dock__verdict[aria-current="location"] { background: none; }
 .section-dock__verdict[aria-current="location"] .verdict--chip {
-    box-shadow: 0 0 0 2px var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-ink);
 }
 
 /* Cooking is the page's main step: the one filled control in the bar. */
 .section-dock__cook {
     flex: 0 0 auto;
     padding-inline: var(--space-3);
-    color: var(--color-on-accent);
-    background: var(--color-accent);
+    color: var(--color-on-ink);
+    background: var(--color-ink);
 }
-.section-dock__cook:hover { color: var(--color-on-accent); background: var(--color-accent-hover); }
+.section-dock__cook:hover { color: var(--color-on-ink); background: var(--color-ink-hover); }
 
 /* Larger text (display settings): the labels still shrink with the bar instead of overflowing. */
 :root[data-text] .section-dock__item { font-size: min(var(--text-sm), 4cqi); }

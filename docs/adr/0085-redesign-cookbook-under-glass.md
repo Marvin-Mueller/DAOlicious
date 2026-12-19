@@ -40,8 +40,9 @@ copied; its look and motion must be rebuilt on the app's model.
    - **SortableJS** (MIT): reordering by drag (shopping list, week plan), with the
      existing forms as the fallback without script.
    Every effect keeps working, or degrades to today's behaviour, without the library.
-4. **Neutral controls, loud verdicts.** Buttons are ink (primary) or paper (secondary);
-   the accent colour marks only selection and the one main action of a screen. The traffic
+4. **Neutral controls, loud verdicts.** Buttons are ink (primary) or paper (secondary),
+   chosen chips ink; the accent colour marks only small cues (links, switches, checks)
+   and, where a screen is about one action, that action. The traffic
    light stays the only loud colour and never sits directly on glass (ADR 0077 point 3).
 5. **Contrast stays a token rule.** The glass tint may drop below ADR 0077's 88 % only for
    surfaces that carry nothing but `--color-text` and icons, and only to the value that

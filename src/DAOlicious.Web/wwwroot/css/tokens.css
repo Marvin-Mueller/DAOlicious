@@ -77,6 +77,10 @@
     --ease:     cubic-bezier(0.2, 0, 0, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* a small overshoot: something lands or pops into place */
+    /* Liquid spring of the glass layer (ADR 0085): overshoots and settles like a damped
+       spring. Browsers without linear() fall back to the default easing. */
+    --ease-liquid: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27.3%, 1.159, 1.15 34.2%, 1.12 38.4%, 1.017 51.1%, 0.991, 0.977 60.6%, 0.974 65.7%, 0.988 77.5%, 1);
+    --dur-liquid: 550ms;  /* a floating control changing shape or springing back */
     --dur-tick: 1s;        /* a countdown ring follows the clock one second at a time */
     --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads (wish 49j) */
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
@@ -108,6 +112,11 @@
     --color-text-2:      #5E574C;  /* secondary text, >= 4.5:1 on every surface */
     --color-line:        #E6DFD3;  /* hairline dividers */
     --color-line-strong: #D3CABB;  /* input borders */
+    /* Ink: neutral primary buttons (ADR 0085 point 4), so the traffic light stays the only
+       loud colour. On-ink text >= 15:1 in both themes. */
+    --color-ink:         #1E1B16;
+    --color-ink-hover:   #3A352D;
+    --color-on-ink:      #FAF7F2;
     /* Accent palette (selectable in the settings). All pass WCAG AA: accent on bg, surface,
        surface-2 and its soft fill >= 4.5:1, on-accent text on accent and hover >= 4.5:1. */
     --accent-sage:            #2F6B4A;  /* herb green, the app's own accent */
@@ -145,7 +154,7 @@
     --shadow-float:      0 6px 24px rgba(40, 30, 15, 0.16); /* toast floating above content */
     /* Depth step 2: grouped content as a card on the page, one soft shadow. In dark mode a
        shadow does not read on the near-black page, so the card keeps a hairline instead. */
-    --shadow-card:       0 1px 2px rgba(40, 30, 15, 0.05), 0 4px 16px rgba(40, 30, 15, 0.06);
+    --shadow-card:       0 1px 0 var(--color-line), 0 14px 28px -22px rgba(40, 30, 10, 0.55);
     --card-line:         transparent;
     /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
        AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
@@ -160,6 +169,13 @@
     /* Round icon-only glass buttons: thinner tint, so what is behind shows clearly; the icon
        (--color-text) stays at 6.6:1 over pure black. */
     --glass-bg-icon:     rgba(250, 247, 242, 0.65);
+    /* Floating controls that carry only --color-text and icons (tab bar, menus): thinner
+       than --glass-bg, still 7.2:1 for the text over pure black (ADR 0085 point 5). */
+    --glass-bg-control:  rgba(250, 247, 242, 0.68);
+    /* Soft light under the finger on glass (js/glass-sheen.js), and the neutral pill that
+       marks the active tab. */
+    --glass-spot:        rgba(255, 255, 255, 0.6);
+    --glass-pill:        rgba(127, 127, 127, 0.17);
 
     /* Verdict (Ampel). fg = text on bg, dot = marker on page background. */
     --color-ok:        #2D6A43;
@@ -186,6 +202,9 @@
         --color-text-2:      #ABA294;
         --color-line:        #2E2A25;
         --color-line-strong: #423D36;
+        --color-ink:         #EFE9DF;
+        --color-ink-hover:   #FFFFFF;
+        --color-on-ink:      #141311;
         --accent-sage:            #79B791;
         --accent-sage-hover:      #8FC7A4;
         --accent-sage-on:         #0F1A13;
@@ -216,6 +235,8 @@
         --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
         --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%);
+        --glass-bg-control:  rgba(20, 19, 17, 0.68); /* text 5.3:1 over pure white */
+        --glass-spot:        rgba(255, 255, 255, 0.17);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -242,6 +263,9 @@
         --color-text-2:      #ABA294;
         --color-line:        #2E2A25;
         --color-line-strong: #423D36;
+        --color-ink:         #EFE9DF;
+        --color-ink-hover:   #FFFFFF;
+        --color-on-ink:      #141311;
         --accent-sage:            #79B791;
         --accent-sage-hover:      #8FC7A4;
         --accent-sage-on:         #0F1A13;
@@ -272,6 +296,8 @@
         --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
         --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
         --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%);
+        --glass-bg-control:  rgba(20, 19, 17, 0.68); /* text 5.3:1 over pure white */
+        --glass-spot:        rgba(255, 255, 255, 0.17);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -330,5 +356,5 @@
 /* Glass turns solid for people who asked for less transparency (ADR 0077). It repeats the
    dark blocks' selectors and comes after them, so it holds in both themes. */
 @media (prefers-reduced-transparency: reduce) {
-    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; }
+    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-spot: transparent; }
 }

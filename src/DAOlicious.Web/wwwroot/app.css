@@ -147,7 +147,7 @@ a:hover { color: var(--color-accent-hover); }
     transition: color var(--dur-fast) var(--ease);
 }
 .nav-item:hover { color: var(--color-text); }
-.nav-item.active { color: var(--color-accent); }
+.nav-item.active { color: var(--color-text); font-weight: var(--weight-strong); }
 
 /* Top nav: wide screens only */
 .topnav { display: none; }
@@ -213,15 +213,15 @@ a:hover { color: var(--color-accent-hover); }
     border: 0;
     border-radius: 50%;
     cursor: pointer;
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
+    color: var(--color-text);
+    background: var(--color-surface-2);
     transition: background-color var(--dur-fast) var(--ease);
 }
-.icon-btn:hover { background: var(--color-control-on); }
+.icon-btn:hover { background: var(--color-line); }
 .icon-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .icon-btn .icon { width: 1.5rem; height: 1.5rem; }
-.icon-btn--accent { color: var(--color-on-accent); background: var(--color-accent); }
-.icon-btn--accent:hover { background: var(--color-accent-hover); }
+.icon-btn--accent { color: var(--color-on-ink); background: var(--color-ink); }
+.icon-btn--accent:hover { background: var(--color-ink-hover); }
 .page-title {
     font-family: var(--font-display);
     font-size: var(--text-2xl);
@@ -285,7 +285,9 @@ a:hover { color: var(--color-accent-hover); }
 }
 
 /* ---------------------------------------------------------------------------
-   Buttons: primary (one per screen), secondary, quiet, danger
+   Buttons: primary (one per screen), secondary, quiet, danger. Neutral (ADR 0085 point 4):
+   primary is ink, secondary paper; the accent marks only selection and, with --accent,
+   the one main action a screen is about, so the traffic light stays the only loud colour.
 --------------------------------------------------------------------------- */
 .btn {
     display: inline-flex;
@@ -312,13 +314,15 @@ a:hover { color: var(--color-accent-hover); }
    (e.g. the print button, which only its script shows). */
 .btn[hidden] { display: none; }
 
-.btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
-.btn--primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
+.btn--primary { background: var(--color-ink); color: var(--color-on-ink); }
+.btn--primary:hover { background: var(--color-ink-hover); color: var(--color-on-ink); }
+.btn--accent { background: var(--color-accent); color: var(--color-on-accent); }
+.btn--accent:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
 
-.btn--secondary { background: var(--color-accent-soft); color: var(--color-accent); }
-.btn--secondary:hover { color: var(--color-accent-hover); background: var(--color-accent-soft); }
+.btn--secondary { background: var(--color-surface-2); color: var(--color-text); }
+.btn--secondary:hover { color: var(--color-text); background: var(--color-line); }
 
-.btn--quiet { background: transparent; color: var(--color-accent); padding: 0 var(--space-2); }
+.btn--quiet { background: transparent; color: var(--color-text); padding: 0 var(--space-2); }
 .btn--quiet:hover { background: var(--color-overlay); }
 
 .btn--danger { color: var(--color-stop); }
@@ -1079,18 +1083,18 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 /* Chosen chips, and active filter chips that remove themselves on a tap. */
 .chip:is([aria-pressed="true"], [aria-current="true"]),
 .chip--remove {
-    background: var(--color-accent-soft);
-    border-color: var(--color-accent-soft);
-    color: var(--color-accent);
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-on-ink);
     font-weight: var(--weight-strong);
 }
 /* The chosen group carries the outline; its members only the soft fill. */
-.chip--group[aria-pressed="true"] { border-color: var(--color-accent); }
+.chip--group[aria-pressed="true"] { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .chip[aria-disabled="true"] { cursor: default; }
 .chip--group .icon { color: var(--color-text-2); }
 .chip--group[aria-pressed="true"] .icon { color: currentColor; }
 .chip--quiet { border-style: dashed; color: var(--color-text-2); }
-.chip[aria-disabled="true"]:hover { background: var(--color-accent-soft); }
+.chip[aria-disabled="true"]:hover { background: var(--color-ink); }
 
 /* Guests: a plain count next to the people, scales the amounts (never the verdict) */
 .audience__guests {

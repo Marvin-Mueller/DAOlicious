@@ -62,8 +62,9 @@ shadow (hairline in dark), Fraunces for titles and Hanken Grotesk for text, corn
 the existing radius tokens. Photos first: cards are mostly photo, the title below it.
 
 **Buttons.** Primary = ink (dark on light, light on dark), secondary = paper, chips =
-paper with ink when selected; the accent colour only for selection marks and the one main
-action of a screen. Verdict colours are the only loud colours.
+paper, ink when chosen; the accent colour only for small cues (links, switches, checks)
+and the one main action a screen is about. The herb-green accent sits too close to
+"Passt" to fill large areas. Verdict colours are the only loud colours.
 
 **Glass.** Only on the floating control layer (ADR 0085 point 1): the floating pill tab bar
 (it shrinks to one round button when scrolling down and comes back on scroll up), round
