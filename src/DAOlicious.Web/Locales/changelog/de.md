@@ -119,10 +119,10 @@
 - **Feedback**: Unter „Einstellungen“ → „Feedback“ meldest du Fehler oder Ideen direkt aus
   der App. Sie landen automatisch in der Aufgabenliste der Entwicklung. <!-- spot:/profile -->
 - **Rezepte suchen**: Über der Liste findest du Rezepte nach Titel oder Zutat, schon beim
-  Tippen und auch mit Tippfehlern („kartofel“ findet das Kartoffelgratin). <!-- spot:/ filter -->
+  Tippen und auch mit Tippfehlern („kartofel“ findet das Kartoffelgratin). <!-- spot:/ filter-sheet -->
 - **Filter und Sortierung**: Unter „Filter“ zeigst du nur Rezepte bis 30 oder 60 Minuten
   oder deine Favoriten und sortierst nach Passendste, A bis Z oder Schnellste. Aktive Filter
-  stehen unter der Suche und verschwinden mit einem Tipp. Jede Zeile zeigt die Gesamtzeit. <!-- spot:/ filter -->
+  stehen unter der Suche und verschwinden mit einem Tipp. Jede Zeile zeigt die Gesamtzeit. <!-- spot:/ filter-sheet -->
 - **Favoriten**: Auf der Rezeptseite markierst du ein Rezept mit dem Herz. In der Liste
   steht es dann mit Herz, und der Filter „Favoriten“ zeigt nur diese. <!-- spot:/recipe/* -->
 - **Kategorien**: Beim Import schlägt die App Kategorien wie Suppe, Hauptgericht oder
@@ -140,7 +140,7 @@
   Zutaten, Schritte und Zeiten. Danach wird das Rezept neu bewertet; „Neu bewerten“ von der
   Quelle überschreibt deine Änderungen nicht mehr. <!-- spot:/recipe/* -->
 - **Nach Ernährung filtern**: Unter „Filter“ → „Ernährung“ zeigst du nur pescetarische,
-  vegetarische oder vegane Rezepte, so wie sie geschrieben sind. <!-- spot:/ filter -->
+  vegetarische oder vegane Rezepte, so wie sie geschrieben sind. <!-- spot:/ filter-sheet -->
 - **Rezepte aus Foto, PDF oder Text**: Unter „Importieren“ → „Foto oder PDF“
   fotografierst du ein Kochbuch, einen Zettel oder eine Handschrift; die App liest das
   Rezept aus. Du prüfst und korrigierst Titel, Zutaten und Schritte, dann wird es bewertet. <!-- spot:/import -->

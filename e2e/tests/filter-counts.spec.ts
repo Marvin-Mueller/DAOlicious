@@ -67,3 +67,18 @@ test('The search row slides away on the way down and comes back on the way up', 
   await expect(finder).not.toHaveClass(/finder--away/);
   await expect(finder.locator('.search__input')).toBeInViewport();
 });
+
+test('Cancelling the filter sheet puts "Zeigen" back, so the search does not take it along', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('button[popovertarget="filter-sheet"]').first().click();
+  const sheet = page.locator('#filter-sheet');
+  await sheet.locator('label.segmented__item', { hasText: 'Alle' }).click();
+  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await expect(sheet).toBeHidden();
+  await expect(sheet.locator('input[name="showRed"][value=""]')).toBeChecked();
+  const search = page.locator('form[data-filter-form] input[name="q"]');
+  await search.click();
+  await search.pressSequentially('reis', { delay: 40 });
+  await expect(page).toHaveURL(/q=reis/);
+  expect(page.url()).not.toContain('showRed');
+});

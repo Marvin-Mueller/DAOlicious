@@ -25,7 +25,10 @@ test('A filter change keeps the old recipes until the new ones are there', async
     await route.continue();
   });
 
-  await page.locator('nav.segmented a.segmented__item').nth(1).click();
+  // "Zeigen: Alle" sits in the filter sheet (redesign R4).
+  await page.locator('button[popovertarget="filter-sheet"]').first().click();
+  await page.locator('#filter-sheet label.segmented__item', { hasText: 'Alle' }).click();
+  await page.locator('#filter-sheet [data-filter-apply]').click();
   // While waiting: the old list stays, dimmed, never blank.
   await expect(page.locator('[data-results]')).toHaveAttribute('data-stale', '');
   await expect(rows).toHaveCount(before);

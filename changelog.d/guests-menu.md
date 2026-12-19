@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /week plan-guests
+spot: /week plan-add
 ---
 
 ## en

@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: / filter
+spot: / filter-sheet
 ---
 
 ## en

@@ -1,6 +1,6 @@
 ---
 kind: new
-spot: /week plan-occasion
+spot: /week plan-add
 ---
 
 ## en

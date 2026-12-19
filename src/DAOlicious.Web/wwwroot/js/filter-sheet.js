@@ -3,9 +3,10 @@
 // 1. Live counts: while the person taps in the sheet, its fields go to the count endpoint
 //    (same query string as the list) and every choice shows how many recipes it leaves;
 //    the button says how many it will show. Without JS or offline the page's own counts stay.
-// 2. "Filter zurücksetzen" clears every choice in the sheet in place (the order stays);
+// 2. "Filter zurücksetzen" clears every choice in the sheet in place (the order and "Zeigen" stay);
 //    "Anzeigen" then shows the result. Without JS it is a link to the list without filters.
-// 3. The search row slides away while scrolling down the list and comes back on the first
+// 3. Closing the sheet without "Anzeigen" puts its switches and choices back.
+// 4. The search row slides away while scrolling down the list and comes back on the first
 //    scroll up (never while its field has focus or the sheet is open).
 // Document-level listeners: they survive Blazor's enhanced navigation.
 (() => {
@@ -44,7 +45,9 @@
         if (reset) reset.hidden = !anySet(form);
     };
 
-    const anySet = form => [...sheetOf(form)?.querySelectorAll('input') ?? []]
+    // "Zeigen: Passende · Alle" is a view, not a filter: reset leaves it (data-filter-keep).
+    const choices = form => [...sheetOf(form)?.querySelectorAll('input') ?? []].filter(i => !i.closest('[data-filter-keep]'));
+    const anySet = form => choices(form)
         .some(i => (i.type === 'radio' && i.checked && i.value !== '')
             || (i.type === 'checkbox' && i.checked)
             || (i.type !== 'radio' && i.type !== 'checkbox' && i.type !== 'hidden' && i.value.trim() !== ''));
@@ -68,6 +71,29 @@
         timer = setTimeout(() => refresh(form), 200);
     };
 
+    // "Abbrechen" (or closing the sheet any other way) puts the choices back as they were when
+    // it opened: the live search sends the whole form, so a cancelled "Alle" must not ride along.
+    let opened = null;
+    let applying = false;
+    const switches = form => [...sheetOf(form)?.querySelectorAll('input[type="radio"], input[type="checkbox"]') ?? []]
+        .filter(i => !i.closest('.chip-input__chip'));
+    document.addEventListener('submit', e => {
+        if (formOf(e.target) === e.target) applying = true;
+    }, true);
+    document.addEventListener('toggle', e => {
+        if (!(e.target instanceof Element) || e.target.id !== 'filter-sheet') return;
+        const form = formOf(e.target);
+        if (e.newState === 'open') {
+            applying = false;
+            opened = new Map(switches(form).map(i => [i, i.checked]));
+            return;
+        }
+        if (applying || !opened) return;
+        for (const [input, checked] of opened) if (input.isConnected) input.checked = checked;
+        opened = null;
+        schedule(form);
+    }, true);
+
     // A choice in the sheet changed (chips, switches, a word under "Ich habe noch").
     document.addEventListener('change', e => {
         if (e.target instanceof Element && e.target.closest('#filter-sheet')) schedule(formOf(e.target));
@@ -87,7 +113,7 @@
         // Capture phase: Blazor's link handling must not navigate away from the open sheet.
         e.preventDefault();
         e.stopPropagation();
-        for (const input of sheetOf(form).querySelectorAll('input')) {
+        for (const input of choices(form)) {
             if (input.type === 'radio') input.checked = input.value === '';
             else if (input.type === 'checkbox' && input.closest('.chip-input__chip')) input.closest('.chip-input__chip').remove();
             else if (input.type === 'checkbox') input.checked = false;

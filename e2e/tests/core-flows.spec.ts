@@ -17,7 +17,9 @@ test('Start page shows tolerable recipes, red ones only under "All"', async ({ p
   await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
-  await page.locator('a[href="/?showRed=true"]').first().click();
+  await page.locator('button[popovertarget="filter-sheet"]').first().click();
+  await page.locator('#filter-sheet label.segmented__item', { hasText: 'Alle' }).click();
+  await page.locator('#filter-sheet [data-filter-apply]').click();
   await expect(page).toHaveURL(/showRed=true/);
   await expect(page.locator('a[href="/recipe/red-shakshuka"]').first()).toBeVisible();
 });
