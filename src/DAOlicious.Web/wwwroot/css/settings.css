@@ -11,9 +11,6 @@
 }
 .topbar__help:hover { color: var(--color-text); background: var(--color-overlay); }
 .topbar__help[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); }
-@media (min-width: 48rem) {
-    .topnav + .topbar__help { margin-left: 0; }
-}
 
 /* Household and settings: the person's initial in a soft accent circle, like the profile
    button of iOS apps; the tap target is the full --tap-min square around it. */
@@ -108,3 +105,9 @@
 
 /* A switch that shows a state but cannot change it (last person in the household). */
 .switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Help page: search over everything (js/help-search.js) and the tours of the page the "?"
+   came from, each with a "Show me" button (HelpHere). */
+.help-search { margin-bottom: var(--space-5); }
+.help-here .row { gap: var(--space-3); }
+.help-here .btn { flex: none; }

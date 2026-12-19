@@ -98,6 +98,8 @@
     --dock-lift:   var(--space-3); /* its gap to the bottom edge and the sides */
     /* Room the floating tab bar takes from the bottom of the phone screen. */
     --tabbar-space: calc(var(--tabbar-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
+    --rail-w:      5rem;    /* the nav as a glass rail on wide screens (css/shell.css) */
+    --rail-space:  calc(var(--rail-w) + 2 * var(--space-4));
     --tap-min:     2.75rem; /* 44px minimum touch target */
     --tap-floor:   44px;    /* the same minimum when it must not grow with the text size */
     --map-h:       min(55vh, 26rem); /* market map on the phone */

@@ -1,0 +1,71 @@
+import { test, expect, expectNoHorizontalScroll } from './fixtures';
+
+// App shell (ADR 0085, plan redesign R3, css/shell.css, js/shell.js): the large title moves
+// into the top bar once it scrolls away, the tab bar shrinks to one round button while
+// scrolling down a long page and opens again on a tap, and wide screens get the nav as a
+// glass rail on the left.
+test('Shell: compact title and a tab bar that shrinks while scrolling', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the shrinking tab bar is a phone thing');
+  await page.goto('/shopping');
+  const root = page.locator('html');
+  const title = page.locator('.topbar__title');
+  await expect(root).not.toHaveAttribute('data-edge-title');
+
+  // Make the page long enough to scroll well past the threshold.
+  await page.evaluate(() => {
+    const filler = document.createElement('div');
+    filler.style.height = '2000px';
+    document.querySelector('.main')!.append(filler);
+  });
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.wheel(0, 250);
+    await page.waitForTimeout(100);
+  }
+  await expect(root).toHaveAttribute('data-edge-title', '');
+  await expect(title).toHaveText(await page.locator('.main h1').innerText());
+  await expect(root).toHaveAttribute('data-tabbar', 'min');
+  const bar = page.locator('nav.tabbar');
+  await expect.poll(async () => (await bar.boundingBox())!.width).toBeLessThan(80);
+  await expect(bar.locator('.nav-item.active')).toBeVisible();
+
+  // A tap opens the bar again and stays on the page.
+  await bar.click({ position: { x: 20, y: 20 } });
+  await expect(root).not.toHaveAttribute('data-tabbar');
+  await expect(page).toHaveURL(/\/shopping$/);
+  await expectNoHorizontalScroll(page);
+});
+
+test('Shell: the nav is a rail on the left on wide screens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the rail shows on wide screens only');
+  await page.goto('/week');
+  const rail = page.locator('nav.tabbar');
+  await expect(rail).toBeVisible();
+  const box = (await rail.boundingBox())!;
+  expect(box.x).toBeLessThan(40);
+  expect(box.height).toBeGreaterThan(box.width * 3);
+  await expect(rail.locator('.nav-item.active')).toHaveAttribute('href', '/week');
+  // The page sits beside it, never under it.
+  const main = (await page.locator('main.main').boundingBox())!;
+  expect(main.x).toBeGreaterThanOrEqual(box.x + box.width);
+  await expectNoHorizontalScroll(page);
+});
+
+test('Context help: the "?" offers the page’s tour, and the help page can be searched', async ({ page }) => {
+  await page.goto('/week');
+  await page.locator('.topbar__help').click();
+  await expect(page).toHaveURL(/\/help\?from=%2Fweek$/);
+  const here = page.locator('.help-here');
+  await expect(here.getByText('Wochenplan')).toBeVisible();
+
+  const search = page.getByRole('searchbox', { name: 'Hilfe durchsuchen' });
+  await search.fill('Laktose');
+  await expect(page.getByRole('link', { name: /Wie viel Laktose geht/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Datenschutz/ })).toBeHidden();
+  await search.fill('xyzxyz');
+  await expect(page.getByText('Nichts gefunden.')).toBeVisible();
+  await search.fill('');
+
+  await here.getByRole('link', { name: 'Zeig’s mir' }).click();
+  await expect(page).toHaveURL(/\/week/);
+  await expect(page.getByText('Deine Woche')).toBeVisible();
+});

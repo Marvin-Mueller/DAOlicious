@@ -1,0 +1,45 @@
+// Search on the help page (plan redesign R3b): typing filters every tour, article and answer
+// ([data-help] rows and <details>) by its text; sections with nothing left hide, and a line
+// says when nothing matches. Pure presentation over the rendered page; without script the
+// field stays hidden. Survives enhanced navigation (delegated input, reveal on every load).
+(() => {
+    const items = root => root.querySelectorAll('.list > li, .faq__item, .faq details');
+    const norm = s => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+    const filter = input => {
+        const root = input.closest('[data-help]');
+        if (!root) return;
+        const q = norm(input.value.trim());
+        let any = false;
+        for (const item of items(root)) {
+            const hit = !q || norm(item.textContent).includes(q);
+            item.hidden = !hit;
+            any ||= hit;
+        }
+        // A group heading goes with its list when nothing in it matches.
+        for (const heading of root.querySelectorAll('h3')) {
+            const list = heading.nextElementSibling;
+            if (!list?.matches('.list')) continue;
+            const empty = !!q && [...list.children].every(i => i.hidden);
+            heading.hidden = empty;
+            list.hidden = empty;
+        }
+        for (const section of root.querySelectorAll('section')) {
+            const list = [...items(section)];
+            section.hidden = !!q && list.length > 0 && list.every(i => i.hidden);
+        }
+        const none = root.querySelector('[data-help-none]');
+        if (none) none.hidden = !q || any;
+    };
+
+    const reveal = () => {
+        for (const box of document.querySelectorAll('[data-help-search][hidden]')) box.hidden = false;
+    };
+
+    document.addEventListener('input', e => {
+        if (e.target instanceof HTMLInputElement && e.target.closest('[data-help-search]')) filter(e.target);
+    });
+    document.addEventListener('DOMContentLoaded', reveal);
+    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reveal));
+    if (document.readyState !== 'loading') reveal();
+})();

@@ -54,7 +54,7 @@ test('List to recipe slides forward, back slides back, tabs switch without a mov
   await settled(page);
   expect(await moves(page)).toEqual(['forward', 'back']);
 
-  await page.locator('.tabbar a[href="/week"], .topnav a[href="/week"]').filter({ visible: true }).first().click();
+  await page.locator('.tabbar a[href="/week"]').click();
   await expect(page).toHaveURL(/\/week$/);
   await settled(page);
   expect(await moves(page)).toEqual(['forward', 'back']);
