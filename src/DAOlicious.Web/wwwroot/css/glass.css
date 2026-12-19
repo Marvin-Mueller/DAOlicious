@@ -1,27 +1,50 @@
-/* Glass bars and round glass buttons (wish 49b, ADR 0077, design README "Glass").
-   The top bar and the tab bar float over the page: content scrolls visibly underneath.
+/* Glass (wish 49b, ADR 0077, design README "Glass"): the one place that decides
+   which surfaces are glass and how they look. Plain platform CSS, no script, no library:
+   WebKit cannot refract a live page, so the liquid look comes from tint, blur, a lit rim,
+   a sheen and a springy press.
    The tint (--glass-bg) alone meets AA for every text colour, so browsers without
    backdrop-filter and people with reduced transparency (tokens.css) need no special case.
    Verdict text and traffic-light dots never sit on glass; they keep their opaque chip. */
 
+/* Every glass surface: bars that content scrolls under, and controls floating over it. */
 .topbar,
-.tabbar {
+.tabbar,
+.finder,
+.cook__top,
+.section-dock,
+.photo-card__chip,
+.photo-tile__label {
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
 }
 .topbar { box-shadow: 0 1px 0 var(--glass-line); }
-.tabbar { box-shadow: var(--glass-rim); }
-.tabbar { border-top-color: var(--glass-line); }
+
+/* Floating controls (tab bar, jump bar, round buttons) are the liquid layer: a sheen from
+   the top, a lit rim and one soft shadow, and on press they swell a little and spring back. */
+.tabbar,
+.section-dock {
+    padding: var(--space-1);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-pill);
+    background: var(--glass-sheen), var(--glass-bg);
+    box-shadow: var(--glass-rim), var(--shadow-float);
+}
+.tabbar .nav-item,
+.section-dock__item,
+.glass-btn,
+.back-link {
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
+        transform var(--dur) var(--ease-spring);
+}
+.tabbar .nav-item:active,
+.section-dock__item:active,
+.glass-btn:active,
+.back-link:active { transform: scale(1.08); }
 
 /* Active tab: a soft pill behind icon and label, so the place you are in reads at a
-   glance and not only by colour. The pill sits inside the tab's tap area. */
-.tabbar { padding-inline: var(--space-1); }
-.tabbar .nav-item {
-    margin-block: var(--space-1);
-    border-radius: var(--radius-pill);
-    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
-}
+   glance and not only by colour. The pill fills the tab's tap area. */
+.tabbar .nav-item { border-radius: var(--radius-pill); }
 .tabbar .nav-item.active { background: var(--color-accent-soft); }
 
 /* Round glass button: for controls that float over content or a photo (back, save,
@@ -40,12 +63,11 @@
     border: 1px solid var(--color-line-strong);
     border-radius: 50%;
     color: var(--color-text);
-    background: var(--glass-bg-icon);
+    background: var(--glass-sheen), var(--glass-bg-icon);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
     box-shadow: var(--glass-rim), var(--shadow-control);
     cursor: pointer;
-    transition: background-color var(--dur-fast) var(--ease);
 }
 .glass-btn:hover,
 .back-link:hover { color: var(--color-text); background: var(--color-surface); }
