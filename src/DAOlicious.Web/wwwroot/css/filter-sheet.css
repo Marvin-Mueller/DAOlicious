@@ -6,7 +6,7 @@
 .finder {
     position: sticky;
     top: calc(var(--topbar-h) + env(safe-area-inset-top));
-    z-index: 50;
+    z-index: 101; /* above the top bar's scroll edge fade (css/glass.css), which it continues */
     margin-inline: calc(-1 * var(--gutter));
     padding: var(--space-2) var(--gutter);
     transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility var(--dur);

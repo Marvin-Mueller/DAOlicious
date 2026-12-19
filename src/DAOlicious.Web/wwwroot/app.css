@@ -1086,7 +1086,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
     font-weight: var(--weight-strong);
 }
 /* The chosen group carries the outline; its members only the soft fill. */
-.chip--group[aria-pressed="true"] { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.chip--group[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
 .chip[aria-disabled="true"] { cursor: default; }
 .chip--group .icon { color: var(--color-text-2); }
 .chip--group[aria-pressed="true"] .icon { color: currentColor; }

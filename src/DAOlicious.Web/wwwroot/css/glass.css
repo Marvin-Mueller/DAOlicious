@@ -41,8 +41,8 @@
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(var(--color-bg) calc(100% - var(--space-6)), transparent);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
     -webkit-mask-image: linear-gradient(#000 calc(100% - var(--space-6)), transparent);
     mask-image: linear-gradient(#000 calc(100% - var(--space-6)), transparent);
 }
@@ -134,11 +134,20 @@
     }
     body:has(.main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link)) .topbar .brand { visibility: hidden; }
 }
+/* Reduced transparency: the edge is the solid page colour down to the bar's own edge. */
+@media (prefers-reduced-transparency: reduce) {
+    .topbar::before { inset: 0; background: var(--color-bg); -webkit-mask-image: none; mask-image: none; }
+}
 
-/* Sheets float as glass over the page: inset from the edges, every corner round. */
+/* Sheets float as glass over the page, every corner round; on the phone inset from the
+   edges (wide screens keep their centred dialog, app.css). */
+@media (max-width: 47.99rem) {
+    .sheet {
+        inset: auto var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+        width: auto;
+    }
+}
 .sheet {
-    inset: auto var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
-    width: auto;
     padding-bottom: var(--space-6);
     border: 1px solid var(--glass-line);
     border-radius: var(--radius-sheet);
