@@ -25,6 +25,21 @@ public class StepLeaveOutTests
     [InlineData( // the first item of a pair
         "Ingwer und Pilze anschwitzen.",
         "Pilze anschwitzen.")]
+    [InlineData( // a second clause about something else keeps the sentence
+        "Den Ingwer zugeben und alles gut verrühren.",
+        "Den Ingwer zugeben und alles gut verrühren.")]
+    [InlineData( // an abbreviation is no sentence end
+        "Ingwer, z. B. frisch gerieben, und Nudeln mischen.",
+        "Ingwer, z. B. frisch gerieben, und Nudeln mischen.")]
+    [InlineData( // a join between clauses is no enumeration
+        "Die Nudeln anbraten und den Knoblauchzehe kurz mitbraten.",
+        "Die Nudeln anbraten und den Knoblauchzehe kurz mitbraten.")]
+    [InlineData( // a comma before a subordinate clause is no enumeration
+        "Den Knoblauchzehe, bis er duftet, mit den Nudeln anbraten.",
+        "Den Knoblauchzehe, bis er duftet, mit den Nudeln anbraten.")]
+    [InlineData( // a preposition the sentence needs stays
+        "Die Nudeln zum Ingwer geben.",
+        "Die Nudeln zum Ingwer geben.")]
     [InlineData( // nothing to remove
         "Die Nudeln kochen.",
         "Die Nudeln kochen.")]
