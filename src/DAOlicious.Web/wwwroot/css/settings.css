@@ -105,3 +105,9 @@
 
 /* A switch that shows a state but cannot change it (last person in the household). */
 .switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Help page: search over everything (js/help-search.js) and the tours of the page the "?"
+   came from, each with a "Show me" button (HelpHere). */
+.help-search { margin-bottom: var(--space-5); }
+.help-here .row { gap: var(--space-3); }
+.help-here .btn { flex: none; }

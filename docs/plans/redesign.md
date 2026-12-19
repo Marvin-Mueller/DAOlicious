@@ -1,6 +1,6 @@
 # Redesign "cookbook under glass" (direction A)
 
-- Status: R1, R2 and R3a (compact title, shrinking tab bar, rail) done; R3b (context help) to R10 open
+- Status: R1 to R3 done (R3 in PR 663); R4 to R10 open
 - Date: 2026-12-19, origin: Marvin chose direction A on the design canvas and approved
   building it into the app the same day
 - Decision: [ADR 0085](../adr/0085-redesign-cookbook-under-glass.md); extends
@@ -105,9 +105,11 @@ sheet and the household list.
 
 **Context help and tours** (Marvin, 2026-12-19: every feature should be easy to show).
 No extra buttons on the pages: the "?" in the top bar opens the help for the screen you are
-on (its section of the help page, by the page's `data-tour` area), with "Zeig's mir" that
-starts that screen's spot or tour. The help page lists every feature that has a tour or spot
-and is searchable. Tours still never start by themselves (news-tours rules).
+on (`/help?from=<page>`): "Auf dieser Seite" lists the tours that start there, each with
+"Zeig’s mir" (`HelpHere`). The help page lists every tour and is searchable over tours,
+articles and answers (`js/help-search.js`). Tours still never start by themselves
+(news-tours rules). Open: news spots of a page under "Auf dieser Seite" once spots carry
+their own names.
 
 **Easter eggs** (rare, silent, no text): a basket rolls through when the shopping list is
 fully ticked; a steaming pot at the very bottom of the recipe list; pulling to refresh grows
@@ -162,7 +164,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R2 Glass only on the control layer, lit rim, sheen, finger highlight; scroll edge top bar
 - [x] R3 Large title on the five places, compact title once scrolled away
 - [x] R3 Tab bar shrinks to one round button on scroll down, returns on scroll up (only where a tab is active)
-- [ ] R3 Profile button with photo or initials; "?" opens context help with "Zeig's mir"; help lists all tours, searchable
+- [ ] R8 Profile button with photo (initials already there)
+- [x] R3 "?" opens context help with "Zeig’s mir" (`?from=`, HelpHere); help page searchable over tours, articles and answers
 - [ ] R3 Menus (⋯) as glass menus from their button; toasts as glass pills with an action
 
 **Motion**

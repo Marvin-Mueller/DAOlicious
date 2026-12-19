@@ -49,3 +49,23 @@ test('Shell: the nav is a rail on the left on wide screens', async ({ page, isMo
   expect(main.x).toBeGreaterThanOrEqual(box.x + box.width);
   await expectNoHorizontalScroll(page);
 });
+
+test('Context help: the "?" offers the page’s tour, and the help page can be searched', async ({ page }) => {
+  await page.goto('/week');
+  await page.locator('.topbar__help').click();
+  await expect(page).toHaveURL(/\/help\?from=%2Fweek$/);
+  const here = page.locator('.help-here');
+  await expect(here.getByText('Wochenplan')).toBeVisible();
+
+  const search = page.getByRole('searchbox', { name: 'Hilfe durchsuchen' });
+  await search.fill('Laktose');
+  await expect(page.getByRole('link', { name: /Wie viel Laktose geht/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Datenschutz/ })).toBeHidden();
+  await search.fill('xyzxyz');
+  await expect(page.getByText('Nichts gefunden.')).toBeVisible();
+  await search.fill('');
+
+  await here.getByRole('link', { name: 'Zeig’s mir' }).click();
+  await expect(page).toHaveURL(/\/week/);
+  await expect(page.getByText('Deine Woche')).toBeVisible();
+});

@@ -4,10 +4,21 @@
    the "?" in the top bar on every page: news, tours, short answers, feedback. *@
 <PageTitle>@T["Page.Title", T["Help.Title"]]</PageTitle>
 
-<div class="narrow">
+<div class="narrow" data-help>
 <header class="page-header">
     <h1 class="page-title">@T["Help.Title"]</h1>
 </header>
+
+@* Search over every tour, article and answer on this page (js/help-search.js); without
+   script the field is hidden and the page reads as before. *@
+<label class="search help-search" hidden data-help-search>
+    <Icon Name="search" Class="search__icon" />
+    <span class="visually-hidden">@T["Help.Search"]</span>
+    <input type="search" class="input search__input" autocomplete="off" enterkeyhint="search" placeholder="@T["Help.Search"]" />
+</label>
+<p class="hint" hidden data-help-none>@T["Help.Search.None"]</p>
+
+<HelpHere />
 
 <HelpSettings />
 

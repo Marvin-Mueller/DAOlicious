@@ -1,0 +1,51 @@
+@using DAOlicious.Web.News
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
+
+@* Context help (plan redesign R3b, Marvin 2026-12-19: every feature easy to show). The "?"
+   in the top bar opens /help?from=<page>; here the tours of that page come first, each with
+   "Zeig's mir" that starts it. Tours never start by themselves (news-tours rules). *@
+@if (_here.Count > 0)
+{
+    <section class="section help-here" aria-labelledby="help-here-heading">
+        <h2 id="help-here-heading" class="section__title">@T["Help.Here"]</h2>
+        <ul class="list">
+            @foreach (var tour in _here)
+            {
+                <li class="row row--compact" data-help-item>
+                    <span class="row__body">
+                        <span class="row__title">@T.Text(tour.Name)</span>
+                    </span>
+                    <a href="@tour.Href" class="btn btn--primary">@T["Help.ShowMe"]</a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>The page the "?" was tapped on (base-relative, with a leading slash).</summary>
+    [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
+
+    private IReadOnlyList<Tour> _here = [];
+
+    protected override void OnParametersSet()
+    {
+        var areas = Areas.Get();
+        _here = For(From, areas.Shows);
+    }
+
+    /// <summary>The tours that start on <paramref name="from"/>: "/" only on the recipe list, other places with every page below them.</summary>
+    public static IReadOnlyList<Tour> For(string? from, Func<Tour, bool> shows)
+    {
+        ArgumentNullException.ThrowIfNull(shows);
+        if (string.IsNullOrEmpty(from) || from[0] != '/')
+        {
+            return [];
+        }
+
+        var path = from.Split('?', '#')[0];
+        return [.. Tours.All.Where(t => shows(t) && (t.StartPath == "/"
+            ? path == "/"
+            : path == t.StartPath || path.StartsWith(t.StartPath + "/", StringComparison.Ordinal)))];
+    }
+}
