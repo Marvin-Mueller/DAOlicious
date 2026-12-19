@@ -62,7 +62,7 @@ Findings for 49d:
 |---|---|
 | `popstate` (back button, swipe back) | back |
 | same path, other query or form post | none (the same page updates) |
-| a link in the tab bar or top navigation (`.tabbar`, `.topnav`): a place, not a step deeper | none |
+| a link in the tab bar or rail (`.tabbar`): a place, not a step deeper | none |
 | more path segments than before, or the same depth to a non-tab page | forward |
 | fewer path segments | back |
 | cooking mode, a sheet | rise from below (own `view-transition-name`) |

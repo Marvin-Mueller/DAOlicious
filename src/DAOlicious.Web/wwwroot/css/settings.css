@@ -11,9 +11,6 @@
 }
 .topbar__help:hover { color: var(--color-text); background: var(--color-overlay); }
 .topbar__help[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); }
-@media (min-width: 48rem) {
-    .topnav + .topbar__help { margin-left: 0; }
-}
 
 /* Household and settings: the person's initial in a soft accent circle, like the profile
    button of iOS apps; the tap target is the full --tap-min square around it. */

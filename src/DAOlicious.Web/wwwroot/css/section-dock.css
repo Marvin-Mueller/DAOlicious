@@ -3,8 +3,8 @@
    On the main places the tab bar floats as a fully round glass pill, inset from the sides
    and lifted off the bottom. On a detail page with a jump bar (.section-dock, today the
    recipe page) the tab bar slides away and a pill of the same shape takes its place, with
-   the page's own places. Phones only: on wide
-   screens there is no tab bar, and ingredients and steps stand side by side.
+   the page's own places. Phones only: on wide screens the nav is a rail on the left
+   (css/shell.css), and ingredients and steps stand side by side.
 --------------------------------------------------------------------------- */
 
 /* The live bar ([data-section-dock]) shows on phones only; /design shows a static copy. */
@@ -12,10 +12,7 @@
 
 @media (max-width: 47.999rem) {
     /* The tab bar gives way: it slides down in the first half of the page move, then leaves
-       the tab order; coming back it waits for the pill to leave (css/page-motion.css). */
-    .tabbar {
-        transition: transform calc(var(--dur-page) / 2) var(--ease) calc(var(--dur-page) / 2), visibility 0s;
-    }
+       the tab order; coming back it waits for the pill to leave (its transition: css/shell.css). */
     body:has([data-section-dock]) .tabbar {
         transform: translateY(var(--tabbar-space));
         visibility: hidden;

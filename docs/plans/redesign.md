@@ -1,6 +1,6 @@
 # Redesign "cookbook under glass" (direction A)
 
-- Status: R1 and R2 done; R3 to R10 open
+- Status: R1, R2 and R3a (compact title, shrinking tab bar, rail) done; R3b (context help) to R10 open
 - Date: 2026-12-19, origin: Marvin chose direction A on the design canvas and approved
   building it into the app the same day
 - Decision: [ADR 0085](../adr/0085-redesign-cookbook-under-glass.md); extends
@@ -153,14 +153,15 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
-- [ ] R3 Wide layout: glass sidebar from 700 px; R5 recipe split (photo left) from 1024 px
+- [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
+- [ ] R5 Recipe split (photo left) from 1024 px
 
 **Shell and glass**
 
 - [x] R2 Neutral ink buttons and chips, accent only for small cues and one main action
 - [x] R2 Glass only on the control layer, lit rim, sheen, finger highlight; scroll edge top bar
-- [ ] R3 Large title on the five places, compact title once scrolled away
-- [ ] R3 Tab bar shrinks to one round button on scroll down, returns on scroll up
+- [x] R3 Large title on the five places, compact title once scrolled away
+- [x] R3 Tab bar shrinks to one round button on scroll down, returns on scroll up (only where a tab is active)
 - [ ] R3 Profile button with photo or initials; "?" opens context help with "Zeig's mir"; help lists all tours, searchable
 - [ ] R3 Menus (⋯) as glass menus from their button; toasts as glass pills with an action
 

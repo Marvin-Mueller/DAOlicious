@@ -7,7 +7,9 @@
 <header class="topbar">
     <div class="topbar__inner">
         <BrandLink />
-        <NavMenu Variant="top" />
+        @* Compact title: js/shell.js puts the page's large title here once it has scrolled
+           under the bar (iOS); the large title stays the heading for screen readers. *@
+        <span class="topbar__title" aria-hidden="true" data-edge-title></span>
         @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
            at the top right. Active on its pages (help, news). *@
         <a href="/help" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
@@ -47,7 +49,7 @@
     @Body
 </main>
 
-<NavMenu Variant="tabs" />
+<NavMenu />
 
 <div id="blazor-error-ui" data-nosnippet>
     @T["Layout.UnexpectedError"]

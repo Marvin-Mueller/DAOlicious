@@ -106,7 +106,7 @@ relative luminance) and writes the result into the PR.
 | Building block | Where | When |
 |---|---|---|
 | Top bar | `Layout/MainLayout.razor` | logo, "?" for help and feedback (`.topbar__help`, `/help`); from 768px also the navigation |
-| Bottom tab bar | `Layout/NavMenu.razor` (`Variant="tabs"`) | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). At the top on desktop. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
+| Bottom tab bar | `Layout/NavMenu.razor`, `css/shell.css`, `js/shell.js` | places only (recipes, week, shopping, eating out, diary), max. 5 tabs (full again). On phones it shrinks to one round button with the active place while scrolling down a long page (only where a tab is active); scrolling up or a tap opens it. From 48rem the same nav is a glass rail on the left (`--rail-w`), the page beside it. Household and settings are the round button with the signed-in person's initial at the top right (`.topbar__me`), help the "?" next to it (ADR 0025 addendum 2) |
 | Jump bar | `<RecipeSectionDock>`, `.section-dock` (`__item`, `__verdict`, `__cook`; `css/section-dock.css`, `js/section-dock.js`) | the second kind of bottom bar: on a detail page on the phone the tab bar slides away and this floating glass pill (inset `--dock-lift`, height `--dock-h`) takes its place with the page's own places; plain anchors, the place in view carries `aria-current="location"` on the active-tab pill, the verdict keeps its opaque chip, one filled action (Cook). Today the recipe page (49e); other detail pages reuse it with their own sections. The page gets bottom padding for it, so it never covers the last lines |
 | Page title | `.page-header`, `.page-title`, `.page-subtitle` | every main page, exactly one h1 |
 | Section | `.section`, `.section__title` | structure within a page |
@@ -299,6 +299,10 @@ content.
   `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
   on a detail page with a jump bar the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
+- **Built (R3, 2026-12-19), shell:** the page's large title moves into the top bar as a
+  centred compact title once it scrolls under it (`.topbar__title`, `html[data-edge-title]`,
+  the logo steps aside on phones); the tab bar shrinks while scrolling down; wide screens get
+  the nav as a glass rail on the left instead of links in the top bar (`css/shell.css`).
 - **Built (49h), photo shelves:** at the top of the plain recipe list (no search, no filter,
   default order) a few rows of large photo cards scroll sideways and snap (`RecipeShelves`,
   `css/photo-shelves.css`): "Passt heute", "Schnell gemacht", "Jetzt Saison", "Zuletzt
@@ -358,8 +362,8 @@ consistent things, not from decoration (the anti-slop rules still hold):
 | Width | Navigation | Recipe list | Recipe page |
 |---|---|---|---|
 | < 768px (phone) | bottom tab bar | rows with thumbnail | one column, ingredients before the instructions |
-| ≥ 768px (tablet) | at the top in the top bar | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
-| ≥ 1024px (desktop) | top | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
+| ≥ 768px (tablet) | glass rail on the left | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
+| ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
 | ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
 
 Forms and text pages (import, settings, status, `/design`) stay at
