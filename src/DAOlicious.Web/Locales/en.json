@@ -2176,6 +2176,7 @@
   "Access.Person.New": "New person: {0}",
   "Access.Welcome": "Welcome! Choose who you are or add yourself as a new person. Then set what you can eat.",
   "People.You": "This is you",
+  "People.You.Mark": "You",
   "People.Welcome": "Welcome! Set what you can eat and how you eat here, then save.",
   "Setup.Title": "What’s your name, and what don’t you tolerate?",
   "Setup.Text": "Then the rating shows what suits you.",

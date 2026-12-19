@@ -5,7 +5,7 @@
    initial, title, traffic light and time, then what the list adds (ChildContent: favourite,
    flags, "Tolerated it?"), and the taste note, which is a second axis (ADR 0006) and never
    part of the badge. *@
-<a href="/recipe/@Uri.EscapeDataString(Recipe.Id)" class="row" data-offline-keep="@(OfflineKeep ? "" : null)">
+<a href="/recipe/@Uri.EscapeDataString(Recipe.Id)" class="row" data-offline-keep="@(OfflineKeep ? "" : null)" data-tour="@MetaTour">
     @if (!string.IsNullOrWhiteSpace(Recipe.ImagePath))
     {
         <img class="row__thumb" src="@Recipe.ImagePath" alt="" loading="lazy" width="56" height="56" />
@@ -16,7 +16,7 @@
     }
     <span class="row__body">
         <span class="row__title">@Recipe.Title</span>
-        <span class="row__meta" data-tour="@MetaTour">
+        <span class="row__meta">
             <VerdictBadge Verdict="Recipe.Verdict" Uncertain="Recipe.Uncertain" />
             @if (Recipe.TotalTimeMinutes is { } minutes)
             {
@@ -52,7 +52,7 @@
     /// <summary>Show the "in season" leaf; off on the recipe list, whose cards stay short.</summary>
     [Parameter] public bool Season { get; set; } = true;
 
-    /// <summary>The <c>data-tour</c> target on the meta line (first row of the list only).</summary>
+    /// <summary>The <c>data-tour</c> target on the whole card (first card of the list only): the traffic light sits on its photo.</summary>
     [Parameter] public string? MetaTour { get; set; }
 
     /// <summary>

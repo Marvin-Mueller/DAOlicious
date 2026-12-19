@@ -299,6 +299,14 @@ content.
   `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
   on a detail page with a jump bar the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
+- **Prototype alignment (2026-12-19, Marvin):** no logo row; on a page that opens with its
+  large title, the title shares the line with "?" and the profile button (round paper
+  buttons, like the "+" on the recipe list); on wide screens both sit at the bottom of the
+  rail. The scroll edge only shows once the page scrolls. The active tab carries its own
+  pill (`.nav-item__pill`), which slides to the new tab while the page cross-fades (view
+  transition type `tab`). Tab bar 64px, glass blur 18px, control tint .62 (light). The
+  shrunk bar reopens only near where it shrank, near the top or on a tap, and a round search
+  floats beside it (`.fsearch`).
 - **Built (R3, 2026-12-19), shell:** the page's large title moves into the top bar as a
   centred compact title once it scrolls under it (`.topbar__title`, `html[data-edge-title]`,
   the logo steps aside on phones); the tab bar shrinks while scrolling down; wide screens get
@@ -361,8 +369,8 @@ consistent things, not from decoration (the anti-slop rules still hold):
 
 | Width | Navigation | Recipe list | Recipe page |
 |---|---|---|---|
-| < 768px (phone) | bottom tab bar | rows with thumbnail | one column, ingredients before the instructions |
-| ≥ 768px (tablet) | glass rail on the left | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
+| < 768px (phone) | bottom tab bar | photo cards, two columns | one column, ingredients before the instructions |
+| ≥ 768px (tablet) | glass rail on the left | photo cards (auto-fill, min. 13rem) | one column at reading width (44rem), hero 16:9 |
 | ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
 | ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
 

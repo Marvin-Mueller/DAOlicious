@@ -47,8 +47,10 @@ test('Tab bar: glass over the page and a pill on the active tab', async ({ page,
   const active = bar.locator('.nav-item.active');
   await expect(active).toHaveCount(1);
   await expect(active).toHaveAttribute('href', '/week');
-  const pill = await active.evaluate(el => getComputedStyle(el).backgroundColor);
+  // The pill is its own element, so a tab change can slide it over (view transition).
+  const pill = await active.locator('.nav-item__pill').evaluate(el => getComputedStyle(el).backgroundColor);
   expect(pill).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(bar.locator('.nav-item__pill')).toHaveCount(1);
   const other = await bar.locator('.nav-item:not(.active)').first().evaluate(el => getComputedStyle(el).backgroundColor);
   expect(other).toBe('rgba(0, 0, 0, 0)');
 

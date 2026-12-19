@@ -584,33 +584,66 @@ fieldset.field > .field__label { padding: 0; }
 .row__chevron { color: var(--color-text-2); width: 1.125rem; height: 1.125rem; }
 .row__check { color: var(--color-accent); width: 1.25rem; height: 1.25rem; flex: none; }
 
-/* Recipe list: rows on phones, photo grid from tablet width on */
+/* Recipe list: photo cards on every width (ADR 0085, redesign R4), two columns on phones,
+   as many as fit from tablet width. A card is paper with one soft shadow: square photo
+   first, the traffic light as an opaque chip on the photo's corner, title and time below.
+   The photo square is the card's width (container query unit), so the chip sits on it
+   without extra markup. */
+.recipe-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+.recipe-list > li + li { border-top: 0; }
+.recipe-list .row {
+    position: relative;
+    container-type: inline-size;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition: scale var(--dur-liquid) var(--ease-liquid), translate var(--dur-liquid) var(--ease-liquid);
+}
+.recipe-list .row:active { background: var(--color-surface); scale: 0.985; translate: 0 -2px; transition-duration: var(--dur-fast); }
+.recipe-list .row__thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 0;
+    transition: transform var(--dur) var(--ease);
+}
+.recipe-list .row__thumb--empty { font-size: var(--text-3xl); background: var(--color-surface-2); }
+.recipe-list .row__body { align-content: start; padding: var(--space-2) var(--space-3) var(--space-3); }
+.recipe-list .row__title { font-family: var(--font-display); font-size: var(--text-md); line-height: var(--leading-tight); }
+.recipe-list .row__meta { color: var(--color-text-2); font-size: var(--text-xs); }
+.recipe-list .row__meta > .verdict {
+    position: absolute;
+    top: calc(100cqi - var(--space-2) - 1.75rem);
+    left: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+}
+.recipe-list .row__meta > .verdict--ok   { background: var(--color-ok-bg); }
+.recipe-list .row__meta > .verdict--warn { background: var(--color-warn-bg); }
+.recipe-list .row__meta > .verdict--stop { background: var(--color-stop-bg); }
+.recipe-list .row__chevron { display: none; }
+@media (hover: hover) {
+    .recipe-list .row:hover .row__thumb { transform: scale(1.015); }
+}
 @media (min-width: 48rem) {
     .recipe-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-        gap: var(--space-8) var(--space-6);
+        grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+        gap: var(--space-6);
     }
-    .recipe-list > li + li { border-top: 0; }
-    .recipe-list .row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--space-3);
-        padding: 0;
-        border-radius: var(--radius-card);
-    }
-    .recipe-list .row:active { background: transparent; }
-    .recipe-list .row__thumb {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 4 / 3;
-        border-radius: var(--radius-card);
-        transition: transform var(--dur) var(--ease);
-    }
-    .recipe-list .row:hover .row__thumb { transform: scale(1.015); }
-    .recipe-list .row__thumb--empty { font-size: var(--text-3xl); }
     .recipe-list .row__title { font-size: var(--text-lg); }
-    .recipe-list .row__chevron { display: none; }
+    .recipe-list .row__meta { font-size: var(--text-sm); }
 }
 
 .list-footer { margin-top: var(--space-3); }

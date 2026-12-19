@@ -2176,6 +2176,7 @@
   "Access.Person.New": "Nueva persona: {0}",
   "Access.Welcome": "¡Bienvenido! Elige quién eres o añádete como persona nueva. Después indicas qué toleras.",
   "People.You": "Esta eres tú",
+  "People.You.Mark": "Tú",
   "People.Welcome": "¡Bienvenido! Indica aquí qué toleras y cómo comes, y guarda.",
   "Setup.Title": "¿Cómo te llamas y qué no toleras?",
   "Setup.Text": "Así la valoración muestra lo que te va bien.",

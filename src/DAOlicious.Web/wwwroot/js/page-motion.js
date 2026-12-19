@@ -22,9 +22,11 @@
 
     // The kind of move, decided from the navigation only (plan look-and-feel, "Which move").
     // from/to: paths; popped: back/forward button or swipe; inBars: the tap was in the tab bar or
-    // the top bar (places, not steps). Pure, mirrored by e2e/tests/page-motion.spec.ts.
-    const pageMove = (from, to, { popped = false, inBars = false } = {}) => {
+    // the top bar (places, not steps); inTabs: the tap was a tab (a cross-fade while the tab
+    // pill slides over, prototype). Pure, mirrored by e2e/tests/page-motion.spec.ts.
+    const pageMove = (from, to, { popped = false, inBars = false, inTabs = false } = {}) => {
         if (from === to) return 'none';
+        if (inTabs && !popped) return 'tab';
         if (isCooking(to) && !isCooking(from)) return 'rise';
         if (isCooking(from) && !isCooking(to)) return 'sink';
         if (popped) return segments(to) > segments(from) ? 'forward' : 'back';
@@ -45,7 +47,7 @@
     window.addEventListener('popstate', () => { popped = true; setTimeout(() => { popped = false; }); }, true);
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), row: link.closest('.row, .photo-card'), at: Date.now() } : null;
+        tap = link ? { inBars: !!link.closest('.tabbar, .topbar'), inTabs: !!link.closest('.tabbar'), row: link.closest('.row, .photo-card'), at: Date.now() } : null;
     }, true);
 
     const inView = el => {
@@ -108,7 +110,7 @@
         // Blazor can announce the navigation from its own popstate listener, before ours ran:
         // the event being handled tells it too.
         const traversed = popped || window.event?.type === 'popstate';
-        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false });
+        const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
             restoreTo = traversed ? savedSpot(to) : null;

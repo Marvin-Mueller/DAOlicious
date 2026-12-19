@@ -43,7 +43,7 @@ async function openFirstRecipe(page: Page): Promise<void> {
 
 const stayed = (page: Page) => page.evaluate(() => (window as unknown as MotionWindow).__stay);
 
-test('List to recipe slides forward, back slides back, tabs switch without a move', async ({ page }) => {
+test('List to recipe slides forward, back slides back, tabs cross-fade', async ({ page }) => {
   await recordMoves(page);
   await openFirstRecipe(page);
   await settled(page);
@@ -57,7 +57,7 @@ test('List to recipe slides forward, back slides back, tabs switch without a mov
   await page.locator('.tabbar a[href="/week"]').click();
   await expect(page).toHaveURL(/\/week$/);
   await settled(page);
-  expect(await moves(page)).toEqual(['forward', 'back']);
+  expect(await moves(page)).toEqual(['forward', 'back', 'tab']);
   // All of it inside one document: enhanced navigation, no reload.
   expect(await stayed(page)).toBe(1);
   // Nothing stays named once a move is over.
@@ -73,6 +73,7 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/recipe/a', '/recipe/b')).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a')).toBe('none');
   expect(await move('/recipe/a', '/week', { inBars: true })).toBe('none');
+  expect(await move('/recipe/a', '/week', { inBars: true, inTabs: true })).toBe('tab');
   expect(await move('/recipe/a', '/', { popped: true })).toBe('back');
   expect(await move('/', '/recipe/a', { popped: true })).toBe('forward');
   expect(await move('/recipe/a', '/recipe/a/cook')).toBe('rise');

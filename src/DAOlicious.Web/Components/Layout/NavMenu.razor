@@ -58,6 +58,10 @@
     private RenderFragment Item(string href, string icon, string label, bool active, string? tour) => __builder =>
     {
         <a href="@href" class="@(active ? "nav-item active" : "nav-item")" aria-current="@AriaCurrent(href, active)" data-tour="@tour">
+            @if (active)
+            {
+                <i class="nav-item__pill" aria-hidden="true"></i>
+            }
             <Icon Name="@icon" Class="nav-item__icon" /><span>@label</span>
         </a>
     };

@@ -2,7 +2,9 @@
 // presentation: (1) once the page's large title has scrolled under the top bar, its text
 // shows as the compact title there (html[data-edge-title]); (2) on phones, scrolling down a
 // long page shrinks the tab bar to one round button (html[data-tabbar="min"]), scrolling up
-// or tapping it brings it back. Survives enhanced navigation.
+// tapping it brings it back, exactly as the prototype: the bar opens again only when scrolled
+// back up to 40 px above where it shrank, or near the top. While shrunk, a round search button
+// floats at the right and opens into a field. Survives enhanced navigation.
 (() => {
     const root = document.documentElement;
     const phone = matchMedia('(max-width: 47.99rem)');
@@ -15,8 +17,10 @@
         const title = document.querySelector('.main h1');
         if (!slot || !title) return;
         slot.textContent = title.textContent.trim();
+        // The large title shares the bar's line (css/shell.css), so it counts as gone once
+        // its lower half has passed the middle of the bar.
         const bar = document.querySelector('.topbar');
-        const top = bar ? bar.getBoundingClientRect().height : 0;
+        const top = bar ? bar.getBoundingClientRect().height / 2 : 0;
         watcher = new IntersectionObserver(([entry]) => {
             const gone = !entry.isIntersecting && entry.boundingClientRect.top < top;
             if (gone) root.dataset.edgeTitle = ''; else delete root.dataset.edgeTitle;
@@ -28,15 +32,53 @@
     let minAt = 0;
     const setMin = min => {
         if (min === (root.dataset.tabbar === 'min')) return;
-        if (min) { root.dataset.tabbar = 'min'; minAt = window.scrollY; } else delete root.dataset.tabbar;
+        if (min) { root.dataset.tabbar = 'min'; minAt = window.scrollY; } else { delete root.dataset.tabbar; closeSearch(); }
     };
+
+    const search = () => document.querySelector('[data-fsearch]');
+    const closeSearch = () => {
+        const form = search();
+        if (!form) return;
+        form.classList.remove('is-open');
+        form.querySelector('input').tabIndex = -1;
+    };
+    document.addEventListener('click', event => {
+        const btn = event.target instanceof Element ? event.target.closest('[data-fsearch-btn]') : null;
+        if (!btn) return;
+        const form = btn.closest('form');
+        const input = form.querySelector('input');
+        if (form.classList.contains('is-open') && input.value.trim()) { form.requestSubmit(); return; }
+        form.classList.add('is-open');
+        input.tabIndex = 0;
+        // Inside the tap, so iOS opens the keyboard.
+        input.focus({ preventScroll: true });
+    });
+    // On the recipe list the search keeps the list's other choices (sort, filters, "Zeigen").
+    document.addEventListener('submit', event => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-fsearch]')) return;
+        form.querySelectorAll('[data-fsearch-carry]').forEach(el => el.remove());
+        const finder = document.querySelector('form[data-filter-form]');
+        if (!finder) return;
+        for (const [name, value] of new FormData(finder)) {
+            if (name === 'q' || typeof value !== 'string') continue;
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = name;
+            hidden.value = value;
+            hidden.dataset.fsearchCarry = '';
+            form.append(hidden);
+        }
+    }, true);
     const onScroll = () => {
         const y = window.scrollY;
+        if (y > 4) root.dataset.scrolled = ''; else delete root.dataset.scrolled;
         const down = y > lastY;
         lastY = y;
         // Only where a tab is active: the round button shows that place's icon.
         if (!phone.matches || !document.querySelector('.tabbar .nav-item.active')) { setMin(false); return; }
-        if (root.dataset.tabbar === 'min' && down) minAt = Math.max(minAt, y);
+        // The bottom rubber band (iOS) scrolls up by itself: not a scroll up.
+        if (!down && y + window.innerHeight >= document.documentElement.scrollHeight - 2) return;
         if (down && y > 160) setMin(true);
         else if ((!down && y < minAt - 40) || y < 60) setMin(false);
     };
@@ -52,7 +94,7 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
     phone.addEventListener('change', () => setMin(false));
-    const reset = () => { setMin(false); lastY = window.scrollY; watchTitle(); };
+    const reset = () => { setMin(false); lastY = window.scrollY; onScroll(); watchTitle(); };
     document.addEventListener('DOMContentLoaded', reset);
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
     if (document.readyState !== 'loading') reset();
