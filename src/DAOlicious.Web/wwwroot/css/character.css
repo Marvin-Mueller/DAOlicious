@@ -11,6 +11,7 @@
 .empty-art .ea-soft { fill: var(--color-accent-soft); }
 .empty-art .ea-line { stroke: currentColor; }
 .empty-art .ea-accent { stroke: var(--color-accent); }
+.empty-art .ea-logo { fill: var(--color-accent); stroke: none; }
 
 /* Ticking off (shopping list, ingredients, cooking mode): the box fills, the check lands
    with a small overshoot, the line fades to done. Pressing gives a little. */
