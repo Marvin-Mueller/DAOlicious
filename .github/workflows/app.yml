@@ -131,13 +131,14 @@ jobs:
   apple:
     name: App (iOS simulator, Mac Catalyst)
     if: github.event.pull_request.draft != true
-    # macos-latest is macOS 26 on Apple silicon (arm64) since August 2026.
-    runs-on: macos-latest
+    # The Xcode 27 image (macOS 27, Apple silicon, standard runner, free for public repos):
+    # the .NET 11 iOS workload needs Xcode 27, and macos-latest (macOS 26) tops out at
+    # Xcode 26.6 (2026-12-19). Move on with the next Xcode major the workload asks for.
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
-      # Empty: the newest Xcode on the runner image. The default Xcode can lag behind the
-      # one the current .NET iOS workload is built against (2026-12-19: default 26.6, the
-      # workload needs 27.3). Set a version (e.g. "27.3") to pin one when a runner image
+      # Empty: the newest Xcode on the runner image, which can be newer than its default.
+      # Set a version (e.g. "27.3") to pin one when a runner image
       # update breaks the build.
       XCODE_VERSION: ""
       # Top-level .app bundle of a platform build ($1: ios or maccatalyst), skipping

@@ -99,7 +99,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
-Android APK on Linux, the iOS simulator and Mac Catalyst apps on `macos-latest`, runs the
+Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
 app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
 for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
 It runs only when the app, `DAOlicious.UI` or the web CSS change, weekly, or by hand (`workflow_dispatch`, also on a
