@@ -188,7 +188,7 @@ jobs:
       # Smoke run in the simulator: install, launch, and check that the app is still
       # running after 30 s (a crash at start-up, a missing resource or a broken
       # dependency injection setup fails here). The screenshot is kept for a look at the
-      # first screen.
+      # first screen. A one-screen iPhone: two-display models (Duo, Fold) need --display.
       - if: steps.app.outputs.exists == 'true'
         run: |
           app=$(bash -c "$FIND_APP" _ ios)
@@ -198,7 +198,8 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted((r for r in devices if "iOS" in r), reverse=True)
-          print(next(d["udid"] for r in ios for d in devices[r] if d["name"].startswith("iPhone")))')
+          print(next(d["udid"] for r in ios for d in devices[r]
+                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold")))))')
           echo "Simulator $udid, app $bundle"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
