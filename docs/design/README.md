@@ -63,26 +63,33 @@ tokens, which is accepted for this app. JavaScript must not read a colour token 
 an element instead. Dark means warm near-black (`#141311`), not `#000`,
 and traffic-light/accent colors get lighter, not just inverted.
 
+### Logo
+
+The mark is a bowl with a spoon, together a small "d", in blueberry on paper (ADR 0087). In the
+UI it is `<BrandMark>` (one colour, follows the accent and theme; `<BrandLink>` adds the name
+and the link home). Every icon file comes from `scripts/icons/brand.cjs` via `scripts/icons.sh`:
+flat for the favicon and small sizes, with soft depth for app icons; never hand-edit the PNGs.
+
 ### Accent colors
 
 The person can pick the accent under Settings → Darstellung (2026-12-07, Marvin: selectable
 accents yes, whole designs no, because every feature would have to look right in every design):
-**Salbei** (herb green, default), **Heidelbeere** (blue), **Pflaume** (plum), **Rote Bete**
-(beetroot). `/appearance?accent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
-`App.razor` writes `data-accent="blueberry|plum|beetroot"` onto `<html>` (none for the
-default), so the first paint is already right. Only the accent group changes; surfaces, text and
-the traffic light stay the same, because the traffic light carries meaning. A paprika red was left
-out on purpose: next to „Passt nicht“ it would read as a warning. A new accent needs a light and a
-dark value in `tokens.css` (one `light-dark()` line per palette token, plus a mapping block), a
-swatch class and texts in every language, and must pass the contrast checks below.
+**Heidelbeere** (indigo blueberry, the brand colour and default, ADR 0087), **Salbei** (herb
+green), **Pflaume** (plum), **Rote Bete** (beetroot). `/appearance?accent=heidelbeere|salbei|pflaume|rande`
+sets the cookie `dao-accent`, `App.razor` writes `data-accent="sage|plum|beetroot"` onto `<html>`
+(none for the default), so the first paint is already right. Only the accent group changes;
+surfaces, text and the traffic light stay the same, because the traffic light carries meaning. A
+paprika red was left out on purpose: next to „Passt nicht“ it would read as a warning. A new accent
+needs a light and a dark value in `tokens.css` (one `light-dark()` line per palette token, plus a
+mapping block), a swatch class and texts in every language, and must pass the contrast checks below.
 
 Measured contrast (light: accent on bg / surface / surface-2 / soft, white on accent; dark: accent on
 bg / surface / surface-2 / soft, on-accent on accent):
 
 | Accent | Light | Dark |
 |---|---|---|
+| Heidelbeere | 6.5 / 6.9 / 5.9 / 5.8, 6.9 | 9.1 / 8.4 / 7.6 / 7.6, 8.8 |
 | Salbei | 5.9 / 6.3 / 5.4 / 5.4, 6.3 | 8.0 / 7.3 / 6.6 / 6.3, 7.6 |
-| Heidelbeere | 6.4 / 6.9 / 5.9 / 5.7, 6.9 | 8.4 / 7.7 / 7.0 / 7.0, 8.3 |
 | Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.0 / 7.4 / 6.7 / 6.8, 7.8 |
 | Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.1 / 6.5 / 6.7, 7.5 |
 

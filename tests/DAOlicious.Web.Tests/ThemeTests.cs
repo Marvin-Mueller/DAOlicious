@@ -94,9 +94,9 @@ public sealed class ThemeTests : IDisposable
     [InlineData("HEIDELBEERE", AccentColor.Blueberry)]
     [InlineData("rande", AccentColor.Beetroot)]
     [InlineData("salbei", AccentColor.Sage)]
-    [InlineData(null, AccentColor.Sage)]
-    [InlineData("\"><script>", AccentColor.Sage)]
-    public void ParseAccent_KnownValues_UnknownIsSage(string? value, AccentColor expected) =>
+    [InlineData(null, AccentColor.Blueberry)]
+    [InlineData("\"><script>", AccentColor.Blueberry)]
+    public void ParseAccent_KnownValues_UnknownIsBlueberry(string? value, AccentColor expected) =>
         Assert.Equal(expected, AccentPreference.Parse(value));
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class ThemeTests : IDisposable
     [Fact]
     public async Task ChooseAccent_Default_DeletesCookie()
     {
-        var resp = await _client.GetAsync(new Uri("/appearance?accent=salbei", UriKind.Relative));
+        var resp = await _client.GetAsync(new Uri("/appearance?accent=heidelbeere", UriKind.Relative));
 
         var cookie = Assert.Single(resp.Headers.GetValues("Set-Cookie"));
         Assert.StartsWith($"{AccentPreference.CookieName}=", cookie, StringComparison.Ordinal);
@@ -123,7 +123,7 @@ public sealed class ThemeTests : IDisposable
     [Theory]
     [InlineData("pflaume", "data-accent=\"plum\"")]
     [InlineData("rande", "data-accent=\"beetroot\"")]
-    [InlineData("heidelbeere", "data-accent=\"blueberry\"")]
+    [InlineData("salbei", "data-accent=\"sage\"")]
     public async Task Page_RendersAccentAttribute_AndMarksTheChoice(string cookie, string expectedAttribute)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "/profile");

@@ -35,10 +35,10 @@
     /// <summary>The accent's name (also the settings row's value).</summary>
     internal static string Label(Texts t, AccentColor accent) => accent switch
     {
-        AccentColor.Blueberry => t["Theme.Accent.Blueberry"],
+        AccentColor.Sage => t["Theme.Accent.Sage"],
         AccentColor.Plum => t["Theme.Accent.Plum"],
         AccentColor.Beetroot => t["Theme.Accent.Beetroot"],
-        AccentColor.Sage => t["Theme.Accent.Sage"],
-        _ => t["Theme.Accent.Sage"],
+        AccentColor.Blueberry => t["Theme.Accent.Blueberry"],
+        _ => t["Theme.Accent.Blueberry"],
     };
 }
