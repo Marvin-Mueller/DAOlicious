@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost , savePerson } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, savePerson, addDays } from './fixtures';
 
 // "Surprise me" on the week plan (wish 37b, docs/features/surprise-me.md): hidden while no dish has stars from
 // everyone of the party; after one person (the whole party) gives a dish 5 stars, the button
@@ -28,7 +28,12 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     // "Today for" is only this person (the choice lives in a cookie, like a tap on the chip).
     await context.addCookies([{ name: 'dao-fuer', value: id, url: baseURL! }]);
 
+    // Tomorrow's week: today's dinner may be planned by other fresh specs, and on a Sunday
+    // nothing else of this week is left to fill.
     await page.goto('/week');
+    const today = new URL((await page.locator('.plan-day--today .plan-day__add').getAttribute('href'))!, page.url()).searchParams.get('day')!;
+    const week = `/week?from=${addDays(today, 1)}`;
+    await page.goto(week);
     const fill = page.locator('form.plan-fill');
     await expect(fill).toBeVisible();
     await expect(fill.getByRole('button', { name: 'Überrasch mich' })).toHaveCount(0);
@@ -40,7 +45,7 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     await stars.getByRole('button', { name: `5 von 5 Sternen für ${name}` }).click();
     await expect(stars.getByRole('button', { name: `5 von 5 Sternen für ${name}` })).toHaveAttribute('aria-pressed', 'true');
 
-    await page.goto('/week');
+    await page.goto(week);
     const surprise = page.locator('form.plan-fill').getByRole('button', { name: 'Überrasch mich' });
     await expect(surprise).toBeVisible();
     await expect(page.locator('.plan-fill__surprise')).toContainText('Nur Gerichte, denen alle 4 oder 5 Sterne gegeben haben');
