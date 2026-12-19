@@ -130,7 +130,7 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R1 | this plan and ADR 0085 | | done |
 | R2 | tokens and glass: palette, neutral buttons, glass layer with rim, sheen and finger highlight, scroll edge top bars, floating pill tab bar (PR 657 folded in), design README and `/design` | R1 | done |
 | R3 | shell: large title and compact bar, sub-page back bar, tab bar shrinking on scroll, profile button, wide-screen sidebar; the "?" becomes context help (below) | R2 | open |
-| R4 | recipe list and cards: photo-first cards and shelves, "Heute für" sheet, segment "Zeigen", search | R3 | open |
+| R4 | recipe list and cards: photo-first cards and shelves, "Heute für" sheet, segment "Zeigen", search | R3 | in progress ("Heute für" sheet open) |
 | R5 | recipe page: full-bleed parallax photo, panel, dock, why sheet as label table, cooking-mode morph; split layout from 1024 px | R3 | open |
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
@@ -150,7 +150,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R4 Photo-first cards in the recipe list on every width: square photo, verdict chip on it, paper card with one shadow, press lift
 - [x] R4 Recipe list head as in the prototype: search pill, round filter button, party pill below (`rezepte`)
 - [x] R4 Hero "today" card: the first dish of today with a photo leads the card, facts on a glass caption (`rezepte`); shelves and category tiles were already live (wish 49h)
-- [ ] R4 Search with recent searches and empty-search logo (`suche`)
+- [x] R4 Search with recent searches (this device only) (`suche`); search stays in place on the list instead of its own screen
+- [ ] R4 Empty-search logo, built on the new logo (BrandLink) once it is live
 - [ ] R4 "Heute für" sheet with photos, guests and groups; filter sheet with "Zeigen: Passende · Alle" and live count
 - [ ] R5 Recipe page (`rezept`): full-bleed photo, panel, dock, ingredients with amounts column, steps with timer chips, heart, nutrition label, no-photo pot
 - [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
