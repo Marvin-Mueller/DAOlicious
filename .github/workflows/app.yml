@@ -1,6 +1,7 @@
 name: App
 
-# Builds and tests the native .NET MAUI app (ADR 0037, wish 18c): Android on Linux, iOS
+# Builds and tests the native .NET MAUI app (ADR 0037, screens as Blazor Hybrid ADR 0084,
+# wish 18c): Android on Linux, iOS
 # (simulator) and Mac Catalyst on macOS. No signing, no Apple or Google account: the
 # builds are unsigned or debug-signed and kept as short-lived artifacts. Signed store
 # builds are stage 18g and get their own workflow.
@@ -25,24 +26,28 @@ on:
     paths:
       - "src/DAOlicious.App/**"
       - "src/DAOlicious.App.Core/**"
+      # The app renders the shared components and links the web CSS (ADR 0084).
+      - "src/DAOlicious.UI/**"
+      - "src/DAOlicious.Web/wwwroot/app.css"
+      - "src/DAOlicious.Web/wwwroot/css/**"
       - "tests/DAOlicious.App*/**"
       - "native/**"
-      - "DAOlicious.App.slnf"
       - "Directory.Build.props"
       - "Directory.Packages.props"
-      - "scripts/maui-tokens.py"
       - ".github/workflows/app.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/DAOlicious.App/**"
       - "src/DAOlicious.App.Core/**"
+      # The app renders the shared components and links the web CSS (ADR 0084).
+      - "src/DAOlicious.UI/**"
+      - "src/DAOlicious.Web/wwwroot/app.css"
+      - "src/DAOlicious.Web/wwwroot/css/**"
       - "tests/DAOlicious.App*/**"
       - "native/**"
-      - "DAOlicious.App.slnf"
       - "Directory.Build.props"
       - "Directory.Packages.props"
-      - "scripts/maui-tokens.py"
       - ".github/workflows/app.yml"
   schedule:
     - cron: "37 3 * * 2"
