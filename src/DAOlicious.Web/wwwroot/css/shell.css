@@ -20,9 +20,36 @@
     pointer-events: none;
     transition: opacity var(--dur-fast) var(--ease), translate var(--dur-liquid) var(--ease-liquid);
 }
-html[data-edge-title] .topbar__title { opacity: 1; translate: -50% 0; }
-.topbar .brand { transition: opacity var(--dur-fast) var(--ease); }
-html[data-edge-title] .topbar .brand { opacity: 0; }
+html[data-edge-title][data-scrolled] .topbar__title { opacity: 1; translate: -50% 0; }
+
+/* No logo row (prototype): the logo shows only where it means something (first start, empty
+   search, the bottom of the help page). On a page that opens with its large title, the title
+   moves up into the bar's line, beside "?" and the profile button; the scroll edge behind
+   the bar only shows once the page has scrolled (html[data-scrolled], js/shell.js). */
+.topbar .brand { display: none; }
+.topbar { pointer-events: none; }
+.topbar a, .topbar button { pointer-events: auto; }
+.topbar::before { opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+html[data-scrolled] .topbar::before { opacity: 1; }
+body:not(:has(.main .back-link)) .main { margin-top: calc(-1 * (var(--topbar-h) + var(--space-4))); }
+body:not(:has(.main .back-link)) .main .page-header:first-of-type { padding-top: calc((var(--topbar-h) - var(--tap-min)) / 2); }
+@media (max-width: 47.99rem) {
+    /* Room for "?" and the profile button at the end of the title line. */
+    body:not(:has(.main .back-link)) .main .page-header:first-of-type { padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
+}
+
+/* The active tab's pill: its own element, so a tab change slides it over (view transition
+   "tab-pill", css/page-motion.css) while the page cross-fades. */
+.tabbar .nav-item { position: relative; isolation: isolate; }
+.tabbar .nav-item.active { background: transparent; }
+.nav-item__pill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--glass-pill);
+    view-transition-name: tab-pill;
+}
 
 /* Phones: scrolling down a long page shrinks the tab bar to one round button with the
    place you are in (iOS 26); scrolling up or a tap on it brings the full bar back. */
@@ -41,7 +68,7 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
         visibility: hidden; /* out of the tab order and the accessibility tree too */
         pointer-events: none;
     }
-    html[data-tabbar="min"] .tabbar .nav-item.active { background: transparent; }
+    html[data-tabbar="min"] .tabbar .nav-item__pill { opacity: 0; }
     html[data-tabbar="min"] .tabbar .nav-item.active span { position: absolute; opacity: 0; }
 }
 
@@ -107,6 +134,7 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
     /* Full-screen surfaces (the kitchen card at the table) cover the rail too. */
     body:has(.allergy-card--full) .tabbar { display: none; }
     .tabbar {
+        z-index: 99; /* under the top bar's layer, which holds "?" and the profile button */
         inset: var(--space-4) auto var(--space-4) var(--space-4);
         grid-auto-flow: row;
         grid-auto-rows: 4.375rem;
@@ -120,6 +148,18 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
         border-radius: var(--radius-sheet);
     }
     .tabbar .nav-item { border-radius: var(--radius-card); }
+    /* "?" and the profile button sit at the bottom of the rail (prototype). */
+    .topbar__help,
+    .topbar__me {
+        position: fixed;
+        z-index: 101;
+        left: calc(var(--space-4) + (var(--rail-w) - var(--tap-min)) / 2);
+        margin: 0;
+    }
+    .topbar__me { bottom: calc(var(--space-4) + var(--space-3)); }
+    .topbar__help { bottom: calc(var(--space-4) + var(--space-3) + var(--tap-min) + var(--space-2)); }
+    body:not(:has(> .tabbar)) .topbar__help,
+    body:not(:has(> .tabbar)) .topbar__me { position: static; }
     /* The rail always has room for its short labels; the phone's fit-the-bar rules for a
        larger text size (css/text-size.css) do not apply to it. */
     :root[data-text] nav.tabbar { container: none; }

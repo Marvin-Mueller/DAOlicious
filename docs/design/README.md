@@ -299,6 +299,14 @@ content.
   `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
   on a detail page with a jump bar the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
+- **Prototype alignment (2026-12-19, Marvin):** no logo row; on a page that opens with its
+  large title, the title shares the line with "?" and the profile button (round paper
+  buttons, like the "+" on the recipe list); on wide screens both sit at the bottom of the
+  rail. The scroll edge only shows once the page scrolls. The active tab carries its own
+  pill (`.nav-item__pill`), which slides to the new tab while the page cross-fades (view
+  transition type `tab`). Tab bar 64px, glass blur 18px, control tint .62 (light). The
+  shrunk bar reopens only near where it shrank, near the top or on a tap, and a round search
+  floats beside it (`.fsearch`).
 - **Built (R3, 2026-12-19), shell:** the page's large title moves into the top bar as a
   centred compact title once it scrolls under it (`.topbar__title`, `html[data-edge-title]`,
   the logo steps aside on phones); the tab bar shrinks while scrolling down; wide screens get

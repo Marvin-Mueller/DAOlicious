@@ -6,10 +6,10 @@
 /* Help: quiet round button at the far right of the top bar. */
 .topbar__help {
     margin-left: auto;
-    color: var(--color-text-2);
-    background: transparent;
+    color: var(--color-text);
+    background: var(--color-surface-2); /* round paper button, as "+" beside it (prototype) */
 }
-.topbar__help:hover { color: var(--color-text); background: var(--color-overlay); }
+.topbar__help:hover { color: var(--color-text); background: var(--color-line); }
 .topbar__help[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); }
 
 /* Household and settings: the person's initial in a soft accent circle, like the profile
@@ -111,3 +111,4 @@
 .help-search { margin-bottom: var(--space-5); }
 .help-here .row { gap: var(--space-3); }
 .help-here .btn { flex: none; }
+.help-logo { display: flex; justify-content: center; margin-top: var(--space-8); }

@@ -35,6 +35,15 @@ html:active-view-transition-type(forward)::view-transition-new(page) { animation
 html:active-view-transition-type(back)::view-transition-old(page) { animation-name: page-out-right; z-index: 1; }
 html:active-view-transition-type(back)::view-transition-new(page) { animation-name: page-drift-in; }
 
+/* Tabs: the page cross-fades in place and the active tab's pill slides to the new tab
+   (prototype); the pill carries its own name (css/shell.css). */
+html:active-view-transition-type(tab)::view-transition-old(page) { animation-name: page-fade-out; }
+html:active-view-transition-type(tab)::view-transition-new(page) { animation-name: page-fade-in; }
+html:active-view-transition-type(tab)::view-transition-group(tab-pill) {
+    animation-duration: var(--dur-liquid);
+    animation-timing-function: var(--ease-liquid);
+}
+
 /* The cooking mode rises from below like a sheet and sinks back down when it closes. */
 html:active-view-transition-type(rise)::view-transition-old(page) { animation-name: none; }
 html:active-view-transition-type(rise)::view-transition-new(page) { animation-name: page-rise; }
@@ -47,6 +56,8 @@ html:active-view-transition-type(sink)::view-transition-new(page) { animation-na
 @keyframes page-drift-left { to   { transform: translateX(-25%); opacity: 0.6; } }
 @keyframes page-out-right  { to   { transform: translateX(100vw); } }
 @keyframes page-drift-in   { from { transform: translateX(-25%); opacity: 0.6; } }
+@keyframes page-fade-out  { to   { opacity: 0; } }
+@keyframes page-fade-in   { from { opacity: 0; } }
 @keyframes page-rise       { from { transform: translateY(100%); } }
 @keyframes page-sink       { to   { transform: translateY(100%); } }
 

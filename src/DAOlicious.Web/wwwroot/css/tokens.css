@@ -93,7 +93,7 @@
     --aside-w:     21rem;  /* ingredient column next to the steps on desktop */
     --gutter:      var(--space-4);
     --topbar-h:    3.25rem;
-    --tabbar-h:    3.5rem;
+    --tabbar-h:    4rem;   /* 64px, prototype */
     --dock-h:      3.25rem; /* floating jump bar on detail pages (49e) */
     --dock-lift:   var(--space-3); /* its gap to the bottom edge and the sides */
     /* Room the floating tab bar takes from the bottom of the phone screen. */
@@ -161,7 +161,7 @@
     /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
        AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
     --glass-bg:          rgba(250, 247, 242, 0.88);
-    --glass-filter:      blur(24px) saturate(1.8);
+    --glass-filter:      blur(18px) saturate(1.8); /* prototype */
     /* Liquid-glass edge (no refraction, which WebKit cannot draw over a live page): light
        catches the upper-left rim brightly and the lower-right one softly, and a sheen falls
        from the top of floating controls. Both only add light, so the tint's AA still holds. */
@@ -172,8 +172,9 @@
        (--color-text) stays at 6.6:1 over pure black. */
     --glass-bg-icon:     rgba(250, 247, 242, 0.65);
     /* Floating controls that carry only --color-text and icons (tab bar, menus): thinner
-       than --glass-bg, still 7.2:1 for the text over pure black (ADR 0085 point 5). */
-    --glass-bg-control:  rgba(250, 247, 242, 0.68);
+       than --glass-bg (the prototype's .62), still 6:1 for the text over pure black (ADR
+       0085 point 5). Dark keeps .68: thinner would drop below AA over pure white. */
+    --glass-bg-control:  rgba(250, 247, 242, 0.62);
     /* Soft light under the finger on glass (js/glass-sheen.js), and the neutral pill that
        marks the active tab. */
     --glass-spot:        rgba(255, 255, 255, 0.6);

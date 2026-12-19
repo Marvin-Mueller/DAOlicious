@@ -17,8 +17,10 @@
         const title = document.querySelector('.main h1');
         if (!slot || !title) return;
         slot.textContent = title.textContent.trim();
+        // The large title shares the bar's line (css/shell.css), so it counts as gone once
+        // its lower half has passed the middle of the bar.
         const bar = document.querySelector('.topbar');
-        const top = bar ? bar.getBoundingClientRect().height : 0;
+        const top = bar ? bar.getBoundingClientRect().height / 2 : 0;
         watcher = new IntersectionObserver(([entry]) => {
             const gone = !entry.isIntersecting && entry.boundingClientRect.top < top;
             if (gone) root.dataset.edgeTitle = ''; else delete root.dataset.edgeTitle;
@@ -52,10 +54,13 @@
     });
     const onScroll = () => {
         const y = window.scrollY;
+        if (y > 4) root.dataset.scrolled = ''; else delete root.dataset.scrolled;
         const down = y > lastY;
         lastY = y;
         // Only where a tab is active: the round button shows that place's icon.
         if (!phone.matches || !document.querySelector('.tabbar .nav-item.active')) { setMin(false); return; }
+        // The bottom rubber band (iOS) scrolls up by itself: not a scroll up.
+        if (!down && y + window.innerHeight >= document.documentElement.scrollHeight - 2) return;
         if (down && y > 160) setMin(true);
         else if ((!down && y < minAt - 40) || y < 60) setMin(false);
     };
@@ -71,7 +76,7 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
     phone.addEventListener('change', () => setMin(false));
-    const reset = () => { setMin(false); lastY = window.scrollY; watchTitle(); };
+    const reset = () => { setMin(false); lastY = window.scrollY; onScroll(); watchTitle(); };
     document.addEventListener('DOMContentLoaded', reset);
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
     if (document.readyState !== 'loading') reset();
