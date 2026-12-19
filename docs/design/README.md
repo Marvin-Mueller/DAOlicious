@@ -58,7 +58,8 @@ Every color is written once as `light-dark(light, dark)`. The root's `color-sche
 the half: `light dark` for Automatic, pinned by `data-theme`, always `light` on paper. Only
 values that are no colour (the map tile filter) need a dark block of their own. This needs
 `light-dark()` (Safari/iOS 17.5, Chrome 123, Firefox 120); older browsers lose all colour
-tokens, which is accepted for this app. JavaScript must not read a colour token with
+tokens, which is accepted for this app. The native app requires iOS and Mac Catalyst 17.5
+for the same reason (`DAOlicious.App.csproj`). JavaScript must not read a colour token with
 `getPropertyValue`: it returns the unresolved `light-dark(…)` text; read a computed colour of
 an element instead. Dark means warm near-black (`#141311`), not `#000`,
 and traffic-light/accent colors get lighter, not just inverted.
