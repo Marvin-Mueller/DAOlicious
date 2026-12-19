@@ -16,8 +16,11 @@ orientation, not a template. For DAOlicious this means:
 - **Calm and warm.** Warm off-white or warm near-black instead of pure white/gray,
   a single accent at a time (herb green, or one of a few the person picks). Photos and
   content carry the color, not decoration.
-- **Character through typography, not effects.** Fraunces (a serif with personality)
-  only for page titles, recipe titles and step numbers; Hanken Grotesk for everything else.
+- **Character through typography, not effects.** Fraunces (a serif with personality, its
+  SOFT axis fixed at 100 for rounded, cookbook terminals; Marvin chose it 2026-12-19 over
+  Inter and Newsreader pairings) only for page titles, recipe titles and step numbers;
+  Hanken Grotesk for everything else. One variable woff2 per face, instanced and subset to
+  latin with fontTools (`fontTools.varLib.instancer`, SOFT 100, WONK 0, wght 300–800).
 - **The traffic light is the core.** It is the only loud color on a page and
   always carries text (never color alone).
 - **Do a lot, show little.** The feature set grows from A to Z (plan,
@@ -34,7 +37,7 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 |---|---|---|
 | Surface color | `--color-bg`, `--color-surface`, `--color-surface-2` | bg = page, surface = inputs/groups, surface-2 = inset areas |
 | Text color | `--color-text`, `--color-text-2` | text-2 has ≥ 4.5:1 on every surface |
-| Lines | `--color-line`, `--color-line-strong` | hairlines between list rows; strong for input fields |
+| Lines | `--color-line`, `--color-line-strong`, `--color-control-line` | hairlines between list rows; strong for decorative borders; control-line (≥ 3:1, WCAG 1.4.11) for the edge of a control that is only recognisable by its edge: text field, stepper, empty tick box |
 | Ink | `--color-ink`, `-hover`, `--color-on-ink` | neutral primary buttons and chosen chips (ADR 0085); dark on light, light on dark |
 | Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, switches, checks and small selection cues, and the one main action a screen is about (`.btn--accent`); never large fills, the herb green sits too close to "Passt" (ADR 0085); components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
@@ -51,8 +54,13 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 The default is **Automatic** (follows the phone, `prefers-color-scheme`). In the
 settings you can pick light or dark permanently: `/appearance?mode=auto|hell|dunkel`
 sets the cookie `dao-theme`, `App.razor` writes `data-theme` onto `<html>`.
-The dark palette appears twice in `tokens.css` (media query and attribute); keep both
-blocks identical. Dark means warm near-black (`#141311`), not `#000`,
+Every color is written once as `light-dark(light, dark)`. The root's `color-scheme` picks
+the half: `light dark` for Automatic, pinned by `data-theme`, always `light` on paper. Only
+values that are no colour (the map tile filter) need a dark block of their own. This needs
+`light-dark()` (Safari/iOS 17.5, Chrome 123, Firefox 120); older browsers lose all colour
+tokens, which is accepted for this app. JavaScript must not read a colour token with
+`getPropertyValue`: it returns the unresolved `light-dark(…)` text; read a computed colour of
+an element instead. Dark means warm near-black (`#141311`), not `#000`,
 and traffic-light/accent colors get lighter, not just inverted.
 
 ### Accent colors
@@ -65,7 +73,7 @@ accents yes, whole designs no, because every feature would have to look right in
 default), so the first paint is already right. Only the accent group changes; surfaces, text and
 the traffic light stay the same, because the traffic light carries meaning. A paprika red was left
 out on purpose: next to „Passt nicht“ it would read as a warning. A new accent needs a light and a
-dark value in `tokens.css` (palette in `:root` and both dark blocks, plus a mapping block), a
+dark value in `tokens.css` (one `light-dark()` line per palette token, plus a mapping block), a
 swatch class and texts in every language, and must pass the contrast checks below.
 
 Measured contrast (light: accent on bg / surface / surface-2 / soft, white on accent; dark: accent on
@@ -73,10 +81,10 @@ bg / surface / surface-2 / soft, on-accent on accent):
 
 | Accent | Light | Dark |
 |---|---|---|
-| Salbei | 5.9 / 6.3 / 5.4 / 5.4, 6.3 | 8.0 / 7.4 / 6.7 / 6.3, 7.6 |
-| Heidelbeere | 6.4 / 6.9 / 5.9 / 5.7, 6.9 | 8.5 / 7.8 / 7.1 / 7.0, 8.3 |
-| Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.1 / 7.5 / 6.8 / 6.8, 7.8 |
-| Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.2 / 6.6 / 6.7, 7.5 |
+| Salbei | 5.9 / 6.3 / 5.4 / 5.4, 6.3 | 8.0 / 7.3 / 6.6 / 6.3, 7.6 |
+| Heidelbeere | 6.4 / 6.9 / 5.9 / 5.7, 6.9 | 8.4 / 7.7 / 7.0 / 7.0, 8.3 |
+| Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.0 / 7.4 / 6.7 / 6.8, 7.8 |
+| Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.1 / 6.5 / 6.7, 7.5 |
 
 ### Text size
 
@@ -97,8 +105,9 @@ Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or
 
 ### Contrast (checked, WCAG AA)
 
-Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot) ≥ 3:1, in both
-themes. Whoever changes a color re-checks this (e.g. with a small script that computes
+Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot, control edge) ≥ 3:1, in both
+themes. With *Increase contrast* (`prefers-contrast: more`) glass turns solid and every line
+takes `--color-control-line`, like *Reduce transparency* does for glass. Whoever changes a color re-checks this (e.g. with a small script that computes
 relative luminance) and writes the result into the PR.
 
 ## Building blocks

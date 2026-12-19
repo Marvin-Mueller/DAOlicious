@@ -423,7 +423,7 @@ fieldset.field > .field__label { padding: 0; }
     min-height: 3rem;
     padding-block: 0;
     padding-inline: var(--space-4);
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-control-line);
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     font-size: var(--text-md); /* >= 16px: iOS does not zoom on focus */
@@ -1138,7 +1138,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 .stepper {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-control-line);
     border-radius: var(--radius-pill);
 }
 .stepper__btn {
@@ -1237,7 +1237,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
     width: 1.5rem;
     height: 1.5rem;
     margin-top: 1px;
-    border: 2px solid var(--color-line-strong);
+    border: 2px solid var(--color-control-line);
     border-radius: var(--radius-pill);
 }
 .shop-item__check .icon { width: 1rem; height: 1rem; stroke-width: 2.5; }
