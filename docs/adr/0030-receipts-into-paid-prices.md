@@ -1,6 +1,8 @@
-# ADR 0030: Receipts feed the paid prices, through the "Note prices" form
+# 0030. Receipts feed the paid prices, through the "Note prices" form
 
-Status: accepted · Date: 2026-12-08 · Origin: wish 11a (`receipt-import`)
+- Status: accepted
+- Date: 2026-12-08
+- Origin: wish 11a (`receipt-import`)
 
 ## Context
 

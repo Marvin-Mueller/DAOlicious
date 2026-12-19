@@ -1,6 +1,6 @@
 # Cookbook pages: the book is a household detail of the recipe, not a source URL
 
-> Feature design, formerly ADR 0059 (2026-12-08). Open stages are in [`ideas.md`](../automation/ideas.md); once the feature is live, this plan is deleted and what lasts moves to `docs/features/`.
+> How the feature works and why (wish 40), live since stage 40b. Formerly ADR 0059 (2026-12-08), then a plan; it keeps its numbered points.
 
 ## Context
 Wish 40 (direction 40 of [big-directions.md](../plans/big-directions.md#40-cookbook-pages)):
@@ -9,7 +9,7 @@ import into a reviewed draft, ADR 0011), but the recipe then has no source at al
 (`source_url = "manual"`), so nobody finds the original page again, and nothing says that
 the text belongs to a book. Recipes live once in `recipes.db` and join households by
 membership (ADR 0036 decision 5); 17e sends a recipe to another household as a membership
-plus copied extras. Plan: [`docs/plans/cookbook-pages.md`](cookbook-pages.md).
+plus copied extras. Plan: [`docs/features/cookbook-pages.md`](cookbook-pages.md).
 
 ## Design
 1. **Where it is stored:** the book reference (`Book`: title, author, page; title required,
@@ -70,7 +70,7 @@ Building 40b changed two details:
 From the design stage (Cookbook pages: design (wish 40a)).
 
 Status: done (docs only) · 2026-12-08 · origin: automatic (developer agent), wish 40a
-(`cookbook-design`), direction 40 of [big-directions.md](big-directions.md#40-cookbook-pages).
+(`cookbook-design`), direction 40 of [big-directions.md](../plans/big-directions.md#40-cookbook-pages).
 Decision: [plans/cookbook-pages.md](#design).
 Mock-up: [`docs/design/mockups/cookbook.js`](../design/mockups/cookbook.js).
 
