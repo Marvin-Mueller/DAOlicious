@@ -113,9 +113,6 @@
     padding: var(--space-1);
     border-radius: var(--radius-pill);
     font-size: var(--text-sm);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
     box-shadow: 0 0 0 1px var(--glass-line);
 }
 .photo-card__chip .verdict { white-space: nowrap; }
@@ -167,9 +164,6 @@
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
 }
 .photo-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
