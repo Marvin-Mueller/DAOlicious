@@ -371,7 +371,8 @@ def main() -> int:
         return 2
     role, passthrough = sys.argv[1], sys.argv[2:]
     subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", "origin", "master"], check=False)
-    if paused():
+    is_paused = paused()
+    if is_paused and role != "review":
         print("paused (.automation-paused on master)\nwork=no")
         return 0
     try:
@@ -379,6 +380,10 @@ def main() -> int:
     except (subprocess.CalledProcessError, KeyError, ValueError) as error:
         print(f"GitHub not readable ({error}): treat as work=yes\nwork=yes")
         return 2
+    if is_paused:
+        # Marvin, 2026-12-19: dependency and security updates keep flowing during a pause.
+        work = [w for w in work if w.startswith(("dependabot: ", "new dependabot alerts"))]
+        print("paused (.automation-paused on master): Dependabot PRs and alerts only")
     for item in work:
         print(f"work: {item}")
     print(f"work={'yes' if work else 'no'}")
