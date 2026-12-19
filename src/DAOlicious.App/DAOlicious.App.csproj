@@ -8,9 +8,12 @@
   <PropertyGroup>
     <!-- Same .NET major as everything else (Directory.Build.props), per platform. -->
     <DaoNet>$(TargetFramework)</DaoNet>
-    <!-- Apple targets only on macOS, so the Android build restores on Linux without the Apple workloads. -->
+    <!--
+      Each runner restores only the targets it builds, so neither needs the other's workloads:
+      Apple targets on macOS, Android elsewhere. Pass -p:TargetFrameworks=... to build another set.
+    -->
     <TargetFrameworks>$(DaoNet)-android</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);$(DaoNet)-ios;$(DaoNet)-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(DaoNet)-ios;$(DaoNet)-maccatalyst</TargetFrameworks>
     <TargetFramework></TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>DAOlicious.App</RootNamespace>
