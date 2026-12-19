@@ -92,6 +92,8 @@
     --tabbar-h:    3.5rem;
     --dock-h:      3.25rem; /* floating jump bar on detail pages (49e) */
     --dock-lift:   var(--space-3); /* its gap to the bottom edge and the sides */
+    /* Room the floating tab bar takes from the bottom of the phone screen. */
+    --tabbar-space: calc(var(--tabbar-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
     --tap-min:     2.75rem; /* 44px minimum touch target */
     --tap-floor:   44px;    /* the same minimum when it must not grow with the text size */
     --map-h:       min(55vh, 26rem); /* market map on the phone */
@@ -149,8 +151,11 @@
        AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
     --glass-bg:          rgba(250, 247, 242, 0.88);
     --glass-filter:      blur(24px) saturate(1.8);
-    /* Frosted edge: a thin light rim on top, like light catching the glass (no refraction). */
-    --glass-rim:         inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    /* Liquid-glass edge (no refraction, which WebKit cannot draw over a live page): light
+       catches the upper-left rim brightly and the lower-right one softly, and a sheen falls
+       from the top of floating controls. Both only add light, so the tint's AA still holds. */
+    --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.85), inset -1px -1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 60%);
     --glass-line:        rgba(30, 27, 22, 0.10);
     /* Round icon-only glass buttons: thinner tint, so what is behind shows clearly; the icon
        (--color-text) stays at 6.6:1 over pure black. */
@@ -209,7 +214,8 @@
         --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
         --glass-line:        rgba(239, 233, 223, 0.10);
         --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
-        --glass-rim:         inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -264,7 +270,8 @@
         --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
         --glass-line:        rgba(239, 233, 223, 0.10);
         --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
-        --glass-rim:         inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+        --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%);
         --color-ok:        #86C79A;
         --color-ok-bg:     #18271D;
         --color-ok-dot:    #5FAE79;
@@ -323,5 +330,5 @@
 /* Glass turns solid for people who asked for less transparency (ADR 0077). It repeats the
    dark blocks' selectors and comes after them, so it holds in both themes. */
 @media (prefers-reduced-transparency: reduce) {
-    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; }
+    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; }
 }

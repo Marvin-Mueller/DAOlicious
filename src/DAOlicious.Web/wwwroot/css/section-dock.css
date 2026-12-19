@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
    Two kinds of bottom bar (wish 49e, design README "Glass").
-   On the main places the tab bar stays a full-width, square-edged bar flush with the
-   bottom. On a detail page with a jump bar (.section-dock, today the recipe page) the tab
-   bar slides away and a floating, fully round glass pill takes its place, inset from the
-   sides and lifted off the bottom, with the page's own places. Phones only: on wide
+   On the main places the tab bar floats as a fully round glass pill, inset from the sides
+   and lifted off the bottom. On a detail page with a jump bar (.section-dock, today the
+   recipe page) the tab bar slides away and a pill of the same shape takes its place, with
+   the page's own places. Phones only: on wide
    screens there is no tab bar, and ingredients and steps stand side by side.
 --------------------------------------------------------------------------- */
 
@@ -17,7 +17,7 @@
         transition: transform calc(var(--dur-page) / 2) var(--ease) calc(var(--dur-page) / 2), visibility 0s;
     }
     body:has([data-section-dock]) .tabbar {
-        transform: translateY(100%);
+        transform: translateY(var(--tabbar-space));
         visibility: hidden;
         transition: transform calc(var(--dur-page) / 2) var(--ease), visibility 0s linear calc(var(--dur-page) / 2);
     }
@@ -50,20 +50,13 @@
     }
 }
 
-/* The pill itself: glass, fully round, one soft shadow. Labels follow its width (4cqi),
+/* The pill itself: glass (css/glass.css), fully round, one soft shadow. Labels follow its width (4cqi),
    so all four fit from 320 px up. */
 .section-dock {
     display: flex;
     align-items: center;
     gap: 2px;
     min-height: var(--dock-h);
-    padding: var(--space-1);
-    border: 1px solid var(--glass-line);
-    border-radius: var(--radius-pill);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
-    box-shadow: var(--glass-rim), var(--shadow-float);
     container: dock / inline-size;
 }
 
@@ -85,7 +78,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     text-decoration: none;
-    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 .section-dock__item:hover { color: var(--color-text); }
 .section-dock__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
