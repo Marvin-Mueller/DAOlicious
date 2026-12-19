@@ -2,7 +2,6 @@ using System.Globalization;
 using DAOlicious.App.Demo;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Recipes;
-using Microsoft.Extensions.Logging;
 
 namespace DAOlicious.App;
 
@@ -20,7 +19,6 @@ public static class MauiProgram
         _ = builder.Services.AddMauiBlazorWebView();
 #if DEBUG
         _ = builder.Services.AddBlazorWebViewDeveloperTools();
-        _ = builder.Logging.AddDebug();
 #endif
 
         // Texts in the device's language, falling back like the web app's Accept-Language.
