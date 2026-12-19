@@ -1,6 +1,6 @@
 # Redesign "cookbook under glass" (direction A)
 
-- Status: stage R1 (this plan and ADR 0085) in review; R2 to R9 open
+- Status: R1 and R2 done; R3 to R10 open
 - Date: 2026-12-19, origin: Marvin chose direction A on the design canvas and approved
   building it into the app the same day
 - Decision: [ADR 0085](../adr/0085-redesign-cookbook-under-glass.md); extends
@@ -103,6 +103,12 @@ restates a control, no jokey sentences; the disclaimer only under "So bewerten w
 ("Foto ändern", "Foto entfernen"); shown in the round button top right, the "Heute für"
 sheet and the household list.
 
+**Context help and tours** (Marvin, 2026-12-19: every feature should be easy to show).
+No extra buttons on the pages: the "?" in the top bar opens the help for the screen you are
+on (its section of the help page, by the page's `data-tour` area), with "Zeig's mir" that
+starts that screen's spot or tour. The help page lists every feature that has a tour or spot
+and is searchable. Tours still never start by themselves (news-tours rules).
+
 **Easter eggs** (rare, silent, no text): a basket rolls through when the shopping list is
 fully ticked; a steaming pot at the very bottom of the recipe list; pulling to refresh grows
 the logo, which blooms on release; shaking the phone on the week plan rolls a dice for one
@@ -119,15 +125,16 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 
 | Stage | Scope | Depends on | State |
 |---|---|---|---|
-| R1 | this plan and ADR 0085 | | in review |
-| R2 | tokens and glass: palette, neutral buttons, glass layer with rim, sheen and finger highlight, scroll edge top bars, floating pill tab bar (PR 657 folded in), design README and `/design` | R1 | open |
-| R3 | shell: large title and compact bar, sub-page back bar, tab bar shrinking on scroll, profile button, wide-screen sidebar | R2 | open |
+| R1 | this plan and ADR 0085 | | done |
+| R2 | tokens and glass: palette, neutral buttons, glass layer with rim, sheen and finger highlight, scroll edge top bars, floating pill tab bar (PR 657 folded in), design README and `/design` | R1 | done |
+| R3 | shell: large title and compact bar, sub-page back bar, tab bar shrinking on scroll, profile button, wide-screen sidebar; the "?" becomes context help (below) | R2 | open |
 | R4 | recipe list and cards: photo-first cards and shelves, "Heute für" sheet, segment "Zeigen", search | R3 | open |
 | R5 | recipe page: full-bleed parallax photo, panel, dock, why sheet as label table, cooking-mode morph; split layout from 1024 px | R3 | open |
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
 | R8 | profile photos | R3 | open |
 | R9 | easter eggs (dotLottie, CSS 3D), reorder by drag (SortableJS) | R6, R7 | open |
+| R10 | documentation shows the new state: design README and `/design` catalogue, ADRs touched, glossary, help and tour texts and their spots, knowledge articles that show screens, README screenshots (`scripts/screenshots.sh`); then this plan moves into `docs/features/redesign.md` and is deleted | R1 to R9 | open |
 
 ## Tests
 
