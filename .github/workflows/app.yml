@@ -135,9 +135,10 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     env:
-      # Empty: the runner image's default Xcode, which GitHub keeps on the newest stable
-      # release, the one the current .NET iOS workload is built against. Set a version
-      # (e.g. "26.2") to pin one when a runner image update breaks the build.
+      # Empty: the newest Xcode on the runner image. The default Xcode can lag behind the
+      # one the current .NET iOS workload is built against (2026-12-19: default 26.6, the
+      # workload needs 27.3). Set a version (e.g. "27.3") to pin one when a runner image
+      # update breaks the build.
       XCODE_VERSION: ""
       # Top-level .app bundle of a platform build ($1: ios or maccatalyst), skipping
       # bundles nested inside it (Watch app, extensions).
@@ -157,8 +158,16 @@ jobs:
           echo "exists=true" >> "$GITHUB_OUTPUT"
           echo "tfm=$tfm" >> "$GITHUB_OUTPUT"
           echo "sdk=${tfm#net}.x" >> "$GITHUB_OUTPUT"
-      - if: steps.app.outputs.exists == 'true' && env.XCODE_VERSION != ''
-        run: sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+      - if: steps.app.outputs.exists == 'true'
+        run: |
+          ls -d /Applications/Xcode*.app
+          if [ -n "$XCODE_VERSION" ]; then
+            xcode="/Applications/Xcode_${XCODE_VERSION}.app"
+          else
+            xcode=$(ls -d /Applications/Xcode_*.app | grep -Ev 'beta|Release_Candidate' | sort -V | tail -1)
+          fi
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
       - if: steps.app.outputs.exists == 'true'
         run: xcodebuild -version && xcrun simctl list runtimes
       - if: steps.app.outputs.exists == 'true'

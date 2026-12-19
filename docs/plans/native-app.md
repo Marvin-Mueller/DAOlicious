@@ -104,8 +104,8 @@ app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone
 for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
 It runs only when the app, `DAOlicious.UI` or the web CSS change, weekly, or by hand (`workflow_dispatch`, also on a
 draft branch), skips drafts, and ends with a notice while `src/DAOlicious.App` does not
-exist. It reads the .NET version from `Directory.Build.props` and uses the runner's default
-Xcode unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
+exist. It reads the .NET version from `Directory.Build.props` and uses the newest
+Xcode on the runner unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
 so that `-f <tfm>-android` restores on Linux without the Apple workloads.
 
 **Architecture tests** (`LayerRulesTests`): `Runtime` references only `Domain` and stays free
