@@ -438,7 +438,10 @@ public sealed class NewsTests : IDisposable
                 markup = page + string.Concat(files.Where(f => current.Contains($"<{f.Key}", StringComparison.Ordinal)).Select(f => f.Value));
             }
 
-            if (spot.Target is { } target && !markup.Contains($"\"{target}\"", StringComparison.Ordinal))
+            // A tour target attribute or parameter, also inside an expression like Tour="@(first ? "x" : null)";
+            // not any quoted word (an icon named "filter" is no target).
+            if (spot.Target is { } target
+                && !System.Text.RegularExpressions.Regex.IsMatch(markup, $"(data-tour|Tour)=\"(@\\([^\n]*?\")?{System.Text.RegularExpressions.Regex.Escape(target)}\""))
             {
                 problems.Add($"{target} not on {spot.Path}");
             }

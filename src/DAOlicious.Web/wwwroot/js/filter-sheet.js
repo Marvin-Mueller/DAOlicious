@@ -5,7 +5,8 @@
 //    the button says how many it will show. Without JS or offline the page's own counts stay.
 // 2. "Filter zurücksetzen" clears every choice in the sheet in place (the order and "Zeigen" stay);
 //    "Anzeigen" then shows the result. Without JS it is a link to the list without filters.
-// 3. The search row slides away while scrolling down the list and comes back on the first
+// 3. Closing the sheet without "Anzeigen" puts its switches and choices back.
+// 4. The search row slides away while scrolling down the list and comes back on the first
 //    scroll up (never while its field has focus or the sheet is open).
 // Document-level listeners: they survive Blazor's enhanced navigation.
 (() => {
@@ -69,6 +70,29 @@
         clearTimeout(timer);
         timer = setTimeout(() => refresh(form), 200);
     };
+
+    // "Abbrechen" (or closing the sheet any other way) puts the choices back as they were when
+    // it opened: the live search sends the whole form, so a cancelled "Alle" must not ride along.
+    let opened = null;
+    let applying = false;
+    const switches = form => [...sheetOf(form)?.querySelectorAll('input[type="radio"], input[type="checkbox"]') ?? []]
+        .filter(i => !i.closest('.chip-input__chip'));
+    document.addEventListener('submit', e => {
+        if (formOf(e.target) === e.target) applying = true;
+    }, true);
+    document.addEventListener('toggle', e => {
+        if (!(e.target instanceof Element) || e.target.id !== 'filter-sheet') return;
+        const form = formOf(e.target);
+        if (e.newState === 'open') {
+            applying = false;
+            opened = new Map(switches(form).map(i => [i, i.checked]));
+            return;
+        }
+        if (applying || !opened) return;
+        for (const [input, checked] of opened) if (input.isConnected) input.checked = checked;
+        opened = null;
+        schedule(form);
+    }, true);
 
     // A choice in the sheet changed (chips, switches, a word under "Ich habe noch").
     document.addEventListener('change', e => {
