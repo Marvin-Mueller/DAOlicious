@@ -51,6 +51,15 @@
 
 <NavMenu />
 
+@* Floating search (prototype): while the tab bar is shrunk on a phone, a round glass search
+   button sits at the right; a tap opens it into a field, Enter or a second tap searches the
+   recipe list (css/shell.css, js/shell.js). *@
+<form class="fsearch" action="/" method="get" role="search" data-fsearch>
+    <button type="button" class="fsearch__btn" aria-label="@T["Home.Search"]" data-fsearch-btn><Icon Name="search" /></button>
+    <input type="search" name="q" class="fsearch__input" maxlength="@DAOlicious.Web.Recipes.RecipeListView.MaxQueryLength" tabindex="-1"
+           placeholder="@T["Home.Search.Placeholder"]" aria-label="@T["Home.Search"]" autocomplete="off" enterkeyhint="search" spellcheck="false" />
+</form>
+
 <div id="blazor-error-ui" data-nosnippet>
     @T["Layout.UnexpectedError"]
     <a href="." class="reload">@T["Layout.Reload"]</a>

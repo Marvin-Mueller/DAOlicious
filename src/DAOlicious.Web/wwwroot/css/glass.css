@@ -14,6 +14,7 @@
 .section-dock,
 .photo-card__chip,
 .photo-tile__label,
+.fsearch,
 .sheet {
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);

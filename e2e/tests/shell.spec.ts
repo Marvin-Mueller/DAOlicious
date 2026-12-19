@@ -28,10 +28,18 @@ test('Shell: compact title and a tab bar that shrinks while scrolling', async ({
   await expect.poll(async () => (await bar.boundingBox())!.width).toBeLessThan(80);
   await expect(bar.locator('.nav-item.active')).toBeVisible();
 
+  // As in the prototype: a short scroll up keeps it shrunk; the round search sits beside it.
+  await page.mouse.wheel(0, -200);
+  await page.waitForTimeout(200);
+  await expect(root).toHaveAttribute('data-tabbar', 'min');
+  const search = page.locator('[data-fsearch]');
+  await expect(search).toBeVisible();
+
   // A tap opens the bar again and stays on the page.
   await bar.click({ position: { x: 20, y: 20 } });
   await expect(root).not.toHaveAttribute('data-tabbar');
   await expect(page).toHaveURL(/\/shopping$/);
+  await expect(search).toBeHidden();
   await expectNoHorizontalScroll(page);
 });
 

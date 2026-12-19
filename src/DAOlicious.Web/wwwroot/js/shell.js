@@ -2,7 +2,9 @@
 // presentation: (1) once the page's large title has scrolled under the top bar, its text
 // shows as the compact title there (html[data-edge-title]); (2) on phones, scrolling down a
 // long page shrinks the tab bar to one round button (html[data-tabbar="min"]), scrolling up
-// or tapping it brings it back. Survives enhanced navigation.
+// tapping it brings it back, exactly as the prototype: the bar opens again only when scrolled
+// back up to 40 px above where it shrank, or near the top. While shrunk, a round search button
+// floats at the right and opens into a field. Survives enhanced navigation.
 (() => {
     const root = document.documentElement;
     const phone = matchMedia('(max-width: 47.99rem)');
@@ -28,15 +30,32 @@
     let minAt = 0;
     const setMin = min => {
         if (min === (root.dataset.tabbar === 'min')) return;
-        if (min) { root.dataset.tabbar = 'min'; minAt = window.scrollY; } else delete root.dataset.tabbar;
+        if (min) { root.dataset.tabbar = 'min'; minAt = window.scrollY; } else { delete root.dataset.tabbar; closeSearch(); }
     };
+
+    const search = () => document.querySelector('[data-fsearch]');
+    const closeSearch = () => {
+        const form = search();
+        if (!form) return;
+        form.classList.remove('is-open');
+        form.querySelector('input').tabIndex = -1;
+    };
+    document.addEventListener('click', event => {
+        const btn = event.target instanceof Element ? event.target.closest('[data-fsearch-btn]') : null;
+        if (!btn) return;
+        const form = btn.closest('form');
+        const input = form.querySelector('input');
+        if (form.classList.contains('is-open') && input.value.trim()) { form.requestSubmit(); return; }
+        form.classList.add('is-open');
+        input.tabIndex = 0;
+        setTimeout(() => input.focus(), 200);
+    });
     const onScroll = () => {
         const y = window.scrollY;
         const down = y > lastY;
         lastY = y;
         // Only where a tab is active: the round button shows that place's icon.
         if (!phone.matches || !document.querySelector('.tabbar .nav-item.active')) { setMin(false); return; }
-        if (root.dataset.tabbar === 'min' && down) minAt = Math.max(minAt, y);
         if (down && y > 160) setMin(true);
         else if ((!down && y < minAt - 40) || y < 60) setMin(false);
     };

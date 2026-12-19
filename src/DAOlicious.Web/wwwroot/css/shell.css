@@ -45,6 +45,59 @@ html[data-edge-title] .topbar .brand { opacity: 0; }
     html[data-tabbar="min"] .tabbar .nav-item.active span { position: absolute; opacity: 0; }
 }
 
+/* Floating search beside the shrunk tab bar (prototype): a round glass button at the right
+   that opens into a field; only on phones and only while the bar is shrunk. */
+.fsearch { display: none; }
+@media (max-width: 47.99rem) {
+    body:has(.tabbar) .fsearch {
+        position: fixed;
+        right: var(--dock-lift);
+        bottom: calc(env(safe-area-inset-bottom) + var(--dock-lift));
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        width: var(--tabbar-h);
+        height: var(--tabbar-h);
+        overflow: hidden;
+        border: 1px solid var(--glass-line);
+        border-radius: var(--radius-pill);
+        box-shadow: var(--glass-rim), var(--shadow-float);
+        opacity: 0;
+        scale: 0.3;
+        visibility: hidden;
+        pointer-events: none;
+        transition: width var(--dur-liquid) var(--ease-liquid), opacity var(--dur-fast) var(--ease),
+            scale var(--dur-liquid) var(--ease-liquid), visibility var(--dur-fast);
+    }
+    html[data-tabbar="min"] body:has(.tabbar) .fsearch { opacity: 1; scale: 1; visibility: visible; pointer-events: auto; }
+    html[data-tabbar="min"] .fsearch.is-open { width: calc(100% - var(--tabbar-h) - 3 * var(--dock-lift)); }
+    body:has([data-section-dock]) .fsearch { display: none; }
+}
+.fsearch__btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--tabbar-h);
+    height: 100%;
+    border: 0;
+    color: var(--color-text);
+    background: none;
+    cursor: pointer;
+}
+.fsearch__btn .icon { width: 1.375rem; height: 1.375rem; }
+.fsearch__btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -4px; border-radius: 50%; }
+.fsearch__input {
+    flex: 1;
+    min-width: 0;
+    padding-right: var(--space-4);
+    border: 0;
+    outline: none;
+    font-size: var(--text-md); /* 16px: iOS does not zoom into the field */
+    color: var(--color-text);
+    background: none;
+}
+.fsearch__input::-webkit-search-cancel-button { display: none; }
+
 /* Wide screens: the same nav as a glass rail on the left, the page beside it (prototype
    from 700 px; here from the app's one wide breakpoint, 48rem). */
 @media (min-width: 48rem) {
