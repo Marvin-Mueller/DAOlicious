@@ -147,7 +147,8 @@ the "Nur im Prototyp" badge) are not built.
 
 **Screens** (prototype screen in brackets)
 
-- [ ] R4 Recipe list with shelves and photo-first cards (`rezepte`), full list (`liste`), search with recent searches and empty-search logo (`suche`)
+- [x] R4 Photo-first cards in the recipe list on every width: square photo, verdict chip on it, paper card with one shadow, press lift
+- [ ] R4 Recipe list head as in the prototype (search pill, filter button, party pill), hero "today" card, shelves (`rezepte`); search with recent searches and empty-search logo (`suche`)
 - [ ] R4 "Heute für" sheet with photos, guests and groups; filter sheet with "Zeigen: Passende · Alle" and live count
 - [ ] R5 Recipe page (`rezept`): full-bleed photo, panel, dock, ingredients with amounts column, steps with timer chips, heart, nutrition label, no-photo pot
 - [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill

@@ -361,8 +361,8 @@ consistent things, not from decoration (the anti-slop rules still hold):
 
 | Width | Navigation | Recipe list | Recipe page |
 |---|---|---|---|
-| < 768px (phone) | bottom tab bar | rows with thumbnail | one column, ingredients before the instructions |
-| ≥ 768px (tablet) | glass rail on the left | photo grid (auto-fill, min. 15rem) | one column at reading width (44rem), hero 16:9 |
+| < 768px (phone) | bottom tab bar | photo cards, two columns | one column, ingredients before the instructions |
+| ≥ 768px (tablet) | glass rail on the left | photo cards (auto-fill, min. 13rem) | one column at reading width (44rem), hero 16:9 |
 | ≥ 1024px (desktop) | rail | photo grid, 4 columns at 1440px | two columns: left (max. 42rem) assessment, reasoning, instructions; right ingredients (sticky, scrolls on its own for long lists) |
 | ≥ 1600px (wide) | top | photo grid on up to 96rem (`--page-max`), five to six columns | as desktop, at most 76rem (`--detail-max`) |
 
