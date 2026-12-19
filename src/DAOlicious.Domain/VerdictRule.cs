@@ -243,7 +243,8 @@ public static class VerdictRule
 
     /// <summary>
     /// Severity of a problematic flag: replaceable => Yellow (regardless of role);
-    /// not replaceable and Defining => Red; otherwise omittable => Yellow.
+    /// not replaceable and Defining => Red; otherwise omittable => Yellow. Several omissions
+    /// together can still make the recipe Red (<see cref="LeftOutLimit"/>).
     /// Uses <see cref="FlaggedIngredient.SuggestedSubstitution"/> as the chosen substitution.
     /// </summary>
     public static Verdict ContributionOf(FlaggedIngredient flag)
@@ -252,6 +253,26 @@ public static class VerdictRule
         return flag.SuggestedSubstitution is null && flag.Role == StructuralRole.Defining
             ? Verdict.Red
             : Verdict.Yellow;
+    }
+
+    /// <summary>
+    /// How many supporting ingredients may be left out without a substitute before the dish
+    /// tastes too different to count as an adaptation (Marvin, 2026-12-19: "Wenn es deutlich
+    /// anders schmeckt, sollte es Passt nicht werden"). One seasoning less is an adaptation;
+    /// soy sauce, mirin, ginger and garlic all gone is another dish. Garnish does not count.
+    /// </summary>
+    public const int LeftOutLimit = 3;
+
+    /// <summary>
+    /// The supporting ingredients the audience leaves out without a substitute, once each;
+    /// <see cref="LeftOutLimit"/> or more of them make the recipe Red.
+    /// </summary>
+    public static IReadOnlyList<FlaggedIngredient> LeftOutSupporting(IEnumerable<FlaggedIngredient> relevant)
+    {
+        ArgumentNullException.ThrowIfNull(relevant);
+        return [.. relevant
+            .Where(f => f.SuggestedSubstitution is null && f.Role == StructuralRole.Supporting)
+            .DistinctBy(f => f.CanonicalName ?? f.DisplayName, StringComparer.OrdinalIgnoreCase)];
     }
 
     /// <summary>Evaluates the flags for one person.</summary>
@@ -298,6 +319,12 @@ public static class VerdictRule
             {
                 verdict = contribution;
             }
+        }
+
+        if (verdict != Verdict.Red && LeftOutSupporting(relevant).Count >= LeftOutLimit)
+        {
+            verdict = Verdict.Red;
+            hasUnfixableCore = true;
         }
 
         return new RecipeAssessment(verdict, hasUnfixableCore, relevant);

@@ -44,8 +44,9 @@
                 var media = own is not null || StepMedia.At(Recipe.StepMedia, i, Recipe.Instructions.Count) is not null;
                 @if (Adapted is not null || LeftOut.Count > 0)
                 {
-                    @* Substitutes follow their original; a left-out line is marked too, until a written version replaces the text. *@
-                    <li class="steps__item"><CheckLine>@MediaMark(media, own)<AdaptedText Segments="AdaptedRecipe.MarkStep(step, Adapted, LeftOut)" InStep="true" /></CheckLine></li>
+                    @* Substitutes follow their original; a left-out line goes from the step where it reads cleanly and is
+                       struck through where it must stay, until a written version replaces the text. *@
+                    <li class="steps__item"><CheckLine>@MediaMark(media, own)<AdaptedText Segments="AdaptedRecipe.MarkStep(step, Adapted, LeftOut, RecipeIngredients.LineNames(Recipe))" InStep="true" /></CheckLine></li>
                 }
                 else
                 {

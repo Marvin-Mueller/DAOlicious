@@ -182,6 +182,8 @@ class IngredientSignals:
                         recipe title (case-insensitive).
     step_mention_ratio: Fraction of instruction steps that mention this ingredient
                         (0.0-1.0).
+    soup_base:          True if the line is the broth or stock of a soup or stew
+                        (see ``is_soup_base``): the dish is that broth.
     """
 
     position_index: int
@@ -189,6 +191,51 @@ class IngredientSignals:
     relative_amount: float
     in_title: bool
     step_mention_ratio: float
+    soup_base: bool = False
+
+
+# Broth and stock lines, and titles of dishes that are mostly broth (de, en, es, it).
+_BROTH_PARTS: tuple[str, ...] = (
+    "brühe",
+    "bouillon",
+    "dashi",
+    "broth",
+    "brodo",
+    "caldo",
+    "consommé",
+)
+_BROTH_ENDS: tuple[str, ...] = ("fond", "stock", "suppenwürfel")
+_SOUP_WORDS: tuple[str, ...] = (
+    "suppe",
+    "eintopf",
+    "ramen",
+    "pho",
+    "udon",
+    "bouillon",
+    "brühe",
+    "minestrone",
+    "borschtsch",
+    "soup",
+    "stew",
+    "broth",
+    "sopa",
+    "caldo",
+    "brodo",
+    "zuppa",
+)
+
+
+def is_soup_base(canonical_name: str, title: str) -> bool:
+    """True when the line is broth or stock and the title names a soup or stew.
+
+    In a soup the broth carries the dish ("Ramen": without the broth there is no ramen),
+    so a broth that cannot be replaced must make the recipe Red, not "leave it out"
+    (Marvin, 2026-12-19). Elsewhere a splash of stock stays a supporting line.
+    """
+    name = canonical_name.lower()
+    words = title.lower().replace("-", " ").split()
+    is_broth = any(p in name for p in _BROTH_PARTS) or name.endswith(_BROTH_ENDS)
+    return is_broth and any(w.startswith(_SOUP_WORDS) or w.endswith(_SOUP_WORDS) for w in words)
 
 
 # ─── Public API ───────────────────────────────────────────────────────────────
@@ -216,8 +263,8 @@ def assign_role(signals: IngredientSignals) -> str:
 
     Borderline cases (see ``is_borderline``) can be refined by ``llm_role``.
     """
-    # Hard override: title match always means defining
-    if signals.in_title:
+    # Hard overrides: a title match, or the broth of a soup, always means defining
+    if signals.in_title or signals.soup_base:
         return "defining"
 
     score = _compute_score(signals)
@@ -232,12 +279,12 @@ def assign_role(signals: IngredientSignals) -> str:
 def is_borderline(signals: IngredientSignals) -> bool:
     """Return True if the heuristic is unsure whether the ingredient is 'defining'.
 
-    Title matches are never borderline (hard rule). Otherwise the score must lie
+    Title matches and soup bases are never borderline (hard rules). Otherwise the score must lie
     within ``BORDERLINE_MARGIN`` of ``DEFINING_THRESHOLD``. The garnish/supporting
     boundary is deliberately ignored: it never changes the verdict, so spending an
     LLM call on it would be wasted money.
     """
-    if signals.in_title:
+    if signals.in_title or signals.soup_base:
         return False
     return abs(_compute_score(signals) - DEFINING_THRESHOLD) < BORDERLINE_MARGIN
 
@@ -304,6 +351,7 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
         relative_amount=rel_amount,
         in_title=in_title,
         step_mention_ratio=step_ratio,
+        soup_base=any(is_soup_base(n, title) for n in names),
     )
 
 

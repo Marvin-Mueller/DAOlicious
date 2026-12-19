@@ -100,8 +100,8 @@ public sealed partial class PlainLanguageTests : IDisposable
         var plain = Texts.For(UiLanguage.German, plain: true);
         var normal = Texts.For(UiLanguage.German);
 
-        Assert.Equal("Eine wichtige Zutat passt nicht. Es gibt keinen Ersatz dafür.", plain["Verdict.Red.Explanation"]);
-        Assert.Equal("Eine tragende Zutat passt nicht und lässt sich nicht ersetzen.", normal["Verdict.Red.Explanation"]);
+        Assert.Equal("Eine wichtige Zutat passt nicht. Es gibt keinen Ersatz dafür. Oder es fehlen drei Zutaten oder mehr.", plain["Verdict.Red.Explanation"]);
+        Assert.Equal("Eine tragende Zutat passt nicht und lässt sich nicht ersetzen, oder ohne drei oder mehr Zutaten schmeckt es zu anders.", normal["Verdict.Red.Explanation"]);
         Assert.Equal(normal["Verdict.Red"], plain["Verdict.Red"]); // labels stay the app's fixed terms
         Assert.Equal(normal["Theme.Title"], plain["Theme.Title"]);
     }

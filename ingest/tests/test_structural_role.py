@@ -17,6 +17,8 @@ from daolicious_ingest.structural_role import (
     assign_role,
     build_ingredient_signals,
     ingredient_matches_title,
+    is_borderline,
+    is_soup_base,
 )
 
 # ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -281,3 +283,28 @@ class TestStepSplit:
         text = "zwiebel schneiden... dann warten. . zwiebel servieren."
         sig = build_ingredient_signals(parse_ingredient("1 Zwiebel"), 0, 2, 200.0, "Suppe", text)
         assert sig.step_mention_ratio == pytest.approx(2 / 3)
+
+
+class TestSoupBase:
+    """The broth of a soup carries the dish (Marvin, 2026-12-19)."""
+
+    @pytest.mark.parametrize(
+        ("name", "title", "expected"),
+        [
+            ("hühnerbrühepulver", "Ramen mit Hähnchen und Pak Choi", True),
+            ("rinderfond", "Gulaschsuppe", True),
+            ("gemüsebouillon", "Minestrone", True),
+            ("gemüsebrühe", "Risotto mit Pilzen", False),
+            ("sojasauce", "Ramen mit Hähnchen", False),
+        ],
+    )
+    def test_broth_in_a_soup_is_its_base(self, name: str, title: str, expected: bool):
+        assert is_soup_base(name, title) is expected
+
+    def test_soup_base_is_defining_even_when_small(self):
+        sig = build_ingredient_signals(
+            parse_ingredient("2 TL Hühnerbrühepulver"), 0, 10, 900.0, "Ramen", ""
+        )
+        assert sig.soup_base
+        assert assign_role(sig) == "defining"
+        assert not is_borderline(sig)

@@ -162,9 +162,20 @@ public sealed record AdaptedRecipe(
     /// get their substitute, and every whole-word name in <paramref name="leftOut"/> is marked as
     /// left out, so the steps do not ask for an ingredient the list no longer has.
     /// </summary>
-    public static IReadOnlyList<AdaptedSegment> MarkStep(string text, AdaptedRecipe? adapted, IReadOnlyList<string> leftOut)
+    /// <remarks>
+    /// With <paramref name="kept"/> (the names of the recipe's other lines) the left-out
+    /// ingredients are first taken out of the step where that reads cleanly
+    /// (<see cref="StepLeaveOut"/>); only the mentions that must stay are marked.
+    /// </remarks>
+    public static IReadOnlyList<AdaptedSegment> MarkStep(string text, AdaptedRecipe? adapted, IReadOnlyList<string> leftOut, IReadOnlyList<string>? kept = null)
     {
+        ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(leftOut);
+        if (kept is not null)
+        {
+            text = StepLeaveOut.Clean(text, leftOut, kept);
+        }
+
         var segments = adapted?.MarkStep(text) ?? [new AdaptedSegment(text)];
         if (leftOut.Count == 0)
         {
@@ -254,7 +265,7 @@ public sealed record AdaptedRecipe(
     private static readonly string[] Endings = ["", "n", "en", "e", "s", "es", "er"];
 
     /// <summary>Length of the whole word <paramref name="word"/> (with an ending when <paramref name="inflected"/>) at <paramref name="pos"/>, or 0.</summary>
-    private static int WordLengthAt(string text, int pos, string word, bool inflected)
+    internal static int WordLengthAt(string text, int pos, string word, bool inflected)
     {
         if (!StartsWordAt(text, pos, word))
         {

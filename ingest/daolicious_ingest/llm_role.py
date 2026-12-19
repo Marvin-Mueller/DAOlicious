@@ -50,7 +50,7 @@ DEFAULT_MODEL = "claude-opus-5-5"
 
 # Bump whenever the prompt or schema changes, so cached answers to the old
 # question are not reused for the new one.
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 
 _CACHE_FILE_NAME = "llm-role-cache.sqlite"
 _VALID_ROLES = frozenset({"defining", "supporting", "garnish"})
@@ -84,8 +84,9 @@ that ingredient or with a substitute.
 
 Roles:
 - defining: the dish loses its identity without it (tomato in shakshuka, \
-cheese in cheese fondue, the fish in a fish curry). Leaving it out or swapping \
-it would make a different dish.
+cheese in cheese fondue, the fish in a fish curry, the broth of a soup, the \
+seasoning that gives the dish its named character such as soy sauce in teriyaki \
+or curry paste in a curry). Leaving it out or swapping it would make a different dish.
 - supporting: clearly contributes to taste or texture, but the dish stays \
 recognisably the same without it or with a substitute (onion in a stew, \
 a splash of wine in a sauce).
