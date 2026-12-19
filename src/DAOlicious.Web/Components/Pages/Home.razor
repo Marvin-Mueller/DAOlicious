@@ -13,7 +13,7 @@
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
 
-<div class="page-toolbar">
+<div class="page-toolbar page-toolbar--home">
     <header class="page-header">
         <div class="page-header__row">
             <h1 class="page-title">@T["Nav.Recipes"]</h1>
@@ -26,15 +26,6 @@
             </div>
         </div>
     </header>
-
-    @* Which recipes and for whom, side by side: "Today for" is one pill, its choices wait in a sheet. *@
-    <div class="page-toolbar__row">
-        <nav class="segmented" aria-label="@T["Home.Filter"]" data-tour="filter">
-            <a href="@((_view with { ShowRed = false }).Url())" class="segmented__item" aria-current="@(ShowRed ? null : "page")">@T["Home.Filter.Tolerated"]</a>
-            <a href="@((_view with { ShowRed = true }).Url())" class="segmented__item" aria-current="@(ShowRed ? "page" : null)">@T["Home.Filter.All"]</a>
-        </nav>
-        <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
-    </div>
 </div>
 
 @if (DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick)
@@ -50,6 +41,12 @@
 
 <RecipeFinder View="_view" Categories="_categories" OffersTastes="_offersTastes" OffersTried="_offersTried" OffersSeason="_offersSeason" OffersPantry="_pantry.Count > 0"
               HaveSuggestions="_haveSuggestions" Counts="_counts" />
+
+@* For whom (prototype): one pill under the search, its choices wait in a sheet. "Zeigen:
+   Passende · Alle" moved into the filter sheet (RecipeFinder). *@
+<div class="page-toolbar__row home-party">
+    <AudiencePicker DropFromReturnUrl="@([RecipeEndpoints.DeletedParam])" />
+</div>
 
 @if (!_view.HasQuery && _view.FilterCount == 0)
 {

@@ -8,10 +8,6 @@
    while the person taps. The row slides away while scrolling down the list. *@
 <form method="get" action="/" data-enhance data-live-search class="finder" role="search" data-filter-form
       data-count-url="@RecipeFilterCountEndpoints.Path">
-    @if (View.ShowRed)
-    {
-        <input type="hidden" name="showRed" value="true" />
-    }
     @if (View.SortValue is { } sort)
     {
         @* The order is chosen above the list (RecipeListTools); search and filters keep it. *@
@@ -39,6 +35,15 @@
             <h2 id="filter-sheet-title" class="sheet__title">@T["Home.Filter"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="filter-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
         </div>
+
+        @* "Zeigen: Passende · Alle" (prototype): never a negated switch; Passende is the default. *@
+        <fieldset class="filter-show" data-filter-keep>
+            <legend class="filter-group__head">@T["Home.Filter.Show"]</legend>
+            <div class="segmented segmented--fill segmented--radio">
+                <label class="segmented__item"><input type="radio" name="showRed" value="" checked="@(!View.ShowRed)" class="visually-hidden" />@T["Home.Filter.Tolerated"]</label>
+                <label class="segmented__item"><input type="radio" name="showRed" value="true" checked="@View.ShowRed" class="visually-hidden" />@T["Home.Filter.All"]</label>
+            </div>
+        </fieldset>
 
         <details class="filter-group" open>
             <summary class="filter-group__head">@T["Home.Filter.Time"]<span class="filter-group__mark" aria-hidden="true"></span><Icon Name="chevron-down" Class="filter-group__chevron" /></summary>

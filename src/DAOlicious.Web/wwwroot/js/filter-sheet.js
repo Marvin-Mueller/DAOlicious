@@ -3,7 +3,7 @@
 // 1. Live counts: while the person taps in the sheet, its fields go to the count endpoint
 //    (same query string as the list) and every choice shows how many recipes it leaves;
 //    the button says how many it will show. Without JS or offline the page's own counts stay.
-// 2. "Filter zurücksetzen" clears every choice in the sheet in place (the order stays);
+// 2. "Filter zurücksetzen" clears every choice in the sheet in place (the order and "Zeigen" stay);
 //    "Anzeigen" then shows the result. Without JS it is a link to the list without filters.
 // 3. The search row slides away while scrolling down the list and comes back on the first
 //    scroll up (never while its field has focus or the sheet is open).
@@ -44,7 +44,9 @@
         if (reset) reset.hidden = !anySet(form);
     };
 
-    const anySet = form => [...sheetOf(form)?.querySelectorAll('input') ?? []]
+    // "Zeigen: Passende · Alle" is a view, not a filter: reset leaves it (data-filter-keep).
+    const choices = form => [...sheetOf(form)?.querySelectorAll('input') ?? []].filter(i => !i.closest('[data-filter-keep]'));
+    const anySet = form => choices(form)
         .some(i => (i.type === 'radio' && i.checked && i.value !== '')
             || (i.type === 'checkbox' && i.checked)
             || (i.type !== 'radio' && i.type !== 'checkbox' && i.type !== 'hidden' && i.value.trim() !== ''));
@@ -87,7 +89,7 @@
         // Capture phase: Blazor's link handling must not navigate away from the open sheet.
         e.preventDefault();
         e.stopPropagation();
-        for (const input of sheetOf(form).querySelectorAll('input')) {
+        for (const input of choices(form)) {
             if (input.type === 'radio') input.checked = input.value === '';
             else if (input.type === 'checkbox' && input.closest('.chip-input__chip')) input.closest('.chip-input__chip').remove();
             else if (input.type === 'checkbox') input.checked = false;

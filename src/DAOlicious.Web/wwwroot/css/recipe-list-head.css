@@ -1,0 +1,29 @@
+/* ---------------------------------------------------------------------------
+   Head of the recipe list as in the prototype (plan redesign R4): the search as a soft
+   pill, a round filter button beside it, the "Heute für" pill on its own line below.
+   "Zeigen: Passende · Alle" sits first in the filter sheet.
+--------------------------------------------------------------------------- */
+.finder .search__input {
+    border-color: transparent;
+    background: var(--color-surface-2);
+}
+.finder .search__input:focus-visible { border-color: var(--color-line-strong); }
+.finder__toggle {
+    position: relative;
+    width: 3rem;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+}
+.finder__toggle-text { display: none; }
+.finder__toggle .finder__count {
+    position: absolute;
+    top: calc(-1 * var(--space-1));
+    right: calc(-1 * var(--space-1));
+}
+.finder { margin-bottom: var(--space-3); }
+.home-party { justify-content: flex-start; }
+
+.filter-show { margin: 0; }
+.filter-show .filter-group__head { padding: 0; margin-bottom: var(--space-2); }

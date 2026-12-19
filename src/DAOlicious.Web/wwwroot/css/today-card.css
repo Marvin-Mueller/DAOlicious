@@ -1,12 +1,13 @@
-/* "Today at a glance" on the recipe list (TodayCard): a soft card like the trip market on
-   the shopping list. It groups today's dishes, so it gets a surface; rows stay hairline rows. */
+/* "Today at a glance" on the recipe list (TodayCard): a paper card. It groups today's dishes, so it gets a surface; rows stay hairline rows. */
 .today-card {
     display: grid;
     gap: var(--space-2);
     margin: var(--space-3) 0 var(--space-4);
     padding: var(--space-2) var(--space-3) var(--space-3);
     border-radius: var(--radius-card);
-    background: var(--color-accent-soft);
+    /* Paper card like the recipe cards (redesign R4): the traffic light stays the only colour. */
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
 }
 .today-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 /* .today-card__title shares the trip market's small accent heading (trip.css). */

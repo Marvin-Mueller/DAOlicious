@@ -148,13 +148,14 @@ the "Nur im Prototyp" badge) are not built.
 **Screens** (prototype screen in brackets)
 
 - [x] R4 Photo-first cards in the recipe list on every width: square photo, verdict chip on it, paper card with one shadow, press lift
-- [ ] R4 Recipe list head as in the prototype (search pill, filter button, party pill), hero "today" card, shelves (`rezepte`); search with recent searches and empty-search logo (`suche`)
+- [x] R4 Recipe list head as in the prototype: search pill, round filter button, party pill below (`rezepte`)
+- [ ] R4 Hero "today" card with photo, shelves, categories (`rezepte`); search with recent searches and empty-search logo (`suche`)
 - [ ] R4 "Heute für" sheet with photos, guests and groups; filter sheet with "Zeigen: Passende · Alle" and live count
 - [ ] R5 Recipe page (`rezept`): full-bleed photo, panel, dock, ingredients with amounts column, steps with timer chips, heart, nutrition label, no-photo pot
 - [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
 - [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
-- [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`)
+- [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
 - [ ] R5 Recipe split (photo left) from 1024 px
@@ -175,14 +176,14 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R7 Push/pop slide with 28 % parallax and dim; interactive edge swipe back (35 % or flick)
 - [ ] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode
 - [ ] R7 Sheets and menus spring from their origin; sheets drag down to close with velocity
-- [ ] R7 Segment knob slides; tab indicator pill follows; press springs on glass buttons
+- [ ] R7 Segment knob slides; tab indicator pill follows leading edge first (it slides since PR 664, both edges together); press springs on glass buttons
 - [ ] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
 - [ ] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
 
 **Texts** (Locales, all languages)
 
 - [ ] R6 "Unverträglichkeiten" with short rows; "Allergien und mehr" kept
-- [ ] R4 "Zeigen: Passende · Alle"; "Angepasst" kept
+- [x] R4 "Zeigen: Passende · Alle" (first in the filter sheet); "Angepasst" kept
 - [ ] R6 "Gut · Mit Beschwerden"; `Diary.Report` = "Tagebuch-Bericht"
 - [ ] R6 No sub-lines restating a control; disclaimer only under "So bewerten wir"
 
