@@ -317,7 +317,9 @@ public sealed partial class AccountTests : IDisposable
     [Fact]
     public async Task AValidInvitationGetsPasskeyOptions()
     {
-        var token = new AccountStore(Path.Combine(_dir, AccountStore.FileName), _time).Invite("setup");
+        // The hosted app checks the invitation against the real clock, so it is issued on it too
+        // (a fixed test date made the link expire once that date was a week in the past).
+        var token = new AccountStore(Path.Combine(_dir, AccountStore.FileName), TimeProvider.System).Invite("setup");
         await using var factory = new HostedFactory(_dir);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
