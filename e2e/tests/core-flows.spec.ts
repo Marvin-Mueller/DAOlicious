@@ -102,7 +102,7 @@ test('Import page is reachable', async ({ page }) => {
 test('Search finds recipes despite typos, without reloading', async ({ page }) => {
   await page.goto('/?showRed=true');
   await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
-  const search = page.locator('input[type="search"][name="q"]');
+  const search = page.locator('form[data-filter-form] input[name="q"]');
   await search.click();
   await search.pressSequentially('kartofel', { delay: 40 });
   await expect(page).toHaveURL(/q=kartofel/);

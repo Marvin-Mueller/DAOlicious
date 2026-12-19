@@ -162,7 +162,8 @@
         _home = _groups.FirstOrDefault(g => g.IsDefault);
         // Guests of one meal (docs/features/guests.md) have their own short list.
         _guests = [.. _people.Where(p => p.Guest is not null)];
-        _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id)))];
+        // Your own person first; the ring on its tile says "you" (prototype, Marvin 2026-12-19).
+        _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id))).OrderBy(p => p.Id != _myPerson)];
         _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];
         _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
         _theme = ThemePreference.Resolve(HttpContext);
@@ -207,8 +208,8 @@
     // "Das bist du" first, then what sets the person apart; a key when they sign in themselves.
     private RenderFragment PersonRow(PersonProfile p) => __builder =>
     {
-        var meta = p.Id == _myPerson ? $"{T["People.You"]} · {PersonSummary(p)}" : PersonSummary(p);
-        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Initial(p.Name)" Title="@p.Name" Meta="@meta">
+        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Initial(p.Name)" Title="@p.Name" Meta="@PersonSummary(p)"
+                     Me="@(p.Id == _myPerson ? T["People.You.Mark"] : null)">
             <Trailing>
                 @if (_signsIn.Contains(p.Id))
                 {

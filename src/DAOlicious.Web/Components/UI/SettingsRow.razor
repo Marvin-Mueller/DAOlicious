@@ -46,9 +46,13 @@ else
 
     [Parameter] public string? TestId { get; set; }
 
+    /// <summary>Your own person: the tile gets an accent ring and screen readers hear this
+    /// word ("Du") after the name. Null = someone else.</summary>
+    [Parameter] public string? Me { get; set; }
+
     private RenderFragment Body => __builder =>
     {
-        <span class="settings-row__tile" aria-hidden="true">
+        <span class="settings-row__tile@(Me is null ? "" : " settings-row__tile--me")" aria-hidden="true">
             @if (Initial is not null)
             {
                 <span class="settings-row__initial">@Initial</span>
@@ -59,7 +63,8 @@ else
             }
         </span>
         <span class="row__body">
-            <span class="row__title" data-tour="@TitleTour">@Title</span>
+            <span class="row__title" data-tour="@TitleTour">@Title@if (Me is not null)
+                {<span class="visually-hidden">, @Me</span>}</span>
             @if (!string.IsNullOrEmpty(Meta))
             {
                 <span class="row__meta settings__meta">@Meta</span>
