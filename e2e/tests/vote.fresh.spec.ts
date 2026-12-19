@@ -23,9 +23,10 @@ async function pickable(ballot: import('@playwright/test').Locator) {
   return (await rows.locator('.row__title').allTextContents()).map(t => t.trim());
 }
 
-// Tonight's dinner in the "Today" card (other fresh specs may add a breakfast or lunch to it).
+// Tonight's dinner in the "Today" card (other fresh specs may add a breakfast or lunch to it):
+// a row, or the photo on top when the dish has one (redesign R4).
 const dinnerIn = (card: import('@playwright/test').Locator, title: string) =>
-  card.locator('.today-card__meal', { has: card.page().locator('.plan-meal__title', { hasText: title }) });
+  card.locator('.today-card__meal:visible, .today-hero', { has: card.page().locator('.plan-meal__title, .today-hero__title', { hasText: title }) });
 
 test('Vote: both people pick, the last pick decides and plans the dish', async ({ page, context, baseURL }) => {
   const { personId, post } = await ownPerson(page, 'Wahl Test');
