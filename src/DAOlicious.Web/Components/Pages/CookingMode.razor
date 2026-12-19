@@ -129,7 +129,7 @@ else
                             }
                             else if (_adapted is not null || _leftOut.Count > 0)
                             {
-                                <AdaptedText Segments="AdaptedRecipe.MarkStep(Measures.ConvertStep(part.Text, _measures, _usNames), _adapted, _leftOut)" InStep="true" />
+                                <AdaptedText Segments="AdaptedRecipe.MarkStep(Measures.ConvertStep(part.Text, _measures, _usNames), _adapted, _leftOut, _lineNames)" InStep="true" />
                             }
                             else
                             {
@@ -217,6 +217,7 @@ else
 
     // Names of the lines the adapted view leaves out, marked in the steps as on the recipe page.
     private IReadOnlyList<string> _leftOut = [];
+    private IReadOnlyList<string> _lineNames = [];
 
     private DAOlicious.Data.RecipeDetail? _recipe;
     private bool _loadError;
@@ -249,6 +250,7 @@ else
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _leftOut = _recipe is null || AsWritten ? [] : RecipeIngredients.LeftOutNames(_recipe);
+            _lineNames = _recipe is null ? [] : RecipeIngredients.LineNames(_recipe);
             // An accepted written version (wish 15c) is what the recipe page shows under "Angepasst".
             // Written versions adapt the household's base text, our version included (wish 43b).
             if (_adapted is not null

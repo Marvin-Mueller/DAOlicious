@@ -77,3 +77,11 @@ mark.adapted .adapted__arrow {
 
 /* On the recipe page the switch heads the ingredients it changes. */
 .recipe__aside .adapt { margin: 0 0 var(--space-4); }
+
+/* A left-out ingredient a step still names (StepLeaveOut could not drop it cleanly): struck
+   through quietly instead of a mark, so the step stays readable. */
+.adapted--out {
+    color: var(--color-text-2);
+    text-decoration-line: line-through;
+    text-decoration-thickness: 1px;
+}

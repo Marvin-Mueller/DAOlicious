@@ -67,13 +67,15 @@ public sealed partial class RecipePrintTests : IDisposable
     }
 
     [Fact]
-    public async Task LeftOutLines_AreMarkedInTheSteps_OfTheAdaptedViewOnly()
+    public async Task LeftOutLines_LeaveTheSteps_OrAreStruckThrough_InTheAdaptedViewOnly()
     {
-        var recipe = LeaveOutGratin() with { Instructions = ["Tomaten würfeln.", "Kartoffeln schälen."] };
+        var recipe = LeaveOutGratin() with { Instructions = ["Tomaten würfeln.", "Kartoffeln und Tomaten schichten."] };
 
         var adapted = ShownPage.Of(await PageAsync(recipe));
         var steps = adapted[adapted.IndexOf("class=\"steps\"", StringComparison.Ordinal)..];
+        // A step about the left-out line alone keeps its words, struck through; elsewhere the line simply goes.
         _ = Assert.Single(LeftOutMarkPattern().Matches(steps));
+        Assert.Contains("Kartoffeln schichten.", steps, StringComparison.Ordinal);
 
         var original = ShownPage.Of(await PageAsync(recipe, "?version=original"));
         Assert.DoesNotContain("adapted--out", original, StringComparison.Ordinal);
@@ -122,7 +124,7 @@ public sealed partial class RecipePrintTests : IDisposable
         Assert.Contains("data-print", html, StringComparison.Ordinal);
     }
 
-    [GeneratedRegex("Tomaten <mark class=\"adapted adapted--step adapted--out\">.*?weglassen</mark>")]
+    [GeneratedRegex("<s class=\"adapted--out\">Tomaten</s><span class=\"visually-hidden\"> \\(weglassen\\)</span>")]
     private static partial Regex LeftOutMarkPattern();
 
     [GeneratedRegex("<sup class=\"print-only\">(\\d+)</sup>")]

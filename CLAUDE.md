@@ -45,7 +45,9 @@ The traffic light (`Verdict`: Green/Yellow/Red) does **not** follow the problem 
 - **Green**: tolerable as it is.
 - **Yellow**: tolerable with marked substitutions.
 - **Red**: a **structurally load-bearing** ingredient is problematic and cannot sensibly
-  be replaced (example: tomato in shakshuka). Hidden by default.
+  be replaced (example: tomato in shakshuka), or so many supporting ingredients go without
+  a substitute that the dish tastes too different (`VerdictRule.LeftOutLimit`, ADR 0086).
+  Hidden by default.
 
 So: high score + replaceable = Yellow. High score + load-bearing + not replaceable = Red.
 Two independent axes: intrinsic load (belongs to the ingredient) vs. structural role

@@ -185,6 +185,16 @@ public static class FlagText
     }
 
     /// <summary>
+    /// A supporting line left out without a substitute; enough of them make the recipe Red
+    /// (<see cref="DAOlicious.Domain.VerdictRule.LeftOutLimit"/>).
+    /// </summary>
+    public static bool LeftOutSupporting(FlaggedIngredientDto flag)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        return flag.SuggestedSubstitution is null && flag.Role.Equals("supporting", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// Single nuts that may be in it are not worth naming when the reason already says
     /// "nuts" ("contains nuts", "may contain nuts" covers "hazelnuts"). After a named nut
     /// ("contains almonds") they stay: "may contain hazelnuts" is news then.

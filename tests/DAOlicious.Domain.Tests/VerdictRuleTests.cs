@@ -111,4 +111,33 @@ public class VerdictRuleTests
         Assert.True(VerdictRule.IsCandidate(P(ToleranceClass.WellTolerated, LactoseLoad.Low)));
         Assert.True(VerdictRule.IsCandidate(P(ToleranceClass.WellTolerated, LactoseLoad.High)));
     }
+
+    [Fact]
+    public void ManySupportingLeftOut_TastesTooDifferent_IsRed()
+    {
+        var histamine = HistamineOnly;
+        string[] names = ["Sojasauce", "Mirin", "Fischsauce"];
+        var two = VerdictRule.Evaluate([.. names.Take(2).Select(n => Flag(n, ToleranceClass.Avoid))], histamine);
+        var three = VerdictRule.Evaluate([.. names.Select(n => Flag(n, ToleranceClass.Avoid))], histamine);
+
+        Assert.Equal(Verdict.Yellow, two.Verdict);
+        Assert.Equal(Verdict.Red, three.Verdict);
+        Assert.True(three.HasUnfixableCore);
+        Assert.Equal(3, VerdictRule.LeftOutSupporting(three.Flags).Count);
+    }
+
+    [Fact]
+    public void LeftOutCount_IgnoresGarnishAndReplacedLines()
+    {
+        var histamine = HistamineOnly;
+        var result = VerdictRule.Evaluate(
+        [
+            Flag("Sojasauce", ToleranceClass.Avoid),
+            Flag("Mirin", ToleranceClass.Avoid),
+            Flag("Petersilie", ToleranceClass.Avoid, role: StructuralRole.Garnish),
+            Flag("Tomate", ToleranceClass.Avoid, replaceable: true),
+        ], histamine);
+
+        Assert.Equal(Verdict.Yellow, result.Verdict);
+    }
 }
