@@ -73,8 +73,9 @@ for its design stage: iOS motion permission wording, battery use, stores with tw
 
 ## 18c `native-app-core`: build plan
 
-Status: stage 1 done (#403), stage 2a in progress (automatic, 2026-12-11) · Structural decision:
-[ADR 0072](../adr/0072-shared-runtime-library-for-server-and-app.md)
+Status: stages 1 (#403) and 2a (#576) done; screens replanned as Blazor Hybrid (2026-12-19) ·
+Structural decisions: [ADR 0072](../adr/0072-shared-runtime-library-for-server-and-app.md),
+[ADR 0084](../adr/0084-native-app-screens-with-blazor-hybrid.md)
 
 **Finding.** The app may reference only `DAOlicious.Domain` (ADR 0037), but the code that
 rates stored flags for a party (`RecipeEvaluation`) and the records the API sends live in
@@ -82,17 +83,19 @@ rates stored flags for a party (`RecipeEvaluation`) and the records the API send
 library first (ADR 0072). Without that, the app would copy the rating path.
 
 **Fit.** No new screens in the web app, no new stores or settings. The app mirrors the web
-app's tabs (Recipes, Plan, Shopping, Diary) and "Today for" chips; texts from
-`Locales/*.json`; colours from `tokens.css` through a generated resource dictionary. Help,
-news and roadmap open the web app in the in-app browser (ADR 0037 point 2).
+app's tabs (Recipes, Plan, Shopping, Diary) and "Today for" chips by showing the same Razor
+components (ADR 0084); texts from `Locales/*.json`; the CSS files of `DAOlicious.Web` linked
+into the app, so there is no second style source and no token generator. Help, news and
+roadmap open the web app in the in-app browser (ADR 0037 point 2).
 
 | Stage | Scope | Builds on Linux CI | State |
 |---|---|---|---|
 | 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move the pure read models, `RecipeEvaluation`, portions, shopping-list and week-plan logic (and the step and season helpers they use) out of `Data`, namespaces unchanged; no behaviour change | yes | done (#403) |
-| 18c-2a `app-contract` | move the `/api/app/v1` contract records (and `ErrorResponse`) from `Web` into `Runtime`, with the contract's JSON settings and route prefix (`AppApiContract`) and a snapshot test of every request and answer shape (`tests/DAOlicious.Web.Tests/Snapshots/app-api-v1.txt`) | yes | this PR |
+| 18c-2a `app-contract` | move the `/api/app/v1` contract records (and `ErrorResponse`) from `Web` into `Runtime`, with the contract's JSON settings and route prefix (`AppApiContract`) and a snapshot test of every request and answer shape (`tests/DAOlicious.Web.Tests/Snapshots/app-api-v1.txt`) | yes | done (#576) |
 | 18c-2b `app-core` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, local SQLite cache (recipes with flags, household, list, plan, diary), outbox replaying ticks, plan and diary changes in order (ADR 0017 rules), party resolution and on-device verdicts with a fixture test "device = server" | yes | open |
-| 18c-3 `app-shell` | `src/DAOlicious.App` (MAUI, own solution filter `DAOlicious.App.slnf`, not in `DAOlicious.slnx`): tab shell, recipe list with verdict chips and "Today for", recipe page (ingredients with substitutes, "why"), tokens generator `scripts/maui-tokens.py`, Locales embedded | no (needs MAUI workloads) | open |
-| 18c-4 `app-trip-cooking` | Shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) | no | open |
+| 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | open |
+| 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, own solution filter `DAOlicious.App.slnf`, not in `DAOlicious.slnx`): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | open |
+| 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
 **CI workflow** (protected path, added by Marvin): `.github/workflows/app.yml` builds the

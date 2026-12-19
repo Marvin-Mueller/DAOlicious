@@ -98,6 +98,7 @@ Briefly, with a reason.
 - [0081 Share key: an iOS Shortcut sends images to the photo import](0081-share-key-for-the-image-shortcut.md)
 - [0082 English page addresses and query parameters](0082-english-addresses.md)
 - [0083 Hard-to-find ingredients: alternatives stored at ingest, filtered per party at runtime](0083-hard-to-find-ingredients-stored-at-ingest.md)
+- [0084 Native app screens with Blazor Hybrid: one UI for web and app](0084-native-app-screens-with-blazor-hybrid.md)
 
 ## Numbers moved out (2026-12-08)
 
