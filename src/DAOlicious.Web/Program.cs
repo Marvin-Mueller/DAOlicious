@@ -82,6 +82,7 @@ _ = builder.Services.AddTransient(sp => new AudienceResolver(
     audienceZone));
 _ = builder.Services.AddSingleton(sp => new DAOlicious.Web.Recipes.SeasonMonth(
     sp.GetRequiredService<TimeProvider>(), audienceZone, builder.Configuration));
+_ = builder.Services.AddSingleton<DAOlicious.Web.Recipes.ISeasonMonth>(sp => sp.GetRequiredService<DAOlicious.Web.Recipes.SeasonMonth>());
 
 // Accounts with passkeys (ADR 0015): the global account index in the data root (ADR 0036).
 var accountsPath = household.PathOf(AccountStore.FileName);

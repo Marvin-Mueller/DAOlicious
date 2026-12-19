@@ -19,6 +19,8 @@ public sealed class LayerRulesTests
     private static readonly Assembly KnowledgeAssembly = typeof(SubstitutionRepository).Assembly;
     private static readonly Assembly DataAssembly = typeof(SqliteRecipeQuery).Assembly;
     private static readonly Assembly WebAssembly = typeof(SiteCredentials).Assembly;
+    private static readonly Assembly RuntimeAssembly = typeof(RecipeEvaluation).Assembly;
+    private static readonly Assembly UiAssembly = typeof(DAOlicious.Web.Localization.Texts).Assembly;
 
     private static void AssertNoDependency(Assembly assembly, params string[] forbidden)
     {
@@ -65,6 +67,64 @@ public sealed class LayerRulesTests
             "DAOlicious.Web",
             "DAOlicious.Domain.RecipeScorer",
             "System.Net.Http");
+
+    /// <summary>
+    /// The runtime library runs on the server and in the native app (ADR 0072): pure, no
+    /// storage, no network, no knowledge base, no scorer.
+    /// </summary>
+    [Fact]
+    public void RuntimeLibraryIsPure()
+    {
+        AssertReferencesOnly(RuntimeAssembly, "DAOlicious.Domain");
+        AssertNoDependency(
+            RuntimeAssembly,
+            "DAOlicious.Knowledge",
+            "DAOlicious.Domain.RecipeScorer",
+            "Microsoft.Data.Sqlite",
+            "Microsoft.AspNetCore",
+            "System.Net.Http",
+            "System.IO.File",
+            "System.Diagnostics.Process");
+    }
+
+    /// <summary>
+    /// The shared components run in the web app and in the native app's web view (ADR 0084):
+    /// components only, no storage, no ASP.NET Core hosting, no HTTP, no knowledge base.
+    /// </summary>
+    [Fact]
+    public void SharedUiDependsOnlyOnDomainRuntimeAndComponents()
+    {
+        AssertReferencesOnly(UiAssembly, "DAOlicious.Domain", "DAOlicious.Runtime");
+        AssertNoDependency(
+            UiAssembly,
+            "DAOlicious.Knowledge",
+            "DAOlicious.Domain.RecipeScorer",
+            "Microsoft.Data.Sqlite",
+            "Microsoft.AspNetCore.Http",
+            "Microsoft.AspNetCore.Hosting",
+            "Microsoft.AspNetCore.Builder",
+            "Microsoft.AspNetCore.Routing",
+            "Microsoft.AspNetCore.Mvc",
+            "Microsoft.Extensions.Configuration",
+            "System.Net.Http",
+            "System.IO.File",
+            "System.Diagnostics.Process");
+    }
+
+    /// <summary>
+    /// The moved types keep their <c>DAOlicious.Data</c> and <c>DAOlicious.Web</c> namespaces
+    /// (ADR 0072, ADR 0084), so the boundary is the assembly: of this project's own assemblies,
+    /// only the allowed ones may be referenced.
+    /// </summary>
+    private static void AssertReferencesOnly(Assembly assembly, params string[] allowed)
+    {
+        var own = assembly.GetReferencedAssemblies()
+            .Select(a => a.Name ?? string.Empty)
+            .Where(n => n.StartsWith("DAOlicious.", StringComparison.Ordinal))
+            .Except(allowed)
+            .ToList();
+        Assert.True(own.Count == 0, $"{assembly.GetName().Name} references {string.Join(", ", own)}");
+    }
 
     [Fact]
     public void WebDoesNotScoreOrLookUpKnowledge() =>

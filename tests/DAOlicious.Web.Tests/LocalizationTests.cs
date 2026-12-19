@@ -14,6 +14,12 @@ public sealed partial class LocalizationTests
 {
     private static readonly string Root = FindRoot();
     private static readonly string Web = Path.Combine(Root, "src", "DAOlicious.Web");
+
+    /// <summary>The shared components (ADR 0084) use the same texts as the web app.</summary>
+    private static readonly string Ui = Path.Combine(Root, "src", "DAOlicious.UI");
+
+    /// <summary>Every source folder whose files use UI texts.</summary>
+    private static readonly string[] TextSources = [Web, Ui];
     private static readonly IReadOnlyDictionary<string, string> German = TextCatalog.ReadFile(UiLanguage.German);
 
     /// <summary>Internal tool page with sample content, not part of the user-facing app.</summary>
@@ -96,7 +102,7 @@ public sealed partial class LocalizationTests
     public void Razor_HasNoHardcodedText()
     {
         var findings = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(Web, "Components"), "*.razor", SearchOption.AllDirectories))
+        foreach (var file in TextSources.SelectMany(d => Directory.EnumerateFiles(Path.Combine(d, "Components"), "*.razor", SearchOption.AllDirectories)))
         {
             if (ExemptRazor.Contains(Path.GetFileName(file)))
             {
@@ -121,7 +127,7 @@ public sealed partial class LocalizationTests
     public void CSharp_HasNoGermanStringLiterals()
     {
         var findings =
-            from file in Directory.EnumerateFiles(Web, "*.cs", SearchOption.AllDirectories)
+            from file in TextSources.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             where !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 && !file.Contains($"{Path.DirectorySeparatorChar}Localization{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
@@ -195,8 +201,8 @@ public sealed partial class LocalizationTests
     private static HashSet<string> UsedKeys()
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
-        var sources = Directory.EnumerateFiles(Web, "*.razor", SearchOption.AllDirectories)
-            .Concat(Directory.EnumerateFiles(Web, "*.cs", SearchOption.AllDirectories))
+        var sources = TextSources.SelectMany(d => Directory.EnumerateFiles(d, "*.razor", SearchOption.AllDirectories)
+                .Concat(Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
         foreach (var source in sources)
         {
