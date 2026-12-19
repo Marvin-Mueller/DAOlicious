@@ -1963,7 +1963,7 @@
   "Verdict.Green.Small.Plain": "Something tricky is in it, but only a little per serving.",
   "Verdict.Red": "Doesn't suit",
   "Verdict.Red.Explanation": "A key ingredient doesn't suit and can't be swapped, or without three or more ingredients it tastes too different.",
-  "Verdict.Red.Explanation.Plain": "An important ingredient doesn't suit. There is no substitute for it.",
+  "Verdict.Red.Explanation.Plain": "An important ingredient doesn't suit. There is no substitute for it. Or three or more ingredients are missing.",
   "Verdict.Uncertain": "Unchecked",
   "Verdict.Uncertain.Explanation": "We have no data on these ingredients.",
   "Verdict.Uncertain.Explanation.Plain": "We don't know these ingredients.",

@@ -1963,7 +1963,7 @@
   "Verdict.Green.Small.Plain": "Etwas Heikles ist drin, aber nur wenig pro Portion.",
   "Verdict.Red": "Passt nicht",
   "Verdict.Red.Explanation": "Eine tragende Zutat passt nicht und lässt sich nicht ersetzen, oder ohne drei oder mehr Zutaten schmeckt es zu anders.",
-  "Verdict.Red.Explanation.Plain": "Eine wichtige Zutat passt nicht. Es gibt keinen Ersatz dafür.",
+  "Verdict.Red.Explanation.Plain": "Eine wichtige Zutat passt nicht. Es gibt keinen Ersatz dafür. Oder es fehlen drei Zutaten oder mehr.",
   "Verdict.Uncertain": "Ungeprüft",
   "Verdict.Uncertain.Explanation": "Zu diesen Zutaten haben wir keine Daten.",
   "Verdict.Uncertain.Explanation.Plain": "Diese Zutaten kennen wir nicht.",

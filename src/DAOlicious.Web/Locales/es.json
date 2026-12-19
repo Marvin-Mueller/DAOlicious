@@ -1963,7 +1963,7 @@
   "Verdict.Green.Small.Plain": "Lleva algo delicado, pero solo un poco por ración.",
   "Verdict.Red": "No apta",
   "Verdict.Red.Explanation": "Un ingrediente principal no va y no tiene sustituto, o sin tres o más ingredientes sabe demasiado distinto.",
-  "Verdict.Red.Explanation.Plain": "Un ingrediente importante no va. No hay sustituto para él.",
+  "Verdict.Red.Explanation.Plain": "Un ingrediente importante no va. No hay sustituto para él. O faltan tres ingredientes o más.",
   "Verdict.Uncertain": "Sin comprobar",
   "Verdict.Uncertain.Explanation": "No tenemos datos de estos ingredientes.",
   "Verdict.Uncertain.Explanation.Plain": "No conocemos estos ingredientes.",
