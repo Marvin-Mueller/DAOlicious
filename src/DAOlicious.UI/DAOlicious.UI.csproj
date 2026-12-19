@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    Shared Razor components for the web app and the native app (ADR 0084): the same markup and
+    CSS classes on every platform. References the domain and the runtime library only; data
+    comes in through parameters or interfaces declared here, never from Data, Web or SQLite.
+    The moved types keep their namespaces, so no caller changes (as in ADR 0072, point 2).
+  -->
+  <PropertyGroup>
+    <RootNamespace>DAOlicious.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <!-- Components only, no ASP.NET Core hosting: the MAUI app can reference it too. Version follows the runtime. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(BundledNETCoreAppPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.Runtime\DAOlicious.Runtime.csproj" />
+    <InternalsVisibleTo Include="DAOlicious.Web" />
+    <InternalsVisibleTo Include="DAOlicious.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UI texts stay in DAOlicious.Web/Locales (ADR 0008); the catalogue that reads them lives here. -->
+    <EmbeddedResource Include="..\DAOlicious.Web\Locales\*.json" LogicalName="DAOlicious.Web.Locales.%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

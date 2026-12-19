@@ -22,6 +22,8 @@
     <ProjectReference Include="..\..\src\DAOlicious.Domain\DAOlicious.Domain.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Knowledge\DAOlicious.Knowledge.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Data\DAOlicious.Data.csproj" />
+    <ProjectReference Include="..\..\src\DAOlicious.Runtime\DAOlicious.Runtime.csproj" />
+    <ProjectReference Include="..\..\src\DAOlicious.UI\DAOlicious.UI.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Web\DAOlicious.Web.csproj" />
   </ItemGroup>
 

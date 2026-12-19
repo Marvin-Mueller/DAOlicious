@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Recipes;
 /// and end-to-end tests, so screenshots and specs do not depend on the calendar. Holds no
 /// household data, so one instance serves every household.
 /// </summary>
-public sealed class SeasonMonth(TimeProvider time, TimeZoneInfo zone, IConfiguration configuration)
+public sealed class SeasonMonth(TimeProvider time, TimeZoneInfo zone, IConfiguration configuration) : ISeasonMonth
 {
     private readonly int? _fixed = int.TryParse(configuration["Daolicious:SeasonMonth"], out var m) && m is >= 1 and <= 12 ? m : null;
 
