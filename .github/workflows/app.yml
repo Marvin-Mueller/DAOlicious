@@ -199,7 +199,7 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           ios = sorted((r for r in devices if "iOS" in r), reverse=True)
           print(next(d["udid"] for r in ios for d in devices[r]
-                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold")))))')
+                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
           echo "Simulator $udid, app $bundle"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
