@@ -36,6 +36,7 @@
         lastY = y;
         // Only where a tab is active: the round button shows that place's icon.
         if (!phone.matches || !document.querySelector('.tabbar .nav-item.active')) { setMin(false); return; }
+        if (root.dataset.tabbar === 'min' && down) minAt = Math.max(minAt, y);
         if (down && y > 160) setMin(true);
         else if ((!down && y < minAt - 40) || y < 60) setMin(false);
     };

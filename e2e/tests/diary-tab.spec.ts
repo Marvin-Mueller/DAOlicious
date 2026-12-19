@@ -1,11 +1,11 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // The diary is its own place in the main navigation (ADR 0025, addendum 2026-12-08):
-// a tab on phones, a link in the top bar on wide screens, and no longer a row in Settings.
+// a tab on phones, a place in the rail on wide screens, and no longer a row in Settings.
 
 test('Diary: the tab opens it and stays active, Settings no longer lists it', async ({ page }, info) => {
   const phone = info.project.name === 'handy';
-  const nav = page.getByRole('navigation', { name: phone ? 'Hauptnavigation' : 'Hauptnavigation oben' });
+  const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
 
   await page.goto('/');
   const tab = nav.getByRole('link', { name: 'Tagebuch' });

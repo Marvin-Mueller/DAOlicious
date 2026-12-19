@@ -5,7 +5,7 @@
 --------------------------------------------------------------------------- */
 
 /* Compact title: centred in the top bar once the large title has scrolled under it
-   (html[data-edge-title]); the logo steps aside on phones, where both would not fit. */
+   (html[data-edge-title]); the logo steps aside meanwhile, so the two never meet. */
 .topbar__inner { position: relative; }
 .topbar__title {
     position: absolute;
@@ -22,9 +22,7 @@
 }
 html[data-edge-title] .topbar__title { opacity: 1; translate: -50% 0; }
 .topbar .brand { transition: opacity var(--dur-fast) var(--ease); }
-@media (max-width: 47.99rem) {
-    html[data-edge-title] .topbar .brand { opacity: 0; }
-}
+html[data-edge-title] .topbar .brand { opacity: 0; }
 
 /* Phones: scrolling down a long page shrinks the tab bar to one round button with the
    place you are in (iOS 26); scrolling up or a tap on it brings the full bar back. */
@@ -49,7 +47,8 @@ html[data-edge-title] .topbar__title { opacity: 1; translate: -50% 0; }
 /* Wide screens: the same nav as a glass rail on the left, the page beside it (prototype
    from 700 px; here from the app's one wide breakpoint, 48rem). */
 @media (min-width: 48rem) {
-    body { padding-left: var(--rail-space); }
+    /* Only when there is a rail: with every area off (ADR 0078) there is no nav at all. */
+    body:has(> .tabbar) { padding-left: var(--rail-space); }
     body:has(.cook) { padding-left: 0; }
     .tabbar {
         inset: var(--space-4) auto var(--space-4) var(--space-4);
@@ -65,4 +64,8 @@ html[data-edge-title] .topbar__title { opacity: 1; translate: -50% 0; }
         border-radius: var(--radius-sheet);
     }
     .tabbar .nav-item { border-radius: var(--radius-card); }
+    /* The rail always has room for its short labels; the phone's fit-the-bar rules for a
+       larger text size (css/text-size.css) do not apply to it. */
+    :root[data-text] nav.tabbar { container: none; }
+    :root[data-text] nav.tabbar .nav-item span { font-size: var(--text-xs); }
 }
