@@ -136,6 +136,68 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R9 | easter eggs (dotLottie, CSS 3D), reorder by drag (SortableJS) | R6, R7 | open |
 | R10 | documentation shows the new state: design README and `/design` catalogue, ADRs touched, glossary, help and tour texts and their spots, knowledge articles that show screens, README screenshots (`scripts/screenshots.sh`); then this plan moves into `docs/features/redesign.md` and is deleted | R1 to R9 | open |
 
+## Acceptance checklist
+
+Taken from the prototype (sources above); each item is ticked in the PR of its stage and
+checked live in light and dark. After R10 an independent pass compares the live app with the
+prototype screen by screen. Prototype-only items ("Versteckte Extras" list, demo buttons,
+the "Nur im Prototyp" badge) are not built.
+
+**Screens** (prototype screen in brackets)
+
+- [ ] R4 Recipe list with shelves and photo-first cards (`rezepte`), full list (`liste`), search with recent searches and empty-search logo (`suche`)
+- [ ] R4 "Heute für" sheet with photos, guests and groups; filter sheet with "Zeigen: Passende · Alle" and live count
+- [ ] R5 Recipe page (`rezept`): full-bleed photo, panel, dock, ingredients with amounts column, steps with timer chips, heart, nutrition label, no-photo pot
+- [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
+- [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
+- [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
+- [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`)
+- [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
+- [ ] R3 Wide layout: glass sidebar from 700 px; R5 recipe split (photo left) from 1024 px
+
+**Shell and glass**
+
+- [x] R2 Neutral ink buttons and chips, accent only for small cues and one main action
+- [x] R2 Glass only on the control layer, lit rim, sheen, finger highlight; scroll edge top bar
+- [ ] R3 Large title on the five places, compact title once scrolled away
+- [ ] R3 Tab bar shrinks to one round button on scroll down, returns on scroll up
+- [ ] R3 Profile button with photo or initials; "?" opens context help with "Zeig's mir"; help lists all tours, searchable
+- [ ] R3 Menus (⋯) as glass menus from their button; toasts as glass pills with an action
+
+**Motion**
+
+- [ ] R7 Tabs cross-fade and keep state (scroll position per tab)
+- [ ] R7 Push/pop slide with 28 % parallax and dim; interactive edge swipe back (35 % or flick)
+- [ ] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode
+- [ ] R7 Sheets and menus spring from their origin; sheets drag down to close with velocity
+- [ ] R7 Segment knob slides; tab indicator pill follows; press springs on glass buttons
+- [ ] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
+- [ ] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
+
+**Texts** (Locales, all languages)
+
+- [ ] R6 "Unverträglichkeiten" with short rows; "Allergien und mehr" kept
+- [ ] R4 "Zeigen: Passende · Alle"; "Angepasst" kept
+- [ ] R6 "Gut · Mit Beschwerden"; `Diary.Report` = "Tagebuch-Bericht"
+- [ ] R6 No sub-lines restating a control; disclaimer only under "So bewerten wir"
+
+**Extras**
+
+- [ ] R8 Profile photos: "Foto ändern", "Foto entfernen", initials fallback, shown in profile button, "Heute für" and household list
+- [ ] R9 Basket rolls through when the shopping list is fully ticked
+- [ ] R9 Steaming pot at the bottom of the recipe list
+- [ ] R9 Pull to refresh grows the logo, blooms on release
+- [ ] R9 Shake on the week plan rolls a dice for a free day
+- [ ] R9 "Mitternachtssnack" in "Heute für" after midnight
+- [ ] R9 Chef's hat on the avatar after 100 cooked recipes
+- [ ] R9 DAO enzyme in CSS 3D (7 taps on the version in Hilfe, or the drawing in "Was DAO macht"): turn, tap, feed histamine
+- [ ] R9 Glass tint from the recipe photo, tilt sheen (with permission), card lift, timer chime
+- [ ] R9 Reorder by drag (SortableJS) where lists are ordered by hand
+
+**Documentation**
+
+- [ ] R10 Design README, `/design`, ADRs, glossary, help and tour texts, articles, README screenshots
+
 ## Tests
 
 - E2E (Playwright, phone and desktop, light and dark) for every stage: the existing specs
