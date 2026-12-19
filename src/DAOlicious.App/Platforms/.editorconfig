@@ -1,0 +1,4 @@
+# Platform entry points (MAUI's Platforms/ convention): the types live in the app's root
+# namespace, because the folder names (Android, iOS) would shadow the platform namespaces.
+[*.cs]
+dotnet_diagnostic.IDE0130.severity = none

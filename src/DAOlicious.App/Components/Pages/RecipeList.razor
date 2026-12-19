@@ -1,0 +1,10 @@
+@page "/"
+@inject DAOlicious.App.Demo.DemoRecipes Recipes
+
+@* The recipe list with the shared row (DAOlicious.UI): the same card as on the web. *@
+<ul class="list recipe-list" aria-label="@T["Home.List"]">
+    @foreach (var recipe in Recipes.All)
+    {
+        <li><RecipeRow Recipe="recipe" Season="false" /></li>
+    }
+</ul>

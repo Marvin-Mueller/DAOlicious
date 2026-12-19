@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+
+@* The app's frame with the web app's classes (topbar, main, tabbar), so the shared CSS gives
+   it the same look. Same places as the web's tab bar; the tabs other than recipes follow as
+   their pages move into DAOlicious.UI (docs/plans/native-app.md, 18c-4). *@
+<header class="topbar">
+    <div class="topbar__inner">
+        <BrandLink />
+    </div>
+</header>
+
+<main id="main" class="main">
+    @Body
+</main>
+
+<nav class="tabbar" aria-label="@T["Nav.Main"]">
+    <a href="/" class="nav-item active" aria-current="page"><Icon Name="book" Class="nav-item__icon" /><span>@T["Nav.Recipes"]</span></a>
+    <span class="nav-item" aria-disabled="true"><Icon Name="calendar" Class="nav-item__icon" /><span>@T["Nav.Plan"]</span></span>
+    <span class="nav-item" aria-disabled="true"><Icon Name="basket" Class="nav-item__icon" /><span>@T["Nav.Shopping"]</span></span>
+    <span class="nav-item" aria-disabled="true"><Icon Name="notebook" Class="nav-item__icon" /><span>@T["Nav.Diary"]</span></span>
+</nav>

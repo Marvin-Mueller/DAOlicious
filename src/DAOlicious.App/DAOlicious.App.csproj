@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    The native app (ADR 0037, screens ADR 0084): a .NET MAUI shell whose screens are the shared
+    Razor components of DAOlicious.UI in a BlazorWebView, with the web app's CSS linked in.
+    Not part of DAOlicious.slnx (needs the MAUI workloads); built by .github/workflows/app.yml.
+  -->
+  <PropertyGroup>
+    <!-- Same .NET major as everything else (Directory.Build.props), per platform. -->
+    <DaoNet>$(TargetFramework)</DaoNet>
+    <!--
+      Each runner restores only the targets it builds, so neither needs the other's workloads:
+      Apple targets on macOS, Android elsewhere. Pass -p:TargetFrameworks=... to build another set.
+    -->
+    <TargetFrameworks>$(DaoNet)-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(DaoNet)-ios;$(DaoNet)-maccatalyst</TargetFrameworks>
+    <TargetFramework></TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DAOlicious.App</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+
+    <ApplicationTitle>DAOlicious</ApplicationTitle>
+    <ApplicationId>dev.daolicious.app</ApplicationId>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">17.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+
+    <!-- Platform glue follows the MAUI templates; the shared code it hosts keeps the full rule set. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AnalysisMode>Default</AnalysisMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#F4EFE6" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F4EFE6" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- One style source (ADR 0084, point 4): the web app's CSS and fonts, linked, never copied. -->
+    <Content Include="..\DAOlicious.Web\wwwroot\app.css" Link="wwwroot\app.css" />
+    <Content Include="..\DAOlicious.Web\wwwroot\css\**\*.css" Link="wwwroot\css\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\DAOlicious.Web\wwwroot\fonts\*.woff2" Link="wwwroot\fonts\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.Runtime\DAOlicious.Runtime.csproj" />
+    <ProjectReference Include="..\DAOlicious.UI\DAOlicious.UI.csproj" />
+  </ItemGroup>
+
+</Project>

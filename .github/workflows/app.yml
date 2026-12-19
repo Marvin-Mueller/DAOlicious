@@ -1,6 +1,7 @@
 name: App
 
-# Builds and tests the native .NET MAUI app (ADR 0037, wish 18c): Android on Linux, iOS
+# Builds and tests the native .NET MAUI app (ADR 0037, screens as Blazor Hybrid ADR 0084,
+# wish 18c): Android on Linux, iOS
 # (simulator) and Mac Catalyst on macOS. No signing, no Apple or Google account: the
 # builds are unsigned or debug-signed and kept as short-lived artifacts. Signed store
 # builds are stage 18g and get their own workflow.
@@ -25,24 +26,28 @@ on:
     paths:
       - "src/DAOlicious.App/**"
       - "src/DAOlicious.App.Core/**"
+      # The app renders the shared components and links the web CSS (ADR 0084).
+      - "src/DAOlicious.UI/**"
+      - "src/DAOlicious.Web/wwwroot/app.css"
+      - "src/DAOlicious.Web/wwwroot/css/**"
       - "tests/DAOlicious.App*/**"
       - "native/**"
-      - "DAOlicious.App.slnf"
       - "Directory.Build.props"
       - "Directory.Packages.props"
-      - "scripts/maui-tokens.py"
       - ".github/workflows/app.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/DAOlicious.App/**"
       - "src/DAOlicious.App.Core/**"
+      # The app renders the shared components and links the web CSS (ADR 0084).
+      - "src/DAOlicious.UI/**"
+      - "src/DAOlicious.Web/wwwroot/app.css"
+      - "src/DAOlicious.Web/wwwroot/css/**"
       - "tests/DAOlicious.App*/**"
       - "native/**"
-      - "DAOlicious.App.slnf"
       - "Directory.Build.props"
       - "Directory.Packages.props"
-      - "scripts/maui-tokens.py"
       - ".github/workflows/app.yml"
   schedule:
     - cron: "37 3 * * 2"
@@ -126,13 +131,15 @@ jobs:
   apple:
     name: App (iOS simulator, Mac Catalyst)
     if: github.event.pull_request.draft != true
-    # macos-latest is macOS 26 on Apple silicon (arm64) since August 2026.
-    runs-on: macos-latest
+    # The Xcode 27 image (macOS 27, Apple silicon, standard runner, free for public repos):
+    # the .NET 11 iOS workload needs Xcode 27, and macos-latest (macOS 26) tops out at
+    # Xcode 26.6 (2026-12-19). Move on with the next Xcode major the workload asks for.
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
-      # Empty: the runner image's default Xcode, which GitHub keeps on the newest stable
-      # release, the one the current .NET iOS workload is built against. Set a version
-      # (e.g. "26.2") to pin one when a runner image update breaks the build.
+      # Empty: the newest Xcode on the runner image, which can be newer than its default.
+      # Set a version (e.g. "27.3") to pin one when a runner image
+      # update breaks the build.
       XCODE_VERSION: ""
       # Top-level .app bundle of a platform build ($1: ios or maccatalyst), skipping
       # bundles nested inside it (Watch app, extensions).
@@ -152,8 +159,16 @@ jobs:
           echo "exists=true" >> "$GITHUB_OUTPUT"
           echo "tfm=$tfm" >> "$GITHUB_OUTPUT"
           echo "sdk=${tfm#net}.x" >> "$GITHUB_OUTPUT"
-      - if: steps.app.outputs.exists == 'true' && env.XCODE_VERSION != ''
-        run: sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+      - if: steps.app.outputs.exists == 'true'
+        run: |
+          ls -d /Applications/Xcode*.app
+          if [ -n "$XCODE_VERSION" ]; then
+            xcode="/Applications/Xcode_${XCODE_VERSION}.app"
+          else
+            xcode=$(ls -d /Applications/Xcode_*.app | grep -Ev 'beta|Release_Candidate' | sort -V | tail -1)
+          fi
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
       - if: steps.app.outputs.exists == 'true'
         run: xcodebuild -version && xcrun simctl list runtimes
       - if: steps.app.outputs.exists == 'true'
@@ -173,7 +188,7 @@ jobs:
       # Smoke run in the simulator: install, launch, and check that the app is still
       # running after 30 s (a crash at start-up, a missing resource or a broken
       # dependency injection setup fails here). The screenshot is kept for a look at the
-      # first screen.
+      # first screen. A one-screen iPhone: two-display models (Duo, Fold) need --display.
       - if: steps.app.outputs.exists == 'true'
         run: |
           app=$(bash -c "$FIND_APP" _ ios)
@@ -183,7 +198,8 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted((r for r in devices if "iOS" in r), reverse=True)
-          print(next(d["udid"] for r in ios for d in devices[r] if d["name"].startswith("iPhone")))')
+          print(next(d["udid"] for r in ios for d in devices[r]
+                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
           echo "Simulator $udid, app $bundle"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b

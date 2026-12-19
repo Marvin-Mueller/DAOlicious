@@ -51,7 +51,7 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | Stage | What ADR 0037 fixes for it |
 |---|---|
 | 18b `native-api` | Authenticated JSON API for household data (recipes with flags, profiles, groups, list, plan, diary), versioned contract, token per device after passkey sign-in, `.well-known` files for passkeys in apps |
-| 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.App`, native screens for list, recipe page, shopping trip, cooking mode; local SQLite cache and outbox; tokens to MAUI resources; CI workflow (added by Marvin, protected path) |
+| 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
@@ -93,19 +93,19 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move the pure read models, `RecipeEvaluation`, portions, shopping-list and week-plan logic (and the step and season helpers they use) out of `Data`, namespaces unchanged; no behaviour change | yes | done (#403) |
 | 18c-2a `app-contract` | move the `/api/app/v1` contract records (and `ErrorResponse`) from `Web` into `Runtime`, with the contract's JSON settings and route prefix (`AppApiContract`) and a snapshot test of every request and answer shape (`tests/DAOlicious.Web.Tests/Snapshots/app-api-v1.txt`) | yes | done (#576) |
 | 18c-2b `app-core` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, local SQLite cache (recipes with flags, household, list, plan, diary), outbox replaying ticks, plan and diary changes in order (ADR 0017 rules), party resolution and on-device verdicts with a fixture test "device = server" | yes | open |
-| 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part in progress: text catalogue, verdict badge, icon, recipe row, season mark |
-| 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, own solution filter `DAOlicious.App.slnf`, not in `DAOlicious.slnx`): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | open |
+| 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part done (#658): text catalogue, verdict badge, icon, recipe row, season mark |
+| 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
 | 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
-**CI workflow** (protected path, added by Marvin): `.github/workflows/app.yml` builds the
-Android APK on Linux, the iOS simulator and Mac Catalyst apps on `macos-latest`, runs the
+**CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
+Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
 app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
 for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
-It runs only when app paths change, weekly, or by hand (`workflow_dispatch`, also on a
+It runs only when the app, `DAOlicious.UI` or the web CSS change, weekly, or by hand (`workflow_dispatch`, also on a
 draft branch), skips drafts, and ends with a notice while `src/DAOlicious.App` does not
-exist. It reads the .NET version from `Directory.Build.props` and uses the runner's default
-Xcode unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
+exist. It reads the .NET version from `Directory.Build.props` and uses the newest
+Xcode on the runner unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
 so that `-f <tfm>-android` restores on Linux without the Apple workloads.
 
 **Architecture tests** (`LayerRulesTests`): `Runtime` references only `Domain` and stays free
