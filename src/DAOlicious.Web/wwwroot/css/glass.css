@@ -62,7 +62,9 @@
 /* Soft light under the finger: js/glass-sheen.js sets --gx/--gy on the touched surface;
    without the script (or before the first touch) the spot sits outside and shows nothing. */
 .tabbar, .section-dock, .glass-btn, .back-link, .sheet {
-    --glass-spot-layer: radial-gradient(circle 7.5rem at var(--gx, -20rem) var(--gy, -20rem), var(--glass-spot), transparent 70%);
+    --gx: -20rem;
+    --gy: -20rem;
+    --glass-spot-layer: radial-gradient(circle 7.5rem at var(--gx) var(--gy), var(--glass-spot), transparent 70%);
 }
 .tabbar .nav-item,
 .section-dock__item,
@@ -143,3 +145,6 @@
     background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg);
     box-shadow: var(--glass-rim), var(--shadow-float);
 }
+/* Paper buttons on a glass sheet would melt into its tint: they take the raised surface
+   and a hairline instead (like on the soft today card). */
+.sheet .btn--secondary { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }

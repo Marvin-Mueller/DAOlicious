@@ -278,7 +278,8 @@ a:hover { color: var(--color-accent-hover); }
     margin-bottom: var(--space-3);
 }
 
-.hint {
+.hint,
+.list-footer {
     margin-top: var(--space-2);
     font-size: var(--text-sm);
     color: var(--color-text-2);
@@ -627,11 +628,7 @@ fieldset.field > .field__label { padding: 0; }
     .recipe-list .row__chevron { display: none; }
 }
 
-.list-footer {
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--color-text-2);
-}
+.list-footer { margin-top: var(--space-3); }
 
 
 /* ---------------------------------------------------------------------------
