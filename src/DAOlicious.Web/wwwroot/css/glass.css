@@ -1,24 +1,51 @@
-/* Glass (wish 49b, ADR 0077, design README "Glass"): the one place that decides
-   which surfaces are glass and how they look. Plain platform CSS, no script, no library:
-   WebKit cannot refract a live page, so the liquid look comes from tint, blur, a lit rim,
-   a sheen and a springy press.
-   The tint (--glass-bg) alone meets AA for every text colour, so browsers without
-   backdrop-filter and people with reduced transparency (tokens.css) need no special case.
+/* Glass (ADR 0077, ADR 0085, design README "Glass"): the one place that decides which
+   surfaces are glass and how they look. Plain platform CSS; the only script is the soft
+   light under the finger (js/glass-sheen.js). WebKit cannot refract a live page, so the
+   liquid look comes from tint, blur, a lit rim, a sheen and a springy press.
+   Two layers (ADR 0085): content is opaque paper; glass is only the floating control
+   layer. Top bars are no glass slab but a scroll edge (below).
+   Tints: --glass-bg (88 %) meets AA for every text colour over the worst backdrop;
+   --glass-bg-control (68 %) only for surfaces with nothing but --color-text and icons.
    Verdict text and traffic-light dots never sit on glass; they keep their opaque chip. */
 
-/* Every glass surface: bars that content scrolls under, and controls floating over it. */
-.topbar,
-.tabbar,
+/* Glass surfaces that carry secondary or accent text. */
 .finder,
 .cook__top,
 .section-dock,
 .photo-card__chip,
-.photo-tile__label {
+.photo-tile__label,
+.sheet {
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
 }
-.topbar { box-shadow: 0 1px 0 var(--glass-line); }
+/* Glass surfaces with only --color-text and icons: the thinner control tint. */
+.tabbar {
+    background: var(--glass-bg-control);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+}
+
+/* Scroll edge (iOS): the top bar is no slab. Under its controls the page colour is solid,
+   below them it fades out over a short band where the content blurs as it slides under,
+   so titles and buttons in the bar keep full contrast and the edge has no hard line. */
+.topbar {
+    isolation: isolate;
+    background: transparent;
+    box-shadow: none;
+}
+.topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--space-6));
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(var(--color-bg) calc(100% - var(--space-6)), transparent);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - var(--space-6)), transparent);
+    mask-image: linear-gradient(#000 calc(100% - var(--space-6)), transparent);
+}
 
 /* Floating controls (tab bar, jump bar, round buttons) are the liquid layer: a sheen from
    the top, a lit rim and one soft shadow, and on press they swell a little and spring back. */
@@ -27,25 +54,34 @@
     padding: var(--space-1);
     border: 1px solid var(--glass-line);
     border-radius: var(--radius-pill);
-    background: var(--glass-sheen), var(--glass-bg);
     box-shadow: var(--glass-rim), var(--shadow-float);
+}
+.tabbar { background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-control); }
+.section-dock { background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg); }
+
+/* Soft light under the finger: js/glass-sheen.js sets --gx/--gy on the touched surface;
+   without the script (or before the first touch) the spot sits outside and shows nothing. */
+.tabbar, .section-dock, .glass-btn, .back-link, .sheet {
+    --gx: -20rem;
+    --gy: -20rem;
+    --glass-spot-layer: radial-gradient(circle 7.5rem at var(--gx) var(--gy), var(--glass-spot), transparent 70%);
 }
 .tabbar .nav-item,
 .section-dock__item,
 .glass-btn,
 .back-link {
     transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
-        transform var(--dur) var(--ease-spring);
+        transform var(--dur-liquid) var(--ease-liquid);
 }
 .tabbar .nav-item:active,
 .section-dock__item:active,
 .glass-btn:active,
-.back-link:active { transform: scale(1.08); }
+.back-link:active { transform: scale(1.08); transition-duration: var(--dur-fast); }
 
-/* Active tab: a soft pill behind icon and label, so the place you are in reads at a
-   glance and not only by colour. The pill fills the tab's tap area. */
-.tabbar .nav-item { border-radius: var(--radius-pill); }
-.tabbar .nav-item.active { background: var(--color-accent-soft); }
+/* Tabs: every label in --color-text (the control tint guarantees AA only for it); the place
+   you are in carries a neutral pill and a stronger weight, not a colour. */
+.tabbar .nav-item { border-radius: var(--radius-pill); color: var(--color-text); }
+.tabbar .nav-item.active { background: var(--glass-pill); }
 
 /* Round glass button: for controls that float over content or a photo (back, save,
    more). Recognisable on a plain page too, by its input-strength border and soft shadow. */
@@ -63,7 +99,7 @@
     border: 1px solid var(--color-line-strong);
     border-radius: 50%;
     color: var(--color-text);
-    background: var(--glass-sheen), var(--glass-bg-icon);
+    background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg-icon);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
     box-shadow: var(--glass-rim), var(--shadow-control);
@@ -98,3 +134,26 @@
     }
     body:has(.main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link)) .topbar .brand { visibility: hidden; }
 }
+/* Reduced transparency: the edge is the solid page colour down to the bar's own edge. */
+@media (prefers-reduced-transparency: reduce) {
+    .topbar::before { inset: 0; background: var(--color-bg); -webkit-mask-image: none; mask-image: none; }
+}
+
+/* Sheets float as glass over the page, every corner round; on the phone inset from the
+   edges (wide screens keep their centred dialog, app.css). */
+@media (max-width: 47.99rem) {
+    .sheet {
+        inset: auto var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
+        width: auto;
+    }
+}
+.sheet {
+    padding-bottom: var(--space-6);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-sheet);
+    background: var(--glass-spot-layer), var(--glass-sheen), var(--glass-bg);
+    box-shadow: var(--glass-rim), var(--shadow-float);
+}
+/* Paper buttons on a glass sheet would melt into its tint: they take the raised surface
+   and a hairline instead (like on the soft today card). */
+.sheet .btn--secondary { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }

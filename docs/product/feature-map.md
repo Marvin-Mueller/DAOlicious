@@ -199,6 +199,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Mobile-friendly layout | ✅ | |
+| New look "cookbook under glass": paper content, glass only on floating controls, scroll edge top bars, photo-first cards, full-bleed recipe photo, food-label facts, native-like motion, profile photos | 🟡 | Marvin chose 2026-12-19; ADR 0085, [plans/redesign.md](../plans/redesign.md), stages R1 to R9 |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |

@@ -2,6 +2,6 @@
 
 /* The stored answer is the pressed button. */
 .tried__row--swap .tried__quick .btn[aria-pressed="true"] {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
 }

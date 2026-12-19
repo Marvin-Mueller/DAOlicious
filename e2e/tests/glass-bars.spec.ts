@@ -57,3 +57,27 @@ test('Tab bar: glass over the page and a pill on the active tab', async ({ page,
   await expect(page).toHaveURL(/\/shopping$/);
   await expect(page.locator('nav.tabbar .nav-item.active')).toHaveAttribute('href', '/shopping');
 });
+
+// Redesign (ADR 0085): the top bar is a scroll edge, not a glass slab, and buttons are
+// neutral so the traffic light stays the only loud colour.
+test('Top bar is a scroll edge and the primary button is ink', async ({ page }) => {
+  await page.goto('/week');
+  const bar = page.locator('header.topbar');
+  expect(await bar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  const mask = await bar.evaluate(el => getComputedStyle(el, '::before').maskImage || getComputedStyle(el, '::before').webkitMaskImage);
+  expect(mask).toContain('gradient');
+
+  // A probe painted with the ink token gives the colour to compare with.
+  const ink = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.background = 'var(--color-ink)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+  const primary = page.locator('.btn--primary').first();
+  if (await primary.count()) {
+    expect(await primary.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(ink);
+  }
+});
