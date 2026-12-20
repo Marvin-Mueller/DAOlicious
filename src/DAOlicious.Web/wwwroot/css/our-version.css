@@ -23,6 +23,8 @@
     color: var(--color-accent);
     text-decoration: none;
 }
+/* The line wraps so the link gets its own row; without it a flagged line squeezes its name. */
+.ingredients__item:has(> .ingredients__homemade) { flex-wrap: wrap; }
 .ingredients__homemade .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 .homemade-busy { display: flex; align-items: center; gap: var(--space-2); }
 .homemade-busy .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
@@ -30,6 +32,7 @@
    step below the chips. */
 .homemade-sheet .swap-sheet__others li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .homemade-sheet .swap-sheet__others form { margin: 0; }
+.homemade-sheet .hint + .chip-choices { margin-top: var(--space-2); }
 .homemade-sheet .chip-choices + .field { margin-top: var(--space-3); }
 .homemade-sheet .field + .btn { margin-top: var(--space-3); }
 /* A chip already linked elsewhere names that recipe quietly inside the chip, so the hint sits
