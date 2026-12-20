@@ -88,7 +88,7 @@ public static class TriedSuspects
     }
 }
 
-/// <summary>Who sent a recipe and how it went for them (wish 17e), shown on the recipe page.</summary>
+/// <summary>Who sent a recipe and how it went for them, shown on the recipe page.</summary>
 /// <param name="Household">Id of the sending household (household one is <c>home</c>).</param>
 /// <param name="On">Day it was sent.</param>
 /// <param name="Tolerated">How many of the sender's people tolerated it after cooking.</param>

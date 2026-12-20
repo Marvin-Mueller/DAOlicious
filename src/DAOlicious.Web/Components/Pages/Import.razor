@@ -186,8 +186,8 @@
     {
         Url ??= SocialUrl is null ? Prefill : null;
         // The check after each start shows up only when it actually re-rated something.
-        // Only this household's imports (ADR 0036, wish 17c); the app-wide re-rating shows for
-        // everyone. Receipts (wish 11a) are household prices, not imports: they stay on the receipt page.
+        // Only this household's imports (ADR 0036); the app-wide re-rating shows for
+        // everyone. Receipts are household prices, not imports: they stay on the receipt page.
         var household = Services.CurrentHousehold().Id;
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {

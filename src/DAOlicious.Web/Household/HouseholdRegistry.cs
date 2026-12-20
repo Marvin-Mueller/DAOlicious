@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Household;
 /// <summary>
 /// Knows every household and hands out its stores (ADR 0036, decision 3): household one
 /// (<see cref="HomeId"/>) in the existing data directory and the further households of
-/// <c>households.json</c> (<see cref="HouseholdIndex"/>, wish 17c), each built once on first
+/// <c>households.json</c> (<see cref="HouseholdIndex"/>), each built once on first
 /// use and kept, so its gate and file caches live as long as the app.
 /// </summary>
 /// <param name="home">The stores of household one.</param>
@@ -59,7 +59,7 @@ public sealed class HouseholdRegistry(
         _ => Further(id),
     };
 
-    /// <summary>Forgets the built stores of a deleted household, so nothing hands them out again (wish 17f).</summary>
+    /// <summary>Forgets the built stores of a deleted household, so nothing hands them out again.</summary>
     public void Forget(string id) => _ = _further.TryRemove(id, out _);
 
     private HouseholdStores? Further(string id)
@@ -81,7 +81,7 @@ public sealed class HouseholdRegistry(
     /// <summary>
     /// The kept household whose shopping share link is <paramref name="token"/>, or null. Few
     /// households, so they are asked in turn instead of keeping a global link index (ADR 0036
-    /// decision 6, amended for wish 17c); each compares in constant time.
+    /// decision 6, amended); each compares in constant time.
     /// </summary>
     public HouseholdStores? OwnerOfShareLink(string? token) =>
         string.IsNullOrEmpty(token) ? null : Kept.FirstOrDefault(h => h.Share.Find(token) is not null);

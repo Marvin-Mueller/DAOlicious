@@ -1,4 +1,4 @@
-"""product_doses.py -- Grams per serving of a product's label lines, pure (wish 13d, ADR 0032).
+"""product_doses.py -- Grams per serving of a product's label lines, pure (ADR 0032).
 
 A product line has no amount like a recipe line. What the label does give is enough for an
 upper bound (ADR 0032, item 5):

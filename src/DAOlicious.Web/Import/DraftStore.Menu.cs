@@ -17,7 +17,7 @@ public sealed record MenuDraftDish(
     [property: JsonPropertyName("lines")] IReadOnlyList<MenuDraftLine> Lines);
 
 /// <summary>
-/// A menu read from a photo (<c>menu.json</c> v1 of <c>daolicious_ingest.menu_photo</c>, wish 14c).
+/// A menu read from a photo (<c>menu.json</c> v1 of <c>daolicious_ingest.menu_photo</c>).
 /// The household checks it before the dishes are rated (ADR 0033); it never holds a verdict.
 /// </summary>
 public sealed record MenuDraft(

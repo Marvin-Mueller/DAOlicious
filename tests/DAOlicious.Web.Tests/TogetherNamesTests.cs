@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>How people of a split show on the list (wishes 42b and 42c, docs/features/shopping-together.md).</summary>
+/// <summary>How people of a split show on the list (docs/features/shopping-together.md).</summary>
 public sealed class TogetherNamesTests
 {
     private static readonly DateTimeOffset Noon = new(2026, 12, 8, 12, 0, 0, TimeSpan.Zero);

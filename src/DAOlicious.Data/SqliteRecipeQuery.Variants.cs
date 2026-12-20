@@ -6,8 +6,8 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Reading written variants (table recipe_variants, ADR 0034, wish 15c) and own versions
-/// (wish 43b): only rows on the original and the request household's own rows
+/// Reading written variants (table recipe_variants, ADR 0034) and own versions:
+/// only rows on the original and the request household's own rows
 /// (<c>own:&lt;household&gt;</c>, household one without a household); another household's
 /// version is never read.
 /// </summary>

@@ -23,7 +23,7 @@ file sealed class NoSubstitutes : ISubstitutionLookup
     public Substitution? Find(string canonicalName, CookingContext context) => null;
 }
 
-/// <summary>rate-dishes (wish 14c): dishes are rated like recipes, likely hidden lines are added and marked.</summary>
+/// <summary>rate-dishes: dishes are rated like recipes, likely hidden lines are added and marked.</summary>
 public sealed class MenuRatingTests
 {
     /// <summary>The input exactly as ingest/daolicious_ingest/menu_photo.py writes it (contract v1).</summary>

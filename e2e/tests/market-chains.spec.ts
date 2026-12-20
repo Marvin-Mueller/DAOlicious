@@ -12,7 +12,7 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
   const rows = page.locator('section[aria-labelledby="markets-near-heading"] .market__name');
   await expect(rows).toHaveCount(4);
   await expect(chips.getByRole('button', { name: 'Alle' })).toHaveAttribute('aria-pressed', 'true');
-  // Two kinds of shop nearby (wish 48e): the chips are grouped under the kind's name.
+  // Two kinds of shop nearby: the chips are grouped under the kind's name.
   await expect(chips.getByRole('group', { name: 'Supermärkte' }).getByRole('button')).toHaveText(['Migros', 'Coop']);
   await expect(chips.getByRole('group', { name: 'Drogerien' }).getByRole('button')).toHaveText(['dm']);
 

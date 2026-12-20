@@ -1,4 +1,4 @@
-/* Filters that show what they find (wish 49k, docs/features/filter-counts.md).
+/* Filters that show what they find (docs/features/filter-counts.md).
    Components/UI/RecipeFinder.razor, Components/UI/RecipeListTools.razor, js/filter-sheet.js. */
 
 /* The search row stays under the top bar while the list scrolls, in the same glass as the

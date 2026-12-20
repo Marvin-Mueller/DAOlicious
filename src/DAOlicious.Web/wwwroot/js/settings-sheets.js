@@ -1,4 +1,4 @@
-// Settings sheets inside one form (PersonSettings.razor, wish 49l stage 3): a sheet's fields stay
+// Settings sheets inside one form (PersonSettings.razor): a sheet's fields stay
 // in the form while it is closed, so one "Speichern" keeps every change.
 // - A row whose sheet holds unsaved changes says so once the sheet closes (SettingsRow Changed),
 //   so a tick never looks like it did nothing.

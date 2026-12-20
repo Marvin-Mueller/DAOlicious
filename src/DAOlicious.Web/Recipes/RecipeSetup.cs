@@ -22,8 +22,8 @@ public static class RecipeSetup
         // each of these resolves per request like the household's stores.
         _ = services.AddSingleton(new SharedRecipes(
             dbPath, Path.Combine(Path.GetDirectoryName(dbPath)!, RecipePhotoStore.FolderName)));
-        // With the household's substitute experience (wish 36c) and its picks per recipe: every reader picks the same substitute;
-        // with its own version of a recipe (wish 43b) as the text every reader shows.
+        // With the household's substitute experience and its picks per recipe: every reader picks the same substitute;
+        // with its own version of a recipe as the text every reader shows.
         _ = services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(
             new OwnVersionRecipeQuery(sp.CurrentRecipes().Query), sp.CurrentHousehold().SubstituteExperience, sp.CurrentHousehold().SubstitutePicks));
         _ = services.AddTransient(sp => sp.CurrentRecipes().Products);

@@ -2,7 +2,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// Anchors of the recipe page's sections, shared by the sections and the jump bar that leads
-/// to them (wish 49e, <c>RecipeSectionDock</c>). Stable German words: they show in the address bar.
+/// to them (<c>RecipeSectionDock</c>). Stable German words: they show in the address bar.
 /// </summary>
 public static class RecipeSections
 {

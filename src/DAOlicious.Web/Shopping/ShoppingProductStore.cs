@@ -5,12 +5,12 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
 
-/// <summary>The product the household buys for an item, set by hand (wish 11c).</summary>
+/// <summary>The product the household buys for an item, set by hand.</summary>
 /// <param name="Item">Merge key of the item name (<see cref="ShoppingList.KeyOf"/>).</param>
 /// <param name="Product">The product as the household calls it ("Valflora laktosefrei 1 l").</param>
 /// <param name="Market">Name of the market it is bought at; null = at any market.</param>
 /// <param name="At">When it was set.</param>
-/// <param name="Barcode">Barcode when the product was kept from a scan (wish 13e); null when typed.</param>
+/// <param name="Barcode">Barcode when the product was kept from a scan; null when typed.</param>
 public sealed record ItemProduct(string Item, string Product, string? Market, DateTimeOffset At, string? Barcode = null);
 
 /// <summary>
@@ -71,7 +71,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     /// <summary>
     /// Sets the product of item <paramref name="name"/> at <paramref name="market"/> (null or
     /// empty = any market); an empty <paramref name="product"/> removes that entry. Overlong
-    /// or empty names are ignored. <paramref name="barcode"/> comes from a scan (wish 13e) and
+    /// or empty names are ignored. <paramref name="barcode"/> comes from a scan and
     /// must be a valid barcode, else it is dropped. Returns true when something changed.
     /// </summary>
     public bool Set(string? name, string? product, string? market, DateTimeOffset at, string? barcode = null)
@@ -92,7 +92,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
         lock (_gate)
         {
             var all = Load();
-            // Saving the item sheet unchanged keeps the barcode a scan stored (wish 13e).
+            // Saving the item sheet unchanged keeps the barcode a scan stored.
             var previous = all.FirstOrDefault(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
             var removed = all.RemoveAll(p => p.Item == key && ShoppingPriceStore.SameMarket(p.Market, where));
             if (text.Length == 0)
@@ -114,7 +114,7 @@ public sealed class ShoppingProductStore(HouseholdFolder household)
     }
 
     /// <summary>
-    /// Keeps a product the household confirmed on the receipt check (wish 11c): like
+    /// Keeps a product the household confirmed on the receipt check: like
     /// <see cref="Set"/>, but never over a product set before for that item at the same market
     /// or at any market. Returns true when it was kept.
     /// </summary>

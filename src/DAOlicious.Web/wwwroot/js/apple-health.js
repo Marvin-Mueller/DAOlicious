@@ -1,4 +1,4 @@
-// "Add to Apple Health" in the food diary (wish 12h, Diary/AppleHealth.cs): the links open an
+// "Add to Apple Health" in the food diary (Diary/AppleHealth.cs): the links open an
 // iOS Shortcut, so they only make sense where Apple Health exists. Reveal them on iPhone and
 // iPad (iPadOS reports itself as a Mac with touch); everywhere else they stay hidden.
 (() => {

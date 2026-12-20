@@ -1,4 +1,4 @@
-"""plate_photo.py -- Match a photo of a plate against the household's own recipes (wish 38b).
+"""plate_photo.py -- Match a photo of a plate against the household's own recipes.
 
 The diary's meal sheet offers "Foto vom Teller" (docs/features/plate-photo.md): the web app
 stores the photo in a draft folder marked ``kind.txt`` = ``plate`` together with

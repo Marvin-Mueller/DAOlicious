@@ -1,8 +1,8 @@
 namespace DAOlicious.Domain;
 
 /// <summary>
-/// An offer to count small amounts as fine (docs/features/personal-thresholds.md): of an avoided trait (wish 16b) or, with
-/// <see cref="Food"/>, of one ingredient up to <see cref="UpToGrams"/> per serving (wish 16c).
+/// An offer to count small amounts as fine (docs/features/personal-thresholds.md): of an avoided trait or, with
+/// <see cref="Food"/>, of one ingredient up to <see cref="UpToGrams"/> per serving.
 /// </summary>
 /// <param name="Trait">The dose-sensitive trait (one of <see cref="TraitDoseRule.Dosable"/>); None for an ingredient offer.</param>
 /// <param name="Tolerated">Meals in the window that went well with it (trait: only small amounts; ingredient: a known amount).</param>

@@ -4,7 +4,7 @@ namespace DAOlicious.Web.Shopping.Receipts;
 
 /// <summary>
 /// One receipt text the household assigned to a list item by hand ("M-Budget Drink UHT" is
-/// "Milch"), so the next receipt from the same chain matches it on its own (wish 11b).
+/// "Milch"), so the next receipt from the same chain matches it on its own.
 /// </summary>
 /// <param name="Text">The receipt line as <see cref="ReceiptMatch.AliasKey"/> folds it (words only, no sizes or prices).</param>
 /// <param name="Item">The list item name it stands for, as typed on the list.</param>

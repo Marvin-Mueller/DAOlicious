@@ -1,4 +1,4 @@
-/* "Hat der Ersatz geklappt?" (wish 36c): rows in the list of the "Wie war's?" card, below the people. */
+/* "Hat der Ersatz geklappt?": rows in the list of the "Wie war's?" card, below the people. */
 
 /* The stored answer is the pressed button. */
 .tried__row--swap .tried__quick .btn[aria-pressed="true"] {

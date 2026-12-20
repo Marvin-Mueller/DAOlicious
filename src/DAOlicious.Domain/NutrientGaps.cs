@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain;
 
-/// <summary>A nutrient the diary watches during an elimination phase (wish 44, docs/features/nutrient-gaps.md point 1).</summary>
+/// <summary>A nutrient the diary watches during an elimination phase (docs/features/nutrient-gaps.md point 1).</summary>
 public enum GapNutrient
 {
     /// <summary>Dietary fibre in grams (left out with wheat, rye and legumes).</summary>
@@ -14,7 +14,6 @@ public enum GapNutrient
 /// Last week's meals carried clearly less of a nutrient than the person's own meals before the
 /// phase. Averages are per counted meal (a meal with values), in the nutrient's unit.
 /// </summary>
-/// <param name="Nutrient">Which nutrient.</param>
 /// <param name="Before">Average per counted meal in the days before the phase started.</param>
 /// <param name="LastWeek">Average per counted meal in the last completed week inside the phase.</param>
 /// <param name="MealsBefore">Counted meals before the phase.</param>
@@ -22,7 +21,7 @@ public enum GapNutrient
 public sealed record NutrientGap(GapNutrient Nutrient, decimal Before, decimal LastWeek, int MealsBefore, int MealsLastWeek);
 
 /// <summary>
-/// Nutrient gaps during an elimination phase (wish 44b, docs/features/nutrient-gaps.md point 3): compares
+/// Nutrient gaps during an elimination phase (docs/features/nutrient-gaps.md point 3): compares
 /// the person with their own meals before the phase, never with a daily target, because most
 /// people log only some meals. Pure: it only reads the entries and their stored snapshots.
 /// </summary>

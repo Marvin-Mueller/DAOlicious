@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// "Fill the week" within the household's weekly budget (wish 27b, docs/features/budget.md
+/// "Fill the week" within the household's weekly budget (docs/features/budget.md
 /// point 8). Pure: the costs come from the household's own paid prices, worked out by the
 /// caller; nothing here estimates a price.
 /// </summary>

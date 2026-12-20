@@ -16,7 +16,6 @@ public static class TriedCommonCauses
     /// "not tolerated" answer of this person (or only "tolerated" answers, which weigh against
     /// an ingredient), rated for this person alone.
     /// </summary>
-    /// <param name="person">The person.</param>
     /// <param name="extras">All stored extras (answers per recipe).</param>
     /// <param name="recipe">Looks up a stored recipe by id; null when it is gone.</param>
     public static IReadOnlyList<CommonCause> For(

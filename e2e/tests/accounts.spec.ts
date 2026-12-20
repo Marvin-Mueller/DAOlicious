@@ -198,7 +198,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(guest.locator('.notice')).toBeVisible(); // used once, then invalid
   await guestContext.close();
 
-  // Another household (wish 17c): a link from the overview starts a fresh, separate household.
+  // Another household: a link from the overview starts a fresh, separate household.
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Mika');
   await savePerson(page);
@@ -227,7 +227,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await neighbour.goto('/profile/households');
   await expect(neighbour.locator('#haushalte form[action="/account/invite-household"]')).toHaveCount(0);
   await expect(neighbour.locator('.household-own [data-testid="household-delete"]')).toBeVisible();
-  // Sending a vetted recipe (wish 17e): not theirs yet, then in their list with who sent it.
+  // Sending a vetted recipe: not theirs yet, then in their list with who sent it.
   const recipe = '/recipe/green-haehnchen-reis';
   await neighbour.goto(recipe);
   await expect(neighbour.locator('button[data-tour="recipe-more"]')).toHaveCount(0);
@@ -260,7 +260,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.goto('/profile/households');
   await expect(page.locator('#haushalte [data-testid="households"] .row', { hasText: 'Nachbarn' })).toBeVisible();
   await expect(page.locator('#haushalte form[action="/account/end-invite"]')).toHaveCount(0);
-  // Delete the household (wish 17f): a wrong name deletes nothing, its name deletes it and signs out.
+  // Delete the household: a wrong name deletes nothing, its name deletes it and signs out.
   await neighbour.goto('/profile/households');
   const deleteHousehold = neighbour.locator('#haushalte [data-testid="household-delete"]');
   await expect(deleteHousehold.locator('form')).toBeHidden();

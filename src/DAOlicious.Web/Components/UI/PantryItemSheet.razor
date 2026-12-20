@@ -25,7 +25,7 @@
         <p class="hint">@T["Pantry.Item.Opened.Hint"]</p>
         @if (Rule is { } rule)
         {
-            @* The stored rule with its source (transparency, wish 20d); a guide value, never a verdict. *@
+            @* The stored rule with its source (transparency); a guide value, never a verdict. *@
             <p class="hint pantry-sheet__keeps" data-testid="pantry-keeps-rule">
                 <Icon Name="clock" />
                 <span>
@@ -45,7 +45,7 @@
                 </span>
             </p>
         }
-        @* Staple (wish 47b, docs/features/restock.md point 2): explicit state with the form, never a toggle. *@
+        @* Staple (docs/features/restock.md point 2): explicit state with the form, never a toggle. *@
         <input type="hidden" name="staple-shown" value="1" />
         <label class="toggle" for="@(SheetId)-staple">
             <span class="toggle__text"><span>@T["Pantry.Staple"]</span><span class="toggle__hint">@T["Pantry.Staple.Hint"]</span></span>
@@ -80,7 +80,7 @@
     /// <summary>How long a frozen dish keeps its quality, or null for any other row or when no stored rule fits.</summary>
     [Parameter] public FreezerRule? FreezerRule { get; set; }
 
-    /// <summary>The item as a staple of the household, or null when it is none (wish 47b).</summary>
+    /// <summary>The item as a staple of the household, or null when it is none.</summary>
     [Parameter] public Staple? Staple { get; set; }
 
     /// <summary>The household's today (no opened date in the future).</summary>

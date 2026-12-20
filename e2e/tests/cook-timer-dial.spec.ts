@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Timer by dragging the ring (docs/plans/calm-recipe-details.md, wish 49f stage 2): a time named in the
+// Timer by dragging the ring (docs/plans/calm-recipe-details.md): a time named in the
 // step opens the large timer already set, with its end time; dragging around the ring and the
 // arrow keys change it in whole minutes; "Timer starten" starts it. The clock in the bar opens
 // it without a time from the step.

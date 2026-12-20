@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>Everyday recipe names the SIGHI list covers through one of its own entries (accuracy audit 2026-12-09).</summary>
+/// <summary>Everyday recipe names the SIGHI list covers through one of its own entries (accuracy audit).</summary>
 public sealed class CommonNameHistamineTests
 {
     private const string SighiJson = """

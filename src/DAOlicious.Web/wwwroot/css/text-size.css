@@ -1,4 +1,4 @@
-/* Text size (wish 45b, plans/display-settings.md): the picker under Settings → Darstellung
+/* Text size (plans/display-settings.md): the picker under Settings → Darstellung
    and the few places that need their own large-text behaviour. */
 .text-size-picker { margin-top: var(--space-6); display: grid; gap: var(--space-2); scroll-margin-top: calc(var(--topbar-h) + var(--space-4)); }
 

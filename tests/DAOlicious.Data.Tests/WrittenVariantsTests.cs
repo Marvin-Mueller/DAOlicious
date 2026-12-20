@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Which written variant belongs to a party's adapted view (ADR 0034, wish 15c stage 2).</summary>
+/// <summary>Which written variant belongs to a party's adapted view (ADR 0034).</summary>
 public sealed class WrittenVariantsTests
 {
     private static AdaptedLine Swapped(int index, string original, string substitute) =>

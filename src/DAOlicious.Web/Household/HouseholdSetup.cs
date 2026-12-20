@@ -25,14 +25,14 @@ public static class HouseholdSetup
         _ = services.AddSingleton(sp =>
         {
             var clock = sp.GetRequiredService<TimeProvider>();
-            // Further households (wish 17c) use the same file names in households/<id>/.
+            // Further households use the same file names in households/<id>/.
             return new HouseholdRegistry(
                 new HouseholdStores(HouseholdRegistry.HomeId, home, clock, profilesFileName, draftsRoot: homeDrafts, zone: zone),
                 sp.GetRequiredService<HouseholdIndex>(),
                 (entry, dir) => new HouseholdStores(entry.Id, new HouseholdFolder(dir), clock, profilesFileName, zone: zone));
         });
 
-        // Sending a recipe to another household (wish 17e) works across two households' stores.
+        // Sending a recipe to another household works across two households' stores.
         _ = services.AddSingleton<RecipeSharing>();
         PerRequest(services, h => h.Folder);
         PerRequest(services, h => h.People);
@@ -103,7 +103,7 @@ public sealed class SharedRecipes(string dbPath, string photosPath)
         _byHousehold.GetOrAdd(householdId, id => HouseholdRecipes.At(dbPath, photosPath, id));
 
     /// <summary>
-    /// Takes a deleted household out of the shared DB (wish 17f stage 2): its memberships go,
+    /// Takes a deleted household out of the shared DB: its memberships go,
     /// rows only when no other household has them. Its reader is forgotten.
     /// </summary>
     /// <returns>One entry per recipe; rows deleted for good carry their image path.</returns>

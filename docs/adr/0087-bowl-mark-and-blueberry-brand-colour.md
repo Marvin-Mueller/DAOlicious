@@ -10,7 +10,7 @@ The old mark, a cream "D" with a leaf-shaped counter on a green tile, read well 
 default accent sage (`#2F6B4A`), which is practically the traffic light's „Passt“
 (`#2D6A43`, 1.02:1): a green button next to a green verdict looks like a verdict. The icons
 had baked a third green (`#1F5132`), the native app a fourth (`#4E6B55`) and its own cream,
-and the favicon carried white corners that showed on dark tabs. On 2026-12-19 Marvin
+and the favicon carried white corners that showed on dark tabs. On 2026-12-19 the maintainer
 compared seven colours and four marks (design canvas in the project thread) and chose.
 
 ## Decision
@@ -45,6 +45,6 @@ compared seven colours and four marks (design canvas in the project thread) and 
 - **Terracotta / cocoa**: next to „Passt nicht“ and „Angepasst“; paprika was rejected on
   2026-12-07 for the same reason.
 - **Aubergine, petrol, ink**: aubergine moves towards red under red-green deficiency, petrol
-  towards the green verdict; ink is fine but colder than Marvin wanted.
+  towards the green verdict; ink is fine but colder than wanted.
 - **A rendered 3D icon**: dated, blurs at small sizes, cannot be tinted or turned into glass.
 - **A separate dark web icon**: no platform switches web-clip icons by theme.

@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Two kinds of bottom bar (wish 49e, design README "Glass").
+   Two kinds of bottom bar (design README "Glass").
    On the main places the tab bar floats as a fully round glass pill, inset from the sides
    and lifted off the bottom. On a detail page with a jump bar (.section-dock, today the
    recipe page) the tab bar slides away and a pill of the same shape takes its place, with

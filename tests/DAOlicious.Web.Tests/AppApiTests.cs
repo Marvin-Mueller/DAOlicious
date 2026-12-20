@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The native app's API (wish 18b): device tokens, sign-in and the read routes.</summary>
+/// <summary>The native app's API: device tokens, sign-in and the read routes.</summary>
 public sealed class AppApiTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appapi-" + Guid.NewGuid().ToString("N"));

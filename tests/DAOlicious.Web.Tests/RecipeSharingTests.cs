@@ -6,7 +6,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Wish 17e: a household sends a recipe to another one: membership, not a copy; their note,
+/// A household sends a recipe to another one: membership, not a copy; their note,
 /// photos and tolerated count go along; only between households that know each other.
 /// </summary>
 public sealed class RecipeSharingTests : IDisposable

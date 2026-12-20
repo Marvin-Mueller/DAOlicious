@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Household;
 public sealed record ShareTarget(string Id, string Name);
 
 /// <summary>
-/// Sends a vetted recipe to another household (wish 17e, ADR 0036 consequences): the receiver
+/// Sends a vetted recipe to another household (ADR 0036 consequences): the receiver
 /// gets a membership of the same recipe row (no copy, no public link) plus a copy of the
 /// sender's note, categories and own photos and how many of the sender's people tolerated it.
 /// Only between households that know each other: household one and the households it started

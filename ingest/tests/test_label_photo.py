@@ -1,4 +1,4 @@
-"""Label photos of unknown products (scanner-label-photo, ADR 0032 addendum 2026-12-09).
+"""Label photos of unknown products (scanner-label-photo).
 
 Reading the photo (one fake Claude request), rating the checked text like an Open Food Facts
 list, the stored source and the refresh rule. No network, no API, no scorer.

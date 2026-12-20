@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Menu for everyone" (wish 21c): one starter, main and dessert that suit the whole table.</summary>
+/// <summary>"Menu for everyone": one starter, main and dessert that suit the whole table.</summary>
 public sealed class GuestMenuTests
 {
     private static readonly DateOnly Day = new(2026, 12, 12);

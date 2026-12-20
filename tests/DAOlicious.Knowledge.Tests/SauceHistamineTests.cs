@@ -4,7 +4,7 @@ namespace DAOlicious.Knowledge.Tests;
 /// Sauces and spreads take the histamine of the ingredient that defines them: pesto its aged
 /// cheese, tapenade its olives, hummus its chickpeas, chili sauce, harissa and gochujang their
 /// chili, tzatziki and raita their yoghurt, guacamole its avocado, baba ganoush its aubergine
-/// (accuracy audit 2026-12-09 and its follow-up).
+/// (accuracy audit and its follow-up).
 /// </summary>
 public sealed class SauceHistamineTests
 {

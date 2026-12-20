@@ -14,7 +14,6 @@ public sealed record OccasionView(Occasion Occasion, IReadOnlyDictionary<string,
     /// Builds the view of one occasion from the slot's planned dishes and their stored recipes
     /// (a dish whose recipe cannot be read keeps its title and counts as "time missing").
     /// </summary>
-    /// <param name="occasion">The occasion.</param>
     /// <param name="dishes">The plan entries of the occasion's day and slot with their recipe, if readable.</param>
     /// <param name="extras">Household changes per recipe id (own categories).</param>
     public static OccasionView For(

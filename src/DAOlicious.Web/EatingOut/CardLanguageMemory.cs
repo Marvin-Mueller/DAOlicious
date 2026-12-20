@@ -3,7 +3,7 @@ using DAOlicious.Web.Security;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// Remembers the kitchen card's language on this device (wish 14b·): whoever eats out in
+/// Remembers the kitchen card's language on this device (·): whoever eats out in
 /// France picks French once, and the card opens in French next time without the query.
 /// A plain preference cookie (<see cref="PreferenceCookie"/>), only for known card languages.
 /// </summary>

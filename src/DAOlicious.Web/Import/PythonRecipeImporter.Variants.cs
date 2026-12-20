@@ -2,7 +2,7 @@ using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>Writing an adapted version of a recipe on request (ADR 0034, wish 15c stage 2).</summary>
+/// <summary>Writing an adapted version of a recipe on request (ADR 0034).</summary>
 public sealed partial class PythonRecipeImporter
 {
     /// <inheritdoc />

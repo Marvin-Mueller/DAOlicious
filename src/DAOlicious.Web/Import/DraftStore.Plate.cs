@@ -10,7 +10,7 @@ public sealed record PlateRecipe(
     [property: JsonPropertyName("ingredients")] IReadOnlyList<string> Ingredients);
 
 /// <summary>
-/// Plate photos (wish 38b, docs/features/plate-photo.md): the same draft folders as the recipe import, marked
+/// Plate photos (docs/features/plate-photo.md): the same draft folders as the recipe import, marked
 /// <c>kind.txt</c> = <c>plate</c>, with the person whose diary asked (<c>person.txt</c>) and the
 /// recipes the photo may match (<c>plate-candidates.json</c>). The ingest
 /// (<c>daolicious_ingest.plate_photo</c>) deletes the photo and writes the ids it found to

@@ -54,15 +54,14 @@ public interface IRecipeImporter
     /// <summary>
     /// Rates and stores the checked list of a label photo (<paramref name="labelFile"/>, the
     /// folder's <c>label.json</c>) as the product of <paramref name="barcode"/> for
-    /// <paramref name="householdId"/> only, via <c>daolicious_ingest.product_import --label</c>
-    /// (ADR 0032 addendum 2026-12-09).
+    /// <paramref name="householdId"/> only, via <c>daolicious_ingest.product_import --label</c>.
     /// </summary>
     Task<ImportOutcome> SaveProductLabelAsync(string barcode, string labelFile, string? householdId, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Scan.Label.Failed")));
 
     /// <summary>
     /// Reads the menu photos in a draft folder into <c>menu.json</c> via
-    /// <c>daolicious_ingest.menu_photo</c> (Claude, wish 14c, ADR 0033).
+    /// <c>daolicious_ingest.menu_photo</c> (Claude, ADR 0033).
     /// </summary>
     Task<ImportOutcome> ReadMenuAsync(string draftFolder, CancellationToken ct);
 
@@ -74,11 +73,11 @@ public interface IRecipeImporter
 
     /// <summary>
     /// Writes, rates and stores the adapted version of one recipe for its substitutes via
-    /// <c>daolicious_ingest.write_variant</c> (ADR 0034, wish 15c). <paramref name="swaps"/> is
+    /// <c>daolicious_ingest.write_variant</c> (ADR 0034). <paramref name="swaps"/> is
     /// the stored key format (<c>1=Hafersahne|4=Reismehl</c>). Without an API key or with an
     /// answer that does not fit, nothing is stored and the outcome is a failure.
     /// <paramref name="onBase"/> null writes on the original, <c>own:&lt;household&gt;</c> on that
-    /// household's own version (wish 43b).
+    /// household's own version.
     /// </summary>
     Task<ImportOutcome> WriteVariantAsync(string recipeId, string swaps, string? onBase, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Recipe.Variant.Failed")));

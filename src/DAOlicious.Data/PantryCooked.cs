@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// What cooking a recipe took out of one pantry row (wish 20b part 2, docs/features/pantry.md point 4).
+/// What cooking a recipe took out of one pantry row (docs/features/pantry.md point 4).
 /// </summary>
 /// <param name="Key">Item key of the pantry row.</param>
 /// <param name="Name">Display name of the pantry row.</param>

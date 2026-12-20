@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Low FODMAP phases (wish 8b): results per group live in the person's settings.</summary>
+/// <summary>Low FODMAP phases: results per group live in the person's settings.</summary>
 public sealed class FodmapPhasesTests
 {
     private static readonly DateTimeOffset Start = new(2026, 11, 1, 9, 0, 0, TimeSpan.FromHours(1));

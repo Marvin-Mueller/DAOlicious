@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Kitchen card for eating out (wish 14b, ADR 0033): what to leave out and what to ask.</summary>
+/// <summary>Kitchen card for eating out (ADR 0033): what to leave out and what to ask.</summary>
 public class AllergyCardTests
 {
     private static readonly IntoleranceSettings Nothing = new(false, false, true);

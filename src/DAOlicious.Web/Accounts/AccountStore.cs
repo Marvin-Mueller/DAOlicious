@@ -213,7 +213,7 @@ public sealed partial class AccountStore
 
     /// <summary>
     /// Removes every account of a further household with their device links and tokens, and
-    /// every invitation into it or made by them (wish 17f stage 2). Household one's accounts
+    /// every invitation into it or made by them. Household one's accounts
     /// are never reached: they carry no household id. Returns how many accounts went.
     /// </summary>
     public int DeleteHousehold(string householdId)

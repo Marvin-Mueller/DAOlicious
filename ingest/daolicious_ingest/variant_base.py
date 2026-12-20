@@ -1,4 +1,4 @@
-"""variant_base.py -- The text a written variant stands on (ADR 0034, wish 15c and 43b).
+"""variant_base.py -- The text a written variant stands on (ADR 0034).
 
 The recipe row itself (base ``original``) or a household's own version laid over it (base
 ``own:<household>``, docs/features/our-version.md point 8). Split out of write_variant.py.
@@ -34,7 +34,7 @@ def read_base(
     """The stored text a variant is written from, or None when it does not exist.
 
     *base* ``original`` is the recipe row; ``own:<household>`` is that household's own version
-    (wish 43b) laid over the recipe row: its lines, steps and times as stored (an empty time
+    laid over the recipe row: its lines, steps and times as stored (an empty time
     stays empty), and its title and servings where it has them. None when the household keeps
     no own version of the recipe.
     """

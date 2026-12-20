@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Isolation checks between households (wish 17d, ADR 0036 point 8): every household store
+/// Isolation checks between households (ADR 0036 point 8): every household store
 /// writes only into its own folder, a request of one household is served the stores of that
 /// household, and neither pages nor writes cross over. The second household here is the
 /// agent's demo household (ADR 0038), the one that exists in production today; households

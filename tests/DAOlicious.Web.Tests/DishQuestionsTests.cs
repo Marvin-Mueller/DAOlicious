@@ -5,7 +5,7 @@ using DAOlicious.Web.EatingOut;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Questions per dish in the menu's language (wish 14d, ADR 0033).</summary>
+/// <summary>Questions per dish in the menu's language (ADR 0033).</summary>
 public sealed class DishQuestionsTests
 {
     private static readonly AllergyCardTemplates Templates = AllergyCardTemplates.Shared;
@@ -85,7 +85,7 @@ public sealed class DishQuestionsTests
     [Fact]
     public void NoPoints_OrPointsWithoutAName_AskHowTheDishIsMade_Once()
     {
-        // A menu saved before wish 14d has no canonical names on its lines.
+        // An older saved menu has no canonical names on its lines.
         var old = Dish(new("pomodoro", false), new("panna", false));
         var estimate = new DishEstimateResult(DishAnswer.Ask, [new("Tomate", false), new("rahm", false), new("Unbekannt", true)]);
         var how = Italian[DishQuestions.HowKey];

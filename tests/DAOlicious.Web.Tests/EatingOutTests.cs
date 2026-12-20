@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Kitchen card for eating out (wish 14b, ADR 0033): templates and the page.</summary>
+/// <summary>Kitchen card for eating out (ADR 0033): templates and the page.</summary>
 public sealed class EatingOutTests : ProfileHostTestBase
 {
     private static readonly AllergyCardTemplates Templates = AllergyCardTemplates.Shared;

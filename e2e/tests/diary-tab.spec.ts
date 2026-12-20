@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// The diary is its own place in the main navigation (ADR 0025, addendum 2026-12-08):
+// The diary is its own place in the main navigation (ADR 0025):
 // a tab on phones, a place in the rail on wide screens, and no longer a row in Settings.
 
 test('Diary: the tab opens it and stays active, Settings no longer lists it', async ({ page }, info) => {

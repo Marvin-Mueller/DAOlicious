@@ -6,7 +6,7 @@ using DAOlicious.Web.Shopping;
 namespace DAOlicious.Web.Api;
 
 /// <summary>
-/// Shopping list and week plan of the app API (wish 18b part 2, ADR 0037 point 4): read the
+/// Shopping list and week plan of the app API (ADR 0037 point 4): read the
 /// state, send the outbox, get the fresh state back. The same stores and rules as the web
 /// pages; household stores are taken from the request services after the token check.
 /// </summary>

@@ -17,7 +17,7 @@ public static class ProfileSetup
         ArgumentNullException.ThrowIfNull(data);
         _ = services.AddSingleton(TimeProvider.System);
         // Drafts from photos, PDFs, text and posts (ADR 0011): household one's in folders next to the
-        // DB, read by the Python ingest; further households keep theirs in their folder (wish 17c).
+        // DB, read by the Python ingest; further households keep theirs in their folder.
         _ = services.AddHouseholds(
             data.Home,
             Path.GetFileName(data.ProfilesPath),

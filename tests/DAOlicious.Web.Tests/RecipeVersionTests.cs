@@ -2,7 +2,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Which text a page shows from <c>?version=</c> (ADR 0034, wish 43b).</summary>
+/// <summary>Which text a page shows from <c>?version=</c> (ADR 0034).</summary>
 public sealed class RecipeVersionTests
 {
     [Theory]

@@ -13,7 +13,7 @@ public sealed record VariantLine(RecipeIngredientDto Line, int Replaces)
 
 /// <summary>One listed change of a written variant, with its reason for the household.</summary>
 /// <param name="Kind"><c>ingredient</c>, <c>new_ingredient</c>, <c>step</c> or <c>time</c>; an own version
-/// (wish 43b) also lists <c>removed_ingredient</c> and <c>removed_step</c>.</param>
+/// also lists <c>removed_ingredient</c> and <c>removed_step</c>.</param>
 /// <param name="Where">Ingredient index (ingredient kinds), step index (<c>step</c>) or -1 (<c>time</c>); for the
 /// removed kinds the index in the original.</param>
 /// <param name="Reason">One sentence a home cook understands, written at ingest; <c>own</c> for an own
@@ -21,11 +21,11 @@ public sealed record VariantLine(RecipeIngredientDto Line, int Replaces)
 public sealed record VariantChange(string Kind, int Where, string Reason);
 
 /// <summary>
-/// A variant of a recipe written once at ingest (ADR 0034, wish 15c), as stored in
+/// A variant of a recipe written once at ingest (ADR 0034), as stored in
 /// <c>recipe_variants</c>, keyed by the swaps it resolves: its own lines, steps, times and flags, rated like any recipe,
 /// plus every change with its reason. The runtime only reads it and evaluates its flags for a
 /// party with the same <see cref="RecipeEvaluation"/> as the original; it never writes one.
-/// A household's own version (wish 43b, docs/features/our-version.md) is a row of the same table
+/// A household's own version (docs/features/our-version.md) is a row of the same table
 /// with <see cref="Base"/> <c>own:&lt;household&gt;</c> and an empty <see cref="SwapKey"/>; it may
 /// carry its own <see cref="Title"/>, <see cref="Servings"/> and <see cref="Nutrition"/>.
 /// </summary>
@@ -87,7 +87,7 @@ public sealed record StoredVariant(
         {
             Title = Title ?? original.Title,
             Servings = Servings ?? original.Servings,
-            // An own version's values once the ingest computed them (wish 43b); until then, and for
+            // An own version's values once the ingest computed them; until then, and for
             // adapted texts, the original's.
             Nutrition = Nutrition ?? original.Nutrition,
             Verdict = Verdict,

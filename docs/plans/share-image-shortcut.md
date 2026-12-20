@@ -18,7 +18,7 @@ they open the app. Android already has this (the installed app is a share target
 |---|---|---|---|
 | 0 | `share-image-shortcut-fit` | This plan and ADR 0081 | done (#622) |
 | 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/image` (several files in one request), its throttle and daily cap, tests, the Shortcut guide on the share setup page, changelog | done (this PR) |
-| 2 | `share-image-group` | Only if Marvin's iPhone check shows that Shortcuts sends a list one file per request: `gruppe`/`anzahl` grouping (ADR 0081 point 5), the guide's group step | waits for the iPhone check |
+| 2 | `share-image-group` | Only if the iPhone check shows that Shortcuts sends a list one file per request: `gruppe`/`anzahl` grouping (ADR 0081 point 5), the guide's group step | waits for the iPhone check |
 
 ## Fit
 

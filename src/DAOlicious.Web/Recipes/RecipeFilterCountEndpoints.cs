@@ -6,7 +6,7 @@ using DAOlicious.Web.Shopping;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// The filter sheet's live counts (wish 49k, docs/features/filter-counts.md): the sheet sends its
+/// The filter sheet's live counts (docs/features/filter-counts.md): the sheet sends its
 /// fields as they are while the person taps, and gets back how many recipes each choice leaves.
 /// Read-only, from stored fields; the page itself renders the same counts without JavaScript.
 /// </summary>

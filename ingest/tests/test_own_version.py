@@ -1,4 +1,4 @@
-"""Tests for a household's own version of a recipe (own_version.py, wish 43b)."""
+"""Tests for a household's own version of a recipe (own_version.py)."""
 
 from __future__ import annotations
 

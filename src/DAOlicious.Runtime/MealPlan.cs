@@ -37,7 +37,7 @@ public enum MealSlot
 /// </param>
 /// <param name="FreezerPortions">Extra portions cooked with this meal for the freezer, without a day.</param>
 /// <param name="FromFreezer">
-/// Eaten from portions in the freezer (wish 24c, docs/features/meal-prep.md point 5): nothing is cooked or bought for it.
+/// Eaten from portions in the freezer (docs/features/meal-prep.md point 5): nothing is cooked or bought for it.
 /// </param>
 /// <param name="FreezerDone">
 /// The freezer step of this meal happened: its <paramref name="FreezerPortions"/> went into the

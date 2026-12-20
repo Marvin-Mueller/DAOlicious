@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Shopping.Receipts;
 /// <param name="Amount">Line total after discounts on that line, more than 0.</param>
 /// <param name="Pack">
 /// What the total bought, when the receipt prints it: the size in the name times the packs on
-/// the line, or the weight of a weighed row (wish 27c); null otherwise.
+/// the line, or the weight of a weighed row; null otherwise.
 /// </param>
 public sealed record ReceiptLine(string Name, decimal Amount, PackSize? Pack = null);
 

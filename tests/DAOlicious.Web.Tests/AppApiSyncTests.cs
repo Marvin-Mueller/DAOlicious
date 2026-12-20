@@ -16,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// The app API's household data with writes (wish 18b part 2): shopping list, week plan and
+/// The app API's household data with writes: shopping list, week plan and
 /// diary, each sync safe to send twice, and only the diaries the account may see.
 /// </summary>
 public sealed class AppApiSyncTests : IDisposable
@@ -77,7 +77,7 @@ public sealed class AppApiSyncTests : IDisposable
         var read = await ReadAsync<AppShoppingListResponse>(await SendAsync(client, HttpMethod.Get, "/shopping-list", null, token));
         Assert.Equal(replayed.Version, read.Version);
 
-        // "Immer im Haus" from the outbox: explicit state, safe to send twice (wish 47b part 3).
+        // "Immer im Haus" from the outbox: explicit state, safe to send twice.
         var staple = new AppShoppingSyncRequest([], [], [new AppShoppingStaple("Hafermilch", "drinks", true)]);
         _ = await SendAsync(client, HttpMethod.Post, "/shopping-list/sync", staple, token);
         _ = await SendAsync(client, HttpMethod.Post, "/shopping-list/sync", staple, token);

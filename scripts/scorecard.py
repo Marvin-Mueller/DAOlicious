@@ -163,6 +163,21 @@ def master_ci() -> list[Line]:
             Line("Tests", "Flaky E2E tests in the last 10 master runs", str(flaky), "≤ 2", flaky <= 2)]
 
 
+def workflow_green(category: str, metric: str, file: str) -> Line:
+    runs = gh(f"repos/{REPO}/actions/workflows/{file}/runs?branch=master&status=completed&per_page=1")
+    if not isinstance(runs, dict) or not runs.get("workflow_runs"):
+        return Line(category, metric, "?", "green", None)
+    run = runs["workflow_runs"][0]
+    return Line(category, metric, f"{run['conclusion']} ({run['created_at'][:10]})", "success",
+                run["conclusion"] == "success")
+
+
+def mutation_floor() -> Line:
+    config = json.loads((ROOT / "tests/DAOlicious.Domain.Tests/stryker-config.json").read_text(encoding="utf-8"))
+    floor = config["stryker-config"]["thresholds"]["break"]
+    return Line("Tests", "Mutation score floor of the domain (%)", str(floor), "≥ 85", floor >= 85)
+
+
 def legacy_caps() -> Line:
     text = (ROOT / "scripts/guardrails.sh").read_text(encoding="utf-8")
     match = re.search(r"legacy_cap=\(([^)]*)\)", text)
@@ -181,7 +196,10 @@ def main() -> int:
         status = None
     home = fetch(f"{base}/")
     lines = [audit_age(), gold_set(), false_green(status), gap_lines(status), requests(home),
-             wcag22(), csp(home), hsts(home), *dependabot(), *master_ci(), legacy_caps(), prod_errors(status)]
+             wcag22(), csp(home), hsts(home), *dependabot(), *master_ci(), mutation_floor(),
+             workflow_green("Tests", "Last mutation run on master", "mutation.yml"),
+             workflow_green("Security", "Last ZAP baseline scan", "zap.yml"),
+             legacy_caps(), prod_errors(status)]
     if "--json" in sys.argv:
         print(json.dumps([line.__dict__ | {"state": line.state} for line in lines], ensure_ascii=False, indent=2))
     else:

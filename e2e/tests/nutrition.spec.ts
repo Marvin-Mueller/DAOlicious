@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Nährwerte pro Person" at the end of the ingredients (wish 12d, ADR 0031): one collapsed row;
+// "Nährwerte pro Person" at the end of the ingredients (ADR 0031): one collapsed row;
 // tapping it opens the eight values with "vom Tag" and the note on what was counted. Recipes
 // with too few counted lines show nothing. The demo DB is seeded with the demo food table.
 

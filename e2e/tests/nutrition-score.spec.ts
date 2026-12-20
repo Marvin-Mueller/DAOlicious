@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
 
-// Wish 12e: a person picks which nutrition score the recipe list shows (Nichts · Nutri-Score ·
+// A person picks which nutrition score the recipe list shows (Nichts · Nutri-Score ·
 // Teller). The badge is neutral and sits in the row's meta line. It writes the shared demo
 // person, so only the phone project runs it, and it sets the choice back to "Nichts".
 test('The person setting picks the score badge in the recipe list', async ({ page }, testInfo) => {

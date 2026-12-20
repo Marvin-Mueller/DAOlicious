@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Knowledge articles (ADR 0041, wish 23b): "Mehr dazu" under the reasons opens the article
+// Knowledge articles (ADR 0041): "Mehr dazu" under the reasons opens the article
 // behind them, the article shows its sources, "Zurück" returns to the recipe; "So bewerten
 // wir" opens the rating article; the help lists every article.
 test('Recipe: "Mehr dazu" opens the article and comes back', async ({ page }) => {

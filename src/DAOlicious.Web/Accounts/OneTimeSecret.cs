@@ -16,7 +16,7 @@ public static class OneTimeSecret
     /// <summary>Kind for a new invitation or device link.</summary>
     public const string InvitationLink = "link";
 
-    /// <summary>Kind for a new link that starts a household (wish 17c).</summary>
+    /// <summary>Kind for a new link that starts a household.</summary>
     public const string HouseholdLink = "household";
 
     /// <summary>Kind for a new guest link of a meal (docs/features/guests.md).</summary>

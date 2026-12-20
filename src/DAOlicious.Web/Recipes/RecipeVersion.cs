@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// Which text of a recipe a page shows, from <c>?version=</c> (ADR 0034, wish 43b): absent = the
+/// Which text of a recipe a page shows, from <c>?version=</c> (ADR 0034): absent = the
 /// best text (adapted if the party needs substitutes, else the household's base text, which is our
 /// version where the household keeps one), <c>unsere</c> = our version as written, <c>original</c> =
 /// the original as written. The recipe page, cooking mode and the forms posted from it pass the

@@ -35,7 +35,7 @@ public static class ImportSetup
         // Imports run in the background, one at a time: pages and the API only
         // enqueue a job and show its progress instead of blocking the request.
         _ = services.AddSingleton(TimeProvider.System);
-        // Jobs import for the household of the request that started them (ADR 0036, wish 17c).
+        // Jobs import for the household of the request that started them (ADR 0036).
         // A background import reports back to the device that started it, if it has reminders on.
         _ = services.AddSingleton(sp => new ImportJobScheduler(
             sp.GetRequiredService<TimeProvider>(),
