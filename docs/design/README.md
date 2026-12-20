@@ -41,13 +41,44 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Ink | `--color-ink`, `-hover`, `--color-on-ink` | neutral primary buttons and chosen chips (ADR 0085); dark on light, light on dark |
 | Accent | `--color-accent`, `-hover`, `-soft`, `--color-on-accent` (mapped from the palette `--accent-<name>`, `-hover`, `-on`, `-soft`) | links, switches, checks and small selection cues, and the one main action a screen is about (`.btn--accent`); never large fills, the herb green sits too close to "Passt" (ADR 0085); components only use `--color-accent*`, never a palette name (exception: the swatches of the accent picker) |
 | Traffic light | `--color-ok/-warn/-stop` + `-bg` + `-dot` | only for assessment and error/success, never as decoration |
-| Type | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | no other sizes |
+| Type roles | `--type-large-title` 34 · `title-1` 28 · `title-2` 22 · `title-3` 20 · `card-title` 15 (Fraunces) · `headline` 17 · `body` 16 · `callout` 15 · `subhead` 14 · `footnote` 13 · `caption` 12 · `tab` 11 (Hanken), `--tracking-display` | `font: var(--type-…)`; see Type roles |
+| Type sizes (older) | `--text-xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 22 · `2xl` 28 · `3xl` 36 | being replaced by the roles; no other sizes |
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
 | Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
+
+### Type roles
+
+Like Apple's text styles, a role fixes face, weight, size and line height in one token, so a
+component writes one line and cannot mix them up:
+
+```css
+.plan-note__title { font: var(--type-headline); }
+.page-title       { font: var(--type-large-title); letter-spacing: var(--tracking-display); }
+```
+
+| Role | Use | Example |
+|---|---|---|
+| `large-title` | the page title at the top of a place | „Rezepte“ |
+| `title-1` | recipe title, plain `<h1>` | „Pochiertes Hähnchen mit Basmatireis“ |
+| `title-2` | sub-page and sheet title | „Einkaufsliste“ |
+| `title-3` | section title, plain `<h2>` | „Zutaten“ |
+| `card-title` | title on a photo card | „Shakshuka ohne Tomate“ |
+| `headline` | row title, plain `<h3>` | „Heute für Alex und Sam“ |
+| `body` | running text (the `body` default) | a step |
+| `callout` | ingredient lines | „250 g Laktosefreier Joghurt“ |
+| `subhead` | meta, chips, buttons | „35 Min · 4 Personen“ |
+| `footnote` | hints, plain `<small>` | „Pfeffer: keine Daten“ |
+| `caption` | verdict on a photo | „Passt nicht“ |
+| `tab` | tab bar labels only | „Woche“ |
+
+Plain `h1`, `h2`, `h3` and `small` without a class get their role in `app.css`, so new markup
+needs no font rule at all; a class takes over completely and names its own role. Title roles grow
+less than text at larger text sizes, so they keep their order (see Text size). The `--text-*` sizes still work
+and move to roles step by step; Stylelint will enforce roles once the move is done.
 
 ### Dark mode
 
