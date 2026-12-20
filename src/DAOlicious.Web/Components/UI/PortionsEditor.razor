@@ -36,9 +36,10 @@ else
             <span class="stepper__btn" role="link" aria-disabled="true" aria-label="@T["Audience.Guests.More"]"><Icon Name="plus" /></span>
         }
     </div>
-    @* Children are named, not counted as fractions (docs/plans/kids.md). *@
-    <p class="portions__party">@(_kids > 0 ? ForText : Audience.Guests > 0 ? T.Plural("Portions.PartyGuests", Audience.Guests, Audience.Label) : T["Portions.Party", Audience.Label])</p>
 }
+@* The party for the verdict and the amounts; a tap opens "Heute für". Children are named, not
+   counted as fractions (docs/plans/kids.md). *@
+<button type="button" class="portions__party" popovertarget="@AudiencePicker.SheetIdFor()" aria-haspopup="dialog">@(_kids > 0 ? ForText : Audience.Guests > 0 ? T.Plural("Portions.PartyGuests", Audience.Guests, Audience.Label) : T["Portions.Party", Audience.Label])</button>
 
 @* The amounts scale by themselves; correcting the recipe's own portions is rare, so it waits
    in a sheet that the "⋯" menu (or "Portionen angeben" above) opens. *@

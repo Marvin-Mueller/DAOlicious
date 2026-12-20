@@ -13,7 +13,6 @@
         <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
         <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     </div>
-    <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
     <ChecksProgress RecipeId="@Recipe.Id" />
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
@@ -34,10 +33,10 @@
             }
             else if (Adapted?.LineAt(index) is { } adapted)
             {
-                @* Adapted view: the substitute in the original's place, the original named after it. *@
+                @* Adapted view: the original struck through, the substitute as a yellow swap chip after it. *@
                 <li class="ingredients__item ingredients__item--adapted">
                     <CheckLine CheckKey="index">
-                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon">@(" ")<span class="adapted__was">@T["Recipe.Adapt.Instead", adapted.Original]</span></AmountLine>
+                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon">@(" ")<s class="adapted__was"><span class="visually-hidden">@T["Recipe.Adapt.Instead", ""]</span>@adapted.Original</s></AmountLine>
                     </CheckLine>
                     @WhyButton(flag)
                 </li>

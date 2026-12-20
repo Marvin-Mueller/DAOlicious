@@ -238,3 +238,30 @@ body:has(.cook) .tabbar { display: none; }
 
 @keyframes cook-step-next { from { opacity: 0; transform: translateX(2rem); } }
 @keyframes cook-step-prev { from { opacity: 0; transform: translateX(-2rem); } }
+
+/* Recipe page: a running timer is one glass pill above the dock, the clock ring and the time
+   left; a tap ends it (js/cooking.js). Without a dock (no steps) it sits at the bottom edge. */
+.recipe__timers {
+    inset: auto 0 calc(env(safe-area-inset-bottom) + var(--dock-lift)) 0;
+    z-index: var(--z-bar);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: none;
+    padding: 0;
+    background: none;
+    pointer-events: none;
+}
+body:has([data-section-dock]) .recipe__timers { bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom)); }
+.recipe__timers .cook-timer {
+    pointer-events: auto;
+    padding: 0 var(--space-4) 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-float);
+}
+.recipe__timers .cook-timer__open { gap: var(--space-2); }
+.recipe__timers .cook-timer__ring { width: 1.5rem; height: 1.5rem; }
+.recipe__timers .cook-timer__label,
+.recipe__timers [data-cook-timer-off] { display: none; }
+.recipe__timers .cook-timer__left { font: var(--type-headline); font-variant-numeric: tabular-nums; }
+.recipe__timers .cook-timer.cook-timer--done { background: var(--color-accent); }

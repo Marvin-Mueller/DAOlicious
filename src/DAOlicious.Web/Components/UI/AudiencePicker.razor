@@ -103,7 +103,10 @@
     /// <summary>The "Eating out" row in the sheet (off on the eating-out page itself).</summary>
     [Parameter] public bool ShowEatingOut { get; set; } = true;
 
-    private string SheetId => $"{LabelId}-guest";
+    private string SheetId => SheetIdFor(LabelId);
+
+    /// <summary>Id of the sheet of the picker with this <see cref="LabelId"/> (default: the page's one picker).</summary>
+    public static string SheetIdFor(string labelId = "audience-label") => $"{labelId}-guest";
 
     private IReadOnlyList<PersonProfile> _people = [];
     private List<PersonProfile> _shown = [];

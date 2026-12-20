@@ -22,7 +22,8 @@
     backdrop-filter: var(--glass-filter);
 }
 /* Glass surfaces with only --color-text and icons: the thinner control tint. */
-.tabbar {
+.tabbar,
+.recipe__timers .cook-timer {
     background: var(--glass-bg-control);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
@@ -42,6 +43,10 @@
     inset: 0 0 calc(-1 * var(--space-6));
     z-index: -1;
     pointer-events: none;
+}
+/* The edge itself, also behind the recipe page's floating buttons (css/recipe-hero.css). */
+.topbar::before,
+.recipe__bar::before {
     background: linear-gradient(var(--color-bg) calc(100% - var(--space-6)), transparent);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
@@ -139,6 +144,7 @@
 /* Reduced transparency: the edge is the solid page colour down to the bar's own edge. */
 @media (prefers-reduced-transparency: reduce) {
     .topbar::before { inset: 0; background: var(--color-bg); -webkit-mask-image: none; mask-image: none; }
+    .recipe__bar::before { background: var(--color-bg); -webkit-mask-image: none; mask-image: none; }
 }
 
 /* Sheets float as glass over the page, every corner round; on the phone inset from the

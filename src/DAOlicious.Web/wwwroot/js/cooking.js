@@ -139,7 +139,8 @@
         } catch { /* see timers() */ }
     };
 
-    const texts = () => root()?.dataset ?? {};
+    // The recipe page has no cooking root, only its timer pill, which carries the same texts.
+    const texts = () => (root() ?? $('[data-cook-timers]'))?.dataset ?? {};
 
     // Clock app (iPhone): a Shortcut named like this starts a timer with the seconds it gets.
     const clockKey = 'dao-clock-timer';
@@ -443,7 +444,7 @@
 
     // Wiring ----------------------------------------------------------------------------
     document.addEventListener('click', e => {
-        if (!root()) return;
+        if (!root()) { onPageTimer(e); return; }
         const go = e.target.closest?.('[data-cook-go]');
         const chip = e.target.closest?.('[data-timer]');
         const check = e.target.closest?.('[data-cook-check]');
@@ -460,6 +461,18 @@
         else if (off) removeTimer(off.dataset.cookTimerOff);
         else window.daoTimerHero?.open(big.dataset.timerOpen);
     }, true);
+    // The recipe page (no cooking root): a time in a step starts its timer at once, and a tap
+    // on the pill ends it, done or not.
+    const onPageTimer = e => {
+        if (!$('[data-cook-timers]')) return;
+        const chip = e.target.closest?.('[data-timer]');
+        const pill = e.target.closest?.('[data-timer-open], [data-cook-timer-off]');
+        if (!chip && !pill) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (chip) startTimer(chipTimer(chip));
+        else removeTimer(pill.dataset.timerOpen ?? pill.dataset.cookTimerOff);
+    };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
     // Anywhere on the cooking page, not only on the step's text: a short step leaves most of the
@@ -494,7 +507,7 @@
     const init = () => {
         initClockGuide();
         const cook = root();
-        if (!cook) { letSleep(); baseTitle = ''; return; }
+        if (!cook) { letSleep(); baseTitle = ''; render(); return; }
         baseTitle = cook.dataset.pageTitle || document.title; // from the server: never already prefixed
         show(fromHash(), false);
         applyChecks();
