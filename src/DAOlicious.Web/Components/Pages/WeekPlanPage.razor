@@ -135,90 +135,23 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 }
 </AreaGate>
 
+@* The current week opens at today: the days already gone fold away (still one tap away, and printed). *@
 <div class="plan-week">
-    @foreach (var day in MealPlan.Days(_weekStart))
+    @if (_pastDays.Count > 0)
     {
-        var meals = _meals.Where(m => m.Entry.Day == day).ToList();
-        var past = day < _today;
-        <section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.DayNumber">
-            <h2 id="day-@day.DayNumber" class="plan-day__title">
-                <span>@PlanDates.Weekday(day, T)</span>
-                <span class="plan-day__date">@PlanDates.Date(day, T)</span>
-                @if (day == _today)
+        <details class="more plan-past" data-testid="plan-past" data-tour="plan-past" open="@PastOpen">
+            <summary class="more__summary">@T.Plural("Plan.Past", _pastDays.Count)<Icon Name="chevron-down" /></summary>
+            <div class="plan-week plan-past__days">
+                @foreach (var day in _pastDays)
                 {
-                    <span class="plan-day__badge">@T["Plan.Today"]</span>
-                }
-            </h2>
-            @if (MealPlanEndpoints.CanPlan(day, _today))
-            {
-                @* One "+" per day: recipe, occasion and guests in its sheet. *@
-                <PlanDayAdd Day="day" Today="_today"
-                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={DefaultMeal(meals)}" : null)"
-                            OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
-                            GuestsSheet="@PlanGuests.SheetIdOf(day)" />
-            }
-            <PlanOccasion Day="day" Today="_today" Occasions="@([.. _occasions.Where(o => o.Occasion.Day == day)])"
-                          CanPlan="@MealPlanEndpoints.CanPlan(day, _today)" Meal="@OccasionMeal(meals)" />
-            @if (meals.Count > 0)
-            {
-                <ul class="list plan-day__list">
-                    @foreach (var meal in meals)
-                    {
-                        <li class="plan-meal">
-                            <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
-                                <span class="plan-meal__slot">@SlotLabel(meal.Entry)</span>
-                                <span class="plan-meal__title row__title">@meal.Title</span>
-                                <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
-                                @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
-                                {
-                                    <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />
-                                }
-                                @if (meal.Entry.FromFreezer)
-                                {
-                                    <PlanFreezerHint Meal="meal.Entry" />
-                                }
-                                @if (!past && meal.Leftover is { } leftover)
-                                {
-                                    <PlanLeftoverHint Role="leftover" />
-                                }
-                                @if (day > _today && !meal.Entry.FromFreezer && meal.Leftover?.EatsEarlierCooking() != true && meal.Fresh.Count > 0)
-                                {
-                                    <PlanFreshHint Items="meal.Fresh" />
-                                }
-                            </a>
-                            @if (!past && meal.FromLeftovers)
-                            {
-                                <PlanCookFresh Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" />
-                            }
-                            else if (meal.BatchDays is { } batchDays)
-                            {
-                                <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
-                            }
-                            @if (!past)
-                            {
-                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today"
-                                               Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
-                            }
-                            <PlanFreezer Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
-                            <form method="post" data-enhance action="/week/remove">
-                                <AntiforgeryToken />
-                                <input type="hidden" name="id" value="@meal.Entry.Id" />
-                                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-                                <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Plan.Remove", meal.Title]"><Icon Name="x" /></button>
-                            </form>
-                        </li>
-                    }
-                </ul>
-            }
-            <div class="plan-day__actions">
-                @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
-                {
-                    <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"
-                                NewLink="@(_newLink is { } nl && nl.Day == day ? nl.Url : null)"
-                                Open="@(SheetDay == MealPlanEndpoints.Iso(day))" Meal="@(meals.Any(m => m.Entry.Meal == MealSlot.Lunch) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) ? MealSlot.Lunch : MealSlot.Dinner)" />
+                    @DaySection(day)
                 }
             </div>
-        </section>
+        </details>
+    }
+    @foreach (var day in MealPlan.Days(_weekStart).Skip(_pastDays.Count))
+    {
+        @DaySection(day)
     }
 </div>
 
@@ -306,6 +239,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     {
         _today = Audiences.Today();
         _weekStart = MealPlan.WeekStart(MealPlanEndpoints.ParseDay(WeekRaw) ?? _today);
+        _pastDays = _weekStart == MealPlan.WeekStart(_today) ? [.. MealPlan.Days(_weekStart).Where(d => d < _today)] : [];
         var language = T.Language.Content;
         // Each meal is evaluated for its own party with the runtime rule only (no scoring).
         // An unreadable recipe DB (missing, locked, broken) keeps the plan with the stored titles.
@@ -420,4 +354,95 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     // Fill the day in the natural order: dinner first, then lunch, then breakfast.
     private static MealSlot DefaultMeal(List<ShownMeal> meals) =>
         new[] { MealSlot.Dinner, MealSlot.Lunch, MealSlot.Breakfast }.FirstOrDefault(s => meals.All(m => m.Entry.Meal != s), MealSlot.Dinner);
+
+    // Only the shown week that holds today folds its past days; a past week shows all of them.
+    private List<DateOnly> _pastDays = [];
+
+    // A sheet or notice about a past day keeps the fold open.
+    private bool PastOpen => _pastDays.Any(d => SheetDay == MealPlanEndpoints.Iso(d) || MealPlanEndpoints.ParseDay(MovedRaw) == d);
+
+    private RenderFragment DaySection(DateOnly day)
+    {
+        var meals = _meals.Where(m => m.Entry.Day == day).ToList();
+        var past = day < _today;
+        return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.DayNumber">
+            <h2 id="day-@day.DayNumber" class="plan-day__title">
+                <span>@PlanDates.Weekday(day, T)</span>
+                <span class="plan-day__date">@PlanDates.Date(day, T)</span>
+                @if (day == _today)
+                {
+                    <span class="plan-day__badge">@T["Plan.Today"]</span>
+                }
+            </h2>
+            @if (MealPlanEndpoints.CanPlan(day, _today))
+            {
+                @* One "+" per day: recipe, occasion and guests in its sheet. *@
+                <PlanDayAdd Day="day" Today="_today"
+                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={DefaultMeal(meals)}" : null)"
+                            OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
+                            GuestsSheet="@PlanGuests.SheetIdOf(day)" />
+            }
+            <PlanOccasion Day="day" Today="_today" Occasions="@([.. _occasions.Where(o => o.Occasion.Day == day)])"
+                          CanPlan="@MealPlanEndpoints.CanPlan(day, _today)" Meal="@OccasionMeal(meals)" />
+            @if (meals.Count > 0)
+            {
+                <ul class="list plan-day__list">
+                    @foreach (var meal in meals)
+                    {
+                        <li class="plan-meal">
+                            <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="plan-meal__link" data-offline-keep="@(past ? null : "")">
+                                <span class="plan-meal__slot">@SlotLabel(meal.Entry)</span>
+                                <span class="plan-meal__title row__title">@meal.Title</span>
+                                <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                                @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
+                                {
+                                    <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />
+                                }
+                                @if (meal.Entry.FromFreezer)
+                                {
+                                    <PlanFreezerHint Meal="meal.Entry" />
+                                }
+                                @if (!past && meal.Leftover is { } leftover)
+                                {
+                                    <PlanLeftoverHint Role="leftover" />
+                                }
+                                @if (day > _today && !meal.Entry.FromFreezer && meal.Leftover?.EatsEarlierCooking() != true && meal.Fresh.Count > 0)
+                                {
+                                    <PlanFreshHint Items="meal.Fresh" />
+                                }
+                            </a>
+                            @if (!past && meal.FromLeftovers)
+                            {
+                                <PlanCookFresh Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" />
+                            }
+                            else if (meal.BatchDays is { } batchDays)
+                            {
+                                <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
+                            }
+                            @if (!past)
+                            {
+                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today"
+                                               Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
+                            }
+                            <PlanFreezer Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
+                            <form method="post" data-enhance action="/week/remove">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="id" value="@meal.Entry.Id" />
+                                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+                                <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Plan.Remove", meal.Title]"><Icon Name="x" /></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+            <div class="plan-day__actions">
+                @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
+                {
+                    <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"
+                                NewLink="@(_newLink is { } nl && nl.Day == day ? nl.Url : null)"
+                                Open="@(SheetDay == MealPlanEndpoints.Iso(day))" Meal="@(meals.Any(m => m.Entry.Meal == MealSlot.Lunch) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) ? MealSlot.Lunch : MealSlot.Dinner)" />
+                }
+            </div>
+        </section>;
+    }
 }

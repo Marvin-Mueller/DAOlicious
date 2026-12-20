@@ -19,6 +19,9 @@
     border-radius: var(--radius-card);
 }
 .news-hint__body { flex: 1 1 16rem; min-width: 0; }
+/* The first-visit offer is one line: title and button side by side, so recipes stay in the first screen. */
+.news-hint--intro { flex-wrap: nowrap; padding-block: var(--space-3); }
+.news-hint--intro .news-hint__body { flex: 1 1 0; }
 .news-hint__badge {
     display: inline-block;
     margin-bottom: var(--space-1);
