@@ -99,7 +99,7 @@ public sealed partial class RecipePrintTests : IDisposable
 
         Assert.Matches("<button type=\"button\" class=\"more-row\" data-print hidden", html);
         Assert.Contains("js/print", html, StringComparison.Ordinal);
-        Assert.Contains("css/print", html, StringComparison.Ordinal);
+        Assert.Contains("css/bundle.", html, StringComparison.Ordinal); // print.css is part of it (StyleBundleTests)
     }
 
     [Fact]
