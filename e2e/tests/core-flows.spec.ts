@@ -108,8 +108,10 @@ test('Search finds recipes despite typos, without reloading', async ({ page }) =
   await search.click();
   await search.pressSequentially('kartofel', { delay: 40 });
   await expect(page).toHaveURL(/q=kartofel/);
-  await expect(page.locator('a[href="/recipe/yellow-kartoffelgratin"]')).toBeVisible();
-  await expect(page.locator('a[href="/recipe/red-shakshuka"]')).toHaveCount(0);
+  // Results only: the "Today" card may name a dish other specs planned for today.
+  const result = (href: string) => page.locator(`a[href="${href}"]:not(.today-card__meal)`);
+  await expect(result('/recipe/yellow-kartoffelgratin')).toBeVisible();
+  await expect(result('/recipe/red-shakshuka')).toHaveCount(0);
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('kartofel');
   expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
