@@ -38,6 +38,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [step-media.md](step-media.md): step pictures and videos
 - [techniques.md](techniques.md): technique how-tos for tagged steps
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
 - [leftovers.md](leftovers.md): recipes from leftovers
 - [filter-counts.md](filter-counts.md): filters that show what they find

@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Drawn ingredient icons stamped at ingest (docs/plans/ingredient-icons.md): read from the stored JSON, carried into the adapted view.</summary>
+/// <summary>Drawn ingredient icons stamped at ingest (docs/features/ingredient-icons.md): read from the stored JSON, carried into the adapted view.</summary>
 public sealed class IngredientIconTests : IDisposable
 {
     private const string Db = "Data Source=test_icons;Mode=Memory;Cache=Shared";
