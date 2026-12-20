@@ -28,7 +28,7 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
   const id = page.url().split('/').pop()!;
   try {
     await page.goto(`/for/choose?person=${id}&returnUrl=%2Frecipe%2Fyellow-kartoffelgratin`);
-    await expect(page.locator('.portions__for')).toContainText(/und 1 Kind/);
+    await expect(page.locator('.portions__party')).toContainText(/und 1 Kind/);
   } finally {
     await deletePerson(page, decodeURIComponent(id));
   }

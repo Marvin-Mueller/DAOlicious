@@ -33,7 +33,9 @@ each other:
 
 Shared helpers are in `tests/fixtures.ts` (console-error guard and more) and
 `tests/axe.ts` (accessibility checks); made-up data for the run is in `fixtures/`.
-`perf-budget.json` is the ratchet the performance spec checks.
+`perf-budget.json` is the ratchet the performance spec checks. `tests/core-jobs.spec.ts` times
+the five core jobs in taps from their tab (target 2); a job above it has its current count as
+a ceiling in the spec that may only go down.
 
 ## Rules
 

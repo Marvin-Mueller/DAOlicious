@@ -22,6 +22,9 @@
     .plan-week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Past days of the current week fold away, so the plan opens at today (a whole row on wide screens). */
+.plan-past { grid-column: 1 / -1; margin-top: 0; }
+.plan-past__days { margin-top: var(--space-2); }
 .plan-day { display: grid; gap: var(--space-2); align-content: start; }
 .plan-day__title {
     display: flex;

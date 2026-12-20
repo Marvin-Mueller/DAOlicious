@@ -12,10 +12,9 @@
    here; enhanced navigation patches the page in place). Off in the settings. *@
 @if (_mode == Mode.Intro)
 {
-    <aside class="news-hint" aria-labelledby="news-hint-title">
+    <aside class="news-hint news-hint--intro" aria-labelledby="news-hint-title">
         <div class="news-hint__body">
             <p id="news-hint-title" class="news-hint__title">@T["News.Intro.Title"]</p>
-            <p class="news-hint__meta">@T["News.Intro.Text"]</p>
         </div>
         <div class="news-hint__actions">
             <a href="@Seen(Tours.Start.Href)" class="btn btn--secondary">@T["News.Intro.Start"]</a>
