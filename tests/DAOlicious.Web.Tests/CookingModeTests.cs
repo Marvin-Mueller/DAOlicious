@@ -126,7 +126,8 @@ public sealed class CookingModeTests : IDisposable
     public async Task AllFlagsOnTheirLines_NoExtraList()
     {
         using var client = _factory.CreateClient();
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
+        // As written: the adapted view leaves the cream out (no substitute, not load-bearing).
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook?version=original", UriKind.Relative)));
 
         Assert.DoesNotContain("Darauf achten", html, StringComparison.Ordinal);
         // A flagged line reads as words (read aloud, copied): a real space between the name and its note.
@@ -202,6 +203,31 @@ public sealed class CookingModeTests : IDisposable
         Assert.Contains("id=\"schritt-2\"", html, StringComparison.Ordinal);
         Assert.Contains("cook-step__note", html, StringComparison.Ordinal);
         Assert.Contains("Anmerkung: Ergibt vier Portionen.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task LeftOutLine_IsNotLaidOut_ButNamed_AsOnTheRecipePage()
+    {
+        _query.Setup(TestData.ValidId, TestData.MakeDetail(TestData.ValidId, Verdict.Yellow) with
+        {
+            Ingredients =
+            [
+                new("2 Tomaten", "tomate", 2, null, "Supporting", "Tomaten"),
+                new("800 g Kartoffeln", "kartoffel", 800, "g", "Defining", "Kartoffeln"),
+            ],
+            Flags = [new("Tomate", "garnish", "Avoid", [], false, "None", null, CanonicalName: "tomate")],
+            Instructions = ["Kartoffeln und Tomaten schichten."],
+        });
+        using var client = _factory.CreateClient();
+        var adapted = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook", UriKind.Relative)));
+
+        Assert.DoesNotContain("data-cook-check=\"0\"", adapted, StringComparison.Ordinal);
+        Assert.Contains("data-cook-check=\"1\"", adapted, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"cook-left-out\">Weggelassen: Tomate</p>", adapted, StringComparison.Ordinal);
+
+        var original = WebUtility.HtmlDecode(await client.GetStringAsync(new Uri($"/recipe/{TestData.ValidId}/cook?version=original", UriKind.Relative)));
+        Assert.Contains("data-cook-check=\"0\"", original, StringComparison.Ordinal);
+        Assert.DoesNotContain("cook-left-out", original, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -170,6 +170,24 @@
     public static int LeftOutLines(RecipeDetail recipe) => LeftOutMarks(recipe).Count();
 
     /// <summary>
+    /// The indexes of the lines the adapted view leaves out, by the same rule as the list here, so the
+    /// cooking mode drops the same lines as the recipe page. A line one person takes out as their own
+    /// portion (<paramref name="splits"/>) stays. Empty for Red.
+    /// </summary>
+    public static IReadOnlySet<int> LeftOutLineIndexes(RecipeDetail recipe, IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        if (recipe.Verdict == DAOlicious.Domain.Verdict.Red)
+        {
+            return new HashSet<int>();
+        }
+        return IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Index()
+            .Where(m => LeavesOut(m.Item, recipe.Flags) && splits?.ContainsKey(m.Item!) != true)
+            .Select(m => m.Index)
+            .ToHashSet();
+    }
+
+    /// <summary>
     /// The names the left-out lines go by, so the steps of the adapted view can mark them
     /// (<see cref="AdaptedRecipe.MarkStep(string, AdaptedRecipe?, IReadOnlyList{string})"/>); empty for Red.
     /// </summary>
