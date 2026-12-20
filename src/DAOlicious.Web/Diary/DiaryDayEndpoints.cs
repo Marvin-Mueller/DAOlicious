@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Diary;
 
 /// <summary>
 /// Day marks of the diary (docs/plans/diary-cofactors.md): "Spielte noch etwas mit?" for one day,
-/// from the day sheet or the complaint sheet. One mark per person and day; saving no chip removes
+/// from the day sheet, the complaint sheet or the day check of a guided test. One mark per person and day; saving no chip removes
 /// it. Visibility as every diary post (<see cref="DiaryAccess"/>).
 /// </summary>
 public static class DiaryDayEndpoints
@@ -34,8 +34,11 @@ public static class DiaryDayEndpoints
             return "tag";
         });
 
-    /// <summary>The complaint sheet's chips set the mark of the complaint's day (only when the sheet showed them).</summary>
-    internal static void FromComplaint(HttpContext ctx, IFormCollection form, PersonProfile person, DateTimeOffset complaintAt, DateTimeOffset now)
+    /// <summary>
+    /// The chips of another form (the complaint sheet, the test's day check) set the mark of the day
+    /// of <paramref name="at"/>, only when the form showed them.
+    /// </summary>
+    internal static void FromForm(HttpContext ctx, IFormCollection form, PersonProfile person, DateTimeOffset at, DateTimeOffset now)
     {
         if (string.IsNullOrEmpty(form[ShownField].ToString()))
         {
@@ -43,10 +46,10 @@ public static class DiaryDayEndpoints
         }
 
         var audiences = ctx.RequestServices.GetRequiredService<AudienceResolver>();
-        var day = audiences.LocalDate(complaintAt).ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture);
-        if (MarkAt(day, audiences, now) is { } at)
+        var day = audiences.LocalDate(at).ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture);
+        if (MarkAt(day, audiences, now) is { } noon)
         {
-            ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, at, Factors(form), audiences.LocalDate, now);
+            ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, noon, Factors(form), audiences.LocalDate, now);
         }
     }
 

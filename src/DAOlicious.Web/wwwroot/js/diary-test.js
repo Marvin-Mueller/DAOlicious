@@ -1,7 +1,7 @@
 // "Nächsten Test starten" sheet in the diary (Components/UI/DiaryTestSheet.razor): the chosen
 // food's suggested amounts go into the three day fields (day 1, twice, three times). Without
-// script the fields stay empty and the server takes the same suggestion. Delegated, so it
-// survives enhanced re-renders.
+// script the fields stay empty and the server takes the same suggestion. A suggestion chip of a
+// histamine test fills the food field. Delegated, so it survives enhanced re-renders.
 (() => {
     const fill = sheet => {
         const picked = sheet.querySelector('input[name=pick]:checked');
@@ -20,4 +20,11 @@
         const sheet = e.target instanceof Element && e.target.matches('[data-test-sheet]') ? e.target : null;
         if (sheet && e.newState === 'open' && !sheet.querySelector('input[name=grams1]')?.value) fill(sheet);
     }, true);
+    document.addEventListener('click', e => {
+        const chip = e.target instanceof Element ? e.target.closest('[data-test-suggest]') : null;
+        const input = chip?.closest('[data-test-sheet]')?.querySelector('[data-test-food]');
+        if (!input) return;
+        input.value = chip.dataset.testSuggest;
+        input.focus();
+    });
 })();

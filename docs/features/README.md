@@ -38,6 +38,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [step-media.md](step-media.md): step pictures and videos
 - [techniques.md](techniques.md): technique how-tos for tagged steps
 - [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [ingredient-icons.md](ingredient-icons.md): small drawn icons beside the ingredient lines
 - [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
 - [leftovers.md](leftovers.md): recipes from leftovers
 - [filter-counts.md](filter-counts.md): filters that show what they find
@@ -58,6 +59,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [shopping-together.md](shopping-together.md): splitting the trip on the live list
 
 **Diary and eating out**
+- [reintroduction.md](reintroduction.md): guided test of one food at a time, day check, result into the settings
 - [monthly-review.md](monthly-review.md): a month card that only counts what is stored
 - [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases
 - [doctor-report.md](doctor-report.md): the report a person hands to their doctor

@@ -99,7 +99,7 @@ public enum DiaryKind
     DayMark = 5,
 
     /// <summary>
-    /// A guided test of one food over three days in rising amounts (docs/plans/reintroduction.md):
+    /// A guided test of one food over three days in rising amounts (docs/features/reintroduction.md):
     /// <see cref="DiaryEntry.Title"/> is the food, <see cref="DiaryEntry.TestGroup"/> the FODMAP
     /// group, <see cref="DiaryEntry.DayGrams"/> the three amounts and <see cref="DiaryEntry.At"/>
     /// the first test day. Not shown in the timeline; only <see cref="Reintroduction"/> reads it.

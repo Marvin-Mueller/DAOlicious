@@ -1,4 +1,4 @@
-/* Small drawn ingredient icons (IngredientIcon.razor, docs/plans/ingredient-icons.md): a third
+/* Small drawn ingredient icons (IngredientIcon.razor, docs/features/ingredient-icons.md): a third
    column of the ingredient line between the amount and the name. A list gets the column only
    when one of its lines has an icon, so a recipe without matches looks as before; the name
    always takes the last column, so a line without an icon keeps an empty slot and the names

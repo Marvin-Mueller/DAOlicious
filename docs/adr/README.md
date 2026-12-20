@@ -105,6 +105,7 @@ Briefly, with a reason.
 - [0086 Too much left out is Red; the broth of a soup is load-bearing](0086-too-much-left-out-is-red.md)
 - [0087 The bowl mark and blueberry as the one brand colour](0087-bowl-mark-and-blueberry-brand-colour.md)
 - [0088 Native frame around shared content in the app](0088-native-frame-around-shared-content.md)
+- [0089 Instant by default: answer on the device, confirm with the server](0089-instant-by-default.md)
 
 ## Numbers moved out (2026-12-08)
 

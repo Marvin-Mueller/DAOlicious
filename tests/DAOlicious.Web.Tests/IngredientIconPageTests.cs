@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Drawn ingredient icons (docs/plans/ingredient-icons.md): beside the stamped lines on the recipe page and in the cooking mode, decorative only.</summary>
+/// <summary>Drawn ingredient icons (docs/features/ingredient-icons.md): beside the stamped lines on the recipe page and in the cooking mode, decorative only.</summary>
 public sealed class IngredientIconPageTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-icons-" + Guid.NewGuid().ToString("N"));

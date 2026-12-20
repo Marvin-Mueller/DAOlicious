@@ -1,5 +1,5 @@
 {
-  "_comment": "Small ingredient icons (docs/plans/ingredient-icons.md). Icon id -> stems, matched like departments.json: at the end of a word (head of a German compound), plural endings allowed, the longest matching stem wins; stems of one or two letters match whole words only. Lower case, umlauts folded (ae, oe, ue, ss). 'none' holds stems that must win over a shorter stem but get no icon ('erdnussbutter' is no butter). Every id needs a <symbol> in src/DAOlicious.Web/wwwroot/img/ingredients.svg.",
+  "_comment": "Small ingredient icons (docs/features/ingredient-icons.md). Icon id -> stems, matched like departments.json: at the end of a word (head of a German compound), plural endings allowed, the longest matching stem wins; stems of one or two letters match whole words only. Lower case, umlauts folded (ae, oe, ue, ss). 'none' holds stems that must win over a shorter stem but get no icon ('erdnussbutter' is no butter). Every id needs a <symbol> in src/DAOlicious.Web/wwwroot/img/ingredients.svg.",
   "icons": {
     "apple": [
       "apfel",
@@ -23,6 +23,19 @@
     "banana": [
       "banane"
     ],
+    "basil": [
+      "basilikum",
+      "minze",
+      "salbei",
+      "melisse",
+      "pfefferminze",
+      "zitronenmelisse"
+    ],
+    "bay-leaf": [
+      "lorbeer",
+      "lorbeerblatt",
+      "lorbeerblaetter"
+    ],
     "bean": [
       "bohne",
       "buschbohne",
@@ -44,7 +57,25 @@
     ],
     "berry": [
       "beere",
-      "cranberry"
+      "cranberry",
+      "holunderbeere",
+      "hagebutte",
+      "sanddorn",
+      "ribisel",
+      "cassis"
+    ],
+    "biscuit": [
+      "keks",
+      "biskuit",
+      "loeffelbiskuit",
+      "butterkeks",
+      "guetzli",
+      "cookie",
+      "amaretti",
+      "zwieback",
+      "cantuccini",
+      "biscotti",
+      "spekulatius"
     ],
     "bread": [
       "brot",
@@ -55,8 +86,7 @@
     ],
     "broccoli": [
       "brokkoli",
-      "broccoli",
-      "blumenkohl"
+      "broccoli"
     ],
     "broth": [
       "bouillon",
@@ -78,13 +108,14 @@
       "wirsing",
       "sauerkraut",
       "weisskraut",
-      "rotkraut"
+      "rotkraut",
+      "kohlsprosse",
+      "kimchi"
     ],
     "can": [
       "kokosmilch",
       "kokosnussmilch",
       "kondensmilch",
-      "kichererbse",
       "kidneybohne"
     ],
     "carrot": [
@@ -92,12 +123,18 @@
       "moehre",
       "ruebli",
       "pastinake",
-      "petersilienwurzel"
+      "petersilienwurzel",
+      "suppengruen",
+      "gelbe ruebe"
+    ],
+    "cauliflower": [
+      "blumenkohl"
     ],
     "celery": [
       "sellerie",
       "staudensellerie",
-      "stangensellerie"
+      "stangensellerie",
+      "rhabarber"
     ],
     "cheese": [
       "kaese",
@@ -119,6 +156,12 @@
       "kirsche",
       "sauerkirsche"
     ],
+    "chestnut": [
+      "kastanie",
+      "marone",
+      "maroni",
+      "marroni"
+    ],
     "chicken": [
       "huhn",
       "haehnchen",
@@ -132,7 +175,20 @@
       "trute",
       "pute",
       "putenbrust",
-      "truthahnbrust"
+      "truthahnbrust",
+      "haehnchenfilet",
+      "haehnchenbrustfilet",
+      "pouletfilet",
+      "putenfilet",
+      "entenbrust",
+      "gans",
+      "putenbrustfilet",
+      "truthahnfilet",
+      "entenkeule"
+    ],
+    "chickpea": [
+      "kichererbse",
+      "kichererbsen"
     ],
     "chili": [
       "chili",
@@ -140,6 +196,10 @@
       "jalapeno",
       "peperoncino",
       "cayennepfeffer"
+    ],
+    "chives": [
+      "schnittlauch",
+      "schnittknoblauch"
     ],
     "chocolate": [
       "schokolade",
@@ -169,7 +229,8 @@
       "mais",
       "maiskolben",
       "maiskorn",
-      "zuckermais"
+      "zuckermais",
+      "popcorn"
     ],
     "cream": [
       "sahne",
@@ -185,8 +246,20 @@
       "gurke",
       "salatgurke"
     ],
+    "date": [
+      "dattel"
+    ],
+    "dill": [
+      "dill",
+      "dillspitze"
+    ],
     "dough": [
       "teig"
+    ],
+    "dumpling": [
+      "knoedel",
+      "kloss",
+      "kloesse"
     ],
     "egg": [
       "ei",
@@ -206,7 +279,6 @@
     ],
     "fish": [
       "fisch",
-      "lachs",
       "forelle",
       "kabeljau",
       "dorsch",
@@ -216,7 +288,43 @@
       "seelachs",
       "sardelle",
       "sardine",
-      "anchovis"
+      "anchovis",
+      "fischfilet",
+      "hering",
+      "matjes",
+      "makrele",
+      "scholle",
+      "dorade",
+      "wolfsbarsch",
+      "saibling",
+      "rotbarsch",
+      "heilbutt",
+      "pangasius",
+      "egli",
+      "thunfisch",
+      "sardellenfilet",
+      "anchovisfilet",
+      "matjesfilet",
+      "heringsfilet",
+      "forellenfilet",
+      "zanderfilet",
+      "kabeljaufilet",
+      "seelachsfilet",
+      "dorschfilet",
+      "barschfilet",
+      "eglifilet",
+      "felchenfilet"
+    ],
+    "flatbread": [
+      "tortilla",
+      "wrap",
+      "fladenbrot",
+      "pita",
+      "pitabrot",
+      "naan",
+      "chapati",
+      "piadina",
+      "yufka"
     ],
     "flour": [
       "mehl",
@@ -228,8 +336,19 @@
       "knoblauchzehe",
       "knoblauchknolle"
     ],
+    "gelatine": [
+      "gelatine",
+      "blattgelatine",
+      "agar",
+      "agar agar",
+      "agaragar"
+    ],
     "ginger": [
       "ingwer"
+    ],
+    "gnocchi": [
+      "gnocchi",
+      "schupfnudel"
     ],
     "grain": [
       "hafer",
@@ -251,30 +370,54 @@
     ],
     "herb": [
       "petersilie",
-      "basilikum",
-      "minze",
-      "dill",
-      "thymian",
-      "rosmarin",
       "oregano",
-      "salbei",
       "kraeuter",
       "estragon",
       "kerbel",
       "majoran",
-      "schnittlauch",
       "baerlauch",
       "kresse",
       "koriandergruen",
-      "melisse",
       "liebstoeckel"
     ],
     "honey": [
       "honig"
     ],
+    "ice": [
+      "eiswuerfel",
+      "crushed ice"
+    ],
+    "ice-cream": [
+      "glace",
+      "speiseeis",
+      "vanilleeis",
+      "eiscreme",
+      "softeis",
+      "sorbet",
+      "gelato"
+    ],
     "jam": [
       "konfituere",
       "marmelade"
+    ],
+    "jar": [
+      "erdnussbutter",
+      "mandelbutter",
+      "nussbutter",
+      "pesto",
+      "ajvar",
+      "chutney",
+      "tahin",
+      "tahini",
+      "sesampaste",
+      "mandelmus",
+      "nussmus",
+      "cashewmus",
+      "erdnussmus",
+      "haselnussmus",
+      "mayonnaise",
+      "mayo",
+      "remoulade"
     ],
     "juice": [
       "saft",
@@ -288,7 +431,6 @@
       "kohlrabi"
     ],
     "leaf": [
-      "salat",
       "spinat",
       "blattspinat",
       "rucola",
@@ -296,8 +438,21 @@
       "feldsalat",
       "nuesslisalat",
       "mangold",
+      "ackersalat",
+      "vogerlsalat",
+      "blattsalat",
+      "schnittsalat",
+      "pfluecksalat",
+      "salat",
       "kopfsalat",
-      "eisbergsalat"
+      "eisbergsalat",
+      "lattich",
+      "romana",
+      "lollo",
+      "chicoree",
+      "endivie",
+      "radicchio",
+      "batavia"
     ],
     "leek": [
       "lauch",
@@ -323,12 +478,33 @@
     "meat": [
       "fleisch",
       "steak",
-      "hackfleisch",
       "geschnetzeltes",
       "schnitzel",
       "schinken",
       "kochschinken",
-      "prosciutto"
+      "prosciutto",
+      "lamm",
+      "lammkeule",
+      "lammruecken",
+      "kotelett",
+      "gulasch",
+      "roastbeef",
+      "entrecote",
+      "hirsch",
+      "rehruecken",
+      "wildschwein",
+      "schweinebraten",
+      "rinderbraten",
+      "rindsbraten",
+      "kalbsbraten",
+      "schweinefilet",
+      "schweinsfilet",
+      "rinderfilet",
+      "rindsfilet",
+      "kalbsfilet",
+      "lammfilet",
+      "fleischkaese",
+      "leberkaese"
     ],
     "melon": [
       "melone",
@@ -351,6 +527,17 @@
       "mandel drink",
       "reis drink"
     ],
+    "mince": [
+      "hackfleisch",
+      "hack",
+      "gehacktes",
+      "faschiertes",
+      "hackbaellchen",
+      "hackbraten",
+      "fleischkloss",
+      "fleischkloesse",
+      "fleischbaellchen"
+    ],
     "mozzarella": [
       "mozzarella",
       "burrata"
@@ -367,10 +554,22 @@
       "muschel",
       "miesmuschel",
       "venusmuschel",
-      "jakobsmuschel"
+      "jakobsmuschel",
+      "auster"
     ],
     "mustard": [
       "senf"
+    ],
+    "noodles": [
+      "mienudel",
+      "mie nudel",
+      "glasnudel",
+      "reisnudel",
+      "ramen",
+      "udon",
+      "soba",
+      "sobanudel",
+      "udonnudel"
     ],
     "nut": [
       "nuss",
@@ -382,7 +581,14 @@
       "cashew",
       "cashewkern",
       "pistazie",
-      "pinienkern"
+      "pinienkern",
+      "nusskern",
+      "walnusskern",
+      "baumnusskern",
+      "haselnusskern",
+      "mandelblaettchen",
+      "mandelstift",
+      "mandelsplitter"
     ],
     "oil": [
       "oel",
@@ -403,7 +609,9 @@
       "blutorange",
       "mandarine",
       "clementine",
-      "orangenschale"
+      "orangenschale",
+      "grapefruit",
+      "pomelo"
     ],
     "pasta": [
       "nudel",
@@ -417,7 +625,13 @@
       "makkaroni",
       "maccheroni",
       "hoernli",
-      "rigatoni"
+      "rigatoni",
+      "spaetzle",
+      "spaetzli",
+      "knoepfli",
+      "lasagne",
+      "lasagneblatt",
+      "lasagneblaetter"
     ],
     "pea": [
       "erbse",
@@ -425,8 +639,14 @@
       "kefe",
       "edamame"
     ],
+    "peanut": [
+      "erdnuss",
+      "erdnuesse",
+      "erdnusskern"
+    ],
     "pear": [
-      "birne"
+      "birne",
+      "quitte"
     ],
     "pepper": [
       "pfeffer",
@@ -446,6 +666,12 @@
       "erdapfel",
       "erdaepfel"
     ],
+    "pretzel": [
+      "brezel",
+      "breze",
+      "brezn",
+      "laugenbrezel"
+    ],
     "pumpkin": [
       "kuerbis",
       "hokkaido",
@@ -454,7 +680,19 @@
     "radish": [
       "radieschen",
       "radiesli",
-      "rettich"
+      "rettich",
+      "ruebe",
+      "steckruebe",
+      "raebe",
+      "mairuebe"
+    ],
+    "ravioli": [
+      "ravioli",
+      "tortellini",
+      "tortelloni",
+      "maultasche",
+      "agnolotti",
+      "cappelletti"
     ],
     "rice": [
       "reis",
@@ -462,6 +700,27 @@
       "jasminreis",
       "risottoreis",
       "milchreis"
+    ],
+    "rosemary": [
+      "rosmarin",
+      "thymian",
+      "zitronenthymian",
+      "bohnenkraut"
+    ],
+    "sachet": [
+      "vanillezucker",
+      "vanillinzucker",
+      "backpulver",
+      "weinsteinbackpulver",
+      "natron",
+      "puddingpulver"
+    ],
+    "salmon": [
+      "lachs",
+      "lachsfilet",
+      "raeucherlachs",
+      "wildlachs",
+      "lachsforelle"
     ],
     "salt": [
       "salz",
@@ -475,7 +734,8 @@
       "fischsauce",
       "worcestershiresauce",
       "worcestersauce",
-      "austernsauce"
+      "austernsauce",
+      "ketchup"
     ],
     "sausage": [
       "wurst",
@@ -485,6 +745,14 @@
       "chorizo",
       "cervelat",
       "salsiccia"
+    ],
+    "seaweed": [
+      "nori",
+      "noriblatt",
+      "alge",
+      "wakame",
+      "kombu",
+      "seetang"
     ],
     "seeds": [
       "sesam",
@@ -499,7 +767,64 @@
       "krevette",
       "shrimp",
       "scampi",
-      "gamba"
+      "gamba",
+      "krabbe",
+      "hummer",
+      "languste",
+      "flusskrebs"
+    ],
+    "soft-cheese": [
+      "camembert",
+      "brie",
+      "weichkaese",
+      "vacherin",
+      "reblochon",
+      "tomme"
+    ],
+    "sparkling": [
+      "sekt",
+      "prosecco",
+      "champagner",
+      "schaumwein",
+      "cremant",
+      "spumante"
+    ],
+    "spirits": [
+      "kirschwasser",
+      "rum",
+      "rhum",
+      "weinbrand",
+      "cognac",
+      "brandy",
+      "grappa",
+      "schnaps",
+      "likoer",
+      "amaretto",
+      "wodka",
+      "whisky",
+      "whiskey",
+      "calvados",
+      "obstbrand"
+    ],
+    "sprout": [
+      "sprosse",
+      "keimling",
+      "alfalfa"
+    ],
+    "squid": [
+      "tintenfisch",
+      "calamari",
+      "calamaro",
+      "kalmar",
+      "oktopus",
+      "krake",
+      "pulpo",
+      "sepia",
+      "tintenfischring",
+      "calamariring"
+    ],
+    "star-anise": [
+      "sternanis"
     ],
     "stone-fruit": [
       "pfirsich",
@@ -514,8 +839,7 @@
       "zucker",
       "puderzucker",
       "rohrzucker",
-      "rohzucker",
-      "vanillezucker"
+      "rohzucker"
     ],
     "syrup": [
       "sirup",
@@ -526,13 +850,17 @@
       "tee"
     ],
     "tofu": [
-      "tofu"
+      "tofu",
+      "tempeh",
+      "seitan"
     ],
     "tomato": [
       "tomate",
       "cherrytomate",
       "rispentomate",
-      "datteltomate"
+      "datteltomate",
+      "pelati",
+      "passata"
     ],
     "tub": [
       "sauerrahm",
@@ -580,8 +908,6 @@
   },
   "none": [
     "tomatenmark",
-    "erdnussbutter",
-    "mandelbutter",
     "kakaobutter",
     "muskatnuss",
     "paniermehl",
@@ -601,11 +927,17 @@
     "knoblauchpulver",
     "zwiebelpulver",
     "kraeuterbutter",
-    "nussbutter",
-    "kirschwasser",
     "wacholderbeere",
     "gelborange",
     "pflanzenkohle",
-    "meerrettich"
+    "meerrettich",
+    "demi glace",
+    "kartoffelsalat",
+    "nudelsalat",
+    "wurstsalat",
+    "eiersalat",
+    "fleischsalat",
+    "obstsalat",
+    "thunfischsalat"
   ]
 }

@@ -3,7 +3,7 @@
 @inject DiaryStore Diary
 @inject AudienceResolver Audiences
 
-@* The running guided test in the test phase (docs/plans/reintroduction.md, stages 1 to 3; a
+@* The running guided test in the test phase (docs/features/reintroduction.md, stages 1 to 4; a
    FODMAP group's food in low FODMAP, a typed food in the histamine diet): the food, the day strip and one task at a time (eat today's amount, the day check,
    the pause with the result). Without a running test it offers "Nächsten Test starten" with its sheet. *@
 @if (_test is { } test)
@@ -40,10 +40,18 @@
                 break;
             case TestStep.Check:
                 <p class="test-card__task">@T["Diary.Test.EatenAt", EatenTime(test)] <strong>@T["Diary.Test.Check"]</strong></p>
-                <div class="test-card__actions">
-                    @TestForm("/diary/test/no-symptoms", T["Diary.NoComplaints.Button"], "btn--primary", test)
-                    <button type="button" class="btn btn--secondary" popovertarget="diary-complaint">@T["Diary.Test.Complaints"]</button>
-                </div>
+                @* What else played a part that day goes with the answer (stage 4): a marked test day tells less, so the result suggests testing again. *@
+                <form method="post" action="/diary/test/no-symptoms" data-enhance class="test-card__check" data-test-check>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="personId" value="@PersonId" />
+                    <input type="hidden" name="testId" value="@test.Test.Id" />
+                    <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" />
+                    <DiaryDayChips Marks="_checkMarks" Legend="@T["Diary.Day.Ask"]" />
+                    <div class="test-card__actions">
+                        <button type="submit" class="btn btn--primary">@T["Diary.NoComplaints.Button"]</button>
+                        <button type="button" class="btn btn--secondary" popovertarget="diary-complaint">@T["Diary.Test.Complaints"]</button>
+                    </div>
+                </form>
                 <p class="hint">@T["Diary.Test.CheckHint"]</p>
                 break;
             case TestStep.Pause:
@@ -66,7 +74,7 @@ else if (_person is { } person)
     <div class="test-card__actions">
         <button type="button" class="btn btn--primary" popovertarget="diary-test" data-test-start>@T["Diary.Test.Start"]</button>
     </div>
-    <DiaryTestSheet Person="person" Diet="Diet" />
+    <DiaryTestSheet Person="person" Diet="Diet" Suspects="Suspects" />
 }
 @if (_foods.Count > 0)
 {
@@ -90,7 +98,13 @@ else if (_person is { } person)
     /// <summary>The diet of the test phase.</summary>
     [Parameter] public EliminationDiet Diet { get; set; } = EliminationDiet.LowFodmap;
 
+    /// <summary>Foods the diary hints found before complaints more often (start suggestions of a histamine test).</summary>
+    [Parameter] public IReadOnlyList<string> Suspects { get; set; } = [];
+
     private RunningTest? _test;
+
+    // The marks already on the day of the test meal, so the day check shows what the timeline says.
+    private DayFactors _checkMarks;
     private IReadOnlyList<FinishedFoodTest> _foods = [];
     private PersonProfile? _person;
     private DateOnly _today;
@@ -100,6 +114,9 @@ else if (_person is { } person)
         _today = Audiences.Today();
         _person = Audiences.People.FirstOrDefault(p => p.Id == PersonId);
         _test = DiaryTestEndpoints.Running(Diary, PersonId, Audiences);
+        _checkMarks = _test is { Step: TestStep.Check, EatenAt: { } eaten }
+            ? DiaryDays.Marked(Diary.For(PersonId), Audiences.LocalDate).GetValueOrDefault(Audiences.LocalDate(eaten))
+            : DayFactors.None;
         _foods = Diet == EliminationDiet.Histamine ? ReintroductionFoodResult.Finished(Diary.For(PersonId).Concat(Diary.Tests(PersonId))) : [];
     }
 

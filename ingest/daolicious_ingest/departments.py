@@ -126,7 +126,7 @@ def _substitution_department(substitution: object) -> None:
 
 def annotate(enriched_recipe: dict[str, Any], *, split: bool = True) -> dict[str, Any]:
     """Add ``department`` (and ``basic``, docs/features/budget.md, ``tastes``,
-    docs/plans/kids.md, ``icon``, docs/plans/ingredient-icons.md, and ``split``, ADR 0076) to
+    docs/plans/kids.md, ``icon``, docs/features/ingredient-icons.md, and ``split``, ADR 0076) to
     every ingredient line and ``department`` and ``icon`` to every substitute (in place,
     idempotent). Written variants pass ``split=False``: they carry no split point."""
     from daolicious_ingest import (  # noqa: PLC0415 -- all reuse this module's matching
