@@ -4,7 +4,10 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>A person the shopping list is built for (name for the "for …" hint, settings for the rule).</summary>
-public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
+/// <param name="Portion">Portions the person eats from this cooking (age band times appetite,
+/// docs/plans/kids.md, times the meals they eat from it); splits a line between the people's
+/// portions (docs/plans/split-portion.md).</param>
+public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings, double Portion = 1.0);
 
 /// <summary>
 /// One stored entry of the shopping list: either a recipe line (already swapped for the
@@ -101,7 +104,7 @@ public sealed record ShoppingLine(
 /// the chosen people and merges entries for display. Only compares persisted flags with the
 /// people's settings (<see cref="VerdictRule"/>); no knowledge-base lookup, no scoring.
 /// </summary>
-public static class ShoppingList
+public static partial class ShoppingList
 {
     /// <summary>
     /// Entries for one recipe and audience. A line whose flag is a problem for anyone in the
@@ -159,7 +162,9 @@ public static class ShoppingList
                     return (DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio), measure.Unit);
                 }
 
-                entries.AddRange(Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
+                entries.AddRange(
+                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor, scaledTo ?? recipeServings)
+                    ?? Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
                 unusedFlags.RemoveAt(flagIndex);
             }
             else

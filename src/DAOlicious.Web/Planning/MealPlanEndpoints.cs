@@ -267,7 +267,9 @@ public static class MealPlanEndpoints
         var parties = meals.ConvertAll(m => audiences.Resolve(m.AudienceKey).People);
         return new PlannedCooking(
             recipe,
-            [.. parties.SelectMany(p => p).DistinctBy(p => p.Id).Select(p => new ShoppingPerson(p.Name, p.Settings))],
+            // A person eating from several meals of the batch eats one portion in each.
+            [.. parties.SelectMany(p => p).GroupBy(p => p.Id)
+                .Select(g => new ShoppingPerson(g.First().Name, g.First().Settings, PortionFactors.Default.For(g.First()) * g.Count()))],
             PortionsFor(meals, cooking.Meal.FreezerPortions, audiences),
             parties.Count + (cooking.Meal.FreezerPortions > 0 ? 1 : 0),
             cooking.Meal.Day);

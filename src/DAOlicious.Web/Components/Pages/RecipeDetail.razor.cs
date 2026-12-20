@@ -26,11 +26,15 @@ public partial class RecipeDetail
     /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing); 0 for Red.</summary>
     private int _leftOut;
 
+    /// <summary>Lines whose portion is taken out for this table; they stay the original in the adapted view.</summary>
+    private int _split;
+
     /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
     private IReadOnlyList<string> _leftOutNames = [];
 
-    /// <summary>There is an adapted view: a substitute, or a line to leave out.</summary>
-    private bool Adapts => _adapted is not null || _leftOut > 0;
+    /// <summary>There is an adapted view: a substitute, a line to leave out, or a portion taken out.</summary>
+    private bool Adapts => _adapted is not null || _leftOut > 0
+        || (_recipe?.SplitPicks is { Count: > 0 } && Recipes.SplitLines.Picked(_recipe, _audience).Count > 0);
 
     private bool ShowAdapted => ShowAdaptedFor(Version);
 
@@ -111,6 +115,23 @@ public partial class RecipeDetail
     /// <summary>The derived adapted view, unless the accepted written version replaces it.</summary>
     private DAOlicious.Data.AdaptedRecipe? ShownAdaptedFor(string? version) =>
         ShowAdaptedFor(version) && _writtenRecipe is null ? _adapted : null;
+
+    /// <summary>
+    /// Split lines for the share text, as the adapted ingredient list shows them; none for the
+    /// original or a written version (docs/plans/split-portion.md).
+    /// </summary>
+    private Func<DAOlicious.Data.RecipeIngredientDto, DAOlicious.Data.FlaggedIngredientDto, string?>? SplitShareFor(string? version)
+    {
+        if (!ShowAdaptedFor(version) || _writtenRecipe is not null || _recipe?.SplitPicks is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var splits = Recipes.SplitLines.Picked(_recipe, _audience);
+        return (line, flag) => splits.GetValueOrDefault(flag) is { } split
+            ? Recipes.SplitLines.ShareText(T, line, flag, split, _factor)
+            : null;
+    }
 
     /// <summary>The left-out names the shown steps mark; none for the original or a written version.</summary>
     private IReadOnlyList<string> ShownLeftOutFor(string? version) =>

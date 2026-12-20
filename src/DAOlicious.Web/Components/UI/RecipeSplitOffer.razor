@@ -20,6 +20,26 @@
             }
         </span>
     </p>
+    @if (RecipeId.Length > 0)
+    {
+        @* One choice per line (docs/plans/split-portion.md stage 2b): kept for the recipe, it replaces a
+           substitute pick of the line and shows in the ingredient list and the shopping list. *@
+        <form class="split-offer__pick" method="post" action="/recipes/choose-split" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@RecipeId" />
+            <input type="hidden" name="original" value="@SubstituteRanking.OriginalKey(Flag)" />
+            <input type="hidden" name="split" value="@(Picked ? "false" : "true")" />
+            @if (Picked)
+            {
+                <span>@T["Split.Picked"]</span>
+                <button type="submit" class="btn btn--quiet" data-testid="split-unpick">@T["Split.Unpick"]</button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn--secondary" data-testid="split-pick">@T["Split.Pick"]</button>
+            }
+        </form>
+    }
 }
 
 @code {
@@ -30,6 +50,12 @@
 
     /// <summary>The people at the table, in the same order as the settings the recipe was rated for.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>The recipe, so the split can be kept for it; empty = offer only.</summary>
+    [Parameter] public string RecipeId { get; set; } = "";
+
+    /// <summary>The household takes this portion out for the recipe (<see cref="RecipeDetail.SplitPicks"/>).</summary>
+    [Parameter] public bool Picked { get; set; }
 
     private (SplitPoint Point, IReadOnlyList<int> Affected, SubstitutionDto? Portion)? Offer =>
         RecipeEvaluation.SplitOfferFor(Flag, Lines, [.. People.Select(p => p.Settings)]);
