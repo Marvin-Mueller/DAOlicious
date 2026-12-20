@@ -1,0 +1,1 @@
+# ZAP baseline rules: id<TAB>IGNORE|WARN|FAIL<TAB>reason. Only add IGNORE with a reason.
