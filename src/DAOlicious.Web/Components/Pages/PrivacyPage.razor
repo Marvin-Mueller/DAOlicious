@@ -5,8 +5,9 @@
 
 @* Privacy notice (Settings → Help and tours): what the app stores, what stays in the
    browser, where data leaves the app and how to delete it. Plain text from the
-   Locales; keep it in step with docs/architecture.md when a data file or an outside
-   service is added. Open without signing in, so an invited person can read it first. *@
+   Locales; keep it in step with docs/architecture.md and docs/privacy/ when a data file,
+   an outside service or a retention period is added. Open without signing in, so an
+   invited person can read it first. *@
 <div class="narrow">
 @if (SignedIn)
 {
@@ -23,7 +24,7 @@ else
 
 @foreach (var (id, heading, items, note) in Sections())
 {
-    <section class="section" aria-labelledby="@id">
+    <section class="section" aria-labelledby="@id" data-tour="@(id == "privacy-legal" ? "privacy-legal" : null)">
         <h2 id="@id" class="section__title">@heading</h2>
         <ul class="list news-list">
             @foreach (var (title, text) in items)
@@ -90,6 +91,13 @@ else
         [
             (T["Privacy.Delete.InApp.Title"], T["Privacy.Delete.InApp"]),
             (T["Privacy.Delete.Household.Title"], T["Privacy.Delete.Household"]),
+        ], null),
+        ("privacy-legal", T["Privacy.Legal"],
+        [
+            (T["Privacy.Legal.Health.Title"], T["Privacy.Legal.Health"]),
+            (T["Privacy.Legal.Claude.Title"], T["Privacy.Legal.Claude"]),
+            (T["Privacy.Legal.Retention.Title"], T["Privacy.Legal.Retention"]),
+            (T["Privacy.Legal.Rights.Title"], T["Privacy.Legal.Rights"]),
         ], null),
     ];
 }
