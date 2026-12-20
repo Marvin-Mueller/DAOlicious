@@ -165,6 +165,14 @@ public sealed partial class SighiProfileRepository : IIntoleranceProfileLookup
         return ResolveLactose(key, ResolveSynonym(key));
     }
 
+    /// <summary>The list key the ingredient is rated by (after synonyms and umlaut folding), or null when it is not listed.</summary>
+    public string? ListedKey(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var sighiKey = ResolveWithUmlautFallback(ResolveSynonym(Normalize(canonicalName)));
+        return _sighiIndex.ContainsKey(sighiKey) ? sighiKey : null;
+    }
+
     /// <summary>True when the SIGHI list knows the ingredient (its display name comes from there).</summary>
     public bool IsListed(string canonicalName) => HistamineOf(canonicalName) is not null;
 

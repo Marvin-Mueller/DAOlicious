@@ -36,6 +36,20 @@ public class AuditThreeNamesTests
     public void OwnNameIsShownWhenTheListNamesAnotherFood(string canonical, string shown) =>
         Assert.Equal(shown, Kb.DisplayName(canonical));
 
+    [Theory]
+    [InlineData("schwarzer pfeffer")]
+    [InlineData("grüner pfeffer")]
+    [InlineData("Bunter Pfeffer")]
+    public void ColourWithoutAnEntryOfItsOwnShowsTheFoodItIsRatedBy(string canonical) =>
+        Assert.Equal("Pfeffer (schwarz)", Kb.DisplayName(canonical));
+
+    [Fact]
+    public void LineInCapitalsKeepsTheTranslatableName()
+    {
+        var cheese = new Domain.RecipeIngredient("100 g EMMENTALER", "emmentaler", null, Domain.StructuralRole.Supporting);
+        Assert.Equal("Emmentaler", new Domain.RecipeScorer(Kb, Kb).CollectFlags([cheese]).Single().DisplayName);
+    }
+
     [Fact]
     public void OwnNameKeepsTheListRating() =>
         Assert.Equal(Sighi.HistamineOf("quendel"), Kb.LookupProfile("thymian")?.Histamine);

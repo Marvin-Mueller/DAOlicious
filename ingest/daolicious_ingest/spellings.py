@@ -13,7 +13,8 @@ _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
 # A colour written after a one-word noun, inflected to fit it: "Pfeffer, weißer". White and
 # black pepper are different entries, so the colour moves in front instead of being dropped.
 _COLOUR_AFTER_RE = re.compile(
-    r"^([A-ZÄÖÜ][\wäöüß-]*)\s*,\s*((?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er)(?=\s*(?:,|$))"
+    r"^([^\W\d_][\w-]*)\s*,\s*((?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er)(?=\s*(?:,|$))",
+    re.IGNORECASE,
 )
 
 

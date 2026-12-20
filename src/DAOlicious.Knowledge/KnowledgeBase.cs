@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -197,20 +198,38 @@ public sealed partial class KnowledgeBase(
             return "Zutat";
         }
 
-        var resolved = additives.Resolve(canonicalName);
+        var resolved = ColourOfListedFood(additives.Resolve(canonicalName));
         var listed = sighi.DisplayName(resolved);
         return OwnName(resolved, listed) ?? listed;
     }
 
     /// <summary>
-    /// The line's own food when the list entry it takes its rating from is named for another one
-    /// ("Thymian" rated as "Quendel", "Emmentaler" as "Hartkäse"). Only a one-word name that
-    /// names.json knows, so the shown name is spelled right and translated.
+    /// "schwarzer pfeffer" without an entry of its own is rated by the last word ("pfeffer"), so it
+    /// is shown by that entry's name too rather than as an unknown, untranslated food.
+    /// </summary>
+    private string ColourOfListedFood(string canonicalName) =>
+        !sighi.IsListed(canonicalName)
+            && ColourFirst().Match(canonicalName) is { Success: true } colour
+            && sighi.IsListed(colour.Groups["food"].Value)
+                ? colour.Groups["food"].Value
+                : canonicalName;
+
+    [GeneratedRegex(@"^(?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er (?<food>\S+)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ColourFirst();
+
+    /// <summary>
+    /// The line's own food when the list entry it takes its rating from, under its own key, is named
+    /// for another food ("Thymian" rated as "Quendel", "Emmentaler" as "Hartkäse"). A synonym or
+    /// plural that resolves to another key ("quitten" → "quitte") keeps the list name. Only a
+    /// one-word name that names.json knows, so the shown name is spelled right and translated.
     /// </summary>
     private string? OwnName(string canonicalName, string listed)
     {
         var own = canonicalName.Trim();
-        if (own.Contains(' ', StringComparison.Ordinal) || Folded(listed).Contains(Folded(own), StringComparison.Ordinal))
+        if (own.Contains(' ', StringComparison.Ordinal)
+            || sighi.ListedKey(own) is not { } key
+            || Folded(key) != Folded(own)
+            || Folded(listed).Contains(Folded(own), StringComparison.Ordinal))
         {
             return null;
         }
