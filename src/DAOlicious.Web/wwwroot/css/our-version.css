@@ -26,3 +26,9 @@
 .ingredients__homemade .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 .homemade-busy { display: flex; align-items: center; gap: var(--space-2); }
 .homemade-busy .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
+/* "Selbst gemacht für …": each ingredient with its "Nicht mehr" on one row, the typed name a
+   step below the chips. */
+.homemade-sheet .swap-sheet__others li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.homemade-sheet .swap-sheet__others form { margin: 0; }
+.homemade-sheet .chip-choices + .field { margin-top: var(--space-3); }
+.homemade-sheet .field + .hint, .homemade-sheet .field + .btn { margin-top: var(--space-3); }

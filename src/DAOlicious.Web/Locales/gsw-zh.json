@@ -2664,5 +2664,7 @@
   "Homemade.In": "i {0}",
   "Homemade.Job": "Sälber gmacht feschtlege",
   "Homemade.Done": "Neu bewertet",
-  "Homemade.Failed": "Das isch grad nöd gange. Probiered's grad nomal."
+  "Homemade.Failed": "Das isch grad nöd gange. Probiered's grad nomal.",
+  "Help.Homemade.Q": "Mir mached d Bouillon sälber: Zählt das?",
+  "Help.Homemade.A": "Ja. Mach eues Rezäpt uf, öppe „Eusi Gmüesbouillon“, und wähl under „⋯“ „Sälber gmacht für …“ d Zuetat, für die’s staht. Dänn zählt i eune andere Rezäpt mit dere Zuetat, was i eurem Rezäpt drin isch, statt de kaufte; d Ziile füehrt mit „Sälber gmacht: …“ zu eurem Rezäpt, und under „Wieso?“ staht es Problem mit „i …“ det, wo’s drin isch. Das neu Bewerte duuret en Moment. „Nüme sälber gmacht“ im gliiche Blatt nimmt’s zrugg. Es gilt nur für eue Hushalt."
 }

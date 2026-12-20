@@ -16,8 +16,9 @@
 |---|---|---|---|
 | a | `base-recipes-fit` | This plan, ADR 0073, mock-up | this PR |
 | b | `homemade-links` | Ingest: tables `homemade_links` and `recipe_homemade_flags` (schema 18), merge rule in the C# domain (`HomemadeMerge`), `via` in `flags_json` (flags version 9), `homemade.py` link, unlink and rebuild (also on every start), runtime reads the overlay for the household (list, recipe page, plan, API) | done |
-| c | `homemade-ui` | "Selbst gemacht für …" sheet on the homemade recipe (job kind for `homemade.py link`/`unlink`, rebuild after saving a linked recipe), the "Selbst gemacht" group in the substitute sheet, the quiet line link, "Why?" text with "in …", yield in ml/g from the recipe text, own versions rated with the household's links (ADR 0073 point 1), help entry, tour spot, e2e tests | open, after b |
-| d | `homemade-shop-cook` | Shopping list and cooking mode follow the link (below); per-recipe exception "Hier gekaufte nehmen"; per-line matching (recipe page lines, line swaps) skips flags with `via`, which keep the homemade recipe's canonical names | open, after c |
+| c | `homemade-ui` | "Selbst gemacht für …" sheet on the homemade recipe (job kind `Homemade` for `homemade.py link`/`unlink`, "Wird neu bewertet …" while it runs), the quiet line link, "Why?" text with "in …", help entry, e2e test | this PR |
+| c2 | `homemade-swap-group` | The "Selbst gemacht" group in the substitute sheet ("Bei uns immer selbst gemacht"), the sheet's count "Kommt in 9 eurer Rezepte vor" (dry pass at ingest), yield in ml/g from the recipe text, rebuild after saving a linked recipe, own versions rated with the household's links (ADR 0073 point 1), the dot of a linked line from its carried flags, tour spot | open, after c |
+| d | `homemade-shop-cook` | Shopping list and cooking mode follow the link (below); per-recipe exception "Hier gekaufte nehmen"; per-line matching (recipe page lines, line swaps) skips flags with `via`, which keep the homemade recipe's canonical names | open, after c2 |
 | e | `homemade-nutrition` | Nutrition of a linked line from the homemade recipe's stored values, scaled like the flags | idea, after b |
 
 ## Problem and benefit
