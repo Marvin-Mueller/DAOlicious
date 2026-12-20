@@ -114,7 +114,7 @@
                 }
             </li>
         }
-        <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" />
+        <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" Refresh="@(!OnlyOpen)" />
     </ul>
     if (!OnlyOpen && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
     {

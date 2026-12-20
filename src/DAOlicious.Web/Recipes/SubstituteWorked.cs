@@ -83,8 +83,7 @@ public static class SubstituteWorked
                 if (form["worked"].ToString() is "true" or "false" && Belongs(recipe, original, substitute))
                 {
                     var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-                    _ = experience.Set(original, substitute, id, on, form["worked"] == "true");
-                    stored = true;
+                    stored = experience.Set(original, substitute, id, on, form["worked"] == "true");
                 }
             });
             return InstantResults.Done(request, stored, plain);
