@@ -7,6 +7,8 @@ alerts. Merges follow reviewer.md, step 4.
 
 Open PRs from `dependabot[bot]` without `auto:needs-human`, at most three per run,
 oldest first. Marvin has approved that you decide on them yourself.
+This also applies while `.automation-paused` is on master (Marvin, 2026-12-19): a paused
+review run handles only this file and skips every other step.
 
 1. **Rejected:** If the update is listed in `docs/product/rejected.md`,
    close the PR with a short comment and a reference.

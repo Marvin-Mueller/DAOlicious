@@ -1,6 +1,6 @@
 # Share a screenshot to DAOlicious on the iPhone (wish 52)
 
-Status: stage 0 (design and fit) in review, 2026-12-12. Origin: automatic, backlog entry 52a
+Status: design done (stage 0); key, endpoint and guide next, 2026-12-12. Origin: automatic, backlog entry 52a
 `share-image-shortcut-fit` (Marvin, 2026-12-12).
 Decision: [ADR 0081](../adr/0081-share-key-for-the-image-shortcut.md) (share key).
 

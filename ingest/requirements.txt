@@ -2,7 +2,7 @@
 #    uv pip compile pyproject.toml --extra dev --python-version 3.12 -o requirements.txt
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.17.0
+anthropic==2.20.0
     # via daolicious-ingest (pyproject.toml)
 anyio==4.16.0
     # via
@@ -34,11 +34,11 @@ html5lib==1.1
     # via
     #   mf2py
     #   pyrdfa3
-httpcore2==2.18.0
+httpcore2==2.18.1
     # via httpx2
-httpx2==2.18.0
+httpx2==2.18.1
     # via anthropic
-idna==3.21
+idna==3.22
     # via
     #   anyio
     #   httpx2
@@ -90,7 +90,7 @@ pygments==2.21.0
     # via pytest
 pyparsing==3.3.3
     # via rdflib
-pypdf==7.3.0
+pypdf==7.3.1
     # via daolicious-ingest (pyproject.toml)
 pyrdfa3==3.6.5
     # via extruct
@@ -110,7 +110,7 @@ requests==2.34.2
     # via
     #   mf2py
     #   pyrdfa3
-ruff==0.17.6
+ruff==0.17.7
     # via daolicious-ingest (pyproject.toml)
 six==1.17.0
     # via html5lib

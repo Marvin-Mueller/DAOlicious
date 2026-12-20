@@ -65,28 +65,20 @@ public sealed partial class SighiProfileRepository : IIntoleranceProfileLookup
     }
 
     /// <summary>
-    /// Convenience factory with default paths relative to the repo root.
-    ///
-    /// Path resolution: assembly output lives in
-    ///   src/DAOlicious.Knowledge/bin/{Config}/net11.0/
-    /// or equivalent for the test project. We go 5 levels up to the repo root.
-    /// sighi-cache.json:  {repoRoot}/data/sighi-cache.json
-    /// lactose.json:      EmbeddedResource (the path parameter is ignored;
-    ///                    lactose.json is always loaded from the embedded resource).
-    /// Note: This factory is for local ingest use. In tests always use
-    /// <see cref="LoadFromJsonStrings"/>.
+    /// The SIGHI cache of this checkout, <c>{repoRoot}/data/sighi-cache.json</c>, found from the
+    /// assembly's build folder; for local ingest runs. Tests use <see cref="LoadFromJsonStrings"/>.
     /// </summary>
     public static SighiProfileRepository LoadFromDefaultPaths()
     {
         var assemblyDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
-        // Assembly is in src/DAOlicious.Knowledge/bin/Debug/net11.0/ → 5 levels up
+        // The assembly sits in src/DAOlicious.Knowledge/bin/{Config}/net11.0/.
         var repoRoot = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", ".."));
-        var sighiPath = Path.Combine(repoRoot, "data", "sighi-cache.json");
-
-        var sighiJson = File.ReadAllText(sighiPath);
-        var lactoseJson = LoadEmbeddedLactoseJson();
-        return LoadFromJsonStrings(sighiJson, lactoseJson);
+        return LoadFromSighiFile(Path.Combine(repoRoot, "data", "sighi-cache.json"));
     }
+
+    /// <summary>A SIGHI cache file; lactose always comes from the embedded <c>lactose.json</c>.</summary>
+    public static SighiProfileRepository LoadFromSighiFile(string sighiCachePath) =>
+        LoadFromJsonStrings(File.ReadAllText(sighiCachePath), LoadEmbeddedLactoseJson());
 
     /// <summary>
     /// Loads from JSON strings. Primary construction path — also used in tests.
@@ -134,7 +126,6 @@ public sealed partial class SighiProfileRepository : IIntoleranceProfileLookup
 
         var key = Normalize(canonicalName);
         var resolved = ResolveSynonym(key);
-        // Umlaut fallback: ae/oe/ue form → actual SIGHI key
         var sighiKey = ResolveWithUmlautFallback(resolved);
 
         var hasSighi = _sighiIndex.TryGetValue(sighiKey, out var sighiEntry);
@@ -285,7 +276,6 @@ public sealed partial class SighiProfileRepository : IIntoleranceProfileLookup
             var canonicalKey = Normalize(raw.CanonicalName
                 ?? throw new InvalidOperationException("SIGHI entry missing canonical_name."));
 
-            // Parse ToleranceClass (fail-fast)
             if (!Enum.TryParse<ToleranceClass>(raw.Class, ignoreCase: true, out var toleranceClass))
             {
                 throw new InvalidOperationException(
@@ -293,7 +283,6 @@ public sealed partial class SighiProfileRepository : IIntoleranceProfileLookup
                     $"Valid values: {string.Join(", ", Enum.GetNames<ToleranceClass>())}");
             }
 
-            // Parse SighiCategory (fail-fast)
             if (!Enum.TryParse<SighiCategory>(raw.Category, ignoreCase: true, out var category))
             {
                 throw new InvalidOperationException(

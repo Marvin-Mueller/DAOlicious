@@ -15,22 +15,12 @@ using DAOlicious.Knowledge;
 //   rate-dishes            Rate a reviewed menu instead (MenuRating, wish 14c)
 //   --sighi-cache <path>   Path to sighi-cache.json
 //                          (Default: {repoRoot}/data/sighi-cache.json via LoadFromDefaultPaths)
+//   --nutrition-table <path>  Nutrition table (ADR 0031); without it no nutrition is stored
 // ---------------------------------------------------------------------------
 
-// Parse --sighi-cache argument
-string? sighiCachePath = null;
-for (int i = 0; i < args.Length - 1; i++)
-{
-    if (args[i] == "--sighi-cache")
-    {
-        sighiCachePath = args[i + 1];
-        break;
-    }
-}
-
-// Load knowledge base
+var sighiCachePath = ArgValue(args, "--sighi-cache");
 var sighi = sighiCachePath is not null
-    ? LoadProfilesWithCustomSighi(sighiCachePath)
+    ? SighiProfileRepository.LoadFromSighiFile(sighiCachePath)
     : SighiProfileRepository.LoadFromDefaultPaths();
 
 // Histamine (SIGHI), lactose, food traits and substitutions in one knowledge base (ADR 0007).
@@ -43,9 +33,7 @@ var nutrition = nutritionTable is null ? null : new NutritionCalculator(nutritio
 var processor = new IngestProcessor(knowledge, knowledge, names.For, nutrition, TraitDoseRepository.LoadEmbedded(),
     SeasonCalendar.LoadEmbedded(), knowledge.ForRecipe, MeasuredHistamineRepository.LoadEmbedded(), HardToFind.LoadEmbedded());
 
-// JSON serialiser options
-// UnsafeRelaxedJsonEscaping: emit Unicode characters (umlauts) as-is instead of \uXXXX escaping.
-// Improves readability and matches the Python JSON contract.
+// Umlauts as written instead of \uXXXX escapes, as the Python side writes them.
 var jsonOptions = new JsonSerializerOptions
 {
     PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -54,7 +42,6 @@ var jsonOptions = new JsonSerializerOptions
     Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
 };
 
-// Read stdin
 var stdinText = Console.In.ReadToEnd().Trim();
 
 if (string.IsNullOrWhiteSpace(stdinText))
@@ -65,7 +52,6 @@ if (string.IsNullOrWhiteSpace(stdinText))
 
 try
 {
-    // Determine whether input is an array or object
     var node = JsonNode.Parse(stdinText)
         ?? throw new InvalidOperationException("Invalid JSON on stdin.");
 
@@ -79,7 +65,6 @@ try
     }
     else if (node is JsonArray)
     {
-        // Array mode: array in → array out
         var inputs = JsonSerializer.Deserialize<List<RecipeInputDto>>(stdinText, jsonOptions)
             ?? throw new InvalidOperationException("JSON array could not be deserialised.");
 
@@ -88,7 +73,6 @@ try
     }
     else
     {
-        // Single object
         var input = JsonSerializer.Deserialize<RecipeInputDto>(stdinText, jsonOptions)
             ?? throw new InvalidOperationException("JSON object could not be deserialised.");
 
@@ -98,40 +82,10 @@ try
 
     return 0;
 }
-catch (InvalidOperationException ex)
+catch (Exception ex) when (ex is InvalidOperationException or JsonException)
 {
     Console.Error.WriteLine($"Error processing input: {ex.Message}");
     return 1;
-}
-catch (JsonException ex)
-{
-    Console.Error.WriteLine($"Error processing input: {ex.Message}");
-    return 1;
-}
-
-// ---------------------------------------------------------------------------
-// Helper: load SighiProfileRepository with a custom sighi-cache path
-// and the embedded lactose.json.
-// Encapsulates the loading mechanism cleanly — lactose.json is always EmbeddedResource.
-// ---------------------------------------------------------------------------
-static SighiProfileRepository LoadProfilesWithCustomSighi(string sighiPath)
-{
-    var sighiJson = File.ReadAllText(sighiPath);
-    var lactoseJson = LoadEmbeddedLactoseJson();
-    return SighiProfileRepository.LoadFromJsonStrings(sighiJson, lactoseJson);
-}
-
-static string LoadEmbeddedLactoseJson()
-{
-    var assembly = typeof(SighiProfileRepository).Assembly;
-    const string resourceName = "DAOlicious.Knowledge.data.lactose.json";
-
-    using var stream = assembly.GetManifestResourceStream(resourceName)
-        ?? throw new InvalidOperationException(
-            $"Embedded resource '{resourceName}' not found.");
-
-    using var reader = new StreamReader(stream);
-    return reader.ReadToEnd();
 }
 
 // Value after a named argument, or null.

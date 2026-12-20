@@ -22,7 +22,7 @@ namespace DAOlicious.Web.Recipes;
 /// </param>
 /// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (docs/features/rating.md); null when nobody rated.</param>
 /// <param name="SharedFrom">Another household sent this recipe (wish 17e); null when it did not.</param>
-/// <param name="Book">The cookbook the recipe comes from (docs/plans/cookbook-pages.md); null when none.</param>
+/// <param name="Book">The cookbook the recipe comes from (docs/features/cookbook-pages.md); null when none.</param>
 /// <param name="Variants">
 /// The household's one-time review of written variants (ADR 0034, docs/features/written-version.md):
 /// true = accepted, false = declined, keyed by <see cref="StoredVariant.Key"/>; null when none was reviewed.
@@ -138,7 +138,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
     public void SetServings(string recipeId, int? servings) =>
         Change(recipeId, e => e with { Servings = servings is >= 1 and <= Portions.MaxServings ? servings : null });
 
-    /// <summary>Stores the book a recipe comes from (docs/plans/cookbook-pages.md); null removes it.</summary>
+    /// <summary>Stores the book a recipe comes from (docs/features/cookbook-pages.md); null removes it.</summary>
     public void SetBook(string recipeId, BookReference? book) =>
         Change(recipeId, e => e with { Book = book });
 

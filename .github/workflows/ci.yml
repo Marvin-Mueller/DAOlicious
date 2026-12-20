@@ -93,9 +93,9 @@ jobs:
         run: dotnet build DAOlicious.slnx --no-restore
       - if: steps.scope.outputs.scope == 'full'
         run: dotnet test DAOlicious.slnx --no-build
-      # Docs-only PR: only the backlog test, because the roadmap page parses ideas.md.
+      # Docs-only PR: only the backlog test (the roadmap page parses ideas.md) and the docs links.
       - if: steps.scope.outputs.scope == 'docs'
-        run: dotnet test tests/DAOlicious.Web.Tests --no-build --filter "FullyQualifiedName~RoadmapTests"
+        run: dotnet test tests/DAOlicious.Web.Tests --no-build --filter "FullyQualifiedName~RoadmapTests|FullyQualifiedName~DocsTests"
       # E2E: create the demo DB via the real ingest bridge, start the app, check the core
       # flows with Playwright and the runner's preinstalled Chrome. Not for docs-only PRs.
       - if: steps.scope.outputs.scope == 'full'

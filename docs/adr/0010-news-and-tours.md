@@ -1,6 +1,7 @@
 # 0010 News and tours from the changelog
 
-Status: accepted (2026-12-07)
+- Status: accepted
+- Date: 2026-12-07
 
 ## Context
 Marvin did not notice new features so far and wants to be pointed to them
