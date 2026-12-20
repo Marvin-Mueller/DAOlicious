@@ -3,29 +3,26 @@
    durations live. Components use the semantic custom properties below.
    Documentation: docs/design/README.md
 
-   Theme: light by default, dark via prefers-color-scheme ("Auto"), overridable
-   with <html data-theme="light|dark"> (cookie, set on /appearance).
+   Theme: every color is written once as light-dark(light, dark) and follows the root's
+   color-scheme: "light dark" by default (Auto, the device decides), pinned with
+   <html data-theme="light|dark"> (cookie, set on /appearance). Paper is always light.
    Accent: herb green ("sage") by default; <html data-accent="blueberry|plum|beetroot">
-   (cookie dao-accent, also set on /appearance) swaps only the accent group. Every accent
-   has a light and a dark value; the mapping blocks at the end pick one by name, so the
-   theme blocks only carry raw values. Traffic-light colors never change with the accent.
+   (cookie dao-accent, also set on /appearance) swaps only the accent group.
+   Traffic-light colors never change with the accent.
    Text size: <html data-text="large|larger"> (cookie dao-text, set on /appearance) raises
    the root size to 125 % or 150 %; every size and spacing in rem follows (wish 45b).
-   The dark palette is declared twice (media query + attribute) on purpose:
-   plain CSS has no mixins. Keep both blocks identical.
 ============================================================================= */
 
 /* ---------------------------------------------------------------------------
-   Fonts (self-hosted, SIL OFL, latin subset)
-   Fraunces: display only (page titles, recipe title, step numbers).
+   Fonts (self-hosted, SIL OFL, latin subset). One variable file per face: every
+   weight comes from the same file, so the browser loads each file once.
+   Fraunces: display (page titles, recipe title, card titles, step numbers), with its
+   SOFT axis fixed at 100 (rounded terminals) and WONK off, instanced at build time.
    Hanken Grotesk: everything else.
 --------------------------------------------------------------------------- */
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/fraunces-400-normal-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/fraunces-600-normal-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/fraunces-400-italic-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/hankengrotesk-400-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/hankengrotesk-500-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/hankengrotesk-600-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 300 800; font-display: swap; src: url('../fonts/fraunces-soft-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 300 800; font-display: swap; src: url('../fonts/fraunces-soft-italic-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/hankengrotesk-latin.woff2') format('woff2'); }
 
 :root {
     /* ---- Typography ---------------------------------------------------- */
@@ -48,6 +45,30 @@
     --weight-regular: 400;
     --weight-medium:  500;
     --weight-strong:  600;
+
+    /* Type roles (docs/design/README.md, "Type roles"), like Apple's text styles: one token
+       sets weight, size, line height and face, used as `font` with the role token. Base elements
+       take theirs in app.css (h1 title-1, h2 title-3, h3 headline, body, small footnote), so
+       new markup needs no font rules. Display roles are Fraunces; letter-spacing for them is
+       --tracking-display. Title sizes grow less than text at larger text sizes (large ones stay put),
+       so they stay in order and above body text; everything else grows with it. */
+    --size-large-title: 2.125rem;  /* 34 */
+    --size-title-1:     1.75rem;   /* 28 */
+    --size-title-2:     1.375rem;  /* 22 */
+    --size-title-3:     1.25rem;   /* 20 */
+    --type-large-title: var(--weight-strong) var(--size-large-title)/1.05 var(--font-display); /* page title */
+    --type-title-1:   var(--weight-strong) var(--size-title-1)/1.15 var(--font-display);     /* recipe title, h1 */
+    --type-title-2:   var(--weight-strong) var(--size-title-2)/1.2 var(--font-display); /* 22 sub-page and sheet title */
+    --type-title-3:   var(--weight-strong) var(--size-title-3)/1.2 var(--font-display); /* 20 section, h2 */
+    --type-card-title:var(--weight-strong) 0.9375rem/1.18 var(--font-display);  /* 15 photo card title */
+    --type-headline:  var(--weight-strong) 1.0625rem/1.3 var(--font-body);      /* 17 row title, h3 */
+    --type-body:      var(--weight-regular) 1rem/1.45 var(--font-body);         /* 16 running text */
+    --type-callout:   var(--weight-regular) 0.9375rem/1.4 var(--font-body);     /* 15 ingredient lines */
+    --type-subhead:   var(--weight-medium) 0.875rem/1.35 var(--font-body);      /* 14 meta, chips, buttons */
+    --type-footnote:  var(--weight-regular) 0.8125rem/1.35 var(--font-body);    /* 13 hints, small */
+    --type-caption:   var(--weight-strong) 0.75rem/1.3 var(--font-body);        /* 12 verdict on a photo */
+    --type-tab:       var(--weight-strong) 0.6875rem/1.2 var(--font-body);      /* 11 tab bar labels only */
+    --tracking-display: -0.01em;
 
     /* ---- Spacing (4px grid). Never use other spacings. ------------------ */
     --space-1:  0.25rem;   /*  4 */
@@ -105,215 +126,109 @@
     --map-h:       min(55vh, 26rem); /* market map on the phone */
     --map-h-wide:  calc(100vh - var(--topbar-h) - var(--space-10)); /* next to the list */
 
-    /* ---- Color: light (default) --------------------------------------- */
-    color-scheme: light;
-    --color-bg:          #FAF7F2;  /* app background */
-    --color-surface:     #FFFFFF;  /* inputs, raised sheets */
-    --color-surface-2:   #F2EDE4;  /* sunken fill: segmented track, tags, placeholders */
-    --color-text:        #1E1B16;
-    --color-text-2:      #5E574C;  /* secondary text, >= 4.5:1 on every surface */
-    --color-line:        #E6DFD3;  /* hairline dividers */
-    --color-line-strong: #D3CABB;  /* input borders */
+    /* ---- Color -------------------------------------------------------- */
+    /* Each value is light-dark(light, dark). Dark is a screen theme: print pins light. */
+    color-scheme: light dark;
+    --color-bg:          light-dark(#FAF7F2, #141311);  /* app background */
+    --color-surface:     light-dark(#FFFFFF, #1E1C19);  /* inputs, raised sheets */
+    --color-surface-2:   light-dark(#F2EDE4, #27241F);  /* sunken fill: segmented track, tags, placeholders */
+    --color-text:        light-dark(#1E1B16, #EFE9DF);
+    --color-text-2:      light-dark(#5E574C, #B5AC9E);  /* secondary text, >= 4.5:1 on every surface (dark >= 6.8:1) */
+    --color-line:        light-dark(#E6DFD3, #34302A);  /* hairline dividers */
+    --color-line-strong: light-dark(#D3CABB, #423D36);  /* decorative borders: dividers, dashed add tiles, tags */
+    /* The edge of a control that is only recognisable by its edge (text field, stepper,
+       empty tick box): >= 3:1 against bg, surface and surface-2 (WCAG 1.4.11). */
+    --color-control-line: light-dark(#8E8372, #7D7468);
     /* Ink: neutral primary buttons (ADR 0085 point 4), so the traffic light stays the only
        loud colour. On-ink text >= 15:1 in both themes. */
-    --color-ink:         #1E1B16;
-    --color-ink-hover:   #3A352D;
-    --color-on-ink:      #FAF7F2;
+    --color-ink:         light-dark(#1E1B16, #EFE9DF);
+    --color-ink-hover:   light-dark(#3A352D, #FFFFFF);
+    --color-on-ink:      light-dark(#FAF7F2, #141311);
     /* Accent palette (selectable in the settings). All pass WCAG AA: accent on bg, surface,
        surface-2 and its soft fill >= 4.5:1, on-accent text on accent and hover >= 4.5:1. */
-    --accent-sage:            #2F6B4A;  /* herb green, the app's own accent */
-    --accent-sage-hover:      #255A3D;
-    --accent-sage-on:         #FFFFFF;
-    --accent-sage-soft:       #E4EFE7;
-    --accent-blueberry:       #2F5D8C;
-    --accent-blueberry-hover: #264D75;
-    --accent-blueberry-on:    #FFFFFF;
-    --accent-blueberry-soft:  #E3EBF4;
-    --accent-plum:            #73406E;
-    --accent-plum-hover:      #5F345B;
-    --accent-plum-on:         #FFFFFF;
-    --accent-plum-soft:       #F1E6EF;
-    --accent-beetroot:        #94305A;
-    --accent-beetroot-hover:  #7C284B;
-    --accent-beetroot-on:     #FFFFFF;
-    --accent-beetroot-soft:   #F7E4EB;
+    --accent-sage:            light-dark(#2F6B4A, #79B791);  /* herb green, the app's own accent */
+    --accent-sage-hover:      light-dark(#255A3D, #8FC7A4);
+    --accent-sage-on:         light-dark(#FFFFFF, #0F1A13);
+    --accent-sage-soft:       light-dark(#E4EFE7, #1E2B23);
+    --accent-blueberry:       light-dark(#2F5D8C, #8EB2DC);
+    --accent-blueberry-hover: light-dark(#264D75, #A6C3E6);
+    --accent-blueberry-on:    light-dark(#FFFFFF, #0F1620);
+    --accent-blueberry-soft:  light-dark(#E3EBF4, #1C2531);
+    --accent-plum:            light-dark(#73406E, #CB9CC5);
+    --accent-plum-hover:      light-dark(#5F345B, #D8B2D3);
+    --accent-plum-on:         light-dark(#FFFFFF, #1F1220);
+    --accent-plum-soft:       light-dark(#F1E6EF, #2C1F2B);
+    --accent-beetroot:        light-dark(#94305A, #E68DB0);
+    --accent-beetroot-hover:  light-dark(#7C284B, #EDA6C2);
+    --accent-beetroot-on:     light-dark(#FFFFFF, #25101A);
+    --accent-beetroot-soft:   light-dark(#F7E4EB, #311B24);
 
     /* Accent in use: links, primary button, active tab. Mapped below by data-accent. */
     --color-accent:      var(--accent-sage);
     --color-accent-hover:var(--accent-sage-hover);
     --color-on-accent:   var(--accent-sage-on);
     --color-accent-soft: var(--accent-sage-soft);
-    --color-focus:       var(--color-accent);
-    --color-overlay:     rgba(30, 27, 22, 0.06); /* press state */
-    --color-scrim:       rgba(30, 27, 22, 0.32); /* behind sheets */
+    --color-focus:       light-dark(var(--color-accent), var(--color-accent-hover));
+    --color-overlay:     light-dark(rgba(30, 27, 22, 0.06), rgba(239, 233, 223, 0.06)); /* press state */
+    --color-scrim:       light-dark(rgba(30, 27, 22, 0.32), rgba(0, 0, 0, 0.55)); /* behind sheets */
     --color-media:       #14120F;  /* behind a live camera image, the same in both modes */
     --color-on-media:    #FFFFFF;  /* text and lines on top of a camera image */
-    --color-control-on:  #FFFFFF;  /* selected segment, sits on surface-2 */
-    --color-switch-off:  #958A79;  /* switch track when off, >= 3:1 against bg */
+    --color-control-on:  light-dark(#FFFFFF, #3D3832);  /* selected segment, sits on surface-2 */
+    --color-switch-off:  light-dark(#958A79, #776E62);  /* switch track when off, >= 3:1 against bg */
     --color-knob:        #FFFFFF;  /* switch knob, same in both themes (like iOS) */
     --shadow-control:    0 1px 3px rgba(0, 0, 0, 0.18); /* selected segment, switch knob */
     --shadow-bar:        0 1px 0 var(--color-line);
-    --shadow-float:      0 6px 24px rgba(40, 30, 15, 0.16); /* toast floating above content */
+    --shadow-float:      0 6px 24px light-dark(rgba(40, 30, 15, 0.16), rgba(0, 0, 0, 0.45)); /* toast floating above content */
     /* Depth step 2: grouped content as a card on the page, one soft shadow. In dark mode a
        shadow does not read on the near-black page, so the card keeps a hairline instead. */
-    --shadow-card:       0 1px 0 var(--color-line), 0 14px 28px -22px rgba(40, 30, 10, 0.55);
-    --card-line:         transparent;
+    --shadow-card:       0 1px 0 light-dark(var(--color-line), transparent), 0 14px 28px -22px light-dark(rgba(40, 30, 10, 0.55), transparent);
+    --card-line:         light-dark(transparent, var(--color-line));
     /* Glass (ADR 0077): bars and round buttons over content or photos. The tint alone meets
-       AA for every text and accent colour over pure black, so no backdrop-filter is needed. */
-    --glass-bg:          rgba(250, 247, 242, 0.88);
+       AA for every text and accent colour over pure black (light) or pure white (dark), so
+       no backdrop-filter is needed. */
+    --glass-bg:          light-dark(rgba(250, 247, 242, 0.88), rgba(20, 19, 17, 0.88));
     --glass-filter:      blur(18px) saturate(1.8); /* prototype */
     /* Liquid-glass edge (no refraction, which WebKit cannot draw over a live page): light
        catches the upper-left rim brightly and the lower-right one softly, and a sheen falls
        from the top of floating controls. Both only add light, so the tint's AA still holds. */
-    --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.85), inset -1px -1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
-    --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 60%);
-    --glass-line:        rgba(30, 27, 22, 0.10);
+    --glass-rim:         inset 1px 1px 0 light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.2)), inset -1px -1px 0 light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08)), inset 0 0 0 1px light-dark(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06));
+    --glass-sheen:       linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.07)), rgba(255, 255, 255, 0) 60%);
+    --glass-line:        light-dark(rgba(30, 27, 22, 0.10), rgba(239, 233, 223, 0.10));
     /* Round icon-only glass buttons: thinner tint, so what is behind shows clearly; the icon
-       (--color-text) stays at 6.6:1 over pure black. */
-    --glass-bg-icon:     rgba(250, 247, 242, 0.65);
+       (--color-text) stays at 6.6:1 over pure black (dark: 4.8:1 over pure white). */
+    --glass-bg-icon:     light-dark(rgba(250, 247, 242, 0.65), rgba(20, 19, 17, 0.65));
     /* Floating controls that carry only --color-text and icons (tab bar, menus): thinner
        than --glass-bg (the prototype's .62), still 6:1 for the text over pure black (ADR
-       0085 point 5). Dark keeps .68: thinner would drop below AA over pure white. */
-    --glass-bg-control:  rgba(250, 247, 242, 0.62);
+       0085 point 5). Dark keeps .68 (5.3:1 over pure white): thinner would drop below AA. */
+    --glass-bg-control:  light-dark(rgba(250, 247, 242, 0.62), rgba(20, 19, 17, 0.68));
     /* Soft light under the finger on glass (js/glass-sheen.js), and the neutral pill that
        marks the active tab. */
-    --glass-spot:        rgba(255, 255, 255, 0.6);
+    --glass-spot:        light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.17));
     --glass-pill:        rgba(127, 127, 127, 0.17);
 
-    /* Verdict (Ampel). fg = text on bg, dot = marker on page background. */
-    --color-ok:        #2D6A43;
-    --color-ok-bg:     #E5F1E8;
-    --color-ok-dot:    #3D8B57;
-    --color-warn:      #85560A;
-    --color-warn-bg:   #FAEFD6;
-    --color-warn-dot:  #B87A0A;
-    --color-stop:      #A33A26;
-    --color-stop-bg:   #F8E3DD;
-    --color-stop-dot:  #C9492F;
+    /* Verdict (Ampel). fg = text on bg (>= 5.3:1), dot = marker on page background (>= 3:1). */
+    --color-ok:        light-dark(#2D6A43, #8FD1A5);
+    --color-ok-bg:     light-dark(#E5F1E8, #18291E);
+    --color-ok-dot:    light-dark(#3D8B57, #5DB07A);
+    --color-warn:      light-dark(#85560A, #F0C36E);
+    --color-warn-bg:   light-dark(#FBF0DC, #2E2412);
+    --color-warn-dot:  light-dark(#B87A0A, #D9A13E);
+    --color-stop:      light-dark(#A33A26, #F29A86);
+    --color-stop-bg:   light-dark(#F8E4DF, #33190F);
+    --color-stop-dot:  light-dark(#C4553D, #E0705A);
     --map-tiles-filter: none; /* OSM tiles as they are */
 }
 
-/* ---- Color: dark, automatic (keep identical to the block below) ------- */
-/* Dark is a screen theme: paper is always printed light (print view, css/print.css). */
-@media screen and (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --color-bg:          #141311;
-        --color-surface:     #1D1B18;
-        --color-surface-2:   #26231F;
-        --color-text:        #EFE9DF;
-        --color-text-2:      #ABA294;
-        --color-line:        #2E2A25;
-        --color-line-strong: #423D36;
-        --color-ink:         #EFE9DF;
-        --color-ink-hover:   #FFFFFF;
-        --color-on-ink:      #141311;
-        --accent-sage:            #79B791;
-        --accent-sage-hover:      #8FC7A4;
-        --accent-sage-on:         #0F1A13;
-        --accent-sage-soft:       #1E2B23;
-        --accent-blueberry:       #8EB2DC;
-        --accent-blueberry-hover: #A6C3E6;
-        --accent-blueberry-on:    #0F1620;
-        --accent-blueberry-soft:  #1C2531;
-        --accent-plum:            #CB9CC5;
-        --accent-plum-hover:      #D8B2D3;
-        --accent-plum-on:         #1F1220;
-        --accent-plum-soft:       #2C1F2B;
-        --accent-beetroot:        #E68DB0;
-        --accent-beetroot-hover:  #EDA6C2;
-        --accent-beetroot-on:     #25101A;
-        --accent-beetroot-soft:   #311B24;
-        --color-focus:       var(--color-accent-hover);
-        --color-overlay:     rgba(239, 233, 223, 0.06);
-        --color-scrim:       rgba(0, 0, 0, 0.55);
-        --color-control-on:  #3D3832;
-        --color-switch-off:  #776E62;
-        --shadow-bar:        0 1px 0 var(--color-line);
-        --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
-        --shadow-card:       none;
-        --card-line:         var(--color-line);
-        --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
-        --glass-line:        rgba(239, 233, 223, 0.10);
-        --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
-        --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-        --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%);
-        --glass-bg-control:  rgba(20, 19, 17, 0.68); /* text 5.3:1 over pure white */
-        --glass-spot:        rgba(255, 255, 255, 0.17);
-        --color-ok:        #86C79A;
-        --color-ok-bg:     #18271D;
-        --color-ok-dot:    #5FAE79;
-        --color-warn:      #E7B65A;
-        --color-warn-bg:   #2B2414;
-        --color-warn-dot:  #E0A93C;
-        --color-stop:      #EE8F78;
-        --color-stop-bg:   #2F1B16;
-        --color-stop-dot:  #E2694F;
-        --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
-    }
-}
+/* The theme the person chose on /appearance pins the color-scheme; Auto leaves both. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+@media print { :root, :root[data-theme="dark"] { color-scheme: light; } }
 
-/* ---- Color: dark, chosen explicitly (keep identical to the block above) */
-/* jscpd:ignore-start: deliberate copy of the dark block above; CSS cannot share one
-   declaration block between a media query and an attribute selector (design README). */
-@media screen {
-    :root[data-theme="dark"] {
-        color-scheme: dark;
-        --color-bg:          #141311;
-        --color-surface:     #1D1B18;
-        --color-surface-2:   #26231F;
-        --color-text:        #EFE9DF;
-        --color-text-2:      #ABA294;
-        --color-line:        #2E2A25;
-        --color-line-strong: #423D36;
-        --color-ink:         #EFE9DF;
-        --color-ink-hover:   #FFFFFF;
-        --color-on-ink:      #141311;
-        --accent-sage:            #79B791;
-        --accent-sage-hover:      #8FC7A4;
-        --accent-sage-on:         #0F1A13;
-        --accent-sage-soft:       #1E2B23;
-        --accent-blueberry:       #8EB2DC;
-        --accent-blueberry-hover: #A6C3E6;
-        --accent-blueberry-on:    #0F1620;
-        --accent-blueberry-soft:  #1C2531;
-        --accent-plum:            #CB9CC5;
-        --accent-plum-hover:      #D8B2D3;
-        --accent-plum-on:         #1F1220;
-        --accent-plum-soft:       #2C1F2B;
-        --accent-beetroot:        #E68DB0;
-        --accent-beetroot-hover:  #EDA6C2;
-        --accent-beetroot-on:     #25101A;
-        --accent-beetroot-soft:   #311B24;
-        --color-focus:       var(--color-accent-hover);
-        --color-overlay:     rgba(239, 233, 223, 0.06);
-        --color-scrim:       rgba(0, 0, 0, 0.55);
-        --color-control-on:  #3D3832;
-        --color-switch-off:  #776E62;
-        --shadow-bar:        0 1px 0 var(--color-line);
-        --shadow-float:      0 6px 24px rgba(0, 0, 0, 0.45); /* toast floating above content */
-        --shadow-card:       none;
-        --card-line:         var(--color-line);
-        --glass-bg:          rgba(20, 19, 17, 0.88); /* AA over pure white (ADR 0077) */
-        --glass-line:        rgba(239, 233, 223, 0.10);
-        --glass-bg-icon:     rgba(20, 19, 17, 0.65); /* icon 4.8:1 over pure white */
-        --glass-rim:         inset 1px 1px 0 rgba(255, 255, 255, 0.2), inset -1px -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-        --glass-sheen:       linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 60%);
-        --glass-bg-control:  rgba(20, 19, 17, 0.68); /* text 5.3:1 over pure white */
-        --glass-spot:        rgba(255, 255, 255, 0.17);
-        --color-ok:        #86C79A;
-        --color-ok-bg:     #18271D;
-        --color-ok-dot:    #5FAE79;
-        --color-warn:      #E7B65A;
-        --color-warn-bg:   #2B2414;
-        --color-warn-dot:  #E0A93C;
-        --color-stop:      #EE8F78;
-        --color-stop-bg:   #2F1B16;
-        --color-stop-dot:  #E2694F;
-        --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); /* dark map from the light tiles */
-    }
+/* A dark map from the light tiles. A filter is no colour, so it cannot use light-dark(). */
+@media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); }
 }
-/* jscpd:ignore-end */
+@media screen { :root[data-theme="dark"] { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); } }
 
 /* ---- Accent choice (after the theme blocks; values resolve per theme) --- */
 :root[data-accent="blueberry"] {
@@ -337,10 +252,11 @@
 
 /* Text size per device (Settings → Darstellung). A percentage keeps the person's own
    browser size as the base; media queries in rem keep their breakpoints.
-   The two display sizes keep their normal size (28 and 36 px): they are large already, and
+   Titles grow less: 28, 34 and 36 px stay, 20 and 22 px grow just enough to stay above
+   the larger body text and below the next title: they are large already, and
    growing them would squeeze a recipe title into a column of half-words on the phone. */
-:root[data-text="large"]  { font-size: 125%; --text-2xl: 1.4rem;   --text-3xl: 1.8rem; }
-:root[data-text="larger"] { font-size: 150%; --text-2xl: 1.1667rem; --text-3xl: 1.5rem; }
+:root[data-text="large"]  { font-size: 125%; --text-2xl: 1.4rem;   --text-3xl: 1.8rem; --size-title-1: 1.4rem;    --size-large-title: 1.7rem; --size-title-2: 1.2rem; --size-title-3: 1.1rem; }
+:root[data-text="larger"] { font-size: 150%; --text-2xl: 1.1667rem; --text-3xl: 1.5rem; --size-title-1: 1.1667rem; --size-large-title: 1.4167rem; --size-title-2: 1.0833rem; --size-title-3: 1.0417rem; }
 
 @media (min-width: 48rem) {
     :root { --gutter: var(--space-6); }
@@ -356,8 +272,14 @@
     :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; --dur-tick: 0ms; --dur-page: 0ms; --dur-pulse: 0ms; --dur-liquid: 0ms; }
 }
 
-/* Glass turns solid for people who asked for less transparency (ADR 0077). It repeats the
-   dark blocks' selectors and comes after them, so it holds in both themes. */
+/* Glass turns solid for people who asked for less transparency (ADR 0077); var(--color-bg)
+   follows the theme, so one block holds in both. */
 @media (prefers-reduced-transparency: reduce) {
-    :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-spot: transparent; }
+    :root { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-rim: 0 0 0 transparent; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-spot: transparent; }
+}
+
+/* "Increase contrast" (iOS, macOS, Windows): glass turns solid as above and every line
+   takes the control edge's 3:1. */
+@media (prefers-contrast: more) {
+    :root { --glass-bg: var(--color-bg); --glass-bg-icon: var(--color-bg); --glass-filter: none; --glass-sheen: none; --glass-bg-control: var(--color-bg); --glass-spot: transparent; --color-line: var(--color-control-line); --color-line-strong: var(--color-control-line); }
 }

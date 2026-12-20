@@ -1,0 +1,14 @@
+/* One class per type role (tokens.css, docs/design/README.md "Type roles"), for markup that
+   needs a role without a component class of its own, e.g. a line of text in a row. */
+.type-large-title { font: var(--type-large-title); letter-spacing: var(--tracking-display); }
+.type-title-1 { font: var(--type-title-1); letter-spacing: var(--tracking-display); }
+.type-title-2 { font: var(--type-title-2); letter-spacing: var(--tracking-display); }
+.type-title-3 { font: var(--type-title-3); letter-spacing: var(--tracking-display); }
+.type-card-title { font: var(--type-card-title); }
+.type-headline { font: var(--type-headline); }
+.type-body { font: var(--type-body); }
+.type-callout { font: var(--type-callout); }
+.type-subhead { font: var(--type-subhead); }
+.type-footnote { font: var(--type-footnote); }
+.type-caption { font: var(--type-caption); }
+.type-tab { font: var(--type-tab); }
