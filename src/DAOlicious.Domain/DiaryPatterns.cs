@@ -210,7 +210,7 @@ public static class DiaryPatterns
     /// Foods a free-text meal names: every known canonical name that appears in the text as a
     /// whole word (case ignored). Plain comparison with names already in the collection.
     /// </summary>
-    public static IReadOnlyList<DiaryFood> FoodsOfText(string text, IReadOnlyDictionary<string, FoodLoads> known)
+    public static IReadOnlyList<DiaryFood> FoodsOfText(string? text, IReadOnlyDictionary<string, FoodLoads> known)
     {
         ArgumentNullException.ThrowIfNull(known);
         var words = (text ?? "").Split([' ', ',', ';', '.', '/', '-', '+', '&', '(', ')'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

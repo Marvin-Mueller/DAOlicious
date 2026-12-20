@@ -237,6 +237,7 @@ public static class VerdictRule
     /// <summary>Whether this flag is problematic for at least one person in the audience.</summary>
     public static bool IsProblematicForAny(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
     {
+        ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
         return audience.Any(s => IsProblematic(flag, s));
     }
