@@ -203,6 +203,7 @@ FlaggedIngredientDto
   mechanisms: string[]
   role: string
   suggestedSubstitution: SubstitutionDto?
+  via: string?
 
 FodmapGroup = "None" | "Fructose" | "Lactose" | "Sorbitol" | "Mannitol" | "Gos" | "Fructans"
 
