@@ -6,7 +6,7 @@
    Theme: every color is written once as light-dark(light, dark) and follows the root's
    color-scheme: "light dark" by default (Auto, the device decides), pinned with
    <html data-theme="light|dark"> (cookie, set on /appearance). Paper is always light.
-   Accent: herb green ("sage") by default; <html data-accent="blueberry|plum|beetroot">
+   Accent: indigo blueberry (the brand colour) by default; <html data-accent="sage|plum|beetroot">
    (cookie dao-accent, also set on /appearance) swaps only the accent group.
    Traffic-light colors never change with the accent.
    Text size: <html data-text="large|larger"> (cookie dao-text, set on /appearance) raises
@@ -162,14 +162,14 @@
     --color-on-ink:      light-dark(#FAF7F2, #141311);
     /* Accent palette (selectable in the settings). All pass WCAG AA: accent on bg, surface,
        surface-2 and its soft fill >= 4.5:1, on-accent text on accent and hover >= 4.5:1. */
-    --accent-sage:            light-dark(#2F6B4A, #79B791);  /* herb green, the app's own accent */
+    --accent-sage:            light-dark(#2F6B4A, #79B791);  /* herb green */
     --accent-sage-hover:      light-dark(#255A3D, #8FC7A4);
     --accent-sage-on:         light-dark(#FFFFFF, #0F1A13);
     --accent-sage-soft:       light-dark(#E4EFE7, #1E2B23);
-    --accent-blueberry:       light-dark(#2F5D8C, #8EB2DC);
-    --accent-blueberry-hover: light-dark(#264D75, #A6C3E6);
-    --accent-blueberry-on:    light-dark(#FFFFFF, #0F1620);
-    --accent-blueberry-soft:  light-dark(#E3EBF4, #1C2531);
+    --accent-blueberry:       light-dark(#4A4FB0, #ADB1F2);  /* indigo, the brand colour and default (ADR 0087) */
+    --accent-blueberry-hover: light-dark(#3D4196, #C3C6F6);
+    --accent-blueberry-on:    light-dark(#FFFFFF, #14152E);
+    --accent-blueberry-soft:  light-dark(#E9EAF8, #1F2142);
     --accent-plum:            light-dark(#73406E, #CB9CC5);
     --accent-plum-hover:      light-dark(#5F345B, #D8B2D3);
     --accent-plum-on:         light-dark(#FFFFFF, #1F1220);
@@ -180,10 +180,10 @@
     --accent-beetroot-soft:   light-dark(#F7E4EB, #311B24);
 
     /* Accent in use: links, primary button, active tab. Mapped below by data-accent. */
-    --color-accent:      var(--accent-sage);
-    --color-accent-hover:var(--accent-sage-hover);
-    --color-on-accent:   var(--accent-sage-on);
-    --color-accent-soft: var(--accent-sage-soft);
+    --color-accent:      var(--accent-blueberry);
+    --color-accent-hover:var(--accent-blueberry-hover);
+    --color-on-accent:   var(--accent-blueberry-on);
+    --color-accent-soft: var(--accent-blueberry-soft);
     --color-focus:       light-dark(var(--color-accent), var(--color-accent-hover));
     --color-overlay:     light-dark(rgba(30, 27, 22, 0.06), rgba(239, 233, 223, 0.06)); /* press state */
     --color-scrim:       light-dark(rgba(30, 27, 22, 0.32), rgba(0, 0, 0, 0.55)); /* behind sheets */
@@ -247,11 +247,11 @@
 @media screen { :root[data-theme="dark"] { --map-tiles-filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85); } }
 
 /* ---- Accent choice (after the theme blocks; values resolve per theme) --- */
-:root[data-accent="blueberry"] {
-    --color-accent:      var(--accent-blueberry);
-    --color-accent-hover:var(--accent-blueberry-hover);
-    --color-on-accent:   var(--accent-blueberry-on);
-    --color-accent-soft: var(--accent-blueberry-soft);
+:root[data-accent="sage"] {
+    --color-accent:      var(--accent-sage);
+    --color-accent-hover:var(--accent-sage-hover);
+    --color-on-accent:   var(--accent-sage-on);
+    --color-accent-soft: var(--accent-sage-soft);
 }
 :root[data-accent="plum"] {
     --color-accent:      var(--accent-plum);

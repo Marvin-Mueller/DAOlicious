@@ -46,7 +46,7 @@ a.dao-badge:hover {
   display: block;
 }
 .dao-badge__logo path {
-  fill: #1f5132;
+  fill: #2e3170; /* brand deep blueberry, ADR 0087 */
 }
 
 /* Traffic light dot — colour mirrors the verdict */

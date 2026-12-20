@@ -103,6 +103,7 @@ Briefly, with a reason.
 - [0084 Native app screens with Blazor Hybrid: one UI for web and app](0084-native-app-screens-with-blazor-hybrid.md)
 - [0085 Redesign "cookbook under glass": two layers, platform CSS first, three small libraries](0085-redesign-cookbook-under-glass.md)
 - [0086 Too much left out is Red; the broth of a soup is load-bearing](0086-too-much-left-out-is-red.md)
+- [0087 The bowl mark and blueberry as the one brand colour](0087-bowl-mark-and-blueberry-brand-colour.md)
 
 ## Numbers moved out (2026-12-08)
 

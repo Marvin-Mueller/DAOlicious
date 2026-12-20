@@ -42,7 +42,7 @@ public static class ThemeEndpoints
             if (accent is not null)
             {
                 var color = AccentPreference.Parse(accent);
-                Store(ctx, AccentPreference.CookieName, color == AccentColor.Sage ? null : AccentPreference.Key(color));
+                Store(ctx, AccentPreference.CookieName, color == AccentColor.Blueberry ? null : AccentPreference.Key(color));
                 return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(returnUrl));
             }
 

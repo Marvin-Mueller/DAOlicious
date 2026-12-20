@@ -32,27 +32,34 @@ export interface TrafficLightBadgeOptions {
 }
 
 // ---------------------------------------------------------------------------
-// DAOlicious logo (leaf D, negative space) — as inline SVG so it scales
-// losslessly without web_accessible_resources. Colour via CSS (fill).
+// DAOlicious logo (a bowl with a spoon, together a small "d") as inline SVG so it scales
+// losslessly without web_accessible_resources. Colour via CSS (fill). Shape source:
+// scripts/icons/brand.cjs in the repository (ADR 0087).
 // ---------------------------------------------------------------------------
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-/** Creates the DAOlicious logo (leaf D) as an inline SVG element. */
+/** The mark's shapes on a 64 grid: bowl inside (lighter), spoon handle, bowl. */
+const LOGO_PATHS: ReadonlyArray<{ d: string; opacity?: string }> = [
+  { d: "M9 32 A23 5.2 0 0 1 55 32 A23 5.2 0 0 1 9 32 Z", opacity: "0.45" },
+  { d: "M37.53 30.1 L44.03 8.6 A3.1 3.1 0 0 1 49.97 10.4 L43.47 31.9 A3.1 3.1 0 0 1 37.53 30.1 Z" },
+  { d: "M9 32 C9 45.5 19 55 32 55 C45 55 55 45.5 55 32 C55 34.9 44.7 37.2 32 37.2 C19.3 37.2 9 34.9 9 32 Z" },
+];
+
+/** Creates the DAOlicious logo (bowl and spoon) as an inline SVG element. */
 function createLogo(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "dao-badge__logo");
-  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("viewBox", "7 6 50 50");
   svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("fill-rule", "evenodd");
-  // Outer "D" minus a leaf-shaped inner space (negative space).
-  path.setAttribute(
-    "d",
-    "M14 10 H34 C49 10 56 19 56 32 C56 45 49 54 34 54 H14 Z " +
-      "M30 21 C22 27 22 37 30 43 C39 38 39 27 30 21 Z"
-  );
-  svg.appendChild(path);
+  for (const shape of LOGO_PATHS) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", shape.d);
+    if (shape.opacity !== undefined) {
+      path.setAttribute("fill-opacity", shape.opacity);
+    }
+    svg.appendChild(path);
+  }
   return svg;
 }
 

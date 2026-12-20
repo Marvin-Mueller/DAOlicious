@@ -4,7 +4,7 @@ Images for the README and the GitHub social preview, not used by the app.
 
 | File | Use |
 |---|---|
-| `logo.png` | README header, scaled from `src/DAOlicious.Web/wwwroot/icons/icon-512.png` |
+| `logo.png` | README header, written by `scripts/icons.sh` from the mark in `scripts/icons/brand.cjs` (ADR 0087) |
 | `screenshots.png` | README hero: phone list and recipe page, light and dark, on a transparent background so it fits GitHub light and dark |
 | `screens/<feature>-light.png`, `-dark.png` | README gallery "A closer look"; GitHub shows the variant that matches the reader's theme (`<picture>`) |
 | `desktop-light.png`, `desktop-dark.png` | README: recipe page on the desktop in a browser frame |
@@ -13,7 +13,7 @@ Images for the README and the GitHub social preview, not used by the app.
 
 ## Regenerating
 
-All images except the logo come from one script:
+All images except the logo (`scripts/icons.sh`) come from one script:
 
 ```bash
 scripts/screenshots.sh
