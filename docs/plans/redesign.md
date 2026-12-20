@@ -131,7 +131,7 @@ check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (
 | R2 | tokens and glass: palette, neutral buttons, glass layer with rim, sheen and finger highlight, scroll edge top bars, floating pill tab bar (PR 657 folded in), design README and `/design` | R1 | done |
 | R3 | shell: large title and compact bar, sub-page back bar, tab bar shrinking on scroll, profile button, wide-screen sidebar; the "?" becomes context help (below) | R2 | open |
 | R4 | recipe list and cards: photo-first cards and shelves, "Heute für" sheet, segment "Zeigen", search | R3 | in progress ("Heute für" sheet open) |
-| R5 | recipe page: full-bleed parallax photo, panel, dock, why sheet as label table, cooking-mode morph; split layout from 1024 px | R3 | open |
+| R5 | recipe page: full-bleed parallax photo, panel, dock, why sheet as label table, cooking-mode morph; split layout from 1024 px | R3 | in progress (top done) |
 | R6 | the other places: week, shopping, eating out, diary, settings and sub-pages; text changes | R3 | open |
 | R7 | motion: tab cross-fade, push/pop parallax and dim, swipe back (Motion), sheets from origin, card to photo, reduced-motion cross-fades | R4, R5 | open |
 | R8 | profile photos | R3 | open |
@@ -154,7 +154,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R4 Empty-search logo (BrandMark, PR 669), small and muted
 - [x] R4 "Heute für" sheet: people as avatars with an accent ring (photos in R8), groups as rows with member stack and tick, guest stepper always shown ("Zählen nur für die Mengen"), one "Fertig"; guest with details stays behind its fold; the pill shows the party as an avatar stack
 - [x] R4 Filter sheet live count on its button (already live, wish 49k)
-- [ ] R5 Recipe page (`rezept`): full-bleed photo, panel, dock, ingredients with amounts column, steps with timer chips, heart, nutrition label, no-photo pot
+- [x] R5 Recipe page top: full-bleed photo with the panel riding over it (phones), category line above the title, verdict card with its sentence always shown and "Warum?" in the corner, photos and categories at the end
+- [ ] R5 Recipe page: dock Kochen · Einplanen · Liste, ingredients with portions in the heading and amounts column, steps with timer chips, heart fill, nutrition label, no-photo pot
 - [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
 - [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)

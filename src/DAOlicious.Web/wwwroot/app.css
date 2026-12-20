@@ -799,6 +799,7 @@ fieldset.field > .field__label { padding: 0; }
 
 /* Verdict summary: the one tinted block on the page */
 .verdict-panel {
+    position: relative;
     padding: var(--space-4);
     border-radius: var(--radius-card);
 }
@@ -809,7 +810,8 @@ fieldset.field > .field__label { padding: 0; }
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-lg);
+    min-height: 1.5rem;
+    font: var(--type-subhead);
     font-weight: var(--weight-strong);
 }
 .verdict-panel--ok   .verdict-panel__label { color: var(--color-ok); }
@@ -819,15 +821,30 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel--warn .verdict-panel__label .verdict__dot { background: var(--color-warn-dot); }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
-.verdict-panel__text { margin-top: var(--space-1); }
+.verdict-panel__text, .verdict-panel > .verdict-sentence { margin-top: var(--space-2); }
 /* "Today for" above the verdict: it decides the verdict and the amounts alike. */
 .recipe__audience .audience { margin-bottom: var(--space-3); }
-/* Collapsed, the box says only the verdict; the label is the toggle (summary). */
-summary.verdict-panel__label { cursor: pointer; list-style: none; min-height: var(--tap-min); margin-block: calc(-1 * var(--space-2)); }
-summary.verdict-panel__label::-webkit-details-marker { display: none; }
-.verdict-panel__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; transition: transform var(--dur) var(--ease); }
+/* "Warum?" sits in the card's top corner, in the verdict's colour; it opens the background. */
+.verdict-panel__why {
+    position: absolute;
+    inset: var(--space-2) var(--space-2) auto auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-min);
+    padding-inline: var(--space-2);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+    list-style: none;
+}
+.verdict-panel__why::-webkit-details-marker { display: none; }
+.verdict-panel--ok   .verdict-panel__why { color: var(--color-ok); }
+.verdict-panel--warn .verdict-panel__why { color: var(--color-warn); }
+.verdict-panel--stop .verdict-panel__why { color: var(--color-stop); }
+.verdict-panel__why:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-small); }
+.verdict-panel__chevron { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease); }
 .verdict-panel__details[open] .verdict-panel__chevron { transform: rotate(180deg); }
-.verdict-panel__details[open] > summary { margin-bottom: var(--space-1); }
 .verdict-panel__details > .verdict-panel__more { margin-top: var(--space-3); }
 .verdict-panel__about { margin-top: var(--space-3); }
 .verdict-panel__about .verdict-panel__info { margin-left: 0; }

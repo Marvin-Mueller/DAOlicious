@@ -1,0 +1,18 @@
+/* Recipe page as in the redesign prototype (docs/plans/redesign.md, R5): on phones the photo
+   runs full bleed and the content rides up over it as a panel with sheet corners, instead of
+   the photo fading into the page. Wide screens keep the photo card until the split layout. */
+
+.recipe__kicker { margin: 0 0 var(--space-1); font: var(--type-footnote); color: var(--color-text-2); }
+.recipe__categories, .recipe__photos { margin-top: var(--space-8); }
+
+@media (max-width: 47.99rem) {
+    .recipe-hero { -webkit-mask-image: none; mask-image: none; }
+    .recipe-hero + .recipe__layout {
+        position: relative;
+        margin: calc(-1 * var(--space-6)) calc(-1 * var(--gutter)) 0;
+        padding: var(--space-5) var(--gutter) 0;
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        background: var(--color-bg);
+    }
+    .recipe-hero + .recipe__layout .recipe__header { margin-top: 0; }
+}
