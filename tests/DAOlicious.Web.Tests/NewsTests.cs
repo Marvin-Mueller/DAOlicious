@@ -513,7 +513,9 @@ public sealed class NewsTests : IDisposable
         var html = await Get("/", $"{Confirmed}; {NewsPreference.SeenCookie}=2026.01.01");
 
         Assert.Contains("news-hint__badge", html, StringComparison.Ordinal);
-        Assert.Contains(NewsCatalog.Shared.Versions(UiLanguage.German)[0].Of(ChangeKind.New).First().Title!, html, StringComparison.Ordinal);
+        // The hint lists the newest unseen "New" titles; the latest version may have none.
+        var newest = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Of(ChangeKind.New)).First(e => e.Title is not null);
+        Assert.Contains(newest.Title!, html, StringComparison.Ordinal);
     }
 
     [Fact]
