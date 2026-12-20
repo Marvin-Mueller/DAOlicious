@@ -98,6 +98,8 @@ def _shortest_stem(name: str) -> int:
     "Gemüsebrühe". So a broth's prefix must keep its broth word ("hühnerbrüh" still
     matches "Hühnerbrühsuppe").
     """
+    if not is_broth(name):
+        return _MIN_STEM_LENGTH
     for root in _BROTH_ROOTS:
         at = name.find(root)
         if at > 0:
@@ -115,7 +117,15 @@ _BROTH_PARTS: tuple[str, ...] = (
     "caldo",
     "consommé",
 )
-_BROTH_ENDS: tuple[str, ...] = ("fond", "stock", "suppenwürfel")
+_BROTH_ENDS: tuple[str, ...] = (
+    "fond",
+    "stock",
+    "suppenwürfel",
+    "brühpulver",
+    "brühwürfel",
+    "brühpaste",
+    "brühkonzentrat",
+)
 # The part of each broth word a title prefix must keep: the root, so "brüh" covers
 # "Gemüsebrühe", "Gemüsebrühpulver" and "Hühnerbrühwürfel" alike.
 _BROTH_ROOTS: tuple[str, ...] = (
@@ -150,6 +160,16 @@ _SOUP_WORDS: tuple[str, ...] = (
 )
 
 
+def is_broth(canonical_name: str) -> bool:
+    """True for broth, stock and their powders, cubes and pastes ("hühnerbrühwürfel").
+
+    Only whole broth words and endings count: "fond" inside "schokoladenfondant" or
+    "käsefondue" is no broth.
+    """
+    name = canonical_name.lower()
+    return any(p in name for p in _BROTH_PARTS) or name.endswith(_BROTH_ENDS)
+
+
 def is_soup_base(canonical_name: str, title: str) -> bool:
     """True when the line is broth or stock and the title names a soup or stew.
 
@@ -159,5 +179,6 @@ def is_soup_base(canonical_name: str, title: str) -> bool:
     """
     name = canonical_name.lower()
     words = title.lower().replace("-", " ").split()
-    is_broth = any(p in name for p in _BROTH_PARTS) or name.endswith(_BROTH_ENDS)
-    return is_broth and any(w.startswith(_SOUP_WORDS) or w.endswith(_SOUP_WORDS) for w in words)
+    return is_broth(name) and any(
+        w.startswith(_SOUP_WORDS) or w.endswith(_SOUP_WORDS) for w in words
+    )

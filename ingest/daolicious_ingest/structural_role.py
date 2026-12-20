@@ -93,10 +93,11 @@ _POSITION_PENALTY_START = 0.67  # fraction threshold (last ~1/3 of the list)
 _NEVER_GARNISH_GRAMS = 100.0
 
 # Lines the recipe itself marks as optional: the dish exists without them.
+_OPTIONAL_MARK = r"(?:evtl\.?|eventuell|optional|nach\s+belieben|n\.\s*b\.?|wer\s+mag)"
 _OPTIONAL_RE = re.compile(
-    r"^\s*(?:evtl\.?|eventuell|optional|nach\s+belieben|n\.\s*b\.?|wer\s+mag)(?=[\s,.:]|$)"
-    r"|\(\s*(?:evtl\.?|eventuell|optional|nach\s+belieben|n\.\s*b\.?)\s*\)"
-    r"|,\s*(?:optional|nach\s+belieben|evtl\.?|n\.\s*b\.?)\s*$",
+    rf"^\s*{_OPTIONAL_MARK}(?=[\s,.:]|$)"
+    rf"|\(\s*{_OPTIONAL_MARK}\s*\)"
+    rf"|[\s,]\s*{_OPTIONAL_MARK}\s*$",
     re.IGNORECASE,
 )
 

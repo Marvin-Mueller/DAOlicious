@@ -19,6 +19,7 @@ from daolicious_ingest.structural_role import (
     is_borderline,
     is_optional,
 )
+from daolicious_ingest.title_match import is_soup_base
 
 
 @pytest.mark.parametrize(
@@ -33,6 +34,10 @@ from daolicious_ingest.structural_role import (
         "Schnittlauch, optional",
         "Optional: 50 g Pinienkerne",
         "wer mag, Knoblauch",
+        "Chili nach Belieben",
+        "Salz und Pfeffer nach Belieben",
+        "Speck (wer mag)",
+        "1 Prise Chili, wer mag",
     ],
 )
 def test_optional_lines(line: str) -> None:
@@ -105,7 +110,23 @@ def test_counted_lines_get_no_floor(line: str) -> None:
         ("hühnerbrühe", "Hühnerbrühsuppe", True),
         ("gemüsebrühe", "Gemüsebrühe mit Einlage", True),
         ("erdbeere", "Erdbeer-Holunderblüten-Marmelade", True),
+        ("schokoladenfondant", "Schokoladenkuchen", True),
+        ("käsefondue", "Käsefondue-Brot", True),
     ],
 )
 def test_broth_prefix_needs_the_broth_word(name: str, title: str, expected: bool) -> None:
     assert ingredient_matches_title(name, title) is expected
+
+
+@pytest.mark.parametrize(
+    ("name", "title", "expected"),
+    [
+        ("hühnerbrühwürfel", "Hühnersuppe", True),
+        ("gemüsebrühpulver", "Gemüsesuppe", True),
+        ("gemüsebrühe", "Linseneintopf", True),
+        ("gemüsebrühpulver", "Gemüselasagne", False),
+        ("schokoladenfondant", "Schokoladensuppe", False),
+    ],
+)
+def test_broth_powder_and_cubes_carry_a_soup(name: str, title: str, expected: bool) -> None:
+    assert is_soup_base(name, title) is expected
