@@ -186,8 +186,9 @@ public sealed record SlowRequest(DateTimeOffset Time, string Area, int Status, l
 public sealed record AreaStats(string Area, int Count, long MedianMs, long P95Ms, long MaxMs);
 
 /// <summary>
-/// Times every page request into <see cref="RequestTimings"/>; live streams (the shopping
-/// list's <c>/shopping/live</c>) count as use but not as server time.
+/// Times every page request into <see cref="RequestTimings"/> and counts it in
+/// <see cref="UsageCounters"/>; live streams (the shopping list's <c>/shopping/live</c>)
+/// count as use but not as server time.
 /// </summary>
 public static class RequestTimingMiddleware
 {
@@ -196,6 +197,8 @@ public static class RequestTimingMiddleware
     {
         ArgumentNullException.ThrowIfNull(app);
         var timings = app.ApplicationServices.GetRequiredService<RequestTimings>();
+        var usage = app.ApplicationServices.GetRequiredService<UsageCounters>();
+        _ = app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(usage.Flush);
         return app.Use(async (context, next) =>
         {
             var area = RequestTimings.AreaOf(context.Request.Path);
@@ -213,6 +216,7 @@ public static class RequestTimingMiddleware
             finally
             {
                 var byPerson = !Security.AgentAccessMiddleware.IsAgent(context);
+                UsageCounting.Count(usage, context, area, byPerson);
                 if (RequestTimings.IsStream(context.Response))
                 {
                     timings.MarkUse(area, context.Response.StatusCode, byPerson);

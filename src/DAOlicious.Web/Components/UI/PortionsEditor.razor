@@ -2,27 +2,43 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Profiles
 
-@* Amounts follow "Today for" (people + guests); the household can correct the recipe's
+@* Amounts follow "Today for" (people + guests), so the stepper beside the ingredients heading
+   counts guests: the same links as the guest stepper of the "Today for" sheet (GET
+   /for/choose?guests=…), back to the ingredients. The household can correct the recipe's
    portions (POST /recipes/servings). *@
 
-<div class="portions">
-    <p class="portions__for">
-        <Icon Name="users" />
-        @if (Servings is null)
+@if (Servings is null)
+{
+    <div class="portions">
+        <p class="portions__for"><Icon Name="users" />@T["Portions.AsWritten"]</p>
+        @* Without portions nothing can scale: the only case worth a control on the page. *@
+        <button type="button" class="portions__set" popovertarget="@SheetId">@T["Portions.Set"]</button>
+    </div>
+}
+else
+{
+    <div class="stepper portions__stepper" role="group" aria-label="@T["Audience.Guests"]">
+        @if (Audience.Guests > 0)
         {
-            @T["Portions.AsWritten"]
+            <a href="@GuestsUrl("minus")" class="stepper__btn" aria-label="@T["Audience.Guests.Less"]"><Icon Name="minus" /></a>
         }
         else
         {
-            @ForText
+            <span class="stepper__btn" role="link" aria-disabled="true" aria-label="@T["Audience.Guests.Less"]"><Icon Name="minus" /></span>
         }
-    </p>
-    @if (Servings is null)
-    {
-        @* Without portions nothing can scale: the only case worth a control on the page. *@
-        <button type="button" class="portions__set" popovertarget="@SheetId">@T["Portions.Set"]</button>
-    }
-</div>
+        <output class="stepper__value portions__count" aria-live="polite">@T.Plural("Portions.Count", Audience.Headcount)</output>
+        @if (Audience.Guests < Portions.MaxGuests)
+        {
+            <a href="@GuestsUrl("plus")" class="stepper__btn" aria-label="@T["Audience.Guests.More"]"><Icon Name="plus" /></a>
+        }
+        else
+        {
+            <span class="stepper__btn" role="link" aria-disabled="true" aria-label="@T["Audience.Guests.More"]"><Icon Name="plus" /></span>
+        }
+    </div>
+    @* Children are named, not counted as fractions (docs/plans/kids.md). *@
+    <p class="portions__party">@(_kids > 0 ? ForText : Audience.Guests > 0 ? T.Plural("Portions.PartyGuests", Audience.Guests, Audience.Label) : T["Portions.Party", Audience.Label])</p>
+}
 
 @* The amounts scale by themselves; correcting the recipe's own portions is rare, so it waits
    in a sheet that the "⋯" menu (or "Portionen angeben" above) opens. *@
@@ -60,7 +76,12 @@
     /// <summary>Id of the correction sheet; the "⋯" menu opens it too.</summary>
     public const string SheetId = "portions-sheet";
 
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private int _kids;
+
+    private string GuestsUrl(string change) =>
+        $"/for/choose?guests={change}&returnUrl={Uri.EscapeDataString(ReturnUrl.Without(HttpContext, Pages.RecipeDetail.DoneParams) + "#" + DAOlicious.Web.Recipes.RecipeSections.Ingredients)}";
 
     // Someone eats rather less or more: the portions no longer match the head count, so the sheet names them.
     private bool _appetite;

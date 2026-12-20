@@ -64,3 +64,12 @@ test('Recipe: on wide screens the dock floats right of the rail', async ({ page,
   const box = (await dock.boundingBox())!;
   expect(box.x).toBeGreaterThan(rail.x + rail.width);
 });
+
+test('Recipe: a time in a step opens the cooking mode at that step', async ({ page }) => {
+  await page.goto('/recipe/yellow-kartoffelgratin');
+  const chip = page.locator('.steps__item .timer-chip').first();
+  await expect(chip).toHaveText(/Minuten/);
+  await chip.click();
+  await expect(page).toHaveURL(/\/cook#schritt-\d+$/);
+  await expect(page.locator('.cook-step.is-current .timer-chip')).toBeVisible();
+});
