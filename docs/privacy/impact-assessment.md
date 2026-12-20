@@ -1,0 +1,45 @@
+# Data protection impact assessment
+
+Draft (nDSG art. 22, GDPR art. 35). Why one is needed: the app processes health data
+(intolerances, allergies, complaints, a food diary) of several households, including
+children, and sends imported content to a processor in the USA. Before going public that
+counts as a likely high risk for the people concerned.
+
+## What is processed and why
+
+See the [record of processing](record-of-processing.md). In short: health data per person
+to rate recipes and keep a diary, ordinary data for lists and accounts, operations data
+without ids. The rating itself runs on the server without any outside service; only
+recipe content goes to Anthropic.
+
+## Necessity and proportionality
+
+- **Purpose limitation:** health data serves only the rating, the diary and its reports
+  for that person and household. No ads, analytics, profiling across households or sale.
+- **Data minimisation:** profiles hold only what the rating needs; usage counters and
+  timings carry no person, household or recipe; feedback carries no name.
+- **Storage limitation:** retention periods per activity in the record of processing;
+  the diary ends after two years, guests after the meal.
+- **Rights:** access and portability ("Download everything"), correction and deletion in
+  the app, whole household in the settings, accounts via feedback (to be replaced by an
+  in-app step, see risks).
+
+## Risks and measures
+
+| Risk | Likelihood / severity | Measures in place | Still open |
+|---|---|---|---|
+| Health data of a household read by another household or an outsider | low / high | passkeys only, household data folders behind a gate (ADR 0027), `/ops` behind a password, CSP, HSTS, weekly ZAP scan, CodeQL, Dependabot (security updates merge even during a pause) | external penetration test before going public |
+| Diary visible to others in the same household | medium / medium | a person with an account of their own sees their diary alone; others only for people without an account | explain it at the moment a diary is first used, not only on `/privacy` |
+| Health data leaves for the USA | low / high | prompts carry recipe content only, never profiles or names; Anthropic deletes API data within 30 days and does not train on it by default; DPA with SCCs | Swiss addendum to the SCCs (README, open point 4) |
+| A plate photo shows people or a home | medium / low | the photo is deleted once read; only recipe titles and main ingredients go with it | hint on the photo button to show only the plate |
+| A verdict is read as a medical promise | medium / high | "Green" means "tolerable according to the list", disclaimer and reasons per verdict (`FlaggedIngredient`), no medical claims | dietitian review of the texts (needs the maintainer, cost) |
+| Consent for health data not explicit | high / medium | guests give explicit consent; everyone else enters their own data and can delete it at any time | required consent switch at the first profile and in invitations (README, open point 1) |
+| Backups keep deleted data | certain / low | backups expire after 14 days; `/privacy` says so | none |
+| Server loss or ransomware | low / high | two independent backups, a restore test in every backup run (ADR 0009) | none |
+
+## Result
+
+With the open points of the [README](README.md#open-before-going-public) done, the
+remaining risk is acceptable for a small public instance. Until then, the app stays
+private (one household and the households it invites). If a later feature adds a new
+kind of health data, a new outside service or analytics, this assessment is redone.

@@ -1,0 +1,38 @@
+# Record of processing activities
+
+Draft (nDSG art. 12, GDPR art. 30). Controller and contact: see [README](README.md#roles)
+and open point 3 there. Data subjects: account holders, the people a household sets up
+(including children), guests who answer an invitation. All data sits on the Fly.io volume
+in Frankfurt unless a recipient is named. Retention periods name the constant in the code
+that enforces them, so a change there shows up here in review.
+
+**Backups apply to every row:** Fly.io volume snapshots, 14 days, and a daily backup
+artifact in the private GitHub repo, 14 days (ADR 0009). Deleted data leaves the backups
+about 14 days after it leaves the app.
+
+| # | Activity and purpose | Data | Recipients and transfers | Retention |
+|---|---|---|---|---|
+| 1 | **Rating recipes per person**: traffic light, substitutes, groups, "Today for" | names, intolerances, allergies, diets, thresholds, dislikes (`profiles.json`, `groups.json`); health data | none | until the person or household deletes it |
+| 2 | **Food diary**: meals, complaints, cofactors, patterns, doctor report | entries per person (`DiaryStore`); health data | none; the doctor report leaves only when the person shares it themselves | entries older than 730 days are dropped (`DiaryStore.KeepDays`) |
+| 3 | **Week plan, shopping list, pantry, markets** | meals per day, list items, chosen markets, prices | Bring! only when the person sends the list | past plan days after 62 days (`MealPlanStore.KeepDays`); shared shopping session 6 hours (`ShoppingListStore.TogetherLifetime`); the rest until deleted |
+| 4 | **Recipe import and own recipes** | URLs, recipe text, photos, PDFs, notes, own photos | the recipe website; Meta or TikTok for post text; Anthropic (USA) for reading, translating and classifying, never names or profiles | upload files deleted once read, drafts after 3 days (`DraftStore.Lifetime`); deleted recipes after 7 days (`RecipeTrash.KeepDays`) |
+| 5 | **Plate photo** in the diary | the photo, plus titles and main ingredients of the household's recipes | Anthropic (USA) | photo deleted by the ingest once read; the match is offered for 24 hours (`DraftStore.PlateLifetime`) |
+| 6 | **Label photo, receipt, menu photo** | photo of a product label, a receipt or a menu | Anthropic (USA); barcode numbers to Open Food Facts | photo deleted once read; draft folder after 3 days |
+| 7 | **Guests** | name and intolerances given with consent on the guest form | none; only the inviting household sees them | the day after the meal, or up to 7 days while the household decides to keep them (`GuestVisit.KeepDecisionDays`); kept guests until deleted |
+| 8 | **Accounts and sign-in** | account name, device names, public passkey part, invitation tokens | none | sign-in cookie 180 days (`AccountSetup.SignInLifetime`), invitations 7 days (`AccountStore.InvitationLifetime`); accounts until deleted (today on request via feedback) |
+| 9 | **Reminders** | push subscription of the device, chosen time | Apple, Google or Mozilla push service; payload end-to-end encrypted | until switched off or the push service drops the subscription |
+| 10 | **Feedback** | message text, app version, UI language, no name | GitHub (USA), private repo issue | pending until filed (at most 200); filed log `feedback-filed.jsonl` without a limit yet (README, open point 2) |
+| 11 | **Operations**: error log, request timings, web vitals | error messages and stack traces, per area timings, no ids | GitHub issue `prod-error` (paraphrased) | error log last 500 entries (`ErrorJournal.MaxEntries`); timings and vitals in memory until the next deploy |
+| 12 | **Usage counters** | how often a page or action is used per month, no person, household or recipe | none | 13 months (`UsageCounters.MonthsKept`) |
+| 13 | **Markets map** | the visible map area | Overpass servers (OpenStreetMap data); the browser loads tiles from OpenStreetMap | not stored by the app |
+
+## Technical and organisational measures
+
+- Passkeys only, no passwords; household gate on every store (ADR 0027); `/ops/*` behind
+  the site password and the agent key.
+- TLS everywhere, HSTS one year, strict CSP and the security headers of `SecurityHeaders`;
+  a weekly ZAP scan (`zap.yml`) and CodeQL.
+- Runtime makes no LLM calls (CLAUDE.md); LLM calls run in the ingest with recipe content
+  only. The prompts never carry a profile.
+- Data portability: "Download everything" (`DataExport`) and restore (`DataRestore`).
+- Exactly one machine and a capped number of households and accounts (`CapacityCheck`).
