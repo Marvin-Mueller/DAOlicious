@@ -14,8 +14,8 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
   await page.locator('.audience__pill').first().click();
   await expect(sheet).toBeVisible();
 
-  // A guest without details only counts; the stepper then appears in the sheet.
-  await afterPost(page, () => sheet.locator('form[action="/for/guest"] button[type="submit"]').click());
+  // A guest without details only counts: the stepper in the sheet.
+  await afterPost(page, () => sheet.locator('button[name="guests"][value="plus"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   const value = sheet.locator('.stepper__value');
   await expect(value).toHaveText('1');
@@ -27,10 +27,12 @@ test('Guest sheet stays open while counting guests', async ({ page }) => {
   await afterPost(page, () => sheet.locator('button[name="guests"][value="minus"]').click());
   expect(await isOpen(page, 'audience-label-guest')).toBe(true);
   await expect(value).toHaveText('1');
+  await afterPost(page, () => sheet.locator('button[name="guests"][value="minus"]').click());
+  await expect(value).toHaveText('0');
   await expectNoHorizontalScroll(page);
 
   // "Fertig" closes it.
-  await sheet.locator('button[popovertargetaction="hide"]').click();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
   await expect(sheet).toBeHidden();
 
 });
