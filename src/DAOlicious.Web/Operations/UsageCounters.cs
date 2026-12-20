@@ -221,9 +221,21 @@ public static class UsageCounting
     private static string LocationPath(HttpResponse response)
     {
         var location = response.Headers.Location.ToString();
-        var relative = location.StartsWith('/', StringComparison.Ordinal) ? location.Split('?', '#')[0] : "/";
-        return Uri.TryCreate(location, UriKind.Absolute, out var absolute) ? absolute.AbsolutePath : relative;
+        // On Unix a rooted path parses as an absolute file URI that keeps the query escaped
+        // in its path, so rooted paths never go through Uri.
+        return location switch
+        {
+            ['/', '/', ..] => HttpPath(location),
+            ['/', ..] => location.Split('?', '#')[0],
+            _ => HttpPath(location),
+        };
     }
+
+    private static string HttpPath(string location) =>
+        Uri.TryCreate(location, UriKind.Absolute, out var absolute)
+            && (absolute.Scheme == Uri.UriSchemeHttp || absolute.Scheme == Uri.UriSchemeHttps)
+                ? absolute.AbsolutePath
+                : "/";
 
     private static bool IsExcluded(string? area) => area is null or "/sign-in" or "/invite" or "/not-found";
 

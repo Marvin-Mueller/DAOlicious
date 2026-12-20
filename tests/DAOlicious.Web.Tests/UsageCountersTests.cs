@@ -1,4 +1,6 @@
 using DAOlicious.Web.Operations;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
 
 namespace DAOlicious.Web.Tests;
@@ -28,6 +30,27 @@ public sealed class UsageCountersTests : IDisposable
     [InlineData("GET", "/", "GET /")]
     public void KeyIsMethodAndTemplate(string method, string template, string expected) =>
         Assert.Equal(expected, UsageCounters.KeyOf(method, RoutePatternFactory.Parse(template)));
+
+    [Theory]
+    [InlineData("/week?day=2026-12-20", true)]
+    [InlineData("https://daolicious.fly.dev/week", true)]
+    [InlineData("/sign-in?back=%2Fweek%2Fplan", false)]
+    [InlineData("/sign-in", false)]
+    [InlineData("https://daolicious.fly.dev/sign-in?back=%2Fweek", false)]
+    [InlineData("/invite/abc?x=1", false)]
+    public void ARedirectedPost_CountsUnlessItSendsThePersonToSignIn(string location, bool counted)
+    {
+        var counters = new UsageCounters(FilePath, _clock);
+        var context = new DefaultHttpContext();
+        context.Request.Method = HttpMethods.Post;
+        context.Response.StatusCode = StatusCodes.Status302Found;
+        context.Response.Headers.Location = location;
+        context.SetEndpoint(new RouteEndpoint(_ => Task.CompletedTask, RoutePatternFactory.Parse("/week/plan"), 0, null, null));
+
+        UsageCounting.Count(counters, context, "/week", byPerson: true);
+
+        Assert.Equal(counted ? 1 : 0, counters.Months().SelectMany(m => m.Counts).Sum(c => c.Count));
+    }
 
     [Fact]
     public void CountsPerMonth_MostUsedFirst_NewestMonthFirst()
