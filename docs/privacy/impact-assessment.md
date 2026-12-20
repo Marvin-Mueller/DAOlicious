@@ -19,7 +19,8 @@ recipe content goes to Anthropic.
 - **Data minimisation:** profiles hold only what the rating needs; usage counters and
   timings carry no person, household or recipe; feedback carries no name.
 - **Storage limitation:** retention periods per activity in the record of processing;
-  the diary ends after two years, guests after the meal.
+  diary entries older than two years leave at the next change (a timed purge is still
+  open, see risks), guests after the meal or the household's decision.
 - **Rights:** access and portability ("Download everything"), correction and deletion in
   the app, whole household in the settings, accounts via feedback (to be replaced by an
   in-app step, see risks).
@@ -31,6 +32,8 @@ recipe content goes to Anthropic.
 | Health data of a household read by another household or an outsider | low / high | passkeys only, household data folders behind a gate (ADR 0027), `/ops` behind a password, CSP, HSTS, weekly ZAP scan, CodeQL, Dependabot (security updates merge even during a pause) | external penetration test before going public |
 | Diary visible to others in the same household | medium / medium | a person with an account of their own sees their diary alone; others only for people without an account | explain it at the moment a diary is first used, not only on `/privacy` |
 | Health data leaves for the USA | low / high | prompts carry recipe content only, never profiles or names; Anthropic deletes API data within 30 days and does not train on it by default; DPA with SCCs | Swiss addendum to the SCCs (README, open point 4) |
+| Health data in the backup read at GitHub (USA) | low / high | the daily backup artifact (ADR 0009) sits in a private GitHub repository, readable only by the maintainer, and expires after 14 days; GitHub's DPA | encrypt the artifact before upload (README, open point 7) |
+| Old health data stays in an unused diary | medium / medium | entries older than two years leave at the next change; `/privacy` says so | a timed purge of old diary and plan entries (README, open point 6) |
 | A plate photo shows people or a home | medium / low | the photo is deleted once read; only recipe titles and main ingredients go with it | hint on the photo button to show only the plate |
 | A verdict is read as a medical promise | medium / high | "Green" means "tolerable according to the list", disclaimer and reasons per verdict (`FlaggedIngredient`), no medical claims | dietitian review of the texts (needs the maintainer, cost) |
 | Consent for health data not explicit | high / medium | guests give explicit consent; everyone else enters their own data and can delete it at any time | required consent switch at the first profile and in invitations (README, open point 1) |

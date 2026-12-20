@@ -70,3 +70,8 @@ household (`/privacy`, "Deleting"); processing before that stays lawful.
 4. **Swiss addendum to the SCCs** for Anthropic and GitHub: check that the DPAs cover
    transfers under the nDSG (FDPIC recognises the EU SCCs with Swiss adaptations).
 5. **Have the maintainer or counsel review** this pack and the `/privacy` text.
+6. **Timed purge of old diary and plan entries:** `DiaryStore` and `MealPlanStore` drop
+   entries past `KeepDays` only on the next change, so an unused diary keeps older health
+   data. Purge on startup or daily, then `/privacy` can promise a fixed period.
+7. **Encrypt the daily backup artifact** before it goes to GitHub (ADR 0009), so the
+   USA transfer carries no readable health data.
