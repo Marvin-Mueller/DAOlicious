@@ -1391,3 +1391,24 @@ Sulphites schwefeldioxid
 Sulphites schweflige saeure
 Sulphites sulfit
 Sulphites sulfite
+
+## deliberate: Edible insects are the protein a dish is built on; no source names a swap, and leaving them out is the person's own choice.
+Crustaceans buffalowuerm
+Crustaceans buffalowurm
+Crustaceans cricket
+Crustaceans grillenmehl
+Crustaceans grillenpulver
+Crustaceans hausgrille
+Crustaceans heimchen
+Crustaceans heuschrecke
+Crustaceans insekt
+Crustaceans insektenmehl
+Crustaceans mealworm
+Crustaceans mehlwuerm
+Crustaceans mehlwurm
+Molluscs cricket
+Molluscs grillenmehl
+Molluscs grillenpulver
+Molluscs hausgrille
+Molluscs heimchen
+Molluscs heuschrecke

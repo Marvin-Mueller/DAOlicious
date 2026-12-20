@@ -14,7 +14,7 @@ Rules
 - Amounts may be integers, decimals (dot or comma), or vulgar fractions (1/2 1/4 3/4).
 - Units are normalised to lowercase (g, kg, ml, l, el, tl, dose, prise, ...).
 - Canonical name = lowercase, trimmed; parenthetical text and comma qualifiers (", gehackt")
-  removed; shop brands in front removed (``brand_words.json``); Umlauts kept.
+  removed unless a listed preserved form ("Lachs, geräuchert"); brands removed; Umlauts kept.
 - ``raw`` always mirrors the original input, unmodified.
 """
 
@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
 from daolicious_ingest.ice_cream import flavoured_ice
-from daolicious_ingest.spellings import colour_in_front, fold_spelling
+from daolicious_ingest.spellings import colour_in_front, fold_spelling, form_in_front
 
 # --- Vulgar-fraction map -----------------------------------------------------
 
@@ -433,7 +433,7 @@ def _canonicalise(text: str) -> str:
     2. Remove "nach Belieben" qualifiers.
     3. Remove "zum/zur ..." and "für die/das ..." qualifiers at end:
        "zum Garnieren", "zur Deko", "für die Form".
-    4. Remove comma-separated qualifiers: ", gehackt".
+    4. Remove comma-separated qualifiers (", gehackt"); a listed preserved form names the food.
     5. Strip, lowercase, drop shop brands in front ("Betty Bossi Pesto" -> "pesto").
     6. Normalize plural -> singular using curated map.
     """
@@ -441,7 +441,7 @@ def _canonicalise(text: str) -> str:
     text = _NACH_RE.sub("", text)
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
-    text = colour_in_front(_skip_adjective_parts(text).strip())
+    text = form_in_front(colour_in_front(_skip_adjective_parts(text).strip()))
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())

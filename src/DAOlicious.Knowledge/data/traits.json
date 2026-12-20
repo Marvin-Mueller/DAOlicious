@@ -14,6 +14,8 @@
   //   [LAEKH] Hessisches Ärzteblatt 6/2024, CME "Krank durch Weizen": a wheat allergy also
   //          reacts to gluten-free wheat starch
   //   [BAK]  Swiss bakery recipes and the Cantucci Toscani IGP specification (bakery-words)
+  //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
+  //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
   //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
   //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
@@ -425,6 +427,26 @@
     { "key": "kaisergranat","match": "part",   "contains": ["Crustaceans"] },
     { "key": "meeresfruechte", "match": "part", "contains": ["Crustaceans", "Molluscs"], "may": ["Fish"] },
     { "key": "frutti",      "match": "word",   "contains": ["Crustaceans", "Molluscs"] },
+
+    // Edible insects [INS]: not crustaceans, but their tropomyosin cross-reacts, so every EU
+    // authorisation makes the label warn people allergic to crustaceans and to dust mites.
+    // Cricket and locust add molluscs; mealworm and buffalo worm do not, so a bare "Insekten"
+    // keeps molluscs as "depends on the product". Mite allergy has no trait of its own.
+    // "Grillen" alone stays unmatched: in a recipe it is grilling, not crickets.
+    { "key": "mehlwurm",    "match": "part",   "contains": ["Crustaceans"], "note": "Mealworm (Tenebrio molitor)" },
+    { "key": "mehlwuerm",   "match": "part",   "contains": ["Crustaceans"], "note": "Mealworm (Tenebrio molitor)" },
+    { "key": "mealworm",    "match": "part",   "contains": ["Crustaceans"], "note": "Mealworm (Tenebrio molitor)" },
+    { "key": "buffalowurm", "match": "part",   "contains": ["Crustaceans"], "note": "Buffalo worm (Alphitobius diaperinus)" },
+    { "key": "buffalowuerm","match": "part",   "contains": ["Crustaceans"], "note": "Buffalo worm (Alphitobius diaperinus)" },
+    { "key": "grillenmehl", "match": "part",   "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "grillenpulver","match": "part",  "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "hausgrille",  "match": "part",   "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "heimchen",    "match": "word",   "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "cricket",     "match": "prefix", "contains": ["Crustaceans", "Molluscs"], "note": "House cricket (Acheta domesticus)" },
+    { "key": "heuschrecke", "match": "part",   "contains": ["Crustaceans", "Molluscs"], "note": "Migratory locust (Locusta migratoria)" },
+    { "key": "insekt",      "match": "prefix", "contains": ["Crustaceans"], "may": ["Molluscs"], "note": "Edible insects" },
+    // Insect flour is ground insects, not wheat flour; insect pasta stays a wheat pasta.
+    { "key": "insektenmehl","match": "part",   "contains": ["Crustaceans"], "may": ["Molluscs"], "note": "Ground edible insects" },
 
     // ======================= Molluscs [EU] =======================
     { "key": "muschel",     "match": "part",   "contains": ["Molluscs"] },
