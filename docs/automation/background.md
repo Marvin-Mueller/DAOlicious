@@ -6,7 +6,7 @@ default ([README](README.md) says when).
 
 ## Flow in detail
 
-Since 2026-12-07 (Marvin's wish: "as fast as possible, in parallel") there are no fixed
+Since 2026-12-07 (decision: maximum throughput, in parallel) there are no fixed
 review slots any more. Three roles, each as its own cloud session:
 
 ```
@@ -37,9 +37,9 @@ review slots any more. Three roles, each as its own cloud session:
 - **Ideas** ([idea-finder.md](idea-finder.md)): a step of its own, separate from building.
   Collects and scores continuously; the result is the prioritized backlog in
   [ideas.md](ideas.md) with a visible score, in two tracks: about 70 % core (detection,
-  intolerances, substitutes, accuracy, quality) and 30 % breadth (Marvin's wishes in his
+  intolerances, substitutes, accuracy, quality) and 30 % breadth (Maintainer wishes in their
   order, then the rest); developer.md 4a picks the due track.
-- **Developer** ([developer.md](developer.md)): nearly nonstop. A run starts hourly as a
+- **Developer** ([developer.md](developer.md)): almost without pause. A run starts hourly as a
   safety net; in between runs fire their successors themselves (developer.md section 8:
   one more run in parallel right after reserving a feature, one successor when a run stops
   with work left, the idea agent when the backlog runs dry). Each run works through tasks one
@@ -76,8 +76,8 @@ review slots any more. Three roles, each as its own cloud session:
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
-- Ideas that need Marvin (cost, accounts, secrets) go into `ideas.md` under "Needs
-  Marvin" and are not built.
+- Ideas that need the maintainer (cost, accounts, secrets) go into `ideas.md` under "Needs
+  the maintainer" and are not built.
 
 
 ## Limits (honestly)
@@ -92,7 +92,7 @@ review slots any more. Three roles, each as its own cloud session:
   plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally
   before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
   limited minutes (see operations.md).
-- **Claude usage:** every run uses quota from Marvin's Claude plan. Empty runs end after a
+- **Claude usage:** every run uses quota from the maintainer's Claude plan. Empty runs end after a
   few steps. The weekly usage budget above slows the automation down before the quota
   runs out; if it runs out anyway, runs are skipped until it renews; nothing is lost, the
   next run carries on.
@@ -101,11 +101,11 @@ review slots any more. Three roles, each as its own cloud session:
   (developer.md section 8), developers fire the review. The scheduler also limits how often
   a task may be fired per hour; when that limit hits, the chain pauses until the next
   hourly run. Idle runs end the chain, so an empty backlog costs no quota.
-- **Session starts:** at most 500 per rolling 24 hours for Marvin's whole account; when it
-  is used up, *every* start is refused, Marvin's own threads included (2026-12-08: about
+- **Session starts:** at most 500 per rolling 24 hours for the maintainer's whole account; when it
+  is used up, *every* start is refused, the maintainer's own threads included (2026-12-08: about
   9 hours without any run). The automation stays well below 300 starts a day: scheduled
   runs are 56 a day (developer and review hourly, idea agent every 3 hours), fired runs at most 160 a day in boost and 100 normally (8 or 5 per hour), so
-  well over 250 starts stay free for Marvin.
+  well over 250 starts stay free for the maintainer.
 - **Branches** are deleted by GitHub after the merge ("Automatically delete head
   branches"); the cloud proxy refuses branch deletion by agents (403).
 

@@ -21,7 +21,7 @@ enforces this.
   migration. Suspend needs ≤ 2 GB memory and no swap; outbound connections may be stale
   after a resume (HTTP clients reconnect).
 - Storage for photos/videos is tight: limit uploads, link videos.
-- Growing only with Marvin's consent (cost).
+- Growing only with the maintainer's consent (cost).
 
 ## Rejected alternatives
 - Managed DB / several machines: cost and effort without benefit for two users.

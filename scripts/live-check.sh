@@ -34,7 +34,7 @@ fi
 
 echo "version $(field "d['version'][:7]" <<<"$json"), $(field "d['health']" <<<"$json"), errors last hour: $(field "d['errors']['lastHour']" <<<"$json")"
 [ "$(field "d['health']" <<<"$json")" = Healthy ] || { echo "FAIL health"; fail=1; }
-# The one machine getting full (wish 17f stage 3) is a warning for Marvin, not a failure:
+# The one machine getting full (wish 17f stage 3) is a warning for the maintainer, not a failure:
 # only he decides on limits or more volume, never more machines.
 if [ "$(field "(d.get('capacity') or {}).get('tight', False)" <<<"$json")" = True ]; then
   echo "WARN capacity tight: households $(field "d['capacity']['householdPercent']" <<<"$json") % of the limit, volume $(field "d['capacity']['diskUsedPercent']" <<<"$json") % used"

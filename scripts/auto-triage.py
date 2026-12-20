@@ -148,7 +148,7 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
     """Free entries in build order (due track first: core track, or wishes then Ready),
     free core and Ready rows, fan-out reservations and a line about the track."""
     text = IDEAS.read_text(encoding="utf-8")
-    wishes = rows("Marvin's wishes", text)
+    wishes = rows("Maintainer wishes", text)
     core = rows("Core track", text)
     ready = rows("Ready", text)
     in_progress = text.split("## In progress", 1)[1].split("\n## ", 1)[0]
@@ -178,7 +178,7 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
         if f"`{slug}`" in in_progress:
             return False
         # A dependency is met when it has an open PR or is no longer a pending row;
-        # anything that is not a slug (e.g. "Marvin") is never met by the automation.
+        # anything that is not a slug (e.g. "the maintainer") is never met by the automation.
         return all(
             re.fullmatch(r"[a-z0-9-]+", d) and (d not in pending or f"auto/{d}" in open_branches)
             for d in deps
@@ -381,7 +381,7 @@ def main() -> int:
         print(f"GitHub not readable ({error}): treat as work=yes\nwork=yes")
         return 2
     if is_paused:
-        # Marvin, 2026-12-19: dependency and security updates keep flowing during a pause.
+        # decided 2026-12-19: dependency and security updates keep flowing during a pause.
         work = [w for w in work if w.startswith(("dependabot: ", "new dependabot alerts"))]
         print("paused (.automation-paused on master): Dependabot PRs and alerts only")
     for item in work:

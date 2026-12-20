@@ -13,7 +13,7 @@ lactose, which are still its deepest knowledge base.
 
 Private for now (one household), possibly public later.
 
-## Core architecture principle (not negotiable)
+## Core architecture principle
 
 **Ingest is expensive and offline. Runtime is cheap and read-only.**
 
@@ -66,7 +66,7 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
   domain data that is German by nature (ingredient names, recipe test fixtures).
 - Commits and PRs carry no tool or AI attribution: no `Co-Authored-By` or session
   trailers, no "Generated with ..." lines (`.claude/settings.json` sets `attribution` to empty).
-  Commit author is Marvin's GitHub noreply address.
+  Commit author is the maintainer's GitHub noreply address.
 - Use current C# language features where they make the code clearer; do not set
   `LangVersion`, it follows the SDK (`Directory.Build.props`).
 - Structure follows `docs/architecture.md`; structural decisions go into a short ADR in
@@ -89,7 +89,7 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
 | Topic | Where |
 |---|---|
 | Architecture and decisions | `docs/architecture.md`, `docs/adr/` |
-| Marvin's principles (always follow) | `docs/product/principles.md` |
+| Product principles (apply to every change) | `docs/product/principles.md` |
 | Product picture, feature status | `docs/product/feature-map.md` |
 | Deliberately rejected ideas | `docs/product/rejected.md` |
 | Automation, releases, guardrails | `docs/automation/` |
@@ -126,7 +126,7 @@ Fly.io). See `README.md`.
 
 ## Automatic development
 
-Agents plan, build, review and merge on their own (approved by Marvin, 2026-12-06).
+Agents plan, build, review and merge on their own within fixed guardrails (since 2026-12-06).
 Process, labels, guardrails and the pause switch: `docs/automation/`.
 Branches with the prefix `auto/` belong to the automation.
 

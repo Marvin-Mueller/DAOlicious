@@ -26,7 +26,7 @@ inside the app does not run. Web push needs a VAPID key pair, a new secret.
 
 ## Consequences
 - The VAPID key pair is created once by the deploy workflow and lives only as the Fly secret
-  `VAPID_PRIVATE_KEY`; the app derives the public key (Marvin's go-ahead 2026-12-09). Replacing
+  `VAPID_PRIVATE_KEY`; the app derives the public key (approved 2026-12-09). Replacing
   it ends every subscription, so the workflow never overwrites it.
 - Wake-ups cost only the seconds the machine runs.
 

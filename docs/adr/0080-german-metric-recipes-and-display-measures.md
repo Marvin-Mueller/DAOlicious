@@ -4,12 +4,12 @@
 - Date: 2026-12-12
 
 ## Context
-Marvin imported an English Instagram recipe from screenshots (2026-12-12). It stayed in
+The maintainer imported an English Instagram recipe from screenshots (2026-12-12). It stayed in
 English with cups and tablespoons: the draft reading kept the source's language (ADR 0011),
 and recipe pages in other languages were stored as they are. The knowledge base, the
 ingredient parser and the role detection read German, so such a recipe is barely rated
 (most lines end up as gaps), and the existing translation (ADR 0008 step 4) assumed a German
-source. Marvin also wants to choose metric or US measures in the settings, with cups shown
+source. The maintainer also wants to choose metric or US measures in the settings, with cups shown
 as a European amount.
 
 ## Decision

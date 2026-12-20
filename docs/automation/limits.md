@@ -7,9 +7,9 @@ are the single source; `scripts/run-budget.sh` and `scripts/auto-triage.py` read
 
 The single source for how hard the automation pushes; developer.md and reviewer.md refer
 to these values. The reason for limits is review capacity, merge conflicts and Claude
-usage, not the technology; Marvin can change the numbers here.
+usage, not the technology; the maintainer can change the numbers here.
 
-**Boost until 2026-12-10 12:00 UTC** (Marvin has extra Claude usage until his weekly reset then). Compare
+**Boost until 2026-12-10 12:00 UTC**. Compare
 the current UTC time with this date at the start of every run: before that moment the
 "Boost" column applies, afterwards the "Normal" column, without anyone having to change
 anything. To end the boost early, set the date to the past.
@@ -23,7 +23,7 @@ anything. To end the boost early, set the date to the past.
 | Fire the idea agent when free "Core track" and "Ready" entries drop below | 3 | 24 (2 × parallel) |
 | Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
 | Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
-| Weekly Claude usage kept free for Marvin (%, "Weekly usage budget" below) | 10 | 10 |
+| Weekly Claude usage kept free for the maintainer (%, "Weekly usage budget" below) | 10 | 10 |
 
 **Conflict brake (always):** if **4 or more** open auto PRs currently have a merge
 conflict (`mergeable: false` on `GET .../pulls/<n>`), no fan-out and no successor runs;
@@ -32,18 +32,18 @@ the runs work off the conflicts (developer.md section 2) until fewer remain.
 
 ## Weekly usage budget
 
-Marvin's Claude plan has a weekly usage limit; when it is used up, every run and every one
-of his own threads stops until it resets. The automation runs at full speed (the throughput
+The maintainer's Claude plan has a weekly usage limit; when it is used up, every run and every one
+of the maintainer's own threads stops until it resets. The automation runs at full speed (the throughput
 table) until usage reaches 100 % minus the reserve in the throughput table, then stops new
 work until the reset. It does **not** spread usage evenly over the week: the same work gets
-done either way, only sooner (Marvin, 2026-12-09). The reserve keeps room for his own use.
+done either way, only sooner (decided 2026-12-09). The reserve keeps room for manual work.
 
 - **Reading the meter:** every session sees the account's weekly usage in its own transcript.
   At the start of a run, call `get_session` without an id (your session id), then
   `list_events` for that id with `kinds: ["rate_limit_event"]` and `limit: 100`, and take
   the newest event's `rate_limit_info.unifiedWindows.seven_day.utilization` (0..1) and
-  `resetsAt` (epoch seconds). The number includes Marvin's own use and his other projects,
-  so the budget automatically leaves room when he works himself.
+  `resetsAt` (epoch seconds). The number includes manual threads and other projects on the account,
+  so the budget automatically leaves room for them.
 - **Checking it:** pass both to the budget script once per run, before any decision about
   new work or firing: `scripts/run-budget.sh <dev|review|idea> --usage <utilization>
   --resets-at <resetsAt>`. Later checks in the same run pass the same values again. If no
@@ -61,7 +61,7 @@ done either way, only sooner (Marvin, 2026-12-09). The reserve keeps room for hi
     Developer runs then start no backlog entry (developer.md section 4); they still fix red
     deploys and hand-backs, and the reviewer still reviews and merges.
   - When the week resets, usage drops and the next reading lifts all of this again.
-- **Recalibrating by hand:** Marvin (or the coordinator for him) can post the percentage
+- **Recalibrating by hand:** the maintainer (or the project coordinator) can post the percentage
   from claude.ai, Settings, Usage as a comment in the run ledger issue #322, first line
   `<!-- auto-usage pct=53 -->`. It counts like any reading; runs without a meter reading
   use it. To give the agents more or less room, change the reserve row in the throughput
@@ -70,8 +70,8 @@ done either way, only sooner (Marvin, 2026-12-09). The reserve keeps room for hi
 
 ## Start budget and run ledger
 
-Every session start counts against Marvin's account limit of **500 starts per rolling
-24 hours**, shared with his own threads. Most starts used to be runs that found nothing
+Every session start counts against the maintainer's account limit of **500 starts per rolling
+24 hours**, shared with manual threads. Most starts used to be runs that found nothing
 ("Nichts Wichtiges."): several review runs for the same PRs and fan-out runs whose entry a
 parallel run had already taken. So a run is only fired when the firing run has already
 checked that work is waiting for it, and every fire is written down in issue
@@ -92,7 +92,7 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
    do **not** fire. A review run doing a review fan-out passes
    `--ignore-own-heartbeat <its run id>`.
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
-   picks the work up. This is normal, not an error, and needs no message to Marvin.
+   picks the work up. This is normal, not an error, and needs no message to the maintainer.
 3. **Review** is fired only if no `auto-review-active` comment has `until` in the future
    (the script checks this for `review`). A review run that is already working picks up
    newly ready PRs itself (reviewer.md section 1), so a second one would only find locked PRs.

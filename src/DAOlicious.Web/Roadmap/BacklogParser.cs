@@ -12,8 +12,8 @@ public sealed record Backlog(
 
 /// <summary>
 /// Reads <c>docs/automation/ideas.md</c> (format: <c>docs/automation/idea-finder.md</c>):
-/// the tables "Marvin's wishes" (<c>| # | Slug | Wish | … |</c>), "Core track" and "Ready"
-/// (<c>| Slug | Idea | … |</c>, each sorted by score, core first), the bullets of "Needs Marvin" and of
+/// the tables "Maintainer wishes" (<c>| # | Slug | Wish | … |</c>), "Core track" and "Ready"
+/// (<c>| Slug | Idea | … |</c>, each sorted by score, core first), the bullets of "Needs the maintainer" and of
 /// "In progress" (<c>- #26 Week plan …</c>). Everything else is ignored, so new sections
 /// or columns at the end do not break it. Pure and deterministic.
 /// </summary>
@@ -39,7 +39,7 @@ public static partial class BacklogParser
                 continue;
             }
 
-            if (section.StartsWith("MARVIN'S WISHES", StringComparison.Ordinal) && Row(line) is [_, var slug, var wish, ..]
+            if (section.StartsWith("MAINTAINER WISHES", StringComparison.Ordinal) && Row(line) is [_, var slug, var wish, ..]
                 // A wish already being built shows up as a pull request.
                 && !wish.Contains("in progress", StringComparison.OrdinalIgnoreCase))
             {
@@ -51,7 +51,7 @@ public static partial class BacklogParser
             {
                 ideas.Add(new PlannedItem(Slug(slug2), Title(idea), PlanTag.Idea));
             }
-            else if (section.StartsWith("NEEDS MARVIN", StringComparison.Ordinal) && Bullet(line) is { } need)
+            else if (section.StartsWith("NEEDS THE MAINTAINER", StringComparison.Ordinal) && Bullet(line) is { } need)
             {
                 decisions.Add(new PlannedItem("", Title(DatePrefix().Replace(need, "")), PlanTag.NeedsYou));
             }

@@ -6,7 +6,7 @@
 
 ## Context
 A Yellow recipe may say "leave it out" for every problematic line that is not load-bearing.
-On 2026-12-19 Marvin found a ramen-style soup rated *Mit Anpassung* although soy sauce,
+On 2026-12-19 the maintainer found a ramen-style soup rated *Mit Anpassung* although soy sauce,
 mirin, ginger, garlic and the broth powder were all to be left out: what is left is not the
 dish any more. He decided (2026-12-19): Red when the base goes (the broth of a soup), when a
 seasoning that gives the dish its character goes, and when the dish would taste clearly
@@ -32,6 +32,6 @@ different; one minor seasoning left out stays Yellow.
   It is easy to explain and to move; the threshold lives in one constant.
 
 ## Rejected alternatives
-- **Only the base** (Marvin's first answer): misses dishes whose character is their seasoning.
-- **"Schmeckt deutlich anders" as a Yellow hint**: more text, and Marvin wants such dishes Red.
+- **Only the base** (the maintainer's first answer): misses dishes whose character is their seasoning.
+- **"Schmeckt deutlich anders" as a Yellow hint**: more text, and the maintainer wants such dishes Red.
 - **A share of the recipe's seasonings**: needs a seasoning classification the flags do not carry.

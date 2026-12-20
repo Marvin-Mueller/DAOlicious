@@ -32,17 +32,17 @@ turn into clutter.
   ingest, runtime only reads. Edited recipes go through ingest again, they are not rated
   at runtime.
 - Every traffic light keeps its reasons (`FlaggedIngredient`), no medical promise.
-- No running costs, new accounts or secrets without Marvin (then under "Needs Marvin" in
+- No running costs, new accounts or secrets without the maintainer (then under "Needs the maintainer" in
   `docs/automation/ideas.md`).
 
-### Guiding principle: breadth with guidance (Marvin's wish, 2026-12-07)
+### Guiding principle: breadth with guidance (decided 2026-12-07)
 
 - Every page has **one main task**; rare functions sit one level deeper, not in the
   first view.
 - New functions attach to the **flow** (recipe → shopping → cooking), not as another menu
   item next to it. Same terms everywhere.
 - Sensible defaults instead of settings; show advanced things only on request.
-- **Fit instead of bolt-on** (Marvin, 2026-12-08): every feature starts with a fit check
+- **Fit instead of bolt-on** (decided 2026-12-08): every feature starts with a fit check
   (navigation, concepts, design system, architecture; `developer-build.md` section 4b) and adapts
   the app where it does not fit; the reviewer blocks bolt-ons. The idea agent checks the
   whole app's coherence daily and as areas pile up, and proposes consolidations
@@ -50,7 +50,7 @@ turn into clutter.
 
 ## Feature map
 
-Status: ✅ done · 🟡 partial · ⬜ missing. **M** = Marvin's wish (takes priority over all
+Status: ✅ done · 🟡 partial · ⬜ missing. **M** = the maintainer's wish (takes priority over all
 other gaps).
 
 ### Recipe management
@@ -82,7 +82,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Traffic light with reasons ("Why yellow?") | ✅ | |
-| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | ✅ | [features/unknown-lines.md](../features/unknown-lines.md), ADR 0070, ADR 0074; gap flags (flags version 7, #435), coverage count on `/ops/status` (#467), a recipe with an unchecked line is yellow "Ungeprüft" with the line named (Marvin 2026-12-09) |
+| Say what we do not know: lines on none of our lists named in "Why?", never silently Green | ✅ | [features/unknown-lines.md](../features/unknown-lines.md), ADR 0070, ADR 0074; gap flags (flags version 7, #435), coverage count on `/ops/status` (#467), a recipe with an unchecked line is yellow "Ungeprüft" with the line named (decided 2026-12-09) |
 | Substitutes per ingredient | ✅ | |
 | Adapted recipe: "Original · Adapted" switch, substitutes in the lines (amount × ratio) and next to the original in the steps | ✅ M | recipe page, print, cooking mode and share text; the list buys the substitute in its amount (15d); ADR 0034 |
 | Written variant where a substitute cooks differently (steps, amounts, times), written by itself | ✅ M | written when "Adapted" is first opened (with a Claude key), shown right away with reasons, can be dropped; recipe page, print, cooking mode and share text show the taken version; German text only; ADR 0034 addendum, [features/written-version.md](../features/written-version.md) |
@@ -199,7 +199,7 @@ other gaps).
 | Feature | Status | Note |
 |---|---|---|
 | Mobile-friendly layout | ✅ | |
-| New look "cookbook under glass": paper content, glass only on floating controls, scroll edge top bars, photo-first cards, full-bleed recipe photo, food-label facts, native-like motion, profile photos | 🟡 | Marvin chose 2026-12-19; ADR 0085, [plans/redesign.md](../plans/redesign.md), stages R1 to R9 |
+| New look "cookbook under glass": paper content, glass only on floating controls, scroll edge top bars, photo-first cards, full-bleed recipe photo, food-label facts, native-like motion, profile photos | 🟡 | The maintainer chose 2026-12-19; ADR 0085, [plans/redesign.md](../plans/redesign.md), stages R1 to R9 |
 | **Dark mode** with "Auto" (system) as default, switchable | ✅ M | Settings → Appearance |
 | Installable as an app (PWA) | ✅ | manifest + icons; shortcuts on the app icon (shopping list, week plan, import) in the UI language, manifest served per language (`Pwa/AppManifest.cs`) |
 | Offline reading (service worker) | ✅ | visited recipes, favourites, shopping list; ADR 0017 |
@@ -234,7 +234,7 @@ other gaps).
 
 ## Where new ideas come from
 
-1. **Marvin's wishes first** (marked M here and at the top of `ideas.md`).
+1. **Maintainer wishes first** (marked M here and at the top of `ideas.md`).
 2. Gaps from this map, weighted by everyday use on the phone.
 3. About every third feature run: compare with common recipe apps (scope of functions,
    don't copy the look) and add the gaps found here.

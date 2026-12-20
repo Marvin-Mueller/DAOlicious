@@ -85,7 +85,7 @@ From the design stage (Accessibility for everyone: design (wish 45a)).
 
 - Status: design done; 45b (large text), 45c (read aloud) and 45d (plain language, #380) built (2026-12-08)
 - Date: 2026-12-08
-- Origin: automatic (developer agent), Marvin's wish 45a; decision in
+- Origin: automatic (developer agent), the maintainer's wish 45a; decision in
   [plans/display-settings.md](#design)
 
 ### Problem and benefit

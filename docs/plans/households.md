@@ -2,7 +2,7 @@
 
 - Status: proposed (design only, no code); decision in [ADR 0036](../adr/0036-households-as-tenants.md)
 - Date: 2026-12-08
-- Origin: automatic (developer agent), Marvin's wishes row 17a in `docs/automation/ideas.md`,
+- Origin: automatic (developer agent), Maintainer wishes row 17a in `docs/automation/ideas.md`,
   direction in [big-directions.md](big-directions.md#17-several-households-and-sharing)
 
 ## Problem and benefit

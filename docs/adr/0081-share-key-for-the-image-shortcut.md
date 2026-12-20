@@ -4,7 +4,7 @@
 - Date: 2026-12-12
 
 ## Context
-Marvin wants to share a screenshot or photo from the iPhone's Photos app straight to
+The maintainer wants to share a screenshot or photo from the iPhone's Photos app straight to
 DAOlicious (wish 52, 2026-12-12). Apple keeps home-screen web apps out of the share sheet
 (ADR 0004, 0018), so only a Shortcut that shows up in the share sheet can do it. The
 existing Shortcut "DAOlicious" (`/guide/share`) only opens a link in Safari with the

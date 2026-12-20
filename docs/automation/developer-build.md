@@ -5,7 +5,7 @@ Part of [developer.md](developer.md); read it only when you build a new backlog 
 
 ### 4b. Fit check: adapt the app, do not bolt on
 
-Marvin's standing rule (2026-12-08, principles item 3): a feature must look as if the app
+Standing rule (2026-12-08, principles item 3): a feature must look as if the app
 had been designed with it from the start. Before you write the plan, answer four questions
 against the current app (start it with demo data, skill `check-ui`, and walk the flow the
 feature belongs to):
@@ -30,7 +30,7 @@ also gets a short ADR ([when an ADR](../adr/README.md#when-an-adr-when-not)); na
 and flows are design and stay in the plan. If that restructuring is too big for this PR, build it as its own
 stage first (stacked, section 4a) and note the feature as depending on it; do not ship the
 feature as a bolt-on "for now". A restructuring that moves or removes something people
-already use is named in the PR body and the changelog, and reported to Marvin in the final
+already use is named in the PR body and the changelog, and reported to the maintainer in the final
 message.
 
 ### 4c. Write the plan
@@ -98,7 +98,7 @@ The app shows the changelog as "News", so the **definition of done** includes:
   gets a line under "Features"; when a page shown in the README images changes visibly,
   run `scripts/screenshots.sh` (demo data only, English UI, light and dark), look at every
   changed image and commit them (details: `docs/assets/README.md`). A changed
-  `social-preview.png` goes in "Needs Marvin" of the PR body: he uploads it by hand.
+  `social-preview.png` goes in "Needs the maintainer" of the PR body: it is uploaded by hand.
 
 **Avoid shared hotspots** (ADR 0023; on 2026-12-07, 64 of 74 merge conflicts were in the
 changelog): a new page section is its own component (`Components/UI/Recipe*.razor` on
@@ -120,7 +120,7 @@ does not apply, justify briefly as "n/a" in the PR body.
 - **Light and dark:** only tokens from `wwwroot/css/tokens.css`, nothing hard-wired,
   always check both modes.
 - **Design:** follow the skill `ui-design` for every UI change (design system in
-  `docs/design/`, anti-slop rules). Before the PR take phone screenshots light and dark,
+  `docs/design/`, hard rules). Before the PR take phone screenshots light and dark,
   criticize yourself, improve and fill in the section "Visual check" in the PR body.
   Without it the reviewer does not approve.
 - **Fit (guiding principle "breadth with guidance", feature map, section 4b):** every

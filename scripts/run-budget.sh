@@ -5,7 +5,7 @@
 #   usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
 #   fired_60m=1/2 fired_24h=41/44 review_active=no finish_only=yes fire=yes
 # factor: 1 below the weekly usage cap (100 % minus the reserve), 0 at the cap; there is no
-#   pacing towards the reset (Marvin 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
+#   pacing towards the reset (decided 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
 # finish_only=yes (3/4 of the daily fires used, or less than 3 points below the usage cap):
 #   fire only hand-backs and reviews (no fan-out, successor or idea agent);
 #   "idea" is refused then.
@@ -51,7 +51,7 @@ limit() { # $1 = start of the row label in the throughput table
 max_hour=$(limit "Max fired runs per rolling 60 minutes")
 max_day=$(limit "Max fired runs per rolling 24 hours")
 max_parallel_table=$(limit "Max developer runs in parallel")
-reserve=$(limit "Weekly Claude usage kept free for Marvin" || true)
+reserve=$(limit "Weekly Claude usage kept free for the maintainer" || true)
 reserve=${reserve:-10}
 
 if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then # offline test: JSON array of ledger comments
@@ -72,7 +72,7 @@ fired_day=$(count 86400)
 
 # Weekly usage budget (limits.md "Weekly usage budget"). Readings are ledger comments
 #   <!-- auto-usage pct=<0..100> resets=<epoch> -->
-# written by runs (through this script) or by hand (Marvin or the coordinator).
+# written by runs (through this script) or by hand (the maintainer or the coordinator).
 if [ -n "$usage_arg" ]; then
   usage_arg=$(awk -v u="$usage_arg" 'BEGIN { if (u <= 1) u = u * 100; printf "%.1f", u }')
   last_at=$(jq -r '[ .[] | select(.body | startswith("<!-- auto-usage ")) | .created_at ] | last // ""' <<<"$comments")
@@ -103,7 +103,7 @@ usage_line=$(jq -r --argjson now "$now" --arg u "$usage_arg" --arg r "$resets_ar
       | (100 - $reserve) as $cap
       | (if $reset == null then null else ([($reset - $now) / 3600, 0.5] | max) end) as $hours
       | (if $hours == null then null else (($cap - $cur.pct) / $hours) end) as $pace
-      # Full speed until the reserve (Marvin 2026-12-09): no pacing towards the reset,
+      # Full speed until the reserve (decided 2026-12-09): no pacing towards the reset,
       # only a stop at the cap. rate and pace are printed for information.
       | (if $cur.pct >= $cap then 0 else 1 end) as $factor
       | "\($cur.pct) \($rate // "?") \($pace // "?") \($factor) \($cap - $cur.pct)"

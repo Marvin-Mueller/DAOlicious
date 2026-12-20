@@ -30,7 +30,7 @@ Review skeptically and independently of the developer:
   professional apps"): missing empty/error states, accessibility flaws or
   incomprehensible texts are findings of severity "should", with a risk of data loss
   or security "blocking".
-- **Fit, not bolted on** (Marvin's rule, principles item 3, developer-build.md section 4b):
+- **Fit, not bolted on** (principles item 3, developer-build.md section 4b):
   judge whether the feature looks as if the app had been designed with it. Blocking:
   a new page, tab, header button or settings section where an existing flow, page or
   sheet is the natural place; a second version of an existing concept (another
@@ -46,7 +46,7 @@ Review skeptically and independently of the developer:
   Guiding principle "breadth with guidance" in the feature map.
 - **Left out:** If the PR leaves something from the plan out entirely, it must be in
   `docs/product/rejected.md` with a reason (missing: "should"). Name rejected ideas
-  and helpful external skills/tools in your final message to Marvin.
+  and helpful external skills/tools in your final message to the maintainer.
 - **Multilingual UI:** New visible texts only via `Locales/*.json` and in all
   languages (CI `LocalizationTests`). Read translations by sampling: same meaning,
   equally short, glossary followed, dialect natural. Hard-coded text the test
@@ -88,7 +88,7 @@ Review skeptically and independently of the developer:
   "Visual review" with the pages/themes checked and findings.
   Severity: unreadable, cut off, horizontal scrolling, contrast below AA, traffic light
   only through color, reasoning hidden, dark mode broken or missing section
-  "Visual check" in the PR: **blocking**. Violation of anti-slop rules or
+  "Visual check" in the PR: **blocking**. Violation of the hard rules or
   raw values instead of tokens: **should**. Matters of taste: **note**.
   If no screenshots can be taken (app does not start): blocking.
   **Check texts too:** every new or changed visible text against

@@ -52,7 +52,7 @@ line is our recipe X" is per household, but the flags of a recipe row are shared
   link removes a concern; the page then falls back to the per-line substitutes. Accepted.
 - An architecture test that pages read the overlay only through the query interfaces is
   wanted; the automation cannot change `tests/DAOlicious.Architecture.Tests`, so it is listed
-  for Marvin in stage b.
+  for the maintainer in stage b.
 
 ## Rejected alternatives
 - **Merging at runtime** (read the linked recipe's flags when a page renders): amount scaling

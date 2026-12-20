@@ -1,7 +1,7 @@
 # Redesign "cookbook under glass" (direction A)
 
 - Status: R1 to R3 done (R3 in PR 663); R4 to R10 open
-- Date: 2026-12-19, origin: Marvin chose direction A on the design canvas and approved
+- Date: 2026-12-19, origin: The maintainer chose direction A on the design canvas and approved
   building it into the app the same day
 - Decision: [ADR 0085](../adr/0085-redesign-cookbook-under-glass.md); extends
   [ADR 0077](../adr/0077-page-transitions-and-glass.md), keeps
@@ -13,7 +13,7 @@
 
 The app works, reads well and already moves (wishes 49a to 49k), but it still looks like
 many single decisions: glass slabs as top bars, accent-coloured buttons that compete with
-the traffic light, cards of mixed shapes. Marvin compared four directions and chose one
+the traffic light, cards of mixed shapes. The maintainer compared four directions and chose one
 coherent look, then clicked through all of it in a phone prototype and corrected texts,
 glass, motion and edge cases. This plan carries that design into the real app, for the
 web, the installed PWA and the Blazor Hybrid app at once (one stylesheet, ADR 0084).
@@ -24,14 +24,14 @@ web, the installed PWA and the Blazor Hybrid app at once (one stylesheet, ADR 00
   tablet and desktop. Its source is outside the repo (single-file vanilla JS).
 - Design canvas "DAOlicious Design-Richtungen", page "A ausgearbeitet": eleven screens,
   light and dark.
-- Marvin's decisions of 2026-12-19, summarised under "Design" below. Where the prototype
+- The maintainer's decisions of 2026-12-19, summarised under "Design" below. Where the prototype
   and this plan differ, this plan wins; the "hidden extras" list in the prototype's help
   page exists only in the prototype.
 
 ## Alternatives considered
 
 - **Evolving the current look page by page** (the earlier recommendation): rejected by
-  Marvin's choice of one coherent direction; it would keep the mixed details.
+  the maintainer's choice of one coherent direction; it would keep the mixed details.
 - **Directions B (expressive market) and C (dark immersive kitchen) as a whole**: not
   chosen; only C's full-bleed recipe photo and D's label table were taken over.
 - **A UI kit or a refraction library**: see ADR 0085.
@@ -47,7 +47,7 @@ web, the installed PWA and the Blazor Hybrid app at once (one stylesheet, ADR 00
 2. **Concepts:** no new term or store, with one exception: a profile photo per person
    (stage R8) is an optional field on the existing person record plus an image file next
    to the household stores, the same way own recipe photos are kept. Texts change only
-   where Marvin decided it (below).
+   where the maintainer decided it (below).
 3. **Design system:** extended first (R2): tokens, glass layer, scroll edge, button kinds,
    label table, spring easings, all in `docs/design/README.md` and on `/design`. Every later
    stage only applies it.
@@ -92,7 +92,7 @@ drifting 28 % and dimming; an interactive swipe from the left edge goes back (pa
 with a fast flick). A card photo grows into the recipe photo. Sheets and menus spring out
 of the control that opened them. With reduced motion every move is a short cross-fade.
 
-**Texts decided by Marvin** (Locales only, all languages): settings section
+**Texts decided by the maintainer** (Locales only, all languages): settings section
 "Unverträglichkeiten" with the short rows "Histamin", "Laktose", "Fruktose", "Sorbit";
 "Allergien und mehr" stays; recipe list segment "Zeigen: Passende · Alle" (no negated
 control); "Angepasst" stays; diary mood "Gut · Mit Beschwerden"; `Diary.Report` becomes
@@ -103,7 +103,7 @@ restates a control, no jokey sentences; the disclaimer only under "So bewerten w
 ("Foto ändern", "Foto entfernen"); shown in the round button top right, the "Heute für"
 sheet and the household list.
 
-**Context help and tours** (Marvin, 2026-12-19: every feature should be easy to show).
+**Context help and tours** (decided 2026-12-19: every feature should be easy to show).
 No extra buttons on the pages: the "?" in the top bar opens the help for the screen you are
 on (`/help?from=<page>`): "Auf dieser Seite" lists the tours that start there, each with
 "Zeig’s mir" (`HelpHere`). The help page lists every tour and is searchable over tours,
@@ -122,7 +122,7 @@ honour reduced motion, none blocks anything.
 ## Stages
 
 Each stage is one PR (or a short stack), merged after green CI and review, with the visual
-check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (Marvin,
+check in light and dark (skill `ui-design`). VoiceOver is out of scope for now (the maintainer,
 2026-12-19); keyboard focus and AA contrast stay required.
 
 | Stage | Scope | Depends on | State |
@@ -221,7 +221,7 @@ the "Nur im Prototyp" badge) are not built.
 - **Size:** many pages change. Each stage ships whole places, never half a page, so the
   app never mixes two looks on one screen.
 - **WebKit:** view transitions with types need Safari 18.2; older iPhones keep today's
-  behaviour. Checked on Marvin's installed PWA after R7.
+  behaviour. Checked on the maintainer's installed PWA after R7.
 - **Performance:** blur on many layers costs on older phones; glass stays on few, small
   surfaces and the scroll edge uses one mask, not stacked blurs.
 - **Library updates:** vendored files are not seen by Dependabot; the design README lists

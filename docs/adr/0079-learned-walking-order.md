@@ -4,7 +4,7 @@
 - Date: 2026-12-10
 
 ## Context
-Marvin wants the shopping list to follow the way through each store without setting it up
+The maintainer wants the shopping list to follow the way through each store without setting it up
 (2026-12-10). A real in-store map with positions is out of reach for a web app: GPS is far
 too coarse indoors, and an installed PWA on iOS may use neither Bluetooth nor Wi-Fi for
 location; the retailers publish no floor plans (research in the project notes, ADR 0024

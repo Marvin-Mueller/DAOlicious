@@ -1,7 +1,7 @@
 # Calm recipe details (wish 49f)
 
 Status: stage 1 live (#507), stage 2 in progress, 2026-12-10. Origin: automatic, backlog entry 49f
-`calm-recipe-details` (Marvin's look-and-feel wishes 49a to 49l, 2026-12-10, from a
+`calm-recipe-details` (the maintainer's look-and-feel wishes 49a to 49l, 2026-12-10, from a
 hands-on test of a commercial recipe app).
 
 ## Problem and benefit

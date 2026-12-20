@@ -4,7 +4,7 @@
 - Date: 2026-12-08
 
 ## Context
-Wish 17 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#17-several-households-and-sharing)):
+Wish 17 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#17-several-households-and-sharing)):
 family and friends get households of their own and can share vetted recipes; the step
 towards a public app. Today there is exactly one household:
 
@@ -78,7 +78,7 @@ Design and stages: [docs/plans/households.md](../plans/households.md).
    household only (its folder plus its memberships). `deploy/restore-data.sh` restores the
    whole volume as today.
 10. **Still one Fly machine.** All households share the one machine and volume; the cost
-    brake stays. More machines or volume only with Marvin.
+    brake stays. More machines or volume only with the maintainer.
 
 ## Consequences
 - `Program.cs` registers the registry and `CurrentHousehold` instead of eleven singletons;

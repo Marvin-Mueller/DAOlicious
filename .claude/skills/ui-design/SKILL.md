@@ -1,16 +1,16 @@
 ---
 name: ui-design
-description: Required for every change to the DAOlicious web UI (Razor pages, components, CSS). Design system, anti-slop rules, phone screenshots light and dark with self-critique before the PR.
+description: Required for every change to the DAOlicious web UI (Razor pages, components, CSS). Design system, hard rules, phone screenshots light and dark with self-critique before the PR.
 ---
 
 # UI design for DAOlicious
 
-Goal: the app should feel like a very good native phone app: inviting,
-intuitive, elegant, with character (for orientation, not as a template: Apple apps, Airbnb,
-Chefkoch), not like a generated Bootstrap/AI template. The heart is the
-rating (traffic light, reasoning, substitute); it gets the stage. Marvin uses the app almost only on his phone.
+Goal: the app should feel like a well-made native phone app: inviting, intuitive,
+elegant, with character. Apple's apps, Airbnb and Chefkoch serve as orientation, not as a
+template; the result must not look like a generic UI kit. The rating (traffic light,
+reasoning, substitute) is the centre of every screen. Most use is on the phone.
 
-First read `docs/product/principles.md`: Marvin's standing requirements, they always apply.
+First read `docs/product/principles.md`: the product principles apply to every change.
 
 ## 1. Before the first stroke
 
@@ -26,7 +26,7 @@ First read `docs/product/principles.md`: Marvin's standing requirements, they al
    settings section alongside. If a menu item, page or header button is added, look at
    the navigation as a whole.
 
-## 2. Hard rules (anti-slop)
+## 2. Hard rules
 
 Every rule is a review finding when violated.
 
@@ -36,7 +36,7 @@ Every rule is a review finding when violated.
 - Every color must work in light **and** dark. New color = new token in
   all three theme blocks of `tokens.css`.
 
-**No decoration slop**
+**No decorative effects**
 - No gradients as backgrounds or on buttons/text. No glows, no glassmorphism on
   content: glass (`backdrop-filter`) only where `docs/design/README.md` "Glass" allows it (bars,
   round buttons over content or photos, docks; ADR 0077), no neon shadows, no noise textures.
@@ -108,7 +108,7 @@ Every rule is a review finding when violated.
 - Buttons = verb (+ object). Success brief, errors with the next step.
 - Only terms from the glossary; enter new terms there before they go into the UI.
 - Dependent options directly below their switch and only visible when it is on.
-- Read every new or changed text aloud: would an Apple app say it like that?
+- Read every new or changed text aloud: does it read like a well-written native app?
 
 **Multilingual UI** (ADR 0008, `docs/adr/0008-multilingual-ui.md`)
 - No visible text in markup or C#: create keys in `Locales/de.json`
@@ -149,7 +149,7 @@ Every rule is a review finding when violated.
    1440x900, each **light and dark**, for every changed page plus `/` and `/design`;
    one screen shot (first screen) and one full-page shot each.
 2. Look at every screenshot yourself (Read tool on the PNGs) and check it against this list:
-   - Would this look like that in an Apple/Airbnb-quality app? What feels generic?
+   - Does it match the quality of the reference apps? What looks generic?
    - Desktop: is the width used sensibly? No huge empty areas, no
      overlong lines (> ~80 characters), grid cleanly aligned.
    - Does anything violate section 2? Inconsistent spacing? Too many surfaces/borders?
@@ -170,5 +170,5 @@ Every rule is a review finding when violated.
 3. Fix the problems found and photograph again until the list is clean.
 4. In the PR text, a section **"Visual check"**: which pages/themes were photographed,
    what the self-critique found and what you changed, contrast values of new colors.
-   Do not commit screenshots (guardrail: no images in the repo); attach images Marvin
+   Do not commit screenshots (guardrail: no images in the repo); attach images the maintainer
    should see to the project thread.

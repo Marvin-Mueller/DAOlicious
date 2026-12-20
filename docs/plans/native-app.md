@@ -1,6 +1,6 @@
 # Native app: decision basis (wish 18a)
 
-Status: ready for review · Date: 2026-12-08 · Origin: automatic (Marvin's wish 18a,
+Status: ready for review · Date: 2026-12-08 · Origin: automatic (the maintainer's wish 18a,
 `native-design`) · Decision: [ADR 0037](../adr/0037-native-app-with-dotnet-maui.md) ·
 Direction: [big-directions.md, section 18](big-directions.md#18-native-app)
 
@@ -9,7 +9,7 @@ planned and built in parallel without each one re-deciding the platform.
 
 ## Problem and benefit
 
-Marvin wants DAOlicious as a native app on iPhone, iPad, Mac, Apple Watch and Android, from
+The maintainer wants DAOlicious as a native app on iPhone, iPad, Mac, Apple Watch and Android, from
 one codebase and really native (2026-12-08). The PWA cannot do the things that make it worth
 it: a fast continuous barcode scan on iPhones, widgets, a cooking timer on the lock screen,
 Apple Health, a Watch. ADR 0004 planned the native path as Blazor Hybrid, which no longer
@@ -55,8 +55,8 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
-| 18g `native-distribution` | TestFlight and Play internal testing; Marvin's account decision |
-| 18h `native-store-map` | Big wish, not before Marvin says go: see below |
+| 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
+| 18h `native-store-map` | Big wish, not before the maintainer says go: see below |
 
 ### 18h `native-store-map` (big wish)
 
@@ -144,7 +144,7 @@ produce the same verdicts for the same flags.
 - **Xcode on CI runners.** The macOS runner images move Xcode versions on their own
   schedule; the workflow pins one.
 - **Passkeys in apps need the `.well-known` files on the production domain** and a fixed
-  app identifier; the Apple Team ID is only known after Marvin's account decision (18g), so
+  app identifier; the Apple Team ID is only known after the maintainer's account decision (18g), so
   18b serves the Android file first and the Apple one when the ID exists.
 
 ## Acceptance criteria
@@ -157,5 +157,5 @@ produce the same verdicts for the same flags.
 
 ## Out of scope
 
-Any code, the API (18b), the CI workflow (protected path, Marvin adds it in 18c), store
-accounts (Marvin, 18g), icons and store texts.
+Any code, the API (18b), the CI workflow (protected path, the maintainer adds it in 18c), store
+accounts (the maintainer, 18g), icons and store texts.

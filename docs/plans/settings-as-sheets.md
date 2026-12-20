@@ -1,7 +1,7 @@
 # Settings as one pattern (wish 49l)
 
 - Status: stages 1 to 3 done, stage 4 open
-- Date: 2026-12-12, automatic (developer run), origin: Marvin's wish 49l, part of
+- Date: 2026-12-12, automatic (developer run), origin: The maintainer's wish 49l, part of
   [look-and-feel.md](look-and-feel.md)
 
 ## Problem and benefit

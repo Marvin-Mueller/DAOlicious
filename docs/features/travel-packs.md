@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0046 (2026-12-08); kept as a feature description since the feature is live.
 
 ## Context
-Wish 25 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#25-travel-mode)):
+Wish 25 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#25-travel-mode)):
 abroad a household needs the kitchen card in the local language, an idea of which local
 dishes usually hide something, and the words to look for on labels in shops, also without
 signal. Eating out (ADR 0033) already has the card in six reviewed languages, the menu photo

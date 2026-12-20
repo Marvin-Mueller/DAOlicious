@@ -4,9 +4,9 @@
 - Date: 2026-12-07
 
 ## Context
-Agents plan, build, review and merge features on their own (docs/automation/). Marvin
+Agents plan, build, review and merge features on their own (docs/automation/). The maintainer
 wants one glanceable place, without much text, that shows what is planned, what is being
-built and what is live, on his phone. The facts live in three places: the backlog
+built and what is live, on the phone. The facts live in three places: the backlog
 (`docs/automation/ideas.md`), the open pull requests and the changelog. The app has no
 GitHub token and must not get one. Every merge deploys, but a new draft pull request does
 not, so a snapshot baked in at deploy time would miss most of "in progress".
@@ -22,17 +22,17 @@ the public repository from the app.
    at a time via a segmented control (links, no JS; "in progress" first); from 64rem all
    three sit side by side. Titles only, a tag where it matters ("Wish", "Needs a decision",
    "Being fixed"), the PR number as the link. Behind the same login as every other page;
-   every signed-in person sees it, so the tags are worded for any reader, not for Marvin.
-2. **Planned**: Marvin's wishes, "Needs Marvin" and every "Ready" idea by score from
+   every signed-in person sees it, so the tags are worded for any reader, not for the maintainer.
+2. **Planned**: Maintainer wishes, "Needs the maintainer" and every "Ready" idea by score from
    `ideas.md` on master (the eight best open, the rest folded behind "N more ideas",
-   Marvin's wish), read from `raw.githubusercontent.com`. Entries whose slug has an
+   the maintainer's wish), read from `raw.githubusercontent.com`. Entries whose slug has an
    open PR on `auto/<slug>` count as in progress. Ideas carry a short bold title
    (rule in the header of `ideas.md`), which is all the page shows. Pull request titles
    are shown whole, shortened only past 80 characters.
 3. **In progress**: open pull requests from the GitHub REST API, anonymously (the
    repository is public), status from the automation labels and the draft flag. Backlog
    runs (`auto/ideas-*`) are left out, and so is every pull request outside the trusted
-   circle of `docs/automation/README.md` (head branch in this repository, author Marvin or
+   circle of `docs/automation/README.md` (head branch in this repository, author the maintainer or
    Dependabot): titles from forks or strangers never reach the household's app. Without an
    answer, the backlog's "In progress" list stands in.
 4. **Live**: every titled "New" entry of the changelog that ships with the app

@@ -4,7 +4,7 @@
 - Date: 2026-12-10
 
 ## Context
-Marvin wants the app to feel more like a native phone app: pages that move with the
+The maintainer wants the app to feel more like a native phone app: pages that move with the
 person (forward, back, a sheet rising), translucent bars with content scrolling visibly
 underneath, softer shapes (wishes 49a to 49l, plan [look-and-feel](../plans/look-and-feel.md)).
 Until now the design system forbade animated page changes, because Blazor's enhanced

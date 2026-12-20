@@ -84,7 +84,7 @@ if [[ "$branch" == auto/* ]]; then
   fi
 fi
 
-# 5. Every commit is Marvin's (CLAUDE.md, "Conventions"). A single commit with a tool
+# 5. Every commit is the maintainer's (CLAUDE.md, "Conventions"). A single commit with a tool
 #    identity in a PR makes GitHub add a Co-authored-by trailer to the squash commit and
 #    list the tool as a repo contributor, which cannot be undone without rewriting
 #    master. CI passes the range (PR: base..head, push: before..after); locally the
@@ -97,7 +97,7 @@ tool_id='claude|anthropic'
 tool_trailer='^(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with \[?claude)'
 while IFS= read -r c; do
   who=$(git log -1 --format='%an <%ae> / %cn <%ce>' "$c")
-  grep -Eiq "$tool_id" <<<"$who" && err "Commit ${c:0:7} has a tool identity ($who): set git user.name/email to Marvin's (scripts/setup-cloud.sh) and rewrite the branch commit"
+  grep -Eiq "$tool_id" <<<"$who" && err "Commit ${c:0:7} has a tool identity ($who): set git user.name/email to the maintainer's (scripts/setup-cloud.sh) and rewrite the branch commit"
   git log -1 --format=%B "$c" | grep -Eiq "$tool_trailer" && err "Commit ${c:0:7} carries a tool attribution trailer: remove it from the message"
 done < <(git rev-list "$range" 2>/dev/null || true)
 

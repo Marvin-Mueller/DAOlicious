@@ -1,7 +1,7 @@
 # Share a screenshot to DAOlicious on the iPhone (wish 52)
 
 Status: stage 0 (design and fit) in review, 2026-12-12. Origin: automatic, backlog entry 52a
-`share-image-shortcut-fit` (Marvin, 2026-12-12).
+`share-image-shortcut-fit` (decided 2026-12-12).
 Decision: [ADR 0081](../adr/0081-share-key-for-the-image-shortcut.md) (share key).
 
 ## Problem and benefit
@@ -92,7 +92,7 @@ date only, never the key.
 - E2E (phone profile): person page creates and deletes the key (shown once, confirmation on
   delete); share setup page's "Bilder" guide opens, copy buttons work; an API-level post with
   the key creates a draft that shows under "Offene Entwürfe".
-- On a real iPhone (Marvin, after stage 1 is live): whether one form field with a list sends
+- On a real iPhone (the maintainer, after stage 1 is live): whether one form field with a list sends
   all images in one request; the guide then drops the group step if it does.
 
 ## Risks
@@ -117,4 +117,4 @@ date only, never the key.
 - An Android counterpart (Android already has the share target).
 - Text or PDF through the image Shortcut (the link Shortcut and the import page cover them).
 - A shared iCloud Shortcut link: possible later with "Import Questions" (ADR 0081 point 7),
-  only once the step-by-step guide works; it needs Marvin's iCloud account to publish.
+  only once the step-by-step guide works; it needs the maintainer's iCloud account to publish.
