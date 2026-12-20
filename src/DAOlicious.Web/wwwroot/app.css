@@ -214,6 +214,8 @@ a:hover { color: var(--color-accent-hover); }
 .page-title {
     font: var(--type-large-title);
     letter-spacing: var(--tracking-display);
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
 .page-subtitle {
     margin-top: var(--space-1);

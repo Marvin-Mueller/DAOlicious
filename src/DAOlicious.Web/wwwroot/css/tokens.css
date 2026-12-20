@@ -50,13 +50,16 @@
        sets weight, size, line height and face, used as `font` with the role token. Base elements
        take theirs in app.css (h1 title-1, h2 title-3, h3 headline, body, small footnote), so
        new markup needs no font rules. Display roles are Fraunces; letter-spacing for them is
-       --tracking-display. Sizes in rem grow with the text size, the three largest less. */
+       --tracking-display. Title sizes grow less than text at larger text sizes (large ones stay put),
+       so they stay in order and above body text; everything else grows with it. */
     --size-large-title: 2.125rem;  /* 34 */
     --size-title-1:     1.75rem;   /* 28 */
+    --size-title-2:     1.375rem;  /* 22 */
+    --size-title-3:     1.25rem;   /* 20 */
     --type-large-title: var(--weight-strong) var(--size-large-title)/1.05 var(--font-display); /* page title */
     --type-title-1:   var(--weight-strong) var(--size-title-1)/1.15 var(--font-display);     /* recipe title, h1 */
-    --type-title-2:   var(--weight-strong) 1.375rem/1.2 var(--font-display);    /* 22 sub-page and sheet title */
-    --type-title-3:   var(--weight-strong) 1.25rem/1.2 var(--font-display);     /* 20 section, h2 */
+    --type-title-2:   var(--weight-strong) var(--size-title-2)/1.2 var(--font-display); /* 22 sub-page and sheet title */
+    --type-title-3:   var(--weight-strong) var(--size-title-3)/1.2 var(--font-display); /* 20 section, h2 */
     --type-card-title:var(--weight-strong) 0.9375rem/1.18 var(--font-display);  /* 15 photo card title */
     --type-headline:  var(--weight-strong) 1.0625rem/1.3 var(--font-body);      /* 17 row title, h3 */
     --type-body:      var(--weight-regular) 1rem/1.45 var(--font-body);         /* 16 running text */
@@ -249,10 +252,11 @@
 
 /* Text size per device (Settings → Darstellung). A percentage keeps the person's own
    browser size as the base; media queries in rem keep their breakpoints.
-   The display sizes keep their normal size (28, 34 and 36 px): they are large already, and
+   Titles grow less: 28, 34 and 36 px stay, 20 and 22 px grow just enough to stay above
+   the larger body text and below the next title: they are large already, and
    growing them would squeeze a recipe title into a column of half-words on the phone. */
-:root[data-text="large"]  { font-size: 125%; --text-2xl: 1.4rem;   --text-3xl: 1.8rem; --size-title-1: 1.4rem;    --size-large-title: 1.7rem; }
-:root[data-text="larger"] { font-size: 150%; --text-2xl: 1.1667rem; --text-3xl: 1.5rem; --size-title-1: 1.1667rem; --size-large-title: 1.4167rem; }
+:root[data-text="large"]  { font-size: 125%; --text-2xl: 1.4rem;   --text-3xl: 1.8rem; --size-title-1: 1.4rem;    --size-large-title: 1.7rem; --size-title-2: 1.2rem; --size-title-3: 1.1rem; }
+:root[data-text="larger"] { font-size: 150%; --text-2xl: 1.1667rem; --text-3xl: 1.5rem; --size-title-1: 1.1667rem; --size-large-title: 1.4167rem; --size-title-2: 1.0833rem; --size-title-3: 1.0417rem; }
 
 @media (min-width: 48rem) {
     :root { --gutter: var(--space-6); }

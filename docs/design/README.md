@@ -76,8 +76,8 @@ component writes one line and cannot mix them up:
 | `tab` | tab bar labels only | „Woche“ |
 
 Plain `h1`, `h2`, `h3` and `small` without a class get their role in `app.css`, so new markup
-needs no font rule at all; a class takes over completely and names its own role. The three
-largest sizes grow less with the text size (see Text size). The `--text-*` sizes still work
+needs no font rule at all; a class takes over completely and names its own role. Title roles grow
+less than text at larger text sizes, so they keep their order (see Text size). The `--text-*` sizes still work
 and move to roles step by step; Stylelint will enforce roles once the move is done.
 
 ### Dark mode
