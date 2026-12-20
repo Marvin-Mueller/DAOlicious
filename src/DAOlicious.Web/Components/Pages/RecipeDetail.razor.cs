@@ -26,6 +26,9 @@ public partial class RecipeDetail
     /// <summary>Lines the adapted view leaves out (no substitute, not load-bearing); 0 for Red.</summary>
     private int _leftOut;
 
+    /// <summary>Lines whose portion is taken out for this table; they stay the original in the adapted view.</summary>
+    private int _split;
+
     /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
     private IReadOnlyList<string> _leftOutNames = [];
 

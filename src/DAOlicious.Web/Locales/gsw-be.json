@@ -1532,6 +1532,8 @@
   "Recipe.Adapt.Summary.Three": "Für {0}: {1}, {2}, {3}.",
   "Recipe.Adapt.LeftOutLines.one": "{0} Zuetat wäggla",
   "Recipe.Adapt.LeftOutLines.other": "{0} Zuetate wäggla",
+  "Recipe.Adapt.SplitLines.one": "{0} Zuetat mit eigeter Portion",
+  "Recipe.Adapt.SplitLines.other": "{0} Zuetate mit eigeter Portion",
   "Recipe.Adapt.Lines.one": "{0} Zuetat ersetzt",
   "Recipe.Adapt.Lines.other": "{0} Zuetate ersetzt",
   "Recipe.Adapt.Steps.one": "{0} Schritt aapasst",

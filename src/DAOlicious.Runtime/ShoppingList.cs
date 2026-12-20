@@ -163,7 +163,7 @@ public static partial class ShoppingList
                 }
 
                 entries.AddRange(
-                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor, scaledTo)
+                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor, scaledTo ?? recipeServings)
                     ?? Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
                 unusedFlags.RemoveAt(flagIndex);
             }

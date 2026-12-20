@@ -139,6 +139,26 @@ public sealed class SplitPickTests : IDisposable
     }
 
     [Fact]
+    public void PortionText_CountedLine_NamesTheAmount()
+    {
+        // "2 Eier" has no unit: the portion still says how many it gets, as the shopping list buys it.
+        var recipe = (Pasta() with
+        {
+            SplitPicks = ["crème fraîche"],
+            Ingredients =
+            [
+                new RecipeIngredientDto("2 Crème fraîche", "crème fraîche", 2, null, "Supporting", Split: new SplitPoint(4, SplitKind.Pot)),
+            ],
+        }).EvaluatedFor([EatsAll, LactoseOnly]);
+        var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", EatsAll), Person("Robin", LactoseOnly)], null, false);
+        var (flag, split) = Assert.Single(SplitLines.Picked(recipe, audience));
+
+        var text = SplitLines.PortionText(Texts.For(UiLanguage.German), recipe.Ingredients[0], flag, split, 1.0);
+
+        Assert.Equal("Für Robin: 1 Kokosmilch statt Crème fraîche.", text);
+    }
+
+    [Fact]
     public void Picked_NoneWhenEveryoneIsAffected()
     {
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([LactoseOnly, LactoseOnly]);

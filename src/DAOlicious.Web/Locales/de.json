@@ -1532,6 +1532,8 @@
   "Recipe.Adapt.Summary.Three": "Für {0}: {1}, {2}, {3}.",
   "Recipe.Adapt.LeftOutLines.one": "{0} Zutat weggelassen",
   "Recipe.Adapt.LeftOutLines.other": "{0} Zutaten weggelassen",
+  "Recipe.Adapt.SplitLines.one": "{0} Zutat mit eigener Portion",
+  "Recipe.Adapt.SplitLines.other": "{0} Zutaten mit eigener Portion",
   "Recipe.Adapt.Lines.one": "{0} Zutat ersetzt",
   "Recipe.Adapt.Lines.other": "{0} Zutaten ersetzt",
   "Recipe.Adapt.Steps.one": "{0} Schritt angepasst",

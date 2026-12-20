@@ -72,6 +72,18 @@ public sealed class ShoppingListSplitPortionTests
     }
 
     [Fact]
+    public void Picked_NotScaled_ShareOfTheRecipeServings()
+    {
+        // Not scaled: the 200 g are for the recipe's 4 servings, so Robin's portion is 1 of 4.
+        ShoppingPerson[] party = [new("Alex", EatsAll), new("Robin", LactoseOnly)];
+
+        var entries = ShoppingList.FromRecipe(Pasta("crème fraîche"), party, NewId);
+
+        Assert.Equal(150, Assert.Single(entries, e => e.Name == "Crème fraîche").Amount);
+        Assert.Equal(50, Assert.Single(entries, e => e.Replaces == "Crème fraîche").Amount);
+    }
+
+    [Fact]
     public void Picked_GuestsEatWithTheOthers()
     {
         // Alex, Robin and two guests: the list is scaled to 4 portions, Robin's share is 1 of 4.

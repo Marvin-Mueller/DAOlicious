@@ -8,7 +8,7 @@ public static partial class ShoppingList
     /// <summary>
     /// "Take one portion out" picked for the line (docs/plans/split-portion.md stage 2b): the original
     /// is bought for the others' share, the substitute for the affected people's share, both by
-    /// portion weights out of the <paramref name="scaledTo"/> portions bought (guests and freezer
+    /// portion weights out of the <paramref name="scaledTo"/> portions the amount is for (guests and freezer
     /// portions get the original); a portion without the line buys only the others' share. Null when
     /// the line is not split for this audience.
     /// </summary>
@@ -22,14 +22,15 @@ public static partial class ShoppingList
             return null;
         }
 
-        // The cooked form of the same food is bought as the food itself, for everyone.
+        var affected = split.Affected.Select(i => audience[i].Name).ToList();
+
+        // The cooked form of the same food is bought as the food itself; the portion's cooking is in the recipe.
         if (split.Portion is { Cooks: true })
         {
-            return [entry];
+            return [entry with { ForPeople = affected }];
         }
 
         var unit = Clean(line.Unit);
-        var affected = split.Affected.Select(i => audience[i].Name).ToList();
         List<ShoppingEntry> bought = [entry with { Amount = DAOlicious.Data.Portions.Scale(line.Amount, unit, factor * (1 - split.Share)) }];
         if (split.Portion is { } portion && !string.IsNullOrWhiteSpace(portion.ToDisplay))
         {

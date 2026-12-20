@@ -382,7 +382,7 @@ else
                 @* Original or adapted text: it changes the lines right below, so it sits with them. *@
                 @if (Adapts || _own is not null)
                 {
-                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
+                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Split="_split" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
                     @if (ShowAdaptedFor(version))
                     {
                         <RecipeWrittenVariant RecipeId="@Id" State="_written" />
@@ -423,6 +423,7 @@ else
             var adaptable = _recipe is null ? null : SplitLines.WithoutPicked(_recipe, _audience); // a split line stays the original
             _adapted   = adaptable is null ? null : AdaptedRecipe.For(adaptable, _factor);
             _leftOut   = adaptable is null ? 0 : UI.RecipeIngredients.LeftOutLines(adaptable);
+            _split     = _recipe is null || adaptable is null ? 0 : _recipe.Flags.Count - adaptable.Flags.Count;
             _leftOutNames = adaptable is null ? [] : UI.RecipeIngredients.LeftOutNames(adaptable);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
