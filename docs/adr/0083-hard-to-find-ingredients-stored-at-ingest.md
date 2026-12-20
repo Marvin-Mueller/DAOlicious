@@ -4,7 +4,7 @@
 - Date: 2026-12-12
 
 ## Context
-Marvin asked (2026-12-12) what soba noodles are, and whether hard-to-find ingredients could
+The maintainer asked (2026-12-12) what soba noodles are, and whether hard-to-find ingredients could
 come with well-fitting alternatives, easy to reach but without crowding the page. "Hard to
 find" is about availability, not tolerance, so it is not a substitute in `flags_json`, which
 holds only potentially problematic lines. The alternatives still have to respect the party's

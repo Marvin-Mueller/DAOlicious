@@ -1,4 +1,4 @@
-// "Original · Angepasst" on the device (Marvin, 2026-12-11). The recipe page sends the other text
+// "Original · Angepasst" on the device. The recipe page sends the other text
 // along in a <template data-version-alt> (RecipeDetail.razor): the same parts (ingredients with
 // the switch, steps, share text, the jump bar's way into cooking mode, the shopping form's
 // version), each marked data-version-part. A tap on the switch's link to that text swaps the

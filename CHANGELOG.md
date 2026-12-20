@@ -178,7 +178,7 @@ Rules (see `docs/automation/README.md`, section "Releases"):
   list, matched to "Cooking for". Anything someone can't tolerate goes on as its
   substitute ("lactose-free cream instead of cream, for Robin"). Tick items off under
   "Shopping", add your own, and copy the list as text into Bring!, WhatsApp or your
-  supermarket's app. The text keeps the notes ("no known substitute, for Marvin"). Recipes
+  supermarket's app. The text keeps the notes ("no known substitute, for Luca"). Recipes
   with an old rating show a note on the list; add them again from the recipe page.
   <!-- tour:einkauf -->
 - **"Cooking for"**: Above the recipe list, tap who is eating today. Rating, filter and

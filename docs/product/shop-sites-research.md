@@ -1,6 +1,6 @@
 # Chains' websites as a source of product data (research)
 
-Status: research done, no code · Date: 2026-12-08 · Origin: Marvin's wish 11d
+Status: research done, no code · Date: 2026-12-08 · Origin: The maintainer's wish 11d
 (`shop-sites-research`) · feeds the
 receipts and prices wishes 11a to 11c
 
@@ -76,7 +76,7 @@ attribution.
   the price source. Receipts are the household's own data, so no chain terms apply to
   them.
 - **Asking for permission** (Migros, Coop, Denner, Farmy, REWE) would mean contacting the
-  chains under Marvin's name. It only makes sense once the app is public; it is listed as
+  chains under the maintainer's name. It only makes sense once the app is public; it is listed as
   an idea for later, not done by the automation.
 - **Open Food Facts** is the one clean source of product names and barcodes. A later wish
   could use it for 11c (look up a product by barcode or name when the household sets

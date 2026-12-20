@@ -15,7 +15,7 @@ public sealed record CardPerson(string Name, IntoleranceSettings Settings);
 /// The kitchen card for one party in one restaurant language, ready to render: the
 /// domain's card items (<see cref="AllergyCard.Compose"/>) turned into the reviewed
 /// sentences of <see cref="AllergyCardTemplates"/>. No logic about what to avoid here.
-/// Each concerned person gets a part of their own (Marvin, 2026-12-10), so staff see who
+/// Each concerned person gets a part of their own, so staff see who
 /// must avoid what; the questions are about the dish and stay one shared list.
 /// </summary>
 public sealed record KitchenCard(

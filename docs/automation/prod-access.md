@@ -28,7 +28,7 @@ curl -fsS https://daolicious.fly.dev/ops/status | jq '{version, health, errors: 
 - Compare `version` with `git rev-parse origin/master` to see whether the last merge is live.
 - Pages: `curl -fsS -H 'Accept: text/html' https://daolicious.fly.dev/week`, or Playwright
   with `baseURL` set to the live app (the proxy adds the header to the browser's requests too).
-  Look at the live UI there instead of asking Marvin for screenshots.
+  Look at the live UI there instead of asking the maintainer for screenshots.
 - Never print, log or ask for the key; you never see it. Never add the header yourself.
 
 ## When live checks run
@@ -47,12 +47,12 @@ They cost no Actions minutes and wake the Fly machine only when it would deploy 
 
 | Symptom | Cause | What to do |
 |---|---|---|
-| `CONNECT tunnel failed, response 403` | host not on the cloud network allowlist | tell Marvin to add `daolicious.fly.dev` to the environment's allowed hosts |
-| `401` | no network secret, or the key was renewed or deleted | tell Marvin: Settings → his person → Access → "Agent key" → "New agent key", then store it as network secret (below) |
+| `CONNECT tunnel failed, response 403` | host not on the cloud network allowlist | tell the maintainer to add `daolicious.fly.dev` to the environment's allowed hosts |
+| `401` | no network secret, or the key was renewed or deleted | tell the maintainer: Settings → own person → Access → "Agent key" → "New agent key", then store it as network secret (below) |
 | `403` | path outside the agent's scope | expected; see the table above |
 | `429` | too many wrong keys from this IP | wait 15 minutes, then report the 401 cause |
 
-## Setting up the key (Marvin, once)
+## Setting up the key (maintainer, once)
 
 1. In the app: Settings → your person → Access → "Agent key" → "Create agent key"; copy it.
 2. In claude.ai: the cloud environment's settings → network secrets → add one with host

@@ -4,7 +4,7 @@
 - Date: 2026-12-07
 
 ## Context
-Marvin did not notice new features so far and wants to be pointed to them
+The maintainer did not notice new features so far and wants to be pointed to them
 and ideally guided through them, callable again at any time. At the same time
 the principles apply: no flicker, nothing intrusive, multilingual.
 
@@ -27,7 +27,7 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   by a tap (link with `?tour=id`), steps across several pages via enhanced
   navigation. Texts come localized from the server. If a target is missing, the step
   is skipped.
-- **"What's new" always shows, never only links** (2026-12-07, Marvin: the hint still
+- **"What's new" always shows, never only links** (2026-12-07, the maintainer: the hint still
   only led to the changelog). Every item under **New** carries `<!-- tour:id -->` or
   `<!-- spot:/path target -->` (CI). A spot is a one-step tour with the item's own title
   and text on its page (`/recipe/*`: the first recipe from the list); a missing target
@@ -37,7 +37,7 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   `?tour=` asks for; `tour.js` keeps the running tour's steps in `sessionStorage`.
 - **Callable at any time:** the help page `/help` behind the "?" at the top right of
   every page (news, every tour, the hint switch, short questions and answers, feedback).
-  Until 2026-12-07 this sat under Settings → "Help and tours"; Marvin found it did not
+  Until 2026-12-07 this sat under Settings → "Help and tours"; the maintainer found it did not
   belong there, so help became a place of its own outside the tabs.
 
 ## Consequences

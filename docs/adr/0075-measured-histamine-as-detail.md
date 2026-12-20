@@ -6,7 +6,7 @@
 ## Context
 The histamine rating comes from the SIGHI list (ADR 0016): a tolerance class per food from
 clinical experience, not a content figure. Histamine in the same food varies a lot with
-ripening, storage and processing, and studies measure it in mg/kg. Marvin approved
+ripening, storage and processing, and studies measure it in mg/kg. The maintainer approved
 (2026-12-09) adding such measured values next to the SIGHI levels for fish, cheese, cured
 sausage and meat and fermented foods, from EFSA 2011 (biogenic amines opinion),
 Sánchez-Pérez et al. 2018 and Comas-Basté et al. 2020, on two conditions: SIGHI stays the

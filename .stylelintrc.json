@@ -1,0 +1,61 @@
+{
+  "plugins": [
+    "stylelint-declaration-strict-value"
+  ],
+  "rules": {
+    "color-no-hex": true,
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "hwb",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch"
+    ],
+    "color-named": [
+      "never",
+      {
+        "ignore": [
+          "inside-function"
+        ]
+      }
+    ],
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "fill",
+        "stroke",
+        "font-size",
+        "font-weight",
+        "font-family",
+        "font",
+        "border-radius",
+        "z-index",
+        "transition-duration"
+      ],
+      {
+        "ignoreValues": [
+          "currentColor",
+          "transparent",
+          "inherit",
+          "initial",
+          "unset",
+          "none",
+          "0",
+          "50%",
+          "auto",
+          "normal",
+          "/^-?1$/",
+          "/^[0-9]$/"
+        ],
+        "ignoreFunctions": true,
+        "expandShorthand": true,
+        "disableFix": true,
+        "message": "Use a design token from css/tokens.css for \"${property}\" (docs/design/README.md), not the raw value \"${value}\"."
+      }
+    ]
+  }
+}

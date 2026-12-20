@@ -34,7 +34,7 @@ public sealed partial class ShoppingEndpointsTests
     {
         var id = SeedVariantRecipe("gratin-written-" + Guid.NewGuid().ToString("N")[..6]);
 
-        // No review (Marvin, 2026-12-11): written means shown, with its reasons one tap away.
+        // No review: written means shown, with its reasons one tap away.
         var accepted = await RecipePageAsync(id);
         Assert.Contains("Mit angepassten Schritten und Zeiten", accepted, StringComparison.Ordinal);
         Assert.Contains("Laktosefreie Sahne nur leicht erwärmen, nicht kochen.", accepted, StringComparison.Ordinal);

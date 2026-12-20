@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0048 (2026-12-08); kept as a feature description since the feature is live.
 
 ## Context
-Wish 28 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#28-recipe-from-leftovers)):
+Wish 28 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#28-recipe-from-leftovers)):
 "I still have zucchini, rice and chicken": find a recipe that uses them, or build one.
 What exists:
 

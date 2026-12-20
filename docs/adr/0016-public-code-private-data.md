@@ -25,7 +25,7 @@ recipe texts and images from portals and to personal data of the users.
   `prod-error` issues there (`DATA_REPO_TOKEN` with issues write permission).
 - The guardrail forbids `data/sighi-cache.json` in the repo as soon as it is public.
 - Screenshots in `docs/` show only demo recipes, tests and docs only made-up names.
-- The code is under the **AGPL-3.0** (`LICENSE`, Marvin, 2026-12-07): open to use,
+- The code is under the **AGPL-3.0** (`LICENSE`, decided 2026-12-07): open to use,
   but whoever builds a service of their own from it discloses their code as well. The
   license does not apply to third-party material, that is listed in `THIRD_PARTY_NOTICES.md`.
 

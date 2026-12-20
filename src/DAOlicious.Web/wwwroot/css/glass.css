@@ -45,8 +45,8 @@
     background: linear-gradient(var(--color-bg) calc(100% - var(--space-6)), transparent);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
-    -webkit-mask-image: linear-gradient(#000 calc(100% - var(--space-6)), transparent);
-    mask-image: linear-gradient(#000 calc(100% - var(--space-6)), transparent);
+    -webkit-mask-image: linear-gradient(black calc(100% - var(--space-6)), transparent);
+    mask-image: linear-gradient(black calc(100% - var(--space-6)), transparent);
 }
 
 /* Floating controls (tab bar, jump bar, round buttons) are the liquid layer: a sheen from
@@ -124,12 +124,12 @@
 }
 
 /* Phone: the back button takes the logo's place in the top bar instead of a row of its own
-   above the page (Marvin, 2026-12-10). It stays in the page's markup, so every detail page
+   above the page. It stays in the page's markup, so every detail page
    gets it without a layout change; the logo steps aside while a back button is there. */
 @media (max-width: 47.99rem) {
     .main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link) {
         position: fixed;
-        z-index: 101; /* above the sticky top bar (100) */
+        z-index: calc(var(--z-bar) + 1); /* above the sticky top bar (100) */
         top: calc(env(safe-area-inset-top) + (var(--topbar-h) - var(--tap-min)) / 2);
         left: var(--gutter);
         margin: 0;

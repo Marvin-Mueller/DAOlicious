@@ -244,8 +244,9 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#recipe-share button[popovertargetaction="hide"]').click();
   const guests = page.locator('#audience-label-guest');
   await page.locator('.audience__pill').first().click();
-  await afterPost(page, () => guests.locator('form[action="/for/guest"] button[type="submit"]').click());
+  await afterPost(page, () => guests.locator('button[name="guests"][value="plus"]').click());
   await expect(guests).toBeVisible();
+  await afterPost(page, () => guests.locator('button[name="guests"][value="minus"]').click());
   await expect(page.locator('#recipe-share')).toBeHidden();
   await expect(page).not.toHaveURL(/sent=/);
   await neighbour.goto(recipe);

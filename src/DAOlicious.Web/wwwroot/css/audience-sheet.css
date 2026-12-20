@@ -1,0 +1,79 @@
+/* "Heute für" as in the redesign prototype (docs/plans/redesign.md, R4): people as large
+   avatars that toggle with an accent ring, groups as rows with who is in them, guests with a
+   stepper, one "Fertig" at the bottom. The pill shows the chosen people as a small stack. */
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font: var(--type-title-3);
+    line-height: 1;
+    transition: box-shadow var(--dur) var(--ease);
+}
+.avatar--small {
+    width: 1.5rem;
+    height: 1.5rem;
+    font: var(--type-caption);
+    font-weight: var(--weight-strong);
+    box-shadow: 0 0 0 2px var(--color-bg);
+}
+.avatar--more { background: var(--color-surface-2); color: var(--color-text-2); }
+.avatar-stack { display: inline-flex; flex: none; }
+.avatar-stack > .avatar + .avatar { margin-inline-start: -0.375rem; }
+.audience__pill .avatar-stack { margin-inline-start: calc(-1 * var(--space-2)); }
+
+.audience__people {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-2);
+}
+.person-pick {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    width: 4.75rem;
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-2);
+    font: var(--type-subhead);
+    cursor: pointer;
+}
+.person-pick__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-pick[aria-pressed="true"] { color: var(--color-text); font-weight: var(--weight-strong); }
+.person-pick[aria-pressed="true"] .avatar { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent); }
+.person-pick[aria-pressed="false"] .avatar { background: var(--color-surface-2); color: var(--color-text-2); }
+.person-pick[aria-disabled="true"] { cursor: default; }
+.person-pick:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
+.audience__people .audience__divider { display: none; }
+
+.audience__groups { display: grid; margin-top: var(--space-4); border-top: 1px solid var(--color-line); }
+.audience__group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    padding: var(--space-2) 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    background: none;
+    color: var(--color-text);
+    font: var(--type-headline);
+    text-align: start;
+    cursor: pointer;
+}
+.audience__group-name { flex: 1; min-width: 0; }
+.audience__group-check { width: 1.25rem; height: 1.25rem; color: var(--color-accent); visibility: hidden; }
+.audience__group[aria-pressed="true"] .audience__group-check { visibility: visible; }
+.audience__group:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.audience__guests { justify-content: space-between; margin-top: var(--space-3); }
+.audience__guests-label { display: grid; font: var(--type-headline); }
+.audience__guests-hint { font: var(--type-footnote); color: var(--color-text-2); }
+.audience__done { margin-top: var(--space-4); }

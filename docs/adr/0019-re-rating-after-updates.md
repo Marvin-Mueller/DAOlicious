@@ -5,7 +5,7 @@
 
 ## Context
 When an update changed the rating (knowledge base, `flags_version`, substitutes, histamine
-aliases, parser, roles), stored recipes only picked it up after "Re-rate all". Marvin had
+aliases, parser, roles), stored recipes only picked it up after "Re-rate all". The maintainer had
 to remember to tap it after such updates. The runtime must not rate on its own (ADR 0001),
 and "Re-rate all" fetches every recipe page again: too expensive and too many requests to
 do on every start. The machine on Fly starts often (it sleeps without traffic, ADR 0003).
@@ -45,7 +45,7 @@ do on every start. The machine on Fly starts often (it sleeps without traffic, A
    from the sources stays a command-line task (`import_recipes --refresh-all`).
 
 ## Consequences
-- PRs that change the rating need to do nothing and need not ask Marvin to tap anything.
+- PRs that change the rating need to do nothing and need not ask the maintainer to tap anything.
   Only for a change outside the hashed files, increase `EPOCH`.
 - The first start after this update re-rates every row once (they have no stamp yet);
   this also removes old rows without `flags_version` 4.

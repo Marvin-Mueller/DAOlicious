@@ -13,7 +13,7 @@ mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch();
 const errors = [];
-// Phone (main use) and desktop (Marvin also uses the app on a wide screen).
+// Phone (main use) and desktop (the app is also used on wide screens).
 const devices = [
   { tag: '', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   { tag: 'desktop-', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },

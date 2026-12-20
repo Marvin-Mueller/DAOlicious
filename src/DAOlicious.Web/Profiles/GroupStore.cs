@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Profiles;
 
 /// <summary>
-/// Stores saved groups ("Haushalt" = Marvin + Robin) in <c>groups.json</c> next to the
+/// Stores saved groups ("Haushalt" = Luca + Robin) in <c>groups.json</c> next to the
 /// profiles. User configuration like <see cref="ProfileStore"/>; an empty or missing file
 /// simply means "no groups". At most one group is the default.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.

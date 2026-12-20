@@ -4,7 +4,7 @@
 
 ## Context
 
-Wish 29 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#29-sharing-with-a-doctor-or-dietitian)):
+Wish 29 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#29-sharing-with-a-doctor-or-dietitian)):
 a doctor or dietitian should see a person's diary report, with explicit consent. The
 backlog row 29b asked for "a revocable expiring access to the diary report, every view
 visible to the person", and left the ADR to decide whether a read-only link is worth an

@@ -286,7 +286,7 @@ class TestStepSplit:
 
 
 class TestSoupBase:
-    """The broth of a soup carries the dish (Marvin, 2026-12-19)."""
+    """The broth of a soup carries the dish."""
 
     @pytest.mark.parametrize(
         ("name", "title", "expected"),

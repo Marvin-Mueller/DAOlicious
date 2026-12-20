@@ -20,7 +20,7 @@ public sealed class GuestInviteTests : IDisposable
     private readonly GroupStore _groups;
     private readonly MealPlanStore _plan;
     private readonly GuestInviteStore _invites;
-    private readonly PersonProfile _marvin;
+    private readonly PersonProfile _luca;
     private readonly PersonProfile _robin;
 
     public GuestInviteTests()
@@ -30,7 +30,7 @@ public sealed class GuestInviteTests : IDisposable
         _groups = new GroupStore(_folder.PathOf("groups.json"), _folder.Gate);
         _plan = new MealPlanStore(_folder);
         _invites = new GuestInviteStore(_folder.PathOf(GuestInviteStore.FileName), TimeProvider.System, _folder.Gate);
-        _marvin = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _luca = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", IntoleranceSettings.Default);
     }
 
@@ -74,16 +74,16 @@ public sealed class GuestInviteTests : IDisposable
         var host = Host();
         var lena = host.Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
 
-        var planned = host.PlanMenu(invite, [("starter", "Salat"), ("main", "Risotto"), ("dessert", "Sorbet")], _marvin.Id);
+        var planned = host.PlanMenu(invite, [("starter", "Salat"), ("main", "Risotto"), ("dessert", "Sorbet")], _luca.Id);
 
         Assert.Equal(3, planned);
         var dishes = _plan.GetAll().Where(m => m.Day == Day && m.Meal == MealSlot.Dinner).ToList();
         Assert.Equal(["starter", "main", "dessert"], dishes.Select(d => d.RecipeId));
-        Assert.All(dishes, d => Assert.Equal($"{_marvin.Id},{lena.Id}", d.AudienceKey));
+        Assert.All(dishes, d => Assert.Equal($"{_luca.Id},{lena.Id}", d.AudienceKey));
 
         Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
-        Assert.All(_plan.GetAll(), d => Assert.Equal(_marvin.Id, d.AudienceKey));
-        Assert.Null(Host(Noon.AddDays(1)).PlanMenu(_invites.GetAll().Single(), [("late", "Zu spät")], _marvin.Id));
+        Assert.All(_plan.GetAll(), d => Assert.Equal(_luca.Id, d.AudienceKey));
+        Assert.Null(Host(Noon.AddDays(1)).PlanMenu(_invites.GetAll().Single(), [("late", "Zu spät")], _luca.Id));
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class GuestInviteTests : IDisposable
         Assert.NotNull(lena);
         Assert.Equal(new GuestVisit(invite.Id, Day, false, "hash"), lena.Guest);
         var dinner = _plan.GetAll().Single(m => m.Meal == MealSlot.Dinner);
-        Assert.Equal($"{_marvin.Id},{_robin.Id},{lena.Id}", dinner.AudienceKey);
+        Assert.Equal($"{_luca.Id},{_robin.Id},{lena.Id}", dinner.AudienceKey);
         Assert.Equal(AudienceResolver.AllKey, _plan.GetAll().Single(m => m.Meal == MealSlot.Lunch).AudienceKey);
         Assert.Equal([lena.Id], _invites.GetAll().Single().Answers);
     }
@@ -113,14 +113,14 @@ public sealed class GuestInviteTests : IDisposable
         var lena = host.Answer(invite, null, "Lena", Histamine, [], false, "a")!;
         var tom = host.Answer(invite, null, "Tom", IntoleranceSettings.Default, [], false, "b")!;
         var dessert = _plan.GetAll().Single(m => m.RecipeId == "r3");
-        _plan.SetParties(new Dictionary<string, string> { [dessert.Id] = _marvin.Id }, Day);
+        _plan.SetParties(new Dictionary<string, string> { [dessert.Id] = _luca.Id }, Day);
 
         Assert.True(host.Remove(invite, lena.Id));
-        Assert.Equal($"{_marvin.Id},{_robin.Id},{tom.Id}", _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
+        Assert.Equal($"{_luca.Id},{_robin.Id},{tom.Id}", _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
         Assert.True(host.Remove(invite, tom.Id));
 
         Assert.Equal(AudienceResolver.AllKey, _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
-        Assert.Equal(_marvin.Id, _plan.GetAll().Single(m => m.RecipeId == "r3").AudienceKey);
+        Assert.Equal(_luca.Id, _plan.GetAll().Single(m => m.RecipeId == "r3").AudienceKey);
         Assert.DoesNotContain(_people.GetAll(), p => p.Guest is not null);
     }
 
@@ -133,7 +133,7 @@ public sealed class GuestInviteTests : IDisposable
         var everyone = AudienceTestData.Resolver(_people, _groups, Noon).Resolve(AudienceResolver.AllKey);
 
         Assert.True(everyone.IsEveryone);
-        Assert.Equal([_marvin.Id, _robin.Id], everyone.People.Select(p => p.Id));
+        Assert.Equal([_luca.Id, _robin.Id], everyone.People.Select(p => p.Id));
     }
 
     [Fact]
@@ -208,12 +208,12 @@ public sealed class GuestInviteTests : IDisposable
         var tom = _people.SaveGuest(null, "Tom", Histamine, [], new GuestVisit(old.Id, Day.AddDays(-1), Keep: true))!;
 
         Assert.False(GuestHost.Decide(_people, _robin.Id, keep: false));
-        Assert.False(GuestHost.Decide(_people, _marvin.Id, keep: false));
+        Assert.False(GuestHost.Decide(_people, _luca.Id, keep: false));
         Assert.True(GuestHost.Decide(_people, tom.Id, keep: false));
 
         Assert.Null(_people.Find(tom.Id));
         Assert.NotNull(_people.Find(_robin.Id));
-        Assert.NotNull(_people.Find(_marvin.Id));
+        Assert.NotNull(_people.Find(_luca.Id));
     }
 
     [Fact]
@@ -253,10 +253,10 @@ public sealed class GuestInviteTests : IDisposable
         var lena = host.Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
 
         Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", AudienceResolver.AllKey, Day));
-        Assert.True(host.Plan(Day, MealSlot.Lunch, "r2", "Suppe", _marvin.Id, Day));
+        Assert.True(host.Plan(Day, MealSlot.Lunch, "r2", "Suppe", _luca.Id, Day));
 
-        Assert.Equal($"{_marvin.Id},{_robin.Id},{lena.Id}", _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
-        Assert.Equal(_marvin.Id, _plan.GetAll().Single(m => m.RecipeId == "r2").AudienceKey);
+        Assert.Equal($"{_luca.Id},{_robin.Id},{lena.Id}", _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
+        Assert.Equal(_luca.Id, _plan.GetAll().Single(m => m.RecipeId == "r2").AudienceKey);
 
         Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
         Assert.Equal(AudienceResolver.AllKey, _plan.GetAll().Single(m => m.RecipeId == "r1").AudienceKey);
@@ -270,11 +270,11 @@ public sealed class GuestInviteTests : IDisposable
         var lena = host.Answer(invite, null, "Lena", Histamine, [], keep: false, "hash")!;
         Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", AudienceResolver.AllKey, Day));
 
-        Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", _marvin.Id, Day));
+        Assert.True(host.Plan(Day, MealSlot.Dinner, "r1", "Risotto", _luca.Id, Day));
 
-        Assert.Equal($"{_marvin.Id},{lena.Id}", _plan.GetAll().Single().AudienceKey);
+        Assert.Equal($"{_luca.Id},{lena.Id}", _plan.GetAll().Single().AudienceKey);
         Assert.True(host.Remove(_invites.GetAll().Single(), lena.Id));
-        Assert.Equal(_marvin.Id, _plan.GetAll().Single().AudienceKey);
+        Assert.Equal(_luca.Id, _plan.GetAll().Single().AudienceKey);
     }
 
     [Fact]
@@ -290,7 +290,7 @@ public sealed class GuestInviteTests : IDisposable
 
         Assert.Equal(PlanMoveResult.Moved, host.Move(dish.Id, Day.AddDays(1), MealSlot.Lunch, Day).Result);
 
-        Assert.Equal($"{_marvin.Id},{_robin.Id},{tom.Id}", _plan.GetAll().Single().AudienceKey);
+        Assert.Equal($"{_luca.Id},{_robin.Id},{tom.Id}", _plan.GetAll().Single().AudienceKey);
         Assert.Empty(_invites.For(Day, MealSlot.Dinner)!.Parties);
         Assert.Equal([lena.Id], _invites.For(Day, MealSlot.Dinner)!.Answers);
 

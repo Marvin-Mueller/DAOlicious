@@ -25,7 +25,7 @@ public sealed class VoteGuestsTests : IDisposable
     private readonly GuestHost _host;
     private readonly VoteGuests _guests;
     private readonly FakeRecipeQuery _recipes = new();
-    private readonly PersonProfile _marvin;
+    private readonly PersonProfile _luca;
     private readonly PersonProfile _robin;
 
     public VoteGuestsTests()
@@ -39,7 +39,7 @@ public sealed class VoteGuestsTests : IDisposable
         _audiences = AudienceTestData.Resolver(_people, groups, Evening);
         _host = new GuestHost(_invites, _people, _plan, _audiences);
         _guests = new VoteGuests(_invites, _host, _audiences);
-        _marvin = _people.Save(ProfileStore.DefaultId, "Marvin", Nothing);
+        _luca = _people.Save(ProfileStore.DefaultId, "Luca", Nothing);
         _robin = _people.Save(null, "Robin", Nothing);
         _recipes.Setup("shak", new RecipeDetail("shak", "Shakshuka", "manual", Verdict.Green, true,
             [new("4 Tomaten", "Tomate", 4, null, "Defining")],
@@ -59,7 +59,7 @@ public sealed class VoteGuestsTests : IDisposable
 
     private PersonProfile Guest(string name, IntoleranceSettings settings, MealSlot meal = MealSlot.Dinner)
     {
-        var (invite, _) = _invites.Open(Day, meal, "Marvin", "de");
+        var (invite, _) = _invites.Open(Day, meal, "Luca", "de");
         return _host.Answer(invite, null, name, settings, [], keep: false, name)!;
     }
 
@@ -73,7 +73,7 @@ public sealed class VoteGuestsTests : IDisposable
     {
         var vote = Start();
 
-        Assert.Equal([_marvin.Id, _robin.Id], _guests.PartyOf(vote).People.Select(p => p.Id));
+        Assert.Equal([_luca.Id, _robin.Id], _guests.PartyOf(vote).People.Select(p => p.Id));
     }
 
     [Fact]
@@ -83,11 +83,11 @@ public sealed class VoteGuestsTests : IDisposable
         _ = Guest("Tom", Nothing, MealSlot.Lunch);
         var vote = Start();
 
-        Assert.Equal([_marvin.Id, _robin.Id, lena.Id], _guests.PartyOf(vote).People.Select(p => p.Id));
+        Assert.Equal([_luca.Id, _robin.Id, lena.Id], _guests.PartyOf(vote).People.Select(p => p.Id));
         Assert.Equal(AudienceResolver.AllKey, vote.PartyKey);
 
         Assert.True(_host.Remove(_invites.For(Day, MealSlot.Dinner)!, lena.Id));
-        Assert.Equal([_marvin.Id, _robin.Id], _guests.PartyOf(vote).People.Select(p => p.Id));
+        Assert.Equal([_luca.Id, _robin.Id], _guests.PartyOf(vote).People.Select(p => p.Id));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class VoteGuestsTests : IDisposable
 
         var voters = VoteEndpoints.Voters(null, _guests.PartyOf(Start()));
 
-        Assert.Equal([_marvin.Id, _robin.Id], voters.Select(p => p.Id));
+        Assert.Equal([_luca.Id, _robin.Id], voters.Select(p => p.Id));
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class VoteGuestsTests : IDisposable
     {
         var lena = Guest("Lena", Histamine);
         var vote = Start();
-        Assert.Null(Cast(vote, _marvin.Id, "pasta"));
+        Assert.Null(Cast(vote, _luca.Id, "pasta"));
         Assert.Null(Cast(vote, _robin.Id, "pasta"));
         Assert.True(_votes.Find(Day, MealSlot.Dinner, Day)!.IsOpen); // the guest has not voted yet
 
@@ -126,14 +126,14 @@ public sealed class VoteGuestsTests : IDisposable
         Assert.Equal("pasta", ended.Winner);
         Assert.Equal(3, ended.Outcome!.Counted);
         var dinner = _plan.GetAll().Single();
-        Assert.Equal($"{_marvin.Id},{_robin.Id},{lena.Id}", dinner.AudienceKey);
+        Assert.Equal($"{_luca.Id},{_robin.Id},{lena.Id}", dinner.AudienceKey);
         Assert.True(_guests.IsPartyOf(ended, dinner.AudienceKey));
 
         // The guest leaves: the dish gets the vote's own party back, still recognised as the vote's.
         Assert.True(_host.Remove(_invites.For(Day, MealSlot.Dinner)!, lena.Id));
         Assert.Equal(AudienceResolver.AllKey, _plan.GetAll().Single().AudienceKey);
         Assert.True(_guests.IsPartyOf(ended, AudienceResolver.AllKey));
-        Assert.False(_guests.IsPartyOf(ended, _marvin.Id));
+        Assert.False(_guests.IsPartyOf(ended, _luca.Id));
     }
 
     [Fact]

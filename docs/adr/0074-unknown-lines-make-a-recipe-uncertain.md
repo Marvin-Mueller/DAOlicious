@@ -8,7 +8,7 @@
 ## Context
 ADR 0070 stores the lines no rating list knows as gap flags; stage 1 only named them under
 "Why?", so a recipe with "Pfeffer" on no list stayed Green ("Passt"). Stage 2 was planned as
-"Green becomes Yellow with the step 'Selbst prüfen'" behind a coverage gate. Marvin
+"Green becomes Yellow with the step 'Selbst prüfen'" behind a coverage gate. The maintainer
 (2026-12-09) asked why such a recipe shows "Passt" at all, and rejected "Mit Anpassung" for
 it too: there is no substitute to make, only a line nobody checked. He approved a distinct
 yellow label for it, "Ungeprüft", that names the unchecked lines ("Pfeffer: keine Daten").
@@ -25,8 +25,8 @@ yellow label for it, "Ungeprüft", that names the unchecked lines ("Pfeffer: kei
    (`RecipeEvaluation.Evaluate`) for every audience. Products (ADR 0032) and menu dishes
    (ADR 0033) keep their own "not sure" rules and call `VerdictRule.Evaluate` directly.
 3. **Every role counts, a garnish too.** The plan exempted garnish lines; a garnish no list
-   knows is not known to be harmless either, and Marvin's example (pepper) is usually one.
-4. **No coverage gate.** Marvin asked for honesty over a quiet list; the coverage count on
+   knows is not known to be harmless either, and the maintainer's example (pepper) is usually one.
+4. **No coverage gate.** The maintainer asked for honesty over a quiet list; the coverage count on
    `/ops/status` stays the work list for the knowledge base, which shrinks the uncertain share
    (common names such as olive oil and lemon juice map to list entries; the full SIGHI list
    is asked for).
@@ -34,7 +34,7 @@ yellow label for it, "Ungeprüft", that names the unchecked lines ("Pfeffer: kei
    "Mit Anpassung" where `Uncertain` is set, with the unchecked names ("{names}: keine Daten")
    in the list row and in the "Why?" group of the recipe page. No new colour or token.
    Named „Ungeprüft“, not „Unsicher“ as first proposed: the histamine list already calls a
-   class „Unsicher“ (setting „Auch ‚Unsicher‘ meiden“), Marvin 2026-12-09.
+   class „Unsicher“ (setting „Auch ‚Unsicher‘ meiden“), decided 2026-12-09.
 
 ## Consequences
 - Old rows re-rate on their own (the domain assembly changes the rules stamp, ADR 0019); the
@@ -47,5 +47,5 @@ yellow label for it, "Ungeprüft", that names the unchecked lines ("Pfeffer: kei
 ## Rejected alternatives
 - **A fourth `Verdict` value:** every switch, filter, sort order and contract would change
   for what is a label on Yellow.
-- **Keep "Mit Anpassung" with a step "Selbst prüfen"** (the plan): rejected by Marvin, it
+- **Keep "Mit Anpassung" with a step "Selbst prüfen"** (the plan): rejected by the maintainer, it
   promises an adjustment that does not exist.

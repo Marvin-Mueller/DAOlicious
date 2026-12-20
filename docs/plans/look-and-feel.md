@@ -1,14 +1,14 @@
 # Look and feel: motion, glass, softer shapes (wishes 49a to 50)
 
 - Status: 49a to 49e, 49g to 49i and 49k done; 49f, 49j, 49l and 50 open
-- Date: 2026-12-10, automatic (developer run), origin: Marvin's wishes 49a to 49l
+- Date: 2026-12-10, automatic (developer run), origin: Maintainer wishes 49a to 49l
 - Decision: [ADR 0077](../adr/0077-page-transitions-and-glass.md); rules in the
   [design README](../design/README.md) ("Motion", "Glass", "Corners and depth")
 
 ## Problem and benefit
 
 DAOlicious works and reads well, but moves like a website: pages swap in place, bars are
-solid, corners come in three unrelated sizes. Marvin likes recipe apps whose pages slide
+solid, corners come in three unrelated sizes. The maintainer likes recipe apps whose pages slide
 like a native app, whose bars are translucent and whose controls are soft and round. The
 goal is not a copy of any app: each stage aims for the coolest and most practical version
 for our own flows (principle 2), inside our own design system (Fraunces and Hanken
@@ -53,7 +53,7 @@ Findings for 49d:
   transition CSS must live in a normal stylesheet (`PageAssets`).
 - Not covered: WebKit could not run in the cloud. Safari has same-document view
   transitions from 18 and transition types (`:active-view-transition-type`) from 18.2.
-  49d needs a check on the installed iPhone PWA (iPhone mirroring through Marvin's Mac,
+  49d needs a check on the installed iPhone PWA (iPhone mirroring through the maintainer's Mac,
   see the app-review route) before approval; without support the app behaves as today.
 
 ### Which move, decided from the navigation (49d)

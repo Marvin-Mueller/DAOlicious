@@ -26,7 +26,7 @@ public partial class RecipeDetail
     /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
     private IReadOnlyList<string> _leftOutNames = [];
 
-    /// <summary>There is an adapted view: a substitute, or a line to leave out (Marvin, 2026-12-11).</summary>
+    /// <summary>There is an adapted view: a substitute, or a line to leave out.</summary>
     private bool Adapts => _adapted is not null || _leftOut > 0;
 
     private bool ShowAdapted => ShowAdaptedFor(Version);
@@ -34,7 +34,7 @@ public partial class RecipeDetail
     private bool ShowAdaptedFor(string? version) => Adapts && version is null;
 
     /// <summary>
-    /// The other text the switch can show in place, on the device (Marvin, 2026-12-11): only the
+    /// The other text the switch can show in place, on the device: only the
     /// adapted view and the same base text as written ("Original · Angepasst", "Unsere · Angepasst"),
     /// which share verdict, reasons and everything else on the page. The original next to our
     /// version is another text and stays a page load. No alternative while the written version
@@ -120,7 +120,7 @@ public partial class RecipeDetail
         _written = _adapted is null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;
-        // Opening "Angepasst" asks for the written version by itself (Marvin, 2026-12-11): one
+        // Opening "Angepasst" asks for the written version by itself: one
         // background job per recipe and swaps, written at ingest, stored, never at render time.
         // After a failure it waits for a tap, so a broken call is not repeated on every visit.
         if (ShowAdapted && _written is { Step: Recipes.WrittenVariantStep.CanRequest, LastFailed: false } ask)

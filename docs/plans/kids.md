@@ -144,7 +144,7 @@ an adult, nothing knows which ingredients make a dish hot, and steps carry no ta
   "Schmeckt allen" filters dislikes only, since a mild portion can be set aside.
 
 ## Amendment 2026-12-10 (appetite for every person)
-Marvin asked to set per person whether they eat rather less or more. This extends the
+The maintainer asked to set per person whether they eat rather less or more. This extends the
 portion factor instead of adding a second mechanism:
 - **`Appetite` on `PersonProfile`** (`Normal` default, `Small`, `Big`; JSON `appetite`, missing =
   `Normal`), for adults and children alike. A person's portion = age band factor × appetite factor

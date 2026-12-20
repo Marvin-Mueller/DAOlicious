@@ -8,7 +8,7 @@
 
 <PageTitle>@T["Page.Title", T["Nav.Settings"]]</PageTitle>
 
-@* Settings overview (2026-12-07, Marvin: "endless scrolling"): one short row per person,
+@* Settings overview ("endless scrolling"): one short row per person,
    each opening its own page, like the settings of a phone. Access (passkeys,
    invitations) sits with each person, not on a page of its own. Language, appearance and
    "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
@@ -30,7 +30,7 @@
 }
 
 <div class="settings__col">
-    @* Household, people, groups and other households are one area (2026-12-12, Marvin: "das
+    @* Household, people, groups and other households are one area ("das
        gehört alles zusammen", as simple as possible): one section under the household's name.
        The people come first because they are what one opens most; people who only eat along
        now and then follow under a small label; groups and other households, rarely touched,
@@ -55,7 +55,7 @@
         <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
 
         @* Always there, so adding someone who only eats along now and then is found where they
-           will be listed (2026-12-12, Marvin: "Wie fügt man weitere Leute hinzu?"). *@
+           will be listed ("Wie fügt man weitere Leute hinzu?"). *@
         <div class="settings__group" id="weitere">
             <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
             <p class="hint">@T["People.Others.Hint"]</p>
@@ -66,7 +66,7 @@
                 }
                 <li>@AddRow("/profile/person/new?household=0", T["People.Add"])</li>
                 @* Groups mostly bring these people together with the household (the Sunday
-                   round with grandma), so they sit here (2026-12-12, Marvin). *@
+                   round with grandma), so they sit here. *@
                 <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
             </ul>
         </div>
@@ -162,7 +162,7 @@
         _home = _groups.FirstOrDefault(g => g.IsDefault);
         // Guests of one meal (docs/features/guests.md) have their own short list.
         _guests = [.. _people.Where(p => p.Guest is not null)];
-        // Your own person first; the ring on its tile says "you" (prototype, Marvin 2026-12-19).
+        // Your own person first; the ring on its tile says "you" (prototype).
         _household = [.. _people.Where(p => p.Guest is null && (_home is null || _home.MemberIds.Contains(p.Id))).OrderBy(p => p.Id != _myPerson)];
         _others = [.. _people.Where(p => p.Guest is null && !_household.Contains(p))];
         _signsIn = [.. (HttpContext?.RequestServices.CurrentAccounts() ?? []).Select(a => a.ProfileId).OfType<string>()];
@@ -208,7 +208,7 @@
     // "Das bist du" first, then what sets the person apart; a key when they sign in themselves.
     private RenderFragment PersonRow(PersonProfile p) => __builder =>
     {
-        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Initial(p.Name)" Title="@p.Name" Meta="@PersonSummary(p)"
+        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Avatar.Of(p.Name)" Title="@p.Name" Meta="@PersonSummary(p)"
                      Me="@(p.Id == _myPerson ? T["People.You.Mark"] : null)">
             <Trailing>
                 @if (_signsIn.Contains(p.Id))
@@ -218,9 +218,6 @@
             </Trailing>
         </SettingsRow>
     };
-
-    private static string Initial(string name) =>
-        string.IsNullOrWhiteSpace(name) ? "?" : char.ToUpperInvariant(name.Trim()[0]).ToString();
 
     // "All on", or how many of the areas the household uses (ADR 0078).
     private string AreasSummary()

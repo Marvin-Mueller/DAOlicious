@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly quality scorecard (Marvin's 10-target, 2026-12-19; docs/automation/idea-finder.md).
+"""Weekly quality scorecard (docs/automation/idea-finder.md).
 
 Collects the numbers that say whether the app stays at the top in every category, compares
 each with its threshold and prints a Markdown table. The idea agent runs it once a week,

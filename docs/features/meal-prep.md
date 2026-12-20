@@ -12,7 +12,7 @@ Wish 24 in [big-directions.md](../plans/big-directions.md#24-meal-prep). Mock-up
 `docs/design/mockups/meal-prep.js`.
 
 ## Context
-Marvin wants batch cooking: cook once, freeze in portions, eat on later days, with the
+The maintainer wants batch cooking: cook once, freeze in portions, eat on later days, with the
 storage rules histamine needs (2026-12-08). The week plan already knows a narrow case: a meal
 marked `Leftovers` eats from the same dish planned **the day before**; shopping buys it once
 for both parties, and a histamine-sensitive party gets the "freeze the second portion right

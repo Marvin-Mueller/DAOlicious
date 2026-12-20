@@ -1,0 +1,16 @@
+@* Up to three overlapping avatars for a party or a group, "+n" for the rest. Decorative. *@
+<span class="avatar-stack" aria-hidden="true">
+    @foreach (var name in Names.Take(3))
+    {
+        <Avatar Name="@name" Small="true" />
+    }
+    @if (Names.Count > 3)
+    {
+        <span class="avatar avatar--small avatar--more">+@(Names.Count - 3)</span>
+    }
+</span>
+
+@code {
+    /// <summary>Names of the people, in order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Names { get; set; } = [];
+}
