@@ -1,4 +1,4 @@
-"""Imports into a shared recipe DB with several households (ADR 0036 decision 5, wish 17b).
+"""Imports into a shared recipe DB with several households (ADR 0036 decision 5).
 
 The recipe row is stored once; ``recipe_households`` says who has it (``write_db``). These
 helpers keep one household's import from rewriting a row another household has too.
@@ -78,7 +78,7 @@ def join_existing(
 def refuse_shared(conn: sqlite3.Connection, recipe_id: str, household: str) -> None:
     """Raise when another household also has *recipe_id* (editing it would change theirs).
 
-    Writing a copy per household is an open point for wish 17c (ADR 0036 amendment).
+    Writing a copy per household is an open point (ADR 0036 amendment).
     """
     others = members(conn, recipe_id) - {household}
     if others:

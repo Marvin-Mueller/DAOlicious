@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Shopping.Receipts;
 
 /// <summary>
-/// Receipt photo or PDF (wish 11a stage 2, ADR 0030 point 4): the upload becomes a receipt
+/// Receipt photo or PDF (ADR 0030 point 4): the upload becomes a receipt
 /// folder of the draft store and is read by the ingest as a background job; the receipt page
 /// then waits for it and checks what was read like pasted text. Antiforgery is checked by the
 /// form binding, as on the import page.

@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "⋯" on the recipe page (wish 49i): the rarer actions live in one sheet with a small recipe
+// "⋯" on the recipe page: the rarer actions live in one sheet with a small recipe
 // header; only shopping, planning and cooking stay on the page. Rows that open another sheet
 // hand over to it instead of stacking.
 const recipe = '/recipe/yellow-kartoffelgratin';

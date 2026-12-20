@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// Nutrition CSV export from the doctor report (wish 12g): the diary's stored values per meal
+/// Nutrition CSV export from the doctor report: the diary's stored values per meal
 /// or per day for the report's person and period, for spreadsheets and other tracking apps.
 /// A plain GET behind the site password and sign-in like every page; only a diary visible to
 /// the request (<see cref="DiaryAccess"/>), and never cached.

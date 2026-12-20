@@ -21,7 +21,7 @@ namespace DAOlicious.Data;
 /// <param name="FetchedAt">When the ingest fetched it (for a label photo: when the checked list was saved).</param>
 /// <param name="FromLabel">
 /// True when the list comes from the household's own label photo, checked by a person, instead of
-/// Open Food Facts (<c>product_labels</c>, schema 13, ADR 0032 addendum 2026-12-09).
+/// Open Food Facts (<c>product_labels</c>, schema 13).
 /// </param>
 public sealed record ProductReadModel(
     string Barcode,

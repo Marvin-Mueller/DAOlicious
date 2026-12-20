@@ -6,11 +6,11 @@ namespace DAOlicious.Web.Household;
 
 /// <summary>
 /// Settles the request's household before any endpoint resolves a store (ADR 0036,
-/// preconditions for wish 17c):
+/// preconditions for several households):
 /// <list type="bullet">
 /// <item>An account whose household does not exist (any more) is signed out instead of failing
 /// every page with a server error; the request goes on as a stranger, so the access gate sends
-/// it to the sign-in page. So is a sign-in cookie whose account was deleted (wish 17f): until
+/// it to the sign-in page. So is a sign-in cookie whose account was deleted: until
 /// the cookie's next stamp check it would otherwise count as household one's.</item>
 /// <item>A request with a personal extension token (<c>X-DAO-Token</c>) or an app token
 /// (<c>Authorization: Bearer</c>) works on that account's household: endpoint parameters are

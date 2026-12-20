@@ -1,4 +1,4 @@
-/* "Rezept daraus entwerfen" in the recipe list's empty state (wish 28c). */
+/* "Rezept daraus entwerfen" in the recipe list's empty state. */
 .leftover-draft {
   display: flex;
   flex-direction: column;

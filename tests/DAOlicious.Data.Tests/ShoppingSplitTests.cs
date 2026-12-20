@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Splitting a trip between people by departments (wish 42b) or by market (42c), docs/features/shopping-together.md.</summary>
+/// <summary>Splitting a trip between people by departments or by market (42c), docs/features/shopping-together.md.</summary>
 public sealed class ShoppingSplitTests
 {
     private static string Show(IReadOnlyList<ShoppingPart> parts) =>

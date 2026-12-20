@@ -18,7 +18,6 @@ public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
 /// <param name="ForPeople">People for whom the original is a problem (transparency: "for Robin").</param>
 /// <param name="NoSubstituteKnown">The original is a problem for someone and no substitute is known.</param>
 /// <param name="RecipeId">Recipe the entry comes from; null for own entries.</param>
-/// <param name="RecipeTitle">Title of that recipe.</param>
 /// <param name="Done">Ticked off.</param>
 /// <param name="Batch">
 /// What put the entry on the list: null for a single recipe, <c>week:&lt;monday&gt;</c> for a

@@ -5,7 +5,7 @@ namespace DAOlicious.Data;
 /// <summary>
 /// Runtime evaluation of persisted flags for a concrete audience (one person or several
 /// people cooking together). No knowledge-base lookup, no scoring — only
-/// <see cref="VerdictRule"/> over the flags that ingest wrote (BRIEF §5).
+/// <see cref="VerdictRule"/> over the flags that ingest wrote.
 /// </summary>
 public static class RecipeEvaluation
 {

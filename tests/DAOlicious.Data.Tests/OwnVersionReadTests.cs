@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// A household's own version (wish 43b, docs/features/our-version.md): a row of recipe_variants with
+/// A household's own version (docs/features/our-version.md): a row of recipe_variants with
 /// base <c>own:&lt;household&gt;</c>, read only for that household and never picked as an adapted view.
 /// </summary>
 public sealed class OwnVersionReadTests : IDisposable

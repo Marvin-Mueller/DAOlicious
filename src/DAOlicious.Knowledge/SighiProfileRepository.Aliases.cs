@@ -96,7 +96,7 @@ public sealed partial class SighiProfileRepository
             // Plain fats; generic "Fett" stays out.
             ("pflanzliche fette", ["margarine", "kokosfett"]),
             ("tierische fette", ["schweineschmalz", "gänseschmalz", "schmalz", "rindertalg"]),
-            // Swiss and other everyday names of listed foods (accuracy audit 2026-12-09).
+            // Swiss and other everyday names of listed foods (accuracy audit).
             ("sahne", ["vollrahm", "halbrahm", "doppelrahm", "kaffeerahm", "saucenhalbrahm", "schlagrahm"]),
             ("sauerrahm", ["saurer halbrahm", "saurer rahm", "sauerhalbrahm"]),
             ("angesäuerte buttermilch", ["buttermilch"]),
@@ -142,7 +142,7 @@ public sealed partial class SighiProfileRepository
             ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
             ("mate-tee", ["mate", "mate tee"]),
             // Sauces and spreads rated by the ingredient that defines them and carries their histamine
-            // (accuracy audit 2026-12-09). Sources: pesto genovese is basil, aged Parmigiano Reggiano or
+            // (accuracy audit). Sources: pesto genovese is basil, aged Parmigiano Reggiano or
             // Pecorino, pine nuts, garlic and oil (Consorzio del Pesto Genovese, production rules);
             // tapenade is black olives with capers and anchovies (Larousse Gastronomique); hummus is
             // cooked chickpeas with tahini and lemon (Codex Alimentarius, CXS 2-1981 regional standard

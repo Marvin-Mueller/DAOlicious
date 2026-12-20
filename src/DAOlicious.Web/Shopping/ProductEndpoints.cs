@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Check a product" on the shopping list (wish 13c, ADR 0032): the scan sheet posts a barcode
+/// "Check a product" on the shopping list (ADR 0032): the scan sheet posts a barcode
 /// here (antiforgery via <c>UseAntiforgery()</c>, form parameter). A stored product answers at
 /// once; an unknown one starts the product job in the import queue and the sheet shows its
 /// progress. A product fetched more than <see cref="RefreshAfter"/> ago answers from the stored
@@ -30,7 +30,7 @@ public static class ProductEndpoints
     /// <summary>Query key set when the per-minute limit was reached.</summary>
     public const string BusyParam = "wait";
 
-    /// <summary>Where a scanned product ticks its list line off (wish 13e).</summary>
+    /// <summary>Where a scanned product ticks its list line off.</summary>
     public const string TickPath = "/shopping/tick-product";
 
     /// <summary>Query key of the line just ticked off from the scan answer (its merge key).</summary>
@@ -62,8 +62,8 @@ public static class ProductEndpoints
 
     /// <summary>
     /// Ticks the line <c>key</c> off for the scanned <c>code</c> and, with <c>keep=1</c>, keeps the
-    /// product as the household's product for that item at the trip's market (the store of wish
-    /// 11c, with the barcode). The product name comes from the stored product, never from the
+    /// product as the household's product for that item at the trip's market (the household's product
+    /// store, with the barcode). The product name comes from the stored product, never from the
     /// form. Returns the scan answer again, with the ticked line confirmed.
     /// </summary>
     public static string Tick(IFormCollection form, IProductQuery products, ShoppingListStore list, ShoppingProductStore kept,

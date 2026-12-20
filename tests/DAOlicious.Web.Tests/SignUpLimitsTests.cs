@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Sign-up limits on the one machine (wish 17f, ADR 0036 decision 10).</summary>
+/// <summary>Sign-up limits on the one machine (ADR 0036 decision 10).</summary>
 public sealed class SignUpLimitsTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-limits-" + Guid.NewGuid().ToString("N"));

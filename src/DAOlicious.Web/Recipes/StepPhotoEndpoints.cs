@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// The household's own picture of a step, added and removed in the cooking mode
-/// (docs/features/step-media.md point 4, wish 41b). Files go to <see cref="RecipePhotoStore"/> with its limits; the
+/// (docs/features/step-media.md point 4). Files go to <see cref="RecipePhotoStore"/> with its limits; the
 /// post comes back to the same screen with <see cref="Param"/> (<c>&lt;screen&gt;</c> or
 /// <c>&lt;screen&gt;:&lt;problem&gt;</c>), which the step shows and js/cook-here.js follows.
 /// </summary>

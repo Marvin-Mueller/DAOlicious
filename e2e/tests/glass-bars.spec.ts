@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Glass bars (wish 49b, ADR 0077): the bars are translucent over the page, the tab bar floats
+// Glass bars (ADR 0077): the bars are translucent over the page, the tab bar floats
 // as a round pill, the active tab sits on a pill, and back on a detail page is one round
 // button that still names its destination for screen readers.
 test('Recipe: the round back button returns to the list', async ({ page, isMobile }) => {

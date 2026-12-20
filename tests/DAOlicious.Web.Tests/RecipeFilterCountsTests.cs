@@ -4,7 +4,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Filter sheet counts (wish 49k): each choice counts what it would leave, everything else as it is.</summary>
+/// <summary>Filter sheet counts: each choice counts what it would leave, everything else as it is.</summary>
 public sealed class RecipeFilterCountsTests
 {
     private static readonly IReadOnlyDictionary<string, RecipeExtras> NoExtras = new Dictionary<string, RecipeExtras>();

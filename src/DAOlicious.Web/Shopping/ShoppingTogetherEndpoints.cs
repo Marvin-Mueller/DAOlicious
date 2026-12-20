@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Gemeinsam einkaufen" on the trip card (wishes 42b and 42c, docs/features/shopping-together.md): start a split of
+/// "Gemeinsam einkaufen" on the trip card (docs/features/shopping-together.md): start a split of
 /// the trip between the people shopping along (by department in one market, by market when
 /// open lines wait in several of the trip's markets), move a department or market to the next
 /// person, end it.

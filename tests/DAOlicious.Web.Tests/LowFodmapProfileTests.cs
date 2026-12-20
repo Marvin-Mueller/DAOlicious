@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The "low FODMAP" shortcut on the person page (wish 8a): expands on the server, also without script.</summary>
+/// <summary>The "low FODMAP" shortcut on the person page: expands on the server, also without script.</summary>
 public sealed class LowFodmapProfileTests : ProfileHostTestBase
 {
     private async Task<IntoleranceSettings> SaveAsync(string name, params KeyValuePair<string, string>[] fields)

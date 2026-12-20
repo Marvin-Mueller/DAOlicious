@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Photograph the label" in the scan sheet (scanner-label-photo, ADR 0032 addendum 2026-12-09):
+/// "Photograph the label" in the scan sheet (scanner-label-photo):
 /// for a barcode Open Food Facts does not know or has no German list for, the photo becomes a
 /// label folder of the draft store and is read by the ingest in the background (one Claude
 /// request). The sheet then shows what was read for checking; only the checked text is rated,

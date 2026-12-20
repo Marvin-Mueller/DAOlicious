@@ -8,7 +8,7 @@
 @inject ReceiptAliasStore Aliases
 @inject ShoppingProductStore Products
 @inject DAOlicious.Web.Import.DraftStore Drafts
-@* Prices from a receipt (wish 11a, ADR 0030): paste the receipt's text, check what was read,
+@* Prices from a receipt (ADR 0030): paste the receipt's text, check what was read,
    save it through the same "Note prices" form as typing by hand. The text is not kept. *@
 
 <PageTitle>@T["Page.Title", T["Receipt.Title"]]</PageTitle>
@@ -84,7 +84,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
             </div>
             @if (found is null && _unmatched.Count > 0)
             {
-                @* No line found: the person picks it once; saving remembers it for the next receipt (wish 11b). *@
+                @* No line found: the person picks it once; saving remembers it for the next receipt. *@
                 <div class="receipt-check__pick">
                     <label for="receipt-source-@i" class="visually-hidden">@T["Receipt.Source", line.Name]</label>
                     <select id="receipt-source-@i" name="source" class="input select" aria-describedby="receipt-source-hint">
@@ -102,7 +102,7 @@ else if (_reading is { Lines.Count: > 0 } reading)
             }
             @if ((found is not null || _unmatched.Count > 0) && ShoppingProductStore.For(_products, line.Name) is null)
             {
-                @* No product for the item yet: the receipt's line can become it, only when ticked (wish 11c). *@
+                @* No product for the item yet: the receipt's line can become it, only when ticked. *@
                 <label class="toggle receipt-check__keep" for="receipt-keep-@i">
                     <span class="toggle__text"><span>@T["Receipt.Keep"]</span></span>
                     <input type="checkbox" role="switch" class="switch" id="receipt-keep-@i" name="keep" value="@i"
@@ -168,7 +168,7 @@ else
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? Noted { get; set; }
 
-    /// <summary>A photo or PDF read in the background (wish 11a stage 2): its receipt folder and job.</summary>
+    /// <summary>A photo or PDF read in the background: its receipt folder and job.</summary>
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ReceiptParam)] private string? FileId { get; set; }
 
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.JobParam)] private Guid? JobId { get; set; }

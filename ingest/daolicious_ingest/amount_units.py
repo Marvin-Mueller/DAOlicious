@@ -2,7 +2,7 @@
 
 The structural role compares a line's amount with the recipe's total amount
 (``structural_role.build_ingredient_signals``). Raw numbers cannot be compared:
-"7 dl Bouillon" would count 7 against "300 g Reis" (accuracy audit 2026-12-10). This
+"7 dl Bouillon" would count 7 against "300 g Reis" (accuracy audit). This
 module turns an amount and its parsed unit into grams first.
 
 Mass and volume units convert exactly (one millilitre counts as one gram; the role needs

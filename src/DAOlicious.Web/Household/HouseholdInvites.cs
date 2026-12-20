@@ -3,7 +3,7 @@ using DAOlicious.Web.Accounts;
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// Who may invite whom into which household (wish 17c, ADR 0036 decisions 4 and 7): a new
+/// Who may invite whom into which household (ADR 0036 decisions 4 and 7): a new
 /// account joins the inviter's household; only accounts of household one, the operator
 /// household, may start a new one. The new household is created when its first passkey is
 /// saved, never when the link is made.
@@ -58,7 +58,7 @@ public static class HouseholdInvites
     /// The household a new account with this invitation joins: a freshly created one for a
     /// link that starts a household, else the invitation's. Null when that household does not
     /// exist (any more), this app cannot keep further households, or the household limit of
-    /// <paramref name="limits"/> is reached (wish 17f): then no account is made.
+    /// <paramref name="limits"/> is reached: then no account is made.
     /// </summary>
     public static HouseholdStores? Join(Invitation? invitation, HouseholdRegistry registry, SignUpLimits? limits = null)
     {
@@ -69,13 +69,13 @@ public static class HouseholdInvites
     }
 
     /// <summary>
-    /// Whether <paramref name="me"/> may make another link that starts a household (wish 17f):
+    /// Whether <paramref name="me"/> may make another link that starts a household:
     /// an account of household one, below the household limit and its own open-link limit.
     /// </summary>
     public static bool MayCreateStartLink(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits) =>
         StartLinkLimit(me, accounts, registry, limits) is SignUpLimit.None;
 
-    /// <summary>Which limit stops <paramref name="me"/> from making another start link (wish 17f).</summary>
+    /// <summary>Which limit stops <paramref name="me"/> from making another start link.</summary>
     public static SignUpLimit StartLinkLimit(Account me, AccountStore accounts, HouseholdRegistry registry, SignUpLimits limits)
     {
         ArgumentNullException.ThrowIfNull(accounts);
@@ -90,7 +90,7 @@ public static class HouseholdInvites
         return limits.StartLinkLimit(index.All().Count, open.Count, open.Count(i => i.CreatedBy == me.Id));
     }
 
-    /// <summary>Whether <paramref name="me"/>'s household may invite one more account (wish 17f).</summary>
+    /// <summary>Whether <paramref name="me"/>'s household may invite one more account.</summary>
     public static bool MayInviteAccount(Account me, AccountStore accounts, SignUpLimits limits)
     {
         ArgumentNullException.ThrowIfNull(accounts);

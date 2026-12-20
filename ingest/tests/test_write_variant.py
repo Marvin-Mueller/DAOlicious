@@ -1,4 +1,4 @@
-"""Tests for written recipe variants (llm_variant.py, write_variant.py; ADR 0034, wish 15c)."""
+"""Tests for written recipe variants (llm_variant.py, write_variant.py; ADR 0034)."""
 
 from __future__ import annotations
 

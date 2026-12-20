@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Vote on tonight's dish (wish 31b, docs/features/dish-vote.md). Fresh household (*.fresh.spec.ts): a second
+// Vote on tonight's dish (docs/features/dish-vote.md). Fresh household (*.fresh.spec.ts): a second
 // person makes "Today for" a party of two, and the vote writes tonight's dinner into the plan,
 // which the shared demo household's specs must not see. Without accounts this device may pick
 // for both people ("Wer wählt?"). The test takes the dinner and the person away again.
@@ -97,7 +97,7 @@ test('Vote: both people pick, the last pick decides and plans the dish', async (
   }
 });
 
-// Guests vote too (wish 31c, docs/features/dish-vote.md decision 8): a guest answers tonight's invitation, then
+// Guests vote too (docs/features/dish-vote.md decision 8): a guest answers tonight's invitation, then
 // picks on their own invitation page; the household's devices never pick for them. In this
 // file because both tests vote on tonight's dinner of the same household: tests of one file
 // run one after the other, separate files would race.

@@ -2,7 +2,7 @@ namespace DAOlicious.Domain;
 
 /// <summary>
 /// The eight declared nutrients (EU 1169/2011 plus fibre, ADR 0031): energy in kcal, the rest
-/// in grams; plus calcium in mg (wish 44b, nutrient gaps), null when it is not known. Used for
+/// in grams; plus calcium in mg (nutrient gaps), null when it is not known. Used for
 /// values per 100 g of a food and for the amount of one recipe line. Pure.
 /// </summary>
 public sealed record Nutrients(

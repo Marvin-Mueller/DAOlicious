@@ -34,11 +34,11 @@ public static class ShoppingPriceEndpoints
             {
                 // A read photo or PDF is not kept once its prices are saved (ADR 0030, privacy).
                 drafts.DeleteReceipt(form[Receipts.ReceiptCheck.Marker].ToString());
-                // Lines picked by hand for an item: their price fills an empty field, and they are remembered (wish 11b).
+                // Lines picked by hand for an item: their price fills an empty field, and they are remembered.
                 var sources = form["source"];
                 var lines = form["line"];
                 var packs = form["pack"];
-                // Lines the person ticked "keep as our product" for (wish 11c); saved with the market below.
+                // Lines the person ticked "keep as our product" for; saved with the market below.
                 kept = Receipts.ReceiptCheck.Kept(
                     [.. typed.Select((row, i) => (row.Item1, i < lines.Count ? lines[i] : null, i < sources.Count ? sources[i] : null))],
                     form["keep"]);

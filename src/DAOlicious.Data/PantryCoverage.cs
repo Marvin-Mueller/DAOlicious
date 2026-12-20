@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// How much of a recipe is at home (wish 20d, docs/features/pantry.md point 6).
+/// How much of a recipe is at home (docs/features/pantry.md point 6).
 /// </summary>
 /// <param name="Covered">Canonical names of the recipe that the pantry covers, in recipe order.</param>
 /// <param name="Missing">Canonical names that are not at home, in recipe order (staples left out).</param>
@@ -23,7 +23,7 @@ public sealed record PantryMatch(IReadOnlyList<string> Covered, IReadOnlyList<st
 }
 
 /// <summary>
-/// "Cook with what I have" (wish 20d): compares the canonical ingredient names stored at import
+/// "Cook with what I have": compares the canonical ingredient names stored at import
 /// with the names of the household's pantry rows. Plain string matching (<see cref="Covers"/>),
 /// no knowledge base, no lookup, never part of the verdict (ADR 0001).
 /// </summary>
@@ -53,7 +53,7 @@ public static class PantryCoverage
 
     /// <summary>
     /// What of the recipe the pantry and the words typed under "Ich habe noch" cover together
-    /// (wish 28b, docs/features/leftovers.md): one rule for every "what I have" question. A typed word also counts
+    /// (docs/features/leftovers.md): one rule for every "what I have" question. A typed word also counts
     /// for a compound that ends with it, as a dislike does ("Reis" for "basmatireis"), because
     /// the person names the kind of food, while a pantry row names the exact product.
     /// </summary>

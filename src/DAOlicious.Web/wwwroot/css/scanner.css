@@ -1,4 +1,4 @@
-/* Product scanner on the shopping list (wish 13c, ADR 0032): the quiet entry below the
+/* Product scanner on the shopping list (ADR 0032): the quiet entry below the
    add form, the camera viewport (.scan-view, a design-system building block that later
    camera uses such as the pantry scan reuse), the number field and the answer card. */
 .shop-scan {
@@ -80,7 +80,7 @@
 .scan-answer__source { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
 .scan-answer__actions { flex-wrap: wrap; }
 
-/* Scan to tick off (wish 13e): the open lines the product probably is, each with its tick
+/* Scan to tick off: the open lines the product probably is, each with its tick
    button and "keep as our product" below; the confirmation of a ticked line above them. */
 .scan-lines { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
 .scan-lines__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--color-text-2); }

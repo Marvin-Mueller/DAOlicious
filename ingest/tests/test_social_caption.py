@@ -10,7 +10,7 @@ import pytest
 from daolicious_ingest.extract_draft import DraftError, extract
 from daolicious_ingest.social_caption import SocialPost, fetch_social_post, instagram_post_url
 
-# What tokenless instagram_oembed returns today (2026-12-12): a placeholder, no caption.
+# What tokenless instagram_oembed returns today: a placeholder, no caption.
 _EMPTY_EMBED = (
     '<blockquote class="instagram-media" data-instgrm-captioned><div><a href="x">'
     "View this post on Instagram</a></div></blockquote>"

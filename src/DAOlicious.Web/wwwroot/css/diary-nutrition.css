@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Nutrition in the food diary (wish 12f, ADR 0031): the day total sits in the day title
+   Nutrition in the food diary (ADR 0031): the day total sits in the day title
    like the week plan's day extras, each meal row carries its energy on the right.
    Neutral tones only: energy is information, never a traffic light.
 --------------------------------------------------------------------------- */
@@ -25,7 +25,7 @@
 
 .diary-report__nutrition .nutri__table { max-width: 28rem; }
 
-/* CSV export below the nutrition summary (wish 12g): two downloads side by side, wrapping on
+/* CSV export below the nutrition summary: two downloads side by side, wrapping on
    narrow phones; not on paper. */
 .diary-report__export {
     display: flex;

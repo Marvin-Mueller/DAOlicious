@@ -1,12 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Plain language (wish 45d, docs/plans/display-settings.md point 4): a device setting under
+// Plain language (docs/plans/display-settings.md point 4): a device setting under
 // Settings → Darstellung; the verdict meaning, the "why" lines and the disclaimer get short
 // sentences, the verdict itself stays the same.
 test('"Einfach" switches the rating texts to plain language and back', async ({ page }) => {
   await page.goto('/profile');
-  // In the "Darstellung" sheet (wish 49l); a choice comes back with the sheet open.
+  // In the "Darstellung" sheet; a choice comes back with the sheet open.
   await page.getByTestId('look-row').click();
   const texts = page.getByRole('navigation', { name: 'Texte' });
   const simple = texts.getByRole('link', { name: 'Einfach' });

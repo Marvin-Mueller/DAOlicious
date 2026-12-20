@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Menu dishes (wish 14c) are rated from stored flags like recipes, then narrowed to two answers.</summary>
+/// <summary>Menu dishes are rated from stored flags like recipes, then narrowed to two answers.</summary>
 public sealed class DishRatingTests
 {
     /// <summary>Tomato is load-bearing and histamine "Avoid" without a substitute; parmesan is only likely.</summary>

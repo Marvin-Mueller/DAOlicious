@@ -138,7 +138,7 @@ public static class DataRestoreEndpoints
     }
 
     /// <summary>
-    /// For every listed recipe with our version (<c>ours</c>, wish 43b) that the household does
+    /// For every listed recipe with our version (<c>ours</c>) that the household does
     /// not keep yet: saves it again as our version, after the recipe itself. The queue runs one
     /// job after the other, so call this after <see cref="QueueMissing"/>: the import of the
     /// original is done before our version is saved on top. Only for recipes that will be there

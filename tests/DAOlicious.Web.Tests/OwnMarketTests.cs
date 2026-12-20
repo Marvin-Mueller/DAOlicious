@@ -2,7 +2,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Own shops the household adds by hand (wish 48f).</summary>
+/// <summary>Own shops the household adds by hand.</summary>
 public sealed class OwnMarketTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-own-market-" + Guid.NewGuid().ToString("N"));

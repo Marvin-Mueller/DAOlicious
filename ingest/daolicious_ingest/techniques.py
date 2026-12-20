@@ -1,5 +1,4 @@
-"""techniques.py -- Kitchen techniques in the stored German steps (docs/features/techniques.md,
-wish 34b).
+"""techniques.py -- Kitchen techniques in the stored German steps (docs/features/techniques.md).
 
 Ingest-side, deterministic and offline, like the structural role and the cooking context:
 the hand-kept vocabulary ``techniques.json`` (technique id, German patterns, ``unless``

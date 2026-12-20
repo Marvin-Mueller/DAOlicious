@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// "Hat der Ersatz geklappt?" (wish 36c): the household's answers, the rows of the question and
+/// "Hat der Ersatz geklappt?": the household's answers, the rows of the question and
 /// the recipe reader that applies the household's order everywhere.
 /// </summary>
 public sealed class SubstituteExperienceTests : IDisposable

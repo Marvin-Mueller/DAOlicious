@@ -7,7 +7,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Guests vote too (wish 31c): guests of tonight's invitation join the vote's party.</summary>
+/// <summary>Guests vote too: guests of tonight's invitation join the vote's party.</summary>
 public sealed class VoteGuestsTests : IDisposable
 {
     /// <summary>18:00 in Zurich on Saturday 2026-12-12.</summary>

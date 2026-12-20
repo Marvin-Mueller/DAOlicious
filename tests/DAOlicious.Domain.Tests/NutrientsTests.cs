@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>The eight-value nutrient set (ADR 0031) with calcium as an optional ninth (wish 44b).</summary>
+/// <summary>The eight-value nutrient set (ADR 0031) with calcium as an optional ninth.</summary>
 public sealed class NutrientsTests
 {
     private static readonly Nutrients Potato = new(70, 0.1m, 0, 15.6m, 0.8m, 2.1m, 2.0m, 0);

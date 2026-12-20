@@ -83,7 +83,7 @@
     <ShopAddDepartment />
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
-@* Checking a product is not adding a line: its own quiet entry below the form (wish 13c). *@
+@* Checking a product is not adding a line: its own quiet entry below the form. *@
 <button type="button" class="btn btn--quiet shop-scan" popovertarget="@ProductScanSheet.SheetId" data-tour="shop-scan">
     <Icon Name="barcode" />@T["Scan.Open"]
 </button>
@@ -229,7 +229,7 @@ else
     /// <summary>Set after noting prices: the ticked-off lines stay open to show the confirmation.</summary>
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }
 
-    /// <summary>The product sheet's step (wish 13c): "1" = camera, digits = that product's answer.</summary>
+    /// <summary>The product sheet's step: "1" = camera, digits = that product's answer.</summary>
     [SupplyParameterFromQuery(Name = ProductEndpoints.ScanParam)] private string? ScanStep { get; set; }
 
     [SupplyParameterFromQuery(Name = ProductEndpoints.JobParam)] private Guid? ScanJob { get; set; }

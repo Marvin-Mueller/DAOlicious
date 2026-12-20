@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Low FODMAP phases in the diary (wish 8b): start ticks the groups, results change the settings.</summary>
+/// <summary>Low FODMAP phases in the diary: start ticks the groups, results change the settings.</summary>
 public sealed partial class DiaryEndpointTests
 {
     private ProfileStore Profiles => _factory.Services.GetRequiredService<ProfileStore>();

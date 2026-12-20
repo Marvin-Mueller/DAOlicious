@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Shopping.Receipts;
 /// (German compounds: "Voll|milch", "Rahm|quark"). Whole words and compound heads win over
 /// compound starts, the item with the fewest possible lines picks first, and each receipt
 /// line serves one item. Before that, lines the household assigned by hand once
-/// (<see cref="ReceiptAliasStore"/>, wish 11b) go straight to their item; common receipt
+/// (<see cref="ReceiptAliasStore"/>) go straight to their item; common receipt
 /// abbreviations ("LF", "Vollm.") are spelled out and adjective endings ignored
 /// ("laktosefreie" = "laktosefrei"). Pure, no I/O.
 /// </summary>

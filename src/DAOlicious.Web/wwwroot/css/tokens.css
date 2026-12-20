@@ -10,7 +10,7 @@
    (cookie dao-accent, also set on /appearance) swaps only the accent group.
    Traffic-light colors never change with the accent.
    Text size: <html data-text="large|larger"> (cookie dao-text, set on /appearance) raises
-   the root size to 125 % or 150 %; every size and spacing in rem follows (wish 45b).
+   the root size to 125 % or 150 %; every size and spacing in rem follows.
 ============================================================================= */
 
 /* ---------------------------------------------------------------------------
@@ -110,7 +110,7 @@
     --ease-liquid: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27.3%, 1.159, 1.15 34.2%, 1.12 38.4%, 1.017 51.1%, 0.991, 0.977 60.6%, 0.974 65.7%, 0.988 77.5%, 1);
     --dur-liquid: 550ms;  /* a floating control changing shape or springing back */
     --dur-tick: 1s;        /* a countdown ring follows the clock one second at a time */
-    --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads (wish 49j) */
+    --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads */
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
     --nav-wait: 500ms;     /* longest a page transition waits for the next page, then it is skipped */
 

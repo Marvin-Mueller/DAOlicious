@@ -1,4 +1,4 @@
-/* Corners and depth (wish 49g, docs/design/README.md "Corners and depth").
+/* Corners and depth (docs/design/README.md "Corners and depth").
    Radii come from the corner tokens in tokens.css and live next to each component.
    This file only adds the superellipse where the browser has it: the same radius,
    drawn as a squircle, reads softer than a circle arc. Browsers without

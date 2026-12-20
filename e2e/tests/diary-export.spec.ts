@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Nutrition CSV export (wish 12g): below the nutrition summary of the doctor report, "Pro
+// Nutrition CSV export: below the nutrition summary of the doctor report, "Pro
 // Mahlzeit" and "Pro Tag" download the period's values. A person of its own, so the demo
 // diary stays as it was.
 

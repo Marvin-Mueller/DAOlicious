@@ -1,6 +1,6 @@
 """label_extract.py -- Read a product label photo into an ingredient list to check.
 
-Wish 13 follow-up ``scanner-label-photo`` (ADR 0032 addendum 2026-12-09): when Open Food
+When Open Food
 Facts does not know a scanned barcode or has no German ingredient list, the person
 photographs the label. This module turns the photo into the product name, brand, size,
 the serving size as printed (``label-serving-size``: the small-amounts class of 13d needs

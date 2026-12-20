@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// Deletes a further household for good (wish 17f stage 2, ADR 0036 amendment): its recipe
+/// Deletes a further household for good (ADR 0036 amendment): its recipe
 /// memberships first, while everything else is still there (so a failure can be retried), then
 /// its accounts, so nobody signs in to it any more, its index entry and cached stores, own photos
 /// and the images of rows no other household has, and its folder last. Household one and the agent's demo household are never deleted. Backups keep the data

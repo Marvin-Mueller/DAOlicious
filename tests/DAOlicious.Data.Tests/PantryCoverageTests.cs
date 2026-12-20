@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>"Cook with what I have" (wish 20d): which recipe names the pantry covers.</summary>
+/// <summary>"Cook with what I have": which recipe names the pantry covers.</summary>
 public sealed class PantryCoverageTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

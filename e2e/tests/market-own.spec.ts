@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Own shops (wish 48f): a shop the chain search does not find is added by name and address,
+// Own shops: a shop the chain search does not find is added by name and address,
 // or placed with a tap on the map, and becomes one of the household's markets. Removing it
 // asks once. The name carries the project, so phone and desktop do not meet in the shared
 // demo household, and the test removes its shop again at the end.

@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// The ingest switches recipes.db to write-ahead logging (plan auto-2026-12-07-sqlite-wal);
+/// The ingest switches recipes.db to write-ahead logging (plan auto--sqlite-wal);
 /// the app's read paths and the backup snapshot must keep working on such a file.
 /// </summary>
 public sealed class WalDatabaseTests : IDisposable

@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Add to Apple Health" (wish 12h): on an iPhone the diary shows a send button next to a logged
+// "Add to Apple Health": on an iPhone the diary shows a send button next to a logged
 // meal's energy that opens the "DAOlicious Health" Shortcut with the serving as JSON, and a
 // set-up hint that leads to the help answer. Elsewhere both stay hidden.
 const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';

@@ -99,17 +99,17 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # servings: portions the amounts are for (servings.py); NULL = unknown or a yield in
     # pieces, the app then shows the amounts as written.
     ("servings", "INTEGER"),
-    # nutrition_json: nutrient values per ingredient line (ADR 0031, wish 12c), its own axis
+    # nutrition_json: nutrient values per ingredient line (ADR 0031), its own axis
     # next to flags_json; NULL = not computed (older row, or no food table at ingest).
     ("nutrition_json", "TEXT"),
-    # season_json: month masks per region for seasonal lines and the recipe (ADR 0039,
-    # wish 19b); NULL = no seasonal line, or an older row (neutral until re-rated).
+    # season_json: month masks per region for seasonal lines and the recipe (ADR 0039);
+    # NULL = no seasonal line, or an older row (neutral until re-rated).
     ("season_json", "TEXT"),
-    # techniques_json: kitchen techniques per stored German step (docs/features/techniques.md, wish
-    # 34b, techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
+    # techniques_json: kitchen techniques per stored German step (docs/features/techniques.md,
+    # techniques.py); NULL = older row, not tagged yet; [] = tagged, nothing found.
     ("techniques_json", "TEXT"),
     # step_media_json: picture and video link per step, aligned with instructions_json
-    # (docs/features/step-media.md, wish 41b, step_media.py); NULL = none, or an older row.
+    # (docs/features/step-media.md, step_media.py); NULL = none, or an older row.
     ("step_media_json", "TEXT"),
     # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
     ("step_tags_json", "TEXT"),
@@ -217,7 +217,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     # A household's own label photo of a product Open Food Facts has no German list for
-    # (schema 13, scanner-label-photo, ADR 0032 addendum 2026-12-09): the checked text, rated
+    # (schema 13, scanner-label-photo): the checked text, rated
     # like a products row, one row per household and barcode. Never shared between households:
     # only the household that photographed and checked the label sees its answer.
     conn.execute(f"""
@@ -234,7 +234,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
 
     _create_memberships(conn)
 
-    # How long opened foods keep (docs/features/pantry.md point 5, wish 20d): knowledge for the
+    # How long opened foods keep (docs/features/pantry.md point 5): knowledge for the
     # pantry hint, and how long frozen dishes keep (docs/features/meal-prep.md point 4), replaced
     # from storage_rules.json on every run.
     storage_rules.write(conn)
@@ -252,7 +252,7 @@ HOME_HOUSEHOLD = "home"
 
 
 def _create_memberships(conn: sqlite3.Connection) -> None:
-    """Which household has which recipe (ADR 0036, decision 5, wish 17b part 2).
+    """Which household has which recipe (ADR 0036, decision 5).
 
     The recipe row is stored once; each household that imported it has a row here. Every
     recipe without a membership joins household one on every run: the rows that existed

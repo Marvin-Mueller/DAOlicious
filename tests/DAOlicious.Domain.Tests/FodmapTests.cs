@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// FODMAP groups (wish 8a): fructans, GOS and mannitol are ordinary food traits, and
+/// FODMAP groups: fructans, GOS and mannitol are ordinary food traits, and
 /// "low FODMAP" means all five trait groups avoided plus the lactose axis.
 /// </summary>
 public class FodmapTests

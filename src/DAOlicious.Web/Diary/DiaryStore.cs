@@ -135,7 +135,6 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     /// Sets what else played a part on one local day (docs/plans/diary-cofactors.md): at most one
     /// mark per person and day, so it replaces an earlier mark of that day; no factors remove it.
     /// </summary>
-    /// <param name="personId">The person.</param>
     /// <param name="at">The moment the mark is stored at (noon of the day).</param>
     /// <param name="factors">The marked factors; <see cref="DayFactors.None"/> removes the mark.</param>
     /// <param name="localDate">Day of a moment in the household's zone.</param>

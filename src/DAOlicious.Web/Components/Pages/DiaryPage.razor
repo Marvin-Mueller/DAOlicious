@@ -262,7 +262,7 @@ else
                                     <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionTable.Whole(eaten.Values.EnergyKcal)]</span>
                                     @if (_health && AppleHealth.ShortcutLink(logged) is { } healthLink)
                                     {
-                                        @* Only iPhone and iPad have Apple Health; js/apple-health.js reveals it there (wish 12h). *@
+                                        @* Only iPhone and iPad have Apple Health; js/apple-health.js reveals it there. *@
                                         <a class="btn btn--quiet btn--sm diary-item__health" href="@healthLink" hidden data-apple-health
                                            aria-label="@T["Diary.Health.Add", logged.Title ?? ""]"><Icon Name="share" /></a>
                                     }

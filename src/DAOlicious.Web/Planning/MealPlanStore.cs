@@ -40,7 +40,7 @@ public sealed class MealPlanStore(HouseholdFolder household)
     /// Plans a recipe for a day and meal. The same recipe on the same meal is kept once;
     /// planning it again for another party moves it to that party (the latest choice wins).
     /// Returns false when the day is full (<see cref="MealPlan.MaxPerDay"/>) or input is missing.
-    /// <paramref name="fromFreezer"/> plans it as eaten from frozen portions (wish 24c).
+    /// <paramref name="fromFreezer"/> plans it as eaten from frozen portions.
     /// </summary>
     public bool Add(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today, bool fromFreezer = false)
     {

@@ -105,7 +105,7 @@ public static class WeekFill
 
             HashSet<string> neighbours = [with(StringComparer.OrdinalIgnoreCase), .. byDay.GetValueOrDefault(day.AddDays(-1)) ?? [], .. byDay.GetValueOrDefault(day.AddDays(1)) ?? []];
             var best = candidates[0].Rank;
-            // In season on that day comes first within the best category (wish 19c), never
+            // In season on that day comes first within the best category, never
             // above a better category and never at the cost of variety.
             var index = candidates.FindIndex(c => c.Rank == best && InSeason(c.Recipe, day) && !c.Mains.Overlaps(neighbours));
             if (index < 0)

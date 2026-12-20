@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Single tree nuts under "nuts" (wish 10a): a named nut is nuts too, generic nuts may be any
+/// Single tree nuts under "nuts": a named nut is nuts too, generic nuts may be any
 /// single nut, and a person who avoids only one nut is not bothered by the others.
 /// </summary>
 public class TreeNutKindsTests

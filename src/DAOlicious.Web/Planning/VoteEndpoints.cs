@@ -48,7 +48,7 @@ public static class VoteEndpoints
 
     /// <summary>
     /// The people of the vote's party this request may cast ballots for (the diary's rule, ADR 0025).
-    /// Guests are never among them: they vote on their own invitation page (wish 31c).
+    /// Guests are never among them: they vote on their own invitation page.
     /// </summary>
     public static IReadOnlyList<PersonProfile> Voters(HttpContext? context, ActiveAudience party)
     {
@@ -68,7 +68,7 @@ public static class VoteEndpoints
             _ = form; // a form parameter makes UseAntiforgery() validate the token
             var today = audiences.Today();
             var own = audiences.Resolve(ctx);
-            // Guests who answered tonight's invitation choose with the household (wish 31c).
+            // Guests who answered tonight's invitation choose with the household.
             var party = guests.PartyOf(own, today, Meal);
             var meals = plan.GetAll();
             if (!CanStart(party, meals, today) || votes.Find(today, Meal, today) is { IsOpen: true })

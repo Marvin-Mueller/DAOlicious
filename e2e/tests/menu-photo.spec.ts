@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Menu photo (wish 14c, ADR 0033): the "Speisekarte" half of /eating-out with the made-up
+// Menu photo (ADR 0033): the "Speisekarte" half of /eating-out with the made-up
 // menu from e2e/fixtures/menus.json (no vision call in tests). Dishes are never "fine":
 // only "Eher nicht" or "Nachfragen", with the reason in one line and more on tap.
 test.skip(({ isMobile }) => !isMobile, 'Phone only: menus are photographed in the restaurant.');
@@ -23,7 +23,7 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   const spaghetti = dishes.filter({ hasText: 'Spaghetti al pomodoro' });
   await expect(spaghetti.locator('.verdict')).toHaveText('Eher nicht');
   await expect(spaghetti.locator('.menu-dish__line')).toHaveText('Wegen Tomate.');
-  // Questions per dish (wish 14d): the load-bearing tomato cannot be left out, so the app
+  // Questions per dish: the load-bearing tomato cannot be left out, so the app
   // asks nothing about it (central domain rule); no question box for this party.
   await spaghetti.locator('summary').click();
   await expect(spaghetti.locator('details')).toHaveAttribute('open', '');

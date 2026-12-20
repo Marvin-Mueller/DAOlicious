@@ -198,7 +198,7 @@ public static class DiaryEndpoints
             };
         });
 
-        // Ingredient offers (docs/features/personal-thresholds.md, wish 16c): "Yes" puts the word on "tolerates" with the
+        // Ingredient offers (docs/features/personal-thresholds.md): "Yes" puts the word on "tolerates" with the
         // offered amount, "Undo" takes it off again, "Not now" is remembered like a trait offer.
         MapPost(app, "/diary/threshold-ingredient", (ctx, form, person, now) =>
         {

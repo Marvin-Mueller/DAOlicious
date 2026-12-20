@@ -2,7 +2,7 @@ using DAOlicious.Web.Import;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt folders in the draft store (wish 11a stage 2, ADR 0030 point 4).</summary>
+/// <summary>Receipt folders in the draft store (ADR 0030 point 4).</summary>
 public sealed class DraftStoreReceiptTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-receipt-drafts-" + Guid.NewGuid().ToString("N"));

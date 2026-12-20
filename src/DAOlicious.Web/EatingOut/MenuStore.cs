@@ -19,7 +19,7 @@ public sealed record SavedDish(string Name, IReadOnlyList<SavedDishLine> Lines, 
 /// <summary>
 /// One kept menu: when it was read, its language and the rated dishes. No photo, no place.
 /// <paramref name="Deleted"/> = removed, kept only until the next menu comes in (undo).
-/// <paramref name="RestaurantId"/> = the household's restaurant it was picked for (wish 46b), or null.
+/// <paramref name="RestaurantId"/> = the household's restaurant it was picked for, or null.
 /// </summary>
 public sealed record SavedMenu(string Id, DateTimeOffset At, string Language, IReadOnlyList<SavedDish> Dishes, bool Deleted = false, string? RestaurantId = null);
 

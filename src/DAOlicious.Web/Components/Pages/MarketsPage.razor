@@ -127,7 +127,7 @@ else if (ErrorCode == "ort")
         var nearby = _snapshot?.Markets.Where(m => !ids.Contains(m.Id)).ToList() ?? [];
         // Chain chips narrow the nearby markets and the map; favourites always stay.
         _chains = MarketChains.Available(nearby);
-        _chainGroups = MarketKinds.Group(_chains, nearby); // supermarkets, drugstores, organic shops (wish 48e)
+        _chainGroups = MarketKinds.Group(_chains, nearby); // supermarkets, drugstores, organic shops
         _nearbyCount = nearby.Count;
         _activeChains = MarketChains.Active(MarketChains.Parse(HttpContext?.Request.Cookies[MarketChains.Cookie]), _chains);
         _others = [.. MarketChains.Filter(nearby, _activeChains)];
