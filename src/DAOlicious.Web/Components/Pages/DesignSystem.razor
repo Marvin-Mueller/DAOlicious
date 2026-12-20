@@ -274,8 +274,9 @@
     </ul>
     @* "In season" (ADR 0039): muted leaf as meta item, after a line and as one hint; never green. *@
     <p class="hint season-hint"><Icon Name="leaf" />Gerade Saison in der Schweiz</p>
-    @* Nutrition per person (ADR 0031): collapsed row with the short value, opened table with "vom Tag". *@
-    <RecipeNutrition Summary="SampleNutrition" Ingredients="[]" Marks="[]" />
+    @* Fact labels (direction D, fact boxes only): nutrition per serving (ADR 0031), the "Warum?" rows per person. *@
+    <NutritionTable Values="SampleNutrition.Values" Title="Pro Portion" Caption="Nährwerte pro Person und Anteil am Tagesbedarf" Foot="Geschätzt aus öffentlichen Tabellen, ohne Gewähr." />
+    <RecipePeopleLabel Title="Kartoffelgratin" Rows="SamplePeople" />
 </section>
 
 <section class="section" aria-labelledby="ds-shop">
@@ -441,6 +442,8 @@
 </div>
 
 @code {
+    private static readonly RecipePeopleLabel.Person[] SamplePeople = [new("Robin", Verdict.Yellow, false, ["Rahm", "Parmesan"]), new("Luca", Verdict.Green, false, [])];
+
     private static readonly NutritionPerServing SampleNutrition =
         new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
 }

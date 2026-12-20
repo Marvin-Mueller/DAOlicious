@@ -13,9 +13,8 @@ Rules
 -----
 - Amounts may be integers, decimals (dot or comma), or vulgar fractions (1/2 1/4 3/4).
 - Units are normalised to lowercase (g, kg, ml, l, el, tl, dose, prise, ...).
-- Canonical name = lowercase, trimmed; parenthetical text removed;
-  comma-separated qualifiers (", gehackt") removed; shop brands in front removed
-  (``brand_words.json``); Umlauts kept.
+- Canonical name = lowercase, trimmed; parenthetical text and comma qualifiers (", gehackt")
+  removed; shop brands in front removed (``brand_words.json``); Umlauts kept.
 - ``raw`` always mirrors the original input, unmodified.
 """
 
@@ -26,6 +25,7 @@ from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
+from daolicious_ingest.ice_cream import flavoured_ice
 from daolicious_ingest.spellings import colour_in_front, fold_spelling
 
 # --- Vulgar-fraction map -----------------------------------------------------
@@ -320,7 +320,7 @@ def parse_ingredient(line: str) -> ParsedIngredient:
     # 3. Canonicalise the ingredient name; a bracketed alternative "(oder B)" joins it
     # as "A oder B", the same line the knowledge base splits for "A oder B" (#499), and
     # so does a choice written "A/B" or "A bzw. B".
-    name = _canonicalise(remainder)
+    name = flavoured_ice(_canonicalise(remainder), remainder)
     alternative = _bracket_alternative(remainder)
     if name and alternative and alternative != name:
         name = f"{name} oder {alternative}"

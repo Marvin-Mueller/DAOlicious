@@ -237,3 +237,13 @@ is optional; counts and containers ("1 Zitrone", "1 Kistchen Kresse") keep their
 **Left for later** (rows in [ideas.md](../automation/ideas.md)): `audit3-display-names`,
 `audit3-gaps`.
 
+**Gaps (`audit3-gaps`).** Rated through the list entry whose wording covers them: Rapskernöl
+(Rapsöl), Koriandergrün (Küchenkräuter, like "Koriander"), Peperoncini (Scharfe Gewürze, like
+"Peperoncino"), Schokostreusel (the listed chocolate sprinkles) and Vanillepuddingpulver (its
+vanilla flavouring; the rest is starch). "Eis (Vanille)" and the other flavour brackets the
+knowledge base has as ice cream now read as that ice cream. Left open on purpose, because no
+entry's wording covers them: Zitronengras and Safran (as in the 2026-12-10 run), Galgant (not
+ginger), Kaffir-Limettenblätter (leaves, not the fruit), Sprossen (the sprout is not named),
+gemischte Kerne (a mix: sunflower seeds avoid, pumpkin seeds well tolerated), Austernsauce
+(the oyster entry is fresh oysters) and Saucenbinder (recipes differ by brand).
+

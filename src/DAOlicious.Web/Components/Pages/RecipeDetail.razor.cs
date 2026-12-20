@@ -189,4 +189,20 @@ public partial class RecipeDetail
 
     /// <summary>Id of the shopping form that the dock's list button submits.</summary>
     private const string ShopFormId = "shop-cta";
+
+    /// <summary>
+    /// The ingredients behind one person's verdict, as the verdict sentence names them: for red
+    /// only the blocking ones (all of them when too many go without a substitute, ADR 0086).
+    /// </summary>
+    private static string[] Deciding(DAOlicious.Data.RecipeDetail recipe)
+    {
+        var blocking = recipe.Verdict == Verdict.Red ? recipe.Flags.Where(DAOlicious.Web.Components.UI.FlagText.Blocks).ToList() : [];
+        return [.. (blocking.Count > 0 ? blocking : recipe.Flags).Select(f => f.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>Back from a "Vertrage ich" chip: the sheet opens again on its confirmation.</summary>
+    private bool GapNoted => HttpContext!.Request.Query.ContainsKey(DAOlicious.Web.Recipes.RecipeGapEndpoints.PersonParam);
+
+    /// <summary>Id of the "Warum?" sheet with the whole background.</summary>
+    internal const string WhySheetId = "why-sheet";
 }

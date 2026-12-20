@@ -1,8 +1,9 @@
 @using DAOlicious.Domain
 
 @* The eight nutrition values with the share of the reference intake ("vom Tag", ADR 0031):
-   one serving on the recipe page, the average day in the diary report. *@
+   one serving on the recipe page, the average day in the diary report, as a fact label. *@
 
+<FactLabel Title="@Title" Foot="@Foot">
 <table class="nutri__table">
     <caption class="visually-hidden">@Caption</caption>
     <thead>
@@ -23,8 +24,15 @@
         }
     </tbody>
 </table>
+</FactLabel>
 
 @code {
+    /// <summary>The label's title ("Pro Portion", "Pro Tag").</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>One quiet line under the values (what was counted).</summary>
+    [Parameter] public string? Foot { get; set; }
+
     /// <summary>The values to show.</summary>
     [Parameter, EditorRequired] public Nutrients Values { get; set; } = Nutrients.Zero;
 

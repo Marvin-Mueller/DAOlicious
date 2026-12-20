@@ -14,7 +14,7 @@ when it is switched on again.
 | Costs (`Budget`, needs shopping) | cost lines on recipe and week, weekly budget, paid prices on the list |
 | Eating out | tab, "Tolerated it?" on "Today" |
 | Diary | tab, "Cooked" on "Today", the diary link under "Tried it" |
-| Nutrition | nutrition row on a recipe, score badges in the list, the score choice on a person, nutrition in the diary report and the nutrient gaps |
+| Nutrition | nutrition label on a recipe, score badges in the list, the score choice on a person, nutrition in the diary report and the nutrient gaps |
 
 Rating, substitutes and the recipe collection are the core: no switch, the settings page
 says so in one line.

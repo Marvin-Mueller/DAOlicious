@@ -1,0 +1,31 @@
+@using DAOlicious.Domain
+
+@* "Warum?" as a fact label: one row per person eating along, with what decides their verdict
+   (the ingredients, or the verdict itself when nothing is marked), in the verdict's colour. *@
+<FactLabel Title="@Title">
+    <ul class="fact-label__rows" aria-label="@T["Recipe.PerPerson"]">
+        @foreach (var row in Rows)
+        {
+            <li class="fact-label__row">
+                <span class="fact-label__who"><Avatar Name="@row.Name" Small />@row.Name</span>
+                <strong class="fact-label__value fact-label__value--@(row.Uncertain ? "gap" : VerdictText.Tone(row.Verdict))">@Value(row)</strong>
+            </li>
+        }
+    </ul>
+</FactLabel>
+
+@code {
+    /// <summary>One person's verdict and the marked ingredients behind it.</summary>
+    public sealed record Person(string Name, Verdict Verdict, bool Uncertain, IReadOnlyList<string> Ingredients);
+
+    /// <summary>The recipe's title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The people eating along, in the order of "Today for".</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Person> Rows { get; set; } = [];
+
+    private string Value(Person row) =>
+        row.Uncertain || row.Ingredients.Count == 0
+            ? T.Label(row.Verdict, row.Uncertain)
+            : T.Text(TextRef.List(row.Ingredients));
+}

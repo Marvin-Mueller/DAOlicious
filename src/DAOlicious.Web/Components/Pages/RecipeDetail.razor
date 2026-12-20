@@ -103,9 +103,8 @@ else
         </div>
 
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
-            @* Collapsed it says only the verdict; the sentence, gaps and background open on a tap.
-               The "why?" sheets stay outside the fold: the "i" on each
-               ingredient line opens them too, and a closed <details> would hide them. *@
+            @* The card says the verdict and its sentence; "Warum?" opens the background. The
+               ingredients' own "why?" sheets stay outside it: the "i" on each line opens them too. *@
             @for (var i = 0; i < flags.Count; i++)
             {
                 <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@RecipeWhySheet.SheetId(i)" />
@@ -123,8 +122,12 @@ else
             {
                 <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
             }
-            <details class="verdict-panel__details" data-keep-open="verdict">
-                <summary class="verdict-panel__why">@T["Recipe.Why.Short"]<Icon Name="chevron-down" Class="verdict-panel__chevron" /></summary>
+            <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
+            @* The background as one sheet (redesign direction D): a fact label per person first,
+               then gaps, own experience, small amounts and the articles. *@
+            <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
+                <div class="why-all">
+                <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)
                 {
@@ -141,25 +144,12 @@ else
                 }
                 <RecipeSmallAmounts Flags="small" />
                 <RecipeSmallAmounts Flags="cooked" Cooked />
-                @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
-                {
-                    @* Only the people eating along, and only when they differ. One short line
-                       ("Robin ● Mit Anpassung · Luca ● Passt"), not a table. *@
-                    <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
-                        @foreach (var (name, verdict, uncertain) in _perPerson)
-                        {
-                            <li class="people__item">
-                                <span>@name</span>
-                                <VerdictBadge Verdict="verdict" Uncertain="uncertain" />
-                            </li>
-                        }
-                    </ul>
-                }
                 <RecipeArticles Flags="flags" Tolerated="tolerated" Small="small" Cooked="cooked" Audience="_audience.Settings" />
                 <p class="verdict-panel__about">
                     <a href="@ArticleTopics.Href("rating", ReturnUrl.Without(HttpContext, []))" class="verdict-panel__info"><Icon Name="info" />@T["About.Title"]</a>
                 </p>
-            </details>
+                </div>
+            </SettingsSheet>
         </section>
 
         @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
@@ -331,7 +321,7 @@ else
     private string? MediaProblem { get; set; }
 
     private ActiveAudience _audience = null!;
-    private List<(string Name, Verdict Verdict, bool Uncertain)> _perPerson = [];
+    private List<RecipePeopleLabel.Person> _perPerson = [];
     private List<(TasteNote Note, string Line)> _tastes = [];
     private IReadOnlyDictionary<string, IReadOnlyList<ToleranceSuspect>>? _suspects;
 
@@ -395,6 +385,7 @@ else
     private RenderFragment Steps(string? version) => __builder =>
     {
         <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)" Photos="StepMarkPhotosFor(version)" />
+        <RecipeNutrition data-version-part="nutrition" Recipe="ShownRecipeFor(version)" Servings="_servings" />
     };
 
     private RenderFragment Dock(string? version) => __builder =>
@@ -414,8 +405,9 @@ else
             _extras    = Extras.Get(Id);
             _perPerson = stored is null
                 ? []
-                : [.. _audience.People.Select(p => (p.Name, stored.EvaluatedFor([p.Settings])))
-                    .Select(p => (p.Name, p.Item2.Verdict, p.Item2.Uncertain))];
+                : [.. _audience.People.Select(p => (p.Name, Recipe: stored.EvaluatedFor([p.Settings])))
+                    .Select(p => new RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain,
+                        Deciding(p.Recipe)))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
