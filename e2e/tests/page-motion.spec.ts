@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 // Pages that move with you (wish 49d, ADR 0077): js/page-motion.js wraps Blazor's enhanced
 // navigation in a view transition. These tests follow list -> recipe -> back like a person and
 // check that the page still arrives in place (no reload), the move matches the direction, the
-// tab bar switches places without a move, reduced motion starts nothing, a slow page skips the
+// tab bar switches places without a move, reduced motion only cross-fades, a slow page skips the
 // move, and a sheet and the cooking mode close when pulled down.
 
 type MotionWindow = Window & {
@@ -80,13 +80,13 @@ test('The move follows the navigation', async ({ page }) => {
   expect(await move('/recipe/a/cook', '/recipe/a', { popped: true })).toBe('sink');
 });
 
-test('Reduced motion: pages switch at once', async ({ page }) => {
+test('Reduced motion: pages only cross-fade', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await recordMoves(page);
   await openFirstRecipe(page);
   await page.goBack();
   await expect(page.locator('.recipe-list')).toBeVisible();
-  expect(await moves(page)).toEqual([]);
+  expect(await moves(page)).toEqual(['fade', 'fade']);
   expect(await stayed(page)).toBe(1);
 });
 
