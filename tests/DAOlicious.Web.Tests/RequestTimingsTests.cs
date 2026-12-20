@@ -103,4 +103,30 @@ public sealed class RequestTimingsTests
         timings.Record(area, TimeSpan.FromMilliseconds(5), status);
         Assert.Null(timings.LastRequestAt);
     }
+
+    [Fact]
+    public void LiveStreamsCountAsUseButAreNotTimed()
+    {
+        var timings = new RequestTimings(TimeProvider.System);
+        var stream = new DefaultHttpContext().Response;
+        stream.ContentType = "text/event-stream";
+        var page = new DefaultHttpContext().Response;
+        page.ContentType = "text/html; charset=utf-8";
+
+        timings.MarkUse("/shopping", 200);
+
+        Assert.True(RequestTimings.IsStream(stream));
+        Assert.False(RequestTimings.IsStream(page));
+        Assert.True(timings.LastRequestAt.HasValue);
+        Assert.Empty(timings.Areas());
+        Assert.Empty(timings.Slow());
+    }
+
+    [Fact]
+    public void StreamsOfAutomatedChecksAreNoUse()
+    {
+        var timings = new RequestTimings(TimeProvider.System);
+        timings.MarkUse("/shopping", 200, byPerson: false);
+        Assert.Null(timings.LastRequestAt);
+    }
 }

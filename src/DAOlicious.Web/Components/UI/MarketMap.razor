@@ -13,6 +13,9 @@
      data-text-route="@T["Markets.Route"]" data-text-tiles="@T["Markets.Map.Tiles"]"
      data-text-own="@T["Markets.Own.Here"]"
      data-max-radius="@MarketRadius.MaxM">
+    @* Icons the script puts into the map popups, so they come from Icon.razor like every other. *@
+    <template data-icon="heart"><Icon Name="heart" /></template>
+    <template data-icon="external"><Icon Name="external" /></template>
     <div class="market-map__canvas" role="region" aria-label="@T["Markets.Map.Label"]"></div>
     <form method="post" data-enhance action="/shopping/markets/load" class="market-map__search" data-busy-timeout="95000" hidden>
         <AntiforgeryToken />

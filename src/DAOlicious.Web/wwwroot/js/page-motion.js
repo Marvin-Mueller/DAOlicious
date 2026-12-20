@@ -13,8 +13,10 @@
 (() => {
     const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Transition types (Chrome 125, Safari 18.2) carry the direction; without them, no motion.
+    // With reduced motion every move becomes a short cross-fade (type "fade"), as Apple advises:
+    // nothing slides, but the change of page is still seen.
     const canMove = () => typeof document.startViewTransition === 'function'
-        && 'types' in (window.ViewTransition?.prototype ?? {}) && !reduced();
+        && 'types' in (window.ViewTransition?.prototype ?? {});
     const waitMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-wait')) || 250;
 
     const segments = path => path.split('/').filter(Boolean).length;
@@ -123,9 +125,9 @@
         running?.skipTransition();
         // The list thumbnail (or shelf photo, 49h) grows into the recipe photo, and shrinks back into it.
         const thumb = recentTap?.row?.querySelector('img.row__thumb, img.photo-card__img');
-        const growing = move === 'forward' && thumb && inView(thumb);
+        const growing = move === 'forward' && thumb && inView(thumb) && !reduced();
         if (growing) name(thumb);
-        const shrinking = move === 'back' && hero() && inView(hero());
+        const shrinking = move === 'back' && hero() && inView(hero()) && !reduced();
         if (shrinking) name(hero());
 
         let timedOut = false;
@@ -140,7 +142,7 @@
                 resolve();
             };
         });
-        const transition = document.startViewTransition({ update, types: [move] });
+        const transition = document.startViewTransition({ update, types: [reduced() ? 'fade' : move] });
         running = transition;
         transition.ready.then(() => { if (timedOut) transition.skipTransition(); else keepLevel(transition); }, () => { });
         transition.finished.finally(() => { if (running === transition) finish(); });

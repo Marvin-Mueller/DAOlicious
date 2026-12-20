@@ -5,18 +5,21 @@ namespace DAOlicious.Web.Security;
 
 /// <summary>
 /// Browser security headers on every response (one place instead of single endpoints). The
-/// full Content Security Policy runs as <c>Report-Only</c> first: violations show in the
-/// browser console (and fail the E2E suite, which rejects console errors) but block nothing.
-/// What can never break the app is enforced right away: no framing, no foreign
-/// <c>&lt;base&gt;</c>, no plugins. Endpoints that set a header themselves keep theirs
-/// (the public Bring! page sends <c>Referrer-Policy: no-referrer</c>).
+/// full Content Security Policy is enforced: scripts only from the app itself or with this
+/// response's nonce, no framing, no foreign <c>&lt;base&gt;</c>, no plugins. A violation shows
+/// in the browser console and fails the E2E suite, which rejects console errors. Endpoints
+/// that set a header themselves keep theirs (the public Bring! page sends
+/// <c>Referrer-Policy: no-referrer</c>). HSTS comes from <see cref="HstsMaxAge"/>.
 /// </summary>
 public static class SecurityHeaders
 {
     private const string NonceKey = "dao.csp-nonce";
 
-    /// <summary>Enforced policy: only what the app never needs.</summary>
-    public const string EnforcedPolicy = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
+    /// <summary>The rules the app never needs to bend: no framing, no foreign base, no plugins.</summary>
+    public const string FrameAndPluginRules = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
+
+    /// <summary>HSTS for one year, subdomains included (the preload list wants at least that).</summary>
+    public static readonly TimeSpan HstsMaxAge = TimeSpan.FromDays(365);
 
     /// <summary>Origin only to other sites: OSM tiles and the video players need a referrer, recipe paths stay here.</summary>
     public const string ReferrerPolicy = "strict-origin-when-cross-origin";
@@ -28,14 +31,14 @@ public static class SecurityHeaders
     public const string PermissionsPolicy = "camera=(self), microphone=(), geolocation=(self), payment=(), usb=()";
 
     /// <summary>
-    /// The full policy, report-only for now. External sources are only those the app uses
+    /// The enforced policy. External sources are only those the app uses
     /// on purpose: OpenStreetMap tiles on the market map (ADR 0020) and the privacy-mode
     /// video players on the recipe page. Inline style attributes stay allowed (markup and
     /// Leaflet use them); inline scripts only with this response's nonce (the import map).
     /// <c>'wasm-unsafe-eval'</c> lets the self-hosted barcode reader compile its WebAssembly
     /// (<c>/lib/barcode/</c>); it allows no JavaScript eval.
     /// </summary>
-    public static string ReportOnlyPolicy(string nonce) =>
+    public static string Policy(string nonce) =>
         "default-src 'self'; " +
         $"script-src 'self' 'nonce-{nonce}' 'wasm-unsafe-eval'; " +
         "style-src 'self' 'unsafe-inline'; " +
@@ -46,7 +49,7 @@ public static class SecurityHeaders
         "worker-src 'self'; " +
         "manifest-src 'self'; " +
         "form-action 'self'; " +
-        EnforcedPolicy;
+        FrameAndPluginRules;
 
     /// <summary>This request's nonce for inline scripts (created once per request).</summary>
     public static string Nonce(HttpContext context)
@@ -62,6 +65,14 @@ public static class SecurityHeaders
         context.Items[NonceKey] = nonce;
         return nonce;
     }
+
+    /// <summary>Sets the HSTS lifetime that <c>UseHsts</c> sends: one year, subdomains included.</summary>
+    public static IServiceCollection AddSecurityHeaders(this IServiceCollection services) =>
+        services.AddHsts(options =>
+        {
+            options.MaxAge = HstsMaxAge;
+            options.IncludeSubDomains = true;
+        });
 
     /// <summary>
     /// Adds the headers when the response starts, so they survive the exception handler
@@ -90,7 +101,6 @@ public static class SecurityHeaders
         headers.XFrameOptions = "DENY";
         _ = headers.TryAdd("Referrer-Policy", ReferrerPolicy);
         _ = headers.TryAdd("Permissions-Policy", PermissionsPolicy);
-        _ = headers.TryAdd("Content-Security-Policy", EnforcedPolicy);
-        _ = headers.TryAdd("Content-Security-Policy-Report-Only", ReportOnlyPolicy(Nonce(context)));
+        _ = headers.TryAdd("Content-Security-Policy", Policy(Nonce(context)));
     }
 }

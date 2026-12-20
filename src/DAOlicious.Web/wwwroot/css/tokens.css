@@ -28,6 +28,7 @@
     /* ---- Typography ---------------------------------------------------- */
     --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
     --font-body:    'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:    ui-monospace, 'SF Mono', Menlo, monospace;
 
     /* Type scale (1rem = 16px). Never use other font sizes. */
     --text-xs:  0.75rem;   /* 12  captions, tab labels */
@@ -98,6 +99,12 @@
     --ease:     cubic-bezier(0.2, 0, 0, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* a small overshoot: something lands or pops into place */
+    /* A pair for things that come and go (Material 3 "emphasized"): arrive fast and settle,
+       leave by gathering speed. Enter with --ease-enter, exit with --ease-exit, never mixed. */
+    --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --ease-exit:  cubic-bezier(0.3, 0, 0.8, 0.15);
+    --ease-soft:  linear(0, 0.06, 0.22 9%, 0.5 19%, 0.76 31%, 0.9 43%, 0.97 57%, 1); /* a calm glide without bounce: accordions, reflow, a number counting */
+    --dur-fade: 150ms;     /* the cross-fade that replaces movement with reduced motion (never 0) */
     /* Liquid spring of the glass layer (ADR 0085): overshoots and settles like a damped
        spring. Browsers without linear() fall back to the default easing. */
     --ease-liquid: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27.3%, 1.159, 1.15 34.2%, 1.12 38.4%, 1.017 51.1%, 0.991, 0.977 60.6%, 0.974 65.7%, 0.988 77.5%, 1);
@@ -106,6 +113,14 @@
     --dur-pulse: 1.6s;     /* a loading placeholder breathing slowly while something loads (wish 49j) */
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
     --nav-wait: 500ms;     /* longest a page transition waits for the next page, then it is skipped */
+
+    /* ---- Layers (z-index). Never use other numbers above 2; 1 and 2 stay local. ---- */
+    --z-local:   10;   /* above the rest of one screen: cooking mode bars and timers */
+    --z-bar:     100;  /* tab bar, top bar, floating search, jump pill; ± 1 to sit just below or above */
+    --z-toast:   150;  /* a toast over the bars */
+    --z-skip:    200;  /* the skip link */
+    --z-overlay: 300;  /* connection status, tour spotlight (+ 1 for its tip) */
+    --z-alert: 1000;   /* Blazor error bar, above everything */
 
     /* ---- Layout ------------------------------------------------------- */
     --content-max: 44rem;  /* 704px, reading width: forms, settings, text pages */
@@ -134,6 +149,7 @@
     --color-surface-2:   light-dark(#F2EDE4, #27241F);  /* sunken fill: segmented track, tags, placeholders */
     --color-text:        light-dark(#1E1B16, #EFE9DF);
     --color-text-2:      light-dark(#5E574C, #B5AC9E);  /* secondary text, >= 4.5:1 on every surface (dark >= 6.8:1) */
+    --color-shimmer:     rgb(255 255 255 / 0.18);       /* loading sweep over photo placeholders */
     --color-line:        light-dark(#E6DFD3, #34302A);  /* hairline dividers */
     --color-line-strong: light-dark(#D3CABB, #423D36);  /* decorative borders: dividers, dashed add tiles, tags */
     /* The edge of a control that is only recognisable by its edge (text field, stepper,

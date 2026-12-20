@@ -9,6 +9,13 @@ export const schemes = ['light', 'dark'] as const;
 
 /** Serious and critical violations on the page, or only inside the element `only` matches. */
 export async function seriousViolations(page: Page, only?: string): Promise<string[]> {
+  // Let fades finish first (with reduced motion a sheet still fades in for --dur-fade): axe
+  // would measure the contrast of a half-transparent sheet. Endless loops and scroll-driven
+  // animations (they never finish) are left alone.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(a => a.playState === 'running' && a.timeline === document.timeline
+      && a.effect?.getComputedTiming().endTime !== Infinity)
+    .map(a => a.finished.catch(() => undefined))));
   const builder = new AxeBuilder({ page }).exclude('.market-map__canvas').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
   const result = await (only ? builder.include(only) : builder).analyze();
   return result.violations

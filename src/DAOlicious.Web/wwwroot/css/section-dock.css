@@ -35,7 +35,7 @@
     .section-dock[data-section-dock] {
         position: fixed;
         inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift));
-        z-index: 100;
+        z-index: var(--z-bar);
         display: flex;
         max-width: var(--content-max);
         margin-inline: auto;

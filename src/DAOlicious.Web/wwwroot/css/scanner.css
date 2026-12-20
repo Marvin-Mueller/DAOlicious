@@ -52,7 +52,7 @@
 }
 
 .scan-form { display: grid; gap: var(--space-2); }
-.scan-form__label { font-weight: 600; }
+.scan-form__label { font-weight: var(--weight-strong); }
 .scan-form__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

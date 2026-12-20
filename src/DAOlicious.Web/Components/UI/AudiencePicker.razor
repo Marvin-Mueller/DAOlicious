@@ -10,7 +10,7 @@
    the verdict. *@
 <div class="audience" data-tour="audience">
     <button type="button" class="chip audience__pill" popovertarget="@SheetId" aria-haspopup="dialog" data-tour="guest">
-        <Icon Name="users" />
+        <AvatarStack Names="@([.. _audience.People.Select(p => p.Name)])" />
         <span class="audience__pill-text">@T["Audience.Pill"] <strong>@T.Text(_audience.Label)</strong></span>
         @if (_audience.Guests > 0)
         {
@@ -25,44 +25,35 @@
 
     <div id="@SheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")">
         <div class="sheet__head">
-            <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Audience.Guest.Title"]</h2>
-            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+            <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Audience.Today"]</h2>
         </div>
         <form method="get" action="/for/choose" data-enhance class="audience__form">
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
             <p id="@LabelId" class="visually-hidden">@T["Audience.Today"]</p>
-            <div class="audience__chips" role="group" aria-labelledby="@LabelId">
-                @if (_people.Count > 1)
-                {
+            <div class="audience__people" role="group" aria-labelledby="@LabelId">
+                <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. _audience.People.Select(p => p.Id)])"
+                                   Name="person" LockedId="@($"{LabelId}-locked")" Avatars="true" />
+            </div>
+            @if (_people.Count > 1)
+            {
+                @* Groups as rows: name, who is in it, a tick on the chosen one. *@
+                <div class="audience__groups">
                     @foreach (var g in _groups)
                     {
-                        <button type="submit" name="group" value="@g.Id" class="chip chip--group"
-                                aria-pressed="@Pressed(g.Id == _audience.GroupId)">
-                            <Icon Name="users" />@g.Name
-                        </button>
+                        @GroupRow("group", g.Id, g.Name, [.. _people.Where(p => g.MemberIds.Contains(p.Id)).Select(p => p.Name)], g.Id == _audience.GroupId)
                     }
                     @if (!_groups.Any(CoversEveryone))
                     {
-                        <button type="submit" name="all" value="1" class="chip chip--group"
-                                aria-pressed="@Pressed(_audience.IsEveryone && _audience.GroupId is null)">
-                            <Icon Name="users" />@T["Audience.All"]
-                        </button>
+                        @GroupRow("all", "1", T["Audience.All"], [.. _people.Select(p => p.Name)], _audience.IsEveryone && _audience.GroupId is null)
                     }
-                    <span class="audience__divider" aria-hidden="true"></span>
-                }
-                <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. _audience.People.Select(p => p.Id)])"
-                                   Name="person" LockedId="@($"{LabelId}-locked")" />
-            </div>
-            @if (ShowGuests || _audience.Guests > 0)
-            {
-                <div class="audience__guests">
-                    @GuestStepper($"{SheetId}-count")
                 </div>
             }
+            <div class="audience__guests">
+                @GuestStepper($"{SheetId}-count")
+            </div>
         </form>
-        @* One kind of guest: "Gast hinzufügen" without details only counts for the amounts; with
-           a name, an intolerance, an allergy or a diet the guest is saved and counts for the
-           traffic light too (POST /for/guest). *@
+        @* A guest with a name, an intolerance, an allergy or a diet is saved and counts for the
+           traffic light too (POST /for/guest); a guest without details is the stepper above. *@
         <section class="audience__guest" aria-label="@T["Audience.Guest"]">
             <form method="post" action="/for/guest" data-enhance class="form">
                 <AntiforgeryToken />
@@ -86,9 +77,9 @@
                         </label>
                     </fieldset>
                     <TraitFields />
+                    <p class="hint">@T["Audience.Guest.Hint"]</p>
+                    <button type="submit" class="btn btn--secondary btn--block"><Icon Name="plus" />@T["Audience.Guest.Add"]</button>
                 </details>
-                <p class="hint">@T["Audience.Guest.Hint"]</p>
-                <button type="submit" class="btn btn--primary btn--block"><Icon Name="plus" />@T["Audience.Guest.Add"]</button>
             </form>
         </section>
         @if (ShowEatingOut)
@@ -96,6 +87,7 @@
             @* Eating out (ADR 0033): the kitchen card for the party picked right here. *@
             <a href="/eating-out" class="btn btn--secondary btn--block audience__out">@T["Audience.EatingOut"]<Icon Name="chevron-right" /></a>
         }
+        <button type="button" class="btn btn--primary btn--block audience__done" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
 </div>
 
@@ -107,9 +99,6 @@
 
     /// <summary>Query keys that only describe the last action and must not survive a new choice.</summary>
     [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
-
-    /// <summary>Shows the guest count; only where amounts are shown (guests never change the verdict).</summary>
-    [Parameter] public bool ShowGuests { get; set; }
 
     /// <summary>The "Eating out" row in the sheet (off on the eating-out page itself).</summary>
     [Parameter] public bool ShowEatingOut { get; set; } = true;
@@ -141,9 +130,18 @@
 
     private static string Pressed(bool on) => on ? "true" : "false";
 
+    private static RenderFragment GroupRow(string name, string value, string label, IReadOnlyList<string> members, bool on) => __builder =>
+    {
+        <button type="submit" name="@name" value="@value" class="audience__group" aria-pressed="@Pressed(on)">
+            <span class="audience__group-name">@label</span>
+            <AvatarStack Names="members" />
+            <Icon Name="check" Class="audience__group-check" />
+        </button>
+    };
+
     private RenderFragment GuestStepper(string id) => __builder =>
     {
-        <span id="@id" class="audience__guests-label">@T["Audience.Guests"]</span>
+        <span id="@id" class="audience__guests-label">@T["Audience.Guests"]<span class="audience__guests-hint">@T["Audience.Guests.Hint"]</span></span>
         <div class="stepper" role="group" aria-labelledby="@id">
             <button type="submit" name="guests" value="minus" class="stepper__btn"
                     aria-label="@T["Audience.Guests.Less"]" disabled="@(_audience.Guests == 0)">
