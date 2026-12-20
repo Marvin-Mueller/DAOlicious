@@ -28,7 +28,7 @@ class Job {
     const tab = this.page.locator(`nav.tabbar a[href="${href}"]`);
     if (href !== '/') {
       await tab.click();
-      await expect(this.page).toHaveURL(new RegExp(`${href.replace(/\//g, '\\/')}(\\?.*)?$`));
+      await expect(this.page).toHaveURL(url => url.pathname === href);
     }
     await expect(tab).toHaveAttribute('aria-current', 'page');
   }
