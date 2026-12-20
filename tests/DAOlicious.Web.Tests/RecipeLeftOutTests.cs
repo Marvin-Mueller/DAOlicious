@@ -45,4 +45,31 @@ public sealed class RecipeLeftOutTests
 
         Assert.Equal(0, RecipeIngredients.LeftOutLines(recipe));
     }
+
+    [Fact]
+    public void LeftOutLineIndexes_NamesTheLinesTheAdaptedListDrops()
+    {
+        var swap = new SubstitutionDto("Kokosaminos", "Any", "Equivalent", "");
+        var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning", swap), Flag("Pilze", "supporting"));
+
+        Assert.Equal([2], RecipeIngredients.LeftOutLineIndexes(recipe));
+    }
+
+    [Fact]
+    public void LeftOutLineIndexes_KeepsALineTakenOutAsOwnPortion()
+    {
+        var pilze = Flag("Pilze", "supporting");
+        var recipe = Recipe(Verdict.Yellow, Flag("Sojasauce", "seasoning"), pilze);
+        var splits = new Dictionary<FlaggedIngredientDto, DAOlicious.Web.Recipes.PickedSplit> { [pilze] = null! };
+
+        Assert.Equal([1], RecipeIngredients.LeftOutLineIndexes(recipe, splits));
+    }
+
+    [Fact]
+    public void LeftOutLineIndexes_IsEmptyForRed()
+    {
+        var recipe = Recipe(Verdict.Red, Flag("Sojasauce", "seasoning"));
+
+        Assert.Empty(RecipeIngredients.LeftOutLineIndexes(recipe));
+    }
 }
