@@ -83,7 +83,7 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-- None right now (`ui-declutter` finished with #567 and #574, `learned-walk-order` with #571).
+- Thread "App auf Spitzenniveau bringen" (Marvin's 10-target, 2026-12-19): `quality-scorecard`, `lighthouse-budget`, `coverage-floor`, `stryker-domain`, `zap-baseline`, `glossary-lint`, `asset-count-guard`, `deploy-warmup`, `ops-hourly`, `chefkoch-audit`, `voiceover-round`.
 
 ## Core track (about 70 % of the feature work)
 
@@ -97,6 +97,17 @@ Order: rows with N ≥ 3 first by score, then the rest by score (idea-finder.md 
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
+| `gold-set-accuracy` | **Gold set for accuracy**: a fixed, hand-checked set of about 200 recipes (canonical names, expected flags per trait, histamine level and role only, no third-party texts) under `tests/`, with a test that reports precision and recall per trait and the false-green count; fails on any false green or when a trait drops below the stored baseline. Start with the 2026-12-10 audit sample (Marvin's 10-target, 2026-12-19, audit chapter 1) | 3 | 2 | 3 | 1 | 1.8 |  |
+| `csp-enforce-hsts` | **Enforce the script CSP**: turn the Report-Only nonce policy into the enforced `Content-Security-Policy` (fix what it blocks), HSTS one year with `includeSubDomains`; a Web test fails when scripts are only Report-Only or HSTS is shorter (audit chapter 9) | 3 | 2 | 1 | 1 | 3.5 |  |
+| `axe-wcag22` | **WCAG 2.2 in axe**: add `wcag22aa` to `e2e/tests/axe.ts` and fix what it finds, above all focus not hidden behind the floating tab bar (2.4.11) and target size (2.5.8); check `prefers-reduced-motion` on glass and page motion (audit chapter 5) | 3 | 2 | 1 | 1 | 3.5 |  |
+| `ops-alert-min-sample` | **No false slow-page alarms**: the ops check raises "slow page" only with at least 30 requests in the area or on two checks in a row (the /shopping alarm of data#9 was n=8); look into the /shopping outlier itself (audit chapter 10) | 3 | 2 | 1 | 1 | 3.5 |  |
+| `gsw-key-parity` | **Swiss German complete**: the 52 keys missing in `gsw-be.json` and `gsw-zh.json`, and a test that lists missing dialect keys (audit chapter 11) | 3 | 2 | 1 | 1 | 3.5 |  |
+| `home-first-answer` | **First answer in the first screen**: on the phone the recipe list starts in the first viewport (Today card and tour hint compact or below), the week starts today instead of a past Monday, "grünes Rezept" and "1 freien Abend" follow the glossary ("passendes Rezept"); fit with the redesign threads (audit chapter 3) | 3 | 2 | 2 | 1 | 2.3 |  |
+| `web-vitals-ops` | **Web Vitals in /ops/status**: LCP, INP and CLS from the browser (no third party, aggregated, no ids) per area next to the server timings (audit chapter 6) | 3 | 2 | 2 | 1 | 2.3 |  |
+| `usage-counters` | **What is used**: privacy-friendly counters per page and main action (no ids, no cookies) in `/ops/status`, so the idea agent can propose merging or hiding features nobody uses each quarter (audit chapter 2) | 3 | 2 | 2 | 1 | 2.3 |  |
+| `core-jobs-e2e` | **Five core jobs timed**: E2E specs for "what can I cook today", "why yellow", "shop", "cook", "what didn't agree" that count taps (target at most 2 from the tab) (audit chapter 2) | 3 | 2 | 2 | 1 | 2.3 |  |
+| `css-bundle` | **One stylesheet instead of 125**: fold the per-feature CSS files into a few `@layer` bundles at build and load page JS only where needed (target at most ~10 requests for shell and page); plan together with DS1 #667 (audit chapter 6) | 3 | 2 | 2 | 2 | 1.8 |  |
+| `privacy-public-pack` | **Privacy pack before going public**: draft record of processing, data protection impact assessment and legal basis (explicit consent, health data under nDSG art. 5c / GDPR art. 9), the Anthropic transfer for photo/PDF import and retention periods in `docs/` and on `/privacy`; Marvin reviews before public (audit chapter 9) | 3 | 2 | 2 | 2 | 1.8 |  |
 | `reintroduce-day-check` | **Test days in the day check**: stage 4 of [plans/reintroduction.md](../plans/reintroduction.md): chips on the day check's "Ohne Beschwerden" answer, "Später nochmal testen" for a marked test day, and more start suggestions for histamine (foods from the diary hints, test meals without a result) | 3 | 2 | 2 | 1 | 2.3 |  |
 | `english-import-backfill` | **Older English recipes in German**: recipes imported in English before #621 still carry English lines ("tbsp soy sauce", "cloves of garlic") that the live app counts as unknown or histamine gaps; run them once through `translate_recipes.to_german` (same cache, budget and model) and re-rate, like the categories backfill of #617 (idea from the C4 run of 12:50) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `scan-heated-category` | **Scanned cooked products**: scanned products (ADR 0032) whose category is a heated one (compote, jam, passata) get the heat state "heated" from the list of #527, so "Cooked is fine" works in the scan answer (idea from #527) | 1 | 2 | 1 | 1 | 2.5 |  |
@@ -265,6 +276,7 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Manual only (protected paths, the automation must not)
 
+- `quality-scorecard`, `lighthouse-budget`, `coverage-floor`, `stryker-domain`, `zap-baseline`, `glossary-lint`, `asset-count-guard`, `deploy-warmup`, `ops-hourly` (data repo), `chefkoch-audit`, `voiceover-round`: the protected half of Marvin's 10-target (2026-12-19), built by the manual thread "App auf Spitzenniveau bringen" (listed under In progress).
 - `sqlite-out-of-home`: remove the SqliteException from `Home.razor`, delete the exception in
   `LayerRulesTests.KnownSqliteLeaks` (architecture tests are protected).
 - `roadmap-titles-in-idea-run`: `idea-finder.md` section 4 should say that the idea agent adds

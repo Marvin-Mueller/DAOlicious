@@ -140,6 +140,9 @@ only act on work from the trusted circle:
 ## Pausing
 
 - **Pause everything:** create the file `.automation-paused` on `master` (content does not
-  matter). All agents then stop right away. Deleting it resumes.
+  matter). All agents then stop right away. Deleting it resumes. One exception (Marvin,
+  2026-12-19): review runs still handle Dependabot PRs and new security alerts
+  ([reviewer-deps.md](reviewer-deps.md)), so dependency and security updates never pile up
+  during a pause. The triage lists only those while paused.
 - **Pause one PR:** set the label `auto:needs-human`.
 - The scheduled tasks themselves can be paused or deleted in Claude under *Scheduled tasks*.
