@@ -2,7 +2,8 @@
 
 How the private instance at https://daolicious.fly.dev is run, and how to set up your
 own. Backups, rollback and monitoring: [ADR 0009](adr/0009-operations-backup-rollback-monitoring.md)
-and [`automation/operations.md`](automation/operations.md).
+and [`automation/operations.md`](automation/operations.md). Every setting with its default:
+[configuration reference](configuration.md).
 
 - Every push to `master` is deployed automatically
   (`.github/workflows/deploy.yml`). It can also be started by hand under

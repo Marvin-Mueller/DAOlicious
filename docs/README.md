@@ -20,6 +20,7 @@ itself speaks German first ([glossary](glossary.md) for the words in between).
 |---|---|
 | [Quick start](../README.md#quick-start) | Demo database and the web app on your machine |
 | [Hosting and operations](hosting.md) | Fly.io, secrets, LLM for imports, uploading data |
+| [Configuration reference](configuration.md) | Every option and environment variable with its default |
 | [Operations runbook](automation/operations.md) | Monitoring, backup, rollback |
 | [Security policy](../SECURITY.md) | Reporting a vulnerability |
 

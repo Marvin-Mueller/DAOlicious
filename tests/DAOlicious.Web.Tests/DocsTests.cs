@@ -66,6 +66,23 @@ public sealed partial class DocsTests
         Assert.Empty(problems);
     }
 
+    [Fact]
+    public void ConfigurationReference_NamesEveryKeyTheCodeReads()
+    {
+        var reference = File.ReadAllText(Path.Combine(Root, "docs", "configuration.md"));
+        var app = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !Relative(f).Split(Path.DirectorySeparatorChar).Any(SkippedDirectories.Contains));
+        var ingest = Directory.EnumerateFiles(Path.Combine(Root, "ingest", "daolicious_ingest"), "*.py");
+        var missing = (
+            from file in app.Concat(ingest)
+            let text = File.ReadAllText(file)
+            from Match key in ConfigKey().Matches(text).Concat(EnvironmentVariable().Matches(text))
+            where !reference.Contains($"`{key.Value}", StringComparison.Ordinal)
+            select $"{Relative(file)}: {key.Value}").Distinct().ToList();
+
+        Assert.Empty(missing);
+    }
+
     private static IEnumerable<string> Files(string pattern) =>
         Directory.EnumerateFiles(Root, pattern, SearchOption.AllDirectories)
             .Where(f => !Relative(f).Split(Path.DirectorySeparatorChar).Any(SkippedDirectories.Contains));
@@ -94,6 +111,14 @@ public sealed partial class DocsTests
     /// <summary>A repository path into <c>docs/</c> cited in a source file.</summary>
     [GeneratedRegex(@"(?<![\w./-])docs/[\w./-]+\.md")]
     private static partial Regex DocsPath();
+
+    /// <summary>A configuration key of the web app as the code spells it.</summary>
+    [GeneratedRegex(@"(?<="")Daolicious(?::\w+)+(?="")")]
+    private static partial Regex ConfigKey();
+
+    /// <summary>An environment variable of the app or the ingest.</summary>
+    [GeneratedRegex(@"\bDAOLICIOUS_[A-Z]+(?:_[A-Z]+)*")]
+    private static partial Regex EnvironmentVariable();
 
     /// <summary>The ADR status line with one of the states the ADR README defines.</summary>
     [GeneratedRegex(@"^- Status: (proposed|accepted|superseded)")]
