@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
-from daolicious_ingest.spellings import fold_spelling
+from daolicious_ingest.spellings import colour_in_front, fold_spelling
 
 # --- Vulgar-fraction map -----------------------------------------------------
 
@@ -164,11 +164,6 @@ _CUT_QUALIFIER_RE = re.compile(
 # A first comma part of lower-case adjectives only, before a noun: "gesalzene, geröstete Pistazien"
 _ADJECTIVE_RE = re.compile(r"[a-zäöüß]+(?:e|en|er|es|em)")  # one word, fullmatch
 _NOUN_RE = re.compile(r"[A-ZÄÖÜ]")
-# A colour written after a one-word noun, inflected to fit it: "Pfeffer, weißer". White and
-# black pepper are different entries, so the colour moves in front instead of being dropped.
-_COLOUR_AFTER_RE = re.compile(
-    r"^([A-ZÄÖÜ][\wäöüß-]*)\s*,\s*((?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er)(?=\s*(?:,|$))"
-)
 
 # --- Plural -> Singular normalization ----------------------------------------
 # Curated map for domain-relevant German plural forms.
@@ -446,8 +441,7 @@ def _canonicalise(text: str) -> str:
     text = _NACH_RE.sub("", text)
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
-    text = _skip_adjective_parts(text)
-    text = _COLOUR_AFTER_RE.sub(r"\2 \1", text.strip())
+    text = colour_in_front(_skip_adjective_parts(text).strip())
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())

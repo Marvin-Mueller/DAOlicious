@@ -10,6 +10,17 @@ _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^pa(?:c?ks?)[-\s]*cho[iy]\b"), "pak choi"),
 ]
 
+# A colour written after a one-word noun, inflected to fit it: "Pfeffer, weißer". White and
+# black pepper are different entries, so the colour moves in front instead of being dropped.
+_COLOUR_AFTER_RE = re.compile(
+    r"^([A-ZÄÖÜ][\wäöüß-]*)\s*,\s*((?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er)(?=\s*(?:,|$))"
+)
+
+
+def colour_in_front(text: str) -> str:
+    """Move an inflected colour from after the noun in front of it ("weißer Pfeffer")."""
+    return _COLOUR_AFTER_RE.sub(r"\2 \1", text)
+
 
 def fold_spelling(name: str) -> str:
     """Fold a known spelling at the start of ``name``; the rest of the name stays.
