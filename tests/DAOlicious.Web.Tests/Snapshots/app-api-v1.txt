@@ -333,6 +333,7 @@ RecipeDetail
   smallAmountFlags: FlaggedIngredientDto[]?
   sourceHash: string?
   sourceUrl: string
+  splitPicks: string[]?
   stepMedia: StepMedia[]?
   stepTags: StepTags?
   tags: string[]?
