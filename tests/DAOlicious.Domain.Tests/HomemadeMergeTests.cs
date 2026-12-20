@@ -147,4 +147,12 @@ public class HomemadeMergeTests
     [InlineData(100, null, 4, 1, "l", 4)]
     public void ScaleOf_IsNullWhenNothingConverts(int? amount, string? unit, int? hostServings, int? yieldAmount, string? yieldUnit, int? servings) =>
         Assert.Null(HomemadeMerge.ScaleOf(amount, unit, hostServings, yieldAmount, yieldUnit, servings));
+
+    [Fact]
+    public void Trace_NamesWhereEachFlagCameFrom()
+    {
+        var traced = HomemadeMerge.Trace([Cheese, YeastStock], [Stock([Flag("tomate"), Flag("sellerie")])]);
+
+        Assert.Equal([(null, 0), (0, 0), (0, 1)], traced.Select(m => (m.Link, m.Index)));
+    }
 }

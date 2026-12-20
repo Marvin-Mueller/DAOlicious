@@ -26,7 +26,10 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   rating list does not know, as a flag with `gap` (`unknown` or `histamine`); a pure gap flag
   has an empty load, so a reader that ignores `gap` rates it as before. Version 8 ([ADR 0071](adr/0071-heat-state-per-flag.md)) adds
   `heat` (`heated`, `raw` or `unknown`) and `heat_labile` (pollen kinds cooking removes) to flags
-  with a pollen kind; a reader that ignores them counts the line as raw, as before.
+  with a pollen kind; a reader that ignores them counts the line as raw, as before. Version 9
+  ([ADR 0073](adr/0073-homemade-ingredients-as-stored-flag-overlay.md)) adds `via` (the id of the
+  household's homemade recipe) to flags carried from it in `recipe_homemade_flags`; a reader that
+  ignores it rates the same.
   Optional fields of a substitute added without a new version, because a reader that ignores
   them shows the substitute as before: `ratio` (ADR 0034) and `units`
   (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own
@@ -70,6 +73,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
 | 15 | `recipe_image_tones`: one calm colour per recipe photo (`image_path` = the web path in `recipes.image_path`, `tone` = `#rrggbb` average of the photo, NULL = unreadable; [plans/look-and-feel.md](plans/look-and-feel.md) stage 49c, `image_tones.py`), so the recipe page tints the photo's place before it is painted. Keyed by the photo, not a `recipes` column, so a re-rating keeps it; written by the import, filled in for older photos when the re-rating opens the file; a file without the table shows the neutral surface |
 | 16 | `recipes.source_categories_json`: the portal's own categories and keywords as scraped (`["Hauptspeise", "Geflügel"]`, `categorize.source_categories`), so the scorer can settle a generic cut's species from them when the title names none (`TraitMatcher.SpeciesOfRecipe`) on the import and on every re-rating; NULL = none known (photo, text, older row; older web rows are filled from their page on quiet starts, `categories_backfill`, ADR 0019 addendum). An import path that knows no categories keeps the stored ones. The app does not read it |
 | 17 | `recipes.finds_json`: hard-to-find lines (`[{"line", "key", "what", "what_names", "where", "where_names", "alternatives"}]`, `line` = index into `ingredients_json`), each alternative shaped like a substitute in `flags_json` with its own load in `remaining` ([features/hard-to-find.md](features/hard-to-find.md)); NULL = no such line, or an older row until it is re-rated |
+| 18 | `homemade_links` (`household_id`, `canonical_name`, `recipe_id`, `linked_at`; key household and canonical name): in that household, every line of the ingredient is the household's own recipe. `recipe_homemade_flags` (`recipe_id`, `household_id`, `flags_json`, `flags_version`, `verdict`, `has_unfixable_core`, `links_stamp`; key recipe and household): the recipe's flags for a household that links one of its lines, read in place of `recipes.flags_json` for that household ([ADR 0073](adr/0073-homemade-ingredients-as-stored-flag-overlay.md), `homemade.py`). Written only by the ingest; a file without the tables reads as "no links" |
 
 ## Rules
 

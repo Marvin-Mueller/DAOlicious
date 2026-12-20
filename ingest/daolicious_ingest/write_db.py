@@ -39,7 +39,7 @@ BUSY_TIMEOUT_S = 30.0
 # The contract (tables, columns, version) is data/recipes-db-contract.json; raise this
 # together with it whenever a table or column is added (docs/data-contract.md).
 # 0 = a file from before the version existed.
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18
 
 
 # The rated columns of a product, shared by Open Food Facts rows (``products``) and a
@@ -233,6 +233,7 @@ def create_schema(conn: sqlite3.Connection) -> None:
     variant_store.create(conn)
 
     _create_memberships(conn)
+    _create_homemade(conn)
 
     # How long opened foods keep (docs/features/pantry.md point 5): knowledge for the
     # pantry hint, and how long frozen dishes keep (docs/features/meal-prep.md point 4), replaced
@@ -274,6 +275,31 @@ def _create_memberships(conn: sqlite3.Connection) -> None:
         " WHERE id NOT IN (SELECT recipe_id FROM recipe_households)",
         (HOME_HOUSEHOLD,),
     )
+
+
+def _create_homemade(conn: sqlite3.Connection) -> None:
+    """Homemade links and the per-household flag overlay (ADR 0073, ``homemade.py``)."""
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS homemade_links (
+            household_id    TEXT NOT NULL,
+            canonical_name  TEXT NOT NULL,
+            recipe_id       TEXT NOT NULL,
+            linked_at       TEXT NOT NULL,
+            PRIMARY KEY (household_id, canonical_name)
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS recipe_homemade_flags (
+            recipe_id           TEXT NOT NULL,
+            household_id        TEXT NOT NULL,
+            flags_json          TEXT NOT NULL DEFAULT '[]',
+            flags_version       INTEGER,
+            verdict             INTEGER NOT NULL,
+            has_unfixable_core  INTEGER NOT NULL DEFAULT 0,
+            links_stamp         TEXT NOT NULL,
+            PRIMARY KEY (recipe_id, household_id)
+        )
+    """)
 
 
 def add_membership(

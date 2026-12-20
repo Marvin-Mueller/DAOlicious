@@ -16,6 +16,9 @@ public sealed record HomemadeLink(
     StructuralRole HostRole,
     decimal? Scale);
 
+/// <summary>A flag after the merge and where it came from (<see cref="HomemadeMerge.Trace"/>).</summary>
+public sealed record MergedFlag(FlaggedIngredient Flag, int? Link, int Index);
+
 /// <summary>
 /// Merges homemade links into a recipe's flags at ingest (ADR 0073, point 3). Pure: no
 /// knowledge base, no scoring; the homemade recipe's flags were rated when it was stored.
@@ -40,22 +43,38 @@ public static class HomemadeMerge
     /// flag's canonical name, case-insensitively.
     /// </summary>
     public static IReadOnlyList<FlaggedIngredient> Merge(
+        IReadOnlyList<FlaggedIngredient> hostFlags, IReadOnlyList<HomemadeLink> links) =>
+        [.. Trace(hostFlags, links).Select(m => m.Flag)];
+
+    /// <summary>
+    /// <see cref="Merge"/> with where each flag came from: <see cref="MergedFlag.Link"/> is the
+    /// index of the link that carried it (null = the host's own flag) and
+    /// <see cref="MergedFlag.Index"/> its index in that list, so stored details travel along.
+    /// </summary>
+    public static IReadOnlyList<MergedFlag> Trace(
         IReadOnlyList<FlaggedIngredient> hostFlags, IReadOnlyList<HomemadeLink> links)
     {
         ArgumentNullException.ThrowIfNull(hostFlags);
         ArgumentNullException.ThrowIfNull(links);
-        var linked = links
-            .GroupBy(l => l.CanonicalName.Trim(), StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.First())
-            .ToList();
-        var names = linked.Select(l => l.CanonicalName.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        List<FlaggedIngredient> merged =
-        [
-            .. hostFlags.Where(f => f.CanonicalName is null || !names.Contains(f.CanonicalName.Trim())),
-        ];
-        foreach (var link in linked)
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var used = new List<int>();
+        for (var i = 0; i < links.Count; i++)
         {
-            merged.AddRange(link.Flags.Select(f => Carry(f, link)));
+            if (names.Add(links[i].CanonicalName.Trim()))
+            {
+                used.Add(i);
+            }
+        }
+
+        List<MergedFlag> merged =
+        [
+            .. hostFlags
+                .Select((f, i) => new MergedFlag(f, null, i))
+                .Where(m => m.Flag.CanonicalName is null || !names.Contains(m.Flag.CanonicalName.Trim())),
+        ];
+        foreach (var l in used)
+        {
+            merged.AddRange(links[l].Flags.Select((f, i) => new MergedFlag(Carry(f, links[l]), l, i)));
         }
 
         return merged;

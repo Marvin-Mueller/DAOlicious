@@ -43,7 +43,8 @@ public static class RecipeEvaluation
             Gap: dto.Gap is null ? KnowledgeGap.None : ParseOr(dto.Gap, KnowledgeGap.Unknown),
             // Only the exact word "heated" lifts anything: every other value counts as raw.
             Heat: ParseHeat(dto.Heat),
-            HeatLabile: ParseTraits(dto.HeatLabile) & PollenKinds.Kinds);
+            HeatLabile: ParseTraits(dto.HeatLabile) & PollenKinds.Kinds,
+            Via: dto.Via);
     }
 
     /// <summary>Stored heat state; only the exact words count, anything else reads as unknown (raw).</summary>
