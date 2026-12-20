@@ -18,9 +18,8 @@
     <base href="/" />
     <ResourcePreloader />
     @* Preload the fonts of the first screen so text does not swap visibly after load. *@
-    <link rel="preload" href="fonts/hankengrotesk-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="fonts/hankengrotesk-600-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="fonts/fraunces-600-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/hankengrotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin />
     @* Every stylesheet in wwwroot (tokens and base first, print last, PageAssets, ADR 0023):
        a feature adds its own file and never edits this list. *@
     @foreach (var css in PageAssets.Styles(Env.WebRootFileProvider))

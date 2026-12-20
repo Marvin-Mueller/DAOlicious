@@ -1,6 +1,6 @@
 # 0084. Native app screens with Blazor Hybrid: one UI for web and app
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-19
 - Supersedes: point 2 of [ADR 0037](0037-native-app-with-dotnet-maui.md) (native MAUI pages
   for the main screens) and its rejection of Blazor Hybrid

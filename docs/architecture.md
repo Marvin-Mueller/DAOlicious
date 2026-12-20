@@ -1,6 +1,7 @@
 # Architecture
 
-One page to get started. Domain rules: `CLAUDE.md`. Decisions and their
+One page to get started. All documentation: [`docs/README.md`](README.md). Domain rules:
+`CLAUDE.md`; the traffic light end to end: [verdict.md](verdict.md). Decisions and their
 reasons: [`docs/adr/`](adr/README.md). How live features work: [`docs/features/`](features/README.md);
 plans of features in progress: [`docs/plans/`](plans/README.md). Product picture: [`docs/product/feature-map.md`](product/feature-map.md).
 
@@ -72,9 +73,44 @@ page in the same PR.
 |---|---|---|
 | `recipes.db` (SQLite) | Python ingest; runtime only deletes (trash, a household's own version) | recipes, flags, nutrition per line (`nutrition_json`, ADR 0031), translations, products from Open Food Facts ([ADR 0032](adr/0032-products-as-one-line-per-ingredient-recipes.md)), written recipe variants and households' own versions (`recipe_variants`, [ADR 0034](adr/0034-recipe-variants.md), [features/our-version.md](features/our-version.md)), how long opened foods keep (`storage_rules`, [features/pantry.md](features/pantry.md) point 5); contract above |
 | `llm-role-cache.sqlite` | ingest | cache of borderline role decisions |
-| JSON files next to the DB: `profiles.json`, `groups.json`, `recipe-extras.json`, `shopping-list.json`, `shopping-share.json`, `meal-plan.json`, `dish-votes.json`, `reminders.json` (devices that get the daily reminder, ADR 0049), `feature-areas.json` (areas of the app the household switched off, ADR 0078), `plan-occasions.json` (named meals with a serving time, [features/occasions.md](features/occasions.md)), `markets.json`, `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`, `market-walks.json` and `market-aisles.json` (ticks of past trips and aisles per item the walking order is learnt from, ADR 0079), `shopping-prices.json`, `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `pantry.json`, `staples.json` (items always kept at home, wish 47b), `menus.json` (rated menu dishes, wish 14c), `restaurants.json` (restaurants, visits and who tolerated what, [features/restaurant-memory.md](features/restaurant-memory.md)), `substitute-experience.json` (which substitutes worked, wish 36c), `accounts.json` | the web app (one store class each, atomic write-then-move); paths and the shared lock come from `Household/HouseholdFolder` (ADR 0027); the stores of a household are built once in `Household/HouseholdStores` and resolve per request through `HouseholdRegistry` (the signed-in account's household, household one without a request), never as root singletons (ADR 0036) | household state; one household (one folder) today, several planned as tenants (ADR 0036: `households/<id>/`); recipes join a household by membership (`recipe_households`, read through `SharedRecipes.For(id)`); all listed in `DataFiles`; the daily backup carries every kept household (`households/<id>/` for all but household one), export and ZIP restore only the requester's (`Operations/HouseholdFiles`); deleting a further household removes its accounts, index entry, memberships and folder (`Household/HouseholdDeletion`, wish 17f) |
+| Household JSON files (list below) | the web app, one store class each, atomic write-then-move | household state, one folder per household ([ADR 0027](adr/0027-household-data-folder.md), [ADR 0036](adr/0036-households-as-tenants.md)) |
 | `recipe-images/`, own photos | ingest / web app | photos only in the backup with `?images=1`; Fly volume snapshots cover them |
 | `ops/` (`errors.jsonl`, feedback) | web app | operations, ADR 0009 |
+
+### Household files
+
+JSON files next to the DB, one folder per household (`households/<id>/` for all but household
+one), each written by one store class in the web app with an atomic write-then-move:
+
+- People: `profiles.json`, `groups.json`. (`accounts.json` is the one global file: the
+  account index in the data root, [ADR 0015](adr/0015-accounts-with-passkeys.md).)
+- Recipes: `recipe-extras.json` (favourites, notes, tags, books), `dish-votes.json`,
+  `substitute-experience.json` (which substitutes worked, wish 36c).
+- Planning: `meal-plan.json`, `plan-occasions.json` (named meals with a serving time,
+  [features/occasions.md](features/occasions.md)).
+- Shopping: `shopping-list.json`, `shopping-share.json`, `shopping-prices.json`,
+  `receipt-aliases.json`, `shopping-aisles.json`, `shopping-products.json`, `pantry.json`,
+  `staples.json` (items always kept at home, wish 47b), `markets.json`,
+  `market-favourites.json`, `market-notes.json`, `market-walk-orders.json`,
+  `market-walks.json` and `market-aisles.json` (ticks of past trips and aisles per item the
+  walking order is learnt from, [ADR 0079](adr/0079-learned-walking-order.md)).
+- Eating out: `menus.json` (rated menu dishes, wish 14c), `restaurants.json` (restaurants,
+  visits and who tolerated what, [features/restaurant-memory.md](features/restaurant-memory.md)).
+- App: `reminders.json` (devices that get the daily reminder, ADR 0049), `feature-areas.json`
+  (areas the household switched off, [ADR 0078](adr/0078-switchable-feature-areas.md)).
+
+Rules that hold for all of them:
+
+- Paths and the shared lock come from `Household/HouseholdFolder` ([ADR 0027](adr/0027-household-data-folder.md)).
+- The stores of a household are built once in `Household/HouseholdStores` and resolve per
+  request through `HouseholdRegistry` (the signed-in account's household, household one
+  without a request), never as root singletons ([ADR 0036](adr/0036-households-as-tenants.md)).
+- Recipes join a household by membership (`recipe_households`, read through
+  `SharedRecipes.For(id)`).
+- Every file is listed in `Operations/DataFiles.cs`. The daily backup carries every kept
+  household; export and ZIP restore only the requester's (`Operations/HouseholdFiles`).
+- Deleting a further household removes its accounts, index entry, memberships and folder
+  (`Household/HouseholdDeletion`, wish 17f).
 
 ## Data contract
 

@@ -63,7 +63,7 @@ other gaps).
 | Create your own recipes by hand (no source) | ✅ | #71; times and servings fields (#116) |
 | Import any recipe page by link (schema.org/Recipe) | ✅ M | robots.txt is checked |
 | Import by **photo, camera or PDF** (handwritten/printed), with a review page | ✅ M | Claude reads it, ADR 0011 |
-| Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, [plans/cookbook-pages.md](../plans/cookbook-pages.md)) |
+| Recipes **from a cookbook**: book, author and page instead of a link | ✅ | "Aus einem Buch?" on the draft check and edit page, line on the recipe page, print foot, share text without the method; household knowledge in `recipe-extras.json` (wish 40b, [features/cookbook-pages.md](../features/cookbook-pages.md)) |
 | Import from **Instagram/TikTok** (post caption) and pasted text | ✅ M | TikTok via oEmbed; Instagram via screenshots of the caption (its oEmbed has none); shared text; no scraping |
 | **Share → DAOlicious** from other apps | ✅ M | Android: installed app as share target; iPhone via copied link or Shortcut. Illustrated setup guide per phone at `/guide/share` (import page, "Help and tours") |
 | Share screenshots and photos from the iPhone's Photos app to the photo import (Shortcut "Bild an DAOlicious" with a personal share key) | ✅ M | wish 52, ADR 0081: key on the person page and in the guide at `/guide/share`, `POST /share/image` (30 drafts per key and day); [plans/share-image-shortcut.md](../plans/share-image-shortcut.md) keeps the open iPhone check (several images in one request or one per request) |

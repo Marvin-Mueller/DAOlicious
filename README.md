@@ -251,11 +251,15 @@ compares these flags with each person's settings: no network, no LLM, determinis
 | Part | Location | Technology |
 |---|---|---|
 | Domain, knowledge base, rating rules | `src/DAOlicious.Domain`, `src/DAOlicious.Knowledge` | C# / .NET 11, pure and unit-tested |
+| Runtime shared by server and native app | `src/DAOlicious.Runtime`, `src/DAOlicious.UI` | C#, Razor components |
 | Web app and verdict API | `src/DAOlicious.Web`, `src/DAOlicious.Data` | Blazor SSR, SQLite |
+| Native app (in progress) | `src/DAOlicious.App` | .NET MAUI with Blazor Hybrid |
 | Ingest pipeline | `ingest/` | Python 3.12+, `recipe-scrapers` |
 | Browser extension for chefkoch.de | `extension/` | TypeScript (Chromium, Firefox, Safari) |
 
-More: [architecture overview](docs/architecture.md),
+More: [documentation index](docs/README.md),
+[how a verdict is made](docs/verdict.md),
+[architecture overview](docs/architecture.md),
 [architecture decision records](docs/adr/README.md),
 [design system](docs/design/README.md),
 [feature map](docs/product/feature-map.md),

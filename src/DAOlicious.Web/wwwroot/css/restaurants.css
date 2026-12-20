@@ -1,4 +1,4 @@
-/* Restaurant memory (wish 46b, docs/plans/restaurant-memory.md): the household's places and,
+/* Restaurant memory (wish 46b, docs/features/restaurant-memory.md): the household's places and,
    per person of "Today for", what they had there. Reuses the "Tolerated it?" states of the
    recipe page (tried__state), never the traffic-light dots. Only tokens, both themes. */
 
