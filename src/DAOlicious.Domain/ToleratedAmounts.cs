@@ -16,6 +16,7 @@ public static class ToleratedAmounts
     public static IntoleranceSettings Add(IntoleranceSettings settings, string word, int grams)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(word);
         var clean = TasteRule.Clean([word]);
         if (clean.Count == 0 || grams is < 1 or > MaxGrams || settings.DoesNotTolerate(clean[0]))
         {
@@ -32,6 +33,7 @@ public static class ToleratedAmounts
     public static IntoleranceSettings Remove(IntoleranceSettings settings, string word)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(word);
         var tolerated = Without(settings.Tolerated, word);
         return Normalized(settings, tolerated, Amounts(settings, tolerated));
     }
