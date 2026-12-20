@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePerson, openPersonSheet } from './fixtures';
 
 // Core flows. Selectors use URLs and structure rather than wording, so text and
 // translation changes do not break them. When a flow changes on purpose, adjust
@@ -137,7 +137,7 @@ test('Mark favorite and filter', async ({ page }, testInfo) => {
   const id = testInfo.project.name === 'handy' ? 'yellow-pasta-cremefraiche' : 'green-haehnchen-reis';
   const heart = page.locator('form[action="/recipes/favorite"] button');
   await page.goto(`/recipe/${id}`);
-  await heart.click();
+  await afterInstant(page, () => heart.click());
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/?favorites=1');
@@ -145,7 +145,7 @@ test('Mark favorite and filter', async ({ page }, testInfo) => {
   await expect(page.locator('a[href="/recipe/yellow-kartoffelgratin"]')).toHaveCount(0);
 
   await page.goto(`/recipe/${id}`);
-  await heart.click();
+  await afterInstant(page, () => heart.click());
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
 });
 test('Assign own category and filter by it', async ({ page }, testInfo) => {

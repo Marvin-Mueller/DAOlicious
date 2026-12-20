@@ -17,6 +17,23 @@
 
     const timeoutMs = 10000;
     const latest = new WeakMap(); // form → sequence number of its newest post
+    const queue = new WeakMap(); // form → its post still on the way
+
+    // keepalive: a tap right before leaving the page is still saved.
+    const send = (form, body) => {
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), timeoutMs);
+        return fetch(form.action, {
+            method: 'POST',
+            body,
+            credentials: 'same-origin',
+            headers: { 'X-DAO-Instant': '1' },
+            keepalive: true,
+            signal: abort.signal,
+        })
+            .then(r => { if (!r.ok) throw new Error(String(r.status)); })
+            .finally(() => clearTimeout(timer));
+    };
 
     const text = key => document.getElementById('dao-texts')?.dataset[key] ?? '';
 
@@ -79,11 +96,6 @@
         window.dao?.showError?.(text('textNotSaved'), '', null);
     };
 
-    const refresh = () => {
-        window.dao?.remember?.();
-        window.Blazor?.navigateTo(location.pathname + location.search, { replaceHistoryEntry: true });
-    };
-
     // Window, capture phase: before js/app.js marks the form busy and before Blazor posts it.
     window.addEventListener('submit', e => {
         const form = e.target;
@@ -99,21 +111,13 @@
 
         const seq = (latest.get(form) ?? 0) + 1;
         latest.set(form, seq);
-        const abort = new AbortController();
-        const timer = setTimeout(() => abort.abort(), timeoutMs);
-        fetch(form.action, {
-            method: 'POST',
-            body,
-            credentials: 'same-origin',
-            headers: { 'X-DAO-Instant': '1' },
-            signal: abort.signal,
-        })
-            .then(r => { if (!r.ok) throw new Error(String(r.status)); })
-            .then(() => {
+        // One post at a time per form, so the server stores the taps in the order they were made.
+        const sent = (queue.get(form) ?? Promise.resolve()).then(() => send(form, body)).then(
+            () => {
                 if (latest.get(form) !== seq) return; // a newer tap is on its way and wins
-                if (form.hasAttribute('data-instant-refresh')) refresh();
-            })
-            .catch(() => { if (latest.get(form) === seq) fail(form, button, saved); })
-            .finally(() => clearTimeout(timer));
+                if (form.hasAttribute('data-instant-refresh')) window.dao?.refresh?.();
+            },
+            () => { if (latest.get(form) === seq) fail(form, button, saved); });
+        queue.set(form, sent);
     }, true);
 })();

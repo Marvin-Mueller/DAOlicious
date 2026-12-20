@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, savePerson, addDays } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePerson, addDays } from './fixtures';
 
 // "Surprise me" on the week plan (docs/features/surprise-me.md): hidden while no dish has stars from
 // everyone of the party; after one person (the whole party) gives a dish 5 stars, the button
@@ -42,7 +42,7 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is a fold
     const stars = page.locator(`form.star-row:has(input[name=personId][value="${id}"])`);
     await stars.scrollIntoViewIfNeeded();
-    await stars.getByRole('button', { name: `5 von 5 Sternen für ${name}` }).click();
+    await afterInstant(page, () => stars.getByRole('button', { name: `5 von 5 Sternen für ${name}` }).click());
     await expect(stars.getByRole('button', { name: `5 von 5 Sternen für ${name}` })).toHaveAttribute('aria-pressed', 'true');
 
     await page.goto(week);

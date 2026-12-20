@@ -48,6 +48,10 @@ the page in place), `js/connection.js` (progress line after 300 ms) and the perf
 is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
 
 ### 53b `instant-taps`
+Status: built for the heart, stars, "Wie war's?" (tolerated) and "Hat der Ersatz geklappt?".
+Cooking-mode ticks were already on the device (sessionStorage) and need no post. Still open,
+on the same module: the diary's "Ohne Beschwerden" (its answer carries a toast that only the
+redirect shows today) and the portions count (waits for the stepper, below).
 - `js/instant.js` (in the script bundle once 53g is live): on submit of `form[data-instant]`
   it applies the form's declared state before sending. The state is declared in markup,
   never computed: `data-instant="pressed"` flips `aria-pressed` on the submit button and
