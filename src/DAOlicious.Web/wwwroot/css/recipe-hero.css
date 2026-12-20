@@ -72,29 +72,45 @@ body:has(.recipe__bar) .topbar { display: none; }
 .recipe__bar .back-link { margin: 0; }
 .recipe__tools { gap: var(--space-2); }
 
+/* The compact title belongs to the phone's scroll edge only (below). */
+.recipe__bar-title { display: none; }
+
 @media (max-width: 47.99rem) {
     .recipe__bar {
         position: fixed;
         z-index: calc(var(--z-bar) + 1); /* above the photo, the page and the section pill (100) */
         inset: calc(env(safe-area-inset-top) + var(--space-3)) var(--gutter) auto;
     }
-    /* Once the photo has scrolled away, a glass band fades in behind the buttons, so text
-       never runs through them (scroll-driven, no script; without scroll timelines the
-       buttons float alone, as on the photo). */
+    /* Once the large title has scrolled away, the scroll edge fades in behind the buttons
+       (as the top bar elsewhere, css/glass.css: page colour under the controls, then a short
+       blurred fade, no hard line) and the compact title appears between them. Scroll-driven,
+       no script; without scroll timelines the buttons float alone, as on the photo. */
     @supports (animation-timeline: scroll()) {
         .recipe__bar::before {
             content: "";
             position: fixed;
             z-index: -1;
             inset: 0 0 auto;
-            height: calc(env(safe-area-inset-top) + var(--tap-min) + 2 * var(--space-3));
-            background: var(--glass-bg);
-            -webkit-backdrop-filter: var(--glass-filter);
-            backdrop-filter: var(--glass-filter);
-            box-shadow: 0 1px 0 var(--glass-line);
+            height: calc(env(safe-area-inset-top) + var(--tap-min) + 2 * var(--space-3) + var(--space-6));
+            pointer-events: none;
             animation: recipe-bar-band linear both;
             animation-timeline: scroll(root);
-            animation-range: 45vh 60vh;
+            animation-range: 330px 370px;
+        }
+        .recipe__bar-title {
+            display: block;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            font: var(--type-headline);
+            font-family: var(--font-display);
+            pointer-events: none;
+            animation: recipe-bar-band linear both;
+            animation-timeline: scroll(root);
+            animation-range: 340px 380px;
         }
     }
     /* Anchors and focused fields stop below the buttons (doubled class: wins over the
@@ -140,15 +156,15 @@ body:has(.recipe__bar) .topbar { display: none; }
     .recipe-hero--drawn { aspect-ratio: auto; height: 14rem; }
 }
 
-/* On scroll the photo gives way a little to the title (scroll-driven, no script; design
+/* On scroll the photo lags behind the page (scroll-driven, no script; design
    README "Motion": scrolling that says where you are). Off with reduced motion and where
    the browser has no scroll timelines. */
 @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
         .recipe-hero .recipe__hero {
-            animation: recipe-hero-ease linear both;
+            animation: recipe-hero-parallax linear both;
             animation-timeline: scroll(root);
-            animation-range: 0 70vh;
+            animation-range: 0 100vh;
         }
     }
 }
@@ -156,8 +172,10 @@ body:has(.recipe__bar) .topbar { display: none; }
     from { opacity: 0; }
     to { opacity: 1; }
 }
-@keyframes recipe-hero-ease {
-    to { transform: translateY(16%) scale(1.04); opacity: 0.75; }
+/* Parallax: the photo moves at 0.65 of the scroll, so it lags behind the page and never
+   leaves a gap above it (it moves down by 0.35 of the scroll inside its own box). */
+@keyframes recipe-hero-parallax {
+    to { transform: translateY(35vh); }
 }
 
 /* /design: both states side by side, as cards (never pulled under the bar there). */

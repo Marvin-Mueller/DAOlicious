@@ -31,7 +31,9 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   const marks = page.locator('.ingredients mark.adapted');
   // Swiss German shows the cream as "Rahm" (ADR 0008): either name is right.
   await expect(marks).toHaveText([/Laktosefreie Sahne|Laktosefreier Rahm/]);
-  await expect(page.locator('.ingredients .adapted__was')).toHaveText(/statt (Sahne|Rahm)/);
+  await expect(page.locator('.ingredients .adapted__was')).toHaveText(/^(Sahne|Rahm)$/);
+  // Read in order: what was replaced, then the substitute.
+  await expect(page.locator('.ingredients__item--adapted .amount-line__name').first()).toHaveText(/^Ersetzt: (Sahne|Rahm) (Laktosefreie Sahne|Laktosefreier Rahm)$/);
   await expect(page.locator('.steps mark.adapted').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
   await expectNoHorizontalScroll(page);
 
@@ -71,11 +73,11 @@ test('Green and Red recipes have no switch', async ({ page }) => {
 });
 
 test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
-  // "Schritt für Schritt kochen" carries the switch, so cooking shows the same text.
+  // The dock's "Kochen" carries the switch, so cooking shows the same text.
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  const cook = page.getByRole('link', { name: 'Schritt für Schritt kochen' });
+  const cook = page.locator('.section-dock__cook');
 
   await page.goto(recipe);
   await tap(cook);
