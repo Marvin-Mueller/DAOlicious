@@ -13,7 +13,10 @@ public sealed record StoredHomemadeLink(string CanonicalName, string RecipeId, s
     /// <summary>
     /// The key lines and links are compared by, as the ingest compares them (<c>_key</c> in
     /// <c>homemade.py</c>): inner spaces collapsed, case ignored (upper case, as the analyzers want).
+    /// ß folds to SS as Python's <c>casefold</c> does, so "Weißbrot" and the Swiss "Weissbrot" meet.
     /// </summary>
     public static string Key(string? name) =>
-        string.Join(' ', (name ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
+        string.Join(' ', (name ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant()
+            .Replace("ß", "SS", StringComparison.Ordinal)
+            .Replace("ẞ", "SS", StringComparison.Ordinal);
 }

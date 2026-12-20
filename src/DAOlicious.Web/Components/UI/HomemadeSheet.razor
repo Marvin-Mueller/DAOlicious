@@ -9,7 +9,7 @@
    quiet line above the verdict says so and the page re-renders in place until it is done. *@
 @if (Homemade.Busy)
 {
-    <p class="hint homemade-busy" aria-live="polite" data-autorefresh="3000" data-testid="homemade-busy"><Icon Name="refresh" />@T["Homemade.Busy"]</p>
+    <p class="hint homemade-busy" aria-live="polite" data-autorefresh="3000" data-autorefresh-polite data-testid="homemade-busy"><Icon Name="refresh" />@T["Homemade.Busy"]</p>
 }
 <div id="@SheetId" popover class="sheet homemade-sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")" data-testid="homemade-sheet">
     <div class="sheet__head">
@@ -46,6 +46,10 @@
                     <label class="chip">
                         <input type="radio" name="ingredient" value="@_suggested[i]" class="visually-hidden" checked="@(i == 0)" />
                         <Icon Name="check" Class="chip__check" />@Capital(_suggested[i])
+                        @if (_replaces.GetValueOrDefault(_suggested[i]) is { } other)
+                        {
+                            <small class="chip__so-far">@T["Homemade.SoFar", other.Title]</small>
+                        }
                     </label>
                 }
             </div>
@@ -55,10 +59,6 @@
             <input id="@($"{SheetId}-other")" name="other" maxlength="60" class="input" autocomplete="off"
                    placeholder="@T["Homemade.Placeholder"]" aria-describedby="@($"{SheetId}-hint")" required="@(_suggested.Count == 0)" />
         </div>
-        @foreach (var (name, other) in _replaces)
-        {
-            <p class="hint">@T["Homemade.Replaces", Capital(name), other.Title]</p>
-        }
         <button type="submit" class="btn btn--primary btn--block"><Icon Name="bowl" />@T["Homemade.Link"]</button>
     </form>
 </div>
@@ -80,17 +80,18 @@
 
     private List<string> _suggested = [];
 
-    private List<(string Name, StoredHomemadeLink Other)> _replaces = [];
+    /// <summary>The chips already linked to another own recipe, which a link here replaces.</summary>
+    private Dictionary<string, StoredHomemadeLink> _replaces = [];
 
     protected override void OnParametersSet()
     {
         _mine = Homemade.Of(RecipeId);
         var taken = _mine.Select(l => StoredHomemadeLink.Key(l.CanonicalName)).ToHashSet(StringComparer.Ordinal);
         _suggested = [.. Suggest(Title, Recipes.IngredientNames()).Where(n => !taken.Contains(StoredHomemadeLink.Key(n))).Take(MaxSuggested)];
-        _replaces = [.. _suggested
+        _replaces = _suggested
             .Select(n => (Name: n, Other: Homemade.For(n)))
             .Where(p => p.Other is not null && !string.Equals(p.Other.RecipeId, RecipeId, StringComparison.Ordinal))
-            .Select(p => (p.Name, p.Other!))];
+            .ToDictionary(p => p.Name, p => p.Other!, StringComparer.Ordinal);
     }
 
     /// <summary>

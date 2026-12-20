@@ -32,6 +32,13 @@ test('Recipe: use an own recipe as homemade and take it back', async ({ page }, 
   await expectNoHorizontalScroll(page);
   await afterPost(page, () => sheet.getByRole('button', { name: 'Als selbst gemacht nutzen' }).click());
   await expect(sheet).toBeHidden();
+  // While the job runs, the busy line waits for an open sheet instead of reloading under it.
+  if (await page.getByTestId('homemade-busy').count() > 0) {
+    sheet = await openSheet(page);
+    await page.waitForTimeout(3_500);
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('button', { name: 'Fertig' }).click();
+  }
   await waitUntilRated(page);
 
   try {

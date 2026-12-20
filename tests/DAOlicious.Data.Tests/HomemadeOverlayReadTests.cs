@@ -131,7 +131,8 @@ public sealed class HomemadeOverlayReadTests : IDisposable
                 """);
             conn.Execute("""
                 INSERT INTO homemade_links VALUES ('home', 'gemüsebouillon', 'soup', 'x'),
-                    ('family-2', 'pesto', 'soup', 'x'), ('home', 'pesto', 'gone', 'x')
+                    ('family-2', 'pesto', 'soup', 'x'), ('home', 'pesto', 'gone', 'x'),
+                    ('family-3', 'pesto', 'soup', 'x')
                 """);
         }
 
@@ -139,6 +140,8 @@ public sealed class HomemadeOverlayReadTests : IDisposable
 
         Assert.Equal(new StoredHomemadeLink("gemüsebouillon", "soup", "Suppe"), link);
         Assert.Equal("pesto", Assert.Single(new SqliteRecipeQuery(Cs, "family-2").HomemadeLinks()).CanonicalName);
+        // family-3 has no membership for "soup": its link leads nowhere it may go.
+        Assert.Empty(new SqliteRecipeQuery(Cs, "family-3").HomemadeLinks());
     }
 
     [Fact]
@@ -152,6 +155,7 @@ public sealed class HomemadeOverlayReadTests : IDisposable
     [Theory]
     [InlineData("Gemüsebouillon", "  gemüsebouillon ")]
     [InlineData("Griechischer   Joghurt", "griechischer joghurt")]
+    [InlineData("Weißbrot", "Weissbrot")]
     public void Key_IgnoresCaseAndSpaces(string one, string other) =>
         Assert.Equal(StoredHomemadeLink.Key(one), StoredHomemadeLink.Key(other));
 }

@@ -19,10 +19,10 @@ public static class HomemadeEndpoints
     /// <summary>Maps both posts; called from <see cref="RecipeEndpoints.MapRecipeEndpoints"/>.</summary>
     internal static IEndpointRouteBuilder MapHomemadeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost(LinkPath, (IFormCollection form, IRecipeQuery recipes, IImportJobScheduler jobs) =>
+        _ = app.MapPost(LinkPath, (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, IImportJobScheduler jobs) =>
         {
             var id = form["recipeId"].ToString();
-            if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id) is null)
+            if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id) is null || extras.DeletedIds().Contains(id))
             {
                 return Results.LocalRedirect("/");
             }
@@ -48,6 +48,21 @@ public static class HomemadeEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>
+    /// Queues removing every link of the own recipe <paramref name="recipeId"/>: called before it
+    /// moves to the trash, because the ingest does not know the web's trash and would keep rating
+    /// the other recipes with it, while the page could no longer show or undo the link.
+    /// </summary>
+    internal static void UnlinkAll(HomemadeView homemade, IImportJobScheduler jobs, string recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(homemade);
+        ArgumentNullException.ThrowIfNull(jobs);
+        foreach (var link in homemade.Of(recipeId))
+        {
+            _ = jobs.EnqueueHomemade(link.CanonicalName, null);
+        }
     }
 
     /// <summary>The typed name before the chip, spaces collapsed; null when neither is a usable name.</summary>

@@ -2659,7 +2659,7 @@
   "Homemade.Ingredient": "Zuetat",
   "Homemade.Other": "Anderi Zuetat",
   "Homemade.Placeholder": "z. B. Pesto",
-  "Homemade.Replaces": "{0} zählt bis jetzt als {1}. Das wird ersetzt.",
+  "Homemade.SoFar": "bis jetzt {0}",
   "Homemade.Link": "Als sälber gmacht näh",
   "Homemade.Busy": "Eui Rezäpt werded neu bewertet …",
   "Homemade.Line": "Sälber gmacht: {0}",
@@ -2668,5 +2668,5 @@
   "Homemade.Done": "Neu bewertet",
   "Homemade.Failed": "Das isch grad nöd gange. Probiered's grad nomal.",
   "Help.Homemade.Q": "Mir mached d Bouillon sälber: Zählt das?",
-  "Help.Homemade.A": "Ja. Mach eues Rezäpt uf, öppe „Eusi Gmüesbouillon“, und wähl under „⋯“ „Sälber gmacht für …“ d Zuetat, für die’s staht. Dänn zählt i eune andere Rezäpt mit dere Zuetat, was i eurem Rezäpt drin isch, statt de kaufte; d Ziile füehrt mit „Sälber gmacht: …“ zu eurem Rezäpt, und under „Wieso?“ staht es Problem mit „i …“ det, wo’s drin isch. Das neu Bewerte duuret en Moment. „Nüme sälber gmacht“ im gliiche Blatt nimmt’s zrugg. Es gilt nur für eue Hushalt."
+  "Help.Homemade.A": "Ja. Mached eues Rezäpt uf, öppe „Eusi Gmüesbouillon“, und wähled under „⋯“ „Sälber gmacht für …“ d Zuetat, für die’s staht. Dänn zählt i eune andere Rezäpt mit dere Zuetat, was i eurem Rezäpt drin isch, statt de kaufte; d Ziile füehrt mit „Sälber gmacht: …“ zu eurem Rezäpt, und under „Wieso?“ staht es Problem mit „i …“ det, wo’s drin isch. Das neu Bewerte duuret en Moment. „Nüme sälber gmacht“ im gliiche Blatt nimmt’s zrugg. Es gilt nur für eue Hushalt."
 }

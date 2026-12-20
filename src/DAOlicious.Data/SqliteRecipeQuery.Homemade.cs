@@ -25,8 +25,8 @@ public sealed partial class SqliteRecipeQuery
             return [];
         }
 
-        // Only links to a recipe still in the file; trash and membership are the web's and the
-        // ingest's (the ingest rates a trashed homemade recipe's lines as bought again).
+        // Only links to a recipe still in the file that the household sees, as the ingest
+        // (_sees in homemade.py) rates them; the trash is the web's.
         using var cmd = conn.CreateCommand();
         cmd.CommandText = $"""
             SELECT l.canonical_name, l.recipe_id, r.title
@@ -34,11 +34,18 @@ public sealed partial class SqliteRecipeQuery
             WHERE  l.household_id = @household
             ORDER  BY l.canonical_name
             """;
-        _ = cmd.Parameters.AddWithValue("@household", household ?? RecipeHouseholds.Home);
+        var householdId = household ?? RecipeHouseholds.Home;
+        _ = cmd.Parameters.AddWithValue("@household", householdId);
+        var sees = RecipeHouseholds.Visibility(conn, householdId);
         using var reader = cmd.ExecuteReader();
         var links = new List<StoredHomemadeLink>();
         while (reader.Read())
         {
+            if (!sees(reader.GetString(1)))
+            {
+                continue;
+            }
+
             links.Add(new StoredHomemadeLink(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? "" : reader.GetString(2)));
         }
 

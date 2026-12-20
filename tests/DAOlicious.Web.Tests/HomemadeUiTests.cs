@@ -1,10 +1,12 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Tests;
@@ -13,7 +15,7 @@ namespace DAOlicious.Web.Tests;
 /// Homemade ingredients on the recipe page (ADR 0073, stage c): the sheet on the own recipe,
 /// the quiet link on a linked line, "in …" in the "Why?" sheet, and the job a link starts.
 /// </summary>
-public sealed class HomemadeUiTests : ProfileHostTestBase
+public sealed partial class HomemadeUiTests : ProfileHostTestBase
 {
     private static readonly StoredHomemadeLink Stock = new("gemüsebouillon", "stock", "Unsere Gemüsebouillon");
 
@@ -133,6 +135,79 @@ public sealed class HomemadeUiTests : ProfileHostTestBase
         Assert.Equal((ImportJobKind.Homemade, "stock", "gemüsebouillon"), (first.Kind, first.RecipeId, first.Ingredient));
         Assert.Equal("Homemade.Job", ImportJob.TitleOf(ImportJobKind.Homemade)?.Key);
     }
+
+    [Fact]
+    public async Task OwnRecipeToTheTrash_UnlinksWhatItStandsFor()
+    {
+        SetupSoupAndStock();
+        Query.Links.Add(Stock);
+        var token = await TokenAsync("stock");
+
+        try
+        {
+            _ = await PostAsync("/recipes/delete", token, ("recipeId", "stock"));
+        }
+        finally
+        {
+            Extras.SetDeleted("stock", null);
+        }
+
+        var job = Assert.Single(Jobs.Recent(10), j => j.Kind == ImportJobKind.Homemade);
+        Assert.Equal("gemüsebouillon", job.Ingredient);
+        Assert.Null(job.RecipeId);
+    }
+
+    [Fact]
+    public async Task Link_RecipeInTheTrash_StartsNoJob()
+    {
+        SetupSoupAndStock();
+        var token = await TokenAsync("stock");
+        Extras.SetDeleted("stock", DateTimeOffset.UtcNow);
+
+        try
+        {
+            _ = await PostAsync(HomemadeEndpoints.LinkPath, token, ("recipeId", "stock"), ("ingredient", "gemüsebouillon"));
+        }
+        finally
+        {
+            Extras.SetDeleted("stock", null);
+        }
+
+        Assert.DoesNotContain(Jobs.Recent(10), j => j.Kind == ImportJobKind.Homemade);
+    }
+
+    [Fact]
+    public async Task ChipLinkedElsewhere_NamesThatRecipeInTheChip()
+    {
+        SetupSoupAndStock();
+        Query.Names.Add("gemüsebouillon");
+        Query.Links.Add(new StoredHomemadeLink("gemüsebouillon", "soup", "Kürbissuppe"));
+
+        var html = await PageAsync("stock");
+
+        Assert.Contains("class=\"chip__so-far\">bisher Kürbissuppe<", html, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The household's extras; the test host keeps them in the shared data folder, so a recipe
+    /// put in the trash here is taken out again for the other tests.
+    /// </summary>
+    private RecipeExtrasStore Extras => Factory.Services.GetRequiredService<RecipeExtrasStore>();
+
+    private IImportJobScheduler Jobs => Factory.Services.GetRequiredService<IImportJobScheduler>();
+
+    private async Task<string> TokenAsync(string id) =>
+        TokenPattern().Match(await Client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative))).Groups[1].Value;
+
+    private async Task<HttpResponseMessage> PostAsync(string url, string token, params (string Key, string Value)[] fields)
+    {
+        using var form = new FormUrlEncodedContent(
+            [new("__RequestVerificationToken", token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
+        return await Client.PostAsync(new Uri(url, UriKind.Relative), form);
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
+    private static partial Regex TokenPattern();
 
     private static FormCollection Form(params (string Key, string Value)[] fields) =>
         new(fields.ToDictionary(f => f.Key, f => new StringValues(f.Value)));

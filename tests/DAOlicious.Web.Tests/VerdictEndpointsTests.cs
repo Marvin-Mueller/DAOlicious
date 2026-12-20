@@ -76,6 +76,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
 
     /// <inheritdoc/>
     public IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => Links;
+
+    /// <summary>The ingredient names the recipes use (none by default).</summary>
+    public List<string> Names { get; } = [];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> IngredientNames(int max = 800) => [.. Names.Take(max)];
 }
 
 /// <summary>

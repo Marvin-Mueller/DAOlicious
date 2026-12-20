@@ -31,4 +31,8 @@
 .homemade-sheet .swap-sheet__others li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .homemade-sheet .swap-sheet__others form { margin: 0; }
 .homemade-sheet .chip-choices + .field { margin-top: var(--space-3); }
-.homemade-sheet .field + .hint, .homemade-sheet .field + .btn { margin-top: var(--space-3); }
+.homemade-sheet .field + .btn { margin-top: var(--space-3); }
+/* A chip already linked elsewhere names that recipe quietly inside the chip, so the hint sits
+   with the choice it is about. */
+.homemade-sheet .chip:has(.chip__so-far) { flex-wrap: wrap; }
+.chip__so-far { flex-basis: 100%; font-size: var(--text-xs); font-weight: var(--weight-regular); }

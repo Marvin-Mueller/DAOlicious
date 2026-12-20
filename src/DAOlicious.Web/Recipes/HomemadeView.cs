@@ -6,8 +6,9 @@ namespace DAOlicious.Web.Recipes;
 /// <summary>
 /// The household's homemade links as the recipe page shows them (ADR 0073), read once per
 /// request: which line counts as which own recipe, what an own recipe stands for, and whether a
-/// link is being set right now. A link to a recipe in the trash counts as gone, as the ingest
-/// rates such a line as bought again. Reads only stored data.
+/// link is being set right now. Moving an own recipe to the trash removes its links
+/// (<see cref="HomemadeEndpoints.UnlinkAll"/>); until that job is done, a link to a recipe in the
+/// trash is not shown. Reads only stored data.
 /// </summary>
 public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras, IImportJobScheduler jobs, string householdId)
 {

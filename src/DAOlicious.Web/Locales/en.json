@@ -2659,7 +2659,7 @@
   "Homemade.Ingredient": "Ingredient",
   "Homemade.Other": "Another ingredient",
   "Homemade.Placeholder": "e.g. pesto",
-  "Homemade.Replaces": "{0} counts as {1} so far. This replaces it.",
+  "Homemade.SoFar": "so far {0}",
   "Homemade.Link": "Use as homemade",
   "Homemade.Busy": "Your recipes are being rated again …",
   "Homemade.Line": "Homemade: {0}",
