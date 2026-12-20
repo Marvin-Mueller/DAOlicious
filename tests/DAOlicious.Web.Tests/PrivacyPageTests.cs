@@ -43,7 +43,7 @@ public sealed class PrivacyPageTests : IDisposable
         Assert.Contains("Claude (Anthropic)", html, StringComparison.Ordinal);
         Assert.Contains("OpenStreetMap", html, StringComparison.Ordinal);
         Assert.Contains("Overpass", html, StringComparison.Ordinal);
-        Assert.Contains("Gesundheitsdaten", html, StringComparison.Ordinal);
+        Assert.Contains("Gesundheitsdaten</strong>", html, StringComparison.Ordinal);
         Assert.Contains("EDÖB", html, StringComparison.Ordinal);
         Assert.Contains("<a href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);
     }

@@ -2273,7 +2273,7 @@
   "Privacy.Delete.Household": "An invited household can delete itself in the settings under “Your household”: people, lists, diary, photos, its accounts and the recipes only it has go right away, and from the backups about 14 days later.",
   "Privacy.Legal": "Legal basis and your rights",
   "Privacy.Legal.Health.Title": "Health data",
-  "Privacy.Legal.Health": "Intolerances, allergies, complaints and the diary are health data. The app uses them only for the traffic light of the recipes and for the diary of you and your household, never for ads or for anyone else. You enter them yourself, with your consent, and can change or delete them at any time; that withdraws the consent.",
+  "Privacy.Legal.Health": "Intolerances, allergies, complaints and the diary count as such. The app uses them only for the traffic light of the recipes and for the diary of you and your household, never for ads or for anyone else. You enter them yourself, with your consent, and can change or delete them at any time; that withdraws the consent.",
   "Privacy.Legal.Claude.Title": "Claude in the USA",
   "Privacy.Legal.Claude": "Anthropic reads imports on behalf of the app in the USA, under a data processing agreement with standard contractual clauses. By default it deletes what it receives within 30 days and does not train its models on it.",
   "Privacy.Legal.Retention.Title": "How long",

@@ -2273,7 +2273,7 @@
   "Privacy.Delete.Household": "Un hogar invitado puede eliminarse a sí mismo en los ajustes, en «Tu hogar»: gente, listas, diario, fotos, sus cuentas y las recetas que solo él tiene desaparecen al momento, y de las copias de seguridad unos 14 días después.",
   "Privacy.Legal": "Base legal y tus derechos",
   "Privacy.Legal.Health.Title": "Datos de salud",
-  "Privacy.Legal.Health": "Las intolerancias, alergias, molestias y el diario son datos de salud. La app los usa solo para el semáforo de las recetas y para el diario tuyo y de tu hogar, nunca para publicidad ni para otros. Los introduces tú, con tu consentimiento, y puedes cambiarlos o borrarlos cuando quieras; así retiras el consentimiento.",
+  "Privacy.Legal.Health": "Las intolerancias, alergias, molestias y el diario cuentan como tales. La app los usa solo para el semáforo de las recetas y para el diario tuyo y de tu hogar, nunca para publicidad ni para otros. Los introduces tú, con tu consentimiento, y puedes cambiarlos o borrarlos cuando quieras; así retiras el consentimiento.",
   "Privacy.Legal.Claude.Title": "Claude en EE. UU.",
   "Privacy.Legal.Claude": "Anthropic lee las importaciones por encargo de la app en EE. UU., con un contrato de encargo de tratamiento con cláusulas contractuales tipo. Por defecto borra lo que recibe en 30 días y no entrena sus modelos con ello.",
   "Privacy.Legal.Retention.Title": "Cuánto tiempo",

@@ -2273,7 +2273,7 @@
   "Privacy.Delete.Household": "Ein eingeladener Haushalt kann sich in den Einstellungen unter „Dein Haushalt“ selbst löschen: Personen, Listen, Tagebuch, Fotos, seine Konten und die Rezepte, die nur er hat, sind sofort weg und etwa 14 Tage später auch aus den Sicherungen.",
   "Privacy.Legal": "Rechtsgrundlage und deine Rechte",
   "Privacy.Legal.Health.Title": "Gesundheitsdaten",
-  "Privacy.Legal.Health": "Unverträglichkeiten, Allergien, Beschwerden und das Tagebuch sind Gesundheitsdaten. Die App nutzt sie nur für die Ampel der Rezepte und für das Tagebuch von dir und deinem Haushalt, nie für Werbung oder für andere. Du gibst sie selbst ein, mit deiner Einwilligung, und kannst sie jederzeit ändern oder löschen; damit widerrufst du die Einwilligung.",
+  "Privacy.Legal.Health": "Unverträglichkeiten, Allergien, Beschwerden und das Tagebuch zählen dazu. Die App nutzt sie nur für die Ampel der Rezepte und für das Tagebuch von dir und deinem Haushalt, nie für Werbung oder für andere. Du gibst sie selbst ein, mit deiner Einwilligung, und kannst sie jederzeit ändern oder löschen; damit widerrufst du die Einwilligung.",
   "Privacy.Legal.Claude.Title": "Claude in den USA",
   "Privacy.Legal.Claude": "Anthropic liest Importe im Auftrag der App in den USA, mit einem Auftragsverarbeitungsvertrag samt Standardvertragsklauseln. Was ankommt, löscht Anthropic standardmäßig innerhalb von 30 Tagen und trainiert damit keine Modelle.",
   "Privacy.Legal.Retention.Title": "Wie lange",
