@@ -2,8 +2,11 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 // "Gekocht" on the Today card (feature map, diary row): one tap logs today's dish in the diary of
 // its party; the row then says "Im Tagebuch". Fresh household (*.fresh.spec.ts): the diary and the plan
-// of the shared demo household are read by other specs.
-test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) => {
+// of the shared demo household are read by other specs. "Today for" is the built-in person alone: other
+// fresh specs add people of their own while this one runs, and a dish planned for everyone would wait
+// for their diary entries too and keep "Gekocht".
+test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
