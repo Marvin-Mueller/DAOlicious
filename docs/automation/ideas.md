@@ -96,7 +96,6 @@ Order: rows with N ≥ 3 first by score, then the rest by score (idea-finder.md 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
 | `homemade-ui` | **Homemade instead of bought**: stage c of [plans/base-recipes-fit.md](../plans/base-recipes-fit.md): "Selbst gemacht für …" sheet on the homemade recipe, the "Selbst gemacht" group in the substitute sheet, the quiet line link, "Why?" text with "in …", help, tour spot, E2E | 4 | 2 | 2 | 0 | 4.0 | `homemade-links` |
-| `ops-alert-min-sample` | **No false slow-page alarms**: the ops check raises "slow page" only with at least 30 requests in the area or on two checks in a row (the /shopping alarm of data#9 was n=8); look into the /shopping outlier itself (audit chapter 10) | 3 | 2 | 1 | 1 | 3.5 |  |
 | `css-bundle` | **One stylesheet instead of 125**: fold the per-feature CSS files into a few `@layer` bundles at build and load page JS only where needed (target at most ~10 requests for shell and page); plan together with DS1 #667 (audit chapter 6) | 3 | 2 | 2 | 2 | 1.8 |  |
 | `privacy-public-pack` | **Privacy pack before going public**: draft record of processing, data protection impact assessment and legal basis (explicit consent, health data under nDSG art. 5c / GDPR art. 9), the Anthropic transfer for photo/PDF import and retention periods in `docs/` and on `/privacy`; the maintainer reviews before public (audit chapter 9) | 3 | 2 | 2 | 2 | 1.8 |  |
 | `mutation-verdict-rule` | **Tests that catch rating bugs**: kill the surviving Stryker mutants in `VerdictRule` (49), `RecipeScorer` (39), `TasteRule` (28) and the diary rules (`DiaryPatterns`, `Reintroduction`, `ThresholdSuggestions`) with focused domain tests, then raise `break` in `tests/DAOlicious.Domain.Tests/stryker-config.json` to the new score (74.9 % on 2026-12-20, target 85) (audit chapter 8) | 3 | 2 | 2 | 1 | 2.3 |  |
@@ -318,6 +317,7 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under the maintainer's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on the maintainer's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). The maintainer decided 2026-12-08: later; 18a–18f run without it.
+- 2026-12-20 · **No false slow-page alarms** (`ops-alert-min-sample`): built in the data repo as Marvin-Mueller/DAOlicious-data#10, which is outside the automatic review and needs the maintainer's merge; afterwards `docs/automation/operations.md` (protected) should name the new rule.
 
 ## Done
 
