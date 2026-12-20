@@ -1,1 +1,5 @@
-# ZAP baseline rules: id<TAB>IGNORE|WARN|FAIL<TAB>reason. Only add IGNORE with a reason.
+# ZAP baseline rules: <id> TAB <IGNORE|WARN|FAIL> TAB <why>. Only rules that do not apply
+# are listed; every other warning fails the weekly scan.
+10044	IGNORE	Blazor SSR answers a form post with a 302 that still carries the rendered page; that page is what the signed-in household sees anyway, nothing extra leaks.
+10055	IGNORE	style-src keeps 'unsafe-inline' for per-element custom properties in style attributes (Blazor renders them inline); scripts are nonce-enforced, which is the protection that matters.
+10096	IGNORE	data-loaded-at on the market map is the load time of the opening-hours data, shown to the user, not a server secret.

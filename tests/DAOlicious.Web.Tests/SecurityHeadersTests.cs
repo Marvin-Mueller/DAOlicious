@@ -55,6 +55,7 @@ public sealed partial class SecurityHeadersTests : IDisposable
         Assert.Equal("DENY", Header(response, "X-Frame-Options"));
         Assert.Equal(SecurityHeaders.ReferrerPolicy, Header(response, "Referrer-Policy"));
         Assert.Equal(SecurityHeaders.PermissionsPolicy, Header(response, "Permissions-Policy"));
+        Assert.Equal("same-origin", Header(response, "Cross-Origin-Resource-Policy"));
         var policy = Header(response, "Content-Security-Policy");
         Assert.StartsWith("default-src 'self'; script-src 'self' 'nonce-", policy, StringComparison.Ordinal);
         Assert.Contains(SecurityHeaders.FrameAndPluginRules, policy, StringComparison.Ordinal);
