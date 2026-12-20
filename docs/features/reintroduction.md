@@ -1,52 +1,16 @@
-# Plan: test one group at a time (guided reintroduction)
+# Guided reintroduction (test one food at a time)
 
-- Status: design stage (automatic, 2026-12-10). Origin: backlog entry `reintroduce-fit`
-  (core track), building on the diary phases (ADR 0025 stage 4), low FODMAP phases (wish 8b,
-  `FodmapPhases`), intolerance settings (ADR 0029 rule 2) and personal thresholds
-  ([features/personal-thresholds.md](../features/personal-thresholds.md), wishes 16b and 16c).
-- Mock-up: `docs/design/mockups/reintroduction.js` (states `start`, `day`, `check`, `pause`,
-  `result`).
+In the test phase of an elimination diet (ADR 0025 stage 4) the diary walks a person through
+testing one food at a time: three test days in rising amounts, a day check after each, a pause,
+and a result the person chooses that lands in the settings that drive every traffic light
+(ADR 0029 rule 2, [personal-thresholds.md](personal-thresholds.md)). Low FODMAP tests a group's
+food, the histamine diet a typed food. Mock-up: `docs/design/mockups/reintroduction.js`
+(states `start`, `day`, `check`, `pause`, `result`). Built in four stages (#562, #606, #633 and
+`reintroduce-day-check`); the section numbers below ("Design 5") are the ones code comments cite.
 
-## Stages
-
-| Stage | Slug | What | State |
-|---|---|---|---|
-| 0 | `reintroduce-fit` | this plan, mock-up | done |
-| 1 | `reintroduce-days` | test entry in the diary store, the pure `Reintroduction` rule, the running test in the phase card (start sheet, day strip, "Gegessen", day check, pause), writing the existing "no complaints" day mark from the day check; **low FODMAP only** (see below) | done (#562) |
-| 2 | `reintroduce-result` | the result block at the end of a test, writing into the existing settings, the finished tests list replacing the FODMAP group buttons, help text and news | done (#606) |
-| 3 | `reintroduce-histamine` | histamine tests with a typed food (looked up with `IIngredientCatalog`, the stored recipe flags), the single-food column of the result table, the finished foods list, help text and news | in review |
-| 4 | `reintroduce-day-check` | chips on the day check's "Ohne Beschwerden" answer and "Später nochmal testen" for a marked test day (idea from #573), more start suggestions for histamine (foods from the diary hints, test meals without a result) | open, depends on 3 |
-
-Stage 1 builds the test for **low FODMAP** only, with the foods of the day-1 table below.
-Stage 3 adds the histamine test with a typed food: the runtime looks the name up in what
-ingest stored for the recipes (`IIngredientCatalog`, the same lookup as the ingredient check;
-no knowledge-base lookup at runtime) and reads the food's stored allergen and diet traits from
-its flag. A name no recipe knows, or one known only from flags older than traits, cannot be
-tested ("never an allergen food" could not be kept for it). The note field of the day check
-(Design 6) is not built: the day marks of `diary-cofactors` (alcohol, painkillers, period,
-stress, ...) now record what else played a part, in one place for every day.
-
-## Problem and benefit
-
-The test phase exists, but it leaves the person alone at the hardest part of an elimination
-diet. Today a meal can be marked as a test (a food for histamine, a group for low FODMAP);
-the phase card counts test meals and complaints afterwards, and for FODMAP a group row has one
-binary button, "Vertragen" or "Wieder meiden". What is missing:
-
-- **What to eat, how much, on which day.** Published protocols test one food over three days
-  in rising amounts and then pause. The person has to plan that on paper.
-- **A day without an entry is not a good day.** The count reads "no complaint entry within
-  8 hours" as tolerated, so a forgotten entry turns into a pass.
-- **The result is coarser than the settings.** The settings can already say "small amounts
-  are fine" (`SmallAmountsFine`, ADR 0028; `AvoidLowLactose` for lactose) and "tolerates
-  parmesan up to 10 g" (`ToleratedUpTo`, 16c). A test is the best moment to learn exactly
-  that, and the card only offers yes or no; for histamine it offers nothing and the text
-  asks the person to edit the lists on the person page by hand.
-
-Benefit: the test phase becomes something the app walks with the person, one day at a
-time, and its outcome lands in the settings that drive every traffic light, at the precision
-the person found ("bis 120 g Milch ging gut"), instead of "avoid all lactose" for good. That
-is the app's core promise (detection per person, as exact as the person's own experience).
+A test day is never read as "fine" without an answer: the day check asks, and a complaint entry
+within the diary window (8 h) answers it by itself. The note field once planned for the day
+check (Design 6) is the day marks of `diary-cofactors` instead (Design 8).
 
 ## Sources and what they say
 
@@ -84,23 +48,6 @@ first. The names are the canonical names the knowledge base already uses (`Milch
 appears as `Weizenmehl` and `Weizen`): stage 1 picks the name recipe lines for bread
 resolve to, or drops the row. Stage 1 adds both leaflets to
 `docs/knowledge-base/sources.md` and `Articles/sources.json`.
-
-## Comparison with other apps
-
-- **Monash FODMAP app:** reintroduction lives in the diary; a challenge food is suggested per
-  group with a serve per day; symptoms are logged in the same diary. It does not change any
-  food ratings afterwards: the person reads the result and remembers it.
-- **Symptom trackers and gut diaries** (Cara Care's medical log seen in the review of
-  2026-12-10 needs a diagnosis and an access code; free gut diaries log symptoms per day):
-  they track, but do not guide a test and do not write a result anywhere.
-- **Histamine apps** list foods and levels; none we found walks a single-food test with
-  amounts.
-
-What we take: the challenge lives where the diary already is, a suggested food and amount
-per day that the person may change, one tap per day. What we add: a day check that does not
-read silence as "fine", and a result that writes into the person's settings at the amount
-found, so recipes re-rate right away. What we leave out: combination challenges (apple =
-fructose + sorbitol) until single results exist (Monash says the same), and any score.
 
 ## Fit
 
@@ -235,9 +182,8 @@ test entry keep showing in the count list as today.
   "Beschwerden danach", never "du verträgst" before the person chose it.
 - Never for allergens or diets (Design 1). Strong complaints: the check says "Bei starken
   Beschwerden: hör mit dem Test auf und sprich mit deiner Ärztin oder deinem Arzt."
-- Histamine: the guideline names stress, menstruation and medication as factors; until
-  `diary-cofactors-fit` exists, the day check carries a one-line note field ("Anderes, das
-  heute mitspielt?"), stored as the complaint or day mark's note.
+- Histamine: the guideline names stress, menstruation and medication as factors; the day check
+  asks for them with the day-mark chips (Design 8).
 
 ### 5b. Histamine results (stage 3)
 
@@ -261,7 +207,7 @@ GOS, ...) do not block a histamine test: they are an intolerance with an amount,
 
 Known limit: the running test is not tied to the diet. A FODMAP test still in its pause shows on
 the histamine card (and blocks "Nächsten Test starten") after the person switches diets, and the
-other way round; stage 4 can tie the running test to the diet it was started in.
+other way round; a later change can tie the running test to the diet it was started in.
 
 ### 7. Data
 
@@ -280,6 +226,24 @@ test entries but no meals; named in the ADR addendum):
 Visibility and export follow `DiaryAccess` and the existing export rules. Deleting a person
 deletes their tests with the diary.
 
+### 8. Day marks and start suggestions (stage 4)
+
+- **Day check:** "Ohne Beschwerden" carries the six day-mark chips ("Spielte noch etwas mit?",
+  the same `DiaryDayChips` as the day and complaint sheets), preset with the day's marks; the
+  answer writes the existing `DayMark` of the test meal's day (`DiaryDayEndpoints.FromForm`).
+  "Beschwerden eintragen" opens the complaint sheet, which already carries the chips.
+- **Result:** a test day is marked when the test meal's day, or the day of a complaint within
+  the window after it, carries a mark (`ReintroductionDayCheck.MarkedDays`, the same rule that
+  leaves a meal out of the hints, `DiaryDays.MarkedDayOf`). Then "Später nochmal testen" is the
+  suggested choice and the block names the day and what played a part; every other choice stays
+  offered, the person still decides.
+- **Histamine start suggestions:** up to four chips under the food field (one tap fills it,
+  `js/diary-test.js`; without script the same names come as the field's list): words on the
+  "does not tolerate" list, then foods of the diary hints ("came up before complaints more
+  often"), then foods of meals marked as a test by hand that no guided test has a result for
+  (`ReintroductionDayCheck.StartSuggestions`). Only names the recipes know exactly and that
+  pass the allergen rule of Design 1 are shown.
+
 ## Architecture
 
 - **Domain (pure):** `Reintroduction.Current(entries, today)` → running test with day,
@@ -295,19 +259,7 @@ deletes their tests with the diary.
 - **Not touched:** ingest, recipe DB, flags, `VerdictRule` (the result reaches the verdict
   only through settings that already exist).
 
-## Test strategy
-
-- Domain: day progression, skipped days, the open check blocking, mild vs. medium/strong
-  stop, the 8 h window answering a check, pause end, abandon after 7 days, suggestions for
-  each row of the table, `Apply` for every cell of the second table, never an allergen food,
-  canonical names of the day-1 table exist in the knowledge base.
-- Web: endpoint tests for start/eaten/check/result incl. `DiaryAccess` and antiforgery;
-  store round trip with old JSON (no new fields) and new JSON.
-- E2E (phone profile, demo household): start a lactose test, eat day 1, "Ohne Beschwerden",
-  day 2 with medium complaints stops, choose "Bis 125 g", the person page shows "Milch · bis
-  125 g", a recipe with 100 g milk turns green for that person.
-
-## Risks
+## Limits
 
 - **Medical weight.** A home test can be misread as a diagnosis. Mitigation: guidance wording,
   the dietitian line on every block, never for allergens, the person chooses every result.
@@ -318,17 +270,6 @@ deletes their tests with the diary.
   the result text says which food it covers.
 - **Two features touching the day mark.** `diary-symptom-free-days` must reuse
   `NoComplaints`, not add a second kind; named in its backlog row via this plan.
-
-## Acceptance criteria
-
-- In the test phase the card offers "Nächsten Test starten"; a started test shows the food,
-  the day strip and one task at a time; "Gegessen" logs a test meal with grams.
-- A day without a check blocks the next amount; medium or strong complaints stop the test.
-- The pause shows its end date; the next test waits for it.
-- The result offers only choices the settings can hold, writes them there, and the traffic
-  light follows without any re-rating step; "Rückgängig" restores the settings.
-- No allergen or diet food can be tested. Every text is in all locales; light and dark;
-  tap targets ≥ 44 px; works without JS (forms post, the sheet falls back to a page section).
 
 ## Out of scope
 
