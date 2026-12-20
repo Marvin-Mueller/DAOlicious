@@ -1,6 +1,6 @@
 # 0037. Native app: one .NET MAUI codebase with native screens, small platform extensions
 
-- Status: proposed; point 2 superseded by [0084](0084-native-app-screens-with-blazor-hybrid.md) (screens with Blazor Hybrid)
+- Status: accepted; point 2 superseded by [0084](0084-native-app-screens-with-blazor-hybrid.md) (screens with Blazor Hybrid)
 - Date: 2026-12-08
 - Extends: [ADR 0018](0018-when-native-apps.md) (its criteria are met)
 - Supersedes: point 3 of [ADR 0004](0004-platform-strategy.md) (MAUI **Blazor Hybrid** with a

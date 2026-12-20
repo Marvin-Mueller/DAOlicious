@@ -88,7 +88,7 @@ public class RecipeFormInput
         }
     }
 
-    /// <summary>The cookbook typed into the form (docs/plans/cookbook-pages.md); null when the title is empty.</summary>
+    /// <summary>The cookbook typed into the form (docs/features/cookbook-pages.md); null when the title is empty.</summary>
     public BookReference? Book => BookReference.From(BookTitle, BookAuthor, BookPage);
 
     /// <summary>Fills the book fields from a stored reference.</summary>

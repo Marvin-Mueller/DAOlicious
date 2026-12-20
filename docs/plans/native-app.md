@@ -1,6 +1,6 @@
 # Native app: decision basis (wish 18a)
 
-Status: ready for review · Date: 2026-12-08 · Origin: automatic (Marvin's wish 18a,
+Status: decided (screens with Blazor Hybrid since [ADR 0084](../adr/0084-native-app-screens-with-blazor-hybrid.md)); 18b parts 1 and 2 built, 18c to 18g open · Date: 2026-12-08 · Origin: automatic (Marvin's wish 18a,
 `native-design`) · Decision: [ADR 0037](../adr/0037-native-app-with-dotnet-maui.md) ·
 Direction: [big-directions.md, section 18](big-directions.md#18-native-app)
 

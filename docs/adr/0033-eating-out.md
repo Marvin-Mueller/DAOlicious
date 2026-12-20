@@ -1,6 +1,6 @@
 # 0033. Eating out: allergy card from reviewed templates, menu photo as a reviewed draft
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-08
 
 ## Context
