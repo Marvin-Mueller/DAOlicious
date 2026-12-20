@@ -1,0 +1,43 @@
+# End-to-end tests
+
+Playwright tests that tap through the app like a person: on a phone (Pixel 7) and on a
+desktop viewport, against the demo app with seeded demo recipes and no site password.
+CI runs the phone projects on every pull request and adds the desktop project on every
+push to `master`, so a green pull request can still break desktop E2E there.
+
+## Run them
+
+From the repo root, after `dotnet build` and with the ingest set up (`ingest/.venv`, see
+[ingest/README.md](../ingest/README.md)):
+
+```bash
+scripts/e2e.sh                         # seeds two demo databases, starts the app, runs everything
+scripts/e2e.sh tests/diary.spec.ts     # arguments go to Playwright
+```
+
+`scripts/e2e.sh` installs `node_modules` on the first run and starts the demo household on port 5241 and a second, untouched one on
+5242. In Claude cloud sessions the preinstalled Chromium is used; in CI the runner's Chrome.
+
+## How the specs are split
+
+The projects in [`playwright.config.ts`](playwright.config.ts) keep specs from racing
+each other:
+
+| Spec name | Runs against | Why |
+|---|---|---|
+| `*.spec.ts` | demo household, phone and desktop | the normal case |
+| `plan-cook-once`, `plan-leftovers`, `plan-move`, `print-lists` (`sharedPlan` in `playwright.config.ts`) | demo household, one worker | they change the shared week plan |
+| `*.first-run.spec.ts` | fresh household, first | states before anything is planned |
+| `*.areas.spec.ts` | fresh household, alone | they switch app areas on and off |
+| `*.fresh.spec.ts` | fresh household, last | states the demo household never reaches |
+
+Shared helpers are in `tests/fixtures.ts` (console-error guard and more) and
+`tests/axe.ts` (accessibility checks); made-up data for the run is in `fixtures/`.
+`perf-budget.json` is the ratchet the performance spec checks.
+
+## Rules
+
+- Every new or changed interactive control gets a test here that runs on the phone
+  ([developer build playbook](../docs/automation/developer-build.md), definition of done).
+- The UI is in German (`de-CH`): find elements by role and visible text, as a person would.
+- Only demo data and made-up names, never real recipes or people.
