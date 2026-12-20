@@ -1,0 +1,53 @@
+/* Fact label (FactLabel.razor, redesign direction D): the look of a food label for fact boxes
+   only: the "why" sheet, nutrition, product checks. Ink rules, no fill colour of its own. */
+.fact-label {
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-small);
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    background: var(--color-surface);
+    font-variant-numeric: tabular-nums;
+}
+.fact-label__title {
+    font: var(--type-title-2);
+    font-family: var(--font-body);
+    padding-bottom: var(--space-2);
+    border-bottom: 8px solid var(--color-ink);
+}
+.fact-label + .fact-label { margin-top: var(--space-4); }
+.fact-label__rows { list-style: none; }
+/* In a table the cells carry the rules: collapsed row borders do not paint in every engine. */
+.fact-label__row,
+.fact-label tbody tr > * { border-top: 1px solid var(--color-ink); }
+.fact-label__row:first-child,
+.fact-label tbody tr:first-child > * { border-top-width: 4px; }
+.fact-label__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--tap-min);
+    padding-block: var(--space-2);
+}
+.fact-label__who { display: flex; align-items: center; gap: var(--space-2); }
+.fact-label__value { text-align: end; font-weight: var(--weight-strong); }
+.fact-label__value--ok   { color: var(--color-ok); }
+.fact-label__value--warn { color: var(--color-warn); }
+.fact-label__value--stop { color: var(--color-stop); }
+.fact-label__value--gap  { color: var(--color-text-2); }
+.fact-label__foot { padding-top: var(--space-2); font: var(--type-footnote); color: var(--color-text-2); }
+
+/* Nutrition (NutritionTable.razor, ADR 0031): information, not a rating, so no traffic-light
+   colours anywhere, and the "vom Tag" column stays quiet. */
+.nutri { margin-top: var(--space-6); }
+.nutri__table { width: 100%; border-collapse: collapse; }
+.nutri__table th,
+.nutri__table td {
+    padding-block: var(--space-2);
+    text-align: end;
+    font-weight: var(--weight-regular);
+}
+.nutri__table tbody th { text-align: start; font-weight: var(--weight-strong); }
+.nutri__table thead th { padding-block: 0; font: var(--type-footnote); color: var(--color-text-2); }
+.nutri__share { width: 4.5rem; color: var(--color-text-2); }
+.nutri__sub th { padding-inline-start: var(--space-4); font-weight: var(--weight-regular); color: var(--color-text-2); }
+.nutri__note { margin-top: var(--space-3); }

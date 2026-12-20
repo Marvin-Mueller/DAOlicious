@@ -14,7 +14,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
   await openSavedRecipe(page, title, 20_000);
   await expect(page.locator('h1')).toHaveText(title);
 
-  await page.locator('.verdict-panel__details > summary').click(); // the verdict box opens on its label
+  await page.locator('.verdict-panel__why').click(); // "Warum?" opens the background sheet
   const gaps = page.getByTestId('why-gaps');
   await expect(gaps).toBeVisible();
   await expect(gaps).toContainText('Asant');
@@ -41,9 +41,9 @@ test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ 
   await openSavedRecipe(page, title, 20_000);
   await expect(page.locator('.verdict-panel__label')).toHaveText('Ungeprüft');
 
-  // The chips sit in the verdict fold, which opens on its label; after each tap the page comes
-  // back on #verdict and the fold stays open (data-keep-open, hash-fold.js).
-  await page.locator('.verdict-panel__details > summary').click();
+  // The chips sit in the "Warum?" sheet; after each tap the page comes back with the
+  // confirmation and the sheet open again.
+  await page.locator('.verdict-panel__why').click();
   const offers = page.getByTestId('why-gaps-ok');
   await expect(offers.first()).toBeVisible();
   const count = await offers.count();

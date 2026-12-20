@@ -158,8 +158,10 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R5 Recipe dock Kochen · Einplanen · Liste on every width: plan sheet, list button turns into a green check
 - [x] R5 Ingredients heading with the table's size as a stepper (steps guests, as the "Heute für" sheet), party line under it
 - [x] R5 Steps with time chips (open the cooking mode at that step), heart fills from the bottom after a tap
-- [ ] R5 Recipe page: amounts column, nutrition label, no-photo pot
-- [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
+- [x] R5 "Warum?" opens a sheet with a fact label: the recipe as title, one row per person eating along (avatar, name, the marked ingredients or the verdict in its colour), then gaps, own experience, small amounts and articles. The prototype's extra "Allergene" and "Ernährung" rows are left out: the person rows already carry every concern
+- [x] R5 Nutrition after the steps as a fact label "Pro Portion" (diary report "Pro Tag"). No person segment: one pot is cooked with the party's substitutes, so the values per serving are the same for everyone at the table
+- [ ] R5 Recipe page: amounts column, no-photo pot
+- [ ] R5 Cooking mode (`kochen`) with step progress line and timer pill
 - [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
