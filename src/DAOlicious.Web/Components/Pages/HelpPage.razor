@@ -1,26 +1,47 @@
 @page "/help"
+@inject DAOlicious.Web.Operations.OpsPaths Ops
 
-@* Help and feedback (they do not belong in the settings). Reached from
-   the "?" in the top bar on every page: news, tours, short answers, feedback. *@
+@* Help and feedback (they do not belong in the settings). Reached from the "?" in the top
+   bar on every page, as a sub-page (prototype): back to where the "?" was, no tab bar. New
+   features first, then the tours of that page, all tours, background articles, questions,
+   feedback, and the logo with the version at the bottom. *@
 <PageTitle>@T["Page.Title", T["Help.Title"]]</PageTitle>
 
 <div class="narrow" data-help>
+<a href="@BackHref" class="back-link"><Icon Name="chevron-left" />@T["Help.Back"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Help.Title"]</h1>
 </header>
 
 @* Search over every tour, article and answer on this page (js/help-search.js); without
    script the field is hidden and the page reads as before. *@
-<label class="search help-search" hidden data-help-search>
+<label class="search help-search" hidden data-help-search data-tour="help-search">
     <Icon Name="search" Class="search__icon" />
     <span class="visually-hidden">@T["Help.Search"]</span>
     <input type="search" class="input search__input" autocomplete="off" enterkeyhint="search" placeholder="@T["Help.Search"]" />
 </label>
 <p class="hint" hidden data-help-none>@T["Help.Search.None"]</p>
 
+<HelpNew />
+
 <HelpHere />
 
 <HelpSettings />
 
 <FeedbackSettings />
+
+@* The logo at the very bottom of help, one of the few places it shows (prototype). *@
+<div class="help-logo"><BrandLink /></div>
+@* Which version runs: the release date from "News" and the commit, e.g. for a bug report. *@
+<p class="help-version">
+    <a href="/news">@T["Help.Version", DAOlicious.Web.News.NewsCatalog.Shared.Latest ?? "–", DAOlicious.Web.News.AppVersion.ShortCommit(Ops.Version)]</a>
+</p>
 </div>
+
+@code {
+    /// <summary>The page the "?" was tapped on (base-relative, with a leading slash).</summary>
+    [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
+
+    /// <summary>Back to that page; only a local path, never another site.</summary>
+    private string BackHref => From is ['/', ..] && !From.StartsWith("//", StringComparison.Ordinal) && !From.StartsWith("/\\", StringComparison.Ordinal) ? From : "/";
+}

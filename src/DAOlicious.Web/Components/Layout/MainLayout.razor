@@ -10,25 +10,29 @@
         @* Compact title: js/shell.js puts the page's large title here once it has scrolled
            under the bar (iOS); the large title stays the heading for screen readers. *@
         <span class="topbar__title" aria-hidden="true" data-edge-title></span>
-        @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
-           at the top right. Active on its pages (help, news). *@
-        <a href="@HelpHref" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
-            <Icon Name="help" />
-        </a>
-        @* Household and settings: set up once, changed rarely, so the round button at the far
-           right that iOS apps use for the profile, not a tab. Shows the initial of the person
-           signed in on this device, else of the household's first person; the people icon only
-           for a household without people. *@
-        <a href="/profile" class="topbar__me" aria-label="@T["Nav.Settings.Button"]" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
-            @if (Initial is { } initial)
-            {
-                <span class="topbar__initial" aria-hidden="true">@initial</span>
-            }
-            else
-            {
-                <Icon Name="users" />
-            }
-        </a>
+        @* Not on help itself: a sub-page with only its way back (prototype). *@
+        @if (!OnHelpPage)
+        {
+            @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
+               at the top right. Active on its pages (help, news). *@
+            <a href="@HelpHref" class="icon-btn topbar__help" aria-label="@T["Help.Title"]" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
+                <Icon Name="help" />
+            </a>
+            @* Household and settings: set up once, changed rarely, so the round button at the far
+               right that iOS apps use for the profile, not a tab. Shows the initial of the person
+               signed in on this device, else of the household's first person; the people icon only
+               for a household without people. *@
+            <a href="/profile" class="topbar__me" aria-label="@T["Nav.Settings.Button"]" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
+                @if (Initial is { } initial)
+                {
+                    <span class="topbar__initial" aria-hidden="true">@initial</span>
+                }
+                else
+                {
+                    <Icon Name="users" />
+                }
+            </a>
+        }
     </div>
 </header>
 
@@ -68,6 +72,8 @@
 </div>
 
 @code {
+    private bool OnHelpPage => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0] == "help";
+
     private bool IsHelp
     {
         get
@@ -96,7 +102,9 @@
         {
             var id = DAOlicious.Web.Accounts.SignedIn.PersonId(Http);
             var people = Audiences.People;
-            var name = (people.FirstOrDefault(p => p.Id == id) ?? people.FirstOrDefault())?.Name?.Trim();
+            // A signed-in id that matches no one (the person was deleted) shows the icon, never
+            // another person's initial.
+            var name = (id is null ? people.FirstOrDefault() : people.FirstOrDefault(p => p.Id == id))?.Name?.Trim();
             return string.IsNullOrEmpty(name)
                 ? null
                 : System.Globalization.StringInfo.GetNextTextElement(name).ToUpper(System.Globalization.CultureInfo.CurrentCulture);

@@ -110,6 +110,6 @@
 /* Help page: search over everything (js/help-search.js) and the tours of the page the "?"
    came from, each with a "Show me" button (HelpHere). */
 .help-search { margin-bottom: var(--space-5); }
-.help-here .row { gap: var(--space-3); }
-.help-here .btn { flex: none; }
+:is(.help-here, .help-new) .row { gap: var(--space-3); }
+:is(.help-here, .help-new) .btn { flex: none; }
 .help-logo { display: flex; justify-content: center; margin-top: var(--space-8); }

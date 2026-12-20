@@ -91,3 +91,14 @@ test('Shell: no logo row; the large title shares the line with "?" and the profi
   await expect(page.locator('.topbar__initial')).toHaveText(/^\S$/);
   await expectNoHorizontalScroll(page);
 });
+
+test('Help is a sub-page: back to the page of the "?", no tab bar, logo and version at the bottom', async ({ page }) => {
+  await page.goto('/week');
+  await page.locator('.topbar__help').click();
+  await expect(page).toHaveURL(/\/help\?from=%2Fweek/);
+  await expect(page.locator('nav.tabbar')).toHaveCount(0);
+  await expect(page.locator('.topbar__help')).toHaveCount(0);
+  await expect(page.locator('.help-version')).toBeVisible();
+  await page.locator('.back-link').click();
+  await expect(page).toHaveURL(/\/week$/);
+});
