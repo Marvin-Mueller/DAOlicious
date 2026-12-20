@@ -1,0 +1,139 @@
+using System.Net;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Import;
+using DAOlicious.Web.Recipes;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Primitives;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>
+/// Homemade ingredients on the recipe page (ADR 0073, stage c): the sheet on the own recipe,
+/// the quiet link on a linked line, "in …" in the "Why?" sheet, and the job a link starts.
+/// </summary>
+public sealed class HomemadeUiTests : ProfileHostTestBase
+{
+    private static readonly StoredHomemadeLink Stock = new("gemüsebouillon", "stock", "Unsere Gemüsebouillon");
+
+    private void SetupSoupAndStock(params FlaggedIngredientDto[] soupFlags)
+    {
+        Query.Setup("soup", TestData.MakeDetail("soup", soupFlags.Length == 0 ? Verdict.Green : Verdict.Yellow) with
+        {
+            Title = "Kürbissuppe",
+            Ingredients =
+            [
+                new("500 g Kürbis", "kürbis", 500, "g", "Defining"),
+                new("100 ml Gemüsebouillon", "gemüsebouillon", 100, "ml", "Supporting"),
+            ],
+            Flags = soupFlags,
+        });
+        Query.Setup("stock", TestData.MakeDetail("stock", Verdict.Green) with
+        {
+            Title = "Unsere Gemüsebouillon",
+            Ingredients = [new("2 Rüebli", "rüebli", 2, null, "Supporting")],
+            Flags = [],
+        });
+    }
+
+    private async Task<string> PageAsync(string id) =>
+        WebUtility.HtmlDecode(await Client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative)));
+
+    [Fact]
+    public async Task LinkedLine_ShowsTheQuietLinkToTheOwnRecipe()
+    {
+        SetupSoupAndStock();
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        Assert.Contains("data-testid=\"homemade-line\"", html, StringComparison.Ordinal);
+        Assert.Contains("Selbst gemacht: Unsere Gemüsebouillon", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/stock\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WithoutLink_TheLineStaysPlain()
+    {
+        SetupSoupAndStock();
+
+        Assert.DoesNotContain("data-testid=\"homemade-line\"", await PageAsync("soup"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CarriedFlag_NamesTheOwnRecipeInWhy()
+    {
+        SetupSoupAndStock(new FlaggedIngredientDto("Tomate", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "tomate", Via: "stock"));
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        Assert.Contains("in Unsere Gemüsebouillon", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OwnRecipe_SheetOffersTheTitlesIngredient_AndListsItsLinks()
+    {
+        SetupSoupAndStock();
+
+        var unlinked = await PageAsync("stock");
+        Assert.Contains("data-testid=\"homemade-sheet\"", unlinked, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nicht mehr selbst gemacht", unlinked, StringComparison.Ordinal);
+
+        Query.Links.Add(Stock);
+        var linked = await PageAsync("stock");
+        Assert.Contains("Nicht mehr selbst gemacht", linked, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-testid=\"homemade-line\"", linked, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Suggest_TakesWholeWordsAndCompoundEnds_LongestFirst()
+    {
+        string[] names = ["gemüsebouillon", "bouillon", "ei", "pesto", "griechischer joghurt"];
+
+        Assert.Equal(["gemüsebouillon", "bouillon"], HomemadeSheet.Suggest("Unsere Gemüsebouillon", names));
+        Assert.Equal(["griechischer joghurt"], HomemadeSheet.Suggest("Griechischer Joghurt, selbst gemacht", names));
+        Assert.Empty(HomemadeSheet.Suggest("Brei", names));
+    }
+
+    [Fact]
+    public void Ingredient_TypedNameWins_UnsafeNamesAreRefused()
+    {
+        Assert.Equal("Pesto rosso", HomemadeEndpoints.Ingredient(Form(("ingredient", "pesto"), ("other", "  Pesto   rosso "))));
+        Assert.Equal("pesto", HomemadeEndpoints.Ingredient(Form(("ingredient", "pesto"), ("other", ""))));
+        Assert.Null(HomemadeEndpoints.Ingredient(Form(("other", "--db"))));
+        Assert.Null(HomemadeEndpoints.Ingredient(Form(("other", new string('x', 61)))));
+        Assert.Null(HomemadeEndpoints.Ingredient(Form()));
+    }
+
+    [Fact]
+    public void Arguments_LinkAndUnlink_RejectOptionLikeValues()
+    {
+        Assert.Equal(["-m", "daolicious_ingest.homemade", "--db", "r.db", "link", "Gemüsebouillon", "stock"],
+            PythonRecipeImporter.HomemadeArguments("r.db", null, " Gemüsebouillon ", "stock"));
+        Assert.Equal(["-m", "daolicious_ingest.homemade", "--db", "r.db", "--household", "abcdefgh23", "unlink", "pesto"],
+            PythonRecipeImporter.HomemadeArguments("r.db", "abcdefgh23", "pesto", null));
+        Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "-x", "stock"));
+        Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "pesto", "--db"));
+        Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "  ", "stock"));
+    }
+
+    [Fact]
+    public void Enqueue_KeepsOneJobPerIngredientAndRecipe()
+    {
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+
+        var first = jobs.EnqueueHomemade("gemüsebouillon", "stock");
+        var again = jobs.EnqueueHomemade("gemüsebouillon", "stock");
+        var unlink = jobs.EnqueueHomemade("gemüsebouillon", null);
+
+        Assert.Equal(first.Id, again.Id);
+        Assert.NotEqual(first.Id, unlink.Id);
+        Assert.Equal((ImportJobKind.Homemade, "stock", "gemüsebouillon"), (first.Kind, first.RecipeId, first.Ingredient));
+        Assert.Equal("Homemade.Job", ImportJob.TitleOf(ImportJobKind.Homemade)?.Key);
+    }
+
+    private static FormCollection Form(params (string Key, string Value)[] fields) =>
+        new(fields.ToDictionary(f => f.Key, f => new StringValues(f.Value)));
+}

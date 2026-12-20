@@ -70,6 +70,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
 
     /// <inheritdoc/>
     public IReadOnlyList<StoredVariant> Variants(string recipeId) => WrittenVariants.GetValueOrDefault(recipeId) ?? [];
+
+    /// <summary>The household's homemade links (none by default).</summary>
+    public List<StoredHomemadeLink> Links { get; } = [];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => Links;
 }
 
 /// <summary>
