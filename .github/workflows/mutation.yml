@@ -1,0 +1,44 @@
+name: Mutation tests (domain)
+
+# Stryker.NET mutates the rating logic in DAOlicious.Domain and checks that the domain tests
+# notice (audit 2026-12-19, chapter 8). "break" in tests/DAOlicious.Domain.Tests/stryker-config.json
+# is a ratchet: it only goes up, to the score a PR reaches. Runs on PRs that touch the domain
+# or its tests and weekly; takes about three minutes. Report: artifact "mutation-report".
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/DAOlicious.Domain/**"
+      - "tests/DAOlicious.Domain.Tests/**"
+      - ".config/dotnet-tools.json"
+      - ".github/workflows/mutation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stryker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.x"
+      - run: dotnet tool restore
+      - name: Stryker
+        working-directory: tests/DAOlicious.Domain.Tests
+        run: dotnet stryker --output "$GITHUB_WORKSPACE/mutation-report"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: mutation-report/reports/
+          retention-days: 14
