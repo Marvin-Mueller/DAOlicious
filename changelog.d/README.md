@@ -35,6 +35,13 @@ tour: heute-fuer
 
 The app merges these files into the three changelogs when it starts, under the version
 of the day the fragment reached `master` (the deploy writes `released.txt` from git;
-before that, unmerged fragments count as today). Fragments stay here; older ones may be
-folded into the changelog files in a separate PR now and then. CI checks the format
-(`NewsTests`).
+before that, unmerged fragments count as today). CI checks the format (`NewsTests`).
+
+## Folding
+
+Released fragments are folded into the three changelog files now and then, in a PR of
+their own: `scripts/fold-changelog.sh` (needs the full history:
+`git fetch --unshallow origin master`) merges every fragment released before today (UTC)
+with the app's own merge and the deploy's release times, then deletes it, so the in-app
+News, its versions and "seen" state do not change. Pass a day (`2026-12-20`) to fold up
+to that day instead. Unreleased fragments stay where they are.
