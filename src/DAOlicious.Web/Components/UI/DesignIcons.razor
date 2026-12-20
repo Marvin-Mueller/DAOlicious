@@ -1,0 +1,15 @@
+@* Every icon on /design, outline and (where it has a chosen state) filled, by the name that
+   <Icon Name="…"> takes (docs/design/README.md, "Icons"). *@
+<ul class="icon-grid">
+    @foreach (var (name, icon) in IconPaths.Phosphor)
+    {
+        <li class="icon-grid__item">
+            <span class="icon-grid__glyphs"><Icon Name="@name" />@if (icon.Solid is not null) {<Icon Name="@name" Class="icon--filled" />}</span>
+            <code>@name</code>
+        </li>
+    }
+    @foreach (var name in Icon.Drawn)
+    {
+        <li class="icon-grid__item icon-grid__item--drawn"><span class="icon-grid__glyphs"><Icon Name="@name" /></span><code>@name</code></li>
+    }
+</ul>

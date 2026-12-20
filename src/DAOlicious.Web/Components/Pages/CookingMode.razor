@@ -56,6 +56,8 @@ else
          data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
          data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]"
          data-text-clock="@T["Cook.Timer.InClock"]" data-text-open="@T["Cook.Timer.Open"]" data-page-title="@T["Page.Title", T["Cook.Title", _recipe.Title]]">
+        @* The timer's cancel icon, cloned by js/cooking.js (one icon set, Icon.razor). *@
+        <template data-icon="x"><Icon Name="x" /></template>
         @* Bar and progress stay on top while the steps change below. *@
         <div class="cook__top">
             <header class="cook__bar">
@@ -308,7 +310,7 @@ else
     private RenderFragment CheckLine(RecipeIngredientDto ing, FlaggedIngredientDto? flag, int check) => __builder =>
     {
         <button type="button" class="shop-item" aria-pressed="false" data-cook-check="@check">
-            <span class="shop-item__check" aria-hidden="true"><Icon Name="check" /></span>
+            <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
             @if (_adapted?.LineAt(check) is { } adapted)
             {
                 @* Adapted: the substitute in the original's place, as on the recipe page. *@

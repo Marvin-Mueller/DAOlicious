@@ -1238,7 +1238,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
     border: 2px solid var(--color-control-line);
     border-radius: var(--radius-pill);
 }
-.shop-item__check .icon { width: 1rem; height: 1rem; stroke-width: 2.5; }
+.shop-item__check .icon { width: 1rem; height: 1rem; }
 .shop-item:not(.shop-item--done) .shop-item__check .icon { visibility: hidden; }
 .shop-item--done .shop-item__check { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 .shop-item__body { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
@@ -1288,7 +1288,6 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 .market__note-btn { align-self: flex-start; min-height: var(--tap-min); }
 .market__fav { min-width: var(--tap-min); min-height: var(--tap-min); color: var(--color-text-2); }
 .market__fav--on { color: var(--color-accent); }
-.market__fav--on svg { fill: currentColor; }
 .market-load { margin-bottom: var(--space-6); }
 .market-load .hint { margin-top: var(--space-2); }
 .market-attribution { margin-top: var(--space-4); }
@@ -1335,7 +1334,6 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 .market-pin--fav .market-pin__dot { width: 1.25rem; height: 1.25rem; background: var(--color-accent); border-color: var(--color-surface); }
 .market-pin:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -6px; border-radius: var(--radius-pill); }
 .market-pop { display: flex; flex-direction: column; gap: var(--space-1); min-width: 11rem; font-family: inherit; }
-.market-pop__fav--on svg { fill: currentColor; }
 .market-pop__name { font-size: var(--text-md); color: var(--color-text); overflow-wrap: anywhere; }
 .market-pop__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 .market-pop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
@@ -1653,9 +1651,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 
 .row__time { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-2); }
 .row__time .icon { width: 0.875rem; height: 0.875rem; }
-.icon--filled { fill: currentColor; }
 
-.fav-btn[aria-pressed="true"] .icon { fill: currentColor; }
 .recipe__tools { display: flex; flex-shrink: 0; }
 .recipe__fav { flex-shrink: 0; }
 .fav-btn { border: 0; background: transparent; color: var(--color-text-2); cursor: pointer; }

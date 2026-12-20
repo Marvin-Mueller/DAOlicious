@@ -1,229 +1,50 @@
-@* Inline line icons, 24px grid, 1.75 stroke, currentColor. Add new icons here only. *@
-<svg class="icon @Class" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"
-     fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-    @switch (Name)
-    {
-        case "book":
-            <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /><path d="M9 7.5h6" />
-            break;
-        case "import":
-            <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" />
-            break;
-        case "settings":
-            <path d="M4 7h10" /><path d="M18 7h2" /><circle cx="16" cy="7" r="2" /><path d="M4 17h2" /><path d="M10 17h10" /><circle cx="8" cy="17" r="2" />
-            break;
-        case "chevron-right":
-            <path d="m9 6 6 6-6 6" />
-            break;
-        case "chevron-left":
-            <path d="m15 6-6 6 6 6" />
-            break;
-        case "chevron-down":
-            <path d="m6 9 6 6 6-6" />
-            break;
-        case "chevron-up":
-            <path d="m6 15 6-6 6 6" />
-            break;
-        case "external":
-            <path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-            break;
-        case "refresh":
-            <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16" /><path d="M20 20v-4h-4" />
-            break;
-        case "bell":
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-            break;
-        case "snowflake":
-            <path d="M12 2v20" /><path d="m4.9 6 14.2 12" /><path d="m19.1 6-14.2 12" /><path d="m9 4 3 2 3-2" /><path d="m9 20 3-2 3 2" /><path d="M3.3 9.6 6.2 9l-.9-3.4" /><path d="m20.7 14.4-2.9.6.9 3.4" /><path d="m20.7 9.6-2.9-.6.9-3.4" /><path d="m3.3 14.4 2.9.6-.9 3.4" />
-            break;
-        case "cloud-off":
-            <path d="M7.5 18.5H17a4 4 0 0 0 1.6-7.67" /><path d="M15.9 7.3A6 6 0 0 0 5.6 11.1 3.75 3.75 0 0 0 7.5 18.5" /><path d="m3 3 18 18" />
-            break;
-        case "maximize":
-            <path d="M4 9V4h5" /><path d="M20 9V4h-5" /><path d="M4 15v5h5" /><path d="M20 15v5h-5" />
-            break;
-        case "check":
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-            break;
-        case "alert":
-            <path d="M12 3.5 2.5 20h19z" /><path d="M12 10v4" /><path d="M12 17.25v.01" />
-            break;
-        case "info":
-            <circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 7.75v.01" />
-            break;
-        case "sun":
-            <circle cx="12" cy="12" r="4" /><path d="M12 2.5v2" /><path d="M12 19.5v2" /><path d="m5.3 5.3 1.4 1.4" /><path d="m17.3 17.3 1.4 1.4" /><path d="M2.5 12h2" /><path d="M19.5 12h2" /><path d="m5.3 18.7 1.4-1.4" /><path d="m17.3 6.7 1.4-1.4" />
-            break;
-        case "mic":
-            <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" />
-            break;
-        case "speaker":
-            <path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /><path d="M19 6a8.5 8.5 0 0 1 0 12" />
-            break;
-        case "speaker-steps":
-            @* Speaker that moves along: "read each new step aloud" (cooking mode, wish 45c). *@
-            <path d="M3 9v6h3.5l4.5 4V5L6.5 9z" /><path d="m14.5 8.5 3.5 3.5-3.5 3.5" /><path d="m18.5 8.5 3.5 3.5-3.5 3.5" />
-            break;
-        case "leaf":
-            <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14" /><path d="M5 19c3-4 6-7 10-9" />
-            break;
-        case "clock":
-            <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
-            break;
-        case "users":
-            <circle cx="9" cy="8" r="3.25" /><path d="M3 19.5a6 6 0 0 1 12 0" /><path d="M15.5 4.9a3.25 3.25 0 0 1 0 6.2" /><path d="M17.5 14.2a6 6 0 0 1 3.5 5.3" />
-            break;
-        case "pencil":
-            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" />
-            break;
-        case "receipt":
-            <path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z" /><path d="M9 8h6" /><path d="M9 12h6" /><path d="M9 16h3" />
-            break;
-        case "tag":
-            <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" /><circle cx="8" cy="8" r="1.5" />
-            break;
-        case "play":
-            <circle cx="12" cy="12" r="9" /><path d="m10 8.5 5.5 3.5-5.5 3.5z" />
-            break;
-        case "trash":
-            <path d="M4 7h16" /><path d="M9 7V4.5h6V7" /><path d="M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7" /><path d="M10 11v6" /><path d="M14 11v6" />
-            break;
-        case "plus":
-            <path d="M12 5v14" /><path d="M5 12h14" />
-            break;
-        case "minus":
-            <path d="M5 12h14" />
-            break;
-        case "basket":
-            <path d="M4 9h16l-1.6 9.1a2 2 0 0 1-2 1.65H7.6a2 2 0 0 1-2-1.65z" /><path d="m9 9 3-5 3 5" /><path d="M9.5 13v3" /><path d="M14.5 13v3" />
-            break;
-        case "home":
-            <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
-            break;
-        case "x":
-            <path d="M6 6l12 12" /><path d="M18 6 6 18" />
-            break;
-        case "image":
-            <rect x="4" y="5" width="16" height="14" rx="1.5" /><circle cx="9" cy="10" r="1.5" /><path d="m20 15-4.5-4.5L7 19" />
-            break;
-        case "camera":
-            <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.3l1.4-2h5.6l1.4 2h2.3A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="13" r="3.25" />
-            break;
-        case "text":
-            <path d="M5 6h14" /><path d="M5 10h14" /><path d="M5 14h10" /><path d="M5 18h7" />
-            break;
-        case "share":
-            <path d="M12 4v11" /><path d="m8 8 4-4 4 4" /><path d="M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7" />
-            break;
-        case "copy":
-            <rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
-            break;
-        case "printer":
-            <path d="M7 9V4h10v5" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v6H7z" />
-            break;
-        case "languages":
-            <path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />
-            break;
-        case "swap":
-            <path d="M4 8h14" /><path d="m15 5 3 3-3 3" /><path d="M20 16H6" /><path d="m9 13-3 3 3 3" />
-            break;
-        case "search":
-            <circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 4.5 4.5" />
-            break;
-        case "locate":
-            @* Crosshair: "my location". *@
-            <circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3.5" /><path d="M12 18.5V22" /><path d="M2 12h3.5" /><path d="M18.5 12H22" />
-            break;
-        case "sort":
-            @* Two arrows, up and down: the order of a list. *@
-            <path d="M8 19V5" /><path d="m4 9 4-4 4 4" /><path d="M16 5v14" /><path d="m12 15 4 4 4-4" />
-            break;
-        case "filter":
-            <path d="M4 7h16" /><path d="M7 12h10" /><path d="M10 17h4" />
-            break;
-        case "help":
-            <circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.9" /><path d="M12 17v.01" />
-            break;
-        case "key":
-            <circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 8.7-8.7" /><path d="m16 7 2.5 2.5" /><path d="m18.5 4.5 2 2" />
-            break;
-        case "calendar":
-            <rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16" /><path d="M9 3v4" /><path d="M15 3v4" />
-            break;
-        case "signpost":
-            @* An aisle sign: moving a line to another department. *@
-            <path d="M12 3v18" /><path d="M5 6h11l3 3-3 3H5z" />
-            break;
-        case "utensils":
-            @* The eating-out tab: fork and knife. *@
-            <path d="M6 3v6a3 3 0 0 0 6 0V3" /><path d="M9 3v18" /><path d="M18 21V3c-2.2 1.3-3 3.6-3 6.5V14h3" />
-            break;
-        case "notebook":
-            @* The diary tab: a bound notebook with two written lines. *@
-            <rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 3v18" /><path d="M12.5 8h3" /><path d="M12.5 12h3" />
-            break;
-        case "barcode":
-            <path d="M4 7V5h3" /><path d="M17 5h3v2" /><path d="M20 17v2h-3" /><path d="M7 19H4v-2" /><path d="M8 9v6" /><path d="M11 9v6" /><path d="M13.5 9v6" /><path d="M16 9v6" />
-            break;
-        case "flashlight":
-            <path d="M8 3h8v4l-2 3v10a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V10L8 7z" /><path d="M8 7h8" /><path d="M12 13v2" />
-            break;
-        case "star":
-            @* Stars per person (docs/features/rating.md); filled via CSS (.icon--filled) for the chosen ones. *@
-            <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
-            break;
-        case "more":
-            @* Three dots: "more actions" (wish 49i). Filled so they read at icon size. *@
-            <circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" /><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none" />
-            break;
-        case "grid":
-            @* Four tiles: the app's areas (settings row "Bereiche"). *@
-            <rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" />
-            break;
-        case "shield":
-            @* Settings → Berechtigungen: what this device lets the app do. *@
-            <path d="M12 3 5 6v5c0 4.4 2.9 8.3 7 9.5 4.1-1.2 7-5.1 7-9.5V6z" /><path d="m9 12 2 2 4-4" />
-            break;
-        case "heart":
-            @* Filled via CSS (.icon--filled) for the "on" state. *@
-            <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z" />
-            break;
-        case "bowl":
-            @* A bowl: the portion row of the person page. *@
-            <path d="M3 11h18a9 9 0 0 1-18 0z" /><path d="M9 20.5h6" /><path d="M12 7c0-1.5 1-2.5 1-4" />
-            break;
-        case "milk":
-            @* Food icons (wish 49l stage 3): small marks on the trait and diet chips of the person page. *@
-            <path d="M8.5 3h7v3l2 3.5V20a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V9.5L8.5 6z" /><path d="M8.5 6h7" /><path d="M6.5 10h11" />
-            break;
-        case "milk-off":
-            <path d="M8.5 3h7v3l2 3.5V20a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V9.5L8.5 6z" /><path d="M8.5 6h7" /><path d="m3 3 18 18" />
-            break;
-        case "wheat":
-            <path d="M12 22V5" /><path d="M12 9c-2.4 0-4-1.6-4-4 2.4 0 4 1.6 4 4z" /><path d="M12 9c2.4 0 4-1.6 4-4-2.4 0-4 1.6-4 4z" /><path d="M12 14c-2.4 0-4-1.6-4-4 2.4 0 4 1.6 4 4z" /><path d="M12 14c2.4 0 4-1.6 4-4-2.4 0-4 1.6-4 4z" /><path d="M12 19c-2.4 0-4-1.6-4-4 2.4 0 4 1.6 4 4z" /><path d="M12 19c2.4 0 4-1.6 4-4-2.4 0-4 1.6-4 4z" />
-            break;
-        case "egg":
-            <path d="M12 3c-3.4 0-6 5.6-6 10a6 6 0 0 0 12 0c0-4.4-2.6-10-6-10z" />
-            break;
-        case "nut":
-            <path d="M4 10c0-2.8 3.6-4.8 8-4.8s8 2 8 4.8z" /><path d="M12 5.2V3" /><path d="M6 10c0 4.8 2.6 8.8 6 11 3.4-2.2 6-6.2 6-11" />
-            break;
-        case "peanut":
-            <path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5c0 1.6-1 2.6-1 4s1 2.4 1 4.5a4.5 4.5 0 0 1-9 0c0-2.1 1-3.1 1-4.5s-1-2.4-1-4A4.5 4.5 0 0 1 12 2.5z" />
-            break;
-        case "bean":
-            <path d="M5.5 19.5C3 16 5 7.5 12.5 4.5c4.3-1.7 7.3.3 6.3 3.9-1.4 5.1-8.3 13.4-13.3 11.1z" /><circle cx="9" cy="15" r="1.3" /><circle cx="12.5" cy="11" r="1.3" /><circle cx="16" cy="7.5" r="1.3" />
-            break;
-        case "fish":
-            <path d="M2.5 12c2.4-3.3 5.7-5 9-5 2.6 0 4.6 1.1 6.5 3l3-2.5v9l-3-2.5c-1.9 1.9-3.9 3-6.5 3-3.3 0-6.6-1.7-9-5z" /><path d="M7 11.5v.01" />
-            break;
-        case "sprout":
-            <path d="M12 21v-9" /><path d="M12 12c0-4-3-7-8-7 0 4 3 7 8 7z" /><path d="M12 14c0-3.2 2.5-6 7-6 0 3.5-2.5 6-7 6z" />
-            break;
-    }
-</svg>
+@* Icons: Phosphor (regular weight, 256 grid, currentColor), generated into IconPaths.cs from
+   scripts/phosphor/map.json; add one there and run scripts/phosphor.sh. An icon with a chosen
+   state also carries its filled variant, which CSS shows for the active tab, a pressed button
+   or .icon--filled (docs/design/README.md, "Icons"). The few food marks Phosphor lacks are drawn
+   here on a 24 grid with Phosphor's stroke (1.5). *@
+@if (IconPaths.Phosphor.TryGetValue(Name, out var icon))
+{
+    <svg class="@($"icon {(icon.Solid is null ? null : "icon--fillable ")}{Class}".TrimEnd())" viewBox="0 0 256 256" width="24" height="24"
+         aria-hidden="true" focusable="false" fill="currentColor">
+        <path class="icon__line" d="@icon.Line" />
+        @if (icon.Solid is not null)
+        {
+            <path class="icon__solid" d="@icon.Solid" />
+        }
+    </svg>
+}
+else
+{
+    <svg class="@($"icon {Class}".TrimEnd())" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"
+         fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        @switch (Name)
+        {
+            case "speaker-steps":
+                @* Speaker that moves along: "read each new step aloud" (cooking mode, wish 45c). *@
+                <path d="M3 9v6h3.5l4.5 4V5L6.5 9z" /><path d="m14.5 8.5 3.5 3.5-3.5 3.5" /><path d="m18.5 8.5 3.5 3.5-3.5 3.5" />
+                break;
+            case "milk":
+                @* Food marks on the trait and diet chips of the person page (wish 49l stage 3). *@
+                <path d="M8.5 3h7v3l2 3.5V20a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V9.5L8.5 6z" /><path d="M8.5 6h7" /><path d="M6.5 10h11" />
+                break;
+            case "milk-off":
+                <path d="M8.5 3h7v3l2 3.5V20a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V9.5L8.5 6z" /><path d="M8.5 6h7" /><path d="m3 3 18 18" />
+                break;
+            case "peanut":
+                <path d="M12 2.5a4.5 4.5 0 0 1 4.5 4.5c0 1.6-1 2.6-1 4s1 2.4 1 4.5a4.5 4.5 0 0 1-9 0c0-2.1 1-3.1 1-4.5s-1-2.4-1-4A4.5 4.5 0 0 1 12 2.5z" />
+                break;
+            case "bean":
+                <path d="M5.5 19.5C3 16 5 7.5 12.5 4.5c4.3-1.7 7.3.3 6.3 3.9-1.4 5.1-8.3 13.4-13.3 11.1z" /><circle cx="9" cy="15" r="1.3" /><circle cx="12.5" cy="11" r="1.3" /><circle cx="16" cy="7.5" r="1.3" />
+                break;
+        }
+    </svg>
+}
 
 @code {
+    /// <summary>The icons drawn here, not from Phosphor (the catalogue on /design lists them).</summary>
+    public static readonly string[] Drawn = ["speaker-steps", "milk", "milk-off", "peanut", "bean"];
+
     [Parameter, EditorRequired] public string Name { get; set; } = "";
     [Parameter] public string? Class { get; set; }
 }

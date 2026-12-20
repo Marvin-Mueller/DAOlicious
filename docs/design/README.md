@@ -208,7 +208,7 @@ relative luminance) and writes the result into the PR.
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
 | Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
-| Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
+| Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
@@ -363,6 +363,33 @@ content.
   shimmer once the photo is painted. In `/design` under "Fotoregal".
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
+
+## Icons
+
+One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn by
+`<Icon Name="…">` (`DAOlicious.UI`) at `1.25em` in `currentColor`. All icons are on `/design`.
+
+- **Add one:** a line in `scripts/phosphor/map.json` (our name → Phosphor name), then
+  `scripts/phosphor.sh` regenerates `IconPaths.cs`. No SVG copied by hand, no second set.
+
+```json
+"heart": { "icon": "heart", "fill": true },
+"check-strong": { "icon": "check", "weight": "bold" }
+```
+
+- **Filled = chosen.** An entry with `"fill": true` also ships the filled variant; CSS
+  (`css/icons.css`) shows it for the active tab, a pressed toggle (`aria-pressed="true"`), a
+  favourite and `.icon--filled` (given stars). A component never switches icons itself:
+
+```razor
+<button class="icon-btn fav-btn" aria-pressed="@(IsFav ? "true" : "false")"><Icon Name="heart" /></button>
+```
+
+- **Icons a script inserts** come from a `<template data-icon="x"><Icon Name="x" /></template>`
+  in the component and are cloned (`js/market-map.js`, `js/cooking.js`), never SVG strings.
+- Food marks Phosphor lacks (milk, peanut, bean) are drawn in `Icon.razor` on a 24 grid with
+  Phosphor's stroke (1.5). The ingredient sprite (`img/ingredients.svg`) is a separate,
+  illustrative set and stays as it is.
 
 ## Corners and depth
 
