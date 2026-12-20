@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Guided reintroduction (docs/plans/reintroduction.md, stage 1): three test days in rising
+/// Guided reintroduction (docs/features/reintroduction.md, stage 1): three test days in rising
 /// amounts, a day check after each, medium or strong complaints stop, then a pause.
 /// </summary>
 public sealed class ReintroductionTests

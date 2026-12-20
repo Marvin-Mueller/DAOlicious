@@ -4,7 +4,7 @@ using DAOlicious.Web.Diary;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Histamine tests with a typed food (docs/plans/reintroduction.md, stage 3): start, refuse, result on the lists.</summary>
+/// <summary>Histamine tests with a typed food (docs/features/reintroduction.md, stage 3): start, refuse, result on the lists.</summary>
 public sealed partial class DiaryEndpointTests
 {
     private async Task HistamineTestingAsync()

@@ -93,7 +93,7 @@ an image older than this kind cannot read a diary that holds a mark and moves th
 
 ## Addendum 5 2026-12-11: a guided test is a diary entry
 
-The guided reintroduction ([plans/reintroduction.md](../plans/reintroduction.md)) stores a test
+The guided reintroduction ([features/reintroduction.md](../features/reintroduction.md)) stores a test
 as one more entry kind, `Test`, in the same file: the food (canonical name), its FODMAP group,
 the three day amounts (`DayGrams`), the first test day (`At`) and, when the person ends it
 early, `EndedAt`. Test meals stay ordinary meal entries with `IsTest`, `TestGroup` and the
