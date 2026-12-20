@@ -84,6 +84,15 @@ if [[ "$branch" == auto/* ]]; then
   fi
 fi
 
+# 7. Glossary: a verdict is "Passt / Mit Anpassung / Passt nicht" in every language,
+#    never a colour ("grünes Rezept", "green ones first"; docs/design/README.md, glossary).
+#    Keys where the colour word means something else are allowed by name.
+colour_ok='^"(Theme\.Accent\.[A-Za-z]+|Why\.Measured\.Group\.RedWine|Access\.Agent\.New|Diary\.Complaint\.Skin|Diary\.Test\.CheckHint)"$'
+colours=$(grep -HnoiE '"[^"]+": "[^"]*\b(gr(ü|ue)e?n(e|en|es|er|s|i)?|gelb(e|en|es|er)?|gäub(e|i)?|gääl|gäl(b|i)?e?|rot(e|en|es|er)?|green|yellow|red|verdes?|amarill[oa]s?|roj[oa]s?)\b' \
+  "$web"/Locales/*.json | grep -oE '^[^:]+:[0-9]+:"[^"]+"' \
+  | while IFS=: read -r file line key; do grep -Eq "$colour_ok" <<<"$key" || echo "$file:$line $key"; done)
+[ -z "$colours" ] || err "UI text names a verdict by its colour (use Passt / Mit Anpassung / Passt nicht): $colours"
+
 # 5. Every commit is the maintainer's (CLAUDE.md, "Conventions"). A single commit with a tool
 #    identity in a PR makes GitHub add a Co-authored-by trailer to the squash commit and
 #    list the tool as a repo contributor, which cannot be undone without rewriting

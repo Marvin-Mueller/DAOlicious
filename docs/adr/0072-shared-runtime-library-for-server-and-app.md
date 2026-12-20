@@ -1,6 +1,6 @@
 # 0072. A pure runtime library shared by the server and the native app
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-09
 - Extends: [ADR 0037](0037-native-app-with-dotnet-maui.md) (points 3 and 4, "Consequences")
 

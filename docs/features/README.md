@@ -14,3 +14,56 @@ alternatives worth remembering. Not a changelog, not a build plan.
 
 Several documents here were feature designs written as ADRs before 2026-12-08; they keep
 their numbered points, so references such as "pantry.md point 5" still hold.
+
+## Index
+
+The verdict itself, which every feature below builds on: [How a verdict is made](../verdict.md).
+
+**Rating and knowledge**
+- [substitutes.md](substitutes.md): one sheet from the stored flag, household learning only reorders
+- [unknown-lines.md](unknown-lines.md): say what we do not know, lines no list knows
+- [personal-thresholds.md](personal-thresholds.md): "small amounts" and "up to X g", suggested from the diary
+- [pollen-food-fit.md](pollen-food-fit.md): pollen allergy and raw fruit
+- [hard-to-find.md](hard-to-find.md): hard-to-find ingredients and what to take instead
+- [knowledge-articles.md](knowledge-articles.md): articles with sources, linked from the reasons
+- [course-paths.md](course-paths.md): cooking course paths, progress from "Tolerated?"
+- [rating.md](rating.md): stars per person, never part of the traffic light
+
+**Recipes and cooking**
+- [our-version.md](our-version.md): the household's own text next to the original
+- [written-version.md](written-version.md): adapted steps and times, written at ingest
+- [recipe-language-and-units.md](recipe-language-and-units.md): recipe language and units
+- [cookbook-pages.md](cookbook-pages.md): book, author and page instead of a link
+- [own-photos.md](own-photos.md): recipe picture, photo strip and viewer
+- [step-media.md](step-media.md): step pictures and videos
+- [techniques.md](techniques.md): technique how-tos for tagged steps
+- [cooking-mode.md](cooking-mode.md): cooking mode and timers
+- [voice-in-cooking-mode.md](voice-in-cooking-mode.md): on-device voice commands
+- [leftovers.md](leftovers.md): recipes from leftovers
+- [filter-counts.md](filter-counts.md): filters that show what they find
+
+**Planning and people**
+- [guests.md](guests.md): guests fill in what they can't eat through a link
+- [dish-vote.md](dish-vote.md): vote on tonight's dish
+- [surprise-me.md](surprise-me.md): fill the week from dishes everyone liked
+- [occasions.md](occasions.md): named meals with courses and a prep timeline
+- [meal-prep.md](meal-prep.md): batch cooking for later meals
+- [budget.md](budget.md): shopping cost from paid prices
+
+**Shopping**
+- [pantry.md](pantry.md): "At home" as the list's third state
+- [restock.md](restock.md): restocking the basics
+- [learned-walk.md](learned-walk.md): the list learns the way through each store
+- [multi-market-trip.md](multi-market-trip.md): one trip, several markets
+- [shopping-together.md](shopping-together.md): splitting the trip on the live list
+
+**Diary and eating out**
+- [monthly-review.md](monthly-review.md): a month card that only counts what is stored
+- [nutrient-gaps.md](nutrient-gaps.md): fibre and calcium during elimination phases
+- [doctor-report.md](doctor-report.md): the report a person hands to their doctor
+- [plate-photo.md](plate-photo.md): log a meal from a plate photo
+- [restaurant-memory.md](restaurant-memory.md): restaurants and who tolerated what
+- [travel-packs.md](travel-packs.md): travel mode and label words abroad
+
+**App**
+- [feature-areas.md](feature-areas.md): switching whole areas off

@@ -2,7 +2,7 @@
 # What a CI run has to check, written to $GITHUB_OUTPUT (or stdout) as scope=…:
 #   full        everything (the default; every PR with code changes, manual runs)
 #   docs        the PR changes nothing but documentation: the .NET job only builds and runs
-#               the backlog test (the roadmap page reads docs/automation/ideas.md), the
+#               the backlog and docs tests (the roadmap page reads docs/automation/ideas.md), the
 #               other code jobs skip their work
 #   superseded  a master push whose commit is no longer the tip of master: a newer push
 #               runs CI on the combined state, so this run ends green without checking.

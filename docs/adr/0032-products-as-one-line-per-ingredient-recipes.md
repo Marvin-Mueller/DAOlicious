@@ -1,6 +1,6 @@
 # 0032. Products as one-line-per-ingredient recipes
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-08
 
 ## Context

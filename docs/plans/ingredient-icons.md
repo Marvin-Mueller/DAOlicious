@@ -1,6 +1,6 @@
 # Small ingredient icons (wish 51a)
 
-Status: stage 1 (first 40 icons, recipe page and cooking mode) in review, 2026-12-12. Origin: automatic, backlog entry 51a
+Status: stage 1 live (51b: ingest stamp and the first 40 icons); 51c and 51d open, 2026-12-12. Origin: automatic, backlog entry 51a
 `ingredient-icons-fit` (decided 2026-12-11).
 Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/ingredient-icons.js)
 

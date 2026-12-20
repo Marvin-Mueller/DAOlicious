@@ -1,6 +1,6 @@
 # 0036. Several households: the household folder is the tenant, recipes join by membership
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-08
 
 ## Context
