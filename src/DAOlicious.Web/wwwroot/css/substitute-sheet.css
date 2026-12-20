@@ -28,7 +28,7 @@
 
 .swap-sheet__group {
     margin: var(--space-4) 0 var(--space-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     font-weight: var(--weight-strong);
     color: var(--color-text-2);
 }
