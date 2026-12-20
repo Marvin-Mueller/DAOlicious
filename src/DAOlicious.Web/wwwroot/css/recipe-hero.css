@@ -7,6 +7,7 @@
 --------------------------------------------------------------------------- */
 
 .recipe-hero {
+    /* stylelint-disable-next-line color-no-hex, function-disallowed-list -- alpha mask, not a colour */
     --hero-fade: linear-gradient(to bottom, #000 50%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.14) 88%, transparent);
     --hero-tone: var(--color-surface-2); /* the photo's colour, set by RecipeHero */
     position: relative;
@@ -74,7 +75,7 @@ body:has(.recipe__bar) .topbar { display: none; }
 @media (max-width: 47.99rem) {
     .recipe__bar {
         position: fixed;
-        z-index: 101; /* above the photo, the page and the section pill (100) */
+        z-index: calc(var(--z-bar) + 1); /* above the photo, the page and the section pill (100) */
         inset: calc(env(safe-area-inset-top) + var(--space-3)) var(--gutter) auto;
     }
     /* Once the photo has scrolled away, a glass band fades in behind the buttons, so text

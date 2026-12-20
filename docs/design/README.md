@@ -31,7 +31,42 @@ orientation, not as a template. For DAOlicious this means:
 ## Tokens
 
 All values are in `src/DAOlicious.Web/wwwroot/css/tokens.css`. In `app.css` and
-components use only `var(--…)`, no raw colors, pixel sizes or durations.
+components use only `var(--…)`, no raw colors, pixel sizes or durations. The CI enforces
+this (see Enforcement below).
+
+### Enforcement
+
+You do not have to remember the system; the defaults apply it and the CI catches the rest.
+
+- **Defaults:** `body`, plain `h1`–`h3`, `small`, links, buttons, inputs, cards and sheets
+  already carry their tokens in `app.css` and the shared components (`DAOlicious.UI`). New
+  markup that uses them needs no CSS at all.
+- **Stylelint** (`scripts/stylelint.sh`, config `.stylelintrc.json`, part of
+  `scripts/check.sh` and the CI guardrails job) fails on a raw value in any CSS file:
+  colours (hex, `rgb()`/`hsl()`/`oklch()`…, named colours), `font-size`, `font-weight`,
+  `font-family`, `font`, `border-radius`, `z-index` and `transition-duration`. Only
+  `tokens.css` and vendored `wwwroot/lib/` hold raw values. `0`, `1`–`9` (local z-index),
+  `50%`, `inherit`, `currentColor` and friends are allowed.
+- **Guardrails** fail on a `var(--x)` that no token defines (`scripts/guardrails.sh`).
+- A real exception (an alpha mask is not a colour) names its reason in place:
+
+```css
+/* stylelint-disable-next-line color-no-hex, function-disallowed-list -- alpha mask, not a colour */
+--hero-fade: linear-gradient(to bottom, #000 50%, transparent);
+```
+
+What a failing line looks like, and its fix:
+
+```text
+app.css  12:5  ×  Use a design token from css/tokens.css for "border-radius", not the raw value "6px".
+```
+
+```css
+.tag { border-radius: 6px; }                  /* fails */
+.tag { border-radius: var(--radius-small); }  /* passes */
+```
+
+Not linted (judgement, see the sections below): spacing, `box-shadow` and keyframe timings.
 
 | Group | Tokens | Rule |
 |---|---|---|
@@ -48,6 +83,8 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
 | Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
+| Layers | `--z-local` 10 · `--z-bar` 100 · `--z-toast` 150 · `--z-skip` 200 · `--z-overlay` 300 · `--z-alert` 1000 | `z-index` above 9 only via these (± 1 with `calc()`) |
+| Mono | `--font-mono` | codes and keys only (passkey secret, version) |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
 ### Type roles
@@ -78,7 +115,7 @@ component writes one line and cannot mix them up:
 Plain `h1`, `h2`, `h3` and `small` without a class get their role in `app.css`, so new markup
 needs no font rule at all; a class takes over completely and names its own role. Title roles grow
 less than text at larger text sizes, so they keep their order (see Text size). The `--text-*` sizes still work
-and move to roles step by step; Stylelint will enforce roles once the move is done.
+and move to roles step by step.
 
 ### Dark mode
 
@@ -208,7 +245,7 @@ relative luminance) and writes the result into the PR.
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
 | Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
-| Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
+| Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
@@ -363,6 +400,33 @@ content.
   shimmer once the photo is painted. In `/design` under "Fotoregal".
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
+
+## Icons
+
+One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn by
+`<Icon Name="…">` (`DAOlicious.UI`) at `1.25em` in `currentColor`. All icons are on `/design`.
+
+- **Add one:** a line in `scripts/phosphor/map.json` (our name → Phosphor name), then
+  `scripts/phosphor.sh` regenerates `IconPaths.cs`. No SVG copied by hand, no second set.
+
+```json
+"heart": { "icon": "heart", "fill": true },
+"check-strong": { "icon": "check", "weight": "bold" }
+```
+
+- **Filled = chosen.** An entry with `"fill": true` also ships the filled variant; CSS
+  (`css/icons.css`) shows it for the active tab, a pressed toggle (`aria-pressed="true"`), a
+  favourite and `.icon--filled` (given stars). A component never switches icons itself:
+
+```razor
+<button class="icon-btn fav-btn" aria-pressed="@(IsFav ? "true" : "false")"><Icon Name="heart" /></button>
+```
+
+- **Icons a script inserts** come from a `<template data-icon="x"><Icon Name="x" /></template>`
+  in the component and are cloned (`js/market-map.js`, `js/cooking.js`), never SVG strings.
+- Food marks Phosphor lacks (milk, peanut, bean) are drawn in `Icon.razor` on a 24 grid with
+  Phosphor's stroke (1.5). The ingredient sprite (`img/ingredients.svg`) is a separate,
+  illustrative set and stays as it is.
 
 ## Corners and depth
 
