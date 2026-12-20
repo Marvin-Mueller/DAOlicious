@@ -5,7 +5,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The household's corrections of a read menu (wish 14c).</summary>
+/// <summary>The household's corrections of a read menu.</summary>
 public sealed class MenuReviewTests
 {
     private static readonly MenuDraft Read = new(1, "it", [

@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Diary;
 /// </summary>
 /// <param name="Settings">Intolerances, phase, tests, FODMAP groups, tolerated foods.</param>
 /// <param name="Overview">Counts, complaint kinds and the counted hints.</param>
-/// <param name="Nutrition">Nutrition per day and week (wish 12f).</param>
+/// <param name="Nutrition">Nutrition per day and week.</param>
 /// <param name="Entries">The table of all entries.</param>
 /// <param name="Notes">The note of each entry (only with <paramref name="Entries"/>).</param>
 public sealed record ReportParts(bool Settings, bool Overview, bool Nutrition, bool Entries, bool Notes)

@@ -1,6 +1,6 @@
-/* Kitchen how-tos in the cooking mode (docs/features/techniques.md, wish 34b): a quiet pill under the step text
+/* Kitchen how-tos in the cooking mode (docs/features/techniques.md): a quiet pill under the step text
    ("So geht's: Anschwitzen") that opens the how-to as a bottom sheet. Reusable slot for later
-   step helpers (step media, wish 41). */
+   step helpers (step media). */
 .howto-links {
     display: flex;
     flex-wrap: wrap;

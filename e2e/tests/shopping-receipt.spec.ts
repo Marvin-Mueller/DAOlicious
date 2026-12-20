@@ -46,7 +46,7 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });
 
-// Wish 11b: a receipt line nobody matched is picked once for its item; the price is taken
+// A receipt line nobody matched is picked once for its item; the price is taken
 // over and the next receipt with that line matches it by itself.
 test('Shopping list: a picked receipt line is remembered', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');
@@ -92,7 +92,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });
 
-// Wish 11c: a matched line can become the item's product with one switch on the check page;
+// A matched line can become the item's product with one switch on the check page;
 // the list then shows it, and the next receipt no longer offers to replace it.
 test('Shopping list: a receipt line kept as our product', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared list state, phone run only');

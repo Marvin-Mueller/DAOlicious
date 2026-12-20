@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Nutrient gaps during an elimination phase (wish 44b): the person against their own weeks before.</summary>
+/// <summary>Nutrient gaps during an elimination phase: the person against their own weeks before.</summary>
 public sealed class NutrientGapsTests
 {
     private static readonly TimeSpan Zone = TimeSpan.FromHours(1);

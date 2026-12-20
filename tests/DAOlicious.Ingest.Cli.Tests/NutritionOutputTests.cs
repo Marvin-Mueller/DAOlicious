@@ -4,7 +4,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Ingest.Cli.Tests;
 
-/// <summary>nutrition in the CLI output, the shape of nutrition_json v1 (ADR 0031, wish 12c).</summary>
+/// <summary>nutrition in the CLI output, the shape of nutrition_json v1 (ADR 0031).</summary>
 public sealed class NutritionOutputTests
 {
     private static readonly SighiProfileRepository Sighi = SighiProfileRepository.LoadFromFiles(

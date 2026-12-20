@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Nutrition CSV export from the diary: rows per meal and per day, CSV quoting (wish 12g).</summary>
+/// <summary>Nutrition CSV export from the diary: rows per meal and per day, CSV quoting.</summary>
 public sealed class DiaryNutritionExportTests
 {
     private static readonly TimeSpan Zone = TimeSpan.FromHours(1);

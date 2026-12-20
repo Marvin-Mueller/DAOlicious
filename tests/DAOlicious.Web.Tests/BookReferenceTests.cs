@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The cookbook a recipe comes from (docs/features/cookbook-pages.md, wish 40b): input, display, extras, share text and draft.</summary>
+/// <summary>The cookbook a recipe comes from (docs/features/cookbook-pages.md): input, display, extras, share text and draft.</summary>
 public sealed class BookReferenceTests : IDisposable
 {
     private static readonly Texts German = Texts.For(UiLanguage.German);

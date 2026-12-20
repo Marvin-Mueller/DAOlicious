@@ -4,7 +4,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// The score a list row shows for the chosen party (wish 12e): Nutri-Score letter (2023 method)
+/// The score a list row shows for the chosen party: Nutri-Score letter (2023 method)
 /// and balanced-plate parts. <see cref="WithoutSubstitute"/> = the party picks other substitutes
 /// than the default settings, so the shown score is the original's ("ohne Ersatz berechnet").
 /// </summary>

@@ -4,7 +4,7 @@ using DAOlicious.Web.Diary;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The hand-over of a logged meal to the Apple Health Shortcut (wish 12h).</summary>
+/// <summary>The hand-over of a logged meal to the Apple Health Shortcut.</summary>
 public sealed class AppleHealthTests
 {
     private static readonly DateTimeOffset At = new(2026, 12, 8, 12, 30, 0, TimeSpan.FromHours(1));

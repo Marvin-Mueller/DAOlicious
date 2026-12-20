@@ -68,7 +68,7 @@ else
                             </button>
                         </li>
                     }
-                    @* Staples not at home (wish 47b part 2): muted, at the end of their department. *@
+                    @* Staples not at home: muted, at the end of their department. *@
                     @foreach (var staple in absent)
                     {
                         <li>
@@ -136,7 +136,7 @@ else
     // Absent staples by their place among them (keys are not safe as ids).
     private string AbsentId(Staple staple) => _absentIds[staple.Key];
 
-    // A frozen dish counts portions and says when it was frozen (wish 24c).
+    // A frozen dish counts portions and says when it was frozen.
     private string Amount(PantryItem item) =>
         Freezer.IsDish(item) ? T.Plural("Freezer.Portions", Freezer.Portions(item)) : Pantry.Format(item.Amounts, T.Language.Culture);
 

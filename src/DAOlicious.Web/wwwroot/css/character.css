@@ -26,3 +26,5 @@
 /* /design: every drawing side by side. */
 .ds-empty-art { display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: center; }
 .ds-empty-art figure { display: grid; justify-items: center; }
+/* Nothing found: the logo, small and quiet (redesign R4, prototype "Keine Rezepte"). */
+.empty__logo { width: 3rem; height: 3rem; margin-bottom: var(--space-2); color: var(--color-text-2); opacity: 0.85; }

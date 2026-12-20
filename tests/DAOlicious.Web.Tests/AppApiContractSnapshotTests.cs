@@ -7,7 +7,7 @@ using DAOlicious.Web.Api;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Pins the JSON shape of every request and answer of <c>/api/app/v1</c> (wish 18c stage 2,
+/// Pins the JSON shape of every request and answer of <c>/api/app/v1</c> (
 /// ADR 0072): property names, types, nullability and enum names, walked through the
 /// contract's own JSON settings down to every nested record. An installed app breaks when
 /// this shape changes, so a change here is either a deliberate new contract version or a bug.

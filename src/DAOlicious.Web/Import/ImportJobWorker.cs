@@ -54,7 +54,7 @@ public sealed partial class ImportJobWorker(
             return;
         }
 
-        // A household deleted after the job was queued (wish 17f): its job adds nothing any more,
+        // A household deleted after the job was queued: its job adds nothing any more,
         // neither to the deleted id nor, by falling back, to household one.
         if (job.HouseholdId is { } owner && IsDeleted(owner))
         {
@@ -189,7 +189,7 @@ public sealed partial class ImportJobWorker(
     }
 
     /// <summary>
-    /// The drafts of the household that started the job (ADR 0036, wish 17c); a job runs
+    /// The drafts of the household that started the job (ADR 0036); a job runs
     /// outside any request, where the plain store would be household one's.
     /// </summary>
     private static DraftStore DraftsOf(IServiceScope scope, ImportJob job)
@@ -204,7 +204,7 @@ public sealed partial class ImportJobWorker(
             ?? throw new InvalidOperationException("The job's household no longer exists.");
     }
 
-    /// <summary>The job's household was deleted (wish 17f); without households (tests) nothing is.</summary>
+    /// <summary>The job's household was deleted; without households (tests) nothing is.</summary>
     private bool IsDeleted(string householdId)
     {
         using var scope = scopeFactory.CreateScope();

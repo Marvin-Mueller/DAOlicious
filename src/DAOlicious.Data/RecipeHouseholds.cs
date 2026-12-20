@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Which household has which recipe (<c>recipe_households</c>, ADR 0036 decision 5, wish 17b).
+/// Which household has which recipe (<c>recipe_households</c>, ADR 0036 decision 5).
 /// The recipe row is stored once; a household sees the rows it is a member of. A row without
 /// any membership is household one's (<see cref="Home"/>), and so is every row of a file that
 /// has no membership table yet (written before schema 6), so one household keeps working

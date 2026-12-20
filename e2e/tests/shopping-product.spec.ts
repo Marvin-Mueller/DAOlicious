@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Our product" in the item sheet (wish 11c): the signpost next to an open line opens the
+// "Our product" in the item sheet: the signpost next to an open line opens the
 // sheet, the household types the product it buys, and the line shows it. Opening the sheet
 // again puts the product in; saving it empty removes it. Shared list, so phone run only.
 

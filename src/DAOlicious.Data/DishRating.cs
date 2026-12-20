@@ -9,7 +9,7 @@ namespace DAOlicious.Data;
 public sealed record DishLine(string CanonicalName, string Role, bool Likely = false);
 
 /// <summary>
-/// Runtime estimate of a menu dish (wish 14c, ADR 0033): the stored flags of the dish, plus the
+/// Runtime estimate of a menu dish (ADR 0033): the stored flags of the dish, plus the
 /// party's own experience on its lines (<see cref="RecipeEvaluation.WithOwnExperience"/>), rated
 /// by <see cref="VerdictRule"/> and narrowed by <see cref="DishEstimate"/> to "probably not" or
 /// "ask". Same flags format as recipes; no knowledge-base lookup.

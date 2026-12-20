@@ -5,10 +5,10 @@
 @inject AccountStore Accounts
 @inject DAOlicious.Web.Profiles.AudienceResolver Audiences
 @* Other households, opened from the row at the end of the household section in Settings
-   (2026-12-12: household, people, groups and other households as one area). Household one
-   (wish 17c, ADR 0036 decision 7): other households for friends or family, each deletable
-   (abuse case, wish 17f), and links that start one, shown once, open ones can be ended. An
-   invited household (wish 17f): its own name and "Delete household". *@
+   (household, people, groups and other households as one area). Household one
+   (ADR 0036 decision 7): other households for friends or family, each deletable
+   (abuse case), and links that start one, shown once, open ones can be ended. An
+   invited household: its own name and "Delete household". *@
 <div class="narrow" id="haushalte">
 <AccessNotices />
 @if (_own is not null)
@@ -103,7 +103,7 @@ else
     private IReadOnlyList<Invitation> _open = [];
     private string? _newLink;
 
-    // Sign-up limit reached (wish 17f): no form, a quiet hint that names the true reason.
+    // Sign-up limit reached: no form, a quiet hint that names the true reason.
     private SignUpLimit _limit;
     private SignUpLimits _limits = new();
 

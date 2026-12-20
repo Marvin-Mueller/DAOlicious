@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Menu photo (wish 14c): menu drafts, the read and rate jobs and the household's menus.json.</summary>
+/// <summary>Menu photo: menu drafts, the read and rate jobs and the household's menus.json.</summary>
 public sealed class MenuDraftTests : IDisposable
 {
     /// <summary>dishes.json as <c>menu_photo --rate</c> writes it (contract v1).</summary>

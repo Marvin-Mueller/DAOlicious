@@ -79,7 +79,7 @@ public static class ReceiptCheck
     /// <summary>
     /// The prices and aliases of a posted receipt check: a row whose price field is empty takes the
     /// amount of the line picked for it; every picked line is an alias for its item. A row's pack
-    /// is the picked line's, else the one of the line matched for it (<c>Pack</c>, wish 27c). Rows
+    /// is the picked line's, else the one of the line matched for it (<c>Pack</c>). Rows
     /// without a pick pass through unchanged.
     /// </summary>
     public static (List<(string? Name, string? Amount, PackSize? Pack)> Prices, List<(string? Text, string? Item)> Aliases) Picked(
@@ -105,7 +105,7 @@ public static class ReceiptCheck
     }
 
     /// <summary>
-    /// The products to keep from a posted receipt check (wish 11c): for each row whose index the
+    /// The products to keep from a posted receipt check: for each row whose index the
     /// person ticked in <paramref name="keep"/>, the item and the printed name of its receipt line,
     /// the matched one (<c>Line</c>) or else the one picked for it (<c>Source</c>). Rows without a
     /// line, unknown or repeated indices and overlong names are skipped.

@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping.Receipts;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Prices from a receipt's text (wish 11a, ADR 0030): reading, matching to the list, the check step.</summary>
+/// <summary>Prices from a receipt's text (ADR 0030): reading, matching to the list, the check step.</summary>
 public sealed class ReceiptTests
 {
     /// <summary>Shaped like the text of a digital supermarket receipt (made up, no real purchase).</summary>

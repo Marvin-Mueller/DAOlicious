@@ -4,7 +4,7 @@ using DAOlicious.Web.Import;
 
 namespace DAOlicious.Web.Recipes;
 
-/// <summary>Where the written version of an adapted recipe stands for the party (wish 15c, stage 2).</summary>
+/// <summary>Where the written version of an adapted recipe stands for the party (stage 2).</summary>
 public enum WrittenVariantStep
 {
     /// <summary>Nothing to show: no adapted view, Red, or no way to write one.</summary>
@@ -28,7 +28,7 @@ public enum WrittenVariantStep
 /// (stored variants, the household's answers, the job queue): no LLM call and no scoring at
 /// runtime (ADR 0034). <see cref="LastFailed"/> is set when the latest request for these swaps
 /// failed, so the page can say so next to the request button. <see cref="Base"/> is the text the
-/// adapted view stands on: <c>original</c>, or the household's own version (wish 43b).
+/// adapted view stands on: <c>original</c>, or the household's own version.
 /// </summary>
 public sealed record WrittenVariantState(
     WrittenVariantStep Step, string SwapKey, StoredVariant? Variant = null, bool LastFailed = false, string Base = StoredVariant.OriginalBase)

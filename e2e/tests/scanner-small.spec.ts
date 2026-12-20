@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openPersonSheet } from './fixtures';
 
-// Products with small amounts (wish 13d): the demo "Haferriegel" prints honey at 2 % and a
+// Products with small amounts: the demo "Haferriegel" prints honey at 2 % and a
 // 25 g serving, so one serving has at most 0.5 g honey. For a person who avoids fructose it is
 // Red; once they mark small amounts of fructose as fine it is Yellow with honey as the reason.
 // Phone only: the scan sheet is a phone tool, and the test writes a person into the shared

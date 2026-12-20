@@ -111,7 +111,7 @@
         _me = HttpContext is { } ctx
             ? AccessEndpoints.Me(ctx, Accounts, ctx.RequestServices.GetRequiredService<UserManager<Account>>())
             : null;
-        // Only this household's accounts and invitations (ADR 0036, wish 17c).
+        // Only this household's accounts and invitations (ADR 0036).
         _accounts = HttpContext?.RequestServices.CurrentAccounts() ?? [];
         var people = People.GetAll();
         var known = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);

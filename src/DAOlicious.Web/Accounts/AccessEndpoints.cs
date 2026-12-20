@@ -18,6 +18,7 @@ internal static class AccessEndpoints
     {
         MapManageEndpoints(app);
         MapAgentKeyEndpoints(app);
+        app.MapShareKeyEndpoints();
         Household.HouseholdDeleteEndpoints.MapHouseholdDeleteEndpoints(app);
 
         // Invite a person from their page: the link (secret token) is shown once there, and
@@ -29,7 +30,7 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            // Sign-up limit (wish 17f): a full household makes no more links.
+            // Sign-up limit: a full household makes no more links.
             if (!Household.HouseholdInvites.MayInviteAccount(me, store, ctx.RequestServices.GetRequiredService<Household.SignUpLimits>()))
             {
                 return Results.LocalRedirect(Back(form, me));
@@ -45,7 +46,7 @@ internal static class AccessEndpoints
             return Results.LocalRedirect(Back(form, me));
         });
 
-        // Start a new household (wish 17c, ADR 0036 decision 7): only accounts of household one
+        // Start a new household (ADR 0036 decision 7): only accounts of household one
         // (the operator household) may; whoever registers a passkey with the link becomes the
         // first account of a fresh, empty household.
         _ = app.MapPost("/account/invite-household", (IFormCollection form, HttpContext ctx, AccountStore store, UserManager<Account> users) =>
@@ -55,7 +56,7 @@ internal static class AccessEndpoints
                 return Results.Forbid();
             }
 
-            // Sign-up limits (wish 17f): no link beyond the household limit or the account's open links.
+            // Sign-up limits: no link beyond the household limit or the account's open links.
             if (!Household.HouseholdInvites.MayCreateStartLink(
                 me, store, ctx.RequestServices.GetRequiredService<Household.HouseholdRegistry>(), ctx.RequestServices.GetRequiredService<Household.SignUpLimits>()))
             {
@@ -216,7 +217,7 @@ internal static class AccessEndpoints
 
     /// <summary>
     /// The app's agent key for automated checks (ADR 0038): any account of household one, the
-    /// operator household, may create, renew or delete it (ADR 0036, wish 17c); accounts of an
+    /// operator household, may create, renew or delete it (ADR 0036); accounts of an
     /// invited household may not. The key is shown once on the page the form came from.
     /// </summary>
     private static void MapAgentKeyEndpoints(IEndpointRouteBuilder app)

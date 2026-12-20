@@ -165,7 +165,7 @@ else
             @Toggle("household", _inHousehold, T["People.Household"],
                 _lastInHousehold ? T["People.Household.Last"] : T["People.Household.Hint"], master: true, disabled: _lastInHousehold)
         </div>
-        @* Everything they eat as one list of rows (wish 49l stage 3, docs/plans/settings-as-sheets.md):
+        @* Everything they eat as one list of rows (docs/plans/settings-as-sheets.md):
            each group opens as a sheet, the row shows the saved value. The sheets stay inside this form,
            so one "Speichern" keeps every change; a closed sheet still sends its fields. Who the person
            is comes before what they avoid (docs/plans/kids.md). *@

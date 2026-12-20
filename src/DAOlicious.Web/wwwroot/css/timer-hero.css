@@ -146,7 +146,7 @@
 }
 .timer-hero.is-done .timer-hero__ends { opacity: 0; }
 
-/* Setting (wish 49f stage 2): the ring is a dial. A knob sits on the end of the arc; dragging
+/* Setting: the ring is a dial. A knob sits on the end of the arc; dragging
    moves it in whole minutes. No easing while the finger moves, so the arc follows it. */
 .timer-hero__knob { fill: var(--color-accent); stroke: var(--color-bg); stroke-width: 3; opacity: 0; }
 .timer-hero.is-setting .timer-hero__knob { opacity: 1; }

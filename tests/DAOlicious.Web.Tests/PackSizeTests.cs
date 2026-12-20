@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping.Receipts;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Pack sizes read from receipt lines (wish 27c).</summary>
+/// <summary>Pack sizes read from receipt lines.</summary>
 public sealed class PackSizeTests
 {
     [Theory]

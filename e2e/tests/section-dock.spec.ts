@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Jump bar on the recipe page (wish 49e, css/section-dock.css, js/section-dock.js): on a
+// Jump bar on the recipe page (css/section-dock.css, js/section-dock.js): on a
 // detail page the tab bar gives way to a floating glass pill with the verdict, the
 // ingredients, the steps and cooking; a tap jumps to the section and marks where you are.
 // Back on a main place the full tab bar returns.

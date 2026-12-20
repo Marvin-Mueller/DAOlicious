@@ -94,7 +94,7 @@ DRUGSTORES: dict[str, tuple[str, ...]] = {
 }
 CHAINS.update(DRUGSTORES)
 
-# Kind of shop per chain (wish 48e): where to look for lactose-free and free-from products.
+# Kind of shop per chain: where to look for lactose-free and free-from products.
 # Every chain is a supermarket unless listed here. The web app reads "kind" from markets.json
 # and falls back to the same split for files written before it existed (Shopping/MarketKinds.cs).
 KIND_SUPERMARKET = "supermarket"

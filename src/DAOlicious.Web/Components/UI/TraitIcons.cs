@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// Small line icons on the chips of the person page and the guest sheet (wish 49l stage 3,
+/// Small line icons on the chips of the person page and the guest sheet (
 /// docs/plans/settings-as-sheets.md): the common allergens and the diets, so the chips scan at a
 /// glance. Rarer traits have none and show their name only; the icons live in <c>Icon.razor</c>.
 /// </summary>

@@ -2,7 +2,7 @@ using DAOlicious.Data;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Cutting the leading amount off an ingredient line for the amount column (wish 49f).</summary>
+/// <summary>Cutting the leading amount off an ingredient line for the amount column.</summary>
 public sealed class IngredientAmountTests
 {
     [Theory]

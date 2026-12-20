@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Wish 47b (docs/features/restock.md points 2 to 4): "Immer im Haus" in the item sheet of "Zu Hause";
+// (docs/features/restock.md points 2 to 4): "Immer im Haus" in the item sheet of "Zu Hause";
 // once the item is used up it is back on the shopping list by itself, marked "Nachkaufen".
 // Fresh household (*.fresh.spec.ts): the list and the pantry change.
 test('A staple goes back on the list when it is used up', async ({ page }) => {
@@ -39,7 +39,7 @@ test('A staple goes back on the list when it is used up', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// Wish 47b part 2: the same switch in the list's item sheet; a staple that is not at home shows
+// The same switch in the list's item sheet; a staple that is not at home shows
 // muted as "Nicht da" on "Zu Hause", and its sheet takes it off again.
 test('A staple marked on the list shows as "Nicht da" at home', async ({ page }) => {
   const errors: string[] = [];
@@ -72,7 +72,7 @@ test('A staple marked on the list shows as "Nicht da" at home', async ({ page })
   expect(errors).toEqual([]);
 });
 
-// Wish 47b part 2: a staple that is neither at home nor open on the list offers "Auf die Liste"
+// A staple that is neither at home nor open on the list offers "Auf die Liste"
 // in its sheet; one tap puts it on the list, marked "Nachkaufen".
 test('A missing staple goes on the list from its sheet at home', async ({ page }) => {
   const errors: string[] = [];
@@ -107,7 +107,7 @@ test('A missing staple goes on the list from its sheet at home', async ({ page }
   expect(errors).toEqual([]);
 });
 
-// Wish 47b part 3 (ADR 0017): without a connection the list sheet's switch waits on the phone
+// (ADR 0017): without a connection the list sheet's switch waits on the phone
 // as an explicit state and reaches the household with the next sync.
 test('A staple marked on the list offline is kept once back online', async ({ page, context }) => {
   const errors: string[] = [];

@@ -35,7 +35,7 @@ internal static partial class RecipeImageTones
     }
 
     /// <summary>
-    /// Every stored photo colour by image path (the recipe list's photo shelves, wish 49h), only
+    /// Every stored photo colour by image path (the recipe list's photo shelves), only
     /// plain <c>#rrggbb</c> values; empty without the table (older file).
     /// </summary>
     public static IReadOnlyDictionary<string, string> ReadAll(SqliteConnection connection)

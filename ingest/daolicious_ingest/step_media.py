@@ -1,5 +1,5 @@
 """step_media.py -- Pictures and videos per step from schema.org ``HowToStep``
-(docs/features/step-media.md, wish 41b).
+(docs/features/step-media.md).
 
 Ingest side only. ``extract`` reads the page's ``recipeInstructions`` (``HowToSection`` is
 flattened) and keeps per step the first image URL and the first video URL. It keeps them

@@ -493,7 +493,7 @@ def test_connect_switches_to_wal_and_readers_see_committed_rows_during_a_write(t
 
 
 class TestNutritionJson:
-    """nutrition_json (ADR 0031, wish 12c): stored from the scorer, NULL without, migrated."""
+    """nutrition_json (ADR 0031): stored from the scorer, NULL without, migrated."""
 
     def _recipe(self, **extra):
         return {
@@ -542,7 +542,7 @@ class TestNutritionJson:
 
 
 class TestSeasonJson:
-    """season_json (ADR 0039, wish 19b): month masks from the scorer, NULL without, migrated."""
+    """season_json (ADR 0039): month masks from the scorer, NULL without, migrated."""
 
     def _recipe(self, **extra):
         return {

@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Loading without jumps (wish 49j, docs/design/README.md "Motion" and "Loading").
+   Loading without jumps (docs/design/README.md "Motion" and "Loading").
    - <LoadingShape>: a placeholder in the shape of what is about to appear (photo, title
      lines, chips, rows), never a spinner or an empty box. It breathes slowly while the
      content loads and stands still with reduced motion.

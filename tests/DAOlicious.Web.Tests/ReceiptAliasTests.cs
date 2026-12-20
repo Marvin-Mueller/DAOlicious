@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt lines to list items (wish 11b): alias memory, abbreviations, the picked lines of the check step.</summary>
+/// <summary>Receipt lines to list items: alias memory, abbreviations, the picked lines of the check step.</summary>
 public sealed class ReceiptAliasTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);

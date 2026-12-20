@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Staples in the household folder and the restock line a pantry change brings (wish 47b).</summary>
+/// <summary>Staples in the household folder and the restock line a pantry change brings.</summary>
 public sealed class StapleStoreTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 8);

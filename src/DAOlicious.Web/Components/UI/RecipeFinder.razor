@@ -4,7 +4,7 @@
    (Enter, "Anzeigen"); with app.js the search runs while typing (data-live-search) and
    Blazor patches the list in place (data-enhance). The filter sheet is a native popover.
    Every choice shows how many recipes it leaves and the button counts what it will show
-   (wish 49k, docs/features/filter-counts.md): rendered here, refreshed by js/filter-sheet.js
+   (docs/features/filter-counts.md): rendered here, refreshed by js/filter-sheet.js
    while the person taps. The row slides away while scrolling down the list. *@
 <form method="get" action="/" data-enhance data-live-search class="finder" role="search" data-filter-form
       data-count-url="@RecipeFilterCountEndpoints.Path">
@@ -120,7 +120,7 @@
             </div>
         </details>
 
-        @* "Ich habe noch" (wish 28b, docs/features/leftovers.md): words as chips, recipes that use most of them first. *@
+        @* "Ich habe noch" (docs/features/leftovers.md): words as chips, recipes that use most of them first. *@
         <div class="field filter-group__have">
             <ChipInput Field="@RecipeListView.HaveParam" Label="@T["Home.Filter.Have"]" Small Values="View.HaveWords"
                        Max="RecipeListView.MaxHaveWords" AddSubmits="false" Placeholder="@T["Home.Filter.Have.Placeholder"]"
@@ -148,10 +148,10 @@
     /// <summary>Offer "Tolerated by everyone": someone of the party has answered "Tolerated it?" somewhere.</summary>
     [Parameter] public bool OffersTried { get; set; }
 
-    /// <summary>Some recipe has a seasonal main ingredient: offer "In season" (wish 19c, ADR 0039).</summary>
+    /// <summary>Some recipe has a seasonal main ingredient: offer "In season" (ADR 0039).</summary>
     [Parameter] public bool OffersSeason { get; set; }
 
-    /// <summary>Something is at home: offer "Cook with what I have" (wish 20d, docs/features/pantry.md).</summary>
+    /// <summary>Something is at home: offer "Cook with what I have" (docs/features/pantry.md).</summary>
     [Parameter] public bool OffersPantry { get; set; }
 
     /// <summary>Ingredient names offered while typing under "Ich habe noch".</summary>

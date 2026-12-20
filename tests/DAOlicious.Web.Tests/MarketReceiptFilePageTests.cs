@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt photo or PDF (wish 11a stage 2): the read text is checked like pasted text, then deleted.</summary>
+/// <summary>Receipt photo or PDF: the read text is checked like pasted text, then deleted.</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]

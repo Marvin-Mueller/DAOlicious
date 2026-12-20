@@ -1,4 +1,4 @@
-// Jump bar of the recipe page (wish 49e, css/section-dock.css). Without script its links are
+// Jump bar of the recipe page (css/section-dock.css). Without script its links are
 // plain anchors. With it, a tap scrolls smoothly (instantly with reduced motion), moves the
 // focus to the section for keyboard and screen reader users, and leaves no history entry
 // per jump; while scrolling, the place you are in carries aria-current="location".

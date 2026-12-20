@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coverage floor for the core (Marvin's 10-target, 2026-12-19, audit chapter 7).
+"""Coverage floor for the core (quality audit, chapter 7).
 
 Reads the Cobertura files that `dotnet test --collect:"XPlat Code Coverage"` writes under
 `tests/*/TestResults/`, takes the best line and branch rate per core assembly and fails when

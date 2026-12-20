@@ -16,7 +16,7 @@ public static class OneTimeSecret
     /// <summary>Kind for a new invitation or device link.</summary>
     public const string InvitationLink = "link";
 
-    /// <summary>Kind for a new link that starts a household (wish 17c).</summary>
+    /// <summary>Kind for a new link that starts a household.</summary>
     public const string HouseholdLink = "household";
 
     /// <summary>Kind for a new guest link of a meal (docs/features/guests.md).</summary>
@@ -24,6 +24,9 @@ public static class OneTimeSecret
 
     /// <summary>Kind for a new agent key (ADR 0038).</summary>
     public const string AgentKey = "agent";
+
+    /// <summary>Kind for a new share key of the iPhone image Shortcut (ADR 0081).</summary>
+    public const string ShareKey = "share";
 
     private const string Purpose = "DAOlicious.Accounts.OneTimeSecret";
 
@@ -41,6 +44,10 @@ public static class OneTimeSecret
             MaxAge = TimeSpan.FromMinutes(2),
         });
     }
+
+    /// <summary>True when a secret of <paramref name="kind"/> waits for this request (without taking it).</summary>
+    public static bool IsWaiting(HttpContext? context, string kind) =>
+        context?.Request.Cookies.ContainsKey(CookiePrefix + kind) == true;
 
     /// <summary>Reads and deletes the secret; null when there is none (or it was tampered with).</summary>
     public static string? Take(HttpContext context, string kind, string path)

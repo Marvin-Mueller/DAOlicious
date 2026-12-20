@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const budget = JSON.parse(readFileSync(join(__dirname, '..', 'perf-budget.json'), 'utf8')) as { files: number; lcpMs: number; cls: number };
 
-// Performance budget per core page on the phone (audit 2026-12-19, chapter 6): how many CSS
+// Performance budget per core page on the phone (audit, chapter 6): how many CSS
 // and JS files a cold load fetches, Largest Contentful Paint and Cumulative Layout Shift
 // ("no layout jumps", principles item 5). The numbers live in e2e/perf-budget.json and only
 // ever go down; the scorecard (scripts/scorecard.py) shows the live count.

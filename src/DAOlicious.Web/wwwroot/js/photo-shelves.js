@@ -1,4 +1,4 @@
-// Photo shelves on the recipe list (wish 49h, css/photo-shelves.css): a card shimmers in its
+// Photo shelves on the recipe list (css/photo-shelves.css): a card shimmers in its
 // photo's colour while the photo loads; once the photo is painted the shimmer stops, so no
 // animation keeps running behind finished photos. Without this script the shimmer simply
 // stays hidden under the photo. Delegated, so it survives Blazor's enhanced navigation.

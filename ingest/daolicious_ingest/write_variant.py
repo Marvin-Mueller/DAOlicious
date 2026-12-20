@@ -1,4 +1,4 @@
-"""write_variant.py -- Write an adapted variant of one stored recipe (ADR 0034, wish 15c).
+"""write_variant.py -- Write an adapted variant of one stored recipe (ADR 0034).
 
 A *written variant* is the recipe as a party can cook it with the substitutes the runtime
 picked for them, rewritten once where a substitute cooks differently (amounts, a helper
@@ -141,7 +141,7 @@ def upsert_variant(  # noqa: PLR0913 -- one row, every part named
 ) -> None:
     """Store a rated variant (INSERT OR REPLACE). Commit is the caller's responsibility.
 
-    *title* and *servings* are an own version's (wish 43b; None = the base's). An own version
+    *title* and *servings* are an own version's (None = the base's). An own version
     also keeps its nutrition values (the original's would not match its lines).
     """
     ingredients = enriched.get("ingredients", [])
@@ -193,7 +193,7 @@ def _own_nutrition(base: str, concerns: str, enriched: dict[str, Any]) -> str | 
 def stale_variants(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
     """Variants whose base text changed since they were written (ADR 0034, decision 3).
 
-    Own versions and what stands on them are never stale against the original (wish 43b):
+    Own versions and what stands on them are never stale against the original:
     the household keeps its text, the app says "changed since"; adapted variants on top of an
     own version are dropped when that version is saved again (import_draft).
     """
@@ -359,7 +359,7 @@ def write_variant(  # noqa: PLR0913 -- keyword injection points, like import_url
 ) -> str:
     """Write, rate and store one variant. Returns ``written``, ``missing``, ``off`` or ``failed``.
 
-    *base* ``own:<household>`` writes on top of that household's own version (wish 43b): the
+    *base* ``own:<household>`` writes on top of that household's own version: the
     swaps name its lines, and ``missing`` means it keeps none (any more).
     Never raises for LLM problems: without a writer or with an answer that does not fit the
     recipe nothing is stored and the app keeps its derived view.

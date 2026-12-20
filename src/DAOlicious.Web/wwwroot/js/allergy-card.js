@@ -1,4 +1,4 @@
-// Kitchen card full screen (wish 14b, ADR 0033): "Show full screen" puts the card over the
+// Kitchen card full screen (ADR 0033): "Show full screen" puts the card over the
 // whole screen (Fullscreen API where there is one, a fixed layer everywhere, e.g. iPhone)
 // and keeps the screen awake while it shows. Close button, Escape or leaving full screen
 // end it. Hidden without script; the card itself works without. Delegated, so it survives

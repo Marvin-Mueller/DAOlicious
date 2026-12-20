@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// Form posts of the "Speisekarte" half of <c>/eating-out</c> (wish 14c, ADR 0033): a menu photo
+/// Form posts of the "Speisekarte" half of <c>/eating-out</c> (ADR 0033): a menu photo
 /// becomes a draft read by the ingest, the checked draft is rated by the ingest, menus can be
 /// removed and put back. They only store inputs and queue jobs; nothing is read or rated here.
 /// </summary>
@@ -81,7 +81,7 @@ public static class MenuEndpoints
         _ = app.MapPost(PagePath + "/restore", ([FromForm] string? id, MenuStore menus) =>
             Results.Redirect(menus.Restore(id) ? $"{PagePath}?menu={Uri.EscapeDataString(id!)}" : PagePath));
 
-        // A kept menu picked for one of the household's restaurants (wish 46b); an unknown one unlinks.
+        // A kept menu picked for one of the household's restaurants; an unknown one unlinks.
         _ = app.MapPost(PagePath + "/restaurant", (IFormCollection form, MenuStore menus, RestaurantStore restaurants) =>
         {
             var id = form["id"].ToString();
@@ -89,7 +89,7 @@ public static class MenuEndpoints
             return Results.LocalRedirect(menus.Link(id, restaurant?.Id) ? $"{PagePath}?menu={Uri.EscapeDataString(id)}" : PagePath);
         });
 
-        // The third half of "Auswärts essen" (wish 46b) maps with the menu half.
+        // The third half of "Auswärts essen" maps with the menu half.
         return app.MapRestaurantEndpoints();
     }
 

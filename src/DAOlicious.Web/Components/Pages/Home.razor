@@ -156,7 +156,7 @@ else if (!_recipes.Any())
 else
 {
     <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
-    @* Active filters and the order sit right above the list they shape (wish 49k). *@
+    @* Active filters and the order sit right above the list they shape. *@
     <RecipeListTools View="_view" OffersSeason="_offersSeason" />
     <ul class="list recipe-list" aria-label="@T["Home.List"]" data-results>
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
@@ -192,7 +192,7 @@ else
     private string? DeletedId { get; set; }
     private IReadOnlyList<string> _categories = [];
 
-    /// <summary>How many recipes each choice in the filter sheet leaves (wish 49k).</summary>
+    /// <summary>How many recipes each choice in the filter sheet leaves.</summary>
     private RecipeFilterCounts _counts = RecipeFilterCounts.None;
     private ActiveAudience _audience = null!;
 
@@ -206,22 +206,22 @@ else
     private List<RecipeListItem> _recipes = new();
     private bool _offersTried;
 
-    /// <summary>Scores the people of "Today for" chose for the list (wish 12e); empty = no badge.</summary>
+    /// <summary>Scores the people of "Today for" chose for the list; empty = no badge.</summary>
     private IReadOnlyList<ListScore> _scoreKinds = [];
     private bool _offersTastes;
 
     /// <summary>Some recipe has a seasonal main ingredient (19c): offer "In season" (older rows are neutral).</summary>
     private bool _offersSeason;
 
-    /// <summary>Ingredient names of the list, offered under "Ich habe noch" (wish 28b).</summary>
+    /// <summary>Ingredient names of the list, offered under "Ich habe noch".</summary>
     private IReadOnlyList<string> _haveSuggestions = [];
 
-    /// <summary>Photo shelves and category tiles above the plain list (wish 49h); empty with a search or filter.</summary>
+    /// <summary>Photo shelves and category tiles above the plain list; empty with a search or filter.</summary>
     private IReadOnlyList<RecipeShelf> _shelves = [];
     private IReadOnlyList<CategoryTile> _tiles = [];
     private IReadOnlyDictionary<string, string> _tones = new Dictionary<string, string>();
 
-    /// <summary>What is at home, for "Cook with what I have" (wish 20d); empty hides the filter.</summary>
+    /// <summary>What is at home, for "Cook with what I have"; empty hides the filter.</summary>
     private IReadOnlyList<PantryItem> _pantry = [];
 
     protected override void OnInitialized()

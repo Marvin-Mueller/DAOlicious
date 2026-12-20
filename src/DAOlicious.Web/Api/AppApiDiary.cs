@@ -7,7 +7,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Api;
 
 /// <summary>
-/// The food diary of the app API (wish 18b part 2): only the diaries the account may see
+/// The food diary of the app API: only the diaries the account may see
 /// (ADR 0025, <see cref="DiaryAccess"/>), meals and complaints logged on the device through
 /// the outbox, and days confirmed as without complaints. Phases, tests and threshold answers stay on the web page for now.
 /// </summary>

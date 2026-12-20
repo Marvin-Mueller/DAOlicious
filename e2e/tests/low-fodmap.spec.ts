@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
-// "Low FODMAP" on the person page (wish 8a): one tap ticks the five FODMAP groups and the
+// "Low FODMAP" on the person page: one tap ticks the five FODMAP groups and the
 // lactose switch, opens "All" so the new groups are visible, and a second tap clears them.
 // Nothing is saved, so the shared demo data stays as it is.
 test('Settings: the low-FODMAP chip ticks all FODMAP groups and lactose', async ({ page }) => {
