@@ -220,10 +220,10 @@ public sealed partial class SighiProfileRepository : IIntoleranceProfileLookup
         //    Covers both cases:
         //    a) Query has umlauts (e.g. "hüttenkäse" → folded "huettenkaese" → key)
         //    b) Query is already ASCII (e.g. "huettenkaese" → folded "huettenkaese" → key)
+        //    c) Query has umlauts, key is ASCII ("weißer pfeffer" → "weisser pfeffer")
         var folded = FoldUmlauts(key);
-        return _sighiFoldedIndex.TryGetValue(folded, out var originalKey)
-            ? originalKey
-            : key;
+        var asciiKey = _sighiIndex.ContainsKey(folded) ? folded : key;
+        return _sighiFoldedIndex.TryGetValue(folded, out var originalKey) ? originalKey : asciiKey;
     }
 
     /// <summary>

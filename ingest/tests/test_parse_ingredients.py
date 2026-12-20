@@ -113,6 +113,15 @@ class TestParseIngredientCanonicalName:
         result = parse_ingredient("400 g Tomaten, gehackt")
         assert result.name == "tomate"
 
+    def test_inflected_colour_after_the_noun_moves_in_front(self):
+        # White and black pepper are different list entries; the colour must not be dropped.
+        assert parse_ingredient("1 Prise Pfeffer, weißer").name == "weißer pfeffer"
+        assert parse_ingredient("Pfeffer, schwarzer, frisch gemahlen").name == "schwarzer pfeffer"
+
+    def test_uninflected_colour_after_the_noun_stays_a_qualifier(self):
+        assert parse_ingredient("Pfeffer, weiß").name == "pfeffer"
+        assert parse_ingredient("Zwiebel, rote").name == "zwiebel"
+
     def test_umlauts_kept(self):
         result = parse_ingredient("100 g Brühwürfel")
         assert "ü" in result.name

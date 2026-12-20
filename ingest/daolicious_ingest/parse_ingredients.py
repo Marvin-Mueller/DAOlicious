@@ -164,6 +164,11 @@ _CUT_QUALIFIER_RE = re.compile(
 # A first comma part of lower-case adjectives only, before a noun: "gesalzene, geröstete Pistazien"
 _ADJECTIVE_RE = re.compile(r"[a-zäöüß]+(?:e|en|er|es|em)")  # one word, fullmatch
 _NOUN_RE = re.compile(r"[A-ZÄÖÜ]")
+# A colour written after a one-word noun, inflected to fit it: "Pfeffer, weißer". White and
+# black pepper are different entries, so the colour moves in front instead of being dropped.
+_COLOUR_AFTER_RE = re.compile(
+    r"^([A-ZÄÖÜ][\wäöüß-]*)\s*,\s*((?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er)(?=\s*(?:,|$))"
+)
 
 # --- Plural -> Singular normalization ----------------------------------------
 # Curated map for domain-relevant German plural forms.
@@ -442,6 +447,7 @@ def _canonicalise(text: str) -> str:
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
     text = _skip_adjective_parts(text)
+    text = _COLOUR_AFTER_RE.sub(r"\2 \1", text.strip())
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())
