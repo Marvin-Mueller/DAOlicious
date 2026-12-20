@@ -627,8 +627,8 @@ With "Texte: Einfach" on, `Texts` shows a key's `.Plain` version where one exist
 texts that decide what is safe to eat have one: the verdict meanings, the "why" lines, the
 substitutes (sheet, short actions next to a line, step notes, also in cooking mode), the
 disclaimer, "So bewerten wir" and the recipe list's empty states (the set is listed in
-`PlainLanguageTests`; a new key there needs its `.Plain` in de, en and es; Swiss German shows
-German plain). Rules for a plain version:
+`PlainLanguageTests`; a new key there needs its `.Plain` in de, en, es, gsw-zh and gsw-be;
+Swiss Standard German shows German plain with Swiss spelling). Rules for a plain version:
 - One idea per sentence, about twelve words at most; split rather than join with commas.
 - The app's own words (Ampel, Ersatz, die Liste, Passt / Mit Anpassung / Passt nicht); the
   verdict labels themselves never get a plain version.
