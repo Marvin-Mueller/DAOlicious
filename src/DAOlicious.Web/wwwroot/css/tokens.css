@@ -46,6 +46,27 @@
     --weight-medium:  500;
     --weight-strong:  600;
 
+    /* Type roles (docs/design/README.md, "Type roles"), like Apple's text styles: one token
+       sets weight, size, line height and face, used as `font: var(--type-…)`. Base elements
+       take theirs in app.css (h1 title-1, h2 title-3, h3 headline, body, small footnote), so
+       new markup needs no font rules. Display roles are Fraunces; letter-spacing for them is
+       --tracking-display. Sizes in rem grow with the text size, the three largest less. */
+    --size-large-title: 2.125rem;  /* 34 */
+    --size-title-1:     1.75rem;   /* 28 */
+    --type-large-title: var(--weight-strong) var(--size-large-title)/1.05 var(--font-display); /* page title */
+    --type-title-1:   var(--weight-strong) var(--size-title-1)/1.15 var(--font-display);     /* recipe title, h1 */
+    --type-title-2:   var(--weight-strong) 1.375rem/1.2 var(--font-display);    /* 22 sub-page and sheet title */
+    --type-title-3:   var(--weight-strong) 1.25rem/1.2 var(--font-display);     /* 20 section, h2 */
+    --type-card-title:var(--weight-strong) 0.9375rem/1.18 var(--font-display);  /* 15 photo card title */
+    --type-headline:  var(--weight-strong) 1.0625rem/1.3 var(--font-body);      /* 17 row title, h3 */
+    --type-body:      var(--weight-regular) 1rem/1.45 var(--font-body);         /* 16 running text */
+    --type-callout:   var(--weight-regular) 0.9375rem/1.4 var(--font-body);     /* 15 ingredient lines */
+    --type-subhead:   var(--weight-medium) 0.875rem/1.35 var(--font-body);      /* 14 meta, chips, buttons */
+    --type-footnote:  var(--weight-regular) 0.8125rem/1.35 var(--font-body);    /* 13 hints, small */
+    --type-caption:   var(--weight-strong) 0.75rem/1.3 var(--font-body);        /* 12 verdict on a photo */
+    --type-tab:       var(--weight-strong) 0.6875rem/1.2 var(--font-body);      /* 11 tab bar labels only */
+    --tracking-display: -0.01em;
+
     /* ---- Spacing (4px grid). Never use other spacings. ------------------ */
     --space-1:  0.25rem;   /*  4 */
     --space-2:  0.5rem;    /*  8 */
@@ -228,10 +249,10 @@
 
 /* Text size per device (Settings → Darstellung). A percentage keeps the person's own
    browser size as the base; media queries in rem keep their breakpoints.
-   The two display sizes keep their normal size (28 and 36 px): they are large already, and
+   The display sizes keep their normal size (28, 34 and 36 px): they are large already, and
    growing them would squeeze a recipe title into a column of half-words on the phone. */
-:root[data-text="large"]  { font-size: 125%; --text-2xl: 1.4rem;   --text-3xl: 1.8rem; }
-:root[data-text="larger"] { font-size: 150%; --text-2xl: 1.1667rem; --text-3xl: 1.5rem; }
+:root[data-text="large"]  { font-size: 125%; --text-2xl: 1.4rem;   --text-3xl: 1.8rem; --size-title-1: 1.4rem;    --size-large-title: 1.7rem; }
+:root[data-text="larger"] { font-size: 150%; --text-2xl: 1.1667rem; --text-3xl: 1.5rem; --size-title-1: 1.1667rem; --size-large-title: 1.4167rem; }
 
 @media (min-width: 48rem) {
     :root { --gutter: var(--space-6); }
