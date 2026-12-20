@@ -116,17 +116,82 @@ public sealed class AppApiClientTests : IDisposable
         Assert.Equal(TimeSpan.FromSeconds(60), error.RetryAfter);
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("2")]
-    public async Task AnAnswerOfAnotherContractIsRefused(string? version)
+    [Fact]
+    public async Task AnAnswerOfAnotherContractIsRefused()
     {
-        // A captive portal answers 200 without the header; a newer server with another version.
-        var (client, _) = NewClient(_ => Json(MeJson, version: version));
+        var (client, _) = NewClient(_ => Json(MeJson, version: "2"));
 
         var error = await Assert.ThrowsAsync<AppApiException>(() => client.MeAsync());
 
         Assert.Equal(AppApiFailure.WrongVersion, error.Failure);
+    }
+
+    [Fact]
+    public async Task AnAnswerWithoutTheContractHeaderIsNotOnlineYet()
+    {
+        // The end of a redirect to a hotel Wi-Fi login page: no reason to update the app.
+        var (client, _) = NewClient(_ => Json(MeJson, version: null));
+
+        var error = await Assert.ThrowsAsync<AppApiException>(() => client.MeAsync());
+
+        Assert.Equal(AppApiFailure.Offline, error.Failure);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, null, AppApiFailure.Offline)]
+    [InlineData(HttpStatusCode.NotFound, null, AppApiFailure.Offline)]
+    [InlineData(HttpStatusCode.Forbidden, null, AppApiFailure.Offline)]
+    [InlineData(HttpStatusCode.Unauthorized, "2", AppApiFailure.WrongVersion)]
+    [InlineData(HttpStatusCode.NotFound, "2", AppApiFailure.WrongVersion)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, null, AppApiFailure.ServerError)]
+    public async Task AnErrorFromOutsideTheContractKeepsTheTokenAndTheCache(HttpStatusCode status, string? version, AppApiFailure failure)
+    {
+        // A captive portal, a proxy or an older server without the route answers without the header.
+        var (client, _) = NewClient(_ => Json("<html>login</html>", status, version));
+
+        var error = await Assert.ThrowsAsync<AppApiException>(() => client.HouseholdAsync());
+
+        Assert.Equal(failure, error.Failure);
+        Assert.Equal("daoapp_token", client.Token);
+    }
+
+    [Fact]
+    public async Task AMissingRecipeOutsideTheContractIsNoAnswer()
+    {
+        var (client, _) = NewClient(_ => Json("<html>not here</html>", HttpStatusCode.NotFound, version: null));
+
+        var error = await Assert.ThrowsAsync<AppApiException>(() => client.RecipeAsync("chefkoch-1"));
+
+        Assert.Equal(AppApiFailure.Offline, error.Failure);
+    }
+
+    [Fact]
+    public async Task ABrokenConnectionWhileReadingCountsAsOffline()
+    {
+        var (client, _) = NewClient(_ => Broken(HttpStatusCode.OK));
+
+        var error = await Assert.ThrowsAsync<AppApiException>(() => client.RecipesAsync());
+
+        Assert.Equal(AppApiFailure.Offline, error.Failure);
+    }
+
+    [Fact]
+    public async Task ABrokenConnectionWhileReadingAnErrorKeepsTheFailure()
+    {
+        var (client, _) = NewClient(_ => Broken(HttpStatusCode.Unauthorized));
+
+        var error = await Assert.ThrowsAsync<AppApiException>(() => client.MeAsync());
+
+        Assert.Equal(AppApiFailure.SignedOut, error.Failure);
+        Assert.Null(error.Code);
+    }
+
+    private static HttpResponseMessage Broken(HttpStatusCode status)
+    {
+        var response = new HttpResponseMessage(status) { Content = new StreamContent(new BrokenStream()) };
+        response.Content.Headers.ContentType = new("application/json");
+        response.Headers.Add("X-DAO-Api", "1");
+        return response;
     }
 
     [Fact]
@@ -217,5 +282,34 @@ public sealed class AppApiClientTests : IDisposable
             await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
             return new HttpResponseMessage(HttpStatusCode.OK);
         }
+    }
+
+    /// <summary>A body whose connection resets after the first bytes.</summary>
+    private sealed class BrokenStream : Stream
+    {
+        private bool _sent;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_sent)
+            {
+                throw new IOException("connection reset");
+            }
+
+            _sent = true;
+            buffer[offset] = (byte)'{';
+            return 1;
+        }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }

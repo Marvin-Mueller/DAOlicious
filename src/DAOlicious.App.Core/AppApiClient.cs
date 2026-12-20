@@ -138,17 +138,22 @@ public sealed class AppApiClient(HttpClient http)
         try
         {
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+            var contract = ContractOf(response);
             if (!response.IsSuccessStatusCode)
             {
-                throw await FailureAsync(response, timeout.Token).ConfigureAwait(false);
+                throw await FailureAsync(response, contract, timeout.Token).ConfigureAwait(false);
             }
 
-            // Only an answer of this contract counts; anything else (a captive portal, a proxy
-            // page, a newer server) would be read as data of the wrong shape.
-            return response.Headers.TryGetValues("X-DAO-Api", out var versions)
-                && versions.FirstOrDefault() == AppApiContract.Version.ToString(CultureInfo.InvariantCulture)
-                    ? await read(response, timeout.Token).ConfigureAwait(false)
-                    : throw new AppApiException(AppApiFailure.WrongVersion);
+            // Only an answer of this contract counts; anything else would be read as data of the
+            // wrong shape. A missing header is the end of a redirect to a portal login page, so
+            // the person is not online yet; another version is a server the app is too old for.
+            return contract switch
+            {
+                Contract.This => await read(response, timeout.Token).ConfigureAwait(false),
+                Contract.Missing => throw new AppApiException(AppApiFailure.Offline, "no_api_answer"),
+                Contract.Other => throw new AppApiException(AppApiFailure.WrongVersion),
+                _ => throw new AppApiException(AppApiFailure.WrongVersion),
+            };
         }
         catch (OperationCanceledException e) when (!cancel.IsCancellationRequested)
         {
@@ -158,17 +163,45 @@ public sealed class AppApiClient(HttpClient http)
         {
             throw new AppApiException(AppApiFailure.Offline, inner: e);
         }
+        catch (IOException e)
+        {
+            // The connection broke while the body was read, after the headers had arrived.
+            throw new AppApiException(AppApiFailure.Offline, inner: e);
+        }
     }
 
-    private static async Task<AppApiException> FailureAsync(HttpResponseMessage response, CancellationToken cancel)
+    private enum Contract
+    {
+        Missing = 0,
+        This = 1,
+        Other = 2,
+    }
+
+    private static Contract ContractOf(HttpResponseMessage response) =>
+        response.Headers.TryGetValues("X-DAO-Api", out var versions) switch
+        {
+            false => Contract.Missing,
+            true when versions.FirstOrDefault() == AppApiContract.Version.ToString(CultureInfo.InvariantCulture) => Contract.This,
+            true => Contract.Other,
+        };
+
+    /// <summary>
+    /// Maps an error answer. The rate limiter and a crash answer before the endpoint filter sets
+    /// the header, so those go by status alone. Everything else counts only from this contract:
+    /// a 401 or 404 from a captive portal, a proxy or an older server without the route must not
+    /// drop the device token or a cached recipe.
+    /// </summary>
+    private static async Task<AppApiException> FailureAsync(HttpResponseMessage response, Contract contract, CancellationToken cancel)
     {
 #pragma warning disable IDE0072 // Every other status is a rejection or a server error by range.
         var failure = response.StatusCode switch
         {
-            HttpStatusCode.Unauthorized => AppApiFailure.SignedOut,
-            HttpStatusCode.NotFound => AppApiFailure.NotFound,
             HttpStatusCode.TooManyRequests => AppApiFailure.TooManyAttempts,
             >= HttpStatusCode.InternalServerError => AppApiFailure.ServerError,
+            _ when contract == Contract.Missing => AppApiFailure.Offline,
+            _ when contract == Contract.Other => AppApiFailure.WrongVersion,
+            HttpStatusCode.Unauthorized => AppApiFailure.SignedOut,
+            HttpStatusCode.NotFound => AppApiFailure.NotFound,
             _ => AppApiFailure.Rejected,
         };
 #pragma warning restore IDE0072
@@ -182,7 +215,7 @@ public sealed class AppApiClient(HttpClient http)
         {
             return (await response.Content.ReadFromJsonAsync<ErrorResponse>(AppApiContract.JsonOptions, cancel).ConfigureAwait(false))?.Error;
         }
-        catch (Exception e) when (e is JsonException or NotSupportedException or HttpRequestException or OperationCanceledException)
+        catch (Exception e) when (e is JsonException or NotSupportedException or HttpRequestException or IOException or OperationCanceledException)
         {
             return null;
         }
