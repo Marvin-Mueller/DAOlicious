@@ -73,6 +73,10 @@ else
         <div class="recipe__layout">
         <div class="recipe__main">
         <header class="recipe__header">
+            @if (EffectiveTags.Count > 0)
+            {
+                <p class="recipe__kicker">@string.Join(" · ", EffectiveTags.Select(t => T.Text(DAOlicious.Web.Recipes.RecipeTags.Label(t))))</p>
+            }
             <h1 class="recipe__title">@_recipe.Title</h1>
             @* Time, language and categories share one row: the header stays short. *@
             <div class="recipe__facts">
@@ -88,11 +92,8 @@ else
             {
                 <p class="recipe__meta"><Icon Name="languages" />@T["Recipe.OriginalShown"] <a href="/recipe/@Uri.EscapeDataString(Id)">@T["Recipe.ShowTranslation"]</a></p>
             }
-            <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
             </div>
         </header>
-        <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
-                       PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
 
         @* Who eats along decides the verdict AND the amounts, so the pill sits above both,
            not inside the verdict box. *@
@@ -108,24 +109,21 @@ else
             {
                 <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
             }
+            <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)</p>
+            @if (_recipe.Uncertain)
+            {
+                <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
+            }
+            else if (flags.Count == 0)
+            {
+                <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
+            }
+            else
+            {
+                <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
+            }
             <details class="verdict-panel__details" data-keep-open="verdict">
-                <summary class="verdict-panel__label">
-                    <span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)<Icon Name="chevron-down" Class="verdict-panel__chevron" />
-                </summary>
-                @if (_recipe.Uncertain)
-                {
-                    @* Nothing to replace: the lines no list knows, named right below (ADR 0074). *@
-                    <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
-                }
-                else if (flags.Count == 0)
-                {
-                    <p class="verdict-panel__text">@GreenText(tolerated.Count > 0, small.Count > 0, cooked.Count > 0)</p>
-                }
-                else
-                {
-                    @* The verdict in one sentence; each name opens its reason and substitute. *@
-                    <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
-                }
+                <summary class="verdict-panel__why">@T["Recipe.Why.Short"]<Icon Name="chevron-down" Class="verdict-panel__chevron" /></summary>
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)
                 {
@@ -258,7 +256,14 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
+        <section class="recipe__photos" aria-labelledby="@(OwnPhotos ? "recipe-photos-heading" : null)"><h2 id="recipe-photos-heading" class="section__title" hidden="@(!OwnPhotos)">@T["Recipe.Photos"]</h2>
+            <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
+                           PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
+        </section>
         <RecipeMedia RecipeId="@_recipe.Id" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
+        <section class="recipe__categories" aria-labelledby="recipe-categories-heading"><h2 id="recipe-categories-heading" class="section__title">@T["Recipe.Categories"]</h2>
+            <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
+        </section>
         </div>
         @Dock(Version)
         @if (Alternative is (true, var other))

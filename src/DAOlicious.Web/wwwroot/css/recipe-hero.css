@@ -163,3 +163,30 @@ body:has(.recipe__bar) .topbar { display: none; }
 /* /design: both states side by side, as cards (never pulled under the bar there). */
 .ds-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); }
 .ds-hero .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius-card); }
+
+/* Recipe page as in the redesign prototype (docs/plans/redesign.md, R5): on phones the photo
+   runs full bleed and the content rides up over it as a panel with sheet corners, instead of
+   the photo fading into the page. Wide screens keep the photo card until the split layout. */
+
+.recipe__kicker { margin: 0 0 var(--space-1); font: var(--type-footnote); color: var(--color-text-2); }
+.recipe__categories, .recipe__photos:has(> h2:not([hidden])) { margin-top: var(--space-8); }
+
+@media (max-width: 47.99rem) {
+    .recipe-hero { -webkit-mask-image: none; mask-image: none; }
+    .recipe-hero + .recipe__layout {
+        position: relative;
+        margin: calc(-1 * var(--space-6)) calc(-1 * var(--gutter)) 0;
+        padding: var(--space-5) var(--gutter) 0;
+        border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+        background: var(--color-bg);
+    }
+    .recipe-hero + .recipe__layout .recipe__header { margin-top: 0; }
+}
+
+/* Wide screens: the header still sits on the photo's fade; the category line above the title
+   would land where the photo shows through, so the header moves down by its height and the
+   line takes the full text colour. */
+@media (min-width: 48rem) {
+    .recipe-hero + .recipe__layout .recipe__header:has(.recipe__kicker) { margin-top: calc(-1 * var(--space-12) + var(--space-5)); }
+    .recipe-hero + .recipe__layout .recipe__kicker { color: var(--color-text); }
+}
