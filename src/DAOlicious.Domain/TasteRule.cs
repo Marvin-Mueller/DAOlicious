@@ -69,7 +69,7 @@ public static class TasteRule
     /// head of a German compound ("Garnelen" → "riesengarnele"). The head decides what a compound
     /// is, so "Oliven" does not match "olivenöl".
     /// </summary>
-    public static bool Matches(string dislike, string? canonicalName)
+    public static bool Matches(string? dislike, string? canonicalName)
     {
         var name = Normalize(canonicalName);
         var forms = Forms(Normalize(dislike));
@@ -102,7 +102,7 @@ public static class TasteRule
     /// <see cref="Matches"/>: disliking almonds says little about almond butter, not tolerating
     /// them says everything.
     /// </summary>
-    public static bool MatchesFood(string word, string? canonicalName)
+    public static bool MatchesFood(string? word, string? canonicalName)
     {
         if (Matches(word, canonicalName))
         {
@@ -129,7 +129,7 @@ public static class TasteRule
     /// its singular. No single words of the name, no compound tails: tolerating "Käse" does not
     /// lift "Hartkäse", tolerating "Tomate" does not lift "getrocknete Tomate".
     /// </summary>
-    public static bool MatchesWhole(string word, string? canonicalName)
+    public static bool MatchesWhole(string? word, string? canonicalName)
     {
         var name = Normalize(canonicalName);
         return name.Length > 0 && Forms(Normalize(word)).Contains(name);
@@ -141,7 +141,7 @@ public static class TasteRule
     /// of a translated name do not count, because the head of a phrase sits at the end in English
     /// and at the start in Spanish ("olive oil", "aceite de oliva" are not olives).
     /// </summary>
-    public static bool MatchesTranslated(string dislike, string? translatedName)
+    public static bool MatchesTranslated(string? dislike, string? translatedName)
     {
         var forms = Forms(Normalize(dislike), otherLanguages: true);
         return forms.Count > 0 && Forms(Normalize(translatedName), otherLanguages: true).Any(forms.Contains);

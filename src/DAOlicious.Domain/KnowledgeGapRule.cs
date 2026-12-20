@@ -31,6 +31,7 @@ public static class KnowledgeGapRule
     /// <summary>Whether the gap counts for at least one person in the audience.</summary>
     public static bool CountsForAny(FlaggedIngredient flag, IReadOnlyList<IntoleranceSettings> audience)
     {
+        ArgumentNullException.ThrowIfNull(flag);
         ArgumentNullException.ThrowIfNull(audience);
         return audience.Any(s => Counts(flag, s));
     }
