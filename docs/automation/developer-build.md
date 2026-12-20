@@ -119,6 +119,11 @@ does not apply, justify briefly as "n/a" in the PR body.
   375 px width. Check with the skills `check-ui` and `ui-design`.
 - **Accessibility:** real labels, `aria-*` only where needed, contrast AA, keyboard
   usable, visible focus, images with alt text.
+- **Tests that bite:** a change in `src/DAOlicious.Domain` runs the mutation job
+  (`mutation.yml`, Stryker, about 3 minutes). Its `break` in
+  `tests/DAOlicious.Domain.Tests/stryker-config.json` only goes up: when your PR reaches a
+  higher score, raise it to the whole number below; never lower it. The line coverage floors
+  in `tests/coverage-floor.json` work the same way.
 - **Light and dark:** only tokens from `wwwroot/css/tokens.css`, nothing hard-wired,
   always check both modes.
 - **Design:** follow the skill `ui-design` for every UI change (design system in

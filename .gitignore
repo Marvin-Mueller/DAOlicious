@@ -62,3 +62,5 @@ TestResults/
 # Snapshot test output to compare and accept by hand
 *.received.txt
 zap-report/
+StrykerOutput/
+mutation-report/
