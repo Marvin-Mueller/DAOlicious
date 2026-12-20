@@ -414,7 +414,9 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         Assert.Matches("<span class=\"amount-line__qty\">400 g</span>\\s*<span class=\"amount-line__name\"><span[^>]*>Kartoffeln", html);
         Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
         Assert.Contains("name=\"guests\" value=\"plus\"", html, StringComparison.Ordinal);
-        Assert.Contains("Für 2 Personen", html, StringComparison.Ordinal);
+        // The stepper beside the heading counts the table and steps the guests (back to the ingredients).
+        Assert.Contains(">2 Personen</output>", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/for/choose?guests=minus&amp;returnUrl=%2Frecipe%2Fgratin%23zutaten\"", html, StringComparison.Ordinal);
         // The recipe's own 4 portions wait in the correction sheet, not as a line on the page.
         Assert.Matches("id=\"portions-input\"[^>]*value=\"4\"", html);
         Assert.DoesNotContain("Rezept: 4 Portionen", html, StringComparison.Ordinal);
