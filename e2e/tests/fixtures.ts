@@ -67,3 +67,11 @@ export async function openSavedRecipe(page: Page, title: string, timeout = 30_00
   await link.click();
   await expect(page).toHaveURL(/\/recipe\/[^/]+$/);
 }
+
+/** An ISO day (yyyy-MM-dd) plus some days. Plans that reach past today open the week of that
+ * day: on a Sunday "tomorrow" lies in the next week (the week plan runs Monday to Sunday). */
+export function addDays(day: string, days: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

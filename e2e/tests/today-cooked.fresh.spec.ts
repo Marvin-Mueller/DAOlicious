@@ -26,7 +26,8 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) =
   await afterPost(page, () => cooked.click());
   await expect(row.getByTestId('today-logged')).toHaveText('Im Tagebuch');
   await expect(row.getByTestId('today-cooked')).toHaveCount(0);
-  await expect(row.locator(`a[href="${gratin}"]`)).toBeVisible();
+  // The dish stays reachable: its row, or the photo on top when it has one (redesign R4).
+  await expect(page.getByTestId('today-card').locator(`a[href="${gratin}"]:visible`).first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   await row.getByTestId('today-logged').click();

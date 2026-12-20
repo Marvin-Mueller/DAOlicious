@@ -12,6 +12,7 @@
 @inject DAOlicious.Web.EatingOut.RestaurantStore Restaurants
 @inject ILoggerFactory Logs
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
+@inject RecipeExtrasStore Extras
 
 @* "Today at a glance" on the recipe list (TodayGlance): today's planned dishes with their
    party's traffic light, frozen fish, meat or dishes for tomorrow that want thawing in the fridge
@@ -32,12 +33,34 @@
                 <a href="/week" class="today-card__more">@T["Plan.Open"]</a>
             }
         </div>
+        @if (Hero is { } hero)
+        {
+            @* Photo first, the facts on a glass caption at its foot (never text on bare photo). *@
+            <a href="@($"/recipe/{Uri.EscapeDataString(hero.Entry.RecipeId)}")" class="today-hero" data-offline-keep="" data-testid="today-hero">
+                <img class="today-hero__img" src="@hero.ImagePath" alt="" decoding="async" />
+                <span class="today-hero__cap">
+                    <span class="today-hero__meta">
+                        <span>@PlanDates.Meal(hero.Entry.Meal, T)@(hero.Minutes is { } m ? $" · {T.Minutes(m)}" : "")</span>
+                        @if (hero.Verdict is { } v)
+                        {
+                            <VerdictBadge Verdict="v" Uncertain="hero.Uncertain" Chip="true" />
+                        }
+                    </span>
+                    <span class="today-hero__title">@hero.Title</span>
+                    @if (Audiences.People.Count > 1)
+                    {
+                        <span class="plan-meal__party"><Icon Name="users" />@T.Text(hero.Party)</span>
+                    }
+                </span>
+            </a>
+        }
         @if (_today.Count > 0)
         {
             <ul class="list today-card__list">
-                @foreach (var meal in _today)
+                @* The photo's own row ("Gekocht") comes first, right under the photo it belongs to. *@
+                @foreach (var meal in _today.OrderBy(m => m != Hero))
                 {
-                    <li class="today-card__row">
+                    <li class="today-card__row @(meal == Hero ? "today-card__row--hero" : null)">
                         <a href="@($"/recipe/{Uri.EscapeDataString(meal.Entry.RecipeId)}")" class="today-card__meal" data-offline-keep="">
                             <span class="plan-meal__slot">@PlanDates.Meal(meal.Entry.Meal, T)</span>
                             <span class="plan-meal__title row__title">@meal.Title</span>
@@ -98,13 +121,19 @@
 }
 
 @code {
-    private static TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked)
+    private TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked)
     {
         var rated = recipe.EvaluatedFor(party.Settings);
-        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, rated.Uncertain);
+        // The photo the household sees everywhere else: an own cover photo wins (RecipeImage).
+        var image = RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id));
+        return new TodayMeal(entry, recipe.Title, rated.Verdict, party.Label, cooked, rated.Uncertain, image, recipe.TotalTimeMinutes);
     }
 
-    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool Uncertain = false);
+    private sealed record TodayMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, CookedState Cooked, bool Uncertain = false,
+        string? ImagePath = null, int? Minutes = null);
+
+    /// <summary>The first dish of today with a photo leads the card as a photo (prototype "hero" card, redesign R4).</summary>
+    private TodayMeal? Hero => _today.FirstOrDefault(m => !string.IsNullOrEmpty(m.ImagePath));
 
     // Nobody whose diary this request may see eats it (no button), someone still owes the entry, or all logged.
     private enum CookedState { None, Open, Logged }

@@ -27,3 +27,7 @@
 
 .filter-show { margin: 0; }
 .filter-show .filter-group__head { padding: 0; margin-bottom: var(--space-2); }
+
+/* Recent searches under the field (js/recent-searches.js). */
+.recent-searches { margin-top: var(--space-3); }
+.recent-searches__title { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
