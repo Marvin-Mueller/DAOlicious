@@ -102,8 +102,10 @@ The app shows the changelog as "News", so the **definition of done** includes:
 
 **Avoid shared hotspots** (ADR 0023; on 2026-12-07, 64 of 74 merge conflicts were in the
 changelog): a new page section is its own component (`Components/UI/Recipe*.razor` on
-the recipe page) and the page gets one line; new styles and scripts are their own files
-in `wwwroot/css/` and `wwwroot/js/` (loaded automatically, `PageAssets`); add new
+the recipe page) and the page gets one line; new styles and scripts go into the existing
+file of their area in `wwwroot/css/` and `wwwroot/js/` (loaded automatically, `PageAssets`); a
+new file is loaded on every page and counts against `e2e/perf-budget.json` (169 files on
+2026-12-20, target 10, row `css-bundle`): add one only with a reason in the PR; add new
 properties of a page next to the code that uses them, not at the end of `@code`.
 
 ## Quality criteria of professional apps
