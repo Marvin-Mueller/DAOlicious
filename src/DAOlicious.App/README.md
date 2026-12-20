@@ -1,10 +1,12 @@
 # Native app
 
-The DAOlicious app for iPhone, iPad, Mac and Android (in progress): a .NET MAUI shell
-whose screens are the shared Razor components of `DAOlicious.UI` in a BlazorWebView,
-styled by the web app's own CSS, linked and never copied
+The DAOlicious app for iPhone, iPad, Mac and Android (in progress): a .NET MAUI app whose
+frame (tab bar, navigation bar, sheets, menus) is native and whose content is the shared
+Razor components of `DAOlicious.UI` in a BlazorWebView, styled by the web app's own CSS,
+linked and never copied
 ([ADR 0037](../../docs/adr/0037-native-app-with-dotnet-maui.md),
-[ADR 0084](../../docs/adr/0084-native-app-screens-with-blazor-hybrid.md)). Ratings come
+[ADR 0084](../../docs/adr/0084-native-app-screens-with-blazor-hybrid.md),
+[ADR 0088](../../docs/adr/0088-native-frame-around-shared-content.md)). Ratings come
 from `DAOlicious.Runtime`, the same code the server uses
 ([ADR 0072](../../docs/adr/0072-shared-runtime-library-for-server-and-app.md)), so a
 verdict on the device matches the web app.

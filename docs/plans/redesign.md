@@ -232,6 +232,7 @@ the "Nur im Prototyp" badge) are not built.
 ## Out of scope
 
 - VoiceOver pass (later).
-- Native controls in the Blazor Hybrid app (ADR 0084: the look comes from CSS).
+- The native app's frame: tab bar, bars, sheets and menus are the system's own there
+  (ADR 0088); the redesign covers its content.
 - The prototype's "Versteckte Extras" list and its demo buttons.
 - A birthday easter egg (would need a birth date).
