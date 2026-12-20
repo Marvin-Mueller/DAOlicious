@@ -78,20 +78,16 @@ test('Context help: the "?" offers the page’s tour, and the help page can be s
   await expect(page.getByText('Deine Woche')).toBeVisible();
 });
 
-test('Shell: no logo row; the large title shares the line with "?" and the profile button', async ({ page, isMobile }) => {
+test('Shell: no logo row; the large title shares the line with "?" and the profile button', async ({ page }) => {
   await page.goto('/week');
   await expect(page.locator('.topbar .brand')).toBeHidden();
   const help = (await page.locator('.topbar__help').boundingBox())!;
   const title = (await page.locator('.main h1').boundingBox())!;
-  if (isMobile) {
-    // Same line: the title's middle is level with the buttons'.
-    expect(Math.abs((title.y + title.height / 2) - (help.y + help.height / 2))).toBeLessThan(12);
-    expect(title.x + title.width).toBeLessThan(help.x);
-  } else {
-    // At the bottom of the rail.
-    const rail = (await page.locator('nav.tabbar').boundingBox())!;
-    expect(help.x).toBeLessThan(rail.x + rail.width);
-    expect(help.y).toBeGreaterThan(rail.y + rail.height / 2);
-  }
+  // Same line on every width (the rail holds only the tabs): the title's middle is level
+  // with the buttons', and the buttons are to its right.
+  expect(Math.abs((title.y + title.height / 2) - (help.y + help.height / 2))).toBeLessThan(12);
+  expect(title.x + title.width).toBeLessThan(help.x);
+  // The profile button shows the household's first person's initial, signed in or not.
+  await expect(page.locator('.topbar__initial')).toHaveText(/^\S$/);
   await expectNoHorizontalScroll(page);
 });

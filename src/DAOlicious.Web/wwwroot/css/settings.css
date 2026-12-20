@@ -12,15 +12,15 @@
 .topbar__help:hover { color: var(--color-text); background: var(--color-line); }
 .topbar__help[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); }
 
-/* Household and settings: the person's initial in a soft accent circle, like the profile
-   button of iOS apps; the tap target is the full --tap-min square around it. */
+/* Household and settings: the person's initial in a full-size grey circle, like the profile
+   button of iOS apps. */
 .topbar__me {
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;
     width: var(--tap-min);
     height: var(--tap-min);
-    margin-left: calc(var(--space-2) - var(--space-4));
+    margin-left: calc(var(--space-2) - var(--space-4)); /* 8 px beside "?", as in the prototype */
     border-radius: 50%;
     color: var(--color-accent);
 }
@@ -28,13 +28,14 @@
 .topbar__initial {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: var(--tap-min);
+    height: var(--tap-min);
     border-radius: 50%;
-    background: var(--color-accent-soft);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
 }
-.topbar__me .icon { padding: var(--space-1); }
-.topbar__initial { font-weight: var(--weight-strong); font-size: var(--text-sm); line-height: 1; }
+.topbar__me .icon { padding: var(--space-3); }
+.topbar__initial { font: var(--type-headline); font-weight: var(--weight-strong); line-height: 1; }
 .topbar__me:hover .icon,
 .topbar__me:hover .topbar__initial { background: var(--color-control-on); }
 .topbar__me:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

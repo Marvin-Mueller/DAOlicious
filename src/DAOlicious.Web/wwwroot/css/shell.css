@@ -12,7 +12,8 @@
     left: 50%;
     max-width: calc(100% - 2 * var(--gutter) - 3 * var(--tap-min) - 2 * var(--space-4));
     overflow: hidden;
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
+    font-family: var(--font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
     opacity: 0;
@@ -21,6 +22,10 @@
     transition: opacity var(--dur-fast) var(--ease), translate var(--dur-liquid) var(--ease-liquid);
 }
 html[data-edge-title][data-scrolled] .topbar__title { opacity: 1; translate: -50% 0; }
+/* "?" and the profile button belong to the large title's line: they leave with it, so the
+   compact bar holds the title alone (prototype). */
+body:has(> .tabbar) :is(.topbar__help, .topbar__me) { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
+html[data-edge-title][data-scrolled] body:has(> .tabbar) :is(.topbar__help, .topbar__me) { opacity: 0; visibility: hidden; }
 
 /* No logo row (prototype): the logo shows only where it means something (first start, empty
    search, the bottom of the help page). On a page that opens with its large title, the title
@@ -35,10 +40,8 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link, > .offline-bar:
     margin-top: calc(-1 * (var(--topbar-h) + var(--space-4)));
 }
 body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { padding-top: calc((var(--topbar-h) - var(--tap-min)) / 2); }
-@media (max-width: 47.99rem) {
-    /* Room for "?" and the profile button at the end of the title line. */
-    body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
-}
+/* Room for "?" and the profile button at the end of the title line, on every width. */
+body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { flex: 1; padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
 
 /* The active tab's pill: its own element, so a tab change slides it over (view transition
    "tab-pill", css/page-motion.css) while the page cross-fades. */
@@ -150,18 +153,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
         border-radius: var(--radius-sheet);
     }
     .tabbar .nav-item { border-radius: var(--radius-card); }
-    /* "?" and the profile button sit at the bottom of the rail (prototype). */
-    .topbar__help,
-    .topbar__me {
-        position: fixed;
-        z-index: calc(var(--z-bar) + 1);
-        left: calc(var(--space-4) + (var(--rail-w) - var(--tap-min)) / 2);
-        margin: 0;
-    }
-    .topbar__me { bottom: calc(var(--space-4) + var(--space-3)); }
-    .topbar__help { bottom: calc(var(--space-4) + var(--space-3) + var(--tap-min) + var(--space-2)); }
-    body:not(:has(> .tabbar)) .topbar__help,
-    body:not(:has(> .tabbar)) .topbar__me { position: static; }
+    /* "?" and the profile button stay top right, the rail holds only the tabs (prototype). */
     body:has(.allergy-card--full) .topbar__help,
     body:has(.allergy-card--full) .topbar__me { display: none; }
     /* The rail always has room for its short labels; the phone's fit-the-bar rules for a
