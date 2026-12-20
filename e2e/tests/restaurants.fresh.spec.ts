@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Restaurant memory (wish 46b, docs/features/restaurant-memory.md): add a restaurant, keep a visit
+// Restaurant memory (docs/features/restaurant-memory.md): add a restaurant, keep a visit
 // with one dish, answer "Nicht vertragen" in place, see it first on the detail page and as the
 // list's line; delete and undo. Fresh household, so the shared demo stays without restaurants.
 test('Eating out: remember a restaurant, a visit and how it went', async ({ page }, info) => {

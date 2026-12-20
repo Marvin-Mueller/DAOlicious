@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Wish 17f stage 2: a further household is deleted for good (accounts, index entry, stores,
+/// A further household is deleted for good (accounts, index entry, stores,
 /// photos, folder), household one and other households stay untouched.
 /// </summary>
 public sealed class HouseholdDeleteTests : IDisposable

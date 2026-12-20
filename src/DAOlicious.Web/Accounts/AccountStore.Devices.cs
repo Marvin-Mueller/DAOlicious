@@ -3,7 +3,7 @@ using System.Text;
 
 namespace DAOlicious.Web.Accounts;
 
-/// <summary>Tokens for signed-in apps, one per device (wish 18b, ADR 0037 point 5).</summary>
+/// <summary>Tokens for signed-in apps, one per device (ADR 0037 point 5).</summary>
 public sealed partial class AccountStore
 {
     /// <summary>Start of every app token, so it is recognisable and never mistaken for an extension token.</summary>

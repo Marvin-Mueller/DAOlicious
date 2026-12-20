@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Wish 17c (ADR 0036, decisions 2, 4 and 7): further households in <c>households.json</c>,
+/// (ADR 0036, decisions 2, 4 and 7): further households in <c>households.json</c>,
 /// invitations that join the inviter's household or start a new one.
 /// </summary>
 public sealed class HouseholdInviteTests : IDisposable

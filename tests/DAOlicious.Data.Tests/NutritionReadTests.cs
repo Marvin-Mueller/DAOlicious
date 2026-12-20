@@ -5,7 +5,7 @@ namespace DAOlicious.Data.Tests;
 
 /// <summary>
 /// nutrition_json is read into the detail and summed with the substitute the party uses, the
-/// same one the ingredient list shows (ADR 0031, wish 12d).
+/// same one the ingredient list shows (ADR 0031).
 /// </summary>
 public sealed class NutritionReadTests : IDisposable
 {

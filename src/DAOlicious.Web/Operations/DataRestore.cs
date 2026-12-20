@@ -180,7 +180,7 @@ public enum RestoreProblem
 /// <summary>
 /// One recipe from <c>recipes.json</c> (<see cref="RecipeExport"/>), as far as a restore
 /// needs it: the link for a new import, else the text to store an own recipe again, and the
-/// household's own version of it (<see cref="Ours"/>, wish 43b) to save on top again.
+/// household's own version of it (<see cref="Ours"/>) to save on top again.
 /// </summary>
 public sealed record RestoreRecipe(
     string Id,

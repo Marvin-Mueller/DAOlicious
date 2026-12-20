@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Photograph the label" (scanner-label-photo, ADR 0032 addendum 2026-12-09): for a barcode
+// "Photograph the label" (scanner-label-photo): for a barcode
 // Open Food Facts cannot answer (scripts/e2e.sh points the lookup at a closed port), the sheet
 // offers a label photo. The reading job runs for real with the fixed model answer of
 // scripts/e2e.sh (e2e/fixtures/generated-draft.json), the sheet shows the read text to check,

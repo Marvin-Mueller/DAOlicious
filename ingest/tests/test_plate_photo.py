@@ -1,4 +1,4 @@
-"""Tests for matching a plate photo against own recipes (wish 38b; no network, no API)."""
+"""Tests for matching a plate photo against own recipes (no network, no API)."""
 
 from __future__ import annotations
 

@@ -58,7 +58,7 @@ public static class MarketEndpoints
             return Results.LocalRedirect(form["zurueck"] == ShoppingEndpoints.PagePath ? ShoppingEndpoints.PagePath : PagePath);
         });
 
-        // An own shop the chain search does not find (wish 48f): a favourite with an id of its own.
+        // An own shop the chain search does not find: a favourite with an id of its own.
         _ = app.MapPost($"{PagePath}/own", (IFormCollection form, MarketStore markets) =>
         {
             var place = ParseLocation(form);

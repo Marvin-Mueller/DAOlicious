@@ -88,10 +88,10 @@ public sealed class HouseholdStores
     /// <summary>File name of the saved groups.</summary>
     public const string GroupsFileName = "groups.json";
 
-    /// <summary>Menus read from photos, rated per dish (wish 14c).</summary>
+    /// <summary>Menus read from photos, rated per dish.</summary>
     public MenuStore Menus { get; }
 
-    /// <summary>Restaurants with what each person had there and how it went (wish 46b).</summary>
+    /// <summary>Restaurants with what each person had there and how it went.</summary>
     public RestaurantStore Restaurants { get; }
 
     /// <summary>The household's id.</summary>
@@ -127,7 +127,7 @@ public sealed class HouseholdStores
     /// <summary>What is at home (pantry, docs/features/pantry.md).</summary>
     public PantryStore Pantry { get; }
 
-    /// <summary>The household's staples (wish 47b).</summary>
+    /// <summary>The household's staples.</summary>
     public StapleStore Staples { get; }
 
     /// <summary>Food and symptom diary.</summary>
@@ -169,7 +169,7 @@ public sealed class HouseholdStores
     /// <summary>What the household adds to recipes (favourites, notes, photos, tried marks).</summary>
     public RecipeExtrasStore Extras { get; }
 
-    /// <summary>Which substitutes worked for the household (wish 36c); reorders substitutes only.</summary>
+    /// <summary>Which substitutes worked for the household; reorders substitutes only.</summary>
     public SubstituteExperienceStore SubstituteExperience { get; }
 
     /// <summary>The substitute picked per recipe and ingredient (docs/features/substitutes.md decision 7).</summary>

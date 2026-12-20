@@ -1,4 +1,4 @@
-"""Grams per serving of product lines from the label order (wish 13d, ADR 0032 item 5).
+"""Grams per serving of product lines from the label order (ADR 0032 item 5).
 
 Hand-written fixtures in the shape of the Open Food Facts API v2; no network, no scorer.
 """

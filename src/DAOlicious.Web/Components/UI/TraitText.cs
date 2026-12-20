@@ -24,7 +24,7 @@ public static class TraitText
     public static readonly FoodTraits[] Dosable = [FoodTraits.Fructose, FoodTraits.Sorbitol, FoodTraits.Fructans];
 
     /// <summary>
-    /// The eight single tree nuts (wish 10a): members of the family <see cref="FoodTraits.TreeNuts"/>,
+    /// The eight single tree nuts: members of the family <see cref="FoodTraits.TreeNuts"/>,
     /// for people who react to some nuts only. "Nuts" still covers them all.
     /// </summary>
     public static readonly FoodTraits[] SingleNuts =

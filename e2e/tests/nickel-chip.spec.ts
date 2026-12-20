@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
-// Nickel on the person page (wish 9b): the chip sits in the "Other" group behind "All N"
+// Nickel on the person page: the chip sits in the "Other" group behind "All N"
 // (ADR 0029), with a one-line note right under its chips that it is meant for a diagnosed
 // nickel allergy. The note follows the chip when searching. Nothing is saved, so the shared
 // demo data stays as it is.

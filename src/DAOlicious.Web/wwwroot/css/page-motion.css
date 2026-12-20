@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Pages that move with you (wish 49d, ADR 0077, design README "Motion").
+   Pages that move with you (ADR 0077, design README "Motion").
    js/page-motion.js starts one view transition per navigation, typed forward (deeper),
    back, rise (into the cooking mode) or sink (out of it). The bars carry
    their own names and stay still; only the page moves, opaque, with transform and

@@ -5,7 +5,7 @@ using DAOlicious.Knowledge;
 namespace DAOlicious.Ingest.Cli;
 
 // ---------------------------------------------------------------------------
-// rate-dishes (wish 14c, ADR 0033 point 2): a reviewed menu in, flags per dish out.
+// rate-dishes (ADR 0033 point 2): a reviewed menu in, flags per dish out.
 // Contract v1 on both sides; ingest/daolicious_ingest/menu_photo.py builds the input.
 // ---------------------------------------------------------------------------
 

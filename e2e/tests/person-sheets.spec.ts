@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, openPersonSheet, closePersonSheet, savePerson } from './fixtures';
 
-// Person page as sheets (wish 49l stage 3, docs/plans/settings-as-sheets.md): every group is a
+// Person page as sheets (docs/plans/settings-as-sheets.md): every group is a
 // row with its saved value; it opens as a sheet inside the one form, a choice there survives
 // closing the sheet, and one "Speichern" keeps it. The common allergens and the diets carry a
 // small food icon that gives way to the check mark once ticked. Phone only; deleted again.

@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Deletes and shares recipes in SQLite (ADR 0013, wish 17e). The schema stays owned by the ingest (write_db.py).
+/// Deletes and shares recipes in SQLite (ADR 0013). The schema stays owned by the ingest (write_db.py).
 /// With a <paramref name="household"/>, a purge removes that household's membership and the
 /// row only when no other household still has the recipe (ADR 0036, decision 5).
 /// </summary>
@@ -52,7 +52,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
     }
 
     /// <summary>
-    /// Every recipe of a household that is being deleted (wish 17f stage 2): its memberships
+    /// Every recipe of a household that is being deleted: its memberships
     /// go, and each row only when no other household still has it.
     /// </summary>
     /// <returns>One entry per recipe; only rows deleted for good carry their image path.</returns>
@@ -113,7 +113,7 @@ public sealed class SqliteRecipeCommands(string connectionString, string? househ
     }
 
     /// <summary>
-    /// A household that lets go of a recipe takes its own version along (wish 43b,
+    /// A household that lets go of a recipe takes its own version along (
     /// docs/features/our-version.md): the rows with <c>base = own:&lt;household&gt;</c>.
     /// </summary>
     private static int DropOwnVersion(SqliteConnection conn, SqliteTransaction tx, string id, string household)

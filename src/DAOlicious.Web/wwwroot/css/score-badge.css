@@ -1,4 +1,4 @@
-/* Neutral nutrition score badge (wish 12e, nutrition design): outlined pill, never a traffic
+/* Neutral nutrition score badge (nutrition design): outlined pill, never a traffic
    light colour or a filled colour, so it cannot read as "tolerable". Recipe list meta line. */
 .score-badge {
     display: inline-flex;

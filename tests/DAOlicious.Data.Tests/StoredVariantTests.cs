@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Written variants (ADR 0034, wish 15c) are read as the ingest stored them, never made.</summary>
+/// <summary>Written variants (ADR 0034) are read as the ingest stored them, never made.</summary>
 public sealed class StoredVariantTests : IDisposable
 {
     private const string Cs = "Data Source=test_stored_variants;Mode=Memory;Cache=Shared";

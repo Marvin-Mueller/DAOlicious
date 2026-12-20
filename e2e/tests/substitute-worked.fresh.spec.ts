@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Hat der Ersatz geklappt?" (wish 36c): one row per substitute the party cooks with, inside the
+// "Hat der Ersatz geklappt?": one row per substitute the party cooks with, inside the
 // list of the "Wie war's?" card, right below the people, so after cooking there is one place to answer
 // (recipe page and cooking mode). For the demo household (histamine and lactose) only coconut milk works for the
 // crème fraîche, so after a "no" it is still the substitute (learning only reorders, it never

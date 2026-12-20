@@ -1,4 +1,4 @@
-"""product_import.py -- Fetch one product from Open Food Facts, rate it, store it (wish 13b).
+"""product_import.py -- Fetch one product from Open Food Facts, rate it, store it.
 
 ADR 0032: a product is a recipe whose every line is load-bearing. The job asks Open Food
 Facts for exactly one barcode (no search, no bulk download), splits the German ingredient
@@ -10,7 +10,7 @@ Network and scorer are injectable, so tests never touch either.
 
 A product without a usable list at Open Food Facts can come from a household's own label
 photo instead (``label_extract.py``): the checked text is rated the same way and stored in
-``product_labels`` for that household only (ADR 0032 addendum 2026-12-09).
+``product_labels`` for that household only.
 
 CLI::
 

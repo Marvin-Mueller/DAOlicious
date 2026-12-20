@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt check (/shopping/receipt): a ticked line becomes the item's product, never over one set before (wish 11c).</summary>
+/// <summary>Receipt check (/shopping/receipt): a ticked line becomes the item's product, never over one set before.</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]

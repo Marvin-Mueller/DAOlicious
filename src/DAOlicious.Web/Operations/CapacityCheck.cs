@@ -1,7 +1,7 @@
 namespace DAOlicious.Web.Operations;
 
 /// <summary>
-/// How full the one Fly machine is (wish 17f stage 3, ADR 0036 decision 10): further
+/// How full the one Fly machine is (ADR 0036 decision 10): further
 /// households against the sign-up limit and the data volume's use. Pure; <c>/ops/status</c>
 /// reports it so the live check and the maintainer see early when the machine gets tight. It never
 /// adds machines or volume: that stays the maintainer's decision.

@@ -10,7 +10,7 @@
 @inject DraftReading Reading
 @inject TimeProvider Time
 
-@* Menu photo (wish 14c, ADR 0033): a photographed menu, read and checked once, each dish
+@* Menu photo (ADR 0033): a photographed menu, read and checked once, each dish
    estimated for "Today for" from its stored flags. Never "fine": only "probably not" or
    "ask about X" (DishEstimate). *@
 <PageTitle>@T["Page.Title", T["EatingOut.Tab.Menu"]]</PageTitle>
@@ -176,7 +176,7 @@ else
             : [.. _menu.Dishes.Select(d => (d, DishRating.For(d.FlagsJson, d.Likely, LinesOf(d), party, T.Language.Content), DishRating.ShownNames(d.FlagsJson, T.Language.Content)))];
     }
 
-    // "Letztes Mal: Mia vertragen" from the linked restaurant's answers (wish 46b); never changes the estimate.
+    // "Letztes Mal: Mia vertragen" from the linked restaurant's answers; never changes the estimate.
     private IReadOnlyList<LastTime> LastTimes(SavedDish dish) =>
         _restaurant is null ? [] : RestaurantMemory.LastTimes(_restaurant, dish.Name, _party);
 

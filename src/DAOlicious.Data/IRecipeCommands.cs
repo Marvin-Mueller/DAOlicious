@@ -11,14 +11,14 @@ public interface IRecipeCommands
     RecipeDeletion? Delete(string id);
 
     /// <summary>
-    /// Gives household <paramref name="toHousehold"/> the recipe as well (wish 17e): one more
+    /// Gives household <paramref name="toHousehold"/> the recipe as well: one more
     /// membership, never a copy of the row (ADR 0036). Only a recipe the sharing household sees.
     /// </summary>
     /// <returns>True when the other household has the recipe afterwards.</returns>
     bool Share(string id, string toHousehold, DateTimeOffset at) => false;
 
     /// <summary>
-    /// Removes the household's own version of the recipe (wish 43b, docs/features/our-version.md):
+    /// Removes the household's own version of the recipe (docs/features/our-version.md):
     /// the original shows again. Nothing is rated, the recipe row stays.
     /// </summary>
     /// <returns>True when an own version was removed.</returns>

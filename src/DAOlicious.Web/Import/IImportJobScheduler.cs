@@ -29,7 +29,7 @@ public interface IImportJobScheduler
     /// <summary>Queues reading a receipt folder (<see cref="DraftStore.CreateReceiptAsync"/>).</summary>
     ImportJob EnqueueExtractReceipt(string draftId);
 
-    /// <summary>Queues matching a plate photo folder (<see cref="DraftStore.CreatePlateAsync"/>, wish 38b).</summary>
+    /// <summary>Queues matching a plate photo folder (<see cref="DraftStore.CreatePlateAsync"/>).</summary>
     ImportJob EnqueueMatchPlate(string draftId);
 
     /// <summary>Queues rating and storing a checked draft.</summary>
@@ -47,10 +47,10 @@ public interface IImportJobScheduler
     /// <summary>Queues rating and storing the checked list of a label folder for its barcode.</summary>
     ImportJob EnqueueSaveLabel(string draftId, string barcode);
 
-    /// <summary>Queues reading a menu photo draft (wish 14c).</summary>
+    /// <summary>Queues reading a menu photo draft.</summary>
     ImportJob EnqueueReadMenu(string draftId);
 
-    /// <summary>Queues rating the dishes of a checked menu draft (wish 14c).</summary>
+    /// <summary>Queues rating the dishes of a checked menu draft.</summary>
     ImportJob EnqueueRateMenu(string draftId);
 
     /// <summary>
@@ -58,7 +58,7 @@ public interface IImportJobScheduler
     /// in the stored key format, <c>1=Hafersahne|4=Reismehl</c>). At most one job per recipe and
     /// swaps is queued or running; that one is returned. <paramref name="onBase"/> names the text
     /// the swaps belong to: null or <c>original</c>, or a household's own version
-    /// (<c>own:&lt;household&gt;</c>, wish 43b).
+    /// (<c>own:&lt;household&gt;</c>).
     /// </summary>
     ImportJob EnqueueVariant(string recipeId, string swaps, string? onBase = null);
 

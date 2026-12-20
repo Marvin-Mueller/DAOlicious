@@ -79,7 +79,7 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     }
 
     /// <summary>
-    /// Plans the suggested menu for the meal (wish 21c): each dish for the host's own people,
+    /// Plans the suggested menu for the meal: each dish for the host's own people,
     /// then the guests join it like every other dish of the meal. Returns how many were planned,
     /// or null when the invitation is gone or its meal is past (nothing to report then).
     /// </summary>
@@ -126,13 +126,10 @@ public sealed class GuestHost(GuestInviteStore invites, ProfileStore people, Mea
     /// (docs/features/guests.md decision 4). Planning a dish again is the latest choice: its party is
     /// the one just chosen, plus the guests. Returns false when the day is full or input is missing.
     /// </summary>
-    /// <param name="day">The day.</param>
-    /// <param name="meal">The meal.</param>
-    /// <param name="recipeId">The recipe.</param>
     /// <param name="recipeTitle">The recipe's title.</param>
     /// <param name="audienceKey">The party ("Today for" key) chosen for it.</param>
     /// <param name="today">Today, for the plan's window.</param>
-    /// <param name="fromFreezer">Eaten from frozen portions (wish 24c).</param>
+    /// <param name="fromFreezer">Eaten from frozen portions.</param>
     public bool Plan(DateOnly day, MealSlot meal, string recipeId, string recipeTitle, string audienceKey, DateOnly today, bool fromFreezer = false)
     {
         lock (invites.Gate)

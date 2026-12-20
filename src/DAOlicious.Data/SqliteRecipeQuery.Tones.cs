@@ -1,6 +1,6 @@
 namespace DAOlicious.Data;
 
-/// <summary>Photo colours for lists (wish 49h): one cheap read of the stored values.</summary>
+/// <summary>Photo colours for lists: one cheap read of the stored values.</summary>
 public sealed partial class SqliteRecipeQuery
 {
     /// <inheritdoc />

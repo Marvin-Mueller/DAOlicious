@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>Single tree nuts in the trait matcher (wish 10a); real lines are in the golden set.</summary>
+/// <summary>Single tree nuts in the trait matcher; real lines are in the golden set.</summary>
 public class TreeNutMatcherTests
 {
     private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();

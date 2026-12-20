@@ -21,7 +21,7 @@ public interface IRecipeQuery
     RecipeDetail? GetById(string id, ContentLanguage? language = null);
 
     /// <summary>
-    /// The recipe's original text, also when the household keeps its own version of it (wish 43b,
+    /// The recipe's original text, also when the household keeps its own version of it (
     /// docs/features/our-version.md), where <see cref="GetById"/> returns that version instead.
     /// </summary>
     RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => GetById(id, language);
@@ -42,15 +42,15 @@ public interface IRecipeQuery
     IReadOnlyDictionary<string, string> IngredientDepartments() => new Dictionary<string, string>();
 
     /// <summary>
-    /// Written variants of a recipe (ADR 0034, wish 15c), as the ingest stored them; empty when
+    /// Written variants of a recipe (ADR 0034), as the ingest stored them; empty when
     /// none was written or the DB predates them. Which one shows for a party is decided by the
     /// caller from their flags and the household's review.
     /// </summary>
     IReadOnlyList<StoredVariant> Variants(string recipeId) => [];
 
     /// <summary>
-    /// The photo colours the ingest stored (recipe_image_tones, wish 49c) by image path, so a list
-    /// can tint a photo's place before it is painted (wish 49h); empty when none are stored.
+    /// The photo colours the ingest stored (recipe_image_tones) by image path, so a list
+    /// can tint a photo's place before it is painted; empty when none are stored.
     /// </summary>
     IReadOnlyDictionary<string, string> ImageTones() => new Dictionary<string, string>();
 }

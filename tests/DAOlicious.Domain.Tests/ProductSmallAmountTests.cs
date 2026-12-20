@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Products with small amounts (ADR 0032 item 5, wish 13d): a line that is only a small amount
+/// Products with small amounts (ADR 0032 item 5): a line that is only a small amount
 /// per serving by the label order makes the answer Yellow for someone who takes small amounts,
 /// never Green; for everyone else it stays Red; unknown lines still win over it.
 /// </summary>

@@ -22,28 +22,28 @@ public enum ImportJobKind
     /// </summary>
     Reevaluate = 4,
 
-    /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032, wish 13c).</summary>
+    /// <summary>Fetch, rate and store one product from Open Food Facts (ADR 0032).</summary>
     Product = 5,
 
-    /// <summary>Read a menu photo into a menu draft (Claude, wish 14c, ADR 0033).</summary>
+    /// <summary>Read a menu photo into a menu draft (Claude, ADR 0033).</summary>
     ReadMenu = 6,
 
-    /// <summary>Rate the dishes of a menu draft the household has checked (wish 14c).</summary>
+    /// <summary>Rate the dishes of a menu draft the household has checked.</summary>
     RateMenu = 7,
 
-    /// <summary>Read a receipt photo or PDF into receipt text (ADR 0030 point 4, wish 11a stage 2).</summary>
+    /// <summary>Read a receipt photo or PDF into receipt text (ADR 0030 point 4).</summary>
     ExtractReceipt = 8,
 
-    /// <summary>Match a plate photo against the household's own recipes (Claude, wish 38b, docs/features/plate-photo.md).</summary>
+    /// <summary>Match a plate photo against the household's own recipes (Claude, docs/features/plate-photo.md).</summary>
     MatchPlate = 9,
 
     /// <summary>
     /// Write the adapted version of one recipe for a set of substitutes once (LLM at ingest,
-    /// ADR 0034, wish 15c stage 2): <c>daolicious_ingest.write_variant</c>.
+    /// ADR 0034): <c>daolicious_ingest.write_variant</c>.
     /// </summary>
     Variant = 10,
 
-    /// <summary>Read a product label photo into an ingredient list to check (ADR 0032 addendum 2026-12-09).</summary>
+    /// <summary>Read a product label photo into an ingredient list to check.</summary>
     ExtractLabel = 11,
 
     /// <summary>Rate and store the checked list of a label photo as the product of its barcode.</summary>

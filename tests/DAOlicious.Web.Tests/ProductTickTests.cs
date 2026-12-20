@@ -7,7 +7,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Scan to tick off (wish 13e): the scanned product ticks its line and can be kept as our product.</summary>
+/// <summary>Scan to tick off: the scanned product ticks its line and can be kept as our product.</summary>
 public sealed class ProductTickTests : IDisposable
 {
     private const string Barcode = "4006381333931";

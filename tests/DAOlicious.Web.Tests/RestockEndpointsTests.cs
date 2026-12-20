@@ -5,7 +5,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Immer im Haus" in the pantry item sheet and the restock line on the list (wish 47b).</summary>
+/// <summary>"Immer im Haus" in the pantry item sheet and the restock line on the list.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private StapleStore Staples => new(new HouseholdFolder(_dir));

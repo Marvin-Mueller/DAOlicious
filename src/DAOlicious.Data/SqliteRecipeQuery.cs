@@ -73,7 +73,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         var titles = RecipeTranslations.ReadTitles(conn, language);
         // Search finds a recipe by its translated and its original words alike.
         var terms = RecipeTranslations.ReadSearchTerms(conn, language);
-        // Our version's own title is shown as the household wrote it (no translation, wish 43b).
+        // Our version's own title is shown as the household wrote it (no translation).
         var ownTitles = HouseholdRows().Where(r => r.HasOwnTitle).Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
         return [.. items
             .Select(r => r with
@@ -193,7 +193,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
 
     /// <summary>
     /// The cached rows the household has (all of them without a household), each with the
-    /// household's own version on top where it keeps one (wish 43b: title, verdict and flags from
+    /// household's own version on top where it keeps one (title, verdict and flags from
     /// our version, OwnRows.cs). The membership and variant tables live in the same file, so the
     /// result is kept as long as the cached rows are the same instance (unchanged file stamp,
     /// Rows.cs) and is read again with them.

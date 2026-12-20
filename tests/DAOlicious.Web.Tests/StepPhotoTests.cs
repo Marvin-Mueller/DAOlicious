@@ -6,7 +6,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The household's own step pictures in the store (docs/features/step-media.md point 4, wish 41b).</summary>
+/// <summary>The household's own step pictures in the store (docs/features/step-media.md point 4).</summary>
 public sealed class StepPhotoStoreTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-step-photos-" + Guid.NewGuid().ToString("N"));

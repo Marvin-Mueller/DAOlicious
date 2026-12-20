@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Zu Hause" (wish 20b): put away from the list, add by hand, item sheet, page.</summary>
+/// <summary>"Zu Hause": put away from the list, add by hand, item sheet, page.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private PantryStore Pantry => new(new HouseholdFolder(_dir));

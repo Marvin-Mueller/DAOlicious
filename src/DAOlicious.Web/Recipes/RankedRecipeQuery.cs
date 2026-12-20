@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// The household's recipe reader with its substitute experience applied (wish 36c, docs/features/substitutes.md
+/// The household's recipe reader with its substitute experience applied (docs/features/substitutes.md
 /// decision 5) and its picks for single recipes in front (decision 7): every recipe detail comes
 /// with each flag's substitutes in the household's order,
 /// so every page and endpoint that evaluates it (recipe page, adapted view, shopping list,

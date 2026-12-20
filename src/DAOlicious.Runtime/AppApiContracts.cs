@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Api;
 #pragma warning restore IDE0130
 
 /// <summary>
-/// Contract of the app API, version 1 (wish 18b, ADR 0037 point 4). Routes live under
+/// Contract of the app API, version 1 (ADR 0037 point 4). Routes live under
 /// <see cref="Prefix"/>; a breaking change gets a new version prefix, the old one keeps
 /// working until no released app uses it. The JSON is camelCase with enums as names
 /// (<see cref="JsonOptions"/>). The records live in the runtime library so the server and the

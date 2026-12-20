@@ -1,7 +1,6 @@
 namespace DAOlicious.Domain;
 
 /// <summary>The current phase of an elimination diet and since when.</summary>
-/// <param name="Phase">The phase.</param>
 /// <param name="Since">When it started.</param>
 /// <param name="Diet">Which elimination diet it belongs to.</param>
 public sealed record CurrentPhase(DietPhase Phase, DateTimeOffset Since, EliminationDiet Diet = EliminationDiet.Histamine)

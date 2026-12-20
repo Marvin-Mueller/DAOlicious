@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Settings → App → Berechtigungen (wish 49l, stage 2, docs/plans/settings-as-sheets.md): the row
+// Settings → App → Berechtigungen (stage 2, docs/plans/settings-as-sheets.md): the row
 // opens a sheet that shows, per permission, what this browser allows, read on the device.
 
 test('Berechtigungen: the sheet shows what this device allows', async ({ page, context }) => {

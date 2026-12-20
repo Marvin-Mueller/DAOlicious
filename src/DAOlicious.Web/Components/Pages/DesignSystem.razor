@@ -11,28 +11,21 @@
     <p class="page-subtitle">Alle Bausteine auf einer Seite. Regeln: <code>docs/design/README.md</code></p>
 </header>
 
-<section class="section" aria-labelledby="ds-colors">
-    <h2 id="ds-colors" class="section__title">Farben</h2>
-    <div class="swatches">
-        @foreach (var token in Colors)
-        {
-            <div class="swatch">
-                <div class="swatch__chip" style="background: var(@token)"></div>
-                <code>@token</code>
-            </div>
-        }
-    </div>
-</section>
+<DesignColors />
 
 <section class="section" aria-labelledby="ds-type">
     <h2 id="ds-type" class="section__title">Schrift</h2>
     <DesignTypeRoles />
+    <DesignCode For="type" />
 </section>
 
 <section class="section" aria-labelledby="ds-icons">
     <h2 id="ds-icons" class="section__title">Icons</h2>
     <DesignIcons />
+    <DesignCode For="icons" />
 </section>
+
+<DesignFoundations />
 
 <section class="section" aria-labelledby="ds-shapes">
     <h2 id="ds-shapes" class="section__title">Ecken und Tiefe</h2>
@@ -78,6 +71,7 @@
             <p class="articles-more verdict-panel__more"><span>Mehr dazu:</span> <a href="/knowledge/histamine-in-food">Histamin im Essen</a> <a href="/knowledge/lactose">Laktose</a></p>
         </section>
     </div>
+    <DesignCode For="verdict" />
 </section>
 
 <section class="section" aria-labelledby="ds-chips">
@@ -125,6 +119,8 @@
     <div class="more-sheet__danger">
         <button type="button" class="more-row more-row--danger"><Icon Name="trash" /><span>Rezept löschen</span></button>
     </div>
+    <DesignCode For="chips" />
+    <DesignCode For="sheet" />
 </section>
 
 <section class="section" aria-labelledby="ds-buttons">
@@ -138,6 +134,7 @@
         <button type="button" class="glass-btn" aria-label="Beispiel: Merken"><Icon Name="heart" /></button>
         <button type="button" class="btn btn--quiet btn--danger">Löschen</button>
     </div>
+    <DesignCode For="buttons" />
 </section>
 
 <section class="section" aria-labelledby="ds-dock">
@@ -193,6 +190,7 @@
             <input type="checkbox" role="switch" class="switch" id="ds-switch-sub" />
         </label>
     </div>
+    <DesignCode For="controls" />
 </section>
 
 <section class="section" aria-labelledby="ds-picker">
@@ -253,6 +251,7 @@
             </a>
         </li>
     </ul>
+    <DesignCode For="list" />
 </section>
 
 <DesignSettingsRows />
@@ -260,7 +259,7 @@
 <section class="section" aria-labelledby="ds-tags">
     <h2 id="ds-tags" class="section__title">Zutatenliste</h2>
     <ul class="list ingredients">
-        @* Amounts in their own right-aligned column (AmountLine, wish 49f); a flagged line's dot sits at the column's left edge. *@
+        @* Amounts in their own right-aligned column (AmountLine); a flagged line's dot sits at the column's left edge. *@
         @* With drawn ingredient icons (IngredientIcon): a column between amount and name; a line without one keeps the slot. *@
         <li class="ingredients__item"><CheckLine><AmountLine Text="400 g Kartoffeln" Icon="potato" /></CheckLine></li>
         <li class="ingredients__item"><CheckLine><AmountLine Text="1 ½ EL Olivenöl" Icon="oil" /></CheckLine></li>
@@ -356,7 +355,7 @@
     <Notice Kind="warn" Title="Alte Bewertung">Vielleicht zu mild.</Notice>
     <Notice Kind="error" Title="Import hat nicht geklappt">Die Seite war nicht erreichbar.</Notice>
     <progress class="progress" value="3" max="8" aria-label="Beispiel läuft"></progress>
-    @* Loading shapes (wish 49j): the outline of what is about to appear, breathing slowly. *@
+    @* Loading shapes: the outline of what is about to appear, breathing slowly. *@
     <div class="ds-loading">
         <LoadingShape Shape="recipe" />
         <LoadingShape Shape="rows" />
@@ -401,7 +400,7 @@
 
 <section class="section" aria-labelledby="ds-hero">
     <h2 id="ds-hero" class="section__title">Rezeptfoto</h2>
-    @* RecipeHero (wish 49c): the photo's place in its stored colour before it is painted, and
+    @* RecipeHero: the photo's place in its stored colour before it is painted, and
        the drawing that stands in without a photo; both fade into the page. *@
     <div class="ds-hero">
         <div class="recipe-hero" style="--hero-tone: #897d69"></div>
@@ -411,7 +410,7 @@
 
 <section class="section" aria-labelledby="ds-shelf">
     <h2 id="ds-shelf" class="section__title">Fotoregal</h2>
-    @* RecipeShelves (wish 49h): a photo card while its photo loads (shimmer in the photo's
+    @* RecipeShelves: a photo card while its photo loads (shimmer in the photo's
        colour), with the glass chip that carries time and the traffic light's own chip. *@
     <div class="photo-card" style="--card-tone: #b98a52">
         <span class="photo-card__photo">
@@ -440,11 +439,4 @@
 @code {
     private static readonly NutritionPerServing SampleNutrition =
         new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
-
-    private static readonly string[] Colors =
-    [
-        "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",
-        "--color-line", "--color-line-strong", "--color-control-line", "--color-accent", "--color-accent-soft",
-        "--color-ok", "--color-ok-bg", "--color-warn", "--color-warn-bg", "--color-stop", "--color-stop-bg",
-    ];
 }

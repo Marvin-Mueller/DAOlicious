@@ -23,7 +23,7 @@ public sealed record Restaurant(string Id, string Name, string? Place, IReadOnly
 }
 
 /// <summary>
-/// The household's restaurants in <c>restaurants.json</c> (household folder, in the backup; wish 46b,
+/// The household's restaurants in <c>restaurants.json</c> (household folder, in the backup; 
 /// docs/features/restaurant-memory.md). Visits live inside their restaurant, so removing a restaurant
 /// removes its visits. Runtime path: file reads and writes only, under the household's gate.
 /// </summary>

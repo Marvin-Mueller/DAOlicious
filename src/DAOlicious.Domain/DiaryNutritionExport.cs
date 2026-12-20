@@ -17,7 +17,7 @@ public sealed record NutritionExportMeal(DateTime At, string Title, MealNutritio
 public sealed record NutritionExportDay(DateOnly Day, int Meals, int Counted, Nutrients? Values);
 
 /// <summary>
-/// The diary's nutrition as rows for a CSV file (wish 12g): per meal and per day, oldest first,
+/// The diary's nutrition as rows for a CSV file: per meal and per day, oldest first,
 /// for spreadsheets and other tracking apps. Pure: it only reads the snapshots stored on the
 /// meals (ADR 0031, point 8), never a recipe. Numbers use a dot as decimal separator and the
 /// file a comma as field separator (RFC 4180), so every app reads it the same way.

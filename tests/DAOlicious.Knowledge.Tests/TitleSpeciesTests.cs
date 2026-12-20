@@ -17,6 +17,7 @@ public class TitleSpeciesTests
     [InlineData("Hähnchen-Curry mit Reis", FoodTraits.None)]
     [InlineData("Putengeschnetzeltes Zürcher Art", FoodTraits.None)]
     [InlineData("Rindsgulasch", FoodTraits.MammalMeat)]
+    [InlineData("Kalbsnuss an Morchelsauce", FoodTraits.MammalMeat)]
     [InlineData("Lammkeule mit Rosmarin", FoodTraits.MammalMeat)]
     [InlineData("Schweinsbraten mit Knödeln", FoodTraits.MammalMeat | FoodTraits.Pork)]
     [InlineData("St. Galler Bratwurst mit Zwiebelsauce", FoodTraits.MammalMeat | FoodTraits.Pork)]

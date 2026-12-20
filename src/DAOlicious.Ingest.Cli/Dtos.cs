@@ -214,7 +214,7 @@ public sealed record NutritionOutputDto(
     NutritionScoresOutputDto? Scores = null);
 
 /// <summary>
-/// Scores at ingest (ADR 0031, point 6, wish 12e): for the original and for the default
+/// Scores at ingest (ADR 0031, point 6): for the original and for the default
 /// substitution; <c>picks</c> = candidate index per flag for the default settings (null = original).
 /// Missing when a line that is not negligible was not counted (coverage below 1).
 /// </summary>

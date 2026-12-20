@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, addDays } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// What is in the freezer (wish 24c): a batch cooked today puts its freezer portion into
+// What is in the freezer: a batch cooked today puts its freezer portion into
 // "At home", "+" on tomorrow offers the frozen dish first, the "Today" card says to thaw it in
 // the fridge tonight, and "Taken out" takes it out again.
 // Runs in the second household of scripts/e2e.sh (project "handy-fresh"), so the pantry and

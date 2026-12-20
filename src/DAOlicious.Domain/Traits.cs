@@ -258,8 +258,8 @@ public static class TraitFamilies
 }
 
 /// <summary>
-/// The eight single tree nuts of the EU list as sub-traits of <see cref="FoodTraits.TreeNuts"/>
-/// (wish 10a). "Nuts" still covers every one of them; a single nut flags only that nut.
+/// The eight single tree nuts of the EU list as sub-traits of <see cref="FoodTraits.TreeNuts"/>.
+/// "Nuts" still covers every one of them; a single nut flags only that nut.
 /// Pure; used at ingest when the traits of an ingredient line are put together.
 /// </summary>
 public static class TreeNutKinds

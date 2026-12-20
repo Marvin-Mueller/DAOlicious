@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Recipes;
 
 /// <summary>
-/// One answer to "Hat der Ersatz geklappt?" (wish 36c, docs/features/substitutes.md decision 3): whether the dish
+/// One answer to "Hat der Ersatz geklappt?" (docs/features/substitutes.md decision 3): whether the dish
 /// worked with a substitute (taste, texture, cooking), never whether someone tolerated it.
 /// </summary>
 /// <param name="Original">Canonical name of the replaced ingredient (<c>sahne</c>).</param>

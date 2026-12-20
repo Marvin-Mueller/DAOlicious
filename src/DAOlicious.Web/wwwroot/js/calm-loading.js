@@ -1,4 +1,4 @@
-// Loading without jumps (wish 49j, css/calm-loading.css). Progressive: without this script
+// Loading without jumps (css/calm-loading.css). Progressive: without this script
 // photos simply appear and lists update as before.
 //  - Photos (recipe thumbnails in lists, own photos on the recipe page): one that is still on its way
 //    shows the calm placeholder and fades in once. A photo already shown in this tab (going

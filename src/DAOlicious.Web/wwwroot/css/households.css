@@ -1,4 +1,4 @@
-/* Households in the settings (wish 17f): the delete confirm opens below its row. */
+/* Households in the settings: the delete confirm opens below its row. */
 .household-delete > summary { width: fit-content; }
 .household-delete[open] { padding-bottom: var(--space-3); }
 .household-delete[open] > .hint { margin-block: var(--space-2); }

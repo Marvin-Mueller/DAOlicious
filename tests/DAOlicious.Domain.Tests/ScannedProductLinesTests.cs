@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Which open list lines a scanned product probably is (wish 13e).</summary>
+/// <summary>Which open list lines a scanned product probably is.</summary>
 public sealed class ScannedProductLinesTests
 {
     private const string Barcode = "4006381333931";

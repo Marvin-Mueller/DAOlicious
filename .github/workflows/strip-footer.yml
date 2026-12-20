@@ -50,7 +50,7 @@ jobs:
           || contains(format('{0}{1}{2}{3}', github.event.comment.body, github.event.review.body, github.event.pull_request.body, github.event.issue.body), 'claude-projects-attribution')
           || contains(format('{0}{1}{2}{3}', github.event.comment.body, github.event.review.body, github.event.pull_request.body, github.event.issue.body), 'Requested by **'))
     steps:
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             const drop = [

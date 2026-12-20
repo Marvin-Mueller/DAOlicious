@@ -38,7 +38,7 @@
             <p class="hint">@(invite.Ended ? T["Guests.Strip.Ended"] : T["Guests.Strip.Open"])</p>
             @if (guests.Count > 0)
             {
-                @* Menu for everyone (wish 21c): starter, main and dessert that suit the whole table. *@
+                @* Menu for everyone: starter, main and dessert that suit the whole table. *@
                 @* After a tap the dishes above may grow the day, so the page scrolls back to the button and its outcome. *@
                 <form method="post" data-enhance action="/week/guests/menu" class="plan-guests__menu" data-scroll-here="@(MenuResult(invite) is null ? null : "")">
                     <AntiforgeryToken />

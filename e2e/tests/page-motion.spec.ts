@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Pages that move with you (wish 49d, ADR 0077): js/page-motion.js wraps Blazor's enhanced
+// Pages that move with you (ADR 0077): js/page-motion.js wraps Blazor's enhanced
 // navigation in a view transition. These tests follow list -> recipe -> back like a person and
 // check that the page still arrives in place (no reload), the move matches the direction, the
 // tab bar switches places without a move, reduced motion only cross-fades, a slow page skips the

@@ -1,4 +1,4 @@
-"""generate_draft.py -- Draft a recipe from ingredients someone still has (wish 28c,
+"""generate_draft.py -- Draft a recipe from ingredients someone still has (
 docs/features/leftovers.md).
 
 When no stored recipe uses what is left in the kitchen, the recipe list offers

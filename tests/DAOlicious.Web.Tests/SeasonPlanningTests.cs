@@ -7,7 +7,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Wish 19c: the "In season" filter of the list and the seasonal preference of "Fill the week".</summary>
+/// <summary>The "In season" filter of the list and the seasonal preference of "Fill the week".</summary>
 public sealed class SeasonPlanningTests
 {
     private static readonly Dictionary<string, RecipeExtras> NoExtras = [];

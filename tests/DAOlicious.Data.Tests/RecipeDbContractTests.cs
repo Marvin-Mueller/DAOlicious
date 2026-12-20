@@ -78,7 +78,7 @@ public sealed class RecipeDbContractTests : IDisposable
 
         var query = new SqliteRecipeQuery($"Data Source={Db};Pooling=False");
         Assert.Equal(expected, query.GetById("a")?.ImageTone);
-        // The list's photo shelves (wish 49h) read the same values, filtered the same way.
+        // The list's photo shelves read the same values, filtered the same way.
         Assert.Equal(expected, query.ImageTones().GetValueOrDefault("/recipe-images/a.jpg"));
 
         // A file from before schema 15 has no tone table: the photo shows on the neutral surface.

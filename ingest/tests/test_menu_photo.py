@@ -1,4 +1,4 @@
-"""Tests for reading a menu photo into a menu draft (wish 14c; no network, no API)."""
+"""Tests for reading a menu photo into a menu draft (no network, no API)."""
 
 from __future__ import annotations
 
