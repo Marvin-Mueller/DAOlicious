@@ -18,6 +18,76 @@ _COLOUR_AFTER_RE = re.compile(
 )
 
 
+# A preserving method written after a one-word food: "Lachs, geräuchert", "Tomaten, getrocknet".
+# Smoked, dried, pickled, salted or cured food is another entry on the histamine list than the
+# fresh one, so the line keeps its form instead of losing the comma part. The entry's wording
+# depends on the noun's gender and number, so only listed pairs are rewritten; other foods keep
+# the plain comma rule.
+_FORM_AFTER_RE = re.compile(
+    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
+    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
+    r"(?:e|er|es|en)?(?=[\s,;]|$)",
+    re.IGNORECASE,
+)
+
+
+def _fish(names: tuple[str, ...], entry: str) -> dict[str, str]:
+    """The fish, its plural and its fillets under one entry."""
+    return {f"{name}{cut}": entry for name in names for cut in ("", "filet", "filets")}
+
+
+#: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
+_FORMS: dict[str, dict[str, str]] = {
+    "geräuchert": {
+        **_fish(("lachs",), "räucherlachs"),
+        **_fish(("forelle", "forellen"), "räucherforelle"),
+        **_fish(("makrele", "makrelen"), "makrelenfilet geräuchert"),
+        "fisch": "räucherfisch",
+        "speck": "räucherspeck",
+        "fleisch": "räucherfleisch",
+    },
+    "getrocknet": {
+        "tomate": "getrocknete tomate",
+        "tomaten": "getrocknete tomaten",
+        "feige": "getrocknete feige",
+        "feigen": "getrocknete feigen",
+        "dattel": "datteln getrocknet",
+        "datteln": "datteln getrocknet",
+        "pflaume": "dörrpflaume",
+        "pflaumen": "dörrpflaumen",
+        "zwetschge": "dörrzwetschge",
+        "zwetschgen": "dörrzwetschgen",
+        "basilikum": "getrocknetes basilikum",
+        "fleisch": "getrocknetes fleisch",
+        "fisch": "getrocknete fische",
+        "schinken": "luftgetrockneter schinken",
+    },
+    "eingelegt": {
+        "gemüse": "eingelegtes gemüse",
+        "gurke": "essiggurke",
+        "gurken": "essiggurken",
+    },
+    "gesalzen": {"fisch": "gesalzene fische"},
+    "gepökelt": {"fleisch": "gepökeltes fleisch"},
+    "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
+}
+_FORMS["gedörrt"] = _FORMS["getrocknet"]
+_FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
+
+
+def form_in_front(text: str) -> str:
+    """Name a listed food by its preserved form ("Lachs, geräuchert" -> "räucherlachs").
+
+    Anything after the method ("getrocknet, in Öl") goes, as the comma rule would drop it.
+    """
+    match = _FORM_AFTER_RE.match(text)
+    if match is None:
+        return text
+    method = match.group(2).lower()
+    food = match.group(1).lower()
+    return _FORMS[_FORM_SPELLINGS.get(method, method)].get(food, text)
+
+
 def colour_in_front(text: str) -> str:
     """Move an inflected colour from after the noun in front of it ("weißer Pfeffer")."""
     return _COLOUR_AFTER_RE.sub(r"\2 \1", text)

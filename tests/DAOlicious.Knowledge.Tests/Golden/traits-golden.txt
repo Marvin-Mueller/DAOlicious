@@ -830,3 +830,10 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 2 EL Insektenmehl                      => Crustaceans ; Molluscs
 200 g Insektenpasta                    => Crustaceans, Gluten, Fructans, Wheat ; Molluscs, Egg
 600 g Gemüse zum Grillen               => - ; -
+#
+# --- a preserved form after the comma names the food (smoked, dried, pickled) ---
+200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
+2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
+100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
+2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
+50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
