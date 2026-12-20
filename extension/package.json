@@ -18,7 +18,7 @@
     "@types/jsdom": "^30.0.0",
     "@types/webextension-polyfill": "^0.12.6",
     "esbuild": "^0.28.2",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
