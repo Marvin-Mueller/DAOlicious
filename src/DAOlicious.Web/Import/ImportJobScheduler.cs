@@ -27,7 +27,7 @@ public sealed class ImportJobScheduler : IImportJobScheduler
     /// <summary>Creates the queue. <paramref name="time"/> is injectable for tests.</summary>
     /// <param name="time">The clock.</param>
     /// <param name="household">
-    /// The household a new job imports for: the request's (ADR 0036, wish 17c); null or
+    /// The household a new job imports for: the request's (ADR 0036); null or
     /// missing = household one.
     /// </param>
     /// <param name="device">

@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The nutrition CSV export from the doctor report (wish 12g).</summary>
+/// <summary>The nutrition CSV export from the doctor report.</summary>
 public sealed partial class DiaryEndpointTests
 {
     [Fact]

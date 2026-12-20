@@ -1,7 +1,7 @@
 """Amounts with their units for the structural role (backlog `role-amount-units`).
 
 The relative amount used to divide raw numbers, so "7 dl Bouillon" counted 7 against
-"300 g Reis" and big lines became garnish (accuracy audit 2026-12-10). The golden roles
+"300 g Reis" and big lines became garnish (accuracy audit). The golden roles
 in ``fixtures/golden_roles.json`` are own short recipes modelled on the audit's wrong
 lines: names, amounts and roles only.
 """

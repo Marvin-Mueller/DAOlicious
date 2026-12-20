@@ -3,7 +3,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Choosing the parts of the doctor report (docs/features/doctor-report.md, wish 29b).</summary>
+/// <summary>Choosing the parts of the doctor report (docs/features/doctor-report.md).</summary>
 public sealed class ReportPartsTests
 {
     [Fact]

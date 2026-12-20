@@ -1,4 +1,4 @@
-"""products.py -- Barcodes and Open Food Facts product data, pure (wish 13b, ADR 0032).
+"""products.py -- Barcodes and Open Food Facts product data, pure (ADR 0032).
 
 A product is rated like a recipe whose every line is load-bearing: this module turns the
 product JSON of Open Food Facts into such lines. It never touches the network or the DB;

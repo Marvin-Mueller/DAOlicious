@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Settings as one pattern (wish 49l, docs/plans/settings-as-sheets.md): the short settings open
+// Settings as one pattern (docs/plans/settings-as-sheets.md): the short settings open
 // as sheets from their row; a choice inside comes back with the same sheet open, so the person
 // sees the check mark move and can close it with ×.
 

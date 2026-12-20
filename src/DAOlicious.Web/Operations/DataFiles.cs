@@ -34,9 +34,9 @@ public static class DataFiles
         MarketStore.FileName,
         MarketStore.FavouritesFileName,
         MarketNoteStore.FileName,
-        // Menus read from photos (wish 14c): dish names and flags only, no photo.
+        // Menus read from photos: dish names and flags only, no photo.
         DAOlicious.Web.EatingOut.MenuStore.FileName,
-        // Restaurants and what each person had there (wish 46b): household data, never shared.
+        // Restaurants and what each person had there: household data, never shared.
         DAOlicious.Web.EatingOut.RestaurantStore.FileName,
         MarketWalkOrderStore.FileName,
         // Ticks of past trips and aisles written down: how the household walks each store (ADR 0079).

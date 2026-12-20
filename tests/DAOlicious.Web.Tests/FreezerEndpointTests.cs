@@ -5,7 +5,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The freezer in the week plan (wish 24c): put a batch in, plan a frozen dish, take it out.</summary>
+/// <summary>The freezer in the week plan: put a batch in, plan a frozen dish, take it out.</summary>
 public sealed partial class MealPlanEndpointsTests
 {
     [Fact]

@@ -1,8 +1,8 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Scan to tick off (wish 13e): the answer for a scanned product lists the open list lines it
+// Scan to tick off: the answer for a scanned product lists the open list lines it
 // probably is; a tap ticks the line off and the sheet stays on the answer with a confirmation.
-// "Keep as our product" also stores the product for the item (store of wish 11c). The number
+// "Keep as our product" also stores the product for the item (store of). The number
 // field stands in for the camera. Runs in the second household of scripts/e2e.sh (project
 // "handy-fresh"), so it does not share the list or the scanned demo product with
 // scanner.spec.ts, and it puts the list back as it found it.

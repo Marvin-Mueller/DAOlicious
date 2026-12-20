@@ -1,4 +1,4 @@
-// Kitchen card as an image (wish 14b·): "Share as image" in the card's share sheet draws the
+// Kitchen card as an image (·): "Share as image" in the card's share sheet draws the
 // card ([data-card-image] names its element) on a canvas and hands the PNG to the system
 // share sheet (WhatsApp, Photos, ...) or, where the browser cannot share files, saves it.
 // The image is drawn as soon as the sheet opens, so the tap itself shares right away: some

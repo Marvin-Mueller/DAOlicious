@@ -60,7 +60,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expect(strip).toContainText('Lena');
   await expect(dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })).toContainText('Lena');
 
-  // Menu for everyone (wish 21c): with the dish removed, the suggestion plans the courses that
+  // Menu for everyone: with the dish removed, the suggestion plans the courses that
   // suit host and guest. The demo recipes are main dishes; other specs may import a starter or
   // dessert into the shared household first, so the count of courses is not fixed.
   const meals = dayBox.locator('.plan-meal');

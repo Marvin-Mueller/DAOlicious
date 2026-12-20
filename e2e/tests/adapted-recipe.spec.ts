@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// "Original · Angepasst" on a Yellow recipe (ADR 0034, wish 15b): the adapted view is the
+// "Original · Angepasst" on a Yellow recipe (ADR 0034): the adapted view is the
 // default, the substitute stands in the ingredient line and next to the original in the
 // steps; "Original" shows the recipe as written and keeps the switch in view. The page carries
 // both texts, so switching happens on the device: no request, the page stays where it is.
@@ -71,7 +71,7 @@ test('Green and Red recipes have no switch', async ({ page }) => {
 });
 
 test('Cooking mode follows the chosen version', async ({ page, hasTouch }) => {
-  // Wish 15d: "Schritt für Schritt kochen" carries the switch, so cooking shows the same text.
+  // "Schritt für Schritt kochen" carries the switch, so cooking shows the same text.
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Own step photos (docs/features/step-media.md point 4, wish 41b stage 2): on the cooking mode's step,
+// Own step photos (docs/features/step-media.md point 4): on the cooking mode's step,
 // "Foto zu diesem Schritt" sends the chosen picture at once; the page comes back to the same
 // screen and shows "Euer Foto" instead of the source's picture; the cross removes it and the
 // source's picture is back. Runs in the second household (project "handy-fresh"), so the

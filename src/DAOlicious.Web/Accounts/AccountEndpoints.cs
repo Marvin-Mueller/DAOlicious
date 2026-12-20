@@ -198,7 +198,7 @@ public static class AccountEndpoints
         }
 
         // A new account joins the invitation's household, or a fresh one for a link that
-        // starts a household (wish 17c); its people are that household's, not the request's.
+        // starts a household; its people are that household's, not the request's.
         var household = target.IsNew ? Household.HouseholdInvites.Join(
             target.Invitation, ctx.RequestServices.GetRequiredService<Household.HouseholdRegistry>(), ctx.RequestServices.GetRequiredService<Household.SignUpLimits>()) : null;
         if (target.IsNew && household is null)

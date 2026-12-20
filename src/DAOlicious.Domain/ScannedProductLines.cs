@@ -7,7 +7,7 @@ namespace DAOlicious.Domain;
 public sealed record ScanListLine(string Key, string Name, string? Barcode = null);
 
 /// <summary>
-/// Which open shopping-list lines a scanned product probably is (wish 13e, ADR 0032): first the
+/// Which open shopping-list lines a scanned product probably is (ADR 0032): first the
 /// lines whose kept product has this very barcode, then lines whose every word starts or ends a word of
 /// the product's name ("Milch" in "Valflora Vollmilch UHT", "Rahm" in "Vollrahm"). Only a
 /// suggestion: the person ticks the line off by tapping, nothing happens on its own. Pure.

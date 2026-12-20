@@ -32,7 +32,7 @@ Signal weights for the non-title scoring path (tuned against Shakshuka fixture):
     +2.5  relative_amount (scaled: score += weight * sqrt(rel_amount / 0.5); capped at
           weight). The relative amount is in rough grams (``amount_units``), so "7 dl"
           weighs 700 against "300 g". The square root lets a sauce share of 5-15 %
-          (cream, wine, stock) count as more than garnish (accuracy audit 2026-12-10).
+          (cream, wine, stock) count as more than garnish (accuracy audit).
     +2.0  step_mention_ratio  (scaled: score += weight * ratio / 0.6; capped at weight).
           Steps are the non-empty pieces between "." (a final "." adds no step).
     -1.2  position penalty: applies only to ingredients in the bottom third of the list

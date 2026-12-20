@@ -142,7 +142,7 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
             return;
         }
 
-        _party = VoteGuests.PartyOf(Vote); // guests of tonight's invitation vote too (wish 31c)
+        _party = VoteGuests.PartyOf(Vote); // guests of tonight's invitation vote too
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<TodayVote>());
         var language = T.Language.Content;
         _candidates = [.. Vote.Candidates.Select(id => recipes.GetById(id, language) is { } r

@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Reading the stored scores and picking the variant for a party (wish 12e, ADR 0031 point 6).</summary>
+/// <summary>Reading the stored scores and picking the variant for a party (ADR 0031 point 6).</summary>
 public sealed class RecipeScoresTests
 {
     private const string Json = """

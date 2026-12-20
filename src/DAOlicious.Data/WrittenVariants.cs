@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>
-/// Which written variant (ADR 0034, wish 15c) belongs to a party's adapted view: the one whose
+/// Which written variant (ADR 0034) belongs to a party's adapted view: the one whose
 /// swaps are exactly the substitutes the evaluation picked for that party, and that is not Red
 /// for it. Pure: the caller evaluates (<see cref="RecipeEvaluation"/>), nothing is looked up.
 /// </summary>
@@ -24,7 +24,7 @@ public static class WrittenVariants
 
     /// <summary>
     /// The base text the party's adapted view stands on: the household's own version when the
-    /// page shows it (<paramref name="shown"/> carries <see cref="RecipeDetail.Own"/>, wish 43b),
+    /// page shows it (<paramref name="shown"/> carries <see cref="RecipeDetail.Own"/>),
     /// otherwise the original. <paramref name="variants"/> are the household's rows, so its own
     /// version's base names that household.
     /// </summary>
@@ -39,7 +39,7 @@ public static class WrittenVariants
 
     /// <summary>
     /// The variant for the party's adapted view, or null: written on the same base text
-    /// (<paramref name="onBase"/>: <c>original</c>, or the household's own version, wish 43b), same
+    /// (<paramref name="onBase"/>: <c>original</c>, or the household's own version), same
     /// swap key, and its own flags (evaluated for the party by <paramref name="verdictFor"/>) are
     /// Green or Yellow. The swap key's line numbers belong to that base, so a row on another base
     /// never fits, even with the same key.

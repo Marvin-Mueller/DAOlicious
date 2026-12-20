@@ -251,7 +251,7 @@ class TestQualifierStripping:
         assert result.name == "olivenöl"
 
 
-# --- Chefkoch lines from real imports (hardening 2026-12-07) ----------------
+# --- Chefkoch lines from real imports (hardening) ----------------
 # Before, names got lost ("TL, gestr. Hühnerbrühepulver" -> "") or carried
 # fillers/units ("liter rotwein", "n. b. butterschmalz"), so neither SIGHI nor
 # the lactose and trait knowledge base found them.
@@ -319,7 +319,7 @@ def test_mixed_numbers_and_slash_fractions(line: str, amount: float, unit: str |
 @pytest.mark.parametrize(
     ("line", "name", "unit"),
     [
-        # Swiss portals (accuracy audit 2026-12-09)
+        # Swiss portals (accuracy audit)
         ("3 Zweiglein Thymian", "thymian", "zweig"),
         ("2 Päckli Strudelteige", "strudelteige", "packung"),
         ("2 Briefchen Safran", "safran", "packung"),

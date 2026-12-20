@@ -2,7 +2,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The household's one-time review of a written variant in recipe extras (wish 15c stage 2).</summary>
+/// <summary>The household's one-time review of a written variant in recipe extras.</summary>
 public sealed class VariantAnswerTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), "dao-variant-" + Guid.NewGuid().ToString("N") + ".json");

@@ -2,7 +2,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>Likely hidden ingredients per dish type for the menu photo (ADR 0033, wish 14c).</summary>
+/// <summary>Likely hidden ingredients per dish type for the menu photo (ADR 0033).</summary>
 public sealed class HiddenIngredientsTests
 {
     private static readonly HiddenIngredients Embedded = HiddenIngredients.LoadEmbedded();

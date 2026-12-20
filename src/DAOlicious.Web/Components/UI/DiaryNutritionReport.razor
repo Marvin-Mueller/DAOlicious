@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Diary
 @using DAOlicious.Web.Planning
 
-@* Nutrition in the doctor report (wish 12f, ADR 0031): the average day over the days with
+@* Nutrition in the doctor report (ADR 0031): the average day over the days with
    counted meals, all eight values with the share of the reference intake, and the sum per
    week. Only the snapshots stored on the meals are added up, never a recipe read again. *@
 
@@ -47,7 +47,7 @@
     /// <summary>Whether nutrition is part of the report (else only the CSV links show).</summary>
     [Parameter] public bool Show { get; set; } = true;
 
-    // CSV for spreadsheets and other tracking apps (wish 12g): the same person and period.
+    // CSV for spreadsheets and other tracking apps: the same person and period.
     private RenderFragment Export(bool tour) => __builder =>
     {
         <div class="diary-report__export" role="group" aria-labelledby="report-export" data-tour="@(tour ? "diary-export" : null)">

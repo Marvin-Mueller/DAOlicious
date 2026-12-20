@@ -13,7 +13,7 @@ Draft contract (JSON)::
      "source_url": str, "image_url": str|null, "id": str (optional)}
 
 ``source_kind: own`` (with ``id``) is an edit of a recipe from elsewhere that the household
-keeps as its own version (wish 43b): it goes to ``own_version.save`` and the recipe row stays.
+keeps as its own version: it goes to ``own_version.save`` and the recipe row stays.
 
 With ``id`` the existing row is replaced and keeps its image unless the draft
 brings a new one. Without ``id`` it is derived: social posts from their URL,
@@ -261,7 +261,7 @@ def stored_drafts(db_path: str) -> list[tuple[str, dict[str, Any]]]:
 
 
 OWN_VERSION_KIND = "own"
-"""``source_kind`` of an edit the household keeps as its own version (wish 43b)."""
+"""``source_kind`` of an edit the household keeps as its own version."""
 
 
 def _save_own_version(draft: dict[str, Any], db_path: str, household: str) -> int:

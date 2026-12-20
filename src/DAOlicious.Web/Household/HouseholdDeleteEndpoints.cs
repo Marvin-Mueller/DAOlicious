@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// "Delete household" (wish 17f stage 2): an account deletes its own further household, or an
+/// "Delete household": an account deletes its own further household, or an
 /// account of household one deletes another (abuse case), after typing the household's name.
 /// </summary>
 internal static class HouseholdDeleteEndpoints

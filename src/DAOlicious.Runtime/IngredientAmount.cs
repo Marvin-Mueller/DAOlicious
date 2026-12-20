@@ -4,7 +4,7 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// An ingredient line cut into the amount it starts with and the rest ("300 g Rahm" →
-/// "300 g" and "Rahm"), so lists can show the amounts in a column of their own (wish 49f,
+/// "300 g" and "Rahm"), so lists can show the amounts in a column of their own (
 /// docs/plans/calm-recipe-details.md). Presentation only: plain string reading of the line as
 /// it is shown (already scaled), no knowledge base, no rating. A line that does not start
 /// with a number, or whose amount would not fit a narrow column, stays whole.

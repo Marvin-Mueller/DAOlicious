@@ -70,7 +70,6 @@ public static class VoteCount
     /// The winner among the candidates that can still win, or null when nobody has voted for
     /// one of them or none can win.
     /// </summary>
-    /// <param name="vote">The vote.</param>
     /// <param name="partyIds">The party's people; ballots of anyone else do not count.</param>
     /// <param name="verdictOf">The party's verdict for a candidate now; null when the recipe is gone.</param>
     public static VoteOutcome? Winner(DishVote vote, IReadOnlyCollection<string> partyIds, Func<string, Verdict?> verdictOf)

@@ -7,7 +7,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Api;
 #pragma warning restore IDE0130
 
-// Contract of the app API's household data with writes (wish 18b part 2, ADR 0037 point 4).
+// Contract of the app API's household data with writes (ADR 0037 point 4).
 // The app keeps a local outbox and sends its changes in order once it is online; every change
 // is safe to send twice (explicit states, ids made on the device), like the PWA's shopping
 // sync (ADR 0017). Every sync answers with the fresh state, so the app replaces its cache in

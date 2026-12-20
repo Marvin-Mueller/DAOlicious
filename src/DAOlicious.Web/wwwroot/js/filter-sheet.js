@@ -1,4 +1,4 @@
-// Filter sheet of the recipe list (wish 49k, docs/features/filter-counts.md;
+// Filter sheet of the recipe list (docs/features/filter-counts.md;
 // Components/UI/RecipeFinder.razor).
 // 1. Live counts: while the person taps in the sheet, its fields go to the count endpoint
 //    (same query string as the list) and every choice shows how many recipes it leaves;

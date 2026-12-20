@@ -1,7 +1,7 @@
 // The large timer (cooking mode, docs/features/cooking-mode.md): a ring across the screen with the time in big
 // digits, readable from across the kitchen. It reads the same timers as js/cooking.js
 // (window.daoCook) and only shows them: ringing stays there. Two modes:
-//  - setting (wish 49f, stage 2): a time named in the step, or the clock button in the bar,
+//  - setting (stage 2): a time named in the step, or the clock button in the bar,
 //    opens it already set. Dragging around the ring sets whole minutes (one turn is an hour,
 //    further turns add hours), the arrow keys do the same; "endet um 12:28" says when it
 //    would end. "Timer starten" hands it to cooking.js;

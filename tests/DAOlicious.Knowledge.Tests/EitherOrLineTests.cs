@@ -4,7 +4,7 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// "A oder B" lines: each alternative is rated, the line carries the worst of them, and every
-/// alternative is offered as a substitute of its own (accuracy audit 2026-12-09: 8 of 100 recipes).
+/// alternative is offered as a substitute of its own (accuracy audit: 8 of 100 recipes).
 /// </summary>
 public class EitherOrLineTests
 {

@@ -1,4 +1,4 @@
-/* Ingredient lines with the amount in a column of its own (AmountLine.razor, wish 49f): the
+/* Ingredient lines with the amount in a column of its own (AmountLine.razor): the
    amount right-aligned in tabular figures, so the names of a list start at one edge and the
    numbers read down like a column. The width is in em, so it grows with the cooking mode's
    larger type; a longer amount ("250-300 g", "1 Packung") widens its own line's column instead

@@ -3,7 +3,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>Scores stored at ingest for the original and the default substitution (wish 12e, ADR 0031 point 6).</summary>
+/// <summary>Scores stored at ingest for the original and the default substitution (ADR 0031 point 6).</summary>
 public sealed class NutritionScoringTests
 {
     private static readonly NutritionCalculator Calculator = new(NutritionKnowledge.LoadDemo());

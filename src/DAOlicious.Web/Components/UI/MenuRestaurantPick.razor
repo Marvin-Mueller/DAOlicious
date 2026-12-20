@@ -1,5 +1,5 @@
 @using DAOlicious.Web.EatingOut
-@* "Welches Restaurant?" on a kept menu (wish 46b): links it to one of the household's restaurants,
+@* "Welches Restaurant?" on a kept menu: links it to one of the household's restaurants,
    so its dishes show what the party had there before. Sent on change (data-autosubmit). *@
 <form method="post" action="@(MenuEndpoints.PagePath)/restaurant" data-enhance data-autosubmit class="menu-restaurant field" data-tour="menu-restaurant">
     <AntiforgeryToken />

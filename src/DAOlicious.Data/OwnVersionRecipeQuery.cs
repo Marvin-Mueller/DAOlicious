@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// The household's own version of a recipe as its base text (wish 43b, docs/features/our-version.md):
+/// The household's own version of a recipe as its base text (docs/features/our-version.md):
 /// <see cref="GetById"/> returns our version where the household keeps one, so the recipe page,
 /// cooking mode, print, share, the week plan and the shopping list all follow it;
 /// <see cref="GetOriginal"/> still reads the original. Reads stored rows only (ADR 0001).
@@ -28,7 +28,7 @@ public sealed class OwnVersionRecipeQuery(IRecipeQuery inner) : RecipeQueryDecor
     public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => Inner.GetById(id, language);
 }
 
-/// <summary>Puts a household's own version on its original (wish 43b). Pure.</summary>
+/// <summary>Puts a household's own version on its original. Pure.</summary>
 public static class OwnVersions
 {
     /// <summary>Kinds of an own version's changes that count as an ingredient line.</summary>

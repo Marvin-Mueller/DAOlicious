@@ -1,4 +1,4 @@
-"""Recipes join a household by membership (ADR 0036 decision 5, wish 17b part 2)."""
+"""Recipes join a household by membership (ADR 0036 decision 5)."""
 
 from __future__ import annotations
 

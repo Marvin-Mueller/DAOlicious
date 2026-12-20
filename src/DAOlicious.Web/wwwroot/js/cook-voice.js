@@ -1,10 +1,10 @@
-// Voice in the cooking mode (docs/features/voice-in-cooking-mode.md, wish 22b):
+// Voice in the cooking mode (docs/features/voice-in-cooking-mode.md):
 //  - "weiter", "zurück", "vorlesen", "Timer starten", ... drive the same actions as the
 //    buttons (window.daoCook from js/cooking.js);
 //  - recognition runs only on the device (processLocally). Where the browser cannot promise
 //    that, the switch stays hidden; there is no fallback to a cloud service, ever;
 //  - read-aloud uses only voices the browser marks as local (localService);
-//  - "Neue Schritte vorlesen" (wish 45c) reads each step the person moves to, per device,
+//  - "Neue Schritte vorlesen" reads each step the person moves to, per device,
 //    off by default; it needs only a local voice, not recognition (works on the iPhone);
 //  - off by default; listening stops when the page is hidden, the cooking mode is left,
 //    while read-aloud speaks, and after 30 minutes without a command.
@@ -248,7 +248,7 @@
         }
     });
 
-    // Read new steps aloud (wish 45c) --------------------------------------------------------
+    // Read new steps aloud --------------------------------------------------------
     const autoButton = () => $('[data-voice-auto]');
     const autoOn = () => autoButton()?.getAttribute('aria-pressed') === 'true';
     const showAuto = value => {

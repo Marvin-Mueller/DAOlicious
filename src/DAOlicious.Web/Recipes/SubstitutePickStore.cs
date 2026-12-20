@@ -6,7 +6,6 @@ namespace DAOlicious.Web.Recipes;
 /// The substitute a household picked for one ingredient of one recipe (docs/features/substitutes.md
 /// decision 7), instead of the suggested one.
 /// </summary>
-/// <param name="RecipeId">The recipe.</param>
 /// <param name="Original">Canonical name of the replaced ingredient (<c>sahne</c>).</param>
 /// <param name="Substitute">German display name of the picked substitute, as the ingest stores it.</param>
 public sealed record SubstitutePick(string RecipeId, string Original, string Substitute);

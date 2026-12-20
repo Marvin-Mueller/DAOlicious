@@ -2,7 +2,7 @@
 @using DAOlicious.Web.Recipes
 @inject NavigationManager Nav
 
-@* The text switch below "Today for" (ADR 0034, wish 43b): "Original · Angepasst" when the
+@* The text switch below "Today for" (ADR 0034): "Original · Angepasst" when the
    substitutes change something; with our version "Original · Unsere", or "Unsere · Angepasst"
    plus a quiet "Original ansehen" when our version still needs substitutes for the party.
    Plain links with ?version=, so a printed or shared page shows the same text as the screen;
@@ -61,8 +61,7 @@
     /// <summary>
     /// Query for links between the recipe page and cooking mode: <paramref name="untranslated"/>
     /// keeps the German original text (<c>?original=1</c>), <paramref name="version"/> a text as
-    /// written (<c>?version=original|unsere</c>), so both pages show the same text (stage 15d,
-    /// wish 43b). Empty when neither applies.
+    /// written (<c>?version=original|unsere</c>), so both pages show the same text. Empty when neither applies.
     /// </summary>
     public static string Query(bool untranslated, string? version)
     {

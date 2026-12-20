@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Cook with what I have" on the recipe list (wish 20d): filter, order, URL.</summary>
+/// <summary>"Cook with what I have" on the recipe list: filter, order, URL.</summary>
 public sealed class RecipePantryFilterTests
 {
     private static readonly IReadOnlyDictionary<string, RecipeExtras> NoExtras = new Dictionary<string, RecipeExtras>();

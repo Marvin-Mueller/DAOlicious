@@ -23,7 +23,7 @@ public static class AppManifest
         ("/week", "Plan.Title"),
         ("/import", "Import.Title"),
         ("/diary", "Diary.Title"),
-        // Straight into the product check in the shop (wish 13c); launchers show the first four or five.
+        // Straight into the product check in the shop; launchers show the first four or five.
         (DAOlicious.Web.Shopping.ProductEndpoints.StartAddress, "Scan.Title"),
         ("/eating-out", "EatingOut.Title"),
     ];

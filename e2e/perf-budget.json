@@ -1,5 +1,5 @@
 {
-  "_comment": "Ratchet (Marvin's 10-target, 2026-12-19): perf-budget.spec.ts fails when a core page needs more than this on the phone. Lower a number when a change makes pages lighter; raise it only with a reason in the PR. Measured 2026-12-20: 169 CSS/JS files on every page, LCP 316-776 ms, CLS 0. Target for files: 10 (backlog row css-bundle).",
+  "_comment": "Ratchet: perf-budget.spec.ts fails when a core page needs more than this on the phone. Lower a number when a change makes pages lighter; raise it only with a reason in the PR. Measured 2026-12-20: 169 CSS/JS files on every page, LCP 316-776 ms, CLS 0. Target for files: 10 (backlog row css-bundle).",
   "files": 169,
   "lcpMs": 2500,
   "cls": 0.02

@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2).</summary>
+/// <summary>"Was ist aufgebraucht?" on the cooking mode's last screen.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private const string CookPath = "/recipe/gratin/cook";

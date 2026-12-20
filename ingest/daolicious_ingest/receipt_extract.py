@@ -1,6 +1,6 @@
 """receipt_extract.py -- Read a receipt photo or PDF into plain receipt text.
 
-Stage 2 of wish 11a (ADR 0030 point 4): the person uploads a photo or a PDF on
+ADR 0030 point 4: the person uploads a photo or a PDF on
 the receipt page, this module turns it into the same kind of text people paste
 from the chains' apps, and the web app reads that text with its existing
 heuristic (``ReceiptText``) on the check page. Nothing is saved before the

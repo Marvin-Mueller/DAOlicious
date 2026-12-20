@@ -3,7 +3,7 @@ using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Planning;
 
-/// <summary>Display texts of occasions (wish 33b).</summary>
+/// <summary>Display texts of occasions.</summary>
 public static class PlanOccasionText
 {
     /// <summary>Name of a course ("Vorspeise", "Hauptgang", "Dessert").</summary>

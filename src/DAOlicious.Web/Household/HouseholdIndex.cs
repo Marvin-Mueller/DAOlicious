@@ -12,9 +12,9 @@ public sealed record HouseholdEntry(string Id, string Name, string Directory, Da
 
 /// <summary>
 /// The global index of further households, <c>households.json</c> in the data root (ADR 0036,
-/// decision 2; wish 17c). Household one is never listed: it is the data root itself, and a
+/// decision 2). Household one is never listed: it is the data root itself, and a
 /// missing index means "only household one". Entries are never moved: a household's folder
-/// stays where it was created until the household is deleted (wish 17f).
+/// stays where it was created until the household is deleted.
 /// </summary>
 /// <param name="dataRoot">The data root (household one's folder).</param>
 /// <param name="clock">Clock for the creation date.</param>
@@ -79,7 +79,7 @@ public sealed class HouseholdIndex(string dataRoot, TimeProvider clock)
         }
     }
 
-    /// <summary>Drops a household's entry (wish 17f stage 2); its folder is the caller's to delete.</summary>
+    /// <summary>Drops a household's entry; its folder is the caller's to delete.</summary>
     /// <returns>The dropped entry, or null when it was not listed.</returns>
     public HouseholdEntry? Remove(string id)
     {

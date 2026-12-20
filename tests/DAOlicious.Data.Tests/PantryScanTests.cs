@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Scan into the pantry (wish 20c): a scanned product goes in under its name and package size.</summary>
+/// <summary>Scan into the pantry: a scanned product goes in under its name and package size.</summary>
 public sealed class PantryScanTests
 {
     private static readonly DateOnly Monday = new(2026, 12, 7);

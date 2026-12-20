@@ -10,7 +10,7 @@ public sealed record VariantServices(
     IRecipeQuery Recipes, RecipeExtrasStore Extras, AudienceResolver Audiences, IImportJobScheduler Jobs, DraftReading Reading);
 
 /// <summary>
-/// The written version of an adapted recipe on its page (wish 15c stage 2, ADR 0034): ask for
+/// The written version of an adapted recipe on its page (ADR 0034): ask for
 /// it once and review it once. Plain form posts, antiforgery-validated (both bind the form).
 /// The swaps always come from the party's adapted view on the server, never from the form, so
 /// only keys the page itself derives reach the job queue.
@@ -78,7 +78,7 @@ public static class RecipeVariantEndpoints
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentNullException.ThrowIfNull(reading);
         // Variants are written from the German text (ADR 0008 step 2), so the German base decides:
-        // the household's own version where it keeps one (wish 43b), else the original.
+        // the household's own version where it keeps one, else the original.
         if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id, ContentLanguage.Original) is not { } original)
         {
             return null;

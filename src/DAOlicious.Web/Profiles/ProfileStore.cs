@@ -43,7 +43,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     /// Creates (empty id) or updates a profile. Returns the stored profile. <paramref name="dislikes"/>
     /// null keeps the stored ones (callers that do not edit tastes, e.g. adding a guest).
     /// </summary>
-    /// <param name="listScore">Score in the recipe list (wish 12e); null keeps the stored one.</param>
+    /// <param name="listScore">Score in the recipe list; null keeps the stored one.</param>
     /// <param name="ageGroup">Age band (docs/plans/kids.md); null keeps the stored one.</param>
     /// <param name="mild">
     /// "Mag es mild" (docs/plans/kids.md point 4); null keeps the stored one. Choosing a band of 1 to 6 years

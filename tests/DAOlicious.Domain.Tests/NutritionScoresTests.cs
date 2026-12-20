@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Nutri-Score 2023 method and the balanced-plate check (wish 12e, ADR 0031).</summary>
+/// <summary>Nutri-Score 2023 method and the balanced-plate check (ADR 0031).</summary>
 public sealed class NutritionScoresTests
 {
     private static Nutrients Per100g(decimal kcal, decimal sugars, decimal saturates, decimal salt, decimal protein, decimal fibre) =>

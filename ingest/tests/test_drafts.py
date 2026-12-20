@@ -435,7 +435,7 @@ def test_import_draft_can_leave_translation_to_refresh_all(tmp_path: Path) -> No
     assert translator.titles == []
 
 
-# --- generate_draft (wish 28c) ----------------------------------------------------------
+# --- generate_draft ----------------------------------------------------------
 
 GENERATED = {"is_recipe": True, "title": "Reis-Pfanne mit Zucchini",
              "ingredients": ["200 g Reis", "1 Zucchini", "1 EL Rapsöl"],

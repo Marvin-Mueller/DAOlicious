@@ -1,6 +1,6 @@
 namespace DAOlicious.Data.Tests;
 
-/// <summary>Restocking the basics (wish 47b): crossings, list lines and the staple list.</summary>
+/// <summary>Restocking the basics: crossings, list lines and the staple list.</summary>
 public sealed class RestockTests
 {
     private static readonly DateOnly Day = new(2026, 12, 8);

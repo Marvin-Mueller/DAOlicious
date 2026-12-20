@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Shopping;
 /// What a recipe or a planned week would cost to shop for (docs/features/budget.md): the sum of the
 /// household's last paid prices of the items it would put on the shopping list, each item
 /// once, as a whole pack, or as many packs as the lines need when the price knows its pack
-/// size (wish 27c). Lines usually at home (<see cref="ShoppingEntry.Basic"/>) are left out;
+/// size. Lines usually at home (<see cref="ShoppingEntry.Basic"/>) are left out;
 /// items without a price are counted, never estimated.
 /// </summary>
 /// <param name="Sum">What shopping costs: the known last paid prices, times the packs needed.</param>
@@ -26,7 +26,7 @@ public sealed record ShoppingCost(
     public bool NoPrices => Priced == 0;
 
     /// <summary>
-    /// Cost per serving (wish 27c): what the lines use divided by the portions, shown only when
+    /// Cost per serving: what the lines use divided by the portions, shown only when
     /// the sum is shown and every priced item knows its used share, so the whole price of a
     /// pack is never passed off as part of a serving price. Null otherwise.
     /// </summary>
