@@ -2239,6 +2239,8 @@
   "Privacy.Browser": "En tu navegador",
   "Privacy.Browser.Cookies.Title": "Cookies",
   "Privacy.Browser.Cookies": "Solo lo que la app necesita para funcionar: acceso, idioma, claro u oscuro, para quién cocinas hoy y los ajustes y el progreso de la app en este dispositivo (por ejemplo lo que marcaste, los temporizadores en marcha, las búsquedas recientes, la vista del mapa y qué novedades y recorridos ya viste). Para funcionar sin conexión, el navegador guarda copias de las páginas.",
+  "Privacy.Browser.Speed.Title": "Velocidad",
+  "Privacy.Browser.Speed": "Al salir de una página, el navegador le dice al servidor cuánto tardó en mostrarse y en responder a un toque, solo con la sección de la página (por ejemplo «semana»). Sin identificadores ni terceros; los números quedan solo en memoria y desaparecen con la siguiente actualización.",
   "Privacy.Out": "Adónde van los datos",
   "Privacy.Out.Import.Title": "Importar",
   "Privacy.Out.Import": "La app descarga la página de la receta de su web; con enlaces de Instagram o TikTok pide el texto de la publicación a Meta o a TikTok. El texto, los ingredientes y las fotos, PDF o textos que importas pueden ir a Claude (Anthropic) para leerlos, traducirlos y clasificarlos. Nunca va nada sobre las personas. Una foto del plato desde el diario va a Claude junto con los títulos y los ingredientes principales de vuestras recetas, para encontrar la receta que corresponde; después la foto se borra. Una foto de la etiqueta de «Comprobar un producto» va a Claude para leer la lista de ingredientes; después se borra la foto.",

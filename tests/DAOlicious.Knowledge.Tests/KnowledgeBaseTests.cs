@@ -54,6 +54,8 @@ public class KnowledgeBaseTests
     [InlineData("kirschwasser", ToleranceClass.Avoid)]
     [InlineData("gemüsebrühe", ToleranceClass.Avoid)]
     [InlineData("hühnerbrühepulver", ToleranceClass.Avoid)]
+    [InlineData("gemüsebrühwürfel", ToleranceClass.Avoid)]
+    [InlineData("hühnerbrühpulver", ToleranceClass.Avoid)]
     [InlineData("kirschtomaten", ToleranceClass.Avoid)]
     [InlineData("pekannüsse", ToleranceClass.Avoid)]
     [InlineData("macadamianüsse", ToleranceClass.WellTolerated)]

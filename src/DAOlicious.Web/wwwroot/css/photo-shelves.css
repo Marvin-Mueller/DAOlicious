@@ -171,7 +171,7 @@
     margin: 0 0 var(--space-2);
     font-family: var(--font-display);
     font-size: var(--text-xl);
-    scroll-margin-top: calc(var(--space-16, 4rem) + var(--space-4));
+    scroll-margin-top: var(--space-4);
 }
 
 /* Wider screens: the shelves stay inside the column, a little larger cards. */

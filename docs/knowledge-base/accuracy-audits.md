@@ -63,6 +63,7 @@ baseline. The table and every difference are in the test output.
 | 2026-12-09 (b) | 80 Betty Bossi (other sample) | 851 | not counted | 89 lines unknown, 82 not on the histamine list; with the full SIGHI list 34 and 41 | not counted | not counted | not counted | Histamine coverage only, details below |
 | 2026-12-09 (c) | same 80 Betty Bossi recipes | 851 | not counted | with the German 2024 list on top: 32 unknown, 35 not on the histamine list | not counted | not counted | not counted | Histamine coverage only, details below |
 | 2026-12-10 | 105 (45 Fooby, 60 Betty Bossi, new sample) | 1193 | 0 | 63 lines unknown, 52 not on the histamine list | 2 of 50 | 2 false (egg in "Eierschwämme", molluscs in "Conchiglie"), 1 doubtful (gluten in "Lebkuchengewürz"), 1 missed (gluten in "Butterguetzli") | 2 (pesto and stock flakes behind a brand name) | First role count: 103 garnish lines of 100 g or 1 dl and more, details below |
+| 2026-12-20 | 32 Chefkoch (most-rated hits of ten searches) | 377 | 0 | 6 lines unknown, 24 not on the histamine list | 15 of 377 before the fixes (stray brackets 11, size words 4), 0 after | 3 doubtful (white pepper shown as black, thyme shown under its wild-thyme entry, plain "Eis" only may contain milk) | 0 | No Green, so no false green; details below |
 
 ## 2026-12-09: first run
 
@@ -192,4 +193,40 @@ the histamine list) alone sits in 38 recipes, lemon, garlic and stock in many mo
 **Left for later** (rows in [ideas.md](../automation/ideas.md)): `role-amount-units`,
 `role-name-matching`, `audit2-false-flags`, `kb-audit2-unknowns`, `brand-words-out`,
 `bakery-words`, `non-food-lines` (wooden skewers are an unknown line today).
+
+## 2026-12-20: Chefkoch
+
+**Sample.** 32 recipes from chefkoch.de, the most-rated hits on the first result page of ten
+searches (tomato sauces, cheese and cream, fish, soups, baking, Asian with soy or fish sauce,
+vinegar salads, chocolate and nut desserts, vegetarian, stews). Fetched from the maintainer's
+machine (the cloud gets 403), robots.txt respected (`/rs/s0/<term>/Rezepte.html` and plain
+recipe pages only), at least 5 s apart, only the JSON-LD ingredient lines kept, nothing stored
+in the repository. Parsed and scored with the real ingest and the full histamine list, without
+steps (the JSON-LD steps were not kept), so step-based roles are weaker than in an import.
+
+**Parser (fixed here).** Chefkoch nests notes in brackets ("Milch (ca. 250–500 ml (je nach
+Sauce))"): the inner bracket left a ")" in 11 canonical names (milk, cheese, tortelloni,
+cream cheese, chocolate, stock, seeds, mushrooms) and some of them lost their entry. Size
+abbreviations "m.-große" and "kl. Dose" stayed in 4 names, and "kl." in front of the unit hid
+the unit. Both fixed in `parse_ingredients.py`; 0 such names after the fix.
+
+**Knowledge base (fixed here).** Stock cubes and powders in a compound ("Gemüsebrühwürfel",
+"Hühnerbrühpulver") were a histamine gap: the linking form drops the e of "Brühe". The
+compound head now tries it, so they take the stock entry (Avoid). Flavoured ice cream
+("Vanilleeis", "Schokoladeneis", "Softeis", "Eiscreme" …) had no milk at all; it now contains
+milk with high lactose. Plain "Eis" stays "may contain" (it can be ice cubes).
+
+**Verdicts** with the default settings: 16 Yellow, 16 Red, none Green (black pepper, lemon,
+stock and tomato as before). Red recipes checked by hand: 15 are right (tomato, lentils, tuna,
+soy, chocolate, vinegar, stock or fish sauce carry the dish, or three supporting lines go
+without a swap), 1 is doubtful: an optional "evtl. Senf (oder Salatkräuter)" line is defining
+in a potato salad. Two more role errors leave the verdict as it is: 1 EL broth powder is
+defining in a lasagne, and 200 g grated cheese and 150 ml cream are garnish there.
+
+**Allergens** checked by hand on all lines: fish sauce, oyster sauce (molluscs), peanuts, egg,
+tofu (soy), soy sauce (gluten, soy), Butterkeks (gluten, milk), pistachio, mustard, celery,
+beer (gluten), almond aroma: all found. No missed allergen except the ice cream above.
+
+**Left for later** (rows in [ideas.md](../automation/ideas.md)): `audit3-roles-optional`,
+`audit3-display-names`, `audit3-gaps`.
 

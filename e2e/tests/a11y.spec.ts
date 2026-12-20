@@ -105,6 +105,11 @@ for (const scheme of schemes) {
         [...document.querySelectorAll<HTMLElement>('[popover]')].map(s => s.id).filter(id => id));
       expect(ids.length, `no sheet found on ${path}; drop the page from sheetPages`).toBeGreaterThan(0);
 
+      // Sheets open in the top layer, above the floating bars, but axe's target-size rule does
+      // not know the top layer and counts the tabs behind a sheet as covering its buttons.
+      await page.evaluate(() => document.querySelectorAll<HTMLElement>('.tabbar, [data-section-dock]')
+        .forEach(bar => { bar.style.visibility = 'hidden'; }));
+
       const found: string[] = [];
       for (const id of ids) {
         // A sheet inside another (a substitute inside its "why" sheet) opens after its parents.

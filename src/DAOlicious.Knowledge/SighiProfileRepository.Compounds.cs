@@ -73,11 +73,13 @@ public sealed partial class SighiProfileRepository
         }
 
         var word = words[^1];
+        var linked = false;
         foreach (var ending in NonHeadEndings)
         {
             if (word.Length > ending.Length + 3 && word.EndsWith(ending, StringComparison.Ordinal))
             {
                 word = word[..^ending.Length];
+                linked = true;
             }
         }
 
@@ -88,6 +90,8 @@ public sealed partial class SighiProfileRepository
             word,
             word.EndsWith('n', StringComparison.Ordinal) || word.EndsWith('s', StringComparison.Ordinal) ? word[..^1] : word,
             word.EndsWith("nüsse", StringComparison.Ordinal) ? word[..^5] + "nuss" : word,
+            // The linking form drops a final e: "Gemüsebrühwürfel" is a cube of "Gemüsebrühe".
+            linked ? word + "e" : word,
         ];
         return IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
             ? null

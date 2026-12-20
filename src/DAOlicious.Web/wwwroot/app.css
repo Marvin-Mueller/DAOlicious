@@ -16,7 +16,9 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    /* Focused or scrolled-to fields never end up under the fixed tab bar on the phone. */
+    /* Focused or scrolled-to fields and anchors never end up under the sticky top bar or the
+       fixed tab bar on the phone (WCAG 2.4.11), so sections need no scroll-margin of their own. */
+    scroll-padding-top: calc(var(--topbar-h) + env(safe-area-inset-top));
     scroll-padding-bottom: var(--tabbar-space);
 }
 
@@ -1714,5 +1716,5 @@ fieldset.field > .field__label { padding: 0; }
 /* In the settings cards, buttons size to their content like the rest of the section. */
 .group .sheet__actions > .btn,
 .access-person > .btn { justify-self: start; }
-/* Where a redirect lands (app.js): clear of the sticky top bar. */
-[data-scroll-here] { scroll-margin-top: calc(var(--space-6) * 2 + var(--space-4)); }
+/* Where a redirect lands (app.js): a little air below the top bar (root scroll-padding). */
+[data-scroll-here] { scroll-margin-top: var(--space-4); }

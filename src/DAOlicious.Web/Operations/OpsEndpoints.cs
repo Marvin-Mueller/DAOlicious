@@ -9,7 +9,10 @@ namespace DAOlicious.Web.Operations;
 /// </summary>
 public static class OpsEndpoints
 {
-    /// <summary>Maps <c>/ops/status</c> and <c>/ops/backup</c>.</summary>
+    /// <summary>A vitals report is a path and three numbers; anything larger is not one.</summary>
+    private const int MaxVitalsBytes = 1024;
+
+    /// <summary>Maps <c>/ops/status</c>, <c>/ops/vitals</c> and <c>/ops/backup</c>.</summary>
     public static IEndpointRouteBuilder MapOpsEndpoints(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -18,7 +21,7 @@ public static class OpsEndpoints
         // handler parameter: code scanning treats every handler parameter as request input.
         var paths = app.ServiceProvider.GetRequiredService<OpsPaths>();
         _ = app.MapGet("/ops/status", async (
-            ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
+            ErrorJournal journal, RequestTimings timings, WebVitals vitals, HealthCheckService health, TimeProvider time,
             Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
             Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints, CancellationToken ct) =>
         {
@@ -52,6 +55,8 @@ public static class OpsEndpoints
                 timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
                 // Uses per route and month, no ids (UsageCounters); neverUsed = routes no kept month counted.
                 usage = new { months = usage.Months(), neverUsed = usage.NeverUsed(UsageCounting.Known(endpoints)) },
+                // What the browser measured per area (LCP, INP, CLS at the 75th percentile, WebVitals).
+                vitals = new { areas = vitals.Areas() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
                 // ids and sizes only, the largest first, never names or content.
@@ -79,6 +84,40 @@ public static class OpsEndpoints
                 // canonical names and counts only; null until the first import or re-rate wrote it.
                 knowledgeCoverage = Data.KnowledgeCoverage.Read(paths.DbPath),
             });
+        });
+
+        // One page view's browser measures (js/connection.js), sent once the page is left or hidden.
+        _ = app.MapPost("/ops/vitals", async (HttpContext ctx, WebVitals vitals, CancellationToken ct) =>
+        {
+            // Checked before the body is read, so a large post is never parsed. Errors carry a
+            // short body, so the status code pages do not re-execute them as a page.
+            if (ctx.Request.ContentLength is null or > MaxVitalsBytes)
+            {
+                return Results.Text("too large", statusCode: StatusCodes.Status413PayloadTooLarge);
+            }
+
+            VitalsReport? report;
+            try
+            {
+                report = await ctx.Request.ReadFromJsonAsync<VitalsReport>(ct).ConfigureAwait(false);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return Results.Text("not a report", statusCode: StatusCodes.Status400BadRequest);
+            }
+            catch (InvalidOperationException)
+            {
+                // Not JSON at all (wrong content type).
+                return Results.Text("not JSON", statusCode: StatusCodes.Status415UnsupportedMediaType);
+            }
+
+            var area = report?.Path is ['/', ..] path ? RequestTimings.AreaOf(new PathString(path)) : null;
+            if (area is not null)
+            {
+                vitals.Record(area, report!.Lcp, report.Inp, report.Cls);
+            }
+
+            return Results.NoContent();
         });
 
         // Backup bundle (?images=1 includes the recipe images), built in a temp file so a failure returns 500 instead of a cut download.

@@ -2239,6 +2239,8 @@
   "Privacy.Browser": "I dim Browser",
   "Privacy.Browser.Cookies.Title": "Cookies",
   "Privacy.Browser.Cookies": "Nume was d App zum Funktioniere bruucht: Aamäldig, Sprach, häll oder dunkel, für wän du hüt chochsch u d Ystellige u dr Fortschritt vo dr App uf däm Grät (zum Bispiu abghaakti Yträg, loufendi Timer, zletscht Gsuechts, dr Chartenusschnitt u weli Neuigkeite u Rundgäng du scho gseh hesch). Für offline bhaltet dr Browser Kopie vo de Syte.",
+  "Privacy.Browser.Speed.Title": "Tämpo",
+  "Privacy.Browser.Speed": "Wenn du e Siite verlasch, meldet dr Browser em Server, wie lang si zum Aazeige u zum Reagiere uf e Tipp bruucht het, nume mit em Bereich vo dr Siite (zum Bischpiu „Wuche“). Ohni Kennige, ohni Dritti; d Zahle si nume im Arbeitsspicher u nach em nächschte Update wäg.",
   "Privacy.Out": "Wohäre Date gö",
   "Privacy.Out.Import.Title": "Import",
   "Privacy.Out.Import": "D App holt d Rezeptsyte vo ihrer Websyte; bi Links vo Instagram oder TikTok fragt si Meta oder TikTok nach em Text vom Bytrag. Rezepttext, Zuetate u d Fotos, PDFs oder Text, wo du importiersch, chöi a Claude (Anthropic) gah, für se z läse, z übersetze u yzordne. Aagabe über Persone gö nie mit. Es Foti vom Täller usem Tagebuech geit mit de Title u Houptzuetate vo öine Rezäpt zu Claude, dass es ds passende Rezäpt fingt; ds Foti wird när glösche. Es Etikettefoti us „Produkt prüefe“ geit zu Claude, dass es d Zuetatelischte list; s Foti wird nachhär glöscht.",

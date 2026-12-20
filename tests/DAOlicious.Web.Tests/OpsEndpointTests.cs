@@ -139,6 +139,54 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task VitalsFromTheBrowserShowPerAreaInTheStatus()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        using var posted = await PostVitalsAsync(client, """{"path":"/week/2026-12-21","lcp":812.5,"inp":64,"cls":0.004}""");
+        Assert.Equal(HttpStatusCode.NoContent, posted.StatusCode);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var week = doc.RootElement.GetProperty("vitals").GetProperty("areas").EnumerateArray().Single();
+        Assert.Equal("/week", week.GetProperty("area").GetString());
+        Assert.Equal(812.5, week.GetProperty("lcp").GetProperty("p75").GetDouble());
+        Assert.Equal(1, week.GetProperty("inp").GetProperty("count").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("""{"path":"/ops/status","lcp":100}""", HttpStatusCode.NoContent)]
+    [InlineData("""{"path":"week","lcp":100}""", HttpStatusCode.NoContent)]
+    [InlineData("""{"path":"/week","lcp":"fast"}""", HttpStatusCode.BadRequest)]
+    public async Task VitalsWithoutAPageOrNumbersAreNotKept(string json, HttpStatusCode expected)
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        using var posted = await PostVitalsAsync(client, json);
+        Assert.Equal(expected, posted.StatusCode);
+        Assert.Empty(factory.Services.GetRequiredService<WebVitals>().Areas());
+    }
+
+    [Fact]
+    public async Task VitalsRefuseALargeBodyBeforeReadingIt()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        var json = $$"""{"path":"/week","lcp":100,"pad":"{{new string('x', 2000)}}"}""";
+        using var posted = await PostVitalsAsync(client, json);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, posted.StatusCode);
+        Assert.Empty(factory.Services.GetRequiredService<WebVitals>().Areas());
+    }
+
+    [Fact]
+    public async Task VitalsNeedThePassword()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = factory.CreateClient();
+        using var posted = await PostVitalsAsync(client, """{"path":"/","lcp":1}""");
+        Assert.Equal(HttpStatusCode.Unauthorized, posted.StatusCode);
+    }
+
+    [Fact]
     public async Task StatusReportsTheSchemaVersionOfTheDbAndTheApp()
     {
         await using var factory = new OpsFactory(DbPath);
@@ -261,6 +309,12 @@ public sealed class OpsEndpointTests : IDisposable
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
             "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("dao:geheim")));
         return client;
+    }
+
+    private static async Task<HttpResponseMessage> PostVitalsAsync(HttpClient client, string json)
+    {
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        return await client.PostAsync(new Uri("/ops/vitals", UriKind.Relative), content);
     }
 
     private static async Task<List<string>> ReadTarGzAsync(Stream stream)
