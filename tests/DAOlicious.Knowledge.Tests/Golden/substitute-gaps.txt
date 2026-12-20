@@ -649,20 +649,27 @@ Lactose blini
 Lactose burrata
 Lactose creme double
 Lactose crepe
+Lactose eiscreme
 Lactose glace
+Lactose milcheis
 Lactose milchschokolade
 Lactose paneer
 Lactose pfannkuchen
 Lactose raita
+Lactose sahneeis
 Lactose schafsjoghurt
 Lactose schafsmilch
+Lactose schokoeis
+Lactose schokoladeneis
 Lactose semmelknoedel
 Lactose skyr
-Lactose tzatziki
+Lactose softeis
 Lactose tsatsiki
-Lactose zaziki
+Lactose tzatziki
+Lactose vanilleeis
 Lactose weisse kuvertuere
 Lactose weisse schokolade
+Lactose zaziki
 
 ## open: No substitute fixes Legumes for these entries yet.
 Legumes bockshornklee
@@ -877,6 +884,7 @@ Milk butterzopf
 Milk camembert
 Milk creme double
 Milk crepe
+Milk eiscreme
 Milk fondue
 Milk fontina
 Milk ghee
@@ -888,6 +896,7 @@ Milk hollandaise
 Milk huettenkaese
 Milk kondensmilch
 Milk manchego
+Milk milcheis
 Milk milchschokolade
 Milk molke
 Milk nussbutter
@@ -900,6 +909,7 @@ Milk provolone
 Milk raclette
 Milk raita
 Milk roquefort
+Milk sahneeis
 Milk sauce hollandaise
 Milk sbrinz
 Milk schafkaese
@@ -907,13 +917,17 @@ Milk schafsjoghurt
 Milk schafskaese
 Milk schafsmilch
 Milk schichtkaese
+Milk schokoeis
+Milk schokoladeneis
 Milk semmelknoedel
 Milk skyr
+Milk softeis
 Milk taleggio
 Milk tilsiter
 Milk tsatsiki
 Milk tzatziki
 Milk vacherin
+Milk vanilleeis
 Milk weggli
 Milk weisse kuvertuere
 Milk weisse schokolade
