@@ -48,7 +48,7 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
 
   await page.goto('/recipe/yellow-kartoffelgratin');
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
   await page.locator('.notice a[href^="/week"]').first().click();
   await expect(page).toHaveURL(/\/week/);

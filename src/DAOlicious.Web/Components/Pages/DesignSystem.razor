@@ -141,14 +141,13 @@
 </section>
 
 <section class="section" aria-labelledby="ds-dock">
-    <h2 id="ds-dock" class="section__title">Sprungleiste</h2>
-    <p class="hint">Auf Detailseiten am Handy statt der Tab-Leiste: schwebend, rund, aus Glas (<code>css/section-dock.css</code>).</p>
-    <nav class="section-dock" aria-label="Beispiel Sprungleiste">
-        <a href="/design" class="section-dock__item section-dock__verdict"><VerdictBadge Verdict="Verdict.Yellow" Chip="true" /></a>
-        <a href="/design" class="section-dock__item" aria-current="location">Zutaten</a>
-        <a href="/design" class="section-dock__item">Schritte</a>
-        <a href="/design" class="section-dock__item section-dock__cook">Kochen</a>
-    </nav>
+    <h2 id="ds-dock" class="section__title">Aktionsleiste</h2>
+    <p class="hint">Auf der Rezeptseite die drei nächsten Schritte: schwebend, rund, aus Glas; am Handy statt der Tab-Leiste (<code>css/section-dock.css</code>).</p>
+    <div class="section-dock" role="group" aria-label="Beispiel Aktionsleiste">
+        <a href="/design" class="section-dock__item section-dock__cook"><Icon Name="play" />Kochen</a>
+        <button type="button" class="section-dock__item"><Icon Name="calendar" />Einplanen</button>
+        <button type="button" class="section-dock__item section-dock__list"><Icon Name="basket" />Liste</button>
+    </div>
 </section>
 
 <section class="section" aria-labelledby="ds-controls">

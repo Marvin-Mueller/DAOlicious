@@ -1,6 +1,6 @@
 // "Original · Angepasst" on the device. The recipe page sends the other text
 // along in a <template data-version-alt> (RecipeDetail.razor): the same parts (ingredients with
-// the switch, steps, share text, the jump bar's way into cooking mode, the shopping form's
+// the switch, steps, share text, the action dock's way into cooking mode, the shopping form's
 // version), each marked data-version-part. A tap on the switch's link to that text swaps the
 // parts in place: no request, so it is instant and works offline; the scroll position stays and
 // the address follows, so reload, print, share and cooking mode show the same text. The parts

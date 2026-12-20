@@ -42,6 +42,7 @@ test('Areas: chosen on the first-setup card, switched in the settings, gone from
   await expectNoHorizontalScroll(page);
   await page.goto('/recipe/yellow-kartoffelgratin');
   await expect(page.locator('form.shop-cta')).toHaveCount(0);
+  await expect(page.locator('button[form="shop-cta"]')).toHaveCount(0);
   await expect(page.locator('h1').first()).toBeVisible();
 
   // Tidy up: every area on again for the fresh specs.
@@ -53,4 +54,5 @@ test('Areas: chosen on the first-setup card, switched in the settings, gone from
   }
   await page.goto('/recipe/yellow-kartoffelgratin');
   await expect(page.locator('form.shop-cta')).toHaveCount(1);
+  await expect(page.locator('button[form="shop-cta"]')).toHaveCount(1);
 });

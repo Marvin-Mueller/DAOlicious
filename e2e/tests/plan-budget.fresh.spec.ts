@@ -15,7 +15,7 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
 
   // Plan the dish for today's lunch, so the week has shopping from today on.
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const day = (await page.locator('form[action="/week/plan"] select[name=day] option').first().getAttribute('value'))!;
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Lunch');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());

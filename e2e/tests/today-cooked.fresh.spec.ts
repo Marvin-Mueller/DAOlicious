@@ -10,7 +10,7 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page }) =
   const gratin = '/recipe/yellow-kartoffelgratin';
   await page.goto(gratin);
   const title = (await page.locator('h1').first().innerText()).trim();
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const day = page.locator('form[action="/week/plan"] select[name=day]');
   const today = (await day.locator('option').first().getAttribute('value'))!;
   await day.selectOption(today);

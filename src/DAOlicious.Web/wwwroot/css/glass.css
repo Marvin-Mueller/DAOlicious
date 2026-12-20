@@ -49,7 +49,7 @@
     mask-image: linear-gradient(black calc(100% - var(--space-6)), transparent);
 }
 
-/* Floating controls (tab bar, jump bar, round buttons) are the liquid layer: a sheen from
+/* Floating controls (tab bar, action dock, round buttons) are the liquid layer: a sheen from
    the top, a lit rim and one soft shadow, and on press they swell a little and spring back. */
 .tabbar,
 .section-dock {
