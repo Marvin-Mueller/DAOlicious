@@ -99,6 +99,12 @@
     --ease:     cubic-bezier(0.2, 0, 0, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* a small overshoot: something lands or pops into place */
+    /* A pair for things that come and go (Material 3 "emphasized"): arrive fast and settle,
+       leave by gathering speed. Enter with --ease-enter, exit with --ease-exit, never mixed. */
+    --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --ease-exit:  cubic-bezier(0.3, 0, 0.8, 0.15);
+    --ease-soft:  linear(0, 0.06, 0.22 9%, 0.5 19%, 0.76 31%, 0.9 43%, 0.97 57%, 1); /* a calm glide without bounce: accordions, reflow, a number counting */
+    --dur-fade: 150ms;     /* the cross-fade that replaces movement with reduced motion (never 0) */
     /* Liquid spring of the glass layer (ADR 0085): overshoots and settles like a damped
        spring. Browsers without linear() fall back to the default easing. */
     --ease-liquid: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27.3%, 1.159, 1.15 34.2%, 1.12 38.4%, 1.017 51.1%, 0.991, 0.977 60.6%, 0.974 65.7%, 0.988 77.5%, 1);
