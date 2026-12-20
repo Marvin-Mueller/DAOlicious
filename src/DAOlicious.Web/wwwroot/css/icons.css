@@ -3,8 +3,8 @@
    toggle (aria-pressed), a favourite and .icon--filled (given stars). One rule, so no component
    switches icons itself. */
 .icon--fillable .icon__solid { display: none; }
-:is(.icon--filled, .nav-item.active .icon, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon).icon--fillable .icon__line { display: none; }
-:is(.icon--filled, .nav-item.active .icon, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon).icon--fillable .icon__solid { display: inline; }
+:is(.icon--filled, .nav-item.active .icon, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon, .star-row__star--on .icon).icon--fillable .icon__line { display: none; }
+:is(.icon--filled, .nav-item.active .icon, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon, .star-row__star--on .icon).icon--fillable .icon__solid { display: inline; }
 
 /* Catalogue on /design. */
 .icon-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }

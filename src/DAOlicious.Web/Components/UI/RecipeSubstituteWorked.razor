@@ -21,7 +21,7 @@
             }
             <p id="@ask" class="tried__note">@T["Swap.Worked"] @T["Swap.Worked.Hint"]</p>
         </div>
-        <form class="tried__quick" method="post" action="/recipes/substitute-worked" data-enhance aria-label="@T["Swap.Worked.Question", label]" aria-describedby="@ask">
+        <form class="tried__quick" method="post" action="/recipes/substitute-worked" data-enhance data-instant="choice" data-instant-refresh aria-label="@T["Swap.Worked.Question", label]" aria-describedby="@ask">
             <AntiforgeryToken />
             <input type="hidden" name="recipeId" value="@RecipeId" />
             <input type="hidden" name="original" value="@row.Original" />

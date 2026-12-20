@@ -3,8 +3,8 @@
 
 @* Stars per person (docs/features/rating.md): five 44 px buttons, one tap stores, the chosen star again
    clears. The words say "cook again?" without a second question. Taste only, never the
-   traffic light. Plain form post with data-enhance, like "Tolerated it?". *@
-<form class="star-row" method="post" action="/recipes/stars" data-enhance aria-label="@T["Recipe.Stars.For", Person.Name]">
+   traffic light. The stars light up at the tap and save in the background (js/instant.js). *@
+<form class="star-row" method="post" action="/recipes/stars" data-enhance data-instant="value" data-instant-on="star-row__star--on" aria-label="@T["Recipe.Stars.For", Person.Name]">
     <AntiforgeryToken />
     <input type="hidden" name="recipeId" value="@RecipeId" />
     <input type="hidden" name="personId" value="@Person.Id" />
@@ -12,13 +12,13 @@
         @for (var i = RatingEntry.Min; i <= RatingEntry.Max; i++)
         {
             var on = i <= Stars;
-            <button type="submit" name="stars" value="@(i == Stars ? 0 : i)" class="star-row__star @(on ? "star-row__star--on" : "")"
+            <button type="submit" name="stars" value="@(i == Stars ? 0 : i)" class="star-row__star @(on ? "star-row__star--on" : "")" data-instant-step="@i"
                     aria-pressed="@(i == Stars ? "true" : "false")" aria-label="@T["Recipe.Stars.Label", i, Person.Name]">
-                <Icon Name="star" Class="@(on ? "icon--filled" : null)" />
+                <Icon Name="star" />
             </button>
         }
     </span>
-    <span class="star-row__words">@Words()</span>
+    <span class="star-row__words" data-instant-words @attributes="AllWords()">@Words(Stars)</span>
 </form>
 
 @code {
@@ -31,7 +31,11 @@
     /// <summary>Stored stars, 0 when the person has not rated yet.</summary>
     [Parameter] public int Stars { get; set; }
 
-    private string Words() => Stars < RatingEntry.Min ? T["Recipe.Stars.Ask"] : RatingEntry.Meaning(Stars) switch
+    // The words for every count, so js/instant.js shows them at the tap.
+    private Dictionary<string, object> AllWords() =>
+        Enumerable.Range(0, RatingEntry.Max + 1).ToDictionary(n => $"data-words-{n}", n => (object)Words(n));
+
+    private string Words(int stars) => stars < RatingEntry.Min ? T["Recipe.Stars.Ask"] : RatingEntry.Meaning(stars) switch
     {
         CookAgain.Gladly => T["Recipe.Stars.Again"],
         CookAgain.SoSo => T["Recipe.Stars.SoSo"],

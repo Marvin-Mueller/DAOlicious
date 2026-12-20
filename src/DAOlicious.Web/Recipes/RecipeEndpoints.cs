@@ -3,6 +3,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 
 namespace DAOlicious.Web.Recipes;
 
@@ -16,7 +17,7 @@ public static class RecipeEndpoints
     /// delete/restore and the media endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapPost("/recipes/favorite", (IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
+        _ = app.MapPost("/recipes/favorite", (HttpRequest request, IFormCollection form, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -25,7 +26,7 @@ public static class RecipeEndpoints
             }
 
             extras.SetFavorite(id, form["favorite"] == "true", audiences.Today());
-            return Results.LocalRedirect(RecipePath(id));
+            return InstantResults.Done(request, Results.LocalRedirect(RecipePath(id)));
         });
 
         // Portions the recipe is for, when its page states none or a wrong one. The recipe's own
@@ -80,7 +81,7 @@ public static class RecipeEndpoints
         });
 
         // "Tolerated it?" per person after cooking: only stored and shown, never rated.
-        _ = app.MapPost("/recipes/tolerated", (IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
+        _ = app.MapPost("/recipes/tolerated", (HttpRequest request, IFormCollection form, IRecipeQuery recipes, ProfileStore people, RecipeExtrasStore extras, TimeProvider time) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -101,12 +102,12 @@ public static class RecipeEndpoints
                 }
             }
 
-            return Results.LocalRedirect(RecipePath(id) + "#vertragen");
+            return InstantResults.Done(request, Results.LocalRedirect(RecipePath(id) + "#vertragen"));
         });
 
         // Stars per person (docs/features/rating.md): taste only, never the traffic light. The chosen star
         // again (or 0) clears them.
-        _ = app.MapPost("/recipes/stars", (IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
+        _ = app.MapPost("/recipes/stars", (HttpRequest request, IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
         {
             var recipeId = form["recipeId"].ToString();
             var person = people.Find(form["personId"].ToString());
@@ -121,7 +122,7 @@ public static class RecipeEndpoints
                 extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
             }
 
-            return Results.LocalRedirect(RecipePath(recipeId) + "#vertragen");
+            return InstantResults.Done(request, Results.LocalRedirect(RecipePath(recipeId) + "#vertragen"));
         });
 
         // Learning from "not tolerated": the ticked suspects go onto the person's "does not

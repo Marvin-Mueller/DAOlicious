@@ -57,12 +57,12 @@
                 </div>
                 @if (entry is null)
                 {
-                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance aria-label="@T["Recipe.Tried.Question", person.Name]">
+                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance data-instant="choice" data-instant-refresh aria-label="@T["Recipe.Tried.Question", person.Name]">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="personId" value="@person.Id" />
-                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
-                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
+                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary" aria-pressed="false"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
+                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary" aria-pressed="false"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
                     </form>
                 }
                 else if (!OnlyOpen)
