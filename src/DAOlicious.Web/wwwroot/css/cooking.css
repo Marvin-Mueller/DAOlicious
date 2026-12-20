@@ -108,6 +108,10 @@ body:has(.cook) .tabbar { display: none; }
     transition: transform var(--dur-fast) var(--ease);
 }
 .timer-chip:active { transform: scale(0.96); }
+/* The step text around a chip loses its spaces when it is split; the chip keeps them. */
+.timer-chip { margin-inline: 0.2em; }
+/* On the recipe page the chip is a quiet link into the cooking mode (prototype: no rim). */
+.steps__item .timer-chip { border-color: transparent; text-decoration: none; }
 /* Started: a short pop under the finger; while it runs the chip stays filled. */
 .timer-chip.is-running { background: var(--color-accent); color: var(--color-on-accent); }
 .timer-chip--started { animation: timer-chip-pop var(--dur-slow) var(--ease-spring); }

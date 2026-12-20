@@ -1,13 +1,18 @@
-@* Empty or error state: a small drawing, what happened and what to do next. Nothing found
-   shows the logo instead, quietly (one of its few places, redesign R4). *@
+@* Empty or error state: a small drawing, what happened and what to do next. Where the
+   drawing would be a bowl (nothing found, nothing planned, a gone page) it is the logo itself,
+   quietly; an error cracks it. *@
 <div class="empty" role="@(Error ? "alert" : "status")">
-    @if (IconName == "search" && !Error)
+    @if (EmptyArt.For(IconName, Error) is { } scene)
     {
-        <BrandMark Class="empty__logo" />
+        <EmptyArt Name="@scene" />
+    }
+    else if (Error)
+    {
+        <BrandMark Class="empty__logo"><path class="empty__crack" d="M34 38 l-2.6 5 3.2 3.6 -2.6 6" /></BrandMark>
     }
     else
     {
-        <EmptyArt Name="@EmptyArt.For(IconName, Error)" />
+        <BrandMark Class="empty__logo" />
     }
     <p class="empty__title">@Title</p>
     @if (ChildContent is not null)

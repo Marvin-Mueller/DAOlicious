@@ -26,31 +26,19 @@
             <path class="ea-accent" d="M70 14a8 8 0 0 0-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 0 0-8-8z" />
             <circle class="ea-accent" cx="70" cy="22" r="2.5" />
             break;
-        case "spill":
-            @* Something went wrong: a bowl with a crack. *@
-            <path class="ea-soft ea-line" d="M30 40h60a30 24 0 0 1-60 0z" />
-            <path class="ea-line" d="M52 66h16M62 40l-4 7 5 4-3 6" />
-            break;
-        default:
-            @* "bowl": a gone or unknown page: an empty bowl with a spoon. *@
-            <path class="ea-soft ea-line" d="M30 46h52a26 20 0 0 1-52 0z" />
-            <path class="ea-line" d="M50 66h12" />
-            <path class="ea-accent" d="m70 44 14-22" />
-            <ellipse class="ea-accent" cx="86.5" cy="17.5" rx="4" ry="6" transform="rotate(32 86.5 17.5)" />
-            break;
     }
 </svg>
 
 @code {
-    /// <summary>The scene: pot, search, basket, map, spill or bowl (default).</summary>
-    [Parameter] public string Name { get; set; } = "bowl";
+    /// <summary>The scene: pot, basket or map.</summary>
+    [Parameter] public string Name { get; set; } = "pot";
 
-    /// <summary>The scene for an <see cref="EmptyState"/> icon, so every empty state gets one.</summary>
-    public static string For(string iconName, bool error) => error ? "spill" : iconName switch
+    /// <summary>The scene for an <see cref="EmptyState"/> icon; null where the logo stands instead (a bowl, or an error).</summary>
+    public static string? For(string iconName, bool error) => error ? null : iconName switch
     {
         "book" => "pot",
         "basket" => "basket",
         "map" => "map",
-        _ => "bowl",
+        _ => null,
     };
 }

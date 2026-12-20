@@ -428,12 +428,14 @@
         <ChildContent><p>Importiere dein erstes Rezept, dann erscheint es hier.</p></ChildContent>
         <Actions><a href="/import" class="btn btn--primary">Rezept importieren</a></Actions>
     </EmptyState>
-    @* All drawings side by side: EmptyArt picks one from IconName (book, search, basket, map, info) and Error. *@
+    @* All drawings side by side: EmptyArt picks one from IconName (book, basket, map); otherwise the logo, cracked for an error. *@
     <div class="ds-empty-art">
-        @foreach (var scene in new[] { "pot", "search", "basket", "map", "bowl", "spill" })
+        @foreach (var scene in new[] { "pot", "basket", "map" })
         {
             <figure><EmptyArt Name="@scene" /><figcaption class="hint">@scene</figcaption></figure>
         }
+        <figure><BrandMark Class="empty__logo" /><figcaption class="hint">logo</figcaption></figure>
+        <figure><BrandMark Class="empty__logo"><path class="empty__crack" d="M34 38 l-2.6 5 3.2 3.6 -2.6 6" /></BrandMark><figcaption class="hint">error</figcaption></figure>
     </div>
 </section>
 </div>

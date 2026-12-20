@@ -157,7 +157,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R5 Recipe page top: full-bleed photo with the panel riding over it (phones), category line above the title, verdict card with its sentence always shown and "Warum?" in the corner, photos and categories at the end
 - [x] R5 Recipe dock Kochen · Einplanen · Liste on every width: plan sheet, list button turns into a green check
 - [x] R5 Ingredients heading with the table's size as a stepper (steps guests, as the "Heute für" sheet), party line under it
-- [ ] R5 Recipe page: amounts column, steps with timer chips, heart fill, nutrition label, no-photo pot
+- [x] R5 Steps with time chips (open the cooking mode at that step), heart fills from the bottom after a tap
+- [ ] R5 Recipe page: amounts column, nutrition label, no-photo pot
 - [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
 - [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
