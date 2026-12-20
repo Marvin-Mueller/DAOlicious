@@ -70,8 +70,9 @@ is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
 - The heart fill of the redesign (`js/app.js` sets `fav-btn--just` after `enhancedload`,
   `css/motion.css` `heart-fill`) moves onto the `aria-pressed` change: drop the flag and the
   class, so the fill plays at the tap, not after the answer.
-- The portions count waits for the redesign's people stepper (a free "Portionen" count or
-  the guest stepper is still being decided); make it instant only on the stepper that ships.
+- The portions count is the existing people stepper (it counts "Personen", guests come from
+  the "Today for" sheet; decided 2026-12-20, no separate portions stepper is coming): make
+  that stepper instant; the amounts follow with the answer.
 - Tests: E2E per action with every request delayed by 800 ms (`page.route`): the new state
   is visible within 100 ms, the stored state after reload equals the shown one, a 500
   answer reverts it and shows the toast; without script the form post still works.

@@ -45,10 +45,9 @@ public sealed record ActiveAudience(
 }
 
 /// <summary>
-/// Resolves who is cooked for from a selection key (cookie or API query value).
-/// A key is <see cref="AllKey"/>, a group id (<c>g-…</c>) or comma-separated person ids;
-/// unknown ids are ignored. Without a valid choice the default group applies, without a
-/// default group everyone together (strictest verdict). The verdict itself stays a pure
+/// Resolves who is cooked for from a selection key (cookie or API query value) with
+/// <see cref="PartySelection.Resolve"/>, the resolution the native app runs too, and adds
+/// the label in the reader's language. The verdict itself stays a pure
 /// <see cref="VerdictRule"/> evaluation over the selected people's settings.
 /// </summary>
 public sealed class AudienceResolver(ProfileStore people, GroupStore groups, TimeProvider time, TimeZoneInfo zone)
@@ -60,7 +59,7 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public const string GuestCookieName = "dao-gaeste";
 
     /// <summary>Key for "everyone together".</summary>
-    public const string AllKey = "alle";
+    public const string AllKey = PartySelection.AllKey;
 
     /// <summary>Local hour at which a day's selection falls back to the default group.</summary>
     public const int ResetHour = 4;
@@ -99,56 +98,15 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// </summary>
     public ActiveAudience Resolve(string? key, string? ownPersonId = null)
     {
-        var all = people.GetAll();
-        // Guests of one meal (docs/features/guests.md) count only where they are named: "everyone" and the
-        // fallbacks mean the household's own people.
-        var household = all.Where(p => p.Guest is null).ToList();
-        var allGroups = groups.GetAll();
-
-        var tokens = (key ?? "")
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var chosenGroup = tokens.Length == 1 ? allGroups.FirstOrDefault(g => g.Id == tokens[0]) : null;
-
-        var selectedIds = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var token in tokens)
+        var party = PartySelection.Resolve(key, ownPersonId, people.GetAll(), groups.GetAll());
+        var label = (party.Group, party.IsEveryone && party.HouseholdSize > 1) switch
         {
-            if (token == AllKey)
-            {
-                selectedIds.UnionWith(household.Select(p => p.Id));
-            }
-            else if (allGroups.FirstOrDefault(g => g.Id == token) is { } group)
-            {
-                selectedIds.UnionWith(group.MemberIds);
-            }
-            else
-            {
-                _ = selectedIds.Add(token);
-            }
-        }
+            ({ } named, _) => TextRef.Raw(named.Name),
+            (null, true) => new TextRef("Audience.Everyone"),
+            _ => TextRef.List(party.People.Select(p => p.Name)),
+        };
 
-        var selected = all.Where(p => selectedIds.Contains(p.Id)).ToList();
-        var me = all.FirstOrDefault(p => p.Id == ownPersonId);
-        if (selected.Count == 0
-            && allGroups.FirstOrDefault(g => g.IsDefault) is { } fallback
-            && (me is null || fallback.MemberIds.Contains(me.Id)))
-        {
-            chosenGroup = fallback;
-            selected = [.. all.Where(p => fallback.MemberIds.Contains(p.Id))];
-        }
-
-        if (selected.Count == 0 && me is not null)
-        {
-            chosenGroup = null;
-            selected = [me];
-        }
-
-        if (selected.Count == 0)
-        {
-            chosenGroup = null;
-            selected = [.. household];
-        }
-
-        return Build(selected, household, allGroups, chosenGroup, tokens);
+        return new ActiveAudience(party.Key, label, party.People, party.Group?.Id, party.IsEveryone);
     }
 
     /// <summary>Selection key after tapping a person: adds or removes them, never empties the selection.</summary>
@@ -205,39 +163,6 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
         }
 
         return new DateTimeOffset(reset, zone.GetUtcOffset(reset));
-    }
-
-    private static ActiveAudience Build(
-        List<PersonProfile> selected,
-        List<PersonProfile> all,
-        IReadOnlyList<CookingGroup> allGroups,
-        CookingGroup? chosenGroup,
-        string[] tokens)
-    {
-        var ids = selected.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        var isEveryone = ids.SetEquals(all.Select(p => p.Id));
-
-        // A selection that equals a saved group is shown under the group's name (default first).
-        var group = chosenGroup ?? allGroups
-            .OrderByDescending(g => g.IsDefault)
-            .FirstOrDefault(g => ids.SetEquals(g.MemberIds.Where(m => all.Any(p => p.Id == m))));
-
-        var everyoneByChoice = isEveryone && (tokens.Length == 0 || tokens.Contains(AllKey));
-        var key = (chosenGroup, everyoneByChoice) switch
-        {
-            ({ } chosen, _) => chosen.Id,
-            (null, true) => AllKey,
-            _ => string.Join(',', selected.Select(p => p.Id)),
-        };
-
-        var label = (group, isEveryone && all.Count > 1) switch
-        {
-            ({ } named, _) => TextRef.Raw(named.Name),
-            (null, true) => new TextRef("Audience.Everyone"),
-            _ => TextRef.List(selected.Select(p => p.Name)),
-        };
-
-        return new ActiveAudience(key, label, selected, group?.Id, isEveryone);
     }
 }
 

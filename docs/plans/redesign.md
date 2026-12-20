@@ -177,6 +177,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R2 Glass only on the control layer, lit rim, sheen, finger highlight; scroll edge top bar
 - [x] R3 Large title on the five places, compact title once scrolled away
 - [x] R3 Tab bar shrinks to one round button on scroll down, returns on scroll up (only where a tab is active)
+- [x] R3 Help as a sub-page (back to the page of the "?", no tab bar, title "Hilfe"): "Neu bei uns" with "Zeig's mir", "Auf dieser Seite", "Rundgänge", "Hintergründe", questions, feedback, logo and version; filled search pill
 - [x] R3 Comparison 12-20: profile button with the initial (signed-in or first person), shopping bag icon, active tab as outline, "?" and profile top right on every width (rail only tabs), serif compact title and the title-line buttons leave with the large title
 - [ ] R8 Profile button with photo (initials already there)
 - [x] R3 "?" opens context help with "Zeig’s mir" (`?from=`, HelpHere); help page searchable over tours, articles and answers
