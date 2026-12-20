@@ -1,0 +1,5 @@
+# Tokens are where raw values belong; vendored libraries and build output are not ours.
+src/DAOlicious.Web/wwwroot/css/tokens.css
+src/**/wwwroot/lib/**
+**/bin/**
+**/obj/**

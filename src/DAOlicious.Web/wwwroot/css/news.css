@@ -84,7 +84,7 @@
 
 /* Tour: spotlight (dims the rest, lets every tap through) and a text box next to it. */
 .tour-spot {
-    z-index: 300;
+    z-index: var(--z-overlay);
     border-radius: var(--radius-card);
     box-shadow: 0 0 0 100vmax var(--color-scrim);
     pointer-events: none;
@@ -92,7 +92,7 @@
                 width var(--dur) var(--ease), height var(--dur) var(--ease);
 }
 .tour-tip {
-    z-index: 301;
+    z-index: calc(var(--z-overlay) + 1);
     width: min(20rem, calc(100vw - 2 * var(--space-3)));
     padding: var(--space-4);
     background: var(--color-surface);
