@@ -51,7 +51,7 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   portion is kept without it; missing = no split; never on written variants or own versions;
   [ADR 0076](adr/0076-split-point-per-line.md), `split_point.py`) and `icon` (id of a drawn
   icon in `wwwroot/img/ingredients.svg`, lower-case letters and `-`; missing = none;
-  `ingredient_icons.py`, [plans/ingredient-icons.md](plans/ingredient-icons.md)). Every
+  `ingredient_icons.py`, [features/ingredient-icons.md](features/ingredient-icons.md)). Every
   substitute (suggestion and alternatives) in `flags_json` carries its own `icon` the same way.
 
 | Schema version | Change |

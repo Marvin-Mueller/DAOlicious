@@ -1,4 +1,4 @@
-"""ingredient_icons.py -- Small drawn icon per ingredient line (docs/plans/ingredient-icons.md).
+"""ingredient_icons.py -- Small drawn icon per ingredient line (docs/features/ingredient-icons.md).
 
 Ingest-side, deterministic and offline, like the store department (``departments.py``): the
 line's canonical name, else the head of its raw text, is matched against the hand-kept

@@ -1,6 +1,8 @@
 @using DAOlicious.Web.Diary
+@inject DiaryStore Diary
+@inject AudienceResolver Audiences
 
-@* The result at the end of a guided test (docs/plans/reintroduction.md, stage 2, Design 5):
+@* The result at the end of a guided test (docs/features/reintroduction.md, stage 2, Design 5):
    the choices that fit what happened, the suggested one first and marked; nothing changes
    before the person picks. A chosen result says what it changed and can be taken back while
    the pause runs. *@
@@ -9,6 +11,10 @@
     <div class="test-result" data-test-result>
         <h3 class="test-result__title">@T["Diary.Test.Result.Title"]</h3>
         <p class="hint">@T["Diary.Test.Result.Intro"]</p>
+        @if (_marked.Count > 0)
+        {
+            <p class="hint" data-test-marked>@T["Diary.Test.Result.Marked", string.Join(", ", _marked.Select(m => T["Diary.Test.Day", m.Day].ToString())), string.Join(", ", _marked.Select(m => DiaryText.FactorList(m.Factors, T)).Distinct())]</p>
+        }
         @if (_stillRefused is { } word)
         {
             <p class="hint" data-still-refused>@T["Diary.Test.Result.StillRefused", DiaryText.TestFood(word, T)]</p>
@@ -59,12 +65,16 @@ else
 
     private IReadOnlyList<TestChoice> _choices = [];
 
+    // Test days with a day mark (stage 4): something else may have shaped them, so "test again later" comes first.
+    private IReadOnlyList<TestDayMark> _marked = [];
+
     // A broader "does not tolerate" word that still covers the food: "Vertragen" would change nothing.
     private string? _stillRefused;
 
     protected override void OnParametersSet()
     {
-        _choices = ReintroductionResult.Choices(Test, Person.Settings);
+        _marked = ReintroductionDayCheck.MarkedDays(Test.Test, Diary.For(Person.Id), Audiences.LocalDate);
+        _choices = ReintroductionResult.Choices(Test, Person.Settings, _marked.Count > 0);
         _stillRefused = Test.Test.TestGroup == FodmapGroup.None ? ReintroductionFoodResult.StillRefusedBy(Person.Settings, Test.Test.Title) : null;
     }
 

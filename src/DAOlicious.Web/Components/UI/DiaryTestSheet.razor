@@ -1,8 +1,9 @@
 @using DAOlicious.Web.Diary
 @inject DAOlicious.Data.IIngredientCatalog Catalog
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
+@inject DiaryStore Diary
 
-@* "Nächsten Test starten" (docs/plans/reintroduction.md, stage 1): which food of which group,
+@* "Nächsten Test starten" (docs/features/reintroduction.md, stage 1): which food of which group,
    the three day amounts, today or tomorrow. Untested groups that are still avoided come first.
    Empty amounts take the food's suggestion (day 1) and twice or three times day 1; with script,
    js/diary-test.js fills the suggestion of the chosen food into the fields. A histamine test
@@ -20,15 +21,22 @@
         <div class="field test-sheet__food">
             <label class="field__label" for="diary-test-food">@T["Diary.Test.WhichFood"]</label>
             <input id="diary-test-food" class="input" type="text" name="food" required maxlength="80" autocomplete="off"
-                   list="@(_refused.Count > 0 ? "diary-test-foods" : null)" aria-describedby="diary-test-food-hint" data-test-food />
-            @if (_refused.Count > 0)
+                   list="@(_suggested.Count > 0 ? "diary-test-foods" : null)" aria-describedby="diary-test-food-hint" data-test-food />
+            @if (_suggested.Count > 0)
             {
                 <datalist id="diary-test-foods">
-                    @foreach (var word in _refused)
+                    @foreach (var word in _suggested)
                     {
                         <option value="@word"></option>
                     }
                 </datalist>
+                @* One tap fills the field (js/diary-test.js); without script the list above offers the same names while typing. *@
+                <div class="chip-choices test-sheet__suggestions" role="group" aria-label="@T["Diary.Test.Suggestions"]" data-test-suggestions>
+                    @foreach (var word in _suggested)
+                    {
+                        <button type="button" class="chip" data-test-suggest="@word">@DiaryText.TestFood(word, T)</button>
+                    }
+                </div>
             }
             <p id="diary-test-food-hint" class="hint">@T["Diary.Test.FoodHint"]</p>
         </div>
@@ -74,17 +82,22 @@
     /// <summary>The diet of the test phase: low FODMAP picks a group's food, histamine types one.</summary>
     [Parameter] public EliminationDiet Diet { get; set; } = EliminationDiet.LowFodmap;
 
+    /// <summary>Foods the diary hints found before complaints more often.</summary>
+    [Parameter] public IReadOnlyList<string> Suspects { get; set; } = [];
+
     private List<ReintroductionFood> _foods = [];
 
-    // A histamine test often re-checks a food on the "does not tolerate" list: offer those words,
-    // only the ones the recipes know (a broad word like "Käse" would be refused or land on another name).
-    private IReadOnlyList<string> _refused = [];
+    // Start suggestions of a histamine test from the person's own diary (stage 4), only names the
+    // recipes know (a broad word like "Käse" would be refused or land on another name).
+    private IReadOnlyList<string> _suggested = [];
 
     protected override void OnParametersSet()
     {
         // Groups the settings still avoid first: those are the ones left to test.
         _foods = [.. Reintroduction.Offered(Person.Settings).OrderBy(f => FodmapPhases.Avoids(Person.Settings, f.Group) ? 0 : 1)];
-        _refused = Diet == EliminationDiet.Histamine ? Known(Person.Settings.NotTolerated ?? []) : [];
+        _suggested = Diet == EliminationDiet.Histamine
+            ? Known(ReintroductionDayCheck.StartSuggestions(Person.Settings, Suspects, Diary.For(Person.Id).Concat(Diary.Tests(Person.Id))))
+            : [];
     }
 
     private List<string> Known(IReadOnlyList<string> words)
@@ -95,7 +108,7 @@
         }
 
         var deleted = Extras.DeletedIds();
-        return [.. words.Where(w => Catalog.FindIngredient(w, excludeIds: deleted) is { LegacyOnly: false } info
-            && string.Equals(info.CanonicalName, w.Trim(), StringComparison.OrdinalIgnoreCase))];
+        return [.. words.Where(w => DiaryTestEndpoints.Typed(Catalog, Person.Settings, w, deleted) is { Food.Name: { } name }
+            && string.Equals(name, w.Trim(), StringComparison.OrdinalIgnoreCase)).Take(ReintroductionDayCheck.MaxSuggestions)];
     }
 }

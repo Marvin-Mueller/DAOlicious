@@ -7,7 +7,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// Form posts of a guided test in the test phase (docs/plans/reintroduction.md, stages 1 to 3;
+/// Form posts of a guided test in the test phase (docs/features/reintroduction.md, stages 1 to 3;
 /// a FODMAP group in low FODMAP, a typed food in the histamine diet): start a test, log today's test amount, answer the day check without complaints,
 /// end the test early, choose the result in the pause or take it back. Complaints go through the diary's complaint sheet as always. Every post
 /// checks the person's diary access like the other diary posts.
@@ -68,7 +68,8 @@ public static class DiaryTestEndpoints
             return diary.Add(meal, now) ? "mahlzeit" : "fehlt";
         });
 
-        // "Ohne Beschwerden" in the day check: the same day mark as in the timeline, on the day of the test meal.
+        // "Ohne Beschwerden" in the day check: the same day mark as in the timeline, on the day of the test meal,
+        // with what else played a part that day (stage 4), so the result can say the day tells less.
         DiaryEndpoints.MapPost(app, "/diary/test/no-symptoms", (ctx, form, person, now) =>
         {
             var services = ctx.RequestServices;
@@ -81,7 +82,13 @@ public static class DiaryTestEndpoints
 
             var day = audiences.LocalDate(eaten);
             var at = day == audiences.LocalDate(now) ? now : audiences.FromLocal(day.ToDateTime(new TimeOnly(21, 0)));
-            return DiaryEndpoints.MarkNoComplaints(diary, person.Id, at, audiences, now) ? "ohne-beschwerden" : "fehlt";
+            if (!DiaryEndpoints.MarkNoComplaints(diary, person.Id, at, audiences, now))
+            {
+                return "fehlt";
+            }
+
+            DiaryDayEndpoints.FromForm(ctx, form, person, eaten, now);
+            return "ohne-beschwerden";
         });
 
         DiaryEndpoints.MapPost(app, "/diary/test/end", (ctx, form, person, now) =>

@@ -193,7 +193,7 @@ public sealed partial class SqliteRecipeQuery
                 s.CookedAway is { Length: > 0 } cookedAway ? cookedAway : null,
                 IconOf(s.Icon));
 
-    /// <summary>A stored icon id (docs/plans/ingredient-icons.md); anything but a plain id reads as none.</summary>
+    /// <summary>A stored icon id (docs/features/ingredient-icons.md); anything but a plain id reads as none.</summary>
     private static string? IconOf(string? icon) =>
         icon is { Length: > 0 and <= 40 } && icon.All(c => c is (>= 'a' and <= 'z') or '-') ? icon : null;
 

@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Guided test in the low FODMAP test phase (docs/plans/reintroduction.md, stage 1): start, eat, day check, end.</summary>
+/// <summary>Guided test in the low FODMAP test phase (docs/features/reintroduction.md, stage 1): start, eat, day check, end.</summary>
 public sealed partial class DiaryEndpointTests
 {
     private const string Person = ProfileStore.DefaultId;
