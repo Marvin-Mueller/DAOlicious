@@ -277,6 +277,23 @@
     { "key": "loeffelbiskuit", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Löffelbiskuits", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; das Ei bleibt." } ] },
     { "key": "teig",        "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Ready-made doughs (puff, pizza, shortcrust, yeast dough)" },
+    // Ready doughs with butter ([RDO]): 20 to 25 % butter, so they carry milk and a low lactose
+    // load like butter itself. Shortcrust and Swiss "Kuchenteig" are sold with butter or with
+    // vegetable fat, so plain names keep milk as "depends on the product" with the low load;
+    // plain puff pastry is mostly made with vegetable fat and stays with "teig".
+    { "key": "muerbeteig",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "note": "Shortcrust: butter or vegetable fat" },
+    { "key": "kuchenteig",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "note": "Swiss tart dough: butter or vegetable fat" },
+    { "key": "butterblaetterteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "lactose": "Low",
+      "alternatives": [ { "toDisplay": "Veganer Blätterteig", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Als vegan gekennzeichnet, mit Pflanzenfett statt Butter; schmeckt weniger buttrig. Das Weizenmehl bleibt." } ] },
+    { "key": "butterkuchenteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "lactose": "Low",
+      "alternatives": [ { "toDisplay": "Veganer Kuchenteig", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Als vegan gekennzeichnet, mit Pflanzenfett statt Butter; schmeckt weniger buttrig. Das Weizenmehl bleibt." } ] },
+    { "key": "buttermuerbeteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low",
+      "alternatives": [ { "toDisplay": "Veganer Mürbeteig", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Als vegan gekennzeichnet, mit Pflanzenfett statt Butter; schmeckt weniger buttrig. Das Weizenmehl bleibt." } ] },
+    // "Butter-Blätterteig" or "Butter Blätterteig": as two words the parts would match on their own
+    // and offer the swaps of butter.
+    { "key": "butter blaetterteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "lactose": "Low", "alternativesOf": "butterblaetterteig" },
+    { "key": "butter kuchenteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "lactose": "Low", "alternativesOf": "butterkuchenteig" },
+    { "key": "butter muerbeteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg"], "lactose": "Low", "alternativesOf": "buttermuerbeteig" },
     { "key": "teigwaren",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Nudeln", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen." } ] },
     { "key": "eierteigwaren", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },

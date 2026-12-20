@@ -45,10 +45,10 @@ baseline. The table and every difference are in the test output.
   the knowledge base.
 - **Histamine** is judged only on names in the demo excerpt, so CI and sessions with the full
   list agree and no rating from the private list lands in this repository (ADR 0016).
-- **Known misses (2026-12-20, first baseline):** ready doughs ("Kuchenteig", "Mürbeteig") carry
-  milk as "check label" but no lactose load (5 lines, lactose recall 0.973); pizza and tarte
-  flambée dough are flagged "may contain egg and milk" (8 lines); "Sojasprossen" (usually mung
-  bean sprouts) carry soy (2 lines). Every other judged flag is at 1.000 recall.
+- **Known misses (2026-12-20, first baseline):** pizza and tarte flambée dough are flagged "may
+  contain egg and milk" (8 lines); "Sojasprossen" (usually mung bean sprouts) carry soy (2 lines).
+  Every judged flag is at 1.000 recall since ready doughs ("Kuchenteig", "Mürbeteig") and the
+  butter doughs carry their low lactose load (`lactose-butter-doughs`, source RDO).
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and

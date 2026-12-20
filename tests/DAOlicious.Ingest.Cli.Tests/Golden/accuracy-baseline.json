@@ -89,7 +89,7 @@
   },
   "Lactose": {
     "precision": 1,
-    "recall": 0.973
+    "recall": 1
   },
   "Histamine": {
     "precision": 1,
