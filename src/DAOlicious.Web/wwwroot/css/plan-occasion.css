@@ -9,7 +9,7 @@
     background: var(--color-surface-2);
     border-left: 3px solid var(--color-accent);
     border-radius: var(--radius-card);
-    scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
+    scroll-margin-top: var(--space-4);
 }
 .plan-occasion__head { display: grid; gap: var(--space-1); }
 .plan-occasion__title { font-size: var(--text-md); font-weight: var(--weight-strong); margin: 0; }

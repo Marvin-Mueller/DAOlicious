@@ -1,6 +1,6 @@
 /* Text size (plans/display-settings.md): the picker under Settings → Darstellung
    and the few places that need their own large-text behaviour. */
-.text-size-picker { margin-top: var(--space-6); display: grid; gap: var(--space-2); scroll-margin-top: calc(var(--topbar-h) + var(--space-4)); }
+.text-size-picker { margin-top: var(--space-6); display: grid; gap: var(--space-2); scroll-margin-top: var(--space-4); }
 
 /* Tab bar with larger text (docs/design/README.md, "Text size"): the icons grow with the text,
    the labels only grow as far as the longest one ("Einstellungen", about 6 em) still fits its
