@@ -114,6 +114,34 @@ public sealed class RequestTimings(TimeProvider time)
     }
 
     /// <summary>
+    /// Notes use without timing: a live stream (Server-Sent Events) stays open for as long as
+    /// the page does, so its duration says nothing about how fast the app answers.
+    /// </summary>
+    /// <param name="area">The request's area.</param>
+    /// <param name="status">Response status.</param>
+    /// <param name="byPerson">False for automated checks (agent key, ADR 0038).</param>
+    public void MarkUse(string area, int status, bool byPerson = true)
+    {
+        ArgumentNullException.ThrowIfNull(area);
+        if (!byPerson || !IsUse(area, status))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            LastRequestAt = time.GetUtcNow();
+        }
+    }
+
+    /// <summary>True for a Server-Sent Events stream, which <see cref="MarkUse"/> handles.</summary>
+    public static bool IsStream(HttpResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        return response.ContentType?.StartsWith("text/event-stream", StringComparison.OrdinalIgnoreCase) == true;
+    }
+
+    /// <summary>
     /// Someone using the app: a page that answered (or a form post that redirected), not
     /// the sign-in page or a redirect to it, which bots and probes produce as well.
     /// </summary>
@@ -157,7 +185,10 @@ public sealed record SlowRequest(DateTimeOffset Time, string Area, int Status, l
 /// <summary>Server time of the last requests of one page area.</summary>
 public sealed record AreaStats(string Area, int Count, long MedianMs, long P95Ms, long MaxMs);
 
-/// <summary>Times every page request into <see cref="RequestTimings"/>.</summary>
+/// <summary>
+/// Times every page request into <see cref="RequestTimings"/>; live streams (the shopping
+/// list's <c>/shopping/live</c>) count as use but not as server time.
+/// </summary>
 public static class RequestTimingMiddleware
 {
     /// <summary>Adds the timing as early as possible, so it covers the whole pipeline.</summary>
@@ -181,8 +212,15 @@ public static class RequestTimingMiddleware
             }
             finally
             {
-                timings.Record(
-                    area, Stopwatch.GetElapsedTime(start), context.Response.StatusCode, !Security.AgentAccessMiddleware.IsAgent(context));
+                var byPerson = !Security.AgentAccessMiddleware.IsAgent(context);
+                if (RequestTimings.IsStream(context.Response))
+                {
+                    timings.MarkUse(area, context.Response.StatusCode, byPerson);
+                }
+                else
+                {
+                    timings.Record(area, Stopwatch.GetElapsedTime(start), context.Response.StatusCode, byPerson);
+                }
             }
         });
     }

@@ -152,7 +152,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R4 Hero "today" card: the first dish of today with a photo leads the card, facts on a glass caption (`rezepte`); shelves and category tiles were already live (wish 49h)
 - [x] R4 Search with recent searches (this device only) (`suche`); search stays in place on the list instead of its own screen
 - [ ] R4 Empty-search logo, built on the new logo (BrandLink) once it is live
-- [ ] R4 "Heute für" sheet with photos, guests and groups; filter sheet with "Zeigen: Passende · Alle" and live count
+- [x] R4 "Heute für" sheet: people as avatars with an accent ring (photos in R8), groups as rows with member stack and tick, guest stepper always shown ("Zählen nur für die Mengen"), one "Fertig"; guest with details stays behind its fold; the pill shows the party as an avatar stack
+- [x] R4 Filter sheet live count on its button (already live, wish 49k)
 - [ ] R5 Recipe page (`rezept`): full-bleed photo, panel, dock, ingredients with amounts column, steps with timer chips, heart, nutrition label, no-photo pot
 - [ ] R5 Why sheet as label table; cooking mode (`kochen`) with step progress line and timer pill
 - [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)

@@ -31,19 +31,30 @@
     /// <summary>Id of the hidden "at least one stays" text for the locked chip.</summary>
     [Parameter, EditorRequired] public string LockedId { get; set; } = "";
 
+    /// <summary>Large avatars with the name below ("Today for" sheet) instead of chips.</summary>
+    [Parameter] public bool Avatars { get; set; }
+
     private RenderFragment Chip(PersonProfile p) => __builder =>
     {
         var on = Chosen.Contains(p.Id);
         var locked = on && Chosen.Count == 1;
-        <button type="submit" name="@Name" value="@p.Id" class="chip"
+        <button type="submit" name="@Name" value="@p.Id" class="@(Avatars ? "person-pick" : "chip")"
                 aria-pressed="@(on ? "true" : "false")"
                 aria-disabled="@(locked ? "true" : null)"
                 aria-describedby="@(locked ? LockedId : null)">
-            @if (on)
+            @if (Avatars)
             {
-                <Icon Name="check" />
+                <Avatar Name="@p.Name" />
+                <span class="person-pick__name">@p.Name</span>
             }
-            @p.Name
+            else
+            {
+                @if (on)
+                {
+                    <Icon Name="check" />
+                }
+                @p.Name
+            }
         </button>
     };
 }

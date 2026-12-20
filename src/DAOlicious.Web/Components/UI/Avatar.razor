@@ -1,0 +1,15 @@
+@* A person as a round initial (profile photos follow in redesign stage R8). Decorative: the
+   name always stands beside it or in the surrounding label. *@
+<span class="avatar@(Small ? " avatar--small" : "")" aria-hidden="true">@Of(Name)</span>
+
+@code {
+    /// <summary>The person's name; the avatar shows its first letter.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>The small size used in stacks (pill, group rows).</summary>
+    [Parameter] public bool Small { get; set; }
+
+    /// <summary>First letter of a name, upper case; "?" for an empty name.</summary>
+    public static string Of(string name) =>
+        string.IsNullOrWhiteSpace(name) ? "?" : char.ToUpperInvariant(name.Trim()[0]).ToString();
+}
