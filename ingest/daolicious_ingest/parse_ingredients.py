@@ -26,7 +26,7 @@ from dataclasses import dataclass
 
 from daolicious_ingest.brand_words import drop_brands
 from daolicious_ingest.either_or import NOT_A_FOOD, join_choice, names_one_food
-from daolicious_ingest.spellings import fold_spelling
+from daolicious_ingest.spellings import colour_in_front, fold_spelling
 
 # --- Vulgar-fraction map -----------------------------------------------------
 
@@ -441,7 +441,7 @@ def _canonicalise(text: str) -> str:
     text = _NACH_RE.sub("", text)
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)
-    text = _skip_adjective_parts(text)
+    text = colour_in_front(_skip_adjective_parts(text).strip())
     text = _COMMA_QUAL_RE.sub("", text)
     text = _CUT_QUALIFIER_RE.sub("", text.strip())
     name = drop_brands(text.strip().lower())

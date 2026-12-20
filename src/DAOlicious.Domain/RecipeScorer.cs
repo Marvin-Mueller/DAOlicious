@@ -202,7 +202,8 @@ public sealed class RecipeScorer(
             return name;
         }
 
+        // A line in capitals ("THYMIAN") keeps the listed spelling, which names.json can translate.
         var own = ingredient.RawText.Substring(at, canonical.Length);
-        return char.ToUpperInvariant(own[0]) + own[1..];
+        return own.Any(char.IsLower) ? char.ToUpperInvariant(own[0]) + own[1..] : name;
     }
 }
