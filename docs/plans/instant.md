@@ -1,0 +1,150 @@
+# Instant app: no tap waits for the server
+
+> Feature design for wish 53 (maintainer, 2026-12-20): the app should feel instant
+> everywhere, on the installed iPhone PWA first and later in the native app. Decision:
+> [ADR 0089](../adr/0089-instant-by-default.md). Rows 53a to 53i in
+> [ideas.md](../automation/ideas.md). Deleted once live; what lasts moves to
+> `docs/features/instant.md`.
+
+## Where the time goes today
+
+Measured on the live app on 2026-12-20, Playwright with the iPhone 15 profile, demo
+household. The cloud session sits about 100 ms further from Frankfurt than a phone in
+Switzerland, so absolute numbers are high; the shape is what matters.
+
+| What | Time | Round trips | Where it goes |
+|---|---|---|---|
+| Server render of any page (`/ops/status` timings) | 0 to 20 ms | | not the problem |
+| First visit to `/` | DOMContentLoaded 1.9 s, LCP 750 ms | 1 + 42 CSS/JS files | file count (budget 43, target 10) |
+| Repeat visit to a page (`goto`) | 220 to 300 ms | 1 | waits for the network although the service worker has the page |
+| Tab change (Woche, Einkauf, Tagebuch) | 250 to 350 ms | 1 | network, then patch |
+| Tab Rezepte | 480 ms | 1 | network 225 ms, patching the long list about 260 ms |
+| Recipe from the list | 430 ms | 1 | network, then patch |
+| Heart on a recipe | 410 to 430 ms | 2 (post, redirect) | post, redirect, full re-render of the recipe page |
+| Search typed | 510 ms after the last key | 1 | network |
+| First tap after a quiet hour | plus the Fly wake | | machine suspended (cost brake, stays) |
+
+The existing pieces to build on: `wwwroot/sw.js` (stored pages, network-first with a 6 s
+fallback), the offline shopping ticks and `POST /shopping/sync` (explicit states, outbox in
+`localStorage`), the live version stream (`/shopping/live`, `js/app.js` `liveCheck` refreshes
+the page in place), `js/connection.js` (progress line after 300 ms) and the perf budget
+(`e2e/perf-budget.json`, `e2e/tests/perf-budget.spec.ts`).
+
+## Stages
+
+| Row | Slug | What | Depends on |
+|---|---|---|---|
+| 53a | `instant-design` | this plan and ADR 0089 | |
+| 53b | `instant-taps` | instant actions: `js/instant.js`, `204` answers, first actions | |
+| 53c | `instant-outbox` | one outbox for every instant action, replayed in order | `instant-taps` |
+| 53d | `instant-stamp` | household data stamp on every response and in a live stream for every page | |
+| 53e | `instant-pages` | service worker answers stored pages at once, refresh in place on a newer stamp | `instant-stamp` |
+| 53f | `instant-prefetch` | warm tab pages and visible recipes, fetch on press | `instant-pages` |
+| 53g | `instant-scripts` | script bundle, 42 to at most 10 files per page | |
+| 53h | `instant-patch` | cheap patches on long pages (list, week, diary) | |
+| 53i | `instant-budget` | tap and stored-page budget in E2E and the scorecard | `instant-taps`, `instant-pages` |
+
+53b, 53d, 53g and 53h can run in parallel. The native app's local cache (point 8 of the ADR)
+is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
+
+### 53b `instant-taps`
+- `js/instant.js` (in the script bundle once 53g is live): on submit of `form[data-instant]`
+  it applies the form's declared state before sending. The state is declared in markup,
+  never computed: `data-instant="pressed"` flips `aria-pressed` on the submit button and
+  the hidden field to the opposite explicit value; `"checked"` for checkbox rows; `"value"`
+  for steppers and stars (the button's own value becomes the shown one). The visible effect
+  is CSS on that state, so the redesign's motion (R7: heart fill, self-drawing ticks,
+  odometer numbers) hangs on the same attribute.
+- The post goes out with `fetch`, `X-DAO-Instant: 1` and the antiforgery token. Endpoints
+  answer `204` with `X-DAO-Stamp` for such requests and keep their redirect for plain posts
+  (one helper, e.g. `InstantResults.Done(ctx, fallbackPath)`, so endpoints do not repeat it).
+- Failure (non-2xx, or no answer after 10 s while online): the old state comes back, the
+  control shakes once, a toast says "Nicht gespeichert" (keys in all Locales). Offline the
+  action waits in the outbox (53c); until 53c the action stays a normal post when offline.
+- Busy state: none. The control is never disabled while its post runs; a second tap sends
+  the newer explicit state and the older answer is ignored (sequence number per control).
+- First actions: favourite, stars, tolerated, substitute worked, cooking-mode step and
+  ingredient ticks, diary quick marks, portions count. Portions shows the new count at
+  once; the amounts follow with the answer (they are formatted on the server) and cross-fade.
+  Shopping ticks already work this way (ADR 0017) and move onto the same module in 53c.
+- Tests: E2E per action with every request delayed by 800 ms (`page.route`): the new state
+  is visible within 100 ms, the stored state after reload equals the shown one, a 500
+  answer reverts it and shows the toast; without script the form post still works.
+
+### 53c `instant-outbox`
+- One outbox in `localStorage` (`dao-outbox`): entries `{id, path, fields, at}` with an id
+  made on the device. Replayed in order when online, before the live stream reconnects
+  (today's `dao:synced` event). The server skips ids it has already seen for the household
+  (a small rolling set, like the shopping `o-<id>` lines).
+- The shopping sync of ADR 0017 becomes one user of the outbox; its explicit states, own
+  lines and walk timings keep their fields. Offline pill and "waiting" rows stay as they are.
+- Tests: the offline spec of ADR 0017 plus a favourite and a diary mark made offline, sent
+  once after reconnecting, also when the page was reloaded in between.
+
+### 53d `instant-stamp`
+- One stamp per household: a counter the household stores raise on every write (they already
+  raise the shopping list version; the others join through one shared helper), combined with
+  the app version and the party cookie into an opaque string.
+- Every HTML response carries `X-DAO-Stamp`; `204` answers of 53b too. The live stream moves
+  from `/shopping/live` to one stream for every page (`/live`, same SSE rules: version only,
+  pings, 5 minute streams, closed after 10 minutes without use) and sends the stamp.
+  `liveCheck` compares it with the page's own stamp, so another person's change refreshes any
+  page in place, not just the shopping list.
+- Tests: server tests that every store write raises the stamp and that a write by another
+  account changes it; E2E that a change in a second browser context refreshes the open week.
+
+### 53e `instant-pages`
+- `sw.js` keeps the stamp with each stored page (cache metadata). A navigation or enhanced-nav
+  fetch to a stored page is answered from the cache at once when its stamp equals the newest
+  the device knows (from the last response, a `204`, or the live stream); the page is then
+  fetched again in the background and the cache updated. When the fresh copy has a newer
+  stamp, the page asks the open tab to refresh in place (same path as `liveCheck`).
+- Pages whose stamp is older, and pages never stored, stay network-first with the 6 s
+  fallback of ADR 0017. Signing out still clears everything.
+- Pages added to the stored set: every tab page and its first-level sub-pages that only read
+  household data (`/diary`, `/profile`, help and news). Pages with forms that create things
+  (import, accounts) are not stored.
+- Tests: E2E with a delayed network: a tab visited once opens within 150 ms; after a write in
+  a second context the stored copy is not shown again without the refresh.
+
+### 53f `instant-prefetch`
+- After `enhancedload` and `requestIdleCallback`, the page sends the service worker the tab
+  paths and up to 8 recipe links in the viewport (`IntersectionObserver`); the worker fetches
+  those it does not hold with the current stamp, `Purpose: prefetch`, at most 2 at a time.
+- `pointerdown` on a same-origin link starts the fetch early; the navigation that follows
+  takes the same promise from the worker.
+- Off when `navigator.connection?.saveData`, offline, or the page is hidden. At most 20
+  prefetches per page view.
+- Tests: E2E counts the prefetch requests (cap, Save-Data off), and that a prefetched recipe
+  opens within 150 ms with a delayed network.
+
+### 53g `instant-scripts`
+- Bundle the page scripts like the style bundle (one fingerprinted file for the shell and
+  every page's small modules, page-only heavy scripts such as the scanner and the market map
+  stay separate and load on demand). Lower `files` in `e2e/perf-budget.json` to the result,
+  target 10.
+
+### 53h `instant-patch`
+- Long pages (recipe list, week, diary month) pay a large DOM patch on each visit. Measure
+  with CPU throttling (4x) first; then `content-visibility: auto` with an intrinsic size for
+  rows below the fold, fewer wrapper elements per row, and no work in scripts that runs for
+  every row on `enhancedload`. Target: tab Rezepte patch under 50 ms on the throttled phone.
+
+### 53i `instant-budget`
+- `e2e/perf-budget.json` gets `tapMs` (100) and `storedPageMs` (150);
+  `perf-budget.spec.ts` measures both with an 800 ms network delay on the core actions and
+  tab pages. `scripts/scorecard.py` shows them next to files, LCP and CLS.
+
+## Out of scope
+- Import, translation, the product scanner's lookup and account flows keep their network
+  wait (they make something new on the server); they keep the progress line and calm loading.
+- Changing what the server rates or when (ADR 0001).
+- Keeping the Fly machine awake (cost brake).
+
+## Risks
+- A stored page shown with a stale verdict after a settings change on another device: the
+  stamp covers settings too (they are household store writes), and settings changes are not
+  instant actions, so the device that changed them gets fresh pages.
+- Double effects from replays: explicit states and device ids (53c).
+- Flicker when a refreshed page lands: the refresh in place keeps scroll and open sections
+  (`liveCheck` does already); E2E watches for layout shift during the refresh.
