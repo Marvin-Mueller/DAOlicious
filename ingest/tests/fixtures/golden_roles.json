@@ -1,5 +1,5 @@
 {
-  "_comment": "Golden structural roles for amounts with units (accuracy audit 2026-12-10). Own short recipes modelled on the audit's wrong garnish lines: names, amounts and roles only. Steps name the short word ('Bouillon', 'Sauce'), as most recipes do. 'not_garnish' lines weigh 100 g or 1 dl and more; 'garnish' lines are the small finishing touch. 'supporting' lines are side lines at 15-25 % of the grams that must not become 'defining' on the square-root scale. The cake and the braise pin sachets and counted whole spices as small. The spinach salad pins whole-word step matching: the egg line must not count in 'beiseite', 'einer' or 'beigeben'.",
+  "_comment": "Golden structural roles for amounts with units (accuracy audit 2026-12-10). Own short recipes modelled on the audit's wrong garnish lines: names, amounts and roles only. Steps name the short word ('Bouillon', 'Sauce'), as most recipes do. 'not_garnish' lines weigh 100 g or 1 dl and more; 'garnish' lines are the small finishing touch. 'supporting' lines are side lines at 15-25 % of the grams that must not become 'defining' on the square-root scale. The cake and the braise pin sachets and counted whole spices as small. The spinach salad pins whole-word step matching: the egg line must not count in 'beiseite', 'einer' or 'beigeben'. The Chefkoch audit (2026-12-20) adds 'not_defining' lines: optional lines ('evtl.', 'nach Belieben', '(optional)') never carry the dish, and the front of a broth compound ('Gemüse' in 'Gemüsebrühe') does not match a title naming that food. Its lasagne has no steps, as in the audit, so only the amount keeps cheese and cream out of garnish.",
   "recipes": [
     {
       "title": "Crevettensuppe",
@@ -231,6 +231,60 @@
       ],
       "supporting": [
         "ei"
+      ]
+    },
+    {
+      "title": "Gemüselasagne",
+      "lines": [
+        "500 g Zucchini",
+        "2 Peperoni",
+        "1 Zwiebel",
+        "1 Dose Tomaten, passierte",
+        "1 EL Gemüsebrühe, gekörnte",
+        "Salz und Pfeffer",
+        "12 Lasagneplatten",
+        "500 ml Milch",
+        "50 g Butter",
+        "50 g Mehl",
+        "200 g Käse, gerieben",
+        "150 ml Sahne"
+      ],
+      "instructions": [],
+      "not_garnish": [
+        "käse",
+        "sahne"
+      ],
+      "garnish": [],
+      "not_defining": [
+        "gemüsebrühe"
+      ]
+    },
+    {
+      "title": "Kartoffelsalat mit Speck",
+      "lines": [
+        "1 kg Kartoffeln",
+        "1 Zwiebel",
+        "2 dl Gemüsebouillon",
+        "3 EL Essig",
+        "4 EL Öl",
+        "evtl. Senf (oder Salatkräuter)",
+        "100 g Speck, nach Belieben",
+        "Schnittlauch (optional)"
+      ],
+      "instructions": [
+        "Kartoffeln kochen, schälen und in Scheiben schneiden.",
+        "Zwiebel fein hacken, mit Bouillon, Essig und Öl aufkochen.",
+        "Über die Kartoffeln giessen, nach Belieben Senf und Speck untermischen.",
+        "Mit Schnittlauch bestreuen."
+      ],
+      "not_garnish": [
+        "kartoffel"
+      ],
+      "garnish": [],
+      "not_defining": [
+        "senf oder salatkräuter",
+        "speck",
+        "schnittlauch"
       ]
     }
   ]

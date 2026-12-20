@@ -119,7 +119,7 @@ def build_recipe_dict(
                 [q.name for q in parsed if q.name],
             )
             role = assign_role(signals)
-            if eggs_are_the_dish and p.name == WHOLE_EGG:
+            if eggs_are_the_dish and p.name == WHOLE_EGG and not signals.optional:
                 role = "defining"
             elif p.name and is_borderline(signals):
                 borderline_indices.append(idx)

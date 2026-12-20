@@ -51,6 +51,7 @@ returns True and the ingest step may ask an LLM to decide
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -83,6 +84,18 @@ _W_POSITION = 1.2  # penalty applies only to the last third of the list
 # Ingredients in the first two thirds incur no positional penalty — they are
 # structurally neutral or positive contributors.
 _POSITION_PENALTY_START = 0.67  # fraction threshold (last ~1/3 of the list)
+
+# A line of 100 g or 1 dl and more is part of the dish even at the end of the list
+# ("200 g Käse" over a bake): the position penalty must not make it garnish.
+_NEVER_GARNISH_GRAMS = 100.0
+
+# Lines the recipe itself marks as optional: the dish exists without them.
+_OPTIONAL_RE = re.compile(
+    r"^\s*(?:evtl\.?|eventuell|optional|nach\s+belieben|n\.\s*b\.?|wer\s+mag)(?=[\s,.:]|$)"
+    r"|\(\s*(?:evtl\.?|eventuell|optional|nach\s+belieben|n\.\s*b\.?)\s*\)"
+    r"|,\s*(?:optional|nach\s+belieben|evtl\.?|n\.\s*b\.?)\s*$",
+    re.IGNORECASE,
+)
 
 # Minimum stem length for prefix-based title matching.  Prevents short words
 # like "ei" (2) or "öl" (2) from producing false positives — a candidate stem
@@ -155,13 +168,28 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
     # Step 2: longest-prefix scan — try progressively shorter prefixes down to
     # _MIN_STEM_LENGTH characters.  Returns True as soon as any prefix is found
     # as a substring of the normalised title.
-    for length in range(len(name_lower) - 1, _MIN_STEM_LENGTH - 1, -1):
+    for length in range(len(name_lower) - 1, _shortest_stem(name_lower) - 1, -1):
         stem = name_lower[:length]
         if stem in title_norm:
             return True
 
     # Step 3: head word and compound parts at the start of a title word.
     return any(p.search(title_orig) for p in starts_a_word(head_parts(name_lower, others)))
+
+
+def _shortest_stem(name: str) -> int:
+    """Shortest prefix of ``name`` that may stand for it in a title.
+
+    The front of a broth compound names what the broth is made from, and in a title that
+    is the food itself: "Gemüselasagne" is about the vegetables, not about a spoonful of
+    "Gemüsebrühe". So a broth's prefix must keep its broth word ("hühnerbrüh" still
+    matches "Hühnerbrühsuppe").
+    """
+    for part in (*_BROTH_PARTS, *_BROTH_ENDS):
+        at = name.find(part)
+        if at > 0:
+            return max(_MIN_STEM_LENGTH, at + len(part) - 1)
+    return _MIN_STEM_LENGTH
 
 
 # ─── Data type ────────────────────────────────────────────────────────────────
@@ -184,6 +212,9 @@ class IngredientSignals:
                         (0.0-1.0).
     soup_base:          True if the line is the broth or stock of a soup or stew
                         (see ``is_soup_base``): the dish is that broth.
+    optional:           True if the line says it may be left out ("evtl.", "nach
+                        Belieben", "(optional)"): it is never 'defining'.
+    grams:              The line's own rough grams (``amount_units.line_grams``).
     """
 
     position_index: int
@@ -192,6 +223,8 @@ class IngredientSignals:
     in_title: bool
     step_mention_ratio: float
     soup_base: bool = False
+    optional: bool = False
+    grams: float = 0.0
 
 
 # Broth and stock lines, and titles of dishes that are mostly broth (de, en, es, it).
@@ -238,6 +271,11 @@ def is_soup_base(canonical_name: str, title: str) -> bool:
     return is_broth and any(w.startswith(_SOUP_WORDS) or w.endswith(_SOUP_WORDS) for w in words)
 
 
+def is_optional(raw_line: str) -> bool:
+    """True when the line says it may be left out ("evtl. Senf", "Kresse (optional)")."""
+    return bool(_OPTIONAL_RE.search(raw_line))
+
+
 # ─── Public API ───────────────────────────────────────────────────────────────
 
 
@@ -256,6 +294,9 @@ def assign_role(signals: IngredientSignals) -> str:
 
     Notes
     -----
+    A line the recipe marks as optional (``signals.optional``) is at most 'supporting',
+    and a line of 100 g or more (``signals.grams``) is at least 'supporting'.
+
     Title override (hard rule): when ``signals.in_title`` is True the ingredient
     is unconditionally 'defining', regardless of amount, position, or step signals.
     ``in_title`` is set by ``build_ingredient_signals`` using the stem-aware
@@ -263,15 +304,16 @@ def assign_role(signals: IngredientSignals) -> str:
 
     Borderline cases (see ``is_borderline``) can be refined by ``llm_role``.
     """
-    # Hard overrides: a title match, or the broth of a soup, always means defining
-    if signals.in_title or signals.soup_base:
+    # Hard overrides: a title match, or the broth of a soup, always means defining,
+    # unless the recipe itself says the line may be left out.
+    if (signals.in_title or signals.soup_base) and not signals.optional:
         return "defining"
 
     score = _compute_score(signals)
 
     if score >= DEFINING_THRESHOLD:
-        return "defining"
-    if score >= GARNISH_THRESHOLD:
+        return "supporting" if signals.optional else "defining"
+    if score >= GARNISH_THRESHOLD or signals.grams >= _NEVER_GARNISH_GRAMS:
         return "supporting"
     return "garnish"
 
@@ -284,7 +326,7 @@ def is_borderline(signals: IngredientSignals) -> bool:
     boundary is deliberately ignored: it never changes the verdict, so spending an
     LLM call on it would be wasted money.
     """
-    if signals.in_title or signals.soup_base:
+    if signals.in_title or signals.soup_base or signals.optional:
         return False
     return abs(_compute_score(signals) - DEFINING_THRESHOLD) < BORDERLINE_MARGIN
 
@@ -328,7 +370,8 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
         through its head word or a compound part ("die Bouillon" for ``gemüsebouillon``)
         only when that word names no other line.
     """
-    rel_amount = line_grams(ingredient) / total_amount if total_amount > 0 else 0.0
+    grams = line_grams(ingredient)
+    rel_amount = grams / total_amount if total_amount > 0 else 0.0
     # "tomate oder peperoni": a mention of any alternative is a mention of the line.
     names = alternatives(ingredient.name)
     in_title = any(ingredient_matches_title(n, title, other_names) for n in names)
@@ -352,6 +395,8 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
         in_title=in_title,
         step_mention_ratio=step_ratio,
         soup_base=any(is_soup_base(n, title) for n in names),
+        optional=is_optional(ingredient.raw),
+        grams=grams,
     )
 
 

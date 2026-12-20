@@ -99,3 +99,5 @@ def test_golden_roles(recipe: dict) -> None:
         assert roles[name] == "garnish", (name, roles)
     for name in recipe.get("supporting", []):
         assert roles[name] == "supporting", (name, roles)
+    for name in recipe.get("not_defining", []):
+        assert roles[name] != "defining", (name, roles)
