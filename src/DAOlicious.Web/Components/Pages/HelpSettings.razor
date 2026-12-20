@@ -1,8 +1,6 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.News
-@using DAOlicious.Web.Operations
 @using DAOlicious.Web.Recipes
-@inject OpsPaths Ops
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* Tours and news on the help page (/help): news, the roadmap, every tour at any time, the hint
@@ -102,13 +100,6 @@
         }
         <HelpAppleHealth Tour="apple-health" />
     </div>
-
-    @* The logo at the very bottom of help, one of the few places it shows (prototype). *@
-    <div class="help-logo"><BrandLink /></div>
-    @* Which version runs: the release date from "News" and the commit, e.g. for a bug report. *@
-    <p class="help-version">
-        <a href="/news">@T["Help.Version", NewsCatalog.Shared.Latest ?? "–", AppVersion.ShortCommit(Ops.Version)]</a>
-    </p>
 </section>
 
 @code {

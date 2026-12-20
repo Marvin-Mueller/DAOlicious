@@ -265,7 +265,7 @@ def dev(passthrough: list[str]) -> list[str]:
     if capacity and (entries or feedback):
         work.append("new work: " + ("feedback issue" if feedback else entries[0][0]))
     elif not capacity:
-        print("no capacity for new backlog work (usage, open-PR or parallel limit)")
+        print("no capacity for new backlog work (usage, finish-only switch, open-PR or parallel limit)")
     for slug, line in entries[:3]:
         print(f"next: {slug}\n  {line}")
     chain(b, work, entries, auto_open, in_progress, max_parallel, max_open, conflicts, end)

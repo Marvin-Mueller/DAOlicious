@@ -13,8 +13,9 @@
    like the profile button of iOS apps (MainLayout). A tab stays active on the pages below it
    (recipe, import), like in a native app. An area the household switched off (ADR 0078) has
    no tab; recipes are the core and always there. *@
-@* With every area off only recipes are left: no bar for one place, the logo leads home. *@
-@if (TabAreas.Any(_areas.Shows))
+@* With every area off only recipes are left: no bar for one place, the logo leads home.
+   Help is a sub-page with its own way back (prototype): no tab bar there. *@
+@if (TabAreas.Any(_areas.Shows) && Path != "help")
 {
 <nav class="tabbar" aria-label="@T["Nav.Main"]">
     @Item("/", "book", T["Nav.Recipes"], IsRecipes, null)
