@@ -47,7 +47,7 @@
     --weight-strong:  600;
 
     /* Type roles (docs/design/README.md, "Type roles"), like Apple's text styles: one token
-       sets weight, size, line height and face, used as `font: var(--type-…)`. Base elements
+       sets weight, size, line height and face, used as `font` with the role token. Base elements
        take theirs in app.css (h1 title-1, h2 title-3, h3 headline, body, small footnote), so
        new markup needs no font rules. Display roles are Fraunces; letter-spacing for them is
        --tracking-display. Sizes in rem grow with the text size, the three largest less. */

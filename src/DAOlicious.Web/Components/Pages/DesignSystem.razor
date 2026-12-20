@@ -26,12 +26,7 @@
 
 <section class="section" aria-labelledby="ds-type">
     <h2 id="ds-type" class="section__title">Schrift</h2>
-    <div class="specimen">
-        @foreach (var (role, sample) in TypeRoles)
-        {
-            <div class="specimen__row"><span class="specimen__label">--type-@role</span><span style="font: var(--type-@role)">@sample</span></div>
-        }
-    </div>
+    <DesignTypeRoles />
 </section>
 
 <section class="section" aria-labelledby="ds-shapes">
@@ -440,15 +435,6 @@
 @code {
     private static readonly NutritionPerServing SampleNutrition =
         new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
-
-    /// <summary>Every type role of tokens.css with a typical text (docs/design/README.md, "Type roles").</summary>
-    private static readonly (string Role, string Sample)[] TypeRoles =
-    [
-        ("large-title", "Rezepte"), ("title-1", "Pochiertes Hähnchen mit Basmatireis"), ("title-2", "Einkaufsliste"),
-        ("title-3", "Zutaten"), ("card-title", "Shakshuka ohne Tomate"), ("headline", "Heute für Alex und Sam"),
-        ("body", "Zucchini in Scheiben schneiden und kurz anbraten."), ("callout", "250 g Laktosefreier Joghurt"),
-        ("subhead", "35 Min · 4 Personen"), ("footnote", "Pfeffer: keine Daten"), ("caption", "Passt nicht"), ("tab", "Woche"),
-    ];
 
     private static readonly string[] Colors =
     [
