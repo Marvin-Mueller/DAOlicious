@@ -108,7 +108,7 @@ else
                ingredient line opens them too, and a closed <details> would hide them. *@
             @for (var i = 0; i < flags.Count; i++)
             {
-                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
+                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@RecipeWhySheet.SheetId(i)" />
             }
             <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)</p>
             @if (_recipe.Uncertain)
@@ -360,7 +360,7 @@ else
     private RenderFragment Share(string? version) => __builder =>
     {
         <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
-                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book)" />
+                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version))" />
     };
 
     private RenderFragment ShopVersion(string? version) => __builder =>
@@ -382,7 +382,7 @@ else
                 @* Original or adapted text: it changes the lines right below, so it sits with them. *@
                 @if (Adapts || _own is not null)
                 {
-                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
+                    <RecipeAdaptSwitch Adapted="_adapted" LeftOut="_leftOut" Split="_split" Drop="DoneParams" Own="_own" Version="@version" Party="@T.Text(_audience.Label)" />
                     @if (ShowAdaptedFor(version))
                     {
                         <RecipeWrittenVariant RecipeId="@Id" State="_written" />
@@ -420,9 +420,11 @@ else
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
-            _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
-            _leftOut   = _recipe is null ? 0 : UI.RecipeIngredients.LeftOutLines(_recipe);
-            _leftOutNames = _recipe is null ? [] : UI.RecipeIngredients.LeftOutNames(_recipe);
+            var adaptable = _recipe is null ? null : SplitLines.WithoutPicked(_recipe, _audience); // a split line stays the original
+            _adapted   = adaptable is null ? null : AdaptedRecipe.For(adaptable, _factor);
+            _leftOut   = adaptable is null ? 0 : UI.RecipeIngredients.LeftOutLines(adaptable);
+            _split     = _recipe is null || adaptable is null ? 0 : _recipe.Flags.Count - adaptable.Flags.Count;
+            _leftOutNames = adaptable is null ? [] : UI.RecipeIngredients.LeftOutNames(adaptable);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".

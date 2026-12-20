@@ -1,3 +1,29 @@
 /* "One pot, two portions" (RecipeSplitOffer): the quiet partial-swap line under the reason; what
    the separate portion gets sits on its own line, a step quieter. */
 .split-offer__portion { display: block; color: var(--color-text-2); }
+/* The pick sits under the offer's text, past the icon. */
+.split-offer__pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-2) 0 0 calc(1rem + var(--space-2));
+    color: var(--color-text-2);
+    font-size: var(--text-sm);
+}
+
+/* A split line in the adapted ingredient list: the original for the others, the separate
+   portion indented on its own row below (docs/plans/split-portion.md "Zutat mit Portion"). */
+.ingredients__item--split { flex-wrap: wrap; }
+/* "ohne die Portion für …" names people and can be longer than the narrow name column. */
+.ingredients__item--split .adapted__was { white-space: normal; }
+.ingredients__portion {
+    display: flex;
+    flex-basis: 100%;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: calc(-1 * var(--space-2)) 0 var(--space-2) var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-text-2);
+}
+.ingredients__portion .icon { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.2em; }

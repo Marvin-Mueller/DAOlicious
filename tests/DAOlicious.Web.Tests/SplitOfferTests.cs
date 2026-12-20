@@ -68,6 +68,30 @@ public sealed class SplitOfferTests : IDisposable
     }
 
     [Fact]
+    public async Task Picked_AdaptedListShowsTheOthersShareAndThePortion()
+    {
+        var detail = _query.GetById(TestData.ValidId)!;
+        _query.Setup(TestData.ValidId, detail with { Servings = 2, SplitPicks = ["crème fraîche"] });
+
+        var html = await Page(("Alex", new IntoleranceSettings(false, false, true)), ("Robin", new IntoleranceSettings(false, true, true)));
+
+        Assert.Contains("data-split-line", html, StringComparison.Ordinal);
+        Assert.Contains("amount-line__qty\">75 g</span>", html, StringComparison.Ordinal); // the others' half of 150 g
+        Assert.Contains("ohne die Portion für Robin", html, StringComparison.Ordinal);
+        Assert.Contains("Für Robin: 75 g Kokosmilch statt Crème fraîche.", html, StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"split-unpick\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task NotPicked_OffersThePick()
+    {
+        var html = await Page(("Alex", new IntoleranceSettings(false, false, true)), ("Robin", new IntoleranceSettings(false, true, true)));
+
+        Assert.Contains("data-testid=\"split-pick\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-split-line", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task EveryoneAvoidsLactose_NoSplit()
     {
         var html = await Page(("Alex", new IntoleranceSettings(false, true, true)), ("Robin", new IntoleranceSettings(false, true, true)));

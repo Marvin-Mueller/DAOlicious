@@ -22,9 +22,12 @@ public static class RecipeShareText
     /// changed lines and its steps replace the recipe's, so the text says what the page says.
     /// <paramref name="book"/> is the cookbook it comes from (docs/features/cookbook-pages.md): the text then names the
     /// book instead of the steps, which stay in the book.
+    /// <paramref name="split"/> renders a line whose portion is taken out (docs/plans/split-portion.md)
+    /// as the adapted page shows it, or null for any other line.
     /// </summary>
     public static string RecipeShare(this Texts t, RecipeDetail recipe, string audience, bool legacy = false,
-        Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null, BookReference? book = null)
+        Func<RecipeIngredientDto, string>? line = null, AdaptedRecipe? adapted = null, BookReference? book = null,
+        Func<RecipeIngredientDto, FlaggedIngredientDto, string?>? split = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(recipe);
@@ -49,9 +52,13 @@ public static class RecipeShareText
         if (recipe.Ingredients.Count > 0)
         {
             lines.AddRange(["", t["Recipe.Ingredients"]]);
-            lines.AddRange(recipe.Ingredients.Select((ing, i) => "- " + (adapted?.LineAt(i) is { } swapped
-                ? t.AdaptedLine(swapped)
-                : line(ing) + Action(t, marks[i]))));
+            lines.AddRange(recipe.Ingredients.Select((ing, i) => "- " + IngredientLine(i, ing)));
+        }
+
+        string IngredientLine(int i, RecipeIngredientDto ing)
+        {
+            var portion = marks[i] is { } flag ? split?.Invoke(ing, flag) : null;
+            return portion ?? (adapted?.LineAt(i) is { } swapped ? t.AdaptedLine(swapped) : line(ing) + Action(t, marks[i]));
         }
 
         var unmatched = recipe.Flags.Where(f => !marks.Any(m => ReferenceEquals(m, f))).ToList();
