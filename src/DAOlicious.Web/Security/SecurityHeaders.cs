@@ -104,6 +104,7 @@ public static class SecurityHeaders
         // Nothing of ours is embedded by other sites: recipe photos and the app shell stay
         // unreadable for a foreign page even through a no-cors <img> or <script>.
         _ = headers.TryAdd("Cross-Origin-Resource-Policy", "same-origin");
+        _ = headers.TryAdd("Cross-Origin-Opener-Policy", "same-origin");
         _ = headers.TryAdd("Content-Security-Policy", Policy(Nonce(context)));
     }
 }
