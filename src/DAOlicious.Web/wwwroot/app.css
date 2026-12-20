@@ -25,14 +25,18 @@ body {
     min-height: 100dvh;
     background: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: var(--text-md);
-    line-height: var(--leading-body);
+    font: var(--type-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+/* Plain base elements carry their type role (tokens.css), so new markup without a class
+   is already right. A class takes over completely: it sets its own role. */
+h1:not([class]) { font: var(--type-title-1); letter-spacing: var(--tracking-display); }
+h2:not([class]) { font: var(--type-title-3); letter-spacing: var(--tracking-display); }
+h3:not([class]) { font: var(--type-headline); }
+small:not([class]) { font: var(--type-footnote); }
 ul, ol { padding: 0; }
 img { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -208,11 +212,10 @@ a:hover { color: var(--color-accent-hover); }
 .icon-btn--accent { color: var(--color-on-ink); background: var(--color-ink); }
 .icon-btn--accent:hover { background: var(--color-ink-hover); }
 .page-title {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-strong);
-    line-height: var(--leading-tight);
-    letter-spacing: -0.015em;
+    font: var(--type-large-title);
+    letter-spacing: var(--tracking-display);
+    overflow-wrap: anywhere;
+    hyphens: auto;
 }
 .page-subtitle {
     margin-top: var(--space-1);
@@ -256,10 +259,8 @@ a:hover { color: var(--color-accent-hover); }
 --------------------------------------------------------------------------- */
 .section { margin-top: var(--space-10); }
 .section__title {
-    font-size: var(--text-xl);
-    font-weight: var(--weight-strong);
-    letter-spacing: -0.01em;
-    line-height: var(--leading-snug);
+    font: var(--type-title-3);
+    letter-spacing: var(--tracking-display);
     margin-bottom: var(--space-3);
 }
 
@@ -423,7 +424,7 @@ fieldset.field > .field__label { padding: 0; }
     min-height: 3rem;
     padding-block: 0;
     padding-inline: var(--space-4);
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-control-line);
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     font-size: var(--text-md); /* >= 16px: iOS does not zoom on focus */
@@ -619,7 +620,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .recipe-list .row__thumb--empty { font-size: var(--text-3xl); background: var(--color-surface-2); }
 .recipe-list .row__body { align-content: start; padding: var(--space-2) var(--space-3) var(--space-3); }
-.recipe-list .row__title { font-family: var(--font-display); font-size: var(--text-md); line-height: var(--leading-tight); }
+.recipe-list .row__title { font: var(--type-card-title); }
 .recipe-list .row__meta { color: var(--color-text-2); font-size: var(--text-xs); }
 .recipe-list .row__meta > .verdict {
     position: absolute;
@@ -776,11 +777,8 @@ fieldset.field > .field__label { padding: 0; }
 
 .recipe__header { padding: var(--space-5) 0 var(--space-4); }
 .recipe__title {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: var(--weight-strong);
-    line-height: var(--leading-tight);
-    letter-spacing: -0.015em;
+    font: var(--type-title-1);
+    letter-spacing: var(--tracking-display);
     overflow-wrap: anywhere;
     hyphens: auto;
 }
@@ -1138,7 +1136,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
 .stepper {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-control-line);
     border-radius: var(--radius-pill);
 }
 .stepper__btn {
@@ -1237,7 +1235,7 @@ summary.verdict-panel__label::-webkit-details-marker { display: none; }
     width: 1.5rem;
     height: 1.5rem;
     margin-top: 1px;
-    border: 2px solid var(--color-line-strong);
+    border: 2px solid var(--color-control-line);
     border-radius: var(--radius-pill);
 }
 .shop-item__check .icon { width: 1rem; height: 1rem; stroke-width: 2.5; }
