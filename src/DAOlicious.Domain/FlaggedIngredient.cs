@@ -44,7 +44,12 @@ public sealed record FlaggedIngredient(
     /// </summary>
     HeatState Heat = HeatState.Unknown,
     /// <summary>Pollen kinds of this line whose cross-reaction cooking removes (ADR 0071); the rest is heat stable.</summary>
-    FoodTraits HeatLabile = FoodTraits.None)
+    FoodTraits HeatLabile = FoodTraits.None,
+    /// <summary>
+    /// Id of the household's homemade recipe this flag was carried from (ADR 0073, flags_version 9);
+    /// null for a flag of the recipe's own line. Rating ignores it; the "Why?" text names the place.
+    /// </summary>
+    string? Via = null)
 {
     /// <summary>The intrinsic load of the flagged ingredient.</summary>
     public IngredientLoad Load => new(HistamineClass, FreshnessDependent, Lactose, Contains, MayContain);
