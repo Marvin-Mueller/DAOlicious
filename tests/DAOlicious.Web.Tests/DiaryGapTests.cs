@@ -1,6 +1,7 @@
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
 using DAOlicious.Web.Profiles;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -11,7 +12,8 @@ public sealed partial class DiaryEndpointTests
     private void SeedPhase(decimal fibreLastWeek, decimal? calciumBefore = null, decimal? calciumLastWeek = null)
     {
         var now = DateTimeOffset.UtcNow;
-        var monday = DiaryNutrition.MondayOf(DateOnly.FromDateTime(now.UtcDateTime));
+        // The household's week, not UTC's: late on a Sunday (UTC) it is already Monday in Zurich.
+        var monday = DiaryNutrition.MondayOf(_factory.Services.GetRequiredService<AudienceResolver>().Today());
         var start = monday.AddDays(-14);
         _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, Noon(start).AddHours(-4), DiaryKind.Phase, Phase: DietPhase.Avoidance, Diet: EliminationDiet.LowFodmap), now);
         for (var i = 1; i <= 6; i++)
