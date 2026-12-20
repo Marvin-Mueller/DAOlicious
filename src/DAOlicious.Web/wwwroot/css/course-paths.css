@@ -26,7 +26,7 @@
     place-items: center;
     background: var(--color-accent-soft);
     color: var(--color-accent);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
 }
 
 .steps-list__why {

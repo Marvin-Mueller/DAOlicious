@@ -21,7 +21,9 @@ One command does the same as the CI: `scripts/check.sh` (all parts) or specifica
 | `Dockerfile`, `deploy/`, `ingest/requirements.txt` | `docker` (only with a Docker daemon, otherwise wait for the CI) |
 | Docs only | nothing except `guardrails` |
 
-Always run `guardrails` and `duplication` as well before pushing. `duplication` fails on
+Always run `guardrails`, `stylelint` and `duplication` as well before pushing. `stylelint`
+fails on raw colours, font sizes/weights/families, radii, z-index or durations in CSS:
+use the token from `tokens.css` (docs/design/README.md, "Enforcement"). `duplication` fails on
 copy-pasted code that `master` does not have yet (jscpd, only new clones count): extract
 a shared helper, component or CSS class instead of copying.
 

@@ -82,7 +82,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
         position: fixed;
         right: var(--dock-lift);
         bottom: calc(env(safe-area-inset-bottom) + var(--dock-lift));
-        z-index: 100;
+        z-index: var(--z-bar);
         display: flex;
         align-items: center;
         width: var(--tabbar-h);
@@ -136,7 +136,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
     /* Full-screen surfaces (the kitchen card at the table) cover the rail too. */
     body:has(.allergy-card--full) .tabbar { display: none; }
     .tabbar {
-        z-index: 99; /* under the top bar's layer, which holds "?" and the profile button */
+        z-index: calc(var(--z-bar) - 1); /* under the top bar's layer, which holds "?" and the profile button */
         inset: var(--space-4) auto var(--space-4) var(--space-4);
         grid-auto-flow: row;
         grid-auto-rows: 4.375rem;
@@ -154,7 +154,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
     .topbar__help,
     .topbar__me {
         position: fixed;
-        z-index: 101;
+        z-index: calc(var(--z-bar) + 1);
         left: calc(var(--space-4) + (var(--rail-w) - var(--tap-min)) / 2);
         margin: 0;
     }
