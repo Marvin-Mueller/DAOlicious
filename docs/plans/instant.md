@@ -67,6 +67,11 @@ is part of 18c-2b and takes the stamp and outbox format from 53c and 53d.
   ingredient ticks, diary quick marks, portions count. Portions shows the new count at
   once; the amounts follow with the answer (they are formatted on the server) and cross-fade.
   Shopping ticks already work this way (ADR 0017) and move onto the same module in 53c.
+- The heart fill of the redesign (`js/app.js` sets `fav-btn--just` after `enhancedload`,
+  `css/motion.css` `heart-fill`) moves onto the `aria-pressed` change: drop the flag and the
+  class, so the fill plays at the tap, not after the answer.
+- The portions count waits for the redesign's people stepper (a free "Portionen" count or
+  the guest stepper is still being decided); make it instant only on the stepper that ships.
 - Tests: E2E per action with every request delayed by 800 ms (`page.route`): the new state
   is visible within 100 ms, the stored state after reload equals the shown one, a 500
   answer reverts it and shows the toast; without script the form post still works.
