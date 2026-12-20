@@ -6,7 +6,6 @@ name: CI
 # (measured 2026-12-08). So CI starts as few jobs as possible:
 # - Draft PRs get no CI (every job is skipped); "ready for review" starts the full run.
 #   Agents check drafts locally with scripts/check.sh.
-# - "What changed?" no longer takes a runner; the diff stat is logged by Guardrails.
 # - Docs-only PRs (scripts/ci-scope.sh) skip the unit tests, E2E and the Docker build, and
 #   a master run overtaken by a newer push skips its checks.
 # - PRs run the phone E2E only; master pushes add the desktop E2E.
@@ -35,15 +34,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Kept only because it is a required check of the master ruleset: always skipped (no
-  # runner), which counts as passed. Remove it once the ruleset no longer lists it.
-  changes:
-    name: What changed?
-    if: false
-    runs-on: ubuntu-latest
-    steps:
-      - run: "true"
-
   guardrails:
     if: github.event.pull_request.draft != true
     name: Guardrails (cost cap, data, auto PR limits)
