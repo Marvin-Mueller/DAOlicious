@@ -2,7 +2,8 @@
 
 Playwright tests that tap through the app like a person: on a phone (Pixel 7) and on a
 desktop viewport, against the demo app with seeded demo recipes and no site password.
-CI runs them on every pull request.
+CI runs the phone projects on every pull request and adds the desktop project on every
+push to `master`, so a green pull request can still break desktop E2E there.
 
 ## Run them
 
@@ -25,7 +26,7 @@ each other:
 | Spec name | Runs against | Why |
 |---|---|---|
 | `*.spec.ts` | demo household, phone and desktop | the normal case |
-| `plan-*.spec.ts`, `print-lists.spec.ts` | demo household, one worker | they change the shared week plan |
+| `plan-cook-once`, `plan-leftovers`, `plan-move`, `print-lists` (`sharedPlan` in `playwright.config.ts`) | demo household, one worker | they change the shared week plan |
 | `*.first-run.spec.ts` | fresh household, first | states before anything is planned |
 | `*.areas.spec.ts` | fresh household, alone | they switch app areas on and off |
 | `*.fresh.spec.ts` | fresh household, last | states the demo household never reaches |
