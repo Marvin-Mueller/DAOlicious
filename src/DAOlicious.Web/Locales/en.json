@@ -944,7 +944,7 @@
   "Today.Restaurant": "Yesterday, eating out:",
   "Today.Nothing": "Nothing planned for today.",
   "Today.Cooked": "Cooked",
-  "Today.Cooked.Label": "Log {0} in the diary",
+  "Today.Cooked.Label": "Cooked: log {0} in the diary",
   "Today.Cooked.Done": "In the diary",
   "Today.Fresh": "For {0}: {1}. Buy fresh on the cooking day or frozen.",
   "Today.Thaw": "For tomorrow: thaw {0} in the fridge tonight, not at room temperature.",

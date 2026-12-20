@@ -944,7 +944,7 @@
   "Today.Restaurant": "Gestern auswärts:",
   "Today.Nothing": "Heute ist nichts geplant.",
   "Today.Cooked": "Gekocht",
-  "Today.Cooked.Label": "{0} ins Tagebuch eintragen",
+  "Today.Cooked.Label": "Gekocht: {0} ins Tagebuch eintragen",
   "Today.Cooked.Done": "Im Tagebuch",
   "Today.Fresh": "Für {0}: {1}. Erst am Kochtag frisch kaufen oder tiefgekühlt.",
   "Today.Thaw": "Für morgen: {0} heute Abend im Kühlschrank auftauen lassen, nicht bei Zimmertemperatur.",
