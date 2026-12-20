@@ -22,6 +22,8 @@ const OFFLINE_URL = '/offline';
 const INDEX_URL = '/offline/index.json'; // answered here, never by the server
 const MAX_PAGES = 80;
 const MAX_ASSETS = 200;
+// Tab icons: browsers may ask for them at any time, offline too, so they are stored on install.
+const ICONS = ['/favicon.svg', '/favicon.png'];
 const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
 const RESTART_WAIT_MS = 45000;
@@ -40,7 +42,10 @@ const fingerprinted = path => path.startsWith('/_framework/') || /\.[a-z0-9]{8,}
 const pageKey = url => new Request(url.pathname + url.search);
 
 self.addEventListener('install', event => {
-    event.waitUntil(storePage(new URL(OFFLINE_URL, self.location.origin)).catch(() => { /* next visit */ }));
+    event.waitUntil(Promise.all([
+        storePage(new URL(OFFLINE_URL, self.location.origin)).catch(() => { /* next visit */ }),
+        caches.open(ASSETS).then(cache => cache.addAll(ICONS)).catch(() => { /* next visit */ }),
+    ]));
     self.skipWaiting();
 });
 

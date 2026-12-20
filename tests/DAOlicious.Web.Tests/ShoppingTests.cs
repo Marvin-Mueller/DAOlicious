@@ -298,15 +298,16 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("shakshuka", "btn--secondary")]
-    [InlineData("gratin", "btn--primary")]
-    public async Task ShoppingButton_IsPrimaryOnlyWhenNotRed(string recipe, string expected)
+    [InlineData("shakshuka")]
+    [InlineData("gratin")]
+    public async Task ShoppingButton_InTheDockSubmitsTheRecipeForm(string recipe)
     {
         _ = await _client.GetAsync(new Uri($"/profile/choose?id={ProfileStore.DefaultId}", UriKind.Relative));
 
         var html = await _client.GetStringAsync(new Uri($"/recipe/{recipe}", UriKind.Relative));
 
-        Assert.Matches($"action=\"/shopping/recipes\"[\\s\\S]*?<button type=\"submit\" class=\"btn {expected} btn--block\"", html);
+        Assert.Contains("action=\"/shopping/recipes\" id=\"shop-cta\"", html, StringComparison.Ordinal);
+        Assert.Matches("class=\"section-dock\"[\\s\\S]*?<button type=\"submit\" form=\"shop-cta\"", html);
     }
 
     [Fact]

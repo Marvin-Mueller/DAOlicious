@@ -13,7 +13,7 @@ const recipe = '/recipe/green-haehnchen-reis';
 
 async function plan(page: Page, dayIndex: number, meal = 'Lunch', path = recipe): Promise<string> {
   await page.goto(path);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const day = page.locator('form[action="/week/plan"] select[name=day]');
   const value = await day.locator('option').nth(dayIndex).getAttribute('value');
   await day.selectOption(value!);

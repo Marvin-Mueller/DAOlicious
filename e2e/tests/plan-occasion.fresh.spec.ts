@@ -14,7 +14,7 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
 
   // Plan the dish for today's dinner.
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const day = (await page.locator('form[action="/week/plan"] select[name=day] option').first().getAttribute('value'))!;
   await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
@@ -36,7 +36,10 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(block).toContainText('Geburtstag');
   await expect(block).toContainText('Abendessen');
   await expect(sheet).toBeHidden();
-  const meal = page.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+  // freezer.fresh plans the same dish for today's breakfast in parallel: only the dinner one is ours.
+  const meal = page.locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
+    .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })
+    .filter({ hasNot: page.locator('.plan-meal__slot', { hasText: 'Frühstück' }) });
   await expect(meal.locator('.plan-meal__slot')).toHaveText(/Vorspeise|Hauptgang|Dessert/);
 
   // The timeline names a start time or says that the dish has no time.

@@ -156,4 +156,16 @@ public partial class RecipeDetail
             .Select(note => (note, note.Ingredient));
         return [.. dislikes, .. hot];
     }
+
+    /// <summary>Swapping a candidate of tonight's vote: "Zur Wahl" replaces planning (VoteSwapRecipe).</summary>
+    private bool Swapping => _swapping ??= DAOlicious.Web.Planning.VoteSwap.Active(HttpContext, Votes, Audiences.Today()) is not null;
+    private bool? _swapping;
+
+    /// <summary>Coming from "+" on a day of the week: the dock names the day it plans for.</summary>
+    private string? PlanLabel => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick
+        ? T["Plan.PickFor", DAOlicious.Web.Planning.PlanDates.Relative(pick.Day, Audiences.Today(), T, inline: true)]
+        : null;
+
+    /// <summary>Id of the shopping form that the dock's list button submits.</summary>
+    private const string ShopFormId = "shop-cta";
 }

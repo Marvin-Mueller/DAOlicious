@@ -154,7 +154,7 @@ a:hover { color: var(--color-accent-hover); }
 .nav-item:hover { color: var(--color-text); }
 .nav-item.active { color: var(--color-text); font-weight: var(--weight-strong); }
 
-/* Bottom tab bar: phones. A floating, fully round glass bar like the recipe page's jump bar
+/* Bottom tab bar: phones. A floating, fully round glass bar like the recipe page's action dock
    (shape and glass: css/glass.css). */
 .tabbar {
     position: fixed;
@@ -1223,12 +1223,6 @@ fieldset.field > .field__label { padding: 0; }
    swap/warn notes in the verdict tones. Recipe page: full-width call to action.
 --------------------------------------------------------------------------- */
 .shop-cta { margin-top: var(--space-4); }
-/* Recipe page: "Auf die Einkaufsliste" and "In den Wochenplan" in one row; an opened plan
-   form or a notice takes the full width below. */
-.recipe-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4); }
-.recipe-actions > * { flex: 1 1 10rem; min-width: 0; }
-.recipe-actions > :is(.shop-cta, .plan-cta, .notice) { margin-top: 0; }
-.recipe-actions > :is(.notice, .plan-cta[open], .vote-swap) { flex-basis: 100%; }
 .shop-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
 .shop-add__btn { flex-shrink: 0; width: 3rem; min-height: 3rem; padding: 0; }
 .shop-list form { display: block; }
@@ -1419,6 +1413,21 @@ fieldset.field > .field__label { padding: 0; }
 }
 .shop-recipe__portions { font-size: var(--text-sm); color: var(--color-text-2); }
 
+/* Recipe page: the ingredients heading carries the table's size as a stepper (prototype), the
+   party under it; the recipe's own portions wait in a sheet behind "⋯". */
+.ingredients__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-3);
+}
+.ingredients__head .section__title { margin-bottom: 0; }
+.portions__stepper { border: 0; gap: var(--space-1); }
+.portions__stepper .stepper__btn { width: 2.25rem; height: 2.25rem; background: var(--color-surface-2); }
+.portions__stepper .stepper__btn[aria-disabled="true"] { color: var(--color-text-2); opacity: 0.45; }
+.portions__count { min-width: 5.25rem; font: var(--type-subhead); font-weight: var(--weight-strong); }
+.portions__party { flex-basis: 100%; margin: var(--space-1) 0 var(--space-2); color: var(--color-text-2); font: var(--type-footnote); }
 /* Recipe page: who the amounts are for; the recipe's own portions in a sheet behind "⋯" */
 .portions {
     display: flex;
