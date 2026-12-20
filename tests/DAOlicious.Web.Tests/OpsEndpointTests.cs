@@ -121,6 +121,9 @@ public sealed class OpsEndpointTests : IDisposable
         await using var factory = new OpsFactory(DbPath);
         using var client = Authorized(factory);
         using var page = await client.GetAsync(new Uri("/privacy", UriKind.Relative));
+        using var stored = new HttpRequestMessage(HttpMethod.Get, new Uri("/privacy", UriKind.Relative));
+        stored.Headers.Add("Purpose", "prefetch");
+        using var prefetch = await client.SendAsync(stored);
 
         using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
         var usage = doc.RootElement.GetProperty("usage");

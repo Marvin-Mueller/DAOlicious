@@ -197,8 +197,9 @@ async function offlinePage() {
         { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
+// Marked as a prefetch, so the server's usage counters do not take storing for reading.
 async function storePage(url) {
-    const res = await fetch(url.pathname + url.search, { credentials: 'same-origin', headers: { accept: 'text/html' } });
+    const res = await fetch(url.pathname + url.search, { credentials: 'same-origin', headers: { accept: 'text/html', purpose: 'prefetch' } });
     if (worthKeeping(res, url)) await savePage(url, res);
 }
 

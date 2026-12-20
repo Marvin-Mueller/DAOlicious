@@ -190,11 +190,23 @@ public static class UsageCounting
         ArgumentNullException.ThrowIfNull(counters);
         ArgumentNullException.ThrowIfNull(context);
         if (byPerson
+            && !IsPrefetch(context.Request)
             && RequestTimings.IsUse(area, context.Response.StatusCode)
             && context.GetEndpoint() is RouteEndpoint endpoint)
         {
             counters.Record(UsageCounters.KeyOf(context.Request.Method, endpoint.RoutePattern));
         }
+    }
+
+    /// <summary>
+    /// A page stored ahead of time (the service worker's offline copies, the browser's
+    /// speculative loads), which nobody has opened yet.
+    /// </summary>
+    public static bool IsPrefetch(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return request.Headers["Purpose"].ToString().Contains("prefetch", StringComparison.OrdinalIgnoreCase)
+            || request.Headers["Sec-Purpose"].ToString().Contains("prefetch", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
