@@ -216,7 +216,7 @@ public sealed record RecipeIngredientDto(
     IReadOnlyList<string>? Tastes = null,
     /// <summary>Where one portion can be kept without the line (ADR 0076); null on older rows, written variants and most lines.</summary>
     SplitPoint? Split = null,
-    /// <summary>Id of the line's drawn icon in the sprite (stamped at ingest, docs/plans/ingredient-icons.md); null = none.</summary>
+    /// <summary>Id of the line's drawn icon in the sprite (stamped at ingest, docs/features/ingredient-icons.md); null = none.</summary>
     string? Icon = null)
 {
     /// <summary>The ingest stamped the line hot (chili, wasabi, …): a note for people who like it mild.</summary>
@@ -299,7 +299,7 @@ public sealed record SubstitutionDto(
     bool Cooks = false,
     /// <summary>Pollen kinds of <see cref="Remaining"/> cooking took away on a heated line (ADR 0071); null = none.</summary>
     IReadOnlyList<string>? CookedAway = null,
-    /// <summary>Id of the substitute's own drawn icon (stamped at ingest, docs/plans/ingredient-icons.md); null = none.</summary>
+    /// <summary>Id of the substitute's own drawn icon (stamped at ingest, docs/features/ingredient-icons.md); null = none.</summary>
     string? Icon = null)
 {
     /// <summary>

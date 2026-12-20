@@ -1,4 +1,4 @@
-"""Golden tests for the ingredient icon stamp (docs/plans/ingredient-icons.md)."""
+"""Golden tests for the ingredient icon stamp (docs/features/ingredient-icons.md)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Crème fraîche", None, "tub"),
         ("Saure Sahne", None, "tub"),
         ("Kokosmilch", None, "can"),
-        ("Kichererbsen", None, "can"),
+        ("Kichererbsen", None, "chickpea"),
         ("Zuckerschoten", None, "pea"),
         ("Süsskartoffel", None, "potato"),
         ("Paprika (Gemüse)", None, "bell-pepper"),
@@ -43,7 +43,7 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Nüsse (allgemein)", "30 g Macadamia", None),
         ("Nüsse (allgemein)", None, "nut"),
         # The raw fallback reads only the line's head, never a preparation note.
-        ("Gelatine", "6 Blatt Gelatine, in kaltem Wasser eingeweicht", None),
+        ("Gelatine", "6 Blatt Gelatine, in kaltem Wasser eingeweicht", "gelatine"),
         ("Gemüsebrühe", "1 Würfel Gemüsebrühe (für 500 ml Wasser)", "broth"),
         (None, "1 Würfel Gemüsebrühe (für 500 ml Wasser)", "broth"),
         ("Hefe", "1 Würfel Hefe, in lauwarmer Milch aufgelöst", "yeast"),
@@ -53,26 +53,26 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         (None, "200 g Mehl für die Form", "flour"),
         # Known traps: a shorter stem must not catch them.
         ("Tomatenmark", "2 EL Tomatenmark", None),
-        ("Erdnussbutter", None, None),
+        ("Erdnussbutter", None, "jar"),
         ("Granatapfel", None, "pomegranate"),
         ("Muskatnuss", None, None),
-        ("Wildschwein", None, None),
+        ("Wildschwein", None, "meat"),
         ("Paprikapulver", "1 TL Paprika", None),
         ("Paprika", "1 TL Paprika", None),
         ("Paprika", "1 Prise Paprika", None),
         ("Paprika", "2 rote Paprika, gewürfelt", "bell-pepper"),
         ("Cayennepfeffer", None, "chili"),
         ("Kräuterbutter", None, None),
-        ("Nussbutter", None, None),
+        ("Nussbutter", None, "jar"),
         (None, "1 TL Paprika edelsüss", None),
         ("Brei", None, None),
-        ("Schnittlauch", None, "herb"),
+        ("Schnittlauch", None, "chives"),
         ("Bärlauch", None, "herb"),
         # Stage 2 (icons 41 to 93): compounds and traps of the new stems.
         ("Frühlingszwiebeln", None, "leek"),
         ("Lauch", None, "leek"),
         ("Rosenkohl", None, "cabbage"),
-        ("Blumenkohl", None, "broccoli"),
+        ("Blumenkohl", None, "cauliflower"),
         ("Kohlrabi", None, "kohlrabi"),
         ("Kidneybohnen", None, "can"),
         ("grüne Bohnen", None, "bean"),
@@ -85,14 +85,14 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Oliven", None, "olive"),
         ("Kokosnuss", None, "coconut"),
         ("Kokosmilch", None, "can"),
-        ("Kirschwasser", None, None),
+        ("Kirschwasser", None, "spirits"),
         ("Kirschen", None, "cherry"),
         ("Erdbeeren", None, "berry"),
         ("Haferflocken", None, "grain"),
         ("Haferdrink", None, "milk"),
         ("Mandeldrink", None, "milk"),
         ("Mandeln", None, "nut"),
-        ("Vanillezucker", None, "sugar"),
+        ("Vanillezucker", None, "sachet"),
         ("Vanilleschote", None, "vanilla"),
         ("Kakaopulver", None, "cocoa"),
         ("Kakaobutter", None, None),
@@ -131,6 +131,76 @@ _SPRITE = _REPO / "src" / "DAOlicious.Web" / "wwwroot" / "img" / "ingredients.sv
         ("Wacholderbeeren", None, None),
         ("Meerrettich", None, None),
         ("Pflanzenkohle (E 153)", None, None),
+        # Stage 3 (icons 94 to 124): new icons, split families and their traps.
+        ("Lachsfilet", None, "salmon"),
+        ("Räucherlachs", None, "salmon"),
+        ("Seelachs", None, "fish"),
+        ("Sardellenfilets", None, "fish"),
+        ("Rinderhack", None, "mince"),
+        ("Hackfleisch gemischt", None, "mince"),
+        ("Schweinefilet", None, "meat"),
+        ("Putenbrustfilet", None, "chicken"),
+        ("Filet", None, None),
+        ("Fleischkäse", None, "meat"),
+        ("Tintenfischringe", None, "squid"),
+        ("Krabben", None, "shrimp"),
+        ("Austern", None, "mussel"),
+        ("Maroni", None, "chestnut"),
+        ("Datteln", None, "date"),
+        ("Datteltomaten", None, "tomato"),
+        ("Tortillas", None, "flatbread"),
+        ("Laugenbrezel", None, "pretzel"),
+        ("Gnocchi", None, "gnocchi"),
+        ("Schupfnudeln", None, "gnocchi"),
+        ("Semmelknödel", None, "dumpling"),
+        ("Tortellini", None, "ravioli"),
+        ("Spätzle", None, "pasta"),
+        ("Mie-Nudeln", None, "noodles"),
+        ("Reisnudeln", None, "noodles"),
+        ("Lasagneblätter", None, "pasta"),
+        ("Camembert", None, "soft-cheese"),
+        ("Weichkäse", None, "soft-cheese"),
+        ("Rum", None, "spirits"),
+        ("Eierlikör", None, "spirits"),
+        ("Prosecco", None, "sparkling"),
+        ("Nori-Algen", None, "seaweed"),
+        ("Sojasprossen", None, "sprout"),
+        ("Kohlsprossen", None, "cabbage"),
+        ("Sternanis", None, "star-anise"),
+        ("Lorbeerblätter", None, "bay-leaf"),
+        ("Backpulver", None, "sachet"),
+        ("Agar-Agar", None, "gelatine"),
+        ("Vanilleeis", None, "ice-cream"),
+        ("Demi-glace", None, None),
+        ("Eiswürfel", None, "ice"),
+        ("Milchreis", None, "rice"),
+        ("Pesto", None, "jar"),
+        ("Tahini", None, "jar"),
+        ("Mayonnaise", None, "jar"),
+        ("Ketchup", None, "sauce-bottle"),
+        ("Erdnüsse", None, "peanut"),
+        ("Erdnussöl", None, "oil"),
+        ("Basilikum", None, "basil"),
+        ("Thai-Basilikum", None, "basil"),
+        ("Rosmarin", None, "rosemary"),
+        ("Dill", None, "dill"),
+        ("Petersilie", None, "herb"),
+        ("Löffelbiskuits", None, "biscuit"),
+        ("Biskuitteig", None, "dough"),
+        ("Kopfsalat", None, "leaf"),
+        ("Kartoffelsalat", None, None),
+        ("Walnusskerne", None, "nut"),
+        ("Mandelblättchen", None, "nut"),
+        ("Gelbe Rüben", None, "carrot"),
+        ("Rote Rübe", None, "beetroot"),
+        ("Steckrüben", None, "radish"),
+        ("Rhabarber", None, "celery"),
+        ("Pelati", None, "tomato"),
+        ("Suppengrün", None, "carrot"),
+        ("Tempeh", None, "tofu"),
+        ("Kamillentee", None, "tea"),
+        ("Grapefruit", None, "orange"),
+        ("Quitten", None, "pear"),
         (None, None, None),
     ],
 )
@@ -186,3 +256,36 @@ def test_vocabulary_has_no_duplicate_stem_and_folded_spelling() -> None:
 def test_sprite_and_vocabulary_in_step() -> None:
     symbols = set(re.findall(r'<symbol id="([a-z-]+)"', _SPRITE.read_text("utf-8")))
     assert symbols == ingredient_icons.icon_ids()
+
+
+def _fixture_lines() -> list[tuple[str | None, str]]:
+    """(canonical name, raw) of every line in the demo recipes and the golden recipe fixtures."""
+    files = sorted((_REPO / "ingest" / "sample_recipes").glob("*.json"))
+    fixtures = _REPO / "ingest" / "tests" / "fixtures"
+    files += [fixtures / "golden_roles.json", fixtures / "golden_splits.json"]
+    golden = _REPO / "tests" / "DAOlicious.Ingest.Cli.Tests" / "Golden"
+    files.append(golden / "verdicts-golden.json")
+    lines: list[tuple[str | None, str]] = []
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            if isinstance(node.get("raw"), str):
+                lines.append((node.get("canonical_name"), node["raw"]))
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for path in files:
+        walk(json.loads(path.read_text(encoding="utf-8")))
+    return lines
+
+
+def test_most_demo_and_fixture_lines_get_an_icon() -> None:
+    # Spices, pastes and generic "Gemüse" stay plain by design; everything a person picks up
+    # should be found by its drawing, so a vocabulary change that drops common lines fails here.
+    lines = _fixture_lines()
+    plain = [raw for name, raw in lines if icon_of(name, raw) is None]
+    assert len(lines) > 200
+    assert len(plain) / len(lines) <= 0.05, plain

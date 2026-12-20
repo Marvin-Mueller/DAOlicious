@@ -1,0 +1,77 @@
+# Small ingredient icons
+
+A small drawing beside each ingredient line on the recipe page and in the cooking mode
+("Zutaten bereitlegen" and each step's "Dafür brauchst du"), so the eye finds "the garlic" by
+its shape before reading it. 124 own line drawings in one sprite; lines that match none stay
+plain. Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/ingredient-icons.js).
+
+## Where it lives
+
+- Only where a line is read while cooking: `AmountLine` renders the icon column, so the
+  recipe page and the cooking mode share it. **Not** on the shopping list (the department
+  heading already does the finding), the week plan, recipe cards, the diary or print
+  (print hides the column). No setting to turn it off: the icons are quiet and carry no
+  meaning of their own.
+- A list where no line has an icon gets no column (`.list:has(.amount-line__icon)`); a
+  line without an icon in a list with icons keeps an empty slot, so names stay aligned.
+- On a two-row line (substitute note, "Weglassen oder sparsam") the icon sits on the
+  name's first line. A ticked line dims its icon with the line.
+- A swapped line (adapted view, ADR 0034) shows the substitute's own icon, never the
+  original's; none when the substitute has none.
+- Decorative only: `aria-hidden`, no title, never a tap target. Screen readers read the
+  line as before.
+
+## How it is stamped
+
+- Ingest only (CLAUDE.md core principle): `ingredient_icons.py` matches the line against
+  `ingest/daolicious_ingest/ingredient_icons.json` and stores an optional `icon` id on each
+  line in `ingredients_json` and on each substitute in `flags_json` (data contract:
+  `docs/data-contract.md`). The runtime only reads the id; no matching, no lookup.
+- Stem rules of the department matcher: the head of a German compound decides, the
+  longest stem wins, stems of one or two letters match whole words only. The canonical
+  name decides, else the raw line's head (up to the first comma, bracket or joining word,
+  so "in kaltem Wasser eingeweicht" never picks the water). A generic canonical name
+  ("gemüse allgemein") gives way to the raw head. A bare "Paprika" measured in spoons or
+  pinches is the spice and gets none.
+- `none` stems win like any other but give no icon: they block known traps ("Tomatenmark"
+  is no tomato, "Kartoffelsalat" no lettuce, "Demi-glace" no ice cream, "Pflanzenkohle"
+  E 153 no cabbage). A `none` stem on the canonical name ends the search.
+- The rules stamp hashes the JSON, so a vocabulary change re-stamps every stored recipe on
+  the next start (`rerate`, ADR 0019) without a backfill.
+
+## Drawing rules
+
+- 24 grid, stroke 1.5, round caps and joins, no fill, `currentColor` in `--color-text-2`;
+  1.25em (20 px on the recipe page). One colour only, so the icon never competes with the
+  verdict dot, the substitute mark or the accent.
+- Draw what a person picks up in the kitchen, recognisable at 20 px. One icon may serve a
+  family that looks alike in the hand (one wedge for hard cheeses, one sprig for leafy herbs,
+  one can for canned goods, stone fruit, grain, "sauce bottle" for soy, fish and Worcester
+  sauce, "jar" for pesto, nut butters and mayonnaise, "sachet" for baking powder and vanilla
+  sugar). Herbs that sit side by side in many recipes are split so the lines stay apart:
+  basil (also mint, sage), rosemary (also thyme), dill, chives, the parsley sprig for the rest.
+- Never a generic spice jar: spices stay plain apart from those picked up as such (cinnamon
+  stick, vanilla pod, star anise, bay leaf), plus salt and pepper.
+- Own drawings only: no photos, no third-party icon sets.
+- Every batch is checked on a contact sheet at 20 and 40 px, light and dark, before it
+  ships. Look-alikes that failed there and were dropped instead of shipped: a rhubarb
+  (read as a lollipop, rhubarb joins the celery stalks), a lettuce head (read as a bowl,
+  salads stay on the leaf), a separate ham (would look like the steak).
+
+## Coverage and limits
+
+- `test_ingredient_icons.py` keeps the sprite and the vocabulary in step and pins at most
+  5 % plain lines over the demo recipes and the golden recipe fixtures; what stays plain
+  there is spice powders, pastes and generic "Gemüse".
+- Before a vocabulary change ships, run the matcher over every name of the full SIGHI list
+  and the knowledge base names and read the diff: that is how the false friends above were
+  found (Kirschwasser was no water, "-ente" caught "Kamillentee").
+- Some families share an icon by design; a wrong icon is worse than none, so the
+  vocabulary prefers precision.
+
+## Rejected
+
+- Photos per ingredient (commercial recipe apps do this): own line drawings fit the app's
+  style, work in light and dark and need no third-party images.
+- Icons on the shopping list, week plan, cards or print, colour or filled icons, icons for
+  steps or techniques, a switch to turn them off.
