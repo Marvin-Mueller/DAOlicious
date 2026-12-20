@@ -95,8 +95,12 @@ jobs:
       # against the ratchet in tests/coverage-floor.json (audit 2026-12-19, chapter 7).
       - if: steps.scope.outputs.scope == 'full'
         run: >-
-          dotnet test DAOlicious.slnx --no-build --collect:"XPlat Code Coverage" --
+          dotnet test DAOlicious.slnx --no-build --filter "FullyQualifiedName!~DAOlicious.Architecture.Tests"
+          --collect:"XPlat Code Coverage" --
           DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Include="[DAOlicious.Domain]*,[DAOlicious.Knowledge]*,[DAOlicious.Data]*"
+      # Without coverage: instrumented assemblies reference Coverlet, which the layer rules forbid.
+      - if: steps.scope.outputs.scope == 'full'
+        run: dotnet test tests/DAOlicious.Architecture.Tests --no-build
       - if: steps.scope.outputs.scope == 'full'
         run: python3 scripts/coverage-floor.py
       # Docs-only PR: only the backlog test (the roadmap page parses ideas.md) and the docs links.
