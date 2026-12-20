@@ -35,6 +35,34 @@ public sealed partial class MealPlanEndpointsTests
     }
 
     [Fact]
+    public async Task Freezer_StepLeftOnAPastDay_KeepsThePastFoldOpen()
+    {
+        // On a Monday yesterday belongs to last week: no fold this week.
+        var yesterday = _today.AddDays(-1);
+        if (MealPlan.WeekStart(yesterday) != MealPlan.WeekStart(_today))
+        {
+            return;
+        }
+
+        static bool FoldOpen(string page)
+        {
+            return FoldPattern().Match(page) is { Success: true } fold && fold.Value.Contains(" open", StringComparison.Ordinal);
+        }
+
+        var before = await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative));
+        Assert.False(FoldOpen(before));
+
+        _ = _plan.Add(yesterday, MealSlot.Dinner, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today, fromFreezer: true);
+
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/week?from={Iso(_today)}", UriKind.Relative)));
+        Assert.True(FoldOpen(page));
+        Assert.Contains("Kartoffelgratin: aus dem Tiefkühler genommen", page, StringComparison.Ordinal);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("<details[^>]*data-testid=\"plan-past\"[^>]*>")]
+    private static partial System.Text.RegularExpressions.Regex FoldPattern();
+
+    [Fact]
     public async Task Freezer_PutIn_RefusesAFutureBatch()
     {
         var later = _today.AddDays(2);
