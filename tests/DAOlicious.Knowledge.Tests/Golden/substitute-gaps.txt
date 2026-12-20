@@ -301,7 +301,6 @@ Fructans baguette
 Fructans blini
 Fructans brezel
 Fructans broesel
-Fructans bucatini
 Fructans buttergipfeli
 Fructans butterzopf
 Fructans cannelloni
@@ -327,7 +326,6 @@ Fructans gipfeli
 Fructans graupen
 Fructans grissini
 Fructans gruenkern
-Fructans hoernli
 Fructans honigkuchen
 Fructans inulin
 Fructans kamut
@@ -361,7 +359,6 @@ Fructans pumpernickel
 Fructans ramen
 Fructans ravioli
 Fructans rigatoni
-Fructans roestzwiebel
 Fructans roggen
 Fructans roux
 Fructans schenkeli
@@ -424,7 +421,6 @@ Wheat blini
 Gluten brezel
 Wheat brezel
 Gluten broesel
-Gluten bucatini
 Wheat broesel
 Gluten buttergipfeli
 Wheat buttergipfeli
@@ -484,7 +480,6 @@ Gluten grissini
 Gluten gruenkern
 Wheat gruenkern
 Gluten hafersahne
-Gluten hoernli
 Gluten honigkuchen
 Wheat honigkuchen
 Gluten kamut
@@ -554,7 +549,6 @@ Wheat ramen
 Gluten ravioli
 Wheat ravioli
 Gluten rigatoni
-Gluten roestzwiebel
 Wheat rigatoni
 Gluten roggen
 Gluten roux
@@ -608,11 +602,8 @@ Wheat wrap
 Gluten wraps
 Wheat wraps
 Gluten zopf
-Wheat bucatini
 Wheat grissini
-Wheat hoernli
 Wheat muffin
-Wheat roestzwiebel
 Wheat zopf
 
 ## open: No substitute fixes Gos for these entries yet.
@@ -852,6 +843,10 @@ Meat rinderschinken
 Meat salami
 MammalMeat salsiz
 Meat demi glace
+Meat demiglace
+Meat fleischglace
+Meat kalbsglace
+MammalMeat kalbsglace
 Meat salsiz
 Meat salsiccia
 Meat schaf

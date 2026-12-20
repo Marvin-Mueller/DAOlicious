@@ -222,7 +222,7 @@
     { "key": "baguette",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     // Swiss rolls (gold set 2026-12-20).
     { "key": "buerli",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"], "alternativesOf": "broetchen" },
-    { "key": "grissini",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
+    { "key": "grissini",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Sesame", "Milk"] },
     { "key": "muffin",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Sweet muffins and English muffins" },
     { "key": "ciabatta",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "brezel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -304,8 +304,8 @@
     { "key": "fusilli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "farfalle",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "makkaroni",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
-    { "key": "hoernli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Swiss elbow pasta" },
-    { "key": "bucatini",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
+    { "key": "hoernli",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "note": "Swiss elbow pasta", "alternativesOf": "pasta" },
+    { "key": "bucatini",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "pasta" },
     { "key": "maccheroni",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "orecchiette", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "conchiglie",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -825,6 +825,9 @@
     { "key": "glace",       "match": "suffix", "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Swiss word for ice cream" },
     { "key": "glace",       "match": "word",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "demi-glace",  "match": "part",   "contains": ["Meat"], "note": "Sauce base, not ice cream" },
+    { "key": "demiglace",   "match": "part",   "contains": ["Meat"], "note": "Sauce base, not ice cream" },
+    { "key": "fleischglace","match": "part",   "contains": ["Meat"], "note": "Meat glaze, not ice cream" },
+    { "key": "kalbsglace",  "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal glaze, not ice cream" },
 
     // ======================= Tree nuts [EU] =======================
     // Almond, hazelnut, walnut, cashew, pecan, Brazil nut, pistachio, macadamia.
@@ -1174,7 +1177,7 @@
     { "key": "ochsenherz",  "match": "part",   "contains": ["Nightshades"], "note": "Tomato variety" },
     { "key": "kalb",        "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "kalbs",       "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
-    { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "note": "Veal cut, not a nut" },
+    { "key": "kalbsnuss",   "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true, "note": "Veal cut, not a nut" },
     { "key": "kalbsleberwurst", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
@@ -1579,7 +1582,7 @@
     { "key": "lauchzwiebel","match": "part",   "contains": ["Fructans"], "note": "Green part low, white bulb high [FOD]",
       "alternatives": [ { "toDisplay": "Frühlingszwiebelgrün", "context": "Any", "quality": "Equivalent", "fixes": ["Fructans"], "note": "Nur das Grüne nehmen, die weisse Knolle weglassen." } ] },
     { "key": "zwiebelgruen","match": "part" },
-    { "key": "roestzwiebel","match": "part",   "contains": ["Fructans", "Gluten", "Wheat"], "note": "Ready fried onions are dusted with wheat flour" },
+    { "key": "roestzwiebel","match": "part",   "contains": ["Fructans"], "may": ["Gluten", "Wheat"], "note": "Ready fried onions are dusted with wheat flour, home-fried ones are not", "alternativesOf": "zwiebel" },
     { "key": "fruehlingszwiebelgruen", "match": "part" },
     { "key": "schalotte",   "match": "part",   "contains": ["Fructans"],
       "alternatives": [ { "toDisplay": "Frühlingszwiebelgrün", "context": "Any", "quality": "Noticeable", "fixes": ["Fructans"], "note": "Nur das Grüne nehmen, die weisse Knolle weglassen." } ] },
