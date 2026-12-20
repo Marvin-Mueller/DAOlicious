@@ -123,6 +123,29 @@ class TestParseIngredientCanonicalName:
         assert parse_ingredient("Pfeffer, weiß").name == "pfeffer"
         assert parse_ingredient("Zwiebel, rote").name == "zwiebel"
 
+    @pytest.mark.parametrize(
+        ("line", "name"),
+        [
+            ("200 g Lachs, geräuchert", "räucherlachs"),
+            ("200 g Lachs, geraeuchert", "räucherlachs"),
+            ("2 Forellenfilets, heiß geräuchert", "räucherforelle"),
+            ("150 g Speck, geräuchert, gewürfelt", "räucherspeck"),
+            ("100 g Tomaten, getrocknet, in Öl", "getrocknete tomaten"),
+            ("4 Tomaten, getrocknete", "getrocknete tomaten"),
+            ("3 Feigen, getrocknet", "getrocknete feigen"),
+            ("50 g Schinken, luftgetrocknet", "luftgetrockneter schinken"),
+            ("2 Gurken, sauer eingelegt", "essiggurke"),
+        ],
+    )
+    def test_preserved_form_after_the_noun_names_the_food(self, line, name):
+        # Smoked or dried food is another histamine entry than the fresh one.
+        assert parse_ingredient(line).name == name
+
+    def test_unlisted_food_or_other_qualifier_keeps_the_comma_rule(self):
+        assert parse_ingredient("2 Zwiebeln, eingelegt").name == "zwiebel"
+        assert parse_ingredient("400 g Tomaten, geschält").name == "tomate"
+        assert parse_ingredient("200 g Lachs, ohne Haut").name == "lachs"
+
     def test_umlauts_kept(self):
         result = parse_ingredient("100 g Brühwürfel")
         assert "ü" in result.name

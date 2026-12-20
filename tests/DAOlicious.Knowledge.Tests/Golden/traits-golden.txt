@@ -820,3 +820,10 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 2 EL Demiglace                         => Meat ; MammalMeat
 1 EL Fleischglace                      => Meat ; MammalMeat
 1 EL Kalbsglace                        => Meat, MammalMeat ; -
+#
+# --- a preserved form after the comma names the food (smoked, dried, pickled) ---
+200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
+2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
+100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
+2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
+50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
