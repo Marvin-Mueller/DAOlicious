@@ -29,7 +29,7 @@ passes its own environment on to the ingest processes it starts.
 |---|---|---|---|
 | `Daolicious:Auth:User` | `dao` | User name of the machine access to `/ops` (Basic auth). | `Security/SitePasswordMiddleware.cs` |
 | `Daolicious:Auth:Password` | empty | Password of that machine access. Empty disables it; in development the app then stays open. Hosted: Fly secret from the repo secret `SITE_PASSWORD`. | `Security/SitePasswordMiddleware.cs` |
-| `Daolicious:Api:Token` | empty | Shared secret of the Verdict API (`X-DAO-Token`). Empty means every token request gets 401; the API also accepts the site password. | `Api/ApiTokenOptions.cs` |
+| `Daolicious:Api:Token` | empty | Shared secret of the Verdict API (`X-DAO-Token`). The API also accepts an account's personal extension token (ADR 0015) in the same header; it answers 401 to everything only when this is empty and no account exists. The site password is never checked there. | `Api/ApiTokenOptions.cs` |
 | `SignUp:Households` | `20` | Most further households (household one not counted). | `Household/SignUpLimits.cs` |
 | `SignUp:OpenStartLinks` | `3` | Most open links per account that start a household. | `Household/SignUpLimits.cs` |
 | `SignUp:AccountsPerHousehold` | `12` | Most accounts per household, open invitations included. | `Household/SignUpLimits.cs` |
@@ -81,7 +81,7 @@ All under `Daolicious:Roadmap`, bound to `RoadmapOptions` (`Roadmap/RoadmapSourc
 
 | Variable | Default | Purpose | Read in |
 |---|---|---|---|
-| `DAOLICIOUS_SIGHI_CACHE` | `data/sighi-cache.json`, else the demo excerpt | SIGHI list passed to the scoring CLI (ADR 0016); CI and E2E point it at `data/sighi-demo.json`. | `score_bridge.py` |
+| `DAOLICIOUS_SIGHI_CACHE` | `data/sighi-cache.json` (scoring fails without it; point it at `data/sighi-demo.json` without the private list) | SIGHI list passed to the scoring CLI (ADR 0016); CI and E2E point it at `data/sighi-demo.json`. | `score_bridge.py` |
 | `DAOLICIOUS_NUTRITION_TABLE` | `data/nutrition-cache.json` when present, else none | Food table for nutrition values (ADR 0031); without one no nutrition is stored. | `score_bridge.py` |
 | `DAOLICIOUS_CLI_DIR` | Debug build of `DAOlicious.Ingest.Cli` | Folder of the built scoring CLI; relative paths count from the repository root. | `score_bridge.py` |
 | `DAOLICIOUS_PRODUCT_API_URL` | Open Food Facts v2 product URL | Product lookup for the scanner, `{code}` is the barcode. | `product_import.py` |
