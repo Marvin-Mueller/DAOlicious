@@ -55,6 +55,7 @@ and proves on the installed iPhone PWA that page transitions with enhanced navig
 flicker. Glass never sits behind verdict text without a contrast check (AA in light and dark).
 Wish 51a (small drawn ingredient icons, decided 2026-12-11) starts with its design row; the build rows follow from it.
 Wish 52 (share a screenshot from Photos to DAOlicious on the iPhone, decided 2026-12-12) starts with its design row 52a; 52b follows it.
+Wish 53 (the app feels instant everywhere, decided 2026-12-20: all three levers, instant taps, pages from the device with prefetch, and local data in the native app) is designed in [plans/instant.md](../plans/instant.md) and [ADR 0089](../adr/0089-instant-by-default.md); 53b, 53d, 53g and 53h have no dependency and can run in parallel, and its rows come first in this table.
 Priority (decided 2026-12-10): wishes 49b to 49l come before all other open wishes in this
 table; they take the breadth share first, the core track keeps its share of about 70 %.
 The maintainer's three wishes of the evening of 2026-12-10 (declutter the UI, switch areas on and off,
@@ -67,6 +68,14 @@ add per-person options (decided 2026-12-08: features are not bolted on, the app 
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
+| 53b | `instant-taps` | **Taps answer at once**: `js/instant.js` shows the new state of `form[data-instant]` before the post, endpoints answer `204` for instant posts, revert and toast on failure; favourite, stars, tolerated, substitute worked, cooking ticks, diary quick marks, portions count ([plans/instant.md](../plans/instant.md#53b-instant-taps)) | |
+| 53c | `instant-outbox` | **One outbox for offline taps**: every instant action waits on the device and is replayed in order with device ids; the shopping sync of ADR 0017 moves onto it | `instant-taps` |
+| 53d | `instant-stamp` | **Data stamp per household**: every store write raises it, every response and one live stream for all pages carry it, other people's changes refresh any open page in place | |
+| 53e | `instant-pages` | **Stored pages open at once**: the service worker answers pages with the current stamp from its cache and revalidates in the background; more pages stored | `instant-stamp` |
+| 53f | `instant-prefetch` | **Pages loaded ahead**: tab pages and visible recipes warmed when idle, fetch starts on press; capped, off with Save-Data | `instant-pages` |
+| 53g | `instant-scripts` | **One script bundle**: page scripts bundled like the styles, heavy page-only scripts on demand; perf budget files down to at most 10 | |
+| 53h | `instant-patch` | **Cheap page patches**: long pages (list, week, diary) patch in under 50 ms on a throttled phone (`content-visibility`, lighter rows) | |
+| 53i | `instant-budget` | **Instant budget in CI**: tap under 100 ms and stored page under 150 ms with a slow network, in the perf budget and the scorecard | `instant-taps`, `instant-pages` |
 | 51d | `ingredient-icons-rest` | **The rest of the icons**: stage 3, icons ~101 to ~150 with a coverage check on the demo and fixture recipes | |
 | 18c | `native-app-core` | **App on every device**: stage 1 (shared runtime library `DAOlicious.Runtime`, ADR 0072) done in #403, stage 2a (app API contract in the runtime library) in #576, the rest of stages 2 to 5 in [plans/native-app.md](../plans/native-app.md); MAUI app for iOS, iPadOS, Android and macOS with sign-in, recipe list and page, shopping trip and cooking mode, native frame (tab bar, navigation with swipe back, sheets, menus, share, haptics; ADR 0088, stages 18c-3c to 18c-3f before 18c-4) around shared Razor components in a `BlazorWebView` (ADR 0084); CI builds and tests in simulator and emulator, Android APK and Mac build as artifacts; no paid account needed | `native-api` |
 | 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `native-app-core`, `scanner-ingest` |
