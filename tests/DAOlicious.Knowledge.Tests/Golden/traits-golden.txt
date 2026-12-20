@@ -261,7 +261,7 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 2 EL Eiweißpulver                      => - ; Egg, Milk, Soy
 50 g Schokoraspel                      => Nickel ; Milk, Soy
 8 Cevapcici                            => Meat ; MammalMeat, Pork
-200 ml Bratensoße                      => Meat ; Gluten, MammalMeat, Wheat
+200 ml Bratensoße                      => Meat ; BirchPollenFoods, Celery, Gluten, MammalMeat, MugwortPollenFoods, Wheat
 4 Hühnerbrüste                         => Meat ; -
 1 Rumpsteak                            => MammalMeat, Meat ; -
 300 g Wildreis                         => - ; -
@@ -448,7 +448,7 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Goji-Beeren                       => Nightshades ; -
 100 g Physalis                         => Nightshades ; -
 1 EL Gochujang                         => Nightshades, Soy ; Gluten, Wheat ; H=Avoid
-200 g Kimchi                           => - ; Nightshades
+200 g Kimchi                           => - ; Crustaceans, Fish, Nightshades
 1 TL Ras el Hanout                     => - ; Nightshades
 1 EL Gewürzmischung                    => - ; Celery, Mustard, Nightshades, BirchPollenFoods, MugwortPollenFoods
 500 g Süßkartoffeln                    => - ; -
@@ -466,8 +466,8 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Piri-Piri-Sauce                   => Nightshades ; -
 200 g Peperonata                       => Nightshades ; -
 2 Tamarillos                           => Nightshades ; -
-3 EL BBQ-Sauce                         => - ; Nightshades
-100 ml Barbecuesauce                   => - ; Nightshades
+3 EL BBQ-Sauce                         => - ; Mustard, Nightshades
+100 ml Barbecuesauce                   => - ; Mustard, Nightshades
 200 ml Pizzasauce                      => - ; Nightshades, GrassPollenFoods
 3 EL Cocktailsauce                     => - ; Nightshades
 1 Pck. Taco-Gewürz                     => - ; Nightshades
@@ -792,3 +792,23 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 2 Nori-Blätter                         => - ; - ; H=Avoid
 2 Nori Blätter                         => - ; - ; H=Avoid
 1 l Gemüsebouillon                     => - ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+#
+# --- gold set for accuracy 2026-12-20: Swiss names and false matches ---
+300 g Hörnli                           => Gluten, Fructans, Wheat ; -
+200 g Bucatini                         => Gluten, Fructans, Wheat ; -
+1 Dose Thon                            => Fish, Nickel ; -
+400 g Rotbarbenfilets                  => Fish ; -
+600 g Seeteufel                        => Fish ; -
+150 g Greyerzer                        => Milk, AnimalRennet ; -
+200 g Vacherin fribourgeois            => Milk ; AnimalRennet
+4 Bürli                                => Gluten, Fructans, Wheat ; Milk, Sesame, Soy, Lupin
+1 Pack Grissini                        => Gluten, Fructans, Wheat ; -
+4 englische Muffins                    => Gluten, Fructans, Wheat ; Milk, Egg
+2 EL Röstzwiebeln                      => Gluten, Fructans, Wheat ; -
+600 g Kalbsnuss                        => Meat, MammalMeat ; -
+2 EL Tamarindenpaste                   => - ; -
+1 EL Sherryessig                       => - ; Sulphites
+1 dl Vin Santo                         => Alcohol, Sulphites, Salicylates ; -
+2 Japonaisböden                        => Egg, TreeNuts ; Gluten, Wheat, AllNutKinds, BirchPollenFoods
+4 Kugeln Vanilleglace                  => Milk ; Egg
+2 EL Demi-glace                        => Meat ; MammalMeat

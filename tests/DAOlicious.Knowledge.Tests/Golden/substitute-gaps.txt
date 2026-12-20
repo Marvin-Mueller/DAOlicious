@@ -47,6 +47,7 @@ Fish pangasius
 Fish raeucheraal
 Fish rogen
 Fish rollmops
+Fish rotbarbe
 Fish saibling
 Fish sardelle
 Fish sardine
@@ -54,10 +55,12 @@ Fish scholle
 Fish schwertfisch
 Fish seehecht
 Fish seelachs
+Fish seeteufel
 Fish seezunge
 Fish skrei
 Fish sprotte
 Fish steinbutt
+Fish thon
 Fish thunfisch
 Fish tilapia
 Fish waller
@@ -85,6 +88,7 @@ Egg wachtelei
 
 ## deliberate: The cut, offal or bone is the dish itself; a plant swap would be another recipe.
 MammalMeat entrecote
+MammalMeat kalbsnuss
 MammalMeat kutteln
 MammalMeat markknochen
 MammalMeat ochsenschwanz
@@ -98,6 +102,7 @@ Meat braten
 Meat carpaccio
 Meat entrecote
 Meat innereien
+Meat kalbsnuss
 Meat knochen
 Meat kotelett
 Meat kutteln
@@ -164,6 +169,7 @@ Alcohol sekt
 Alcohol shaoxing
 Alcohol sherry
 Alcohol tequila
+Alcohol vin santo
 Alcohol vodka
 Alcohol weinbrand
 Alcohol wermut
@@ -262,6 +268,7 @@ Egg eierteigwaren
 Egg eigelb
 Egg grana
 Egg hollandaise
+Egg japonais
 Egg knoepfle
 Egg loeffelbiskuit
 Egg maultasche
@@ -294,6 +301,7 @@ Fructans baguette
 Fructans blini
 Fructans brezel
 Fructans broesel
+Fructans bucatini
 Fructans buttergipfeli
 Fructans butterzopf
 Fructans cannelloni
@@ -317,7 +325,9 @@ Fructans gerste
 Fructans gersten
 Fructans gipfeli
 Fructans graupen
+Fructans grissini
 Fructans gruenkern
+Fructans hoernli
 Fructans honigkuchen
 Fructans inulin
 Fructans kamut
@@ -333,6 +343,7 @@ Fructans makkaroni
 Fructans maultasche
 Fructans mehlschwitze
 Fructans mie
+Fructans muffin
 Fructans naan
 Fructans orecchiette
 Fructans orzo
@@ -350,6 +361,7 @@ Fructans pumpernickel
 Fructans ramen
 Fructans ravioli
 Fructans rigatoni
+Fructans roestzwiebel
 Fructans roggen
 Fructans roux
 Fructans schenkeli
@@ -412,6 +424,7 @@ Wheat blini
 Gluten brezel
 Wheat brezel
 Gluten broesel
+Gluten bucatini
 Wheat broesel
 Gluten buttergipfeli
 Wheat buttergipfeli
@@ -467,9 +480,11 @@ Gluten gnocchi
 Wheat gnocchi
 Gluten granola
 Gluten graupen
+Gluten grissini
 Gluten gruenkern
 Wheat gruenkern
 Gluten hafersahne
+Gluten hoernli
 Gluten honigkuchen
 Wheat honigkuchen
 Gluten kamut
@@ -504,6 +519,7 @@ Wheat mehlschwitze
 Gluten mie
 Wheat mie
 Gluten muesli
+Gluten muffin
 Gluten naan
 Wheat naan
 Gluten oblate
@@ -538,6 +554,7 @@ Wheat ramen
 Gluten ravioli
 Wheat ravioli
 Gluten rigatoni
+Gluten roestzwiebel
 Wheat rigatoni
 Gluten roggen
 Gluten roux
@@ -591,6 +608,11 @@ Wheat wrap
 Gluten wraps
 Wheat wraps
 Gluten zopf
+Wheat bucatini
+Wheat grissini
+Wheat hoernli
+Wheat muffin
+Wheat roestzwiebel
 Wheat zopf
 
 ## open: No substitute fixes Gos for these entries yet.
@@ -636,6 +658,7 @@ Lactose blini
 Lactose burrata
 Lactose creme double
 Lactose crepe
+Lactose glace
 Lactose milchschokolade
 Lactose paneer
 Lactose pfannkuchen
@@ -828,6 +851,7 @@ Meat rinder
 Meat rinderschinken
 Meat salami
 MammalMeat salsiz
+Meat demi glace
 Meat salsiz
 Meat salsiccia
 Meat schaf
@@ -861,6 +885,7 @@ Milk crepe
 Milk fondue
 Milk fontina
 Milk ghee
+Milk glace
 Milk gorgonzola
 Milk grana
 Milk halloumi
@@ -893,6 +918,7 @@ Milk taleggio
 Milk tilsiter
 Milk tsatsiki
 Milk tzatziki
+Milk vacherin
 Milk weggli
 Milk weisse kuvertuere
 Milk weisse schokolade
@@ -1213,6 +1239,7 @@ Salicylates trockenfeige
 Salicylates trockenfruecht
 Salicylates trockenobst
 Salicylates trockenpflaume
+Salicylates vin santo
 Salicylates weinbeere
 Salicylates weintraube
 Salicylates wermut
@@ -1301,6 +1328,7 @@ Sulphites portwein
 Sulphites prosecco
 Sulphites sekt
 Sulphites sherry
+Sulphites vin santo
 
 ## open: No substitute fixes TreeNuts for these entries yet (backlog nut-sesame-soy-swaps).
 TreeNuts cantucci
@@ -1308,6 +1336,7 @@ TreeNuts cashewmilch
 TreeNuts dukkah
 TreeNuts gianduja
 TreeNuts haselnussoel
+TreeNuts japonais
 TreeNuts krokant
 TreeNuts macadamiaoel
 TreeNuts mandelmilch
