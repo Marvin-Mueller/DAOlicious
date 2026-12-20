@@ -379,3 +379,21 @@ def test_chefkoch_brackets_and_size_words(line: str, name: str, unit: str | None
     parsed = parse_ingredient(line)
     assert parsed.name == name
     assert parsed.unit == unit
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        # Chefkoch writes the flavour of ice cream in brackets: it names ice cream, not ice cubes.
+        ("200 g Eis (Vanille)", "vanilleeis"),
+        ("4 Kugeln Eis (Schoko)", "schokoeis"),
+        ("1 Becher Eis (Schokolade)", "schokoladeneis"),
+        # Any other bracket stays a note, and plain "Eis" stays plain.
+        ("Eis (Würfel)", "eis"),
+        ("200 g Eis (zum Servieren)", "eis"),
+        ("200 g Eis", "eis"),
+        ("2 EL Mandeln (Vanille)", "mandel"),
+    ],
+)
+def test_flavour_bracket_names_ice_cream(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name

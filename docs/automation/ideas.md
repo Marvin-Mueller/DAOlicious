@@ -97,7 +97,6 @@ Order: rows with N ≥ 3 first by score, then the rest by score (idea-finder.md 
 |---|---|---|---|---|---|---|---|
 | `split-portion-pick` | **Take a portion out**: stage 2b of [plans/split-portion.md](../plans/split-portion.md): sheet group "Portion abnehmen" with the pick stored in `SubstitutePickStore`, adapted view, the shopping list buys both, taste-note hint for dislikes and "mag es mild" (stage 2a #572 only informs) | 4 | 2 | 2 | 0 | 4.0 | |
 | `homemade-ui` | **Homemade instead of bought**: stage c of [plans/base-recipes-fit.md](../plans/base-recipes-fit.md): "Selbst gemacht für …" sheet on the homemade recipe, the "Selbst gemacht" group in the substitute sheet, the quiet line link, "Why?" text with "in …", help, tour spot, E2E | 4 | 2 | 2 | 0 | 4.0 | `homemade-links` |
-| `ops-alert-min-sample` | **No false slow-page alarms**: the ops check raises "slow page" only with at least 30 requests in the area or on two checks in a row (the /shopping alarm of data#9 was n=8); look into the /shopping outlier itself (audit chapter 10) | 3 | 2 | 1 | 1 | 3.5 |  |
 | `usage-counters` | **What is used**: privacy-friendly counters per page and main action (no ids, no cookies) in `/ops/status`, so the idea agent can propose merging or hiding features nobody uses each quarter (audit chapter 2) | 3 | 2 | 2 | 1 | 2.3 |  |
 | `homemade-links` | **Homemade ingredients in the rating**: stage b of [plans/base-recipes-fit.md](../plans/base-recipes-fit.md) (ADR 0073): tables `homemade_links` and `recipe_homemade_flags`, merge rule in the domain, `via` in `flags_json` (flags version bump), link and unlink jobs, overlay rebuild on save; runtime reads the overlay for the household (list, recipe page, "Why?", plan, API) | 4 | 2 | 3 | 1 | 2.0 | |
 | `css-bundle` | **One stylesheet instead of 125**: fold the per-feature CSS files into a few `@layer` bundles at build and load page JS only where needed (target at most ~10 requests for shell and page); plan together with DS1 #667 (audit chapter 6) | 3 | 2 | 2 | 2 | 1.8 |  |
@@ -316,6 +315,7 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under the maintainer's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on the maintainer's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). The maintainer decided 2026-12-08: later; 18a–18f run without it.
+- 2026-12-20 · **No false slow-page alarms** (`ops-alert-min-sample`): built in the data repo as Marvin-Mueller/DAOlicious-data#10, which is outside the automatic review and needs the maintainer's merge; afterwards `docs/automation/operations.md` (protected) should name the new rule.
 
 ## Done
 

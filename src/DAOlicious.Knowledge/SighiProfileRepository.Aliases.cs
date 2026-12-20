@@ -204,6 +204,14 @@ public sealed partial class SighiProfileRepository
             ("küchenkräuter", ["kresse", "gartenkresse"]),
             // The list names balsamic "Aceto balsamico di Modena"; recipes often drop the "aceto".
             ("aceto balsamico di modena", ["balsamico di modena", "balsamessig di modena"]),
+            // Chefkoch audit: cold-pressed rapeseed oil, coriander leaves as a kitchen herb, the
+            // plural of the listed "Peperoncino", chocolate sprinkles under the listed
+            // spelling, and pudding powder by its vanilla flavouring (the rest is starch, well tolerated).
+            ("rapsöl", ["rapskernöl"]),
+            ("küchenkräuter", ["koriandergrün"]),
+            ("scharfe gewürze", ["peperoncini"]),
+            ("schokoladenstreusel", ["schokostreusel"]),
+            ("vanillearoma", ["vanillepuddingpulver"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
