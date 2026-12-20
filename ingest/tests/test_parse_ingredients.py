@@ -117,7 +117,7 @@ class TestParseIngredientCanonicalName:
         # White and black pepper are different list entries; the colour must not be dropped.
         assert parse_ingredient("1 Prise Pfeffer, weißer").name == "weißer pfeffer"
         assert parse_ingredient("Pfeffer, schwarzer, frisch gemahlen").name == "schwarzer pfeffer"
-        assert parse_ingredient("1 prise pfeffer, weißer").name == "weißer pfeffer"
+        assert parse_ingredient("1 TL pfeffer, weißer").name == "weißer pfeffer"
 
     def test_uninflected_colour_after_the_noun_stays_a_qualifier(self):
         assert parse_ingredient("Pfeffer, weiß").name == "pfeffer"
