@@ -139,7 +139,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 <div class="plan-week">
     @if (_pastDays.Count > 0)
     {
-        <details class="more plan-past" data-testid="plan-past" data-tour="plan-past" open="@PastOpen">
+        <details class="more plan-past" data-testid="plan-past" data-tour="plan-past" data-keep-open="plan-past" open="@PastOpen">
             <summary class="more__summary">@T.Plural("Plan.Past", _pastDays.Count)<Icon Name="chevron-down" /></summary>
             <div class="plan-week plan-past__days">
                 @foreach (var day in _pastDays)
@@ -359,7 +359,9 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     private List<DateOnly> _pastDays = [];
 
     // A sheet or notice about a past day keeps the fold open.
-    private bool PastOpen => _pastDays.Any(d => SheetDay == MealPlanEndpoints.Iso(d) || MealPlanEndpoints.ParseDay(MovedRaw) == d);
+    // Open where a past day still waits: its sheet, a moved meal, a freezer step not yet done.
+    private bool PastOpen => _pastDays.Any(d => SheetDay == MealPlanEndpoints.Iso(d) || MealPlanEndpoints.ParseDay(MovedRaw) == d)
+        || _meals.Any(m => m.Entry.Day < _today && (Freezer.CanPutIn(m.Entry, _today) || Freezer.CanTakeOut(m.Entry, _today)));
 
     private RenderFragment DaySection(DateOnly day)
     {
