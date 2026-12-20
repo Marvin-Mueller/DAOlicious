@@ -2,36 +2,35 @@
 @using DAOlicious.Domain
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
-@* "Nährwerte pro Person" at the end of the ingredients (ADR 0031): one quiet,
-   collapsed row; opened, the eight values with the share of the reference intake and one note
-   on what was counted. Values per serving for "Today for": the substitutes it picks are
-   counted, the number of people never scales them. Nothing shows below 80 % coverage. *@
+@* "Nährwerte" after the steps (ADR 0031): the eight values per serving with the share of the
+   reference intake as a fact label, and one note on what was counted. Values per serving for
+   "Today for": the substitutes it picks are counted (one pot for everyone at the table), the
+   number of people never scales them. Nothing shows below 80 % coverage. *@
 
-@if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Summary is { Certainty: not NutritionCertainty.None } s)
+@if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s)
 {
-    <details class="nutri" data-tour="@Tour">
-        <summary class="nutri__summary">
-            <span class="nutri__label">@T["Nutrition.Title"]</span>
-            <span class="nutri__short">@T["Nutrition.Short", Whole(s.Values.EnergyKcal), Amount(s.Values.Protein)]</span>
-            <Icon Name="chevron-down" Class="nutri__chevron" />
-        </summary>
-        <NutritionTable Values="s.Values" Caption="@T["Nutrition.Caption"]" />
-        <p class="hint nutri__note">@Note(s)</p>
-    </details>
+    <section class="nutri" aria-labelledby="nutrition-heading" data-tour="nutrition" @attributes="Attributes">
+        <h2 id="nutrition-heading" class="section__title">@T["Nutrition.Title"]</h2>
+        <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
+    </section>
 }
 
 @code {
-    /// <summary>One serving for "Today for"; null or <see cref="NutritionCertainty.None"/> shows nothing.</summary>
-    [Parameter] public NutritionPerServing? Summary { get; set; }
+    /// <summary>Extra attributes on the section (data-version-part on the recipe page).</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    /// <summary>"Show me" target of the news spot (set by the ingredients, so the spot test sees it on the page).</summary>
-    [Parameter] public string? Tour { get; set; }
+    /// <summary>The recipe, evaluated for "Today for".</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
 
-    /// <summary>The recipe's lines (names of what was not counted).</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<RecipeIngredientDto> Ingredients { get; set; } = [];
+    /// <summary>Servings the amounts are for (the recipe's own or the household's).</summary>
+    [Parameter] public int? Servings { get; set; }
 
-    /// <summary>Per line, the flag the ingredient list shows (null = none), for the counted substitutes' names.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
+    private IReadOnlyList<RecipeIngredientDto> Ingredients => Recipe.Ingredients;
+
+    private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
 
     private string Note(NutritionPerServing s)
     {
@@ -49,8 +48,4 @@
         var missing = s.NotCounted.Where(i => i < Ingredients.Count).Select(i => ShoppingList.NameOf(Ingredients[i]));
         return counted + T["Nutrition.Note.Rough", T.Text(TextRef.List(missing.Distinct(StringComparer.OrdinalIgnoreCase)))];
     }
-
-    private static double Whole(decimal value) => NutritionTable.Whole(value);
-
-    private static double Amount(decimal value) => NutritionTable.Amount(value);
 }

@@ -189,4 +189,7 @@ public partial class RecipeDetail
 
     /// <summary>Id of the shopping form that the dock's list button submits.</summary>
     private const string ShopFormId = "shop-cta";
+
+    /// <summary>Id of the "Warum?" sheet with the whole background.</summary>
+    internal const string WhySheetId = "why-sheet";
 }

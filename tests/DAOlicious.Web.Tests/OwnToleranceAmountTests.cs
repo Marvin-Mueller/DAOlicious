@@ -113,10 +113,10 @@ public sealed class OwnToleranceAmountTests : IDisposable
     }
 
     [Fact]
-    public async Task RecipePage_PerPersonLine_ShowsOnlyThePeopleEatingAlong()
+    public async Task RecipePage_WhyLabel_ShowsOnlyThePeopleEatingAlong()
     {
         // Robin rates spinach differently, but only the standard person eats today: the
-        // per-person line must not name anyone outside "Today for" (it once listed everyone saved).
+        // "Warum?" label must not name anyone outside "Today for" (it once listed everyone saved).
         Spinach(8m);
         _ = _store.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         using var client = _factory.CreateClient();
@@ -128,11 +128,11 @@ public sealed class OwnToleranceAmountTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("verdict-panel--warn", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("people--inline", html, StringComparison.Ordinal);
+        Assert.Equal(1, Rows(html));
     }
 
     [Fact]
-    public async Task RecipePage_PerPersonLine_NamesEveryoneEatingAlong_WhenTheyDiffer()
+    public async Task RecipePage_WhyLabel_HasARowForEveryoneEatingAlong()
     {
         Spinach(8m);
         var robin = _store.Save(null, "Robin", new IntoleranceSettings(false, true, true));
@@ -142,7 +142,10 @@ public sealed class OwnToleranceAmountTests : IDisposable
 
         var html = await (await client.SendAsync(request)).Content.ReadAsStringAsync();
 
-        Assert.Contains("people--inline", html, StringComparison.Ordinal);
-        Assert.Contains("<span>Robin</span>", html, StringComparison.Ordinal);
+        Assert.Equal(2, Rows(html));
+        Assert.Contains("</span>Robin</span>", html, StringComparison.Ordinal);
     }
+
+    private static int Rows(string html) =>
+        html.Split("class=\"fact-label__row\"", StringSplitOptions.None).Length - 1;
 }

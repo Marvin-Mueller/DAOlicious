@@ -30,7 +30,7 @@
                 @(" " + T.Plural("Diary.Report.Nutrition.Uncounted", average.Uncounted))
             }
         </p>
-        <NutritionTable Values="average.PerDay" Caption="@T["Diary.Report.Nutrition.Caption"]" />
+        <NutritionTable Values="average.PerDay" Title="@T["Diary.Report.Nutrition.PerDay"]" Caption="@T["Diary.Report.Nutrition.Caption"]" />
         <dl class="diary-report__facts">
             @foreach (var week in DiaryNutrition.Weeks(Entries, LocalDate))
             {
