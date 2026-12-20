@@ -159,7 +159,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             Nutrition: nutrition, Season: season, Techniques: techniques, StepMedia: stepMedia, StepTags: stepTags,
             SourceHash: sourceHash, Finds: finds);
         reader.Close();
-        detail = detail with { ImageTone = RecipeImageTones.Read(conn, imagePath) };
+        detail = WithHomemade(conn, detail) with { ImageTone = RecipeImageTones.Read(conn, imagePath) };
 
         var chosen = language ?? ContentLanguage.Original;
         return chosen.IsOriginal
@@ -214,7 +214,8 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
             mine = [.. rows.Where(r => visible(r.Id))];
         }
 
-        mine = WithOwnVersions(conn, mine);
+        // Our version's text wins over the shared row's overlay (docs/features/our-version.md).
+        mine = WithOwnVersions(conn, WithHomemade(conn, mine));
         Volatile.Write(ref _householdRows, new HouseholdSnapshot(rows, mine));
         return mine;
     }
