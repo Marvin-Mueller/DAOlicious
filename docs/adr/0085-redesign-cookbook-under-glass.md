@@ -1,6 +1,7 @@
 # 0085. Redesign "cookbook under glass": two layers, platform CSS first, three small libraries
 
-- Status: accepted
+- Status: accepted; in the native app the control layer of point 1 is native
+  ([ADR 0088](0088-native-frame-around-shared-content.md))
 - Date: 2026-12-19
 - Extends: [ADR 0077](0077-page-transitions-and-glass.md) (page transitions, glass tokens)
 - Keeps: [ADR 0084](0084-native-app-screens-with-blazor-hybrid.md) (one UI for web and app)
