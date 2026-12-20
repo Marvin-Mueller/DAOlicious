@@ -33,6 +33,9 @@ itself speaks German first ([glossary](glossary.md) for the words in between).
 | [Design system](design/README.md) | Look, tokens, components, News and tours |
 | [Knowledge base](knowledge-base/sources.md) | Sources of histamine, lactose, traits and nutrition data ([more intolerances](knowledge-base/more-intolerances.md), [accuracy audits](knowledge-base/accuracy-audits.md)) |
 | [Browser extension](../extension/README.md) | The traffic light on recipe portals |
+| [Ingest pipeline](../ingest/README.md) | Reading, parsing and rating recipes into `recipes.db`, demo seed, imports |
+| [End-to-end tests](../e2e/README.md) | Playwright on phone and desktop: running them, how specs are split |
+| [Native app](../src/DAOlicious.App/README.md) | The MAUI Blazor Hybrid app: layout, building it |
 | Skills in `.claude/skills/` | Step-by-step recipes for recurring changes: knowledge base, schema, UI checks, verify |
 
 ## Why it is the way it is
