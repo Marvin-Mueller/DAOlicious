@@ -470,11 +470,11 @@
         if (!chip && !pill) return;
         e.preventDefault();
         e.stopPropagation();
-        if (chip) startTimer(chipTimer(chip));
+        if (chip) { if (!chip.classList.contains('is-running')) startTimer(chipTimer(chip)); }
         else removeTimer(pill.dataset.timerOpen ?? pill.dataset.cookTimerOff);
     };
     document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', () => { if (root()) wakeAudio(); }, { passive: true });
+    document.addEventListener('pointerdown', () => { if (root() || $('[data-cook-timers]')) wakeAudio(); }, { passive: true });
     // Anywhere on the cooking page, not only on the step's text: a short step leaves most of the
     // screen empty, and a swipe there must turn the step too. Not on the top bar (pulled down to
     // close), in sheets or dialogs, or on a range or text input.

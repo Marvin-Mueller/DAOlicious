@@ -72,6 +72,9 @@ body:has(.recipe__bar) .topbar { display: none; }
 .recipe__bar .back-link { margin: 0; }
 .recipe__tools { gap: var(--space-2); }
 
+/* The compact title belongs to the phone's scroll edge only (below). */
+.recipe__bar-title { display: none; }
+
 @media (max-width: 47.99rem) {
     .recipe__bar {
         position: fixed;
@@ -82,7 +85,6 @@ body:has(.recipe__bar) .topbar { display: none; }
        (as the top bar elsewhere, css/glass.css: page colour under the controls, then a short
        blurred fade, no hard line) and the compact title appears between them. Scroll-driven,
        no script; without scroll timelines the buttons float alone, as on the photo. */
-    .recipe__bar-title { display: none; }
     @supports (animation-timeline: scroll()) {
         .recipe__bar::before {
             content: "";

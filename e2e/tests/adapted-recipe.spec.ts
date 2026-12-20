@@ -31,7 +31,9 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   const marks = page.locator('.ingredients mark.adapted');
   // Swiss German shows the cream as "Rahm" (ADR 0008): either name is right.
   await expect(marks).toHaveText([/Laktosefreie Sahne|Laktosefreier Rahm/]);
-  await expect(page.locator('.ingredients .adapted__was')).toHaveText(/statt (Sahne|Rahm)/);
+  await expect(page.locator('.ingredients .adapted__was')).toHaveText(/^(Sahne|Rahm)$/);
+  // Read in order: what was replaced, then the substitute.
+  await expect(page.locator('.ingredients__item--adapted .amount-line__name').first()).toHaveText(/^Ersetzt: (Sahne|Rahm) (Laktosefreie Sahne|Laktosefreier Rahm)$/);
   await expect(page.locator('.steps mark.adapted').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
   await expectNoHorizontalScroll(page);
 

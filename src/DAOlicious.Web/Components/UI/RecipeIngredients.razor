@@ -36,7 +36,7 @@
                 @* Adapted view: the original struck through, the substitute as a yellow swap chip after it. *@
                 <li class="ingredients__item ingredients__item--adapted">
                     <CheckLine CheckKey="index">
-                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon">@(" ")<s class="adapted__was"><span class="visually-hidden">@T["Recipe.Adapt.Instead", ""]</span>@adapted.Original</s></AmountLine>
+                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon"><Lead><span class="visually-hidden">@T["Recipe.Adapt.Replaced"]@(" ")</span><s class="adapted__was">@adapted.Original</s>@(" ")</Lead></AmountLine>
                     </CheckLine>
                     @WhyButton(flag)
                 </li>

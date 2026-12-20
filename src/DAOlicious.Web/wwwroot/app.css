@@ -827,7 +827,8 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-sentence .swap-link { min-height: 0; padding-block: 0.625rem; margin-block: -0.625rem; }
 /* "Heute für" on the recipe page is the party line under "Zutaten"; the pill stays on the
    lists, its sheet on this page opens from that line. */
-.recipe__audience .audience__pill { display: none; }
+/* The party line under the ingredients opens the same sheet; recipes without ingredients keep the pill. */
+.recipe:has(.portions__party) .recipe__audience .audience__pill { display: none; }
 /* "Today for" above the verdict: it decides the verdict and the amounts alike. */
 .recipe__audience .audience { margin-bottom: var(--space-3); }
 /* "Warum?" sits in the card's top corner, in the verdict's colour; it opens the background sheet. */
