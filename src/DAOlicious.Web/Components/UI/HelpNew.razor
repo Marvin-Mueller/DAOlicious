@@ -1,0 +1,47 @@
+@using DAOlicious.Web.News
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
+
+@* "Neu bei uns" at the top of help (prototype): the new features of the latest release that
+   can be shown, each with "Zeig's mir" that starts its own tour or spot. Tours never start
+   by themselves (news-tours rules); all news stay one tap away under "Rundgänge". *@
+@if (_new.Count > 0)
+{
+    <section class="section help-new" aria-labelledby="help-new-heading">
+        <h2 id="help-new-heading" class="section__title">@T["Help.New"]</h2>
+        <ul class="list">
+            @foreach (var (title, href) in _new)
+            {
+                <li class="row row--compact" data-help-item>
+                    <span class="row__body">
+                        <span class="row__title">@title</span>
+                    </span>
+                    <a href="@href" class="btn btn--secondary">@T["Help.ShowMe"]</a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    /// <summary>At most this many new features; the rest is under "Neuigkeiten".</summary>
+    private const int Max = 3;
+
+    private List<(string Title, string Href)> _new = [];
+
+    protected override void OnInitialized()
+    {
+        var areas = Areas.Get();
+        if (NewsCatalog.Shared.Versions(T.Language) is not [var latest, ..])
+        {
+            return;
+        }
+
+        _new = [.. latest.Of(ChangeKind.New)
+            .Where(areas.Shows)
+            .Where(e => e.Title is not null)
+            .Select(e => (e.Title!, Tours.NewsHref([e])))
+            .Where(x => x.Item2 is not null)
+            .Select(x => (x.Item1, x.Item2!))
+            .Take(Max)];
+    }
+}

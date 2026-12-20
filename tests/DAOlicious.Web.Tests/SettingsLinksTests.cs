@@ -49,6 +49,19 @@ public sealed class SettingsLinksTests : IDisposable
         Assert.DoesNotContain("%2Fprofile%23", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("%2Fweek", "/week")]
+    [InlineData("%2F%2Fevil.example", "/")]
+    [InlineData("%2F%09%2Fevil.example", "/")]
+    [InlineData("%2F%5Cevil.example", "/")]
+    [InlineData("https%3A%2F%2Fevil.example", "/")]
+    public async Task HelpPage_BackLink_OnlyToLocalPaths(string from, string expected)
+    {
+        var html = await _client.GetStringAsync(new Uri($"/help?from={from}", UriKind.Relative));
+
+        Assert.Contains($"href=\"{expected}\" class=\"back-link\"", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task HelpPages_BackLinkToHelp()
     {
