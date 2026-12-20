@@ -227,6 +227,13 @@ defining in a lasagne, and 200 g grated cheese and 150 ml cream are garnish ther
 tofu (soy), soy sauce (gluten, soy), Butterkeks (gluten, milk), pistachio, mustard, celery,
 beer (gluten), almond aroma: all found. No missed allergen except the ice cream above.
 
-**Left for later** (rows in [ideas.md](../automation/ideas.md)): `audit3-roles-optional`,
-`audit3-display-names`, `audit3-gaps`.
+**Roles (fixed afterwards, `audit3-roles-optional`).** A line marked as optional ("evtl.",
+"nach Belieben", "(optional)") is at most supporting. The doubtful Red came from the prefix
+title match: "salat" of "Salatkräuter" in "Kartoffelsalat". A broth compound's prefix must keep
+its broth root, so neither "Gemüsebrühe" nor "Gemüsebrühpulver" matches "Gemüselasagne". A line
+weighed or measured at 100 g or 1 dl and more is never garnish, also without steps, unless it
+is optional; counts and containers ("1 Zitrone", "1 Kistchen Kresse") keep their place. The cases are in `ingest/tests/fixtures/golden_roles.json`.
+
+**Left for later** (rows in [ideas.md](../automation/ideas.md)): `audit3-display-names`,
+`audit3-gaps`.
 

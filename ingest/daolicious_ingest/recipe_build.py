@@ -22,8 +22,10 @@ from daolicious_ingest.heat_state import detect_heat
 from daolicious_ingest.llm_role import RecipeContext, RoleClassifier
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import (
+    IngredientSignals,
     assign_role,
     build_ingredient_signals,
+    clamp_role,
     is_borderline,
 )
 
@@ -103,6 +105,7 @@ def build_recipe_dict(
     ingredient_dicts = []
     borderline_names: list[str] = []
     borderline_indices: list[int] = []
+    borderline_signals: dict[int, IngredientSignals] = {}
     for idx, p in enumerate(parsed):
         cooking_context = detect_context(p.raw, p.name, instructions)
         kept = remaining.get(p.raw.strip())
@@ -119,10 +122,11 @@ def build_recipe_dict(
                 [q.name for q in parsed if q.name],
             )
             role = assign_role(signals)
-            if eggs_are_the_dish and p.name == WHOLE_EGG:
+            if eggs_are_the_dish and p.name == WHOLE_EGG and not signals.optional:
                 role = "defining"
             elif p.name and is_borderline(signals):
                 borderline_indices.append(idx)
+                borderline_signals[idx] = signals
                 if p.name not in borderline_names:
                     borderline_names.append(p.name)
         ingredient_dicts.append(
@@ -149,7 +153,7 @@ def build_recipe_dict(
         for idx in borderline_indices:
             llm_role = llm_roles.get(parsed[idx].name)
             if llm_role is not None:
-                ingredient_dicts[idx]["role"] = llm_role
+                ingredient_dicts[idx]["role"] = clamp_role(llm_role, borderline_signals[idx])
 
     return {
         "id": recipe_id,
