@@ -48,15 +48,15 @@ scrolls sideways by 17 px because the five tab bar labels no longer fit, the rec
    plain version: the verdict labels and their one-line meanings, the "why" lines
    (`FlagText`), the substitute sheet and short actions (`SubstituteText`, also in the cooking
    mode), the disclaimer and "So bewerten wir" (`About.Text`), the empty states of
-   the recipe list. Plain versions exist in de, en and es; Swiss German falls back to German
-   plain (the dialects are already informal). Rules for plain texts go into the glossary
+   the recipe list. Plain versions exist in de, en, es and both dialects; Swiss Standard German
+   falls back to German plain. Rules for plain texts go into the glossary
    (`docs/design/`): short sentences, one idea each, the app's own words (traffic light,
    substitute), no numbers without a unit, and the same meaning: a plain disclaimer still
    says that "Green" is no medical promise.
 5. **Gate extensions:** `a11y.spec.ts` runs the main pages once more with *Sehr gross* and with
    "Einfache Sprache"; a reflow check opens each main page at 320 px with *Sehr gross* and
    fails on sideways scrolling; a unit test fails when a key of the plain set lacks `.Plain`
-   in de, en or es.
+   in any complete language.
 
 ## Consequences
 - 45b (large text) is CSS plus one preference; it extends `Appearance/` and the settings row,
@@ -145,7 +145,7 @@ Measured with the root font size raised on the phone (390 px, demo data):
 - **45d Plain language:** switch "Einfache Sprache" (cookie `dao-plain`), `Texts` resolves
   `Key.Plain` first. The plain set (about 25 keys): verdict labels and their one-line meanings,
   `FlagText` "why" lines, `About.Disclaimer`, `About.Text`, the recipe list's empty states.
-  Plain versions in de, en, es; gsw-zh and gsw-be fall back to German plain. Writing rules go
+  Plain versions in de, en, es, gsw-zh and gsw-be; de-CH falls back to German plain. Writing rules go
   into the glossary: one idea per sentence, about twelve words at most, the app's own words,
   same meaning (the disclaimer still says "Green" is no medical promise). Unit test: every key
   of the set has `.Plain` in de, en and es. Help entry and a tour for the switch.

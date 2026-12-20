@@ -35,9 +35,7 @@ public sealed partial class LocalizationTests
         var lang = UiLanguage.Find(code)!;
         var file = TextCatalog.ReadFile(lang);
 
-        // Dialects show German plain language (docs/plans/display-settings.md, point 4).
-        var expected = German.Keys.Where(k => lang.BaseLanguage != "de" || !k.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal));
-        Assert.Empty(expected.Except(file.Keys).Order(StringComparer.Ordinal));
+        Assert.Empty(German.Keys.Except(file.Keys).Order(StringComparer.Ordinal));
         Assert.Empty(file.Keys.Except(German.Keys).Order(StringComparer.Ordinal));
     }
 
