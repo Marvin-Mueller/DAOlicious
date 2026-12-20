@@ -73,7 +73,12 @@
                     <input type="checkbox" role="switch" class="switch" id="guest-lactose" name="lactose" value="true" checked="@(_mine?.Settings.LactoseActive == true)" />
                 </label>
             </fieldset>
-            <TraitFields Avoid="@(_mine?.Settings.Avoid ?? FoodTraits.None)" Diet="@(_mine?.Settings.Diet ?? Diet.Omnivore)" LactoseActive="@(_mine?.Settings.LactoseActive == true)" />
+            <TraitFields Avoid="@(_mine?.Settings.Avoid ?? FoodTraits.None)" Diet="@(_mine?.Settings.Diet ?? Diet.Omnivore)" LactoseActive="@(_mine?.Settings.LactoseActive == true)">
+                @* A guest with a severe allergy says "traces too" here, so the host's scanned products count them. *@
+                <AllergyExtra>
+                    <TraceFields Strict="@(_mine?.Settings.TracesToo ?? FoodTraits.None)" />
+                </AllergyExtra>
+            </TraitFields>
             <div class="group__set">
                 <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                            Values="@(_mine?.Dislikes ?? [])" />
