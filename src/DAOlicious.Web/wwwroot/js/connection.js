@@ -60,7 +60,7 @@
 (() => {
     if (!('PerformanceObserver' in window) || !navigator.sendBeacon) return;
     // Before sign-in /ops answers 401 and the server would not keep the numbers anyway.
-    const signedOut = () => /^\/(sign-in|invite)(\/|$)/.test(location.pathname);
+    const signedOut = path => /^\/(sign-in|invite)(\/|$)/.test(path);
     const first = location.pathname;
     let view = { path: first, lcp: null, inp: null, cls: null };
 
