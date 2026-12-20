@@ -1,0 +1,2457 @@
+{
+ "_comment": "Gold set for accuracy (AccuracyGoldTests, docs/knowledge-base/accuracy-audits.md). Own short recipes, hand-checked: per line the canonical name, the structural role (d defining, s supporting, g garnish) and every judged flag a careful person expects, including what depends on the product ('check label'), after 'name|role|'. The most specific trait is enough: single nuts count as nuts, soy, peanut and lupin as legumes, pork as mammal meat and meat. 'Lactose' means any lactose load; 'Histamine' a class other than well tolerated and is judged only on names in the demo excerpt. No third-party recipe texts.",
+ "recipes": [
+  {
+   "id": "shakshuka",
+   "title": "Shakshuka",
+   "lines": [
+    "tomate|d|Nightshades,Histamine",
+    "ei|d|Egg",
+    "zwiebel|s",
+    "knoblauch|s",
+    "paprika|s|Nightshades",
+    "olivenöl|s",
+    "kreuzkümmel|g",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "spaghetti-carbonara",
+   "title": "Spaghetti Carbonara",
+   "lines": [
+    "spaghetti|d|Gluten",
+    "ei|d|Egg",
+    "speck|d|Pork",
+    "parmesan|s|Milk,Lactose",
+    "pfeffer|g",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "rahmschnitzel",
+   "title": "Rahmschnitzel mit Champignons",
+   "lines": [
+    "kalbsschnitzel|d|MammalMeat",
+    "champignons|s",
+    "sahne|s|Milk,Lactose",
+    "weißwein|s|Alcohol,Sulphites",
+    "butter|s|Milk,Lactose",
+    "zwiebel|s",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "kartoffelgratin",
+   "title": "Kartoffelgratin",
+   "lines": [
+    "kartoffel|d|Nightshades",
+    "milch|s|Milk,Lactose",
+    "sahne|s|Milk,Lactose",
+    "gruyère|s|Milk,Lactose",
+    "knoblauch|g",
+    "muskatnuss|g",
+    "butter|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "linsen-dal",
+   "title": "Rotes Linsen-Dal",
+   "lines": [
+    "rote linsen|d|Legumes",
+    "kokosmilch|s",
+    "zwiebel|s",
+    "ingwer|s",
+    "knoblauch|s",
+    "kurkuma|g",
+    "rapsöl|s",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "lachs-ofen",
+   "title": "Lachs aus dem Ofen mit Zitrone",
+   "lines": [
+    "lachsfilet|d|Fish",
+    "zitrone|s",
+    "olivenöl|s",
+    "dill|g",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "gemuesecurry-tofu",
+   "title": "Gemüsecurry mit Tofu",
+   "lines": [
+    "tofu|d|Soy",
+    "brokkoli|s",
+    "karotte|s",
+    "kokosmilch|s",
+    "rote currypaste|s|Crustaceans,Fish,Nightshades,Celery,Mustard",
+    "sojasauce|s|Soy,Gluten",
+    "reis|s"
+   ]
+  },
+  {
+   "id": "erdnuss-nudeln",
+   "title": "Nudeln mit Erdnusssauce",
+   "lines": [
+    "mie-nudeln|d|Gluten,Egg",
+    "erdnussbutter|d|Peanut",
+    "sojasauce|s|Soy,Gluten",
+    "limette|s",
+    "frühlingszwiebel|g",
+    "sesam|g|Sesame",
+    "honig|s|Honey"
+   ]
+  },
+  {
+   "id": "pesto-genovese",
+   "title": "Pasta mit Pesto Genovese",
+   "lines": [
+    "teigwaren|d|Gluten,Egg",
+    "basilikum|d",
+    "pinienkerne|s|PineNuts",
+    "parmesan|s|Milk,Lactose",
+    "olivenöl|s",
+    "knoblauch|s"
+   ]
+  },
+  {
+   "id": "caesar-salat",
+   "title": "Caesar Salat",
+   "lines": [
+    "römersalat|d",
+    "hähnchenbrust|s|Meat",
+    "sardellenfilets|s|Fish",
+    "mayonnaise|s|Egg,Mustard",
+    "parmesan|s|Milk,Lactose",
+    "croutons|g|Gluten",
+    "zitronensaft|g"
+   ]
+  },
+  {
+   "id": "moules-frites",
+   "title": "Miesmuscheln in Weißwein",
+   "lines": [
+    "miesmuscheln|d|Molluscs",
+    "weißwein|s|Alcohol,Sulphites",
+    "schalotte|s",
+    "knoblauch|s",
+    "butter|s|Milk,Lactose",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "crevetten-risotto",
+   "title": "Crevetten-Risotto",
+   "lines": [
+    "risottoreis|d",
+    "riesencrevetten|d|Crustaceans",
+    "gemüsebouillon|s|Celery,Gluten",
+    "weißwein|s|Alcohol,Sulphites",
+    "parmesan|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "zwiebel|s"
+   ]
+  },
+  {
+   "id": "hummus",
+   "title": "Hummus mit Fladenbrot",
+   "lines": [
+    "kichererbsen|d|Legumes",
+    "tahin|d|Sesame",
+    "zitronensaft|s",
+    "knoblauch|s",
+    "olivenöl|s",
+    "fladenbrot|s|Gluten,Sesame"
+   ]
+  },
+  {
+   "id": "zuercher-geschnetzeltes",
+   "title": "Zürcher Geschnetzeltes",
+   "lines": [
+    "kalbfleisch|d|MammalMeat",
+    "champignons|s",
+    "sahne|s|Milk,Lactose",
+    "weißwein|s|Alcohol,Sulphites",
+    "kalbsfond|s|MammalMeat,Celery",
+    "zwiebel|s",
+    "butter|s|Milk,Lactose",
+    "mehl|g|Gluten"
+   ]
+  },
+  {
+   "id": "roesti",
+   "title": "Berner Rösti",
+   "lines": [
+    "kartoffel|d|Nightshades",
+    "butter|s|Milk,Lactose",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "birchermuesli",
+   "title": "Birchermüesli",
+   "lines": [
+    "haferflocken|d|Gluten",
+    "joghurt|s|Milk,Lactose",
+    "apfel|s",
+    "haselnüsse|s|TreeNuts",
+    "zitronensaft|g",
+    "honig|g|Honey",
+    "milch|s|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "apfelwaehe",
+   "title": "Apfelwähe",
+   "lines": [
+    "kuchenteig|d|Gluten,Milk,Lactose,Egg",
+    "apfel|d",
+    "ei|s|Egg",
+    "sahne|s|Milk,Lactose",
+    "zucker|s",
+    "zimt|g",
+    "gemahlene haselnüsse|s|TreeNuts"
+   ]
+  },
+  {
+   "id": "chili-con-carne",
+   "title": "Chili con Carne",
+   "lines": [
+    "rinderhack|d|MammalMeat",
+    "kidneybohnen|d|Legumes",
+    "tomate|s|Nightshades,Histamine",
+    "zwiebel|s",
+    "peperoncini|s|Nightshades",
+    "mais|s",
+    "kreuzkümmel|g",
+    "rapsöl|s",
+    "paprikapulver|g|Nightshades"
+   ]
+  },
+  {
+   "id": "guacamole",
+   "title": "Guacamole",
+   "lines": [
+    "avocado|d",
+    "limette|s",
+    "zwiebel|s",
+    "koriander|g",
+    "chili|g|Nightshades",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "tiramisu",
+   "title": "Tiramisu",
+   "lines": [
+    "mascarpone|d|Milk,Lactose",
+    "löffelbiskuits|d|Gluten,Egg",
+    "ei|s|Egg",
+    "espresso|s",
+    "zucker|s",
+    "kakaopulver|g",
+    "amaretto|g|Alcohol,TreeNuts"
+   ]
+  },
+  {
+   "id": "minestrone",
+   "title": "Minestrone",
+   "lines": [
+    "karotte|s",
+    "staudensellerie|s|Celery",
+    "lauch|s",
+    "zucchini|s",
+    "weiße bohnen|s|Legumes",
+    "tomatenmark|s|Nightshades",
+    "gemüsebouillon|s|Celery,Gluten",
+    "hörnli|s|Gluten",
+    "olivenöl|s",
+    "parmesan|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "kuerbissuppe",
+   "title": "Kürbissuppe mit Ingwer",
+   "lines": [
+    "kürbis|d",
+    "zwiebel|s",
+    "ingwer|s",
+    "gemüsebouillon|s|Celery,Gluten",
+    "kokosmilch|s",
+    "kürbiskerne|g"
+   ]
+  },
+  {
+   "id": "gerstensuppe",
+   "title": "Bündner Gerstensuppe",
+   "lines": [
+    "rollgerste|d|Gluten",
+    "bündnerfleisch|s|MammalMeat",
+    "rauchspeck|s|Pork",
+    "karotte|s",
+    "knollensellerie|s|Celery",
+    "lauch|s",
+    "sahne|s|Milk,Lactose",
+    "fleischbouillon|s|Pork,MammalMeat,Celery,Gluten"
+   ]
+  },
+  {
+   "id": "ratatouille",
+   "title": "Ratatouille",
+   "lines": [
+    "aubergine|d|Nightshades",
+    "zucchini|d",
+    "peperoni|d|Nightshades",
+    "tomate|d|Nightshades,Histamine",
+    "zwiebel|s",
+    "knoblauch|s",
+    "olivenöl|s",
+    "thymian|g"
+   ]
+  },
+  {
+   "id": "fondue",
+   "title": "Käsefondue",
+   "lines": [
+    "gruyère|d|Milk,Lactose",
+    "vacherin fribourgeois|d|Milk,Lactose",
+    "weißwein|s|Alcohol,Sulphites",
+    "kirsch|s|Alcohol",
+    "maizena|s",
+    "knoblauch|s",
+    "brot|s|Gluten,Sesame,Soy,Milk,Lupin"
+   ]
+  },
+  {
+   "id": "raclette",
+   "title": "Raclette mit Gschwellti",
+   "lines": [
+    "raclettekäse|d|Milk,Lactose",
+    "kartoffel|d|Nightshades",
+    "essiggurken|s",
+    "perlzwiebeln|s",
+    "paprikapulver|g|Nightshades"
+   ]
+  },
+  {
+   "id": "aelplermagronen",
+   "title": "Älplermagronen",
+   "lines": [
+    "makkaroni|d|Gluten",
+    "kartoffel|s|Nightshades",
+    "sahne|s|Milk,Lactose",
+    "bergkäse|s|Milk,Lactose",
+    "zwiebel|s",
+    "butter|s|Milk,Lactose",
+    "apfelmus|s"
+   ]
+  },
+  {
+   "id": "spaetzle-pfanne",
+   "title": "Käsespätzle",
+   "lines": [
+    "spätzle|d|Gluten,Egg",
+    "emmentaler|d|Milk,Lactose",
+    "zwiebel|s",
+    "butter|s|Milk,Lactose",
+    "schnittlauch|g"
+   ]
+  },
+  {
+   "id": "wiener-schnitzel",
+   "title": "Wiener Schnitzel",
+   "lines": [
+    "kalbsschnitzel|d|MammalMeat",
+    "paniermehl|s|Gluten",
+    "ei|s|Egg",
+    "mehl|s|Gluten",
+    "bratbutter|s|Milk,Lactose",
+    "zitrone|g"
+   ]
+  },
+  {
+   "id": "kartoffelsalat",
+   "title": "Schwäbischer Kartoffelsalat",
+   "lines": [
+    "kartoffel|d|Nightshades",
+    "fleischbouillon|s|Pork,MammalMeat,Celery,Gluten",
+    "weißweinessig|s|Sulphites",
+    "senf|s|Mustard",
+    "zwiebel|s",
+    "rapsöl|s",
+    "schnittlauch|g"
+   ]
+  },
+  {
+   "id": "bratwurst-zwiebelsauce",
+   "title": "Bratwurst mit Zwiebelsauce",
+   "lines": [
+    "kalbsbratwurst|d|MammalMeat,Pork,Milk",
+    "zwiebel|d",
+    "bratensauce|s|Gluten,Celery,MammalMeat",
+    "butter|s|Milk,Lactose",
+    "rösti|s|Nightshades"
+   ]
+  },
+  {
+   "id": "gulasch",
+   "title": "Rindsgulasch",
+   "lines": [
+    "rindsragout|d|MammalMeat",
+    "zwiebel|d",
+    "paprikapulver|s|Nightshades",
+    "tomatenmark|s|Nightshades",
+    "rotwein|s|Alcohol,Sulphites",
+    "kümmel|g",
+    "rapsöl|s"
+   ]
+  },
+  {
+   "id": "coq-au-vin",
+   "title": "Coq au Vin",
+   "lines": [
+    "pouletschenkel|d|Meat",
+    "rotwein|d|Alcohol,Sulphites",
+    "champignons|s",
+    "speckwürfeli|s|Pork",
+    "perlzwiebeln|s",
+    "karotte|s",
+    "thymian|g",
+    "butter|s|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "lasagne",
+   "title": "Lasagne Bolognese",
+   "lines": [
+    "lasagneblätter|d|Gluten,Egg",
+    "rindshackfleisch|d|MammalMeat",
+    "pelati|s|Nightshades,Histamine",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "mehl|s|Gluten",
+    "parmesan|s|Milk,Lactose",
+    "zwiebel|s",
+    "karotte|s",
+    "staudensellerie|s|Celery"
+   ]
+  },
+  {
+   "id": "pizza-margherita",
+   "title": "Pizza Margherita",
+   "lines": [
+    "pizzateig|d|Gluten",
+    "tomatensauce|d|Nightshades,Histamine",
+    "mozzarella|d|Milk,Lactose",
+    "basilikum|g",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "risotto-funghi",
+   "title": "Steinpilzrisotto",
+   "lines": [
+    "risottoreis|d",
+    "getrocknete steinpilze|d",
+    "gemüsebouillon|s|Celery,Gluten",
+    "weißwein|s|Alcohol,Sulphites",
+    "parmesan|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "schalotte|s"
+   ]
+  },
+  {
+   "id": "gnocchi-salbei",
+   "title": "Gnocchi mit Salbeibutter",
+   "lines": [
+    "kartoffelgnocchi|d|Gluten,Nightshades,Egg",
+    "butter|d|Milk,Lactose",
+    "salbei|s",
+    "parmesan|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "spaghetti-vongole",
+   "title": "Spaghetti alle Vongole",
+   "lines": [
+    "spaghetti|d|Gluten",
+    "venusmuscheln|d|Molluscs",
+    "weißwein|s|Alcohol,Sulphites",
+    "knoblauch|s",
+    "olivenöl|s",
+    "peperoncini|g|Nightshades",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "saltimbocca",
+   "title": "Saltimbocca alla Romana",
+   "lines": [
+    "kalbsschnitzel|d|MammalMeat",
+    "rohschinken|d|Pork",
+    "salbei|s",
+    "weißwein|s|Alcohol,Sulphites",
+    "butter|s|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "vitello-tonnato",
+   "title": "Vitello tonnato",
+   "lines": [
+    "kalbsnuss|d|MammalMeat",
+    "thon|d|Fish",
+    "mayonnaise|d|Egg,Mustard",
+    "kapern|s",
+    "sardellen|s|Fish",
+    "zitronensaft|s"
+   ]
+  },
+  {
+   "id": "pad-thai",
+   "title": "Pad Thai",
+   "lines": [
+    "reisnudeln|d",
+    "crevetten|d|Crustaceans",
+    "ei|s|Egg",
+    "erdnüsse|s|Peanut",
+    "fischsauce|s|Fish",
+    "tamarindenpaste|s",
+    "sojasprossen|s|Legumes",
+    "frühlingszwiebel|g",
+    "limette|g"
+   ]
+  },
+  {
+   "id": "gruenes-curry",
+   "title": "Grünes Thai-Curry mit Poulet",
+   "lines": [
+    "pouletbrust|d|Meat",
+    "grüne currypaste|d|Crustaceans,Fish,Nightshades,Celery,Mustard",
+    "kokosmilch|d",
+    "aubergine|s|Nightshades",
+    "fischsauce|s|Fish",
+    "thai-basilikum|g",
+    "jasminreis|s"
+   ]
+  },
+  {
+   "id": "gebratener-reis",
+   "title": "Gebratener Reis mit Ei",
+   "lines": [
+    "reis|d",
+    "ei|d|Egg",
+    "erbsen|s|Legumes",
+    "karotte|s",
+    "sojasauce|s|Soy,Gluten",
+    "sesamöl|s|Sesame",
+    "frühlingszwiebel|g"
+   ]
+  },
+  {
+   "id": "ramen",
+   "title": "Miso-Ramen",
+   "lines": [
+    "ramennudeln|d|Gluten,Egg",
+    "misopaste|d|Soy,Gluten",
+    "schweinebauch|s|Pork",
+    "ei|s|Egg",
+    "nori|g",
+    "sojasauce|s|Soy,Gluten",
+    "frühlingszwiebel|g",
+    "sesam|g|Sesame"
+   ]
+  },
+  {
+   "id": "sushi",
+   "title": "Maki-Sushi mit Lachs und Gurke",
+   "lines": [
+    "sushireis|d",
+    "lachs|d|Fish",
+    "gurke|s",
+    "nori|s",
+    "reisessig|s",
+    "sojasauce|g|Soy,Gluten",
+    "wasabi|g|Mustard"
+   ]
+  },
+  {
+   "id": "teriyaki-lachs",
+   "title": "Teriyaki-Lachs",
+   "lines": [
+    "lachsfilet|d|Fish",
+    "teriyakisauce|d|Soy,Gluten,Alcohol,Sesame",
+    "reis|s",
+    "sesam|g|Sesame",
+    "frühlingszwiebel|g"
+   ]
+  },
+  {
+   "id": "sommerrollen",
+   "title": "Sommerrollen mit Erdnussdip",
+   "lines": [
+    "reispapier|d",
+    "reisnudeln|s",
+    "crevetten|s|Crustaceans",
+    "minze|g",
+    "karotte|s",
+    "gurke|s",
+    "erdnussbutter|s|Peanut",
+    "hoisinsauce|s|Soy,Gluten,Sesame"
+   ]
+  },
+  {
+   "id": "pho",
+   "title": "Pho Bo",
+   "lines": [
+    "reisnudeln|d",
+    "rindfleisch|d|MammalMeat",
+    "rinderbrühe|s|MammalMeat,Celery,Gluten",
+    "sternanis|g",
+    "fischsauce|s|Fish",
+    "sojasprossen|g|Legumes",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "bibimbap",
+   "title": "Bibimbap",
+   "lines": [
+    "reis|d",
+    "rindshackfleisch|s|MammalMeat",
+    "spinat|s",
+    "ei|s|Egg",
+    "gochujang|s|Soy,Gluten,Nightshades",
+    "sesamöl|s|Sesame",
+    "karotte|s"
+   ]
+  },
+  {
+   "id": "kimchi-pfanne",
+   "title": "Kimchi-Reispfanne",
+   "lines": [
+    "reis|d",
+    "kimchi|d|Fish,Crustaceans,Nightshades",
+    "tofu|s|Soy",
+    "sesamöl|s|Sesame",
+    "frühlingszwiebel|g"
+   ]
+  },
+  {
+   "id": "butter-chicken",
+   "title": "Butter Chicken",
+   "lines": [
+    "pouletschenkel|d|Meat",
+    "joghurt|s|Milk,Lactose",
+    "passata|s|Nightshades,Histamine",
+    "butter|s|Milk,Lactose",
+    "sahne|s|Milk,Lactose",
+    "garam masala|g",
+    "ingwer|s",
+    "cashewkerne|s|TreeNuts"
+   ]
+  },
+  {
+   "id": "palak-paneer",
+   "title": "Palak Paneer",
+   "lines": [
+    "spinat|d",
+    "paneer|d|Milk,Lactose",
+    "zwiebel|s",
+    "tomate|s|Nightshades,Histamine",
+    "ingwer|s",
+    "ghee|s|Milk,Lactose",
+    "kreuzkümmel|g"
+   ]
+  },
+  {
+   "id": "chana-masala",
+   "title": "Chana Masala",
+   "lines": [
+    "kichererbsen|d|Legumes",
+    "tomate|s|Nightshades,Histamine",
+    "zwiebel|s",
+    "ingwer|s",
+    "knoblauch|s",
+    "garam masala|g",
+    "rapsöl|s",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "lamm-korma",
+   "title": "Lamm-Korma",
+   "lines": [
+    "lammschulter|d|MammalMeat",
+    "joghurt|s|Milk,Lactose",
+    "gemahlene mandeln|s|TreeNuts",
+    "zwiebel|s",
+    "kardamom|g",
+    "ghee|s|Milk,Lactose",
+    "rosinen|g|Sulphites"
+   ]
+  },
+  {
+   "id": "naan",
+   "title": "Naan",
+   "lines": [
+    "weißmehl|d|Gluten",
+    "joghurt|s|Milk,Lactose",
+    "hefe|s",
+    "butter|g|Milk,Lactose",
+    "zucker|g"
+   ]
+  },
+  {
+   "id": "falafel",
+   "title": "Falafel mit Tahinsauce",
+   "lines": [
+    "getrocknete kichererbsen|d|Legumes",
+    "zwiebel|s",
+    "petersilie|s",
+    "kreuzkümmel|g",
+    "tahin|s|Sesame",
+    "zitronensaft|s",
+    "rapsöl|s"
+   ]
+  },
+  {
+   "id": "taboule",
+   "title": "Taboulé",
+   "lines": [
+    "bulgur|d|Gluten",
+    "petersilie|d",
+    "tomate|s|Nightshades,Histamine",
+    "gurke|s",
+    "minze|s",
+    "zitronensaft|s",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "shawarma",
+   "title": "Poulet-Shawarma im Fladenbrot",
+   "lines": [
+    "pouletschenkel|d|Meat",
+    "pita|d|Gluten",
+    "joghurt|s|Milk,Lactose",
+    "knoblauch|s",
+    "tomate|s|Nightshades,Histamine",
+    "zwiebel|s",
+    "paprikapulver|g|Nightshades"
+   ]
+  },
+  {
+   "id": "moussaka",
+   "title": "Moussaka",
+   "lines": [
+    "aubergine|d|Nightshades",
+    "lammhackfleisch|d|MammalMeat",
+    "tomate|s|Nightshades,Histamine",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "mehl|s|Gluten",
+    "ei|s|Egg",
+    "feta|s|Milk,Lactose",
+    "zimt|g"
+   ]
+  },
+  {
+   "id": "tzatziki-gyros",
+   "title": "Gyros mit Tzatziki",
+   "lines": [
+    "schweinshals|d|Pork",
+    "griechischer joghurt|s|Milk,Lactose",
+    "gurke|s",
+    "knoblauch|s",
+    "zwiebel|s",
+    "oregano|g"
+   ]
+  },
+  {
+   "id": "zopf",
+   "title": "Butterzopf",
+   "lines": [
+    "weißmehl|d|Gluten",
+    "butter|s|Milk,Lactose",
+    "milch|s|Milk,Lactose",
+    "hefe|s",
+    "ei|g|Egg",
+    "zucker|g",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "gugelhopf",
+   "title": "Marmorgugelhopf",
+   "lines": [
+    "mehl|d|Gluten",
+    "butter|d|Milk,Lactose",
+    "zucker|s",
+    "ei|s|Egg",
+    "kakaopulver|s",
+    "milch|s|Milk,Lactose",
+    "backpulver|g|Gluten"
+   ]
+  },
+  {
+   "id": "rueblitorte",
+   "title": "Aargauer Rüeblitorte",
+   "lines": [
+    "karotte|d",
+    "gemahlene mandeln|d|TreeNuts",
+    "ei|s|Egg",
+    "zucker|s",
+    "mehl|s|Gluten",
+    "zitrone|g",
+    "puderzucker|g",
+    "kirsch|g|Alcohol"
+   ]
+  },
+  {
+   "id": "schokoladenkuchen",
+   "title": "Schokoladenkuchen",
+   "lines": [
+    "dunkle schokolade|d|Milk,Lactose,Soy",
+    "butter|d|Milk,Lactose",
+    "ei|s|Egg",
+    "zucker|s",
+    "mehl|s|Gluten"
+   ]
+  },
+  {
+   "id": "brownies",
+   "title": "Brownies mit Baumnüssen",
+   "lines": [
+    "dunkle schokolade|d|Milk,Lactose,Soy",
+    "butter|s|Milk,Lactose",
+    "ei|s|Egg",
+    "zucker|s",
+    "mehl|s|Gluten",
+    "baumnüsse|s|TreeNuts"
+   ]
+  },
+  {
+   "id": "cheesecake",
+   "title": "New York Cheesecake",
+   "lines": [
+    "rahmfrischkäse|d|Milk,Lactose",
+    "butterkekse|s|Gluten,Milk,Lactose,Egg,Soy",
+    "butter|s|Milk,Lactose",
+    "ei|s|Egg",
+    "zucker|s",
+    "sauerrahm|s|Milk,Lactose",
+    "vanilleextrakt|g|Alcohol"
+   ]
+  },
+  {
+   "id": "crepes",
+   "title": "Crêpes",
+   "lines": [
+    "mehl|d|Gluten",
+    "milch|d|Milk,Lactose",
+    "ei|d|Egg",
+    "butter|s|Milk,Lactose",
+    "zucker|g",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "pancakes",
+   "title": "Pancakes mit Ahornsirup",
+   "lines": [
+    "mehl|d|Gluten",
+    "buttermilch|d|Milk,Lactose",
+    "ei|s|Egg",
+    "backpulver|s|Gluten",
+    "ahornsirup|g",
+    "heidelbeeren|g"
+   ]
+  },
+  {
+   "id": "waffeln",
+   "title": "Waffeln",
+   "lines": [
+    "mehl|d|Gluten",
+    "milch|s|Milk,Lactose",
+    "ei|s|Egg",
+    "butter|s|Milk,Lactose",
+    "zucker|s",
+    "vanillezucker|g"
+   ]
+  },
+  {
+   "id": "mailaenderli",
+   "title": "Mailänderli",
+   "lines": [
+    "mehl|d|Gluten",
+    "butter|d|Milk,Lactose",
+    "zucker|s",
+    "ei|s|Egg",
+    "zitronenschale|g"
+   ]
+  },
+  {
+   "id": "zimtsterne",
+   "title": "Zimtsterne",
+   "lines": [
+    "gemahlene mandeln|d|TreeNuts",
+    "eiweiß|d|Egg",
+    "puderzucker|s",
+    "zimt|s"
+   ]
+  },
+  {
+   "id": "spitzbuben",
+   "title": "Spitzbuben",
+   "lines": [
+    "mehl|d|Gluten",
+    "butter|d|Milk,Lactose",
+    "puderzucker|s",
+    "himbeerkonfitüre|s",
+    "eigelb|g|Egg"
+   ]
+  },
+  {
+   "id": "basler-leckerli",
+   "title": "Basler Leckerli",
+   "lines": [
+    "honig|d|Honey",
+    "mehl|d|Gluten",
+    "gemahlene mandeln|s|TreeNuts",
+    "orangeat|s",
+    "zitronat|s",
+    "kirsch|s|Alcohol",
+    "lebkuchengewürz|g"
+   ]
+  },
+  {
+   "id": "apfelstrudel",
+   "title": "Apfelstrudel",
+   "lines": [
+    "strudelteig|d|Gluten,Egg,Milk",
+    "apfel|d",
+    "rosinen|s|Sulphites",
+    "paniermehl|s|Gluten",
+    "butter|s|Milk,Lactose",
+    "zimt|g",
+    "zucker|s",
+    "baumnusskerne|g|TreeNuts"
+   ]
+  },
+  {
+   "id": "panna-cotta",
+   "title": "Panna cotta mit Beeren",
+   "lines": [
+    "sahne|d|Milk,Lactose",
+    "gelatine|s|Pork,MammalMeat,Fish",
+    "zucker|s",
+    "vanilleschote|g",
+    "himbeeren|g"
+   ]
+  },
+  {
+   "id": "mousse-au-chocolat",
+   "title": "Mousse au Chocolat",
+   "lines": [
+    "dunkle schokolade|d|Milk,Lactose,Soy",
+    "ei|d|Egg",
+    "sahne|s|Milk,Lactose",
+    "zucker|g"
+   ]
+  },
+  {
+   "id": "creme-brulee",
+   "title": "Crème brûlée",
+   "lines": [
+    "sahne|d|Milk,Lactose",
+    "eigelb|d|Egg",
+    "zucker|s",
+    "vanilleschote|g"
+   ]
+  },
+  {
+   "id": "meringues",
+   "title": "Meringues mit Doppelrahm",
+   "lines": [
+    "eiweiß|d|Egg",
+    "zucker|d",
+    "doppelrahm|s|Milk,Lactose",
+    "erdbeeren|g"
+   ]
+  },
+  {
+   "id": "vermicelles",
+   "title": "Vermicelles",
+   "lines": [
+    "marronipüree|d",
+    "butter|s|Milk,Lactose",
+    "zucker|s",
+    "kirsch|s|Alcohol",
+    "schlagrahm|s|Milk,Lactose",
+    "meringue|g|Egg"
+   ]
+  },
+  {
+   "id": "schoggi-mousse-vegan",
+   "title": "Vegane Schokoladenmousse",
+   "lines": [
+    "dunkle schokolade|d|Milk,Lactose,Soy",
+    "seidentofu|d|Soy",
+    "ahornsirup|s",
+    "vanilleextrakt|g|Alcohol"
+   ]
+  },
+  {
+   "id": "porridge",
+   "title": "Porridge mit Banane",
+   "lines": [
+    "haferflocken|d|Gluten",
+    "milch|d|Milk,Lactose",
+    "banane|s",
+    "zimt|g",
+    "ahornsirup|g"
+   ]
+  },
+  {
+   "id": "granola",
+   "title": "Knuspermüesli",
+   "lines": [
+    "haferflocken|d|Gluten",
+    "mandeln|s|TreeNuts",
+    "sonnenblumenkerne|s",
+    "honig|s|Honey",
+    "rapsöl|s",
+    "kokosflocken|g"
+   ]
+  },
+  {
+   "id": "ruehrei",
+   "title": "Rührei mit Schnittlauch",
+   "lines": [
+    "ei|d|Egg",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "schnittlauch|g",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "omelette",
+   "title": "Käse-Omelette",
+   "lines": [
+    "ei|d|Egg",
+    "bergkäse|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "pfeffer|g"
+   ]
+  },
+  {
+   "id": "eggs-benedict",
+   "title": "Eggs Benedict",
+   "lines": [
+    "ei|d|Egg",
+    "englische muffins|s|Gluten,Milk,Egg",
+    "hinterschinken|s|Pork",
+    "eigelb|s|Egg",
+    "butter|s|Milk,Lactose",
+    "zitronensaft|g"
+   ]
+  },
+  {
+   "id": "avocado-toast",
+   "title": "Avocado-Toast",
+   "lines": [
+    "vollkornbrot|d|Gluten,Sesame,Soy,Milk,Lupin",
+    "avocado|d",
+    "limette|g",
+    "chiliflocken|g|Nightshades",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "smoothie-bowl",
+   "title": "Smoothie Bowl",
+   "lines": [
+    "banane|d",
+    "gefrorene beeren|d",
+    "mandelmilch|s|TreeNuts",
+    "chiasamen|g",
+    "granola|g|Gluten,TreeNuts,Honey,Milk"
+   ]
+  },
+  {
+   "id": "quark-beeren",
+   "title": "Quark mit Beeren",
+   "lines": [
+    "magerquark|d|Milk,Lactose",
+    "himbeeren|s",
+    "honig|g|Honey",
+    "baumnüsse|g|TreeNuts"
+   ]
+  },
+  {
+   "id": "griessbrei",
+   "title": "Griessbrei",
+   "lines": [
+    "hartweizengriess|d|Gluten",
+    "milch|d|Milk,Lactose",
+    "zucker|s",
+    "zimt|g"
+   ]
+  },
+  {
+   "id": "milchreis",
+   "title": "Milchreis mit Apfelmus",
+   "lines": [
+    "milchreis|d",
+    "milch|d|Milk,Lactose",
+    "zucker|s",
+    "vanilleschote|g",
+    "apfelmus|s"
+   ]
+  },
+  {
+   "id": "fruehstuecks-burrito",
+   "title": "Frühstücks-Burrito",
+   "lines": [
+    "weizentortilla|d|Gluten",
+    "ei|d|Egg",
+    "schwarze bohnen|s|Legumes",
+    "cheddar|s|Milk,Lactose",
+    "salsa|s|Nightshades",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "french-toast",
+   "title": "French Toast",
+   "lines": [
+    "toastbrot|d|Gluten,Milk,Soy,Sesame,Lupin",
+    "ei|d|Egg",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "zimt|g",
+    "ahornsirup|g"
+   ]
+  },
+  {
+   "id": "bircher-vegan",
+   "title": "Veganes Birchermüesli",
+   "lines": [
+    "haferflocken|d|Gluten",
+    "haferdrink|s|Gluten",
+    "apfel|s",
+    "sojajoghurt|s|Soy",
+    "mandeln|g|TreeNuts"
+   ]
+  },
+  {
+   "id": "griechischer-salat",
+   "title": "Griechischer Salat",
+   "lines": [
+    "tomate|d|Nightshades,Histamine",
+    "gurke|d",
+    "feta|d|Milk,Lactose",
+    "rote zwiebel|s",
+    "oliven|s",
+    "olivenöl|s",
+    "oregano|g"
+   ]
+  },
+  {
+   "id": "nuesslisalat",
+   "title": "Nüsslisalat mit Ei und Speck",
+   "lines": [
+    "nüsslisalat|d",
+    "ei|s|Egg",
+    "speckwürfeli|s|Pork",
+    "croutons|g|Gluten",
+    "senf|s|Mustard",
+    "weißweinessig|s|Sulphites",
+    "sonnenblumenöl|s"
+   ]
+  },
+  {
+   "id": "caprese",
+   "title": "Insalata Caprese",
+   "lines": [
+    "tomate|d|Nightshades,Histamine",
+    "mozzarella di bufala|d|Milk,Lactose",
+    "basilikum|s",
+    "olivenöl|s",
+    "balsamico|g|Sulphites"
+   ]
+  },
+  {
+   "id": "waldorfsalat",
+   "title": "Waldorfsalat",
+   "lines": [
+    "knollensellerie|d|Celery",
+    "apfel|d",
+    "baumnüsse|s|TreeNuts",
+    "mayonnaise|s|Egg,Mustard",
+    "joghurt|s|Milk,Lactose",
+    "zitronensaft|g"
+   ]
+  },
+  {
+   "id": "linsensalat",
+   "title": "Linsensalat mit Feta",
+   "lines": [
+    "beluga-linsen|d|Legumes",
+    "feta|s|Milk,Lactose",
+    "rote zwiebel|s",
+    "rotweinessig|s|Sulphites",
+    "olivenöl|s",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "quinoa-salat",
+   "title": "Quinoa-Salat mit Kichererbsen",
+   "lines": [
+    "quinoa|d",
+    "kichererbsen|s|Legumes",
+    "peperoni|s|Nightshades",
+    "gurke|s",
+    "zitronensaft|s",
+    "olivenöl|s",
+    "minze|g"
+   ]
+  },
+  {
+   "id": "couscous-salat",
+   "title": "Couscous-Salat",
+   "lines": [
+    "couscous|d|Gluten",
+    "tomate|s|Nightshades,Histamine",
+    "gurke|s",
+    "petersilie|s",
+    "zitronensaft|s",
+    "olivenöl|s",
+    "pinienkerne|g|PineNuts"
+   ]
+  },
+  {
+   "id": "thai-rindfleischsalat",
+   "title": "Thai-Rindfleischsalat",
+   "lines": [
+    "rindsfilet|d|MammalMeat",
+    "fischsauce|s|Fish",
+    "limette|s",
+    "chili|s|Nightshades",
+    "koriander|s",
+    "erdnüsse|g|Peanut",
+    "gurke|s"
+   ]
+  },
+  {
+   "id": "coleslaw",
+   "title": "Coleslaw",
+   "lines": [
+    "weißkohl|d",
+    "karotte|s",
+    "mayonnaise|s|Egg,Mustard",
+    "apfelessig|s",
+    "zucker|g"
+   ]
+  },
+  {
+   "id": "asia-nudelsalat",
+   "title": "Asiatischer Nudelsalat",
+   "lines": [
+    "soba-nudeln|d|Gluten,Egg",
+    "edamame|s|Soy",
+    "sojasauce|s|Soy,Gluten",
+    "sesamöl|s|Sesame",
+    "reisessig|s",
+    "frühlingszwiebel|g",
+    "sesam|g|Sesame"
+   ]
+  },
+  {
+   "id": "randensalat",
+   "title": "Randensalat mit Meerrettich",
+   "lines": [
+    "rande|d",
+    "meerrettich|s",
+    "apfelessig|s",
+    "rapsöl|s",
+    "baumnussöl|g|TreeNuts"
+   ]
+  },
+  {
+   "id": "wurstsalat",
+   "title": "Wurstsalat",
+   "lines": [
+    "cervelat|d|Pork,MammalMeat",
+    "essiggurken|s",
+    "zwiebel|s",
+    "emmentaler|s|Milk,Lactose",
+    "senf|s|Mustard",
+    "rapsöl|s",
+    "weißweinessig|s|Sulphites"
+   ]
+  },
+  {
+   "id": "thunfischsalat",
+   "title": "Salade Niçoise",
+   "lines": [
+    "thunfisch|d|Fish",
+    "ei|s|Egg",
+    "grüne bohnen|s|Legumes",
+    "kartoffel|s|Nightshades",
+    "oliven|s",
+    "sardellen|s|Fish",
+    "senf|s|Mustard",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "fischstaebchen",
+   "title": "Fischstäbchen mit Kartoffelstock",
+   "lines": [
+    "fischstäbchen|d|Fish,Gluten",
+    "kartoffel|d|Nightshades",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "muskatnuss|g"
+   ]
+  },
+  {
+   "id": "egli-knusper",
+   "title": "Knusprige Eglifilets",
+   "lines": [
+    "eglifilets|d|Fish",
+    "mehl|s|Gluten",
+    "butter|s|Milk,Lactose",
+    "zitrone|g",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "forelle-blau",
+   "title": "Forelle mit Mandelbutter",
+   "lines": [
+    "forelle|d|Fish",
+    "mandelblättchen|s|TreeNuts",
+    "butter|s|Milk,Lactose",
+    "zitrone|g"
+   ]
+  },
+  {
+   "id": "dorsch-tomaten",
+   "title": "Kabeljau auf Tomaten",
+   "lines": [
+    "kabeljaufilet|d|Fish",
+    "cherrytomaten|s|Nightshades",
+    "kapern|s",
+    "oliven|s",
+    "olivenöl|s",
+    "basilikum|g"
+   ]
+  },
+  {
+   "id": "paella",
+   "title": "Paella mit Meeresfrüchten",
+   "lines": [
+    "paellareis|d",
+    "crevetten|s|Crustaceans",
+    "miesmuscheln|s|Molluscs",
+    "tintenfischringe|s|Molluscs",
+    "pouletschenkel|s|Meat",
+    "peperoni|s|Nightshades",
+    "safran|g",
+    "erbsen|s|Legumes"
+   ]
+  },
+  {
+   "id": "fischsuppe",
+   "title": "Bouillabaisse",
+   "lines": [
+    "rotbarbe|d|Fish",
+    "seeteufel|d|Fish",
+    "fischfond|s|Fish,Celery",
+    "tomate|s|Nightshades,Histamine",
+    "fenchel|s",
+    "safran|g",
+    "knoblauch|s",
+    "pastis|g|Alcohol"
+   ]
+  },
+  {
+   "id": "fish-tacos",
+   "title": "Fisch-Tacos",
+   "lines": [
+    "maistortillas|d",
+    "zander|d|Fish",
+    "rotkohl|s",
+    "sauerrahm|s|Milk,Lactose",
+    "limette|g",
+    "koriander|g",
+    "chili|g|Nightshades"
+   ]
+  },
+  {
+   "id": "lachs-tartar",
+   "title": "Lachstatar",
+   "lines": [
+    "räucherlachs|d|Fish",
+    "schalotte|s",
+    "kapern|s",
+    "zitronensaft|s",
+    "dill|g",
+    "toastbrot|s|Gluten,Milk,Soy,Sesame,Lupin"
+   ]
+  },
+  {
+   "id": "garnelen-knoblauch",
+   "title": "Gambas al ajillo",
+   "lines": [
+    "gambas|d|Crustaceans",
+    "knoblauch|d",
+    "olivenöl|d",
+    "chili|s|Nightshades",
+    "petersilie|g",
+    "baguette|s|Gluten"
+   ]
+  },
+  {
+   "id": "hummer",
+   "title": "Hummer mit Zitronenbutter",
+   "lines": [
+    "hummer|d|Crustaceans",
+    "butter|s|Milk,Lactose",
+    "zitrone|g"
+   ]
+  },
+  {
+   "id": "calamari",
+   "title": "Frittierte Calamari",
+   "lines": [
+    "tintenfisch|d|Molluscs",
+    "mehl|s|Gluten",
+    "rapsöl|s",
+    "zitrone|g",
+    "aioli|s|Egg"
+   ]
+  },
+  {
+   "id": "jakobsmuscheln",
+   "title": "Jakobsmuscheln auf Erbsenpüree",
+   "lines": [
+    "jakobsmuscheln|d|Molluscs",
+    "erbsen|s|Legumes",
+    "butter|s|Milk,Lactose",
+    "minze|g",
+    "zitronensaft|g"
+   ]
+  },
+  {
+   "id": "sardinen-pasta",
+   "title": "Pasta con le sarde",
+   "lines": [
+    "bucatini|d|Gluten",
+    "sardinen|d|Fish",
+    "fenchel|s",
+    "rosinen|s|Sulphites",
+    "pinienkerne|s|PineNuts",
+    "safran|g",
+    "paniermehl|g|Gluten"
+   ]
+  },
+  {
+   "id": "kedgeree",
+   "title": "Kedgeree",
+   "lines": [
+    "basmatireis|d",
+    "geräucherter schellfisch|d|Fish",
+    "ei|s|Egg",
+    "currypulver|s|Mustard,Celery,Legumes,Nightshades",
+    "butter|s|Milk,Lactose",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "poulet-ofen",
+   "title": "Ofenpoulet mit Zitrone",
+   "lines": [
+    "ganzes poulet|d|Meat",
+    "zitrone|s",
+    "knoblauch|s",
+    "rosmarin|g",
+    "olivenöl|s",
+    "kartoffel|s|Nightshades"
+   ]
+  },
+  {
+   "id": "schweinsbraten",
+   "title": "Schweinsbraten mit Dunkelbier",
+   "lines": [
+    "schweinshals|d|Pork",
+    "dunkelbier|s|Alcohol,Gluten",
+    "zwiebel|s",
+    "karotte|s",
+    "kümmel|g",
+    "senf|s|Mustard"
+   ]
+  },
+  {
+   "id": "rindsfilet-wellington",
+   "title": "Filet Wellington",
+   "lines": [
+    "rindsfilet|d|MammalMeat",
+    "blätterteig|d|Gluten,Milk,Egg",
+    "champignons|s",
+    "rohschinken|s|Pork",
+    "eigelb|g|Egg",
+    "senf|g|Mustard"
+   ]
+  },
+  {
+   "id": "lammkarree",
+   "title": "Lammkarree mit Kräuterkruste",
+   "lines": [
+    "lammkarree|d|MammalMeat",
+    "paniermehl|s|Gluten",
+    "dijon-senf|s|Mustard",
+    "thymian|g",
+    "rosmarin|g",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "cordon-bleu",
+   "title": "Cordon bleu",
+   "lines": [
+    "schweinsschnitzel|d|Pork",
+    "hinterschinken|s|Pork",
+    "greyerzer|s|Milk,Lactose",
+    "paniermehl|s|Gluten",
+    "ei|s|Egg",
+    "mehl|s|Gluten",
+    "bratbutter|s|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "fleischvogel",
+   "title": "Rindsrouladen",
+   "lines": [
+    "rindsplätzli|d|MammalMeat",
+    "speck|s|Pork",
+    "essiggurke|s",
+    "senf|s|Mustard",
+    "rotwein|s|Alcohol,Sulphites",
+    "zwiebel|s"
+   ]
+  },
+  {
+   "id": "hackbraten",
+   "title": "Hackbraten",
+   "lines": [
+    "gemischtes hackfleisch|d|MammalMeat,Pork",
+    "ei|s|Egg",
+    "toastbrot|s|Gluten,Milk,Soy,Sesame,Lupin",
+    "zwiebel|s",
+    "senf|s|Mustard",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "frikadellen",
+   "title": "Fleischküchlein",
+   "lines": [
+    "rindshackfleisch|d|MammalMeat",
+    "ei|s|Egg",
+    "paniermehl|s|Gluten",
+    "zwiebel|s",
+    "senf|s|Mustard",
+    "bratbutter|s|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "pouletspiesse",
+   "title": "Satay-Spiesse",
+   "lines": [
+    "pouletbrust|d|Meat",
+    "erdnussbutter|s|Peanut",
+    "kokosmilch|s",
+    "sojasauce|s|Soy,Gluten",
+    "currypulver|g|Mustard,Celery,Legumes,Nightshades",
+    "limette|g"
+   ]
+  },
+  {
+   "id": "entenbrust",
+   "title": "Entenbrust mit Orangensauce",
+   "lines": [
+    "entenbrust|d|Meat",
+    "orangensaft|s",
+    "portwein|s|Alcohol,Sulphites",
+    "butter|s|Milk,Lactose",
+    "honig|g|Honey"
+   ]
+  },
+  {
+   "id": "kalbsleber",
+   "title": "Leberli nach Zürcher Art",
+   "lines": [
+    "kalbsleber|d|MammalMeat",
+    "zwiebel|s",
+    "butter|s|Milk,Lactose",
+    "weißwein|s|Alcohol,Sulphites",
+    "salbei|g"
+   ]
+  },
+  {
+   "id": "ossobuco",
+   "title": "Ossobuco",
+   "lines": [
+    "kalbshaxe|d|MammalMeat",
+    "weißwein|s|Alcohol,Sulphites",
+    "pelati|s|Nightshades,Histamine",
+    "karotte|s",
+    "staudensellerie|s|Celery",
+    "zwiebel|s",
+    "mehl|g|Gluten",
+    "zitronenschale|g"
+   ]
+  },
+  {
+   "id": "spareribs",
+   "title": "Spareribs vom Grill",
+   "lines": [
+    "schweinsrippen|d|Pork",
+    "barbecuesauce|s|Mustard,Nightshades",
+    "honig|s|Honey",
+    "paprikapulver|g|Nightshades",
+    "knoblauch|g"
+   ]
+  },
+  {
+   "id": "burger",
+   "title": "Cheeseburger",
+   "lines": [
+    "burgerbrötchen|d|Gluten,Sesame,Milk,Soy,Lupin",
+    "rindshackfleisch|d|MammalMeat",
+    "cheddar|s|Milk,Lactose",
+    "tomate|s|Nightshades,Histamine",
+    "eisbergsalat|s",
+    "ketchup|s|Nightshades",
+    "essiggurke|g"
+   ]
+  },
+  {
+   "id": "hotdog",
+   "title": "Hot Dog",
+   "lines": [
+    "wienerli|d|Pork,MammalMeat",
+    "hotdog-brötchen|d|Gluten,Milk,Sesame,Soy,Lupin",
+    "senf|s|Mustard",
+    "röstzwiebeln|g|Gluten",
+    "ketchup|s|Nightshades"
+   ]
+  },
+  {
+   "id": "pulled-pork",
+   "title": "Pulled Pork",
+   "lines": [
+    "schweineschulter|d|Pork",
+    "barbecuesauce|s|Mustard,Nightshades",
+    "apfelessig|s",
+    "rohzucker|s",
+    "paprikapulver|g|Nightshades"
+   ]
+  },
+  {
+   "id": "schinkengipfeli",
+   "title": "Schinkengipfeli",
+   "lines": [
+    "blätterteig|d|Gluten,Milk,Egg",
+    "schinken|d|Pork",
+    "rahmquark|s|Milk,Lactose",
+    "ei|g|Egg",
+    "pfeffer|g"
+   ]
+  },
+  {
+   "id": "fleischkaese",
+   "title": "Fleischkäse mit Spiegelei",
+   "lines": [
+    "fleischkäse|d|Pork,MammalMeat",
+    "ei|s|Egg",
+    "bratbutter|s|Milk,Lactose",
+    "senf|g|Mustard"
+   ]
+  },
+  {
+   "id": "rindsvoressen",
+   "title": "Rindsvoressen mit Rotwein",
+   "lines": [
+    "rindsvoressen|d|MammalMeat",
+    "rotwein|s|Alcohol,Sulphites",
+    "rinderfond|s|MammalMeat,Celery",
+    "zwiebel|s",
+    "karotte|s",
+    "lorbeer|g",
+    "mehl|g|Gluten"
+   ]
+  },
+  {
+   "id": "gemuese-wok",
+   "title": "Gemüse-Wok mit Cashews",
+   "lines": [
+    "brokkoli|d",
+    "peperoni|s|Nightshades",
+    "zuckerschoten|s|Legumes",
+    "cashewkerne|s|TreeNuts",
+    "sojasauce|s|Soy,Gluten",
+    "ingwer|s",
+    "erdnussöl|s|Peanut",
+    "reis|s"
+   ]
+  },
+  {
+   "id": "tofu-scramble",
+   "title": "Tofu-Rührei",
+   "lines": [
+    "tofu|d|Soy",
+    "kurkuma|g",
+    "zwiebel|s",
+    "spinat|s",
+    "hefeflocken|g",
+    "rapsöl|s"
+   ]
+  },
+  {
+   "id": "seitan-geschnetzeltes",
+   "title": "Seitan-Geschnetzeltes",
+   "lines": [
+    "seitan|d|Gluten",
+    "champignons|s",
+    "hafersahne|s|Gluten",
+    "zwiebel|s",
+    "gemüsebouillon|s|Celery,Gluten",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "tempeh-bowl",
+   "title": "Tempeh-Bowl",
+   "lines": [
+    "tempeh|d|Soy",
+    "quinoa|s",
+    "avocado|s",
+    "edamame|s|Soy",
+    "rotkohl|s",
+    "tahin|s|Sesame",
+    "zitronensaft|g"
+   ]
+  },
+  {
+   "id": "lupinen-burger",
+   "title": "Lupinen-Burger",
+   "lines": [
+    "lupinenmehl|d|Lupin",
+    "haferflocken|s|Gluten",
+    "zwiebel|s",
+    "karotte|s",
+    "sojasauce|s|Soy,Gluten",
+    "rapsöl|s"
+   ]
+  },
+  {
+   "id": "gefuellte-peperoni",
+   "title": "Gefüllte Peperoni mit Reis",
+   "lines": [
+    "peperoni|d|Nightshades",
+    "reis|s",
+    "tomatensauce|s|Nightshades,Histamine",
+    "zwiebel|s",
+    "feta|s|Milk,Lactose",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "gemuesecurry-linsen",
+   "title": "Linsen-Kokos-Curry",
+   "lines": [
+    "braune linsen|d|Legumes",
+    "kokosmilch|s",
+    "süßkartoffel|s",
+    "spinat|s",
+    "currypaste|s|Crustaceans,Fish,Nightshades,Celery,Mustard",
+    "ingwer|s"
+   ]
+  },
+  {
+   "id": "bohnen-chili-vegan",
+   "title": "Veganes Bohnenchili",
+   "lines": [
+    "schwarze bohnen|d|Legumes",
+    "kidneybohnen|s|Legumes",
+    "mais|s",
+    "tomate|s|Nightshades,Histamine",
+    "peperoni|s|Nightshades",
+    "kreuzkümmel|g",
+    "zwiebel|s"
+   ]
+  },
+  {
+   "id": "spinat-knoedel",
+   "title": "Spinatknödel",
+   "lines": [
+    "knödelbrot|d|Gluten,Milk,Egg,Soy,Sesame,Lupin",
+    "spinat|d",
+    "ei|s|Egg",
+    "milch|s|Milk,Lactose",
+    "zwiebel|s",
+    "parmesan|s|Milk,Lactose",
+    "butter|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "kartoffel-lauch-suppe",
+   "title": "Kartoffel-Lauch-Suppe",
+   "lines": [
+    "kartoffel|d|Nightshades",
+    "lauch|d",
+    "gemüsebouillon|s|Celery,Gluten",
+    "sahne|s|Milk,Lactose",
+    "schnittlauch|g"
+   ]
+  },
+  {
+   "id": "broccoli-quiche",
+   "title": "Broccoli-Quiche",
+   "lines": [
+    "mürbeteig|d|Gluten,Milk,Lactose,Egg",
+    "brokkoli|d",
+    "ei|s|Egg",
+    "sahne|s|Milk,Lactose",
+    "gruyère|s|Milk,Lactose",
+    "muskatnuss|g"
+   ]
+  },
+  {
+   "id": "zucchetti-gratin",
+   "title": "Zucchetti-Gratin",
+   "lines": [
+    "zucchetti|d",
+    "tomate|s|Nightshades,Histamine",
+    "mozzarella|s|Milk,Lactose",
+    "parmesan|s|Milk,Lactose",
+    "olivenöl|s",
+    "basilikum|g"
+   ]
+  },
+  {
+   "id": "pilz-stroganoff",
+   "title": "Pilz-Stroganoff",
+   "lines": [
+    "champignons|d",
+    "sauerrahm|s|Milk,Lactose",
+    "zwiebel|s",
+    "paprikapulver|s|Nightshades",
+    "senf|s|Mustard",
+    "bandnudeln|s|Gluten,Egg"
+   ]
+  },
+  {
+   "id": "auberginen-parmigiana",
+   "title": "Parmigiana di melanzane",
+   "lines": [
+    "aubergine|d|Nightshades",
+    "passata|s|Nightshades,Histamine",
+    "mozzarella|s|Milk,Lactose",
+    "parmesan|s|Milk,Lactose",
+    "basilikum|g",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "erbsensuppe",
+   "title": "Erbsensuppe mit Minze",
+   "lines": [
+    "erbsen|d|Legumes",
+    "zwiebel|s",
+    "gemüsebouillon|s|Celery,Gluten",
+    "minze|g",
+    "sahne|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "gazpacho",
+   "title": "Gazpacho",
+   "lines": [
+    "tomate|d|Nightshades,Histamine",
+    "gurke|s",
+    "peperoni|s|Nightshades",
+    "knoblauch|s",
+    "olivenöl|s",
+    "sherryessig|s|Sulphites",
+    "weißbrot|s|Gluten,Milk,Soy,Sesame,Lupin"
+   ]
+  },
+  {
+   "id": "ofengemuese",
+   "title": "Ofengemüse mit Feta",
+   "lines": [
+    "süßkartoffel|d",
+    "rande|s",
+    "rote zwiebel|s",
+    "feta|s|Milk,Lactose",
+    "olivenöl|s",
+    "thymian|g",
+    "honig|g|Honey"
+   ]
+  },
+  {
+   "id": "blumenkohl-curry",
+   "title": "Blumenkohl-Curry",
+   "lines": [
+    "blumenkohl|d",
+    "kichererbsen|s|Legumes",
+    "kokosmilch|s",
+    "tomate|s|Nightshades,Histamine",
+    "currypulver|s|Mustard,Celery,Legumes,Nightshades",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "pasta-arrabbiata",
+   "title": "Penne all'arrabbiata",
+   "lines": [
+    "penne|d|Gluten",
+    "pelati|d|Nightshades,Histamine",
+    "knoblauch|s",
+    "peperoncini|s|Nightshades",
+    "olivenöl|s",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "spaghetti-aglio",
+   "title": "Spaghetti aglio, olio e peperoncino",
+   "lines": [
+    "spaghetti|d|Gluten",
+    "knoblauch|d",
+    "olivenöl|d",
+    "peperoncini|s|Nightshades",
+    "petersilie|g"
+   ]
+  },
+  {
+   "id": "tortellini-panna",
+   "title": "Tortellini alla panna",
+   "lines": [
+    "tortellini|d|Gluten,Egg,Milk,Pork",
+    "sahne|s|Milk,Lactose",
+    "hinterschinken|s|Pork",
+    "erbsen|s|Legumes",
+    "parmesan|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "ravioli-salbei",
+   "title": "Ricotta-Ravioli",
+   "lines": [
+    "ravioli|d|Gluten,Egg,Milk,Pork",
+    "ricotta|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "salbei|g"
+   ]
+  },
+  {
+   "id": "tagliatelle-lachs",
+   "title": "Tagliatelle mit Rauchlachs",
+   "lines": [
+    "tagliatelle|d|Gluten,Egg",
+    "räucherlachs|d|Fish",
+    "sahne|s|Milk,Lactose",
+    "wodka|g|Alcohol",
+    "dill|g",
+    "zitronenschale|g"
+   ]
+  },
+  {
+   "id": "mac-and-cheese",
+   "title": "Mac and Cheese",
+   "lines": [
+    "hörnli|d|Gluten",
+    "cheddar|d|Milk,Lactose",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "mehl|s|Gluten",
+    "senfpulver|g|Mustard"
+   ]
+  },
+  {
+   "id": "pasta-puttanesca",
+   "title": "Spaghetti alla puttanesca",
+   "lines": [
+    "spaghetti|d|Gluten",
+    "tomate|d|Nightshades,Histamine",
+    "sardellenfilets|s|Fish",
+    "oliven|s",
+    "kapern|s",
+    "knoblauch|s",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "gnocchi-gorgonzola",
+   "title": "Gnocchi al gorgonzola",
+   "lines": [
+    "kartoffelgnocchi|d|Gluten,Nightshades,Egg",
+    "gorgonzola|d|Milk,Lactose",
+    "sahne|s|Milk,Lactose",
+    "baumnüsse|g|TreeNuts"
+   ]
+  },
+  {
+   "id": "polenta-pilze",
+   "title": "Polenta mit Pilzragout",
+   "lines": [
+    "maisgriess|d",
+    "champignons|d",
+    "butter|s|Milk,Lactose",
+    "parmesan|s|Milk,Lactose",
+    "weißwein|s|Alcohol,Sulphites",
+    "thymian|g"
+   ]
+  },
+  {
+   "id": "risotto-zitrone",
+   "title": "Zitronenrisotto mit Spargel",
+   "lines": [
+    "risottoreis|d",
+    "grüner spargel|s",
+    "zitrone|s",
+    "gemüsebouillon|s|Celery,Gluten",
+    "parmesan|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "weißwein|s|Alcohol,Sulphites"
+   ]
+  },
+  {
+   "id": "focaccia",
+   "title": "Focaccia mit Rosmarin",
+   "lines": [
+    "weißmehl|d|Gluten",
+    "olivenöl|s",
+    "hefe|s",
+    "rosmarin|g",
+    "fleur de sel|g"
+   ]
+  },
+  {
+   "id": "flammkuchen",
+   "title": "Flammkuchen",
+   "lines": [
+    "flammkuchenteig|d|Gluten",
+    "crème fraîche|d|Milk,Lactose,Histamine",
+    "speckwürfeli|s|Pork",
+    "zwiebel|s"
+   ]
+  },
+  {
+   "id": "quiche-lorraine",
+   "title": "Quiche Lorraine",
+   "lines": [
+    "kuchenteig|d|Gluten,Milk,Lactose,Egg",
+    "speck|s|Pork",
+    "ei|s|Egg",
+    "sahne|s|Milk,Lactose",
+    "gruyère|s|Milk,Lactose",
+    "muskatnuss|g"
+   ]
+  },
+  {
+   "id": "bruschetta",
+   "title": "Bruschetta",
+   "lines": [
+    "ciabatta|d|Gluten",
+    "tomate|d|Nightshades,Histamine",
+    "knoblauch|s",
+    "basilikum|s",
+    "olivenöl|s"
+   ]
+  },
+  {
+   "id": "pizza-tonno",
+   "title": "Pizza Tonno",
+   "lines": [
+    "pizzateig|d|Gluten",
+    "tomatensauce|s|Nightshades,Histamine",
+    "thunfisch|d|Fish",
+    "mozzarella|s|Milk,Lactose",
+    "rote zwiebel|s",
+    "kapern|g"
+   ]
+  },
+  {
+   "id": "calzone",
+   "title": "Calzone mit Schinken",
+   "lines": [
+    "pizzateig|d|Gluten",
+    "hinterschinken|d|Pork",
+    "ricotta|s|Milk,Lactose",
+    "mozzarella|s|Milk,Lactose",
+    "champignons|s",
+    "tomatensauce|s|Nightshades,Histamine"
+   ]
+  },
+  {
+   "id": "arancini",
+   "title": "Arancini",
+   "lines": [
+    "risottoreis|d",
+    "mozzarella|s|Milk,Lactose",
+    "ei|s|Egg",
+    "paniermehl|s|Gluten",
+    "parmesan|s|Milk,Lactose",
+    "rapsöl|s",
+    "safran|g"
+   ]
+  },
+  {
+   "id": "tacos",
+   "title": "Tacos mit Rindfleisch",
+   "lines": [
+    "maistortillas|d",
+    "rindshackfleisch|d|MammalMeat",
+    "tomate|s|Nightshades,Histamine",
+    "eisbergsalat|s",
+    "cheddar|s|Milk,Lactose",
+    "sauerrahm|s|Milk,Lactose",
+    "chilipulver|g|Nightshades"
+   ]
+  },
+  {
+   "id": "enchiladas",
+   "title": "Enchiladas mit Poulet",
+   "lines": [
+    "weizentortilla|d|Gluten",
+    "pouletbrust|d|Meat",
+    "tomatensauce|s|Nightshades,Histamine",
+    "schwarze bohnen|s|Legumes",
+    "cheddar|s|Milk,Lactose",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "quesadillas",
+   "title": "Quesadillas mit Käse und Mais",
+   "lines": [
+    "weizentortilla|d|Gluten",
+    "mais|s",
+    "cheddar|d|Milk,Lactose",
+    "peperoni|s|Nightshades",
+    "frühlingszwiebel|g"
+   ]
+  },
+  {
+   "id": "nachos",
+   "title": "Nachos überbacken",
+   "lines": [
+    "tortilla-chips|d",
+    "cheddar|s|Milk,Lactose",
+    "jalapeños|s|Nightshades",
+    "sauerrahm|s|Milk,Lactose",
+    "guacamole|s|Nightshades"
+   ]
+  },
+  {
+   "id": "burrito-bowl",
+   "title": "Burrito-Bowl",
+   "lines": [
+    "reis|d",
+    "schwarze bohnen|d|Legumes",
+    "mais|s",
+    "avocado|s",
+    "salsa|s|Nightshades",
+    "limette|g",
+    "koriander|g"
+   ]
+  },
+  {
+   "id": "cervelat-grill",
+   "title": "Cervelat vom Grill mit Brot",
+   "lines": [
+    "cervelat|d|Pork,MammalMeat",
+    "bürli|s|Gluten,Sesame,Soy,Milk,Lupin",
+    "senf|s|Mustard",
+    "zwiebel|g"
+   ]
+  },
+  {
+   "id": "chaeschuechli",
+   "title": "Chäschüechli",
+   "lines": [
+    "kuchenteig|d|Gluten,Milk,Lactose,Egg",
+    "bergkäse|d|Milk,Lactose",
+    "ei|s|Egg",
+    "milch|s|Milk,Lactose",
+    "muskatnuss|g"
+   ]
+  },
+  {
+   "id": "capuns",
+   "title": "Capuns",
+   "lines": [
+    "mangoldblätter|d",
+    "spätzleteig|d|Gluten,Egg,Milk",
+    "salsiz|s|Pork,MammalMeat",
+    "milch|s|Milk,Lactose",
+    "bergkäse|s|Milk,Lactose",
+    "bouillon|s|MammalMeat,Celery,Gluten"
+   ]
+  },
+  {
+   "id": "pizokel",
+   "title": "Pizokel mit Wirz",
+   "lines": [
+    "buchweizenmehl|d",
+    "weißmehl|s|Gluten",
+    "ei|s|Egg",
+    "wirz|s",
+    "kartoffel|s|Nightshades",
+    "bergkäse|s|Milk,Lactose",
+    "butter|s|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "birnbrot",
+   "title": "Bündner Birnbrot",
+   "lines": [
+    "gedörrte birnen|d",
+    "brotteig|d|Gluten,Egg,Soy,Milk,Sesame,Lupin",
+    "baumnüsse|s|TreeNuts",
+    "rosinen|s|Sulphites",
+    "birnbrotgewürz|g",
+    "kirsch|s|Alcohol"
+   ]
+  },
+  {
+   "id": "nusstorte",
+   "title": "Engadiner Nusstorte",
+   "lines": [
+    "mürbeteig|d|Gluten,Milk,Lactose,Egg",
+    "baumnusskerne|d|TreeNuts",
+    "zucker|s",
+    "sahne|s|Milk,Lactose",
+    "honig|s|Honey"
+   ]
+  },
+  {
+   "id": "zuger-kirschtorte",
+   "title": "Zuger Kirschtorte",
+   "lines": [
+    "biskuitboden|d|Gluten,Egg",
+    "japonaisböden|d|TreeNuts,Egg,Gluten",
+    "buttercreme|s|Milk,Lactose",
+    "kirsch|s|Alcohol",
+    "puderzucker|g"
+   ]
+  },
+  {
+   "id": "caramelchoepfli",
+   "title": "Caramelköpfli",
+   "lines": [
+    "milch|d|Milk,Lactose",
+    "ei|d|Egg",
+    "zucker|s",
+    "vanilleschote|g"
+   ]
+  },
+  {
+   "id": "glühwein",
+   "title": "Glühwein",
+   "lines": [
+    "rotwein|d|Alcohol,Sulphites",
+    "orange|s",
+    "zimtstange|g",
+    "gewürznelken|g",
+    "zucker|s"
+   ]
+  },
+  {
+   "id": "heisse-schoggi",
+   "title": "Heisse Schokolade",
+   "lines": [
+    "milch|d|Milk,Lactose",
+    "milchschokolade|d|Milk,Lactose,Soy",
+    "zucker|g",
+    "schlagrahm|g|Milk,Lactose"
+   ]
+  },
+  {
+   "id": "eistee",
+   "title": "Hausgemachter Eistee",
+   "lines": [
+    "schwarztee|d",
+    "zitrone|s",
+    "pfirsich|s",
+    "zucker|s",
+    "minze|g"
+   ]
+  },
+  {
+   "id": "erdbeer-shake",
+   "title": "Erdbeer-Milchshake",
+   "lines": [
+    "erdbeeren|d",
+    "milch|d|Milk,Lactose",
+    "vanilleglace|s|Milk,Lactose,Egg",
+    "zucker|g"
+   ]
+  },
+  {
+   "id": "pommes",
+   "title": "Ofen-Pommes mit Aioli",
+   "lines": [
+    "kartoffel|d|Nightshades",
+    "olivenöl|s",
+    "paprikapulver|g|Nightshades",
+    "aioli|s|Egg",
+    "fleur de sel|g"
+   ]
+  },
+  {
+   "id": "kartoffelstock",
+   "title": "Kartoffelstock",
+   "lines": [
+    "mehlige kartoffeln|d|Nightshades",
+    "milch|s|Milk,Lactose",
+    "butter|s|Milk,Lactose",
+    "muskatnuss|g"
+   ]
+  },
+  {
+   "id": "reis-pilaw",
+   "title": "Reis-Pilaw mit Mandeln",
+   "lines": [
+    "basmatireis|d",
+    "zwiebel|s",
+    "mandelstifte|s|TreeNuts",
+    "butter|s|Milk,Lactose",
+    "gemüsebouillon|s|Celery,Gluten"
+   ]
+  },
+  {
+   "id": "rotkraut",
+   "title": "Rotkraut mit Äpfeln",
+   "lines": [
+    "rotkohl|d",
+    "apfel|s",
+    "rotwein|s|Alcohol,Sulphites",
+    "rotweinessig|s|Sulphites",
+    "schweineschmalz|s|Pork",
+    "gewürznelken|g"
+   ]
+  },
+  {
+   "id": "bechamel",
+   "title": "Béchamelsauce",
+   "lines": [
+    "milch|d|Milk,Lactose",
+    "butter|d|Milk,Lactose",
+    "mehl|d|Gluten",
+    "muskatnuss|g"
+   ]
+  },
+  {
+   "id": "sauce-hollandaise",
+   "title": "Sauce hollandaise",
+   "lines": [
+    "butter|d|Milk,Lactose",
+    "eigelb|d|Egg",
+    "zitronensaft|s",
+    "weißwein|s|Alcohol,Sulphites"
+   ]
+  },
+  {
+   "id": "tomatensauce-basis",
+   "title": "Einfache Tomatensauce",
+   "lines": [
+    "pelati|d|Nightshades,Histamine",
+    "zwiebel|s",
+    "knoblauch|s",
+    "olivenöl|s",
+    "basilikum|g",
+    "zucker|g"
+   ]
+  },
+  {
+   "id": "pesto-rosso",
+   "title": "Pesto rosso",
+   "lines": [
+    "getrocknete tomaten|d|Nightshades",
+    "pinienkerne|s|PineNuts",
+    "parmesan|s|Milk,Lactose",
+    "olivenöl|s",
+    "knoblauch|g"
+   ]
+  },
+  {
+   "id": "salatsauce",
+   "title": "French Dressing",
+   "lines": [
+    "senf|s|Mustard",
+    "weißweinessig|s|Sulphites",
+    "sonnenblumenöl|d",
+    "eigelb|s|Egg",
+    "milch|s|Milk,Lactose",
+    "kräutersalz|g|Celery"
+   ]
+  },
+  {
+   "id": "popcorn",
+   "title": "Popcorn mit Karamell",
+   "lines": [
+    "popcornmais|d",
+    "butter|s|Milk,Lactose",
+    "zucker|s",
+    "salz|g"
+   ]
+  },
+  {
+   "id": "energiekugeln",
+   "title": "Dattel-Energiekugeln",
+   "lines": [
+    "datteln|d",
+    "cashewkerne|d|TreeNuts",
+    "kakaopulver|s",
+    "kokosflocken|g",
+    "erdnussmus|s|Peanut"
+   ]
+  },
+  {
+   "id": "apero-platte",
+   "title": "Apéro-Platte",
+   "lines": [
+    "rohschinken|d|Pork",
+    "salami|d|Pork,MammalMeat",
+    "sbrinz|s|Milk,Lactose",
+    "grissini|s|Gluten,Sesame,Milk",
+    "oliven|s",
+    "essiggurken|g"
+   ]
+  },
+  {
+   "id": "crostini-leber",
+   "title": "Crostini mit Hühnerleber",
+   "lines": [
+    "baguette|d|Gluten",
+    "hühnerleber|d|Meat",
+    "kapern|s",
+    "sardellen|s|Fish",
+    "vin santo|s|Alcohol,Sulphites",
+    "butter|s|Milk,Lactose"
+   ]
+  }
+ ]
+}
