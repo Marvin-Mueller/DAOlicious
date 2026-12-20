@@ -165,6 +165,8 @@ _ = builder.Services.Configure<SitePasswordOptions>(
 
 // Brakes password guessing on the site gate and the Verdict API (429 after repeated failures).
 _ = builder.Services.AddSingleton<LoginThrottle>();
+// Daily cap of the iPhone image Shortcut's drafts per share key (ADR 0081).
+_ = builder.Services.AddSingleton<ShareImageQuota>();
 
 // ---------------------------------------------------------------------------
 // DAOlicious: persist Data Protection keys (antiforgery) when a folder is

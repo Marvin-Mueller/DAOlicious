@@ -114,7 +114,8 @@ Identity with an own store on `accounts.json`, [ADR 0015](adr/0015-accounts-with
 The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for machines
 (ops check, deploy, backups). Endpoints marked `AllowAnonymous` (sign-in, invitation links,
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/share/…` stay open;
-they check for themselves.
+they check for themselves. `POST /share/image` takes only the account's share key in
+`X-DAO-Share` and can only add a photo draft ([ADR 0081](adr/0081-share-key-for-the-image-shortcut.md)).
 
 The native app (ADR 0037) talks to `/api/app/v1` (`Api/AppApi.cs`; the contract records,
 JSON settings and route prefix live in `DAOlicious.Runtime`, `AppApiContracts.cs` and
