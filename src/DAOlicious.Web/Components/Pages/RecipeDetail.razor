@@ -6,6 +6,7 @@
 @using DAOlicious.Web.Articles
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
+@inject DAOlicious.Web.Planning.DishVoteStore Votes
 @inject RecipeExtrasStore Extras
 @inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject ILoggerFactory Logs
@@ -313,7 +314,8 @@ else
     private string? PlannedRaw { get; set; }
 
     // Swapping a candidate of tonight's vote: "Zur Wahl" replaces planning (VoteSwapRecipe).
-    private bool Swapping => HttpContext?.Request.Cookies.ContainsKey(DAOlicious.Web.Planning.VoteSwap.Cookie) == true;
+    private bool Swapping => _swapping ??= DAOlicious.Web.Planning.VoteSwap.Active(HttpContext, Votes, Audiences.Today()) is not null;
+    private bool? _swapping;
 
     // Coming from "+" on a day of the week: the dock names the day it plans for.
     private string? PlanLabel => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick

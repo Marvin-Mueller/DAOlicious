@@ -3,8 +3,8 @@
 @inject AudienceResolver Audiences
 
 @* Put the recipe into the week plan for today's party: a sheet that the dock's "Einplanen"
-   opens (RecipeSectionDock). Coming from "+" on a day of the week, that day and meal are preset
-   and the sheet opens on its own. *@
+   opens (RecipeSectionDock). Coming from "+" on a day of the week, that day and meal are preset;
+   the sheet still waits for the tap, so comparing recipes for that day stays undisturbed. *@
 @if (Planned is { } planned)
 {
     <Notice Kind="success">
@@ -16,7 +16,7 @@ else if (DayFull)
     <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
 }
 
-<SettingsSheet Id="@SheetId" Title="@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])" Open="@(_pick is not null)">
+<SettingsSheet Id="@SheetId" Title="@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])">
     <form method="post" data-enhance action="/week/plan" class="plan-form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />

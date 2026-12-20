@@ -152,7 +152,7 @@ a:hover { color: var(--color-accent-hover); }
 .nav-item:hover { color: var(--color-text); }
 .nav-item.active { color: var(--color-text); font-weight: var(--weight-strong); }
 
-/* Bottom tab bar: phones. A floating, fully round glass bar like the recipe page's jump bar
+/* Bottom tab bar: phones. A floating, fully round glass bar like the recipe page's action dock
    (shape and glass: css/glass.css). */
 .tabbar {
     position: fixed;
