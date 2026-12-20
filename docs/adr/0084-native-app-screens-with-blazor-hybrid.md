@@ -1,6 +1,7 @@
 # 0084. Native app screens with Blazor Hybrid: one UI for web and app
 
-- Status: accepted
+- Status: accepted; point 1 refined by [ADR 0088](0088-native-frame-around-shared-content.md)
+  (the app's frame is native, only the content is Razor)
 - Date: 2026-12-19
 - Supersedes: point 2 of [ADR 0037](0037-native-app-with-dotnet-maui.md) (native MAUI pages
   for the main screens) and its rejection of Blazor Hybrid
