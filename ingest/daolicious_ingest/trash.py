@@ -48,6 +48,14 @@ def deleted_recipe_ids(db_path: str) -> set[str]:
     }
 
 
+def deleted_by(db_path: str, household: str) -> set[str]:
+    """IDs *household* has in its trash (whatever other households did with them)."""
+    root = Path(db_path).parent
+    if household == HOME_HOUSEHOLD:
+        return _deleted_in(root / EXTRAS_FILE_NAME)
+    return _deleted_in(root / HOUSEHOLDS_FOLDER / household / EXTRAS_FILE_NAME)
+
+
 def _deleted_in(path: Path) -> set[str]:
     try:
         entries = json.loads(path.read_text(encoding="utf-8"))
