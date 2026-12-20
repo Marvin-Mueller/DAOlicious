@@ -37,7 +37,7 @@ else
         }
     </div>
     @* Children are named, not counted as fractions (docs/plans/kids.md). *@
-    <p class="portions__party">@(_kids == 0 ? T["Portions.Party", Audience.Label] : ForText)</p>
+    <p class="portions__party">@(_kids > 0 ? ForText : Audience.Guests > 0 ? T.Plural("Portions.PartyGuests", Audience.Guests, Audience.Label) : T["Portions.Party", Audience.Label])</p>
 }
 
 @* The amounts scale by themselves; correcting the recipe's own portions is rare, so it waits
@@ -81,7 +81,7 @@ else
     private int _kids;
 
     private string GuestsUrl(string change) =>
-        $"/for/choose?guests={change}&returnUrl={Uri.EscapeDataString(ReturnUrl.Without(HttpContext, []) + "#" + DAOlicious.Web.Recipes.RecipeSections.Ingredients)}";
+        $"/for/choose?guests={change}&returnUrl={Uri.EscapeDataString(ReturnUrl.Without(HttpContext, Pages.RecipeDetail.DoneParams) + "#" + DAOlicious.Web.Recipes.RecipeSections.Ingredients)}";
 
     // Someone eats rather less or more: the portions no longer match the head count, so the sheet names them.
     private bool _appetite;

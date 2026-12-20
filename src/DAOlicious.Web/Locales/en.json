@@ -1004,6 +1004,8 @@
   "Portions.Count.one": "{0} person",
   "Portions.Count.other": "{0} people",
   "Portions.Party": "For {0}",
+  "Portions.PartyGuests.one": "For {1} and {0} guest",
+  "Portions.PartyGuests.other": "For {1} and {0} guests",
   "Portions.For.one": "For {0} person",
   "Portions.For.other": "For {0} people",
   "People.Age": "Portion",
