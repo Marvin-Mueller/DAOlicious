@@ -68,6 +68,9 @@ public sealed class ShareImageTests : IDisposable
         Assert.True(store.TryUpdate(account));
 
         Assert.Null(store.FindByShareKey(key));
+        // The key card then offers "Create" instead of showing the dead key as active.
+        Assert.NotNull(store.Find("a1")!.ShareKey);
+        Assert.Null(store.Find("a1")!.LiveShareKey);
     }
 
     [Fact]
@@ -245,7 +248,26 @@ public sealed class ShareImageTests : IDisposable
         return content;
     }
 
-    private sealed class HostedFactory(string dir, bool reading) : WebApplicationFactory<Program>
+    [Fact]
+    public async Task ABodyOverTheFormLimitGetsThePlainTooLargeSentence()
+    {
+        var key = StoreWithAccount().CreateShareKey("a1");
+        await using var factory = new HostedFactory(_dir, reading: true, multipartLimit: 1024);
+        using var client = Client(factory);
+
+        using var big = new ByteArrayContent(new byte[4096]);
+        big.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        using var form = new MultipartFormDataContent { { big, ShareImageEndpoint.Field, "gross.png" } };
+        using var request = new HttpRequestMessage(HttpMethod.Post, ShareImageEndpoint.Path) { Content = form };
+        request.Headers.Add(ShareImageEndpoint.Header, key);
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.DoesNotContain("<html", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(DraftFolders(factory));
+    }
+
+    private sealed class HostedFactory(string dir, bool reading, long? multipartLimit = null) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
@@ -256,6 +278,10 @@ public sealed class ShareImageTests : IDisposable
                     // Nothing is read here: the job stays queued in a scheduler without a worker.
                     _ = services.AddSingleton(new DraftReading(reading));
                     _ = services.AddSingleton<IImportJobScheduler>(new ImportJobScheduler(TimeProvider.System));
+                    if (multipartLimit is { } limit)
+                    {
+                        _ = services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o => o.MultipartBodyLengthLimit = limit);
+                    }
                 });
     }
 }

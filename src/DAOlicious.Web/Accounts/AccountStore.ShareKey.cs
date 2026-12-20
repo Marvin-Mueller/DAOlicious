@@ -57,9 +57,8 @@ public sealed partial class AccountStore
         lock (_lock)
         {
             return Current().Accounts.FirstOrDefault(a =>
-                a.ShareKey is { } stored
-                && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(stored.Hash), hash)
-                && string.Equals(stored.Stamp, a.SecurityStamp, StringComparison.Ordinal))?.Copy();
+                a.LiveShareKey is { } stored
+                && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(stored.Hash), hash))?.Copy();
         }
     }
 }

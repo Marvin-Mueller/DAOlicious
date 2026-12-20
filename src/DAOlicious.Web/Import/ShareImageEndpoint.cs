@@ -70,7 +70,21 @@ public static class ShareImageEndpoint
             return Answer(t["Share.Image.Empty"], StatusCodes.Status400BadRequest);
         }
 
-        var form = await ctx.Request.ReadFormAsync(ct).ConfigureAwait(false);
+        IFormCollection form;
+        try
+        {
+            form = await ctx.Request.ReadFormAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is InvalidDataException or BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge })
+        {
+            // Over the request or multipart limits: a plain sentence, not the error page (ADR 0081).
+            return Answer(t["Share.Image.Large"], StatusCodes.Status413PayloadTooLarge);
+        }
+        catch (BadHttpRequestException)
+        {
+            return Answer(t["Share.Image.Empty"], StatusCodes.Status400BadRequest);
+        }
+
         var files = Images(form.Files);
         if (Problem(files, reading) is { } problem)
         {

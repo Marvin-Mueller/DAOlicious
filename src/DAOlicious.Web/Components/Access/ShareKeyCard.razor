@@ -7,7 +7,7 @@
     {
         <SecretOnce Id="share-key" Title="@T["Access.Share.Title"]" Hint="@T["Access.Share.New"]" Value="@_newKey" />
     }
-    else if (Me.ShareKey is { } key)
+    else if (Me.LiveShareKey is { } key)
     {
         <p class="hint">@T["Access.Share.Active", key.CreatedAt.ToString("d", T.Language.Culture)]</p>
     }
@@ -19,9 +19,9 @@
         <form method="post" data-enhance action="/account/share-key">
             <AntiforgeryToken />
             <input type="hidden" name="zurueck" value="@Back" />
-            <button type="submit" class="btn btn--secondary">@(Me.ShareKey is null ? T["Access.Share.Create"] : T["Access.Share.Renew"])</button>
+            <button type="submit" class="btn btn--secondary">@(Me.LiveShareKey is null ? T["Access.Share.Create"] : T["Access.Share.Renew"])</button>
         </form>
-        @if (Me.ShareKey is not null)
+        @if (Me.LiveShareKey is not null)
         {
             <form method="post" data-enhance action="/account/remove-share-key">
                 <AntiforgeryToken />
