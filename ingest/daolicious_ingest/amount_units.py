@@ -68,6 +68,9 @@ GRAMS_PER_UNIT: dict[str, float] = {
     "blatt": 2.0,
 }
 
+#: Units that weigh or measure the line itself; every other unit is a typical weight.
+MEASURED_UNITS: frozenset[str] = frozenset({"g", "kg", "ml", "cl", "dl", "l"})
+
 #: A bare count without a unit ("2 Zwiebeln", "4 Eier").
 PIECE_GRAMS = 100.0
 

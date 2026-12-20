@@ -19,6 +19,11 @@ public sealed class NameTranslations
 
     private readonly FrozenDictionary<string, FrozenDictionary<string, string>> _names;
 
+    private static readonly Lazy<NameTranslations> EmbeddedNames = new(() => new NameTranslations());
+
+    /// <summary>The embedded names.json, parsed once.</summary>
+    public static NameTranslations Embedded => EmbeddedNames.Value;
+
     /// <summary>Loads the embedded names.json.</summary>
     public NameTranslations()
         : this(ReadEmbedded())
@@ -37,6 +42,9 @@ public sealed class NameTranslations
                 .ToFrozenDictionary(v => v.Key, v => v.Value.Trim(), StringComparer.Ordinal),
             StringComparer.Ordinal);
     }
+
+    /// <summary>True when names.json lists exactly this German text.</summary>
+    public bool Knows(string germanText) => _names.TryGetValue(germanText, out var names) && names.Count > 0;
 
     /// <summary>Number of German texts with translations.</summary>
     public int Count => _names.Count;

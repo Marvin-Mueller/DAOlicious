@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -12,8 +13,11 @@ public sealed partial class KnowledgeBase(
     TraitMatcher traits,
     SubstitutionRepository substitutions,
     NeutralFoods? neutralFoods = null,
-    ENumbers? eNumbers = null) : IIntoleranceProfileLookup, ISubstitutionLookup
+    ENumbers? eNumbers = null,
+    NameTranslations? nameTranslations = null) : IIntoleranceProfileLookup, ISubstitutionLookup
 {
+    private readonly NameTranslations names = nameTranslations ?? NameTranslations.Embedded;
+
     private readonly NeutralFoods neutral = neutralFoods ?? NeutralFoods.Embedded;
 
     /// <summary>A label line written as an E number ("e330") is looked up under its name ("citronensäure").</summary>
@@ -187,8 +191,60 @@ public sealed partial class KnowledgeBase(
             ? string.Join(Or, alternatives.Select(SingleDisplayName))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
-    private string SingleDisplayName(string canonicalName) =>
-        string.IsNullOrWhiteSpace(canonicalName) ? "Zutat" : sighi.DisplayName(additives.Resolve(canonicalName));
+    private string SingleDisplayName(string canonicalName)
+    {
+        if (string.IsNullOrWhiteSpace(canonicalName))
+        {
+            return "Zutat";
+        }
+
+        var resolved = ColourOfListedFood(additives.Resolve(canonicalName));
+        var listed = sighi.DisplayName(resolved);
+        return OwnName(resolved, listed) ?? listed;
+    }
+
+    /// <summary>
+    /// "schwarzer pfeffer" without an entry of its own is rated by the last word ("pfeffer"), so it
+    /// is shown by that entry's name too rather than as an unknown, untranslated food.
+    /// </summary>
+    private string ColourOfListedFood(string canonicalName) =>
+        !sighi.IsListed(canonicalName)
+            && ColourFirst().Match(canonicalName) is { Success: true } colour
+            && sighi.IsListed(colour.Groups["food"].Value)
+                ? colour.Groups["food"].Value
+                : canonicalName;
+
+    [GeneratedRegex(@"^(?:wei(?:ß|ss)|schwarz|bunt|gr(?:ü|ue)n|rot)er (?<food>\S+)$", RegexOptions.IgnoreCase)]
+    private static partial Regex ColourFirst();
+
+    /// <summary>
+    /// The line's own food when the list entry it takes its rating from, under its own key, is named
+    /// for another food ("Thymian" rated as "Quendel", "Emmentaler" as "Hartkäse"). A synonym or
+    /// plural that resolves to another key ("quitten" → "quitte") keeps the list name. Only a
+    /// one-word name that names.json knows, so the shown name is spelled right and translated.
+    /// </summary>
+    private string? OwnName(string canonicalName, string listed)
+    {
+        var own = canonicalName.Trim();
+        if (own.Contains(' ', StringComparison.Ordinal)
+            || sighi.ListedKey(own) is not { } key
+            || Folded(key) != Folded(own)
+            || Folded(listed).Contains(Folded(own), StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        own = char.ToUpperInvariant(own[0]) + own[1..];
+        return names.Knows(own) ? own : null;
+    }
+
+#pragma warning disable CA1308 // Lowercase folding only compares two German names.
+    private static string Folded(string name) => name.ToLowerInvariant()
+        .Replace("ä", "ae", StringComparison.Ordinal)
+        .Replace("ö", "oe", StringComparison.Ordinal)
+        .Replace("ü", "ue", StringComparison.Ordinal)
+        .Replace("ß", "ss", StringComparison.Ordinal);
+#pragma warning restore CA1308
 
     /// <inheritdoc />
     public Substitution? Find(string canonicalName, CookingContext context) =>

@@ -1,53 +1,65 @@
-using DAOlicious.Domain;
-
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// Names of the Chefkoch audit of 2026-12-20 (docs/knowledge-base/accuracy-audits.md): each one
-/// takes the histamine rating of the list entry whose wording covers it. The rest stays a gap
-/// on purpose, so a later list pass can rate it. A fixture with only the target entries keeps the
-/// test independent of the full list.
+/// Shown names of the Chefkoch audit of 2026-12-20 (docs/knowledge-base/accuracy-audits.md): a
+/// line keeps its own food in the "Why?" breakdown while it takes the rating of a list entry
+/// named for another one. A fixture with only the target entries keeps the test independent of
+/// the full list.
 /// </summary>
 public class AuditThreeNamesTests
 {
-    private const string TargetFixture = """
+    private const string Fixture = """
         [
-          { "name": "Rapsöl", "canonical_name": "rapsöl", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Küchenkräuter", "canonical_name": "küchenkräuter", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Scharfe Gewürze", "canonical_name": "scharfe gewürze", "category": "Spices", "class": "Avoid", "mechanisms": ["GutPermeability"], "freshness_dependent": false },
-          { "name": "Schokolade", "canonical_name": "schokoladenstreusel", "category": "Other", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines"], "freshness_dependent": false },
-          { "name": "Vanilleextrakt", "canonical_name": "vanillearoma", "category": "Spices", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Quendel", "canonical_name": "thymian", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Quendel", "canonical_name": "quendel", "category": "Spices", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Pfeffer (schwarz)", "canonical_name": "pfeffer", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Pfeffer (weiss)", "canonical_name": "weisser pfeffer", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Hartkäse", "canonical_name": "emmentaler", "category": "Dairy", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Milch", "canonical_name": "vollmilch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sahne (Rahm)", "canonical_name": "sahne", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Frischmilch (pasteurisiert)", "canonical_name": "pasteurisierte milch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
-    private static readonly SighiProfileRepository Sighi = SighiProfileRepository.LoadFromJsonStrings(TargetFixture, "[]");
+    private static readonly SighiProfileRepository Sighi = SighiProfileRepository.LoadFromJsonStrings(Fixture, "[]");
 
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
 
     [Theory]
-    [InlineData("rapskernöl", "rapsöl")]
-    [InlineData("koriandergrün", "küchenkräuter")]
-    [InlineData("peperoncini", "scharfe gewürze")]
-    [InlineData("schokostreusel", "schokoladenstreusel")]
-    [InlineData("vanillepuddingpulver", "vanillearoma")]
-    public void AuditName_TakesTheListEntryThatCoversIt(string canonical, string key)
+    [InlineData("thymian", "Thymian")]
+    [InlineData("emmentaler", "Emmentaler")]
+    [InlineData("vollmilch", "Vollmilch")]
+    [InlineData("quendel", "Quendel")]
+    [InlineData("sahne", "Sahne (Rahm)")]
+    [InlineData("pfeffer", "Pfeffer (schwarz)")]
+    [InlineData("pasteurisierte milch", "Frischmilch (pasteurisiert)")]
+    public void OwnNameIsShownWhenTheListNamesAnotherFood(string canonical, string shown) =>
+        Assert.Equal(shown, Kb.DisplayName(canonical));
+
+    [Theory]
+    [InlineData("schwarzer pfeffer")]
+    [InlineData("grüner pfeffer")]
+    [InlineData("Bunter Pfeffer")]
+    public void ColourWithoutAnEntryOfItsOwnShowsTheFoodItIsRatedBy(string canonical) =>
+        Assert.Equal("Pfeffer (schwarz)", Kb.DisplayName(canonical));
+
+    [Fact]
+    public void LineInCapitalsKeepsTheTranslatableName()
     {
-        Assert.Equal(key, Sighi.CommonNameKey(canonical));
-        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+        var cheese = new Domain.RecipeIngredient("100 g EMMENTALER", "emmentaler", null, Domain.StructuralRole.Supporting);
+        Assert.Equal("Emmentaler", new Domain.RecipeScorer(Kb, Kb).CollectFlags([cheese]).Single().DisplayName);
     }
 
-    [Theory]
-    [InlineData("rapskernöl", ToleranceClass.WellTolerated)]
-    [InlineData("peperoncini", ToleranceClass.Avoid)]
-    [InlineData("schokostreusel", ToleranceClass.Avoid)]
-    [InlineData("vanillepuddingpulver", ToleranceClass.Uncertain)]
-    public void AuditName_TakesTheEntrysClass(string canonical, ToleranceClass expected) =>
-        Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
+    [Fact]
+    public void OwnNameKeepsTheListRating() =>
+        Assert.Equal(Sighi.HistamineOf("quendel"), Kb.LookupProfile("thymian")?.Histamine);
 
     [Theory]
-    [InlineData("austernsauce")]
-    [InlineData("saucenbinder")]
-    [InlineData("safran")]
-    public void NoListEntryCoversIt_StaysAHistamineGap(string canonical) =>
-        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
+    [InlineData("weißer pfeffer")]
+    [InlineData("weisser pfeffer")]
+    public void WhitePepperFindsItsOwnEntry(string canonical)
+    {
+        Assert.Equal("Pfeffer (weiss)", Kb.DisplayName(canonical));
+        Assert.Equal(Domain.ToleranceClass.Avoid, Sighi.HistamineOf(canonical)?.Class);
+    }
 }

@@ -18,6 +18,12 @@ public static class WebUiSetup
         _ = services.AddRazorComponents();
         // UI texts in the reader's language (cookie or browser), see docs/adr/0008-multilingual-ui.md.
         _ = services.AddUiTexts();
+        // One stylesheet for every page, joined and compressed once (ADR 0023).
+        _ = services.AddSingleton(sp =>
+        {
+            var webRoot = sp.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
+            return new StyleBundle(webRoot, PageAssets.Styles(webRoot));
+        });
         // Write ä, ñ, ß … as they are instead of &#xFC; entities (smaller, readable HTML in every language).
         _ = services.AddWebEncoders(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         // Enums as their names in the minimal API's JSON.
@@ -26,10 +32,13 @@ public static class WebUiSetup
         return services;
     }
 
-    /// <summary>Maps the pages and the shell around them: theme, language, manifest, news and feature areas.</summary>
+    /// <summary>Maps the pages and the shell around them: the style bundle, theme, language, manifest, news and feature areas.</summary>
     public static WebApplication MapAppShell(this WebApplication app)
     {
+        ArgumentNullException.ThrowIfNull(app);
         _ = app.MapRazorComponents<App>();
+        var styles = app.Services.GetRequiredService<StyleBundle>();
+        _ = app.MapGet(StyleBundle.Route, (string hash, HttpContext context) => styles.Write(context, hash)).AllowAnonymous();
         _ = app.MapThemeEndpoints();
         _ = app.MapLanguageEndpoints();
         _ = app.MapAppManifest();
