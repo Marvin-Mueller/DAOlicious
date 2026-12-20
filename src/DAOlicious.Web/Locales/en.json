@@ -2237,6 +2237,8 @@
   "Privacy.Browser": "In your browser",
   "Privacy.Browser.Cookies.Title": "Cookies",
   "Privacy.Browser.Cookies": "Only what the app needs to work: sign-in, language, light or dark, who you cook for today, and the app's settings and progress on this device (for example ticked items, running timers, recent searches, the map view and which news and tours you have seen). For offline use the browser keeps copies of pages.",
+  "Privacy.Browser.Speed.Title": "Speed",
+  "Privacy.Browser.Speed": "When you leave a page, the browser tells the server how long it took to show and to react to a tap, with the page's area only (for example “week”). No ids, no third parties; the numbers stay in memory and are gone after the next update.",
   "Privacy.Out": "Where data goes",
   "Privacy.Out.Import.Title": "Import",
   "Privacy.Out.Import": "The app fetches the recipe page from its website; for Instagram or TikTok links it asks Meta or TikTok for the post text. Recipe text, ingredients and the photos, PDFs or text you import can go to Claude (Anthropic) to read, translate and classify them. Nothing about people goes with it. A plate photo from the diary goes to Claude together with the titles and main ingredients of your recipes, so it can find the matching recipe; the photo is deleted afterwards. A label photo from \"Check a product\" goes to Claude to read the ingredient list; the photo is deleted afterwards.",
