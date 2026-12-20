@@ -17,7 +17,7 @@ they open the app. Android already has this (the installed app is a share target
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `share-image-shortcut-fit` | This plan and ADR 0081 | this PR |
-| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/image`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | open |
+| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/image`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | in progress |
 
 ## Fit
 
