@@ -21,6 +21,40 @@ the numbers can be compared. Run by the idea agent as core source C1
 4. Fix small knowledge-base gaps with a source in the same PR; enter the rest as core rows
    in [ideas.md](../automation/ideas.md).
 
+## Gold set
+
+The audits above sample real recipes once; the gold set keeps a fixed yardstick in CI.
+`tests/DAOlicious.Ingest.Cli.Tests/Golden/accuracy-gold.json` holds 204 own short recipes
+(Swiss, German, Mediterranean, Asian, Indian, Mexican, baking, breakfast, drinks): per line
+only the canonical name, the structural role and every flag a careful person expects,
+including what depends on the product ("check label"). No third-party texts.
+
+`AccuracyGoldTests` runs every recipe through the real ingest with the shipped knowledge base
+and reports, per judged flag, precision (how many of its flags were expected) and recall (how
+many expected flags it found), plus the **false greens**: recipes rated Green for a person who
+avoids a flag the recipe really has. The test fails on any false green and when a flag's
+precision or recall drops below `accuracy-baseline.json`; a second test fails when the baseline
+lags behind, so a gain is kept. After a deliberate change (a corrected expectation, a better
+entry), run `DAO_UPDATE_GOLDEN=1 dotnet test tests/DAOlicious.Ingest.Cli.Tests` and commit the
+baseline. The table and every difference are in the test output.
+
+- **Judged flags:** the 14 EU allergens, meat, pork, mammal meat, honey, alcohol, legumes,
+  nightshades, pine nuts, lactose (any load) and histamine (a class other than well
+  tolerated). FODMAP groups, salicylates, nickel, pollen kinds and the single tree nuts are not
+  judged: they depend on amounts or on lists that disagree, so a hand check would only repeat
+  the knowledge base.
+- **Histamine** is judged only on names in the demo excerpt, so CI and sessions with the full
+  list agree and no rating from the private list lands in this repository (ADR 0016).
+- **Known misses (2026-12-20, first baseline):** ready doughs ("Kuchenteig", "Mürbeteig") carry
+  milk as "check label" but no lactose load (5 lines, lactose recall 0.973); pizza and tarte
+  flambée dough are flagged "may contain egg and milk" (8 lines); "Sojasprossen" (usually mung
+  bean sprouts) carry soy (2 lines). Every other judged flag is at 1.000 recall.
+- **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
+  "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
+  "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
+  "Tamarindenpaste" soy; kimchi now may hold fish and shrimp, gravy celery, barbecue sauce
+  mustard; "Sherryessig" no longer counts as sherry; "Vin Santo" and "Japonais" are known.
+
 ## Results
 
 | Date | Recipes | Lines | No canonical name | Unknown to the KB | Wrong name (sample) | Doubtful flags | Missed hidden | Notes |

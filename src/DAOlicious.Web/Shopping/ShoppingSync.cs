@@ -6,7 +6,7 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="Department">Department picked in the form; empty or null lets the app guess.</param>
 public sealed record OfflineOwnLine(string Id, string Name, string? Department = null);
 
-/// <summary>"Immer im Haus" switched in the list's item sheet without a connection (wish 47b part 3).</summary>
+/// <summary>"Immer im Haus" switched in the list's item sheet without a connection.</summary>
 /// <param name="Name">The line's name; its item key names the staple.</param>
 /// <param name="Department">The line's department, so a restock line lands in the same aisle.</param>
 /// <param name="On">The state the person set: explicit, never a toggle.</param>

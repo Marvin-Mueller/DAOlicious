@@ -12,7 +12,7 @@ using DAOlicious.Knowledge;
 // scores them via RecipeScorer and writes the enriched JSON to stdout.
 //
 // Arguments:
-//   rate-dishes            Rate a reviewed menu instead (MenuRating, wish 14c)
+//   rate-dishes            Rate a reviewed menu instead (MenuRating)
 //   --sighi-cache <path>   Path to sighi-cache.json
 //                          (Default: {repoRoot}/data/sighi-cache.json via LoadFromDefaultPaths)
 //   --nutrition-table <path>  Nutrition table (ADR 0031); without it no nutrition is stored
@@ -57,7 +57,7 @@ try
 
     if (args.Contains("rate-dishes"))
     {
-        // Menu photo (wish 14c): a reviewed menu in, flags per dish out.
+        // Menu photo: a reviewed menu in, flags per dish out.
         var menu = JsonSerializer.Deserialize<MenuInputDto>(stdinText, jsonOptions)
             ?? throw new InvalidOperationException("Menu could not be deserialised.");
         var rated = new MenuRating(processor, HiddenIngredients.LoadEmbedded()).Rate(menu);

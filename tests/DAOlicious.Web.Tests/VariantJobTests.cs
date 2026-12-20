@@ -3,7 +3,7 @@ using DAOlicious.Web.Localization;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Writing an adapted version on request runs as a background job (wish 15c stage 2).</summary>
+/// <summary>Writing an adapted version on request runs as a background job.</summary>
 public sealed class VariantJobTests
 {
     [Fact]

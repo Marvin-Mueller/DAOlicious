@@ -1,4 +1,4 @@
-"""menu_photo.py -- Read a photographed restaurant menu into a menu draft (wish 14c).
+"""menu_photo.py -- Read a photographed restaurant menu into a menu draft.
 
 The draft (menu language, dishes with the ingredients the menu describes) is shown to the
 household on a review page before any dish is rated (ADR 0033, point 2). Rating then runs in

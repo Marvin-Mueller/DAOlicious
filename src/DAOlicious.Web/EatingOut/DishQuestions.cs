@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// The questions to show the staff for one dish, in the menu's language (wish 14d, ADR 0033):
+/// The questions to show the staff for one dish, in the menu's language (ADR 0033):
 /// the dish's open points from <see cref="DishEstimate"/> turned into the kitchen card's fixed,
 /// reviewed sentences (<see cref="AllergyCardTemplates"/>). A point the menu names is asked
 /// about in the menu's own words; a likely one by its food name in that language. What cannot

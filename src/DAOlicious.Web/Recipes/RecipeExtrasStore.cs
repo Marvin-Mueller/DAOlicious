@@ -21,14 +21,14 @@ namespace DAOlicious.Web.Recipes;
 /// review (docs/features/monthly-review.md); null for favourites from before it was stored and when not a favourite.
 /// </param>
 /// <param name="Ratings">Per person how many stars (1 to 5) they gave the recipe (docs/features/rating.md); null when nobody rated.</param>
-/// <param name="SharedFrom">Another household sent this recipe (wish 17e); null when it did not.</param>
+/// <param name="SharedFrom">Another household sent this recipe; null when it did not.</param>
 /// <param name="Book">The cookbook the recipe comes from (docs/features/cookbook-pages.md); null when none.</param>
 /// <param name="Variants">
 /// The household's one-time review of written variants (ADR 0034, docs/features/written-version.md):
 /// true = accepted, false = declined, keyed by <see cref="StoredVariant.Key"/>; null when none was reviewed.
 /// </param>
 /// <param name="StepPhotos">
-/// The household's own picture per step (docs/features/step-media.md, wish 41b), files in <see cref="RecipePhotoStore"/>;
+/// The household's own picture per step (docs/features/step-media.md), files in <see cref="RecipePhotoStore"/>;
 /// null when none. They count against <see cref="RecipePhotoStore.MaxPerRecipe"/> with <paramref name="Photos"/>.
 /// </param>
 /// <param name="Cover">
@@ -78,7 +78,7 @@ public sealed record RecipeExtras(
     public const int MaxNoteLength = 2000;
 }
 
-/// <summary>The household's own picture of one step (docs/features/step-media.md, wish 41b).</summary>
+/// <summary>The household's own picture of one step (docs/features/step-media.md).</summary>
 /// <param name="Step">Step number, 1-based, as the recipe page and the cooking mode count.</param>
 /// <param name="Photo">File name in <see cref="RecipePhotoStore"/>.</param>
 public sealed record StepPhoto(int Step, string Photo);
@@ -304,7 +304,7 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
         Change(recipeId, e => e with { DeletedAt = deletedAt });
 
     /// <summary>
-    /// Takes in what another household sent with a recipe (wish 17e): their note and categories
+    /// Takes in what another household sent with a recipe: their note and categories
     /// only where this household has none, the photos appended, a deleted mark lifted, and who
     /// sent it. Nothing of this household's own is overwritten.
     /// </summary>

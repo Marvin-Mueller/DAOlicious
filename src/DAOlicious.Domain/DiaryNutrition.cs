@@ -26,7 +26,7 @@ public sealed record NutritionTotal(Nutrients Values, int Counted, int Meals)
 public sealed record WeekNutrition(DateOnly Monday, NutritionTotal Total, int Days);
 
 /// <summary>
-/// Nutrition in the food diary (wish 12f, ADR 0031): the snapshot of a logged meal and the
+/// Nutrition in the food diary (ADR 0031): the snapshot of a logged meal and the
 /// sums per day, per week and per period. Pure: it only adds what the entries carry.
 /// </summary>
 public static class DiaryNutrition

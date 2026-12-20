@@ -8,7 +8,7 @@
 @inject StapleStore Staples
 @inject ShoppingListStore List
 
-@* "Was ist aufgebraucht?" on the cooking mode's last screen (wish 20b part 2, docs/features/pantry.md
+@* "Was ist aufgebraucht?" on the cooking mode's last screen (docs/features/pantry.md
    point 4): only when the pantry holds something the recipe used. One quiet button opens a
    sheet: amounts in the same unit are taken out automatically and shown, everything else
    gets one checkbox "leer". Nothing changes without "Speichern" (enhanced post, back to this
@@ -19,7 +19,7 @@
         <Icon Name="home" />@T.Plural("Pantry.Cooked.Done", Changed.Value)
         @if (_restocked.Count > 0)
         {
-            @* Staples this recipe used that are on the list again (wish 47b part 2). *@
+            @* Staples this recipe used that are on the list again. *@
             <span class="cook-used-up__restock" data-restocked>@T.Plural("Pantry.Cooked.Restocked", _restocked.Count, string.Join(", ", _restocked))</span>
         }
     </p>

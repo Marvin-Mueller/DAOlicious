@@ -2,7 +2,7 @@ using DAOlicious.Web.Operations;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>How full the one machine is (wish 17f stage 3): households and volume against 80 %.</summary>
+/// <summary>How full the one machine is: households and volume against 80 %.</summary>
 public sealed class CapacityCheckTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-capacity-" + Guid.NewGuid().ToString("N"));

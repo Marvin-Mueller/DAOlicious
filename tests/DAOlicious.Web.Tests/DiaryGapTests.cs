@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Nutrient gaps in the running phase card (wish 44b).</summary>
+/// <summary>Nutrient gaps in the running phase card.</summary>
 public sealed partial class DiaryEndpointTests
 {
     /// <summary>A phase that began two weeks before this week's Monday, with fibre-rich meals before it.</summary>

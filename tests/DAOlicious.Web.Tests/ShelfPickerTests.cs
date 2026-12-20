@@ -4,7 +4,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Photo shelves and category tiles on the recipe list (wish 49h).</summary>
+/// <summary>Photo shelves and category tiles on the recipe list.</summary>
 public sealed class ShelfPickerTests
 {
     private static readonly DateOnly Today = new(2026, 12, 10);

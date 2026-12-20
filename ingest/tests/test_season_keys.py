@@ -1,4 +1,4 @@
-"""seasons.json keys are names the parser produces (ADR 0039, wish 19b).
+"""seasons.json keys are names the parser produces (ADR 0039).
 
 The C# ingest matches a line's canonical name, folded, against the calendar keys. A key the
 parser never writes (a plural it singularises, a missing hyphen) is dead, and a common way of

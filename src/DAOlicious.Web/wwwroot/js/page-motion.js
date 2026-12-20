@@ -1,4 +1,4 @@
-// Pages that move with you (wish 49d, ADR 0077, design README "Motion").
+// Pages that move with you (ADR 0077, design README "Motion").
 //
 // A progressive layer over Blazor's enhanced navigation, not a router: on
 // `enhancednavigationstart` it starts a same-document view transition whose update resolves on

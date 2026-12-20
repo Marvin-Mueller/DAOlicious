@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Shopping;
 /// <param name="Amount">Amount paid, more than 0 and below <see cref="Max"/>, two decimals.</param>
 /// <param name="Market">Name of the market of the trip, if one was chosen.</param>
 /// <param name="At">When it was noted.</param>
-/// <param name="Pack">What the amount bought, when the receipt printed it (wish 27c); null when typed by hand or unknown.</param>
+/// <param name="Pack">What the amount bought, when the receipt printed it; null when typed by hand or unknown.</param>
 public sealed record PaidPrice(string Item, string Name, decimal Amount, string? Market, DateTimeOffset At, PackSize? Pack = null)
 {
     /// <summary>Upper bound of a plausible single price (anything larger is a typo).</summary>

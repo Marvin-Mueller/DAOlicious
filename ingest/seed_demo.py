@@ -134,7 +134,7 @@ def main() -> None:
     print(f"\nDone. {len(sample_files)} recipe(s) written to {db_path}.")
 
 
-# A written adapted version of the demo mash (wish 15c), so the recipe page shows the
+# A written adapted version of the demo mash, so the recipe page shows the
 # one-time review without an API key. Written as Claude would, rated by the real pipeline.
 DEMO_VARIANT = WrittenVariant(
     ingredients=(("1 kg Kartoffeln", 0), ("150 ml Laktosefreie Sahne", 1), ("2 EL Butter", 2)),
@@ -189,7 +189,7 @@ def _demo_step_media(recipe: dict, step: object, data_dir: Path) -> list[dict] |
 
 
 def _seed_products(conn: sqlite3.Connection, sighi_arg: str) -> None:
-    """Demo products for the scan sheet (wish 13c): answers without Open Food Facts."""
+    """Demo products for the scan sheet: answers without Open Food Facts."""
     payloads = json.loads(SAMPLE_PRODUCTS.read_text(encoding="utf-8"))["products"]
     for payload in payloads:
         parsed = parse_product(payload["code"], {"status": 1, "product": payload["product"]})

@@ -45,8 +45,8 @@ public enum RecipeSort
 /// <param name="OnlyTriedByAll">Only recipes everyone of the party answered "Tolerated it?" with yes.</param>
 /// <param name="OnlyLiked">Only recipes without anything a person of the party does not like (tastes, ADR 0006).</param>
 /// <param name="OnlyInSeason">Only recipes whose main ingredients are fresh this month (stored masks, ADR 0039).</param>
-/// <param name="FromPantry">"Cook with what I have": only recipes the pantry covers in part, fewest missing first (wish 20d, docs/features/pantry.md).</param>
-/// <param name="Have">Words typed under "Ich habe noch" (wish 28b, docs/features/leftovers.md); null or empty = off. See <c>RecipeListView.Have.cs</c>.</param>
+/// <param name="FromPantry">"Cook with what I have": only recipes the pantry covers in part, fewest missing first (docs/features/pantry.md).</param>
+/// <param name="Have">Words typed under "Ich habe noch" (docs/features/leftovers.md); null or empty = off. See <c>RecipeListView.Have.cs</c>.</param>
 public sealed partial record RecipeListView(
     string? Query = null,
     bool ShowRed = false,

@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The restaurants half of "Auswärts essen" over HTTP (wish 46b).</summary>
+/// <summary>The restaurants half of "Auswärts essen" over HTTP.</summary>
 public sealed partial class RestaurantEndpointTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("dao-restaurant-web-").FullName;

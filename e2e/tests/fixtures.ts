@@ -30,7 +30,7 @@ export async function afterPost(page: Page, action: () => Promise<void>): Promis
   await done;
 }
 
-/** Opens a group of the person page as its sheet (wish 49l stage 3), e.g. 'allergies', 'own', 'taste'. */
+/** Opens a group of the person page as its sheet, e.g. 'allergies', 'own', 'taste'. */
 export async function openPersonSheet(page: Page, id: string): Promise<void> {
   if (await page.locator('.settings-sheet:popover-open').count() > 0) {
     await closePersonSheet(page);

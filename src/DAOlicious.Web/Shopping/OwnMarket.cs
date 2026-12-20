@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// A shop the household adds by hand because the chain search does not find it (wish 48f):
+/// A shop the household adds by hand because the chain search does not find it:
 /// an Asian shop, a farm shop, a health-food store. It is a favourite like any other, with an
 /// id of its own (<c>own/…</c>) in the same id space, so the trip, the line markets (48b),
 /// notes and prices treat it the same. Its place comes from a tap on the map or stays unknown;

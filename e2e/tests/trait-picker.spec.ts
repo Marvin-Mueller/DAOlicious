@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, closePersonSheet } from './fixtures';
 
-// Allergy picker (wish 10d, ADR 0029): every trait by group behind "Alle N", with a search
+// Allergy picker (ADR 0029): every trait by group behind "Alle N", with a search
 // field that filters while typing; chosen traits lead the picker after saving.
 test('The search inside "All" filters the allergy chips', async ({ page }) => {
   await page.goto('/profile/person/new');

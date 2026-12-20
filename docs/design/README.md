@@ -28,6 +28,34 @@ orientation, not as a template. For DAOlicious this means:
   page, the rest one level deeper, guidance through the flow instead of menus. Guiding
   principle "breadth with guidance" in `docs/product/feature-map.md`.
 
+## Building a screen
+
+Start from what exists; most screens need no new CSS at all. `/design` shows every block with
+its code (fold "Code" under a block).
+
+1. **Frame:** a page is `<div class="narrow">` (text and forms) or the full `--page-max` width
+   (lists, recipe). The tab bar, top bar and glass come from the layout.
+2. **Title:** `<h1 class="page-title">` (large title). Sections: plain `<h2>` (title-3), rows:
+   `<h3>` (headline). Running text needs no class.
+3. **Groups:** related content in `<section class="group">` (a card, level 1); lists as
+   `.list` / `.row`; settings as `<SettingsRow>`.
+4. **Actions:** at most one `btn--primary` (or `btn--accent`) per screen, the rest
+   `btn--secondary` / `btn--quiet`; rare actions in the ⋯ sheet. Icons via `<Icon Name>`.
+5. **Assessment:** only `<VerdictBadge>` and the verdict tokens carry traffic-light colours.
+6. **New block, if nothing fits:** its own file in `wwwroot/css/` (picked up automatically),
+   tokens only (Stylelint fails on raw values), a demo on `/design`, a row under Building blocks.
+
+```razor
+<div class="narrow">
+    <header class="page-header"><h1 class="page-title">Einkauf</h1></header>
+    <section class="group">
+        <h2>Heute</h2>
+        <ul class="list">@foreach (var item in Items) { <li class="row">@item.Name</li> }</ul>
+    </section>
+    <button class="btn btn--primary">Liste teilen</button>
+</div>
+```
+
 ## Tokens
 
 All values are in `src/DAOlicious.Web/wwwroot/css/tokens.css`. In `app.css` and

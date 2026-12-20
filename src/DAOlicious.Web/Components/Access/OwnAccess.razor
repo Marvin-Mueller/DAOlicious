@@ -39,6 +39,7 @@
 </div>
 <p class="hint">@T["Access.Device.Hint"]</p>
 <AccessManage Me="Me" Back="@Back" />
+<ShareKeyCard Me="Me" Back="@Back" />
 @if (DAOlicious.Web.Household.HouseholdInvites.IsOperator(Me))
 {
     @* The agent key is app-wide: only household one, the operator household, holds it (ADR 0038). *@

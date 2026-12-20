@@ -79,7 +79,7 @@ public static class DataExport
 
     /// <summary>
     /// Every recipe (red ones too) in its German original, as people read it, with the household's
-    /// own version next to it where it keeps one (<see cref="RecipeExport.Ours"/>, wish 43b).
+    /// own version next to it where it keeps one (<see cref="RecipeExport.Ours"/>).
     /// Recipes in the trash (deleted, still restorable) are left out, as on the list.
     /// </summary>
     public static IReadOnlyList<RecipeExport> Recipes(IRecipeQuery recipes, IReadOnlyDictionary<string, RecipeExtras> extras)
@@ -136,7 +136,7 @@ public sealed record RecipeExport(
     IReadOnlyList<string> Instructions,
     string Verdict)
 {
-    /// <summary>The household's own version of the recipe (wish 43b); null when it keeps none.</summary>
+    /// <summary>The household's own version of the recipe; null when it keeps none.</summary>
     public OwnVersionExport? Ours { get; init; }
 
     /// <summary>Maps the stored recipe; the verdict is the stored default one (green/yellow/red).</summary>
@@ -165,7 +165,7 @@ public sealed record RecipeExport(
     }
 }
 
-/// <summary>A household's own version in the export (wish 43b): its text as the household cooks it.</summary>
+/// <summary>A household's own version in the export: its text as the household cooks it.</summary>
 public sealed record OwnVersionExport(
     string Title,
     int? Servings,

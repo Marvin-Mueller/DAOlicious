@@ -3,7 +3,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>Per-line values, coverage and substitute vectors at ingest (ADR 0031, wish 12c).</summary>
+/// <summary>Per-line values, coverage and substitute vectors at ingest (ADR 0031).</summary>
 public sealed class NutritionCalculatorTests
 {
     private static readonly NutritionCalculator Calculator = new(NutritionKnowledge.LoadDemo());

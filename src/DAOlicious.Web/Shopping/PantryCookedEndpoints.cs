@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// "Was ist aufgebraucht?" after cooking (wish 20b part 2, docs/features/pantry.md point 4): the last screen
+/// "Was ist aufgebraucht?" after cooking (docs/features/pantry.md point 4): the last screen
 /// of the cooking mode lists the pantry rows the recipe used, the post takes them out. Both
 /// sides compute the rows with <see cref="Uses"/>, so the sheet shows exactly what the save
 /// does. Runtime path: stored recipe, file reads and writes, no scoring.
@@ -43,8 +43,7 @@ public static class PantryCookedEndpoints
     }
 
     /// <summary>
-    /// Names of the staples the cooked recipe used that have an open restock line now (wish 47b
-    /// part 2), for the notice after saving: "Hafercreme steht wieder auf der Liste."
+    /// Names of the staples the cooked recipe used that have an open restock line now, for the notice after saving: "Hafercreme steht wieder auf der Liste."
     /// </summary>
     public static IReadOnlyList<string> Restocked(IReadOnlyList<ShoppingEntry> cooked, IReadOnlyList<Staple> staples, IReadOnlyList<ShoppingEntry> list)
     {

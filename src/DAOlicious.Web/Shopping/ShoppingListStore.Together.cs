@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Shopping together (wishes 42b and 42c, docs/features/shopping-together.md): the split of the current trip between
+/// Shopping together (docs/features/shopping-together.md): the split of the current trip between
 /// the people shopping along, in <c>shopping-together.json</c> next to the trip. Household-wide
 /// like the trip; every change bumps the list version, so open lists reload with it. It ends
 /// with "Beenden", when the list is emptied, when the trip ends, when the current market

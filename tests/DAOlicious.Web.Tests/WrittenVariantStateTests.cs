@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Where the written version stands on the recipe page (wish 15c stage 2).</summary>
+/// <summary>Where the written version stands on the recipe page.</summary>
 public sealed class WrittenVariantStateTests
 {
     private static readonly AdaptedRecipe Adapted =

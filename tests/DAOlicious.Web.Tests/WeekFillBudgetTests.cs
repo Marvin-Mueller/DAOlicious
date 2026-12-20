@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Fill the week" within the weekly budget (wish 27b, docs/features/budget.md point 8).</summary>
+/// <summary>"Fill the week" within the weekly budget (docs/features/budget.md point 8).</summary>
 public sealed class WeekFillBudgetTests
 {
     /// <summary>A Wednesday: five evenings are open (Wed to Sun).</summary>

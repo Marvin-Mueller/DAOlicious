@@ -1,7 +1,6 @@
 namespace DAOlicious.Data;
 
 /// <summary>One day the batch sheet offers ("Wann gibt's das nochmal?").</summary>
-/// <param name="Day">The day.</param>
 /// <param name="Ticked">Eats from this batch now, or holds the same dish cooked fresh.</param>
 /// <param name="Full">The day is full and has no meal of the dish: it cannot be ticked.</param>
 /// <param name="OtherBatch">The dish is there, but cooked as or in another batch: it cannot be ticked.</param>
@@ -12,7 +11,7 @@ public sealed record BatchDay(DateOnly Day, bool Ticked, bool Full, bool OtherBa
 }
 
 /// <summary>
-/// Meal prep in the week plan (docs/features/meal-prep.md, wish 24b): one meal is cooked as a batch, later days
+/// Meal prep in the week plan (docs/features/meal-prep.md): one meal is cooked as a batch, later days
 /// and freezer portions eat from it. Pure rules over the stored plan: which days the sheet
 /// offers, and how saving the sheet changes the plan. The relation itself is read by
 /// <see cref="CookOnce"/>.

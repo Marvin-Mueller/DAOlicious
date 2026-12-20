@@ -1,6 +1,6 @@
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Receipt check (/shopping/receipt): a line picked by hand fills the price and is recognised next time (wish 11b).</summary>
+/// <summary>Receipt check (/shopping/receipt): a line picked by hand fills the price and is recognised next time.</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]

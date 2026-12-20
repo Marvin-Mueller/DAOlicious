@@ -5,12 +5,12 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// What is at home ("Zu Hause", wish 20b, docs/features/pantry.md), in <c>pantry.json</c> in the household
+/// What is at home ("Zu Hause", docs/features/pantry.md), in <c>pantry.json</c> in the household
 /// folder (ADR 0027; also in the backup and the export). One row per item key, shared by the
 /// whole household; the rules are pure (<see cref="Pantry"/>). Pure display: the pantry never
 /// changes a verdict. Runtime path: file reads and writes only. With <paramref name="staples"/>
 /// and <paramref name="list"/>, every change that makes a staple run low puts it back on the
-/// list in the same write (wish 47b, <see cref="Restock.Due"/>).
+/// list in the same write (<see cref="Restock.Due"/>).
 /// </summary>
 public sealed class PantryStore(HouseholdFolder household, StapleStore? staples = null, ShoppingListStore? list = null)
 {

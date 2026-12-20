@@ -6,7 +6,7 @@ using DAOlicious.Web.Shopping;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Scan into the pantry (wish 20c): only a product stored on the server goes in, under its own
+/// Scan into the pantry: only a product stored on the server goes in, under its own
 /// name and package size, and the scan answer comes back with a confirmation.
 /// </summary>
 public sealed class PantryScanEndpointTests : IDisposable

@@ -21,7 +21,7 @@
         </div>
         @if (Groups.Count > 1)
         {
-            @* Several kinds of shop nearby (wish 48e): one row of chips per kind, under its name. *@
+            @* Several kinds of shop nearby: one row of chips per kind, under its name. *@
             @foreach (var (kind, chains) in Groups)
             {
                 <div class="market-chains__kind" role="group" aria-labelledby="@($"market-kind-{kind}")">

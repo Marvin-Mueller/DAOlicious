@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The written version on the recipe page (wish 15c stage 2): written by itself, shown, dropped.</summary>
+/// <summary>The written version on the recipe page: written by itself, shown, dropped.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private string SeedVariantRecipe(string id)

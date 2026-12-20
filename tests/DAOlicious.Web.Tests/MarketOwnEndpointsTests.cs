@@ -2,7 +2,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Adding and removing own shops on the markets page (wish 48f).</summary>
+/// <summary>Adding and removing own shops on the markets page.</summary>
 public sealed partial class MarketEndpointsTests
 {
     [Fact]

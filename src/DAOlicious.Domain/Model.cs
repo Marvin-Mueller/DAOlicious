@@ -11,7 +11,6 @@ public sealed record HistamineProfile(
     /// <summary>true = load depends on freshness/ripeness (e.g. fish, meat).</summary>
     bool FreshnessDependent);
 
-/// <summary>Lactose profile of an ingredient.</summary>
 public sealed record LactoseProfile(LactoseLoad Load);
 
 /// <summary>
@@ -34,7 +33,6 @@ public sealed record IntoleranceProfile(HistamineProfile Histamine, LactoseProfi
         new(Histamine.Class, Histamine.FreshnessDependent, Lactose.Load, Contains, MayContain & ~Contains);
 }
 
-/// <summary>Known ingredient from the knowledge base.</summary>
 public sealed record Ingredient(
     string CanonicalName,
     string DisplayName,
@@ -45,7 +43,6 @@ public sealed record Ingredient(
 // Recipe side — structural role belongs to RecipeIngredient, not to the ingredient
 // ---------------------------------------------------------------------------
 
-/// <summary>Quantity specification (optional).</summary>
 public sealed record Quantity(decimal Amount, string Unit);
 
 /// <summary>
@@ -62,7 +59,6 @@ public sealed record RecipeIngredient(
     /// <summary>Raw or heated on the plate (ADR 0071, ingest); unknown counts as raw.</summary>
     HeatState Heat = HeatState.Unknown);
 
-/// <summary>Suggested substitution for a problematic ingredient.</summary>
 public sealed record Substitution(
     string FromCanonical,
     string ToDisplay,
@@ -154,7 +150,7 @@ public sealed record RecipeAssessment(
     /// </summary>
     bool Uncertain = false);
 
-/// <summary>Recipe with embedded assessment (for two fixed users, BRIEF §5).</summary>
+/// <summary>Recipe with its assessment for the default settings.</summary>
 public sealed record Recipe(
     string Id,
     string Title,
@@ -169,7 +165,7 @@ public sealed record Recipe(
 /// <summary>
 /// Personal intolerance settings: which axes are active and where the person's threshold lies.
 /// One instance per person (see <see cref="PersonProfile"/>); the verdict is evaluated
-/// per settings at runtime via <see cref="VerdictRule"/> (BRIEF §5).
+/// per settings at runtime via <see cref="VerdictRule"/>.
 /// </summary>
 public sealed record IntoleranceSettings(
     bool HistamineActive,
@@ -285,7 +281,6 @@ public sealed record IntoleranceSettings(
     public static readonly IntoleranceSettings Default = new(true, true, true);
 }
 
-/// <summary>A person with their own intolerance settings (e.g. one of the two household members).</summary>
 /// <param name="Dislikes">
 /// Ingredients the person does not like (taste, ADR 0006): a second axis next to the traffic light
 /// that never changes the verdict (<see cref="TasteRule"/>). null or empty = none.
@@ -293,13 +288,13 @@ public sealed record IntoleranceSettings(
 public sealed record PersonProfile(string Id, string Name, IntoleranceSettings Settings, IReadOnlyList<string>? Dislikes = null)
 {
     /// <summary>
-    /// Which nutrition score the recipe list shows for this person (ADR 0031, point 9; wish 12e).
+    /// Which nutrition score the recipe list shows for this person (ADR 0031, point 9).
     /// Not an intolerance setting: it never touches the verdict.
     /// </summary>
     public ListScore ListScore { get; init; }
 
     /// <summary>
-    /// Age band of the person (docs/plans/kids.md, wish 26b): children eat smaller portions. Only scales
+    /// Age band of the person (docs/plans/kids.md): children eat smaller portions. Only scales
     /// amounts; intolerances and the verdict are the same as for adults.
     /// </summary>
     public AgeGroup AgeGroup { get; init; }
@@ -318,7 +313,6 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     /// </summary>
     public bool? Mild { get; init; }
 
-    /// <summary>Whether this person likes it mild: the saved switch, otherwise the default of the age band.</summary>
     public bool LikesMild() => Mild ?? MildByDefault(AgeGroup);
 
     /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, docs/plans/kids.md).</summary>
@@ -353,7 +347,6 @@ public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false
     /// </summary>
     public bool IsOver(DateOnly today) => Keep ? Day.AddDays(KeepDecisionDays) < today : Day < today;
 
-    /// <summary>True when the guest asked to be kept and the meal is over (waiting for the host).</summary>
     public bool AwaitsKeepDecision(DateOnly today) => Keep && Day < today && !IsOver(today);
 }
 
@@ -398,7 +391,6 @@ public enum AgeGroup
 /// <summary>The score a person wants in the recipe list (ADR 0031): none by default.</summary>
 public enum ListScore
 {
-    /// <summary>No score in the list.</summary>
     None = 0,
 
     /// <summary>Nutri-Score letter, computed with the 2023 method.</summary>
@@ -408,7 +400,6 @@ public enum ListScore
     Plate = 2,
 }
 
-/// <summary>Look up intolerance profiles from the knowledge base.</summary>
 public interface IIntoleranceProfileLookup
 {
     /// <returns>Profile, or null if the ingredient is unknown.</returns>
@@ -420,7 +411,6 @@ public interface IIntoleranceProfileLookup
     /// </summary>
     IntoleranceProfile? LookupProfile(string canonicalName, string rawText) => LookupProfile(canonicalName);
 
-    /// <summary>Returns the display name for the given canonical name.</summary>
     string DisplayName(string canonicalName);
 
     /// <summary>
@@ -431,7 +421,6 @@ public interface IIntoleranceProfileLookup
         LookupProfile(canonicalName, rawText) is null ? KnowledgeGap.Unknown : KnowledgeGap.None;
 }
 
-/// <summary>Look up substitutions from the curated substitution knowledge base.</summary>
 public interface ISubstitutionLookup
 {
     /// <returns>Best matching substitution, or null.</returns>

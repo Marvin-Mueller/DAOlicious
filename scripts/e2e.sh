@@ -80,6 +80,14 @@ done
 curl -sf "localhost:$port/healthz" >/dev/null || { cat "$data/web.log"; echo "App does not start"; exit 1; }
 curl -sf "localhost:$fresh_port/healthz" >/dev/null || { cat "$fresh/web.log"; echo "Fresh app does not start"; exit 1; }
 
+# E2E_RUN_CMD runs another check against the two demo apps instead of Playwright (the weekly
+# security scan, .github/workflows/zap.yml); it gets E2E_BASE_URL and E2E_FRESH_URL.
+if [ -n "${E2E_RUN_CMD:-}" ]; then
+  E2E_BASE_URL="http://localhost:$port" E2E_FRESH_URL="http://localhost:$fresh_port" bash -c "$E2E_RUN_CMD" \
+    || { tail -50 "$data/web.log"; exit 1; }
+  exit 0
+fi
+
 cd e2e
 [ -d node_modules ] || npm ci --no-audit --no-fund
 E2E_BASE_URL="http://localhost:$port" E2E_FRESH_URL="http://localhost:$fresh_port" npx playwright test "$@" \

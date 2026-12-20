@@ -1,7 +1,7 @@
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// The kind of a shop (wish 48e): supermarket, drugstore or organic shop, so the chain chips
+/// The kind of a shop: supermarket, drugstore or organic shop, so the chain chips
 /// can be grouped and suggestions (48c) can send lactose-free and free-from items to a
 /// drugstore or organic shop on the trip. The ingest writes it per market from its chain list
 /// (<c>ingest/daolicious_ingest/markets.py</c>, <c>kind_of</c>); files and favourites from before

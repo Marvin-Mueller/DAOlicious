@@ -30,14 +30,13 @@ public enum FodmapGroup
 }
 
 /// <summary>What the reintroduction of one FODMAP group showed so far.</summary>
-/// <param name="Group">The group.</param>
 /// <param name="Tests">Test meals for it since the low FODMAP diet started.</param>
 /// <param name="WithComplaints">Of those, followed by complaints within <see cref="DiaryPatterns.Window"/>.</param>
 /// <param name="Avoided">Whether the person's settings avoid the group right now (the personal result).</param>
 public sealed record FodmapGroupResult(FodmapGroup Group, int Tests, int WithComplaints, bool Avoided);
 
 /// <summary>
-/// Low FODMAP in diary phases (wish 8b, on top of ADR 0025): avoid all six groups, reintroduce
+/// Low FODMAP in diary phases (on top of ADR 0025): avoid all six groups, reintroduce
 /// one group at a time with test meals, and keep the personal result in the person's settings,
 /// where it lives anyway: a group that went well is no longer avoided, one that did not stays.
 /// Pure: reads entries and settings, returns new settings; guidance only, no diagnosis.

@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Photo first on the recipe page (wish 49c, docs/plans/look-and-feel.md, design README
+   Photo first on the recipe page (docs/plans/look-and-feel.md, design README
    "Glass" and "Motion"; markup: Components/UI/RecipeHero.razor).
    Phone: the photo runs edge to edge and up under the glass top bar, the round back button
    floats on it. Tablet and desktop: a card at the top of the recipe column. Everywhere its

@@ -6,7 +6,7 @@ using DAOlicious.Web.Shopping;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// "Check a product" (wish 13c): a stored product answers at once, an unknown one starts one
+/// "Check a product": a stored product answers at once, an unknown one starts one
 /// product job, an old one is refreshed in the background, a wrong number goes back to the field.
 /// </summary>
 public class ProductEndpointsTests

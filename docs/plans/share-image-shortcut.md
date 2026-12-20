@@ -1,6 +1,6 @@
 # Share a screenshot to DAOlicious on the iPhone (wish 52)
 
-Status: design done (stage 0); key, endpoint and guide next, 2026-12-12. Origin: automatic, backlog entry 52a
+Status: stage 1 built 2026-12-20 (key, endpoint, guide); grouping waits for the iPhone check (stage 2). Origin: automatic, backlog entry 52a
 `share-image-shortcut-fit` (decided 2026-12-12).
 Decision: [ADR 0081](../adr/0081-share-key-for-the-image-shortcut.md) (share key).
 
@@ -16,8 +16,9 @@ they open the app. Android already has this (the installed app is a share target
 
 | Stage | Slug | What | State |
 |---|---|---|---|
-| 0 | `share-image-shortcut-fit` | This plan and ADR 0081 | this PR |
-| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/image`, its throttle and tests, the Shortcut guide on the share setup page, help, changelog | open |
+| 0 | `share-image-shortcut-fit` | This plan and ADR 0081 | done (#622) |
+| 1 | `share-image-shortcut` | Share key on the account (create, renew, delete), `POST /share/image` (several files in one request), its throttle and daily cap, tests, the Shortcut guide on the share setup page, changelog | done (this PR) |
+| 2 | `share-image-group` | Only if the iPhone check shows that Shortcuts sends a list one file per request: `gruppe`/`anzahl` grouping (ADR 0081 point 5), the guide's group step | waits for the iPhone check |
 
 ## Fit
 

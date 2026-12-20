@@ -26,6 +26,8 @@
     gap: var(--space-4);
     align-items: start;
 }
+/* A step without a drawing (e.g. creating a key) uses the whole width. */
+.guide-step:not(:has(> .guide-art)) { grid-template-columns: 1fr; }
 .guide-step > p,
 .guide-step__body {
     overflow-wrap: anywhere;

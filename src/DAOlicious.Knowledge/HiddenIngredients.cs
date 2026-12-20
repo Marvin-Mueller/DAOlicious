@@ -8,7 +8,7 @@ public sealed record DishType(string Type, IReadOnlyList<string> Keywords, IRead
 
 /// <summary>
 /// Likely hidden ingredients per dish type for the menu photo (hidden-ingredients.json,
-/// ADR 0033, wish 14c). Ingest only: the lines it returns are rated like described ones and
+/// ADR 0033). Ingest only: the lines it returns are rated like described ones and
 /// stored with a "likely" mark, which <c>DishEstimate</c> never lets decide "probably not".
 /// </summary>
 public sealed class HiddenIngredients

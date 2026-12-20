@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// Receipt photo or PDF (wish 11a stage 2): a digital receipt PDF (with a text layer, as the
+// Receipt photo or PDF: a digital receipt PDF (with a text layer, as the
 // chains' apps send it) is chosen on the receipt page, read in the background without Claude,
 // and lands on the same check form as pasted text. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"), so the list is not shared with

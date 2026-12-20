@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 namespace DAOlicious.Web.Api;
 
 /// <summary>
-/// The API of the native app (wish 18b, ADR 0037 points 4 and 5). The app signs in with the
+/// The API of the native app (ADR 0037 points 4 and 5). The app signs in with the
 /// household's passkeys and gets a token per device; every other route needs that token as
 /// <c>Authorization: Bearer</c>. The routes only read stored data: recipes with the flags the
 /// ingest stored (the app rates on the device with the same domain code), people and groups.

@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
-// "Check a product" on the shopping list (wish 13c). Playwright has no camera, so the sheet
+// "Check a product" on the shopping list. Playwright has no camera, so the sheet
 // falls back to the number field, which is also the path for people who cannot or do not want
 // to use the camera. The demo DB seeds three products (ingest/sample_products): a red one
 // (tomato for the histamine-sensitive "Standard" person), a green one and one with lines the

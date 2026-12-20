@@ -4,7 +4,7 @@ namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
 /// Recipe lines that are not eaten (neutral.json, section <c>nonFood</c>): never a knowledge
-/// gap and never a flag, so a skewer does not make a recipe "Ungeprüft" (accuracy audit 2026-12-10).
+/// gap and never a flag, so a skewer does not make a recipe "Ungeprüft" (accuracy audit).
 /// </summary>
 public class NonFoodLinesTests
 {

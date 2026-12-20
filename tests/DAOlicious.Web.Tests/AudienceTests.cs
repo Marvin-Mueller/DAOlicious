@@ -410,7 +410,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
 
         var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
 
-        // The amount sits in its own column before the name (AmountLine, wish 49f).
+        // The amount sits in its own column before the name (AmountLine).
         Assert.Matches("<span class=\"amount-line__qty\">400 g</span>\\s*<span class=\"amount-line__name\"><span[^>]*>Kartoffeln", html);
         Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
         Assert.Contains("name=\"guests\" value=\"plus\"", html, StringComparison.Ordinal);
@@ -435,7 +435,7 @@ public sealed class AudienceEndpointsTests : ProfileHostTestBase
         req.Headers.Add("Cookie", $"{AudienceResolver.CookieName}={ProfileStore.DefaultId}; {AudienceResolver.GuestCookieName}=1");
 
         var html = await (await client.SendAsync(req)).Content.ReadAsStringAsync();
-        // The amount sits in its own column before the name (AmountLine, wish 49f).
+        // The amount sits in its own column before the name (AmountLine).
         Assert.Matches("<span class=\"amount-line__qty\">400 g</span>\\s*<span class=\"amount-line__name\"><span class=\"shop-item__name\">Kartoffeln", html);
         Assert.DoesNotContain(">800 g<", html, StringComparison.Ordinal);
     }

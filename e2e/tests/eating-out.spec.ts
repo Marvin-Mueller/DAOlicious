@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Kitchen card for eating out (wish 14b, ADR 0033): reached from the "Today for" sheet,
+// Kitchen card for eating out (ADR 0033): reached from the "Today for" sheet,
 // switch the restaurant's language, show it full screen and close it again. Read-only.
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the card is shown on a phone in the restaurant.');
 

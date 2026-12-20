@@ -7,7 +7,6 @@ namespace DAOlicious.Web.Recipes;
 /// decision 7): the stored keys of the flag's candidates (German names, aligned with the shown
 /// list) and the substitute the household picked for this recipe.
 /// </summary>
-/// <param name="RecipeId">The recipe.</param>
 /// <param name="Original">The ingredient's key (<see cref="SubstituteRanking.OriginalKey"/>).</param>
 /// <param name="Keys">German name per candidate, in the order of the shown flag's candidates.</param>
 /// <param name="Picked">The picked substitute's German name, or null for the suggestion.</param>

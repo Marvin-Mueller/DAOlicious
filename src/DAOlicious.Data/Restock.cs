@@ -1,7 +1,7 @@
 namespace DAOlicious.Data;
 
 /// <summary>
-/// An item the household always wants at home (wish 47b, docs/features/restock.md point 1). Kept by item
+/// An item the household always wants at home (docs/features/restock.md point 1). Kept by item
 /// key, because the pantry row disappears exactly when the item runs out.
 /// </summary>
 /// <param name="Key">Merge key of the name (<see cref="ShoppingList.KeyOf"/>), shared with list and pantry.</param>
@@ -11,7 +11,7 @@ namespace DAOlicious.Data;
 public sealed record Staple(string Key, string Name, string Department, PantryAmount? Below = null);
 
 /// <summary>
-/// Restocking rules (wish 47b, docs/features/restock.md points 1 and 3): which staples just crossed into
+/// Restocking rules (docs/features/restock.md points 1 and 3): which staples just crossed into
 /// "low" with one pantry change, and the list lines that brings. A line comes from a crossing,
 /// never from a timer, so a line the household removed stays removed until the next crossing.
 /// Pure: no I/O, ids come in as a function.

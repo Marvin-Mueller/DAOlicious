@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Text size per device (wish 45b): parsing, cookie endpoint, html attribute, settings row.</summary>
+/// <summary>Text size per device: parsing, cookie endpoint, html attribute, settings row.</summary>
 public sealed class TextSizeTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-text-" + Guid.NewGuid().ToString("N"));

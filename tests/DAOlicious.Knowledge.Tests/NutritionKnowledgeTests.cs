@@ -2,7 +2,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>Mapping, units and the demo table of the nutrition knowledge (ADR 0031, wish 12c).</summary>
+/// <summary>Mapping, units and the demo table of the nutrition knowledge (ADR 0031).</summary>
 public sealed class NutritionKnowledgeTests
 {
     private static readonly NutritionKnowledge Demo = NutritionKnowledge.LoadDemo();
@@ -39,7 +39,7 @@ public sealed class NutritionKnowledgeTests
     public void Match_FindsTheFoodOrNothing(string name, string? food) =>
         Assert.Equal(food, Demo.Match(name)?.Food);
 
-    /// <summary>Plurals exactly as <c>parse_ingredient</c> hands them over (checked 2026-12-08).</summary>
+    /// <summary>Plurals exactly as <c>parse_ingredient</c> hands them over (checked).</summary>
     [Theory]
     [InlineData("nudeln", "teigwaren-roh")]
     [InlineData("kirschtomaten", "tomate")]

@@ -1,4 +1,4 @@
-"""Products from Open Food Facts (wish 13b, ADR 0032): barcodes, label lines, claims, storage.
+"""Products from Open Food Facts (ADR 0032): barcodes, label lines, claims, storage.
 
 Hand-written fixtures in the shape of the Open Food Facts API v2; no network, no scorer.
 """

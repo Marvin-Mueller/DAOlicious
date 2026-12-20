@@ -28,7 +28,7 @@ public sealed record PantryItem(
     string Source = Pantry.ByHand);
 
 /// <summary>
-/// Pure pantry rules (wish 20b): putting the ticked-off lines away, adding by hand, changing
+/// Pure pantry rules: putting the ticked-off lines away, adding by hand, changing
 /// amount and opened date, using up. No I/O; dates come in as input (deterministic).
 /// </summary>
 public static partial class Pantry
@@ -39,7 +39,7 @@ public static partial class Pantry
     /// <summary>Source of a row added by hand.</summary>
     public const string ByHand = "hand";
 
-    /// <summary>Source of a row put away from a scanned product (wish 20c).</summary>
+    /// <summary>Source of a row put away from a scanned product.</summary>
     public const string FromScan = "scan";
 
     /// <summary>
@@ -64,7 +64,7 @@ public static partial class Pantry
     }
 
     /// <summary>
-    /// Puts a scanned product away (wish 20c, docs/features/pantry.md item 3): one row under the product's
+    /// Puts a scanned product away (docs/features/pantry.md item 3): one row under the product's
     /// name with the package size as amount when it reads as one ("500 g"), else unknown.
     /// A product already at home gets the amount added and today's date, like the trip.
     /// The name comes from the stored product, never from a form, so <c>PantryStore</c> cuts an

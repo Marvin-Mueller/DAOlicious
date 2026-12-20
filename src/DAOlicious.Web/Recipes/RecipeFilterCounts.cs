@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// How many recipes each choice in the filter sheet would leave, with everything else as it is
-/// (wish 49k, docs/features/filter-counts.md). One <see cref="RecipeListView.Count"/> per choice
+/// (docs/features/filter-counts.md). One <see cref="RecipeListView.Count"/> per choice
 /// over the already evaluated list: stored fields only, no lookup, no scoring (ADR 0001).
 /// </summary>
 /// <param name="Total">Recipes the current choice shows.</param>

@@ -1,0 +1,23 @@
+@* The colour tokens on /design, each as a swatch in the current theme. *@
+<section class="section" aria-labelledby="ds-colors">
+    <h2 id="ds-colors" class="section__title">Farben</h2>
+    <div class="swatches">
+        @foreach (var token in Colors)
+        {
+            <div class="swatch">
+                <div class="swatch__chip" style="background: var(@token)"></div>
+                <code>@token</code>
+            </div>
+        }
+    </div>
+    <DesignCode For="colors" />
+</section>
+
+@code {
+    private static readonly string[] Colors =
+    [
+        "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",
+        "--color-line", "--color-line-strong", "--color-control-line", "--color-accent", "--color-accent-soft",
+        "--color-ok", "--color-ok-bg", "--color-warn", "--color-warn-bg", "--color-stop", "--color-stop-bg",
+    ];
+}

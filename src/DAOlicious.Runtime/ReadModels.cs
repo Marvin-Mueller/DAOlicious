@@ -37,7 +37,7 @@ public sealed record RecipeListItem(
     IReadOnlyList<string>? TranslatedNames = null,
     /// <summary>Canonical names of the lines that define the dish (ingest role "Defining"), for a varied week; empty when unknown.</summary>
     IReadOnlyList<string>? MainIngredients = null,
-    /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party (wish 12e); null when none is stored.</summary>
+    /// <summary>Nutri-Score and plate stored at ingest, the variant for the chosen party; null when none is stored.</summary>
     RecipeScore? Score = null,
     /// <summary>Month masks stored at ingest (season_json, ADR 0039); null = no seasonal line or an older row.</summary>
     RecipeSeason? Season = null,
@@ -143,7 +143,7 @@ public sealed record RecipeDetail(
     /// <summary>Tags per step from ingest (step_tags_json, docs/plans/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
     StepTags? StepTags = null,
     /// <summary>
-    /// Set when this is the household's own version of the recipe (wish 43b, docs/features/our-version.md):
+    /// Set when this is the household's own version of the recipe (docs/features/our-version.md):
     /// what it changed against the original. Null for the original text.
     /// </summary>
     OwnVersionNote? Own = null,
@@ -183,7 +183,7 @@ public sealed record IngredientFind(
     IReadOnlyDictionary<string, string>? WhatNames = null,
     IReadOnlyDictionary<string, string>? WhereNames = null);
 
-/// <summary>What a household's own version changed against the original (wish 43b), for the switch's summary.</summary>
+/// <summary>What a household's own version changed against the original, for the switch's summary.</summary>
 /// <param name="ChangedLines">Ingredient lines changed, added or removed.</param>
 /// <param name="ChangedSteps">Steps changed, added or removed.</param>
 /// <param name="OriginalTitle">The original's title, when our version renamed the dish; null otherwise.</param>

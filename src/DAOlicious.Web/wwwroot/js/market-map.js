@@ -5,7 +5,7 @@
 // Moving the map shows "Search this area", which posts the map centre (rounded to about
 // 1 km, like the location) and a radius covering the visible map. A tap on the map itself
 // (not on a pin) offers "Add your own shop here": it fills the place of the own-shop sheet
-// (MarketOwnAdd.razor, wish 48f) and opens it.
+// (MarketOwnAdd.razor) and opens it.
 (() => {
     const SWISS = [[45.8, 5.95], [47.85, 10.5]];
     const VIEW_KEY = 'dao-market-map-view';
