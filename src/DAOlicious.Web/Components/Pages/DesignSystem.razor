@@ -11,28 +11,21 @@
     <p class="page-subtitle">Alle Bausteine auf einer Seite. Regeln: <code>docs/design/README.md</code></p>
 </header>
 
-<section class="section" aria-labelledby="ds-colors">
-    <h2 id="ds-colors" class="section__title">Farben</h2>
-    <div class="swatches">
-        @foreach (var token in Colors)
-        {
-            <div class="swatch">
-                <div class="swatch__chip" style="background: var(@token)"></div>
-                <code>@token</code>
-            </div>
-        }
-    </div>
-</section>
+<DesignColors />
 
 <section class="section" aria-labelledby="ds-type">
     <h2 id="ds-type" class="section__title">Schrift</h2>
     <DesignTypeRoles />
+    <DesignCode For="type" />
 </section>
 
 <section class="section" aria-labelledby="ds-icons">
     <h2 id="ds-icons" class="section__title">Icons</h2>
     <DesignIcons />
+    <DesignCode For="icons" />
 </section>
+
+<DesignFoundations />
 
 <section class="section" aria-labelledby="ds-shapes">
     <h2 id="ds-shapes" class="section__title">Ecken und Tiefe</h2>
@@ -78,6 +71,7 @@
             <p class="articles-more verdict-panel__more"><span>Mehr dazu:</span> <a href="/knowledge/histamine-in-food">Histamin im Essen</a> <a href="/knowledge/lactose">Laktose</a></p>
         </section>
     </div>
+    <DesignCode For="verdict" />
 </section>
 
 <section class="section" aria-labelledby="ds-chips">
@@ -125,6 +119,8 @@
     <div class="more-sheet__danger">
         <button type="button" class="more-row more-row--danger"><Icon Name="trash" /><span>Rezept löschen</span></button>
     </div>
+    <DesignCode For="chips" />
+    <DesignCode For="sheet" />
 </section>
 
 <section class="section" aria-labelledby="ds-buttons">
@@ -138,6 +134,7 @@
         <button type="button" class="glass-btn" aria-label="Beispiel: Merken"><Icon Name="heart" /></button>
         <button type="button" class="btn btn--quiet btn--danger">Löschen</button>
     </div>
+    <DesignCode For="buttons" />
 </section>
 
 <section class="section" aria-labelledby="ds-dock">
@@ -193,6 +190,7 @@
             <input type="checkbox" role="switch" class="switch" id="ds-switch-sub" />
         </label>
     </div>
+    <DesignCode For="controls" />
 </section>
 
 <section class="section" aria-labelledby="ds-picker">
@@ -253,6 +251,7 @@
             </a>
         </li>
     </ul>
+    <DesignCode For="list" />
 </section>
 
 <DesignSettingsRows />
@@ -440,11 +439,4 @@
 @code {
     private static readonly NutritionPerServing SampleNutrition =
         new(new Nutrients(610, 34, 21, 52, 4, 5, 19, 1.2m), NutritionCertainty.Estimate, [], []);
-
-    private static readonly string[] Colors =
-    [
-        "--color-bg", "--color-surface", "--color-surface-2", "--color-text", "--color-text-2",
-        "--color-line", "--color-line-strong", "--color-control-line", "--color-accent", "--color-accent-soft",
-        "--color-ok", "--color-ok-bg", "--color-warn", "--color-warn-bg", "--color-stop", "--color-stop-bg",
-    ];
 }

@@ -1,0 +1,49 @@
+/* Only for /design (DesignCode, DesignFoundations): code excerpts, depth levels, glass and
+   motion curves. Never used by a real screen. */
+.ds-code { margin-top: var(--space-3); }
+.ds-code summary { font: var(--type-subhead); color: var(--color-text-2); cursor: pointer; min-height: var(--tap-min); display: flex; align-items: center; }
+.ds-code pre {
+    margin: 0;
+    padding: var(--space-3);
+    overflow-x: auto;
+    border-radius: var(--radius-inner);
+    background: var(--color-surface-2);
+    font: var(--type-footnote);
+    font-family: var(--font-mono);
+    white-space: pre;
+}
+
+.ds-levels { list-style: none; margin: 0; padding: var(--space-4); display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); background: var(--color-bg); border-radius: var(--radius-card); }
+.ds-level { display: grid; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-card); font: var(--type-footnote); }
+.ds-level span { color: var(--color-text-2); font-family: var(--font-mono); overflow-wrap: anywhere; }
+.ds-level--page { outline: 1px dashed var(--color-line-strong); outline-offset: -1px; }
+.ds-level--glass { background: var(--glass-bg); box-shadow: var(--glass-rim), var(--shadow-float); }
+.ds-level--sheet { background: var(--color-bg); box-shadow: 0 0 0 var(--space-2) var(--color-scrim); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+
+.ds-glass { position: relative; height: 9rem; border-radius: var(--radius-card); overflow: hidden; }
+.ds-glass__photo {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 25% 40%, var(--color-warn-dot) 0 18%, transparent 19%),
+        radial-gradient(circle at 70% 60%, var(--color-ok-dot) 0 22%, transparent 23%),
+        repeating-linear-gradient(45deg, var(--color-text) 0 6px, var(--color-surface) 6px 14px);
+}
+.ds-glass__bar { position: absolute; inset: var(--space-3) var(--space-3) auto; display: flex; justify-content: space-between; }
+
+.ds-motion { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); border-radius: var(--radius-inner); }
+.ds-motion:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ds-motion__row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: var(--space-1) var(--space-3); }
+.ds-motion__row code { font: var(--type-footnote); font-family: var(--font-mono); }
+.ds-motion__row .hint { grid-column: 2; margin: 0; }
+.ds-motion__track { --curve: var(--ease); position: relative; height: var(--space-3); border-radius: var(--radius-pill); background: var(--color-surface-2); }
+.ds-motion__dot {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    transition: left var(--dur-liquid) var(--curve);
+}
+.ds-motion:is(:hover, :focus) .ds-motion__dot { left: calc(100% - var(--space-3)); }

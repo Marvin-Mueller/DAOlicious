@@ -1,0 +1,66 @@
+@* The code behind a block on /design (DS4): how a screen uses it, copied from real call sites.
+   Folded by default so the catalogue stays a picture first; the README has the rules. *@
+@if (Snippets.TryGetValue(For, out var snippet))
+{
+    <details class="ds-code">
+        <summary>Code</summary>
+        <pre><code>@snippet.Trim()</code></pre>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+
+    private static readonly Dictionary<string, string> Snippets = new(StringComparer.Ordinal)
+    {
+        ["colors"] = """
+/* Only tokens; light and dark come with them (light-dark() in tokens.css). */
+.plan-note { background: var(--color-surface); color: var(--color-text); }
+.plan-note__meta { color: var(--color-text-2); }
+.plan-note--done { border-color: var(--color-ok); }
+""",
+        ["type"] = """
+<h2>Zutaten</h2>                       @* plain h1-h3 and small need no CSS *@
+<p class="hint">Pfeffer: keine Daten</p>
+
+.plan-note__title { font: var(--type-headline); }
+""",
+        ["icons"] = """
+<Icon Name="heart" />                   @* outline *@
+<button class="icon-btn fav-btn" aria-pressed="true"><Icon Name="heart" /></button>  @* filled by CSS *@
+
+scripts/phosphor/map.json:  "bowl": { "icon": "bowl-food" }   then scripts/phosphor.sh
+""",
+        ["shapes"] = """
+<section class="group">…</section>     @* level 1: card, --shadow-card, --radius-card *@
+.thumb { border-radius: var(--radius-inner); }   @* nested in a card *@
+""",
+        ["verdict"] = """
+<VerdictBadge Verdict="@recipe.Verdict" />
+<VerdictBadge Verdict="@recipe.Verdict" Chip="true" />
+""",
+        ["chips"] = """
+<button type="button" class="chip" aria-pressed="@(on ? "true" : "false")"><Icon Name="check" />@name</button>
+""",
+        ["sheet"] = """
+<button popovertarget="share-sheet">Teilen</button>
+<div id="share-sheet" popover class="sheet" aria-labelledby="share-title">
+    <h2 id="share-title" class="sheet__title">Teilen</h2>
+    …
+</div>
+""",
+        ["buttons"] = """
+<button class="btn btn--primary">Importieren</button>       @* one per screen *@
+<button class="btn btn--secondary"><Icon Name="external" />Original</button>
+<button class="btn btn--quiet"><Icon Name="printer" />Drucken</button>
+<a class="icon-btn" href="/help" aria-label="Hilfe"><Icon Name="help" /></a>
+""",
+        ["controls"] = """
+<nav class="segmented"><a class="segmented__item" aria-current="page">Passende</a>…</nav>
+<input class="input" />                 @* edge: --color-control-line, 3:1 *@
+""",
+        ["list"] = """
+<ul class="list"><li class="row">…</li></ul>
+""",
+    };
+}

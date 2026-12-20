@@ -13,13 +13,6 @@
             <path class="ea-line" d="M36 48h-7M84 48h7M32 42h56M56 42v-4h8v4" />
             <path class="ea-accent" d="M50 30c-3-3.5 3-5.5 0-10M60 28c-3-3.5 3-5.5 0-10M70 30c-3-3.5 3-5.5 0-10" />
             break;
-        case "search":
-            @* Nothing found: an empty bowl, a magnifier looking into it. *@
-            <path class="ea-soft ea-line" d="M30 46h52a26 20 0 0 1-52 0z" />
-            <path class="ea-line" d="M50 66h12" />
-            <circle class="ea-accent" cx="80" cy="28" r="10" />
-            <path class="ea-accent" d="m87 35 8 8" />
-            break;
         case "basket":
             @* Empty shopping list: a basket, one leaf peeking out. *@
             <path class="ea-accent" d="M60 42c0-11 8-17 19-17 0 11-8 17-19 17zM60 42l9-8" />
@@ -56,7 +49,6 @@
     public static string For(string iconName, bool error) => error ? "spill" : iconName switch
     {
         "book" => "pot",
-        "search" => "search",
         "basket" => "basket",
         "map" => "map",
         _ => "bowl",
