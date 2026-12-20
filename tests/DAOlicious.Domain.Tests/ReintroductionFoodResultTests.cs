@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Histamine tests with a typed food (docs/plans/reintroduction.md, stage 3): which foods may be
+/// Histamine tests with a typed food (docs/features/reintroduction.md, stage 3): which foods may be
 /// tested, which results fit, what each writes onto the person's own lists and how "Rückgängig"
 /// takes it back.
 /// </summary>

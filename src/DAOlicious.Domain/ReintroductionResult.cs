@@ -1,6 +1,6 @@
 namespace DAOlicious.Domain;
 
-/// <summary>The result a person chose at the end of a guided test (docs/plans/reintroduction.md, Design 5).</summary>
+/// <summary>The result a person chose at the end of a guided test (docs/features/reintroduction.md, Design 5).</summary>
 public enum TestOutcome
 {
     /// <summary>No result chosen yet.</summary>
@@ -46,7 +46,7 @@ public sealed record FinishedTest(FodmapGroup Group, string Food, TestOutcome Ou
 public sealed record TestPrior(bool Avoided, bool Listed = false, int? Grams = null, bool Refused = false);
 
 /// <summary>
-/// The result of a guided test (docs/plans/reintroduction.md, stage 2): which results fit what
+/// The result of a guided test (docs/features/reintroduction.md, stage 2): which results fit what
 /// happened, and what a result writes into the settings that already drive every traffic light
 /// (ADR 0029 rule 2, personal thresholds). The app only suggests; the person picks, nothing
 /// changes before that. Pure: settings in, settings out.
@@ -56,9 +56,14 @@ public static class ReintroductionResult
     /// <summary>
     /// The results that fit the test in its pause, the suggested one first (Design 5): all days
     /// went well → "tolerated"; stopped on day 2 or 3 → "up to" the last amount that went well;
-    /// stopped on day 1 → "not tolerated". Empty outside the pause.
+    /// stopped on day 1 → "not tolerated". A test with a marked day (stage 4,
+    /// <see cref="ReintroductionDayCheck.MarkedDays"/>) suggests "test again later" instead:
+    /// something else may have shaped that day. Empty outside the pause.
     /// </summary>
-    public static IReadOnlyList<TestChoice> Choices(RunningTest test, IntoleranceSettings settings)
+    /// <param name="test">The test in its pause.</param>
+    /// <param name="settings">The person's settings.</param>
+    /// <param name="marked">Whether one of its test days carries a day mark.</param>
+    public static IReadOnlyList<TestChoice> Choices(RunningTest test, IntoleranceSettings settings, bool marked = false)
     {
         ArgumentNullException.ThrowIfNull(test);
         ArgumentNullException.ThrowIfNull(settings);
@@ -87,7 +92,8 @@ public static class ReintroductionResult
             1 => [new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
             { } day => [UpTo(test.Days[day - 2].Grams), small, new(TestOutcome.NotTolerated), new(TestOutcome.Retest)],
         };
-        return [.. choices.OfType<TestChoice>()];
+        var fitting = choices.OfType<TestChoice>().ToList();
+        return marked ? [.. fitting.OrderByDescending(c => c.Outcome == TestOutcome.Retest)] : fitting;
     }
 
     /// <summary>Whether "small amounts are fine" would change anything: lactose with low-lactose foods avoided, or a dosable group not yet marked.</summary>

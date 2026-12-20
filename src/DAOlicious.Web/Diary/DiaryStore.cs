@@ -28,7 +28,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
         [.. Of(personId).Where(e => e.Kind is not (DiaryKind.ThresholdDismissed or DiaryKind.Test))];
 
     /// <summary>
-    /// The person's guided tests (docs/plans/reintroduction.md), newest first. Kept out of
+    /// The person's guided tests (docs/features/reintroduction.md), newest first. Kept out of
     /// <see cref="For"/> so the timeline, report and exports show only meals and complaints.
     /// </summary>
     public IReadOnlyList<DiaryEntry> Tests(string? personId) =>

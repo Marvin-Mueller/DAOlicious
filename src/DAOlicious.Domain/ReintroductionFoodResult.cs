@@ -8,7 +8,7 @@ namespace DAOlicious.Domain;
 public sealed record FinishedFoodTest(string Food, TestOutcome Outcome, int? Grams, DateTimeOffset At);
 
 /// <summary>
-/// The result of a single-food test (docs/plans/reintroduction.md, stage 3, Design 5, column
+/// The result of a single-food test (docs/features/reintroduction.md, stage 3, Design 5, column
 /// "single food"): it goes onto the person's own lists, the same ones the person page edits.
 /// The test is the newest experience of that food, so its result replaces what the lists said:
 /// "Vertragen" puts the word on "tolerates" without an amount, "Bis X g" with the amount, "Nicht
