@@ -108,8 +108,9 @@ public sealed record AdaptedRecipe(
 
     /// <summary>
     /// Splits <paramref name="text"/> at every whole-word occurrence of an original's name.
-    /// Whole words only ("Sahne", never inside "Sahnesauce"), case-insensitive; when names
-    /// overlap the longer one wins ("Saure Sahne" before "Sahne").
+    /// Whole words only ("Sahne", never inside "Sahnesauce"; a piece of the food counts:
+    /// "Knoblauchzehe"), case-insensitive; when names overlap the longer one wins ("Saure Sahne"
+    /// before "Sahne").
     /// </summary>
     public static IReadOnlyList<AdaptedSegment> Mark(string text, IReadOnlyList<AdaptedSwap> swaps)
     {
@@ -264,7 +265,29 @@ public sealed record AdaptedRecipe(
     /// </summary>
     private static readonly string[] Endings = ["", "n", "en", "e", "s", "es", "er"];
 
-    /// <summary>Length of the whole word <paramref name="word"/> (with an ending when <paramref name="inflected"/>) at <paramref name="pos"/>, or 0.</summary>
+    /// <summary>
+    /// Words for a cut or a piece of the food itself ("Knoblauch|zehe", "Tomaten|würfel",
+    /// "Zwiebel|ringe"), so a step that names the food by its piece still means that line.
+    /// Deliberately a short list of forms instead of any longer word: a compound otherwise names
+    /// another thing as often as the food ("Knoblauchpresse", "Pfefferminze", "Zuckererbsen",
+    /// "Tomatenmark", "Sahnesauce"), and marking those would tell a household to swap or leave out
+    /// something the recipe never listed. Processed forms ("pulver", "mark", "saft", "paste") are
+    /// other products and stay out.
+    /// </summary>
+    private static readonly string[] PieceWords =
+    [
+        "zehe", "zehen", "knolle", "knollen", "würfel", "würfeln", "scheibe", "scheiben", "stück", "stücke", "stücken",
+        "streifen", "ring", "ringe", "ringen", "hälfte", "hälften", "spalte", "spalten", "schnitz", "schnitze",
+        "blatt", "blätter", "blättchen", "zweig", "zweige", "stange", "stangen", "stängel", "röschen",
+    ];
+
+    /// <summary>Linking letters between the food and a piece word ("Tomate|n|würfel", "Knoblauch||zehe").</summary>
+    private static readonly string[] Links = ["", "n", "en", "s", "es"];
+
+    /// <summary>
+    /// Length of the whole word <paramref name="word"/> at <paramref name="pos"/> (with an ending
+    /// when <paramref name="inflected"/>, or followed by a piece word of <see cref="PieceWords"/>), or 0.
+    /// </summary>
     internal static int WordLengthAt(string text, int pos, string word, bool inflected)
     {
         if (!StartsWordAt(text, pos, word))
@@ -275,16 +298,41 @@ public sealed record AdaptedRecipe(
         var end = pos + word.Length;
         foreach (var ending in inflected && word.Length > 3 ? Endings : [""])
         {
-            var stop = end + ending.Length;
-            if (stop <= text.Length
-                && string.Compare(text, end, ending, 0, ending.Length, StringComparison.OrdinalIgnoreCase) == 0
-                && (stop == text.Length || !char.IsLetterOrDigit(text[stop])))
+            if (WordEndsAfter(text, end, ending))
             {
                 return word.Length + ending.Length;
             }
         }
 
+        var piece = word.Length > 3 ? PieceLengthAt(text, end) : 0;
+        return piece > 0 ? word.Length + piece : 0;
+    }
+
+    /// <summary>Length of a link plus a piece word that ends the word at <paramref name="pos"/>, or 0.</summary>
+    private static int PieceLengthAt(string text, int pos)
+    {
+        foreach (var link in Links)
+        {
+            foreach (var piece in PieceWords)
+            {
+                var tail = link + piece;
+                if (WordEndsAfter(text, pos, tail))
+                {
+                    return tail.Length;
+                }
+            }
+        }
+
         return 0;
+    }
+
+    /// <summary>True when <paramref name="tail"/> stands at <paramref name="pos"/> and the word ends right after it.</summary>
+    private static bool WordEndsAfter(string text, int pos, string tail)
+    {
+        var stop = pos + tail.Length;
+        return stop <= text.Length
+            && string.Compare(text, pos, tail, 0, tail.Length, StringComparison.OrdinalIgnoreCase) == 0
+            && (stop == text.Length || !char.IsLetterOrDigit(text[stop]));
     }
 
     private static bool StartsWordAt(string text, int pos, string word) =>
