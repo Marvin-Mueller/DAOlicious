@@ -313,17 +313,6 @@ else
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
-    // Swapping a candidate of tonight's vote: "Zur Wahl" replaces planning (VoteSwapRecipe).
-    private bool Swapping => _swapping ??= DAOlicious.Web.Planning.VoteSwap.Active(HttpContext, Votes, Audiences.Today()) is not null;
-    private bool? _swapping;
-
-    // Coming from "+" on a day of the week: the dock names the day it plans for.
-    private string? PlanLabel => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick
-        ? T["Plan.PickFor", DAOlicious.Web.Planning.PlanDates.Relative(pick.Day, Audiences.Today(), T, inline: true)]
-        : null;
-
-    private const string ShopFormId = "shop-cta";
-
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
 
     // One-time "done" states (added to the list, planned, sent to a household): a later
