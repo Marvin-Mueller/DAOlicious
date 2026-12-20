@@ -41,6 +41,7 @@ from typing import Any
 from daolicious_ingest import (
     categories_backfill,
     coverage,
+    homemade,
     image_tones,
     page_backfill,
     servings,
@@ -259,6 +260,7 @@ def rerate_stale(  # noqa: PLR0913 -- all keyword parameters are injection point
             batch_size=batch_size,
         )
         _refresh_variants(conn, effective_stamp, effective_score, classifier)
+        _refresh_homemade(conn, db_path, effective_score)
     finally:
         conn.close()
 
@@ -278,6 +280,16 @@ def _refresh_variants(
     except (sqlite3.Error, ValueError, TypeError) as exc:
         conn.rollback()
         _warn(f"written variants not refreshed: {exc}")
+
+
+def _refresh_homemade(conn: sqlite3.Connection, db_path: str, score_many: ScoreMany) -> None:
+    """Homemade overlays (ADR 0073) follow re-rated recipes; a problem never stops a start."""
+    try:
+        homemade.rebuild_all(conn, db_path, score_many)
+        conn.commit()
+    except (sqlite3.Error, ValueError, TypeError, RuntimeError) as exc:
+        conn.rollback()
+        _warn(f"homemade overlays not refreshed: {exc}")
 
 
 def _rerate_ids(  # noqa: PLR0913 -- internal helper, keyword-only

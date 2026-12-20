@@ -256,7 +256,12 @@ public sealed record FlaggedIngredientDto(
     /// <summary>Pollen kind names of the line that cooking removes (flags_version 8, ADR 0071); null = none.</summary>
     IReadOnlyList<string>? HeatLabile = null,
     /// <summary>Measured histamine content of the food group (ADR 0075); detail only, never part of the verdict.</summary>
-    MeasuredHistamine? HistamineMeasured = null);
+    MeasuredHistamine? HistamineMeasured = null,
+    /// <summary>
+    /// Id of the household's homemade recipe the flag was carried from (flags_version 9,
+    /// ADR 0073); null for the recipe's own line. Never part of the verdict.
+    /// </summary>
+    string? Via = null);
 
 /// <summary>
 /// Substitution suggestion from flags_json.

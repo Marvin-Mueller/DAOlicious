@@ -1,7 +1,7 @@
 {
   "$comment": "Contract of recipes.db between the Python ingest (writes, write_db.py) and the C# runtime (reads, DAOlicious.Data). Tested on both sides (test_db_contract.py, RecipeDbContractTests, FlagsVersionContractTests). Change it only together with both sides: docs/data-contract.md, skill change-schema.",
-  "schemaVersion": 17,
-  "flagsVersion": 8,
+  "schemaVersion": 18,
+  "flagsVersion": 9,
   "$tablesFingerprints": "SHA-256 of the canonical JSON of \"tables\" (sorted keys, no spaces) per schema version. A released entry is never edited: changing the tables needs a new schemaVersion with its own entry (test_db_contract.py).",
   "tablesFingerprints": {
     "1": "4692f44f7873d8edd51b27f4720bf285f2dc475bc1cada486872a1c49dade019",
@@ -20,7 +20,8 @@
     "14": "931cc9000c0629e3f30f09170a87864ac563d3751fc1d76980f7981f9d13c04e",
     "15": "d785937366ea7e6bc12b53dc943afa24d059f8f35593e7c884c21294fef65657",
     "16": "dab4d409ecf9dbfb6d6b075643df6077a45d1847fb6b7dfe542951d544e77732",
-    "17": "4f8c27443aac1fcdcf9d25ed77980fba5789549dc15307e459d8c5477ebd0bc9"
+    "17": "4f8c27443aac1fcdcf9d25ed77980fba5789549dc15307e459d8c5477ebd0bc9",
+    "18": "64b1e81037c21fe739e05586a45b8b42a7421ba7934a53144b0dce5d29fa242b"
   },
   "tables": {
     "recipes": [
@@ -147,6 +148,21 @@
       { "name": "frozen_months", "type": "INTEGER" },
       { "name": "source", "type": "TEXT" },
       { "name": "source_url", "type": "TEXT" }
+    ],
+    "homemade_links": [
+      { "name": "household_id", "type": "TEXT" },
+      { "name": "canonical_name", "type": "TEXT" },
+      { "name": "recipe_id", "type": "TEXT" },
+      { "name": "linked_at", "type": "TEXT" }
+    ],
+    "recipe_homemade_flags": [
+      { "name": "recipe_id", "type": "TEXT" },
+      { "name": "household_id", "type": "TEXT" },
+      { "name": "flags_json", "type": "TEXT" },
+      { "name": "flags_version", "type": "INTEGER" },
+      { "name": "verdict", "type": "INTEGER" },
+      { "name": "has_unfixable_core", "type": "INTEGER" },
+      { "name": "links_stamp", "type": "TEXT" }
     ]
   }
 }

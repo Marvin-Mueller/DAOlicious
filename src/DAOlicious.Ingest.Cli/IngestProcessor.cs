@@ -59,11 +59,16 @@ public sealed class IngestProcessor(
             collected);
         var candidates = WithNutritionGrams(collected, nutritionResult, input.Servings);
 
-        // 3. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
-        var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
-
-        // 4. Build output DTO — flags = ALL candidates, not only the default-relevant ones
+        // 3. Build the flags: ALL candidates, not only the default-relevant ones. A household's
+        //    homemade recipes stand in for their lines (ADR 0073).
         var flags = candidates.ConvertAll(MapFlag);
+        if (input.Homemade is { Count: > 0 } homemade)
+        {
+            (candidates, flags) = HomemadeOverlay.Apply(candidates, flags, input, homemade);
+        }
+
+        // 4. Default verdict (stored in the verdict column for index/legacy use), gaps included (ADR 0074)
+        var assessment = KnowledgeGapRule.EvaluateRecipe(candidates, [IntoleranceSettings.Default]);
 
         // Ingredients, instructions and preparation times pass through unchanged —
         // the scorer only adds verdict/flags and never touches recipe metadata.

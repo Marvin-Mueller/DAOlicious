@@ -13,12 +13,12 @@ public sealed class SqliteIngredientCatalogTests : IDisposable
     public SqliteIngredientCatalogTests()
     {
         _connection.Open();
-        _connection.Execute("""
+        _connection.Execute($$"""
             CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT, flags_json TEXT, ingredients_json TEXT, flags_version INTEGER);
             INSERT INTO recipes VALUES
               ('old', 'Alt', '[]', '[{"raw":"Weizenmehl","canonical_name":"weizenmehl","role":"Supporting"}]', 3),
-              ('new', 'Neu', '[]', '[{"raw":"Reis","canonical_name":"reis","role":"Supporting"}]', 8),
-              ('gone', 'Weg', '[]', '[{"raw":"Quinoa","canonical_name":"quinoa","role":"Supporting"}]', 8);
+              ('new', 'Neu', '[]', '[{"raw":"Reis","canonical_name":"reis","role":"Supporting"}]', {{RecipeDbSchema.FlagsVersion}}),
+              ('gone', 'Weg', '[]', '[{"raw":"Quinoa","canonical_name":"quinoa","role":"Supporting"}]', {{RecipeDbSchema.FlagsVersion}});
             """);
     }
 

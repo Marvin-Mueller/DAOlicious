@@ -30,7 +30,26 @@ public sealed record RecipeInputDto(
     /// <summary>true = name the lines the knowledge base does not know (products, ADR 0032).</summary>
     [JsonPropertyName("report_unknown")]
     public bool ReportUnknown { get; init; }
+
+    /// <summary>
+    /// The household's homemade recipes for ingredients of this recipe (ADR 0073); the output's
+    /// flags and verdict are then the household's overlay. Null for an ordinary rating.
+    /// </summary>
+    [JsonPropertyName("homemade")]
+    public IReadOnlyList<HomemadeInputDto>? Homemade { get; init; }
 }
+
+/// <summary>
+/// A homemade recipe standing in for every line of <c>canonical_name</c> (ADR 0073): its stored
+/// flags, its servings and, when its yield text names one, what it makes ("1 l").
+/// </summary>
+public sealed record HomemadeInputDto(
+    [property: JsonPropertyName("canonical_name")] string CanonicalName,
+    [property: JsonPropertyName("recipe_id")] string RecipeId,
+    [property: JsonPropertyName("flags")] IReadOnlyList<FlagOutputDto> Flags,
+    [property: JsonPropertyName("servings")] int? Servings = null,
+    [property: JsonPropertyName("yield_amount")] decimal? YieldAmount = null,
+    [property: JsonPropertyName("yield_unit")] string? YieldUnit = null);
 
 /// <summary>
 /// An ingredient in the input DTO.
@@ -104,9 +123,11 @@ public sealed record RecipeOutputDto(
     /// 4 = flags carry food traits and all substitution candidates with their remaining load (ADR 0007);
     /// 5 = flags carry the amount class per dose-sensitive trait (<c>doses</c>, ADR 0028);
     /// 6 = flags carry the grams of the food per serving (<c>grams</c>, docs/features/personal-thresholds.md);
-    /// 7 = lines a rating list does not know are flags too, with <c>gap</c> (ADR 0070).
+    /// 7 = lines a rating list does not know are flags too, with <c>gap</c> (ADR 0070);
+    /// 8 = flags carry the heat state of pollen lines (ADR 0071);
+    /// 9 = a flag carried from a household's homemade recipe names it in <c>via</c> (ADR 0073).
     /// </summary>
-    public const int CurrentFlagsVersion = 8;
+    public const int CurrentFlagsVersion = 9;
 }
 
 /// <summary>
@@ -145,7 +166,10 @@ public sealed record FlagOutputDto(
     IReadOnlyList<string>? HeatLabile = null,
     // Measured histamine content of the food group (ADR 0075); detail only, left out when none is known.
     [property: JsonPropertyName("histamine_measured"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    MeasuredHistamineOutputDto? HistamineMeasured = null);
+    MeasuredHistamineOutputDto? HistamineMeasured = null,
+    // The household's homemade recipe this flag was carried from (ADR 0073, flags_version 9); left out otherwise.
+    [property: JsonPropertyName("via"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? Via = null);
 
 /// <summary>Measured histamine content in mg/kg (ADR 0075); <c>median</c> null when the source gives none.</summary>
 public sealed record MeasuredHistamineOutputDto(
