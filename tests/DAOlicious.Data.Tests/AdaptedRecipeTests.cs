@@ -185,6 +185,44 @@ public sealed class AdaptedRecipeTests
         Assert.Equal("Tomaten würfeln, Knoblauch hacken, Tomatensauce dazu.", string.Concat(parts.Select(p => p.Text)));
     }
 
+    [Theory]
+    [InlineData("Die Form mit der geschälten Knoblauchzehe ausreiben.", "Knoblauch", "Knoblauchzehe")]
+    [InlineData("Die Tomatenwürfel unterheben.", "Tomate", "Tomatenwürfel")]
+    [InlineData("Zwiebelringe goldbraun braten.", "Zwiebel", "Zwiebelringe")]
+    [InlineData("KNOBLAUCHZEHEN andrücken.", "Knoblauch", "KNOBLAUCHZEHEN")]
+    public void MarkStep_MarksAPieceOfALeftOutFood(string step, string leftOut, string marked)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut]);
+
+        Assert.Equal([marked], parts.Where(p => p.LeftOut).Select(p => p.Text));
+        Assert.Equal(step, string.Concat(parts.Select(p => p.Text)));
+    }
+
+    [Theory]
+    [InlineData("Den Knoblauch durch die Knoblauchpresse drücken.", "Knoblauch", "Knoblauch")]
+    [InlineData("Tomatenmark kurz anrösten.", "Tomate", null)]
+    [InlineData("Mit Pfefferminze garnieren.", "Pfeffer", null)]
+    [InlineData("Zuckererbsen kurz blanchieren.", "Zucker", null)]
+    [InlineData("Eischeiben darauflegen.", "Ei", null)]
+    public void MarkStep_LeavesOtherCompoundsAlone(string step, string leftOut, string? marked)
+    {
+        var parts = AdaptedRecipe.MarkStep(step, null, [leftOut]);
+
+        Assert.Equal(marked is null ? [] : [marked], parts.Where(p => p.LeftOut).Select(p => p.Text));
+    }
+
+    [Fact]
+    public void Step_MarksAPieceOfAnOriginal_WithItsSubstitute()
+    {
+        var garlic = Flag("Knoblauch", "knoblauch", Sub("Asafoetida"));
+        var adapted = AdaptedRecipe.For(Recipe([Line("1 Knoblauchzehe", "knoblauch", 1)], [garlic],
+            ["Die Form mit der Knoblauchzehe ausreiben.", "Die Knoblauchpresse spülen."]))!;
+
+        Assert.Equal("Knoblauchzehe", adapted.Steps[0].Single(s => s.Substitute is not null).Text);
+        Assert.All(adapted.Steps[1], s => Assert.Null(s.Substitute));
+        Assert.Equal(1, adapted.ChangedSteps);
+    }
+
     [Fact]
     public void MarkStep_KeepsShortNamesExact_AndSubstitutesFirst()
     {

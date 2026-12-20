@@ -144,5 +144,11 @@ only act on work from the trusted circle:
   2026-12-19): review runs still handle Dependabot PRs and new security alerts
   ([reviewer-deps.md](reviewer-deps.md)), so dependency and security updates never pile up
   during a pause. The triage lists only those while paused.
+- **Finish only, then pause:** create the file `.automation-finish-only` on `master`
+  (content does not matter). Open PRs and drafts still get finished, reviewed and merged,
+  but no run starts a backlog entry or a feedback issue, fans out or fires the idea agent
+  (`run-budget.sh` prints `finish_only=yes new_work=no`). Once no auto PR is open any more,
+  replace it with `.automation-paused` in one commit, so deleting the pause later resumes
+  normal work.
 - **Pause one PR:** set the label `auto:needs-human`.
 - The scheduled tasks themselves can be paused or deleted in Claude under *Scheduled tasks*.

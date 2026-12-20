@@ -820,6 +820,16 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 2 EL Demiglace                         => Meat ; MammalMeat
 1 EL Fleischglace                      => Meat ; MammalMeat
 1 EL Kalbsglace                        => Meat, MammalMeat ; -
+# --- edible insects: crustacean cross-reaction on the EU label (insects-crustacean) ---
+30 g Mehlwürmer, getrocknet            => Crustaceans ; -
+50 g Mehlwurmpulver                    => Crustaceans ; -
+2 EL Buffalowürmer                     => Crustaceans ; -
+40 g Grillenpulver                     => Crustaceans, Molluscs ; -
+100 g Grillenmehl                      => Crustaceans, Molluscs ; -
+12 Heuschrecken, frittiert             => Crustaceans, Molluscs ; -
+2 EL Insektenmehl                      => Crustaceans ; Molluscs
+200 g Insektenpasta                    => Crustaceans, Gluten, Fructans, Wheat ; Molluscs, Egg
+600 g Gemüse zum Grillen               => - ; -
 #
 # --- a preserved form after the comma names the food (smoked, dried, pickled) ---
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
