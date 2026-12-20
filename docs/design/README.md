@@ -81,7 +81,7 @@ Not linted (judgement, see the sections below): spacing, `box-shadow` and keyfra
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-enter` / `--ease-exit` (the pair for things that come and go), `--ease-soft` (calm glide), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500, `--dur-fade` 150 | feedback, state changes and page moves (see Motion); 0 with reduced-motion, except `--dur-fade` |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
 | Layers | `--z-local` 10 · `--z-bar` 100 · `--z-toast` 150 · `--z-skip` 200 · `--z-overlay` 300 · `--z-alert` 1000 | `z-index` above 9 only via these (± 1 with `calc()`) |
 | Mono | `--font-mono` | codes and keys only (passkey secret, version) |
@@ -308,8 +308,19 @@ Motion answers something the person just did or where they are going; it never d
 - **No:** fly-ins or staggered lists on page load, loops, decorative parallax, motion on a
   tab change (tabs are places, they switch at once), motion when only the same page
   updates (filters, forms, "Heute für"), a cross-fade of the whole page (text ghosts).
-- **Rules:** only `transform` and `opacity`; durations only from the tokens; with
-  `prefers-reduced-motion` they are 0 and pages switch at once. Transitions instead of
+- **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
+  leaving takes `--ease-exit` (gathers speed); a state change in place `--ease`, a glide
+  (accordion, reflow, counting number) `--ease-soft`, a landing `--ease-spring`.
+
+```css
+.toast            { transition: transform var(--dur-slow) var(--ease-enter); }
+.toast--leaving   { transition: transform var(--dur) var(--ease-exit); }
+```
+
+- **Rules:** only `transform` and `opacity`; durations only from the tokens. With
+  `prefers-reduced-motion` they are 0 and nothing moves, but a change of place still
+  cross-fades (`--dur-fade`, Apple's advice): pages use the view-transition type `fade`,
+  sheets fade in place instead of rising. Transitions instead of
   keyframes where the state can already be there on load, so a page never animates just
   by being rendered. A page move never waits longer than `--nav-wait` for the next page:
   then it is skipped and the page simply appears (ADR 0077). Browsers without view
@@ -443,10 +454,21 @@ One corner system (tokens `--radius-pill`, `-card`, `-sheet`, `-inner`, `-small`
 Photos are clipped by their card, never rounded on their own inside it.
 `corner-shape: squircle` where the browser supports it (cards, sheets, inner shapes, listed in `css/shapes.css`; never pills, a squircle pill has flat ends), the plain radius elsewhere.
 Multiline text fields take the card radius, single-line fields the pill.
-Depth has three steps: page (`--color-bg`), grouped content as cards on the surface with
-one soft shadow (`--shadow-card`; in dark mode a hairline `--card-line` instead, a shadow does
-not read there), floating things (glass, toasts) with `--shadow-float`. Section headings
-(`.section__title`) are one step larger (`--text-xl`) and strong, instead of lines.
+Depth has four levels. Each has one surface, one shadow and one layer; nothing in between.
+In dark mode a level lifts by a lighter surface and a hairline, not by shadow (a shadow does
+not read on the near-black page, as in Material 3).
+
+| Level | What | Surface | Shadow (light) | Dark | Layer |
+|---|---|---|---|---|---|
+| 0 Page | the page itself, lists | `--color-bg` | none | `#141311` | normal flow |
+| 1 Card | grouped content: ingredients, verdict panel, photo cards | `--color-surface` | `--shadow-card` | `#1E1C19` + `--card-line` | normal flow |
+| 2 Glass | floating controls: tab bar, top bar, jump pill, round buttons, toasts | `--glass-bg*` | `--glass-rim`, `--shadow-float` | same glass, rim | `--z-bar`, `--z-toast` |
+| 3 Sheet | sheets, dialogs, the cooking mode | glass sheet over `--color-scrim` | none, the scrim separates | scrim 55 % | top layer (`popover`), never a z-index |
+
+Above the levels only system things: the skip link (`--z-skip`), tour and connection status
+(`--z-overlay`), the error bar (`--z-alert`). A control inside a level (`--shadow-control`:
+selected segment, switch knob) is not a level. Section headings (`.section__title`) are one
+step larger and strong, instead of lines.
 
 ## Character
 
