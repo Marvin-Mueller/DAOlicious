@@ -45,8 +45,14 @@ test('Reduced motion: nothing slides, scales or spins, only fades', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Every animation and transition that starts, page moves (view transitions) included.
   await page.addInitScript(() => {
+    // Kept in sessionStorage: this script runs again on every full page load, and what moved on
+    // an earlier page must not be lost.
     const w = window as unknown as { moving: string[] };
-    w.moving = [];
+    w.moving = JSON.parse(sessionStorage.getItem('moving') ?? '[]');
+    const record = (entry: string) => {
+      w.moving.push(entry);
+      sessionStorage.setItem('moving', JSON.stringify(w.moving));
+    };
     const seen = new WeakSet<Animation>();
     const watch = () => {
       for (const a of document.getAnimations()) {
@@ -59,7 +65,7 @@ test('Reduced motion: nothing slides, scales or spins, only fades', async ({ pag
         const props = [...new Set(effect.getKeyframes().flatMap(k => Object.keys(k)))]
           .filter(p => !['offset', 'computedOffset', 'easing', 'composite', 'opacity'].includes(p));
         const name = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty;
-        if (props.length) w.moving.push(`${name} (${props.join(', ')}) on ${effect.target?.className ?? ''}${effect.pseudoElement ?? ''}`);
+        if (props.length) record(`${name} (${props.join(', ')}) on ${effect.target?.className ?? ''}${effect.pseudoElement ?? ''}`);
       }
       requestAnimationFrame(watch);
     };
@@ -83,5 +89,5 @@ test('Reduced motion: nothing slides, scales or spins, only fades', async ({ pag
   expect(sheet).not.toBe('');
   await expect(page.locator(`#${sheet}`)).toBeVisible();
 
-  expect(await page.evaluate(() => (window as unknown as { moving: string[] }).moving)).toEqual([]);
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('moving') ?? '[]'))).toEqual([]);
 });

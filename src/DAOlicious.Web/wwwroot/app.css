@@ -1716,5 +1716,5 @@ fieldset.field > .field__label { padding: 0; }
 /* In the settings cards, buttons size to their content like the rest of the section. */
 .group .sheet__actions > .btn,
 .access-person > .btn { justify-self: start; }
-/* Where a redirect lands (app.js): clear of the sticky top bar. */
-[data-scroll-here] { scroll-margin-top: calc(var(--space-6) * 2 + var(--space-4)); }
+/* Where a redirect lands (app.js): a little air below the top bar (root scroll-padding). */
+[data-scroll-here] { scroll-margin-top: var(--space-4); }
