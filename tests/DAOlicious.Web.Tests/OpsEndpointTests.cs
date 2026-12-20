@@ -136,6 +136,7 @@ public sealed class OpsEndpointTests : IDisposable
         Assert.Contains("POST /week/plan", never);
         Assert.DoesNotContain("GET /privacy", never);
         Assert.DoesNotContain(never, k => k!.StartsWith("GET /ops", StringComparison.Ordinal) || k.Contains("/_", StringComparison.Ordinal));
+        Assert.DoesNotContain(never, k => k!.Contains(" /sign-in", StringComparison.Ordinal) || k.Contains(" /invite", StringComparison.Ordinal) || k.EndsWith(" /not-found", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -153,7 +153,7 @@ public sealed class UsageCounters(string filePath, TimeProvider time)
             if (File.Exists(filePath)
                 && JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, long>>>(File.ReadAllText(filePath), Json) is { } months)
             {
-                return months.ToDictionary(
+                return months.Where(m => m.Value is not null).ToDictionary(
                     m => m.Key,
                     m => new Dictionary<string, long>(m.Value, StringComparer.Ordinal),
                     StringComparer.Ordinal);
@@ -166,6 +166,10 @@ public sealed class UsageCounters(string filePath, TimeProvider time)
         catch (IOException)
         {
             // Same as above.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Permissions after a restore: same as above.
         }
 
         return [];
@@ -191,12 +195,37 @@ public static class UsageCounting
         ArgumentNullException.ThrowIfNull(context);
         if (byPerson
             && !IsPrefetch(context.Request)
-            && RequestTimings.IsUse(area, context.Response.StatusCode)
+            && IsUse(context, area)
             && context.GetEndpoint() is RouteEndpoint endpoint)
         {
             counters.Record(UsageCounters.KeyOf(context.Request.Method, endpoint.RoutePattern));
         }
     }
+
+    /// <summary>
+    /// A page that answered, or an action that went through: the app's form posts end in a
+    /// redirect (302 as well as 303), so any redirect of a non-GET request counts, unless it
+    /// sends the person to sign in. Sign-in and invite pages are not features.
+    /// </summary>
+    private static bool IsUse(HttpContext context, string area)
+    {
+        var status = context.Response.StatusCode;
+        return !IsExcluded(area)
+            && (status is (>= 200 and < 300) or StatusCodes.Status303SeeOther
+                || (status is >= 300 and < 400
+                    && !HttpMethods.IsGet(context.Request.Method)
+                    && !HttpMethods.IsHead(context.Request.Method)
+                    && RequestTimings.AreaOf(new PathString(LocationPath(context.Response))) is not ("/sign-in" or "/invite")));
+    }
+
+    private static string LocationPath(HttpResponse response)
+    {
+        var location = response.Headers.Location.ToString();
+        var relative = location.StartsWith('/', StringComparison.Ordinal) ? location.Split('?', '#')[0] : "/";
+        return Uri.TryCreate(location, UriKind.Absolute, out var absolute) ? absolute.AbsolutePath : relative;
+    }
+
+    private static bool IsExcluded(string? area) => area is null or "/sign-in" or "/invite" or "/not-found";
 
     /// <summary>
     /// A page stored ahead of time (the service worker's offline copies, the browser's
@@ -224,7 +253,7 @@ public static class UsageCounting
         foreach (var endpoint in endpoints.Endpoints.OfType<RouteEndpoint>())
         {
             var raw = endpoint.RoutePattern.RawText ?? "/";
-            if (RequestTimings.AreaOf(new PathString(raw.StartsWith('/', StringComparison.Ordinal) ? raw : "/" + raw)) is null
+            if (IsExcluded(RequestTimings.AreaOf(new PathString(raw.StartsWith('/', StringComparison.Ordinal) ? raw : "/" + raw)))
                 || raw.Equals("/Error", StringComparison.OrdinalIgnoreCase))
             {
                 continue;

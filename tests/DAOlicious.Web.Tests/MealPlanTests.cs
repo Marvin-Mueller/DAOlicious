@@ -5,6 +5,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
+using DAOlicious.Web.Operations;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
@@ -173,6 +174,22 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
         Assert.Contains("Geplant für heute, passend für Robin.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Plan_CountsAsUse_ThoughItAnswersWithA302()
+    {
+        var usage = _factory.Services.GetRequiredService<UsageCounters>();
+        long Plans()
+        {
+            return usage.Months().SelectMany(m => m.Counts).Where(c => c.Key == "POST /week/plan").Sum(c => c.Count);
+        }
+        var before = Plans();
+
+        var resp = await PlanAsync(_today);
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal(before + 1, Plans());
     }
 
     [Fact]

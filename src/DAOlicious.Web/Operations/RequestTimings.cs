@@ -145,7 +145,7 @@ public sealed class RequestTimings(TimeProvider time)
     /// Someone using the app: a page that answered (or a form post that redirected), not
     /// the sign-in page or a redirect to it, which bots and probes produce as well.
     /// </summary>
-    internal static bool IsUse(string area, int status) =>
+    private static bool IsUse(string area, int status) =>
         area is not ("/sign-in" or "/invite") && (status is >= 200 and < 300 || status == StatusCodes.Status303SeeOther);
 
     /// <summary>Per area, the slowest (by 95th percentile) first.</summary>

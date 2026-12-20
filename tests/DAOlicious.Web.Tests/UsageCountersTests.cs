@@ -100,6 +100,16 @@ public sealed class UsageCountersTests : IDisposable
     }
 
     [Fact]
+    public void AMonthWithoutCountsIsSkipped()
+    {
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, """{"2026-11": null, "2026-12": {"GET /week": 3}}""");
+
+        var month = Assert.Single(new UsageCounters(FilePath, _clock).Months());
+        Assert.Equal(3, month.Total);
+    }
+
+    [Fact]
     public void NeverUsedListsKnownRoutesNoMonthCounted()
     {
         var counters = new UsageCounters(FilePath, _clock);
