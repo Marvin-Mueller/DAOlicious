@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /recipe/yellow-kartoffelgratin recipe-why
+spot: /recipe/* recipe-why
 ---
 
 ## en
