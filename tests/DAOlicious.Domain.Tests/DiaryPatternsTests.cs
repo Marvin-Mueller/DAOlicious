@@ -81,4 +81,105 @@ public sealed class DiaryPatternsTests
         Assert.False(meals[1].FollowedByComplaints);
         Assert.Equal([new DiaryFood("Reis"), new DiaryFood("Tomate", FoodLoads.Liberator)], meals[1].Foods);
     }
+
+    [Fact]
+    public void Rates_AreTheShareOfMeals_AndZeroWithoutMeals()
+    {
+        Assert.Equal(0.75, new DiaryHint("Tomate", FoodLoads.None, 3, 4).Rate);
+        Assert.Equal(0, new DiaryHint("Tomate", FoodLoads.None, 0, 0).Rate);
+        Assert.Equal(0.3, new DiaryPatternResult(10, 3, true, [], []).BaseRate, 10);
+        Assert.Equal(0, new DiaryPatternResult(0, 0, false, [], []).BaseRate);
+    }
+
+    [Fact]
+    public void Window_IncludesBothEnds()
+    {
+        DiaryEntry[] entries =
+        [
+            new("1", "kim", Start, DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 1),
+            new("2", "kim", Start.AddDays(1).Add(DiaryPatterns.Window), DiaryKind.Complaint, Complaints: Complaints.Skin, Strength: 1),
+        ];
+        var after = DiaryPatterns.ComplaintsAfter(entries);
+
+        Assert.True(after(Start));
+        Assert.True(after(Start.AddDays(1)));
+        Assert.False(after(Start.AddMinutes(1)));
+    }
+
+    [Fact]
+    public void FromEntries_UsesTheHouseholdsDay()
+    {
+        DiaryEntry[] entries =
+        [
+            new("1", "kim", Start, DiaryKind.Meal, Title: "Pizza", Foods: [Tomato]),
+            new("2", "kim", Start.AddHours(1), DiaryKind.Complaint, Complaints: Complaints.Headache, Strength: 1),
+        ];
+        var shifted = DateOnly.FromDateTime(Start.DateTime).AddDays(1);
+
+        var meal = Assert.Single(DiaryPatterns.FromEntries(entries, localDate: _ => shifted));
+
+        Assert.Equal(shifted, meal.On);
+    }
+
+    [Fact]
+    public void TwoFoodsWithTheSameLoad_CountTheLoadOnce()
+    {
+        var salami = new DiaryFood("Salami", FoodLoads.Histamine);
+        List<CountedMeal> meals =
+        [
+            Meal(true, Cheese, salami), Meal(true, Cheese, salami), Meal(true, Cheese, salami),
+            .. Enumerable.Range(0, 7).Select(_ => Meal(false, Rice)),
+        ];
+
+        var result = DiaryPatterns.Count(meals);
+
+        Assert.Contains(new DiaryHint(null, FoodLoads.Histamine, 3, 3), result.Suspects);
+    }
+
+    [Fact]
+    public void Suspect_AtExactlyTheThreshold_Counts()
+    {
+        // Base rate 3 of 12 = 0.25, so a food needs half of its meals: tomato has 3 of 6.
+        List<CountedMeal> meals =
+        [
+            Meal(true, Rice, Tomato), Meal(true, Rice, Tomato), Meal(true, Rice, Tomato),
+            Meal(false, Tomato), Meal(false, Tomato), Meal(false, Tomato),
+            .. Enumerable.Range(0, 6).Select(_ => Meal(false)),
+        ];
+
+        var suspects = DiaryPatterns.Count(meals).Suspects;
+
+        Assert.Contains(suspects, h => h.Food == "Tomate");
+        Assert.Contains(suspects, h => h.Food == "Reis");
+    }
+
+    [Fact]
+    public void Suspects_ComeByRateThenCount_FineByMeals()
+    {
+        var bread = new DiaryFood("Brot");
+        var apple = new DiaryFood("Apfel");
+        var oats = new DiaryFood("Hafer");
+        List<CountedMeal> meals =
+        [
+            Meal(true, Tomato, Rice), Meal(true, Tomato, Rice), Meal(true, Tomato, Rice), Meal(false, Rice),
+            Meal(true, Cheese), Meal(true, Cheese), Meal(true, Cheese), Meal(true, Cheese), Meal(false, Cheese),
+            Meal(false, bread), Meal(false, bread), Meal(false, bread), Meal(false, bread),
+            Meal(false, apple), Meal(false, apple), Meal(false, apple), Meal(false, apple), Meal(false, apple),
+            Meal(false, oats), Meal(false, oats), Meal(false, oats), Meal(false, oats), Meal(false, oats), Meal(false, oats),
+            .. Enumerable.Range(0, 16).Select(_ => Meal(false)),
+        ];
+
+        var result = DiaryPatterns.Count(meals);
+
+        Assert.Equal(["Tomate", "Bergkäse", "Reis"], result.Suspects.Where(h => h.Food is not null).Select(h => h.Food));
+        Assert.Equal(["Hafer", "Apfel", "Brot"], result.Fine.Select(h => h.Food));
+    }
+
+    [Fact]
+    public void FoodsOfText_TrimsWordsAroundSeparators()
+    {
+        var known = new Dictionary<string, FoodLoads>(StringComparer.OrdinalIgnoreCase) { ["Reis"] = FoodLoads.None };
+
+        Assert.Equal([new DiaryFood("Reis")], DiaryPatterns.FoodsOfText("viel Reis\t,Salat", known));
+    }
 }

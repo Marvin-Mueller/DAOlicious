@@ -23,6 +23,7 @@ public static class ReintroductionFoodResult
     public static IntoleranceSettings Apply(IntoleranceSettings settings, string food, TestChoice choice)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(food);
         ArgumentNullException.ThrowIfNull(choice);
         var word = TasteRule.Clean([food]);
         return choice.Outcome switch
@@ -62,6 +63,7 @@ public static class ReintroductionFoodResult
     public static IntoleranceSettings Undo(IntoleranceSettings settings, string food, TestOutcome outcome, TestPrior prior)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(food);
         ArgumentNullException.ThrowIfNull(prior);
         if (outcome is not (TestOutcome.Tolerated or TestOutcome.UpTo or TestOutcome.NotTolerated))
         {
