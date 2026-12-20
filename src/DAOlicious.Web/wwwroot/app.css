@@ -16,7 +16,9 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    /* Focused or scrolled-to fields never end up under the fixed tab bar on the phone. */
+    /* Focused or scrolled-to fields and anchors never end up under the sticky top bar or the
+       fixed tab bar on the phone (WCAG 2.4.11), so sections need no scroll-margin of their own. */
+    scroll-padding-top: calc(var(--topbar-h) + env(safe-area-inset-top));
     scroll-padding-bottom: var(--tabbar-space);
 }
 
