@@ -17,7 +17,7 @@ public partial class RecipeDetail
     /// <summary>The chosen text (<see cref="Recipes.RecipeVersion"/>); null = the best one.</summary>
     private string? Version => Recipes.RecipeVersion.Normalize(VersionRaw);
 
-    // The gallery draws a strip only with the household's own photos; the heading follows it.
+    /// <summary>The gallery draws a strip only with the household's own photos; the heading follows it.</summary>
     private bool OwnPhotos => _extras.PhotoCount > 0 || MediaProblem is not null;
 
     /// <summary>The recipe as the party can cook it; null when no substitute changes anything or Red.</summary>
