@@ -7,10 +7,13 @@
 //  - data-instant="value": buttons with data-instant-step (stars) light up to the chosen one,
 //    data-instant-on names the class of a lit button; the chosen one again sends 0 (clears);
 //    a [data-instant-words] element shows its data-words-<n> text.
-// The server answers 204 to such posts (InstantResults). A form marked data-instant-refresh
+// The server answers 204 to such posts (InstantResults), 422 when it stored nothing. A form marked data-instant-refresh
 // re-renders in place once the answer is there, for what only the server can show (the
-// follow-up questions after "not tolerated"). A failure (no 2xx, or no answer after 10 s)
-// brings the old state back, shakes the control once and says "Nicht gespeichert".
+// follow-up questions after "not tolerated"), but only once no instant post of the page is on
+// its way, so the re-render never shows a state from before a later tap. A failure (no 2xx,
+// or a redirect: nothing was stored) brings back the state before the oldest unconfirmed tap,
+// shakes the control once and says "Nicht gespeichert". After 10 s without an answer the post
+// may still have been stored, so the page re-renders from the server instead.
 // Offline, or without fetch, the form stays a normal post (js/app.js says it is offline).
 (() => {
     if (!window.fetch || !window.AbortController) return;
@@ -18,6 +21,17 @@
     const timeoutMs = 10000;
     const latest = new WeakMap(); // form → sequence number of its newest post
     const queue = new WeakMap(); // form → its post still on the way
+    const unconfirmed = new WeakMap(); // form → [{ seq, saved }] of its taps not answered yet
+    let inFlight = 0; // instant posts of the page still on their way
+    let refreshWanted = false;
+
+    const refresh = () => {
+        refreshWanted = true;
+        if (inFlight === 0) {
+            refreshWanted = false;
+            window.dao?.refresh?.();
+        }
+    };
 
     // keepalive: a tap right before leaving the page is still saved.
     const send = (form, body) => {
@@ -31,7 +45,7 @@
             keepalive: true,
             signal: abort.signal,
         })
-            .then(r => { if (!r.ok) throw new Error(String(r.status)); })
+            .then(r => { if (!r.ok || r.redirected) throw new Error(String(r.status)); })
             .finally(() => clearTimeout(timer));
     };
 
@@ -86,7 +100,8 @@
     };
 
     const fail = (form, button, saved) => {
-        restore(saved);
+        // A re-render replaced the form: only the server can show the state now.
+        if (form.isConnected) restore(saved); else refresh();
         button.removeAttribute('data-instant-just');
         const shaken = button.isConnected ? button : form;
         shaken.classList.remove('instant-shake');
@@ -111,13 +126,29 @@
 
         const seq = (latest.get(form) ?? 0) + 1;
         latest.set(form, seq);
+        if (!unconfirmed.has(form)) unconfirmed.set(form, []);
+        unconfirmed.get(form).push({ seq, saved });
+        inFlight++;
         // One post at a time per form, so the server stores the taps in the order they were made.
         const sent = (queue.get(form) ?? Promise.resolve()).then(() => send(form, body)).then(
             () => {
+                // Stored: every older tap of this form is superseded by this one.
+                const open = unconfirmed.get(form) ?? [];
+                open.splice(0, open.filter(p => p.seq <= seq).length);
                 if (latest.get(form) !== seq) return; // a newer tap is on its way and wins
-                if (form.hasAttribute('data-instant-refresh')) window.dao?.refresh?.();
+                if (form.hasAttribute('data-instant-refresh')) refreshWanted = true;
             },
-            () => { if (latest.get(form) === seq) fail(form, button, saved); });
+            error => {
+                if (latest.get(form) !== seq) return; // the newest tap decides what is shown
+                const oldest = unconfirmed.get(form)?.[0]?.saved ?? saved;
+                unconfirmed.delete(form);
+                // No answer in time: the post may still have been stored, so ask the server.
+                if (error?.name === 'AbortError') refresh(); else fail(form, button, oldest);
+            })
+            .finally(() => {
+                inFlight--;
+                if (refreshWanted) refresh();
+            });
         queue.set(form, sent);
     }, true);
 })();

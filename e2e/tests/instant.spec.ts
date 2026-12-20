@@ -65,6 +65,17 @@ plain('Instant: a failed save brings the old state back and says so', async ({ p
   await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
 
+  // Two quick taps that both fail: back to the state before the first one, not to the
+  // first tap's optimistic state.
+  let failed = 0;
+  page.on('requestfinished', r => { if (r.url().endsWith('/recipes/favorite')) failed++; });
+  page.on('requestfailed', r => { if (r.url().endsWith('/recipes/favorite')) failed++; });
+  await heart.click();
+  await heart.click();
+  await expect.poll(() => failed).toBe(2);
+  await page.waitForTimeout(300); // the page handles the second failure right after it lands
+  await expect(heart).toHaveAttribute('aria-pressed', 'false');
+
   await page.unroute('**/recipes/favorite');
   await page.reload();
   await expect(heart).toHaveAttribute('aria-pressed', 'false');

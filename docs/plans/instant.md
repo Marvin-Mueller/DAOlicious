@@ -61,9 +61,14 @@ redirect shows today) and the portions count (waits for the stepper, below).
   odometer numbers) hangs on the same attribute.
 - The post goes out with `fetch`, `X-DAO-Instant: 1` and the antiforgery token. Endpoints
   answer `204` with `X-DAO-Stamp` for such requests and keep their redirect for plain posts
-  (one helper, e.g. `InstantResults.Done(ctx, fallbackPath)`, so endpoints do not repeat it).
-- Failure (non-2xx, or no answer after 10 s while online): the old state comes back, the
-  control shakes once, a toast says "Nicht gespeichert" (keys in all Locales). Offline the
+  (one helper, `InstantResults.Done`, so endpoints do not repeat it); a post that stored
+  nothing (recipe gone, unknown person, rejected value) answers `422`.
+- Failure (non-2xx or a redirect): the state before the oldest unconfirmed tap of the form
+  comes back, the control shakes once, a toast says "Nicht gespeichert" (keys in all
+  Locales). No answer after 10 s: the post may still be stored, so the page re-renders from
+  the server instead. A re-render a form asks for (`data-instant-refresh`) waits until no
+  instant post of the page is on its way. The cooking mode's "Wie war's?" stays a full
+  post, so its redirect to the recipe page keeps `#vertragen` and the learning step. Offline the
   action waits in the outbox (53c); until 53c the action stays a normal post when offline.
 - Busy state: none. The control is never disabled while its post runs; a second tap sends
   the newer explicit state and the older answer is ignored (sequence number per control).

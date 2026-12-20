@@ -76,14 +76,19 @@ public static class SubstituteWorked
     public static IEndpointRouteBuilder MapSubstituteWorked(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost("/recipes/substitute-worked", (HttpRequest request, IFormCollection form, IRecipeQuery recipes, SubstituteExperienceStore experience, TimeProvider time) =>
-            InstantResults.Done(request, PostForRecipe(form, recipes, Anchor, (id, recipe, original, substitute) =>
+        {
+            var stored = false;
+            var plain = PostForRecipe(form, recipes, Anchor, (id, recipe, original, substitute) =>
             {
                 if (form["worked"].ToString() is "true" or "false" && Belongs(recipe, original, substitute))
                 {
                     var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
                     _ = experience.Set(original, substitute, id, on, form["worked"] == "true");
+                    stored = true;
                 }
-            })));
+            });
+            return InstantResults.Done(request, stored, plain);
+        });
         return app;
     }
 

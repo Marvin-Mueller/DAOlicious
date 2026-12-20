@@ -54,6 +54,32 @@ public sealed class InstantResultsTests : IDisposable
     }
 
     [Fact]
+    public async Task Stars_ForAnUnknownPerson_Answer422_AndStoreNothing()
+    {
+        var resp = await PostAsync("/recipes/stars", instant: true, ("recipeId", "gratin"), ("personId", "nobody"), ("stars", "5"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
+        Assert.Null(_host.Extras.Get("gratin").Ratings);
+    }
+
+    [Fact]
+    public async Task Favorite_ForAGoneRecipe_Answers422()
+    {
+        var resp = await PostAsync("/recipes/favorite", instant: true, ("recipeId", "gone"), ("favorite", "true"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task SubstituteWorked_ForASubstituteTheRecipeDoesNotOffer_Answers422()
+    {
+        var resp = await PostAsync("/recipes/substitute-worked", instant: true,
+            ("recipeId", "gratin"), ("original", "Sahne"), ("substitute", "Mondstaub"), ("worked", "true"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
+    }
+
+    [Fact]
     public async Task PlainPost_KeepsItsRedirect()
     {
         var resp = await PostAsync("/recipes/favorite", instant: false, ("recipeId", "gratin"), ("favorite", "true"));

@@ -22,11 +22,11 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return Results.LocalRedirect("/");
+                return InstantResults.Done(request, stored: false, Results.LocalRedirect("/"));
             }
 
             extras.SetFavorite(id, form["favorite"] == "true", audiences.Today());
-            return InstantResults.Done(request, Results.LocalRedirect(RecipePath(id)));
+            return InstantResults.Done(request, stored: true, Results.LocalRedirect(RecipePath(id)));
         });
 
         // Portions the recipe is for, when its page states none or a wrong one. The recipe's own
@@ -86,23 +86,26 @@ public static class RecipeEndpoints
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
             {
-                return Results.LocalRedirect("/");
+                return InstantResults.Done(request, stored: false, Results.LocalRedirect("/"));
             }
 
+            var stored = false;
             if (people.Find(form["personId"].ToString()) is { } person)
             {
                 if (form["delete"] == "true")
                 {
                     extras.RemoveTried(id, person.Id);
+                    stored = true;
                 }
                 else if (form["tolerated"].ToString() is "true" or "false")
                 {
                     var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
                     extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
+                    stored = true;
                 }
             }
 
-            return InstantResults.Done(request, Results.LocalRedirect(RecipePath(id) + "#vertragen"));
+            return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(id) + "#vertragen"));
         });
 
         // Stars per person (docs/features/rating.md): taste only, never the traffic light. The chosen star
@@ -114,15 +117,17 @@ public static class RecipeEndpoints
             var parsed = int.TryParse(form["stars"].ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var stars);
             if (recipes.GetById(recipeId) is null)
             {
-                return Results.LocalRedirect("/");
+                return InstantResults.Done(request, stored: false, Results.LocalRedirect("/"));
             }
 
+            var stored = false;
             if (person is not null && parsed && stars <= RatingEntry.Max)
             {
                 extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
+                stored = true;
             }
 
-            return InstantResults.Done(request, Results.LocalRedirect(RecipePath(recipeId) + "#vertragen"));
+            return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(recipeId) + "#vertragen"));
         });
 
         // Learning from "not tolerated": the ticked suspects go onto the person's "does not

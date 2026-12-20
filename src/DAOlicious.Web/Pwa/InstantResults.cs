@@ -17,7 +17,14 @@ public static class InstantResults
         return request.Headers[Header] == "1";
     }
 
-    /// <summary><c>204</c> for an instant post, otherwise <paramref name="plain"/> (the redirect back).</summary>
-    public static IResult Done(HttpRequest request, IResult plain) =>
-        IsInstant(request) ? Results.NoContent() : plain;
+    /// <summary>
+    /// <c>204</c> for an instant post that stored its change, <c>422</c> for one that stored
+    /// nothing (the page then puts the old state back), otherwise <paramref name="plain"/>.
+    /// </summary>
+    public static IResult Done(HttpRequest request, bool stored, IResult plain) => (IsInstant(request), stored) switch
+    {
+        (false, _) => plain,
+        (true, true) => Results.NoContent(),
+        (true, false) => Results.UnprocessableEntity(),
+    };
 }
