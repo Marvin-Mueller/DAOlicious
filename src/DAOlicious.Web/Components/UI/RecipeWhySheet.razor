@@ -49,7 +49,8 @@
                 <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
             }
             @* After the substitute's own notes: the second way, for part of the table (ADR 0076). *@
-            <RecipeSplitOffer Flag="Flag" Lines="Lines" People="Audience.People" />
+            <RecipeSplitOffer Flag="Flag" Lines="Lines" People="Audience.People" RecipeId="@RecipeId"
+                Picked="@(SplitPicks?.Contains(DAOlicious.Data.SubstituteRanking.OriginalKey(Flag), StringComparer.OrdinalIgnoreCase) == true)" />
         </li>
     </ul>
 </div>
@@ -66,6 +67,9 @@
 
     /// <summary>The recipe's lines: where one portion can be kept without the ingredient (ADR 0076).</summary>
     [Parameter] public IReadOnlyList<RecipeIngredientDto> Lines { get; set; } = [];
+
+    /// <summary>Lines whose portion the household takes out for this recipe (<see cref="RecipeDetail.SplitPicks"/>).</summary>
+    [Parameter] public IReadOnlyList<string>? SplitPicks { get; set; }
 
     /// <summary>Sheet id (<see cref="SheetId"/>).</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = "";

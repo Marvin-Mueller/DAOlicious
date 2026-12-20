@@ -256,6 +256,36 @@ public static class RecipeEvaluation
             : null;
     }
 
+    /// <summary>
+    /// The split the household picked for a flag of the recipe (<see cref="RecipeDetail.SplitPicks"/>,
+    /// docs/plans/split-portion.md stage 2b) when this table allows it (<see cref="SplitOfferFor"/>),
+    /// with the affected people's share of the dish by their portion weights
+    /// (<paramref name="weights"/>, one per person of <paramref name="audience"/>). Null when the line
+    /// is not split for this table: the substitute for everyone applies as before.
+    /// </summary>
+    public static (SplitPoint Point, IReadOnlyList<int> Affected, SubstitutionDto? Portion, double Share)? PickedSplitFor(
+        RecipeDetail recipe, FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience, IReadOnlyList<double> weights)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        ArgumentNullException.ThrowIfNull(dto);
+        ArgumentNullException.ThrowIfNull(audience);
+        ArgumentNullException.ThrowIfNull(weights);
+        var key = string.IsNullOrWhiteSpace(dto.CanonicalName) ? dto.DisplayName : dto.CanonicalName;
+        if (recipe.SplitPicks?.Contains(key, StringComparer.OrdinalIgnoreCase) != true
+            || SplitOfferFor(dto, recipe.Ingredients, audience) is not { } offer)
+        {
+            return null;
+        }
+
+        double WeightOf(int i)
+        {
+            return i < weights.Count && weights[i] > 0 ? weights[i] : 1.0;
+        }
+
+        var total = Enumerable.Range(0, audience.Count).Sum(WeightOf);
+        return (offer.Point, offer.Affected, offer.Portion, offer.Affected.Sum(WeightOf) / total);
+    }
+
     /// <summary>The stored candidate behind a domain candidate (same position in the list).</summary>
     private static SubstitutionDto? StoredCandidate(FlaggedIngredientDto dto, FlaggedIngredient domain, Substitution? candidate)
     {

@@ -29,8 +29,9 @@ public partial class RecipeDetail
     /// <summary>Names of those lines, marked in the steps of the adapted view.</summary>
     private IReadOnlyList<string> _leftOutNames = [];
 
-    /// <summary>There is an adapted view: a substitute, or a line to leave out.</summary>
-    private bool Adapts => _adapted is not null || _leftOut > 0;
+    /// <summary>There is an adapted view: a substitute, a line to leave out, or a portion taken out.</summary>
+    private bool Adapts => _adapted is not null || _leftOut > 0
+        || (_recipe?.SplitPicks is { Count: > 0 } && Recipes.SplitLines.Picked(_recipe, _audience).Count > 0);
 
     private bool ShowAdapted => ShowAdaptedFor(Version);
 

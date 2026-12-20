@@ -35,7 +35,7 @@ public sealed record SubstitutePickView(string RecipeId, string Original, IReadO
             return null;
         }
 
-        var picked = picks.ForRecipe(recipeId).FirstOrDefault(p => Same(p.Original, original))?.Substitute;
+        var picked = picks.ForRecipe(recipeId).FirstOrDefault(p => !p.Split && Same(p.Original, original))?.Substitute;
         return new SubstitutePickView(recipeId, original, [.. keys.Select(k => k.ToDisplay)], picked);
     }
 

@@ -105,7 +105,7 @@ public sealed record ShoppingCost(
     public static IReadOnlyList<ShoppingPerson> Party(Profiles.ActiveAudience audience)
     {
         ArgumentNullException.ThrowIfNull(audience);
-        return [.. audience.People.Select(p => new ShoppingPerson(p.Name, p.Settings))];
+        return [.. audience.People.Select(p => new ShoppingPerson(p.Name, p.Settings, PortionFactors.Default.For(p)))];
     }
 
     /// <summary>Cost of one recipe for a party, the same lines "Add to shopping list" would add.</summary>

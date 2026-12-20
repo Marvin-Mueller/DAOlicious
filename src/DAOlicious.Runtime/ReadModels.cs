@@ -161,7 +161,13 @@ public sealed record RecipeDetail(
     /// Hard-to-find lines with what they are and alternatives (finds_json, docs/features/hard-to-find.md);
     /// null = none or an older row. Indexes the stored lines, so a version with other lines drops them.
     /// </summary>
-    IReadOnlyList<IngredientFind>? Finds = null);
+    IReadOnlyList<IngredientFind>? Finds = null,
+    /// <summary>
+    /// Ingredients (canonical names) whose portion the household takes out for this recipe
+    /// (docs/plans/split-portion.md stage 2b), set by the household's reader; null = none. Applies
+    /// only where <c>RecipeEvaluation.SplitOfferFor</c> offers a split for the table.
+    /// </summary>
+    IReadOnlyList<string>? SplitPicks = null);
 
 /// <summary>
 /// A hard-to-find recipe line as stored at ingest (docs/features/hard-to-find.md): what it is, where it is

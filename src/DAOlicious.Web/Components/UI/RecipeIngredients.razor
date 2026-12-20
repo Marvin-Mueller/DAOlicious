@@ -18,7 +18,19 @@
         @* RawText already contains the amount (e.g. "200 g Creme fraiche"); AmountLine puts it in its own column. *@
         @foreach (var (index, ing, flag) in Recipe.Ingredients.Zip(Marks).Select((l, i) => (i, l.First, l.Second)))
         {
-            @if (Adapted?.LineAt(index) is { } adapted)
+            @if (AdaptedView && flag is not null && _splits.GetValueOrDefault(flag) is { } split)
+            {
+                @* Adapted view with "take one portion out" (docs/plans/split-portion.md stage 2b): the
+                   original for the others' share, the separate portion on its own sub-line. *@
+                <li class="ingredients__item ingredients__item--split" data-split-line>
+                    <CheckLine CheckKey="index">
+                        <AmountLine Text="@SplitLine(ing, split)" Unit="@ing.Unit" Icon="@ing.Icon">@(" ")<span class="adapted__was">@T["Split.Line.Others", Names(split)]</span></AmountLine>
+                    </CheckLine>
+                    @WhyButton(flag)
+                    <p class="ingredients__portion"><Icon Name="users" />@PortionText(ing, flag, split)</p>
+                </li>
+            }
+            else if (Adapted?.LineAt(index) is { } adapted)
             {
                 @* Adapted view: the substitute in the original's place, the original named after it. *@
                 <li class="ingredients__item ingredients__item--adapted">
@@ -110,8 +122,11 @@
 
     private List<FlaggedIngredientDto> _leftOut = [];
 
+    private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
+
     protected override void OnParametersSet()
     {
+        _splits = SplitLines.Picked(Recipe, Audience);
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
         _leftOut = [.. Marks.OfType<FlaggedIngredientDto>().Where(LeftOut).Distinct()];
     }
@@ -129,7 +144,28 @@
         </p>
     };
 
-    private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeavesOut(flag, Flags);
+    private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeavesOut(flag, Flags) && !_splits.ContainsKey(flag!);
+
+    private static string Names(PickedSplit split) => string.Join(", ", split.Affected.Select(p => p.Name));
+
+    // The others' share of the line: the recipe's own wording with the amount scaled down.
+    private string SplitLine(RecipeIngredientDto line, PickedSplit split) =>
+        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Audience.Portions) * (1 - split.Share));
+
+    // "Für Robin: 50 g Laktosefreie Crème fraîche statt Crème fraîche." or "Für Robin: ohne Crème fraîche."
+    private string PortionText(RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split)
+    {
+        if (split.Portion is not { } portion)
+        {
+            return T["Split.Portion.Without", Names(split), flag.DisplayName];
+        }
+
+        var measure = portion.MeasureFor(line.Unit);
+        var amount = line.Amount is > 0 && measure.Unit is { Length: > 0 } unit
+            ? $"{Portions.FormatAmount(line.Amount.Value * Portions.Factor(Servings, Audience.Portions) * split.Share * measure.Ratio, unit)} {unit} "
+            : "";
+        return T["Split.Portion.With", Names(split), amount + portion.ToDisplay, flag.DisplayName];
+    }
 
     /// <summary>
     /// No substitute and not load-bearing: "leave out" or "leave out or use sparingly". Only with a

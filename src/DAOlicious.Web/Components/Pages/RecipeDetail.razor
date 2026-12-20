@@ -107,7 +107,7 @@ else
                ingredient line opens them too, and a closed <details> would hide them. *@
             @for (var i = 0; i < flags.Count; i++)
             {
-                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" Id="@RecipeWhySheet.SheetId(i)" />
+                <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@RecipeWhySheet.SheetId(i)" />
             }
             <p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(_recipe.Verdict, _recipe.Uncertain)</p>
             @if (_recipe.Uncertain)
@@ -429,9 +429,10 @@ else
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
-            _adapted   = _recipe is null ? null : AdaptedRecipe.For(_recipe, _factor);
-            _leftOut   = _recipe is null ? 0 : UI.RecipeIngredients.LeftOutLines(_recipe);
-            _leftOutNames = _recipe is null ? [] : UI.RecipeIngredients.LeftOutNames(_recipe);
+            var adaptable = _recipe is null ? null : SplitLines.WithoutPicked(_recipe, _audience); // a split line stays the original
+            _adapted   = adaptable is null ? null : AdaptedRecipe.For(adaptable, _factor);
+            _leftOut   = adaptable is null ? 0 : UI.RecipeIngredients.LeftOutLines(adaptable);
+            _leftOutNames = adaptable is null ? [] : UI.RecipeIngredients.LeftOutNames(adaptable);
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".

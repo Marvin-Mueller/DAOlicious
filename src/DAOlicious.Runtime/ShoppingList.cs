@@ -4,7 +4,9 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>A person the shopping list is built for (name for the "for …" hint, settings for the rule).</summary>
-public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings);
+/// <param name="Portion">Share of an adult serving the person eats (age band times appetite,
+/// docs/plans/kids.md); splits a line between the people's portions (docs/plans/split-portion.md).</param>
+public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings, double Portion = 1.0);
 
 /// <summary>
 /// One stored entry of the shopping list: either a recipe line (already swapped for the
@@ -159,7 +161,9 @@ public static class ShoppingList
                     return (DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * measure.Ratio), measure.Unit);
                 }
 
-                entries.AddRange(Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
+                entries.AddRange(
+                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor)
+                    ?? Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
                 unusedFlags.RemoveAt(flagIndex);
             }
             else
@@ -230,6 +234,40 @@ public static class ShoppingList
         }
 
         return [entry with { ForPeople = affected, NoSubstituteKnown = true }];
+    }
+
+    /// <summary>
+    /// "Take one portion out" picked for the line (docs/plans/split-portion.md stage 2b): the original
+    /// is bought for the others' share, the substitute for the affected people's share, both by
+    /// portion weights; a portion without the line buys only the others' share. Null when the line
+    /// is not split for this audience.
+    /// </summary>
+    private static List<ShoppingEntry>? Split(
+        RecipeDetail recipe, ShoppingEntry entry, FlaggedIngredientDto dto, IReadOnlyList<ShoppingPerson> audience,
+        Func<string> newId, RecipeIngredientDto line, double factor)
+    {
+        if (RecipeEvaluation.PickedSplitFor(recipe, dto, [.. audience.Select(p => p.Settings)], [.. audience.Select(p => p.Portion)]) is not { } split)
+        {
+            return null;
+        }
+
+        // The cooked form of the same food is bought as the food itself, for everyone.
+        if (split.Portion is { Cooks: true })
+        {
+            return [entry];
+        }
+
+        var unit = Clean(line.Unit);
+        var affected = split.Affected.Select(i => audience[i].Name).ToList();
+        List<ShoppingEntry> bought = [entry with { Amount = DAOlicious.Data.Portions.Scale(line.Amount, unit, factor * (1 - split.Share)) }];
+        if (split.Portion is { } portion && !string.IsNullOrWhiteSpace(portion.ToDisplay))
+        {
+            var measure = portion.MeasureFor(unit);
+            var extra = entry with { Id = newId(), Amount = DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * split.Share * measure.Ratio), Unit = measure.Unit };
+            bought.Add(Swapped(extra, dto, portion, affected));
+        }
+
+        return bought;
     }
 
     /// <summary>The entry bought as the substitute instead of the original, for the given people.</summary>

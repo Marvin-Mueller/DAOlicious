@@ -25,7 +25,17 @@ public sealed class RankedRecipeQuery(IRecipeQuery inner, SubstituteExperienceSt
     public override RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) =>
         Ranked(id, Inner.GetOriginal(id, language), language, () => Inner.GetOriginal(id));
 
-    private RecipeDetail? Ranked(string id, RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
+    private RecipeDetail? Ranked(string id, RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText) =>
+        WithSplits(id, Ordered(id, detail, language, germanText));
+
+    /// <summary>
+    /// "Take one portion out" (docs/plans/split-portion.md stage 2b) rides on the detail, so every
+    /// reader that builds the list or the lines from it applies the same choice.
+    /// </summary>
+    private RecipeDetail? WithSplits(string id, RecipeDetail? detail) =>
+        detail is not null && picks?.SplitsFor(id) is { Count: > 0 } splits ? detail with { SplitPicks = splits } : detail;
+
+    private RecipeDetail? Ordered(string id, RecipeDetail? detail, ContentLanguage? language, Func<RecipeDetail?> germanText)
     {
         if (detail?.Flags.Any(f => f.Alternatives is { Count: > 1 }) != true)
         {
