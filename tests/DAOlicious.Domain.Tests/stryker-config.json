@@ -1,0 +1,12 @@
+{
+  "stryker-config": {
+    "project": "DAOlicious.Domain.csproj",
+    "reporters": ["progress", "html", "json"],
+    "concurrency": 4,
+    "thresholds": {
+      "high": 90,
+      "low": 80,
+      "break": 74
+    }
+  }
+}

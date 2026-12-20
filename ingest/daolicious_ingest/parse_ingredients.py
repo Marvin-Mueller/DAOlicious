@@ -116,9 +116,9 @@ _PEEL_AFTER_SCHALE_RE = re.compile(
 _CHOI_RE = re.compile(r"^-?\s*cho[iy]\b", re.IGNORECASE)
 
 # Vague amounts and fillers at the start ("etwas", "n. B.", "evtl.", "ca."), then
-# measuring qualifiers right after a unit ("TL, gestr.", "EL, gehäuft") and size
-# adjectives ("kleine", "große"). Without this, "2 TL, gestr. Hühnerbrühepulver"
-# lost its whole name to the comma rule and "n. B. Butterschmalz" was not found.
+# measuring qualifiers right after a unit ("TL, gestr.") and sizes ("große", "m.-große", "kl.").
+# Without this, "2 TL, gestr. Hühnerbrühepulver" lost its whole name to the comma rule
+# and "n. B. Butterschmalz" was not found.
 _LEADING_NOISE_RE = re.compile(
     # "gut", "knapp", "leicht", "voll" only as amount words ("gut 200 g", "1 TL, voll"),
     # never as the start of a product name ("Leicht & Cremig").
@@ -127,12 +127,13 @@ _LEADING_NOISE_RE = re.compile(
     r"|[,.;:/\s]+"
     r"|(?:etwas|einige|wenig|reichlich|ein\s+paar|ca\.?|circa|evtl\.?|eventuell|n\.\s*b\.?|nach\s+belieben)(?=[\s,.]|$)"
     r"|(?:gestr\.?|gestrichen(?:e|er|es)?|geh(?:ä|ae)uft(?:e|er|es)?)(?=[\s,.]|$)"
-    r"|(?:klein|gro(?:ß|ss)|mittelgro(?:ß|ss)|mittel)(?:e|er|es|en)?(?=\s))+",
+    r"|(?:klein|gro(?:ß|ss)|mittelgro(?:ß|ss)|mittel|m\.-\s?gro(?:ß|ss))(?:e|er|es|en)?(?=\s)"
+    r"|kl\.(?=\s))+",
     re.IGNORECASE,
 )
 
 # Cleanup patterns applied to the ingredient name
-_PARENS_RE = re.compile(r"\(.*?\)")  # remove (...)
+_INNER_PARENS_RE = re.compile(r"\([^()]*\)")
 _COMMA_QUAL_RE = re.compile(r",.*$")  # remove ", gehackt" etc.
 # A bracketed alternative: "Rahm (oder Milch)", "Zitrone (oder 2 Limetten)", "Rahm (bzw.
 # Milch)", "Rahm (alternativ Milch)".
@@ -298,7 +299,8 @@ def parse_ingredient(line: str) -> ParsedIngredient:
             remainder = remainder[num_match.end() :].strip()
             amount, remainder = _mixed_number(amount, remainder)
 
-    # 2. Extract optional unit
+    # 2. Extract optional unit, after a size word in front of it ("1 kl. Dose").
+    remainder = _strip_leading_noise(remainder)
     unit: str | None = None
     unit_match = _UNIT_RE.match(remainder)
     if unit_match:
@@ -373,7 +375,7 @@ def _written_choice(text: str) -> str | None:
     three parts, a part with a number, a suspended compound ("Gemüse-/Hühnerbrühe"), a part
     without a noun ("rote/gelbe Paprika"), a part that names no single food or two equal parts.
     """
-    pieces = [p.strip() for p in _CHOICE_SPLIT_RE.split(_PARENS_RE.sub("", text))]
+    pieces = [p.strip() for p in _CHOICE_SPLIT_RE.split(_drop_parens(text))]
     if not _MIN_CHOICE_PARTS <= len(pieces) <= _MAX_CHOICE_PARTS or any(
         not p or p.endswith("-") or any(c.isdigit() for c in p) or not _NOUN_RE_START.search(p)
         for p in pieces
@@ -397,6 +399,13 @@ def _mixed_number(whole: float, remainder: str) -> tuple[float, str]:
         fraction = int(slash.group(1)) / int(slash.group(2))
         return whole + fraction, remainder[slash.end() :].strip()
     return whole, remainder
+
+
+def _drop_parens(text: str) -> str:
+    """Remove bracketed text, nested brackets too ("Milch (ca. 250-500 ml (je nach Sauce))")."""
+    while (stripped := _INNER_PARENS_RE.sub("", text)) != text:
+        text = stripped
+    return text.replace("(", "").replace(")", "")
 
 
 def _strip_leading_noise(text: str) -> str:
@@ -428,7 +437,7 @@ def _canonicalise(text: str) -> str:
     5. Strip, lowercase, drop shop brands in front ("Betty Bossi Pesto" -> "pesto").
     6. Normalize plural -> singular using curated map.
     """
-    text = _PARENS_RE.sub("", text)
+    text = _drop_parens(text)
     text = _NACH_RE.sub("", text)
     text = _PURPOSE_QUALIFIER_RE.sub("", text)
     text = _FOR_QUALIFIER_RE.sub("", text)

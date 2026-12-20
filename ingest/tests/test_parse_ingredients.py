@@ -360,3 +360,22 @@ def test_swiss_units_and_cut_qualifiers(line: str, name: str, unit: str | None) 
 )
 def test_serving_qualifiers_at_the_end(line: str, name: str) -> None:
     assert parse_ingredient(line).name == name
+
+
+@pytest.mark.parametrize(
+    ("line", "name", "unit"),
+    [
+        # Chefkoch nests notes in brackets; no stray bracket may stay in the name.
+        ("500 ml Milch (ca. 250–500 ml (abhängig von der Saucenmenge))", "milch", "ml"),  # noqa: RUF001
+        ("3 EL Käse (frisch geriebener (z. B. Parmesan oder Pecorino))", "käse", "el"),
+        ("150 g Kerne (gemischte nach Wahl (z. B. Kürbiskerne, Leinsamen))", "kerne", "g"),
+        # Chefkoch's size abbreviations, also in front of a unit
+        ("7 m.-große Champignons", "champignon", None),
+        ("1 m.-große Möhre(n)", "möhre", None),
+        ("1 kl. Dose/n Tomaten, stückige (ca. 400 g)", "tomate", "dose"),
+    ],
+)
+def test_chefkoch_brackets_and_size_words(line: str, name: str, unit: str | None) -> None:
+    parsed = parse_ingredient(line)
+    assert parsed.name == name
+    assert parsed.unit == unit
