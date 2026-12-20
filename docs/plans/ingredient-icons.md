@@ -1,7 +1,7 @@
 # Small ingredient icons (wish 51a)
 
-Status: stage 1 live (51b: ingest stamp and the first 40 icons); 51c and 51d open, 2026-12-12. Origin: automatic, backlog entry 51a
-`ingredient-icons-fit` (Marvin, 2026-12-11).
+Status: stage 1 live (51b: ingest stamp and the first 40 icons); stage 2 (51c, icons 41 to 93) in review, 51d open, 2026-12-20. Origin: automatic, backlog entry 51a
+`ingredient-icons-fit` (decided 2026-12-11).
 Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/ingredient-icons.js)
 
 ## Problem and benefit
@@ -17,8 +17,8 @@ art, so they fit the app and work in light and dark.
 | Stage | Slug | What | State |
 |---|---|---|---|
 | 0 | `ingredient-icons-fit` | This plan and the mock-up with phone screenshots | done (#608) |
-| 1 | `ingredient-icons` | Ingest stamps `icon` per line and per substitute; sprite with the first ~40 icons; icon column in `AmountLine` on the recipe page and in the cooking mode; design catalogue entry | in review |
-| 2 | `ingredient-icons-more` | Icons 41 to ~100 (vocabulary and sprite only, contact sheet light and dark) | open, after 1 |
+| 1 | `ingredient-icons` | Ingest stamps `icon` per line and per substitute; sprite with the first ~40 icons; icon column in `AmountLine` on the recipe page and in the cooking mode; design catalogue entry | done (#625) |
+| 2 | `ingredient-icons-more` | Icons 41 to ~100 (vocabulary and sprite only, contact sheet light and dark) | in review |
 | 3 | `ingredient-icons-rest` | Icons ~101 to ~150, coverage check on the demo and fixture recipes | open, after 2 |
 
 Stages 2 and 3 change no code: a new stem list and new symbols. The ingest's rules stamp
@@ -34,7 +34,7 @@ ADR 0019), with no backfill of its own.
 - **Not** on the shopping list (rows are grouped by department and merged across recipes;
   the department heading already does the finding), the week plan, recipe cards, the diary
   or paper (print hides the column). Decided here so the decluttered pages (`ui-declutter`,
-  2026-12-10) stay calm; can be revisited after Marvin has used it.
+  2026-12-10) stay calm; can be revisited after the maintainer has used it.
 - **Concepts:** no new term, setting or store. The icon is one more field the ingest stamps
   on a line, exactly like `department` (ADR 0024): the same stem vocabulary rules (head of
   the compound decides, longer stem wins), the same per-substitute stamp. No switch to turn
@@ -167,3 +167,24 @@ note of a swapped line (shipped stamps avoid this by design: the substitute's ow
 - No `item` fallback: lines carry no German shopping term at ingest time. Canonical name,
   then raw text; a `none` stem on the canonical name ends the search ("Paprikapulver" never
   falls back to "1 TL Paprika").
+
+## Stage 2 as built (2026-12-20)
+
+- 53 new icons (93 in all): orange, berry, cherry, grape, pear, stone fruit (peach, apricot,
+  plum), pineapple, mango, melon, kiwi, fig, pomegranate, coconut; ginger, leek (also spring
+  onions), celery, eggplant, pumpkin, cabbage, kohlrabi, bean, lentil, beetroot, radish,
+  asparagus, fennel, artichoke, olive, corn; sausage, bacon, shrimp, mussel, tofu, mozzarella;
+  grain (oats, spelt, millet, couscous, polenta), seeds, yeast, dough (rolling pin),
+  chocolate, cocoa (pod), vanilla, cinnamon; coffee (bean), tea, juice, beer, broth, vinegar,
+  sauce bottle (soy, fish and Worcester sauce), mustard, jam, syrup.
+- Existing icons gained stems: plant drinks and kefir (milk), margarine and ghee (butter),
+  turkey (chicken), ham (meat; no icon of its own, it would look like the steak), anchovies
+  (fish), feta and halloumi (cheese), ricotta (tub), almonds, cashews, pistachios and pine
+  nuts (nut), chives, wild garlic and cress (herb), parsnip (carrot).
+- "Mais" moved from the can to the corn cob; "Granatapfel" and "Kokosnuss" left `none` for
+  their own icons.
+- New `none` traps found by running the matcher over every name of the full SIGHI list:
+  Kirschwasser (no water), Wacholderbeeren (a spice, no berry), Meerrettich, Pflanzenkohle
+  (E 153, no cabbage), Gelborange (E 110, no orange).
+- Spices stay plain apart from the cinnamon stick and the vanilla pod, which a person picks
+  up as such; no generic spice jar.

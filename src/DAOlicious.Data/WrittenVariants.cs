@@ -61,7 +61,7 @@ public static class WrittenVariants
     /// <summary>
     /// Whether the variant replaces the derived adapted view: yes unless the household stopped
     /// using it (stored answer false under its <see cref="StoredVariant.Key"/>). No review first:
-    /// every change carries its reason and is marked (Marvin, 2026-12-11).
+    /// every change carries its reason and is marked.
     /// </summary>
     public static bool IsAccepted(StoredVariant variant, IReadOnlyDictionary<string, bool>? answers)
     {

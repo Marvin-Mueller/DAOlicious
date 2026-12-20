@@ -8,4 +8,4 @@
 .scan-label .field { display: grid; gap: var(--space-1); margin: 0; }
 .scan-label .field .hint { margin: 0; }
 .scan-label__traces { margin: 0; padding: 0; border: 0; min-width: 0; }
-.scan-label__traces legend { margin-bottom: var(--space-2); font-weight: 600; }
+.scan-label__traces legend { margin-bottom: var(--space-2); font-weight: var(--weight-strong); }

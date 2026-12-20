@@ -12,7 +12,7 @@ know that oat cream thickens less when baked or that gluten-free flour needs mor
 For a Yellow recipe, opening "Angepasst" asks once for a **written version**: an LLM rewrites
 only the steps, amounts and times that cook differently with the chosen substitutes (at most
 two helper ingredients), every change with a reason. It shows as soon as it is written, with
-no review step (Marvin, 2026-12-11; the request button and the review card are gone), and the
+no review step (decided 2026-12-11; the request button and the review card are gone), and the
 household can stop using it.
 
 ## Where it lives

@@ -7,7 +7,7 @@
 ## Context
 ADR 0014 loaded supermarkets only around the person's own location (3 km) and left the
 map out: tiles would send the IP to the tile server on every view, and Leaflet would be a
-new dependency. Marvin wants to pick markets farther away and on a map, and more chains
+new dependency. The maintainer wants to pick markets farther away and on a map, and more chains
 (Kaufland and others). A list without a map cannot show "farther away" in a usable way.
 
 ## Decision

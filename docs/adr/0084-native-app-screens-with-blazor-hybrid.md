@@ -10,11 +10,11 @@ Design and stages: [docs/plans/native-app.md](../plans/native-app.md), section "
 
 ## Context
 ADR 0037 planned native MAUI pages for the app's main screens, styled from shared tokens.
-On 2026-12-19 Marvin set two new requirements: the design must look **as alike as possible
+On 2026-12-19 the maintainer set two new requirements: the design must look **as alike as possible
 on every platform, the web included** (an Apple-style glass look everywhere), and the UI
 should need **as little own development as possible**. Native MAUI pages fail both: the
 platforms' controls look different on iOS, Android and the web, and every screen would be
-built twice, once in Razor and once in XAML. Marvin compared MAUI native, Blazor Hybrid and
+built twice, once in Razor and once in XAML. The maintainer compared MAUI native, Blazor Hybrid and
 Capacitor and chose Blazor Hybrid.
 
 The obstacle ADR 0037 named still stands: the web pages render statically on the server

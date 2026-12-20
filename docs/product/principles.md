@@ -1,6 +1,6 @@
 # Principles
 
-Marvin's standing requirements for every change. Deliberately short (one page at most):
+Standing product requirements for every change. Deliberately short (one page at most):
 work new requirements into a fitting item instead of appending them, move details into
 `docs/design/README.md` or the skills and only link them here.
 Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLAUDE.md`.
@@ -11,9 +11,9 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
    the line (2026-12-09, ADR 0074). Three colours and the labels Passt / Mit Anpassung /
    Passt nicht stay; „Ungeprüft“ is the only other label.
 2. **Inviting, intuitive, elegant, with character** (2026-12-06). Good apps as a
-   reference, not as a template; no AI look. Phone first, but still use desktop width
+   reference, not as a template; no generic template look. Phone first, but still use desktop width
    (2026-12-07). Patterns seen in other apps (wishes 49a to 49l) are never copied one to
-   one: aim for the coolest and at the same time most practical UI for our own use cases
+   one: aim for the most practical and appealing UI for our own use cases
    (rating, substitutes, cooking for several people) and drop or change whatever does not
    serve them (2026-12-10).
 3. **Large scope, still clear at a glance** (2026-12-06). Frequent things on top, rare
@@ -29,7 +29,7 @@ Feature wishes go into `docs/automation/ideas.md`, operations and cost into `CLA
    as error-free as possible.
 6. **Texts precise, short, from the person's point of view** (2026-12-07). Same thing,
    same word (glossary). Notes like the disclaimer are subtle, not on every page.
-7. **Transparent towards Marvin** (2026-12-07). Never drop anything silently
+7. **Transparent towards the maintainer** (2026-12-07). Never drop anything silently
    (`rejected.md`), report helpful external tools, otherwise no spam.
 8. **Always the newest .NET** (2026-12-07). Newest major, even without long-term support
    (STS); switch soon after release (November), at the latest before end of support, and

@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0047 (2026-12-08); kept as a feature description since the feature is live.
 
 ## Context
-Wish 21 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#21-cooking-for-guests)):
+Wish 21 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#21-cooking-for-guests)):
 guests should enter their intolerances themselves through a link, and the host plans a menu
 that suits everyone. What exists today:
 

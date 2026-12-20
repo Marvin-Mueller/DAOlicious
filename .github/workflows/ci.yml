@@ -65,6 +65,10 @@ jobs:
           REPO_PRIVATE: ${{ github.event.repository.private }}
           # Commits to check for a tool identity (guardrails.sh, section 5).
           COMMIT_RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}
+      # Colours, type, radii, layers and durations come from css/tokens.css
+      # (docs/design/README.md, "Enforcement").
+      - name: Design tokens only (Stylelint)
+        run: bash scripts/stylelint.sh
       # Blocks new copy-pasted code in PRs; existing duplication is cleaned up weekly
       # (docs/automation/README.md, "Duplication"). Not on master pushes: two parallel
       # PRs could only form a clone together, and that must not turn master red.
@@ -113,7 +117,7 @@ jobs:
           cache: npm
           cache-dependency-path: e2e/package-lock.json
       # PRs test the phone projects only; the desktop project runs on every master push
-      # (Marvin, 2026-12-08: most use is on the phone, saves about 2 of 5 E2E minutes).
+      # (decided 2026-12-08: most use is on the phone, saves about 2 of 5 E2E minutes).
       - if: steps.scope.outputs.scope == 'full'
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then

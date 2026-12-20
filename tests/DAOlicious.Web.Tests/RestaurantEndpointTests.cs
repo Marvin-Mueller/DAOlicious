@@ -27,7 +27,7 @@ public sealed partial class RestaurantEndpointTests : IDisposable
     public RestaurantEndpointTests()
     {
         _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        _ = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _ = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _restaurants = new RestaurantStore(new HouseholdFolder(_dir));
         _menus = new MenuStore(Path.Combine(_dir, MenuStore.FileName));
@@ -158,7 +158,7 @@ public sealed partial class RestaurantEndpointTests : IDisposable
         _ = await _client.GetAsync(new Uri($"/profile/choose?id={AudienceResolver.AllKey}", UriKind.Relative));
         var html = await PageAsync("/eating-out/menu?menu=m1");
         Assert.Contains("Letztes Mal: Robin nicht vertragen", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("Letztes Mal: Marvin", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Letztes Mal: Luca", html, StringComparison.Ordinal);
 
         _ = await PostAsync("/eating-out/menu/restaurant", new() { ["id"] = "m1", ["restaurant"] = "" });
         Assert.Null(_menus.Find("m1")!.RestaurantId);

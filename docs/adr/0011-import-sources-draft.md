@@ -4,7 +4,7 @@
 - Date: 2026-12-07
 
 ## Context
-So far recipes only came from Chefkoch. Marvin wants to take over any recipe pages, photos
+So far recipes only came from Chefkoch. The maintainer wants to take over any recipe pages, photos
 and PDFs (handwritten or printed) and posts from Instagram and TikTok,
 preferably via "Share" in the respective app.
 

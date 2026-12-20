@@ -4,7 +4,7 @@
 - Date: 2026-12-07
 
 ## Context
-Marvin wants the app multilingual throughout: at least German, English and
+The maintainer wants the app multilingual throughout: at least German, English and
 Spanish, German additionally as Swiss Standard German and in the dialects
 Züritüütsch and Bärndüütsch (option "Advanced"). So far all texts were in German
 directly in Razor pages and C# code. Dialects have no .NET culture of their own, and
@@ -49,7 +49,7 @@ agents work on pages in parallel; every new line of text must be translatable wi
    exists. `CHANGELOG.md` in the repo stays German (convention in `CLAUDE.md`).
    (Superseded since the repo moved to English: `CHANGELOG.md` is English and the German
    text lives in `Locales/changelog/de.md`.)
-4. Recipe contents (title, ingredient lines, steps), done 2026-12-07 at Marvin's
+4. Recipe contents (title, ingredient lines, steps), done 2026-12-07 at the maintainer's
    request: the Python ingest translates every recipe after saving it via Claude
    (`ingest/daolicious_ingest/translate_recipes.py`) into en and es and stores the result
    in the table `recipe_translations` (per line also `item` = what you buy, for the
@@ -58,7 +58,7 @@ agents work on pages in parallel; every new line of text must be translatable wi
    are never sent again, time budget per run. Without `ANTHROPIC_API_KEY` or with
    `DAOLICIOUS_TRANSLATE=off` the text stays German. "Re-rate all" also translates
    all recipes that still lack something. The recipe page shows "Translated" and
-   "Show original" (`?original=1`). Since 2026-12-07 (Marvin's request) the dialects
+   "Show original" (`?original=1`). Since 2026-12-07 (the maintainer's request) the dialects
    gsw-zh and gsw-be get their own recipe text too (written dialect, Swiss shopping
    terms such as Rahm or Rüebli, German units kept); the one-time backfill runs on
    every start until it is done, because a run that spends its time budget does not
@@ -72,7 +72,7 @@ agents work on pages in parallel; every new line of text must be translatable wi
   CI check says exactly which are missing. Agents translate themselves.
 - Dialect texts are written by an AI. They follow the common spellings
   (Zurich: "nöd", "händ"; Bern: "nid", "hei", L-vocalization "aui", "viu"), but are
-  without a native speaker review. At Marvin's request the app shows no notice about this
+  without a native speaker review. At the maintainer's request the app shows no notice about this
   (2026-12-07); corrections come as a normal text change.
 - Identifiers, routes and cookie values stay unchanged (e.g. `/profile`, `dao-fuer`).
 

@@ -49,9 +49,9 @@ shopping list each grow their own idea of "which text is this".
    "Original · Angepasst" below "Heute für", only when an adapted view exists, with one line
    naming what changed ("Für Standard und Gast: 1 Zutat ersetzt, 1 Schritt angepasst");
    a Yellow recipe whose only advice is to leave lines out has one too ("1 Zutat
-   weggelassen", the lines leave the list; Marvin, 2026-12-11), and a tap on the line names
+   weggelassen", the lines leave the list; decided 2026-12-11), and a tap on the line names
    what changed in place: substitutes, adapted step numbers and left-out lines (native
-   disclosure; Marvin, 2026-12-12);
+   disclosure; decided 2026-12-12);
    that the other surfaces follow the switch is explained once in the tour and help, not on
    every recipe. The
    choice is a query parameter (`?version=original`, default adapted), not a cookie, so cooking
@@ -59,7 +59,7 @@ shopping list each grow their own idea of "which text is this".
    in their links and the same URL always shows the same text. The page carries the other text of the
    same base (adapted view and that text as written) in a `<template data-version-alt>`;
    `js/version-swap.js` swaps it in on a tap and updates the address, so switching needs no
-   request, keeps the scroll position and works offline (Marvin, 2026-12-11). The original
+   request, keeps the scroll position and works offline (decided 2026-12-11). The original
    next to our version is another text and stays a page load. The shopping list keeps its
    rule (substitutes instead of originals) and adds lines a written variant introduces. The
    recipe list shows one row per recipe, never a second recipe for the variant.

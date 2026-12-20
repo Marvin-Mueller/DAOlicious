@@ -2,7 +2,7 @@
 
 - Status: stage 1 built (#338), stage 2 built; stage 3 open
 - Date: 2026-12-08
-- Origin: automatic (developer agent), Marvin's wish 17f in `docs/automation/ideas.md`;
+- Origin: automatic (developer agent), the maintainer's wish 17f in `docs/automation/ideas.md`;
   scope from [big-directions.md](big-directions.md#17-several-households-and-sharing) and
   [the households design](households.md)
 
@@ -16,7 +16,7 @@ privacy page still talked as if everyone were in the same household as the opera
 ## What 17f asks, and what already exists
 | Part | State |
 |---|---|
-| Mandatory disclaimer | "no medical promise" lives under "So bewerten wir" (linked from every traffic light, help and articles). The one-time card on the list and recipe page was dropped on 2026-12-10 to declutter the first screens (Marvin). **Stage 1**: confirm it once when a new household signs up. |
+| Mandatory disclaimer | "no medical promise" lives under "So bewerten wir" (linked from every traffic light, help and articles). The one-time card on the list and recipe page was dropped on 2026-12-10 to declutter the first screens (the maintainer). **Stage 1**: confirm it once when a new household signs up. |
 | Privacy text for third parties | **stage 1**: a "Who runs the app" item under "What the app stores" |
 | Sign-up limits | **stage 1**: `SignUpLimits` (households, open start links per account, accounts per household) |
 | Delete a household | **stage 2** (below) |
@@ -144,8 +144,8 @@ that misbehaves or was created by mistake.
 | 2. Overview and pause in "Other households" | next, after stage 2 has landed (same component as the delete) |
 
 - **Part 1:** `/ops/status` reports the further households against the sign-up limit and
-  the volume's use, so the live check and Marvin see when the one machine gets tight; no new
-  machine, no autoscaling, more volume only by Marvin.
+  the volume's use, so the live check and the maintainer see when the one machine gets tight; no new
+  machine, no autoscaling, more volume only by the maintainer.
   - `Operations/CapacityCheck.cs` (pure): `HouseholdPercent`, `DiskUsedPercent`,
     `HouseholdsTight`, `DiskTight`, `Tight` (80 %); `FolderSize.Of(dir)` beside it (0 for a
     missing or unreadable folder).
@@ -155,7 +155,7 @@ that misbehaves or was created by mistake.
     ADR 0038); runtime reads only the index file and folder sizes.
   - `scripts/live-check.sh` prints one `WARN capacity tight …` line; exit code unchanged.
   - Rejected: an alert of its own when tight (the scheduled ops check and the live check
-    already read `/ops/status`); failing the live check when tight (tight is Marvin's
+    already read `/ops/status`); failing the live check when tight (tight is the maintainer's
     decision, not a broken deploy).
   - Tests: `CapacityCheckTests` (thresholds, unknown volume, folder size),
     `OpsEndpointTests` (a created household shows with id and size, never its name).
@@ -171,7 +171,7 @@ that misbehaves or was created by mistake.
 - No new interactive control: the hint replaces existing controls, so no new E2E.
 
 ## Risks
-- A limit set too low blocks Marvin's own family: defaults are generous for a private app
+- A limit set too low blocks the maintainer's own family: defaults are generous for a private app
   and can be raised by configuration.
 - Counting is not under one lock with the creation; two simultaneous links can overshoot
   by one. Acceptable for a sign-up brake (the volume is not at risk from one household).
@@ -183,4 +183,4 @@ that misbehaves or was created by mistake.
 - The privacy page names who runs the app for invited households, in all five languages.
 
 ## Out of scope
-Stage 3 above; open self sign-up; billing; more Fly machines (only with Marvin).
+Stage 3 above; open self sign-up; billing; more Fly machines (only with the maintainer).

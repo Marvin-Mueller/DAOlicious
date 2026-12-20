@@ -9,7 +9,7 @@ Wishes 20a to 20d in [big-directions.md](../plans/big-directions.md#20-pantry). 
 `docs/design/mockups/pantry.js`.
 
 ## Context
-Marvin wants the app to know what is at home, suggest recipes from it and warn about opened
+The maintainer wants the app to know what is at home, suggest recipes from it and warn about opened
 items that wait too long (2026-12-08). The Shopping tab already carries the list, the trip,
 markets, paid prices, products and receipts, each added in its own place. A pantry built as
 a fourth tool next to them would duplicate the item, its department and its product, and

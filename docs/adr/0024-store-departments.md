@@ -5,7 +5,7 @@
 
 ## Context
 
-Marvin's wish 6 (`shopping-aisles`): the
+The maintainer's wish 6 (`shopping-aisles`): the
 shopping list should follow the way you walk through a store. Which department an
 ingredient belongs to ("Schlagsahne" → dairy, "Kokosmilch" → pantry) is a name lookup
 against a vocabulary. Doing that at runtime would put a knowledge-base lookup on the

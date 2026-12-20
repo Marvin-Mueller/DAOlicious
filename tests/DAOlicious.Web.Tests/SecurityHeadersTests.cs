@@ -3,12 +3,15 @@ using System.Text.RegularExpressions;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Security;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Every response carries the browser security headers; the import map carries the CSP nonce.</summary>
+/// <summary>Every response carries the browser security headers with the enforced CSP; the import map carries its nonce; HSTS lasts a year.</summary>
 public sealed partial class SecurityHeadersTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-headers-" + Guid.NewGuid().ToString("N"));
@@ -52,10 +55,11 @@ public sealed partial class SecurityHeadersTests : IDisposable
         Assert.Equal("DENY", Header(response, "X-Frame-Options"));
         Assert.Equal(SecurityHeaders.ReferrerPolicy, Header(response, "Referrer-Policy"));
         Assert.Equal(SecurityHeaders.PermissionsPolicy, Header(response, "Permissions-Policy"));
-        Assert.Equal(SecurityHeaders.EnforcedPolicy, Header(response, "Content-Security-Policy"));
-        var reportOnly = Header(response, "Content-Security-Policy-Report-Only");
-        Assert.StartsWith("default-src 'self'; script-src 'self' 'nonce-", reportOnly, StringComparison.Ordinal);
-        Assert.Contains("frame-ancestors 'none'", reportOnly, StringComparison.Ordinal);
+        var policy = Header(response, "Content-Security-Policy");
+        Assert.StartsWith("default-src 'self'; script-src 'self' 'nonce-", policy, StringComparison.Ordinal);
+        Assert.Contains(SecurityHeaders.FrameAndPluginRules, policy, StringComparison.Ordinal);
+        // Scripts are enforced, not only reported: a Report-Only header would block nothing.
+        Assert.False(response.Headers.Contains("Content-Security-Policy-Report-Only"));
     }
 
     [Fact]
@@ -63,12 +67,12 @@ public sealed partial class SecurityHeadersTests : IDisposable
     {
         using var first = await _client.GetAsync(new Uri("/", UriKind.Relative));
         using var second = await _client.GetAsync(new Uri("/", UriKind.Relative));
-        var nonce = NoncePattern().Match(Header(first, "Content-Security-Policy-Report-Only")).Groups[1].Value;
+        var nonce = NoncePattern().Match(Header(first, "Content-Security-Policy")).Groups[1].Value;
         var html = await first.Content.ReadAsStringAsync();
 
         Assert.NotEmpty(nonce);
         Assert.Contains($"<script type=\"importmap\" nonce=\"{nonce}\">", html, StringComparison.Ordinal);
-        Assert.NotEqual(nonce, NoncePattern().Match(Header(second, "Content-Security-Policy-Report-Only")).Groups[1].Value);
+        Assert.NotEqual(nonce, NoncePattern().Match(Header(second, "Content-Security-Policy")).Groups[1].Value);
     }
 
     [Fact]
@@ -81,7 +85,7 @@ public sealed partial class SecurityHeadersTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("DENY", Header(response, "X-Frame-Options"));
-        Assert.Equal(SecurityHeaders.EnforcedPolicy, Header(response, "Content-Security-Policy"));
+        Assert.StartsWith("default-src 'self'; script-src 'self' 'nonce-", Header(response, "Content-Security-Policy"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -97,9 +101,9 @@ public sealed partial class SecurityHeadersTests : IDisposable
     }
 
     [Fact]
-    public void ReportOnlyPolicy_AllowsOnlyTheExternalSourcesTheAppUses()
+    public void Policy_AllowsOnlyTheExternalSourcesTheAppUses()
     {
-        var policy = SecurityHeaders.ReportOnlyPolicy("abc");
+        var policy = SecurityHeaders.Policy("abc");
 
         Assert.Contains("script-src 'self' 'nonce-abc' 'wasm-unsafe-eval';", policy, StringComparison.Ordinal);
         Assert.Contains("img-src 'self' data: blob: https://tile.openstreetmap.org;", policy, StringComparison.Ordinal);
@@ -108,10 +112,35 @@ public sealed partial class SecurityHeadersTests : IDisposable
         Assert.DoesNotContain("script-src 'self' 'unsafe-inline'", policy, StringComparison.Ordinal);
     }
 
-    private sealed class HostedFactory(string dir) : WebApplicationFactory<Program>
+    [Fact]
+    public void Hsts_LastsAtLeastAYear_AndCoversSubdomains()
+    {
+        var options = _factory.Services.GetRequiredService<IOptions<HstsOptions>>().Value;
+
+        Assert.True(options.MaxAge >= TimeSpan.FromDays(365), $"HSTS max-age is only {options.MaxAge}");
+        Assert.True(options.IncludeSubDomains);
+    }
+
+    [Fact]
+    public async Task Hsts_HeaderOnHttps_OfTheHostedInstance()
+    {
+        await using var factory = new HostedFactory(_dir, "Production");
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            BaseAddress = new Uri("https://daolicious.example"),
+        });
+
+        using var response = await client.GetAsync(new Uri("/healthz", UriKind.Relative));
+
+        Assert.Equal("max-age=31536000; includeSubDomains", Header(response, "Strict-Transport-Security"));
+    }
+
+    private sealed class HostedFactory(string dir, string environment = "Development") : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder) =>
             builder
+                .UseEnvironment(environment)
                 .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
                 .UseSetting("Daolicious:Auth:Password", "geheim");
     }

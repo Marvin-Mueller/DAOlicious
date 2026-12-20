@@ -9,8 +9,8 @@
 (() => {
     const SWISS = [[45.8, 5.95], [47.85, 10.5]];
     const VIEW_KEY = 'dao-market-map-view';
-    const EXTERNAL = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-    const HEART = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg>';
+    // Icons come from <template data-icon> in MarketMap.razor (Icon.razor, one icon set).
+    const icon = (el, name) => el.querySelector(`template[data-icon="${name}"]`)?.content.cloneNode(true) ?? '';
     let map = null;
     let leaflet = null;
 
@@ -42,8 +42,7 @@
         const fav = document.createElement('button');
         fav.type = 'button';
         fav.className = `btn btn--secondary market-pop__fav${m.fav ? ' market-pop__fav--on' : ''}`;
-        fav.innerHTML = HEART; // static markup, no data in it
-        fav.append(el.dataset.textFavourite);
+        fav.append(icon(el, 'heart'), el.dataset.textFavourite);
         fav.setAttribute('aria-pressed', m.fav ? 'true' : 'false');
         fav.addEventListener('click', () => row?.querySelector('form')?.requestSubmit());
         const route = document.createElement('a');
@@ -52,7 +51,7 @@
         route.target = '_blank';
         route.rel = 'noopener noreferrer';
         route.textContent = el.dataset.textRoute;
-        route.insertAdjacentHTML('beforeend', EXTERNAL); // static markup
+        route.append(icon(el, 'external'));
         // The switch submits the row's form; without a row (no list rendered) leave it out.
         // An own shop is deleted when taken off: that goes through the row's confirm step.
         if (!m.own && row?.querySelector('form')) actions.append(fav);

@@ -229,8 +229,8 @@ def is_soup_base(canonical_name: str, title: str) -> bool:
     """True when the line is broth or stock and the title names a soup or stew.
 
     In a soup the broth carries the dish ("Ramen": without the broth there is no ramen),
-    so a broth that cannot be replaced must make the recipe Red, not "leave it out"
-    (Marvin, 2026-12-19). Elsewhere a splash of stock stays a supporting line.
+    so a broth that cannot be replaced must make the recipe Red, not "leave it out".
+    Elsewhere a splash of stock stays a supporting line.
     """
     name = canonical_name.lower()
     words = title.lower().replace("-", " ").split()

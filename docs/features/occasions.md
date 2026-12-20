@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0053 (2026-12-08); kept as a feature description since the feature is live.
 
 ## Context
-Wish 33 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#33-occasions-and-holiday-menus)):
+Wish 33 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#33-occasions-and-holiday-menus)):
 a menu for an occasion (Christmas, a birthday, Easter) with a timeline of what to prepare
 when, backwards from the time it is served, and what may be prepared ahead under the
 histamine rules. What exists or is decided:

@@ -21,7 +21,7 @@ public sealed class RoadmapTests : IDisposable
     private const string Ideas = """
         # Idea backlog
 
-        ## Marvin's wishes (always first, in this order)
+        ## Maintainer wishes (always first, in this order)
 
         | # | Slug | Wish | Depends on |
         |---|---|---|---|
@@ -42,7 +42,7 @@ public sealed class RoadmapTests : IDisposable
         | `tastes-list` | Tastes on the recipe list: small note per row | 3 | 1 | 1 | 0 | 4.0 | |
         | `long` | A very long idea without any punctuation that goes on and on and on until it is cut | 1 | 0 | 1 | 0 | 1.0 | |
 
-        ## Needs Marvin
+        ## Needs the maintainer
 
         - 2026-12-06 · **Login via Google**: new account and secret.
 
@@ -100,7 +100,7 @@ public sealed class RoadmapTests : IDisposable
             |---|---|---|---|---|---|---|---|
             | `golden` | **Golden recipes for every trait**: more | 3 | 2 | 2 | 0 | 3.5 | |
 
-            ## Ready (breadth track after Marvin's wishes, sorted by score)
+            ## Ready (breadth track after the maintainer wishes, sorted by score)
 
             | Slug | Idea | N | U | A | R | Score | Depends on |
             |---|---|---|---|---|---|---|---|

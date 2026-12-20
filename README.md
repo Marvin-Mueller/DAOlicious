@@ -318,7 +318,7 @@ hosted on a single Fly.io machine, and how to run your own:
 ## How this project is developed
 
 Most changes are planned, built, reviewed and merged by AI agents under fixed
-guardrails (cost caps, protected files, mandatory CI and review), with Marvin setting
+guardrails (cost caps, protected files, mandatory CI and review), with the maintainer setting
 direction. Details: [docs/automation](docs/automation/README.md).
 
 ## Contributing

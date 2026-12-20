@@ -4,7 +4,7 @@
 - Date: 2026-12-08
 
 ## Context
-Wish 14 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#14-eating-out)):
+Wish 14 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#14-eating-out)):
 in a restaurant a person wants (a) a card that tells the staff, in the local language, what
 must be left out and what to ask, and (b) an estimate of each dish on a photographed menu.
 Both must fit the existing split (ADR 0001: ingest expensive and offline, runtime cheap and
@@ -98,23 +98,23 @@ read-only), the same rating (`VerdictRule`, `FlaggedIngredient`), the five-place
 ## Addendum 2026-12-08: eating out is a tab
 
 Settings left the tab bar for a round button at the top right (ADR 0025 addendum 2), which
-freed a slot. Marvin's household eats out often, and under Recipes nobody found the kitchen
+freed a slot. The maintainer's household eats out often, and under Recipes nobody found the kitchen
 card (it hung off the "Today for" sheet and the person page). `/eating-out` is now the fourth
 tab (`nav-eating-out`, between Shopping and Diary); the "Today for" sheet and the person
 page keep their links. This replaces the rejected "sixth tab" alternative above: there is
 no sixth tab, the slot came from settings.
 The tab opens on the menu (`/eating-out/menu`), which also comes first in the segmented
-control: at the table the menu is read before the card is shown to order (Marvin,
+control: at the table the menu is read before the card is shown to order (the maintainer,
 2026-12-08). The service worker keeps and pins that page too, so the tab opens without
 signal and the pinned card stays one tap away.
-The UI word "Küchenkarte" read like a menu; Marvin chose „Allergiekarte“ (2026-12-09), the
+The UI word "Küchenkarte" read like a menu; the maintainer chose „Allergiekarte“ (2026-12-09), the
 term guests and staff know, although the card also covers intolerances (en "allergy card",
 es "tarjeta de alergias", dialects "Allergiechärtli").
 
 ## Addendum 2026-12-10: the card starts with you
 
 In a restaurant each person usually shows their own card; a card for the whole household
-mixed everyone's lines into one list (Marvin, 2026-12-10). The card no longer follows "Today
+mixed everyone's lines into one list (decided 2026-12-10). The card no longer follows "Today
 for": it starts with the signed-in person (or the person whose settings page opened it;
 without accounts, "Today for" as before). A "For" pill that looks like the "Today for" pill
 adds others, but the choice lives in the address only (`fuer`, repeated) and never changes

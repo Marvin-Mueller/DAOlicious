@@ -3,7 +3,7 @@
    js/page-motion.js starts one view transition per navigation, typed forward (deeper),
    back, rise (into the cooking mode) or sink (out of it). The bars carry
    their own names and stay still; only the page moves, opaque, with transform and
-   opacity. With reduced motion the script starts nothing and the durations are 0.
+   opacity. With reduced motion every move is the type "fade": a short cross-fade, nothing slides.
 --------------------------------------------------------------------------- */
 
 html:active-view-transition .topbar { view-transition-name: topbar; }
@@ -45,6 +45,9 @@ html:active-view-transition-type(tab)::view-transition-group(tab-pill) {
 }
 
 /* The cooking mode rises from below like a sheet and sinks back down when it closes. */
+/* Reduced motion: the pages cross-fade (--dur-fade stays above 0), nothing moves. */
+html:active-view-transition-type(fade)::view-transition-old(page) { animation-name: page-fade-out; animation-duration: var(--dur-fade); }
+html:active-view-transition-type(fade)::view-transition-new(page) { animation-name: page-fade-in; animation-duration: var(--dur-fade); }
 html:active-view-transition-type(rise)::view-transition-old(page) { animation-name: none; }
 html:active-view-transition-type(rise)::view-transition-new(page) { animation-name: page-rise; }
 html:active-view-transition-type(sink)::view-transition-old(page) { animation-name: page-sink; z-index: 1; }
@@ -129,6 +132,24 @@ html:active-view-transition::view-transition-new(section-dock):only-child {
 
     /* Following the finger. */
     .sheet[popover][data-dragging] { transition: none; }
+}
+
+/* Reduced motion: a sheet fades in and out in place instead of rising. */
+@media (prefers-reduced-motion: reduce) {
+    .sheet[popover],
+    .sheet[popover]::backdrop {
+        transition:
+            opacity var(--dur-fade) var(--ease),
+            overlay var(--dur-fade) allow-discrete,
+            display var(--dur-fade) allow-discrete;
+        opacity: 0;
+    }
+    .sheet[popover]:popover-open,
+    .sheet[popover]:popover-open::backdrop { opacity: 1; }
+    @starting-style {
+        .sheet[popover]:popover-open,
+        .sheet[popover]:popover-open::backdrop { opacity: 0; }
+    }
 }
 
 /* Wide screens: the finder's sheet is a centred dialog; it fades in place instead. */

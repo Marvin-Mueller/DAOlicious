@@ -94,7 +94,7 @@ must never be better than the data behind it (no medical promise).
   number is not queued.
 - An architecture test that `DAOlicious.Web` evaluates products only through `VerdictRule` is
   wanted; the automation cannot change `tests/DAOlicious.Architecture.Tests`, so it is listed
-  for Marvin in the 13b PR.
+  for the maintainer in the 13b PR.
 
 ## Rejected alternatives
 

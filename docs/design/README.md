@@ -8,8 +8,8 @@ Living catalog of all building blocks: **`/design`** in the running app (light a
 
 Goal: the most beautiful and fitting design for our case, an inviting,
 very intuitive, elegant recipe app with character, whose core is the precise
-assessment of intolerances. Marvin likes Apple apps, Airbnb and Chefkoch; they are
-orientation, not a template. For DAOlicious this means:
+assessment of intolerances. Apple's apps, Airbnb and Chefkoch serve as
+orientation, not as a template. For DAOlicious this means:
 
 - **Like a native phone app, not like a website.** Large page title,
   bottom tab bar, lists with dividers, segmented control, switches, 44px tap targets.
@@ -17,7 +17,7 @@ orientation, not a template. For DAOlicious this means:
   a single accent at a time (herb green, or one of a few the person picks). Photos and
   content carry the color, not decoration.
 - **Character through typography, not effects.** Fraunces (a serif with personality, its
-  SOFT axis fixed at 100 for rounded, cookbook terminals; Marvin chose it 2026-12-19 over
+  SOFT axis fixed at 100 for rounded, cookbook terminals; chosen 2026-12-19 over
   Inter and Newsreader pairings) only for page titles, recipe titles and step numbers;
   Hanken Grotesk for everything else. One variable woff2 per face, instanced and subset to
   latin with fontTools (`fontTools.varLib.instancer`, SOFT 100, WONK 0, wght 300–800).
@@ -31,7 +31,42 @@ orientation, not a template. For DAOlicious this means:
 ## Tokens
 
 All values are in `src/DAOlicious.Web/wwwroot/css/tokens.css`. In `app.css` and
-components use only `var(--…)`, no raw colors, pixel sizes or durations.
+components use only `var(--…)`, no raw colors, pixel sizes or durations. The CI enforces
+this (see Enforcement below).
+
+### Enforcement
+
+You do not have to remember the system; the defaults apply it and the CI catches the rest.
+
+- **Defaults:** `body`, plain `h1`–`h3`, `small`, links, buttons, inputs, cards and sheets
+  already carry their tokens in `app.css` and the shared components (`DAOlicious.UI`). New
+  markup that uses them needs no CSS at all.
+- **Stylelint** (`scripts/stylelint.sh`, config `.stylelintrc.json`, part of
+  `scripts/check.sh` and the CI guardrails job) fails on a raw value in any CSS file:
+  colours (hex, `rgb()`/`hsl()`/`oklch()`…, named colours), `font-size`, `font-weight`,
+  `font-family`, `font`, `border-radius`, `z-index` and `transition-duration`. Only
+  `tokens.css` and vendored `wwwroot/lib/` hold raw values. `0`, `1`–`9` (local z-index),
+  `50%`, `inherit`, `currentColor` and friends are allowed.
+- **Guardrails** fail on a `var(--x)` that no token defines (`scripts/guardrails.sh`).
+- A real exception (an alpha mask is not a colour) names its reason in place:
+
+```css
+/* stylelint-disable-next-line color-no-hex, function-disallowed-list -- alpha mask, not a colour */
+--hero-fade: linear-gradient(to bottom, #000 50%, transparent);
+```
+
+What a failing line looks like, and its fix:
+
+```text
+app.css  12:5  ×  Use a design token from css/tokens.css for "border-radius", not the raw value "6px".
+```
+
+```css
+.tag { border-radius: 6px; }                  /* fails */
+.tag { border-radius: var(--radius-small); }  /* passes */
+```
+
+Not linted (judgement, see the sections below): spacing, `box-shadow` and keyframe timings.
 
 | Group | Tokens | Rule |
 |---|---|---|
@@ -46,8 +81,10 @@ components use only `var(--…)`, no raw colors, pixel sizes or durations.
 | Spacing | `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 | 4px grid |
 | Radius | `--radius-pill` · `card` 20 · `sheet` 28 · `inner` 12 · `small` 8 | one corner system, see Corners and depth |
 | Depth | `--shadow-card`, `--card-line`, `--shadow-float` | grouped content as a card (soft shadow in light, hairline in dark); floating things |
-| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500 | feedback, state changes and page moves (see Motion); 0 with reduced-motion |
+| Motion | `--dur-fast` 120 · `--dur` 200 · `--dur-slow` 320 · `--dur-page` 280 · `--dur-tick` 1 s, `--ease`, `--ease-out`, `--ease-spring` (small overshoot, for something that pops or lands), `--ease-enter` / `--ease-exit` (the pair for things that come and go), `--ease-soft` (calm glide), `--ease-liquid` + `--dur-liquid` 550 (the glass layer's damped spring, `linear()`), `--nav-wait` 500, `--dur-fade` 150 | feedback, state changes and page moves (see Motion); 0 with reduced-motion, except `--dur-fade` |
 | Glass | `--glass-bg`, `--glass-filter`, `--glass-line` | bars and round buttons over content or photos (see Glass); solid with reduced transparency |
+| Layers | `--z-local` 10 · `--z-bar` 100 · `--z-toast` 150 · `--z-skip` 200 · `--z-overlay` 300 · `--z-alert` 1000 | `z-index` above 9 only via these (± 1 with `calc()`) |
+| Mono | `--font-mono` | codes and keys only (passkey secret, version) |
 | Layout | `--page-max` 76rem, `--content-max` 44rem, `--aside-w`, `--gutter`, `--tap-min` 44px | wide pages (list, recipe) up to page-max, text/form pages in `.narrow` |
 
 ### Type roles
@@ -78,7 +115,7 @@ component writes one line and cannot mix them up:
 Plain `h1`, `h2`, `h3` and `small` without a class get their role in `app.css`, so new markup
 needs no font rule at all; a class takes over completely and names its own role. Title roles grow
 less than text at larger text sizes, so they keep their order (see Text size). The `--text-*` sizes still work
-and move to roles step by step; Stylelint will enforce roles once the move is done.
+and move to roles step by step.
 
 ### Dark mode
 
@@ -95,26 +132,33 @@ for the same reason (`DAOlicious.App.csproj`). JavaScript must not read a colour
 an element instead. Dark means warm near-black (`#141311`), not `#000`,
 and traffic-light/accent colors get lighter, not just inverted.
 
+### Logo
+
+The mark is a bowl with a spoon, together a small "d", in blueberry on paper (ADR 0087). In the
+UI it is `<BrandMark>` (one colour, follows the accent and theme; `<BrandLink>` adds the name
+and the link home). Every icon file comes from `scripts/icons/brand.cjs` via `scripts/icons.sh`:
+flat for the favicon and small sizes, with soft depth for app icons; never hand-edit the PNGs.
+
 ### Accent colors
 
-The person can pick the accent under Settings → Darstellung (2026-12-07, Marvin: selectable
+The person can pick the accent under Settings → Darstellung (2026-12-07, the maintainer: selectable
 accents yes, whole designs no, because every feature would have to look right in every design):
-**Salbei** (herb green, default), **Heidelbeere** (blue), **Pflaume** (plum), **Rote Bete**
-(beetroot). `/appearance?accent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
-`App.razor` writes `data-accent="blueberry|plum|beetroot"` onto `<html>` (none for the
-default), so the first paint is already right. Only the accent group changes; surfaces, text and
-the traffic light stay the same, because the traffic light carries meaning. A paprika red was left
-out on purpose: next to „Passt nicht“ it would read as a warning. A new accent needs a light and a
-dark value in `tokens.css` (one `light-dark()` line per palette token, plus a mapping block), a
-swatch class and texts in every language, and must pass the contrast checks below.
+**Heidelbeere** (indigo blueberry, the brand colour and default, ADR 0087), **Salbei** (herb
+green), **Pflaume** (plum), **Rote Bete** (beetroot). `/appearance?accent=heidelbeere|salbei|pflaume|rande`
+sets the cookie `dao-accent`, `App.razor` writes `data-accent="sage|plum|beetroot"` onto `<html>`
+(none for the default), so the first paint is already right. Only the accent group changes;
+surfaces, text and the traffic light stay the same, because the traffic light carries meaning. A
+paprika red was left out on purpose: next to „Passt nicht“ it would read as a warning. A new accent
+needs a light and a dark value in `tokens.css` (one `light-dark()` line per palette token, plus a
+mapping block), a swatch class and texts in every language, and must pass the contrast checks below.
 
 Measured contrast (light: accent on bg / surface / surface-2 / soft, white on accent; dark: accent on
 bg / surface / surface-2 / soft, on-accent on accent):
 
 | Accent | Light | Dark |
 |---|---|---|
+| Heidelbeere | 6.5 / 6.9 / 5.9 / 5.8, 6.9 | 9.1 / 8.4 / 7.6 / 7.6, 8.8 |
 | Salbei | 5.9 / 6.3 / 5.4 / 5.4, 6.3 | 8.0 / 7.3 / 6.6 / 6.3, 7.6 |
-| Heidelbeere | 6.4 / 6.9 / 5.9 / 5.7, 6.9 | 8.4 / 7.7 / 7.0 / 7.0, 8.3 |
 | Pflaume | 7.3 / 7.8 / 6.7 / 6.4, 7.8 | 8.0 / 7.4 / 6.7 / 6.8, 7.8 |
 | Rote Bete | 6.9 / 7.4 / 6.4 / 6.1, 7.4 | 7.8 / 7.1 / 6.5 / 6.7, 7.5 |
 
@@ -208,7 +252,7 @@ relative luminance) and writes the result into the PR.
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
 | Status pill | `.status-pill` (`role="status"`, css/connection.css) | a short floating "what just happened" that needs no action: the server is restarting, a voice command was heard in the cooking mode (`.cook-voice__pill` sits below the cooking bar); never for errors that need a next step (Notice) |
 | Empty state | `<EmptyState>` with `<EmptyArt>` (css/character.css) | no data, error, not found: a small line drawing (pot, bowl, basket, map; picked from `IconName`/`Error`), what's going on + next step |
-| Icon | `<Icon Name="…">` | line icons 24px, 1.75 stroke; add new icons only there |
+| Icon | `<Icon Name="…">` | Phosphor icons, see Icons; add new icons only there |
 | Progress | `progress.progress` with `value` and `max` | work with a known count (recipe 3 of 8); never as an indeterminate spinner |
 | Loading shape | `<LoadingShape Shape="recipe|rows|lines">` (`css/calm-loading.css`) | something is being made or read (import, reading a receipt or plate photo, looking up a product, writing our version): a placeholder in the shape of the result, breathing slowly (still with reduced motion), next to the waiting text in an `aria-live` region; photos on their way show the same calm fill and fade in once, never again in the same tab (`js/calm-loading.js`); a list being refreshed (`[data-results]`) keeps its old entries and dims until the new ones are there |
 | What's-new hint | `<NewsHint>`, `.news-hint` (`__badge`, `__close`) | only on the recipe list: first visit (offer a tour) or something new since the last visit |
@@ -254,7 +298,7 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 
 All in `css/motion.css` (plus the tour, toasts and page transitions in their own files).
 Motion answers something the person just did or where they are going; it never decorates
-(revised 2026-12-10 with Marvin, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
+(revised 2026-12-10 with the maintainer, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
@@ -271,8 +315,19 @@ Motion answers something the person just did or where they are going; it never d
 - **No:** fly-ins or staggered lists on page load, loops, decorative parallax, motion on a
   tab change (tabs are places, they switch at once), motion when only the same page
   updates (filters, forms, "Heute für"), a cross-fade of the whole page (text ghosts).
-- **Rules:** only `transform` and `opacity`; durations only from the tokens; with
-  `prefers-reduced-motion` they are 0 and pages switch at once. Transitions instead of
+- **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
+  leaving takes `--ease-exit` (gathers speed); a state change in place `--ease`, a glide
+  (accordion, reflow, counting number) `--ease-soft`, a landing `--ease-spring`.
+
+```css
+.toast            { transition: transform var(--dur-slow) var(--ease-enter); }
+.toast--leaving   { transition: transform var(--dur) var(--ease-exit); }
+```
+
+- **Rules:** only `transform` and `opacity`; durations only from the tokens. With
+  `prefers-reduced-motion` they are 0 and nothing moves, but a change of place still
+  cross-fades (`--dur-fade`, Apple's advice): pages use the view-transition type `fade`,
+  sheets fade in place instead of rising. Transitions instead of
   keyframes where the state can already be there on load, so a page never animates just
   by being rendered. A page move never waits longer than `--nav-wait` for the next page:
   then it is skipped and the page simply appears (ADR 0077). Browsers without view
@@ -305,7 +360,7 @@ content.
   buttons in the bar keep full contrast, the edge has no hard line.
 - **Two tints:** `--glass-bg` (88 % of the page colour) meets AA for `--color-text`,
   `--color-text-2` and every accent over the worst backdrop, pure black in light and pure
-  white in dark (text-2 5.1:1 and 5.3:1, Salbei 4.5:1 and 5.7:1); every glass surface with
+  white in dark (text-2 5.1:1 and 5.3:1, Heidelbeere 4.9:1 and 6.6:1, Salbei 4.5:1 and 5.7:1); every glass surface with
   secondary or accent text uses it. `--glass-bg-control` (68 %) is only for surfaces that
   carry nothing but `--color-text` and icons (the tab bar: 7.2:1 light, 5.3:1 dark). So the
   tab labels are all `--color-text`; the active tab is marked by a neutral pill
@@ -325,7 +380,7 @@ content.
   in place of the logo, never on a row of its own; the recipe page has no top bar at all
   (below). The cooking mode's top bar and its
   back/next bar are glass too (same 88 % tint, they carry text).
-- **Built (49c), photo first:** the recipe page has no top bar (Marvin, 2026-12-10). The
+- **Built (49c), photo first:** the recipe page has no top bar (decided 2026-12-10). The
   photo (`RecipeHero`, `css/recipe-hero.css`) runs edge to edge up to the top edge on the
   phone (square, under the status bar) and is a card on wider screens. Back, save and "⋯"
   float on it as round glass buttons (`.recipe__bar`): fixed at the top on the phone, where
@@ -340,7 +395,7 @@ content.
   `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
   on a detail page with a jump bar the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
-- **Prototype alignment (2026-12-19, Marvin):** no logo row; on a page that opens with its
+- **Prototype alignment (2026-12-19, the maintainer):** no logo row; on a page that opens with its
   large title, the title shares the line with "?" and the profile button (round paper
   buttons, like the "+" on the recipe list); on wide screens both sit at the bottom of the
   rail. The scroll edge only shows once the page scrolls. The active tab carries its own
@@ -364,6 +419,33 @@ content.
 - **Never** verdict text or a traffic-light dot directly on glass: they keep their own
   opaque chip. With `prefers-reduced-transparency` glass becomes the solid page colour.
 
+## Icons
+
+One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn by
+`<Icon Name="…">` (`DAOlicious.UI`) at `1.25em` in `currentColor`. All icons are on `/design`.
+
+- **Add one:** a line in `scripts/phosphor/map.json` (our name → Phosphor name), then
+  `scripts/phosphor.sh` regenerates `IconPaths.cs`. No SVG copied by hand, no second set.
+
+```json
+"heart": { "icon": "heart", "fill": true },
+"check-strong": { "icon": "check", "weight": "bold" }
+```
+
+- **Filled = chosen.** An entry with `"fill": true` also ships the filled variant; CSS
+  (`css/icons.css`) shows it for the active tab, a pressed toggle (`aria-pressed="true"`), a
+  favourite and `.icon--filled` (given stars). A component never switches icons itself:
+
+```razor
+<button class="icon-btn fav-btn" aria-pressed="@(IsFav ? "true" : "false")"><Icon Name="heart" /></button>
+```
+
+- **Icons a script inserts** come from a `<template data-icon="x"><Icon Name="x" /></template>`
+  in the component and are cloned (`js/market-map.js`, `js/cooking.js`), never SVG strings.
+- Food marks Phosphor lacks (milk, peanut, bean) are drawn in `Icon.razor` on a 24 grid with
+  Phosphor's stroke (1.5). The ingredient sprite (`img/ingredients.svg`) is a separate,
+  illustrative set and stays as it is.
+
 ## Corners and depth
 
 One corner system (tokens `--radius-pill`, `-card`, `-sheet`, `-inner`, `-small`; applied across all pages in stage 49g, shown on `/design`):
@@ -379,15 +461,26 @@ One corner system (tokens `--radius-pill`, `-card`, `-sheet`, `-inner`, `-small`
 Photos are clipped by their card, never rounded on their own inside it.
 `corner-shape: squircle` where the browser supports it (cards, sheets, inner shapes, listed in `css/shapes.css`; never pills, a squircle pill has flat ends), the plain radius elsewhere.
 Multiline text fields take the card radius, single-line fields the pill.
-Depth has three steps: page (`--color-bg`), grouped content as cards on the surface with
-one soft shadow (`--shadow-card`; in dark mode a hairline `--card-line` instead, a shadow does
-not read there), floating things (glass, toasts) with `--shadow-float`. Section headings
-(`.section__title`) are one step larger (`--text-xl`) and strong, instead of lines.
+Depth has four levels. Each has one surface, one shadow and one layer; nothing in between.
+In dark mode a level lifts by a lighter surface and a hairline, not by shadow (a shadow does
+not read on the near-black page, as in Material 3).
+
+| Level | What | Surface | Shadow (light) | Dark | Layer |
+|---|---|---|---|---|---|
+| 0 Page | the page itself, lists | `--color-bg` | none | `#141311` | normal flow |
+| 1 Card | grouped content: ingredients, verdict panel, photo cards | `--color-surface` | `--shadow-card` | `#1E1C19` + `--card-line` | normal flow |
+| 2 Glass | floating controls: tab bar, top bar, jump pill, round buttons, toasts | `--glass-bg*` | `--glass-rim`, `--shadow-float` | same glass, rim | `--z-bar`, `--z-toast` |
+| 3 Sheet | sheets, dialogs, the cooking mode | glass sheet over `--color-scrim` | none, the scrim separates | scrim 55 % | top layer (`popover`), never a z-index |
+
+Above the levels only system things: the skip link (`--z-skip`), tour and connection status
+(`--z-overlay`), the error bar (`--z-alert`). A control inside a level (`--shadow-control`:
+selected segment, switch knob) is not a level. Section headings (`.section__title`) are one
+step larger and strong, instead of lines.
 
 ## Character
 
-Marvin (2026-12-07): the app should have more character. Character comes from small,
-consistent things, not from decoration (the anti-slop rules still hold):
+Character (decided 2026-12-07) comes from small, consistent things, not from decoration
+(the hard rules of the `ui-design` skill still hold):
 
 - **Drawings, not stock art:** empty and error states show a kitchen thing drawn like the
   icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
@@ -432,7 +525,7 @@ The UI is German; the examples below are the German UI strings, with English glo
   short line. Explanatory texts at most two sentences. Every word must do something; „bitte“
   ("please"), „einfach“ ("simply"), „hier“ ("here"), „jetzt“ ("now") can usually go.
 - **Buttons say what happens:** a verb, with an object if needed („Importieren“, „Neu bewerten“,
-  „Gruppe anlegen“, „Marvin löschen“: import, re-assess, create group, delete Marvin).
+  „Gruppe anlegen“, „Alex löschen“: import, re-assess, create group, delete Alex).
   Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").
 - **Informal "du", sentence case, otherwise normal spelling.** No ALL CAPS, no
   exclamation marks, no emojis. `de.json` is Standard German with ß; the Swiss
@@ -470,7 +563,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
-| Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (Marvin, 2026-12-09) |
+| Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (decided 2026-12-09) |
 | Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu; a menu dish never „passt“ (ADR 0033) |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
@@ -522,7 +615,7 @@ German plain). Rules for a plain version:
 
 ## Decisions (2026-12-06)
 
-Marvin approved the direction: inviting, very intuitive, elegant, with character.
+Approved direction: inviting, very intuitive, elegant, with character.
 The unique selling point is the precise detection of intolerance problems per person
 (histamine and lactose first, allergens, diets and more since),
 so **the assessment is the heart of the UI**:
@@ -549,15 +642,15 @@ so **the assessment is the heart of the UI**:
 7. **Native instead of website.** Bottom tab bar, large title, lists with hairlines,
    segmented control, switches. Dark mode automatic, selectable in the settings.
 8. **Use the width.** On tablet and desktop the list becomes a photo grid and the
-   recipe page two columns with an ingredient list that scrolls along (Marvin's feedback:
+   recipe page two columns with an ingredient list that scrolls along (feedback:
    on desktop the width was barely used).
 9. **Notice instead of a permanent footer.** "No medical promise" lives under
    settings → „So bewerten wir“ ("How we assess") and is linked in the traffic-light panel
-   of every recipe page (Marvin: don't always show it at the bottom). As soon as the app
+   of every recipe page (feedback: don't always show it at the bottom). As soon as the app
    goes public: have it confirmed once on first start (CLAUDE.md, disclaimer requirement).
 10. **Usable without JavaScript** (static SSR): filter, theme and profile are links
    or GET forms.
-11. **Calm like an app (2026-12-07, Marvin: "no flicker").** No click visibly reloads
+11. **Calm like an app (2026-12-07, the maintainer: "no flicker").** No click visibly reloads
    the page:
    - Every `<form>` carries `data-enhance`; Blazor then swaps only the changed part.
      The guardrail in the CI checks this.

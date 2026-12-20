@@ -8,10 +8,10 @@ public enum PlanTag
     /// <summary>A scored idea from the backlog ("Ready").</summary>
     Idea = 0,
 
-    /// <summary>One of Marvin's wishes: always built first.</summary>
+    /// <summary>One of the maintainer wishes: always built first.</summary>
     Wish = 1,
 
-    /// <summary>Waits for a decision by the owner ("Needs Marvin").</summary>
+    /// <summary>Waits for a decision by the owner ("Needs the maintainer").</summary>
     NeedsYou = 2,
 }
 

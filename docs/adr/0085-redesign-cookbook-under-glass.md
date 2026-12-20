@@ -8,7 +8,7 @@
 Design and stages: [docs/plans/redesign.md](../plans/redesign.md).
 
 ## Context
-On 2026-12-19 Marvin chose a new look for the whole app after comparing directions on a
+On 2026-12-19 the maintainer chose a new look for the whole app after comparing directions on a
 design canvas and clicking through a phone prototype: direction A, "cookbook under glass"
 (warm paper, serif headings, photo-first cards), with the full-bleed recipe photo of
 direction C and the food-label table of direction D for facts. He set three conditions:

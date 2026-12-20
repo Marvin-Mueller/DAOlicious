@@ -1,13 +1,13 @@
 namespace DAOlicious.Web.Appearance;
 
-/// <summary>Accent color chosen by the user; <see cref="Sage"/> is the app's own herb green.</summary>
+/// <summary>Accent color chosen by the user; <see cref="Blueberry"/> is the app's own brand colour.</summary>
 public enum AccentColor
 {
-    /// <summary>Herb green (default).</summary>
-    Sage = 0,
+    /// <summary>Indigo blueberry, the brand colour (default, ADR 0087).</summary>
+    Blueberry = 0,
 
-    /// <summary>Blueberry blue.</summary>
-    Blueberry = 1,
+    /// <summary>Herb green.</summary>
+    Sage = 1,
 
     /// <summary>Plum.</summary>
     Plum = 2,
@@ -22,20 +22,20 @@ public enum AccentColor
 /// </summary>
 public static class AccentPreference
 {
-    /// <summary>Cookie holding the accent key; absent means <see cref="AccentColor.Sage"/>.</summary>
+    /// <summary>Cookie holding the accent key; absent means <see cref="AccentColor.Blueberry"/>.</summary>
     public const string CookieName = "dao-accent";
 
     /// <summary>All accents in the order the settings show them.</summary>
     public static IReadOnlyList<AccentColor> All { get; } =
-        [AccentColor.Sage, AccentColor.Blueberry, AccentColor.Plum, AccentColor.Beetroot];
+        [AccentColor.Blueberry, AccentColor.Sage, AccentColor.Plum, AccentColor.Beetroot];
 
     /// <summary>Parses the query/cookie value; anything unknown is the default.</summary>
     public static AccentColor Parse(string? value) => value?.Trim().ToUpperInvariant() switch
     {
-        "HEIDELBEERE" or "BLUEBERRY" => AccentColor.Blueberry,
+        "SALBEI" or "SAGE" => AccentColor.Sage,
         "PFLAUME" or "PLUM" => AccentColor.Plum,
         "RANDE" or "BEETROOT" => AccentColor.Beetroot,
-        _ => AccentColor.Sage,
+        _ => AccentColor.Blueberry,
     };
 
     /// <summary>Current choice of the request.</summary>
@@ -45,23 +45,23 @@ public static class AccentPreference
     /// <summary>German value used in links and the cookie.</summary>
     public static string Key(AccentColor accent) => accent switch
     {
-        AccentColor.Blueberry => "heidelbeere",
+        AccentColor.Sage => "salbei",
         AccentColor.Plum => "pflaume",
         AccentColor.Beetroot => "rande",
-        AccentColor.Sage => "salbei",
-        _ => "salbei",
+        AccentColor.Blueberry => "heidelbeere",
+        _ => "heidelbeere",
     };
 
-    /// <summary>Value for &lt;html data-accent&gt; (matches tokens.css); null keeps the default green.</summary>
+    /// <summary>Value for &lt;html data-accent&gt; (matches tokens.css); null keeps the default brand colour.</summary>
     public static string? DataAttribute(AccentColor accent) => accent switch
     {
-        AccentColor.Blueberry => "blueberry",
+        AccentColor.Sage => "sage",
         AccentColor.Plum => "plum",
         AccentColor.Beetroot => "beetroot",
-        AccentColor.Sage => null,
+        AccentColor.Blueberry => null,
         _ => null,
     };
 
     /// <summary>Name of the accent in tokens.css (<c>--accent-…</c>), also for the swatch in the settings.</summary>
-    public static string TokenName(AccentColor accent) => DataAttribute(accent) ?? "sage";
+    public static string TokenName(AccentColor accent) => DataAttribute(accent) ?? "blueberry";
 }

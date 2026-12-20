@@ -77,7 +77,7 @@ public sealed class AgentAccessTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(client, HttpMethod.Get, "/ops/status", key)).StatusCode);
 
-        // Personal data, backups and every change stay closed (Marvin, 2026-12-08: demo household first).
+        // Personal data, backups and every change stay closed (demo household first).
         foreach (var path in new[] { "/", "/diary", "/profile", "/shopping", "/ops/backup", "/ops/feedback" })
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(client, HttpMethod.Get, path, key)).StatusCode);

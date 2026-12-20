@@ -288,7 +288,8 @@
         b.className = 'icon-btn';
         b.setAttribute('aria-label', texts().textCancel ?? '');
         b.title = texts().textCancel ?? '';
-        b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>';
+        const x = root()?.querySelector('template[data-icon="x"]');
+        if (x) b.append(x.content.cloneNode(true));
         return b;
     };
 

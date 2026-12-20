@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Profiles;
 
 /// <summary>Who the recipes are currently evaluated for ("Today for …").</summary>
 /// <param name="Key">Canonical selection key: <see cref="AudienceResolver.AllKey"/>, a group id or comma-separated person ids.</param>
-/// <param name="Label">Display text, rendered in the reader's language ("Household", "Marvin and Robin", "Everyone together").</param>
+/// <param name="Label">Display text, rendered in the reader's language ("Household", "Luca and Robin", "Everyone together").</param>
 /// <param name="People">The selected people in display order; never empty.</param>
 /// <param name="GroupId">The saved group this selection corresponds to, if any.</param>
 /// <param name="IsEveryone">True when every known person is selected.</param>

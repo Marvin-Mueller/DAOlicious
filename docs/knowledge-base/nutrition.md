@@ -1,7 +1,7 @@
 # Nutrition values, a nutrition score and tracking: sources and limits
 
 Reference for the nutrition features (wishes 12a to 12h, live); read it before changing one.
-Former plan, kept for its sources, scores and limits. Date: 2026-12-08 · Origin: Marvin (nutrition values per recipe and portion,
+Former plan, kept for its sources, scores and limits. Date: 2026-12-08 · Origin: The maintainer (nutrition values per recipe and portion,
 tracking, "something like Nutri-Score, ideally official, or a choice of scores", hand-over to
 popular tracking apps)
 

@@ -48,7 +48,7 @@ else
     }
 
     <article class="recipe">
-        @* Photo first (Marvin, 2026-12-10): no app bar on the recipe page; back, save and "⋯"
+        @* Photo first: no app bar on the recipe page; back, save and "⋯"
            float on the photo as round glass buttons (css/recipe-hero.css). *@
         <div class="recipe__bar">
             <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
@@ -97,12 +97,12 @@ else
         @* Who eats along decides the verdict AND the amounts, so the pill sits above both,
            not inside the verdict box. *@
         <div class="recipe__audience">
-            <AudiencePicker DropFromReturnUrl="@DoneParams" ShowGuests="true" />
+            <AudiencePicker DropFromReturnUrl="@DoneParams" />
         </div>
 
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
-            @* Collapsed it says only the verdict; the sentence, gaps and background open on a tap
-               (Marvin, 2026-12-11). The "why?" sheets stay outside the fold: the "i" on each
+            @* Collapsed it says only the verdict; the sentence, gaps and background open on a tap.
+               The "why?" sheets stay outside the fold: the "i" on each
                ingredient line opens them too, and a closed <details> would hide them. *@
             @for (var i = 0; i < flags.Count; i++)
             {
@@ -145,7 +145,7 @@ else
                 @if (_perPerson.Count > 1 && _perPerson.Select(p => (p.Verdict, p.Uncertain)).Distinct().Count() > 1)
                 {
                     @* Only the people eating along, and only when they differ. One short line
-                       ("Robin ● Mit Anpassung · Marvin ● Passt"), not a table. *@
+                       ("Robin ● Mit Anpassung · Luca ● Passt"), not a table. *@
                     <ul class="people people--inline" aria-label="@T["Recipe.PerPerson"]">
                         @foreach (var (name, verdict, uncertain) in _perPerson)
                         {

@@ -57,7 +57,7 @@ status) and reports per flow whether the page did a full reload
 - Empty, error and success states of the changed page (e.g. empty DB:
   `--db` pointing to a fresh file without seed).
 - The reasoning behind the traffic light ("Why yellow?") stays visible.
-- For design questions (colors, typography, components, anti-slop rules) the
+- For design questions (colors, typography, components, hard rules) the
   skill `ui-design` with the design system in `docs/design/` applies.
 
 ## 4. Cleaning up

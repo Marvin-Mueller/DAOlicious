@@ -6,8 +6,8 @@ alerts. Merges follow reviewer.md, step 4.
 ## 2b. Dependabot
 
 Open PRs from `dependabot[bot]` without `auto:needs-human`, at most three per run,
-oldest first. Marvin has approved that you decide on them yourself.
-This also applies while `.automation-paused` is on master (Marvin, 2026-12-19): a paused
+oldest first. The maintainer has approved that you decide on them yourself.
+This also applies while `.automation-paused` is on master (decided 2026-12-19): a paused
 review run handles only this file and skips every other step.
 
 1. **Rejected:** If the update is listed in `docs/product/rejected.md`,
@@ -53,7 +53,7 @@ Security beats the "three per run" limit of section 2b.
    alerts introduced by the PR: finding "blocking", the developer fixes the code
    (never by weakening the query or with a suppression comment without a reason).
 3. **Open CodeQL alerts on `master`:** the session token cannot read
-   `code-scanning/alerts` (HTTP 403). Do not work around that. Marvin sees them under
+   `code-scanning/alerts` (HTTP 403). Do not work around that. The maintainer sees them under
    "Security and quality"; a thread that gets the list from him fixes real ones by PR
    and dismisses false positives in the GitHub UI with a one-line reason.
 

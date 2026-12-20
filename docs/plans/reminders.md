@@ -11,16 +11,16 @@ wishes 30a and 30b in [big-directions.md](../plans/big-directions.md#30-reminder
 Mock-up: `docs/design/mockups/reminders.js`.
 
 ## Context
-Marvin wants reminders that save food or health ("buy the fish fresh tomorrow", "move the
+The maintainer wants reminders that save food or health ("buy the fish fresh tomorrow", "move the
 fish to the fridge tonight", "the opened sauce is due") without spam (2026-12-08). The app
 already says most of this, but only while someone looks: the today card on the recipe list
 (`TodayGlance`: today's dishes, fish or meat to buy fresh in the next days). Three facts shape
 the decision:
 - The Fly machine suspends when idle (`auto_stop_machines = "suspend"`,
   `min_machines_running = 0`, cost cap). A timer inside the app does not run while it sleeps,
-  and keeping a machine running is a cost change only Marvin may make.
+  and keeping a machine running is a cost change only the maintainer may make.
 - Web push works for the installed app on Android and, since iOS 16.4, for home-screen apps
-  on iPhone. Sending needs a VAPID key pair (a new secret: Marvin creates it).
+  on iPhone. Sending needs a VAPID key pair (a new secret: the maintainer creates it).
 - The service worker already handles `notificationclick` for finished cooking timers.
 
 ## Design
@@ -55,7 +55,7 @@ the decision:
    30 minutes with the machine password `/ops` already uses (built: no own token). The call wakes the suspended machine (auto start), the app
    sends what is due for the hours that have passed today and goes back to sleep. No second
    machine, no always-on machine, no change to `fly.toml`. The workflow file is a protected
-   path and the key is a new secret, so 30b was built in a manual thread with Marvin's
+   path and the key is a new secret, so 30b was built in a manual thread with the maintainer's
    go-ahead (2026-12-09): the deploy creates the key once as a Fly secret.
 6. **Sending without a new library.** Web push (RFC 8030), message encryption (RFC 8291,
    `aes128gcm`) and VAPID (RFC 8292) need ECDH P-256, HKDF, AES-GCM and ES256, all in .NET's
@@ -76,7 +76,7 @@ the decision:
    the push services as processors of that signal (30b, same PR).
 
 ## Consequences
-- 30b needed from Marvin only his go-ahead for the VAPID key (given 2026-12-09): the deploy
+- 30b needed from the maintainer only a go-ahead for the VAPID key (given 2026-12-09): the deploy
   creates it once as the Fly secret `VAPID_PRIVATE_KEY`, the workflow `reminders.yml` reuses
   `SITE_PASSWORD`.
 - `reminders.json` joins `DataFiles`, `deploy/restore-data.sh` and the household isolation
@@ -106,7 +106,7 @@ From the design stage (Reminders: design (wish 30a)).
 
 - Status: design done (docs only), automatic (developer agent)
 - Date: 2026-12-08
-- Origin: Marvin's wish 30a ([big-directions.md](big-directions.md#30-reminders-without-spam));
+- Origin: The maintainer's wish 30a ([big-directions.md](big-directions.md#30-reminders-without-spam));
   decision in [ADR 0049](../adr/0049-reminders-one-daily-digest.md); mock-up
   `docs/design/mockups/reminders.js`
 
@@ -171,8 +171,8 @@ Walked the recipe list (today card), the week plan and Settings with demo data.
 
 | Stage | What it builds | Needs |
 |---|---|---|
-| 30b part 1 (done 2026-12-09) | `ReminderDigest` (fresh, thaw when merged), today card uses it, `reminders.json` + store, settings page and row, subscribe/unsubscribe in the service worker, `WebPushSender` with RFC 8291 test values, `POST /ops/reminders` (inactive without the secrets: answers 503 and logs once) | nothing from Marvin |
-| 30b part 2 (done 2026-12-09, same PR) | VAPID key pair created by `deploy.yml` as a Fly secret, workflow `reminders.yml` (every 30 min, `SITE_PASSWORD`) | Marvin's go-ahead (given) |
+| 30b part 1 (done 2026-12-09) | `ReminderDigest` (fresh, thaw when merged), today card uses it, `reminders.json` + store, settings page and row, subscribe/unsubscribe in the service worker, `WebPushSender` with RFC 8291 test values, `POST /ops/reminders` (inactive without the secrets: answers 503 and logs once) | nothing from the maintainer |
+| 30b part 2 (done 2026-12-09, same PR) | VAPID key pair created by `deploy.yml` as a Fly secret, workflow `reminders.yml` (every 30 min, `SITE_PASSWORD`) | The maintainer's go-ahead (given) |
 | later | kinds `opened` (with 20d) and `freezer` (with 24c) | their stages |
 
 ### Visual check (mock-up)
@@ -206,7 +206,7 @@ controls (switch, hour, kinds) without a real push service, and the a11y gate on
   second or always-on machine, sending, place in the app and privacy, with alternatives.
 - The mock-up shows the settings row, the page and the today card with a notification, light
   and dark.
-- What needs Marvin (two secrets, one workflow file) is named explicitly.
+- What needs the maintainer (two secrets, one workflow file) is named explicitly.
 - No code, no new account, no cost.
 
 ### Out of scope

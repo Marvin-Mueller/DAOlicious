@@ -230,6 +230,9 @@ _ = builder.Services.AddWebEncoders(o =>
 _ = builder.Services.ConfigureHttpJsonOptions(opts =>
     opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+// HSTS for one year with subdomains (UseHsts below, outside development).
+_ = builder.Services.AddSecurityHeaders();
+
 var app = builder.Build();
 
 // Machine commands (e.g. "invite" when nobody can sign in any more) instead of the web app.
@@ -259,7 +262,7 @@ _ = app.UseProxyScheme();
 // Server time per page area for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
-// nosniff, no framing, referrer and permissions policy, CSP (report-only first) on every response.
+// nosniff, no framing, referrer and permissions policy, enforced CSP on every response.
 _ = app.UseSecurityHeaders();
 
 if (!app.Environment.IsDevelopment())

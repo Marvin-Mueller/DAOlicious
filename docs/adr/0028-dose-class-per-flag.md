@@ -6,7 +6,7 @@
 ## Context
 Fructose and sorbitol (#28) are flagged for every clearly high source, whatever the amount.
 For fructose malabsorption the amount decides: a teaspoon of honey in a dressing for four is
-well below the published low-FODMAP cut-off per serving, half a kilo of apples is not. Marvin's
+well below the published low-FODMAP cut-off per serving, half a kilo of apples is not. The maintainer's
 wish 7b asks for a per-person switch "small amounts are fine". The runtime must stay free of
 lookups and arithmetic over the knowledge base (ADR 0001): it only compares stored flags with
 the profile.
