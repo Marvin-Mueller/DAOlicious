@@ -1221,12 +1221,6 @@ fieldset.field > .field__label { padding: 0; }
    swap/warn notes in the verdict tones. Recipe page: full-width call to action.
 --------------------------------------------------------------------------- */
 .shop-cta { margin-top: var(--space-4); }
-/* Recipe page: "Auf die Einkaufsliste" and "In den Wochenplan" in one row; an opened plan
-   form or a notice takes the full width below. */
-.recipe-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-4); }
-.recipe-actions > * { flex: 1 1 10rem; min-width: 0; }
-.recipe-actions > :is(.shop-cta, .plan-cta, .notice) { margin-top: 0; }
-.recipe-actions > :is(.notice, .plan-cta[open], .vote-swap) { flex-basis: 100%; }
 .shop-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
 .shop-add__btn { flex-shrink: 0; width: 3rem; min-height: 3rem; padding: 0; }
 .shop-list form { display: block; }

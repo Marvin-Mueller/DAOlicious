@@ -2,8 +2,9 @@
 @using DAOlicious.Web.Planning
 @inject AudienceResolver Audiences
 
-@* Put the recipe into the week plan for today's party ("Today for" right above). Coming from
-   "+" on a day of the week, that day and meal are preset and this is the main action. *@
+@* Put the recipe into the week plan for today's party: a sheet that the dock's "Einplanen"
+   opens (RecipeSectionDock). Coming from "+" on a day of the week, that day and meal are preset
+   and the sheet opens on its own. *@
 @if (Planned is { } planned)
 {
     <Notice Kind="success">
@@ -15,20 +16,20 @@ else if (DayFull)
     <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
 }
 
-<details class="plan-cta" open="@(_pick is not null)" data-tour="plan">
-    <summary class="btn @(_pick is null ? "btn--secondary" : "btn--primary") btn--block">
-        <Icon Name="calendar" />@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])
-    </summary>
+<SettingsSheet Id="@SheetId" Title="@(_pick is { } p ? T["Plan.PickFor", PlanDates.Relative(p.Day, _today, T, inline: true)] : T["Plan.Cta"])" Open="@(_pick is not null)">
     <form method="post" data-enhance action="/week/plan" class="plan-form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
         <PlanSlotFields Today="_today" Day="_day" Meal="_meal" />
         <p class="hint">@T["Plan.For", Audience.Label]</p>
-        <button type="submit" class="btn btn--primary">@T["Plan.Submit"]</button>
+        <button type="submit" class="btn btn--primary btn--block">@T["Plan.Submit"]</button>
     </form>
-</details>
+</SettingsSheet>
 
 @code {
+    /// <summary>Id of the plan sheet, the dock's popover target.</summary>
+    public const string SheetId = "plan-sheet";
+
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
     [Parameter, EditorRequired] public ActiveAudience Audience { get; set; } = null!;
 

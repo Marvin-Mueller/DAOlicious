@@ -1,39 +1,57 @@
-@using DAOlicious.Domain
-@using DAOlicious.Web.Recipes
+@using DAOlicious.Web.Household
 
-@* Jump bar of the recipe page (design README "Glass"): on a detail page the tab
-   bar slides away and this floating glass pill takes its place with the page's own places:
-   the verdict, the ingredients, the steps and the way into cooking mode. Plain anchors, so
-   it works without script; js/section-dock.js scrolls smoothly and marks where you are.
-   Phones only: on wide screens ingredients and steps stand side by side (css/section-dock.css). *@
-<nav @attributes="Attributes" class="section-dock" aria-label="@T["Recipe.Dock"]" data-section-dock data-tour="recipe-dock">
-    <a href="#@RecipeSections.Verdict" class="section-dock__item section-dock__verdict">
-        <VerdictBadge Verdict="Verdict" Uncertain="Uncertain" Chip="true" />
-    </a>
-    @if (HasIngredients)
-    {
-        <a href="#@RecipeSections.Ingredients" class="section-dock__item">@T["Recipe.Dock.Ingredients"]</a>
-    }
-    <a href="#@RecipeSections.Steps" class="section-dock__item">@T["Recipe.Dock.Steps"]</a>
+@* The recipe page's three next steps on one floating glass bar (docs/plans/redesign.md, R5):
+   cooking as the one filled control, planning opens the plan sheet (PlanRecipe), and the
+   list button submits the page's shopping form (form attribute, so the form keeps its hidden
+   fields and cost line where they are). On phones it takes the tab bar's place. *@
+<div @attributes="Attributes" class="section-dock" role="group" aria-label="@T["Recipe.Dock"]" data-section-dock data-tour="recipe-dock">
     @if (CookUrl is { } cook)
     {
-        <a href="@cook" class="section-dock__item section-dock__cook">@T["Recipe.Dock.Cook"]</a>
+        <a href="@cook" class="section-dock__item section-dock__cook"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
     }
-</nav>
+    @if (CanPlan)
+    {
+        <AreaGate Area="FeatureArea.WeekPlan">
+            <button type="button" class="section-dock__item" popovertarget="@PlanRecipe.SheetId" aria-haspopup="dialog" data-tour="plan">
+                <Icon Name="calendar" />@(PlanLabel ?? T["Plan.Cta"])
+            </button>
+        </AreaGate>
+    }
+    @if (ShopForm is { } form)
+    {
+        <AreaGate Area="FeatureArea.Shopping">
+            @if (Added)
+            {
+                <button type="submit" form="@form" class="section-dock__item section-dock__list section-dock__list--done" aria-label="@T["Recipe.ShoppingUpdate"]" title="@T["Recipe.ShoppingUpdate"]">
+                    <Icon Name="check-strong" />
+                </button>
+            }
+            else
+            {
+                <button type="submit" form="@form" class="section-dock__item section-dock__list" aria-label="@T["Recipe.ShoppingAdd"]">
+                    <Icon Name="basket" />@T["Recipe.Dock.List"]
+                </button>
+            }
+        </AreaGate>
+    }
+</div>
 
 @code {
     /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    /// <summary>The verdict for the current party.</summary>
-    [Parameter, EditorRequired] public Verdict Verdict { get; set; }
-
-    /// <summary>Yellow only because of unchecked lines ("Ungeprüft", ADR 0074).</summary>
-    [Parameter] public bool Uncertain { get; set; }
-
-    /// <summary>Whether the page shows an ingredient list to jump to.</summary>
-    [Parameter] public bool HasIngredients { get; set; }
-
     /// <summary>Link into cooking mode; null when the recipe has no steps to cook along.</summary>
     [Parameter] public string? CookUrl { get; set; }
+
+    /// <summary>Whether planning is offered; off while a vote candidate is being swapped (VoteSwapRecipe).</summary>
+    [Parameter] public bool CanPlan { get; set; }
+
+    /// <summary>Label of the plan button when a day was picked ("Für Mo planen").</summary>
+    [Parameter] public string? PlanLabel { get; set; }
+
+    /// <summary>Id of the shopping form the list button submits; null without ingredients.</summary>
+    [Parameter] public string? ShopForm { get; set; }
+
+    /// <summary>The recipe is already on the list: the button shows a check and updates it.</summary>
+    [Parameter] public bool Added { get; set; }
 }

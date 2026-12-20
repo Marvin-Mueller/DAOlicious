@@ -198,19 +198,15 @@ else
         }
         </AreaGate>
 
-        @* Shopping and planning side by side: one row of actions instead of two full-width buttons. *@
-        <div class="recipe-actions">
+        @* The dock's list and plan buttons act on these (RecipeSectionDock): the form keeps the
+           version and the cost line, the plan sheet opens over the page. *@
         <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
         @if (_recipe.Ingredients.Any())
         {
-            @* Red means "not tolerated as is": still possible to shop, but not the suggested next step. *@
-            <form method="post" data-enhance action="/shopping/recipes" class="shop-cta">
+            <form method="post" data-enhance action="/shopping/recipes" id="@ShopFormId" class="shop-cta">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
                 @ShopVersion(Version)
-                <button type="submit" class="btn @(_recipe.Verdict == Verdict.Red || Picking ? "btn--secondary" : "btn--primary") btn--block">
-                    <Icon Name="basket" />@(AddedToList is null ? T["Recipe.ShoppingAdd"] : T["Recipe.ShoppingUpdate"])
-                </button>
                 @if (_cost is { } cost)
                 {
                     <ShoppingCostLine Cost="cost" />
@@ -218,13 +214,11 @@ else
             </form>
         }
         </AreaGate>
-
         <AreaGate Area="DAOlicious.Web.Household.FeatureArea.WeekPlan">
         <VoteSwapRecipe RecipeId="@_recipe.Id">
             <PlanRecipe RecipeId="@_recipe.Id" Audience="_audience" Planned="PlannedDay" DayFull="@(PlannedRaw == "voll")" />
         </VoteSwapRecipe>
         </AreaGate>
-        </div>
 
         @* Ratings follow rule updates on their own (ReevaluateOnStartup, ADR 0019); there is
            nothing to tap. The notice stays for a recipe the automatic update could not handle. *@
@@ -318,9 +312,15 @@ else
     [SupplyParameterFromQuery(Name = DAOlicious.Web.Planning.MealPlanEndpoints.PlannedParam)]
     private string? PlannedRaw { get; set; }
 
-    // Choosing a recipe for a day of the week plan or for the vote: planning or "Zur Wahl" is the main action then.
-    private bool Picking => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is not null
-        || HttpContext?.Request.Cookies.ContainsKey(DAOlicious.Web.Planning.VoteSwap.Cookie) == true;
+    // Swapping a candidate of tonight's vote: "Zur Wahl" replaces planning (VoteSwapRecipe).
+    private bool Swapping => HttpContext?.Request.Cookies.ContainsKey(DAOlicious.Web.Planning.VoteSwap.Cookie) == true;
+
+    // Coming from "+" on a day of the week: the dock names the day it plans for.
+    private string? PlanLabel => DAOlicious.Web.Planning.MealPlanEndpoints.Pick(HttpContext, Audiences.Today()) is { } pick
+        ? T["Plan.PickFor", DAOlicious.Web.Planning.PlanDates.Relative(pick.Day, Audiences.Today(), T, inline: true)]
+        : null;
+
+    private const string ShopFormId = "shop-cta";
 
     private DateOnly? PlannedDay => DAOlicious.Web.Planning.MealPlanEndpoints.ParseDay(PlannedRaw);
 
@@ -408,8 +408,8 @@ else
 
     private RenderFragment Dock(string? version) => __builder =>
     {
-        <RecipeSectionDock data-version-part="dock" Verdict="_recipe!.Verdict" Uncertain="_recipe.Uncertain" HasIngredients="_recipe.Ingredients.Any()"
-                           CookUrl="@(_recipe.Instructions.Count > 0 ? CookUrlFor(version) : null)" />
+        <RecipeSectionDock data-version-part="dock" CookUrl="@(_recipe!.Instructions.Count > 0 ? CookUrlFor(version) : null)"
+                           CanPlan="!Swapping" PlanLabel="@PlanLabel" ShopForm="@(_recipe.Ingredients.Any() ? ShopFormId : null)" Added="AddedToList is not null" />
     };
 
     protected override void OnParametersSet()

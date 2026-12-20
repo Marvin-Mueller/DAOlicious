@@ -12,7 +12,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
 
   // Two departments on the list: own entries land in "other", a recipe brings produce.
   await page.goto('/recipe/yellow-kartoffelgratin');
-  await afterPost(page, () => page.locator('form[action="/shopping/recipes"] button[type="submit"]').first().click());
+  await afterPost(page, () => page.locator('button[form="shop-cta"]').first().click());
   await page.goto('/shopping');
   const own = `Laufweg-Test ${Date.now()}`;
   await page.locator('#shop-add-name').fill(own);
@@ -72,7 +72,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
 
   // Two departments on the list, then the market for this trip.
   await page.goto('/recipe/yellow-kartoffelgratin');
-  await afterPost(page, () => page.locator('form[action="/shopping/recipes"] button[type="submit"]').first().click());
+  await afterPost(page, () => page.locator('button[form="shop-cta"]').first().click());
   await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(`Zusammen-Test ${Date.now()}`);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
