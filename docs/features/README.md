@@ -67,3 +67,4 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **App**
 - [feature-areas.md](feature-areas.md): switching whole areas off
+- [usage-counters.md](usage-counters.md): which pages and actions are used, for merging or hiding features

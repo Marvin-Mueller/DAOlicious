@@ -2181,6 +2181,8 @@
   "Privacy.Stored.Accounts": "Zum Biispiil din Name, d Näme vo dine Grät und de öffentlich Teil vo dim Passkey. Passwörter gits keini: De Passkey sälber verlaat dis Grät nie.",
   "Privacy.Stored.Operator.Title": "Wer d App betriibt",
   "Privacy.Stored.Operator": "Hät dich öpper zu me eigete Hushalt iiglade, dänn betriibt die Person d App: Dini Date sind uf irem Server und i irne Sicherige, und si chan si technisch gseh. Anderi Hushält gsehnd si nie. Wie vill Hushält und Konte d App uufnimmt, isch begränzt, damit si uf eme chliine Server blibt.",
+  "Privacy.Stored.Usage.Title": "Wie oft öppis brucht wird",
+  "Privacy.Stored.Usage": "D App zellt pro Monet, wie oft jedi Siite ufgmacht und jedi Aktion brucht wird, ohni z spichere, wer, welle Hushalt oder weles Rezept. So gsehnd mir, was chuum öpper bruucht, und chönd s vereifache. D Zahle bliibed uf em Server und gönd nie a Dritti.",
   "Privacy.Stored.Where": "Alles liit uf em eigete Server vo de App (Fly.io, Rächezäntrum in Frankfurt) und i de tägliche Sicherig imene private Beriich bi GitHub.",
   "Privacy.Browser": "I dim Browser",
   "Privacy.Browser.Cookies.Title": "Cookies",

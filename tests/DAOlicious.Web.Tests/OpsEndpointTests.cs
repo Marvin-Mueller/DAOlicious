@@ -116,6 +116,26 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task StatusCountsUsePerRoute_TemplatesOnly_AndListsRoutesNeverUsed()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        using var page = await client.GetAsync(new Uri("/privacy", UriKind.Relative));
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var usage = doc.RootElement.GetProperty("usage");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var month = usage.GetProperty("months")[0];
+        var counts = month.GetProperty("counts").EnumerateArray().ToList();
+        Assert.Contains(counts, c => c.GetProperty("key").GetString() == "GET /privacy" && c.GetProperty("count").GetInt64() == 1);
+        Assert.DoesNotContain(counts, c => c.GetProperty("key").GetString()!.Contains("/ops", StringComparison.Ordinal));
+        var never = usage.GetProperty("neverUsed").EnumerateArray().Select(e => e.GetString()).ToList();
+        Assert.Contains("POST /week/plan", never);
+        Assert.DoesNotContain("GET /privacy", never);
+        Assert.DoesNotContain(never, k => k!.StartsWith("GET /ops", StringComparison.Ordinal) || k.Contains("/_", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task StatusReportsTheSchemaVersionOfTheDbAndTheApp()
     {
         await using var factory = new OpsFactory(DbPath);

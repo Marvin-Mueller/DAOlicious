@@ -201,6 +201,7 @@ var errorJournal = new ErrorJournal(opsPaths.ErrorJournalPath, TimeProvider.Syst
 _ = builder.Services.AddSingleton(opsPaths);
 _ = builder.Services.AddSingleton(errorJournal);
 _ = builder.Services.AddSingleton<RequestTimings>();
+_ = builder.Services.AddSingleton(new UsageCounters(opsPaths.UsageCountsPath, TimeProvider.System));
 _ = builder.Services.AddSingleton(new FeedbackStore(Path.Combine(opsPaths.DataDir, "ops"), TimeProvider.System));
 _ = builder.Services.AddSingleton<ILoggerProvider>(sp => new ErrorJournalLoggerProvider(sp.GetRequiredService<ErrorJournal>()));
 if (!builder.Environment.IsDevelopment())
@@ -261,7 +262,7 @@ GuestHost.Sweep(homeHousehold.GuestInvites, homeHousehold.People, app.Services.G
 // Behind Fly's proxy: https from X-Forwarded-Proto, so redirects and cookies say https.
 _ = app.UseProxyScheme();
 
-// Server time per page area for /ops/status (first, so it covers the whole pipeline).
+// Server time per page area and use per route for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 
 // nosniff, no framing, referrer and permissions policy, enforced CSP on every response.

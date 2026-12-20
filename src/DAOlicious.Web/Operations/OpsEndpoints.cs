@@ -20,7 +20,7 @@ public static class OpsEndpoints
         _ = app.MapGet("/ops/status", async (
             ErrorJournal journal, RequestTimings timings, HealthCheckService health, TimeProvider time,
             Household.HouseholdRegistry households, Household.SignUpLimits limits, Reminders.PushKeys pushKeys,
-            Reminders.ReminderHealth reminders, CancellationToken ct) =>
+            Reminders.ReminderHealth reminders, UsageCounters usage, EndpointDataSource endpoints, CancellationToken ct) =>
         {
             var now = time.GetUtcNow();
             var report = await health.CheckHealthAsync(ct).ConfigureAwait(false);
@@ -50,6 +50,8 @@ public static class OpsEndpoints
                 recentErrors = week.Take(20),
                 // Server time of the last page requests per area, slowest first (RequestTimings).
                 timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
+                // Uses per route and month, no ids (UsageCounters); neverUsed = routes no kept month counted.
+                usage = new { months = usage.Months(), neverUsed = usage.NeverUsed(UsageCounting.Known(endpoints)) },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
                 // Further households against the sign-up limit and the volume's use:
                 // ids and sizes only, the largest first, never names or content.
