@@ -2,7 +2,9 @@ using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Profiles;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Primitives;
 
 namespace DAOlicious.Web.Tests;
 
@@ -82,6 +84,22 @@ public sealed class SmallAmountsTests : IDisposable
         var page = await client.GetStringAsync(new Uri($"/profile/person/{Standard().Id}", UriKind.Relative));
         Assert.Contains("id=\"tracesToo-TreeNuts\" name=\"tracesToo-TreeNuts\" value=\"true\" checked", page, StringComparison.Ordinal);
         Assert.Contains("id=\"tracesToo-Peanut\" name=\"tracesToo-Peanut\" value=\"true\" />", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GuestSettings_KeepTracesToo_OnlyForAnAvoidedTrait()
+    {
+        var form = new FormCollection(new Dictionary<string, StringValues>
+        {
+            ["avoid"] = new(["Peanut", "Milk"]),
+            ["tracesToo-Peanut"] = "true",
+            ["tracesToo-Sesame"] = "true",
+        });
+
+        var settings = ProfileEndpoints.GuestSettings(form);
+
+        Assert.Equal(FoodTraits.Peanut, settings.TracesToo);
+        Assert.Equal(FoodTraits.None, ProfileEndpoints.GuestSettings(new FormCollection(null)).TracesToo);
     }
 
     [Fact]

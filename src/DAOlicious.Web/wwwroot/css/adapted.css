@@ -48,8 +48,24 @@ mark.adapted {
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 }
-/* In a step the substitute follows the original; arrow and name stay on one line. */
-.adapted--step { white-space: nowrap; }
+/* The substitute is a yellow swap chip: after the struck original in an ingredient line, after
+   the original in a step. In a step icon and name stay on one line; a long substitute in an
+   ingredient line wraps inside its chip instead of overflowing the column. */
+mark.adapted--line,
+mark.adapted--step {
+    padding: 0.1em 0.55em;
+    border-radius: var(--radius-pill);
+    background: var(--color-warn-bg);
+    color: var(--color-warn);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+}
+mark.adapted--line {
+    font: var(--type-footnote);
+    font-weight: var(--weight-strong);
+    white-space: normal;
+    box-decoration-break: clone;
+}
 mark.adapted .adapted__arrow {
     width: 0.9em;
     height: 0.9em;
@@ -85,3 +101,8 @@ mark.adapted .adapted__arrow {
     text-decoration-line: line-through;
     text-decoration-thickness: 1px;
 }
+
+/* Ingredient line: amount, the original struck through, the chip at the end of the row. */
+.ingredients__item--adapted .amount-line__name { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); }
+.ingredients__item--adapted .amount-line__name > .adapted__was ~ * { margin-inline-start: auto; }
+.ingredients__item--adapted s.adapted__was { font-size: inherit; color: var(--color-text-2); }

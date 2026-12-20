@@ -92,9 +92,17 @@ else
                     <ul class="list cook-step__list">
                         @for (var i = 0; i < _recipe.Ingredients.Count; i++)
                         {
-                            <li>@Line(_recipe.Ingredients[i], marks[i], i)</li>
+                            @if (!_leftOutLines.Contains(i))
+                            {
+                                <li>@Line(_recipe.Ingredients[i], marks[i], i)</li>
+                            }
                         }
                     </ul>
+                    @if (_leftOutLines.Count > 0)
+                    {
+                        @* Named like the recipe page's summary, so nobody wonders where the line went. *@
+                        <p class="hint" data-testid="cook-left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", _leftOutLines.Order().Select(i => marks[i]!.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase))</p>
+                    }
                     <ChecksReset RecipeId="@_recipe.Id" />
                 }
                 @if (last == 0)
@@ -108,6 +116,7 @@ else
             {
                 var screen = screens[n - 1];
                 var used = usedPerScreen[n - 1];
+                var usedShown = used.Where(i => !_leftOutLines.Contains(i)).ToList();
                 @* Pictures on a step's last part; the household's own one replaces the source's (docs/features/step-media.md). *@
                 var lastPart = screen.Part == screen.PartCount;
                 var ownPart = lastPart && _ownPhotos;
@@ -152,12 +161,12 @@ else
                     {
                         <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
                     }
-                    @if (used.Count > 0)
+                    @if (usedShown.Count > 0)
                     {
                         <section class="cook-step__uses" aria-label="@T["Cook.Uses"]">
                             <p class="cook-step__sub">@T["Cook.Uses"]</p>
                             <ul class="list cook-step__list">
-                                @foreach (var i in used)
+                                @foreach (var i in usedShown)
                                 {
                                     <li>@Line(_recipe.Ingredients[i], marks[i], i)</li>
                                 }
@@ -221,6 +230,9 @@ else
     private IReadOnlyList<string> _leftOut = [];
     private IReadOnlyList<string> _lineNames = [];
 
+    // The lines the recipe page's adapted list leaves out: not to lay out or tick off here either.
+    private IReadOnlySet<int> _leftOutLines = new HashSet<int>();
+
     private DAOlicious.Data.RecipeDetail? _recipe;
     private bool _loadError;
 
@@ -252,6 +264,7 @@ else
             _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
             _adapted = _recipe is null || AsWritten ? null : AdaptedRecipe.For(_recipe, _factor);
             _leftOut = _recipe is null || AsWritten ? [] : RecipeIngredients.LeftOutNames(_recipe);
+            _leftOutLines = _recipe is null || AsWritten ? new HashSet<int>() : RecipeIngredients.LeftOutLineIndexes(_recipe, SplitLines.Picked(_recipe, audience));
             _lineNames = _recipe is null ? [] : RecipeIngredients.LineNames(_recipe);
             // An accepted written version is what the recipe page shows under "Angepasst".
             // Written versions adapt the household's base text, our version included.
@@ -264,6 +277,7 @@ else
                 _recipe = version;
                 _adapted = null;
                 _leftOut = [];
+                _leftOutLines = new HashSet<int>();
             }
             _cooking = audience.People;
             _settings = audience.Settings;
@@ -275,6 +289,7 @@ else
         {
             _recipe = null;
             _adapted = null;
+            _leftOutLines = new HashSet<int>();
             _loadError = true;
             Logs.CreateLogger<CookingMode>().LogError(ex, "Loading recipe {RecipeId} for cooking failed", Id);
         }

@@ -205,8 +205,19 @@ test('Week plan: "Neuer Link" replaces the link, the guest who answered keeps th
   await expect(guest.getByLabel('Dein Name')).toHaveValue('Noa');
   await expect(guest.locator('#guest-consent')).toBeChecked();
   await guest.getByLabel('Dein Name').fill('Noa B.');
+  // A severe allergy: "traces too" shows only once its chip is ticked, and stays with the answer.
+  const traces = guest.locator('label[for="tracesToo-Peanut"]');
+  await expect(traces).toBeHidden();
+  await guest.locator('label.chip', { has: guest.locator('input[name="avoid"][value="Peanut"]') }).first().click();
+  await expect(traces).toBeVisible();
+  await expect(guest.locator('label[for="tracesToo-Milk"]')).toBeHidden();
+  await traces.click();
+  await expect(guest.locator('#tracesToo-Peanut')).toBeChecked();
+  await expectNoHorizontalScroll(guest);
   await guest.getByRole('button', { name: 'Senden' }).click();
   await expect(guest.locator('h1')).toHaveText('Danke, Noa B.!');
+  await guest.getByRole('link', { name: 'Angaben ändern' }).click();
+  await expect(guest.locator('#tracesToo-Peanut')).toBeChecked();
   await guestContext.close();
 
   await page.goto(`/week?from=${day}`);

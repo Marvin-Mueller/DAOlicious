@@ -11,7 +11,7 @@
 <div @attributes="Attributes" class="section-dock" role="group" aria-label="@T["Recipe.Dock"]" data-section-dock data-tour="recipe-dock">
     @if (Cook)
     {
-        <a href="@CookUrl" class="section-dock__item section-dock__cook"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
+        <a href="@CookUrl" class="section-dock__item section-dock__cook" data-tour="recipe-cook"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
     }
     @if (Plan)
     {

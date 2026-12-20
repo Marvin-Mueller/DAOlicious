@@ -1,8 +1,10 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
 
-@* Steps of the recipe page with the time breakdown and the way into cooking mode. Own
-   component so that features on the recipe page do not all edit one file (ADR 0023). *@
+@* Steps of the recipe page with the time breakdown; a time in a step starts its timer right
+   here, as a glass pill above the dock (js/cooking.js). The way into the cooking mode is the
+   dock's "Kochen". Own component so that features on the recipe page do not all edit one
+   file (ADR 0023). *@
 
 <section id="@RecipeSections.Steps" @attributes="Attributes" class="section recipe__steps" aria-labelledby="instructions-heading">
     <h2 id="instructions-heading" class="section__title">@T["Recipe.Steps"]</h2>
@@ -27,13 +29,7 @@
 
     @if (Recipe.Instructions.Count > 0)
     {
-        @* Stored for offline use once opened; offline without a copy, sw.js shows the stored recipe instead. *@
-        <a href="@CookUrl" class="btn btn--secondary btn--block cook-cta" data-tour="recipe-cook"><Icon Name="play" />@T["Recipe.Cook"]</a>
-        @if (!Recipe.Ingredients.Any())
-        {
-            <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
-        }
-        <ol class="steps">
+        <ol class="steps" data-tour="recipe-steps">
             @foreach (var (i, written) in Recipe.Instructions.Index())
             {
                 @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
@@ -68,9 +64,6 @@
     /// <summary>The household's own photos in viewer order; a step's own picture opens from its mark (docs/features/own-photos.md).</summary>
     [Parameter] public IReadOnlyList<GalleryPhoto> Photos { get; set; } = [];
 
-    /// <summary>Link into cooking mode (keeps "?original=1").</summary>
-    [Parameter, EditorRequired] public string CookUrl { get; set; } = "";
-
     private RenderFragment MediaMark(bool shown, int? own) => __builder =>
     {
         @if (own is { } index)
@@ -103,10 +96,9 @@
         var segments = Adapted is not null || LeftOut.Count > 0
             ? AdaptedRecipe.MarkStep(step, Adapted, LeftOut, RecipeIngredients.LineNames(Recipe))
             : [new AdaptedSegment(step)];
-        var timer = 0;
         @foreach (var segment in segments)
         {
-            @if (segment.Substitute is not null || segment.LeftOut || CookUrl is null)
+            @if (segment.Substitute is not null || segment.LeftOut)
             {
                 <AdaptedText Segments="[segment]" InStep="true" />
             }
@@ -116,8 +108,8 @@
                 {
                     @if (part.Seconds is not null)
                     {
-                        @* A time opens the cooking mode on the screen that shows it, where its timer runs. *@
-                        <a href="@($"{CookUrl}#schritt-{ScreenOfTimer(index, timer++)}")" class="timer-chip" aria-label="@T["Recipe.Timer.Open", part.Text]"><Icon Name="clock" />@part.Text</a>
+                        <button type="button" class="timer-chip" data-timer="@part.Seconds" data-label="@T["Cook.Timer.Label", index + 1, part.Text]"
+                                data-step-no="@(index + 1)" aria-label="@T["Recipe.Timer.Start", part.Text]"><Icon Name="clock" />@part.Text</button>
                     }
                     else
                     {
@@ -127,25 +119,6 @@
             }
         }
     };
-
-    // The cooking mode shows long steps over several screens after "prepare" (screen 0):
-    // per step, the screen of each of its times in order.
-    private int[][] _timerScreens = [];
-
-    private int ScreenOfTimer(int step, int timer) =>
-        _timerScreens[step] is { Length: > 0 } screens ? screens[Math.Min(timer, screens.Length - 1)] : 0;
-
-    protected override void OnParametersSet()
-    {
-        _timerScreens = new int[Recipe.Instructions.Count][];
-        var next = 1;
-        for (var i = 0; i < _timerScreens.Length; i++)
-        {
-            var parts = StepSplitter.Split(Recipe.Instructions[i]).Parts;
-            _timerScreens[i] = [.. parts.SelectMany((part, k) => StepTimers.Split(part).Where(p => p.Seconds is not null).Select(_ => next + k))];
-            next += parts.Count;
-        }
-    }
 
     // True when a part of the time is known; the total already sits in the header.
     private bool HasPrepTimes =>

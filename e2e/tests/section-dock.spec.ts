@@ -65,11 +65,19 @@ test('Recipe: on wide screens the dock floats right of the rail', async ({ page,
   expect(box.x).toBeGreaterThan(rail.x + rail.width);
 });
 
-test('Recipe: a time in a step opens the cooking mode at that step', async ({ page }) => {
+test('Recipe: a time in a step starts its timer as a pill above the dock, a tap ends it', async ({ page }) => {
   await page.goto('/recipe/yellow-kartoffelgratin');
   const chip = page.locator('.steps__item .timer-chip').first();
   await expect(chip).toHaveText(/Minuten/);
   await chip.click();
-  await expect(page).toHaveURL(/\/cook#schritt-\d+$/);
-  await expect(page.locator('.cook-step.is-current .timer-chip')).toBeVisible();
+  await expect(page).toHaveURL(/\/recipe\/yellow-kartoffelgratin$/); // stays on the recipe
+  const pill = page.locator('.recipe__timers .cook-timer');
+  await expect(pill).toHaveCount(1);
+  await expect(pill.locator('.cook-timer__left')).toHaveText(/^\d+:\d{2}$/);
+  // Above the dock, not over it.
+  const dock = (await page.getByRole('group', { name: 'Aktionen' }).boundingBox())!;
+  expect((await pill.boundingBox())!.y + (await pill.boundingBox())!.height).toBeLessThanOrEqual(dock.y);
+  await pill.locator('.cook-timer__open').click();
+  await expect(pill).toHaveCount(0);
+  await expect(page.locator('.recipe__timers')).toBeHidden();
 });

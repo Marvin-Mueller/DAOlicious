@@ -53,7 +53,8 @@ with consent, for one meal, and for that data to disappear afterwards.
    never a diary subject and has no settings page of their own.
 5. **The form shows nothing of the household.** Host's first name, date and meal, the
    fields (name, histamine and lactose switches, the grouped allergy and diet picker
-   `TraitFields`, "don't like" words), a privacy note and two switches: consent (required)
+   `TraitFields` with "avoid traces too" per ticked allergen (`TraceFields`, counts for the
+   host's scanned products), "don't like" words), a privacy note and two switches: consent (required)
    and "keep for next time" (optional). No recipe, no other guest, no household person.
    Language: the guest's browser language among the supported ones, else the host's.
    After sending, a cookie with a random edit secret (hash in `Guest.editHash`) lets the

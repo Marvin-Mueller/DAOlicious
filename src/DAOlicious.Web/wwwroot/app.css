@@ -487,8 +487,8 @@ fieldset.field > .field__label { padding: 0; }
 .toggle__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .toggle__hint { font-size: var(--text-sm); color: var(--color-text-2); }
 
-/* Grouped content as a card (49g): settings blocks, and the ingredients on the recipe page. */
-.group, .recipe__aside {
+/* Grouped content as a card (49g): settings blocks. The recipe's ingredients sit on the paper. */
+.group {
     border-radius: var(--radius-card);
     background: var(--color-surface);
     border: 1px solid var(--card-line);
@@ -746,8 +746,6 @@ fieldset.field > .field__label { padding: 0; }
 /* The back link lines up with the centred recipe on wide screens. */
 .back-link:has(~ .recipe) { margin-left: max(0px, (100% - var(--detail-max)) / 2); }
 
-/* Ingredients are grouped content: a card (with .group above) at every width. */
-.recipe__aside { padding: var(--space-4); }
 
 @media (min-width: 64rem) {
     .recipe__layout {
@@ -771,7 +769,6 @@ fieldset.field > .field__label { padding: 0; }
         overflow-y: auto;
         overscroll-behavior: contain;
         margin-top: var(--space-6);
-        padding: var(--space-5);
     }
     .recipe__aside .ingredients__item > .check { padding: var(--space-2) 0; }
 }
@@ -825,6 +822,13 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
 .verdict-panel__text, .verdict-panel > .verdict-sentence { margin-top: var(--space-3); }
+/* The names stay 44 px to tap, but the extra height overlaps the lines instead of spreading
+   them apart: the sentence keeps its normal line height. */
+.verdict-sentence .swap-link { min-height: 0; padding-block: 0.625rem; margin-block: -0.625rem; }
+/* "Heute für" on the recipe page is the party line under "Zutaten"; the pill stays on the
+   lists, its sheet on this page opens from that line. */
+/* The party line under the ingredients opens the same sheet; recipes without ingredients keep the pill. */
+.recipe:has(.portions__party) .recipe__audience .audience__pill { display: none; }
 /* "Today for" above the verdict: it decides the verdict and the amounts alike. */
 .recipe__audience .audience { margin-bottom: var(--space-3); }
 /* "Warum?" sits in the card's top corner, in the verdict's colour; it opens the background sheet. */
@@ -959,20 +963,26 @@ fieldset.field > .field__label { padding: 0; }
 .times__item dt { font-size: var(--text-xs); color: var(--color-text-2); }
 .times__item dd { font-weight: var(--weight-strong); }
 
-.steps { list-style: none; counter-reset: step; display: grid; gap: var(--space-5); }
+/* Steps on paper: a small round grey number, the text beside it, a hairline between steps. */
+.steps { list-style: none; counter-reset: step; }
 .steps__item {
     counter-increment: step;
     display: grid;
     grid-template-columns: 2rem 1fr;
     gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-line);
 }
 .steps__item::before {
     content: counter(step);
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: var(--weight-strong);
-    line-height: 1.1;
-    color: var(--color-accent);
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+    font: var(--type-subhead);
+    font-variant-numeric: tabular-nums;
 }
 
 /* Ticking off while cooking (CheckLine): the whole line is the tap target, the browser
@@ -1427,7 +1437,17 @@ fieldset.field > .field__label { padding: 0; }
 .portions__stepper .stepper__btn { width: 2.25rem; height: 2.25rem; background: var(--color-surface-2); }
 .portions__stepper .stepper__btn[aria-disabled="true"] { color: var(--color-text-2); opacity: 0.45; }
 .portions__count { min-width: 5.25rem; font: var(--type-subhead); font-weight: var(--weight-strong); }
-.portions__party { flex-basis: 100%; margin: var(--space-1) 0 var(--space-2); color: var(--color-text-2); font: var(--type-footnote); }
+.portions__party {
+    flex-basis: 100%;
+    margin: var(--space-1) 0 var(--space-2);
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    color: var(--color-text-2);
+    font: var(--type-footnote);
+    cursor: pointer;
+}
 /* Recipe page: who the amounts are for; the recipe's own portions in a sheet behind "⋯" */
 .portions {
     display: flex;

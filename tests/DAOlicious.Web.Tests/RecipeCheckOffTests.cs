@@ -11,14 +11,15 @@ public sealed partial class RecipeCheckOffTests : IDisposable
     public void Dispose() => _host.Dispose();
 
     [Fact]
-    public async Task EveryIngredientAndStep_IsATickOffLine_WithAHint()
+    public async Task EveryIngredientAndStep_IsATickOffLine_WithoutAnExplainingHint()
     {
         var page = await _host.Client.GetStringAsync(new Uri("/recipe/pasta", UriKind.Relative));
 
         // One ingredient plus two steps, each wrapped in its own label with a checkbox.
         Assert.Equal(3, CheckLine().Count(page));
         Assert.Contains("Zucchini in Scheiben schneiden.", page, StringComparison.Ordinal);
-        _ = Assert.Single(HintPattern().Matches(page));
+        // The lines say it themselves (no text that explains a control).
+        Assert.Empty(HintPattern().Matches(page));
     }
 
     [Fact]
