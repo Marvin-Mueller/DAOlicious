@@ -81,7 +81,7 @@ public sealed record RunningTest(DiaryEntry Test, IReadOnlyList<TestDay> Days, T
 }
 
 /// <summary>
-/// Guided reintroduction (docs/plans/reintroduction.md, stage 1): one food of one FODMAP group
+/// Guided reintroduction (docs/features/reintroduction.md, stage 1): one food of one FODMAP group
 /// over three days in rising amounts, a day check after each, then a pause. Published protocols
 /// (Monash University, CUH NHS): mild complaints let the next amount follow, medium or strong
 /// ones stop the test; a day without a check is never read as "fine". Pure: reads entries,

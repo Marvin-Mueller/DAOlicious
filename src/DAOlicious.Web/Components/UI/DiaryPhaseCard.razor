@@ -57,8 +57,8 @@ else
         {
             @if (Current.Phase == DietPhase.Testing)
             {
-                @* Histamine tests one typed food at a time (docs/plans/reintroduction.md, stage 3). *@
-                <DiaryTestCard PersonId="@PersonId" Diet="EliminationDiet.Histamine" />
+                @* Histamine tests one typed food at a time (docs/features/reintroduction.md, stage 3). *@
+                <DiaryTestCard PersonId="@PersonId" Diet="EliminationDiet.Histamine" Suspects="Suspects" />
             }
         }
         @if (!(IsFodmap && Current.Phase != DietPhase.Avoidance) && Tests.Count > 0)
@@ -101,6 +101,9 @@ else
 
     /// <summary>Test meals and what followed.</summary>
     [Parameter] public IReadOnlyList<TestResult> Tests { get; set; } = [];
+
+    /// <summary>Foods the diary hints found before complaints more often (start suggestions of a histamine test).</summary>
+    [Parameter] public IReadOnlyList<string> Suspects { get; set; } = [];
 
     /// <summary>The six FODMAP groups with their tests and the person's current result (low FODMAP only).</summary>
     [Parameter] public IReadOnlyList<FodmapGroupResult> Results { get; set; } = [];

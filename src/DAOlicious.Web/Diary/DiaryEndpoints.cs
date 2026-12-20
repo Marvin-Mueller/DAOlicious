@@ -78,7 +78,7 @@ public static class DiaryEndpoints
             var saved = ctx.RequestServices.GetRequiredService<DiaryStore>().Add(entry, now);
             if (saved)
             {
-                DiaryDayEndpoints.FromComplaint(ctx, form, person, at, now);
+                DiaryDayEndpoints.FromForm(ctx, form, person, at, now);
             }
 
             return saved ? "beschwerden" : "fehlt";

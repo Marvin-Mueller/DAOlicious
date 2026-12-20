@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The result of a guided test (docs/plans/reintroduction.md, stage 2): choose, write into the settings, undo.</summary>
+/// <summary>The result of a guided test (docs/features/reintroduction.md, stage 2): choose, write into the settings, undo.</summary>
 public sealed partial class DiaryEndpointTests
 {
     /// <summary>A milk test that went well on day 1 and stopped with medium complaints on day 2: now in its pause.</summary>

@@ -1,4 +1,4 @@
-// Mock-up of small ingredient icons (docs/plans/ingredient-icons.md, wish 51a): a drawn line
+// Mock-up of small ingredient icons (docs/features/ingredient-icons.md, wish 51a): a drawn line
 // icon between the amount column and the name, so a line is found by its shape while cooking.
 // Not shipped code: it rewrites the live page in the browser so the mock-up uses the real tokens
 // and components. Render: start the app with demo data (skill check-ui), open

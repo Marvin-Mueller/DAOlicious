@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// Guided test in the test phase (docs/plans/reintroduction.md, stage 1 for low FODMAP): the start
+// Guided test in the test phase (docs/features/reintroduction.md, stage 1 for low FODMAP): the start
 // sheet fills the chosen food's amounts, the card then asks for one task at a time: eat today's
 // amount, the day check, tomorrow's amount. A person of its own.
 
@@ -113,6 +113,44 @@ test('Diary: a histamine test is started with a typed food', async ({ page, hasT
 
     await tap(card.getByRole('button', { name: 'Test beenden' }));
     await expect(page.getByRole('button', { name: 'Nächsten Test starten' })).toBeVisible();
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+// Stage 4: the start sheet suggests a food from the person's own diary (a meal marked as a test
+// by hand), one tap fills the field; the day check keeps what else played a part that day.
+test('Diary: a suggested food is tested and the day check marks the day', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Tagescheck ${testInfo.project.name}`);
+  try {
+    await post('/diary/phase', { personId, phase: 'Avoidance', diet: 'Histamine' });
+    await post('/diary/phase', { personId, phase: 'Testing', diet: 'Histamine' });
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    await post('/diary/meal', { personId, what: 'Tomate', test: 'true', at: `${yesterday}T12:00` });
+
+    await page.goto(`/diary?person=${personId}`);
+    await tap(page.getByRole('button', { name: 'Nächsten Test starten' }));
+    const sheet = page.locator('#diary-test');
+    const suggestions = sheet.locator('[data-test-suggestions]');
+    await expect(suggestions.getByRole('button', { name: 'Tomate' })).toBeVisible();
+    await tap(suggestions.getByRole('button', { name: 'Tomate' }));
+    await expect(sheet.getByLabel('Welches Lebensmittel testest du?')).toHaveValue('Tomate');
+    await sheet.locator('input[name=grams1]').fill('20');
+    await expectNoHorizontalScroll(page);
+    await tap(sheet.getByRole('button', { name: 'Heute starten' }));
+
+    const card = page.locator('[data-test-card]');
+    await tap(card.getByRole('button', { name: 'Gegessen' }));
+    const check = card.locator('[data-test-check]');
+    await expect(check).toContainText('Spielte noch etwas mit?');
+    await tap(check.locator('label.chip', { hasText: 'Alkohol' }));
+    await expect(check.locator('input[value="Alcohol"]')).toBeChecked();
+    await expectNoHorizontalScroll(page);
+    await tap(check.getByRole('button', { name: 'Ohne Beschwerden' }));
+
+    await expect(card).toContainText('Morgen: 40 g Tomate');
+    await expect(page.locator('main')).toContainText('Alkohol');
   } finally {
     await post('/profile/delete', { id: personId });
   }

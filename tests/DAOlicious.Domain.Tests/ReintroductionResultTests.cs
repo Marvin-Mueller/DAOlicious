@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// The result of a guided test (docs/plans/reintroduction.md, stage 2): which choices fit what
+/// The result of a guided test (docs/features/reintroduction.md, stage 2): which choices fit what
 /// happened, and what each writes into the settings and how "Rückgängig" takes it back.
 /// </summary>
 public sealed class ReintroductionResultTests
@@ -45,6 +45,12 @@ public sealed class ReintroductionResultTests
         Assert.Equal(
             [new TestChoice(TestOutcome.NotTolerated), new TestChoice(TestOutcome.Retest)],
             ReintroductionResult.Choices(Pause(TestDayState.Stopped), Testing));
+
+    [Fact]
+    public void MarkedTestDay_SuggestsTestingAgainFirst_KeepsTheOtherChoices() =>
+        Assert.Equal(
+            [new TestChoice(TestOutcome.Retest), new TestChoice(TestOutcome.Tolerated), new TestChoice(TestOutcome.UpTo, 375)],
+            ReintroductionResult.Choices(Pause(TestDayState.NoComplaints, TestDayState.NoComplaints, TestDayState.NoComplaints), Testing, marked: true));
 
     [Fact]
     public void OutsideThePause_NoChoices()
