@@ -5,7 +5,7 @@ namespace DAOlicious.Data;
 
 /// <summary>
 /// Takes left-out ingredients out of a step of the adapted view, so the step reads as the dish
-/// is cooked (Marvin, 2026-12-19: a "weglassen" mark at every mention made steps unreadable).
+/// is cooked (a "weglassen" mark at every mention made steps unreadable).
 /// Deterministic and pure, a fallback until a written variant (ADR 0034) has rewritten the
 /// step; it only removes what it can remove without breaking the sentence:
 /// <list type="bullet">

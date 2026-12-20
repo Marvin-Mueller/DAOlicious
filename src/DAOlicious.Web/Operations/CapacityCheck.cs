@@ -3,8 +3,8 @@ namespace DAOlicious.Web.Operations;
 /// <summary>
 /// How full the one Fly machine is (wish 17f stage 3, ADR 0036 decision 10): further
 /// households against the sign-up limit and the data volume's use. Pure; <c>/ops/status</c>
-/// reports it so the live check and Marvin see early when the machine gets tight. It never
-/// adds machines or volume: that stays Marvin's decision.
+/// reports it so the live check and the maintainer see early when the machine gets tight. It never
+/// adds machines or volume: that stays the maintainer's decision.
 /// </summary>
 /// <param name="Households">Further households that exist (household one not counted).</param>
 /// <param name="HouseholdLimit">Most further households (<see cref="Household.SignUpLimits.Households"/>).</param>
@@ -29,7 +29,7 @@ public sealed record CapacityCheck(int Households, int HouseholdLimit, long? Fre
     /// <summary>The data volume is close to full.</summary>
     public bool DiskTight => DiskUsedPercent >= TightPercent;
 
-    /// <summary>Either part is tight: time for Marvin to look (raise a limit, clean up, or decide on more volume).</summary>
+    /// <summary>Either part is tight: time for the maintainer to look (raise a limit, clean up, or decide on more volume).</summary>
     public bool Tight => HouseholdsTight || DiskTight;
 
     private static int Percent(long part, long whole) => (int)Math.Min(100, Math.Round(100.0 * part / whole, MidpointRounding.AwayFromZero));

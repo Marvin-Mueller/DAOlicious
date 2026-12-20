@@ -116,7 +116,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     public MealPlanEndpointsTests()
     {
         _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        _ = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _ = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
         _plan = new MealPlanStore(new HouseholdFolder(_dir));
@@ -201,7 +201,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
     [Fact]
     public async Task WeekToShopping_SwapsPerParty_AndAddsUpRepeatedRecipes()
     {
-        // Same recipe twice: once for Robin (lactose), once for Marvin (default settings).
+        // Same recipe twice: once for Robin (lactose), once for Luca (default settings).
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
         _ = _plan.Add(_today, MealSlot.Lunch, "gratin", "Kartoffelgratin", ProfileStore.DefaultId, _today);
 

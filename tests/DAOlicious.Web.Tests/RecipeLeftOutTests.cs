@@ -4,7 +4,7 @@ using DAOlicious.Web.Components.UI;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>A Yellow recipe whose only advice is to leave lines out has an adapted view too (Marvin, 2026-12-11).</summary>
+/// <summary>A Yellow recipe whose only advice is to leave lines out has an adapted view too.</summary>
 public sealed class RecipeLeftOutTests
 {
     private static readonly RecipeIngredientDto[] Lines =

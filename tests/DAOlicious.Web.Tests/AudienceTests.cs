@@ -26,7 +26,7 @@ public sealed class AudienceResolverTests : IDisposable
     private readonly ProfileStore _people;
     private readonly GroupStore _groups;
     private readonly AudienceResolver _resolver;
-    private readonly PersonProfile _marvin;
+    private readonly PersonProfile _luca;
     private readonly PersonProfile _robin;
     private readonly PersonProfile _guest;
 
@@ -35,7 +35,7 @@ public sealed class AudienceResolverTests : IDisposable
         _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
         _groups = new GroupStore(Path.Combine(_dir, "groups.json"));
         _resolver = AudienceTestData.Resolver(_people, _groups);
-        _marvin = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _luca = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _guest = _people.Save(null, "Gast", new IntoleranceSettings(false, false, true));
     }
@@ -62,14 +62,14 @@ public sealed class AudienceResolverTests : IDisposable
     [Fact]
     public void NoChoice_UsesDefaultGroup()
     {
-        var household = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+        var household = _groups.Save(null, "Haushalt", [_luca.Id, _robin.Id], isDefault: true);
 
         var audience = _resolver.Resolve((string?)null);
 
         Assert.Equal(household.Id, audience.Key);
         Assert.Equal(household.Id, audience.GroupId);
         Assert.Equal("Haushalt", audience.Label.ToString());
-        Assert.Equal(["Marvin", "Robin"], audience.People.Select(p => p.Name));
+        Assert.Equal(["Luca", "Robin"], audience.People.Select(p => p.Name));
     }
 
     [Fact]
@@ -83,18 +83,18 @@ public sealed class AudienceResolverTests : IDisposable
     [Fact]
     public void AdHocSelection_MatchingAGroup_IsShownUnderItsName()
     {
-        _ = _groups.Save(null, "Haushalt", [_robin.Id, _marvin.Id], isDefault: false);
+        _ = _groups.Save(null, "Haushalt", [_robin.Id, _luca.Id], isDefault: false);
 
-        var audience = _resolver.Resolve($"{_robin.Id},{_marvin.Id}");
+        var audience = _resolver.Resolve($"{_robin.Id},{_luca.Id}");
 
         Assert.Equal("Haushalt", audience.Label.ToString());
-        Assert.Equal($"{_marvin.Id},{_robin.Id}", audience.Key); // canonical: display order
+        Assert.Equal($"{_luca.Id},{_robin.Id}", audience.Key); // canonical: display order
     }
 
     [Fact]
     public void AdHocSelection_WithoutGroup_JoinsNames()
     {
-        Assert.Equal("Marvin und Gast", _resolver.Resolve($"{_guest.Id},{_marvin.Id}").Label.ToString());
+        Assert.Equal("Luca und Gast", _resolver.Resolve($"{_guest.Id},{_luca.Id}").Label.ToString());
         Assert.Equal("A, B und C", DAOlicious.Web.Localization.TextRef.List(["A", "B", "C"]).ToString());
     }
 
@@ -116,26 +116,26 @@ public sealed class AudienceResolverTests : IDisposable
     [Fact]
     public void Toggle_FromGroup_StartsFromItsMembers()
     {
-        var household = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+        var household = _groups.Save(null, "Haushalt", [_luca.Id, _robin.Id], isDefault: true);
 
-        var key = _resolver.Toggle(_resolver.Resolve(household.Id), _marvin.Id);
+        var key = _resolver.Toggle(_resolver.Resolve(household.Id), _luca.Id);
 
-        Assert.Equal(_robin.Id, key); // Marvin is not eating today
+        Assert.Equal(_robin.Id, key); // Luca is not eating today
     }
 
     [Fact]
     public void SelectionChangesVerdictInput()
     {
-        // Robin alone: lactose only. With Marvin: histamine counts too.
+        // Robin alone: lactose only. With Luca: histamine counts too.
         Assert.False(Assert.Single(_resolver.Resolve(_robin.Id).Settings).HistamineActive);
-        Assert.Contains(_resolver.Resolve($"{_robin.Id},{_marvin.Id}").Settings, s => s.HistamineActive);
+        Assert.Contains(_resolver.Resolve($"{_robin.Id},{_luca.Id}").Settings, s => s.HistamineActive);
     }
 
     [Fact]
     public void GroupStore_KeepsOnlyOneDefault_AndDeletes()
     {
-        var first = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
-        var second = _groups.Save(null, "Mit Gast", [_marvin.Id, _robin.Id, _guest.Id], isDefault: true);
+        var first = _groups.Save(null, "Haushalt", [_luca.Id, _robin.Id], isDefault: true);
+        var second = _groups.Save(null, "Mit Gast", [_luca.Id, _robin.Id, _guest.Id], isDefault: true);
 
         var reloaded = new GroupStore(_groups.FilePath).GetAll();
         Assert.Equal([false, true], reloaded.Select(g => g.IsDefault));
@@ -164,12 +164,12 @@ public sealed class AudienceResolverTests : IDisposable
         Assert.Equal(3, _resolver.Resolve(null, null).People.Count);
 
         // A default group I belong to wins; one without me does not.
-        var household = _groups.Save(null, "Haushalt", [_marvin.Id, _robin.Id], isDefault: true);
+        var household = _groups.Save(null, "Haushalt", [_luca.Id, _robin.Id], isDefault: true);
         Assert.Equal(household.Id, _resolver.Resolve(null, _robin.Id).GroupId);
         Assert.Equal([_guest.Id], _resolver.Resolve(null, _guest.Id).People.Select(p => p.Id));
 
         // Today's choice always wins.
-        Assert.Equal([_marvin.Id], _resolver.Resolve(_marvin.Id, _guest.Id).People.Select(p => p.Id));
+        Assert.Equal([_luca.Id], _resolver.Resolve(_luca.Id, _guest.Id).People.Select(p => p.Id));
     }
 }
 

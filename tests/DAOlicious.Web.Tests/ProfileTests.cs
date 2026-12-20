@@ -46,10 +46,10 @@ public sealed class ProfileStoreTests : IDisposable
         var lactoseOnly = new IntoleranceSettings(false, true, true);
 
         var created = store.Save(null, "  Partner  ", lactoseOnly);
-        _ = store.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _ = store.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
 
         var reloaded = new ProfileStore(FilePath).GetAll();
-        Assert.Equal(["Marvin", "Partner"], reloaded.Select(p => p.Name));
+        Assert.Equal(["Luca", "Partner"], reloaded.Select(p => p.Name));
         Assert.Equal(lactoseOnly, reloaded.Single(p => p.Id == created.Id).Settings);
     }
 

@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.EatingOut;
 
 /// <summary>
-/// Who the allergy card is for (Marvin, 2026-12-10: in a restaurant you usually show your own
+/// Who the allergy card is for (in a restaurant you usually show your own
 /// card). The choice lives in the address only and never changes "Today for".
 /// </summary>
 public static class CardParty

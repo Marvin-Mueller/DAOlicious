@@ -67,6 +67,9 @@ Two independent axes: intrinsic load (belongs to the ingredient) vs. structural 
 - Commits and PRs carry no tool or AI attribution: no `Co-Authored-By` or session
   trailers, no "Generated with ..." lines (`.claude/settings.json` sets `attribution` to empty).
   Commit author is the maintainer's GitHub noreply address.
+- Comments explain *why*, never *what*: no comment that restates a name, signature or the
+  next line, and no decision history (dates, who asked, wish numbers); that belongs in the
+  ADR, the plan or the commit message. No people's names in code, tests or comments.
 - Use current C# language features where they make the code clearer; do not set
   `LangVersion`, it follows the SDK (`Directory.Build.props`).
 - Structure follows `docs/architecture.md`; structural decisions go into a short ADR in

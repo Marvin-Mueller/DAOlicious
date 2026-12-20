@@ -398,7 +398,7 @@ public sealed partial class MarketEndpointsTests : IDisposable
         Assert.DoesNotContain(Hint, await PageAsync("/shopping"), StringComparison.Ordinal);
         Assert.Contains(Hint, await PageAsync(MarketEndpoints.PagePath), StringComparison.Ordinal);
 
-        _list.SetRecipe("r1", [new ShoppingEntry("e1", "Hafermilch", 2, "dl", "Milch", ["Marvin"], false, "r1", "Rösti", false)]);
+        _list.SetRecipe("r1", [new ShoppingEntry("e1", "Hafermilch", 2, "dl", "Milch", ["Luca"], false, "r1", "Rösti", false)]);
 
         Assert.Contains(Hint, await PageAsync("/shopping"), StringComparison.Ordinal);
     }

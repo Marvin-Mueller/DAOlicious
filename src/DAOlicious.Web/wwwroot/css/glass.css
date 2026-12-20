@@ -124,7 +124,7 @@
 }
 
 /* Phone: the back button takes the logo's place in the top bar instead of a row of its own
-   above the page (Marvin, 2026-12-10). It stays in the page's markup, so every detail page
+   above the page. It stays in the page's markup, so every detail page
    gets it without a layout change; the logo steps aside while a back button is there. */
 @media (max-width: 47.99rem) {
     .main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link) {

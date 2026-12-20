@@ -169,7 +169,7 @@
   Liste, passend für „Heute für“. Was jemand nicht verträgt, steht gleich als Ersatz drauf
   („Laktosefreie Sahne statt Sahne, für Robin“). Unter „Einkauf“ abhaken, Eigenes
   ergänzen und die Liste als Text in Bring!, WhatsApp oder die Supermarkt-App kopieren.
-  Der Text behält die Hinweise („kein Ersatz bekannt, für Marvin“). Rezepte mit alter
+  Der Text behält die Hinweise („kein Ersatz bekannt, für Luca“). Rezepte mit alter
   Bewertung zeigen auf der Liste einen Hinweis; setz sie auf der Rezeptseite neu auf die Liste.
   <!-- tour:einkauf -->
 - **„Heute für“**: Über der Rezeptliste wählst du mit einem Tipp, wer heute mitisst.

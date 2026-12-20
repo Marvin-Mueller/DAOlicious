@@ -71,7 +71,7 @@ public sealed partial class MealPlanEndpointsTests
         _ = await PostAsync("/week", FreezerEndpoints.TakeOutPath, new() { ["id"] = meal.Id });
         _ = await PostAsync("/week", FreezerEndpoints.TakeOutPath, new() { ["id"] = meal.Id });
 
-        // Without a choice the whole household eats (Marvin and Robin): two portions out, once.
+        // Without a choice the whole household eats (Luca and Robin): two portions out, once.
         Assert.Equal(1, Freezer.PortionsOf(_pantry.All(), "gratin"));
         Assert.True(Assert.Single(_plan.GetAll()).FreezerDone);
     }

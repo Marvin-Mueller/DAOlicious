@@ -166,7 +166,7 @@ comprueba la CI). Sin «Technical». Los recorridos se toman del archivo alemán
   en la lista, según «Hoy para». Lo que alguien no tolera aparece ya como sustituto («nata
   sin lactosa en vez de nata, para Robin»). En «Compra» marcas lo comprado, añades lo
   tuyo y copias la lista como texto en Bring!, WhatsApp o la app de tu supermercado. El
-  texto conserva las notas («sin sustituto conocido, para Marvin»). Las recetas con
+  texto conserva las notas («sin sustituto conocido, para Luca»). Las recetas con
   valoración antigua muestran un aviso en la lista; vuelve a añadirlas desde la página de la receta.
 - **«Hoy para»**: Encima de la lista de recetas eliges con un toque quién come hoy.
   Valoración, filtro y sustitutos se ajustan exactamente a esas personas.

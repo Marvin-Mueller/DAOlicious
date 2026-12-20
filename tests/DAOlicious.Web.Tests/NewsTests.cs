@@ -375,8 +375,8 @@ public sealed class NewsTests : IDisposable
     }
 
     /// <summary>
-    /// Every new feature can be shown: "What's new" starts a tour, never only the changelog
-    /// (Marvin, 2026-12-07). Older versions are exempt.
+    /// Every new feature can be shown: "What's new" starts a tour, never only the changelog.
+    /// Older versions are exempt.
     /// </summary>
     [Fact]
     public void EveryNewFeature_HasATourOrASpot()

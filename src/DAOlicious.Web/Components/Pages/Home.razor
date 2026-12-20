@@ -162,7 +162,7 @@ else
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>
-                @* Declutter (Marvin, 2026-12-10): a card shows photo, title, verdict and time only;
+                @* Declutter: a card shows photo, title, verdict and time only;
                    why, taste notes and "Tolerated it?" wait on the recipe page. What the person
                    chose to see stays: their scores and what is at home. *@
                 <RecipeRow Recipe="recipe" OfflineKeep="IsFavorite(recipe.Id)" MetaTour="@(index == 0 ? "verdict" : null)" Season="false">

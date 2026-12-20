@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Tests;
 /// <summary>Children count part of a portion in the week plan and its shopping, like on the recipe page (docs/plans/kids.md).</summary>
 public sealed partial class MealPlanEndpointsTests
 {
-    /// <summary>Everyone: Marvin and Robin (adults) and a toddler, half a portion: 2.5 portions.</summary>
+    /// <summary>Everyone: Luca and Robin (adults) and a toddler, half a portion: 2.5 portions.</summary>
     private void AddToddlerAndStew()
     {
         _ = _people.Save(null, "Mia", IntoleranceSettings.Default, ageGroup: AgeGroup.Toddler);
@@ -53,7 +53,7 @@ public sealed partial class MealPlanEndpointsTests
     [Fact]
     public async Task WeekToShopping_BigAppetiteCountsMoreThanAPortion()
     {
-        // Marvin and Robin plus Kim, who eats rather a lot (docs/plans/kids.md, amendment "Appetite"): 3.25 portions.
+        // Luca and Robin plus Kim, who eats rather a lot (docs/plans/kids.md, amendment "Appetite"): 3.25 portions.
         _ = _people.Save(null, "Kim", IntoleranceSettings.Default, appetite: Appetite.Big);
         _query.Setup("eintopf", new RecipeDetail(
             "eintopf", "Kartoffeleintopf", "manual", Verdict.Green, false,

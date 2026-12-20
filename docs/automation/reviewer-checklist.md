@@ -51,6 +51,9 @@ Review skeptically and independently of the developer:
   languages (CI `LocalizationTests`). Read translations by sampling: same meaning,
   equally short, glossary followed, dialect natural. Hard-coded text the test
   does not catch (e.g. in C# strings without umlauts): "should".
+- **Comments:** New or changed comments explain why, not what (CLAUDE.md, "Conventions"):
+  a comment that restates the code, or carries a date, a name or a wish number as history,
+  is a finding (should).
 - **C#:** Outdated patterns where the current language version offers something clearer
   are "could" findings; a set `LangVersion` is "should".
 - **Changelog:** If the PR changes something for users, it needs an understandable

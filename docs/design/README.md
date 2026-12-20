@@ -17,7 +17,7 @@ orientation, not as a template. For DAOlicious this means:
   a single accent at a time (herb green, or one of a few the person picks). Photos and
   content carry the color, not decoration.
 - **Character through typography, not effects.** Fraunces (a serif with personality, its
-  SOFT axis fixed at 100 for rounded, cookbook terminals; Marvin chose it 2026-12-19 over
+  SOFT axis fixed at 100 for rounded, cookbook terminals; chosen 2026-12-19 over
   Inter and Newsreader pairings) only for page titles, recipe titles and step numbers;
   Hanken Grotesk for everything else. One variable woff2 per face, instanced and subset to
   latin with fontTools (`fontTools.varLib.instancer`, SOFT 100, WONK 0, wght 300–800).
