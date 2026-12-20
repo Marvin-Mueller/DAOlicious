@@ -1,6 +1,6 @@
 # One pot, two portions (split portion)
 
-- Status: plan (stages 1 and 2a built), 2026-12-10, automatic (core track: better
+- Status: plan (stages 1, 2a and 2b built), 2026-12-10, automatic (core track: better
   substitutes per person)
 - Decision: [ADR 0076](../adr/0076-split-point-per-line.md)
 - Extends: [features/substitutes.md](../features/substitutes.md) (sheet, per-recipe pick),
@@ -16,8 +16,8 @@
 | 0 | `split-portion-fit` | This plan, ADR 0076, mock-up | done |
 | 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | done |
 | 2a | `split-portion-offer` | `SplitRule`, `AllergyTraits`, `split` read into `RecipeIngredientDto.Split`, the offer in the "Why?" sheet (information, with the portion's substitute), help text, news | done |
-| 2b | `split-portion-pick` | Sheet group "Portion abnehmen" with the pick in `SubstitutePickStore`, adapted view, shopping list buys both, taste-note hint for dislikes and "mag es mild" | idea, after 2a |
-| 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the same note for dislikes and "likes it mild" | idea, after 2b |
+| 2b | `split-portion-pick` | The pick under the offer in the "Why?" sheet, stored in `SubstitutePickStore`, adapted ingredient line with the portion's sub-line, shopping list buys both by portion weights | done |
+| 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the taste-note hint and the same note for dislikes and "likes it mild" (moved here from 2b); the cooking mode keeps a split line as the original | idea, after 2b |
 
 ## Problem and benefit
 
@@ -108,6 +108,16 @@ dish bakes 45 minutes); Honig in the shakshuka no split (`Supporting`, but the e
 it, and the tomatoes are the base).
 
 ### Runtime: when the split is offered (stage 2)
+
+Built in stage 2b (deviations from the draft below): the pick sits right under the offer in the
+"Why?" sheet ("So machen", once chosen "Für dieses Rezept gewählt." with "Wieder für alle gleich"),
+not in a group of the substitute sheet: the offer already lives there, and a line without any
+substitute has no substitute sheet. The pick is one per line (`SubstitutePick.Split`, replacing a
+substitute pick) and is kept regardless of "Today for"; it applies only where the table allows a
+split. The household's reader puts it on the detail (`RecipeDetail.SplitPicks`), so the recipe
+page and the shopping list read the same choice (`RecipeEvaluation.PickedSplitFor`). Shares follow
+the people's portion weights; guests are not counted in the share. The recipe page's adapted steps keep a split line as
+the original; the cooking mode still shows the substitute for it until stage 3.
 
 Built in stage 2a (deviations from the draft below): `AllergyTraits.All` is a domain mask equal to
 `TraitText.Traceable` (a test keeps them in step; the picker keeps its ordered array); an allergy
