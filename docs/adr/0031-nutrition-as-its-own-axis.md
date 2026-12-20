@@ -5,7 +5,7 @@
 
 ## Context
 
-Marvin wants nutrition values per recipe and serving, a score (Nutri-Score or similar) and
+The maintainer wants nutrition values per recipe and serving, a score (Nutri-Score or similar) and
 tracking in the food diary (wishes 12b–12h, [nutrition plan](../knowledge-base/nutrition.md)). This
 touches the recipe page, the list, the diary, the person settings and the data contract.
 Three forces shape it:

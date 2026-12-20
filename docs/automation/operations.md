@@ -74,7 +74,7 @@ instruction to agents.
 Accounts sign in with passkeys (ADR 0015). Normal recovery: a second passkey, a device link
 ("Link für ein anderes Gerät") or a new invitation from someone else in the household.
 If every account is locked out, a one-time invitation link comes from the machine (needs
-Marvin's Fly access, the volume is only reachable there):
+the maintainer's Fly access, the volume is only reachable there):
 
 ```bash
 fly ssh console -a daolicious -C "sh -c 'cd /app/src/DAOlicious.Web/bin/Release/net11.0 && dotnet DAOlicious.Web.dll invite <name>'"
@@ -90,7 +90,7 @@ check, the deploy and backups.
 ## Restoring a backup
 
 Replaces the DB, people and groups in production. The previous version stays in
-`/data/backups` on the volume. Only with Marvin's consent (data change).
+`/data/backups` on the volume. Only with the maintainer's consent (data change).
 
 1. Actions → "Betrieb" → open the run with the desired backup, note the run ID from the
    URL (artifact `sicherung-<run_id>`, kept for 14 days).
@@ -102,7 +102,7 @@ Locally the same works with `scripts/upload-data.sh` (upload your own DB).
 
 ## Getting a volume snapshot back (images or the whole volume)
 
-Only with Marvin, needs `fly` with org access:
+Only with the maintainer, needs `fly` with org access:
 
 ```bash
 fly volumes list -a daolicious

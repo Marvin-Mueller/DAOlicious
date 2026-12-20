@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0052 (2026-12-08); kept as a feature description since the feature is live.
 
 ## Context
-Wish 32 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#32-monthly-review)):
+Wish 32 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#32-monthly-review)):
 per person and month, what was cooked, what was tolerated and which recipes became
 favourites, counting only, in the diary, shareable as an image. What the app stores today:
 

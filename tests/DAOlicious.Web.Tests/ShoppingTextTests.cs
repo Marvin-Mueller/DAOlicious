@@ -24,9 +24,9 @@ public sealed class ShoppingTextTests
     [Fact]
     public void ShareText_KeepsNoSubstituteWarning()
     {
-        var lines = ShoppingList.Merge([new("1", "Tomate", 4, null, null, ["Marvin", "Robin"], true, "a", "Shakshuka", false)]);
+        var lines = ShoppingList.Merge([new("1", "Tomate", 4, null, null, ["Luca", "Robin"], true, "a", "Shakshuka", false)]);
 
-        Assert.Equal("- Tomate 4 (kein Ersatz bekannt, für Marvin und Robin)", German.ShoppingShareText(lines));
+        Assert.Equal("- Tomate 4 (kein Ersatz bekannt, für Luca und Robin)", German.ShoppingShareText(lines));
     }
 
     [Fact]

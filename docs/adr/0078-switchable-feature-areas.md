@@ -6,7 +6,7 @@
 ## Context
 The app grew from rating recipes into planning, shopping, costs, eating out, a diary and
 nutrition. A household that only wants to know what it can cook still sees five tabs, cost
-lines, nutrition rows and news about all of it. Marvin asked (2026-12-10) whether people
+lines, nutrition rows and news about all of it. The maintainer asked (2026-12-10) whether people
 should choose which features they use at all, and approved big areas that can be switched
 off, asked once at the first start and changeable in the settings
 ([features/feature-areas.md](../features/feature-areas.md)).

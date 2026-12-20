@@ -4,10 +4,10 @@
 - Date: 2026-12-07
 
 ## Context
-Today the app protects itself with a shared basic auth password. Marvin wants a
+Today the app protects itself with a shared basic auth password. The maintainer wants a
 professional sign-in: several people, multi-factor, passkeys, maybe third-party sign-in,
 and asked whether to support only what is modern and secure. A shared password cannot be
-revoked per person, knows no person and is inconvenient on the phone. Questions to Marvin
+revoked per person, knows no person and is inconvenient on the phone. Questions to the maintainer
 are only needed for new accounts, cost and secrets; the solution should get by without
 them.
 
@@ -19,7 +19,7 @@ them.
    are **no passwords, no TOTP codes, no SMS** per account.
 2. **No third-party sign-in for now**: Google or Apple need developer accounts, client
    secrets and (Apple) a yearly fee, and hand sign-in data to a third party. Worth
-   reconsidering only if the app becomes public; then ask Marvin first.
+   reconsidering only if the app becomes public; then ask the maintainer first.
 3. **Access only by invitation**: a one-time link, valid for 7 days, created by a signed-in
    account (only the SHA-256 hash of the token is stored). A device link works the same
    way for an existing account. The very first account is set up in the settings by
@@ -48,7 +48,7 @@ them.
    store fails closed: the running app keeps its last good state; right after a start no
    first account can be set up. The machine command `invite` writes a fresh file.
 8. **No shared password for people** (2026-12-07, after the transition): passkeys and the
-   site password ran side by side until Marvin's passkey worked on the phone; then the
+   site password ran side by side until the maintainer's passkey worked on the phone; then the
    shared password was removed completely (no sign-in page for it, no switch, no Basic
    auth for pages or the Verdict API). The site password (`SITE_PASSWORD`) stays only as
    machine access to `/ops/*` (deploy check, scheduled ops check, backups). The browser

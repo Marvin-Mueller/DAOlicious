@@ -64,7 +64,7 @@ table; mint and seed oils other than rapeseed, sunflower and corn were taken out
 
 **Left for later** (rows in [ideas.md](../automation/ideas.md)):
 - Spices the histamine list we have does not name: pepper (50 lines), nutmeg, cinnamon,
-  caraway, sesame, baking powder. They need the full SIGHI food list (Needs Marvin).
+  caraway, sesame, baking powder. They need the full SIGHI food list (Needs the maintainer).
 - "A oder B" lines (8 in 100 recipes) and "Salz, Pfeffer" are read as one name. ("A oder B"
   is rated by both alternatives since `either-or-lines`, see sources.md; "Salz, Pfeffer" and
   "Salz und Pfeffer" are the backlog row `split-and-lines`.)

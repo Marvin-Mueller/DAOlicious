@@ -8,8 +8,8 @@ Living catalog of all building blocks: **`/design`** in the running app (light a
 
 Goal: the most beautiful and fitting design for our case, an inviting,
 very intuitive, elegant recipe app with character, whose core is the precise
-assessment of intolerances. Marvin likes Apple apps, Airbnb and Chefkoch; they are
-orientation, not a template. For DAOlicious this means:
+assessment of intolerances. Apple's apps, Airbnb and Chefkoch serve as
+orientation, not as a template. For DAOlicious this means:
 
 - **Like a native phone app, not like a website.** Large page title,
   bottom tab bar, lists with dividers, segmented control, switches, 44px tap targets.
@@ -17,7 +17,7 @@ orientation, not a template. For DAOlicious this means:
   a single accent at a time (herb green, or one of a few the person picks). Photos and
   content carry the color, not decoration.
 - **Character through typography, not effects.** Fraunces (a serif with personality, its
-  SOFT axis fixed at 100 for rounded, cookbook terminals; Marvin chose it 2026-12-19 over
+  SOFT axis fixed at 100 for rounded, cookbook terminals; chosen 2026-12-19 over
   Inter and Newsreader pairings) only for page titles, recipe titles and step numbers;
   Hanken Grotesk for everything else. One variable woff2 per face, instanced and subset to
   latin with fontTools (`fontTools.varLib.instancer`, SOFT 100, WONK 0, wght 300–800).
@@ -134,7 +134,7 @@ and traffic-light/accent colors get lighter, not just inverted.
 
 ### Accent colors
 
-The person can pick the accent under Settings → Darstellung (2026-12-07, Marvin: selectable
+The person can pick the accent under Settings → Darstellung (2026-12-07, the maintainer: selectable
 accents yes, whole designs no, because every feature would have to look right in every design):
 **Salbei** (herb green, default), **Heidelbeere** (blue), **Pflaume** (plum), **Rote Bete**
 (beetroot). `/appearance?accent=salbei|heidelbeere|pflaume|rande` sets the cookie `dao-accent`,
@@ -291,7 +291,7 @@ ADR 0010. The sources are `Locales/changelog/de.md` (German, source of versions 
 
 All in `css/motion.css` (plus the tour, toasts and page transitions in their own files).
 Motion answers something the person just did or where they are going; it never decorates
-(revised 2026-12-10 with Marvin, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
+(revised 2026-12-10 with the maintainer, wishes 49a to 49l, [ADR 0077](../adr/0077-page-transitions-and-glass.md)).
 
 - **Yes, feedback:** press feedback (`.btn`, `.chip`, `.icon-btn`, heart), switches and chips
   changing state, collapsed sections (`<details>`) gliding open and shut, toasts, a
@@ -373,7 +373,7 @@ content.
   in place of the logo, never on a row of its own; the recipe page has no top bar at all
   (below). The cooking mode's top bar and its
   back/next bar are glass too (same 88 % tint, they carry text).
-- **Built (49c), photo first:** the recipe page has no top bar (Marvin, 2026-12-10). The
+- **Built (49c), photo first:** the recipe page has no top bar (decided 2026-12-10). The
   photo (`RecipeHero`, `css/recipe-hero.css`) runs edge to edge up to the top edge on the
   phone (square, under the status bar) and is a card on wider screens. Back, save and "⋯"
   float on it as round glass buttons (`.recipe__bar`): fixed at the top on the phone, where
@@ -388,7 +388,7 @@ content.
   `--dock-lift` (room kept for it: `--tabbar-space`). On the five places it is the tab bar;
   on a detail page with a jump bar the tab bar slides away and `.section-dock` rises in
   with the page's own places (`css/section-dock.css`).
-- **Prototype alignment (2026-12-19, Marvin):** no logo row; on a page that opens with its
+- **Prototype alignment (2026-12-19, the maintainer):** no logo row; on a page that opens with its
   large title, the title shares the line with "?" and the profile button (round paper
   buttons, like the "+" on the recipe list); on wide screens both sit at the bottom of the
   rail. The scroll edge only shows once the page scrolls. The active tab carries its own
@@ -472,8 +472,8 @@ step larger and strong, instead of lines.
 
 ## Character
 
-Marvin (2026-12-07): the app should have more character. Character comes from small,
-consistent things, not from decoration (the anti-slop rules still hold):
+Character (decided 2026-12-07) comes from small, consistent things, not from decoration
+(the hard rules of the `ui-design` skill still hold):
 
 - **Drawings, not stock art:** empty and error states show a kitchen thing drawn like the
   icons (round line ends, the accent for one detail, a soft tint, a soft shadow below),
@@ -518,7 +518,7 @@ The UI is German; the examples below are the German UI strings, with English glo
   short line. Explanatory texts at most two sentences. Every word must do something; „bitte“
   ("please"), „einfach“ ("simply"), „hier“ ("here"), „jetzt“ ("now") can usually go.
 - **Buttons say what happens:** a verb, with an object if needed („Importieren“, „Neu bewerten“,
-  „Gruppe anlegen“, „Marvin löschen“: import, re-assess, create group, delete Marvin).
+  „Gruppe anlegen“, „Alex löschen“: import, re-assess, create group, delete Alex).
   Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").
 - **Informal "du", sentence case, otherwise normal spelling.** No ALL CAPS, no
   exclamation marks, no emojis. `de.json` is Standard German with ß; the Swiss
@@ -556,7 +556,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 | Portionen, „Für 3 Personen“ | Servings, Ausbeute, Yield | portions: what the recipe's amounts are for; amounts are shown "for" the people under „Heute für“ |
 | Unverträglichkeit, Histaminintoleranz, Laktoseintoleranz | Allergie, HIT | intolerance, histamine intolerance, lactose intolerance: a property of a person |
 | die Liste, Verträglichkeitsliste | SIGHI, Wissensbasis, DB | "the list", tolerability list: basis of the assessment |
-| Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (Marvin, 2026-12-09) |
+| Allergiekarte | Küchenkarte, Allergiepass, Chef-Card | card for restaurant staff: what to leave out and what to ask, in the restaurant's language (ADR 0033). The one place "Allergie" is used for intolerances too: the term guests and staff know (decided 2026-12-09) |
 | Eher nicht / Nachfragen | Grün, passt (for menu dishes) | the only two answers for a dish on a photographed menu; a menu dish never „passt“ (ADR 0033) |
 | Importieren | Scrapen, Einlesen | import: fetch a recipe from Chefkoch |
 | Neu bewerten | Aktualisieren, Refresh | re-assess: reload a recipe with an old rating from its page and assess it |
@@ -608,7 +608,7 @@ German plain). Rules for a plain version:
 
 ## Decisions (2026-12-06)
 
-Marvin approved the direction: inviting, very intuitive, elegant, with character.
+Approved direction: inviting, very intuitive, elegant, with character.
 The unique selling point is the precise detection of intolerance problems per person
 (histamine and lactose first, allergens, diets and more since),
 so **the assessment is the heart of the UI**:
@@ -635,15 +635,15 @@ so **the assessment is the heart of the UI**:
 7. **Native instead of website.** Bottom tab bar, large title, lists with hairlines,
    segmented control, switches. Dark mode automatic, selectable in the settings.
 8. **Use the width.** On tablet and desktop the list becomes a photo grid and the
-   recipe page two columns with an ingredient list that scrolls along (Marvin's feedback:
+   recipe page two columns with an ingredient list that scrolls along (feedback:
    on desktop the width was barely used).
 9. **Notice instead of a permanent footer.** "No medical promise" lives under
    settings → „So bewerten wir“ ("How we assess") and is linked in the traffic-light panel
-   of every recipe page (Marvin: don't always show it at the bottom). As soon as the app
+   of every recipe page (feedback: don't always show it at the bottom). As soon as the app
    goes public: have it confirmed once on first start (CLAUDE.md, disclaimer requirement).
 10. **Usable without JavaScript** (static SSR): filter, theme and profile are links
    or GET forms.
-11. **Calm like an app (2026-12-07, Marvin: "no flicker").** No click visibly reloads
+11. **Calm like an app (2026-12-07, the maintainer: "no flicker").** No click visibly reloads
    the page:
    - Every `<form>` carries `data-enhance`; Blazor then swaps only the changed part.
      The guardrail in the CI checks this.

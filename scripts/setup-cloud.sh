@@ -13,7 +13,7 @@ log() { echo "[setup-cloud] $*" >&2; }
 
 # Git identity. Cloud containers default to a tool identity; commits made with it
 # (e.g. "merge master into the branch") make GitHub add Co-authored-by trailers to the
-# squash commit and list the tool as a contributor. Every commit is Marvin's (CLAUDE.md).
+# squash commit and list the tool as a contributor. Every commit is the maintainer's (CLAUDE.md).
 git config --global user.name "Marvin Müller"
 git config --global user.email "113536472+Marvin-Mueller@users.noreply.github.com"
 sudo_cmd=""

@@ -11,7 +11,7 @@ itself speaks German first ([glossary](glossary.md) for the words in between).
 | [How a verdict is made](verdict.md) | The traffic light end to end: flags, people, roles, substitutes, unknown lines |
 | [Glossary](glossary.md) | One term per concept: German UI, English UI, code |
 | [Product picture and feature map](product/feature-map.md) | Target picture, users, every feature with its status |
-| [Principles](product/principles.md) | Marvin's rules every change follows |
+| [Principles](product/principles.md) | Product rules every change follows |
 | [Rejected ideas](product/rejected.md) | What was dropped on purpose, with the reason |
 
 ## Run it

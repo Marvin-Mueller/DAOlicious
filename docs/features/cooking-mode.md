@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0021 (2026-12-07); kept as a feature description since the feature is live.
 
 ## Context
-Marvin asked for a step-by-step guide with timers while cooking. The recipe page shows all
+The maintainer asked for a step-by-step guide with timers while cooking. The recipe page shows all
 steps in one list in reading size; in the kitchen you need one step at a time, large type,
 the ingredients of that step with their substitute, timers for the times named in the step,
 and a screen that does not turn off. The phone is often offline in the kitchen (ADR 0017).
@@ -44,7 +44,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
    finished timer is announced to screen readers, not the countdown. No server state, no push: a phone that freezes the page in the background rings
    when it comes back, which the kept-on screen makes rare.
-5. **Large timer (2026-12-07).** Marvin found the small ring in the tray "not that exciting".
+5. **Large timer (2026-12-07).** The maintainer found the small ring in the tray "not that exciting".
    A timer opens full screen when it starts, when it finishes and when its row is tapped
    (`<dialog>`, js/timer-hero.js reading the same timers through `window.daoCook`): big
    digits, +1 min, other timers as small rings. Only display; ringing stays in cooking.js.
@@ -69,7 +69,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    leads back. Android browsers cannot start the Clock app (Chrome only opens activities
    marked BROWSABLE, the Clock's set-timer activity is not), so there the in-app timer stays.
 
-5. **Long steps become several screens** (`StepSplitter`, added after Marvin's feedback
+5. **Long steps become several screens** (`StepSplitter`, added after the maintainer's feedback
    "ganz schöne Wall of Text"): the stored step is cut into sentences (not after
    abbreviations like "ca." or "z. B."), sentences are joined while a part stays within
    about 120 characters, and a short sentence ("Dann herausnehmen.") stays with the one

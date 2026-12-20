@@ -50,4 +50,4 @@ lactose fallback, and trait patterns catch every word that carries a trait.
 - The nutrition table counts as "known": it has values, not a rating.
 - A separate `unknown_json` column per recipe, or computing gaps at runtime (ADR 0070).
 - „Mit Anpassung“ with a step „Selbst prüfen“ and a coverage gate (the plan's stage 2):
-  Marvin, 2026-12-09, there is no adjustment to make (ADR 0074).
+  decided 2026-12-09, there is no adjustment to make (ADR 0074).

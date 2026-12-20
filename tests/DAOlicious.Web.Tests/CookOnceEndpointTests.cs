@@ -47,7 +47,7 @@ public sealed partial class MealPlanEndpointsTests
 
         _ = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
-        // One pot for Marvin and Robin: lactose-free cream for both meals, potatoes for two meals.
+        // One pot for Luca and Robin: lactose-free cream for both meals, potatoes for two meals.
         var lines = ShoppingList.Merge(_list.GetAll());
         Assert.Contains(lines, l => l.Name == "Kartoffeln" && l.Quantity == "1600 g");
         Assert.Contains(lines, l => l.Name == "Laktosefreie Sahne" && l.Quantity == "400 ml");

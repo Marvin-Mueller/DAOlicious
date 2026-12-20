@@ -157,7 +157,7 @@ public sealed class TasteRuleTests
     {
         PersonProfile[] people =
         [
-            new("a", "Marvin", IntoleranceSettings.Default),
+            new("a", "Luca", IntoleranceSettings.Default),
             new("b", "Mia", IntoleranceSettings.Default) { Mild = true },
         ];
 

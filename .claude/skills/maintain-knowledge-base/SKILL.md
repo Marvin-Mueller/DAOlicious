@@ -83,4 +83,4 @@ Keep the groups and comment headers in the files.
    with `kind: improved` or `fixed` ("Oat milk is now suggested as a substitute for
    milk", plus German and Spanish; format in `changelog.d/README.md`).
 6. Existing recipes on the server are re-scored automatically at startup after the
-   deploy (ADR 0019). No note to Marvin needed, nothing to tap.
+   deploy (ADR 0019). No note to the maintainer needed, nothing to tap.

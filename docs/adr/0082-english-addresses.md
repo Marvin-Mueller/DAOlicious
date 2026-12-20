@@ -7,7 +7,7 @@
 Everything in the repository is English except UI texts and domain data that is German by
 nature (CLAUDE.md). Page addresses, endpoint paths and query parameter names had grown in
 German (`/einkauf`, `/woche`, `/teilen`, `?fassung=`), so they showed up in every shared
-link, in the iPhone share shortcut and in the code. Marvin asked for English addresses
+link, in the iPhone share shortcut and in the code. The maintainer asked for English addresses
 (2026-12-12) and accepted that old links break.
 
 ## Decision
@@ -28,5 +28,5 @@ link, in the iPhone share shortcut and in the code. Marvin asked for English add
    name as a bug.
 
 ## Consequences
-- Marvin rebuilds the iPhone share shortcut once (the guide shows the new `/share` address).
+- The maintainer rebuilds the iPhone share shortcut once (the guide shows the new `/share` address).
 - Links shared before the deploy stop working; guests and invitees need a fresh link.

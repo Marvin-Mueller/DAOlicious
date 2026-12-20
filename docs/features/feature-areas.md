@@ -1,6 +1,6 @@
 # Switchable areas
 
-Live since 2026-12-10 (Marvin's wish, decision in [ADR 0078](../adr/0078-switchable-feature-areas.md)).
+Live since 2026-12-10 (the maintainer's wish, decision in [ADR 0078](../adr/0078-switchable-feature-areas.md)).
 
 ## What it does
 A household chooses which big areas of the app it uses. What it switches off disappears:

@@ -5,7 +5,7 @@
 > of the design stage: [`docs/design/mockups/vote.js`](../design/mockups/vote.js).
 
 ## Context
-Wish 31 (Marvin, 2026-12-08, [big-directions.md](../plans/big-directions.md#31-vote-on-tonights-dish)):
+Wish 31 (decided 2026-12-08, [big-directions.md](../plans/big-directions.md#31-vote-on-tonights-dish)):
 everyone in the party picks from two or three suitable suggestions, each on their own phone,
 and the winner goes into the week plan. What exists today:
 
@@ -79,7 +79,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    list's address with the existing share pattern (Web Share, copy as fallback,
    `[data-share-from]`); it opens the same card for anyone signed in to the household. The
    link carries nothing about the vote. A reminder push waits for wish 30 and its VAPID
-   key (needs Marvin).
+   key (needs the maintainer).
 8. **Guests vote later.** Once guest invitations exist ([features/guests.md](guests.md), wish 21b), the guest form
    of a meal with an open vote may show the same candidates; that is its own stage (31c)
    and adds nothing to this file format but ballots keyed by the guest person's id.

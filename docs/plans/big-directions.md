@@ -1,6 +1,6 @@
 # Plan: direction-setting features
 
-Status: planned · Date: 2026-12-08 · Origin: Marvin approved five rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte" three times)
+Status: planned · Date: 2026-12-08 · Origin: The maintainer approved five rounds of ideas ("Alle bitte", "Auch alle bitte", "Ja bitte" three times)
 
 The backlog rows are wishes 13a–47b in [`docs/automation/ideas.md`](../automation/ideas.md).
 This file holds what the rows share: why each feature matters, how it fits the
@@ -136,13 +136,13 @@ public app.
   receiver gets a copy in their household.
 - **Public readiness** (17f): disclaimer mandatory, privacy text for third parties,
   sign-up limits and abuse handling, data deletion per household, cost check on the one
-  Fly machine (cost brake stays; more machines only with Marvin).
+  Fly machine (cost brake stays; more machines only with the maintainer).
 - **Limits:** no social feed, no public profiles.
 
 ## 18 Native app
 
 Widgets, barcode camera, Apple Health directly and an Apple Watch for the cooking mode, on
-all Apple platforms and Android (Marvin, 2026-12-08: one shared codebase, really native,
+all Apple platforms and Android (decided 2026-12-08: one shared codebase, really native,
 nothing like Electron that would make it slow).
 
 - ADR 0018's criteria are met by now: scanner (13), widgets, Apple Health (wish 12h),
@@ -160,7 +160,7 @@ nothing like Electron that would make it slow).
   SwiftUI companion for cooking steps and timers), iOS widgets and Live Activities (WidgetKit
   extensions in Swift), Android widgets (Glance or plain Android views). These are thin views
   over data the main app hands them. This narrows the rejected "separate Swift/Kotlin apps"
-  line (removed from rejected.md, Marvin reopened native apps on 2026-12-08): no second app,
+  line (removed from rejected.md, the maintainer reopened native apps on 2026-12-08): no second app,
   only extensions the platforms require.
 - **Alternatives the ADR weighs:** Capacitor (fastest, but the web app in a web view, not
   native), Flutter (own rendering engine, Dart, no reuse of the C# domain), Kotlin or Compose
@@ -168,8 +168,8 @@ nothing like Electron that would make it slow).
 - **Build without costs first:** the repo is public, so GitHub's macOS runners are free.
   CI builds and tests the iOS app in the simulator, the Android app in the emulator, and the
   Mac app; Android APKs install directly without a Play account. The Apple developer account
-  (99 USD per year) is needed only when the app should run on Marvin's iPhone through
-  TestFlight (18g), Google Play (25 USD once) only for the store. **Marvin decides** both
+  (99 USD per year) is needed only when the app should run on the maintainer's iPhone through
+  TestFlight (18g), Google Play (25 USD once) only for the store. **The maintainer decides** both
   when that stage comes; everything before it runs without.
 - **Prerequisites** (ADR 0004): an authenticated API for the app's data (18b); passkeys work
   natively (AuthenticationServices on Apple, Credential Manager on Android) against the same
@@ -362,7 +362,7 @@ Only reminders that save food or health: "freeze the fish today", "the opened sa
 - **Opt-in per person and kind,** at most one bundled reminder per day, quiet hours. The
   minimal-notifications principle wins over completeness.
 - **Channel:** web push for the installed PWA (iOS 16.4+ supports it for home-screen apps);
-  later native (18). Sending needs a VAPID key pair stored as a Fly secret: **ask Marvin**
+  later native (18). Sending needs a VAPID key pair stored as a Fly secret: **ask the maintainer**
   before creating it (project rule on secrets).
 - **Sources of reminders:** perishable lines with a cooking day (#154, #182), pantry
   "opened" (20), freezer dates (24). A scheduled job in the app decides from stored data;
@@ -372,7 +372,7 @@ Only reminders that save food or health: "freeze the fish today", "the opened sa
   once their data exists (fresh, thaw, opened, freezer), one hour per device (default 17:00),
   a scheduled workflow in the public repo wakes the suspended machine (no always-on or second
   machine), own small web push sender on the BCL, a row "Erinnerungen" in Settings plus a
-  quiet bell link on the today card. 30b needs Marvin for the VAPID keys, the wake token and
+  quiet bell link on the today card. 30b needs the maintainer for the VAPID keys, the wake token and
   the workflow file.
 
 ## 31 Vote on tonight's dish
@@ -622,7 +622,7 @@ ones.
 | 16b, 16c | 16a, wish 7b | |
 | 17b–17f | 17a, in order | |
 | 18b–18f | 18a; 18d also 13b | 13, 14, 15 |
-| 18g | 18c, Marvin's account decision | |
+| 18g | 18c, the maintainer's account decision | |
 | 19a, 20a, 21a, 22a, 23a, 24a | – | each other and the first six `a` stages |
 | 19b, 19c | 19a | |
 | 20b–20d | 20a; 20c also 13c | |
@@ -636,7 +636,7 @@ ones.
 | 27b | 27a | |
 | 28b, 28c | 28a, 27b (`basic` stamp, [features/leftovers.md](../features/leftovers.md)); 28c also 28b | |
 | 29b | 29a | |
-| 30b | 30a, Marvin (VAPID secret) | |
+| 30b | 30a, the maintainer (VAPID secret) | |
 | 31b | 31a; guest votes also 21b | |
 | 32b | 32a | |
 | 33a–40a | – | each other and all other `a` stages |

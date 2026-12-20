@@ -7,7 +7,7 @@
 Agents merge fully automatically and in parallel to `master`, every merge goes live
 right away. Since 2026-12-07 real recipes, people and groups live on the one
 Fly volume. A bad deploy, a full volume or data loss should
-be noticed and be fixable, without Marvin and without new accounts or cost.
+be noticed and be fixable, without the maintainer and without new accounts or cost.
 
 ## Decision
 - **Backup twice:** daily Fly volume snapshots, 14 days (incl. images,
@@ -39,7 +39,7 @@ be noticed and be fixable, without Marvin and without new accounts or cost.
 
 ## Rejected alternatives
 - External storage (S3, R2, Backblaze) for the backup: new account, declined
-  without Marvin. Artifacts are enough for DB and profiles.
+  without the maintainer. Artifacts are enough for DB and profiles.
 - External monitoring (Sentry, Datadog, Better Stack): new account and data with
   third parties; a JSON endpoint plus a scheduled check is enough for two users.
 - Hourly check: uses Actions minutes (quota tight) and wakes the

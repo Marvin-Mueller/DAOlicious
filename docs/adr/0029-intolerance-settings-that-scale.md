@@ -11,7 +11,7 @@ also get options: "small amounts are fine" (7b, ADR 0028 in #192) and a
 personal result from a FODMAP reintroduction (8b). Built one by one, each stage would add its
 own switch list, section or kind of phase, and the person page (today: intolerances, own
 experience, "Allergies and more" with six common chips and "More", diet, dislikes) would turn
-into a long form that nobody scans. Marvin's rule (principles item 3): the app adapts, features
+into a long form that nobody scans. The maintainer's rule (principles item 3): the app adapts, features
 are not bolted on.
 
 ## Decision

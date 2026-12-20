@@ -3,7 +3,7 @@
 > How the feature works and why. Formerly ADR 0043 (2026-12-08); kept as a feature description since the feature is live.
 
 ## Context
-Marvin approved direction 22 (big-directions.md): hands-free "next", "back", "repeat",
+The maintainer approved direction 22 (big-directions.md): hands-free "next", "back", "repeat",
 "start timer" in the cooking mode, with the condition that no audio leaves the device.
 Browsers offer speech recognition through the Web Speech API, but by default Chrome and
 Safari send the audio to their vendor's servers. Since 2025 Chromium offers on-device

@@ -1,7 +1,7 @@
 # Small ingredient icons (wish 51a)
 
 Status: stage 1 live (51b: ingest stamp and the first 40 icons); stage 2 (51c, icons 41 to 93) in review, 51d open, 2026-12-20. Origin: automatic, backlog entry 51a
-`ingredient-icons-fit` (Marvin, 2026-12-11).
+`ingredient-icons-fit` (decided 2026-12-11).
 Mock-up: [`docs/design/mockups/ingredient-icons.js`](../design/mockups/ingredient-icons.js)
 
 ## Problem and benefit
@@ -34,7 +34,7 @@ ADR 0019), with no backfill of its own.
 - **Not** on the shopping list (rows are grouped by department and merged across recipes;
   the department heading already does the finding), the week plan, recipe cards, the diary
   or paper (print hides the column). Decided here so the decluttered pages (`ui-declutter`,
-  2026-12-10) stay calm; can be revisited after Marvin has used it.
+  2026-12-10) stay calm; can be revisited after the maintainer has used it.
 - **Concepts:** no new term, setting or store. The icon is one more field the ingest stamps
   on a line, exactly like `department` (ADR 0024): the same stem vocabulary rules (head of
   the compound decides, longer stem wins), the same per-substitute stamp. No switch to turn

@@ -1,7 +1,7 @@
 # More intolerances beyond histamine and lactose: scope, sources and limits
 
 Reference for every intolerance beyond histamine and lactose (wishes 7a to 10d, live); read it
-before adding or changing one. Former plan, kept for its sources and limits. Date: 2026-12-08 · Origin: Marvin (asked why only histamine and lactose get
+before adding or changing one. Former plan, kept for its sources and limits. Date: 2026-12-08 · Origin: The maintainer (asked why only histamine and lactose get
 special treatment; answered "all of them" to the four proposals below)
 
 The backlog rows are wishes 7a–10d in [`docs/automation/ideas.md`](../automation/ideas.md).
@@ -42,7 +42,7 @@ Everything without a dependency can run in parallel. 7b, 8a, 8b, 10a and 10d als
 the fit stage 7·, because they add per-person options or sub-choices; 7a, 9a, 9b, 10b and
 10c only add knowledge base and a trait name to "More" and can start right away.
 
-### Fit stage first (Marvin, 2026-12-08)
+### Fit stage first (decided 2026-12-08)
 
 Together these stages roughly triple what a person can set, so they must not each add their
 own switch, section or kind of phase. Stage 7· (docs and design only, no code) decides once:

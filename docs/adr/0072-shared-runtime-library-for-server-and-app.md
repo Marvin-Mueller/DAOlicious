@@ -39,7 +39,7 @@ duplicate-code gate and ADR 0037 point 3 forbid.
 - `Data` shrinks to storage; "what a stored recipe looks like" gets an explicit home.
 - The namespace `DAOlicious.Data` now spans two assemblies; that reads oddly but keeps the
   move free of conflicts. A later rename to `DAOlicious.Runtime` is optional and mechanical.
-- The architecture test for `Runtime` is a protected path: Marvin adds it, or a manual
+- The architecture test for `Runtime` is a protected path: the maintainer adds it, or a manual
   thread does.
 
 ## Rejected alternatives

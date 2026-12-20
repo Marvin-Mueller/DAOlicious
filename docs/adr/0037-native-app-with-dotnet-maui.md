@@ -10,7 +10,7 @@ Design and stages: [docs/plans/native-app.md](../plans/native-app.md),
 wishes 18a to 18g in [big-directions.md](../plans/big-directions.md#18-native-app).
 
 ## Context
-Marvin asked on 2026-12-08 for a native app on iPhone, iPad, Mac, Apple Watch and Android
+The maintainer asked on 2026-12-08 for a native app on iPhone, iPad, Mac, Apple Watch and Android
 phones and tablets, from one shared codebase, "really native", nothing like Electron. ADR
 0018 named the needs that justify it; several are now real: the product scanner (13) wants a
 continuous camera scan that Safari's missing `BarcodeDetector` makes poor, widgets (shopping
@@ -21,7 +21,7 @@ ADR 0004 planned the native path as MAUI Blazor Hybrid: move the Razor component
 Razor Class Library and show them in a web view. Two things changed since: the web app
 renders statically on the server (SSR with form posts, ADR 0004 "Consequences"), so its
 pages are not reusable in a web view without rewriting them as interactive components; and
-Marvin asked for native screens, not the web app in a frame. The app also has to stay usable
+the maintainer asked for native screens, not the web app in a frame. The app also has to stay usable
 in the shop without signal, where the PWA already works offline (ADR 0017).
 
 ## Decision
@@ -72,12 +72,12 @@ in the shop without signal, where the PWA already works offline (ADR 0017).
    Catalyst app on macOS, the Android app on Linux, runs the app's unit tests, and keeps the
    unsigned or debug-signed builds as artifacts. Android APKs install directly. The main
    `DAOlicious.slnx` stays buildable on Linux without MAUI workloads; the app has its own
-   solution filter. The workflow file is a protected path, so Marvin adds it (18c).
+   solution filter. The workflow file is a protected path, so the maintainer adds it (18c).
 8. **Release path next to Fly.** The web app keeps deploying to Fly on every merge and stays
    the main product; the native apps never block a web deploy. Store releases (TestFlight,
    App Store, Google Play) are a tagged release path of their own in stage 18g. The Apple
    developer account (99 USD per year) and the Google Play account (25 USD once) are
-   **Marvin's decision** when that stage comes; nothing before it needs them.
+   **The maintainer's decision** when that stage comes; nothing before it needs them.
 
 ## Consequences
 - The C# domain, the traits and the portions logic run unchanged on four platforms; a fix
@@ -99,7 +99,7 @@ in the shop without signal, where the PWA already works offline (ADR 0017).
 ## Rejected alternatives
 - **MAUI Blazor Hybrid for all screens** (ADR 0004's plan): reuses Razor, but the pages are
   SSR forms and would have to be rewritten as interactive components anyway, and the result
-  is the web app in a web view, which Marvin ruled out as not native enough.
+  is the web app in a web view, which the maintainer ruled out as not native enough.
 - **Capacitor or another web-view wrapper**: fastest to ship, but it is the web app in a
   frame; scanner, widgets and Watch need native plug-ins anyway.
 - **Flutter**: native-looking and fast, but its own rendering engine and Dart; the C#

@@ -1,5 +1,5 @@
 # Weekly dependency updates, bundled into one PR per ecosystem.
-# The PRs run through the same CI; they are merged after green CI (by Marvin or
+# The PRs run through the same CI; they are merged after green CI (by the maintainer or
 # on his behalf). Major updates come as a separate group because they break more often.
 version: 2
 updates:

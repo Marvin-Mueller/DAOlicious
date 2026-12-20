@@ -257,7 +257,7 @@ public static class VerdictRule
 
     /// <summary>
     /// How many supporting ingredients may be left out without a substitute before the dish
-    /// tastes too different to count as an adaptation (Marvin, 2026-12-19: "Wenn es deutlich
+    /// tastes too different to count as an adaptation ("Wenn es deutlich
     /// anders schmeckt, sollte es Passt nicht werden"). One seasoning less is an adaptation;
     /// soy sauce, mirin, ginger and garlic all gone is another dish. Garnish does not count.
     /// </summary>

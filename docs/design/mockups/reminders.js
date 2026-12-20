@@ -55,7 +55,7 @@ if (state === 'page') {
   ${kind('Auftauen', 'Den Lachs für morgen heute Abend in den Kühlschrank legen.', true, false)}
   ${kind('Offen zu lange', 'Thunfisch, seit 2 Tagen offen: bald aufbrauchen. Kommt mit «Zu Hause».', false, true)}
   ${kind('Aus dem Tiefkühler', 'Bolognese, eingefroren am 12. Okt.: diese Woche essen. Kommt mit dem Vorkochen.', false, true)}
-  <p class="hint">Gilt für dich (Marvin) auf diesem Gerät. Andere schalten es auf ihrem Handy selbst ein.</p>
+  <p class="hint">Gilt für dich auf diesem Gerät. Andere schalten es auf ihrem Handy selbst ein.</p>
 </section>
 </div>`;
 }

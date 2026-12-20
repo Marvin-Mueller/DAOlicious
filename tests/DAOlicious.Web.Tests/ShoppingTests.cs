@@ -140,7 +140,7 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
     public ShoppingEndpointsTests()
     {
         _people = new ProfileStore(Path.Combine(_dir, "profiles.json"));
-        _ = _people.Save(ProfileStore.DefaultId, "Marvin", IntoleranceSettings.Default);
+        _ = _people.Save(ProfileStore.DefaultId, "Luca", IntoleranceSettings.Default);
         _robin = _people.Save(null, "Robin", new IntoleranceSettings(false, true, true));
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
         _query.Setup("gratin", new RecipeDetail(
@@ -215,9 +215,9 @@ public sealed partial class ShoppingEndpointsTests : IDisposable
         // Razor encodes dynamic text ("für" → "f&#xFC;r"); compare what the user reads.
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/shopping", UriKind.Relative)));
 
-        Assert.Contains("kein Ersatz bekannt, für Marvin", page, StringComparison.Ordinal);
+        Assert.Contains("kein Ersatz bekannt, für Luca", page, StringComparison.Ordinal);
         Assert.DoesNotContain("bekannt@", page, StringComparison.Ordinal);
-        Assert.Contains("- Tomaten 4 (kein Ersatz bekannt, für Marvin)", page, StringComparison.Ordinal);
+        Assert.Contains("- Tomaten 4 (kein Ersatz bekannt, für Luca)", page, StringComparison.Ordinal);
     }
 
     [Fact]

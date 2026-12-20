@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Shopping;
 public static class ShoppingText
 {
     /// <summary>
-    /// The hint next to a line: "instead of milk, for Robin" or "no substitute known, for Marvin";
+    /// The hint next to a line: "instead of milk, for Robin" or "no substitute known, for Luca";
     /// empty when the line has no swap or warning.
     /// </summary>
     public static string ShoppingHint(this Texts t, ShoppingLine line)

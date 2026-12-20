@@ -39,7 +39,7 @@ increase `flagsVersion` in the contract, `RecipeOutputDto.CurrentFlagsVersion` a
 Re-scoring happens **automatically** on the first start after the deploy (ADR 0019):
 the fingerprint of the rules (`rules_stamp.py`) changes with every change to the scorer,
 knowledge base or ingest, and `daolicious_ingest.rerate` re-scores the affected rows from
-their stored lines. Do not ask Marvin to tap "Re-rate all". Only when something relevant to
+their stored lines. Do not ask the maintainer to tap "Re-rate all". Only when something relevant to
 the rating changes outside the hashed files: increase `EPOCH`.
 The runtime never re-scores on its own.
 

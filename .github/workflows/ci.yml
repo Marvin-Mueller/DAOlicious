@@ -117,7 +117,7 @@ jobs:
           cache: npm
           cache-dependency-path: e2e/package-lock.json
       # PRs test the phone projects only; the desktop project runs on every master push
-      # (Marvin, 2026-12-08: most use is on the phone, saves about 2 of 5 E2E minutes).
+      # (decided 2026-12-08: most use is on the phone, saves about 2 of 5 E2E minutes).
       - if: steps.scope.outputs.scope == 'full'
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then

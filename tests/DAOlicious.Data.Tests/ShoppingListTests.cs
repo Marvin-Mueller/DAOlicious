@@ -6,7 +6,7 @@ namespace DAOlicious.Data.Tests;
 /// <summary>Pure shopping-list logic: substitution per audience, merging, text export.</summary>
 public sealed class ShoppingListTests
 {
-    private static readonly ShoppingPerson Marvin = new("Marvin", IntoleranceSettings.Default);
+    private static readonly ShoppingPerson Luca = new("Luca", IntoleranceSettings.Default);
     private static readonly ShoppingPerson LactoseOnly = new("Robin", new IntoleranceSettings(false, true, true));
     private static readonly ShoppingPerson Guest = new("Gast", new IntoleranceSettings(false, false, true));
 
@@ -94,11 +94,11 @@ public sealed class ShoppingListTests
     [Fact]
     public void ProblemWithoutSubstitute_StaysAndIsMarked()
     {
-        var entries = ShoppingList.FromRecipe(Gratin(), [Marvin], NewId);
+        var entries = ShoppingList.FromRecipe(Gratin(), [Luca], NewId);
 
         var cheese = Assert.Single(entries, e => e.Name == "Gouda");
         Assert.True(cheese.NoSubstituteKnown);
-        Assert.Equal(["Marvin"], cheese.ForPeople);
+        Assert.Equal(["Luca"], cheese.ForPeople);
     }
 
     [Fact]
@@ -173,11 +173,11 @@ public sealed class ShoppingListTests
     public void LegacyFlags_WithoutMatchingLine_AreNeverDropped()
     {
         // "Eier (Huhn)" does not match the line "ei": the problem must still reach the list.
-        var entries = ShoppingList.FromRecipe(LegacyGratin(), [Marvin], NewId);
+        var entries = ShoppingList.FromRecipe(LegacyGratin(), [Luca], NewId);
 
         var eggs = Assert.Single(entries, e => e.Name == "Eier (Huhn)");
         Assert.True(eggs.NoSubstituteKnown);
-        Assert.Equal(["Marvin"], eggs.ForPeople);
+        Assert.Equal(["Luca"], eggs.ForPeople);
         Assert.Equal("gratin", eggs.RecipeId);
     }
 
@@ -193,7 +193,7 @@ public sealed class ShoppingListTests
     [Fact]
     public void CurrentFlags_AreNotMarkedOld()
     {
-        Assert.All(ShoppingList.FromRecipe(Gratin(), [Marvin], NewId), e => Assert.False(e.FromOldRating));
+        Assert.All(ShoppingList.FromRecipe(Gratin(), [Luca], NewId), e => Assert.False(e.FromOldRating));
     }
 
     [Fact]

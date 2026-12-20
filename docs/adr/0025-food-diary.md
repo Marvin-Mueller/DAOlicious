@@ -5,7 +5,7 @@
 
 ## Context
 
-Marvin asked whether the app can help find out if someone has a histamine intolerance.
+The maintainer asked whether the app can help find out if someone has a histamine intolerance.
 It cannot diagnose (no reliable single test exists; diagnosis goes through a guided
 elimination diet and re-tests). A diary of meals and complaints can show patterns and give
 the doctor an overview. This is health data of a single
@@ -54,7 +54,7 @@ the empty state, as before.
 
 ## Addendum 2 2026-12-08: settings leave the tab bar
 
-Marvin asked whether Settings belongs in the main navigation. Most of `/profile` is the
+The maintainer asked whether Settings belongs in the main navigation. Most of `/profile` is the
 household (people and what they tolerate, guests, access, invites, groups); the rest is
 language, theme, accent and "How we rate". It is set up once and changed rarely: who eats
 today is picked daily with the "Today for" chips, guests are added there too. So it is not

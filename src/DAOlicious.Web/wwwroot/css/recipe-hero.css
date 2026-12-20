@@ -55,7 +55,7 @@
     margin-top: calc(-1 * var(--space-12));
 }
 
-/* Photo first, no app bar (Marvin, 2026-12-10): the recipe page drops the top bar, the photo
+/* Photo first, no app bar: the recipe page drops the top bar, the photo
    runs up to the top edge and back, save and "⋯" float on it as round glass buttons
    (.recipe__bar, css/glass.css .glass-btn). Phone: the buttons stay at the top while the
    page scrolls. Tablet and desktop: they sit on the photo's corners. */
