@@ -42,6 +42,11 @@
     /// <summary>The page the "?" was tapped on (base-relative, with a leading slash).</summary>
     [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
 
-    /// <summary>Back to that page; only a local path, never another site.</summary>
-    private string BackHref => From is ['/', ..] && !From.StartsWith("//", StringComparison.Ordinal) && !From.StartsWith("/\\", StringComparison.Ordinal) ? From : "/";
+    /// <summary>Back to that page: only a local path. Browsers drop tabs and line breaks from a
+    /// URL before reading it, so a control character could turn "/\t/x" into "//x", another site.</summary>
+    private string BackHref => From is ['/', ..] && !From.Any(char.IsControl)
+        && !From.StartsWith("//", StringComparison.Ordinal) && !From.StartsWith("/\\", StringComparison.Ordinal)
+        && Uri.TryCreate(From, UriKind.Relative, out _)
+            ? From
+            : "/";
 }
