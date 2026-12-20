@@ -14,5 +14,5 @@
 
 .small-amounts__title {
     margin: 0 0 var(--space-1);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
 }

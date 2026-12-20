@@ -94,7 +94,7 @@
 .allergy-card--full {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: var(--z-bar);
     margin: 0;
     border: 0;
     border-radius: 0;

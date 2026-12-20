@@ -28,6 +28,7 @@
     /* ---- Typography ---------------------------------------------------- */
     --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
     --font-body:    'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:    ui-monospace, 'SF Mono', Menlo, monospace;
 
     /* Type scale (1rem = 16px). Never use other font sizes. */
     --text-xs:  0.75rem;   /* 12  captions, tab labels */
@@ -107,6 +108,14 @@
     --dur-page: 280ms;     /* a page sliding in or out, a sheet rising (ADR 0077) */
     --nav-wait: 500ms;     /* longest a page transition waits for the next page, then it is skipped */
 
+    /* ---- Layers (z-index). Never use other numbers above 2; 1 and 2 stay local. ---- */
+    --z-local:   10;   /* above the rest of one screen: cooking mode bars and timers */
+    --z-bar:     100;  /* tab bar, top bar, floating search, jump pill; ± 1 to sit just below or above */
+    --z-toast:   150;  /* a toast over the bars */
+    --z-skip:    200;  /* the skip link */
+    --z-overlay: 300;  /* connection status, tour spotlight (+ 1 for its tip) */
+    --z-alert: 1000;   /* Blazor error bar, above everything */
+
     /* ---- Layout ------------------------------------------------------- */
     --content-max: 44rem;  /* 704px, reading width: forms, settings, text pages */
     --page-max:    76rem;  /* 1216px, wide pages on desktop: recipe grid; 96rem on very wide screens */
@@ -134,6 +143,7 @@
     --color-surface-2:   light-dark(#F2EDE4, #27241F);  /* sunken fill: segmented track, tags, placeholders */
     --color-text:        light-dark(#1E1B16, #EFE9DF);
     --color-text-2:      light-dark(#5E574C, #B5AC9E);  /* secondary text, >= 4.5:1 on every surface (dark >= 6.8:1) */
+    --color-shimmer:     rgb(255 255 255 / 0.18);       /* loading sweep over photo placeholders */
     --color-line:        light-dark(#E6DFD3, #34302A);  /* hairline dividers */
     --color-line-strong: light-dark(#D3CABB, #423D36);  /* decorative borders: dividers, dashed add tiles, tags */
     /* The edge of a control that is only recognisable by its edge (text field, stepper,

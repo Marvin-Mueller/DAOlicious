@@ -32,9 +32,11 @@ Every rule is a review finding when violated.
 
 **Values**
 - Only tokens from `wwwroot/css/tokens.css`. No hex colors, `px` font sizes,
-  free spacing or durations in `app.css`, components or `style=""`.
-- Every color must work in light **and** dark. New color = new token in
-  all three theme blocks of `tokens.css`.
+  free spacing or durations in `app.css`, components or `style=""`; `scripts/stylelint.sh`
+  fails the CI on raw colours, type, radii, z-index and durations. Text: a type role
+  (`font: var(--type-…)`), or nothing at all for plain `h1`–`h3`, `small` and body text.
+- Every color must work in light **and** dark. New color = new token in `tokens.css`
+  as `light-dark(<light>, <dark>)`.
 
 **No decoration slop**
 - No gradients as backgrounds or on buttons/text. No glows, no glassmorphism on
