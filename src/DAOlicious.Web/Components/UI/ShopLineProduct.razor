@@ -2,7 +2,7 @@
 @* The household's product on an open line ("Our product at Coop: Valflora lactose-free 1 l"),
    set in the item sheet. Display only: it never changes the line's verdict. *@
 <span class="shop-item__note shop-item__note--mine">
-    <Icon Name="basket" /><span>@(Product.Market is null || string.Equals(Product.Market, Here, StringComparison.OrdinalIgnoreCase)
+    <Icon Name="bag" /><span>@(Product.Market is null || string.Equals(Product.Market, Here, StringComparison.OrdinalIgnoreCase)
         ? T["Shopping.Product.Line", Product.Product]
         : T["Shopping.Product.LineAt", Product.Product, Product.Market])</span>
 </span>

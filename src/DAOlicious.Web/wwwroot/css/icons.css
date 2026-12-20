@@ -1,10 +1,10 @@
 /* Icons (Icon.razor, Phosphor, docs/design/README.md "Icons"). An icon with a chosen state
-   carries its outline and its filled variant; the filled one shows for the active tab, a pressed
+   carries its outline and its filled variant; the filled one shows for a pressed
    toggle (aria-pressed), a favourite and .icon--filled (given stars). One rule, so no component
-   switches icons itself. */
+   switches icons itself. The active tab keeps the outline: its colour marks it (prototype). */
 .icon--fillable .icon__solid { display: none; }
-:is(.icon--filled, .nav-item.active .icon, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon, .star-row__star--on .icon).icon--fillable .icon__line { display: none; }
-:is(.icon--filled, .nav-item.active .icon, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon, .star-row__star--on .icon).icon--fillable .icon__solid { display: inline; }
+:is(.icon--filled, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon, .star-row__star--on .icon).icon--fillable .icon__line { display: none; }
+:is(.icon--filled, [aria-pressed="true"] .icon, .market__fav--on .icon, .market-pop__fav--on .icon, .star-row__star--on .icon).icon--fillable .icon__solid { display: inline; }
 
 /* Catalogue on /design. */
 .icon-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }

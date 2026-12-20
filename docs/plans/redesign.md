@@ -177,6 +177,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R2 Glass only on the control layer, lit rim, sheen, finger highlight; scroll edge top bar
 - [x] R3 Large title on the five places, compact title once scrolled away
 - [x] R3 Tab bar shrinks to one round button on scroll down, returns on scroll up (only where a tab is active)
+- [x] R3 Comparison 12-20: profile button with the initial (signed-in or first person), shopping bag icon, active tab as outline, "?" and profile top right on every width (rail only tabs), serif compact title and the title-line buttons leave with the large title
 - [ ] R8 Profile button with photo (initials already there)
 - [x] R3 "?" opens context help with "Zeig’s mir" (`?from=`, HelpHere); help page searchable over tours, articles and answers
 - [ ] R3 Menus (⋯) as glass menus from their button; toasts as glass pills with an action
@@ -188,7 +189,7 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R7 Card photo grows into the recipe photo; "Kochen" grows into cooking mode
 - [ ] R7 Sheets and menus spring from their origin; sheets drag down to close with velocity
 - [ ] R7 Segment knob slides; tab indicator pill follows leading edge first (it slides since PR 664, both edges together); press springs on glass buttons
-- [ ] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
+- [x] R5 Photo parallax 0.35×, overscroll zooms evenly anchored at the bottom, never a gap
 - [ ] R7 Reduced motion: every move becomes a short cross-fade; reduced transparency: solid glass
 
 **Texts** (Locales, all languages)

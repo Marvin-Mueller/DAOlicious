@@ -113,7 +113,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     <form method="post" data-enhance action="/week/shopping" class="plan-shop" data-tour="plan-shop">
         <AntiforgeryToken />
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-        <button type="submit" class="btn btn--primary btn--block"><Icon Name="basket" />@T["Plan.ToShopping"]</button>
+        <button type="submit" class="btn btn--primary btn--block"><Icon Name="bag" />@T["Plan.ToShopping"]</button>
         <p class="hint">@T.Plural("Plan.ToShopping.Hint", _upcoming)</p>
         @if (_cost is { } cost)
         {

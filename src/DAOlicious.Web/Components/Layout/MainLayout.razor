@@ -17,7 +17,8 @@
         </a>
         @* Household and settings: set up once, changed rarely, so the round button at the far
            right that iOS apps use for the profile, not a tab. Shows the initial of the person
-           signed in on this device; without one, the people icon. *@
+           signed in on this device, else of the household's first person; the people icon only
+           for a household without people. *@
         <a href="/profile" class="topbar__me" aria-label="@T["Nav.Settings.Button"]" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
             @if (Initial is { } initial)
             {
@@ -95,7 +96,8 @@
         get
         {
             var id = DAOlicious.Web.Accounts.SignedIn.PersonId(Http);
-            var name = id is null ? null : Audiences.People.FirstOrDefault(p => p.Id == id)?.Name?.Trim();
+            var people = Audiences.People;
+            var name = (people.FirstOrDefault(p => p.Id == id) ?? people.FirstOrDefault())?.Name?.Trim();
             return string.IsNullOrEmpty(name)
                 ? null
                 : System.Globalization.StringInfo.GetNextTextElement(name).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
