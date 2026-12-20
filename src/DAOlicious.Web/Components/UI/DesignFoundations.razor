@@ -1,0 +1,43 @@
+@* Depth, glass and motion on /design (DS4): the four depth levels side by side, the glass
+   layer over a photo, and the motion curves as moving dots (docs/design/README.md). *@
+<section class="section" aria-labelledby="ds-depth">
+    <h2 id="ds-depth" class="section__title">Ebenen</h2>
+    <ol class="ds-levels">
+        <li class="ds-level ds-level--page"><strong>0 Seite</strong><span>--color-bg</span></li>
+        <li class="ds-level ds-level--card group"><strong>1 Karte</strong><span>--shadow-card</span></li>
+        <li class="ds-level ds-level--glass"><strong>2 Glas</strong><span>--glass-bg, --shadow-float</span></li>
+        <li class="ds-level ds-level--sheet"><strong>3 Sheet</strong><span>top layer, --color-scrim</span></li>
+    </ol>
+    <DesignCode For="shapes" />
+</section>
+
+<section class="section" aria-labelledby="ds-glass">
+    <h2 id="ds-glass" class="section__title">Glas</h2>
+    <div class="ds-glass">
+        <div class="ds-glass__photo" aria-hidden="true"></div>
+        <div class="ds-glass__bar">
+            <button type="button" class="glass-btn" aria-label="Beispiel: Zurück"><Icon Name="chevron-left" /></button>
+            <button type="button" class="glass-btn" aria-label="Beispiel: Merken" aria-pressed="true"><Icon Name="heart" /></button>
+        </div>
+    </div>
+    <p class="hint">Nur die schwebende Ebene ist Glas. „Transparenz reduzieren“ und „Kontrast erhöhen“ machen es fest.</p>
+</section>
+
+<section class="section" aria-labelledby="ds-motion">
+    <h2 id="ds-motion" class="section__title">Bewegung</h2>
+    <ul class="ds-motion" tabindex="0" aria-label="Kurven">
+        @foreach (var (curve, use) in Curves)
+        {
+            <li class="ds-motion__row"><code>@curve</code><span class="ds-motion__track"><span class="ds-motion__dot" style="--curve: var(@curve)"></span></span><span class="hint">@use</span></li>
+        }
+    </ul>
+    <p class="hint">Antippen der Liste lässt die Punkte laufen. Mit „Bewegung reduzieren“ stehen sie still; Seiten und Sheets blenden dann nur über.</p>
+</section>
+
+@code {
+    private static readonly (string Curve, string Use)[] Curves =
+    [
+        ("--ease", "Zustand ändert sich"), ("--ease-enter", "kommt herein"), ("--ease-exit", "geht hinaus"),
+        ("--ease-soft", "gleitet"), ("--ease-spring", "landet"), ("--ease-liquid", "Glas federt"),
+    ];
+}
