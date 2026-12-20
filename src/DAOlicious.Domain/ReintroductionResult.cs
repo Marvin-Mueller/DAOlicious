@@ -107,8 +107,11 @@ public static class ReintroductionResult
     }
 
     /// <summary>Whether a choice is one of <see cref="Choices"/> (a form can name any).</summary>
-    public static bool Fits(RunningTest test, IntoleranceSettings settings, TestChoice choice) =>
-        Choices(test, settings).Contains(choice);
+    public static bool Fits(RunningTest test, IntoleranceSettings settings, TestChoice choice)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        return Choices(test, settings).Contains(choice);
+    }
 
     /// <summary>The settings after a result of a FODMAP test (Design 5, second table).</summary>
     public static IntoleranceSettings Apply(IntoleranceSettings settings, DiaryEntry test, TestChoice choice)
