@@ -13,7 +13,6 @@
         <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
         <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
     </div>
-    <OnceHint Key="check-off" Class="check-hint">@T["Recipe.CheckOff.Hint"]</OnceHint>
     <ChecksProgress RecipeId="@Recipe.Id" />
     @* Ticks are kept per recipe for the session and shared with the cooking mode (data-checks). *@
     <ul class="list ingredients" data-checks="@Recipe.Id" data-tour="ingredients">
@@ -34,10 +33,10 @@
             }
             else if (Adapted?.LineAt(index) is { } adapted)
             {
-                @* Adapted view: the substitute in the original's place, the original named after it. *@
+                @* Adapted view: the original struck through, the substitute as a yellow swap chip after it. *@
                 <li class="ingredients__item ingredients__item--adapted">
                     <CheckLine CheckKey="index">
-                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon">@(" ")<span class="adapted__was">@T["Recipe.Adapt.Instead", adapted.Original]</span></AmountLine>
+                        <AmountLine Segments="adapted.Segments" Unit="@ing.Unit" Icon="@adapted.Icon"><Lead><span class="visually-hidden">@T["Recipe.Adapt.Replaced"]@(" ")</span><s class="adapted__was">@adapted.Original</s>@(" ")</Lead></AmountLine>
                     </CheckLine>
                     @WhyButton(flag)
                 </li>
@@ -168,6 +167,24 @@
     /// lines out has an adapted view too, without any substitute; a Red one has none.
     /// </summary>
     public static int LeftOutLines(RecipeDetail recipe) => LeftOutMarks(recipe).Count();
+
+    /// <summary>
+    /// The indexes of the lines the adapted view leaves out, by the same rule as the list here, so the
+    /// cooking mode drops the same lines as the recipe page. A line one person takes out as their own
+    /// portion (<paramref name="splits"/>) stays. Empty for Red.
+    /// </summary>
+    public static IReadOnlySet<int> LeftOutLineIndexes(RecipeDetail recipe, IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit>? splits = null)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        if (recipe.Verdict == DAOlicious.Domain.Verdict.Red)
+        {
+            return new HashSet<int>();
+        }
+        return IngredientMarks.Match(recipe.Ingredients, recipe.Flags).Index()
+            .Where(m => LeavesOut(m.Item, recipe.Flags) && splits?.ContainsKey(m.Item!) != true)
+            .Select(m => m.Index)
+            .ToHashSet();
+    }
 
     /// <summary>
     /// The names the left-out lines go by, so the steps of the adapted view can mark them

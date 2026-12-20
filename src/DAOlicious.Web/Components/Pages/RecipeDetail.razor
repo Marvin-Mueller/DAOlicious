@@ -53,6 +53,8 @@ else
            float on the photo as round glass buttons (css/recipe-hero.css). *@
         <div class="recipe__bar">
             <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
+            @* The compact title once the large one has scrolled away (phones, css/recipe-hero.css). *@
+            <span class="recipe__bar-title" aria-hidden="true">@_recipe.Title</span>
         <div class="recipe__tools">
             <form method="post" action="/recipes/favorite" data-enhance class="recipe__fav">
                 <AntiforgeryToken />
@@ -251,6 +253,10 @@ else
         </section>
         </div>
         @Dock(Version)
+        @* A time in a step runs here as one glass pill above the dock; a tap on it ends it
+           (js/cooking.js, the same timers as the cooking mode). *@
+        <section class="cook__timers recipe__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden
+                 data-text-done="@T["Cook.Timer.Done"]" data-text-open="@T["Cook.Timer.Cancel"]" data-text-notify="@T["Cook.Timer.Notify"]"></section>
         @if (Alternative is (true, var other))
         {
             @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.
@@ -384,7 +390,7 @@ else
 
     private RenderFragment Steps(string? version) => __builder =>
     {
-        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" CookUrl="@CookUrlFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)" Photos="StepMarkPhotosFor(version)" />
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)" Photos="StepMarkPhotosFor(version)" />
         <RecipeNutrition data-version-part="nutrition" Recipe="ShownRecipeFor(version)" Servings="_servings" />
     };
 

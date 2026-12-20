@@ -220,15 +220,19 @@ public static class ProfileEndpoints
 
     private static IReadOnlyList<string>? NoneAsNull(IReadOnlyList<string> words) => words.Count == 0 ? null : words;
 
-    /// <summary>A guest only states the two big switches; details stay at the defaults.</summary>
-    internal static IntoleranceSettings GuestSettings(IFormCollection form) =>
-        IntoleranceSettings.Default with
+    /// <summary>A guest states the two big switches, allergies with "traces too", and diet; finer details stay at the defaults.</summary>
+    internal static IntoleranceSettings GuestSettings(IFormCollection form)
+    {
+        var avoid = AvoidedTraits(form);
+        return IntoleranceSettings.Default with
         {
             HistamineActive = IsChecked(form, "histamine"),
             LactoseActive = LowFodmapLactose(form),
             Diet = Enum.TryParse<Diet>(form["diet"].ToString(), out var diet) && Enum.IsDefined(diet) ? diet : Diet.Omnivore,
-            Avoid = AvoidedTraits(form),
+            Avoid = avoid,
+            TracesToo = Switches(form, avoid, Components.UI.TraitText.Traceable, Components.UI.TraceFields.Field),
         };
+    }
 
     /// <summary>
     /// The ticked chips. The "low FODMAP" shortcut (TraitFields) counts only when it was just
