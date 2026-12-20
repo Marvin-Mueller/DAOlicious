@@ -256,7 +256,7 @@ else
         <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
                      Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
 
-        <section class="recipe__photos" aria-labelledby="@(OwnPhotos ? "recipe-photos-heading" : null)">@if (OwnPhotos) { <h2 id="recipe-photos-heading" class="section__title">@T["Recipe.Photos"]</h2> }
+        <section class="recipe__photos" aria-labelledby="@(OwnPhotos ? "recipe-photos-heading" : null)"><h2 id="recipe-photos-heading" class="section__title" hidden="@(!OwnPhotos)">@T["Recipe.Photos"]</h2>
             <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
                            PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
         </section>

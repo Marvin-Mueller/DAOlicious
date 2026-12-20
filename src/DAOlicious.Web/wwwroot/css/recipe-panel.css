@@ -3,7 +3,7 @@
    the photo fading into the page. Wide screens keep the photo card until the split layout. */
 
 .recipe__kicker { margin: 0 0 var(--space-1); font: var(--type-footnote); color: var(--color-text-2); }
-.recipe__categories, .recipe__photos { margin-top: var(--space-8); }
+.recipe__categories, .recipe__photos:has(> h2:not([hidden])) { margin-top: var(--space-8); }
 
 @media (max-width: 47.99rem) {
     .recipe-hero { -webkit-mask-image: none; mask-image: none; }
