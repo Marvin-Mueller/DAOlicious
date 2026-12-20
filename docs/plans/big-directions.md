@@ -521,8 +521,7 @@ several pages into one reviewed draft.
   not through 17e).
 - **Meal kits:** recipe cards from meal-kit boxes work the same way through the photo
   import; a line in the import help says so (40c), no feature of its own.
-- **Design (40a):** [plans/cookbook-pages.md](cookbook-pages.md), plan
-  [cookbook-pages.md](cookbook-pages.md): the book is a
+- **Design (40a):** [features/cookbook-pages.md](../features/cookbook-pages.md): the book is a
   household detail in `recipe-extras.json`, set on the draft check page, shown instead of
   the "Original" link, never sent to another household.
 

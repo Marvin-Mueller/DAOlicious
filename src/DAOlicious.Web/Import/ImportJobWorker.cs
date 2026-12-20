@@ -103,7 +103,7 @@ public sealed partial class ImportJobWorker(
                 ? scope.ServiceProvider.GetService<Recipes.RecipeExtrasStore>()
                 : scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(job.HouseholdId)?.Extras;
             extras?.SetDeleted(recipeId, null);
-            // A cookbook page keeps its book as household knowledge (docs/plans/cookbook-pages.md), in the
+            // A cookbook page keeps its book as household knowledge (docs/features/cookbook-pages.md), in the
             // household that saved the draft.
             if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } draftId } && DraftsOf(scope, job).Book(draftId) is { } book)
             {
