@@ -81,14 +81,14 @@ public sealed class AppApiClient(HttpClient http)
     public async Task SignOutAsync(CancellationToken cancel = default)
     {
         using var request = Request(HttpMethod.Post, "/sign-out");
-        using var response = await SendAsync(request, cancel).ConfigureAwait(false);
+        _ = await CallAsync(request, static (_, _) => Task.FromResult(true), cancel).ConfigureAwait(false);
         Token = null;
     }
 
     private async Task<T> GetAsync<T>(string route, CancellationToken cancel)
     {
         using var request = Request(HttpMethod.Get, route);
-        return await ReadAsync<T>(request, cancel).ConfigureAwait(false);
+        return await CallAsync(request, ReadAsync<T>, cancel).ConfigureAwait(false);
     }
 
     private async Task<TAnswer> PostAsync<TBody, TAnswer>(string route, TBody body, CancellationToken cancel)
@@ -96,7 +96,7 @@ public sealed class AppApiClient(HttpClient http)
         ArgumentNullException.ThrowIfNull(body);
         using var request = Request(HttpMethod.Post, route);
         request.Content = JsonContent.Create(body, options: AppApiContract.JsonOptions);
-        return await ReadAsync<TAnswer>(request, cancel).ConfigureAwait(false);
+        return await CallAsync(request, ReadAsync<TAnswer>, cancel).ConfigureAwait(false);
     }
 
     private HttpRequestMessage Request(HttpMethod method, string route)
@@ -111,72 +111,52 @@ public sealed class AppApiClient(HttpClient http)
         return request;
     }
 
-    private async Task<T> ReadAsync<T>(HttpRequestMessage request, CancellationToken cancel)
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancel)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        timeout.CancelAfter(Timeout);
-        using var response = await SendAsync(request, timeout.Token, cancel).ConfigureAwait(false);
         try
         {
-            return await response.Content.ReadFromJsonAsync<T>(AppApiContract.JsonOptions, timeout.Token).ConfigureAwait(false)
+            return await response.Content.ReadFromJsonAsync<T>(AppApiContract.JsonOptions, cancel).ConfigureAwait(false)
                 ?? throw new AppApiException(AppApiFailure.ServerError, "empty_answer");
         }
         catch (JsonException e)
         {
             throw new AppApiException(AppApiFailure.ServerError, "unreadable_answer", inner: e);
         }
-        catch (OperationCanceledException e) when (!cancel.IsCancellationRequested)
-        {
-            throw new AppApiException(AppApiFailure.Offline, "timeout", inner: e);
-        }
-        catch (HttpRequestException e)
-        {
-            throw new AppApiException(AppApiFailure.Offline, inner: e);
-        }
     }
 
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+    /// <summary>
+    /// Sends the request within <see cref="Timeout"/>, accepts only a successful answer of this
+    /// contract version and reads it; no answer in time or no network is <see cref="AppApiFailure.Offline"/>.
+    /// </summary>
+    private async Task<T> CallAsync<T>(
+        HttpRequestMessage request,
+        Func<HttpResponseMessage, CancellationToken, Task<T>> read,
+        CancellationToken cancel)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(Timeout);
-        return await SendAsync(request, timeout.Token, cancel).ConfigureAwait(false);
-    }
-
-    /// <summary>Sends the request and returns a successful answer of this contract version; everything else throws.</summary>
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken timeout, CancellationToken cancel)
-    {
-        HttpResponseMessage response;
         try
         {
-            response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException e) when (!cancel.IsCancellationRequested)
-        {
-            throw new AppApiException(AppApiFailure.Offline, "timeout", inner: e);
-        }
-        catch (HttpRequestException e)
-        {
-            throw new AppApiException(AppApiFailure.Offline, inner: e);
-        }
-
-        try
-        {
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                throw await FailureAsync(response, timeout).ConfigureAwait(false);
+                throw await FailureAsync(response, timeout.Token).ConfigureAwait(false);
             }
 
             // Only an answer of this contract counts; anything else (a captive portal, a proxy
             // page, a newer server) would be read as data of the wrong shape.
             return response.Headers.TryGetValues("X-DAO-Api", out var versions)
                 && versions.FirstOrDefault() == AppApiContract.Version.ToString(CultureInfo.InvariantCulture)
-                    ? response
+                    ? await read(response, timeout.Token).ConfigureAwait(false)
                     : throw new AppApiException(AppApiFailure.WrongVersion);
         }
-        catch
+        catch (OperationCanceledException e) when (!cancel.IsCancellationRequested)
         {
-            response.Dispose();
-            throw;
+            throw new AppApiException(AppApiFailure.Offline, "timeout", inner: e);
+        }
+        catch (HttpRequestException e)
+        {
+            throw new AppApiException(AppApiFailure.Offline, inner: e);
         }
     }
 
