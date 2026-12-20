@@ -1,0 +1,28 @@
+namespace DAOlicious.Web.Shopping;
+
+/// <summary>Registers the shopping list's helpers and maps its endpoints (list, prices, pantry, markets).</summary>
+public static class ShoppingSetup
+{
+    /// <summary>Adds the department guess for own entries and the throttled market loader.</summary>
+    public static IServiceCollection AddShopping(this IServiceCollection services)
+    {
+        _ = services.AddScoped<OwnEntryDepartment>();
+        _ = services.AddSingleton<PythonMarketLoader>();
+        _ = services.AddSingleton<IMarketLoader>(sp => new ThrottledMarketLoader(
+            sp.GetRequiredService<PythonMarketLoader>(), sp.GetRequiredService<TimeProvider>()));
+        return services;
+    }
+
+    /// <summary>Maps the shopping list, its prices, sharing and live view, the pantry, products and markets.</summary>
+    public static IEndpointRouteBuilder MapShoppingArea(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapShoppingEndpoints();
+        _ = app.MapShoppingPriceEndpoints();
+        _ = app.MapPantryEndpoints();
+        _ = app.MapProductEndpoints();
+        _ = app.MapShoppingShareEndpoints();
+        _ = app.MapShoppingLiveEndpoints();
+        _ = app.MapMarketEndpoints();
+        return app;
+    }
+}

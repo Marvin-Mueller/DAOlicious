@@ -12,13 +12,13 @@ namespace DAOlicious.Web.Tests;
 
 /// <summary>
 /// Plain language (docs/plans/display-settings.md, point 4): the device switch, the ".Plain"
-/// lookup with fallback, and the plain set that must exist in de, en and es.
+/// lookup with fallback, and the plain set that must exist in every complete language.
 /// </summary>
 public sealed partial class PlainLanguageTests : IDisposable
 {
     /// <summary>
     /// The texts that decide what is safe to eat, plus the recipe list's empty states. Each needs
-    /// a plain version; extending the set means adding the key here and its ".Plain" in de, en, es.
+    /// a plain version; extending the set means adding the key here and its ".Plain" in every complete language.
     /// </summary>
     private static readonly string[] PlainKeys =
     [
@@ -39,7 +39,7 @@ public sealed partial class PlainLanguageTests : IDisposable
 
     public static TheoryData<string> PlainSet() => [.. PlainKeys];
 
-    private static readonly UiLanguage[] Written = [UiLanguage.German, UiLanguage.English, UiLanguage.Spanish];
+    private static readonly UiLanguage[] Written = [.. UiLanguage.All.Where(l => l.MustBeComplete)];
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-plain-" + Guid.NewGuid().ToString("N"));
     private readonly ProfileTestFactory _factory;
@@ -107,11 +107,13 @@ public sealed partial class PlainLanguageTests : IDisposable
     }
 
     [Fact]
-    public void Dialects_ShowGermanPlainLanguage_WithSwissSpelling()
+    public void Dialects_HaveTheirOwnPlainLanguage()
     {
         var zurich = Texts.For(UiLanguage.Zurich, plain: true);
+        var bern = Texts.For(UiLanguage.Bern, plain: true);
 
-        Assert.Equal("Das ist kein medizinisches Versprechen. „Passt“ heisst: laut Liste verträglich. Wie viel du verträgst, testest du selbst.", zurich["About.Disclaimer"]);
+        Assert.Equal("Das isch kei medizinischs Verspräche. «Passt» heisst: laut Lischte verträglich. Wie vill du vertreisch, testisch du sälber.", zurich["About.Disclaimer"]);
+        Assert.Equal("La's wäg", bern["Why.Short.Omit"]);
         Assert.Equal("Passt nöd", zurich["Verdict.Red"]);
     }
 
