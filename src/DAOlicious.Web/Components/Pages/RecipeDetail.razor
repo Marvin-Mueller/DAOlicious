@@ -125,7 +125,7 @@ else
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
                then gaps, own experience, small amounts and the articles. *@
-            <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]">
+            <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
                 <div class="why-all">
                 <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
@@ -407,7 +407,7 @@ else
                 ? []
                 : [.. _audience.People.Select(p => (p.Name, Recipe: stored.EvaluatedFor([p.Settings])))
                     .Select(p => new RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain,
-                        [.. p.Recipe.Flags.Select(f => f.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase)]))];
+                        Deciding(p.Recipe)))];
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;

@@ -7,16 +7,19 @@
    "Today for": the substitutes it picks are counted (one pot for everyone at the table), the
    number of people never scales them. Nothing shows below 80 % coverage. *@
 
-@if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s)
-{
-    <section class="nutri" aria-labelledby="nutrition-heading" data-tour="nutrition" @attributes="Attributes">
-        <h2 id="nutrition-heading" class="section__title">@T["Nutrition.Title"]</h2>
-        <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
-    </section>
-}
+@* The wrapper always renders: the version switch swaps it even when only one text has values. *@
+<div @attributes="Attributes">
+    @if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s)
+    {
+        <section class="nutri" aria-labelledby="nutrition-heading" data-tour="nutrition">
+            <h2 id="nutrition-heading" class="section__title">@T["Nutrition.Title"]</h2>
+            <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
+        </section>
+    }
+</div>
 
 @code {
-    /// <summary>Extra attributes on the section (data-version-part on the recipe page).</summary>
+    /// <summary>Extra attributes on the wrapper (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
     /// <summary>The recipe, evaluated for "Today for".</summary>
