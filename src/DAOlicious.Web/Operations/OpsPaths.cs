@@ -18,4 +18,7 @@ public sealed record OpsPaths(
 
     /// <summary>Error journal on the data volume.</summary>
     public string ErrorJournalPath => Path.Combine(DataDir, "ops", "errors.jsonl");
+
+    /// <summary>Monthly use counts per route (<see cref="UsageCounters"/>).</summary>
+    public string UsageCountsPath => Path.Combine(DataDir, "ops", "usage.json");
 }

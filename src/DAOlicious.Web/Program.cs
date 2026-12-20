@@ -54,7 +54,7 @@ _ = app.CleanUpExpired();
 
 // Behind Fly's proxy: https from X-Forwarded-Proto, so redirects and cookies say https.
 _ = app.UseProxyScheme();
-// Server time per page area for /ops/status (first, so it covers the whole pipeline).
+// Server time per page area and use per route for /ops/status (first, so it covers the whole pipeline).
 _ = app.UseRequestTimings();
 // nosniff, no framing, referrer and permissions policy, enforced CSP on every response.
 _ = app.UseSecurityHeaders();

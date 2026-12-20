@@ -2239,6 +2239,8 @@
   "Privacy.Stored.Accounts": "Por ejemplo tu nombre, el nombre de tus dispositivos y la parte pública de tu llave de acceso. No hay contraseñas: la llave nunca sale de tu dispositivo.",
   "Privacy.Stored.Operator.Title": "Quién gestiona la app",
   "Privacy.Stored.Operator": "Si alguien te invitó a un hogar propio, esa persona gestiona esta app: tus datos están en su servidor y en sus copias de seguridad, y técnicamente puede verlos. Otros hogares nunca los ven. El número de hogares y cuentas que acepta la app es limitado, para que siga en un servidor pequeño.",
+  "Privacy.Stored.Usage.Title": "Con qué frecuencia se usa algo",
+  "Privacy.Stored.Usage": "Cada mes la app cuenta cuántas veces se abre cada página y se usa cada acción, sin guardar quién, qué hogar ni qué receta. Así vemos lo que casi nadie necesita y podemos simplificarlo. Las cifras se quedan en el servidor y nunca van a terceros.",
   "Privacy.Stored.Where": "Todo está en el servidor propio de la app (Fly.io, centro de datos en Fráncfort) y en una copia de seguridad diaria en un espacio privado de GitHub.",
   "Privacy.Browser": "En tu navegador",
   "Privacy.Browser.Cookies.Title": "Cookies",
