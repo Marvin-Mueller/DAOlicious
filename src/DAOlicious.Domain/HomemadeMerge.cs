@@ -107,6 +107,32 @@ public static class HomemadeMerge
         return share is null ? null : share * homemadeServings.Value / hostServings.Value;
     }
 
+    /// <summary>
+    /// All host lines of one ingredient together ("100 ml" and later "400 ml" Gemüsebouillon
+    /// make 500 ml), in their shared unit or, when they differ but convert, in ml or g. Null
+    /// when a line has no amount or the units do not convert; the scale is then unknown
+    /// (ADR 0028: nothing turns small by guessing).
+    /// </summary>
+    public static (decimal Amount, string Unit)? TotalOf(IReadOnlyList<(decimal? Amount, string? Unit)> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (lines.Count == 0 || lines.Any(l => l.Amount is not > 0))
+        {
+            return null;
+        }
+
+        var units = lines.Select(l => l.Unit?.Trim() ?? "").ToList();
+        if (units.All(u => u.Equals(units[0], StringComparison.OrdinalIgnoreCase)))
+        {
+            return (lines.Sum(l => l.Amount!.Value), units[0]);
+        }
+
+        var mass = Mass.Contains(units[0]);
+        return units.All(u => ToBase.ContainsKey(u) && Mass.Contains(u) == mass)
+            ? (lines.Select((l, i) => l.Amount!.Value * ToBase[units[i]]).Sum(), mass ? "g" : "ml")
+            : null;
+    }
+
     private static decimal? Share(decimal amount, string unit, decimal? yieldAmount, string yieldUnit, int servings) =>
         unit.Equals("portion", StringComparison.OrdinalIgnoreCase) ? amount / servings : ShareOfYield(amount, unit, yieldAmount, yieldUnit);
 
@@ -122,7 +148,7 @@ public static class HomemadeMerge
     {
         var role = link.HostRole == StructuralRole.Defining && flag.Role == StructuralRole.Defining
             ? StructuralRole.Defining
-            : Min(flag.Role, StructuralRole.Supporting);
+            : Min(Min(flag.Role, StructuralRole.Supporting), link.HostRole);
         var grams = link.Scale is { } scale && flag.Grams is { } g ? Math.Round(g * scale, 1) : (decimal?)null;
         return flag with
         {

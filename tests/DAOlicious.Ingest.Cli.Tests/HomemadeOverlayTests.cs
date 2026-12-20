@@ -63,6 +63,33 @@ public class HomemadeOverlayTests
     }
 
     [Fact]
+    public void TwoHostLines_ScaleFromTheirSum()
+    {
+        var more = new IngredientInputDto("800 ml Milch", "milch", 800, "ml", "supporting");
+        var output = Process(Recipe(Milk, more) with
+        {
+            Homemade = [new HomemadeInputDto("milch", "r-home", [StoredFlag("sahne", grams: 40m)], 4, 1m, "l")],
+        });
+
+        var carried = Assert.Single(output["flags"]!.AsArray(), f => f!["via"] is not null)!;
+        // 200 ml and 800 ml make the whole litre: the full grams per serving.
+        Assert.Equal(40m, carried["grams"]!.GetValue<decimal>());
+    }
+
+    [Fact]
+    public void HostLinesThatDoNotConvert_LeaveTheAmountUnknown()
+    {
+        var spoon = new IngredientInputDto("1 EL Milch", "milch", 1, "EL", "supporting");
+        var output = Process(Recipe(Milk, spoon) with
+        {
+            Homemade = [new HomemadeInputDto("milch", "r-home", [StoredFlag("sahne", grams: 40m)], 4, 1m, "l")],
+        });
+
+        var carried = Assert.Single(output["flags"]!.AsArray(), f => f!["via"] is not null)!;
+        Assert.Null(carried["grams"]);
+    }
+
+    [Fact]
     public void HostFlags_HaveNoVia()
     {
         var output = Process(Recipe(Milk, Rice));

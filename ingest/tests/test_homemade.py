@@ -238,3 +238,71 @@ def test_rerate_refreshes_overlays(db, monkeypatch):
     )
 
     assert calls == [db]
+
+
+def test_host_line_added_under_the_same_rules_rebuilds_the_overlay(db):
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    conn = connect(db)
+    try:
+        conn.execute(
+            "UPDATE recipes SET ingredients_json = ? WHERE id = 'soup'",
+            (json.dumps([_line("Gemüsebouillon"), _line("Karotte"), _line("Tomate")]),),
+        )
+        assert homemade.rebuild_all(conn, db, FakeScorer()) == 1
+        conn.commit()
+    finally:
+        conn.close()
+
+    assert _overlay(db)["soup"][0] == [{"canonical_name": "Tomate"}]
+
+
+class FailingOn(FakeScorer):
+    """Fails every batch that holds *bad*, as the C# scorer does on a broken recipe."""
+
+    def __init__(self, bad: str) -> None:
+        super().__init__()
+        self.bad = bad
+
+    def __call__(self, recipes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if any(r["id"] == self.bad for r in recipes):
+            raise RuntimeError("scorer failed")
+        return super().__call__(recipes)
+
+
+def test_a_failing_host_keeps_the_other_overlays(db):
+    conn = connect(db)
+    try:
+        upsert_recipe(conn, _recipe("stew", "Gemüsebouillon"), NOW)
+        add_membership(conn, "stew", "home", NOW)
+        conn.commit()
+    finally:
+        conn.close()
+
+    rated = homemade.link(
+        db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FailingOn("stew")
+    )
+
+    assert rated == 1
+    assert set(_overlay(db)) == {"soup"}
+
+
+def test_links_match_case_beyond_ascii(db):
+    conn = connect(db)
+    try:
+        upsert_recipe(conn, _recipe("dressing", "Öl"), NOW)
+        add_membership(conn, "dressing", "home", NOW)
+        conn.commit()
+    finally:
+        conn.close()
+    homemade.link(db, "home", "Öl", "stock", linked_at=NOW, score_many=FakeScorer())
+    homemade.link(db, "home", "öl", "red-stock", linked_at=NOW, score_many=FakeScorer())
+
+    conn = connect(db)
+    try:
+        assert conn.execute("SELECT recipe_id FROM homemade_links").fetchall() == [("red-stock",)]
+    finally:
+        conn.close()
+
+    homemade.unlink(db, "home", "ÖL", score_many=FakeScorer())
+
+    assert _overlay(db) == {}

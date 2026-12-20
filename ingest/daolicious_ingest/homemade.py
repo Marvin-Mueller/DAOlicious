@@ -8,7 +8,8 @@ recipe once more with the homemade recipe's stored flags in place of the line's 
 The runtime reads that row instead of ``recipes.flags_json``; it never merges.
 
 Freshness: ``links_stamp`` hashes the links a recipe uses, the flags of each homemade recipe
-and the host's ``rules_stamp``. Setting or removing a link and every start (``rerate``)
+and the host's lines, flags, servings and ``rules_stamp``, so a re-import or edit under the
+same rules rebuilds the row too. Setting or removing a link and every start (``rerate``)
 rebuild the rows whose stamp no longer matches; rows nothing needs any more go.
 
 CLI (web app)::
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import sqlite3
 import sys
 from collections.abc import Callable, Sequence
@@ -31,7 +33,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from daolicious_ingest import households, trash
-from daolicious_ingest.score_bridge import score_recipes
+from daolicious_ingest.score_bridge import ScoreBridgeError, score_recipes
 from daolicious_ingest.write_db import HOME_HOUSEHOLD, connect, create_schema
 
 ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
@@ -39,10 +41,12 @@ ScoreMany = Callable[[list[dict[str, Any]]], list[dict[str, Any]]]
 MAX_DEPTH = 3
 """Links inside homemade recipes resolve this deep; deeper ones count as bought."""
 
+BATCH = 20
+"""Hosts per scorer call; a failing batch is retried one host at a time."""
 
-_DELETE_LINK = (
-    "DELETE FROM homemade_links WHERE household_id = ? AND lower(canonical_name) = lower(?)"
-)
+_SCORE_ERRORS = (ScoreBridgeError, ValueError, TypeError, KeyError, RuntimeError, OSError)
+
+_log = logging.getLogger(__name__)
 
 
 class UnknownRecipeError(ValueError):
@@ -78,6 +82,21 @@ def _row(conn: sqlite3.Connection, recipe_id: str) -> dict[str, Any] | None:
     finally:
         conn.row_factory = None
     return dict(row) if row is not None else None
+
+
+def _delete_link(conn: sqlite3.Connection, household: str, canonical_name: str) -> None:
+    """Drops the household's link for *canonical_name*, matched like the rebuild matches lines.
+
+    SQLite's ``lower()`` folds ASCII only, so "Öl" and "öl" are compared in Python.
+    """
+    key = _key(canonical_name)
+    stored = conn.execute(
+        "SELECT canonical_name FROM homemade_links WHERE household_id = ?", (household,)
+    ).fetchall()
+    conn.executemany(
+        "DELETE FROM homemade_links WHERE household_id = ? AND canonical_name = ?",
+        [(household, name) for (name,) in stored if _key(str(name)) == key],
+    )
 
 
 def links_of(conn: sqlite3.Connection, household: str) -> list[Link]:
@@ -145,7 +164,13 @@ class _Household:
 
 def _stamp(host: dict[str, Any], carried: list[dict[str, Any]]) -> str:
     payload = json.dumps(
-        [host.get("rules_stamp"), carried],
+        [
+            host.get("rules_stamp"),
+            host.get("ingredients_json"),
+            host.get("flags_json"),
+            host.get("servings"),
+            carried,
+        ],
         sort_keys=True,
         ensure_ascii=False,
         separators=(",", ":"),
@@ -248,9 +273,7 @@ def rebuild(
                 due.append((row, carried, stamp))
         if not due:
             break
-        for (row, _, stamp), enriched in zip(
-            due, score([_scorer_input(r, c) for r, c, _ in due]), strict=True
-        ):
+        for row, stamp, enriched in _score(score, due):
             conn.execute(
                 "INSERT OR REPLACE INTO recipe_homemade_flags (recipe_id, household_id, flags_json,"
                 " flags_version, verdict, has_unfixable_core, links_stamp)"
@@ -269,13 +292,51 @@ def rebuild(
     return rated
 
 
+def _score(
+    score: ScoreMany, due: list[tuple[dict[str, Any], list[dict[str, Any]], str]]
+) -> list[tuple[dict[str, Any], str, dict[str, Any]]]:
+    """Rated hosts with their stamps; a host the scorer fails on is left out and logged.
+
+    Its stored row keeps the old stamp, so the next rebuild tries it again, and one broken
+    host never holds back the overlays of all the others.
+    """
+    rated: list[tuple[dict[str, Any], str, dict[str, Any]]] = []
+    for start in range(0, len(due), BATCH):
+        batch = due[start : start + BATCH]
+        try:
+            results = score([_scorer_input(r, c) for r, c, _ in batch])
+            rated.extend(
+                (row, stamp, enriched)
+                for (row, _, stamp), enriched in zip(batch, results, strict=True)
+            )
+            continue
+        except _SCORE_ERRORS:
+            if len(batch) == 1:
+                _log.warning("homemade overlay not rated: %s", batch[0][0]["id"], exc_info=True)
+                continue
+        for one in batch:
+            rated.extend(_score(score, [one]))
+    return rated
+
+
 def rebuild_all(conn: sqlite3.Connection, db_path: str, score_many: ScoreMany | None = None) -> int:
-    """Every household with a link or an overlay row (the start after an update)."""
+    """Every household with a link or an overlay row (the start after an update).
+
+    Commits per household, so a problem in one household keeps the others' fresh rows.
+    """
     rows = conn.execute(
         "SELECT household_id FROM homemade_links"
         " UNION SELECT household_id FROM recipe_homemade_flags"
     ).fetchall()
-    return sum(rebuild(conn, db_path, str(h), score_many) for (h,) in rows)
+    rated = 0
+    for (household,) in rows:
+        try:
+            rated += rebuild(conn, db_path, str(household), score_many)
+            conn.commit()
+        except (sqlite3.Error, *_SCORE_ERRORS):
+            conn.rollback()
+            _log.warning("homemade overlays not rebuilt for household %s", household, exc_info=True)
+    return rated
 
 
 def link(  # noqa: PLR0913 -- all parameters are injection points
@@ -296,10 +357,7 @@ def link(  # noqa: PLR0913 -- all parameters are injection points
         create_schema(conn)
         if _row(conn, recipe_id) is None or not _sees(conn, recipe_id, household):
             raise UnknownRecipeError(f"Recipe {recipe_id} not found for this household.")
-        conn.execute(
-            _DELETE_LINK,
-            (household, name),
-        )
+        _delete_link(conn, household, name)
         conn.execute(
             "INSERT INTO homemade_links (household_id, canonical_name, recipe_id, linked_at)"
             " VALUES (?, ?, ?, ?)",
@@ -319,10 +377,7 @@ def unlink(
     conn = connect(db_path)
     try:
         create_schema(conn)
-        conn.execute(
-            _DELETE_LINK,
-            (household, " ".join(canonical_name.split())),
-        )
+        _delete_link(conn, household, canonical_name)
         rated = rebuild(conn, db_path, household, score_many)
         conn.commit()
     finally:

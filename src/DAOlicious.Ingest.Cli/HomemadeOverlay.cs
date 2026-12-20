@@ -41,9 +41,9 @@ internal static class HomemadeOverlay
             .Where(l => string.Equals(l.CanonicalName.Trim(), homemade.CanonicalName.Trim(), StringComparison.OrdinalIgnoreCase))
             .ToList();
         var role = lines.Count == 0 ? StructuralRole.Supporting : lines.Max(l => ParseRole(l.Role));
-        var first = lines.FirstOrDefault();
+        var total = HomemadeMerge.TotalOf([.. lines.Select(l => (l.Amount is { } a ? (decimal?)a : null, l.Unit))]);
         var scale = HomemadeMerge.ScaleOf(
-            first?.Amount is { } a ? (decimal)a : null, first?.Unit, input.Servings,
+            total?.Amount, total?.Unit, input.Servings,
             homemade.YieldAmount, homemade.YieldUnit, homemade.Servings);
         return new HomemadeLink(homemade.CanonicalName, homemade.RecipeId, [.. homemade.Flags.Select(ToDomain)], role, scale);
     }

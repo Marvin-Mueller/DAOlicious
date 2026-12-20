@@ -60,8 +60,9 @@ public class HomemadeMergeTests
     [InlineData(StructuralRole.Supporting, StructuralRole.Defining, StructuralRole.Supporting)]
     [InlineData(StructuralRole.Defining, StructuralRole.Supporting, StructuralRole.Supporting)]
     [InlineData(StructuralRole.Defining, StructuralRole.Garnish, StructuralRole.Garnish)]
-    [InlineData(StructuralRole.Garnish, StructuralRole.Defining, StructuralRole.Supporting)]
-    public void CarriedRole_IsDefiningOnlyWhenBothAre(StructuralRole host, StructuralRole inside, StructuralRole expected)
+    [InlineData(StructuralRole.Garnish, StructuralRole.Defining, StructuralRole.Garnish)]
+    [InlineData(StructuralRole.Garnish, StructuralRole.Supporting, StructuralRole.Garnish)]
+    public void CarriedRole_IsDefiningOnlyWhenBothAre_AndNeverAboveTheHostLine(StructuralRole host, StructuralRole inside, StructuralRole expected)
     {
         var merged = HomemadeMerge.Merge([], [Stock([Flag("tomate", inside)], host)]);
 
@@ -147,6 +148,26 @@ public class HomemadeMergeTests
     [InlineData(100, null, 4, 1, "l", 4)]
     public void ScaleOf_IsNullWhenNothingConverts(int? amount, string? unit, int? hostServings, int? yieldAmount, string? yieldUnit, int? servings) =>
         Assert.Null(HomemadeMerge.ScaleOf(amount, unit, hostServings, yieldAmount, yieldUnit, servings));
+
+    [Theory]
+    [InlineData(100, "ml", 400, "ml", "500 ml")]
+    [InlineData(1, "dl", 400, "ml", "500 ml")]
+    [InlineData(1, "kg", 200, "g", "1200 g")]
+    [InlineData(1, "Portion", 2, "portion", "3 Portion")]
+    public void TotalOf_AddsEveryLineThatConverts(int first, string firstUnit, int second, string secondUnit, string expected)
+    {
+        var total = HomemadeMerge.TotalOf([(first, firstUnit), (second, secondUnit)]);
+
+        _ = Assert.NotNull(total);
+        Assert.Equal(expected, FormattableString.Invariant($"{total.Value.Amount:0.##} {total.Value.Unit}"));
+    }
+
+    [Theory]
+    [InlineData(100, "ml", 200, "g")]
+    [InlineData(100, "ml", 1, "EL")]
+    [InlineData(100, "ml", null, "ml")]
+    public void TotalOf_IsNullWhenALineDoesNotConvert(int first, string firstUnit, int? second, string secondUnit) =>
+        Assert.Null(HomemadeMerge.TotalOf([(first, firstUnit), (second, secondUnit)]));
 
     [Fact]
     public void Trace_NamesWhereEachFlagCameFrom()
