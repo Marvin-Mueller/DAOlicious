@@ -55,7 +55,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from daolicious_ingest.amount_units import line_grams
+from daolicious_ingest.amount_units import MEASURED_UNITS, line_grams
 from daolicious_ingest.either_or import alternatives
 from daolicious_ingest.name_mentions import head_parts, names_line, starts_a_word, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
@@ -85,8 +85,10 @@ _W_POSITION = 1.2  # penalty applies only to the last third of the list
 # structurally neutral or positive contributors.
 _POSITION_PENALTY_START = 0.67  # fraction threshold (last ~1/3 of the list)
 
-# A line of 100 g or 1 dl and more is part of the dish even at the end of the list
-# ("200 g Käse" over a bake): the position penalty must not make it garnish.
+# A line weighed or measured at 100 g or 1 dl and more is part of the dish even at the end
+# of the list ("200 g Käse" over a bake): the position penalty must not make it garnish.
+# Typical weights of counts and containers ("1 Zitrone", "1 Kistchen Kresse") stay out:
+# they are guesses, and such a line at the end is often the finishing touch.
 _NEVER_GARNISH_GRAMS = 100.0
 
 # Lines the recipe itself marks as optional: the dish exists without them.
@@ -185,10 +187,10 @@ def _shortest_stem(name: str) -> int:
     "Gemüsebrühe". So a broth's prefix must keep its broth word ("hühnerbrüh" still
     matches "Hühnerbrühsuppe").
     """
-    for part in (*_BROTH_PARTS, *_BROTH_ENDS):
-        at = name.find(part)
+    for root in _BROTH_ROOTS:
+        at = name.find(root)
         if at > 0:
-            return max(_MIN_STEM_LENGTH, at + len(part) - 1)
+            return max(_MIN_STEM_LENGTH, at + len(root))
     return _MIN_STEM_LENGTH
 
 
@@ -214,7 +216,9 @@ class IngredientSignals:
                         (see ``is_soup_base``): the dish is that broth.
     optional:           True if the line says it may be left out ("evtl.", "nach
                         Belieben", "(optional)"): it is never 'defining'.
-    grams:              The line's own rough grams (``amount_units.line_grams``).
+    grams:              The line's grams when weighed or measured in g, kg, ml, cl, dl
+                        or l (``amount_units.MEASURED_UNITS``); 0.0 for counts and
+                        containers.
     """
 
     position_index: int
@@ -238,6 +242,20 @@ _BROTH_PARTS: tuple[str, ...] = (
     "consommé",
 )
 _BROTH_ENDS: tuple[str, ...] = ("fond", "stock", "suppenwürfel")
+# The part of each broth word a title prefix must keep: the root, so "brüh" covers
+# "Gemüsebrühe", "Gemüsebrühpulver" and "Hühnerbrühwürfel" alike.
+_BROTH_ROOTS: tuple[str, ...] = (
+    "brüh",
+    "bouillo",
+    "dashi",
+    "broth",
+    "brod",
+    "cald",
+    "consomm",
+    "fond",
+    "stock",
+    "suppenwürfel",
+)
 _SOUP_WORDS: tuple[str, ...] = (
     "suppe",
     "eintopf",
@@ -295,7 +313,8 @@ def assign_role(signals: IngredientSignals) -> str:
     Notes
     -----
     A line the recipe marks as optional (``signals.optional``) is at most 'supporting',
-    and a line of 100 g or more (``signals.grams``) is at least 'supporting'.
+    and a measured line of 100 g or more (``signals.grams``) is at least 'supporting'
+    unless it is optional (``clamp_role``).
 
     Title override (hard rule): when ``signals.in_title`` is True the ingredient
     is unconditionally 'defining', regardless of amount, position, or step signals.
@@ -313,9 +332,20 @@ def assign_role(signals: IngredientSignals) -> str:
 
     if score >= DEFINING_THRESHOLD:
         return "supporting" if signals.optional else "defining"
-    if score >= GARNISH_THRESHOLD or signals.grams >= _NEVER_GARNISH_GRAMS:
+    if score >= GARNISH_THRESHOLD:
         return "supporting"
-    return "garnish"
+    return clamp_role("garnish", signals)
+
+
+def clamp_role(role: str, signals: IngredientSignals) -> str:
+    """``role`` with the floor applied: a measured line of 100 g or more is never garnish.
+
+    The LLM tie-breaker's answer goes through here too, so it cannot undo the floor. An
+    optional line keeps its role: the dish exists without it, however much it weighs.
+    """
+    if role == "garnish" and not signals.optional and signals.grams >= _NEVER_GARNISH_GRAMS:
+        return "supporting"
+    return role
 
 
 def is_borderline(signals: IngredientSignals) -> bool:
@@ -396,7 +426,7 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
         step_mention_ratio=step_ratio,
         soup_base=any(is_soup_base(n, title) for n in names),
         optional=is_optional(ingredient.raw),
-        grams=grams,
+        grams=grams if ingredient.unit in MEASURED_UNITS else 0.0,
     )
 
 

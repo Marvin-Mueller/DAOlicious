@@ -1,7 +1,7 @@
 """Optional lines, broth prefixes and big late lines (Chefkoch audit 2026-12-20).
 
 An optional line never carries the dish, the front of a broth compound does not match a
-title that names that food, and 100 g or more is never garnish. The whole-recipe cases
+title that names that food, and a measured 100 g or more is never garnish. The whole-recipe cases
 are in ``fixtures/golden_roles.json``.
 """
 
@@ -9,9 +9,12 @@ from __future__ import annotations
 
 import pytest
 
+from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.structural_role import (
     IngredientSignals,
     assign_role,
+    build_ingredient_signals,
+    clamp_role,
     ingredient_matches_title,
     is_borderline,
     is_optional,
@@ -72,6 +75,23 @@ def test_big_late_line_is_never_garnish() -> None:
     late = {"position_index": 5, "relative_amount": 0.08, "step_mention_ratio": 0.0}
     assert assign_role(_signals(**late, grams=99.0)) == "garnish"
     assert assign_role(_signals(**late, grams=100.0)) == "supporting"
+    assert assign_role(_signals(**late, grams=100.0, optional=True)) == "garnish"
+
+
+def test_llm_answer_keeps_the_floor() -> None:
+    measured = _signals(grams=200.0)
+    assert clamp_role("garnish", measured) == "supporting"
+    assert clamp_role("defining", measured) == "defining"
+    assert clamp_role("garnish", _signals(grams=200.0, optional=True)) == "garnish"
+    assert clamp_role("garnish", _signals(grams=50.0)) == "garnish"
+
+
+@pytest.mark.parametrize("line", ["1 Zitrone", "1 Kistchen Kresse", "1 Glas Kapern"])
+def test_counted_lines_get_no_floor(line: str) -> None:
+    parsed = parse_ingredient(line)
+    signals = build_ingredient_signals(parsed, 9, 10, 2000.0, "Gemüselasagne", "", [parsed.name])
+    assert signals.grams == 0.0
+    assert assign_role(signals) == "garnish"
 
 
 @pytest.mark.parametrize(
@@ -80,6 +100,8 @@ def test_big_late_line_is_never_garnish() -> None:
         ("gemüsebrühe", "Gemüselasagne", False),
         ("hühnerbouillon", "Hühnercurry", False),
         ("rindsfond", "Rindsragout", False),
+        ("gemüsebrühpulver", "Gemüselasagne", False),
+        ("hühnerbrühwürfel", "Hühnercurry", False),
         ("hühnerbrühe", "Hühnerbrühsuppe", True),
         ("gemüsebrühe", "Gemüsebrühe mit Einlage", True),
         ("erdbeere", "Erdbeer-Holunderblüten-Marmelade", True),
