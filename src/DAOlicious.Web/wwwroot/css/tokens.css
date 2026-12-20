@@ -130,7 +130,7 @@
     --gutter:      var(--space-4);
     --topbar-h:    3.25rem;
     --tabbar-h:    4rem;   /* 64px, prototype */
-    --dock-h:      3.25rem; /* floating jump bar on detail pages (49e) */
+    --dock-h:      4rem;    /* 64px: the recipe action dock (prototype) */
     --dock-lift:   var(--space-3); /* its gap to the bottom edge and the sides */
     /* Room the floating tab bar takes from the bottom of the phone screen. */
     --tabbar-space: calc(var(--tabbar-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));

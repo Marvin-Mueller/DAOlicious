@@ -1,6 +1,6 @@
 # Native app: decision basis (wish 18a)
 
-Status: decided (screens with Blazor Hybrid since [ADR 0084](../adr/0084-native-app-screens-with-blazor-hybrid.md)); 18b parts 1 and 2 built, 18c to 18g open · Date: 2026-12-08 · Origin: automatic (the maintainer's wish 18a,
+Status: decided (content with Blazor Hybrid since [ADR 0084](../adr/0084-native-app-screens-with-blazor-hybrid.md), native frame since [ADR 0088](../adr/0088-native-frame-around-shared-content.md)); 18b parts 1 and 2 built, 18c to 18g open · Date: 2026-12-08 · Origin: automatic (the maintainer's wish 18a,
 `native-design`) · Decision: [ADR 0037](../adr/0037-native-app-with-dotnet-maui.md) ·
 Direction: [big-directions.md, section 18](big-directions.md#18-native-app)
 
@@ -75,7 +75,7 @@ for its design stage: iOS motion permission wording, battery use, stores with tw
 
 Status: stages 1 (#403) and 2a (#576) done; screens replanned as Blazor Hybrid (2026-12-19) ·
 Structural decisions: [ADR 0072](../adr/0072-shared-runtime-library-for-server-and-app.md),
-[ADR 0084](../adr/0084-native-app-screens-with-blazor-hybrid.md)
+[ADR 0084](../adr/0084-native-app-screens-with-blazor-hybrid.md), [ADR 0088](../adr/0088-native-frame-around-shared-content.md)
 
 **Finding.** The app may reference only `DAOlicious.Domain` (ADR 0037), but the code that
 rates stored flags for a party (`RecipeEvaluation`) and the records the API sends live in
@@ -83,8 +83,8 @@ rates stored flags for a party (`RecipeEvaluation`) and the records the API send
 library first (ADR 0072). Without that, the app would copy the rating path.
 
 **Fit.** No new screens in the web app, no new stores or settings. The app mirrors the web
-app's tabs (Recipes, Plan, Shopping, Diary) and "Today for" chips by showing the same Razor
-components (ADR 0084); texts from `Locales/*.json`; the CSS files of `DAOlicious.Web` linked
+app's tabs (Recipes, Plan, Shopping, Diary) and "Today for" chips: the tabs, bars and sheets
+are native (ADR 0088), the content is the same Razor components (ADR 0084); texts from `Locales/*.json`; the CSS files of `DAOlicious.Web` linked
 into the app, so there is no second style source and no token generator. Help, news and
 roadmap open the web app in the in-app browser (ADR 0037 point 2).
 
@@ -95,8 +95,34 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-2b `app-core` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, local SQLite cache (recipes with flags, household, list, plan, diary), outbox replaying ticks, plan and diary changes in order (ADR 0017 rules), party resolution and on-device verdicts with a fixture test "device = server" | yes | open |
 | 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part done (#658): text catalogue, verdict badge, icon, recipe row, season mark |
 | 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
+| 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | open |
+| 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | open |
+| 18c-3e `app-sheets` | Sheet routes (why, substitutes, today for, filters) as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; the web keeps `<dialog>` | no | open |
+| 18c-3f `app-native-feel` | System share sheet, haptics on tick, verdict change and timer end (MAUI `HapticFeedback`), native alerts and confirmations, pull to refresh, keyboard toolbar; a simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review | no | open |
 | 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
+
+### Native frame (ADR 0088)
+
+Decided 2026-12-20: the app gets a native frame around the shared content, so what a person
+touches all the time (tab bar, navigation bar, swipe back, sheets, menus, share, haptics) is
+the system's own, Liquid Glass on iOS included. Razor stays the content: lists, recipe
+text, forms. The price, accepted by the maintainer: bars and glass in the app look slightly
+different from the web; the content looks the same.
+
+| Part | App | Web |
+|---|---|---|
+| Tab bar, navigation bar, large title, swipe back | MAUI `Shell` (system controls) | CSS top bar and tab bar (ADR 0085) |
+| Toolbar buttons, overflow and context menus | native, from the page's chrome record | HTML from the same record |
+| Sheets | native sheet with detents, own web view | `<dialog>` |
+| Recipe dock | bottom toolbar | CSS dock |
+| Share, haptics, alerts, in-app browser | platform APIs through MAUI | Web Share, none, `<dialog>`, new tab |
+| Content (cards, lists, forms, verdicts) | shared Razor components, web CSS | the same |
+
+Rules for every page that moves into `DAOlicious.UI`: no own top bar, tab bar or sheet
+markup in the component; chrome goes into its record; links are plain `href`s whose target
+the route table classifies. Stages 18c-3c to 18c-3f come before 18c-4, so the recipe page,
+shopping trip and cooking mode move straight into the native frame.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

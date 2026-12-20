@@ -9,7 +9,7 @@ const recipe = '/recipe/yellow-kartoffelgratin';
 
 async function plan(page: Page, dayIndex: number): Promise<string> {
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const day = page.locator('form[action="/week/plan"] select[name=day]');
   const value = await day.locator('option').nth(dayIndex).getAttribute('value');
   await day.selectOption(value!);

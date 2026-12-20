@@ -15,7 +15,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
 
   // A dish for dinner on that day.
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const select = page.locator('form[action="/week/plan"] select[name=day]');
   const day = (await select.locator('option').nth(12).getAttribute('value'))!;
   await select.selectOption(day);
@@ -107,7 +107,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
 // Shared steps of the tests below: a dinner dish on day `index`, the week of that day, a link.
 async function dinnerWithLink(page: Page, index: number) {
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const select = page.locator('form[action="/week/plan"] select[name=day]');
   const day = (await select.locator('option').nth(index).getAttribute('value'))!;
   await select.selectOption(day);

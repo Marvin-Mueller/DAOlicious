@@ -1,19 +1,17 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Jump bar on the recipe page (css/section-dock.css, js/section-dock.js): on a
-// detail page the tab bar gives way to a floating glass pill with the verdict, the
-// ingredients, the steps and cooking; a tap jumps to the section and marks where you are.
-// Back on a main place the full tab bar returns.
-test('Recipe: the jump bar replaces the tab bar and jumps to the sections', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the jump bar shows on phones only');
+// Action dock on the recipe page (css/section-dock.css): Kochen · Einplanen · Liste on one
+// floating glass pill. On phones it replaces the tab bar; Einplanen opens the plan sheet,
+// Liste puts the recipe on the shopping list and turns into a check.
+test('Recipe: the action dock replaces the tab bar and plans, shops and cooks', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the tab bar gives way on phones only');
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/recipe/yellow-pasta-cremefraiche');
-  const dock = page.getByRole('navigation', { name: 'Auf dieser Seite' });
+  const dock = page.getByRole('group', { name: 'Aktionen' });
   await expect(dock).toBeVisible();
   await expect(page.locator('nav.tabbar')).toBeHidden();
-  await expect(dock.locator('.verdict')).toHaveText('Mit Anpassung');
 
   // A floating pill: inset from both sides and lifted off the bottom edge (once it has risen in).
   const viewport = page.viewportSize()!;
@@ -26,32 +24,21 @@ test('Recipe: the jump bar replaces the tab bar and jumps to the sections', asyn
   expect(viewport.width - (box.x + box.width)).toBeGreaterThan(4);
   await expectNoHorizontalScroll(page);
 
-  // Steps: the heading comes up below the top bar, the bar marks it, no history entry.
-  const before = await page.evaluate(() => history.length);
-  await dock.getByRole('link', { name: 'Schritte' }).click();
-  const steps = page.getByRole('heading', { name: 'Zubereitung' });
-  await expect(steps).toBeInViewport();
-  await expect(dock.getByRole('link', { name: 'Schritte' })).toHaveAttribute('aria-current', 'location');
-  expect(await page.evaluate(() => history.length)).toBe(before);
-  await expect(page.locator('#zubereitung')).toBeFocused();
+  // Einplanen opens the plan sheet over the page; Done-less: × closes it.
+  await dock.getByRole('button', { name: 'Einplanen' }).click();
+  const sheet = page.locator('#plan-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Planen' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Schliessen' }).click();
+  await expect(sheet).toBeHidden();
 
-  // Ingredients, then the verdict: the mark follows.
-  await dock.getByRole('link', { name: 'Zutaten' }).click();
-  await expect(page.getByRole('heading', { name: 'Zutaten' })).toBeInViewport();
-  await expect(dock.getByRole('link', { name: 'Zutaten' })).toHaveAttribute('aria-current', 'location');
-  await dock.locator('.section-dock__verdict').click();
-  await expect(page.locator('#warum')).toBeInViewport();
-
-  // The last line of the page is not covered by the pill.
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  // The last section of the recipe page (videos follow only when one is linked).
-  const last = page.locator('#vertragen');
+  // The last part of the page is not covered by the pill.
+  const last = page.locator('.recipe__categories');
   const dockBox = (await dock.boundingBox())!;
-  // Polled: the page may still be gliding to the end, or grow once late parts arrive.
   await expect.poll(async () => {
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    const box = (await last.boundingBox())!;
-    return box.y + box.height;
+    const b = (await last.boundingBox())!;
+    return b.y + b.height;
   }).toBeLessThanOrEqual(dockBox.y);
 
   // Cooking opens the cooking mode.
@@ -68,8 +55,12 @@ test('Recipe: the jump bar replaces the tab bar and jumps to the sections', asyn
   expect(errors).toEqual([]);
 });
 
-test('Recipe: no jump bar on wide screens, where ingredients and steps stand side by side', async ({ page, isMobile }) => {
+test('Recipe: on wide screens the dock floats right of the rail', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop only');
   await page.goto('/recipe/yellow-pasta-cremefraiche');
-  await expect(page.locator('.section-dock')).toBeHidden();
+  const dock = page.getByRole('group', { name: 'Aktionen' });
+  await expect(dock).toBeVisible();
+  const rail = (await page.locator('nav.tabbar').boundingBox())!;
+  const box = (await dock.boundingBox())!;
+  expect(box.x).toBeGreaterThan(rail.x + rail.width);
 });

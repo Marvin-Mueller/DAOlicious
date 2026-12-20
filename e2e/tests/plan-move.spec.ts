@@ -9,7 +9,7 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
 
   // Plan it the day after tomorrow, dinner.
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const daySelect = page.locator('form[action="/week/plan"] select[name=day]');
   const from = (await daySelect.locator('option').nth(2).getAttribute('value'))!;
   const to = (await daySelect.locator('option').nth(9).getAttribute('value'))!;

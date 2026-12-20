@@ -1,115 +1,110 @@
 /* ---------------------------------------------------------------------------
-   Two kinds of bottom bar (design README "Glass").
-   On the main places the tab bar floats as a fully round glass pill, inset from the sides
-   and lifted off the bottom. On a detail page with a jump bar (.section-dock, today the
-   recipe page) the tab bar slides away and a pill of the same shape takes its place, with
-   the page's own places. Phones only: on wide screens the nav is a rail on the left
-   (css/shell.css), and ingredients and steps stand side by side.
+   The recipe page's action dock (design README "Glass", docs/plans/redesign.md R5):
+   Kochen · Einplanen · Liste on one floating glass pill, on every width. On phones the tab
+   bar slides away and the dock takes its place; on wide screens it floats at the bottom of
+   the content, right of the rail.
 --------------------------------------------------------------------------- */
 
-/* The live bar ([data-section-dock]) shows on phones only; /design shows a static copy. */
-.section-dock[data-section-dock] { display: none; }
+/* The live dock ([data-section-dock]) floats; /design shows a static copy in the flow. */
+.section-dock[data-section-dock] {
+    position: fixed;
+    inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift));
+    z-index: var(--z-bar);
+    max-width: var(--content-max);
+    margin-inline: auto;
+    transition: transform var(--dur-page) var(--ease), opacity var(--dur-page) var(--ease);
+}
+/* Rises in as the tab bar sinks away. */
+@starting-style {
+    .section-dock[data-section-dock] { transform: translateY(calc(100% + var(--dock-lift))); opacity: 0; }
+}
+
+/* The page reserves room for the dock, so it never covers the last lines or chips, and
+   anchors, focused fields and toasts stay clear of it and of the sticky top bar. */
+html:has([data-section-dock]) {
+    scroll-padding-top: calc(var(--topbar-h) + env(safe-area-inset-top) + var(--space-3));
+    scroll-padding-bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
+}
+body:has([data-section-dock]) .main {
+    padding-bottom: calc(var(--dock-h) + var(--dock-lift) + env(safe-area-inset-bottom) + var(--space-8));
+}
+body:has([data-section-dock]) .notice--toast {
+    bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
+}
 
 @media (max-width: 47.999rem) {
     /* The tab bar gives way: it slides down in the first half of the page move, then leaves
-       the tab order; coming back it waits for the pill to leave (its transition: css/shell.css). */
+       the tab order; coming back it waits for the dock to leave (its transition: css/shell.css). */
     body:has([data-section-dock]) .tabbar {
         transform: translateY(var(--tabbar-space));
         visibility: hidden;
         transition: transform calc(var(--dur-page) / 2) var(--ease), visibility 0s linear calc(var(--dur-page) / 2);
     }
+}
 
-    /* The page reserves room for the pill, so it never covers the last lines or chips,
-       and anchors, focused fields and toasts stay clear of it and of the sticky top bar. */
-    html:has([data-section-dock]) {
-        scroll-padding-top: calc(var(--topbar-h) + env(safe-area-inset-top) + var(--space-3));
-        scroll-padding-bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
-    }
-    body:has([data-section-dock]) .main {
-        padding-bottom: calc(var(--dock-h) + var(--dock-lift) + env(safe-area-inset-bottom) + var(--space-8));
-    }
-    body:has([data-section-dock]) .notice--toast {
-        bottom: calc(var(--dock-h) + 2 * var(--dock-lift) + env(safe-area-inset-bottom));
-    }
-
+/* Wide screens: right of the rail, no wider than a thumb row needs. */
+@media (min-width: 48rem) {
     .section-dock[data-section-dock] {
-        position: fixed;
-        inset: auto var(--dock-lift) calc(env(safe-area-inset-bottom) + var(--dock-lift));
-        z-index: var(--z-bar);
-        display: flex;
-        max-width: var(--content-max);
-        margin-inline: auto;
-        transition: transform var(--dur-page) var(--ease), opacity var(--dur-page) var(--ease);
-    }
-    /* Rises in as the tab bar sinks away. */
-    @starting-style {
-        .section-dock[data-section-dock] { transform: translateY(calc(100% + var(--dock-lift))); opacity: 0; }
+        left: calc(var(--rail-space) + var(--space-4));
+        right: var(--space-6);
+        max-width: 38.75rem;
+        margin-inline: 0;
     }
 }
 
-/* The pill itself: glass (css/glass.css), fully round, one soft shadow. Labels follow its width (4cqi),
-   so all four fit from 320 px up. */
 .section-dock {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 6px;
     min-height: var(--dock-h);
-    container: dock / inline-size;
+    padding-inline: 6px;
 }
 
-/* Every place is a pill of its own inside the bar, at least a thumb high. */
+/* Every action is a pill of its own, a thumb high: cooking filled in ink, the others soft. */
 .section-dock__item {
     display: inline-flex;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
-    gap: var(--space-1);
+    gap: var(--space-2);
     min-width: 0;
-    min-height: var(--tap-min);
-    padding: 0 6px;
+    min-height: calc(var(--dock-h) - 14px);
+    padding: 0 var(--space-3);
+    border: 0;
     border-radius: var(--radius-pill);
-    color: var(--color-text-2);
-    font-size: clamp(var(--text-xs), 4cqi, var(--text-sm));
-    font-weight: var(--weight-medium);
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
     text-decoration: none;
+    cursor: pointer;
 }
 .section-dock__item:hover { color: var(--color-text); }
 .section-dock__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-/* Where you are (js/section-dock.js): the same soft pill as the active tab. */
-.section-dock__item[aria-current="location"] {
-    color: var(--color-text);
-    background: var(--color-accent-soft);
-}
+.section-dock__item .icon { flex: none; width: 1.125rem; height: 1.125rem; }
 
-/* The verdict keeps its own opaque chip: verdict text never sits on glass. */
-.section-dock__verdict { flex: 0 0 auto; padding: 0; }
-.section-dock__verdict .verdict--chip {
-    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
-    color: var(--color-text);
-    font-size: inherit;
-    white-space: nowrap;
-}
-.section-dock__verdict[aria-current="location"] { background: none; }
-.section-dock__verdict[aria-current="location"] .verdict--chip {
-    box-shadow: 0 0 0 2px var(--color-ink);
-}
-
-/* Cooking is the page's main step: the one filled control in the bar. */
 .section-dock__cook {
-    flex: 0 0 auto;
-    padding-inline: var(--space-3);
+    flex-grow: 1.1;
     color: var(--color-on-ink);
     background: var(--color-ink);
 }
 .section-dock__cook:hover { color: var(--color-on-ink); background: var(--color-ink-hover); }
 
-/* Larger text (display settings): the labels still shrink with the bar instead of overflowing. */
-:root[data-text] .section-dock__item { font-size: min(var(--text-sm), 4cqi); }
+.section-dock__list { flex-grow: 0.9; }
+/* Already on the list: a green check pops in; tapping again updates the list. */
+.section-dock__list--done { color: var(--color-ok); background: var(--color-ok-bg); }
+.section-dock__list--done:hover { color: var(--color-ok); }
+.section-dock__list--done .icon { animation: dock-pop var(--dur-liquid) var(--ease-spring) both; }
+@keyframes dock-pop { from { transform: scale(0.4); opacity: 0; } }
 
-/* A page move carries the pill along with the bars, still and on top. */
+@media (prefers-reduced-motion: reduce) {
+    .section-dock__list--done .icon { animation: none; }
+}
+
+/* A page move carries the dock along with the bars, still and on top. */
 html:active-view-transition .section-dock[data-section-dock] { view-transition-name: section-dock; }
 
 @media print {

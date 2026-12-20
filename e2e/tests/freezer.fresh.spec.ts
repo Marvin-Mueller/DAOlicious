@@ -10,9 +10,13 @@ import type { Page } from '@playwright/test';
 const recipe = '/recipe/yellow-kartoffelstock';
 const title = 'Kartoffelstock mit Sahne';
 
-const mealOn = (page: Page, day: string) => page
-  .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
-  .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+// plan-occasion.fresh plans the same dish for today's dinner in parallel: today ours is breakfast.
+const mealOn = (page: Page, day: string, slot?: string) => {
+  const meals = page
+    .locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
+    .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+  return slot ? meals.filter({ has: page.locator('.plan-meal__slot', { hasText: slot }) }) : meals;
+};
 
 test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', async ({ page }) => {
   const errors: string[] = [];
@@ -20,7 +24,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
 
   // Today's breakfast, cooked with one portion more for the freezer.
   await page.goto(recipe);
-  await page.locator('.plan-cta > summary').click();
+  await page.locator('.section-dock [data-tour="plan"]').click();
   const day = page.locator('form[action="/week/plan"] select[name=day]');
   const today = (await day.locator('option').first().getAttribute('value'))!;
   await day.selectOption(today);
@@ -28,19 +32,19 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   await page.goto(`/week?from=${today}`);
-  await mealOn(page, today).locator('[data-tour=plan-meal-prep] > button').click();
-  const sheet = mealOn(page, today).locator('form[action="/week/prep"]');
+  await mealOn(page, today, 'Frühstück').locator('[data-tour=plan-meal-prep] > button').click();
+  const sheet = mealOn(page, today, 'Frühstück').locator('form[action="/week/prep"]');
   await sheet.locator('[data-step="1"]').click();
   await expect(sheet.locator('input[name=einfrieren]')).toHaveValue('1');
   await afterPost(page, () => sheet.locator('button[type=submit]').click());
 
   // After cooking: one tap puts the portion in; the button goes, the row is at home.
-  const putIn = mealOn(page, today).getByRole('button', { name: /1 Portion in den Tiefkühler/ });
+  const putIn = mealOn(page, today, 'Frühstück').getByRole('button', { name: /1 Portion in den Tiefkühler/ });
   await expect(putIn).toBeVisible();
   await expectNoHorizontalScroll(page);
   await afterPost(page, () => putIn.click());
-  await expect(mealOn(page, today).getByRole('button', { name: /in den Tiefkühler/ })).toHaveCount(0);
-  await expect(mealOn(page, today).getByRole('link', { name: 'Im Tiefkühler unter „Zu Hause“.' })).toBeVisible();
+  await expect(mealOn(page, today, 'Frühstück').getByRole('button', { name: /in den Tiefkühler/ })).toHaveCount(0);
+  await expect(mealOn(page, today, 'Frühstück').getByRole('link', { name: 'Im Tiefkühler unter „Zu Hause“.' })).toBeVisible();
 
   await page.goto('/shopping/pantry');
   const row = page.getByRole('button', { name: `${title}: Menge, geöffnet, aufgebraucht` });
@@ -80,7 +84,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   // Tidy up: remove both meals.
   for (const d of [today, tomorrow]) {
     await page.goto(`/week?from=${d}`);
-    await afterPost(page, () => mealOn(page, d).locator('form[action="/week/remove"] button').click());
+    await afterPost(page, () => mealOn(page, d, d === today ? 'Frühstück' : undefined).locator('form[action="/week/remove"] button').click());
   }
 
   expect(errors).toEqual([]);
