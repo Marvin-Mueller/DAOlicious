@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // What is in the freezer (wish 24c): a batch cooked today puts its freezer portion into
@@ -48,11 +48,11 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await expect(row).toContainText('eingefroren heute');
 
   // "+" on tomorrow: the frozen dish comes first in the picker.
-  await page.goto(`/week?from=${today}`);
-  const tomorrowAdd = page.locator('.plan-day__add').nth(1);
-  const tomorrow = new URL((await tomorrowAdd.getAttribute('href'))!, page.url()).searchParams.get('day')!;
-  await page.locator('.plan-day__plus').nth(1).click();
-  await tomorrowAdd.click();
+  // Tomorrow's week: on a Sunday that is the next one.
+  const tomorrow = addDays(today, 1);
+  await page.goto(`/week?from=${tomorrow}`);
+  await page.locator(`.plan-day__plus[popovertarget="plan-add-${tomorrow}"]`).click();
+  await page.locator(`.plan-day__add[href*="day=${tomorrow}"]`).click();
   const pick = page.getByRole('region', { name: 'Im Tiefkühler' });
   await expect(pick).toContainText(title);
   await expectNoHorizontalScroll(page);
@@ -68,7 +68,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   const thaw = page.getByTestId('today-thaw');
   await expect(thaw).toHaveText(`Für morgen: ${title} heute Abend im Kühlschrank auftauen lassen, nicht bei Zimmertemperatur.`);
   await expectNoHorizontalScroll(page);
-  await page.goto(`/week?from=${today}`);
+  await page.goto(`/week?from=${tomorrow}`);
   await afterPost(page, () => frozen.getByRole('button', { name: `${title}: aus dem Tiefkühler genommen` }).click());
   await expect(mealOn(page, tomorrow)).toContainText('Herausgenommen: Im Kühlschrank auftauen lassen');
 
