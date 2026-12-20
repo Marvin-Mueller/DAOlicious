@@ -1,7 +1,7 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Shopping.Receipts
 @inject IImportJobScheduler Jobs
-@* A receipt photo or PDF being read in the background (wish 11a stage 2): the page re-renders
+@* A receipt photo or PDF being read in the background: the page re-renders
    itself every two seconds (data-autorefresh, js/app.js) until the text is there or reading
    failed; then the receipt page shows the check form or this explains what to do instead. *@
 @if (_job is { IsFinished: false })

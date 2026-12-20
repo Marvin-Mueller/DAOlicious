@@ -17,7 +17,7 @@ public enum CardItemKind
 public sealed record CardItem(CardItemKind Kind, string Key);
 
 /// <summary>
-/// Composes the kitchen card for eating out (wish 14b, ADR 0033): from the intolerance
+/// Composes the kitchen card for eating out (ADR 0033): from the intolerance
 /// settings of a party, what must be left out and what to ask, merged and de-duplicated so
 /// the strictest setting wins ("everyone together", ADR 0006). Pure and deterministic.
 /// Dislikes are taste (ADR 0006) and never reach the card; own "not tolerated" words are

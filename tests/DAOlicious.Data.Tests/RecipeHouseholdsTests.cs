@@ -3,7 +3,7 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.Data.Tests;
 
 /// <summary>
-/// Recipes join a household by membership (ADR 0036 decision 5, wish 17b part 2): each
+/// Recipes join a household by membership (ADR 0036 decision 5): each
 /// household reads only its recipes from the shared DB, a row without memberships and every
 /// row of a file from before schema 6 is household one's, and a purge removes the row only
 /// when no household has it any more.

@@ -732,9 +732,9 @@ fieldset.field > .field__label { padding: 0; }
 /* ---------------------------------------------------------------------------
    Recipe detail
 --------------------------------------------------------------------------- */
-/* Back link: a round glass button, see css/glass.css (wish 49b). */
+/* Back link: a round glass button, see css/glass.css. */
 
-/* Photo at the top: css/recipe-hero.css (wish 49c). */
+/* Photo at the top: css/recipe-hero.css. */
 
 /* Detail layout. DOM order = reading order: summary/why, ingredients, steps.
    Phone and tablet: one column at reading width. Desktop: ingredients move into a

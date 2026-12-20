@@ -51,7 +51,7 @@ public static class OpsEndpoints
                 // Server time of the last page requests per area, slowest first (RequestTimings).
                 timings = new { lastRequestAt = timings.LastRequestAt, areas = timings.Areas(), slow = timings.Slow() },
                 disk = disk is null ? null : new { freeBytes = disk.AvailableFreeSpace, totalBytes = disk.TotalSize },
-                // Further households against the sign-up limit and the volume's use (wish 17f stage 3):
+                // Further households against the sign-up limit and the volume's use:
                 // ids and sizes only, the largest first, never names or content.
                 households = new
                 {

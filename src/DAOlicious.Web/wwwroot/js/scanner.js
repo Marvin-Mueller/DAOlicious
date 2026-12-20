@@ -1,4 +1,4 @@
-// Product scanner on the shopping list (wish 13c, ADR 0032 item 8).
+// Product scanner on the shopping list (ADR 0032 item 8).
 // When the scan sheet opens on its first step, the back camera starts and a frame is read
 // about every 150 ms: with the native BarcodeDetector where the browser has one, otherwise
 // with the self-hosted ZXing reader in /lib/barcode/ (loaded only now, never from a CDN).

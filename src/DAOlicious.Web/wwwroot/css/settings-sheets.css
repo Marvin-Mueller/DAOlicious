@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Settings as one pattern (wish 49l, docs/plans/settings-as-sheets.md): rows with an
+   Settings as one pattern (docs/plans/settings-as-sheets.md): rows with an
    icon tile and the value in grey; short settings open as a sheet with the title
    centred and × on the right. Tokens only (tokens.css).
 --------------------------------------------------------------------------- */
@@ -71,7 +71,7 @@ button.settings-row {
 .settings-sheet .plain-picker > .hint,
 .settings-sheet .measure-picker > .hint { margin-top: 0; }
 
-/* Person page (wish 49l stage 3): small food icons on the trait and diet chips; a ticked
+/* Person page: small food icons on the trait and diet chips; a ticked
    chip shows the check in their place, so the chip never grows when it is chosen. */
 .chip__icon { width: 1rem; height: 1rem; flex: none; color: var(--color-text-2); }
 .chip-choices .chip:has(input:checked) .chip__icon { display: none; }

@@ -5,7 +5,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Diary;
 
 /// <summary>
-/// Hands one logged meal to Apple Health (wish 12h, ADR 0031): a web app cannot write to
+/// Hands one logged meal to Apple Health (ADR 0031): a web app cannot write to
 /// HealthKit, a one-time iOS Shortcut can. The diary opens the Shortcut by URL with the eaten
 /// serving as JSON text; the Shortcut logs each value as a health sample. Nothing leaves the
 /// phone through our server, and there is no token or account.

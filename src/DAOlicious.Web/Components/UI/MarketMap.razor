@@ -3,7 +3,7 @@
 @* Map of the loaded markets (ADR 0020). Leaflet and the OpenStreetMap tiles are loaded by
    js/market-map.js only on this page; without JavaScript the lists below are the page.
    "Search this area" posts the map centre and a radius that covers the visible map. A tap on
-   the map itself offers "Add your own shop here" (wish 48f, MarketOwnAdd). *@
+   the map itself offers "Add your own shop here" (MarketOwnAdd). *@
 @* Leaflet's stylesheet lives in the page itself: enhanced navigation keeps the head in
    sync with the server's and would drop a link added there by script. *@
 <link rel="stylesheet" href="@Assets["lib/leaflet/leaflet.css"]" />
@@ -45,7 +45,7 @@
         {
             var favIds = Favourites.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
             var foundIds = Markets.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
-            // Own shops added by address only have no place on the map (wish 48f).
+            // Own shops added by address only have no place on the map.
             var all = Favourites.Concat(Markets.Where(m => !favIds.Contains(m.Id))).Where(OwnMarket.HasPlace);
             return JsonSerializer.Serialize(all.Select(m => new
             {

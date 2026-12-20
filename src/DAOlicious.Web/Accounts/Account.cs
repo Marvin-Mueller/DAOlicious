@@ -45,7 +45,7 @@ public sealed class Account
     public ShareKey? LiveShareKey =>
         ShareKey is { } key && string.Equals(key.Stamp, SecurityStamp, StringComparison.Ordinal) ? key : null;
 
-    /// <summary>Apps signed in with this account, one token each (wish 18b, ADR 0037).</summary>
+    /// <summary>Apps signed in with this account, one token each (ADR 0037).</summary>
     public IReadOnlyList<AppDevice> Devices { get; set; } = [];
 
     /// <summary>
@@ -126,7 +126,7 @@ public sealed record StoredPasskey(
 /// The household the new account joins: the inviter's (ADR 0036, decision 4); null is household one.
 /// </param>
 /// <param name="NewHousehold">
-/// Set when the link starts a new household (wish 17c, ADR 0036 decision 7): its name. The
+/// Set when the link starts a new household (ADR 0036 decision 7): its name. The
 /// household is created only when the passkey is saved, so an unused link leaves nothing behind.
 /// </param>
 public sealed record Invitation(

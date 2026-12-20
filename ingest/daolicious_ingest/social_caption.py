@@ -3,7 +3,7 @@
 Platform rules: no scraping of Instagram or TikTok pages. Both platforms offer
 a public oEmbed endpoint without a key (TikTok: ``www.tiktok.com/oembed``,
 Meta: tokenless ``instagram_oembed`` since 2026-06). TikTok returns the
-caption as ``title``. Instagram's tokenless oEmbed (checked 2026-12-12) returns only an
+caption as ``title``. Instagram's tokenless oEmbed (checked) returns only an
 empty "View this post on Instagram" blockquote, no caption, also for public posts; the
 caption is kept should it come back. Anything missing means "ask the person for the text or
 screenshots of it". oEmbed accepts the app's ``instagram.com/share/…`` links as they are.

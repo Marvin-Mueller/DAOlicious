@@ -173,7 +173,7 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
     ? ['yellow-pasta-cremefraiche', 'Zitronenabrieb']
     : ['green-haehnchen-reis', 'Ingwerscheiben'];
   await page.goto(`/recipe/${id}`);
-  // No note yet: no note section, "Add a note" waits behind ⋯ (wish 49i).
+  // No note yet: no note section, "Add a note" waits behind ⋯.
   await expect(page.locator('#notiz')).toHaveCount(0);
   await page.locator('button[data-tour="recipe-more"]').click();
   await page.locator('#recipe-more button[popovertarget="note-sheet"]').click();
@@ -239,7 +239,7 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
 
 test('Edit recipe and re-score', async ({ page }, testInfo) => {
   // Title and times only. A demo recipe counts as one from elsewhere, so the edit becomes our
-  // version (wish 43b) and the test deletes it again at the end. Saving re-scores with the
+  // version and the test deletes it again at the end. Saving re-scores with the
   // ingest's heuristics instead of the seed's hand-set roles (on the Shakshuka the tomato stopped
   // being load-bearing, plain-language then saw Yellow), and our version replaces the switch the
   // adapted-recipe spec reads on the gratin. So it runs once, on the phone, on the potato mash:

@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Fructans per serving (wish 8c, ADR 0028): the same rule as fructose, summed per dish,
+/// Fructans per serving (ADR 0028): the same rule as fructose, summed per dish,
 /// and lifting only the fructans of a line, never its gluten.
 /// </summary>
 public class FructanDoseTests

@@ -6,7 +6,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping;
 
 /// <summary>
-/// Form posts of "Zu Hause" (wish 20b, docs/features/pantry.md): put the ticked-off lines away, add by hand,
+/// Form posts of "Zu Hause" (docs/features/pantry.md): put the ticked-off lines away, add by hand,
 /// change amount and opened date, use up. Antiforgery-validated like every form post.
 /// </summary>
 public static class PantryEndpoints
@@ -26,7 +26,7 @@ public static class PantryEndpoints
     /// <summary>Removes a used-up item (item sheet).</summary>
     public const string UseUpPath = "/shopping/pantry/used-up";
 
-    /// <summary>Puts a scanned product away (wish 20c), from the scan sheet's answer.</summary>
+    /// <summary>Puts a scanned product away, from the scan sheet's answer.</summary>
     public const string ScanPath = "/shopping/pantry/scan";
 
     /// <summary>Query key set on the scan answer after the product was put away.</summary>
@@ -103,7 +103,7 @@ public static class PantryEndpoints
     }
 
     /// <summary>
-    /// The item sheet's "Immer im Haus" switch and threshold (wish 47b): set first, so a lower
+    /// The item sheet's "Immer im Haus" switch and threshold: set first, so a lower
     /// amount saved in the same form already counts as a crossing. Only when the sheet showed the
     /// switch; an unreadable threshold keeps the staple without one.
     /// </summary>

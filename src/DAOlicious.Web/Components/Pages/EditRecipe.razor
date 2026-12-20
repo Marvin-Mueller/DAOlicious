@@ -81,7 +81,7 @@ else
     private DAOlicious.Data.RecipeDetail? _recipe;
     private TextRef? _error;
 
-    // A recipe from elsewhere keeps its original: the edit becomes our version (wish 43b).
+    // A recipe from elsewhere keeps its original: the edit becomes our version.
     private bool KeepsOriginal => _recipe is not null && OwnVersions.KeepsOriginal(_recipe.Origin);
 
     // The household's own texts take a link to where they come from; a page or post keeps its address.
@@ -93,7 +93,7 @@ else
     {
         Form ??= new();
         // Always the German text: the ingest rates German lines, translations follow. With our
-        // version (wish 43b) the form opens with it.
+        // version the form opens with it.
         var stored = RecipeQuery.GetById(Id, ContentLanguage.Original);
         _recipe = stored is not null && Extras.Get(Id).DeletedAt is null ? stored : null;
         if (_recipe is not null && Form.Sent is null)

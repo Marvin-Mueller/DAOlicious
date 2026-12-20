@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Photo shelves at the top of the recipe list (wish 49h, docs/plans/look-and-feel.md,
+   Photo shelves at the top of the recipe list (docs/plans/look-and-feel.md,
    design README "Photo shelves"; markup: Components/UI/RecipeShelves.razor).
    Each shelf scrolls sideways under the thumb and snaps to its cards; on the phone it runs
    to the screen edge so the next card peeks in. The photo carries a glass chip with the

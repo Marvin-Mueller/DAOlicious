@@ -4,7 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data.Tests;
 
-/// <summary>The derived adapted view (ADR 0034, wish 15b): whole words only, ratio scales, every change counted.</summary>
+/// <summary>The derived adapted view (ADR 0034): whole words only, ratio scales, every change counted.</summary>
 public sealed class AdaptedRecipeTests
 {
     private static SubstitutionDto Sub(string to, double? ratio = null, bool labelCheck = false) =>

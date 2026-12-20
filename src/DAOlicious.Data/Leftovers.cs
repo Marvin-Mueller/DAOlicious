@@ -38,7 +38,7 @@ public static class Leftovers
         ArgumentNullException.ThrowIfNull(sensitive);
 
         var meals = plan.ToList();
-        // A meal from the freezer is no leftover of a fresh cooking (wish 24c): it has its own hint.
+        // A meal from the freezer is no leftover of a fresh cooking: it has its own hint.
         var byRecipeDay = meals.Where(m => !m.FromFreezer).ToLookup(m => (m.RecipeId, m.Day));
         var roles = new Dictionary<string, LeftoverRole>(StringComparer.Ordinal);
         foreach (var later in meals.Where(m => !m.FromFreezer && sensitive(m)))

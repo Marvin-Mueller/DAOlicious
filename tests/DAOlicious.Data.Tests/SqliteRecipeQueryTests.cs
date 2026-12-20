@@ -151,7 +151,7 @@ public sealed partial class SqliteRecipeQueryTests : IDisposable
     // -----------------------------------------------------------------------
 
     // -----------------------------------------------------------------------
-    // Per-person evaluation (BRIEF §5) — flags evaluated at runtime, no scoring
+    // Per-person evaluation — flags evaluated at runtime, no scoring
     // -----------------------------------------------------------------------
 
     private static readonly IntoleranceSettings[] LactoseOnly = [new(false, true, true)];

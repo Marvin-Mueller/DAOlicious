@@ -35,7 +35,7 @@ test('Settings: small amounts of fructose can be marked as fine', async ({ page 
   await expect(page.locator('a.row', { hasText: name })).toHaveCount(0);
 });
 
-// Fructans per serving (wish 8c): "low FODMAP" ticks the fructans group, its switch appears
+// Fructans per serving: "low FODMAP" ticks the fructans group, its switch appears
 // with the other FODMAP switches, is saved and comes back checked. Phone only; deleted again.
 test('Settings: small amounts of fructans can be marked as fine', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'handy', 'writes the shared demo settings');

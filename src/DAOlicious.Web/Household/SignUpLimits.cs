@@ -1,7 +1,7 @@
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// How far sign-up may grow on the one Fly machine (wish 17f, ADR 0036 decision 10): how many
+/// How far sign-up may grow on the one Fly machine (ADR 0036 decision 10): how many
 /// further households exist, how many links that start one an account may hold open, and how
 /// many accounts a household may have. An open link reserves its household, so a link that was
 /// handed out can still be used. Defaults fit the one machine and volume; the operator can set
@@ -67,7 +67,7 @@ public sealed record SignUpLimits(int Households = 20, int OpenStartLinks = 3, i
             : fallback;
 }
 
-/// <summary>Which sign-up limit stops another link (wish 17f), so the UI can say the true reason.</summary>
+/// <summary>Which sign-up limit stops another link, so the UI can say the true reason.</summary>
 public enum SignUpLimit
 {
     /// <summary>No limit reached: the link may be made.</summary>

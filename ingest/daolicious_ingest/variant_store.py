@@ -1,7 +1,7 @@
 """variant_store.py -- The ``recipe_variants`` table: schema, migration and housekeeping.
 
-Written variants (ADR 0034 with addendum, wish 15c, write_variant.py) and a household's own
-version of a recipe (wish 43b, docs/features/our-version.md) share this table. Split out of
+Written variants (ADR 0034 with addendum, write_variant.py) and a household's own
+version of a recipe (docs/features/our-version.md) share this table. Split out of
 write_db.py so the table's rules live in one place.
 """
 
@@ -35,7 +35,7 @@ def is_own_base(base: str) -> bool:
 def create(conn: sqlite3.Connection) -> None:
     """Create the table and add columns newer than an existing file."""
     # One row per recipe, base (``original``, or ``own:<household>`` for a household's own
-    # version, wish 43b) and the swaps it resolves, stored in ``concerns`` as
+    # version) and the swaps it resolves, stored in ``concerns`` as
     # ``line=substitute`` by line, joined with ``|`` (empty for the own version itself).
     # Lines (each with ``replaces``) and flags in the same format as ``recipes``; changes_json
     # lists every change with its reason; source_hash is the hash of the base text it was
@@ -67,7 +67,7 @@ def create(conn: sqlite3.Connection) -> None:
     """)
     columns = {row[1] for row in conn.execute("PRAGMA table_info(recipe_variants)").fetchall()}
     # techniques_json: techniques of the variant's own steps (docs/features/techniques.md).
-    # title, nutrition_json, servings: an own version's title, values and yield (wish 43b);
+    # title, nutrition_json, servings: an own version's title, values and yield;
     # NULL = the base's. All NULL on older rows.
     for name, kind in (
         ("techniques_json", "TEXT"),
@@ -99,7 +99,7 @@ def drop_stale(conn: sqlite3.Connection, enriched_recipe: dict[str, Any]) -> Non
     Their lines and swap keys point at the old text (ADR 0034 addendum); the app falls back
     to the derived view until one is written again. Re-rating keeps the text and the variants.
     A household's own version (``own:*``) and the adapted variants on top of it are kept:
-    they are household work and point at the own text, not the original's (wish 43b); the
+    they are household work and point at the own text, not the original's; the
     app says "changed since" by comparing the own row's source_hash with the recipe's.
     """
     # A table not created yet (schema older than version 4) has nothing to drop.

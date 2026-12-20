@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>"Our product" in the item sheet, through the endpoint and on the list (wish 11c).</summary>
+/// <summary>"Our product" in the item sheet, through the endpoint and on the list.</summary>
 public sealed partial class ShoppingEndpointsTests
 {
     private ShoppingProductStore Products => new(new HouseholdFolder(_dir));

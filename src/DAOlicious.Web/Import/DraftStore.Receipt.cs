@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace DAOlicious.Web.Import;
 
 /// <summary>
-/// Receipt photos and PDFs (wish 11a stage 2, ADR 0030 point 4): the same draft folders as
+/// Receipt photos and PDFs (ADR 0030 point 4): the same draft folders as
 /// the recipe import, marked <c>kind.txt</c> = <c>receipt</c>. The ingest writes the read text
 /// to <c>receipt.json</c>; the upload is deleted once read, the folder when the prices are
 /// saved or after <see cref="Lifetime"/>. Receipt folders never show as open recipe drafts

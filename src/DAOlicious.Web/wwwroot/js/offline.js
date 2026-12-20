@@ -14,7 +14,7 @@
 //    connection: the line's market waits as an explicit state (line -> market id, '' =
 //    anywhere) and goes along with the ticks; the sections follow once it is through;
 //  - keeps "Immer im Haus" switched in the list's item sheet without a connection as an
-//    explicit state per line key (wish 47b part 3) and sends it with the next sync;
+//    explicit state per line key and sends it with the next sync;
 //  - notes when each line was ticked off (line -> time) and sends how long ago with the ticks,
 //    so the list learns the household's walk through the store, offline trips included (ADR 0079).
 // Everything works without it: no service worker means the app simply needs a connection.

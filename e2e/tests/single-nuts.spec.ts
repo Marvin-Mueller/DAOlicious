@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll, openPersonSheet } from './fixtures';
 
-// Single tree nuts (wish 10a): under "Alle N" on the person page a person can pick one
+// Single tree nuts: under "Alle N" on the person page a person can pick one
 // nut instead of all nuts (indented under "Nüsse", ADR 0029). Read-only: the form is filled in but never saved.
 test('A single nut can be picked without ticking all nuts', async ({ page }) => {
   await page.goto('/profile/person/new');

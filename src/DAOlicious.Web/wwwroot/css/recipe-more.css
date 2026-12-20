@@ -1,4 +1,4 @@
-/* "⋯" on the recipe page and its sheet (wish 49i): a recipe header, then one row per rarer
+/* "⋯" on the recipe page and its sheet: a recipe header, then one row per rarer
    action as a grouped card, the destructive ones in a card of their own. Tokens only. */
 
 .more-sheet { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }

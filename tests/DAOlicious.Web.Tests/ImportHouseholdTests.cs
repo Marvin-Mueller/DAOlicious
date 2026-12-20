@@ -3,7 +3,7 @@ using DAOlicious.Web.Import;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Import jobs carry the household that started them (ADR 0036, wish 17c).</summary>
+/// <summary>Import jobs carry the household that started them (ADR 0036).</summary>
 public sealed class ImportHouseholdTests
 {
     [Fact]

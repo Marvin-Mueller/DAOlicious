@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Recipes;
 
-/// <summary>Which photo shelf at the top of the recipe list (wish 49h).</summary>
+/// <summary>Which photo shelf at the top of the recipe list.</summary>
 public enum ShelfKind
 {
     /// <summary>Fits everyone of "Today for" as it is (green, checked).</summary>
@@ -26,7 +26,7 @@ public sealed record RecipeShelf(ShelfKind Kind, IReadOnlyList<RecipeListItem> R
 public sealed record CategoryTile(string Tag, RecipeListItem Cover, int Count);
 
 /// <summary>
-/// Photo shelves and category tiles at the top of the recipe list (wish 49h,
+/// Photo shelves and category tiles at the top of the recipe list (
 /// docs/plans/look-and-feel.md). Pure and cheap: picks from the list as already evaluated for
 /// "Today for", in its order (no scoring, ADR 0001). Only recipes with a photo and never
 /// "Passt nicht" go on a shelf; the plain list below stays complete.

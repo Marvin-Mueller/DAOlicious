@@ -41,8 +41,8 @@ var dbAbsPath = Path.IsPathRooted(dbRelPath)
 // each of these resolves per request like the household's stores.
 _ = builder.Services.AddSingleton(new SharedRecipes(
     dbAbsPath, Path.Combine(Path.GetDirectoryName(dbAbsPath)!, RecipePhotoStore.FolderName)));
-// With the household's substitute experience (wish 36c) and its picks per recipe: every reader picks the same substitute;
-// with its own version of a recipe (wish 43b) as the text every reader shows.
+// With the household's substitute experience and its picks per recipe: every reader picks the same substitute;
+// with its own version of a recipe as the text every reader shows.
 _ = builder.Services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(new OwnVersionRecipeQuery(sp.CurrentRecipes().Query), sp.CurrentHousehold().SubstituteExperience, sp.CurrentHousehold().SubstitutePicks));
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().Products);
 _ = builder.Services.AddTransient(sp => sp.CurrentRecipes().StorageRules);
@@ -54,7 +54,7 @@ _ = builder.Services.AddTransient<IIngredientCatalog>(sp =>
 
 // ---------------------------------------------------------------------------
 // DAOlicious: person profiles (intolerance settings per person) in a JSON file
-// next to the DB. Verdicts are evaluated per profile at runtime (BRIEF §5).
+// next to the DB. Verdicts are evaluated per profile at runtime.
 // ---------------------------------------------------------------------------
 var profilesPath = builder.Configuration["Daolicious:ProfilesPath"];
 profilesPath = string.IsNullOrWhiteSpace(profilesPath)
@@ -68,7 +68,7 @@ _ = builder.Services.AddSingleton(TimeProvider.System);
 // Today's choice resets at night in this zone; per request like the stores it reads.
 var audienceZone = AudienceZone.Find(builder.Configuration["Daolicious:TimeZone"]);
 // Drafts from photos, PDFs, text and posts (ADR 0011): household one's in folders next to the
-// DB, read by the Python ingest; further households keep theirs in their folder (wish 17c).
+// DB, read by the Python ingest; further households keep theirs in their folder.
 _ = builder.Services.AddHouseholds(
     household,
     Path.GetFileName(profilesPath),
@@ -134,7 +134,7 @@ _ = builder.Services.AddSingleton(new DraftReading(
 // Imports run in the background, one at a time: pages and the API only
 // enqueue a job and show its progress instead of blocking the request.
 _ = builder.Services.AddSingleton(TimeProvider.System);
-// Jobs import for the household of the request that started them (ADR 0036, wish 17c).
+// Jobs import for the household of the request that started them (ADR 0036).
 // A background import reports back to the device that started it, if it has reminders on.
 _ = builder.Services.AddSingleton(sp => new ImportJobScheduler(
     sp.GetRequiredService<TimeProvider>(), () => sp.GetService<IHttpContextAccessor>()?.HttpContext is { } ctx ? sp.CurrentHousehold().Id : null,

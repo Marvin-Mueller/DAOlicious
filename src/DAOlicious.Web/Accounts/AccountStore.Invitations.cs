@@ -12,7 +12,7 @@ public sealed partial class AccountStore
     /// device to that account; <paramref name="forProfileId"/> links the new account to that
     /// person. <paramref name="householdId"/> is the household the new account joins (the
     /// inviter's); <paramref name="newHousehold"/>, when set, makes it a link that starts a new
-    /// household with that name instead (wish 17c).
+    /// household with that name instead.
     /// </summary>
     public string Invite(
         string createdBy, string? name = null, string? forAccountId = null, string? forProfileId = null,

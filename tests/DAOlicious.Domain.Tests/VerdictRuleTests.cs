@@ -1,7 +1,7 @@
 namespace DAOlicious.Domain.Tests;
 
 /// <summary>
-/// Per-person evaluation (BRIEF §5): the same persisted flags give different verdicts
+/// Per-person evaluation: the same persisted flags give different verdicts
 /// for people with different intolerances/thresholds; a group gets the strictest verdict.
 /// </summary>
 public class VerdictRuleTests

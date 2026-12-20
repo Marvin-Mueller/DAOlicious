@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Written adapted version (wish 15c stage 2): the demo mash has one written for lactose-free
+// Written adapted version: the demo mash has one written for lactose-free
 // cream. It shows right away (no review), on the page and in cooking mode,
 // and can be dropped and taken again. Fresh household (its own recipe extras); a retry may
 // start from "dropped".

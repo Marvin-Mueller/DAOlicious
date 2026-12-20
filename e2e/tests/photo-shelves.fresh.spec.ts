@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Wish 49h: photo shelves and category tiles at the top of the recipe list. scripts/e2e.sh gives
+// Photo shelves and category tiles at the top of the recipe list. scripts/e2e.sh gives
 // the fresh household's demo recipes their CC0 photos. All demo recipes are main dishes, so the
 // category row appears once a second category has a photo: the test gives the gratin an own
 // category, taps its tile, lands on the filtered list, and takes the category away again.

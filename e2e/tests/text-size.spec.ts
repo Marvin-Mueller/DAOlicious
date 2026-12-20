@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Text size per device (wish 45b, plans/display-settings.md): a segmented control under
+// Text size per device (plans/display-settings.md): a segmented control under
 // Settings → Darstellung sets the dao-text cookie, <html data-text> raises the root size.
 // The reflow gate opens the main pages at 320 CSS px with "Sehr gross" (150 %) and fails on
 // sideways scrolling (WCAG 1.4.10); axe checks a few pages at that size too.
@@ -10,7 +10,7 @@ test.skip(({ isMobile }) => !isMobile, 'Phone only: large text is about the smal
 test('Settings: tapping a text size grows the page and marks the choice', async ({ page, context }) => {
   await context.clearCookies({ name: 'dao-text' });
   await page.goto('/profile');
-  // In the "Darstellung" sheet (wish 49l).
+  // In the "Darstellung" sheet.
   await page.getByTestId('look-row').click();
   const picker = page.locator('.text-size-picker');
   const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));

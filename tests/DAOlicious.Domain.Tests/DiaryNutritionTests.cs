@@ -2,7 +2,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Domain.Tests;
 
-/// <summary>Nutrition in the food diary: snapshot of a meal and the sums per day, week and period (wish 12f).</summary>
+/// <summary>Nutrition in the food diary: snapshot of a meal and the sums per day, week and period.</summary>
 public sealed class DiaryNutritionTests
 {
     private static readonly TimeSpan Zone = TimeSpan.FromHours(1);

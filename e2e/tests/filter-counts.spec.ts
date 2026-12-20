@@ -1,6 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Filters that show what they find (wish 49k, docs/features/filter-counts.md): every choice in
+// Filters that show what they find (docs/features/filter-counts.md): every choice in
 // the sheet counts what it leaves, the button counts live, reset clears in place, the order is
 // picked above the list, and the search row slides away while scrolling down.
 

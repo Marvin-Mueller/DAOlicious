@@ -32,7 +32,7 @@ public static class ShoppingEndpoints
     /// <summary>Forgets the department remembered for an item (from the move sheet).</summary>
     public const string ForgetAislePath = "/shopping/forget-aisle";
 
-    /// <summary>Sets the household's product for an item (from the item sheet, wish 11c).</summary>
+    /// <summary>Sets the household's product for an item (from the item sheet).</summary>
     public const string ProductPath = "/shopping/product";
 
     /// <summary>Most lines one sync may change (a long list, with room to spare).</summary>
@@ -50,7 +50,7 @@ public static class ShoppingEndpoints
         var id = form["recipeId"].ToString();
         return string.IsNullOrWhiteSpace(id)
             ? null
-            // The text the page showed: the original when the form says so (?version=original, wish 43b).
+            // The text the page showed: the original when the form says so (?version=original).
             : RecipeVersion.Load(recipes, id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content, form["fassung"].ToString());
     }
 
@@ -101,8 +101,8 @@ public static class ShoppingEndpoints
         // ownName[i], optional ownDepartment[i] as picked in the form) with an id from the device,
         // so they are added once; lines moved to another market (marketKey[i] -> market[i], empty =
         // anywhere, 48b2), markets that are no longer favourites skipped; "Immer im Haus" switched
-        // in the item sheet (stapleName[i], stapleDepartment[i], stapleOn[i] = "true"/"false", wish
-        // 47b part 3); lines ticked off with how long ago (walkKey[i], walkAgo[i] in milliseconds),
+        // in the item sheet (stapleName[i], stapleDepartment[i], stapleOn[i] = "true"/"false");
+        // lines ticked off with how long ago (walkKey[i], walkAgo[i] in milliseconds),
         // which the walking order is learnt from (ADR 0079). Called by script, therefore no redirect.
         _ = app.MapPost(SyncPath, (IFormCollection form, HttpContext ctx, ShoppingListStore list, OwnEntryDepartment departments,
             ShoppingAisleMemory memory, MarketStore favourites, StapleStore staples, MarketWalkOrderStore walks, TimeProvider time) =>
@@ -240,7 +240,7 @@ public static class ShoppingEndpoints
             return Results.LocalRedirect(PagePath);
         });
 
-        // Shopping together (wish 42b, docs/features/shopping-together.md): the split of the trip lives on the trip card.
+        // Shopping together (docs/features/shopping-together.md): the split of the trip lives on the trip card.
         // Several markets on one trip, a market per line (48b, docs/features/multi-market-trip.md).
         _ = app.MapShoppingMarketEndpoints();
         // The walk learnt from ticks, aisles written down (ADR 0079).

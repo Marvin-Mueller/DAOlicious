@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 import path from 'node:path';
 
-// Loading without jumps (wish 49j, css/calm-loading.css, js/calm-loading.js): a filter change
+// Loading without jumps (css/calm-loading.css, js/calm-loading.js): a filter change
 // keeps the old recipes in view until the new ones are there, a photo on its way shows the calm
 // placeholder and fades in once (never again in the same tab), a toast with an action holds while
 // someone is on it, and the catalogue shows the loading shapes.

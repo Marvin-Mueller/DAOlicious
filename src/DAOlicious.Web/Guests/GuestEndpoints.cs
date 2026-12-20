@@ -73,7 +73,7 @@ public static class GuestEndpoints
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
         });
 
-        // "Menu for everyone" (wish 21c): starter, main and dessert that suit the whole table.
+        // "Menu for everyone": starter, main and dessert that suit the whole table.
         _ = app.MapPost("/week/guests/menu", (
             IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, AudienceResolver audiences,
             IRecipeQuery recipes, MealPlanStore plan, RecipeExtrasStore extras) =>
@@ -163,7 +163,7 @@ public static class GuestEndpoints
             return Results.LocalRedirect($"{PageUrl(token)}?thanks=1");
         }).AllowAnonymous();
 
-        // Guests vote too (wish 31c): a ballot on tonight's vote, as the guest this device answered as.
+        // Guests vote too: a ballot on tonight's vote, as the guest this device answered as.
         _ = app.MapPost($"{GuestPath}/{{token}}/vote", (
             string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle,
             AudienceResolver audiences, DishVoteStore votes, VoteGuests guests, IRecipeQuery recipes, MealPlanStore plan, TimeProvider clock) =>

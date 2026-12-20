@@ -1,5 +1,5 @@
 """storage_rules.py -- How long an opened food keeps in the fridge (docs/features/pantry.md point
-5, wish 20d), and how long a cooked dish keeps its quality in the freezer
+5), and how long a cooked dish keeps its quality in the freezer
 (docs/features/meal-prep.md point 4).
 
 Knowledge, not runtime logic: the hand-kept ``storage_rules.json`` (one row per food group,

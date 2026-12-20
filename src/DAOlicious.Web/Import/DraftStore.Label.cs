@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Import;
 
 /// <summary>
 /// What the ingest read from a product label photo, or what the household corrected it to
-/// (<c>label.json</c>, ADR 0032 addendum 2026-12-09).
+/// (<c>label.json</c>).
 /// </summary>
 /// <param name="Barcode">The scanned barcode the photo belongs to (normalised GTIN).</param>
 /// <param name="Name">Product name as printed.</param>

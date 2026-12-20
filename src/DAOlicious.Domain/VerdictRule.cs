@@ -7,7 +7,7 @@ namespace DAOlicious.Domain;
 /// <see cref="FlaggedIngredient"/> (intrinsic load + structural role + substitution).
 /// Which of those flags matter depends on the person's <see cref="IntoleranceSettings"/>,
 /// so the verdict is derived here — per person, at runtime — without any knowledge-base
-/// lookup or scoring (BRIEF §5). Pure and deterministic.
+/// lookup or scoring. Pure and deterministic.
 ///
 /// Two axes stay separate: the settings decide <em>whether</em> a flag is problematic
 /// (intrinsic load), the role/substitution decide <em>how bad</em> it is (Yellow vs Red).

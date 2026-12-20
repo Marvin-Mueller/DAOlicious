@@ -189,7 +189,7 @@ public static class ProfileEndpoints
         return amounts.Count == 0 ? null : amounts;
     }
 
-    /// <summary>A choice of the person form (list score, wish 12e; age group, docs/plans/kids.md) by its
+    /// <summary>A choice of the person form (list score; age group, docs/plans/kids.md) by its
     /// name; absent, unknown or numeric = keep the stored one.</summary>
     private static T? ParseEnum<T>(string? value)
         where T : struct, Enum =>

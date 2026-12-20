@@ -15,7 +15,7 @@ public enum TextSize
 
 /// <summary>
 /// Reads and writes the text size choice (cookie, no server state), a display preference per
-/// device like theme and accent (plans/display-settings.md, wish 45b).
+/// device like theme and accent (plans/display-settings.md).
 /// </summary>
 public static class TextSizePreference
 {

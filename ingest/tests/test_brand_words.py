@@ -1,4 +1,4 @@
-"""Shop brands in front of an ingredient leave the canonical name (accuracy audit 2026-12-10)."""
+"""Shop brands in front of an ingredient leave the canonical name (accuracy audit)."""
 
 import pytest
 

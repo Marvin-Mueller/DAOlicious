@@ -20,7 +20,7 @@ CLI (used by the web app)::
 
 The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
 ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
-(``generate_draft``, wish 28c). A read draft with ``units.txt`` is converted again for the
+(``generate_draft``). A read draft with ``units.txt`` is converted again for the
 measuring convention the person picked (``draft_units``). A folder with ``kind.txt`` =
 ``receipt`` is a receipt photo or PDF instead (``receipt_extract``, ADR 0030); it writes
 ``receipt.json``; ``kind.txt`` = ``label`` is a product label photo (``label_extract``,
@@ -330,7 +330,7 @@ def extract(
 
 
 def _generate(draft_dir: Path, client: Any, model: str) -> dict[str, Any]:  # noqa: ANN401 -- client
-    """Leftovers (wish 28c): one request from ``generate.json``, draft marked ``generated``."""
+    """Leftovers: one request from ``generate.json``, draft marked ``generated``."""
     try:
         request = generate_draft.read_request(draft_dir / "generate.json")
     except generate_draft.GenerateError as exc:

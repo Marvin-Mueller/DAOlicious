@@ -334,7 +334,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
 
     /// <summary>
     /// <c>--household id</c> for a household other than household one (the pipeline's default),
-    /// only for a well-formed id (ADR 0036, wish 17c).
+    /// only for a well-formed id (ADR 0036).
     /// </summary>
     internal static IReadOnlyList<string> HouseholdArgs(string? householdId) =>
         Household.HouseholdIndex.IsId(householdId) ? ["--household", householdId!] : [];

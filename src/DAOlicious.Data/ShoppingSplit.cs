@@ -10,7 +10,7 @@ namespace DAOlicious.Data;
 public sealed record ShoppingPart(string PersonId, IReadOnlyList<string> Departments, IReadOnlyList<string>? Markets = null);
 
 /// <summary>
-/// Splits a trip between the people shopping along (wishes 42b and 42c, docs/features/shopping-together.md).
+/// Splits a trip between the people shopping along (docs/features/shopping-together.md).
 /// Parts are departments, because the list is grouped by them: each person walks one contiguous
 /// stretch of the store in its walking order, balanced by open line count. Pure and
 /// deterministic: same input, same split; ties go to the earlier person.
@@ -69,7 +69,7 @@ public static class ShoppingSplit
     }
 
     /// <summary>
-    /// The suggested split when the trip spans several markets (wish 42c): parts are markets,
+    /// The suggested split when the trip spans several markets: parts are markets,
     /// cut in trip order into one contiguous run per person, balanced by open line count, exactly
     /// as <see cref="Suggest"/> cuts departments. The first person (who started) gets the current
     /// market, so lines bought anywhere, which join it, stay with them.
@@ -81,7 +81,7 @@ public static class ShoppingSplit
         [.. Suggest(people, openByMarket).Select(p => new ShoppingPart(p.PersonId, [], p.Departments))];
 
     /// <summary>
-    /// Whether a trip splits by market (wish 42c): at least two of its markets have open lines.
+    /// Whether a trip splits by market: at least two of its markets have open lines.
     /// With one market, or all open lines in one of them, the split is by department in that market.
     /// </summary>
     public static bool ByMarket(IReadOnlyList<(string Market, int Open)> openByMarket)

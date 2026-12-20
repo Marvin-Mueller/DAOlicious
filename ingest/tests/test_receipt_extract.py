@@ -1,4 +1,4 @@
-"""Tests for reading receipt photos and PDFs (wish 11a stage 2; no network, no API)."""
+"""Tests for reading receipt photos and PDFs (no network, no API)."""
 
 from __future__ import annotations
 

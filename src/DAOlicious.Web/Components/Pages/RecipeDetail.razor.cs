@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Components.Pages;
 /// </summary>
 public partial class RecipeDetail
 {
-    /// <summary>"?version=original|unsere": a text as written instead of the adapted view (ADR 0034, wish 43b).</summary>
+    /// <summary>"?version=original|unsere": a text as written instead of the adapted view (ADR 0034).</summary>
     [SupplyParameterFromQuery(Name = UI.RecipeAdaptSwitch.Param)]
     private string? VersionRaw { get; set; }
 
@@ -60,7 +60,7 @@ public partial class RecipeDetail
         }
     }
 
-    /// <summary>What the household's own version changed (wish 43b); null when it keeps none.</summary>
+    /// <summary>What the household's own version changed; null when it keeps none.</summary>
     private DAOlicious.Data.OwnVersionNote? _own;
 
     /// <summary>
@@ -79,7 +79,7 @@ public partial class RecipeDetail
     [Inject] private DAOlicious.Web.Import.DraftReading Reading { get; set; } = null!;
     [Inject] private IServiceProvider Services { get; set; } = null!;
 
-    /// <summary>Where the written version stands for the party (wish 15c stage 2).</summary>
+    /// <summary>Where the written version stands for the party.</summary>
     private Recipes.WrittenVariantState _written = Recipes.WrittenVariantState.Nothing;
 
     /// <summary>The accepted written version, evaluated for the party; null when there is none.</summary>
@@ -115,8 +115,8 @@ public partial class RecipeDetail
 
     private void LoadWritten()
     {
-        // Written versions (wish 15c) adapt the household's base text: our version where it keeps
-        // one (wish 43b), else the original. "?version=" shows a text as written, so no adapted view.
+        // Written versions adapt the household's base text: our version where it keeps
+        // one, else the original. "?version=" shows a text as written, so no adapted view.
         _written = _adapted is null
             ? Recipes.WrittenVariantState.Nothing
             : Recipes.RecipeVariantEndpoints.StateFor(Id, RecipeQuery, Extras, _audience, Jobs, Reading, Services.CurrentHousehold().Id) ?? Recipes.WrittenVariantState.Nothing;

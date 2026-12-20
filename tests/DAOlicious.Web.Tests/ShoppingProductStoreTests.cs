@@ -3,7 +3,7 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The household's product per item and market (wish 11c).</summary>
+/// <summary>The household's product per item and market.</summary>
 public sealed class ShoppingProductStoreTests : IDisposable
 {
     private static readonly DateTimeOffset Monday = new(2026, 12, 7, 18, 0, 0, TimeSpan.Zero);

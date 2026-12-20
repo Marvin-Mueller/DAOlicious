@@ -1,4 +1,4 @@
-@* "Share recipe": a sheet with the recipe as text, opened from "⋯" (RecipeMoreSheet, wish 49i).
+@* "Share recipe": a sheet with the recipe as text, opened from "⋯" (RecipeMoreSheet).
    Share with an app and copy run through js/app.js ([data-share-from], as on the shopping
    list); without either the read-only text field stays as the fallback. *@
 
@@ -28,7 +28,7 @@
     /// <summary>The full share text (<see cref="DAOlicious.Web.Recipes.RecipeShareText"/>).</summary>
     [Parameter, EditorRequired] public string Text { get; set; } = "";
 
-    /// <summary>The recipe, for "Send to another household" (wish 17e).</summary>
+    /// <summary>The recipe, for "Send to another household".</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
 
     // After sending to another household the sheet opens again with the status line.
