@@ -6,9 +6,10 @@
 #   fired_60m=1/2 fired_24h=41/44 review_active=no finish_only=yes fire=yes
 # factor: 1 below the weekly usage cap (100 % minus the reserve), 0 at the cap; there is no
 #   pacing towards the reset (decided 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
-# finish_only=yes (3/4 of the daily fires used, or less than 3 points below the usage cap):
-#   fire only hand-backs and reviews (no fan-out, successor or idea agent);
-#   "idea" is refused then.
+# finish_only=yes (3/4 of the daily fires used, less than 3 points below the usage cap, or the
+#   file .automation-finish-only on master): fire only hand-backs and reviews (no fan-out,
+#   successor or idea agent); "idea" is refused then. The file also prints new_work=no, so
+#   no run starts a backlog entry, but it does not block fires for open work.
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument an active review run also blocks.
 # Usage: scripts/run-budget.sh [dev|review|idea] [--ignore-own-heartbeat <run-id>]
@@ -142,6 +143,12 @@ fire=yes
 if [ "$kind" = "review" ] && [ "$review_active" = "yes" ]; then fire=no; fi
 if [ "$kind" = "idea" ] && [ "$finish_only" = "yes" ]; then fire=no; fi
 [ "$new_work" = "yes" ] || fire=no
+# The maintainer's finish-only switch: open PRs still get finished, reviewed and merged.
+if git -C "$(dirname "$0")/.." cat-file -e origin/master:.automation-finish-only 2>/dev/null; then
+  finish_only=yes
+  new_work=no
+  if [ "$kind" = "idea" ]; then fire=no; fi
+fi
 
 echo "$usage_info max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active finish_only=$finish_only fire=$fire"
 [ "$fire" = "yes" ]
