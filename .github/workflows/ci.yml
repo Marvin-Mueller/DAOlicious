@@ -91,8 +91,14 @@ jobs:
         run: dotnet restore DAOlicious.slnx
       - if: steps.scope.outputs.scope != 'superseded'
         run: dotnet build DAOlicious.slnx --no-restore
+      # Coverage of the core assemblies only (instrumenting Web would slow its tests), checked
+      # against the ratchet in tests/coverage-floor.json (audit 2026-12-19, chapter 7).
       - if: steps.scope.outputs.scope == 'full'
-        run: dotnet test DAOlicious.slnx --no-build
+        run: >-
+          dotnet test DAOlicious.slnx --no-build --collect:"XPlat Code Coverage" --
+          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Include="[DAOlicious.Domain]*,[DAOlicious.Knowledge]*,[DAOlicious.Data]*"
+      - if: steps.scope.outputs.scope == 'full'
+        run: python3 scripts/coverage-floor.py
       # Docs-only PR: only the backlog test (the roadmap page parses ideas.md) and the docs links.
       - if: steps.scope.outputs.scope == 'docs'
         run: dotnet test tests/DAOlicious.Web.Tests --no-build --filter "FullyQualifiedName~RoadmapTests|FullyQualifiedName~DocsTests"
