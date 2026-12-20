@@ -35,7 +35,7 @@ public sealed class PrivacyPageTests : IDisposable
         var html = await _client.GetStringAsync(new Uri("/privacy", UriKind.Relative));
 
         Assert.Contains("<h1 class=\"page-title\">Datenschutz</h1>", html, StringComparison.Ordinal);
-        foreach (var id in new[] { "privacy-stored", "privacy-browser", "privacy-out", "privacy-delete" })
+        foreach (var id in new[] { "privacy-stored", "privacy-browser", "privacy-out", "privacy-delete", "privacy-legal" })
         {
             Assert.Contains($"id=\"{id}\"", html, StringComparison.Ordinal);
         }
@@ -43,6 +43,8 @@ public sealed class PrivacyPageTests : IDisposable
         Assert.Contains("Claude (Anthropic)", html, StringComparison.Ordinal);
         Assert.Contains("OpenStreetMap", html, StringComparison.Ordinal);
         Assert.Contains("Overpass", html, StringComparison.Ordinal);
+        Assert.Contains("Gesundheitsdaten</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("EDÖB", html, StringComparison.Ordinal);
         Assert.Contains("<a href=\"/help\" class=\"back-link\"", html, StringComparison.Ordinal);
     }
 

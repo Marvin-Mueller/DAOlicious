@@ -23,6 +23,7 @@ itself speaks German first ([glossary](glossary.md) for the words in between).
 | [Configuration reference](configuration.md) | Every option and environment variable with its default |
 | [Operations runbook](automation/operations.md) | Monitoring, backup, rollback |
 | [Security policy](../SECURITY.md) | Reporting a vulnerability |
+| [Privacy pack](privacy/README.md) | Legal basis, record of processing, impact assessment (draft before going public) |
 
 ## Change it
 
