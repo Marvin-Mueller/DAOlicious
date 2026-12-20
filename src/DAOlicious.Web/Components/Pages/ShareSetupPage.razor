@@ -1,5 +1,6 @@
 @page "/guide/share"
 @using DAOlicious.Web.Import
+@using DAOlicious.Web.Components.Access
 @inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", T["Guide.Title"]]</PageTitle>
@@ -74,6 +75,49 @@ else
                 <li class="guide-step"><GuideArt Name="share-target" /><p>@T["Guide.Shortcut.Step4"]</p></li>
             </ol>
         </details>
+        @* Second Shortcut: screenshots and photos as a photo draft (ADR 0081). *@
+        <details class="group group--add" id="images" data-testid="image-shortcut" open="@_keyJustMade">
+            <summary class="group__summary"><Icon Name="camera" />@T["Guide.Images.Open"]</summary>
+            <p class="hint guide-hint">@T["Guide.Images.Text"]</p>
+            <ol class="guide-steps">
+                <li class="guide-step">
+                    <div class="guide-step__body">
+                        <p>@T["Guide.Images.Step1"]</p>
+                        @if (_me is { } me)
+                        {
+                            <ShareKeyCard Me="me" Back="@ImagesBack" />
+                        }
+                        else
+                        {
+                            <p class="hint">@T["Guide.Images.SignIn"]</p>
+                        }
+                    </div>
+                </li>
+                <li class="guide-step"><GuideArt Name="shortcut-new" /><p>@T["Guide.Images.Step2"]</p></li>
+                <li class="guide-step"><GuideArt Name="shortcut-sheet" /><p>@T["Guide.Images.Step3"]</p></li>
+                <li class="guide-step">
+                    <GuideArt Name="shortcut-action" />
+                    <div class="guide-step__body">
+                        <p>@T["Guide.Images.Step4", ShareImageEndpoint.Header, ShareImageEndpoint.Field]</p>
+                        <label for="image-address" class="field__label">@T["Guide.Shortcut.Address"]</label>
+                        <input id="image-address" class="input" readonly value="@ImageAddress" />
+                        <div class="guide-copy" data-share-from="image-address">
+                            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guide.Shortcut.Copy"]</button>
+                            <p class="hint" role="status" data-copy-status="@T["Guide.Images.Copied"]"></p>
+                        </div>
+                        <label for="image-header" class="field__label">@T["Guide.Images.Header"]</label>
+                        <input id="image-header" class="input" readonly value="@ShareImageEndpoint.Header" />
+                        <div class="guide-copy" data-share-from="image-header">
+                            <button type="button" class="btn btn--secondary" data-copy hidden><Icon Name="copy" />@T["Guide.Images.CopyHeader"]</button>
+                            <p class="hint" role="status" data-copy-status="@T["Guide.Images.Copied"]"></p>
+                        </div>
+                    </div>
+                </li>
+                <li class="guide-step"><p>@T["Guide.Images.Step5"]</p></li>
+                <li class="guide-step"><GuideArt Name="share-target" /><p>@T["Guide.Images.Step6"]</p></li>
+            </ol>
+            <p class="hint">@T["Guide.Images.Private"]</p>
+        </details>
     </section>
 }
 else
@@ -115,6 +159,14 @@ else
 
     private string ShortcutAddress => $"{Nav.BaseUri}share?url=";
 
+    private string ImageAddress => $"{Nav.BaseUri}{ShareImageEndpoint.Path.TrimStart('/')}";
+
+    // A key made here comes back to this guide, opened at the image Shortcut.
+    private string ImagesBack => ShareGuide.Address(GuideDevice.Iphone) + (FromHelp ? "&from=hilfe" : "") + "#images";
+
+    private DAOlicious.Web.Accounts.Account? _me;
+    private bool _keyJustMade;
+
     private string Link(GuideDevice device) =>
         ShareGuide.Address(device) + (FromHelp ? "&from=hilfe" : "");
 
@@ -123,5 +175,7 @@ else
         var userAgent = HttpContext?.Request.Headers.UserAgent.ToString();
         _onPhone = ShareGuide.Detect(null, userAgent) is not null;
         _device = ShareGuide.Detect(Choice, userAgent) ?? GuideDevice.Iphone;
+        _me = DAOlicious.Web.Accounts.SignedIn.Account(HttpContext);
+        _keyJustMade = DAOlicious.Web.Accounts.OneTimeSecret.IsWaiting(HttpContext, DAOlicious.Web.Accounts.OneTimeSecret.ShareKey);
     }
 }

@@ -32,6 +32,19 @@ public sealed class Account
     /// <summary>When the extension token was created.</summary>
     public DateTimeOffset? ApiTokenCreatedAt { get; set; }
 
+    /// <summary>
+    /// The share key for the iPhone image Shortcut (ADR 0081), or null: its SHA-256 hash, when
+    /// it was created and the account's security stamp at that time (a new stamp ends it).
+    /// </summary>
+    public ShareKey? ShareKey { get; set; }
+
+    /// <summary>
+    /// The share key only while it still works: null when there is none or the security stamp
+    /// changed since it was made (passkey removed), so the UI never shows a dead key as active.
+    /// </summary>
+    public ShareKey? LiveShareKey =>
+        ShareKey is { } key && string.Equals(key.Stamp, SecurityStamp, StringComparison.Ordinal) ? key : null;
+
     /// <summary>Apps signed in with this account, one token each (wish 18b, ADR 0037).</summary>
     public IReadOnlyList<AppDevice> Devices { get; set; } = [];
 
@@ -62,6 +75,7 @@ public sealed class Account
         ProfileId = ProfileId,
         ApiTokenHash = ApiTokenHash,
         ApiTokenCreatedAt = ApiTokenCreatedAt,
+        ShareKey = ShareKey,
         HouseholdId = HouseholdId,
         Devices = [.. Devices],
         Version = Version,

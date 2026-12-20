@@ -1,0 +1,46 @@
+@using DAOlicious.Web.Accounts
+@* Your own share key for the iPhone image Shortcut (ADR 0081): on your person page and in
+   the Shortcut guide of the share setup page. Shown once after creating; only its hash is stored. *@
+<div class="group" data-testid="share-key">
+    <p class="group__title">@T["Access.Share.Title"]</p>
+    @if (_newKey is not null)
+    {
+        <SecretOnce Id="share-key" Title="@T["Access.Share.Title"]" Hint="@T["Access.Share.New"]" Value="@_newKey" />
+    }
+    else if (Me.LiveShareKey is { } key)
+    {
+        <p class="hint">@T["Access.Share.Active", key.CreatedAt.ToString("d", T.Language.Culture)]</p>
+    }
+    else
+    {
+        <p class="hint">@T["Access.Share.Hint"]</p>
+    }
+    <div class="actions">
+        <form method="post" data-enhance action="/account/share-key">
+            <AntiforgeryToken />
+            <input type="hidden" name="zurueck" value="@Back" />
+            <button type="submit" class="btn btn--secondary">@(Me.LiveShareKey is null ? T["Access.Share.Create"] : T["Access.Share.Renew"])</button>
+        </form>
+        @if (Me.LiveShareKey is not null)
+        {
+            <form method="post" data-enhance action="/account/remove-share-key">
+                <AntiforgeryToken />
+                <input type="hidden" name="zurueck" value="@Back" />
+                <button type="submit" class="btn btn--quiet btn--danger">@T["Access.Share.Revoke"]</button>
+            </form>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Account Me { get; set; } = null!;
+
+    /// <summary>The page the forms come back to (and where a new key is shown).</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string? _newKey;
+
+    protected override void OnInitialized() =>
+        _newKey = HttpContext is { } ctx ? OneTimeSecret.Take(ctx, OneTimeSecret.ShareKey, ShareKeyEndpoints.SecretPath(Back)) : null;
+}

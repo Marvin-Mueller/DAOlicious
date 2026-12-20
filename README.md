@@ -70,7 +70,7 @@ and that is often lacking in histamine intolerance, where the project started.
 **Collect**
 - **Import from anywhere.** Any recipe page with schema.org markup, a photo or PDF of a
   printed or handwritten recipe, pasted text, TikTok captions, screenshots of Instagram captions, the share
-  sheet on the phone, and a browser extension for Chefkoch and Swiss portals.
+  sheet on the phone (on the iPhone also for screenshots, through a Shortcut), and a browser extension for Chefkoch and Swiss portals.
 - **Your collection.** Search while typing, filters, categories, favourites, notes,
   your own photos and videos, your own recipes, editing with re-rating. Photo shelves on
   top (fits today, quick, in season, cooked lately) and categories as photo tiles. "I still have"

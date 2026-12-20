@@ -25,6 +25,9 @@ public static class OneTimeSecret
     /// <summary>Kind for a new agent key (ADR 0038).</summary>
     public const string AgentKey = "agent";
 
+    /// <summary>Kind for a new share key of the iPhone image Shortcut (ADR 0081).</summary>
+    public const string ShareKey = "share";
+
     private const string Purpose = "DAOlicious.Accounts.OneTimeSecret";
 
     /// <summary>Stores <paramref name="secret"/> of a <paramref name="kind"/> for the next view of <paramref name="path"/>.</summary>
@@ -41,6 +44,10 @@ public static class OneTimeSecret
             MaxAge = TimeSpan.FromMinutes(2),
         });
     }
+
+    /// <summary>True when a secret of <paramref name="kind"/> waits for this request (without taking it).</summary>
+    public static bool IsWaiting(HttpContext? context, string kind) =>
+        context?.Request.Cookies.ContainsKey(CookiePrefix + kind) == true;
 
     /// <summary>Reads and deletes the secret; null when there is none (or it was tampered with).</summary>
     public static string? Take(HttpContext context, string kind, string path)

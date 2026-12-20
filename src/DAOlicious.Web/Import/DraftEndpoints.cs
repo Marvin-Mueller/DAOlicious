@@ -78,6 +78,7 @@ public static partial class DraftEndpoints
             Results.Redirect(ShareAddress(request.QueryString, url, $"{title}\n{text}".Trim())));
 
         _ = app.MapLeftoverDraftEndpoints();
+        _ = app.MapShareImageEndpoint();
         return app;
     }
 

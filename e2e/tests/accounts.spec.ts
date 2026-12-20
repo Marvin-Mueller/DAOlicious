@@ -126,6 +126,33 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page.locator('#zugang form[action="/account/remove-agent"]')).toHaveCount(0);
   await expect(page.locator('#zugang form[action="/account/agent"]')).toBeVisible();
 
+  // The share key for the iPhone image Shortcut (ADR 0081): created on the person page, shown
+  // once, deletable; created again in the Shortcut guide, it shows there with the guide open.
+  await page.locator('#zugang form[action="/account/share-key"] button').click();
+  await expect(page.locator('#share-key')).toHaveValue(/^daoshare_/);
+  await page.locator('#zugang form[action="/account/remove-share-key"] button').click();
+  await expect(page.locator('#zugang form[action="/account/remove-share-key"]')).toHaveCount(0);
+  await page.goto('/guide/share?device=iphone');
+  const images = page.getByTestId('image-shortcut');
+  await images.locator('summary').click();
+  await expect(images.locator('#image-header')).toHaveValue('X-DAO-Share');
+  await images.locator('form[action="/account/share-key"] button').click();
+  await expect(page).toHaveURL(/\/guide\/share\?device=iphone/);
+  await expect(images).toHaveAttribute('open', '');
+  const shareKey = await images.locator('#share-key').inputValue();
+  expect(shareKey).toMatch(/^daoshare_/);
+  // The Shortcut's request: the key in the header, the image in the form field "image". This
+  // server has no Claude key, so the key is accepted and the answer says reading is off (no 401).
+  const shared = await page.request.post('/share/image', {
+    headers: { 'X-DAO-Share': shareKey, 'Accept-Language': 'de' },
+    multipart: { image: { name: 'screenshot.png', mimeType: 'image/png', buffer: Buffer.from([137, 80, 78, 71]) } },
+  });
+  expect(shared.status()).toBe(503);
+  expect(await shared.text()).toContain('ausgeschaltet');
+  await page.goto('/profile/person/standard');
+  await page.locator('#zugang form[action="/account/remove-share-key"] button').click();
+  await expect(page.locator('#zugang form[action="/account/share-key"]')).toBeVisible();
+
   // Invite someone from their own page: add the person, open them, one-time link.
   await page.goto('/profile/person/new');
   await page.locator('#name').fill('Robin');
