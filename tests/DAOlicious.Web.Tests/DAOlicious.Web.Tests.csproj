@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\DAOlicious.App.Core\DAOlicious.App.Core.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Web\DAOlicious.Web.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The native app's logic without UI (ADR 0072 point 4): the typed client for /api/app/v1 and
+    the "Today for" party with on-device verdicts. Builds and tests on Linux inside the solution;
+    the MAUI project stays a thin UI over it. References only the domain and the runtime library.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.Runtime\DAOlicious.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DAOlicious.App.Core.Tests" />
+  </ItemGroup>
+
+</Project>
