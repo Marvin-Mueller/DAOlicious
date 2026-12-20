@@ -301,7 +301,13 @@ Fructans baguette
 Fructans blini
 Fructans brezel
 Fructans broesel
+Fructans butter blaetterteig
+Fructans butter kuchenteig
+Fructans butter muerbeteig
+Fructans butterblaetterteig
 Fructans buttergipfeli
+Fructans butterkuchenteig
+Fructans buttermuerbeteig
 Fructans butterzopf
 Fructans cannelloni
 Fructans cantucci
@@ -331,6 +337,7 @@ Fructans inulin
 Fructans kamut
 Fructans khorasan
 Fructans knoepfle
+Fructans kuchenteig
 Fructans lasagne
 Fructans laugen
 Fructans lebkuchen
@@ -341,6 +348,7 @@ Fructans makkaroni
 Fructans maultasche
 Fructans mehlschwitze
 Fructans mie
+Fructans muerbeteig
 Fructans muffin
 Fructans naan
 Fructans orecchiette
@@ -575,6 +583,22 @@ Gluten tagliatelle
 Wheat tagliatelle
 Gluten teig
 Wheat teig
+Gluten butter blaetterteig
+Wheat butter blaetterteig
+Gluten butter kuchenteig
+Wheat butter kuchenteig
+Gluten butter muerbeteig
+Wheat butter muerbeteig
+Gluten butterblaetterteig
+Wheat butterblaetterteig
+Gluten butterkuchenteig
+Wheat butterkuchenteig
+Gluten buttermuerbeteig
+Wheat buttermuerbeteig
+Gluten kuchenteig
+Wheat kuchenteig
+Gluten muerbeteig
+Wheat muerbeteig
 Gluten teriyaki
 Wheat teriyaki
 Gluten toast
