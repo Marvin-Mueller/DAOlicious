@@ -72,7 +72,9 @@ ASPNETCORE_ENVIRONMENT=Development Daolicious__DbPath="$fresh/recipes.db" Daolic
   dotnet run --project src/DAOlicious.Web --no-build --no-launch-profile --urls "http://localhost:$fresh_port" \
   > "$fresh/web.log" 2>&1 &
 fresh_app=$!
-trap 'kill $app $fresh_app 2>/dev/null || true; rm -rf "$data" "$fresh"' EXIT
+# Wait for both apps to exit before removing their folders: a dying app can still write a store
+# file, and a failing rm in the trap turns a green run red.
+trap 'kill $app $fresh_app 2>/dev/null || true; wait $app $fresh_app 2>/dev/null || true; rm -rf "$data" "$fresh" || true' EXIT
 
 for p in "$port" "$fresh_port"; do
   for _ in $(seq 60); do curl -sf "localhost:$p/healthz" >/dev/null && break; sleep 1; done

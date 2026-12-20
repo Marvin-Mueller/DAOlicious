@@ -5,10 +5,14 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 // to use the camera. The demo DB seeds three products (ingest/sample_products): a red one
 // (tomato for the histamine-sensitive "Standard" person), a green one and one with lines the
 // knowledge base does not know ("not sure"). Phone run only: the sheet is a phone tool.
+// "Today for" is pinned to "Standard": parallel specs add people to the shared demo household
+// for a moment (scanner-traces avoids traces of nuts), and the whole household would then
+// turn the green product red.
 
-test('Check a product: number field, answer, next product, wrong number', async ({ page }, info) => {
+test('Check a product: number field, answer, next product, wrong number', async ({ page, context, baseURL }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
+  await context.addCookies([{ name: 'dao-fuer', value: 'standard', url: baseURL! }]);
   await page.goto('/shopping');
   await page.getByRole('button', { name: 'Produkt prüfen' }).click();
   const sheet = page.locator('#scan');
