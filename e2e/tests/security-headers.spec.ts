@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 
-// The Content Security Policy runs report-only first (src/DAOlicious.Web/Security/SecurityHeaders.cs).
-// Each page here must load without a single violation, so the policy can be enforced later.
+// The Content Security Policy is enforced (src/DAOlicious.Web/Security/SecurityHeaders.cs).
+// Each page here must load without a single violation: a violation means something is blocked.
 // The market map is left out: its tiles come from OpenStreetMap, which CI cannot rely on.
 const pages = ['/', '/profile', '/shopping', '/week', '/import', '/privacy', '/roadmap'];
 
@@ -16,7 +16,7 @@ for (const path of pages) {
     });
 
     const response = await page.goto(path);
-    expect(response?.headers()['content-security-policy-report-only']).toContain("default-src 'self'");
+    expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
     expect(response?.headers()['x-frame-options']).toBe('DENY');
     await page.waitForTimeout(500);
 
