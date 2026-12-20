@@ -2452,6 +2452,17 @@
     "vin santo|s|Alcohol,Sulphites",
     "butter|s|Milk,Lactose"
    ]
+  },
+  {
+   "id": "insekten-bowl",
+   "title": "Reisbowl mit gerösteten Mehlwürmern",
+   "lines": [
+    "reis|d",
+    "mehlwürmer|d|Crustaceans",
+    "grillenpulver|s|Crustaceans,Molluscs",
+    "gurke|s",
+    "sesam|g|Sesame"
+   ]
   }
  ]
 }
