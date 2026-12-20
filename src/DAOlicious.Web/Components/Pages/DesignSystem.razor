@@ -4,6 +4,9 @@
    it in light and dark to check tokens and components in one place. *@
 
 <PageTitle>Design-System — DAOlicious</PageTitle>
+@* Its own styles stay out of PageAssets (subfolders are not loaded on every page), so the
+   catalogue does not count against e2e/perf-budget.json. *@
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/design-catalogue.css"]" /></HeadContent>
 
 <div class="narrow">
 <header class="page-header">

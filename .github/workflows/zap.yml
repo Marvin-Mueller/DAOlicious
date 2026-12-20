@@ -1,0 +1,47 @@
+name: Security scan (ZAP baseline)
+
+# Weekly passive OWASP ZAP scan of the demo app (no production traffic, no attacks):
+# missing security headers, cookie flags, information leaks (audit 2026-12-19, chapter 9).
+# Also runs on PRs that change the scan itself. Findings fail the run; the scorecard and the
+# reviewer see it in the workflow list. Report: artifact "zap-report".
+
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/zap.yml"
+      - "scripts/zap-scan.sh"
+      - "scripts/zap-rules.tsv"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.x"
+      - run: dotnet build DAOlicious.slnx
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/requirements.txt
+      - run: pip install -c ingest/requirements.txt -e ingest/
+      - run: E2E_RUN_CMD="bash scripts/zap-scan.sh" bash scripts/e2e.sh
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-report
+          path: zap-report/
+          retention-days: 14
