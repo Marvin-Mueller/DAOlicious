@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: / nav-plan
+spot: / recipes-title
 ---
 
 ## en
