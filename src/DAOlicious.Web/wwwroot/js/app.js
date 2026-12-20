@@ -444,9 +444,20 @@
         });
         keepTyped();
         keepDetails();
+        markFav();
         armAutoRefresh();
         armLive();
     });
+
+    // The heart fills only after a tap, not each time a saved recipe opens (css/motion.css):
+    // the tap is remembered here and marked on the patched button once the post comes back.
+    let favTapped = false;
+    document.addEventListener('click', e => { if (e.target.closest?.('.fav-btn')) favTapped = true; });
+    const markFav = () => {
+        if (!favTapped) return;
+        favTapped = false;
+        document.querySelector('.fav-btn[aria-pressed="true"]')?.classList.add('fav-btn--just');
+    };
 
     // Back/forward cache: never show a page frozen in its busy state.
     window.addEventListener('pageshow', clearBusy);

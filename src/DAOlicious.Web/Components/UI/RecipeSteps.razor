@@ -42,16 +42,7 @@
                    The household's own picture opens in the photo viewer from the mark (docs/features/own-photos.md). *@
                 var own = RecipeGalleryItems.IndexOfStep(Photos, i + 1);
                 var media = own is not null || StepMedia.At(Recipe.StepMedia, i, Recipe.Instructions.Count) is not null;
-                @if (Adapted is not null || LeftOut.Count > 0)
-                {
-                    @* Substitutes follow their original; a left-out line goes from the step where it reads cleanly and is
-                       struck through where it must stay, until a written version replaces the text. *@
-                    <li class="steps__item"><CheckLine>@MediaMark(media, own)<AdaptedText Segments="AdaptedRecipe.MarkStep(step, Adapted, LeftOut, RecipeIngredients.LineNames(Recipe))" InStep="true" /></CheckLine></li>
-                }
-                else
-                {
-                    <li class="steps__item"><CheckLine>@MediaMark(media, own)@step</CheckLine></li>
-                }
+                <li class="steps__item"><CheckLine>@MediaMark(media, own)@StepText(_firstScreen[i], step)</CheckLine></li>
             }
         </ol>
     }
@@ -102,6 +93,43 @@
     {
         _measures = MeasurePreference.Resolve(HttpContext);
         _usNames = MeasurePreference.UsNames(T);
+    }
+
+    private RenderFragment StepText(int screen, string step) => __builder =>
+    {
+        @foreach (var part in StepTimers.Split(step))
+        {
+            @if (part.Seconds is not null && CookUrl is not null)
+            {
+                @* A time in the step opens the cooking mode at that step, where its timer runs. *@
+                <a href="@($"{CookUrl}#schritt-{screen}")" class="timer-chip" aria-label="@T["Recipe.Timer.Open", part.Text]"><Icon Name="clock" />@part.Text</a>
+            }
+            else if (Adapted is not null || LeftOut.Count > 0)
+            {
+                @* Substitutes follow their original; a left-out line goes from the step where it reads cleanly and is
+                   struck through where it must stay, until a written version replaces the text. *@
+                <AdaptedText Segments="AdaptedRecipe.MarkStep(part.Text, Adapted, LeftOut, RecipeIngredients.LineNames(Recipe))" InStep="true" />
+            }
+            else
+            {
+                @part.Text
+            }
+        }
+    };
+
+    // The cooking mode shows long steps over several screens after "prepare" (screen 0):
+    // the first screen of each step, for the time links.
+    private int[] _firstScreen = [];
+
+    protected override void OnParametersSet()
+    {
+        _firstScreen = new int[Recipe.Instructions.Count];
+        var next = 1;
+        for (var i = 0; i < _firstScreen.Length; i++)
+        {
+            _firstScreen[i] = next;
+            next += StepSplitter.Split(Recipe.Instructions[i]).Parts.Count;
+        }
     }
 
     // True when a part of the time is known; the total already sits in the header.

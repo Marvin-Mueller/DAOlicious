@@ -1511,6 +1511,7 @@
   "Recipe.ShowOriginal": "Ver original",
   "Recipe.ShowTranslation": "Ver traducción",
   "Recipe.Steps": "Preparación",
+  "Recipe.Timer.Open": "{0}: abrir en el modo cocina con temporizador",
   "Recipe.Time.Cook": "Tiempo de cocción/horno",
   "Recipe.Time.Prep": "Tiempo de trabajo",
   "Recipe.Time.Rest": "Tiempo de reposo",

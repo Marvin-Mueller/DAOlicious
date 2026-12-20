@@ -1511,6 +1511,7 @@
   "Recipe.ShowOriginal": "Show original",
   "Recipe.ShowTranslation": "Show translation",
   "Recipe.Steps": "Method",
+  "Recipe.Timer.Open": "{0}: open in cooking mode with a timer",
   "Recipe.Time.Cook": "Cooking/baking time",
   "Recipe.Time.Prep": "Prep time",
   "Recipe.Time.Rest": "Resting time",
