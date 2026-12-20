@@ -1,5 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
+@inject HomemadeView Homemade
 
 @* Why one ingredient is marked, and what to do (the transparency rule, CLAUDE.md): reason,
    substitute with its own sheet, measured values, notes and the product hint. Opened from the
@@ -15,6 +16,11 @@
         <li class="why__item why__item--@(FlagText.Blocks(Flag) ? "stop" : "warn")">
             <p class="why__head">
                 <strong>@Flag.DisplayName</strong>
+                @if (Homemade.TitleOf(Flag.Via) is { } homemade)
+                {
+                    @* Carried from the household's own recipe (ADR 0073): say where it sits. *@
+                    <span class="why__detail" data-testid="why-via">@T["Homemade.In", homemade]</span>
+                }
                 <WhyAmount Flag="Flag" />
                 @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sub)
                 {

@@ -35,6 +35,9 @@ public sealed partial class FailSafeRecipeQuery(IRecipeQuery inner, ILogger logg
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> ImageTones() => Guard(inner.ImageTones, new Dictionary<string, string>());
 
+    /// <inheritdoc/>
+    public IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => Guard(inner.HomemadeLinks, []);
+
     private T Guard<T>(Func<T> read, T fallback)
     {
         if (Failed)

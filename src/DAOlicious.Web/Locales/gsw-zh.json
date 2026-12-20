@@ -2649,5 +2649,20 @@
   "People.Diet.Title": "Ernährig",
   "People.Taste": "Gschmack",
   "People.Meta.None": "Kei",
-  "People.Meta.More": "{0} +{1}"
+  "People.Meta.More": "{0} +{1}",
+  "Homemade.Title": "Sälber gmacht für …",
+  "Homemade.Hint": "Staht imne Rezäpt die Zuetat, zählt bi eu, was i däm Rezäpt drin isch, statt de kaufte.",
+  "Homemade.StandsFor": "Staht bi eu für",
+  "Homemade.Unlink": "Nüme sälber gmacht",
+  "Homemade.Ingredient": "Zuetat",
+  "Homemade.Other": "Anderi Zuetat",
+  "Homemade.Placeholder": "z. B. Pesto",
+  "Homemade.Replaces": "{0} zählt bis jetzt als {1}. Das wird ersetzt.",
+  "Homemade.Link": "Als sälber gmacht näh",
+  "Homemade.Busy": "Eui Rezäpt werded neu bewertet …",
+  "Homemade.Line": "Sälber gmacht: {0}",
+  "Homemade.In": "i {0}",
+  "Homemade.Job": "Sälber gmacht feschtlege",
+  "Homemade.Done": "Neu bewertet",
+  "Homemade.Failed": "Das isch grad nöd gange. Probiered's grad nomal."
 }

@@ -2649,5 +2649,20 @@
   "People.Diet.Title": "Ernährung",
   "People.Taste": "Geschmack",
   "People.Meta.None": "Keine",
-  "People.Meta.More": "{0} +{1}"
+  "People.Meta.More": "{0} +{1}",
+  "Homemade.Title": "Selbst gemacht für …",
+  "Homemade.Hint": "Steht in einem Rezept diese Zutat, zählt bei euch, was in diesem Rezept steckt, statt der gekauften.",
+  "Homemade.StandsFor": "Steht bei euch für",
+  "Homemade.Unlink": "Nicht mehr selbst gemacht",
+  "Homemade.Ingredient": "Zutat",
+  "Homemade.Other": "Andere Zutat",
+  "Homemade.Placeholder": "z. B. Pesto",
+  "Homemade.Replaces": "{0} zählt bisher als {1}. Das wird ersetzt.",
+  "Homemade.Link": "Als selbst gemacht nutzen",
+  "Homemade.Busy": "Eure Rezepte werden neu bewertet …",
+  "Homemade.Line": "Selbst gemacht: {0}",
+  "Homemade.In": "in {0}",
+  "Homemade.Job": "Selbst gemacht festlegen",
+  "Homemade.Done": "Neu bewertet",
+  "Homemade.Failed": "Das ging gerade nicht. Versucht es gleich nochmals."
 }

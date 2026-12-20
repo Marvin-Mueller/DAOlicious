@@ -1,0 +1,63 @@
+using DAOlicious.Data;
+using DAOlicious.Web.Import;
+
+namespace DAOlicious.Web.Recipes;
+
+/// <summary>
+/// "Selbst gemacht für …" on an own recipe (ADR 0073): set or remove what it stands for. Plain
+/// form posts; the job rates the household's recipes with the link, and the page says so until
+/// it is done. Only a recipe the household sees can be linked.
+/// </summary>
+public static class HomemadeEndpoints
+{
+    /// <summary>Uses the recipe for an ingredient (<c>ingredient</c> from a chip, or the typed <c>other</c>).</summary>
+    public const string LinkPath = "/recipes/homemade/link";
+
+    /// <summary>Rates the ingredient as bought again.</summary>
+    public const string UnlinkPath = "/recipes/homemade/unlink";
+
+    /// <summary>Maps both posts; called from <see cref="RecipeEndpoints.MapRecipeEndpoints"/>.</summary>
+    internal static IEndpointRouteBuilder MapHomemadeEndpoints(this IEndpointRouteBuilder app)
+    {
+        _ = app.MapPost(LinkPath, (IFormCollection form, IRecipeQuery recipes, IImportJobScheduler jobs) =>
+        {
+            var id = form["recipeId"].ToString();
+            if (string.IsNullOrWhiteSpace(id) || recipes.GetById(id) is null)
+            {
+                return Results.LocalRedirect("/");
+            }
+
+            if (Ingredient(form) is { } ingredient)
+            {
+                _ = jobs.EnqueueHomemade(ingredient, id);
+            }
+
+            return Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
+        });
+
+        _ = app.MapPost(UnlinkPath, (IFormCollection form, HomemadeView homemade, IImportJobScheduler jobs) =>
+        {
+            var id = form["recipeId"].ToString();
+            // Only a link of this recipe: the form names the ingredient, the stored link decides.
+            if (homemade.For(form["ingredient"].ToString()) is { } link && string.Equals(link.RecipeId, id, StringComparison.Ordinal))
+            {
+                _ = jobs.EnqueueHomemade(link.CanonicalName, null);
+            }
+
+            return string.IsNullOrWhiteSpace(id) ? Results.LocalRedirect("/") : Results.LocalRedirect(RecipeEndpoints.RecipePath(id));
+        });
+
+        return app;
+    }
+
+    /// <summary>The typed name before the chip, spaces collapsed; null when neither is a usable name.</summary>
+    internal static string? Ingredient(IFormCollection form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        var typed = Clean(form["other"].ToString());
+        var name = typed.Length > 0 ? typed : Clean(form["ingredient"].ToString());
+        return name.Length is 0 or > PythonRecipeImporter.MaxIngredientLength || name[0] == '-' || name.Any(char.IsControl) ? null : name;
+    }
+
+    private static string Clean(string value) => string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+}

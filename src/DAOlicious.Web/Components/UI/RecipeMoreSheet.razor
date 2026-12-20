@@ -86,6 +86,11 @@
         @if (!Deleted)
         {
             <li>
+                <button type="button" class="more-row" popovertarget="@HomemadeSheet.SheetId" data-more-then data-testid="homemade-open">
+                    <Icon Name="bowl" /><span>@T["Homemade.Title"]</span>
+                </button>
+            </li>
+            <li>
                 <a href="@($"/recipe/{Uri.EscapeDataString(RecipeId)}/edit")" class="more-row">
                     <Icon Name="pencil" /><span>@T["Recipe.Edit"]</span>
                 </a>

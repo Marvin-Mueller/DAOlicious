@@ -63,6 +63,13 @@ public interface IImportJobScheduler
     ImportJob EnqueueVariant(string recipeId, string swaps, string? onBase = null);
 
     /// <summary>
+    /// Queues setting the household's homemade link for <paramref name="ingredient"/> to
+    /// <paramref name="recipeId"/>, or removing it when <paramref name="recipeId"/> is null
+    /// (ADR 0073). At most one job per ingredient and recipe is queued or running; that one is returned.
+    /// </summary>
+    ImportJob EnqueueHomemade(string ingredient, string? recipeId);
+
+    /// <summary>
     /// Marks an import started from the import page as running in the background: the person
     /// lands on the recipe list, which shows it until it is done and seen, and this device gets
     /// a push when it ends (if it has reminders on). Returns the job's id for chaining.

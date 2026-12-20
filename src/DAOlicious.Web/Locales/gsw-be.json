@@ -2649,5 +2649,20 @@
   "People.Diet.Title": "Ernährig",
   "People.Taste": "Gschmack",
   "People.Meta.None": "Kei",
-  "People.Meta.More": "{0} +{1}"
+  "People.Meta.More": "{0} +{1}",
+  "Homemade.Title": "Säuber gmacht für …",
+  "Homemade.Hint": "Steit i mene Rezäpt die Zuetat, zeut bi öich, was i däm Rezäpt drin isch, statt de kouftne.",
+  "Homemade.StandsFor": "Steit bi öich für",
+  "Homemade.Unlink": "Nümm säuber gmacht",
+  "Homemade.Ingredient": "Zuetat",
+  "Homemade.Other": "Angeri Zuetat",
+  "Homemade.Placeholder": "z. B. Pesto",
+  "Homemade.Replaces": "{0} zeut bis itz aus {1}. Das wird ersetzt.",
+  "Homemade.Link": "Aus säuber gmacht näh",
+  "Homemade.Busy": "Öiji Rezäpt wärde nöi bewärtet …",
+  "Homemade.Line": "Säuber gmacht: {0}",
+  "Homemade.In": "i {0}",
+  "Homemade.Job": "Säuber gmacht feschtlege",
+  "Homemade.Done": "Nöi bewärtet",
+  "Homemade.Failed": "Das isch grad nid gange. Probieret's grad nomau."
 }

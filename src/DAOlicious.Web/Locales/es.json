@@ -2649,5 +2649,20 @@
   "People.Diet.Title": "Alimentación",
   "People.Taste": "Gusto",
   "People.Meta.None": "Ninguna",
-  "People.Meta.More": "{0} +{1}"
+  "People.Meta.More": "{0} +{1}",
+  "Homemade.Title": "Casero para …",
+  "Homemade.Hint": "Cuando una receta lleva este ingrediente, para vosotros cuenta lo que lleva esta receta en lugar del comprado.",
+  "Homemade.StandsFor": "Sustituye a",
+  "Homemade.Unlink": "Ya no es casero",
+  "Homemade.Ingredient": "Ingrediente",
+  "Homemade.Other": "Otro ingrediente",
+  "Homemade.Placeholder": "p. ej. pesto",
+  "Homemade.Replaces": "Hasta ahora, {0} cuenta como {1}. Esto lo sustituye.",
+  "Homemade.Link": "Usar como casero",
+  "Homemade.Busy": "Se están valorando de nuevo vuestras recetas …",
+  "Homemade.Line": "Casero: {0}",
+  "Homemade.In": "en {0}",
+  "Homemade.Job": "Marcando como casero",
+  "Homemade.Done": "Valorado de nuevo",
+  "Homemade.Failed": "Ahora no ha funcionado. Volved a intentarlo en un momento."
 }

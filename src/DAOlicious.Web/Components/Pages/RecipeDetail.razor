@@ -104,6 +104,10 @@ else
             <AudiencePicker DropFromReturnUrl="@DoneParams" />
         </div>
 
+        @if (_extras.DeletedAt is null)
+        {
+            <HomemadeSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" />
+        }
         <section id="@RecipeSections.Verdict" class="verdict-panel verdict-panel--@tone" aria-label="@T["Recipe.Verdict"]" data-tour="recipe-why">
             @* The card says the verdict and its sentence; "Warum?" opens the background. The
                ingredients' own "why?" sheets stay outside it: the "i" on each line opens them too. *@
