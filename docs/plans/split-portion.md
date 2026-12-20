@@ -17,7 +17,7 @@
 | 1 | `split-portion-ingest` | `split_point.py`, `split` on lines, golden lines, rules stamp, contract doc; no UI | done |
 | 2a | `split-portion-offer` | `SplitRule`, `AllergyTraits`, `split` read into `RecipeIngredientDto.Split`, the offer in the "Why?" sheet (information, with the portion's substitute), help text, news | done |
 | 2b | `split-portion-pick` | The pick under the offer in the "Why?" sheet, stored in `SubstitutePickStore`, adapted ingredient line with the portion's sub-line, shopping list buys both by portion weights | done |
-| 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the taste-note hint and the same note for dislikes and "likes it mild" (moved here from 2b); the cooking mode keeps a split line as the original | idea, after 2b |
+| 3 | `split-portion-cook` | Cooking mode: step note at the split, both lines in "Dafür brauchst du" and on the prepare screen; the taste-note hint and the same note for dislikes and "likes it mild" (moved here from 2b); the cooking mode keeps a split line as the original; the pantry's "Cooked" takes out the same two amounts; an accepted written version shows the split line too (today it swaps the line for everyone while the list buys both) | idea, after 2b |
 
 ## Problem and benefit
 

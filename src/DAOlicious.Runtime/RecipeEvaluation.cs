@@ -260,11 +260,14 @@ public static class RecipeEvaluation
     /// The split the household picked for a flag of the recipe (<see cref="RecipeDetail.SplitPicks"/>,
     /// docs/plans/split-portion.md stage 2b) when this table allows it (<see cref="SplitOfferFor"/>),
     /// with the affected people's share of the dish by their portion weights
-    /// (<paramref name="weights"/>, one per person of <paramref name="audience"/>). Null when the line
-    /// is not split for this table: the substitute for everyone applies as before.
+    /// (<paramref name="weights"/>, one per person of <paramref name="audience"/>). The share is taken
+    /// of <paramref name="total"/>, the portions the amount is scaled for: guests, freezer portions and
+    /// a rounded-up portion eat with the others. Null when the line is not split for this table: the
+    /// substitute for everyone applies as before.
     /// </summary>
     public static (SplitPoint Point, IReadOnlyList<int> Affected, SubstitutionDto? Portion, double Share)? PickedSplitFor(
-        RecipeDetail recipe, FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience, IReadOnlyList<double> weights)
+        RecipeDetail recipe, FlaggedIngredientDto dto, IReadOnlyList<IntoleranceSettings> audience, IReadOnlyList<double> weights,
+        double total = 0)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(dto);
@@ -282,8 +285,8 @@ public static class RecipeEvaluation
             return i < weights.Count && weights[i] > 0 ? weights[i] : 1.0;
         }
 
-        var total = Enumerable.Range(0, audience.Count).Sum(WeightOf);
-        return (offer.Point, offer.Affected, offer.Portion, offer.Affected.Sum(WeightOf) / total);
+        var eaten = Math.Max(Enumerable.Range(0, audience.Count).Sum(WeightOf), total);
+        return (offer.Point, offer.Affected, offer.Portion, offer.Affected.Sum(WeightOf) / eaten);
     }
 
     /// <summary>The stored candidate behind a domain candidate (same position in the list).</summary>

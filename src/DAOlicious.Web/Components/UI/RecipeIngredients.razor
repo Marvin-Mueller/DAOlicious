@@ -146,26 +146,13 @@
 
     private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeavesOut(flag, Flags) && !_splits.ContainsKey(flag!);
 
-    private static string Names(PickedSplit split) => string.Join(", ", split.Affected.Select(p => p.Name));
+    private static string Names(PickedSplit split) => SplitLines.Names(split);
 
-    // The others' share of the line: the recipe's own wording with the amount scaled down.
     private string SplitLine(RecipeIngredientDto line, PickedSplit split) =>
-        Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Portions.Factor(Servings, Audience.Portions) * (1 - split.Share));
+        SplitLines.OthersLine(line, split, Portions.Factor(Servings, Audience.Portions));
 
-    // "Für Robin: 50 g Laktosefreie Crème fraîche statt Crème fraîche." or "Für Robin: ohne Crème fraîche."
-    private string PortionText(RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split)
-    {
-        if (split.Portion is not { } portion)
-        {
-            return T["Split.Portion.Without", Names(split), flag.DisplayName];
-        }
-
-        var measure = portion.MeasureFor(line.Unit);
-        var amount = line.Amount is > 0 && measure.Unit is { Length: > 0 } unit
-            ? $"{Portions.FormatAmount(line.Amount.Value * Portions.Factor(Servings, Audience.Portions) * split.Share * measure.Ratio, unit)} {unit} "
-            : "";
-        return T["Split.Portion.With", Names(split), amount + portion.ToDisplay, flag.DisplayName];
-    }
+    private string PortionText(RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split) =>
+        SplitLines.PortionText(T, line, flag, split, Portions.Factor(Servings, Audience.Portions));
 
     /// <summary>
     /// No substitute and not load-bearing: "leave out" or "leave out or use sparingly". Only with a

@@ -360,7 +360,7 @@ else
     private RenderFragment Share(string? version) => __builder =>
     {
         <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
-                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book)" />
+                     Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version))" />
     };
 
     private RenderFragment ShopVersion(string? version) => __builder =>

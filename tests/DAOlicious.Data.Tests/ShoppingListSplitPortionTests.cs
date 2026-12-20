@@ -35,17 +35,18 @@ public sealed class ShoppingListSplitPortionTests
     [Fact]
     public void Picked_BuysBothByPortionWeights()
     {
-        // Two adults and a toddler at half a portion: Robin's share is 1 of 2.5.
+        // Two adults and a toddler at half a portion, bought as 3 portions (150 g): Robin's share is 1 of 3,
+        // the rounded-up half portion goes with the others.
         ShoppingPerson[] party = [new("Alex", EatsAll), new("Robin", LactoseOnly), new("Mia", EatsAll, Portion: 0.5)];
 
-        var entries = ShoppingList.FromRecipe(Pasta("crème fraîche"), party, NewId, portions: 4);
+        var entries = ShoppingList.FromRecipe(Pasta("crème fraîche"), party, NewId, portions: 3);
 
         var original = Assert.Single(entries, e => e.Name == "Crème fraîche");
-        Assert.Equal(120, original.Amount);
+        Assert.Equal(100, original.Amount);
         Assert.Empty(original.ForPeople);
         var portion = Assert.Single(entries, e => e.Replaces == "Crème fraîche");
         Assert.Equal("Kokosmilch", portion.Name);
-        Assert.Equal(80, portion.Amount);
+        Assert.Equal(50, portion.Amount);
         Assert.Equal(["Robin"], portion.ForPeople);
     }
 
@@ -68,5 +69,42 @@ public sealed class ShoppingListSplitPortionTests
         var entries = ShoppingList.FromRecipe(Pasta("crème fraîche"), party, NewId, portions: 4);
 
         Assert.DoesNotContain(entries, e => e.Name == "Crème fraîche");
+    }
+
+    [Fact]
+    public void Picked_GuestsEatWithTheOthers()
+    {
+        // Alex, Robin and two guests: the list is scaled to 4 portions, Robin's share is 1 of 4.
+        ShoppingPerson[] party = [new("Alex", EatsAll), new("Robin", LactoseOnly)];
+
+        var entries = ShoppingList.FromRecipe(Pasta("crème fraîche"), party, NewId, portions: 4);
+
+        Assert.Equal(150, Assert.Single(entries, e => e.Name == "Crème fraîche").Amount);
+        Assert.Equal(50, Assert.Single(entries, e => e.Replaces == "Crème fraîche").Amount);
+    }
+
+    [Fact]
+    public void Picked_FreezerPortionsGetTheOriginal()
+    {
+        // The week plan cooks for Alex and Robin plus two freezer portions.
+        var cooking = new PlannedCooking(Pasta("crème fraîche"), [new("Alex", EatsAll), new("Robin", LactoseOnly)], Portions: 4);
+
+        var entries = MealPlan.ShoppingEntries([cooking], NewId)["pasta"];
+
+        Assert.Equal(150, Assert.Single(entries, e => e.Name == "Crème fraîche").Amount);
+        Assert.Equal(50, Assert.Single(entries, e => e.Replaces == "Crème fraîche").Amount);
+    }
+
+    [Fact]
+    public void Picked_SomeoneEatingTwiceFromTheBatch_CountsBothPortions()
+    {
+        // Robin eats today and the leftover tomorrow: two of four portions.
+        var cooking = new PlannedCooking(
+            Pasta("crème fraîche"), [new("Alex", EatsAll), new("Robin", LactoseOnly, Portion: 2)], Portions: 4, Meals: 2);
+
+        var entries = MealPlan.ShoppingEntries([cooking], NewId)["pasta"];
+
+        Assert.Equal(100, Assert.Single(entries, e => e.Name == "Crème fraîche").Amount);
+        Assert.Equal(100, Assert.Single(entries, e => e.Replaces == "Crème fraîche").Amount);
     }
 }

@@ -113,6 +113,23 @@ public partial class RecipeDetail
     private DAOlicious.Data.AdaptedRecipe? ShownAdaptedFor(string? version) =>
         ShowAdaptedFor(version) && _writtenRecipe is null ? _adapted : null;
 
+    /// <summary>
+    /// Split lines for the share text, as the adapted ingredient list shows them; none for the
+    /// original or a written version (docs/plans/split-portion.md).
+    /// </summary>
+    private Func<DAOlicious.Data.RecipeIngredientDto, DAOlicious.Data.FlaggedIngredientDto, string?>? SplitShareFor(string? version)
+    {
+        if (!ShowAdaptedFor(version) || _writtenRecipe is not null || _recipe?.SplitPicks is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var splits = Recipes.SplitLines.Picked(_recipe, _audience);
+        return (line, flag) => splits.GetValueOrDefault(flag) is { } split
+            ? Recipes.SplitLines.ShareText(T, line, flag, split, _factor)
+            : null;
+    }
+
     /// <summary>The left-out names the shown steps mark; none for the original or a written version.</summary>
     private IReadOnlyList<string> ShownLeftOutFor(string? version) =>
         ShowAdaptedFor(version) && _writtenRecipe is null ? _leftOutNames : [];

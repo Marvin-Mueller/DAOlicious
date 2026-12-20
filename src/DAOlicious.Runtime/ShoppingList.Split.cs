@@ -8,14 +8,16 @@ public static partial class ShoppingList
     /// <summary>
     /// "Take one portion out" picked for the line (docs/plans/split-portion.md stage 2b): the original
     /// is bought for the others' share, the substitute for the affected people's share, both by
-    /// portion weights; a portion without the line buys only the others' share. Null when the line
-    /// is not split for this audience.
+    /// portion weights out of the <paramref name="scaledTo"/> portions bought (guests and freezer
+    /// portions get the original); a portion without the line buys only the others' share. Null when
+    /// the line is not split for this audience.
     /// </summary>
     private static List<ShoppingEntry>? Split(
         RecipeDetail recipe, ShoppingEntry entry, FlaggedIngredientDto dto, IReadOnlyList<ShoppingPerson> audience,
-        Func<string> newId, RecipeIngredientDto line, double factor)
+        Func<string> newId, RecipeIngredientDto line, double factor, int? scaledTo)
     {
-        if (RecipeEvaluation.PickedSplitFor(recipe, dto, [.. audience.Select(p => p.Settings)], [.. audience.Select(p => p.Portion)]) is not { } split)
+        if (RecipeEvaluation.PickedSplitFor(
+                recipe, dto, [.. audience.Select(p => p.Settings)], [.. audience.Select(p => p.Portion)], scaledTo ?? 0) is not { } split)
         {
             return null;
         }

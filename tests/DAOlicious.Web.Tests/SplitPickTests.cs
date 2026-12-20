@@ -114,6 +114,31 @@ public sealed class SplitPickTests : IDisposable
     }
 
     [Fact]
+    public void Picked_GuestsCountWithTheOthers()
+    {
+        var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([EatsAll, LactoseOnly]);
+        var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", EatsAll), Person("Robin", LactoseOnly)], null, false)
+        {
+            Guests = 2,
+        };
+
+        Assert.Equal(0.25, Assert.Single(SplitLines.Picked(recipe, audience)).Value.Share, 3);
+    }
+
+    [Fact]
+    public void ShareText_BothLinesAsOnThePage()
+    {
+        var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([EatsAll, LactoseOnly]);
+        var audience = new ActiveAudience("x", TextRef.Raw("x"), [Person("Alex", EatsAll), Person("Robin", LactoseOnly)], null, false);
+        var splits = SplitLines.Picked(recipe, audience);
+
+        var text = Texts.For(UiLanguage.German).RecipeShare(recipe, "Alex und Robin",
+            split: (line, flag) => splits.GetValueOrDefault(flag) is { } s ? SplitLines.ShareText(Texts.For(UiLanguage.German), line, flag, s, 1.0) : null);
+
+        Assert.Contains("- 75 g Crème fraîche (ohne die Portion für Robin)\n  Für Robin: 75 g Kokosmilch statt Crème fraîche.", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Picked_NoneWhenEveryoneIsAffected()
     {
         var recipe = (Pasta() with { SplitPicks = ["crème fraîche"] }).EvaluatedFor([LactoseOnly, LactoseOnly]);

@@ -4,8 +4,9 @@ using DAOlicious.Domain;
 namespace DAOlicious.Data;
 
 /// <summary>A person the shopping list is built for (name for the "for …" hint, settings for the rule).</summary>
-/// <param name="Portion">Share of an adult serving the person eats (age band times appetite,
-/// docs/plans/kids.md); splits a line between the people's portions (docs/plans/split-portion.md).</param>
+/// <param name="Portion">Portions the person eats from this cooking (age band times appetite,
+/// docs/plans/kids.md, times the meals they eat from it); splits a line between the people's
+/// portions (docs/plans/split-portion.md).</param>
 public sealed record ShoppingPerson(string Name, IntoleranceSettings Settings, double Portion = 1.0);
 
 /// <summary>
@@ -162,7 +163,7 @@ public static partial class ShoppingList
                 }
 
                 entries.AddRange(
-                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor)
+                    Split(recipe, entry with { FreshOn = FreshOn(dto) }, dto, audience, newId, line, factor, scaledTo)
                     ?? Apply(entry with { FreshOn = FreshOn(dto) }, dto, domain, audience, newId, AmountAt));
                 unusedFlags.RemoveAt(flagIndex);
             }

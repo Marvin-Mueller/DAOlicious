@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -10,7 +11,8 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Point">Step and kind of the split.</param>
 /// <param name="Affected">The people who get the separate portion.</param>
 /// <param name="Portion">The substitute in their portion, or null when it goes without the line.</param>
-/// <param name="Share">The affected people's share of the dish by portion weights (0 to 1).</param>
+/// <param name="Share">The affected people's share of the dish by portion weights, guests counted
+/// with the others (0 to 1).</param>
 public sealed record PickedSplit(SplitPoint Point, IReadOnlyList<PersonProfile> Affected, SubstitutionDto? Portion, double Share);
 
 /// <summary>
@@ -35,7 +37,7 @@ public static class SplitLines
         var picked = new Dictionary<FlaggedIngredientDto, PickedSplit>(ReferenceEqualityComparer.Instance);
         foreach (var flag in recipe.Flags)
         {
-            if (RecipeEvaluation.PickedSplitFor(recipe, flag, audience.Settings, weights) is { } split)
+            if (RecipeEvaluation.PickedSplitFor(recipe, flag, audience.Settings, weights, audience.Portions) is { } split)
             {
                 picked[flag] = new PickedSplit(split.Point, [.. split.Affected.Select(i => audience.People[i])], split.Portion, split.Share);
             }
@@ -52,5 +54,49 @@ public static class SplitLines
     {
         var picked = Picked(recipe, audience);
         return picked.Count == 0 ? recipe : recipe with { Flags = [.. recipe.Flags.Where(f => !picked.ContainsKey(f))] };
+    }
+
+    /// <summary>The others' share of the line: the recipe's own wording with the amount scaled down.</summary>
+    public static string OthersLine(RecipeIngredientDto line, PickedSplit split, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(split);
+        return Portions.ScaleLine(line.RawText, line.Amount, line.Unit, factor * (1 - split.Share));
+    }
+
+    /// <summary>"Für Robin: 50 g Laktosefreie Crème fraîche statt Crème fraîche." or "Für Robin: ohne Crème fraîche."</summary>
+    public static string PortionText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(split);
+        if (split.Portion is not { } portion)
+        {
+            return t["Split.Portion.Without", Names(split), flag.DisplayName];
+        }
+
+        var measure = portion.MeasureFor(line.Unit);
+        var amount = line.Amount is > 0 && measure.Unit is { Length: > 0 } unit
+            ? $"{Portions.FormatAmount(line.Amount.Value * factor * split.Share * measure.Ratio, unit)} {unit} "
+            : "";
+        return t["Split.Portion.With", Names(split), amount + portion.ToDisplay, flag.DisplayName];
+    }
+
+    /// <summary>The affected people's names, as the split line and its portion name them.</summary>
+    public static string Names(PickedSplit split)
+    {
+        ArgumentNullException.ThrowIfNull(split);
+        return string.Join(", ", split.Affected.Select(p => p.Name));
+    }
+
+    /// <summary>
+    /// The split line as plain text for the share text (<see cref="RecipeShareText"/>): the others'
+    /// line, then the portion on its own indented line, as the page shows them.
+    /// </summary>
+    public static string ShareText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return $"{OthersLine(line, split, factor)} ({t["Split.Line.Others", Names(split)]})\n  {PortionText(t, line, flag, split, factor)}";
     }
 }
