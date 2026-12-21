@@ -3,8 +3,8 @@
 @using DAOlicious.Web.Profiles
 
 @* Amounts follow "Today for" (people + guests), so the stepper beside the ingredients heading
-   counts guests: the same links as the guest stepper of the "Today for" sheet (GET
-   /for/choose?guests=…), back to the ingredients. The household can correct the recipe's
+   counts guests like the guest stepper of the "Today for" sheet. The new count shows at the tap
+   (js/instant.js), the amounts follow with the re-render. The household can correct the recipe's
    portions (POST /recipes/servings). *@
 
 @if (Servings is null)
@@ -17,25 +17,18 @@
 }
 else
 {
-    <div class="stepper portions__stepper" role="group" aria-label="@T["Audience.Guests"]">
-        @if (Audience.Guests > 0)
-        {
-            <a href="@GuestsUrl("minus")" class="stepper__btn" aria-label="@T["Audience.Guests.Less"]"><Icon Name="minus" /></a>
-        }
-        else
-        {
-            <span class="stepper__btn" role="link" aria-disabled="true" aria-label="@T["Audience.Guests.Less"]"><Icon Name="minus" /></span>
-        }
-        <output class="stepper__value portions__count" aria-live="polite">@T.Plural("Portions.Count", Audience.Headcount)</output>
-        @if (Audience.Guests < Portions.MaxGuests)
-        {
-            <a href="@GuestsUrl("plus")" class="stepper__btn" aria-label="@T["Audience.Guests.More"]"><Icon Name="plus" /></a>
-        }
-        else
-        {
-            <span class="stepper__btn" role="link" aria-disabled="true" aria-label="@T["Audience.Guests.More"]"><Icon Name="plus" /></span>
-        }
-    </div>
+    <form method="post" action="/for/guests" data-enhance data-instant="count" data-instant-max="@Portions.MaxGuests"
+          data-instant-refresh="@string.Join(' ', Pages.RecipeDetail.DoneParams)" data-instant-fade=".amount-line__qty">
+        <AntiforgeryToken />
+        <input type="hidden" name="returnUrl" value="@BackToIngredients" />
+        <div class="stepper portions__stepper" role="group" aria-label="@T["Audience.Guests"]">
+            <button type="submit" name="guests" value="@(Audience.Guests - 1)" class="stepper__btn" data-instant-step="-1"
+                    aria-label="@T["Audience.Guests.Less"]" disabled="@(Audience.Guests == 0)"><Icon Name="minus" /></button>
+            <output class="stepper__value portions__count" aria-live="polite" data-instant-words @attributes="AllCounts()">@Count(Audience.Guests)</output>
+            <button type="submit" name="guests" value="@(Audience.Guests + 1)" class="stepper__btn" data-instant-step="1"
+                    aria-label="@T["Audience.Guests.More"]" disabled="@(Audience.Guests >= Portions.MaxGuests)"><Icon Name="plus" /></button>
+        </div>
+    </form>
 }
 @* The party for the verdict and the amounts; a tap opens "Heute für". Children are named, not
    counted as fractions (docs/plans/kids.md). *@
@@ -81,8 +74,14 @@ else
 
     private int _kids;
 
-    private string GuestsUrl(string change) =>
-        $"/for/choose?guests={change}&returnUrl={Uri.EscapeDataString(ReturnUrl.Without(HttpContext, Pages.RecipeDetail.DoneParams) + "#" + DAOlicious.Web.Recipes.RecipeSections.Ingredients)}";
+    private string BackToIngredients =>
+        ReturnUrl.Without(HttpContext, Pages.RecipeDetail.DoneParams) + "#" + DAOlicious.Web.Recipes.RecipeSections.Ingredients;
+
+    private string Count(int guests) => T.Plural("Portions.Count", Audience.Headcount - Audience.Guests + guests);
+
+    /// <summary>The words for every count the stepper can reach, for js/instant.js.</summary>
+    private Dictionary<string, object> AllCounts() =>
+        Enumerable.Range(0, Portions.MaxGuests + 1).ToDictionary(n => $"data-words-{n}", object (n) => Count(n));
 
     // Someone eats rather less or more: the portions no longer match the head count, so the sheet names them.
     private bool _appetite;

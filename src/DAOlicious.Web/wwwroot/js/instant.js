@@ -6,11 +6,17 @@
 //  - data-instant="choice": the pressed button becomes the chosen one of its row;
 //  - data-instant="value": buttons with data-instant-step (stars) light up to the chosen one,
 //    data-instant-on names the class of a lit button; the chosen one again sends 0 (clears);
-//    a [data-instant-words] element shows its data-words-<n> text.
+//    a [data-instant-words] element shows its data-words-<n> text;
+//  - data-instant="count": a stepper whose buttons carry the count they lead to; data-instant-step
+//    is their distance (-1, 1), data-instant-max the upper limit (the lower one is 0), and
+//    [data-instant-words] shows the new count;
+//  - data-instant="done": a one-way mark: the button makes room for the hidden [data-instant-done].
 // The server answers 204 to such posts (InstantResults), 422 when it stored nothing. A form marked data-instant-refresh
 // re-renders in place once the answer is there, for what only the server can show (the
 // follow-up questions after "not tolerated"), but only once no instant post of the page is on
-// its way, so the re-render never shows a state from before a later tap. A failure (no 2xx,
+// its way, so the re-render never shows a state from before a later tap. Its value names the
+// query keys that only describe an earlier action (their toast would come back), and
+// data-instant-fade the texts that fade in when that re-render changed them. A failure (no 2xx,
 // or a redirect: nothing was stored) brings back the state before the oldest unconfirmed tap,
 // shakes the control once and says "Nicht gespeichert". After 10 s without an answer the post
 // may still have been stored, so the page re-renders from the server instead; when that
@@ -28,6 +34,8 @@
     const unconfirmed = new WeakMap(); // form → [{ seq, saved, shown }] of its taps not answered yet
     let inFlight = 0; // instant posts of the page still on their way
     let refreshWanted = false;
+    let dropKeys = []; // query keys the next re-render leaves out
+    let fading = null; // element → its text before the re-render (data-instant-fade)
     let renders = 0; // re-renders of the page, so a snapshot is never put back over a newer one
     const pending = new Set(); // forms with unconfirmed taps
     const checks = new Set(); // timers of timed-out posts waiting for their re-render
@@ -36,8 +44,22 @@
         refreshWanted = true;
         if (inFlight === 0) {
             refreshWanted = false;
-            window.dao?.refresh?.();
+            window.dao?.refresh?.(dropKeys);
         }
+    };
+    const refreshFor = form => {
+        dropKeys = (form.dataset.instantRefresh ?? '').split(' ').filter(Boolean);
+        const texts = form.dataset.instantFade;
+        fading = texts ? new Map([...document.querySelectorAll(texts)].map(el => [el, el.textContent])) : null;
+        refreshWanted = true;
+    };
+    const fadeChanged = () => {
+        fading?.forEach((before, el) => {
+            if (!el.isConnected || el.textContent === before) return;
+            el.classList.add('instant-fade');
+            el.addEventListener('animationend', () => el.classList.remove('instant-fade'), { once: true });
+        });
+        fading = null;
     };
 
     // keepalive: a tap right before leaving the page is still saved.
@@ -59,19 +81,28 @@
     const text = key => document.getElementById('dao-texts')?.dataset[key] ?? '';
 
     // Everything a state change touches, so a failure can put it back exactly.
-    const snapshot = form => [...form.querySelectorAll('button, input[type="hidden"], [data-instant-words]')].map(el => ({
+    const snapshot = form => [...form.querySelectorAll('button, input[type="hidden"], [data-instant-words], [data-instant-done]')].map(el => ({
         el,
         pressed: el.getAttribute('aria-pressed'),
         value: 'value' in el ? el.value : null,
+        hidden: el.hidden,
+        disabled: el.disabled === true,
         className: el.className,
         words: el.hasAttribute('data-instant-words') ? el.textContent : null,
     }));
-    const restore = saved => saved.forEach(({ el, pressed, value, className, words }) => {
+    const restore = saved => saved.forEach(({ el, pressed, value, hidden, disabled, className, words }) => {
         if (pressed === null) el.removeAttribute('aria-pressed'); else el.setAttribute('aria-pressed', pressed);
         if (value !== null) el.value = value;
+        el.hidden = hidden;
+        if ('disabled' in el) el.disabled = disabled;
         el.className = className;
         if (words !== null) el.textContent = words;
     });
+
+    const showWords = (form, chosen) => {
+        const words = form.querySelector('[data-instant-words]');
+        if (words) words.textContent = words.getAttribute('data-words-' + chosen) ?? words.textContent;
+    };
 
     const apply = (form, button) => {
         const buttons = [...form.querySelectorAll('button[type="submit"], button:not([type])')];
@@ -92,10 +123,24 @@
                     if (on) b.classList.toggle(on, step <= chosen);
                     b.value = String(step === chosen ? 0 : step);
                 });
-                const words = form.querySelector('[data-instant-words]');
-                if (words) words.textContent = words.getAttribute('data-words-' + chosen) ?? words.textContent;
+                showWords(form, chosen);
                 break;
             }
+            case 'count': {
+                const chosen = Number(button.value);
+                const max = Number(form.dataset.instantMax);
+                buttons.filter(b => b.dataset.instantStep).forEach(b => {
+                    const next = chosen + Number(b.dataset.instantStep);
+                    b.value = String(next);
+                    b.disabled = next < 0 || next > max;
+                });
+                showWords(form, chosen);
+                break;
+            }
+            case 'done':
+                button.hidden = true;
+                form.querySelectorAll('[data-instant-done]').forEach(el => { el.hidden = false; });
+                break;
             default:
                 return false;
         }
@@ -118,6 +163,7 @@
             shown.render = renders;
             open.forEach(p => { p.saved.render = renders; });
         });
+        fadeChanged();
     });
 
     const fail = (form, button, saved) => {
@@ -161,7 +207,7 @@
                 open.splice(0, open.filter(p => p.seq <= seq).length);
                 if (open.length === 0) pending.delete(form);
                 if (latest.get(form) !== seq) return; // a newer tap is on its way and wins
-                if (form.hasAttribute('data-instant-refresh')) refreshWanted = true;
+                if (form.hasAttribute('data-instant-refresh')) refreshFor(form);
             },
             error => {
                 if (latest.get(form) !== seq) return; // the newest tap decides what is shown

@@ -27,7 +27,7 @@ public static class DiaryDayEndpoints
             var audiences = ctx.RequestServices.GetRequiredService<AudienceResolver>();
             if (MarkAt(form["day"].ToString(), audiences, now) is not { } at)
             {
-                return "fehlt";
+                return DiaryEndpoints.NothingSaved;
             }
 
             ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, at, Factors(form), audiences.LocalDate, now);

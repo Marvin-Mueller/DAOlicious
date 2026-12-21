@@ -41,7 +41,7 @@
             case TestStep.Check:
                 <p class="test-card__task">@T["Diary.Test.EatenAt", EatenTime(test)] <strong>@T["Diary.Test.Check"]</strong></p>
                 @* What else played a part that day goes with the answer (stage 4): a marked test day tells less, so the result suggests testing again. *@
-                <form method="post" action="/diary/test/no-symptoms" data-enhance class="test-card__check" data-test-check>
+                <form method="post" action="/diary/test/no-symptoms" data-enhance data-instant="done" data-instant-refresh="added" class="test-card__check" data-test-check>
                     <AntiforgeryToken />
                     <input type="hidden" name="personId" value="@PersonId" />
                     <input type="hidden" name="testId" value="@test.Test.Id" />
@@ -49,6 +49,7 @@
                     <DiaryDayChips Marks="_checkMarks" Legend="@T["Diary.Day.Ask"]" />
                     <div class="test-card__actions">
                         <button type="submit" class="btn btn--primary">@T["Diary.NoComplaints.Button"]</button>
+                        <DiaryNoComplaintsDone />
                         <button type="button" class="btn btn--secondary" popovertarget="diary-complaint">@T["Diary.Test.Complaints"]</button>
                     </div>
                 </form>

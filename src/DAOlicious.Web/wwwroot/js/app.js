@@ -337,7 +337,21 @@
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
-    window.dao.refresh = () => refreshInPlace(location.pathname + location.search);
+    // Query keys in drop only describe an earlier action: their toast must not come back. Like a
+    // live refresh it waits while a sheet is open or text is typed.
+    let refreshTimer;
+    window.dao.refresh = (drop = []) => {
+        const path = location.pathname;
+        const whenFree = () => {
+            clearTimeout(refreshTimer);
+            if (location.pathname !== path) return; // the next page came fresh from the server
+            if (busyHere()) { refreshTimer = setTimeout(whenFree, 400); return; }
+            const query = new URLSearchParams(location.search);
+            drop.forEach(key => query.delete(key));
+            refreshInPlace(path + (query.size ? '?' + query : ''));
+        };
+        whenFree();
+    };
     const liveCheck = latest => {
         clearTimeout(liveTimer);
         // A short delay lets our own post's re-render land first: then nothing is left to do.
