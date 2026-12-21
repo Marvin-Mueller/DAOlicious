@@ -3,10 +3,11 @@
 import re
 
 # Every spelling shares its alias and swaps: "Nori-Blätter" and "Nori Blätter" are
-# "noriblätter", the cabbage "Pack Choi" is "pak choi".
+# "noriblätter", the cabbage "Pack Choi" is "pak choi", "Klementinen" are "clementinen".
 _SPELLINGS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^nori[-\s]*bl(?:ä|ae)tter\b"), "noriblätter"),
     (re.compile(r"^nori[-\s]*blatt\b"), "noriblatt"),
+    (re.compile(r"^klementine"), "clementine"),
     (re.compile(r"^pa(?:c?ks?)[-\s]*cho[iy]\b"), "pak choi"),
 ]
 

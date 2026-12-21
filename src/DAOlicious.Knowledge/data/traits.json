@@ -1539,6 +1539,10 @@
     { "key": "birnel",      "match": "word",   "contains": ["Fructose", "Sorbitol"], "note": "Pear syrup brand" },
     { "key": "apfelessig",  "match": "part",   "note": "Vinegar: the sugar is fermented" },
     { "key": "apfelsine",   "match": "part",   "note": "Orange" },
+    // No traits of their own; the entries hand the fruit's histamine swaps (substitutions.json)
+    // on to longer names ("reife Kiwis", "Bio-Clementinen", "Kiwis oder Clementinen").
+    { "key": "kiwi",        "match": "part" },
+    { "key": "clementine",  "match": "part" },
     { "key": "granatapfel", "match": "part",   "note": "Pomegranate, small amounts" },
     { "key": "granataepfel","match": "part" },
     { "key": "erdapfel",    "match": "part",   "contains": ["Nightshades"], "note": "Potato (Austria)",

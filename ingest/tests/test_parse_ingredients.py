@@ -296,6 +296,12 @@ class TestQualifierStripping:
         ("1 Pck. Vanillezucker", "vanillezucker", "packung"),
         ("1 Pack Blätterteig", "blätterteig", "packung"),
         ("2 Packs Mozzarella", "mozzarella", "packung"),
+        ("4 Mandarinen", "mandarine", None),
+        ("1 Dose Mandarinen, abgetropft", "mandarine", "dose"),
+        ("3 Clementinen", "clementine", None),
+        ("3 Klementinen", "clementine", None),
+        ("1 Klementine", "clementine", None),
+        ("2 Kiwis", "kiwi", None),
         ("1 Pack Choi", "pak choi", None),  # the cabbage, not a pack
         ("2 Packs Choi", "pak choi", None),
         ("4 Nori Blätter geröstet", "noriblätter geröstet", None),

@@ -2081,7 +2081,7 @@
     "notWhenDefining": true
   },
 
-  // --- Histamine-friendly fruit for strawberries, banana, pineapple, kiwi, orange ---
+  // --- Histamine-friendly fruit for strawberries, banana, pineapple, kiwi, citrus ---
   // The histamine list rates these "avoid"; blueberries, blackberries, redcurrants and apple
   // are well tolerated. Never on a line that defines the dish (strawberry tart, banana bread).
   // What the swap itself carries (fructose, sorbitol, birch pollen for apple) is found via
@@ -2164,33 +2164,33 @@
     "notWhenDefining": true
   },
   {
-    "fromCanonical": "kiwis",
-    "toDisplay": "Rote Johannisbeeren",
-    "context": "Any",
-    "quality": "Noticeable",
-    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ähnlich frisch-säuerlich, aber kleiner und ohne das Kiwiaroma. Die Histaminliste führt rote Johannisbeeren als gut verträglich, Kiwis als zu meiden.",
-    "fixes": ["Histamine"],
-    "toCanonical": "rote johannisbeere",
-    "product": "Frisch im Juli, sonst tiefgekühlt; die Beeren mit einer Gabel von den Rispen streifen.",
-    "notWhenDefining": true
-  },
-  {
-    "fromCanonical": "kiwis",
-    "toDisplay": "Heidelbeeren",
-    "context": "Any",
-    "quality": "Noticeable",
-    "note": "Als Topping, im Müsli, im Obstsalat oder auf dem Kuchen: ebenso saftig, aber milder und ohne die Säure der Kiwi. Die Histaminliste führt Heidelbeeren als gut verträglich, Kiwis als zu meiden.",
-    "fixes": ["Histamine"],
-    "toCanonical": "heidelbeere",
-    "product": "Frisch im Sommer, sonst tiefgekühlt; zum Backen gefroren unter den Teig heben, dann färben sie ihn weniger.",
-    "notWhenDefining": true
-  },
-  {
     "fromCanonical": "orange",
     "toDisplay": "Apfel",
     "context": "Any",
     "quality": "Noticeable",
     "note": "Als Fruchtstücke im Salat, im Obstsalat oder auf dem Kuchen: ähnlich saftig und frisch, aber ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Orangen als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfel",
+    "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "mandarine",
+    "toDisplay": "Apfel",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Fruchtstücke im Obstsalat, im Müsli oder auf dem Kuchen: in feinen Schnitzen ähnlich saftig und frisch, aber fester und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Mandarinen und Clementinen als zu meiden.",
+    "fixes": ["Histamine"],
+    "toCanonical": "apfel",
+    "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "clementine",
+    "toDisplay": "Apfel",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Als Fruchtstücke im Obstsalat, im Müsli oder auf dem Kuchen: in feinen Schnitzen ähnlich saftig und frisch, aber fester und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Mandarinen und Clementinen als zu meiden.",
     "fixes": ["Histamine"],
     "toCanonical": "apfel",
     "product": "Ein knackiger, säuerlicher Apfel wie Braeburn oder Boskoop hält in Stücken am besten.",
