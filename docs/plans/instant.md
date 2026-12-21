@@ -54,7 +54,10 @@ ticks were already on the device (sessionStorage) and need no post. Two states c
 last two: `"count"` (a stepper whose buttons carry the count they lead to, `POST /for/guests`)
 and `"done"` (the button makes room for its done state, which replaces the redirect's toast).
 The re-render that follows waits while a sheet is open or text is typed, and leaves out the
-query keys of an earlier action, so an old toast does not play again.
+query keys of an earlier action, so an old toast does not play again. The guest count is a cookie
+only the answer sets, so other forms and links wait for it (`data-instant-first`); a form whose
+count was not saved is not sent. Posts go out url-encoded, so `sw.js` carries them through a
+restart, and a slow re-render after a stored tap no longer falls back to the older stored page.
 - `js/instant.js` (in the script bundle once 53g is live): on submit of `form[data-instant]`
   it applies the form's declared state before sending. The state is declared in markup,
   never computed: `data-instant="pressed"` flips `aria-pressed` on the submit button and
