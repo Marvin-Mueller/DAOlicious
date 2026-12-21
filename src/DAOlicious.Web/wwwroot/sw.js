@@ -334,7 +334,7 @@ async function page(event, req, url) {
     // moves the page into the store of read ones.
     const open = stored => {
         if (stored.headers.has('x-dao-ahead') || at - askedAt(stored) > RECENT_MS) {
-            const behind = check(url, { stamp: known.stamp, look: known.look });
+            const behind = check(url, { stamp: stored.headers.get('x-dao-stamp'), look: stored.headers.get('x-dao-look') });
             checks.set(path, behind);
             event.waitUntil(behind);
         }
@@ -352,9 +352,10 @@ async function page(event, req, url) {
         if (worthKeeping(res, url)) event.waitUntil(savePage(url, res.clone(), at));
         return res;
     });
-    // On its way already since the press: wait for that answer instead of asking twice.
+    // On its way already since the press: wait for that answer instead of asking twice. Even if
+    // someone changed something meanwhile it is as new as the page could be; the check behind follows.
     const early = opensAtOnce(req, url) ? ahead.get(path) : undefined;
-    const network = early ? early.then(copy => (copy && isCurrent(copy) ? open(copy.clone()) : ask())) : ask();
+    const network = early ? early.then(copy => (copy && askedAt(copy) >= known.since ? open(copy.clone()) : ask())) : ask();
     const cached = keepUrl(url) ? await matchPage(url) : undefined;
     if (!cached) return network.catch(() => fallback(url));
     // A slow connection shows the stored copy after a few seconds; a restarting server is
