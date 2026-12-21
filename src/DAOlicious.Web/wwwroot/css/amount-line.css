@@ -40,3 +40,9 @@
     top: 50%;
     translate: 0 -50%;
 }
+/* A ticked line's ✓ (css/checks-reset.css) also hangs in that margin, so the amount stays put. */
+.recipe .ingredients .check:has(.check__box:checked) .amount-line__qty::before {
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--space-4));
+    margin: 0;
+}

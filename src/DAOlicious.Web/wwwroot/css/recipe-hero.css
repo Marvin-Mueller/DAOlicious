@@ -252,7 +252,8 @@ body:has(.recipe__bar) .topbar { display: none; }
         max-height: none;
         overflow: visible;
     }
-    body:has(.recipe > .recipe-hero) .section-dock[data-section-dock] {
+    body:has(.recipe > .recipe-hero) .section-dock[data-section-dock],
+    body:has(.recipe > .recipe-hero) .recipe__timers {
         left: calc(var(--rail-space) + var(--split-w) + var(--space-6));
     }
 }
