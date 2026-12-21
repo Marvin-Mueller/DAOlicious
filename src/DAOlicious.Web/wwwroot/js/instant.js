@@ -18,15 +18,18 @@
 // query keys that only describe an earlier action (their toast would come back), and
 // data-instant-fade the texts that fade in when that re-render changed them. A failure (no 2xx,
 // or a redirect: nothing was stored) brings back the state before the oldest unconfirmed tap,
-// shakes the control once and says "Nicht gespeichert". After 10 s without an answer the post
-// may still have been stored, so the page re-renders from the server instead; when that
-// re-render does not land either, the failure shows as above.
+// shakes the control once and says "Nicht gespeichert".
 // A re-render patches forms in place, so it can show a state from before a tap made while it
 // was on its way: the forms with unconfirmed taps get their tapped state back once it lands,
 // and a snapshot is only put back on the render it was taken from.
-// Offline, or without fetch, the form stays a normal post (js/app.js says it is offline).
+// Without a connection, or without an answer after 10 s, the tap keeps its state and waits in the
+// outbox (js/outbox.js, 53c); every tap has an id, so one that was stored after all does not
+// run twice. A page opened meanwhile (stored, or rendered before the tap arrived) shows the
+// waiting taps too. data-instant-online: a form whose effect only the server can show (amounts)
+// never waits; offline it stays a normal post (js/app.js says it is offline).
 (() => {
     if (!window.fetch || !window.AbortController) return;
+    const outbox = window.dao.outbox;
 
     const timeoutMs = 10000;
     const latest = new WeakMap(); // form → sequence number of its newest post
@@ -38,7 +41,6 @@
     let fading = null; // element → its text before the re-render (data-instant-fade)
     let renders = 0; // re-renders of the page, so a snapshot is never put back over a newer one
     const pending = new Set(); // forms with unconfirmed taps
-    const checks = new Set(); // timers of timed-out posts waiting for their re-render
 
     const refresh = () => {
         refreshWanted = true;
@@ -62,19 +64,21 @@
         fading = null;
     };
 
+    class Refused extends Error { } // the server answered, but stored nothing
+
     // keepalive: a tap right before leaving the page is still saved.
-    const send = (form, body) => {
+    const send = (path, body, id) => {
         const abort = new AbortController();
         const timer = setTimeout(() => abort.abort(), timeoutMs);
-        return fetch(form.action, {
+        return fetch(path, {
             method: 'POST',
             body,
             credentials: 'same-origin',
-            headers: { 'X-DAO-Instant': '1' },
+            headers: { 'X-DAO-Instant': '1', 'X-DAO-Action-Id': id },
             keepalive: true,
             signal: abort.signal,
         })
-            .then(r => { if (!r.ok || r.redirected) throw new Error(String(r.status)); })
+            .then(r => { if (!r.ok || r.redirected) throw new Refused(String(r.status)); })
             .finally(() => clearTimeout(timer));
     };
 
@@ -151,10 +155,38 @@
         return true;
     };
 
+    const pathOf = form => new URL(form.getAttribute('action'), location.href).pathname;
+    // What a tap says, without what only belongs to the page it was made on.
+    const fieldsOf = body => [...body].filter(([name]) => name !== '__RequestVerificationToken' && name !== 'returnUrl');
+    const waitingTaps = () => outbox.list().filter(e => !e.batch);
+
+    // Taps still in the outbox on a page that does not know them yet: a button that would send
+    // exactly such a tap has not been shown as tapped. In the order of the taps, so of two on
+    // one form the last one wins.
+    const showWaiting = () => {
+        for (const entry of waitingTaps()) {
+            const wanted = JSON.stringify(entry.fields);
+            for (const form of document.querySelectorAll('form[data-instant]')) {
+                if (pathOf(form) !== entry.path) continue;
+                const button = [...form.querySelectorAll('button')].find(b => {
+                    const body = new FormData(form);
+                    if (b.name) body.append(b.name, b.value);
+                    return JSON.stringify(fieldsOf(body)) === wanted;
+                });
+                if (button && apply(form, button)) button.removeAttribute('data-instant-just');
+            }
+        }
+    };
+
+    window.addEventListener('dao:synced', e => {
+        const forms = [...document.querySelectorAll('form[data-instant]')].filter(form => e.detail.paths.includes(pathOf(form)));
+        if (forms.length === 0) return;
+        dropKeys = forms.flatMap(form => (form.dataset.instantRefresh ?? '').split(' ').filter(Boolean));
+        refresh();
+    });
+
     window.Blazor?.addEventListener?.('enhancedload', () => {
         renders++;
-        checks.forEach(clearTimeout);
-        checks.clear();
         pending.forEach(form => {
             const open = unconfirmed.get(form);
             if (!form.isConnected || !open?.length) { pending.delete(form); return; }
@@ -164,6 +196,7 @@
             open.forEach(p => { p.saved.render = renders; });
         });
         fadeChanged();
+        showWaiting();
     });
 
     const fail = (form, button, saved) => {
@@ -182,11 +215,15 @@
     // Window, capture phase: before js/app.js marks the form busy and before Blazor posts it.
     window.addEventListener('submit', e => {
         const form = e.target;
-        if (!(form instanceof HTMLFormElement) || !form.matches('[data-instant]') || !navigator.onLine) return;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-instant]')) return;
+        const canWait = !form.hasAttribute('data-instant-online');
+        if (!navigator.onLine && !canWait) return;
         const button = e.submitter;
         if (!(button instanceof HTMLButtonElement)) return;
         const body = new FormData(form);
         if (button.name) body.append(button.name, button.value); // before the state changes its value
+        const path = pathOf(form);
+        const tap = { id: outbox.newId(), at: Date.now(), path, fields: fieldsOf(body) };
         const saved = { items: snapshot(form), render: renders };
         if (!apply(form, button)) return;
         const shown = { items: snapshot(form), render: renders };
@@ -200,26 +237,35 @@
         pending.add(form);
         inFlight++;
         // One post at a time per form, so the server stores the taps in the order they were made.
-        const sent = (queue.get(form) ?? Promise.resolve()).then(() => send(form, body)).then(
-            () => {
-                // Stored: every older tap of this form is superseded by this one.
+        // Resolves to true when stored, false when the tap waits in the outbox; a tap made while
+        // older ones wait there queues behind them.
+        const wait = () => { if (!outbox.add(tap)) throw new Error('storage'); return false; };
+        const deliver = async () => {
+            if (canWait && (!navigator.onLine || waitingTaps().length > 0)) return wait();
+            try {
+                await send(path, body, tap.id);
+                return true;
+            } catch (error) {
+                if (error instanceof Refused || !canWait) throw error;
+                return wait(); // no connection, or no answer in time
+            }
+        };
+        const sent = (queue.get(form) ?? Promise.resolve()).then(deliver).then(
+            stored => {
+                // Stored or kept on the device: every older tap of this form is superseded by this one.
                 const open = unconfirmed.get(form) ?? [];
                 open.splice(0, open.filter(p => p.seq <= seq).length);
                 if (open.length === 0) pending.delete(form);
                 if (latest.get(form) !== seq) return; // a newer tap is on its way and wins
-                if (form.hasAttribute('data-instant-refresh')) refreshFor(form);
+                if (stored && form.hasAttribute('data-instant-refresh')) refreshFor(form);
             },
             error => {
                 if (latest.get(form) !== seq) return; // the newest tap decides what is shown
                 const oldest = unconfirmed.get(form)?.[0]?.saved ?? saved;
                 unconfirmed.delete(form);
                 pending.delete(form);
-                if (error?.name !== 'AbortError') { fail(form, button, oldest); return; }
-                // No answer in time: the post may still have been stored, so ask the server, and
-                // say it was not saved when the server does not answer that either.
-                const check = setTimeout(() => { checks.delete(check); fail(form, button, oldest); }, timeoutMs);
-                checks.add(check);
-                refresh();
+                fail(form, button, oldest);
+                if (error?.name === 'AbortError') refresh(); // it may have been stored after all
             })
             .finally(() => {
                 inFlight--;
@@ -227,4 +273,6 @@
             });
         queue.set(form, sent);
     }, true);
+
+    showWaiting();
 })();

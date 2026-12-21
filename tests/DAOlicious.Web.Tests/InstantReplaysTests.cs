@@ -1,0 +1,120 @@
+using System.Net;
+using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
+using Microsoft.AspNetCore.Http;
+
+namespace DAOlicious.Web.Tests;
+
+/// <summary>Taps a device sends again from its outbox (docs/plans/instant.md 53c) run once.</summary>
+public sealed class InstantReplaysTests : IDisposable
+{
+    private readonly RecipeListEndpointTests _host = new();
+
+    /// <inheritdoc/>
+    public void Dispose() => _host.Dispose();
+
+    private async Task<HttpStatusCode> FavoriteAsync(string id, bool on, string recipe = "gratin")
+    {
+        using var resp = await PostAsync("/recipes/favorite", id, age: null, ("recipeId", recipe), ("favorite", on ? "true" : "false"));
+        return resp.StatusCode;
+    }
+
+    private async Task<HttpResponseMessage> PostAsync(string url, string id, string? age, params (string Key, string Value)[] fields)
+    {
+        var token = await _host.TokenAsync("/recipe/gratin");
+        using var form = new FormUrlEncodedContent(
+            [new("__RequestVerificationToken", token), .. fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value))]);
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(url, UriKind.Relative)) { Content = form };
+        request.Headers.Add(InstantResults.Header, "1");
+        request.Headers.Add(InstantReplayMiddleware.IdHeader, id);
+        if (age is not null)
+        {
+            request.Headers.Add(InstantReplayMiddleware.AgeHeader, age);
+        }
+
+        return await _host.Client.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task ATapSentAgain_Answers204_AndDoesNotUndoALaterChange()
+    {
+        Assert.Equal(HttpStatusCode.NoContent, await FavoriteAsync("tap-00000001", on: true));
+        Assert.Equal(HttpStatusCode.NoContent, await FavoriteAsync("tap-00000002", on: false));
+
+        Assert.Equal(HttpStatusCode.NoContent, await FavoriteAsync("tap-00000001", on: true));
+
+        Assert.False(_host.Extras.Get("gratin").Favorite);
+    }
+
+    [Fact]
+    public async Task ATapThatStoredNothing_MayRunAgain()
+    {
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, await FavoriteAsync("tap-00000003", on: true, recipe: "gone"));
+
+        Assert.Equal(HttpStatusCode.NoContent, await FavoriteAsync("tap-00000003", on: true));
+        Assert.True(_host.Extras.Get("gratin").Favorite);
+    }
+
+    [Fact]
+    public async Task AnIdThatIsNoDeviceId_IsIgnored_AndTheTapRuns()
+    {
+        _ = await FavoriteAsync("x", on: true);
+        _ = await FavoriteAsync("x", on: false);
+
+        Assert.False(_host.Extras.Get("gratin").Favorite);
+    }
+
+    [Fact]
+    public async Task ATapThatWaited_KeepsTheDayItWasMade()
+    {
+        var before = DateTime.UtcNow;
+        using var resp = await PostAsync("/recipes/tolerated", "tap-00000004", age: "172800000", // two days
+            ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
+
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+        var on = Assert.Single(_host.Extras.Get("gratin").Tried ?? []).On;
+        Assert.InRange(on, DateOnly.FromDateTime(before.AddDays(-2)), DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-2)));
+    }
+
+    [Fact]
+    public void ATapStillRunning_IsNotStartedTwice()
+    {
+        var replays = new InstantReplays();
+
+        Assert.Equal(InstantReplays.Claim.Run, replays.Begin("home", "tap"));
+        Assert.Equal(InstantReplays.Claim.Running, replays.Begin("home", "tap"));
+        Assert.Equal(InstantReplays.Claim.Run, replays.Begin("other", "tap")); // ids count per household
+
+        replays.Finish("home", "tap", stored: true);
+        Assert.Equal(InstantReplays.Claim.Stored, replays.Begin("home", "tap"));
+    }
+
+    [Fact]
+    public void OnlyTheNewestIdsAreKept()
+    {
+        var replays = new InstantReplays();
+        for (var i = 0; i <= InstantReplays.Kept; i++)
+        {
+            _ = replays.Begin("home", $"tap-{i}");
+            replays.Finish("home", $"tap-{i}", stored: true);
+        }
+
+        Assert.Equal(InstantReplays.Claim.Run, replays.Begin("home", "tap-0"));
+        Assert.Equal(InstantReplays.Claim.Stored, replays.Begin("home", "tap-1"));
+    }
+
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData("-5", 0)]
+    [InlineData("nonsense", 0)]
+    [InlineData("60000", 60_000)]
+    [InlineData("99999999999999", 30L * 24 * 60 * 60 * 1000)]
+    public void TappedAt_ReadsTheAge_WithinLimits(string? age, long expectedMs)
+    {
+        var now = new DateTimeOffset(2026, 7, 1, 12, 0, 0, TimeSpan.Zero);
+        var request = new DefaultHttpContext().Request;
+        request.Headers[InstantReplayMiddleware.AgeHeader] = age;
+
+        Assert.Equal(now.AddMilliseconds(-expectedMs), InstantReplayMiddleware.TappedAt(request, now));
+    }
+}

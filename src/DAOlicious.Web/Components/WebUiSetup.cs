@@ -24,6 +24,7 @@ public static class WebUiSetup
             var webRoot = sp.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
             return new StyleBundle(webRoot, PageAssets.Styles(webRoot));
         });
+        _ = services.AddSingleton<Pwa.InstantReplays>();
         // Write ä, ñ, ß … as they are instead of &#xFC; entities (smaller, readable HTML in every language).
         _ = services.AddWebEncoders(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         // Enums as their names in the minimal API's JSON.

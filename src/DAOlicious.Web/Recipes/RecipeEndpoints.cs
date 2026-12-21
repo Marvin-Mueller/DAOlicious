@@ -100,7 +100,7 @@ public static class RecipeEndpoints
                 }
                 else if (form["tolerated"].ToString() is "true" or "false")
                 {
-                    var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+                    var on = DateOnly.FromDateTime(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()).UtcDateTime);
                     extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
                     stored = true;
                 }
@@ -124,7 +124,7 @@ public static class RecipeEndpoints
             var stored = false;
             if (person is not null && parsed && stars <= RatingEntry.Max)
             {
-                extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
+                extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()).UtcDateTime));
                 stored = true;
             }
 

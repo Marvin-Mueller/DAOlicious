@@ -10,6 +10,7 @@ using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
 using DAOlicious.Web.Planning;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Pwa;
 using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Reminders;
 using DAOlicious.Web.Roadmap;
@@ -75,6 +76,8 @@ _ = app.UseHttpsRedirection();
 _ = app.UseUiLanguage();
 _ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
+// Taps sent again from a device's outbox run once (ADR 0089).
+_ = app.UseInstantReplays();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
 _ = app.MapStaticAssets().AllowAnonymous();

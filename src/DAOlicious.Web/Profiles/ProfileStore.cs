@@ -284,6 +284,10 @@ internal static class StoreText
         return clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
     }
 
+    /// <summary>True for an id made on a device: 8 to 64 letters, digits or hyphens.</summary>
+    public static bool IsDeviceId(string? id) =>
+        id is { Length: >= 8 and <= 64 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+
 #pragma warning disable CA1308 // lowercase id is intentional (URL/cookie friendly)
     /// <summary>Short random id: URL-, cookie- and comma-safe.</summary>
     public static string NewId() => Guid.NewGuid().ToString("N")[..8].ToLowerInvariant();

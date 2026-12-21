@@ -4,7 +4,8 @@
 
 @* Amounts follow "Today for" (people + guests), so the stepper beside the ingredients heading
    counts guests like the guest stepper of the "Today for" sheet. The new count shows at the tap
-   (js/instant.js), the amounts follow with the re-render. The household can correct the recipe's
+   (js/instant.js), the amounts follow with the re-render; only the server scales them, so the
+   stepper needs a connection (data-instant-online). The household can correct the recipe's
    portions (POST /recipes/servings). *@
 
 @if (Servings is null)
@@ -17,7 +18,7 @@
 }
 else
 {
-    <form method="post" action="/for/guests" data-enhance data-instant="count" data-instant-max="@Portions.MaxGuests"
+    <form method="post" action="/for/guests" data-enhance data-instant="count" data-instant-max="@Portions.MaxGuests" data-instant-online
           data-instant-refresh="@string.Join(' ', Pages.RecipeDetail.DoneParams)" data-instant-fade=".amount-line__qty">
         <AntiforgeryToken />
         <input type="hidden" name="returnUrl" value="@BackToIngredients" />
