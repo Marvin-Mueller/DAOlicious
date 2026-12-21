@@ -41,6 +41,21 @@ public sealed class VinegarSubstitutionTests
     [InlineData("balsamico di modena")]
     [InlineData("balsamicoessig")]
     [InlineData("balsamico-essig")]
+    [InlineData("balsamessig")]
+    [InlineData("weißer balsamicoessig")]
+    [InlineData("balsamicoessig weiß")]
+    [InlineData("heller balsamico-essig")]
+    [InlineData("dunkler balsamessig")]
+    [InlineData("aceto balsamico bianco")]
+    [InlineData("weißer aceto balsamico")]
+    [InlineData("balsamico weiß")]
+    [InlineData("balsamico hell")]
+    [InlineData("balsamico dunkel")]
+    [InlineData("balsamico rosso")]
+    [InlineData("aceto balsamico di modena igp")]
+    [InlineData("rotwein-essig")]
+    [InlineData("weißwein-essig")]
+    [InlineData("sherry-essig")]
     public void Vinegar_GetsSpiritVinegar_InAnyContext(string canonical)
     {
         foreach (var context in Enum.GetValues<CookingContext>())
@@ -55,16 +70,40 @@ public sealed class VinegarSubstitutionTests
     [Theory]
     [InlineData("balsamicocreme")]
     [InlineData("balsamico-creme")]
+    [InlineData("crema di balsamico")]
+    [InlineData("weiße balsamico-creme")]
     [InlineData("branntweinessig")]
     [InlineData("reisessig")]
     public void CreamAndMildVinegars_GetNoSpiritVinegar(string canonical) =>
         Assert.DoesNotContain(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.ToDisplay == "Branntweinessig");
 
-    [Fact]
-    public void BalsamicoDiModena_IsTheListsBalsamic()
+    [Theory]
+    [InlineData("balsamico di modena")]
+    [InlineData("aceto balsamico di modena igp")]
+    [InlineData("balsamico weiß")]
+    [InlineData("balsamico weiss")]
+    [InlineData("balsamico hell")]
+    [InlineData("balsamico dunkel")]
+    [InlineData("balsamico rosso")]
+    public void BalsamicNames_AreTheListsBalsamic(string canonical)
     {
-        // Without the alias the name found only its sulphite trait and counted as histamine-free.
-        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile("balsamico di modena", "Balsamico di Modena")!.Histamine.Class);
+        // Without the alias the name finds only its sulphite trait and its histamine stays a gap.
+        Assert.Equal(ToleranceClass.Avoid, Kb.LookupProfile(canonical, canonical)!.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+    }
+
+    [Theory]
+    [InlineData("rotwein-essig", "2 EL Rotwein-Essig")]
+    [InlineData("weißwein-essig", "2 EL Weißwein-Essig")]
+    [InlineData("sherry-essig", "2 EL Sherry-Essig")]
+    public void HyphenatedVinegar_IsNoWine(string canonical, string raw)
+    {
+        var profile = Kb.LookupProfile(canonical, raw)!;
+
+        Assert.Equal(ToleranceClass.Avoid, profile.Histamine.Class);
+        Assert.False(profile.Contains.HasFlag(FoodTraits.Alcohol));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Sulphites));
+        Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Any), s => s.ToDisplay.Contains("saft", StringComparison.Ordinal));
     }
 
     [Fact]

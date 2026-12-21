@@ -69,8 +69,12 @@ fi
 if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then # offline test: JSON array of ledger comments
   comments=$(cat "$RUN_BUDGET_LEDGER_FILE"); record=no
 else
-  comments=$(for page in 1 2 3 4; do
-    gh api "repos/$repo/issues/$issue/comments?since=$since&per_page=100&page=$page" || exit 2
+  # Oldest first: stopping before the last page would miss the newest fires.
+  comments=$(page=1; while :; do
+    batch=$(gh api "repos/$repo/issues/$issue/comments?since=$since&per_page=100&page=$page") || exit 2
+    echo "$batch"
+    [ "$(jq length <<<"$batch")" -eq 100 ] || break
+    page=$((page + 1))
   done | jq -s 'add // []') || { echo "ledger unreadable: fire=no"; exit 1; }
 fi
 
