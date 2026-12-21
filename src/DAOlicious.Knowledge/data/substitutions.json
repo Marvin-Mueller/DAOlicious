@@ -671,6 +671,146 @@
     "product": "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen."
   },
 
+  // --- Smoked fish and tuna (histamine; core source C3) ---
+  // The histamine list rates smoked fish and tuna as "avoid", but fish frozen right after the
+  // catch, pollock and trout as well tolerated as long as they stay fresh: so frozen fish, cooked
+  // straight from frozen. Only for the cooked contexts: a platter, a bagel or a line without a
+  // clear context gets none, because raw or cold smoked fish has no fair swap; "notWhenDefining"
+  // keeps it off dishes named after the fish. The fish allergen stays. Other names ("Rauchlachs",
+  // "Thon") share these entries through "alternativesOf" in traits.json.
+  {
+    "fromCanonical": "räucherlachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherlachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherlachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherforelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherforelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherforelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "thunfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "thunfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "thunfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+
   // --- Vinegar (histamine; core source C3) ---
   // The histamine list rates wine, sherry, champagne and balsamic vinegar and plain "Essig" as
   // "avoid", cider vinegar as uncertain, and spirit vinegar (Branntweinessig) as well tolerated:
@@ -1057,6 +1197,300 @@
     "notWhenDefining": true
   },
 
+  // --- Bacon, raw ham and salami (histamine; core source C3) ---
+  // The histamine list rates cured, smoked and air-dried meat "avoid", cooked ham and fresh
+  // chicken well tolerated (both freshness-dependent). Cooked ham comes first, it works in warm
+  // and cold lines; it is still pork, so it fixes histamine only. Chicken also takes the mammal
+  // meat out, for people who avoid pork as well. Never where the cured meat defines the dish
+  // (ham platter, saltimbocca). Compounds of "speck" and "salami" inherit the swaps; "schinken"
+  // has no row on purpose, or cooked ham itself would inherit one.
+  {
+    "fromCanonical": "speck",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Eintöpfen, Quiches und auf Pizza: würfeln oder in Streifen schneiden, kurz in etwas Öl anbraten und beim Abschmecken nachsalzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Speck als zu meiden. Milder als Speck, Raucharoma und ausgelassenes Fett fehlen.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "speck",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "speckwürfeli",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Eintöpfen, Quiches und auf Pizza: würfeln oder in Streifen schneiden, kurz in etwas Öl anbraten und beim Abschmecken nachsalzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Speck als zu meiden. Milder als Speck, Raucharoma und ausgelassenes Fett fehlen.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "speckwürfeli",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "specktranche",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Eintöpfen, Quiches und auf Pizza: würfeln oder in Streifen schneiden, kurz in etwas Öl anbraten und beim Abschmecken nachsalzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Speck als zu meiden. Milder als Speck, Raucharoma und ausgelassenes Fett fehlen.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "specktranche",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rohschinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rohschinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "parmaschinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "parmaschinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "serranoschinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "serranoschinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "serrano-schinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "serrano-schinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "luftgetrockneter schinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "luftgetrockneter schinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "schwarzwälder schinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "schwarzwälder schinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rauchschinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rauchschinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "landrauchschinken",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "landrauchschinken",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "prosciutto",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "prosciutto",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "salami",
+    "toDisplay": "Kochschinken",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Auf Pizza, in Saucen, im Nudelsalat und auf Brot: in Scheiben oder Streifen verwenden und etwas kräftiger würzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Salami als zu meiden. Milder und weniger würzig als Salami.",
+    "fixes": ["Histamine"],
+    "toCanonical": "kochschinken",
+    "product": "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "salami",
+    "toDisplay": "Hähnchenbrust",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.",
+    "fixes": ["Histamine", "MammalMeat"],
+    "toCanonical": "hähnchenbrust",
+    "product": "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.",
+    "notWhenDefining": true
+  },
+
   // --- Spinach (histamine; core source C3) ---
   // The histamine list rates spinach, leaf spinach and baby spinach "avoid", pak choi, lamb's
   // lettuce and the lettuces well tolerated. Pak choi carries cooked spinach (it wilts the same
@@ -1171,6 +1605,77 @@
     "fixes": ["Histamine"],
     "toCanonical": "pak choi",
     "product": "Im Gemüseregal, oft neben Chinakohl; Baby-Pak-Choi ist besonders zart.",
+    "notWhenDefining": true
+  },
+
+  // --- Rocket (histamine; core source C3) ---
+  // The histamine list rates every rocket name "avoid" and lamb's lettuce well tolerated. It
+  // stands in as the raw leaf in salads and on pizza, but lacks the peppery bite: never where
+  // rocket defines the dish (rocket pesto, rocket soup).
+  {
+    "fromCanonical": "rucola",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rauke",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rucolasalat",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rukola",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "wilder rucola",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "wilde rauke",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
     "notWhenDefining": true
   },
 

@@ -1517,10 +1517,10 @@
         "Egg": "Yellow: Eier (Huhn) (omit)",
         "Milk": "Yellow: Parmesan (omit)",
         "Meat": "Yellow: Speck → Räuchertofu",
-        "Pork": "Yellow: Speck → Räuchertofu",
+        "Pork": "Yellow: Speck → Hähnchenbrust",
         "AnimalRennet": "Yellow: Parmesan → Vegetarischer Hartkäse (mikrobielles Lab)",
         "Fructans": "Yellow: Spaghetti → Glutenfreie Spaghetti",
-        "MammalMeat": "Yellow: Speck → Räuchertofu",
+        "MammalMeat": "Yellow: Speck → Hähnchenbrust",
         "Wheat": "Yellow: Spaghetti → Glutenfreie Spaghetti"
       }
     },

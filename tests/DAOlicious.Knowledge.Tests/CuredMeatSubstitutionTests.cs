@@ -1,0 +1,99 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// The histamine list rates bacon, raw ham and salami "avoid", cooked ham and fresh chicken well
+/// tolerated. Cooked ham comes first but stays pork; chicken is the one for people who avoid
+/// pork as well. Never where the cured meat defines the dish.
+/// </summary>
+public sealed class CuredMeatSubstitutionTests
+{
+    /// <summary>Rows shaped like the list's own entries (the full list stays private, ADR 0016).</summary>
+    private const string SighiJson = """
+        [
+          { "name": "Speck", "canonical_name": "speck", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Rohschinken", "canonical_name": "rohschinken", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Salami", "canonical_name": "salami", "category": "MeatEggs", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Kochschinken", "canonical_name": "kochschinken", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Huhn (frisch)", "canonical_name": "hähnchenbrust", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true }
+        ]
+        """;
+
+    private static readonly KnowledgeBase Kb =
+        KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(SighiJson, "[]"));
+
+    private static readonly IntoleranceSettings Histamine = new(true, false, true);
+
+    [Theory]
+    [InlineData("speck")]
+    [InlineData("speckwürfel")]
+    [InlineData("speckwürfeli")]
+    [InlineData("specktranche")]
+    [InlineData("bratspeck")]
+    [InlineData("räucherspeck")]
+    [InlineData("rohschinken")]
+    [InlineData("parmaschinken")]
+    [InlineData("serranoschinken")]
+    [InlineData("serrano-schinken")]
+    [InlineData("luftgetrockneter schinken")]
+    [InlineData("schwarzwälder schinken")]
+    [InlineData("rauchschinken")]
+    [InlineData("landrauchschinken")]
+    [InlineData("prosciutto")]
+    [InlineData("salami")]
+    [InlineData("mailänder salami")]
+    public void CuredMeat_GetsCookedHamFirst_ThenChicken(string canonical)
+    {
+        var swaps = HistamineSwaps(canonical);
+
+        Assert.Equal(["Kochschinken", "Hähnchenbrust"], swaps.Select(s => s.ToDisplay));
+        Assert.All(swaps, s =>
+        {
+            Assert.True(s.NotWhenDefining);
+            Assert.Equal(SubstitutionQuality.Noticeable, s.Quality);
+        });
+    }
+
+    [Theory]
+    [InlineData("kochschinken")]
+    [InlineData("hinterschinken")]
+    [InlineData("schinken")]
+    [InlineData("putenspeck")]
+    [InlineData("speckbohne")]
+    public void OtherHamsAndLookalikes_GetNoHistamineSwap(string canonical) =>
+        Assert.Empty(HistamineSwaps(canonical));
+
+    [Fact]
+    public void BaconInASauce_TurnsYellow_WithCookedHam()
+    {
+        var assessment = Score(StructuralRole.Supporting, Histamine);
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Kochschinken", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Fact]
+    public void BaconInASauce_ForSomeoneWhoAlsoAvoidsPork_SuggestsChicken()
+    {
+        var assessment = Score(StructuralRole.Supporting, Histamine with { Avoid = FoodTraits.Pork });
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.Equal("Hähnchenbrust", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Fact]
+    public void BaconDefiningTheDish_KeepsNoHistamineSwap()
+    {
+        var flag = Score(StructuralRole.Defining, Histamine).Flags.Single();
+
+        Assert.DoesNotContain(flag.Alternatives!, s => s.Fixes!.Histamine);
+    }
+
+    private static List<Substitution> HistamineSwaps(string canonical) =>
+        [.. Kb.FindAll(canonical, canonical, CookingContext.Any).Where(s => s.Fixes!.Histamine)];
+
+    private static RecipeAssessment Score(StructuralRole role, IntoleranceSettings settings) =>
+        new RecipeScorer(Kb, Kb).Score(
+            [new RecipeIngredient("100 g Speck", "speck", null, role, CookingContext.Any)], settings);
+}

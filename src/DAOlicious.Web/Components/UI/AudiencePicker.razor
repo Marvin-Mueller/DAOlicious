@@ -33,6 +33,10 @@
             <div class="audience__people" role="group" aria-labelledby="@LabelId">
                 <PersonToggleChips Shown="_shown" More="_more" Chosen="@([.. _audience.People.Select(p => p.Id)])"
                                    Name="person" LockedId="@($"{LabelId}-locked")" Avatars="true" />
+                <a href="/profile/person/new" class="person-pick person-pick--add" aria-label="@T["People.Add"]">
+                    <span class="avatar" aria-hidden="true"><Icon Name="plus" /></span>
+                    <span class="person-pick__name" aria-hidden="true">@T["Audience.AddPerson"]</span>
+                </a>
             </div>
             @if (_people.Count > 1)
             {
@@ -52,6 +56,8 @@
                 @GuestStepper($"{SheetId}-count")
             </div>
         </form>
+        @* Guests who enter what they cannot eat themselves: a link per planned meal (week plan). *@
+        <a href="/week" class="audience__invite">@T["Audience.InviteGuests"]</a>
         @* A guest with a name, an intolerance, an allergy or a diet is saved and counts for the
            traffic light too (POST /for/guest); a guest without details is the stepper above. *@
         <section class="audience__guest" aria-label="@T["Audience.Guest"]">
@@ -82,11 +88,6 @@
                 </details>
             </form>
         </section>
-        @if (ShowEatingOut)
-        {
-            @* Eating out (ADR 0033): the kitchen card for the party picked right here. *@
-            <a href="/eating-out" class="btn btn--secondary btn--block audience__out">@T["Audience.EatingOut"]<Icon Name="chevron-right" /></a>
-        }
         <button type="button" class="btn btn--primary btn--block audience__done" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
 </div>
@@ -99,9 +100,6 @@
 
     /// <summary>Query keys that only describe the last action and must not survive a new choice.</summary>
     [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
-
-    /// <summary>The "Eating out" row in the sheet (off on the eating-out page itself).</summary>
-    [Parameter] public bool ShowEatingOut { get; set; } = true;
 
     private string SheetId => SheetIdFor(LabelId);
 
