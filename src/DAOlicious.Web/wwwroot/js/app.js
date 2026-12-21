@@ -28,7 +28,11 @@
     const remember = () => {
         clearTimeout(timer); // a pending auto-refresh must not overtake this navigation
         origin = { path: location.pathname, y: window.scrollY };
+        quiet = false;
     };
+    // The next patch only refreshes the page, nothing the person did: it must not open the
+    // sheet again that the address once opened, scroll to a marked place or replay a toast.
+    let quiet = false;
     window.dao = { remember }; // js/offline.js refreshes the shopping list in place
 
     const clearBusy = () => {
@@ -305,8 +309,10 @@
             .forEach(el => el.showPopover());
     };
 
-    // Live pages: the stream sends the current version; a different one means someone else
-    // changed the data. Only while the page is visible and someone used it in the last
+    // Live pages (ADR 0089): one stream for every page sends the household's data stamp; one that
+    // differs from the page's own means the page would look different now, usually because
+    // someone else changed something. Pages marked data-live-hold (cooking mode, long edit
+    // forms) never follow: a refresh would take away what the person has on screen. Only while the page is visible and someone used it in the last
     // minutes: an open connection keeps the Fly machine awake (ADR 0003), so an idle tab lets go
     // and picks up again (with one version check) on the next tap, key or focus.
     const liveIdleMs = 10 * 60 * 1000;
@@ -314,14 +320,20 @@
     let liveTimer;
     let idleTimer;
     let lastUse = Date.now();
-    const liveEl = () => document.querySelector('[data-live]');
+    let latestStamp = null;
+    const liveEl = () => document.querySelector('[data-live-hold]') ? null : document.querySelector('[data-live]');
     const sheetOpen = () => {
         try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
     };
     // Typed text counts even without focus (a closed phone keyboard blurs the field).
     const typedSomewhere = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
         .some(el => el.value !== el.defaultValue);
-    const busyHere = () => typedSomewhere() || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    // So does a choice in a form that is not sent yet (a select, a switch, a picked file).
+    let chosen = false;
+    document.addEventListener('change', e => {
+        if (e.target instanceof Element && e.target.matches('main form[method="post"] :is(select, [type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"], [type="file"])')) chosen = true;
+    });
+    const busyHere = () => chosen || typedSomewhere() || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
     let openDetails = null;
@@ -334,18 +346,28 @@
     const refreshInPlace = path => {
         openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
         remember();
+        quiet = true;
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
     window.dao.refresh = () => refreshInPlace(location.pathname + location.search);
+    // js/instant.js: the answer to an instant action names the stamp before and after it. A page
+    // that was up to date before shows the action already, so it takes over the new stamp.
+    window.dao.adoptStamp = (before, after) => {
+        const el = liveEl();
+        if (el && before && after && el.dataset.liveVersion === before) el.dataset.liveVersion = after;
+    };
     const liveCheck = latest => {
         clearTimeout(liveTimer);
+        latestStamp = latest;
         // A short delay lets our own post's re-render land first: then nothing is left to do.
         liveTimer = setTimeout(() => {
             const el = liveEl();
             if (!el || latest === el.dataset.liveVersion) return;
             if (busyHere()) { liveCheck(latest); return; }
-            refreshInPlace(location.pathname);
+            // The page answers a form post, so it was rendered with the change that raised the stamp.
+            if (!el.dataset.liveVersion) { el.dataset.liveVersion = latest; return; }
+            refreshInPlace(location.pathname + location.search);
         }, busyHere() ? 2000 : 400);
     };
     // An HTTP error on reconnect (a deploy's 502, a 401) closes an EventSource for good:
@@ -381,6 +403,7 @@
         if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
         source?.close();
         source = null;
+        latestStamp = null;
         clearTimeout(liveTimer);
         if (!url || typeof EventSource !== 'function') return;
         const live = source = new EventSource(url);
@@ -429,6 +452,9 @@
 
     Blazor.addEventListener('enhancedload', () => {
         clearBusy();
+        chosen = false;
+        const refreshed = quiet;
+        quiet = false;
         // Blazor patches the body only; keep <html lang> in step after a language switch.
         if (texts().lang) document.documentElement.lang = texts().lang;
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
@@ -439,20 +465,22 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
         origin = null;
-        scrollToMarked();
+        if (!refreshed) scrollToMarked();
         // Enhanced form posts patch the page in place; close the sheets, except the one the
         // person is still working in.
         closeSheets();
         armShare();
-        openMarkedSheet();
+        if (!refreshed) openMarkedSheet();
         // A repeated action (save twice) keeps the same toast element: play it again.
-        document.querySelectorAll('.notice--toast').forEach(el => {
+        if (!refreshed) document.querySelectorAll('.notice--toast').forEach(el => {
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
         });
         keepTyped();
         keepDetails();
         armAutoRefresh();
         armLive();
+        // The stream may have sent this page's stamp before the page itself arrived.
+        if (source && latestStamp !== null && liveEl()) liveCheck(latestStamp);
     });
 
     // Back/forward cache: never show a page frozen in its busy state.

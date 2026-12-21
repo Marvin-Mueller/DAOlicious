@@ -80,6 +80,18 @@ public sealed class InstantResultsTests : IDisposable
     }
 
     [Fact]
+    public async Task InstantAnswer_NamesTheStampBeforeAndAfter()
+    {
+        var page = await _host.Client.GetAsync(new Uri("/recipe/gratin", UriKind.Relative));
+        var shown = Assert.Single(page.Headers.GetValues(DataStamp.Header));
+
+        var resp = await PostAsync("/recipes/favorite", instant: true, ("recipeId", "gratin"), ("favorite", "true"));
+
+        Assert.Equal(shown, Assert.Single(resp.Headers.GetValues(DataStamp.BeforeHeader)));
+        Assert.True(resp.Headers.Contains(DataStamp.Header));
+    }
+
+    [Fact]
     public async Task PlainPost_KeepsItsRedirect()
     {
         var resp = await PostAsync("/recipes/favorite", instant: false, ("recipeId", "gratin"), ("favorite", "true"));

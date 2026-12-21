@@ -2,7 +2,15 @@ import { test as base, expect, type Page } from '@playwright/test';
 
 // Every test fails on console errors, uncaught exceptions and horizontal scrolling,
 // the three things a user notices first on the phone.
-export const test = base.extend<{ page: Page }>({
+// The specs run in parallel on one demo household, so every open page would refresh whenever
+// another spec stores something, in the middle of a tap. Pages therefore follow the live
+// stream only in the specs that test it: test.use({ live: true }). A 204 ends an EventSource.
+export const test = base.extend<{ page: Page; live: boolean }>({
+  live: [false, { option: true }],
+  context: async ({ context, live }, use) => {
+    if (!live) await context.route('**/live', route => route.fulfill({ status: 204 }));
+    await use(context);
+  },
   page: async ({ page }, use) => {
     const errors: string[] = [];
     // With the URL: "Failed to load resource" alone does not say which one.

@@ -28,7 +28,7 @@ else
 }
 else
 {
-    <form method="post" data-enhance action="/groups/save" class="person-form">
+    <form method="post" data-enhance action="/groups/save" class="person-form" data-live-hold>
         <AntiforgeryToken />
         <input type="hidden" name="id" value="@_group?.Id" />
         @if (Rejected)

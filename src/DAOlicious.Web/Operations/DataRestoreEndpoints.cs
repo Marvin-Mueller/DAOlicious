@@ -59,6 +59,8 @@ public static class DataRestoreEndpoints
             {
                 using var stream = file.OpenReadStream();
                 result = DataRestore.Restore(HouseholdFiles.Of(households.For(context)), stream, time.GetUtcNow());
+                // The restore replaces the store files itself, past the stores.
+                households.For(context).Folder.Stamp.Bump();
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

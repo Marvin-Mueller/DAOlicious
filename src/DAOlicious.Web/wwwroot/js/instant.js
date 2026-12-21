@@ -52,7 +52,10 @@
             keepalive: true,
             signal: abort.signal,
         })
-            .then(r => { if (!r.ok || r.redirected) throw new Error(String(r.status)); })
+            .then(r => {
+                if (!r.ok || r.redirected) throw new Error(String(r.status));
+                window.dao?.adoptStamp?.(r.headers.get('X-DAO-Stamp-Before'), r.headers.get('X-DAO-Stamp'));
+            })
             .finally(() => clearTimeout(timer));
     };
 
