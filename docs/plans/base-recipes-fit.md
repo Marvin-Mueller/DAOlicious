@@ -16,9 +16,9 @@
 |---|---|---|---|
 | a | `base-recipes-fit` | This plan, ADR 0073, mock-up | this PR |
 | b | `homemade-links` | Ingest: tables `homemade_links` and `recipe_homemade_flags` (schema 18), merge rule in the C# domain (`HomemadeMerge`), `via` in `flags_json` (flags version 9), `homemade.py` link, unlink and rebuild (also on every start), runtime reads the overlay for the household (list, recipe page, plan, API) | done |
-| c | `homemade-ui` | "Selbst gemacht für …" sheet on the homemade recipe (job kind `Homemade` for `homemade.py link`/`unlink`, "Wird neu bewertet …" while it runs), the quiet line link, "Why?" text with "in …", help entry, e2e test | this PR |
-| c2 | `homemade-swap-group` | The "Selbst gemacht" group in the substitute sheet ("Bei uns immer selbst gemacht"), the sheet's count "Kommt in 9 eurer Rezepte vor" (dry pass at ingest), yield in ml/g from the recipe text, rebuild after saving a linked recipe, own versions rated with the household's links (ADR 0073 point 1), the dot of a linked line from its carried flags, tour spot | open, after c |
-| d | `homemade-shop-cook` | Shopping list and cooking mode follow the link (below); per-recipe exception "Hier gekaufte nehmen"; per-line matching (recipe page lines, line swaps) skips flags with `via`, which keep the homemade recipe's canonical names | open, after c2 |
+| c | `homemade-ui` | "Selbst gemacht für …" sheet on the homemade recipe (job kind `Homemade` for `homemade.py link`/`unlink`, "Wird neu bewertet …" while it runs), the quiet line link, "Why?" text with "in …", help entry, e2e test | done |
+| c2 | `homemade-swap-group` | The "Selbst gemacht" group in the substitute sheet ("Bei uns immer selbst gemacht"; in the "Why?" sheet when a line has no substitute), "Kommt in 9 eurer Rezepte vor" from the stored lines, yield in ml/g from the recipe text (`homemade_yield.py`), rebuild after saving or importing a recipe, own versions rated in place with the household's links (`homemade_own.py`), the dot of a linked line from its carried flags | done |
+| d | `homemade-shop-cook` | Shopping list and cooking mode follow the link (below); per-recipe exception "Hier gekaufte nehmen"; per-line matching (line swaps of the adapted view; the line marks do already) skips flags with `via`, which keep the homemade recipe's canonical names | open, after c2 |
 | e | `homemade-nutrition` | Nutrition of a linked line from the homemade recipe's stored values, scaled like the flags | idea, after b |
 
 ## Problem and benefit
@@ -77,15 +77,15 @@ Gemüsebouillon").
 - **On the homemade recipe:** action "Selbst gemacht für …" opens a sheet. Hint: "Steht in
   einem Rezept diese Zutat, zählt bei euch, was in diesem Rezept steckt, statt der gekauften."
   Chips offer the canonical names found in the title ("Unsere Gemüsebouillon" →
-  Gemüsebouillon) plus a field to type one (matched like a recipe line). Below: "Kommt in 9
-  eurer Rezepte vor; 4 davon passen dann ohne Anpassung." (counted at ingest when the sheet's
-  job runs a dry pass; while unknown the line is left out). Button "Als selbst gemacht
+  Gemüsebouillon) plus a field to type one (matched like a recipe line). Each says
+  "Kommt in 9 eurer Rezepte vor", counted from the stored lines. How many of them would then
+  fit is left out: it needs a dry pass of the scorer before anyone has decided anything. Button "Als selbst gemacht
   nutzen". With a link, the sheet shows it and offers "Nicht mehr selbst gemacht".
   One ingredient links to one recipe per household; linking another replaces it (the sheet
   says which).
-- **From the substitute sheet:** a flagged line whose canonical name has a homemade recipe in
-  the household shows the group "Selbst gemacht" above "Andere Möglichkeiten", with the
-  recipe's name, its yield and its fit for the party ("passt für alle"), and the button "Bei
+- **From the substitute sheet:** a flagged line whose ingredient a household recipe is by its
+  title (`HomemadeTitles`: whole words at the end, so "Pasta mit Pesto" is no pesto) shows the group "Selbst gemacht" above "Andere Möglichkeiten", with the
+  recipe's name, the use count and its verdict for the party, and the button "Bei
   uns immer selbst gemacht". Without a homemade recipe for it, nothing is added (no nudge).
 - **After linking:** a job (like saving our version) rebuilds the overlay; until it is done,
   the sheet says "Wird neu bewertet …" and the page shows the earlier rating (the import
@@ -161,6 +161,12 @@ Gemüsebouillon").
 - E2E (stage c, phone profile): link from the substitute sheet, the line shows the link and
   no dot, unlink from the homemade recipe's sheet.
 - Golden lines: a soup with stock turns "Passt" for histamine with a clean homemade stock.
+
+## Known limits
+- Written variants on top of an own version are rated without the links.
+- Nutrition of a recipe with a linked line still follows the bought product (stage e).
+- Deleting the household's own version of a homemade recipe reaches the other recipes with the
+  next save, link or start.
 
 ## Risks
 - A household links a homemade recipe that is itself "Mit Anpassung": the soup stays "Mit

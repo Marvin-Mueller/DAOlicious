@@ -2674,5 +2674,5 @@
   "Homemade.Uses.one": "In {0} of your recipes",
   "Homemade.Uses.other": "In {0} of your recipes",
   "Help.Homemade.Q": "We make our own stock: does that count?",
-  "Help.Homemade.A": "Yes. Open your recipe, such as “Our vegetable stock”, and under “⋯” choose “Homemade for …” and the ingredient it stands for. Your other recipes with that ingredient then count what goes into your recipe instead of the bought one; the line leads to your recipe with “Homemade: …”, and under “Why?” a problem says “in …” where it sits. Rating again takes a moment. “No longer homemade” in the same sheet takes it back. It applies to your household only."
+  "Help.Homemade.A": "Yes. Open your recipe, such as “Our vegetable stock”, and under “⋯” choose “Homemade for …” and the ingredient it stands for. Your other recipes with that ingredient then count what goes into your recipe instead of the bought one; the line leads to your recipe with “Homemade: …”, and under “Why?” a problem says “in …” where it sits. Rating again takes a moment. “No longer homemade” in the same sheet takes it back. It applies to your household only. Or tap “i” and the substitute on an ingredient that does not fit: if you already have a recipe for it, it is there under “Homemade”."
 }

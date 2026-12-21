@@ -2674,5 +2674,5 @@
   "Homemade.Uses.one": "Kommt in {0} eurer Rezepte vor",
   "Homemade.Uses.other": "Kommt in {0} eurer Rezepte vor",
   "Help.Homemade.Q": "Wir machen die Bouillon selbst: Zählt das?",
-  "Help.Homemade.A": "Ja. Öffnet euer Rezept, etwa „Unsere Gemüsebouillon“, und wählt unter „⋯“ „Selbst gemacht für …“ die Zutat, für die es steht. Danach zählt in euren anderen Rezepten mit dieser Zutat, was in eurem Rezept steckt, statt der gekauften; die Zeile führt mit „Selbst gemacht: …“ zu eurem Rezept, und unter „Warum?“ steht ein Problem mit „in …“ dort, wo es steckt. Das neue Bewerten dauert einen Moment. „Nicht mehr selbst gemacht“ im selben Blatt nimmt es zurück. Es gilt nur für euren Haushalt."
+  "Help.Homemade.A": "Ja. Öffnet euer Rezept, etwa „Unsere Gemüsebouillon“, und wählt unter „⋯“ „Selbst gemacht für …“ die Zutat, für die es steht. Danach zählt in euren anderen Rezepten mit dieser Zutat, was in eurem Rezept steckt, statt der gekauften; die Zeile führt mit „Selbst gemacht: …“ zu eurem Rezept, und unter „Warum?“ steht ein Problem mit „in …“ dort, wo es steckt. Das neue Bewerten dauert einen Moment. „Nicht mehr selbst gemacht“ im selben Blatt nimmt es zurück. Es gilt nur für euren Haushalt. Oder tippt bei einer Zutat, die nicht passt, auf „i“ und den Ersatz: Habt ihr schon ein Rezept dafür, steht es dort unter „Selbst gemacht“."
 }
