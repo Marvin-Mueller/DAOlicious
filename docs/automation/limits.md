@@ -21,8 +21,8 @@ anything. To end the boost early, set the date to the past.
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
 | Max fan-out per run (developer runs fired right after reserving an entry) | 1 | 3 |
 | Fire the idea agent when free "Core track" and "Ready" entries drop below | 3 | 24 (2 × parallel) |
-| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 8 |
-| Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
+| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 20 |
+| Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 300 |
 | Weekly Claude usage kept free for the maintainer (%, "Weekly usage budget" below) | 10 | 10 |
 
 **Reserve exception from 2026-12-21 21:00 until 2026-12-24 12:00 UTC: 2** (percent). Until then this value replaces
@@ -102,7 +102,7 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
 1. Check the budget with `scripts/run-budget.sh <dev|review|idea>` (from `origin/master`).
    It reads the ledger, compares it with both "Max fired runs" rows of the throughput
    table (boost or normal by date) and prints e.g.
-   `fired_60m=3/8 fired_24h=41/160 review_active=no finish_only=no fire=yes`; exit code 1 means
+   `fired_60m=3/20 fired_24h=41/300 review_active=no finish_only=no fire=yes`; exit code 1 means
    do **not** fire. A review run doing a review fan-out passes
    `--ignore-own-heartbeat <its run id>`.
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
