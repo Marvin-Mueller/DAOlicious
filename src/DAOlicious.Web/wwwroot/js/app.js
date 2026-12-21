@@ -356,7 +356,31 @@
     window.dao.adoptStamp = (before, after) => {
         const el = liveEl();
         if (el && before && after && el.dataset.liveVersion === before) el.dataset.liveVersion = after;
+        if (after) tellWorker({ type: 'stamp', stamp: after, own: true });
     };
+    // Stored pages open at once (sw.js, "Current pages"). Every page on screen reports itself;
+    // when the service worker opened it from its store and the server's copy has turned out
+    // newer, it answers and the page refreshes in place like for a live change. A browser
+    // without a live stream reports nothing: it would not hear of changes in between.
+    const worker = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+    const tellWorker = message => { if (typeof EventSource === 'function') worker?.controller?.postMessage(message); };
+    const here = () => location.pathname + location.search;
+    let newerTimer;
+    const reportShown = () => {
+        clearTimeout(newerTimer);
+        tellWorker({ type: 'shown', path: here() });
+    };
+    const showNewer = path => {
+        clearTimeout(newerTimer);
+        if (path !== here()) return;
+        if (busyHere()) newerTimer = setTimeout(() => showNewer(path), 2000);
+        else refreshInPlace(path);
+    };
+    worker?.addEventListener('message', e => {
+        const { type, path, stamp } = e.data ?? {};
+        // Already refreshed by the live stream: the page shows that stamp.
+        if (type === 'newer' && !(stamp && liveEl()?.dataset.liveVersion === stamp)) showNewer(path);
+    });
     const liveCheck = latest => {
         clearTimeout(liveTimer);
         latestStamp = latest;
@@ -408,7 +432,10 @@
         if (!url || typeof EventSource !== 'function') return;
         const live = source = new EventSource(url);
         live.onopen = () => { retryDelay = 5000; };
-        live.onmessage = e => liveCheck(e.data);
+        live.onmessage = e => {
+            tellWorker({ type: 'stamp', stamp: e.data });
+            liveCheck(e.data);
+        };
         live.onerror = () => {
             if (live !== source || live.readyState !== EventSource.CLOSED) return; // browser retries itself
             retryTimer = setTimeout(armLive, retryDelay);
@@ -479,6 +506,7 @@
         keepDetails();
         armAutoRefresh();
         armLive();
+        reportShown();
         // The stream speaks for the cookies it was opened with ("Today for"): once a page of its
         // own differs from what it last sent, a new stream says what is current. Comparing with
         // the old one would refresh the page over and over after choosing other people.
@@ -498,4 +526,5 @@
     scrollToMarked();
     armAutoRefresh();
     armLive();
+    reportShown();
 })();

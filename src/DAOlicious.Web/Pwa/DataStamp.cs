@@ -88,6 +88,7 @@ public static class DataStamp
         context.Response.OnStarting(() =>
         {
             context.Response.Headers[Header] = reads ? before : Of(context);
+            context.Response.Headers[DeviceLook.Header] = DeviceLook.Of(context);
             if (instant)
             {
                 context.Response.Headers[BeforeHeader] = before;
