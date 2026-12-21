@@ -1220,7 +1220,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .sheet::backdrop { background: var(--color-scrim); }
 .sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.sheet__title { font-size: var(--text-lg); font-weight: var(--weight-strong); }
+.sheet__title { font: var(--type-title-3); letter-spacing: var(--tracking-display); } /* serif like every h2 (prototype) */
 .sheet:has(.audience__guest) { max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; }
 .audience__form + .audience__guest { margin-top: var(--space-4); border-top: 1px solid var(--color-line); padding-top: var(--space-4); }
 .audience__guest > * + * { margin-top: var(--space-3); }
