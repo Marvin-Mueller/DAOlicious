@@ -12,11 +12,12 @@ public sealed class AppShell : Shell
     /// <summary>Pages the app does not render itself open here (ADR 0037, point 2).</summary>
     private static readonly Uri WebApp = new("https://daolicious.fly.dev/");
 
-    /// <summary>Long enough for a page transition to end before the next web view starts.</summary>
-    private static readonly TimeSpan WarmUpDelay = TimeSpan.FromMilliseconds(600);
+    /// <summary>Long enough for a page transition to end before web views are started or thrown away.</summary>
+    private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(600);
 
     private readonly Color _paperLight;
     private readonly Color _paperDark;
+    private readonly List<FramePage> _pushed = [];
     private bool _opening;
 
     /// <summary>Creates the tabs.</summary>
@@ -77,7 +78,7 @@ public sealed class AppShell : Shell
             await (action switch
             {
                 FrameAction.SwitchTab => SwitchTabAsync(path),
-                FrameAction.Push => Navigation.PushAsync(NewPage(TakeWebView(), path, isRoot: false, title: "")),
+                FrameAction.Push => PushAsync(path),
                 FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(WebApp, path), BrowserLaunchMode.SystemPreferred),
                 FrameAction.Stay => Task.CompletedTask,
                 _ => Task.CompletedTask,
@@ -87,6 +88,13 @@ public sealed class AppShell : Shell
         {
             _opening = false;
         }
+    }
+
+    private async Task PushAsync(string path)
+    {
+        var page = NewPage(TakeWebView(), path, isRoot: false, title: "");
+        await Navigation.PushAsync(page);
+        _pushed.Add(page);
     }
 
     private async Task SwitchTabAsync(string path)
@@ -103,11 +111,15 @@ public sealed class AppShell : Shell
         webView.Address.Show(path);
         var page = new FramePage(webView, isRoot) { Title = title };
         page.SetAppThemeColor(BackgroundColorProperty, _paperLight, _paperDark);
-        page.NavigatedTo += (_, _) => Dispatcher.DispatchDelayed(WarmUpDelay, WarmUp);
+        page.NavigatedTo += (_, _) => Dispatcher.DispatchDelayed(SettleDelay, () =>
+        {
+            ReleasePopped();
+            WarmUp();
+        });
         return page;
     }
 
-    internal void DropSpare() => Spare = null;
+    internal void DropSpare() { Spare?.Release(); Spare = null; }
 
     private FrameWebView NewWebView() => new(new FrameAddress(OpenAsync));
 
@@ -116,6 +128,20 @@ public sealed class AppShell : Shell
         var webView = Spare ?? NewWebView();
         Spare = null;
         return webView;
+    }
+
+    /// <summary>
+    /// Ends the web views of pages that left their stack. Each one is a process of its own on
+    /// Apple platforms, which the garbage collector does not see the size of.
+    /// </summary>
+    private void ReleasePopped()
+    {
+        var alive = Items.SelectMany(item => item.Items).SelectMany(section => section.Stack).ToHashSet();
+        foreach (var page in _pushed.Where(page => !alive.Contains(page)).ToList())
+        {
+            _ = _pushed.Remove(page);
+            page.WebView.Release();
+        }
     }
 
     /// <summary>

@@ -30,22 +30,31 @@ internal static class Spike
         {
             Clock.Restart();
             Say($"first page {await _shown.Task.WaitAsync(TimeSpan.FromSeconds(12))} ms after shell, {Last}");
-            await Task.Delay(2500);
-            State(shell, "list"); Shot(); Memory("depth 1 + spare");
+            await Task.Delay(1300);
+            State(shell, "list"); Memory("depth 1 + spare");
             var web = Web(shell);
             web.ScrollView.SetContentOffset(new CoreGraphics.CGPoint(0, web.ScrollView.ContentOffset.Y + 90), false);
             await Task.Delay(700);
-            State(shell, "scrolled");
+            State(shell, "scrolled"); Shot();
             await Tap(shell, "document.querySelector('a.row').click()", "warm push 1", false);
-            Shot(); Memory("depth 2 + spare");
+            Memory("depth 2 + spare");
             await Tap(shell, Link("/recipe/demo-2"), "warm push 2", false);
             Memory("depth 3 + spare");
             await Tap(shell, Link("/recipe/demo-3"), "cold push", true);
             Memory("depth 4 + spare");
             await Tap(shell, Link("/week"), "tab switch", false);
-            Shot();
             await Tap(shell, Link("/"), "back to recipes", false);
             Memory("after pop to root");
+            Window.OverrideUserInterfaceStyle = UIUserInterfaceStyle.Dark;
+            await Task.Delay(600);
+            Shot();
+            await Tap(shell, "document.querySelector('a.row').click()", "push before back", false);
+            _ = await shell.Navigation.PopAsync();
+            await Task.Delay(1500);
+            Memory("after back");
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            await Task.Delay(800);
+            Memory("after GC");
         }
         catch (Exception e) { Say("FAILED " + e); }
 
@@ -72,7 +81,7 @@ internal static class Spike
         _ = Web(shell).EvaluateJavaScriptAsync(js);
         long ms = -1;
         try { ms = await _shown.Task.WaitAsync(TimeSpan.FromSeconds(3)); } catch (TimeoutException) { }
-        await Task.Delay(1800);
+        await Task.Delay(1100);
         var kept = spare is not null && ReferenceEquals((shell.CurrentPage as FramePage)?.WebView, spare) && ReferenceEquals(before, spare.Handler);
         Say($"{name}: {ms} ms, spare used with same handler {kept}, stack {shell.Navigation.NavigationStack.Count}, tab {shell.CurrentItem?.CurrentItem?.CurrentItem?.Route}");
         State(shell, name);
@@ -86,12 +95,14 @@ internal static class Spike
         Say($"[{name}] controller {c.GetType().Name} nav bar {nav?.NavigationBar.Frame} translucent {nav?.NavigationBar.Translucent} large {c.NavigationItem.LargeTitleDisplayMode} title '{c.NavigationItem.Title}' web {web.ConvertRectToView(web.Bounds, null)} inset {web.ScrollView.AdjustedContentInset} offset {web.ScrollView.ContentOffset} size {web.ScrollView.ContentSize} url {web.Url}");
     }
 
+    private static UIWindow Window => UIApplication.SharedApplication.ConnectedScenes.OfType<UIWindowScene>().First().Windows[0];
+
     private static void Shot()
     {
-        var window = UIApplication.SharedApplication.ConnectedScenes.OfType<UIWindowScene>().First().Windows[0];
+        var window = Window;
         var renderer = new UIGraphicsImageRenderer(window.Bounds.Size, new UIGraphicsImageRendererFormat { Scale = 1, Opaque = true });
         var image = renderer.CreateImage(_ => window.DrawViewHierarchy(window.Bounds, true));
-        Shots.Add(image.AsJPEG(0.45f)!.ToArray());
+        Shots.Add(image.AsJPEG(0.4f)!.ToArray());
     }
 
     private static void Memory(string name)

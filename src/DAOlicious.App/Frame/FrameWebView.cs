@@ -21,4 +21,17 @@ public sealed class FrameWebView : BlazorWebView
 
     /// <summary>The route it shows.</summary>
     public FrameAddress Address { get; }
+
+    /// <summary>Ends the web view for good, once its page is gone.</summary>
+    public void Release()
+    {
+#if IOS || MACCATALYST
+        var native = Handler?.PlatformView as WebKit.WKWebView;
+        Handler?.DisconnectHandler();
+        native?.RemoveFromSuperview();
+        native?.Dispose();
+#else
+        Handler?.DisconnectHandler();
+#endif
+    }
 }
