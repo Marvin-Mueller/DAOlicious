@@ -948,6 +948,7 @@
   "Today.Title": "Today",
   "Today.Restaurant": "Yesterday, eating out:",
   "Today.Nothing": "Nothing planned for today.",
+  "Today.CookFromPantry": "Cook from the pantry",
   "Today.Cooked": "Cooked",
   "Today.Cooked.Label": "Cooked: log {0} in the diary",
   "Today.Cooked.Done": "In the diary",

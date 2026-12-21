@@ -948,6 +948,7 @@
   "Today.Title": "Heute",
   "Today.Restaurant": "Gestern auswärts:",
   "Today.Nothing": "Heute ist nichts geplant.",
+  "Today.CookFromPantry": "Mit Vorrat kochen",
   "Today.Cooked": "Gekocht",
   "Today.Cooked.Label": "Gekocht: {0} ins Tagebuch eintragen",
   "Today.Cooked.Done": "Im Tagebuch",

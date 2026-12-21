@@ -33,6 +33,10 @@
     text-decoration: none;
 }
 .today-card__none { margin: 0; font-size: var(--text-sm); color: var(--color-text-2); }
+/* "Gemeinsam wählen" and "Mit Vorrat kochen" side by side, equally wide (prototype). */
+.today-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.today-card__actions > *, .today-card__actions .vote__actions .btn { flex: 1 1 10rem; }
+.today-card__actions .vote__actions { display: flex; flex: 1 1 10rem; }
 .today-card__fresh { margin: 0; }
 /* Quiet pantry line (opened too long), own class so the fresh line can change on its own. */
 .today-card__hint { margin: 0; }
