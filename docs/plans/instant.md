@@ -54,7 +54,10 @@ ticks were already on the device (sessionStorage) and need no post. Two states c
 last two: `"count"` (a stepper whose buttons carry the count they lead to, `POST /for/guests`)
 and `"done"` (the button makes room for its done state, which replaces the redirect's toast).
 The re-render that follows waits while a sheet is open or text is typed, and leaves out the
-query keys of an earlier action, so an old toast does not play again.
+query keys of an earlier action, so an old toast does not play again. The guest count is a cookie
+only the answer sets, so other forms and links wait for it (`data-instant-first`); a form whose
+count was not saved is not sent. Posts go out url-encoded, so `sw.js` carries them through a
+restart, and a slow re-render after a stored tap no longer falls back to the older stored page.
 - `js/instant.js` (in the script bundle once 53g is live): on submit of `form[data-instant]`
   it applies the form's declared state before sending. The state is declared in markup,
   never computed: `data-instant="pressed"` flips `aria-pressed` on the submit button and
@@ -68,7 +71,8 @@ query keys of an earlier action, so an old toast does not play again.
   nothing (recipe gone, unknown person, rejected value) answers `422`.
 - Failure (non-2xx or a redirect): the state before the oldest unconfirmed tap of the form
   comes back, the control shakes once, a toast says "Nicht gespeichert" (keys in all
-  Locales). No answer after 10 s: the tap waits in the outbox (53c). A re-render a form asks for (`data-instant-refresh`) waits until no
+  Locales). No answer after 10 s: the tap waits in the outbox (53c); a form that
+  needs a connection (the people count) re-renders from the server instead. A re-render a form asks for (`data-instant-refresh`) waits until no
   instant post of the page is on its way. The cooking mode's "Wie war's?" stays a full
   post, so its redirect to the recipe page keeps `#vertragen` and the learning step. Offline the
   action waits in the outbox (53c).

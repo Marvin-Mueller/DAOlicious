@@ -1,5 +1,6 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { test as plain, type Page } from '@playwright/test';
+import { cookForStandard } from './cook-for';
 import { ownPerson } from './diary-person';
 
 // The last instant actions (docs/plans/instant.md 53b): the people stepper beside the
@@ -7,7 +8,7 @@ import { ownPerson } from './diary-person';
 // post is held back, and the server's re-render (amounts, diary entry) follows. The guest count
 // is a cookie of this browser, the diary has a person of its own. Phone run only.
 const recipe = 'yellow-kartoffelgratin';
-const hold = (page: Page, path: string, status = 0) => page.route(`**${path}`, async route => {
+const hold = (page: Page, path: string, status = 0) => page.context().route(`**${path}`, async route => {
   await new Promise(resolve => setTimeout(resolve, 800));
   if (status) await route.fulfill({ status });
   else await route.continue();
@@ -24,6 +25,7 @@ const people = async (count: ReturnType<typeof stepper>['count']) => Number.pars
 
 test('Instant: the people count answers at the tap, the amounts follow', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone run only');
+  await cookForStandard(page);
   await page.goto(`/recipe/${recipe}`);
   const { count, more, fewer } = stepper(page);
   const amounts = page.locator('.amount-line__qty');
@@ -94,6 +96,7 @@ test('Instant: "Ohne Beschwerden" is a tick at the tap and an entry once saved',
 // Plain test: the browser logs the held-back 500 as a console error, which is the point here.
 plain('Instant: a people count that is not saved goes back and says so', async ({ page }, info) => {
   plain.skip(info.project.name !== 'handy', 'phone run only');
+  await cookForStandard(page);
   await page.goto(`/recipe/${recipe}`);
   const { count, more, fewer } = stepper(page);
   const before = await count.innerText();

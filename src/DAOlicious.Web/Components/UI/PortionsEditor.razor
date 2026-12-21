@@ -18,7 +18,7 @@
 }
 else
 {
-    <form method="post" action="/for/guests" data-enhance data-instant="count" data-instant-max="@Portions.MaxGuests" data-instant-online
+    <form method="post" action="/for/guests" data-enhance data-instant="count" data-instant-first data-instant-online data-instant-max="@Portions.MaxGuests"
           data-instant-refresh="@string.Join(' ', Pages.RecipeDetail.DoneParams)" data-instant-fade=".amount-line__qty">
         <AntiforgeryToken />
         <input type="hidden" name="returnUrl" value="@BackToIngredients" />
