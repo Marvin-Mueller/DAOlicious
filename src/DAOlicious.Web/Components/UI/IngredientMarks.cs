@@ -9,6 +9,8 @@ namespace DAOlicious.Web.Components.UI;
 /// Always case-insensitive. Pure string matching on stored data; no knowledge-base lookup.
 /// All or nothing: if any flag finds no line (e.g. "Eier (Huhn)" vs "ei"), no line is marked,
 /// because unmarked problem lines would look safe. The verdict panel always lists every flag.
+/// A flag carried from the household's own recipe (<c>via</c>, ADR 0073) names a line of that
+/// recipe, not of this one, so it marks no line here; <see cref="Carried"/> finds its line.
 /// </summary>
 public static class IngredientMarks
 {
@@ -21,7 +23,7 @@ public static class IngredientMarks
         ArgumentNullException.ThrowIfNull(flags);
 
         var byName = new Dictionary<string, FlaggedIngredientDto>(StringComparer.OrdinalIgnoreCase);
-        foreach (var flag in flags)
+        foreach (var flag in flags.Where(f => f.Via is null))
         {
             _ = byName.TryAdd(Normalize(flag.CanonicalName ?? flag.DisplayName), flag);
         }
@@ -29,6 +31,19 @@ public static class IngredientMarks
         var marks = ingredients.Select(i => byName.GetValueOrDefault(Normalize(i.CanonicalName))).ToList();
         var matched = marks.OfType<FlaggedIngredientDto>().Distinct().Count();
         return matched == byName.Count ? marks : [.. marks.Select(_ => (FlaggedIngredientDto?)null)];
+    }
+
+    /// <summary>
+    /// The problem a line the household makes itself brings from the own recipe
+    /// <paramref name="recipeId"/>: a blocking one first, null when it brings none.
+    /// </summary>
+    public static FlaggedIngredientDto? Carried(IReadOnlyList<FlaggedIngredientDto> flags, string? recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(flags);
+        return recipeId is null ? null : flags
+            .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal))
+            .OrderByDescending(FlagText.Blocks)
+            .FirstOrDefault();
     }
 
     /// <summary>"Sahne (Rahm)" → "sahne".</summary>

@@ -15,6 +15,9 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     /// <summary>How many recent jobs are searched for a running link.</summary>
     private const int RecentJobs = 50;
 
+    /// <summary>How many own recipes a substitute sheet offers; more would bury the substitute.</summary>
+    private const int MaxCandidates = 2;
+
     /// <summary>The household's links whose recipe is not in the trash.</summary>
     public IReadOnlyList<StoredHomemadeLink> Links => field ??= Load();
 
@@ -30,6 +33,34 @@ public sealed class HomemadeView(IRecipeQuery recipes, RecipeExtrasStore extras,
     {
         var key = StoredHomemadeLink.Key(ingredient);
         return key.Length == 0 ? null : Links.FirstOrDefault(l => StoredHomemadeLink.Key(l.CanonicalName) == key);
+    }
+
+    /// <summary>How many of the household's recipes outside the trash have a line of <paramref name="ingredient"/>.</summary>
+    public int Uses(string ingredient)
+    {
+        var deleted = extras.DeletedIds();
+        return recipes.RecipesWith(ingredient).Count(id => !deleted.Contains(id));
+    }
+
+    /// <summary>
+    /// Own recipes that can stand in for a flagged line of the recipe <paramref name="hostId"/>, by
+    /// their title. None for a flag that already comes from an own recipe, or while its ingredient
+    /// is linked (the rating follows as soon as the job is done).
+    /// </summary>
+    public IReadOnlyList<RecipeDetail> CandidatesFor(FlaggedIngredientDto flag, string hostId)
+    {
+        ArgumentNullException.ThrowIfNull(flag);
+        if (flag is not { Via: null, CanonicalName: { Length: > 0 and <= PythonRecipeImporter.MaxIngredientLength } ingredient } || For(ingredient) is not null)
+        {
+            return [];
+        }
+
+        var deleted = extras.DeletedIds();
+        return [.. recipes.RecipesNamed(ingredient)
+            .Where(id => !deleted.Contains(id) && !string.Equals(id, hostId, StringComparison.Ordinal))
+            .Take(MaxCandidates)
+            .Select(id => recipes.GetById(id))
+            .OfType<RecipeDetail>()];
     }
 
     /// <summary>What the own recipe <paramref name="recipeId"/> stands for, by ingredient.</summary>
