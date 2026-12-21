@@ -253,14 +253,18 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     rel_amount = grams / total_amount if total_amount > 0 else 0.0
     # "tomate oder peperoni": a mention of any alternative is a mention of the line.
     names = alternatives(ingredient.name)
-    in_title = any(ingredient_matches_title(n, title, other_names) for n in names)
+    # The joined name must not count as another line: the last part its own alternatives share
+    # ("hackfleisch" in "rinderhackfleisch oder schweinehackfleisch") would name none of them.
+    own_name = ingredient.name.strip().lower()
+    others = [o for o in other_names if o.strip().lower() != own_name]
+    in_title = any(ingredient_matches_title(n, title, others) for n in names)
 
     if instructions_text and names:
         # A text ending in "." leaves an empty piece after it; counting it would cap a
         # three-step recipe at 3/4. Only pieces with text are steps.
         steps = [s for s in instructions_text.split(".") if s.strip()]
         patterns = [p for n in names for p in names_line(n)] + whole_words(
-            [p for n in names for p in head_parts(n, other_names)]
+            [p for n in names for p in head_parts(n, others)]
         )
         mentions = sum(1 for s in steps if any(p.search(s) for p in patterns))
         step_ratio = mentions / len(steps) if steps else 0.0

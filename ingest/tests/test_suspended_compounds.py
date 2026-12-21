@@ -1,0 +1,130 @@
+"""A suspended compound ("Gemüse-/Hühnerbrühe") is read as the two whole foods it names.
+
+As written, the first food was lost or wrong: "Weiß-/Rotwein" named no wine the knowledge base
+lists, and "Rinder-, Gemüse- oder Hühnerbrühe" kept only "rinder-", so the line had no rating at
+all. The lines below are written for this test.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from daolicious_ingest.parse_ingredients import parse_ingredient
+from daolicious_ingest.structural_role import assign_role, build_ingredient_signals
+from daolicious_ingest.suspended_compounds import write_out
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("1 l Gemüse-/Hühnerbrühe", "gemüsebrühe oder hühnerbrühe"),
+        ("1 l Gemüse- / Hühnerbrühe, heiss", "gemüsebrühe oder hühnerbrühe"),
+        ("1 l Gemüse- oder Hühnerbrühe", "gemüsebrühe oder hühnerbrühe"),
+        ("100 ml Weiß-/Rotwein", "weißwein oder rotwein"),
+        ("2 EL Zitronen- bzw. Limettensaft", "zitronensaft oder limettensaft"),
+        ("200 g Weizen-/Dinkelmehl (Type 550)", "weizenmehl oder dinkelmehl"),
+        ("Sonnenblumen-/Kürbiskerne zum Bestreuen", "sonnenblumenkerne oder kürbiskerne"),
+        (
+            "1 l Rinder-, Gemüse- oder Hühnerbrühe",
+            "rinderbrühe oder gemüsebrühe oder hühnerbrühe",
+        ),
+        (
+            "1 l Rinder-, Gemüse- bzw. Hühnerbrühe",
+            "rinderbrühe oder gemüsebrühe oder hühnerbrühe",
+        ),
+        (
+            "1 l Rinder-, Gemüse-/Hühnerbrühe",
+            "rinderbrühe oder gemüsebrühe oder hühnerbrühe",
+        ),
+        (
+            "1 l Rinder-/Gemüse- oder Hühnerbrühe",
+            "rinderbrühe oder gemüsebrühe oder hühnerbrühe",
+        ),
+        ("Gemüse-/Hühnerbrühe/Wasser", "gemüsebrühe oder hühnerbrühe oder wasser"),
+        (
+            "Rindsbouillon (oder Gemüse-/Hühnerbouillon)",
+            "rindsbouillon oder gemüsebouillon oder hühnerbouillon",
+        ),
+    ],
+)
+def test_both_foods_are_named_in_full(line: str, name: str) -> None:
+    assert parse_ingredient(line).name == name
+
+
+def test_amount_unit_and_raw_stay() -> None:
+    parsed = parse_ingredient("1 l Gemüse-/Hühnerbrühe")
+    assert (parsed.amount, parsed.unit, parsed.raw) == (1.0, "l", "1 l Gemüse-/Hühnerbrühe")
+
+
+@pytest.mark.parametrize(
+    ("text", "written"),
+    [
+        # The longest listed head: ground meat, not meat; wine vinegar, not vinegar.
+        ("Rinder-/Schweinehackfleisch", "Rinderhackfleisch/Schweinehackfleisch"),
+        ("Rot-/Weissweinessig", "Rotweinessig/Weissweinessig"),
+        ("Hirsch-/Rindertrockenfleisch", "Hirschtrockenfleisch/Rindertrockenfleisch"),
+        ("Apfel-/Birnendicksaft", "Apfeldicksaft/Birnendicksaft"),
+        ("Geflügel-/Schweineleberwurst", "Geflügelleberwurst/Schweineleberwurst"),
+        # Here the part before the head is the word's own first part.
+        ("Blut-/Leberwurst", "Blutwurst/Leberwurst"),
+        ("Zartbitter-/Vollmilchschokolade", "Zartbitterschokolade/Vollmilchschokolade"),
+        # What the first word already carries is not repeated.
+        ("Rotwein-/Weissweinessig", "Rotweinessig/Weissweinessig"),
+        ("Rinderhack-/Schweinehackfleisch", "Rinderhackfleisch/Schweinehackfleisch"),
+        # Three shared letters are chance ("Kirsch-" and "schokolade").
+        ("Kirsch-/Zartbitterschokolade", "Kirschschokolade/Zartbitterschokolade"),
+    ],
+)
+def test_shared_head(text: str, written: str) -> None:
+    assert write_out(text) == written
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # One product, not a choice.
+        "Salz- und Pfeffermischung",
+        # "Schwein" ends in "wein" but is no compound of it.
+        "Rind-/Schwein",
+        # A head that is not listed.
+        "Kräuter-/Gewürzmischung",
+        # A longer head that is not listed: smoked venison is no fresh venison.
+        "Hirsch-/Rinderräucherfleisch",
+        # The last word is the head itself, so it shares nothing.
+        "Voll-/Milch",
+        # Hyphens inside a word and plain choices.
+        "Nori-Blätter/Reis",
+        "Rahm/Milch",
+        "Zehe/n Knoblauch",
+    ],
+)
+def test_other_text_stays(text: str) -> None:
+    assert write_out(text) == text
+
+
+@pytest.mark.parametrize(
+    ("line", "title", "steps"),
+    [
+        ("500 g Rinder-/Schweinehackfleisch", "Hackfleischpfanne", "hackfleisch anbraten."),
+        (
+            "500 g Rinderhackfleisch oder Schweinehackfleisch",
+            "Hackfleischpfanne",
+            "hackfleisch anbraten.",
+        ),
+        ("100 g Sonnenblumen-/Kürbiskerne", "Kernesuppe", "kerne rösten."),
+    ],
+)
+def test_the_shared_part_names_the_line(line: str, title: str, steps: str) -> None:
+    parsed = parse_ingredient(line)
+    signals = build_ingredient_signals(parsed, 0, 2, 1000.0, title, steps, [parsed.name, "zwiebel"])
+    assert signals.in_title
+    assert signals.step_mention_ratio == 1.0
+    assert assign_role(signals) == "defining"
+
+
+def test_the_shared_part_does_not_name_the_line_next_to_another_one() -> None:
+    parsed = parse_ingredient("1 l Rinder-/Gemüsebrühe")
+    signals = build_ingredient_signals(
+        parsed, 0, 2, 1000.0, "Eintopf", "brühe angiessen.", [parsed.name, "hühnerbrühe"]
+    )
+    assert signals.step_mention_ratio == 0.0
