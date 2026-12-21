@@ -328,10 +328,38 @@ public sealed partial class KnowledgeBase(
                 .Distinct(StringComparer.Ordinal)
                 .SelectMany(key => substitutions.FindAll(key, context))
                 // A compound of the fruit ("Apfelmus", "Zwetschgenkompott") is usually cooked already.
-                // "Junger Gouda" is a Gouda, but no swap for itself (it would also displace its label check).
-                .Where(s => !s.Cooks && TraitMatcher.Fold(s.ToDisplay) != TraitMatcher.Fold(canonicalName))
+                .Where(s => !s.Cooks && !IsSameFood(s.ToDisplay, canonicalName) && !BringsBackRemoved(s, name))
                 .Select(s => s with { FromCanonical = canonicalName })
             : [];
+    }
+
+    /// <summary>
+    /// "Junger Gouda" is a Gouda, but no swap for itself, however the line spells it ("gouda jung",
+    /// "gouda (jung)", "junger gouda gerieben"): it would also displace its own label check.
+    /// Every word of the swap counts: "Forelle (tiefgekühlt)" does replace a "geräucherte Forelle".
+    /// </summary>
+    private static bool IsSameFood(string swap, string line) =>
+        WordStems(swap).IsSubsetOf(WordStems(line));
+
+    private static HashSet<string> WordStems(string name) =>
+        [.. TraitMatcher.Fold(name).Split(' ').Select(WithoutAdjectiveEnding)];
+
+    private static string WithoutAdjectiveEnding(string word) =>
+        NutritionKnowledge.AdjectiveEndings.FirstOrDefault(e =>
+            word.Length > e.Length + 2 && word.EndsWith(e, StringComparison.Ordinal)) is { } ending
+                ? word[..^ending.Length]
+                : word;
+
+    /// <summary>
+    /// "Veganer Gouda" is no dairy cheese, so a dairy cheese is no swap for it. Only traits the
+    /// swap surely has count: young Gouda, whose rennet depends on the product, still replaces a
+    /// "vegetarischer Gouda".
+    /// </summary>
+    private bool BringsBackRemoved(Substitution swap, TraitMatch line)
+    {
+        var removed = line.HeadEntries.Aggregate(FoodTraits.None, (all, e) => all | e.Contains)
+            & ~(line.Contains | line.MayContain);
+        return (removed & traits.Match(swap.Fixes?.SubstituteKey ?? swap.ToDisplay).Contains) != FoodTraits.None;
     }
 
 #pragma warning disable CA1308 // lookup key is lower case by design

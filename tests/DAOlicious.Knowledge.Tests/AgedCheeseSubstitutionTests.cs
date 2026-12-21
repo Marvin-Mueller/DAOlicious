@@ -79,14 +79,37 @@ public class AgedCheeseSubstitutionTests
         }
     }
 
-    [Fact]
-    public void YoungGouda_IsNoSwapForItself_AndKeepsItsRennetLabelCheck()
+    [Theory]
+    [InlineData("junger gouda")]
+    [InlineData("gouda jung")]
+    [InlineData("gouda (jung)")]
+    [InlineData("gouda, jung")]
+    [InlineData("junger gouda gerieben")]
+    public void YoungGouda_IsNoSwapForItself_AndKeepsItsRennetLabelCheck(string ingredient)
     {
-        var swaps = Kb.FindAll("junger gouda", "Junger Gouda", CookingContext.Baking);
+        foreach (var context in new[] { CookingContext.Baking, CookingContext.Any })
+        {
+            var swaps = Kb.FindAll(ingredient, ingredient, context);
 
-        Assert.DoesNotContain(swaps, s => s.Fixes?.Histamine == true);
-        Assert.Contains(swaps, s => s.LabelCheck);
+            Assert.DoesNotContain(swaps, s => s.Fixes?.Histamine == true);
+            Assert.Contains(swaps, s => s.LabelCheck);
+        }
     }
+
+    [Fact]
+    public void PlainFoodInAnotherForm_StaysASwap_ForItsSmokedForm() =>
+        Assert.Contains(Kb.FindAll("geräucherte forelle", "geräucherte Forelle", CookingContext.Baking), s => s.ToDisplay == "Forelle (tiefgekühlt)");
+
+    [Theory]
+    [InlineData("veganer gouda")]
+    [InlineData("veganer cheddar")]
+    [InlineData("gouda (vegan)")]
+    public void VeganCheese_GetsNoDairyCheeseAsSwap(string ingredient) =>
+        Assert.Empty(HistamineFree(ingredient, CookingContext.Baking));
+
+    [Fact]
+    public void VegetarianGouda_KeepsTheYoungFormAsSwap() =>
+        Assert.Contains(HistamineFree("vegetarischer gouda", CookingContext.Baking), s => s.ToDisplay == "Junger Gouda");
 
     [Fact]
     public void Butterkaese_IsWellTolerated_AndKeepsLowLactose()
