@@ -364,12 +364,15 @@
     // without a live stream reports nothing: it would not hear of changes in between.
     const worker = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
     const tellWorker = message => { if (typeof EventSource === 'function') worker?.controller?.postMessage(message); };
+    window.dao.tellWorker = tellWorker; // js/ahead.js
     const here = () => location.pathname + location.search;
     let newerTimer;
     const reportShown = () => {
         clearTimeout(newerTimer);
         tellWorker({ type: 'shown', path: here() });
     };
+    // The first visit: the page was up before the worker took over.
+    worker?.addEventListener('controllerchange', reportShown);
     const showNewer = path => {
         clearTimeout(newerTimer);
         if (path !== here()) return;

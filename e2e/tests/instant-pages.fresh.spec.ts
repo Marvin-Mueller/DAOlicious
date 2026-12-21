@@ -17,6 +17,8 @@ const test = base.extend({
       class Silent extends EventTarget { readyState = 1; url = location.origin + '/live'; close() { this.readyState = 2; } }
       Object.assign(Silent, { CONNECTING: 0, OPEN: 1, CLOSED: 2 });
       Object.assign(window, { EventSource: Silent });
+      // No page is loaded ahead: these tests are about pages seen before.
+      Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } });
     });
     await use(context);
   },

@@ -1,0 +1,135 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+// Pages loaded ahead (ADR 0089 point 6, docs/plans/instant.md 53f): the tabs and the recipes on
+// screen are fetched while the page is idle, a pressed link before the tap is over.
+// Plain Playwright and a silent live stream for the same reasons as instant-pages.fresh.spec.ts.
+const delayMs = 800;
+
+const test = base.extend<{ saveData: boolean }>({
+  saveData: [false, { option: true }],
+  context: async ({ context, saveData }, use) => {
+    await context.addInitScript(save => {
+      class Silent extends EventTarget { readyState = 1; url = location.origin + '/live'; close() { this.readyState = 2; } }
+      Object.assign(Silent, { CONNECTING: 0, OPEN: 1, CLOSED: 2 });
+      Object.assign(window, { EventSource: Silent });
+      Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: save } });
+    }, saveData);
+    await use(context);
+  },
+});
+test.describe.configure({ mode: 'serial' });
+
+/** The addresses the service worker has fetched ahead, in order. */
+function watch(page: Page): string[] {
+  const seen: string[] = [];
+  page.context().on('request', r => {
+    if (r.serviceWorker() && r.headers()['purpose'] === 'prefetch') {
+      const url = new URL(r.url());
+      if (url.pathname !== '/offline') seen.push(url.pathname + url.search);
+    }
+  });
+  return seen;
+}
+
+/** Waits until the worker is in charge and the fetches of the first pages are over. */
+async function start(page: Page, path: string, seen: string[]): Promise<void> {
+  await page.goto(path);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await calm(page, seen);
+}
+
+async function calm(page: Page, seen: string[]): Promise<void> {
+  for (let before = -1; before !== seen.length;) {
+    before = seen.length;
+    await page.waitForTimeout(1500);
+  }
+}
+
+const slowNetwork = (page: Page) => page.context().route('**/*', async route => {
+  if (route.request().serviceWorker()) await new Promise(done => setTimeout(done, delayMs));
+  await route.continue().catch(() => { /* the test is over */ });
+});
+
+/** The milliseconds from the action to the next page on screen. */
+async function until(page: Page, action: () => Promise<void>): Promise<number> {
+  await page.evaluate(() => {
+    const w = window as unknown as { took?: number; Blazor: {
+      addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void } };
+    let from = 0;
+    w.took = undefined;
+    document.addEventListener('click', () => { from = performance.now(); }, { capture: true, once: true });
+    const shown = () => { w.Blazor.removeEventListener('enhancedload', shown); w.took = performance.now() - from; };
+    w.Blazor.addEventListener('enhancedload', shown);
+  });
+  await action();
+  const took = await page.waitForFunction(() => (window as unknown as { took?: number }).took);
+  return await took.jsonValue() as number;
+}
+
+test('Loaded ahead: tabs and a recipe never opened before open at once on a slow network', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/', seen);
+  expect(seen).toEqual(expect.arrayContaining(['/week', '/shopping', '/eating-out/menu', '/diary']));
+  expect(new Set(seen).size, 'nothing is fetched twice').toBe(seen.length);
+  expect(seen.length).toBeLessThanOrEqual(20);
+
+  await slowNetwork(page);
+  expect(await until(page, () => page.locator('.tabbar a[href="/week"]').click())).toBeLessThan(400);
+  await until(page, () => page.locator('.tabbar a[href="/"]').click());
+
+  const href = seen.find(path => path.startsWith('/recipe/'));
+  expect(href, 'a recipe on screen is loaded ahead').toBeTruthy();
+  const link = page.locator(`main a[href="${href}"]`).filter({ visible: true }).first();
+  expect(await until(page, () => link.click())).toBeLessThan(400);
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(page.locator('h1')).toBeVisible();
+});
+
+test('Loaded ahead: scrolling through a long list stays under the limit per page', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/', seen);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, 700);
+    await page.waitForTimeout(600);
+  }
+  await calm(page, seen);
+  expect(seen.length).toBeLessThanOrEqual(20);
+});
+
+test.describe('With data saving', () => {
+  test.use({ saveData: true });
+
+  test('Loaded ahead: nothing is', async ({ page }) => {
+    const seen = watch(page);
+    await start(page, '/', seen);
+    await page.locator('.tabbar a[href="/week"]').click();
+    await expect(page).toHaveURL(/\/week$/);
+    await calm(page, seen);
+    expect(seen).toEqual([]);
+  });
+});
+
+test('Loaded ahead: the press starts the fetch and the tap takes its answer', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/week', seen);
+  await slowNetwork(page);
+  // Not among the tabs, so nothing has asked for it before the press.
+  const target = '/week?from=2027-02-01';
+  await page.evaluate(to => {
+    const a = document.createElement('a');
+    a.href = to;
+    a.id = 'pressed';
+    a.textContent = 'x';
+    document.querySelector('main')!.prepend(a);
+  }, target);
+
+  const asked: string[] = [];
+  page.context().on('request', r => { if (r.serviceWorker() && r.url().endsWith(target)) asked.push(r.headers()['purpose'] ?? 'read'); });
+  const link = page.locator('#pressed');
+  await link.dispatchEvent('pointerdown', { isPrimary: true, button: 0, bubbles: true });
+  await expect.poll(() => asked).toEqual(['prefetch']);
+  await page.waitForTimeout(500);
+  expect(await until(page, () => link.dispatchEvent('click'))).toBeLessThan(delayMs - 150);
+  // The second request is the check behind the opened page, not the one the person waited for.
+  await expect.poll(() => asked).toEqual(['prefetch', 'read']);
+});

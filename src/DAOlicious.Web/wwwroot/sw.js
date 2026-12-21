@@ -5,6 +5,7 @@
 //   with a slow connection (supermarket basement) after a few seconds as well.
 // - A stored page that is still current opens at once, without waiting for the network, and is
 //   fetched again behind it (ADR 0089 point 5, "Current pages" below).
+// - Tab pages, visible recipes and a pressed link are fetched ahead ("Pages loaded ahead").
 // - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
 //   refreshed in the background; fingerprinted files never change and are not refreshed.
 // - A page that was never stored falls back to /offline, which lists the stored recipes.
@@ -19,12 +20,14 @@
 
 const PAGES = 'dao-pages-v2'; // v2: page addresses went English (ADR 0082), old pages hold dead links
 const ASSETS = 'dao-assets-v1';
+const AHEAD = 'dao-ahead-v1'; // apart from PAGES: a guess never pushes out a page someone read
 const META = 'dao-meta-v1';
 const OFFLINE_URL = '/offline';
 const INDEX_URL = '/offline/index.json'; // answered here, never by the server
 const KNOWN_URL = '/offline/known.json'; // what survives the worker being stopped (Current pages)
 const MAX_PAGES = 80;
 const MAX_ASSETS = 200;
+const MAX_AHEAD = 30;
 // Tab icons: browsers may ask for them at any time, offline too, so they are stored on install.
 const ICONS = ['/favicon.svg', '/favicon.png'];
 const MAX_KEEP = 30;
@@ -57,7 +60,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-    const current = [PAGES, ASSETS, META];
+    const current = [PAGES, AHEAD, ASSETS, META];
     event.waitUntil((async () => {
         for (const name of await caches.keys()) if (!current.includes(name)) await caches.delete(name);
         await self.clients.claim();
@@ -68,6 +71,7 @@ self.addEventListener('message', event => {
     const data = event.data ?? {};
     if (data.type === 'keep' && Array.isArray(data.links)) event.waitUntil(keep(data.links));
     if (data.type === 'title' && typeof data.path === 'string') event.waitUntil(remember(data.path, data.title));
+    if (data.type === 'ahead' && Array.isArray(data.paths)) event.waitUntil(loadAhead(data.paths, data.press === true));
     if (data.type === 'clear') event.waitUntil(clearAll());
     if (data.type === 'shown' && typeof data.path === 'string') event.waitUntil(answerShown(event.source, data.path));
     if (data.type === 'stamp' && typeof data.stamp === 'string') event.waitUntil(hear(data.stamp, data.own === true));
@@ -214,12 +218,21 @@ async function hear(stamp, own) {
 
 // Not the cooking mode and the edit forms: they never refresh themselves (data-live-hold), so an
 // old copy would stay. A reload asks for the server's page.
-const opensAtOnce = (req, url) => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname)
+const followsChanges = url => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname);
+const opensAtOnce = (req, url) => followsChanges(url)
     && !(req.mode === 'navigate' && ['reload', 'no-cache'].includes(req.cache));
 
 const askedAt = res => Number(res.headers.get('x-dao-asked') ?? 0);
 const isCurrent = res => known.follows && known.stamp !== null && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
     && res.headers.get('x-dao-stamp') === known.stamp && res.headers.get('x-dao-look') === known.look;
+
+async function currentCopy(url) {
+    for (const name of [PAGES, AHEAD]) {
+        const copy = await caches.open(name).then(c => c.match(pageKey(url)));
+        if (copy && isCurrent(copy)) return copy;
+    }
+    return undefined;
+}
 
 // The fetch behind a page that opened at once: null when it was right, otherwise what is newer.
 async function check(url, shown) {
@@ -251,6 +264,59 @@ async function answerShown(client, path) {
     if (newer) client?.postMessage({ type: 'newer', path, stamp: newer.stamp });
 }
 
+// Pages loaded ahead (js/ahead.js decides which) ------------------------------------------
+const AHEAD_AT_ONCE = 2;
+const ahead = new Map(); // address -> its fetch: the copy, or null when there is none to use
+let waiting = [];
+let lanes = 0;
+
+// Only addresses whose GET changes nothing: a menu draft or a scan in the query stores something.
+const loadsAhead = url => url.origin === self.location.origin && followsChanges(url)
+    && (url.search === '' || url.pathname === '/' || url.pathname === '/week' || url.pathname.startsWith('/recipe/'));
+
+async function loadAhead(paths, press) {
+    const urls = paths.slice(0, MAX_AHEAD).map(path => new URL(String(path), self.location.origin)).filter(loadsAhead);
+    if (press) { // the finger is on it: do not queue
+        await Promise.all(urls.map(aheadCopy));
+        return;
+    }
+    waiting = [...urls, ...waiting].slice(0, MAX_AHEAD); // the page on screen goes first
+    const lane = async () => {
+        lanes++;
+        for (let url = waiting.shift(); url; url = waiting.shift()) await aheadCopy(url);
+        lanes--;
+    };
+    const started = [];
+    while (lanes < AHEAD_AT_ONCE && started.length < urls.length) started.push(lane());
+    await Promise.all(started);
+}
+
+function aheadCopy(url) {
+    const path = url.pathname + url.search;
+    if (!ahead.has(path)) ahead.set(path, fetchAhead(url).catch(() => null).finally(() => ahead.delete(path)));
+    return ahead.get(path);
+}
+
+// Marked as a prefetch like storePage; the check behind the opened copy counts as the reading.
+async function fetchAhead(url) {
+    await ready;
+    const held = await currentCopy(url);
+    if (held) return held;
+    const at = Date.now();
+    const res = await fetch(url.pathname + url.search, { credentials: 'same-origin', headers: { accept: 'text/html', purpose: 'prefetch' } });
+    // Something was posted or the person signed out meanwhile: this may be the time before it.
+    if (!worthKeeping(res, url) || at < known.since) return null;
+    await learn(res, at);
+    const copy = await storedCopy(res, at);
+    copy.headers.set('x-dao-ahead', '1');
+    const pages = await caches.open(PAGES);
+    const kept = await pages.match(pageKey(url)) !== undefined;
+    const cache = kept ? pages : await caches.open(AHEAD);
+    await cache.put(pageKey(url), copy.clone());
+    if (!kept) await trim(cache, MAX_AHEAD);
+    return copy;
+}
+
 async function formPost(event, req) {
     const res = await throughRestart(req);
     // Pages asked for while it ran may show the time before it.
@@ -264,18 +330,21 @@ async function page(event, req, url) {
     await ready;
     const path = url.pathname + url.search;
     checks.delete(path);
-    const stored = opensAtOnce(req, url) ? await caches.open(PAGES).then(c => c.match(pageKey(url))) : undefined;
-    if (stored && isCurrent(stored)) {
-        if (at - askedAt(stored) > RECENT_MS) {
+    // A copy loaded ahead is always fetched again: that request counts as the reading and
+    // moves the page into the store of read ones.
+    const open = stored => {
+        if (stored.headers.has('x-dao-ahead') || at - askedAt(stored) > RECENT_MS) {
             const behind = check(url, { stamp: known.stamp, look: known.look });
             checks.set(path, behind);
             event.waitUntil(behind);
         }
         return stored;
-    }
+    };
+    const stored = opensAtOnce(req, url) ? await currentCopy(url) : undefined;
+    if (stored) return open(stored);
 
     const state = {};
-    const network = throughRestart(req, state).then(res => {
+    const ask = () => throughRestart(req, state).then(res => {
         // An address that only redirects did something first (chose the people, the language).
         const acted = res.redirected || res.type === 'opaqueredirect';
         if (acted) event.waitUntil(distrust());
@@ -283,6 +352,9 @@ async function page(event, req, url) {
         if (worthKeeping(res, url)) event.waitUntil(savePage(url, res.clone(), at));
         return res;
     });
+    // On its way already since the press: wait for that answer instead of asking twice.
+    const early = opensAtOnce(req, url) ? ahead.get(path) : undefined;
+    const network = early ? early.then(copy => (copy && isCurrent(copy) ? open(copy.clone()) : ask())) : ask();
     const cached = keepUrl(url) ? await matchPage(url) : undefined;
     if (!cached) return network.catch(() => fallback(url));
     // A slow connection shows the stored copy after a few seconds; a restarting server is
@@ -299,7 +371,7 @@ async function matchPage(url) {
     const cache = await caches.open(PAGES);
     // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
     const loose = url.pathname === '/' || url.pathname === '/week';
-    const exact = await cache.match(pageKey(url));
+    const exact = await cache.match(pageKey(url)) ?? await caches.open(AHEAD).then(c => c.match(pageKey(url)));
     if (exact) return exact;
     // The kitchen card never matches loosely like the list: another person's card would
     // look the same in full screen. Only a stored card of the same person (or the same
@@ -343,6 +415,7 @@ async function savePage(url, res, at) {
     const copy = await storedCopy(res, at);
     await cache.delete(key); // re-insert: the most recent page is kept longest
     await cache.put(key, copy);
+    await caches.open(AHEAD).then(c => c.delete(key));
     await trim(cache, MAX_PAGES, key => pinned(new URL(key.url).pathname), forget);
 }
 
@@ -438,6 +511,7 @@ async function readIndexResponse() {
 }
 
 async function clearAll() {
+    waiting = [];
     Object.assign(known, { stamp: null, look: null, since: Date.now(), heard: Date.now(), follows: false });
     for (const name of await caches.keys()) if (name.startsWith('dao-')) await caches.delete(name);
 }
