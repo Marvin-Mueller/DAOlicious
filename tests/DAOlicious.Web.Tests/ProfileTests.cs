@@ -391,7 +391,7 @@ public sealed class ProfileEndpointsTests : ProfileHostTestBase
 
         var html = await (await Client.SendAsync(req)).Content.ReadAsStringAsync();
 
-        Assert.Matches(@"aria-pressed=""true""[^>]*>[^<]*<span class=""avatar""[^>]*>N</span>\s*<span class=""person-pick__name"">Nur Laktose", html);
+        Assert.Matches(@"aria-pressed=""true""[^>]*>[^<]*<span class=""avatar""[^>]*>N</span>\s*<span class=""person-pick__tick""[^>]*>[\s\S]*?</span>\s*<span class=""person-pick__name"">Nur Laktose", html);
         Assert.DoesNotMatch(@"aria-pressed=""true""[^>]*>[^<]*<span class=""avatar""[^>]*>S</span>\s*<span class=""person-pick__name"">Standard", html);
     }
 }

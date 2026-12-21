@@ -4049,6 +4049,35 @@
     "en": "For dressings and marinades: similarly sour, but without the sweetness and dark colour of balsamic; round it off with a pinch of sugar. The histamine list calls it the vinegar lowest in histamine, but not histamine-free.",
     "es": "Para aliños y adobos: igual de ácido, pero sin el dulzor ni el color oscuro del balsámico; redondear con una pizca de azúcar. Según la lista de histamina es el vinagre con menos histamina, pero no está libre de ella."
   },
+  "Hähnchenbrust": {
+    "en": "Chicken breast",
+    "es": "Pechuga de pollo",
+    "de-CH": "Pouletbrust"
+  },
+  "In Saucen, Eintöpfen, Quiches und auf Pizza: würfeln oder in Streifen schneiden, kurz in etwas Öl anbraten und beim Abschmecken nachsalzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Speck als zu meiden. Milder als Speck, Raucharoma und ausgelassenes Fett fehlen.": {
+    "en": "In sauces, stews, quiches and on pizza: dice it or cut it into strips, fry it briefly in a little oil and add salt to taste at the end. The histamine list rates fresh cooked ham as well tolerated and bacon as one to avoid. Milder than bacon, without the smoky flavour and the rendered fat.",
+    "es": "En salsas, guisos, quiches y sobre la pizza: cortarlo en dados o tiras, dorarlo brevemente con un poco de aceite y rectificar de sal al final. La lista de histamina valora el jamón cocido fresco como bien tolerado y la panceta como a evitar. Más suave que la panceta, sin el aroma ahumado ni la grasa fundida."
+  },
+  "In Saucen, Füllungen, auf Pizza und Brot: dünn aufgeschnitten wie Rohschinken verwenden, auf Pizza erst kurz vor Schluss dazugeben. Die Histaminliste führt frischen Kochschinken als gut verträglich, Rohschinken als zu meiden. Saftiger und milder als Rohschinken.": {
+    "en": "In sauces, fillings, on pizza and bread: use it thinly sliced like raw ham, on pizza add it only shortly before the end. The histamine list rates fresh cooked ham as well tolerated and raw ham as one to avoid. Juicier and milder than raw ham.",
+    "es": "En salsas, rellenos, sobre pizza y pan: usarlo en lonchas finas como el jamón curado; en la pizza, añadirlo solo poco antes del final. La lista de histamina valora el jamón cocido fresco como bien tolerado y el jamón curado como a evitar. Más jugoso y suave que el jamón curado."
+  },
+  "Auf Pizza, in Saucen, im Nudelsalat und auf Brot: in Scheiben oder Streifen verwenden und etwas kräftiger würzen. Die Histaminliste führt frischen Kochschinken als gut verträglich, Salami als zu meiden. Milder und weniger würzig als Salami.": {
+    "en": "On pizza, in sauces, pasta salad and on bread: use it in slices or strips and season a little more. The histamine list rates fresh cooked ham as well tolerated and salami as one to avoid. Milder and less spicy than salami.",
+    "es": "Sobre pizza, en salsas, ensalada de pasta y pan: usarlo en lonchas o tiras y sazonar un poco más. La lista de histamina valora el jamón cocido fresco como bien tolerado y el salami como a evitar. Más suave y menos especiado que el salami."
+  },
+  "Zum Mitkochen in Saucen, Pfannengerichten und auf Pizza: klein schneiden, kräftig salzen und ganz durchbraten; roh oder für kalte Platten passt es nicht. Die Histaminliste führt frisches Huhn als gut verträglich, Speck, Rohschinken und Salami als zu meiden. Milder und ohne Pökel- und Raucharoma.": {
+    "en": "To cook in sauces, pan dishes and on pizza: cut it small, salt it well and fry it all the way through; not for eating raw or for cold platters. The histamine list rates fresh chicken as well tolerated and bacon, raw ham and salami as ones to avoid. Milder, without the cured and smoky flavour.",
+    "es": "Para cocinar en salsas, salteados y sobre pizza: cortarla pequeña, salarla bien y freírla hasta que esté hecha del todo; no sirve cruda ni para tablas frías. La lista de histamina valora el pollo fresco como bien tolerado y la panceta, el jamón curado y el salami como a evitar. Más suave, sin el aroma curado ni ahumado."
+  },
+  "Frisch aufgeschnitten von der Theke oder aus dem Kühlregal; nach dem Öffnen rasch aufbrauchen, Histamin entsteht auch bei der Lagerung.": {
+    "en": "Freshly sliced from the counter or from the chilled section; use it up soon after opening, histamine also forms during storage.",
+    "es": "Recién cortado en la charcutería o de la sección refrigerada; consumirlo pronto una vez abierto, la histamina también se forma durante el almacenamiento."
+  },
+  "An der Fleischtheke oder im Kühlregal; möglichst frisch kaufen und am selben Tag zubereiten, oder tiefgekühlt.": {
+    "en": "From the meat counter or the chilled section; buy it as fresh as possible and cook it the same day, or use frozen.",
+    "es": "En la carnicería o la sección refrigerada; comprarla lo más fresca posible y cocinarla el mismo día, o usarla congelada."
+  },
   "Gedünstet, in Pfannengerichten, Currys, Füllungen und Suppen: die Blätter grob schneiden, die Stiele etwas länger garen. Die Histaminliste führt Pak Choi als gut verträglich, Spinat als zu meiden. Milder und etwas knackiger als Spinat.": {
     "en": "Steamed, in stir-fries, curries, fillings and soups: chop the leaves roughly and cook the stalks a little longer. The histamine list rates pak choi as well tolerated and spinach as one to avoid. Milder and a little crunchier than spinach.",
     "es": "Rehogado, en salteados, currys, rellenos y sopas: picar las hojas en trozos grandes y cocer los tallos un poco más. La lista de histamina valora el pak choi como bien tolerado y la espinaca como a evitar. Más suave y algo más crujiente que la espinaca."
@@ -4060,6 +4089,10 @@
   "Roh in Salaten, Bowls und auf Brot: wie Babyspinat verwenden, auch zarter Kopf- oder Blattsalat passt. Die Histaminliste führt Feldsalat und Blattsalate als gut verträglich, Spinat als zu meiden. Zum Kochen eignet er sich nicht.": {
     "en": "Raw in salads, bowls and on bread: use it like baby spinach; tender butterhead or leaf lettuce works too. The histamine list rates lamb's lettuce and leaf lettuces as well tolerated and spinach as one to avoid. Not suited for cooking.",
     "es": "Crudos en ensaladas, bowls y sobre pan: usarlos como la espinaca baby; también sirve una lechuga tierna. La lista de histamina valora los canónigos y las lechugas como bien tolerados y la espinaca como a evitar. No sirven para cocinar."
+  },
+  "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.": {
+    "en": "Raw in salads and bowls, on pizza and bread: use it like rocket and add it only after baking or cooking. The histamine list rates lamb's lettuce as well tolerated, rocket as one to avoid. Milder than rocket, without the peppery bite.",
+    "es": "Crudos en ensaladas y bowls, sobre pizza y pan: úsalos como la rúcula y añádelos solo después de hornear o cocinar. La lista de histamina considera los canónigos bien tolerados y la rúcula un alimento a evitar. Más suaves que la rúcula, sin su toque picante."
   },
   "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.": {
     "en": "In the vegetable aisle, washed also in bags in the chilled section.",
@@ -4120,5 +4153,65 @@
   "Als Fruchtstücke im Salat, im Obstsalat oder auf dem Kuchen: ähnlich saftig und frisch, aber ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Orangen als zu meiden.": {
     "en": "As pieces of fruit in a salad, fruit salad or on a cake: similarly juicy and fresh, but without the citrus flavour. For juice or grated zest the apple is no substitute. The histamine list rates apples as well tolerated, oranges as to be avoided.",
     "es": "En trozos en ensalada, macedonia o sobre la tarta: igual de jugosa y fresca, pero sin el aroma cítrico. Para zumo o ralladura la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las naranjas, a evitar."
+  },
+  "Lachsforelle (tiefgekühlt)": {
+    "en": "Salmon trout (frozen)",
+    "es": "Trucha asalmonada (congelada)"
+  },
+  "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.": {
+    "en": "In the freezer section as salmon trout fillet without marinade; the ingredient list names only fish.",
+    "es": "En los congelados, como filete de trucha asalmonada sin marinar; en la lista de ingredientes solo debe figurar pescado."
+  },
+  "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Add it to the sauce still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt; pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and without the smoky taste, so season with a little more salt; pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Put it in the pan still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt; pollock works too. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal; también sirve el abadejo. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Forelle (tiefgekühlt)": {
+    "en": "Trout (frozen)",
+    "es": "Trucha (congelada)"
+  },
+  "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.": {
+    "en": "In the freezer section as trout or trout fillet without marinade; the ingredient list names only fish.",
+    "es": "En los congelados, como trucha o filete de trucha sin marinar; en la lista de ingredientes solo debe figurar pescado."
+  },
+  "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Add it to the sauce still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and without the smoky taste, so season with a little more salt. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Put it in the pan still frozen and cook it through. Milder and without the smoky taste, so season with a little more salt. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y sin sabor ahumado: sazona con un poco más de sal. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Seelachs (tiefgekühlt)": {
+    "en": "Pollock (frozen)",
+    "es": "Abadejo (congelado)"
+  },
+  "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.": {
+    "en": "In the freezer section as pollock fillet, plain and without breading.",
+    "es": "En los congelados, como filete de abadejo, al natural y sin empanar."
+  },
+  "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Add it to the sauce still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Añádelo a la salsa aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Cook it through in a pan straight from frozen, flake it, then bake it with the rest. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Cocínalo por completo en la sartén aún congelado, desmenúzalo y hornéalo con el resto. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
+    "en": "Put it in the pan still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
+    "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
   }
 }

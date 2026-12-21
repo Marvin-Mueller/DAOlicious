@@ -193,12 +193,12 @@ public sealed class EatingOutTests : ProfileHostTestBase
     }
 
     [Fact]
-    public async Task EntryPoints_TodayForSheet_AndPersonPage()
+    public async Task EntryPoints_TabAndPersonPage()
     {
         var home = await Client.GetStringAsync(new Uri("/", UriKind.Relative));
         var person = await Client.GetStringAsync(new Uri($"/profile/person/{LactoseOnly.Id}", UriKind.Relative));
 
-        Assert.Contains("href=\"/eating-out\" class=\"btn btn--secondary btn--block audience__out\"", home, StringComparison.Ordinal);
+        Assert.Contains("href=\"/eating-out/menu\" class=\"nav-item", home, StringComparison.Ordinal);
         Assert.Contains($"href=\"/eating-out?person={LactoseOnly.Id}\"", person, StringComparison.Ordinal);
     }
 
