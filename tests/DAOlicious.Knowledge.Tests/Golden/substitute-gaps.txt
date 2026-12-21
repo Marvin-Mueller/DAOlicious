@@ -773,7 +773,6 @@ MammalMeat ochse
 MammalMeat pancetta
 MammalMeat pastrami
 MammalMeat pferd
-MammalMeat prosciutto
 MammalMeat reh
 MammalMeat rind
 MammalMeat rinder
@@ -1199,7 +1198,6 @@ Pork mett
 Pork mortadella
 Pork nduja
 Pork pancetta
-Pork prosciutto
 Pork salsiccia
 Pork schinken
 Pork schwein
