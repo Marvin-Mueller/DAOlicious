@@ -126,7 +126,7 @@ else
             }
             else
             {
-                <VerdictSentence Flags="flags" Verdict="_recipe.Verdict" />
+                <VerdictLines Flags="flags" Verdict="_recipe.Verdict" People="_verdictPeople" Ingredients="_recipe.Ingredients" />
             }
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
@@ -413,11 +413,7 @@ else
             // Verdict and "why?" flags are evaluated for the chosen people (no scoring).
             _recipe    = stored?.EvaluatedFor(_audience.Settings);
             _extras    = Extras.Get(Id);
-            _perPerson = stored is null
-                ? []
-                : [.. _audience.People.Select(p => (p.Name, Recipe: stored.EvaluatedFor([p.Settings])))
-                    .Select(p => new RecipePeopleLabel.Person(p.Name, p.Recipe.Verdict, p.Recipe.Uncertain,
-                        Deciding(p.Recipe)))];
+            (_perPerson, _verdictPeople) = PerPerson(stored);
             _tastes    = _recipe is null ? [] : TasteNotes(_recipe, _audience.People);
             _suspects  = stored is null ? null : TriedSuspects.For(stored, _extras.Tried, Audiences.People);
             _servings  = _extras.Servings ?? _recipe?.Servings;

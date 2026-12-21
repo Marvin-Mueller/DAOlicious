@@ -708,6 +708,7 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 TL Zuckerkulör (Ammonsulfit)         => - ; Sulphites
 2 EL Xylit (Birkenzucker)              => Sorbitol ; -
 100 g Maltitsirup                      => Sorbitol ; -
+2 EL Maltitol-Sirup                    => Sorbitol ; -
 50 g Isomalt                           => Sorbitol ; -
 1 EL Lactit                            => Sorbitol ; -
 2 EL Xylitol                           => Sorbitol ; -

@@ -69,8 +69,6 @@ def test_a_plural_ending_is_no_choice(line: str, name: str, unit: str | None) ->
 @pytest.mark.parametrize(
     ("line", "name"),
     [
-        # A suspended compound: one word with two heads, left as before.
-        ("1 l Gemüse-/Hühnerbrühe", "gemüse-/hühnerbrühe"),
         # One food in two colours or kinds: a part without a noun.
         ("rote/gelbe Paprika", "rote/gelbe paprika"),
         ("Paprikapulver, edelsüß/rosenscharf", "paprikapulver"),

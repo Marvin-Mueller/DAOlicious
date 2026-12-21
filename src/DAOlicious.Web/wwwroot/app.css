@@ -822,9 +822,11 @@ fieldset.field > .field__label { padding: 0; }
 .verdict-panel--stop .verdict-panel__label .verdict__dot { background: var(--color-stop-dot); }
 .verdict-panel .verdict-panel__label .verdict__dot { width: 0.625rem; height: 0.625rem; }
 .verdict-panel__text, .verdict-panel > .verdict-sentence { margin-top: var(--space-3); }
-/* The names stay 44 px to tap, but the extra height overlaps the lines instead of spreading
-   them apart: the sentence keeps its normal line height. */
+/* Names that open a sheet stay 44 px to tap; the extra height overlaps the lines instead of
+   spreading them apart. */
 .verdict-sentence .swap-link { min-height: 0; padding-block: 0.625rem; margin-block: -0.625rem; }
+/* One line per person reads as one paragraph. */
+.verdict-panel > .verdict-sentence + .verdict-sentence { margin-top: var(--space-1); }
 /* "Heute für" on the recipe page is the party line under "Zutaten"; the pill stays on the
    lists, its sheet on this page opens from that line. */
 /* The party line under the ingredients opens the same sheet; recipes without ingredients keep the pill. */

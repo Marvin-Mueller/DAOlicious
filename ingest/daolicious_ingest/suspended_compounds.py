@@ -1,0 +1,98 @@
+"""Suspended compounds: "Gemüse-/Hühnerbrühe" written out as "Gemüsebrühe/Hühnerbrühe".
+
+German shares the last part of two compounds and leaves a hyphen behind. Read as written, the
+first food is lost or wrong ("Weiß-" is no wine, "Rinder-" no broth). Where a compound splits
+cannot be guessed from its letters ("Schwein" ends in "wein"), so only listed heads are read.
+"Salz- und Pfeffermischung" names one product, not a choice, and stays as it is.
+"""
+
+from __future__ import annotations
+
+import re
+
+# The shared last parts, longest first: "Rinder-/Schweinehackfleisch" shares "hackfleisch",
+# "Rot-/Weissweinessig" shares "weinessig", not "essig". A head that is itself a compound and
+# names another food than its last part belongs here too ("dicksaft" is no "saft").
+_HEAD_WORDS = """
+    brühe brühwürfel bouillon fond suppe wein weinessig essig saft sirup wasser likör öl
+    dicksaft kraftbrühe schmalz fett butter margarine milch buttermilch kondensmilch
+    rahm sauerrahm sahne joghurt jogurt quark käse frischkäse hartkäse weichkäse leberkäse
+    mehl vollkornmehl stärke griess grieß flocken kleie teig sauerteig hefeteig blätterteig
+    brot brötchen vollkornbrot toastbrot knäckebrot nudeln vollkornnudeln
+    zucker honig konfitüre marmelade gelee schokolade kuvertüre salz pfeffer senf
+    fleisch hackfleisch trockenfleisch gehacktes hack
+    filet filets brust brustfilet brustfilets keulen
+    schnitzel schinken rohschinken speck wurst würstchen
+    bratwurst leberwurst blutwurst trockenwurst fleischwurst
+    kohl salat zwiebel zwiebeln bohnen linsen erbsen kartoffeln tomaten kürbis melone pilze
+    beeren kirschen nüsse kerne samen sprossen schale schalen abrieb
+"""
+_HEADS = sorted(_HEAD_WORDS.split(), key=len, reverse=True)
+# Words that end like a head but are another word: "Rind-/Schwein" is no "Rindwein".
+_NOT_A_COMPOUND = ("schwein",)
+# A word that ends in one of these before the listed head has a longer, unlisted head
+# ("Lammdörrfleisch" shares "dörrfleisch"): sharing only "fleisch" would name another food.
+_LONGER_HEAD = (
+    *("trocken", "dörr", "räucher", "koch", "brat", "roh", "leber", "blut", "streich"),
+    *("schmelz", "hart", "weich", "sauer", "dick", "kondens", "kraft"),
+    *("blätter", "hefe", "mürbe", "vollkorn", "toast", "knäcke"),
+)
+_MIN_STEM = 3
+# Four letters, so "Kirsch-" does not look like the start of "schokolade".
+_MIN_OVERLAP = 4
+
+_STEM = r"[A-ZÄÖÜ][a-zäöüß]{2,}"
+_SUSPENDED_RE = re.compile(
+    rf"(?<![\w-])(?P<stems>{_STEM}-(?:\s*[,/]\s*{_STEM}-)*)"
+    r"(?P<joiner>\s*/\s*|\s+(?:oder|bzw\.?|beziehungsweise)\s+)"
+    r"(?P<last>[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?)(?![\w-])"
+)
+_STEM_SPLIT_RE = re.compile(r"\s*[,/]\s*")
+
+
+def write_out(text: str) -> str:
+    """Give every suspended word in *text* the last part it shares with the word it leans on.
+
+    "Rinder-, Gemüse- oder Hühnerbrühe" -> "Rinderbrühe oder Gemüsebrühe oder Hühnerbrühe".
+    Between two foods the slash or "bzw." stays, so the choice is joined like one between
+    whole words. A longer list takes "oder" throughout: the comma rule would drop the rest, and
+    mixed joiners would stay glued. An unlisted head changes nothing.
+    """
+    return _SUSPENDED_RE.sub(_write_out_match, text)
+
+
+def _write_out_match(match: re.Match[str]) -> str:
+    stems = [piece.removesuffix("-") for piece in _STEM_SPLIT_RE.split(match["stems"])]
+    joiner = match["joiner"] if len(stems) == 1 else " oder "
+    written = ""
+    for stem in stems:
+        head = _shared_head(stem, match["last"])
+        if head is None:
+            return match[0]
+        written += f"{stem}{head}{joiner}"
+    return written + match["last"]
+
+
+def _shared_head(stem: str, last: str) -> str | None:
+    """The listed head *last* ends in, without what *stem* already carries of it.
+
+    "Rotwein-/Weissweinessig" shares "essig", because "Rotwein" already ends in the "wein"
+    of "weinessig".
+    """
+    word = last.lower()
+    if word.endswith(_NOT_A_COMPOUND):
+        return None
+    for head in _HEADS:
+        rest = word.removesuffix(head).rstrip("-")
+        if rest == word or len(rest) < _MIN_STEM or _overlaps(stem, head):
+            continue
+        # "Blut-/Leberwurst": "leber" alone is the word's own first part, not a longer head.
+        unlisted = rest.endswith(_LONGER_HEAD) and rest not in _LONGER_HEAD
+        return None if unlisted else head
+    return None
+
+
+def _overlaps(stem: str, head: str) -> bool:
+    return any(
+        stem.lower().endswith(head[:length]) for length in range(_MIN_OVERLAP, len(head) + 1)
+    )
