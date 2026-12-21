@@ -3,7 +3,8 @@
 
 @* The traffic light in one sentence (wish: declutter): "Passt mit kleinen Anpassungen bei
    Sahne und Knoblauch." Plain text as in the redesign: the ingredient lines' "i" and "Warum?"
-   open the sheets. With several people each one gets a line led by their name ("Sam: …").
+   open the sheets; only when the lines carry no "i" (Sheets set) the names open them.
+   With several people each one gets a line led by their name ("Sam: …").
    Red names only the ingredients that block, or, when too much is left out
    (VerdictRule.LeftOutLimit), what is left out. *@
 <p class="verdict-panel__text verdict-sentence">@Lead@_sentence</p>
@@ -18,7 +19,10 @@
     /// <summary>The person the line is about; null for the whole party.</summary>
     [Parameter] public string? Who { get; set; }
 
-    private string _sentence = "";
+    /// <summary>The reasons in the order of the sheets, when the names must open them; null keeps plain text.</summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto>? Sheets { get; set; }
+
+    private RenderFragment _sentence = _ => { };
 
     private RenderFragment? Lead => Who is null ? null : __builder =>
     {
@@ -35,9 +39,27 @@
             .Select(f => f.DisplayName)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var list = names.Count < 2
-            ? string.Concat(names)
-            : T["Common.ListLast", string.Join(", ", names[..^1]), names[^1]];
-        _sentence = (tooMuchOut ? T["Recipe.Why.RedLeftOut", list] : red ? T["Recipe.Why.Red", list] : T["Recipe.Why.Yellow", list]).ToString();
+        var template = (tooMuchOut ? T["Recipe.Why.RedLeftOut"] : red ? T["Recipe.Why.Red"] : T["Recipe.Why.Yellow"]).ToString().Split("{0}");
+        var last = T["Common.ListLast"].ToString().Split("{0}") is [_, var rest] ? rest.Split("{1}")[0] : ", ";
+        // Built in code: whitespace between the parts would put a space before the commas.
+        _sentence = __builder =>
+        {
+            @template[0]
+            for (var n = 0; n < names.Count; n++)
+            {
+                @(n == 0 ? "" : n == names.Count - 1 ? last : ", ")
+                var sheet = Sheets is null ? -1 : Sheets.Select(f => f.DisplayName).ToList().FindIndex(d => string.Equals(d, names[n], StringComparison.OrdinalIgnoreCase));
+                if (sheet < 0)
+                {
+                    @names[n]
+                }
+                else
+                {
+                    <button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(sheet)" aria-haspopup="dialog"
+                            aria-label="@T["Recipe.Why.Open", names[n]]">@names[n]</button>
+                }
+            }
+            @(template.Length > 1 ? template[1] : "")
+        };
     }
 }

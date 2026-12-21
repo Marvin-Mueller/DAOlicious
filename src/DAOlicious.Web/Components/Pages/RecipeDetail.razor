@@ -126,7 +126,7 @@ else
             }
             else
             {
-                <VerdictLines Flags="flags" Verdict="_recipe.Verdict" People="_verdictPeople" />
+                <VerdictLines Flags="flags" Verdict="_recipe.Verdict" People="_verdictPeople" Ingredients="_recipe.Ingredients" />
             }
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
