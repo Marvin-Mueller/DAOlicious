@@ -17,7 +17,7 @@ under "Needs the maintainer" read `- YYYY-MM-DD · **Title**: …` and go once t
 
 ## Maintainer wishes (first in the breadth track, in this order)
 
-As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 8a to 8c, 9a, 9b, 10d, 11a, 11b, 11c, 11d, 12a to 12h, 13a to 13e, 14a to 14d, 15a to 15d (15c stage 1), 16a to 16c, 17a, 17b, 17d, 18a, 18b, 19a to 19c, 20a to 20d, 21a to 21c, 22a, 22b, 23a, 23b, 24b, 24c, 25b, 26b (stages 1 to 3), 27b (stages 1 and 2 without the budget-aware fill), 27c, 28b, 28c, 29b, 30a, 30b, 31b, 32a, 32b, 34a, 34b, 35a, 35b, 36a to 36c, 37a, 38a, 39a, 40c, 41a, 17c, 17f (stage 1), 31c, 33b, 37b, 38b, 39b, 41b (stage 1), 18c (stage 1, shared runtime library), 42c, 43b (stages 2 and 3), 44b (stages 2 and 3), 47b (part 3), 48b (with offline moves), 48c, 48d, 48f, 49b, 49d, 49f (stage 1), 49l (stage 1), 51a and the design rows 24a to 29a, 31a, 33a, 40a, 42a to 46a and 48a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from the maintainer
+As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 8a to 8c, 9a, 9b, 10d, 11a, 11b, 11c, 11d, 12a to 12h, 13a to 13e, 14a to 14d, 15a to 15d (15c stage 1), 16a to 16c, 17a, 17b, 17d, 18a, 18b, 19a to 19c, 20a to 20d, 21a to 21c, 22a, 22b, 23a, 23b, 24b, 24c, 25b, 26b (stages 1 to 3), 27b (stages 1 and 2 without the budget-aware fill), 27c, 28b, 28c, 29b, 30a, 30b, 31b, 32a, 32b, 34a, 34b, 35a, 35b, 36a to 36c, 37a, 38a, 39a, 40c, 41a, 17c, 17f (stage 1), 31c, 33b, 37b, 38b, 39b, 41b (stage 1), 18c (stage 1, shared runtime library), 42c, 43b (stages 2 and 3), 44b (stages 2 and 3), 47b (part 3), 48b (with offline moves), 48c, 48d, 48f, 49b, 49d, 49f (stage 1), 49l (stage 1), 51a, 53b (first actions) and the design rows 24a to 29a, 31a, 33a, 40a, 42a to 46a and 48a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from the maintainer
 asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
 for all of them are in [more-intolerances.md](../knowledge-base/more-intolerances.md) (read it before planning one).
 Wishes 11a to 11e (prices and products from receipts and the chains' websites) are from 2026-12-08 too.
@@ -68,14 +68,14 @@ add per-person options (decided 2026-12-08: features are not bolted on, the app 
 
 | # | Slug | Wish | Depends on |
 |---|---|---|---|
-| 53b | `instant-taps` | **Taps answer at once**: `js/instant.js` shows the new state of `form[data-instant]` before the post, endpoints answer `204` for instant posts, revert and toast on failure; favourite, stars, tolerated, substitute worked, cooking ticks, diary quick marks, portions count ([plans/instant.md](../plans/instant.md#53b-instant-taps)) | |
-| 53c | `instant-outbox` | **One outbox for offline taps**: every instant action waits on the device and is replayed in order with device ids; the shopping sync of ADR 0017 moves onto it | `instant-taps` |
+| 53b· | `instant-taps-rest` | **The last taps answer at once**: the rest of 53b (#736) on `js/instant.js`: the diary's "Ohne Beschwerden" (its toast comes from the redirect today) and the portions count ([plans/instant.md](../plans/instant.md#53b-instant-taps)) | |
+| 53c | `instant-outbox` | **One outbox for offline taps**: every instant action waits on the device and is replayed in order with device ids; the shopping sync of ADR 0017 moves onto it | |
 | 53d | `instant-stamp` | **Data stamp per household**: every store write raises it, every response and one live stream for all pages carry it, other people's changes refresh any open page in place | |
 | 53e | `instant-pages` | **Stored pages open at once**: the service worker answers pages with the current stamp from its cache and revalidates in the background; more pages stored | `instant-stamp` |
 | 53f | `instant-prefetch` | **Pages loaded ahead**: tab pages and visible recipes warmed when idle, fetch starts on press; capped, off with Save-Data | `instant-pages` |
 | 53g | `instant-scripts` | **One script bundle**: page scripts bundled like the styles, heavy page-only scripts on demand; perf budget files down to at most 10 | |
 | 53h | `instant-patch` | **Cheap page patches**: long pages (list, week, diary) patch in under 50 ms on a throttled phone (`content-visibility`, lighter rows) | |
-| 53i | `instant-budget` | **Instant budget in CI**: tap under 100 ms and stored page under 150 ms with a slow network, in the perf budget and the scorecard | `instant-taps`, `instant-pages` |
+| 53i | `instant-budget` | **Instant budget in CI**: tap under 100 ms and stored page under 150 ms with a slow network, in the perf budget and the scorecard | `instant-pages` |
 | 18c | `native-app-core` | **App on every device**: stage 1 (shared runtime library `DAOlicious.Runtime`, ADR 0072) done in #403, stage 2a (app API contract in the runtime library) in #576, the rest of stages 2 to 5 in [plans/native-app.md](../plans/native-app.md); MAUI app for iOS, iPadOS, Android and macOS with sign-in, recipe list and page, shopping trip and cooking mode, native frame (tab bar, navigation with swipe back, sheets, menus, share, haptics; ADR 0088, stages 18c-3c to 18c-3f before 18c-4) around shared Razor components in a `BlazorWebView` (ADR 0084); CI builds and tests in simulator and emulator, Android APK and Mac build as artifacts; no paid account needed | `native-api` |
 | 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `native-app-core`, `scanner-ingest` |
 | 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `native-app-core` |
@@ -89,7 +89,7 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-- Thread "App auf Spitzenniveau bringen" (10-target, 2026-12-19): `quality-scorecard`, `lighthouse-budget`, `coverage-floor`, `stryker-domain`, `zap-baseline`, `glossary-lint`, `asset-count-guard`, `deploy-warmup`, `ops-hourly`, `chefkoch-audit`, `voiceover-round`.
+- None with reserved slugs.
 
 ## Core track (about 70 % of the feature work)
 
@@ -103,16 +103,11 @@ Order: rows with N ≥ 3 first by score, then the rest by score (idea-finder.md 
 
 | Slug | Idea | N | U | A | R | Score | Depends on |
 |---|---|---|---|---|---|---|---|
-| `homemade-ui` | **Homemade instead of bought**: stage c of [plans/base-recipes-fit.md](../plans/base-recipes-fit.md): "Selbst gemacht für …" sheet on the homemade recipe, the "Selbst gemacht" group in the substitute sheet, the quiet line link, "Why?" text with "in …", help, tour spot, E2E | 4 | 2 | 2 | 0 | 4.0 | `homemade-links` |
-| `comma-qualifier-forms` | **"Lachs, geräuchert" is smoked salmon**: a trailing comma qualifier that names a form ("geräuchert", "getrocknet", "eingelegt", "gesalzen") stays part of the food, so "Lachs, geräuchert" rates as `räucherlachs` and "Tomaten, getrocknet" as `getrocknete tomaten`; today the qualifier is dropped and the line rates as the fresh food, which the histamine list rates very differently (idea from #721); gold lines for both | 3 | 2 | 1 | 1 | 3.5 |  |
 | `smoked-fish-hist-swap` | **Fresh fish for smoked salmon and tuna**: `räucherlachs`, `rauchlachs`, `geräucherter lachs`, `räucherforelle`, `geräucherter fisch` and `thunfisch` (all "avoid" on the histamine list) get a swap to frozen salmon trout or pollock cooked straight from frozen ("tiefgekühlter Fisch", "Lachsforelle", "Seelachs" are well tolerated there, freshness-dependent), for cooked lines (pasta sauce, quiche, fish cakes); `notWhenDefining` keeps it off a smoked-salmon platter or a bagel, which have no fair swap | 3 | 2 | 1 | 1 | 3.5 |  |
 | `cured-meat-hist-swap` | **Cooked ham for bacon and raw ham**: `speck`, `räucherspeck`, `rohschinken`, `parmaschinken`, `serranoschinken`, `prosciutto` and `salami` ("avoid", cured or smoked) get a swap to `kochschinken` (well tolerated on the histamine list, freshness-dependent) or fresh chicken for cooked lines (Speckwürfel in a sauce, pizza topping); fixes only Histamine, the meat and pork traits stay; `notWhenDefining` for a ham platter or saltimbocca | 3 | 2 | 1 | 1 | 3.5 |  |
-| `compound-swap-matching` | **Compounds for swaps and left-out lines**: "Knoblauchzehe" and "Tomatenmark" reach substitutes and left-out lines the way they reach the rating, with a stop list (idea from #609); live on the demo gratin the left-out garlic is struck from steps 2 and 3, but step 1 "mit der geschälten Knoblauchzehe ausreiben" stays unmarked, so a household rubs the dish with it (UX walkthrough 2026-12-20) | 3 | 2 | 2 | 1 | 2.3 |  |
 | `wine-vinegar-names-swap` | **Red and white wine vinegar get the spirit vinegar swap**: `rotweinessig`, `weissweinessig`, `aceto balsamico bianco` and `balsamicoessig weiss` are "avoid" on the histamine list but are no key in `substitutions.json` (the lookup is an exact folded key), so the most common salad vinegars have no swap while `weinessig` has; same Branntweinessig row as `weinessig` | 2 | 2 | 1 | 0 | 6.0 |  |
 | `aged-cheese-hist-swap` | **Young Gouda for cheddar and aged Gouda**: `cheddar`, `alter gouda`, `gereifter gouda`, `fontina`, `halbhartkäse` and `raclettekäse` ("avoid") get the Junger Gouda and Butterkäse rows the hard cheeses have (both well tolerated on the histamine list) for baking and raw topping (gratin, burger, toast); `notWhenDefining` keeps raclette and fondue without a swap | 2 | 2 | 1 | 0 | 6.0 |  |
-| `insects-crustacean` | **Insects for crustacean and mite allergy**: mealworm, cricket and locust ingredients ("Mehlwürmer", "Insektenmehl", "Grillenpulver", sold in Swiss shops) carry `Crustaceans` as a cross-reaction (tropomyosin), as the EU authorisations of insect novel foods require on the label (Implementing Regulation (EU) 2021/882; EFSA NDA opinion on dried Tenebrio molitor larva, 2021), with a source line in `sources.md` and gold lines (core source C2, 2026-12-20) | 1 | 2 | 1 | 0 | 5.0 |  |
 | `rocket-hist-swap` | **Lamb's lettuce for rocket**: `rucola`, `rauke` and `rucolasalat` ("avoid" on the histamine list) get `feldsalat` (well tolerated) as a raw-leaf swap for salads and pizza topping, quality "Noticeable" (less peppery) | 1 | 2 | 1 | 0 | 5.0 |  |
-| `english-import-backfill` | **Older English recipes in German**: recipes imported in English before #621 still carry English lines ("tbsp soy sauce", "cloves of garlic") that the live app counts as unknown or histamine gaps; run them once through `translate_recipes.to_german` (same cache, budget and model) and re-rate, like the categories backfill of #617 (idea from the C4 run of 12:50) | 2 | 2 | 1 | 1 | 3.0 |  |
 | `mutation-diary-rules` | **Tests that catch diary rule bugs**: the same treatment as #719 for `Diary.cs`, `ReintroductionResult.cs`, `DiaryDays.cs` and `TraitHeatRule.cs`, which now hold most of the surviving Stryker mutants in the domain (idea from #719) | 2 | 2 | 2 | 0 | 3.0 |  |
 | `gold-raw-lines` | **Gold set through the parser**: feed the gold recipes as written lines through the Python parser too, so parsing errors count as accuracy loss (idea from #681) | 2 | 2 | 2 | 0 | 3.0 | `gold-set-accuracy` |
 | `vitals-thresholds` | **Alarm on slow pages from the browser**: the ops check raises an alarm when the live LCP or INP p75 of an area stays above the Web Vitals "good" limit (2.5 s, 200 ms) with a minimum sample as in `ops-alert-min-sample`, and the scorecard gets a row with the live p75 values (idea from #704) | 2 | 2 | 1 | 1 | 3.0 |  |
@@ -311,7 +306,7 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Manual only (protected paths, the automation must not)
 
-- `quality-scorecard`, `lighthouse-budget`, `coverage-floor`, `stryker-domain`, `zap-baseline`, `glossary-lint`, `asset-count-guard`, `deploy-warmup`, `ops-hourly` (data repo), `chefkoch-audit`, `voiceover-round`: the protected half of the maintainer's 10-target (2026-12-19), built by the manual thread "App auf Spitzenniveau bringen" (listed under In progress).
+- `quality-scorecard`, `lighthouse-budget`, `coverage-floor`, `stryker-domain`, `zap-baseline`, `glossary-lint`, `asset-count-guard`, `deploy-warmup`, `ops-hourly` (data repo), `chefkoch-audit`, `voiceover-round`: the protected half of the maintainer's 10-target (2026-12-19), built by the manual thread "App auf Spitzenniveau bringen" (finished).
 - `sqlite-out-of-home`: remove the SqliteException from `Home.razor`, delete the exception in
   `LayerRulesTests.KnownSqliteLeaks` (architecture tests are protected).
 - `roadmap-titles-in-idea-run`: `idea-finder.md` section 4 should say that the idea agent adds
@@ -334,6 +329,12 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Done
 
+- Taps answer at once: heart, stars, tolerated and substitute worked (53b, #736)
+- Homemade ingredients: link sheet, line link and "Why?" place (#739)
+- "Lachs, geräuchert" rates as smoked salmon (#744)
+- Compounds such as "Knoblauchzehe" marked in the steps for swaps and left-out lines (#742)
+- Insects count as crustaceans for crustacean allergy (#743)
+- `english-import-backfill` dropped without a build: the live app has no English lines left (checked 2026-12-20)
 - Accuracy audit 1: 100 Fooby and Betty Bossi recipes, false beer and Maggi flags, egli fish, everyday names on the histamine list, Swiss units (#471)
 - Upload the recipe DB to Fly via a script (#3)
 - LLM decides borderline cases of the structural role at import (#4, review fixes #7)

@@ -9,7 +9,7 @@ The single source for how hard the automation pushes; developer.md and reviewer.
 to these values. The reason for limits is review capacity, merge conflicts and Claude
 usage, not the technology; the maintainer can change the numbers here.
 
-**Boost until 2026-12-10 12:00 UTC**. Compare
+**Boost until 2026-12-31 12:00 UTC**. Compare
 the current UTC time with this date at the start of every run: before that moment the
 "Boost" column applies, afterwards the "Normal" column, without anyone having to change
 anything. To end the boost early, set the date to the past.
