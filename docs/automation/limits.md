@@ -96,7 +96,7 @@ first line is a marker:
 | Marker | Written by | Meaning |
 |---|---|---|
 | `<!-- auto-fire kind=dev\|review\|idea run=<id> -->` | any run, right **before** `fire_trigger` | one fired run; counts against the budget |
-| `<!-- auto-review-active run=<id> until=<UTC ISO time> -->` | review run | a review run is working; edit `until` forward (now + 20 min) after every PR, set it to now at the end |
+| `<!-- auto-review-active run=<id> until=<UTC ISO time> -->` | review run | a review run is working; edit `until` forward (now + 40 min) whenever a review starts or ends, set it to now at the end |
 | `<!-- auto-fanout slug=<slug> run=<id> until=<UTC ISO time> -->` | developer run, before a fan-out | backlog entry reserved for the fired run (15 min); the fired run edits it to `auto-fanout taken slug=…` |
 
 Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
