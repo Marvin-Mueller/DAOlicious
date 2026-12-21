@@ -2,6 +2,7 @@ using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -175,7 +176,7 @@ public static class RecipeEndpoints
         });
 
         // Delete with undo (ADR 0013): hidden at once, gone for good after RecipeTrash.KeepDays.
-        _ = app.MapPost("/recipes/delete", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash) =>
+        _ = app.MapPost("/recipes/delete", (IFormCollection form, IRecipeQuery recipes, RecipeTrash trash, HomemadeView homemade, IImportJobScheduler jobs) =>
         {
             var id = form["recipeId"].ToString();
             if (recipes.GetById(id) is null)
@@ -183,6 +184,7 @@ public static class RecipeEndpoints
                 return Results.LocalRedirect("/");
             }
 
+            HomemadeEndpoints.UnlinkAll(homemade, jobs, id);
             trash.Delete(id);
             return Results.LocalRedirect($"/?{DeletedParam}={Uri.EscapeDataString(id)}");
         });
@@ -196,6 +198,7 @@ public static class RecipeEndpoints
 
         _ = app.MapRecipeMediaEndpoints();
         _ = app.MapOwnVersionEndpoints();
+        _ = app.MapHomemadeEndpoints();
         _ = app.MapRecipeGapEndpoints();
         return app.MapRecipeSharing();
     }

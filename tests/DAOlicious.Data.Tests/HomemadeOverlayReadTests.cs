@@ -117,4 +117,45 @@ public sealed class HomemadeOverlayReadTests : IDisposable
         Assert.Equal("gemüsebouillon", Assert.Single(shared.Flags).CanonicalName);
         Assert.Null(shared.Flags[0].Via);
     }
+
+    [Fact]
+    public void Links_AreTheHouseholdsOwn_WithTheLinkedTitle()
+    {
+        Create(null);
+        using (var conn = new SqliteConnection(Cs))
+        {
+            conn.Open();
+            conn.Execute("""
+                CREATE TABLE homemade_links (household_id TEXT NOT NULL, canonical_name TEXT NOT NULL,
+                    recipe_id TEXT NOT NULL, linked_at TEXT NOT NULL, PRIMARY KEY (household_id, canonical_name))
+                """);
+            conn.Execute("""
+                INSERT INTO homemade_links VALUES ('home', 'gemüsebouillon', 'soup', 'x'),
+                    ('family-2', 'pesto', 'soup', 'x'), ('home', 'pesto', 'gone', 'x'),
+                    ('family-3', 'pesto', 'soup', 'x')
+                """);
+        }
+
+        var link = Assert.Single(new SqliteRecipeQuery(Cs, RecipeHouseholds.Home).HomemadeLinks());
+
+        Assert.Equal(new StoredHomemadeLink("gemüsebouillon", "soup", "Suppe"), link);
+        Assert.Equal("pesto", Assert.Single(new SqliteRecipeQuery(Cs, "family-2").HomemadeLinks()).CanonicalName);
+        // family-3 has no membership for "soup": its link leads nowhere it may go.
+        Assert.Empty(new SqliteRecipeQuery(Cs, "family-3").HomemadeLinks());
+    }
+
+    [Fact]
+    public void Links_FileWithoutTheTable_IsEmpty()
+    {
+        Create(null);
+
+        Assert.Empty(new SqliteRecipeQuery(Cs, RecipeHouseholds.Home).HomemadeLinks());
+    }
+
+    [Theory]
+    [InlineData("Gemüsebouillon", "  gemüsebouillon ")]
+    [InlineData("Griechischer   Joghurt", "griechischer joghurt")]
+    [InlineData("Weißbrot", "Weissbrot")]
+    public void Key_IgnoresCaseAndSpaces(string one, string other) =>
+        Assert.Equal(StoredHomemadeLink.Key(one), StoredHomemadeLink.Key(other));
 }

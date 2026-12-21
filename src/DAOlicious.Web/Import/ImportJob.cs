@@ -48,6 +48,12 @@ public enum ImportJobKind
 
     /// <summary>Rate and store the checked list of a label photo as the product of its barcode.</summary>
     SaveLabel = 12,
+
+    /// <summary>
+    /// Set or remove a homemade link of the household and rebuild its overlay (ADR 0073):
+    /// <c>daolicious_ingest.homemade link</c> or <c>unlink</c>.
+    /// </summary>
+    Homemade = 13,
 }
 
 /// <summary>Lifecycle state of an import job.</summary>
@@ -90,7 +96,9 @@ public sealed record ImportJob(
     string? PushTo = null,
     string? PushOrigin = null,
     bool Seen = false,
-    bool Announced = false)
+    bool Announced = false,
+    string? Ingredient = null,
+    string? HomemadeRecipe = null)
 {
     /// <summary>
     /// Kinds started from the import page that run in the background while the person goes on
@@ -102,7 +110,7 @@ public sealed record ImportJob(
     /// Stable recipe ID derived from <see cref="Url"/> (for example
     /// <c>chefkoch-123</c>), or null for jobs without a URL.
     /// </summary>
-    public string? RecipeId => Outcome?.RecipeId ?? VariantOf ?? WebRecipeId.RecipeIdFor(Url);
+    public string? RecipeId => Outcome?.RecipeId ?? VariantOf ?? HomemadeRecipe ?? WebRecipeId.RecipeIdFor(Url);
 
     /// <summary>Whether the job imports for this household (ADR 0036; no household = household one).</summary>
     public bool IsFor(string householdId) =>
@@ -124,6 +132,7 @@ public sealed record ImportJob(
         ImportJobKind.Variant => new TextRef("Recipe.Variant.Job"),
         ImportJobKind.ExtractLabel => new TextRef("Scan.Label.Reading"),
         ImportJobKind.SaveLabel => new TextRef("Scan.Label.Saving"),
+        ImportJobKind.Homemade => new TextRef("Homemade.Job"),
         ImportJobKind.Recipe or ImportJobKind.Product => null,
         _ => null,
     };

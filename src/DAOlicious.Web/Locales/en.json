@@ -2651,5 +2651,22 @@
   "People.Diet.Title": "Diet",
   "People.Taste": "Taste",
   "People.Meta.None": "None",
-  "People.Meta.More": "{0} +{1}"
+  "People.Meta.More": "{0} +{1}",
+  "Homemade.Title": "Homemade for …",
+  "Homemade.Hint": "When a recipe lists this ingredient, what goes into this recipe counts for you instead of the bought one.",
+  "Homemade.StandsFor": "Stands in for",
+  "Homemade.Unlink": "No longer homemade",
+  "Homemade.Ingredient": "Ingredient",
+  "Homemade.Other": "Another ingredient",
+  "Homemade.Placeholder": "e.g. pesto",
+  "Homemade.SoFar": "so far {0}",
+  "Homemade.Link": "Use as homemade",
+  "Homemade.Busy": "Your recipes are being rated again …",
+  "Homemade.Line": "Homemade: {0}",
+  "Homemade.In": "in {0}",
+  "Homemade.Job": "Setting homemade",
+  "Homemade.Done": "Rated again",
+  "Homemade.Failed": "That did not work just now. Try again in a moment.",
+  "Help.Homemade.Q": "We make our own stock: does that count?",
+  "Help.Homemade.A": "Yes. Open your recipe, such as “Our vegetable stock”, and under “⋯” choose “Homemade for …” and the ingredient it stands for. Your other recipes with that ingredient then count what goes into your recipe instead of the bought one; the line leads to your recipe with “Homemade: …”, and under “Why?” a problem says “in …” where it sits. Rating again takes a moment. “No longer homemade” in the same sheet takes it back. It applies to your household only."
 }

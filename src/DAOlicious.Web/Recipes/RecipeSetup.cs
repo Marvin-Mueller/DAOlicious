@@ -36,6 +36,8 @@ public static class RecipeSetup
         // What the household adds to recipes (favourites, notes, tags) is its RecipeExtrasStore,
         // outside recipes.db, so re-rating keeps it (ADR 0012).
         _ = services.AddTransient<RecipeTrash>();
+        _ = services.AddScoped(sp => new HomemadeView(sp.GetRequiredService<IRecipeQuery>(), sp.GetRequiredService<RecipeExtrasStore>(),
+            sp.GetRequiredService<Import.IImportJobScheduler>(), sp.CurrentHousehold().Id));
         _ = services.AddSingleton(sp => new SeasonMonth(sp.GetRequiredService<TimeProvider>(), zone, configuration));
         _ = services.AddSingleton<ISeasonMonth>(sp => sp.GetRequiredService<SeasonMonth>());
         return services;

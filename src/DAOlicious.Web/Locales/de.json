@@ -2651,5 +2651,22 @@
   "People.Diet.Title": "Ernährung",
   "People.Taste": "Geschmack",
   "People.Meta.None": "Keine",
-  "People.Meta.More": "{0} +{1}"
+  "People.Meta.More": "{0} +{1}",
+  "Homemade.Title": "Selbst gemacht für …",
+  "Homemade.Hint": "Steht in einem Rezept diese Zutat, zählt bei euch, was in diesem Rezept steckt, statt der gekauften.",
+  "Homemade.StandsFor": "Steht bei euch für",
+  "Homemade.Unlink": "Nicht mehr selbst gemacht",
+  "Homemade.Ingredient": "Zutat",
+  "Homemade.Other": "Andere Zutat",
+  "Homemade.Placeholder": "z. B. Pesto",
+  "Homemade.SoFar": "bisher {0}",
+  "Homemade.Link": "Als selbst gemacht nutzen",
+  "Homemade.Busy": "Eure Rezepte werden neu bewertet …",
+  "Homemade.Line": "Selbst gemacht: {0}",
+  "Homemade.In": "in {0}",
+  "Homemade.Job": "Selbst gemacht festlegen",
+  "Homemade.Done": "Neu bewertet",
+  "Homemade.Failed": "Das ging gerade nicht. Versucht es gleich nochmals.",
+  "Help.Homemade.Q": "Wir machen die Bouillon selbst: Zählt das?",
+  "Help.Homemade.A": "Ja. Öffnet euer Rezept, etwa „Unsere Gemüsebouillon“, und wählt unter „⋯“ „Selbst gemacht für …“ die Zutat, für die es steht. Danach zählt in euren anderen Rezepten mit dieser Zutat, was in eurem Rezept steckt, statt der gekauften; die Zeile führt mit „Selbst gemacht: …“ zu eurem Rezept, und unter „Warum?“ steht ein Problem mit „in …“ dort, wo es steckt. Das neue Bewerten dauert einen Moment. „Nicht mehr selbst gemacht“ im selben Blatt nimmt es zurück. Es gilt nur für euren Haushalt."
 }

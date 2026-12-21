@@ -14,6 +14,52 @@ public sealed partial class SqliteRecipeQuery
 {
     private const string HomemadeTable = "recipe_homemade_flags";
 
+    private const string LinksTable = "homemade_links";
+
+    /// <inheritdoc/>
+    public IReadOnlyList<StoredHomemadeLink> HomemadeLinks()
+    {
+        using var conn = OpenConnection();
+        if (!HasTable(conn, LinksTable))
+        {
+            return [];
+        }
+
+        // Only links to a recipe still in the file that the household sees, as the ingest
+        // (_sees in homemade.py) rates them; the trash is the web's.
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"""
+            SELECT l.canonical_name, l.recipe_id, r.title
+            FROM   {LinksTable} l JOIN recipes r ON r.id = l.recipe_id
+            WHERE  l.household_id = @household
+            ORDER  BY l.canonical_name
+            """;
+        var householdId = household ?? RecipeHouseholds.Home;
+        _ = cmd.Parameters.AddWithValue("@household", householdId);
+        var sees = RecipeHouseholds.Visibility(conn, householdId);
+        using var reader = cmd.ExecuteReader();
+        var links = new List<StoredHomemadeLink>();
+        while (reader.Read())
+        {
+            if (!sees(reader.GetString(1)))
+            {
+                continue;
+            }
+
+            links.Add(new StoredHomemadeLink(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? "" : reader.GetString(2)));
+        }
+
+        return links;
+    }
+
+    private static bool HasTable(SqliteConnection conn, string table)
+    {
+        using var exists = conn.CreateCommand();
+        exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = @table";
+        _ = exists.Parameters.AddWithValue("@table", table);
+        return exists.ExecuteScalar() is not null;
+    }
+
     /// <summary>The household's overlay of one recipe, as stored by the ingest.</summary>
     private sealed record HomemadeRow(IReadOnlyList<FlaggedIngredientDto> Flags, Verdict Verdict, bool Unfixable, bool Legacy);
 
@@ -47,10 +93,7 @@ public sealed partial class SqliteRecipeQuery
     private static Dictionary<string, HomemadeRow> HomemadeRows(SqliteConnection conn, string householdId, string? recipeId)
     {
         var result = new Dictionary<string, HomemadeRow>(StringComparer.Ordinal);
-        using var exists = conn.CreateCommand();
-        exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = @table";
-        _ = exists.Parameters.AddWithValue("@table", HomemadeTable);
-        if (exists.ExecuteScalar() is null)
+        if (!HasTable(conn, HomemadeTable))
         {
             return result;
         }

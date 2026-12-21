@@ -81,4 +81,11 @@ public interface IRecipeImporter
     /// </summary>
     Task<ImportOutcome> WriteVariantAsync(string recipeId, string swaps, string? onBase, CancellationToken ct) =>
         Task.FromResult(ImportOutcome.Failed(new TextRef("Recipe.Variant.Failed")));
+
+    /// <summary>
+    /// Sets the household's homemade link for <paramref name="ingredient"/> to
+    /// <paramref name="recipeId"/>, or removes it when null, and rebuilds the household's overlay (ADR 0073).
+    /// </summary>
+    Task<ImportOutcome> HomemadeAsync(string? householdId, string ingredient, string? recipeId, CancellationToken ct) =>
+        Task.FromResult(ImportOutcome.Failed(new TextRef("Homemade.Failed")));
 }

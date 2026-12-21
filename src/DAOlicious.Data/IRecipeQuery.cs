@@ -53,4 +53,10 @@ public interface IRecipeQuery
     /// can tint a photo's place before it is painted; empty when none are stored.
     /// </summary>
     IReadOnlyDictionary<string, string> ImageTones() => new Dictionary<string, string>();
+
+    /// <summary>
+    /// The request household's homemade links (ADR 0073) with the linked recipes' titles; empty
+    /// for a file without links. Read only: the ingest writes them.
+    /// </summary>
+    IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => [];
 }
