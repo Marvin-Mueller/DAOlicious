@@ -185,8 +185,9 @@ stacked).
 **Track:** a row with U = 2, or a row that guards quality (tests, golden sets, accessibility
 gate, drift checks), goes into the table "Core track"; everything else into "Ready" (breadth).
 Maintainer wishes stay in their order at the top of the breadth track; the score there is for
-information only. Developers split their work about 70 % core, 30 % breadth (developer.md
-4a).
+information only. Developers split their work about 70 % core, 30 % breadth, swapped while
+"**Wishes first**" stands in the wishes section (developer.md 4a). Remove that line in the run
+that finds every wish row done except those that wait for the maintainer.
 
 ## 4. Maintain the backlog
 
