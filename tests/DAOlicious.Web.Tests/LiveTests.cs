@@ -17,11 +17,16 @@ public sealed class LiveTests : IDisposable
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-live-" + Guid.NewGuid().ToString("N"));
     private readonly HouseholdFolder _home;
+
+    private string RecipeDb => Path.Combine(_dir, "recipes.db");
+
     private readonly ShoppingListStore _list;
 
     public LiveTests()
     {
         _ = Directory.CreateDirectory(_dir);
+        // As in production the DB is there: opening a missing one creates it, which is a change.
+        File.WriteAllBytes(RecipeDb, []);
         _home = new HouseholdFolder(_dir);
         _list = new ShoppingListStore(_home.PathOf(ShoppingListStore.FileName), _home.Gate, _home.Stamp);
     }
@@ -119,6 +124,7 @@ public sealed class LiveTests : IDisposable
     [Fact]
     public void SharedTrip_BumpsTheStamp()
     {
+        _list.ChooseTrip("node/1");
         var before = _home.Stamp.Version;
         Assert.True(_list.StartTogether([new ShoppingPart("a", ["produce"]), new ShoppingPart("b", ["bakery"])], DateTimeOffset.UnixEpoch));
         Assert.NotEqual(before, _home.Stamp.Version);
@@ -206,7 +212,7 @@ public sealed class LiveTests : IDisposable
         Assert.Equal(before, await StampOf(client, "/week"));
         Assert.NotEqual(before, await StampOf(client, "/week", $"{AudienceResolver.GuestCookieName}=2"));
 
-        await File.WriteAllBytesAsync(Path.Combine(_dir, "recipes.db"), []);
+        File.SetLastWriteTimeUtc(RecipeDb, DateTime.UtcNow.AddMinutes(1));
         Assert.NotEqual(before, await StampOf(client, "/week"));
     }
 
