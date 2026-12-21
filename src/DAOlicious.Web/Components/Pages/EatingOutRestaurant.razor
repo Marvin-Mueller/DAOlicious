@@ -40,7 +40,7 @@
 </header>
 <RestaurantFormSheet SheetId="restaurant-edit" Action="@($"{RestaurantEndpoints.PathOf(_restaurant.Id)}/edit")" Title="@T["Restaurants.Edit"]" Restaurant="_restaurant" />
 
-<AudiencePicker LabelId="restaurant-audience" ShowEatingOut="false" />
+<AudiencePicker LabelId="restaurant-audience" />
 
 @if (Problem == "leer")
 {
