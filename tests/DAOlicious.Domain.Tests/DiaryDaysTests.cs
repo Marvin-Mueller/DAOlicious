@@ -176,4 +176,53 @@ public sealed class DiaryDaysTests
     {
         Assert.Empty(DiaryDays.Hints([Complaint(At(1, 18)), Good(2)], Day));
     }
+
+    [Fact]
+    public void Only_day_marks_with_a_factor_mark_a_day()
+    {
+        List<DiaryEntry> entries = [Mark(3, DayFactors.None), Meal(At(4, 12), Rice) with { Factors = DayFactors.Stress }];
+
+        Assert.Empty(DiaryDays.Marked(entries, Day));
+    }
+
+    [Theory]
+    [InlineData(4, 4, true)]
+    [InlineData(4, 5, false)]
+    [InlineData(2, 12, false)]
+    public void Only_a_complaint_within_the_window_after_the_meal_leaves_it_out(int day, int hour, bool leftOut)
+    {
+        List<DiaryEntry> entries = [Complaint(At(day, hour)), Mark(day, DayFactors.Alcohol)];
+
+        var markedDay = DiaryDays.MarkedDayOf(entries, Day)(At(3, 20));
+
+        Assert.Equal(leftOut ? new DateOnly(2026, 11, day) : null, markedDay);
+    }
+
+    [Fact]
+    public void Three_complaint_days_are_enough_for_a_hint_when_every_known_day_is_marked()
+    {
+        List<DiaryEntry> entries =
+        [
+            .. Enumerable.Range(1, 3).Select(d => Mark(d, DayFactors.Period)),
+            .. Enumerable.Range(1, 3).Select(d => Complaint(At(d, 18))),
+        ];
+
+        Assert.Equal([new DayMarkHint(DayFactors.Period, 3, 3)], DiaryDays.Hints(entries, Day));
+    }
+
+    [Theory]
+    [InlineData(6, true)]
+    [InlineData(7, false)]
+    public void Complaints_on_exactly_half_of_the_marked_days_are_enough_for_a_hint(int markedDays, bool hint)
+    {
+        List<DiaryEntry> entries =
+        [
+            .. Enumerable.Range(1, markedDays).Select(d => Mark(d, DayFactors.Exercise)),
+            .. Enumerable.Range(1, 3).Select(d => Complaint(At(d, 18))),
+            .. Enumerable.Range(4, markedDays - 3).Select(Good),
+            Good(20),
+        ];
+
+        Assert.Equal(hint, DiaryDays.Hints(entries, Day).Count == 1);
+    }
 }
