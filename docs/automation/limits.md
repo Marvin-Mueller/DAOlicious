@@ -25,7 +25,7 @@ anything. To end the boost early, set the date to the past.
 | Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 160 |
 | Weekly Claude usage kept free for the maintainer (%, "Weekly usage budget" below) | 10 | 10 |
 
-**Reserve exception until 2026-12-24 12:00 UTC: 2** (percent). Until then this value replaces
+**Reserve exception from 2026-12-21 21:00 until 2026-12-24 12:00 UTC: 2** (percent). Until then this value replaces
 the reserve row, see "Reserve exception" below.
 
 **Conflict brake (always):** if **4 or more** open auto PRs currently have a merge
@@ -68,9 +68,9 @@ done either way, only sooner (decided 2026-12-09). The reserve keeps room for ma
   week is used up (decided 2026-12-21), so the dated line under the throughput table lowers
   the reserve. The last 2 % let running work finish, because at 100 % every session stops.
   The exception ends at its date or as soon as the ledger shows a usage drop of more than
-  20 points (the reset was redeemed); then the reserve row applies again. While the budget
+  20 points in that period (the reset was redeemed); then the reserve row applies again. While the budget
   line shows `reserve=`:
-  - `notice=redeem` (printed at most once a day, less than 3 points below the cap): tell the maintainer
+  - `notice=redeem` (printed once, less than 3 points below the cap): tell the maintainer
     **right away**, not at the end of the run, in one short German message (`post_message`)
     that the weekly usage is almost used up and it is time to redeem the reset.
   - from 90 % usage on: commit and push after every finished step, so nothing is lost if the

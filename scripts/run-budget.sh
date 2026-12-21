@@ -11,7 +11,7 @@
 #   successor or idea agent); "idea" is refused then. The file also prints new_work=no, so
 #   no run starts a backlog entry, but it does not block fires for open work.
 # reserve=N% (only while the "Reserve exception" of limits.md applies): the reserve in force.
-# notice=redeem: near the cap during the exception, once a day; tell the maintainer right away
+# notice=redeem: near the cap, once per exception; tell the maintainer right away
 #   (limits.md, "Reserve exception").
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument an active review run also blocks.
@@ -57,10 +57,12 @@ max_day=$(limit "Max fired runs per rolling 24 hours")
 max_parallel_table=$(limit "Max developer runs in parallel")
 reserve=$(limit "Weekly Claude usage kept free for the maintainer" || true)
 reserve=${reserve:-10}
-# Dated exception, for example "**Reserve exception until 2026-12-24 12:00 UTC: 2**".
-exception=$(grep -oE 'Reserve exception until [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC: [0-9]+' "$readme" | head -1 || true)
+# Dated exception, for example "**Reserve exception from 2026-12-21 21:00 until 2026-12-24 12:00 UTC: 2**".
+stamp='[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}'
+exception=$(grep -oE "Reserve exception from $stamp until $stamp UTC: [0-9]+" "$readme" | head -1 || true)
 if [ -n "$exception" ]; then
   exception_until=$(sed -E 's/.*until (.*) UTC: .*/\1/' <<<"$exception")
+  exception_from=$(sed -E 's/.*from (.*) until .*/\1/' <<<"$exception")
   [ "$now" -lt "$(date -u -d "$exception_until UTC" +%s)" ] || exception=""
 fi
 
@@ -94,12 +96,29 @@ if [ -n "$usage_arg" ]; then
 fi
 
 # A clear drop between two readings means the usage was reset: the normal reserve is back.
+# This looks at the whole exception period, not only the last 24 hours, so the end is lasting.
+# An unreadable ledger keeps the normal reserve.
+if [ -n "$exception" ]; then
+  if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then
+    period=$comments
+  else
+    period="[]"
+    page=1
+    while :; do
+      batch=$(gh api "repos/$repo/issues/$issue/comments?since=$(date -u -d "$exception_from UTC" +%Y-%m-%dT%H:%M:%SZ)&per_page=100&page=$page") \
+        || { exception=""; break; }
+      period=$(jq -s '.[0] + [.[1][] | select(.body | test("^<!-- auto-(usage|redeem-notice) ")) | {body, created_at}]' <<<"$period$batch")
+      [ "$(jq length <<<"$batch")" -eq 100 ] || break
+      page=$((page + 1))
+    done
+  fi
+fi
 if [ -n "$exception" ]; then
   was_reset=$(jq -r --arg u "$usage_arg" '
     [ .[] | select(.body | startswith("<!-- auto-usage "))
           | { t: .created_at, pct: (.body | capture("pct=(?<p>[0-9.]+)").p | tonumber) } ]
     | (sort_by(.t) | map(.pct)) + (if $u != "" then [$u | tonumber] else [] end)
-    | . as $p | any(range(1; length); $p[.] < $p[. - 1] - 20)' <<<"$comments")
+    | . as $p | any(range(1; length); $p[.] < $p[. - 1] - 20)' <<<"$period")
   if [ "$was_reset" = "true" ]; then exception=""; else reserve=${exception##* }; fi
 fi
 
@@ -162,7 +181,7 @@ extra=""
 if [ -n "$exception" ]; then
   extra=" reserve=$reserve%"
   if [ -n "$usage_arg" ] && [ "$record" = "yes" ] && awk -v h="${headroom:-100}" 'BEGIN { exit !(h < 3) }' \
-    && ! jq -e 'any(.[]; .body | startswith("<!-- auto-redeem-notice "))' <<<"$comments" >/dev/null \
+    && ! jq -e 'any(.[]; .body | startswith("<!-- auto-redeem-notice "))' <<<"$period" >/dev/null \
     && gh api -X POST "repos/$repo/issues/$issue/comments" -f body="<!-- auto-redeem-notice pct=$usage_arg -->" >/dev/null 2>&1; then
     extra="$extra notice=redeem"
   fi
