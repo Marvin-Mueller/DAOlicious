@@ -1174,6 +1174,55 @@
     "notWhenDefining": true
   },
 
+  // --- Rocket (histamine; core source C3) ---
+  // The histamine list rates every rocket name "avoid" and lamb's lettuce well tolerated. It
+  // stands in as the raw leaf in salads and on pizza, but lacks the peppery bite: never where
+  // rocket defines the dish (rocket pesto, rocket soup).
+  {
+    "fromCanonical": "rucola",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rauke",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rucolasalat",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rukola",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+
   // --- Histamine-friendly fruit for strawberries, banana, pineapple, kiwi, orange ---
   // The histamine list rates these "avoid"; blueberries, blackberries, redcurrants and apple
   // are well tolerated. Never on a line that defines the dish (strawberry tart, banana bread).
