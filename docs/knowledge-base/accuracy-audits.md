@@ -26,8 +26,10 @@ the numbers can be compared. Run by the idea agent as core source C1
 The audits above sample real recipes once; the gold set keeps a fixed yardstick in CI.
 `tests/DAOlicious.Ingest.Cli.Tests/Golden/accuracy-gold.json` holds 204 own short recipes
 (Swiss, German, Mediterranean, Asian, Indian, Mexican, baking, breakfast, drinks): per line
-only the canonical name, the structural role and every flag a careful person expects,
-including what depends on the product ("check label"). No third-party texts.
+the canonical name, the structural role, every flag a careful person expects (including what
+depends on the product, "check label") and the line as a recipe writes it, with amounts,
+plurals, adjectives and Swiss or German names. No third-party texts; the amounts fit the line,
+not always the dish.
 
 `AccuracyGoldTests` runs every recipe through the real ingest with the shipped knowledge base
 and reports, per judged flag, precision (how many of its flags were expected) and recall (how
@@ -37,6 +39,14 @@ precision or recall drops below `accuracy-baseline.json`; a second test fails wh
 lags behind, so a gain is kept. After a deliberate change (a corrected expectation, a better
 entry), run `DAO_UPDATE_GOLDEN=1 dotnet test tests/DAOlicious.Ingest.Cli.Tests` and commit the
 baseline. The table and every difference are in the test output.
+
+Every measure runs **twice**: on the canonical names (the knowledge base alone,
+`accuracy-baseline.json`) and on the written lines with the name, amount and unit the Python
+parser reads from them (`accuracy-baseline-written.json`), so a parsing error counts as an
+accuracy loss too. A flag lost only in the second run is the parser's or a missing spelling's.
+The parser's output is the generated table `accuracy-gold.parsed.tsv`; after changing a written
+line or the parser, regenerate it first with
+`DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py` (in `ingest/`).
 
 - **Judged flags:** the 14 EU allergens, meat, pork, mammal meat, honey, alcohol, legumes,
   nightshades, pine nuts, lactose (any load) and histamine (a class other than well
@@ -49,6 +59,10 @@ baseline. The table and every difference are in the test output.
   contain egg and milk" (8 lines); "Sojasprossen" (usually mung bean sprouts) carry soy (2 lines).
   Every judged flag is at 1.000 recall since ready doughs ("Kuchenteig", "Mürbeteig") and the
   butter doughs carry their low lactose load (`lactose-butter-doughs`, source RDO).
+- **Written lines (2026-12-22, first baseline):** 1,233 lines, 831 different ones, no false
+  green, recall 1.000 for every flag. One extra difference to the names: "Pita-Brote" carry the
+  "check label" warnings of any bread, "Pita" does not. Found and fixed: "Cervelas" had no meat,
+  "Gschwellti" no nightshades and "Vanille-Extrakt" no alcohol (`spellings.py`).
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
