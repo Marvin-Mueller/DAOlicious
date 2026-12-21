@@ -20,7 +20,8 @@ _HEAD_WORDS = """
     mehl vollkornmehl stärke griess grieß flocken kleie teig sauerteig hefeteig blätterteig
     brot brötchen vollkornbrot toastbrot knäckebrot nudeln vollkornnudeln
     zucker honig konfitüre marmelade gelee schokolade kuvertüre salz pfeffer senf
-    fleisch hackfleisch trockenfleisch gehacktes hack filet filets brust brustfilet brustfilets keulen
+    fleisch hackfleisch trockenfleisch gehacktes hack
+    filet filets brust brustfilet brustfilets keulen
     schnitzel schinken rohschinken speck wurst würstchen
     bratwurst leberwurst blutwurst trockenwurst fleischwurst
     kohl salat zwiebel zwiebeln bohnen linsen erbsen kartoffeln tomaten kürbis melone pilze

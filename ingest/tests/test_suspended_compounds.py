@@ -116,9 +116,7 @@ def test_other_text_stays(text: str) -> None:
 )
 def test_the_shared_part_names_the_line(line: str, title: str, steps: str) -> None:
     parsed = parse_ingredient(line)
-    signals = build_ingredient_signals(
-        parsed, 0, 2, 1000.0, title, steps, [parsed.name, "zwiebel"]
-    )
+    signals = build_ingredient_signals(parsed, 0, 2, 1000.0, title, steps, [parsed.name, "zwiebel"])
     assert signals.in_title
     assert signals.step_mention_ratio == 1.0
     assert assign_role(signals) == "defining"
