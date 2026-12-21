@@ -23,6 +23,8 @@ draft, and [limits.md](limits.md) before your first `fire_trigger` or new backlo
 1a. **Usage budget:** the triage ran `scripts/run-budget.sh dev` with the usage meter and
    printed its line (`budget: …`). Keep its `max_parallel` and `new_work` for this run;
    pass the same `--usage`/`--resets-at` values to every later `run-budget.sh` call.
+   If the line shows `reserve=` or `notice=redeem`, follow "Reserve exception" in
+   [limits.md](limits.md).
 2. Tools: the SessionStart hook (`scripts/setup-cloud.sh`) sets up .NET, the Python venv
    and `extension/node_modules`. If something is missing, run the script by hand.
 3. GitHub only through `gh api` (REST). You may push only to branches with the prefix
@@ -143,6 +145,11 @@ last 10 merged PRs with label `auto` whose branch is neither `auto/ideas-…` no
 `auto/fix-…`, plus the open drafts reserved in the last 2 hours: if fewer than 7 of them carry
 the label `auto:core`, take the **core track**, otherwise the **breadth track**. If the due
 track has no free entry, take the other one.
+**Wishes first (decided 2026-12-21):** while the line "**Wishes first**" stands in the section
+"Maintainer wishes" of `ideas.md` and a wish the automation can build is still open, the shares
+are swapped: about 70 % maintainer wishes, 30 % core (core track due when fewer than 3 of the 10
+carry `auto:core`). When no wish is free, core rows fill the slots, then "Ready". The triage
+applies this by itself (`track=wishes`).
 - **Core track:** the table "Core track" in `docs/automation/ideas.md` from the top (rows with
   N ≥ 3 first, then the rest by score; idea-finder.md section 3).
 - **Breadth track:** "Maintainer wishes" from the top (in their order), then "Ready", highest score
