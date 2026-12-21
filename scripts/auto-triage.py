@@ -124,8 +124,8 @@ def rows(section: str, text: str) -> list[tuple[str, str, list[str]]]:
     return result
 
 
-def core_due(open_prs: list[dict], closed: list[dict]) -> tuple[bool, int, int]:
-    """Whether the core track is due (developer.md 4a): fewer than 7 of the last 10 merged
+def core_due(open_prs: list[dict], closed: list[dict], target: int) -> tuple[bool, int, int]:
+    """Whether the core track is due (developer.md 4a): fewer than `target` of the last 10 merged
     feature PRs plus fresh drafts carry `auto:core`. Returns (due, core count, counted)."""
 
     def feature(pr: dict) -> bool:
@@ -140,8 +140,8 @@ def core_due(open_prs: list[dict], closed: list[dict]) -> tuple[bool, int, int]:
     fresh = [pr for pr in open_prs if pr["draft"] and feature(pr) and age_min(pr["created_at"]) < 120]
     counted = merged + fresh
     core = sum(1 for pr in counted if "auto:core" in labels(pr))
-    # 7 of 10 is the target; scaled when more than 10 PRs are counted.
-    return core * 10 < 7 * max(len(counted), 10), core, len(counted)
+    # The target is per 10 PRs; scaled when more than 10 PRs are counted.
+    return core * 10 < target * max(len(counted), 10), core, len(counted)
 
 
 def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list[str], str]:
@@ -184,12 +184,22 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
             for d in deps
         )
 
-    due, core_count, counted = core_due(open_prs, closed)  # type: ignore[arg-type]
-    breadth = wishes + ready
-    order = core + breadth if due else breadth + core
+    # Wishes first (developer.md 4a): while the marker stands in the wishes section and a wish
+    # the automation can build is still a row, the shares are swapped and core rows fill the
+    # slots when no wish is free, before "Ready".
+    wish_section = text.split("## Maintainer wishes", 1)[1].split("\n## ", 1)[0]
+    wishes_first = "**Wishes first**" in wish_section and any(
+        all(re.fullmatch(r"[a-z0-9-]+", d) for d in deps) for _, _, deps in wishes
+    )
+    due, core_count, counted = core_due(open_prs, closed, 3 if wishes_first else 7)  # type: ignore[arg-type]
+    if wishes_first:
+        order = core + wishes + ready if due else wishes + core + ready
+    else:
+        order = core + wishes + ready if due else wishes + ready + core
     ordered = [(s, line) for s, line, d in order if free(s, d)]
     ready_free = sum(1 for s, _, d in core + ready if free(s, d))
-    track = f"track={'core' if due else 'breadth'} (auto:core {core_count} of last {counted})"
+    other = "wishes" if wishes_first else "breadth"
+    track = f"track={'core' if due else other} (auto:core {core_count} of last {counted})"
     offered = sorted(s for s in reserved - taken if f"auto/{s}" not in open_branches)
     return ordered, ready_free, offered, track
 
@@ -266,7 +276,8 @@ def dev(passthrough: list[str]) -> list[str]:
         work.append("new work: " + ("feedback issue" if feedback else entries[0][0]))
     elif not capacity:
         print("no capacity for new backlog work (usage, finish-only switch, open-PR or parallel limit)")
-    for slug, line in entries[:3]:
+    # The run's own entry plus one for every run it may fire.
+    for slug, line in entries[: limit("Max fan-out per run") + 1]:
         print(f"next: {slug}\n  {line}")
     chain(b, work, entries, auto_open, in_progress, max_parallel, max_open, conflicts, end)
     return work

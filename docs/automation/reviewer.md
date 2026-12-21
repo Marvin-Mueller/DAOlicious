@@ -25,6 +25,8 @@ Its `work:` lines name the PRs and hygiene cases waiting. Read
 1a. **Usage budget:** the triage ran `scripts/run-budget.sh review` with the usage meter
    (its `budget:` line); this recorded the reading. Reviews and merges go on whatever it
    prints; pass the same values to every later `run-budget.sh` call.
+   If the line shows `reserve=` or `notice=redeem`, follow "Reserve exception" in
+   [limits.md](limits.md).
 2. GitHub only through `gh api` (REST).
 3. **No AI attribution:** comments, issues and commits (merges of `master` included) follow
    README, "Language and attribution"; check `git config user.email` before the first
