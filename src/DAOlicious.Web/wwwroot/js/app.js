@@ -479,8 +479,15 @@
         keepDetails();
         armAutoRefresh();
         armLive();
-        // The stream may have sent this page's stamp before the page itself arrived.
-        if (source && latestStamp !== null && liveEl()) liveCheck(latestStamp);
+        // The stream speaks for the cookies it was opened with ("Today for"): once a page of its
+        // own differs from what it last sent, a new stream says what is current. Comparing with
+        // the old one would refresh the page over and over after choosing other people.
+        const el = liveEl();
+        if (source && latestStamp !== null && el && el.dataset.liveVersion !== latestStamp) {
+            source.close();
+            source = null;
+            armLive();
+        }
     });
 
     // Back/forward cache: never show a page frozen in its busy state.
