@@ -10,6 +10,7 @@ import pytest
 
 from daolicious_ingest import homemade, rerate
 from daolicious_ingest.homemade import UnknownRecipeError
+from daolicious_ingest.homemade_yield import read_yield
 from daolicious_ingest.write_db import add_membership, connect, create_schema, upsert_recipe
 
 NOW = "2026-12-20T10:00:00+00:00"
@@ -97,7 +98,14 @@ def test_link_rates_only_recipes_that_use_the_ingredient(db):
     assert rated == 1
     assert _overlay(db) == {"soup": ([], 0)}
     assert scorer.inputs[0]["homemade"] == [
-        {"canonical_name": "Gemüsebouillon", "recipe_id": "stock", "flags": [], "servings": 4}
+        {
+            "canonical_name": "Gemüsebouillon",
+            "recipe_id": "stock",
+            "flags": [],
+            "servings": 4,
+            "yield_amount": None,
+            "yield_unit": None,
+        }
     ]
 
 
@@ -306,3 +314,120 @@ def test_links_match_case_beyond_ascii(db):
     homemade.unlink(db, "home", "ÖL", score_many=FakeScorer())
 
     assert _overlay(db) == {}
+
+
+def _keep_own(db: str, rid: str, *names: str, flags: list[dict[str, Any]] | None = None) -> None:
+    """Stores the household's own version of *rid* as ``own_version.save`` does."""
+    conn = connect(db)
+    try:
+        conn.execute(
+            "INSERT OR REPLACE INTO recipe_variants (recipe_id, base, concerns, ingredients_json,"
+            " instructions_json, flags_json, changes_json, verdict, source_hash, written_at)"
+            " VALUES (?, 'own:home', '', ?, '[]', ?, '[]', ?, 'h', ?)",
+            (rid, json.dumps([_line(n) for n in names]), json.dumps(flags or []), 1, NOW),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _own_flags(db: str, rid: str) -> tuple[list[Any], int]:
+    conn = connect(db)
+    try:
+        flags, verdict = conn.execute(
+            "SELECT flags_json, verdict FROM recipe_variants WHERE recipe_id = ?", (rid,)
+        ).fetchone()
+    finally:
+        conn.close()
+    return json.loads(flags), verdict
+
+
+def test_own_version_is_rated_with_the_links_and_back(db):
+    bought = [{"canonical_name": "Gemüsebouillon"}]
+    _keep_own(db, "soup", "Gemüsebouillon", "Lauch", flags=bought)
+
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    assert _own_flags(db, "soup") == ([], 0)
+    again = FakeScorer()
+    assert homemade.refresh(db, "home", again) == 0
+    assert again.inputs == []
+
+    homemade.unlink(db, "home", "Gemüsebouillon", score_many=FakeScorer())
+    assert _own_flags(db, "soup") == (bought, 1)
+
+
+def test_own_version_saved_again_is_rated_with_the_links(db):
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    _keep_own(db, "soup", "Gemüsebouillon", flags=[{"canonical_name": "Gemüsebouillon"}])
+
+    assert homemade.refresh(db, "home", FakeScorer()) == 1
+    assert _own_flags(db, "soup") == ([], 0)
+
+
+def test_own_version_of_the_homemade_recipe_is_what_it_carries(db):
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    _keep_own(db, "stock", "Tomate", flags=[{"canonical_name": "Tomate"}])
+
+    homemade.refresh(db, "home", FakeScorer())
+
+    assert _overlay(db)["soup"][0] == [{"canonical_name": "Tomate", "via": "stock"}]
+
+
+def test_a_newly_saved_recipe_follows_the_links(db):
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
+    conn = connect(db)
+    try:
+        upsert_recipe(conn, _recipe("stew", "Gemüsebouillon"), NOW)
+        add_membership(conn, "stew", "home", NOW)
+        conn.commit()
+    finally:
+        conn.close()
+
+    assert homemade.refresh(db, "home", FakeScorer()) == 1
+    assert "stew" in _overlay(db)
+
+
+def test_refresh_without_links_scores_nothing_and_never_raises(db):
+    scorer = FakeScorer()
+    assert homemade.refresh(db, "home", scorer) == 0
+    assert scorer.inputs == []
+
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=scorer)
+    conn = connect(db)
+    conn.execute("UPDATE recipes SET servings = 2 WHERE id = 'soup'")
+    conn.commit()
+    conn.close()
+    assert homemade.refresh(db, "home", FailingOn("soup")) == 0
+
+
+def test_the_homemade_recipes_yield_reaches_the_scorer(db):
+    conn = connect(db)
+    conn.execute(
+        "UPDATE recipes SET instructions_json = ? WHERE id = 'stock'",
+        (json.dumps(["Kochen. Ergibt ca. 1,5 Liter."]),),
+    )
+    conn.commit()
+    conn.close()
+    scorer = FakeScorer()
+
+    homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=scorer)
+
+    carried = scorer.inputs[0]["homemade"][0]
+    assert (carried["yield_amount"], carried["yield_unit"]) == (1.5, "l")
+
+
+@pytest.mark.parametrize(
+    ("title", "steps", "expected"),
+    [
+        ("Gemüsebouillon (1,5 Liter)", [], (1.5, "l")),
+        ("Pesto", ["Alles mixen, ergibt etwa 250 g."], (250.0, "g")),
+        ("Stock", ["Makes about 2 litres."], (2.0, "l")),
+        ("Pesto", ["Ergibt 200-250 g."], (200.0, "g")),
+        ("Pesto", ["500 g Tomaten hacken."], None),
+        ("Pesto", ["Ergibt 200 g.", "Ergibt 1 kg."], None),
+        ("Suppe", ["Ergibt 300 ml pro Portion."], None),
+        ("Unsere Gemüsebouillon", ["Kochen."], None),
+    ],
+)
+def test_yield_is_read_only_where_the_text_says_so(title, steps, expected):
+    assert read_yield(title, steps) == expected
