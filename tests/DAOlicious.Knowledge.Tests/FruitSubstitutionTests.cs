@@ -64,6 +64,9 @@ public sealed class FruitSubstitutionTests
     [InlineData("kiwisaft")]
     [InlineData("mandarinenschale")]
     [InlineData("clementinenschale")]
+    [InlineData("saft von 2 mandarinen")]
+    [InlineData("schale von 1 mandarine")]
+    [InlineData("saft und abrieb einer bio-clementine")]
     public void JuiceAndZest_GetNoFruitSwap(string canonical)
     {
         foreach (var context in Enum.GetValues<CookingContext>())

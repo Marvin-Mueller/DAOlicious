@@ -316,12 +316,13 @@ public sealed partial class KnowledgeBase(
     /// the ingredient's own name, never from the rest of the line ("Sahne oder Joghurt" gets no
     /// yoghurt swap), and only when the rest of the name is no food of its own: "Haferjoghurt"
     /// and "Sojaquark" are no dairy yoghurt or quark. The caller asks only when the ingredient
-    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk).
+    /// has no curated swaps of its own ("Rohmilch" keeps its pasteurised milk). Juice and zest of a
+    /// fruit ("Saft von 2 Mandarinen") are used for another purpose than the fruit: none of its swaps.
     /// </summary>
     private IEnumerable<Substitution> Inherited(string canonicalName, CookingContext context)
     {
         var name = traits.Match(canonicalName, string.Empty);
-        return name.Entries.All(name.HeadEntries.Contains)
+        return name.Entries.All(name.HeadEntries.Contains) && !JuiceOrZest().IsMatch(canonicalName)
             ? name.HeadEntries
                 .SelectMany(e => (string?[])[e.Key, e.AlternativesOf])
                 .OfType<string>()
@@ -332,6 +333,10 @@ public sealed partial class KnowledgeBase(
                 .Select(s => s with { FromCanonical = canonicalName })
             : [];
     }
+
+    /// <summary>"Saft von", "Schale einer"; not "Thunfisch im eigenen Saft".</summary>
+    [GeneratedRegex(@"\b(?:saft|schalen?|abrieb|zesten?) (?:vo[nm]|eine[rs]|de[rs])\b", RegexOptions.IgnoreCase)]
+    private static partial Regex JuiceOrZest();
 
     /// <summary>
     /// "Junger Gouda" is a Gouda, but no swap for itself, however the line spells it ("gouda jung",
