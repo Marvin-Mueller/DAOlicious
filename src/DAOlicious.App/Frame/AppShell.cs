@@ -51,6 +51,9 @@ public sealed class AppShell : Shell
         }
 
         Items.Add(bar);
+#if IOS
+        _ = Spike.RunAsync(this);
+#endif
     }
 
     /// <summary>The frame's colours.</summary>
@@ -98,6 +101,9 @@ public sealed class AppShell : Shell
         page.NavigatedTo += (_, _) => Dispatcher.DispatchDelayed(WarmUpDelay, WarmUp);
         return page;
     }
+
+    internal FrameWebView? Spare => _spare;
+    internal void DropSpare() => _spare = null;
 
     private FrameWebView NewWebView() => new(new FrameAddress(OpenAsync));
 
