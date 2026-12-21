@@ -32,6 +32,9 @@ Fish egli
 Fish felchen
 Fish fisch
 Fish forelle
+Fish geraeucherte forelle
+Fish geraeucherter fisch
+Fish geraeucherter lachs
 Fish hecht
 Fish heilbutt
 Fish hering
@@ -45,6 +48,10 @@ Fish makrele
 Fish matjes
 Fish pangasius
 Fish raeucheraal
+Fish raeucherfisch
+Fish raeucherforelle
+Fish raeucherlachs
+Fish rauchlachs
 Fish rogen
 Fish rollmops
 Fish rotbarbe

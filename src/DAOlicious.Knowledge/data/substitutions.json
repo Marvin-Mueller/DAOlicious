@@ -671,6 +671,146 @@
     "product": "Im Gewürzregal oder im orientalischen Laden als gemahlener Sumach; die Zutatenliste sollte nur Sumach und Salz nennen."
   },
 
+  // --- Smoked fish and tuna (histamine; core source C3) ---
+  // The histamine list rates smoked fish and tuna as "avoid", but fish frozen right after the
+  // catch, pollock and trout as well tolerated as long as they stay fresh: so frozen fish, cooked
+  // straight from frozen. Only for the cooked contexts: a platter, a bagel or a line without a
+  // clear context gets none, because raw or cold smoked fish has no fair swap; "notWhenDefining"
+  // keeps it off dishes named after the fish. The fish allergen stays. Other names ("Rauchlachs",
+  // "Thon") share these entries through "alternativesOf" in traits.json.
+  {
+    "fromCanonical": "räucherlachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherlachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherlachs",
+    "toDisplay": "Lachsforelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken; Seelachs geht auch. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "lachsforelle",
+    "product": "Im Tiefkühlregal als Lachsforellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherforelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherforelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherforelle",
+    "toDisplay": "Forelle (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "forelle",
+    "product": "Im Tiefkühlregal als Forelle oder Forellenfilet ohne Marinade; auf der Zutatenliste steht nur Fisch.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "räucherfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und ohne Rauchgeschmack, mit etwas mehr Salz abschmecken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "thunfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Sauce",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Sauce geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "thunfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Noch gefroren kurz in der Pfanne ganz durchgaren, zerpflücken und dann mitbacken. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "thunfisch",
+    "toDisplay": "Seelachs (tiefgekühlt)",
+    "context": "Searing",
+    "quality": "Noticeable",
+    "note": "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.",
+    "fixes": ["Histamine"],
+    "toCanonical": "seelachs",
+    "product": "Im Tiefkühlregal als Seelachsfilet, naturbelassen und ohne Panade.",
+    "notWhenDefining": true
+  },
+
   // --- Vinegar (histamine; core source C3) ---
   // The histamine list rates wine, sherry, champagne and balsamic vinegar and plain "Essig" as
   // "avoid", cider vinegar as uncertain, and spirit vinegar (Branntweinessig) as well tolerated:
