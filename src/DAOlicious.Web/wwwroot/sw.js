@@ -24,6 +24,9 @@ const MAX_PAGES = 80;
 const MAX_ASSETS = 200;
 // Tab icons: browsers may ask for them at any time, offline too, so they are stored on install.
 const ICONS = ['/favicon.svg', '/favicon.png'];
+// All styles and all scripts of the app, one file each: every stored page needs them, so they are
+// never trimmed, and only the newest of each kind is kept.
+const BUNDLE = /^\/(css|js)\/bundle\.[0-9a-f]+\.\1$/;
 const MAX_KEEP = 30;
 const NETWORK_WAIT_MS = 6000;
 const RESTART_WAIT_MS = 45000;
@@ -219,16 +222,37 @@ async function savePage(url, res) {
 async function asset(event, req, url) {
     const cache = await caches.open(ASSETS);
     const cached = await cache.match(req);
+    const isBundle = BUNDLE.test(url.pathname);
     const refresh = fetch(req).then(async res => {
-        if (res.ok && res.type === 'basic') {
+        // An old bundle address answers with today's content, not immutable: never stored as the old one.
+        const current = !isBundle || (res.headers.get('cache-control') ?? '').includes('immutable');
+        if (res.ok && res.type === 'basic' && current) {
             await cache.put(req, res.clone());
-            await trim(cache, MAX_ASSETS);
+            if (isBundle) await dropOtherBundles(cache, url.pathname);
+            await trim(cache, MAX_ASSETS, key => BUNDLE.test(new URL(key.url).pathname));
         }
         return res;
     });
+    if (!cached && isBundle) return bundleOrStored(cache, url.pathname, refresh);
     if (!cached) return refresh;
     if (!fingerprinted(url.pathname)) event.waitUntil(refresh.catch(() => { /* offline: keep the copy */ }));
     return cached;
+}
+
+const bundlesLike = async (cache, path) => (await cache.keys())
+    .filter(k => new URL(k.url).pathname.match(BUNDLE)?.[1] === path.match(BUNDLE)[1]);
+
+async function dropOtherBundles(cache, path) {
+    for (const key of await bundlesLike(cache, path)) if (new URL(key.url).pathname !== path) await cache.delete(key);
+}
+
+// A page stored before a deploy names an older bundle: without a connection it gets the one the
+// device holds, as the server does for old addresses.
+async function bundleOrStored(cache, path, network) {
+    const res = await network.catch(() => undefined);
+    if (res?.ok) return res;
+    const [key] = await bundlesLike(cache, path);
+    return (key && await cache.match(key)) ?? res ?? Response.error();
 }
 
 // Pre-stores pages the person will likely want offline (favourites, recipes on the

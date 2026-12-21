@@ -39,18 +39,16 @@
 <body>
     <Routes />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
-    @foreach (var js in PageAssets.Scripts(Env.WebRootFileProvider))
-    {
-        <script src="@Assets[js]"></script>
-    }
+    @* Every script in wwwroot/js as one file, js/app.js first (ScriptBundle, ADR 0023). *@
+    <script src="@Scripts.Href"></script>
 </body>
 
 </html>
 
 @code {
-    [Inject] private IWebHostEnvironment Env { get; set; } = null!;
-
     [Inject] private StyleBundle Styles { get; set; } = null!;
+
+    [Inject] private ScriptBundle Scripts { get; set; } = null!;
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
