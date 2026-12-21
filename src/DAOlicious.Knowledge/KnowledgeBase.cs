@@ -328,7 +328,8 @@ public sealed partial class KnowledgeBase(
                 .Distinct(StringComparer.Ordinal)
                 .SelectMany(key => substitutions.FindAll(key, context))
                 // A compound of the fruit ("Apfelmus", "Zwetschgenkompott") is usually cooked already.
-                .Where(s => !s.Cooks)
+                // "Junger Gouda" is a Gouda, but no swap for itself (it would also displace its label check).
+                .Where(s => !s.Cooks && TraitMatcher.Fold(s.ToDisplay) != TraitMatcher.Fold(canonicalName))
                 .Select(s => s with { FromCanonical = canonicalName })
             : [];
     }
