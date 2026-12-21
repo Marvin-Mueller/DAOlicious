@@ -8,7 +8,7 @@
    Until a photo is painted its card shows a slow shimmer in the photo's own colour. *@
 @if (Shelves.Count > 0 || Tiles.Count > 0)
 {
-    <section class="shelves" aria-label="@T["Shelf.List"]" data-testid="shelves" data-tour="shelves">
+    <section class="shelves" data-skip-far aria-label="@T["Shelf.List"]" data-testid="shelves" data-tour="shelves">
         @foreach (var shelf in Shelves)
         {
             var id = $"shelf-{shelf.Kind.ToString().ToLowerInvariant()}";

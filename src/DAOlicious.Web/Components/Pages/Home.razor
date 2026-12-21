@@ -158,14 +158,14 @@ else
     <RecipeShelves Shelves="_shelves" Tiles="_tiles" View="_view" Tones="_tones" />
     @* Active filters and the order sit right above the list they shape. *@
     <RecipeListTools View="_view" OffersSeason="_offersSeason" />
-    <ul class="list recipe-list" aria-label="@T["Home.List"]" data-results>
+    <ul class="list recipe-list" aria-label="@T["Home.List"]" data-results data-skip-far>
         @foreach (var (recipe, index) in _recipes.Select((r, i) => (r, i)))
         {
             <li>
                 @* Declutter: a card shows photo, title, verdict and time only;
                    why, taste notes and "Tolerated it?" wait on the recipe page. What the person
                    chose to see stays: their scores and what is at home. *@
-                <RecipeRow Recipe="recipe" OfflineKeep="IsFavorite(recipe.Id)" MetaTour="@(index == 0 ? "verdict" : null)" Season="false">
+                <RecipeRow Recipe="recipe" OfflineKeep="IsFavorite(recipe.Id)" MetaTour="@(index == 0 ? "verdict" : null)" Season="false" Chevron="false">
                     <ScoreBadges Score="recipe.Score" Kinds="_scoreKinds" />
                     <RecipeRowPantry Match="_view.AtHome(recipe, _pantry)" Typed="_view.HasHave" />
                 </RecipeRow>

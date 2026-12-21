@@ -586,6 +586,19 @@ fieldset.field > .field__label { padding: 0; }
 .row__chevron { color: var(--color-text-2); width: 1.125rem; height: 1.125rem; }
 .row__check { color: var(--color-accent); width: 1.25rem; height: 1.25rem; flex: none; }
 
+/* Long pages skip what is far off screen: the browser neither styles nor lays out the rows of
+   a [data-skip-far] container until they come near. Skipping clips at the row's edge, so
+   the padding gives shadows and focus rings room and the margin takes it back. js/page-motion.js
+   keeps the real heights for the way back. */
+@media screen {
+    [data-skip-far] > :is(li, section) {
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto var(--skip-size, 20rem);
+        padding: var(--space-1) var(--skip-side, var(--space-2)) var(--skip-below, var(--space-1));
+        margin: calc(-1 * var(--space-1)) calc(-1 * var(--skip-side, var(--space-2))) calc(-1 * var(--skip-below, var(--space-1)));
+    }
+}
+
 /* Recipe list: photo cards on every width (ADR 0085, redesign R4), two columns on phones,
    as many as fit from tablet width. A card is paper with one soft shadow: square photo
    first, the traffic light as an opaque chip on the photo's corner, title and time below.
@@ -635,7 +648,7 @@ fieldset.field > .field__label { padding: 0; }
 .recipe-list .row__meta > .verdict--ok   { background: var(--color-ok-bg); }
 .recipe-list .row__meta > .verdict--warn { background: var(--color-warn-bg); }
 .recipe-list .row__meta > .verdict--stop { background: var(--color-stop-bg); }
-.recipe-list .row__chevron { display: none; }
+.recipe-list[data-skip-far] { --skip-size: 16rem; --skip-below: var(--space-5); }
 @media (hover: hover) {
     .recipe-list .row:hover .row__thumb { transform: scale(1.015); }
 }
