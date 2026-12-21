@@ -105,9 +105,15 @@ them, so the line must not become two lines with two amounts.
   Seasonings a cook uses together (`either_or.SEASONED_TOGETHER`: "Salz/Pfeffer",
   "Salz/Pfeffer/Muskat") join with "und" instead: every part is rated as a joined line and
   none is offered as the recipe's pick. A slash stays part of the name for a plural ending
-  ("Zehe/n", "Ei/er", dropped), a suspended compound ("Gemüse-/Hühnerbrühe"), a part without
-  a capitalised noun ("rote/gelbe Paprika", one food in two colours), a part with a number,
-  equal parts, more than three parts, or a part that names no single food.
+  ("Zehe/n", "Ei/er", dropped), a part without a capitalised noun ("rote/gelbe Paprika", one
+  food in two colours), a part with a number, equal parts, more than three parts, or a part
+  that names no single food.
+- A suspended compound is written out first (`suspended_compounds.py`): "Gemüse-/Hühnerbrühe",
+  "Gemüse- oder Hühnerbrühe" and "Rinder-, Gemüse- oder Hühnerbrühe" name whole broths,
+  "Rot-/Weissweinessig" two wine vinegars. Only a listed last part is shared ("brühe", "wein",
+  "mehl", "hackfleisch" …), because the letters do not show where a compound splits
+  ("Schwein" ends in "wein"); a new one goes into `_HEAD_WORDS`. "Salz- und Pfeffermischung"
+  is one product and stays whole.
 - Cooking context, heat and structural role look at every alternative: a step that names
   any of them counts as a mention, and so does the title ("800 g Tomaten (oder Peperoni)"
   in shakshuka stays load-bearing).
