@@ -45,6 +45,10 @@
             @if (Avatars)
             {
                 <Avatar Name="@p.Name" />
+                @if (on)
+                {
+                    <span class="person-pick__tick" aria-hidden="true"><Icon Name="check" /></span>
+                }
                 <span class="person-pick__name">@p.Name</span>
             }
             else

@@ -183,6 +183,10 @@ evtl. Saucenbinder                     => - ; Gluten, Milk, Wheat
 # --- fish and seafood ---
 400 g Lachsfilet                       => Fish ; -
 1 Dose Thunfisch                       => Fish, Nickel ; -
+150 g Rauchlachs                       => Fish ; -
+150 g Räucherlachsstreifen             => Fish ; -
+150 g geräucherter Lachs               => Fish ; -
+2 Räucherforellenfilets                => Fish ; -
 200 g Garnelen, geschält               => Crustaceans ; -
 500 g Miesmuscheln                     => Molluscs ; -
 300 g Tintenfischringe                 => Molluscs ; -

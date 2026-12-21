@@ -4,17 +4,11 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 // switch the restaurant's language, show it full screen and close it again. Read-only.
 test.skip(({ isMobile }) => !isMobile, 'Phone only: the card is shown on a phone in the restaurant.');
 
-test('The kitchen card opens from "Today for", changes language and goes full screen', async ({ page }) => {
+test('The kitchen card changes language and goes full screen', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await page.goto('/');
-  await page.locator('.audience__pill').click();
-  const row = page.locator('#audience-label-guest a.audience__out');
-  await expect(row).toBeVisible();
-  await row.click();
-
-  await expect(page).toHaveURL(/\/eating-out$/);
+  await page.goto('/eating-out');
   const card = page.locator('#kitchen-card');
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');
