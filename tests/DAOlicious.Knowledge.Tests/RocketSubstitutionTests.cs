@@ -26,7 +26,9 @@ public sealed class RocketSubstitutionTests
     [InlineData("rauke")]
     [InlineData("rucolasalat")]
     [InlineData("rukola")]
+    [InlineData("wilder rucola")]
     [InlineData("wilde rauke")]
+    [InlineData("rucolablätter")]
     public void Rocket_GetsLambsLettuce(string canonical)
     {
         var swap = Assert.Single(Kb.FindAll(canonical, canonical, CookingContext.Any));
@@ -37,10 +39,13 @@ public sealed class RocketSubstitutionTests
         Assert.Equal(SubstitutionQuality.Noticeable, swap.Quality);
     }
 
-    [Fact]
-    public void RocketOnAPizza_TurnsYellow_WithLambsLettuce()
+    [Theory]
+    [InlineData("rucola")]
+    [InlineData("wilder rucola")]
+    [InlineData("rucolablätter")]
+    public void RocketOnAPizza_TurnsYellow_WithLambsLettuce(string canonical)
     {
-        var assessment = Score(StructuralRole.Supporting);
+        var assessment = Score(canonical, StructuralRole.Supporting);
 
         Assert.Equal(Verdict.Yellow, assessment.Verdict);
         Assert.Equal("Feldsalat", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
@@ -49,13 +54,13 @@ public sealed class RocketSubstitutionTests
     [Fact]
     public void RocketDefiningTheDish_KeepsNoSwap()
     {
-        var assessment = Score(StructuralRole.Defining);
+        var assessment = Score("rucola", StructuralRole.Defining);
 
         Assert.Equal(Verdict.Red, assessment.Verdict);
         Assert.Null(assessment.Flags.Single().SuggestedSubstitution);
     }
 
-    private static RecipeAssessment Score(StructuralRole role) =>
+    private static RecipeAssessment Score(string canonical, StructuralRole role) =>
         new RecipeScorer(Kb, Kb).Score(
-            [new RecipeIngredient("50 g Rucola", "rucola", null, role, CookingContext.Any)], Histamine);
+            [new RecipeIngredient($"50 g {canonical}", canonical, null, role, CookingContext.Any)], Histamine);
 }
