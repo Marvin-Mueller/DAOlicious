@@ -166,8 +166,8 @@ reading `ideas.md`; open it only for a wish's intro text when the row points the
 An entry is free if it is not listed under "In progress", has no unexpired `auto-fanout`
 reservation for another run, no open PR has its slug in the
 branch (`auto/<slug>`), no merged PR ever had that branch (then it is done,
-only the backlog lags behind) and its column "Depends on" is empty or points to something
-that is merged or has an open PR. If the dependency is in neither state, the entry is not
+only the backlog lags behind; a remaining stage therefore needs a row with a new slug)
+and its column "Depends on" is empty or points to something that is merged or has an open PR. If the dependency is in neither state, the entry is not
 due yet. If the backlog is empty: do a quick idea run following `idea-finder.md` (only
 sections 2 and 3, one candidate is enough) and build that entry right away.
 

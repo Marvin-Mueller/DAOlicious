@@ -96,7 +96,7 @@ General sources, in turn:
    quality criteria in `developer-build.md` (empty/error states, a11y, PWA,
    backup, onboarding, "What's new"), plus review notes left lying around. Also list the
    knowledge articles due for a review: `grep -H '^reviewed:' src/DAOlicious.Web/Articles/*.md`,
-   every month more than a year ago becomes a core row `article-review-<id>` (check each
+   every month more than a year ago becomes a core row `article-review-<id>-<YYYY-MM>` (check each
    statement against its sources, then update `reviewed`).
 5. **Architecture check** (at most once every 3 days; otherwise skip to the next
    source): a light look, no rewrite proposals. Read `docs/architecture.md` and the
@@ -199,7 +199,9 @@ that finds every wish row done except those that wait for the maintainer.
 
 In `ideas.md`:
 - insert new rows into "Core track" or "Ready" (section 3) and sort each table by score;
-  every row has a unique slug (it becomes the branch `auto/<slug>`);
+  every row has a unique slug (it becomes the branch `auto/<slug>`). A slug is used up once a
+  PR on its branch is merged: a remaining stage, a repeated task or a row put back after a
+  revert gets a new one, and rows that depend on it name the new slug;
 - **keep the core track healthy:** it is healthy when it has at least 10 free rows and an
   accuracy audit (C1) ran in the last 14 days with its findings entered. Until then, enter
   no new breadth idea into "Ready" except a follow-up stage that finishes a feature already
@@ -211,7 +213,7 @@ In `ideas.md`:
   `docs/features/<feature>.md` or an ADR (`docs/plans/README.md`);
 - keep the roadmap page translated: when 15 or more rows have no title in
   `src/DAOlicious.Web/Locales/roadmap/de.json` or `es.json`, add one row
-  `roadmap-titles-<YYYY-MM>` (effort 1; none while another `roadmap-titles-` row is open): add
+  `roadmap-titles-<YYYY-MM-DD>` (effort 1; none while another `roadmap-titles-` row is open): add
   the missing de and es titles and drop the lines of entries in Done. Do not edit these files
   in the ideas PR: they ship with the app, so every idea run would deploy;
 - adjust outdated scores when the situation has changed;
