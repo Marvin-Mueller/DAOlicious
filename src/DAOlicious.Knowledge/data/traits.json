@@ -1093,7 +1093,11 @@
     { "key": "sultanine",   "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "korinthe",    "match": "part",   "contains": ["Fructose", "Salicylates"], "may": ["Sulphites"] },
     { "key": "balsam",      "match": "part",   "may": ["Sulphites"] },
-    { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
+    // Balsamic vinegar by its "-essig" names: the shared swap. "balsam" alone gives none, because it
+    // also names balsamic cream.
+    { "key": "balsamicoessig",  "match": "part", "may": ["Sulphites"] },
+    { "key": "balsamico essig", "match": "part", "may": ["Sulphites"], "alternativesOf": "balsamicoessig" },
+    { "key": "balsamessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "balsamicoessig" },
     // Sulphites by name [EU] [ENR] [LGL]: sulphur dioxide and the sulphite salts E 220-228 as a
     // label names them ("Antioxidationsmittel: Natriummetabisulfit", "enthält Sulfite"), and
     // "geschwefelt", the mark for loose food above 10 mg/kg (dried fruit). A named additive is
@@ -1942,6 +1946,10 @@
         { "toDisplay": "Helle Brühe", "toCanonical": "bruehe", "context": "Sauce", "quality": "Noticeable", "fixes": ["Alcohol", "Sulphites", "Salicylates"], "note": "Hält die Sauce hell und gibt Würze, aber keine Säure; eine schlichte Brühe ohne Kräuter nehmen. Salicylatwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
     { "key": "weinbrand",   "match": "part",   "contains": ["Alcohol"] },
     { "key": "weinessig",   "match": "part",   "may": ["Sulphites"] },
+    // Written with a hyphen ("Weisswein-Essig") it is still vinegar, not wine: no alcohol, no juice swap.
+    { "key": "wein essig",      "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "rotwein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "weisswein essig", "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
     // Spirit vinegar is made from distilled alcohol, not from wine, so "weinessig" inside the word
     // does not apply (no wine sulphites).
     { "key": "branntweinessig", "match": "part", "note": "Spirit vinegar" },
@@ -1958,6 +1966,7 @@
     { "key": "champagner",  "match": "part",   "contains": ["Alcohol", "Sulphites"] },
     { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "sherryessig", "match": "part",   "may": ["Sulphites"], "note": "Vinegar, not sherry" },
+    { "key": "sherry essig", "match": "word",  "may": ["Sulphites"], "alternativesOf": "sherryessig" },
     { "key": "vin santo",   "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "marsala",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "madeira",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
