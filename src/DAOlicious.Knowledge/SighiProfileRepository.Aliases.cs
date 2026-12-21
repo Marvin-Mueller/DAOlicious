@@ -202,8 +202,11 @@ public sealed partial class SighiProfileRepository
             ("karotte", ["karottensaft", "rüeblisaft", "möhrensaft"]),
             ("eiweiß", ["eiweisse", "eiweiße"]),
             ("küchenkräuter", ["kresse", "gartenkresse"]),
-            // The list names balsamic "Aceto balsamico di Modena"; recipes often drop the "aceto".
-            ("aceto balsamico di modena", ["balsamico di modena", "balsamessig di modena"]),
+            // The list names balsamic "Aceto balsamico di Modena"; recipes often drop the "aceto"
+            // or put the colour last.
+            ("aceto balsamico di modena", ["balsamico di modena", "balsamessig di modena",
+                "aceto balsamico di modena igp", "balsamico weiss", "balsamico weiß", "balsamico hell",
+                "balsamico dunkel", "balsamico rosso"]),
             // Chefkoch audit: cold-pressed rapeseed oil, coriander leaves as a kitchen herb, the
             // plural of the listed "Peperoncino", chocolate sprinkles under the listed
             // spelling, and pudding powder by its vanilla flavouring (the rest is starch, well tolerated).
