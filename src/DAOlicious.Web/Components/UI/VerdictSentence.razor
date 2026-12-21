@@ -2,33 +2,27 @@
 @using DAOlicious.Web.Recipes
 
 @* The traffic light in one sentence (wish: declutter): "Passt mit kleinen Anpassungen bei
-   Sahne und Knoblauch." Each name opens its RecipeWhySheet with reason and substitute; the
-   same sheet opens from the ingredient line. Red names only the ingredients that block, or,
-   when too much is left out (VerdictRule.LeftOutLimit), what is left out. *@
-<p class="verdict-panel__text verdict-sentence">@Sentence</p>
+   Sahne und Knoblauch." Plain text as in the redesign: the ingredient lines' "i" and "Warum?"
+   open the sheets. With several people each one gets a line led by their name ("Sam: …").
+   Red names only the ingredients that block, or, when too much is left out
+   (VerdictRule.LeftOutLimit), what is left out. *@
+<p class="verdict-panel__text verdict-sentence">@Lead@_sentence</p>
 
 @code {
-    /// <summary>The reasons in the order of the sheets (blocking first).</summary>
+    /// <summary>The reasons, blocking first.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
 
-    /// <summary>The verdict for "Today for".</summary>
+    /// <summary>The verdict the sentence explains.</summary>
     [Parameter, EditorRequired] public DAOlicious.Domain.Verdict Verdict { get; set; }
 
-    private List<(FlaggedIngredientDto Flag, int Index, string Sep)> _named = [];
-    private string _before = "";
-    private string _after = "";
+    /// <summary>The person the line is about; null for the whole party.</summary>
+    [Parameter] public string? Who { get; set; }
 
-    // Built in code: whitespace between the parts would put a space before the commas.
-    private RenderFragment Sentence => __builder =>
+    private string _sentence = "";
+
+    private RenderFragment? Lead => Who is null ? null : __builder =>
     {
-        @_before
-        foreach (var (flag, index, sep) in _named)
-        {
-            @sep
-            <button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(index)" aria-haspopup="dialog"
-                    aria-label="@T["Recipe.Why.Open", flag.DisplayName]">@flag.DisplayName</button>
-        }
-        @_after
+        <strong>@T["Recipe.Why.Who", Who]</strong>@(" ")
     };
 
     protected override void OnParametersSet()
@@ -36,15 +30,14 @@
         var red = Verdict == DAOlicious.Domain.Verdict.Red;
         // Red without a blocking line: several supporting lines are left out without a substitute.
         var tooMuchOut = red && !Flags.Any(FlagText.Blocks);
-        // The template carries the names as {0}; the names are buttons, so it is split around them.
-        var parts = (tooMuchOut ? T["Recipe.Why.RedLeftOut"] : red ? T["Recipe.Why.Red"] : T["Recipe.Why.Yellow"]).Split("{0}");
-        (_before, _after) = (parts[0], parts.Length > 1 ? parts[1] : "");
-        var list = T["Common.ListLast"];
-        var last = list.Split("{0}") is [_, var rest] ? rest.Split("{1}")[0] : ", ";
-        var named = Flags.Select((f, i) => (Flag: f, Index: i))
-            .Where(p => tooMuchOut ? FlagText.LeftOutSupporting(p.Flag) : !red || FlagText.Blocks(p.Flag))
-            .DistinctBy(p => p.Flag.DisplayName, StringComparer.OrdinalIgnoreCase)
+        var names = Flags
+            .Where(f => tooMuchOut ? FlagText.LeftOutSupporting(f) : !red || FlagText.Blocks(f))
+            .Select(f => f.DisplayName)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        _named = [.. named.Select((p, n) => (p.Flag, p.Index, n == 0 ? "" : n == named.Count - 1 ? last : ", "))];
+        var list = names.Count < 2
+            ? string.Concat(names)
+            : T["Common.ListLast", string.Join(", ", names[..^1]), names[^1]];
+        _sentence = (tooMuchOut ? T["Recipe.Why.RedLeftOut", list] : red ? T["Recipe.Why.Red", list] : T["Recipe.Why.Yellow", list]).ToString();
     }
 }

@@ -1,0 +1,29 @@
+@using DAOlicious.Data
+
+@* The verdict card's text: one sentence for a party of one, one line per person it is not
+   "Passt" for when several eat along (redesign: "Sam: Passt mit kleinen Anpassungen bei Rahm."). *@
+@if (People.Count > 1 && People.Any(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
+{
+    @foreach (var person in People.Where(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
+    {
+        <VerdictSentence Flags="person.Flags" Verdict="person.Verdict" Who="@person.Name" />
+    }
+}
+else
+{
+    <VerdictSentence Flags="Flags" Verdict="Verdict" />
+}
+
+@code {
+    /// <summary>One person's own verdict and its reasons, blocking first.</summary>
+    public sealed record Person(string Name, DAOlicious.Domain.Verdict Verdict, IReadOnlyList<FlaggedIngredientDto> Flags);
+
+    /// <summary>The party's reasons, blocking first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>The party's verdict.</summary>
+    [Parameter, EditorRequired] public DAOlicious.Domain.Verdict Verdict { get; set; }
+
+    /// <summary>The people eating along, in the order of "Today for".</summary>
+    [Parameter] public IReadOnlyList<Person> People { get; set; } = [];
+}

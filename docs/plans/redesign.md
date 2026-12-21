@@ -152,6 +152,7 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R4 Hero "today" card: the first dish of today with a photo leads the card, facts on a glass caption (`rezepte`); shelves and category tiles were already live (wish 49h)
 - [x] R4 Search with recent searches (this device only) (`suche`); search stays in place on the list instead of its own screen
 - [x] R4 Empty-search logo (BrandMark, PR 669), small and muted
+- [x] R5 Verdict card: one line per person it is not "Passt" for ("Sam: …"), plain text without inline links
 - [x] R4 List head: "Gemeinsam wählen" and "Mit Vorrat kochen" side by side when nothing is planned tonight (pantry filter); the first-visit tour card stays (prototype shows a returning household)
 - [x] R4 "Heute für" sheet: people as avatars with an accent ring (photos in R8), groups as rows with member stack and tick, guest stepper always shown ("Zählen nur für die Mengen"), one "Fertig"; guest with details stays behind its fold; the pill shows the party as an avatar stack
 - [x] R4 Filter sheet live count on its button (already live, wish 49k)

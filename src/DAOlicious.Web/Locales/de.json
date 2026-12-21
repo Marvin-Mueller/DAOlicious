@@ -2643,6 +2643,7 @@
   "Help.Reminders.A": "Ja, mit höchstens einer Mitteilung am Tag, nur wenn es etwas zu tun gibt: Fisch für morgen im Kühlschrank auftauen oder für einen späteren Tag erst frisch kaufen. Einschalten unter Einstellungen → App → Erinnerungen, auf jedem Gerät selbst. Auf dem iPhone geht das nur aus der App auf dem Home-Bildschirm.",
   "Audience.Pill": "Für",
   "Recipe.Why.Yellow": "Passt mit kleinen Anpassungen bei {0}.",
+  "Recipe.Why.Who": "{0}:",
   "Recipe.Why.Red": "Lässt sich hier nicht ersetzen: {0}.",
   "Recipe.Why.RedLeftOut": "Ohne {0} schmeckt es zu anders.",
   "Recipe.Why.Open": "Warum {0}?",
