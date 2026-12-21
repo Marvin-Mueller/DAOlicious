@@ -1974,6 +1974,28 @@
     { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "sherryessig", "match": "part",   "may": ["Sulphites"], "note": "Vinegar, not sherry" },
     { "key": "sherry essig", "match": "word",  "may": ["Sulphites"], "alternativesOf": "sherryessig" },
+    // The other vinegars named after a drink: the alcohol is fermented to acid, so they carry the
+    // vinegar's "may contain sulphites", not the drink's traits. The hyphenated form needs its own
+    // entry, else the drink's name wins. Cider vinegars also lose the apple traits, like "apfelessig".
+    { "key": "champagneressig",  "match": "part", "may": ["Sulphites"], "note": "Vinegar, not champagne" },
+    { "key": "champagner essig", "match": "word", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "sektessig",        "match": "part", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "sekt essig",       "match": "word", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "proseccoessig",    "match": "part", "may": ["Sulphites"], "note": "Vinegar, not prosecco" },
+    { "key": "prosecco essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "proseccoessig" },
+    { "key": "marsalaessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "marsala essig",    "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "madeiraessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "madeira essig",    "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "portwein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "reiswein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "cidreessig",       "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "cidre essig",      "match": "word", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelweinessig",   "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelwein essig",  "match": "word", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    // Beer vinegar is not distilled, so the barley's gluten stays.
+    { "key": "bieressig",        "match": "part", "contains": ["Gluten"], "may": ["Wheat"] },
+    { "key": "bier essig",       "match": "word", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
     { "key": "vin santo",   "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "marsala",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "madeira",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
