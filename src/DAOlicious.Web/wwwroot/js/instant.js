@@ -32,6 +32,12 @@
     const pending = new Set(); // forms with unconfirmed taps
     const checks = new Set(); // timers of timed-out posts waiting for their re-render
 
+    // js/app.js holds live refreshes back while a tap is not confirmed.
+    const count = by => {
+        inFlight += by;
+        if (window.dao) window.dao.saving = inFlight;
+    };
+
     const refresh = () => {
         refreshWanted = true;
         if (inFlight === 0) {
@@ -155,7 +161,7 @@
         if (!unconfirmed.has(form)) unconfirmed.set(form, []);
         unconfirmed.get(form).push({ seq, saved, shown });
         pending.add(form);
-        inFlight++;
+        count(1);
         // One post at a time per form, so the server stores the taps in the order they were made.
         const sent = (queue.get(form) ?? Promise.resolve()).then(() => send(form, body)).then(
             () => {
@@ -179,7 +185,7 @@
                 refresh();
             })
             .finally(() => {
-                inFlight--;
+                count(-1);
                 if (refreshWanted) refresh();
             });
         queue.set(form, sent);

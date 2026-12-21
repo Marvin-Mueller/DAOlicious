@@ -14,6 +14,9 @@ public sealed class HouseholdStamp
     /// </summary>
     private static readonly string Boot = Guid.NewGuid().ToString("N")[..8];
 
+    /// <summary>Changes made by the code running now and what it calls, while <see cref="CountOwn"/> counts.</summary>
+    private static readonly AsyncLocal<OwnChanges?> Own = new();
+
     private long _changes;
     private TaskCompletionSource _changed = NewSignal();
 
@@ -24,7 +27,23 @@ public sealed class HouseholdStamp
     public void Bump()
     {
         _ = Interlocked.Increment(ref _changes);
+        if (Own.Value is { } own && own.Of == this)
+        {
+            _ = Interlocked.Increment(ref own.Count);
+        }
+
         _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();
+    }
+
+    /// <summary>
+    /// Counts the changes the current request makes itself, so its answer can tell them from
+    /// another person's write in the same moment: the result says whether all of them were its own.
+    /// </summary>
+    public Func<bool> CountOwn()
+    {
+        var from = Interlocked.Read(ref _changes);
+        var own = Own.Value = new OwnChanges(this);
+        return () => Interlocked.Read(ref _changes) - from == Interlocked.Read(ref own.Count);
     }
 
     /// <summary>Completes with the next change, or when <paramref name="cancel"/> fires (then it throws).</summary>
@@ -32,4 +51,10 @@ public sealed class HouseholdStamp
 
     /// <summary>Continuations run off the writer's thread, so a waiting stream never runs inside a store's lock.</summary>
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private sealed class OwnChanges(HouseholdStamp of)
+    {
+        public readonly HouseholdStamp Of = of;
+        public long Count;
+    }
 }

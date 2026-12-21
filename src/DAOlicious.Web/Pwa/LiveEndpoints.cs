@@ -31,14 +31,19 @@ public static class LiveEndpoints
     /// <summary>Maps the live route.</summary>
     public static IEndpointRouteBuilder MapLiveEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = app.MapGet(LivePath, (HouseholdFolder household, TimeProvider time, IHostApplicationLifetime lifetime, HttpContext ctx) =>
+        // Shopping lists left open during the deploy of ADR 0089 still ask for the old address.
+        foreach (var path in (string[])[LivePath, "/shopping/live"])
         {
-            ctx.Response.Headers.CacheControl = "no-store";
-            // Open pages must not hold up a shutdown (deploys): end the stream when the app stops.
-            var cancel = CancellationTokenSource.CreateLinkedTokenSource(ctx.RequestAborted, lifetime.ApplicationStopping);
-            ctx.Response.RegisterForDispose(cancel);
-            return TypedResults.ServerSentEvents(Stamps(DataStamp.Reader(ctx), household.Stamp, time, cancel.Token));
-        });
+            _ = app.MapGet(path, (HouseholdFolder household, TimeProvider time, IHostApplicationLifetime lifetime, HttpContext ctx) =>
+            {
+                ctx.Response.Headers.CacheControl = "no-store";
+                // Open pages must not hold up a shutdown (deploys): end the stream when the app stops.
+                var cancel = CancellationTokenSource.CreateLinkedTokenSource(ctx.RequestAborted, lifetime.ApplicationStopping);
+                ctx.Response.RegisterForDispose(cancel);
+                return TypedResults.ServerSentEvents(Stamps(DataStamp.Reader(ctx), household.Stamp, time, cancel.Token));
+            });
+        }
+
         return app;
     }
 

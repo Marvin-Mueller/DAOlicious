@@ -113,10 +113,18 @@ Status: built.
 - `/live` replaces `/shopping/live`: same rules (stamp only, pings, 5 minute streams, closed
   after 10 minutes without use). Changes without a signal (an import writing the recipe DB,
   midnight) are noticed with the next ping, within 25 s.
-- `liveCheck` in `js/app.js` refreshes the page in place. It waits while text is typed, a choice
-  in a form is not sent yet, a sheet is open or a form is busy. Pages marked `data-live-hold`
-  never follow and open no stream: the cooking mode and the long edit forms (person, group,
-  recipe, drafts, receipt).
+- `liveCheck` in `js/app.js` refreshes the page in place. It waits while text is typed (also in
+  the floating search), a changed choice in a form is not sent yet, a sheet is open, a form is
+  busy, an instant action is on its way, or a view that lives in the page only is open
+  (`data-live-busy`: the full-screen kitchen card, a map popup). Pages marked `data-live-hold`
+  never follow and open no stream: the cooking mode, the long edit forms (person, group,
+  recipe, drafts, receipt) and a page that shows a secret once (invitation links, keys).
+- The stream speaks for the cookies it was opened with. When a page arrives with another stamp
+  than the stream last sent (other people chosen), `js/app.js` opens a new stream instead of
+  comparing with the old one. A stamp the page has already passed, or that a refresh did not
+  reach, causes no refresh.
+- The `204` names the stamp before only when nobody else changed the household during the
+  request (`HouseholdStamp.CountOwn`); otherwise the page refreshes and shows both changes.
 - Tests: `LiveTests` (every store file carries the stamp, page, stream) and
   `live-pages.fresh.spec.ts`. All other specs share a demo household and run without the
   stream (`live` option in `e2e/tests/fixtures.ts`).

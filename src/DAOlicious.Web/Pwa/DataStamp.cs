@@ -82,13 +82,17 @@ public static class DataStamp
     {
         // Taken before anything is read: a change while the page renders costs one extra refresh
         // instead of being missed.
+        // The count starts first: a change between the two then counts as someone else's.
+        var allOwn = instant ? context.RequestServices.GetRequiredService<HouseholdFolder>().Stamp.CountOwn() : null;
         var before = Of(context);
         var reads = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
         context.Items[PageKey] = reads ? before : "";
         context.Response.OnStarting(() =>
         {
             context.Response.Headers[Header] = reads ? before : Of(context);
-            if (instant)
+            // Checked after the stamp was read: without the "before" the page takes nothing over
+            // and follows the stream, which also shows what someone else changed meanwhile.
+            if (allOwn?.Invoke() == true)
             {
                 context.Response.Headers[BeforeHeader] = before;
             }

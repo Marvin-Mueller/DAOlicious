@@ -100,6 +100,42 @@ test('Live: choosing who is cooked for settles, although the stream knew the old
   expect(await refreshes(page)).toBeLessThanOrEqual(2);
 });
 
+test('Live: the full-screen kitchen card stays open and catches up after closing', async ({ page, browser }, info) => {
+  await page.goto('/eating-out');
+  await page.locator('[data-card-full]').first().click();
+  const card = page.locator('#kitchen-card');
+  await expect(card).toHaveClass(/allergy-card--full/);
+  const before = await stamp(page);
+
+  await heartElsewhere(browser, info.project.use);
+  await page.waitForTimeout(1500);
+  await expect(card).toHaveClass(/allergy-card--full/);
+  expect(await stamp(page)).toBe(before);
+
+  await page.locator('[data-card-close]').click();
+  await expect.poll(() => stamp(page)).not.toBe(before);
+  await heartElsewhere(browser, info.project.use);
+});
+
+test('Live: a choice holds the page only until it is undone', async ({ page, browser }, info) => {
+  await page.goto('/shopping');
+  const before = await stamp(page);
+  // Stands for any select in a form of the page that is not sent yet.
+  await page.evaluate(() => {
+    const form = Object.assign(document.createElement('form'), { method: 'post', id: 'unsent' });
+    form.innerHTML = '<select><option>a</option><option>b</option></select>';
+    document.querySelector('main')!.append(form);
+  });
+  await page.locator('#unsent select').selectOption('b');
+  await heartElsewhere(browser, info.project.use);
+  await page.waitForTimeout(1500);
+  expect(await stamp(page)).toBe(before);
+
+  await page.locator('#unsent select').selectOption('a');
+  await expect.poll(() => stamp(page)).not.toBe(before);
+  await heartElsewhere(browser, info.project.use);
+});
+
 test('Live: the cooking mode never follows', async ({ page }) => {
   let streams = 0;
   page.on('request', r => { if (r.url().endsWith('/live')) streams++; });
