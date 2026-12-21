@@ -85,6 +85,21 @@ test('Live: a page waits while text is typed, then catches up', async ({ page, b
   await heartElsewhere(browser, info.project.use);
 });
 
+test('Live: choosing who is cooked for settles, although the stream knew the old party', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(1000); // the stream has sent its first stamp
+  await countRefreshes(page);
+
+  // The cookie stays in this test's own browser context, other pages keep their party.
+  await page.evaluate(() => (window as unknown as { Blazor: { navigateTo: (path: string) => void } })
+    .Blazor.navigateTo('/for/choose?guests=plus&returnUrl=/'));
+  await page.waitForTimeout(3000);
+
+  // The page itself, and at most one refresh; it used to refresh about twice a second.
+  expect(await refreshes(page)).toBeGreaterThan(0);
+  expect(await refreshes(page)).toBeLessThanOrEqual(2);
+});
+
 test('Live: the cooking mode never follows', async ({ page }) => {
   let streams = 0;
   page.on('request', r => { if (r.url().endsWith('/live')) streams++; });
