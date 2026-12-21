@@ -17,6 +17,9 @@ under "Needs the maintainer" read `- YYYY-MM-DD · **Title**: …` and go once t
 
 ## Maintainer wishes (first in the breadth track, in this order)
 
+**Wishes first** (decided 2026-12-21): until the wishes below are done, about 70 % of the
+feature runs go to them and 30 % to the core track, then 70 % core again (developer.md 4a).
+
 As of 2026-12-08. Wishes 0a to 6b, 7a, 7·, 8a to 8c, 9a, 9b, 10d, 11a, 11b, 11c, 11d, 12a to 12h, 13a to 13e, 14a to 14d, 15a to 15d (15c stage 1), 16a to 16c, 17a, 17b, 17d, 18a, 18b, 19a to 19c, 20a to 20d, 21a to 21c, 22a, 22b, 23a, 23b, 24b, 24c, 25b, 26b (stages 1 to 3), 27b (stages 1 and 2 without the budget-aware fill), 27c, 28b, 28c, 29b, 30a, 30b, 31b, 32a, 32b, 34a, 34b, 35a, 35b, 36a to 36c, 37a, 38a, 39a, 40c, 41a, 17c, 17f (stage 1), 31c, 33b, 37b, 38b, 39b, 41b (stage 1), 18c (stage 1, shared runtime library), 42c, 43b (stages 2 and 3), 44b (stages 2 and 3), 47b (part 3), 48b (with offline moves), 48c, 48d, 48f, 49b, 49d, 49f (stage 1), 49l (stage 1), 51a, 53b (first actions) and the design rows 24a to 29a, 31a, 33a, 40a, 42a to 46a and 48a are done, 11e is dropped (see "Done"). Wishes 7a to 10d come from the maintainer
 asking for more intolerances (2026-12-08); shared scope, sources, accuracy and medical limits
 for all of them are in [more-intolerances.md](../knowledge-base/more-intolerances.md) (read it before planning one).
@@ -57,7 +60,7 @@ Wish 51a (small drawn ingredient icons, decided 2026-12-11) starts with its desi
 Wish 52 (share a screenshot from Photos to DAOlicious on the iPhone, decided 2026-12-12) starts with its design row 52a; 52b follows it.
 Wish 53 (the app feels instant everywhere, decided 2026-12-20: all three levers, instant taps, pages from the device with prefetch, and local data in the native app) is designed in [plans/instant.md](../plans/instant.md) and [ADR 0089](../adr/0089-instant-by-default.md); 53b, 53d, 53g and 53h have no dependency and can run in parallel, and its rows come first in this table.
 Priority (decided 2026-12-10): wishes 49b to 49l come before all other open wishes in this
-table; they take the breadth share first, the core track keeps its share of about 70 %.
+table.
 The maintainer's three wishes of the evening of 2026-12-10 (declutter the UI, switch areas on and off,
 a shopping list that learns the walk through the shop and works offline) run as manual threads
 (see "In progress"); breadth rows that touch the same pages wait for them there.
@@ -76,12 +79,18 @@ add per-person options (decided 2026-12-08: features are not bolted on, the app 
 | 53g | `instant-scripts` | **One script bundle**: page scripts bundled like the styles, heavy page-only scripts on demand; perf budget files down to at most 10 | |
 | 53h | `instant-patch` | **Cheap page patches**: long pages (list, week, diary) patch in under 50 ms on a throttled phone (`content-visibility`, lighter rows) | |
 | 53i | `instant-budget` | **Instant budget in CI**: tap under 100 ms and stored page under 150 ms with a slow network, in the perf budget and the scorecard | `instant-pages` |
-| 18c | `native-app-core` | **App on every device**: stage 1 (shared runtime library `DAOlicious.Runtime`, ADR 0072) done in #403, stage 2a (app API contract in the runtime library) in #576, the rest of stages 2 to 5 in [plans/native-app.md](../plans/native-app.md); MAUI app for iOS, iPadOS, Android and macOS with sign-in, recipe list and page, shopping trip and cooking mode, native frame (tab bar, navigation with swipe back, sheets, menus, share, haptics; ADR 0088, stages 18c-3c to 18c-3f before 18c-4) around shared Razor components in a `BlazorWebView` (ADR 0084); CI builds and tests in simulator and emulator, Android APK and Mac build as artifacts; no paid account needed | `native-api` |
-| 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `native-app-core`, `scanner-ingest` |
-| 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `native-app-core` |
-| 18f | `native-watch` | **Cooking mode on the Watch**: small SwiftUI companion with steps and timers, fed by the phone app | `native-app-core` |
-| 18g | `native-distribution` | **On your phone**: TestFlight and Play internal testing for the household; needs the maintainer's Apple developer account (99 USD per year) and Google Play (25 USD once) | `native-app-core`, the maintainer |
-| 18h | `native-store-map` | **Sketch map of the store** (big wish, 2026-12-10, only when the maintainer says go): in the native app, motion sensors (steps, heading) during a trip draw the path, straightened to a grid and anchored on entrance, checkout and the ticks; averaged over trips into a schematic map per store, drawn like a metro map with the open lines as stops. Builds on the learnt walking order (ADR 0079); positions stay on the device and in the household's files. See [plans/native-app.md](../plans/native-app.md#18h-native-store-map-big-wish) | `native-app-core`, the maintainer |
+| 18c-2b2 | `app-core-cache` | **Recipes on the device**: local SQLite cache and the outbox replaying ticks, plan and diary changes in order, in `DAOlicious.App.Core`; stamp and outbox format from 53c and 53d; stage 18c-2b2 of [plans/native-app.md](../plans/native-app.md), no paid account needed | `instant-outbox`, `instant-stamp` |
+| 18c-3c | `app-native-frame` | **Native frame of the app**: `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page, route table with Linux unit tests, native navigation (ADR 0088); stage 18c-3c of [plans/native-app.md](../plans/native-app.md), no paid account needed | |
+| 18c-3d | `app-page-chrome` | **Native bars and menus**: chrome record in `DAOlicious.UI` (title, toolbar actions, menus), unchanged look on the web, native bars in the app; stage 18c-3d of [plans/native-app.md](../plans/native-app.md), no paid account needed | `app-native-frame` |
+| 18c-3e | `app-sheets` | **Native sheets in the app**: sheet routes (why, substitutes, today for, filters) as native sheets; the web keeps `<dialog>`; stage 18c-3e of [plans/native-app.md](../plans/native-app.md), no paid account needed | `app-native-frame` |
+| 18c-3f | `app-native-feel` | **Native feel of the app**: share sheet, haptics, native alerts, pull to refresh, keyboard toolbar, simulator screenshot set in `app.yml`; stage 18c-3f of [plans/native-app.md](../plans/native-app.md), no paid account needed | `app-native-frame` |
+| 18c-4 | `app-trip-cooking` | **Shopping and cooking in the app**: recipe page, shopping trip (offline ticks) and cooking mode moved into `DAOlicious.UI` and shown in the app; stage 18c-4 of [plans/native-app.md](../plans/native-app.md), no paid account needed | `app-core-cache`, `app-page-chrome`, `app-sheets`, `app-native-feel` |
+| 18c-5 | `app-sign-in` | **Passkey sign-in in the app**: AuthenticationServices and Credential Manager against `/api/app/v1/sign-in`, token in Keychain or Keystore; stage 18c-5 of [plans/native-app.md](../plans/native-app.md), no paid account needed | `app-native-frame` |
+| 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `app-trip-cooking`, `scanner-ingest` |
+| 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `app-trip-cooking` |
+| 18f | `native-watch` | **Cooking mode on the Watch**: small SwiftUI companion with steps and timers, fed by the phone app | `app-trip-cooking` |
+| 18g | `native-distribution` | **On your phone**: TestFlight and Play internal testing for the household; needs the maintainer's Apple developer account (99 USD per year) and Google Play (25 USD once) | `app-trip-cooking`, `app-sign-in`, the maintainer |
+| 18h | `native-store-map` | **Sketch map of the store** (big wish, 2026-12-10, only when the maintainer says go): in the native app, motion sensors (steps, heading) during a trip draw the path, straightened to a grid and anchored on entrance, checkout and the ticks; averaged over trips into a schematic map per store, drawn like a metro map with the open lines as stops. Builds on the learnt walking order (ADR 0079); positions stay on the device and in the household's files. See [plans/native-app.md](../plans/native-app.md#18h-native-store-map-big-wish) | `app-trip-cooking`, the maintainer |
 
 ## In progress (manual threads, do not duplicate)
 
@@ -91,7 +100,7 @@ the slug out of this list for the rest.
 
 - None with reserved slugs.
 
-## Core track (about 70 % of the feature work)
+## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 
 Decided 2026-12-08: the core of the app (precise detection per person, more intolerances,
 better substitutes, how sure a verdict is, and the quality that protects it) gets about 70 %
