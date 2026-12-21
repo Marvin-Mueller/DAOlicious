@@ -214,8 +214,10 @@ body:has(.recipe__bar) .topbar { display: none; }
    column (ingredients, steps, the rest), so nothing floats beside the steps. The buttons stay on
    the photo's corners, the dock floats under the text. */
 @media (min-width: 64rem) {
-    .recipe:has(> .recipe-hero) {
-        --split-w: calc((100vw - var(--rail-space)) * 0.46);
+    :root { --split-w: calc((100vw - var(--rail-space)) * 0.46); }
+    /* A notice before the recipe (deleted, restored) moves over with the text, off the photo. */
+    .recipe:has(> .recipe-hero),
+    .main > .notice:has(~ .recipe > .recipe-hero) {
         max-width: none;
         margin-left: calc(var(--split-w) - max(0px, (100vw - var(--rail-space) - var(--page-max)) / 2) - var(--gutter));
     }
