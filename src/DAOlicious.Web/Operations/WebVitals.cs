@@ -12,6 +12,18 @@ public sealed class WebVitals
     /// <summary>Readings kept per area and measure.</summary>
     public const int PerArea = 100;
 
+    /// <summary>
+    /// Views an area needs before <see cref="Slow"/> names it. The 75th percentile of fewer
+    /// is one or two slow views (a machine that had to wake up), not a slow page.
+    /// </summary>
+    public const int MinViews = 10;
+
+    /// <summary>The Core Web Vitals limit up to which LCP counts as good.</summary>
+    public const double GoodLcpMs = 2500;
+
+    /// <summary>The Core Web Vitals limit up to which INP counts as good.</summary>
+    public const double GoodInpMs = 200;
+
     /// <summary>Bounds the memory when something posts many made-up paths.</summary>
     private const int MaxAreas = 40;
 
@@ -74,6 +86,22 @@ public sealed class WebVitals
         }
     }
 
+    /// <summary>
+    /// Areas whose LCP or INP stays over the good limit at the 75th percentile, furthest over
+    /// it first. The ops check raises its alarm from this list.
+    /// </summary>
+    public IReadOnlyList<SlowVital> Slow() =>
+        [.. Areas()
+            .SelectMany(a => new[] { Over(a.Area, "lcp", a.Lcp, GoodLcpMs), Over(a.Area, "inp", a.Inp, GoodInpMs) })
+            .OfType<SlowVital>()
+            .OrderByDescending(s => s.P75 / s.Limit)
+            .ThenBy(s => s.Area, StringComparer.Ordinal)];
+
+    private static SlowVital? Over(string area, string measure, MeasureStats? stats, double limit) =>
+        stats is { Count: >= MinViews } && stats.P75 > limit
+            ? new SlowVital(area, measure, stats.P75, limit, stats.Count)
+            : null;
+
     private static double? InRange(double? value, double max) =>
         value is { } v && double.IsFinite(v) && v >= 0 && v <= max ? v : null;
 
@@ -123,6 +151,14 @@ public sealed record MeasureStats(int Count, double P75, double Max);
 
 /// <summary>Browser measures of one page area; a measure no view reported is null.</summary>
 public sealed record VitalsStats(string Area, MeasureStats? Lcp, MeasureStats? Inp, MeasureStats? Cls);
+
+/// <summary>One measure of one area that is over its good limit.</summary>
+/// <param name="Area">The page's area.</param>
+/// <param name="Measure"><c>lcp</c> or <c>inp</c>.</param>
+/// <param name="P75">The 75th percentile in ms.</param>
+/// <param name="Limit">The good limit it is over, in ms.</param>
+/// <param name="Count">Views that reported the measure.</param>
+public sealed record SlowVital(string Area, string Measure, double P75, double Limit, int Count);
 
 /// <summary>One page view's report as the browser posts it to <c>/ops/vitals</c>.</summary>
 /// <param name="Path">The page's path, reduced to its area on the server.</param>
