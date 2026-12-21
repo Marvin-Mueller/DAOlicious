@@ -6,6 +6,7 @@ namespace DAOlicious.App.Frame;
 public sealed class FrameWebView : BlazorWebView
 {
     /// <summary>Creates a web view that shows what <paramref name="address"/> says.</summary>
+    /// <param name="address">The route to show, may still be empty.</param>
     public FrameWebView(FrameAddress address)
     {
         Address = address;

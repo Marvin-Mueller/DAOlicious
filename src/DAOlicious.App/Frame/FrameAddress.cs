@@ -16,6 +16,7 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
     public event Action? Changed;
 
     /// <summary>Shows a route in this web view.</summary>
+    /// <param name="path">Path with an optional query, e.g. <c>/recipe/42</c>.</param>
     public void Show(string path)
     {
         Path = path;
@@ -23,5 +24,7 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
     }
 
     /// <summary>Lets the frame open a link.</summary>
+    /// <param name="action">What the route table says about it.</param>
+    /// <param name="path">The link's path with its query.</param>
     public Task OpenAsync(FrameAction action, string path) => open(action, path);
 }

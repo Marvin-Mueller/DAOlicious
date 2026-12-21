@@ -1,5 +1,5 @@
 #if IOS
-#pragma warning disable SYSLIB1054
+#pragma warning disable
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Foundation;
@@ -28,9 +28,7 @@ internal static class Spike
     {
         try
         {
-            var start = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds;
             Clock.Restart();
-            Say($"process start to shell {start:0} ms");
             Say($"first page {await _shown.Task.WaitAsync(TimeSpan.FromSeconds(12))} ms after shell, {Last}");
             await Task.Delay(2500);
             State(shell, "list"); Shot(); Memory("depth 1 + spare");

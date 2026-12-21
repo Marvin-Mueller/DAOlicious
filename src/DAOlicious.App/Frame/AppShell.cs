@@ -17,10 +17,11 @@ public sealed class AppShell : Shell
 
     private readonly Color _paperLight;
     private readonly Color _paperDark;
-    private FrameWebView? _spare;
     private bool _opening;
 
     /// <summary>Creates the tabs.</summary>
+    /// <param name="texts">Tab names in the device's language.</param>
+    /// <param name="colors">The frame's colours, from the web app's tokens.</param>
     public AppShell(Texts texts, FrameColors colors)
     {
         Colors = colors;
@@ -59,6 +60,9 @@ public sealed class AppShell : Shell
     /// <summary>The frame's colours.</summary>
     public FrameColors Colors { get; }
 
+    /// <summary>A started web view without a page, taken by the next push.</summary>
+    internal FrameWebView? Spare { get; private set; }
+
     private async Task OpenAsync(FrameAction action, string path)
     {
         // A second tap while the first one's page is still arriving.
@@ -75,6 +79,7 @@ public sealed class AppShell : Shell
                 FrameAction.SwitchTab => SwitchTabAsync(path),
                 FrameAction.Push => Navigation.PushAsync(NewPage(TakeWebView(), path, isRoot: false, title: "")),
                 FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(WebApp, path), BrowserLaunchMode.SystemPreferred),
+                FrameAction.Stay => Task.CompletedTask,
                 _ => Task.CompletedTask,
             });
         }
@@ -102,15 +107,14 @@ public sealed class AppShell : Shell
         return page;
     }
 
-    internal FrameWebView? Spare => _spare;
-    internal void DropSpare() => _spare = null;
+    internal void DropSpare() => Spare = null;
 
     private FrameWebView NewWebView() => new(new FrameAddress(OpenAsync));
 
     private FrameWebView TakeWebView()
     {
-        var webView = _spare ?? NewWebView();
-        _spare = null;
+        var webView = Spare ?? NewWebView();
+        Spare = null;
         return webView;
     }
 
@@ -122,10 +126,10 @@ public sealed class AppShell : Shell
     private void WarmUp()
     {
 #if IOS || MACCATALYST
-        if (_spare is null && Handler?.MauiContext is { } context)
+        if (Spare is null && Handler?.MauiContext is { } context)
         {
-            _spare = NewWebView();
-            _ = Microsoft.Maui.Platform.ElementExtensions.ToHandler(_spare, context);
+            Spare = NewWebView();
+            _ = Microsoft.Maui.Platform.ElementExtensions.ToHandler(Spare, context);
         }
 #endif
     }
