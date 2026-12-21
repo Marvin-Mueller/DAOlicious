@@ -112,11 +112,13 @@ them, so the line must not become two lines with two amounts.
   "Gemüse- oder Hühnerbrühe" and "Rinder-, Gemüse- oder Hühnerbrühe" name whole broths,
   "Rot-/Weissweinessig" two wine vinegars. Only a listed last part is shared ("brühe", "wein",
   "mehl", "hackfleisch" …), because the letters do not show where a compound splits
-  ("Schwein" ends in "wein"); a new one goes into `_HEAD_WORDS`. "Salz- und Pfeffermischung"
-  is one product and stays whole.
+  ("Schwein" ends in "wein"); a new one goes into `_HEAD_WORDS`. A compound with a longer,
+  unlisted last part ("Rinderräucherfleisch") leaves the line as written, because sharing only
+  "fleisch" would name another food. "Salz- und Pfeffermischung" is one product and stays whole.
 - Cooking context, heat and structural role look at every alternative: a step that names
   any of them counts as a mention, and so does the title ("800 g Tomaten (oder Peperoni)"
-  in shakshuka stays load-bearing).
+  in shakshuka stays load-bearing), and so does the part they share ("Hackfleisch" for
+  "Rinder-/Schweinehackfleisch").
 
 ## Histamine without an exact SIGHI entry
 Order: exact entry; then the one alias table `HistamineAliases`
