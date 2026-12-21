@@ -1,6 +1,6 @@
 ---
 kind: improved
-spot: /week plan-fill
+spot: / nav-plan
 ---
 
 ## en
