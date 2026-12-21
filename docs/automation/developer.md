@@ -165,7 +165,7 @@ first free entries of the due track (then the other) with their full row. Use th
 reading `ideas.md`; open it only for a wish's intro text when the row points there.
 An entry is free if it is not listed under "In progress", has no unexpired `auto-fanout`
 reservation for another run, no open PR has its slug in the
-branch (`auto/<slug>`), no PR merged in the last 7 days had that branch (then it is done,
+branch (`auto/<slug>`), no merged PR ever had that branch (then it is done,
 only the backlog lags behind) and its column "Depends on" is empty or points to something
 that is merged or has an open PR. If the dependency is in neither state, the entry is not
 due yet. If the backlog is empty: do a quick idea run following `idea-finder.md` (only

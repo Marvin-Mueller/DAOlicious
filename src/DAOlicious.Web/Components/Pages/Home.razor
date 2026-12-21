@@ -2,7 +2,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
 @using DAOlicious.Web.Recipes
-@using Microsoft.Data.Sqlite
+@using System.Data.Common
 @inject IRecipeQuery RecipeQuery
 @inject AudienceResolver Audiences
 @inject RecipeExtrasStore Extras
@@ -256,7 +256,7 @@ else
             _dbMissing  = false;
             _loadError  = false;
         }
-        catch (SqliteException ex) when (IsDbOpenError(ex))
+        catch (DbException ex) when (RecipeDbSchema.IsMissing(ex))
         {
             _recipes     = new List<RecipeListItem>();
             _dbMissing   = true;
@@ -282,12 +282,6 @@ else
         _tiles = ShelfPicker.Tiles(_recipes, _extras);
         _tones = _shelves.Count > 0 || _tiles.Count > 0 ? RecipeQuery.ImageTones() : _tones;
     }
-
-    // SQLite error codes that mean "database cannot be opened"
-    private static bool IsDbOpenError(SqliteException ex) =>
-        ex.SqliteErrorCode is 14 // SQLITE_CANTOPEN
-            or 26  // SQLITE_NOTADB
-            or 1;  // SQLITE_ERROR (generic, also thrown for a missing file)
 
     private RenderFragment EmptyList => __builder =>
     {

@@ -63,7 +63,8 @@ Core sources, in turn:
   ingredients (stock, pesto, spice mixes) and wrong structural roles. Note the numbers in
   [`docs/knowledge-base/accuracy-audits.md`](../knowledge-base/accuracy-audits.md) so the
   next audit can compare; every finding becomes a core row (knowledge-base fixes with a
-  source are effort 1).
+  source are effort 1). When the portals are not reachable, work through
+  `knowledgeCoverage.top_gaps` of the live app instead (see C4).
 - **C2 Missing intolerances and allergens:** compare what a person can choose with what
   households in Switzerland, Germany and Austria commonly avoid (clinic leaflets, allergy
   societies, `more-intolerances.md`): e.g. pollen-related food allergies that matter only
@@ -76,7 +77,9 @@ Core sources, in turn:
   learning (`SubstituteExperienceStore`) and "not tolerated" answers say.
 - **C4 Uncertainty and transparency:** where is the app unsure (unknown lines, "may
   contain", freshness, unknown amounts, less certain lists such as salicylates and nickel)
-  and does the verdict and its "why" say so honestly? Never Green on missing data where the
+  and does the verdict and its "why" say so honestly? The work list for knowledge-base rows is
+  `knowledgeCoverage.top_gaps` of `GET /ops/status` ([prod-access.md](prod-access.md)): the
+  names no rating list knows, most frequent first. Never Green on missing data where the
   ingredient could matter.
 
 General sources, in turn:
@@ -91,7 +94,10 @@ General sources, in turn:
    (adopt the feature set, never copy names, texts or look).
 4. **Principles and quality:** check the app against `principles.md` and the
    quality criteria in `developer-build.md` (empty/error states, a11y, PWA,
-   backup, onboarding, "What's new"), plus review notes left lying around.
+   backup, onboarding, "What's new"), plus review notes left lying around. Also list the
+   knowledge articles due for a review: `grep -H '^reviewed:' src/DAOlicious.Web/Articles/*.md`,
+   every month more than a year ago becomes a core row `article-review-<id>` (check each
+   statement against its sources, then update `reviewed`).
 5. **Architecture check** (at most once every 3 days; otherwise skip to the next
    source): a light look, no rewrite proposals. Read `docs/architecture.md` and the
    ADRs changed since the last check, then check: new data files or stores next to
@@ -203,6 +209,11 @@ In `ideas.md`:
 - when a feature's last stage is merged and its plan is still in `docs/plans/`, add a row
   `cleanup-plan-<feature>` (score 3, effort 1): delete the plan after moving what lasts into
   `docs/features/<feature>.md` or an ADR (`docs/plans/README.md`);
+- keep the roadmap page translated: when 15 or more rows have no title in
+  `src/DAOlicious.Web/Locales/roadmap/de.json` or `es.json`, add one row
+  `roadmap-titles-<YYYY-MM>` (effort 1; none while another `roadmap-titles-` row is open): add
+  the missing de and es titles and drop the lines of entries in Done. Do not edit these files
+  in the ideas PR: they ship with the app, so every idea run would deploy;
 - adjust outdated scores when the situation has changed;
 - under "Recent idea runs" note date, source and number of new entries
   (keep at most the last 10 rows).
