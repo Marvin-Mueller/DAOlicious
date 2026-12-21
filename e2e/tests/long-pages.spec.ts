@@ -9,7 +9,7 @@ import { ownPerson } from './diary-person';
 const DAYS = 14;
 
 test('Long diary: far days are skipped, back lands on the same entry, deleting works far down', async ({ page }, testInfo) => {
-  const { personId, post } = await ownPerson(page, `Lang ${testInfo.project.name}`);
+  const { personId, post } = await ownPerson(page, `Lang ${testInfo.project.name} ${testInfo.repeatEachIndex}`);
   try {
     const today = new Date().toISOString().slice(0, 10);
     for (let i = 1; i <= DAYS; i++) {
@@ -21,7 +21,7 @@ test('Long diary: far days are skipped, back lands on the same entry, deleting w
     }
 
     await page.goto(`/diary?person=${personId}`);
-    const days = page.locator('.diary-day');
+    const days = page.locator('.diary-day', { has: page.locator('.diary-item') }); // today shows even when empty
     await expect(days).toHaveCount(DAYS);
     expect(await days.last().evaluate(el => getComputedStyle(el).contentVisibility)).toBe('auto');
 
