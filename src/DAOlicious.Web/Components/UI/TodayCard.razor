@@ -20,6 +20,8 @@
    stored plan, the pantry and the flags only; hidden when there is nothing to say.
    Opened pantry items past their stored guide value are named with a link to "At home" (PantryStorage.OpenTooLong).
    With no dinner planned and a party of two or more, it offers the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
+   With no dinner planned and a stocked pantry it offers "Mit Vorrat kochen" (the list's pantry filter), beside the vote when that shows,
+   so the card also appears on an otherwise empty evening.
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
    The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
    Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
@@ -89,10 +91,10 @@
         else if (!_offerVote && _vote is not { IsOpen: true } && _owed.Count == 0)
         {
             <p class="today-card__none">@T["Today.Nothing"]</p>
-            @if (_cookFromPantry)
-            {
-                <div class="today-card__actions">@CookFromPantry</div>
-            }
+        }
+        @if (_cookFromPantry && !_offerVote)
+        {
+            <div class="today-card__actions">@CookFromPantry</div>
         }
         <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_cookFromPantry ? CookFromPantry : null)" />
         <TodayRestaurantAsk Owed="_owed" />
