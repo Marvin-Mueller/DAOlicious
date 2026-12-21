@@ -2264,6 +2264,22 @@
     "en": "Maple syrup",
     "es": "Sirope de arce"
   },
+  "Zuckersirup": {
+    "en": "Sugar syrup",
+    "es": "Almíbar"
+  },
+  "Glukosesirup": {
+    "en": "Glucose syrup",
+    "es": "Jarabe de glucosa"
+  },
+  "Gleiche Menge, süsst etwa gleich stark: zwei Teile Zucker in einem Teil Wasser aufkochen und abkühlen lassen. Das Rezept ist dann nicht mehr zuckerfrei.": {
+    "en": "Same amount, about as sweet: bring two parts sugar and one part water to the boil and let it cool. The recipe is then no longer sugar-free.",
+    "es": "La misma cantidad, endulza casi igual: hierve dos partes de azúcar con una de agua y deja enfriar. La receta deja de ser sin azúcar."
+  },
+  "Gleiche Menge, ähnlich zähflüssig, gut für Riegel und Konfekt. Süsst nur halb so stark wie Zucker. Das Rezept ist dann nicht mehr zuckerfrei.": {
+    "en": "Same amount, similarly thick, good for bars and sweets. Only half as sweet as sugar. The recipe is then no longer sugar-free.",
+    "es": "La misma cantidad, igual de espeso, bueno para barritas y dulces. Endulza solo la mitad que el azúcar. La receta deja de ser sin azúcar."
+  },
   "Schwarzkümmel": {
     "en": "Black cumin (nigella)",
     "es": "Comino negro (neguilla)"
