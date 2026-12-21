@@ -103,9 +103,10 @@ review slots any more. Three roles, each as its own cloud session:
   hourly run. Idle runs end the chain, so an empty backlog costs no quota.
 - **Session starts:** at most 500 per rolling 24 hours for the maintainer's whole account; when it
   is used up, *every* start is refused, the maintainer's own threads included (2026-12-08: about
-  9 hours without any run). The automation stays well below 300 starts a day: scheduled
-  runs are 56 a day (developer and review hourly, idea agent every 3 hours), fired runs at most 160 a day in boost and 100 normally (8 or 5 per hour), so
-  well over 250 starts stay free for the maintainer.
+  9 hours without any run). Scheduled runs are 56 a day (developer and review hourly,
+  idea agent every 3 hours), fired runs at most 300 a day in boost and 100 normally (20 or 5
+  per hour), so at least about 140 starts stay free for the maintainer in boost, well over 300
+  normally.
 - **Branches** are deleted by GitHub after the merge ("Automatically delete head
   branches"); the cloud proxy refuses branch deletion by agents (403).
 
