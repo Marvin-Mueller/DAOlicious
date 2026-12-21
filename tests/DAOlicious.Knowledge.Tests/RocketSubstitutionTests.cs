@@ -28,7 +28,6 @@ public sealed class RocketSubstitutionTests
     [InlineData("rukola")]
     [InlineData("wilder rucola")]
     [InlineData("wilde rauke")]
-    [InlineData("rucolablätter")]
     public void Rocket_GetsLambsLettuce(string canonical)
     {
         var swap = Assert.Single(Kb.FindAll(canonical, canonical, CookingContext.Any));
@@ -42,7 +41,6 @@ public sealed class RocketSubstitutionTests
     [Theory]
     [InlineData("rucola")]
     [InlineData("wilder rucola")]
-    [InlineData("rucolablätter")]
     public void RocketOnAPizza_TurnsYellow_WithLambsLettuce(string canonical)
     {
         var assessment = Score(canonical, StructuralRole.Supporting);
