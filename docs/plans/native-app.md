@@ -96,7 +96,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-2b2 `app-core-cache` | local SQLite cache (recipes with flags, household, list, plan, diary) and the outbox replaying ticks, plan and diary changes in order (ADR 0017 rules) in `DAOlicious.App.Core`; a recipe list that carries the flags (`/recipes?flags=true`) fills the cache in one call, and a line the server cannot parse (400) is dropped with a notice instead of retried forever (review notes on #732) | yes | open |
 | 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part done (#658): text catalogue, verdict badge, icon, recipe row, season mark |
 | 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
-| 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | open |
+| 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | done (#771), see "Frame as built" |
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | open |
 | 18c-3e `app-sheets` | Sheet routes (why, substitutes, today for, filters) as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; the web keeps `<dialog>` | no | open |
 | 18c-3f `app-native-feel` | System share sheet, haptics on tick, verdict change and timer end (MAUI `HapticFeedback`), native alerts and confirmations, pull to refresh, keyboard toolbar; a simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review | no | open |
@@ -124,6 +124,25 @@ Rules for every page that moves into `DAOlicious.UI`: no own top bar, tab bar or
 markup in the component; chrome goes into its record; links are plain `href`s whose target
 the route table classifies. Stages 18c-3c to 18c-3f come before 18c-4, so the recipe page,
 shopping trip and cooking mode move straight into the native frame.
+
+**Frame as built (18c-3c).** `Frame/AppShell.cs` holds the tabs and carries out what the route
+table `AppRoutes` (`DAOlicious.UI/Navigation`) decides. Each web view gets its route through a
+`FrameAddress`; the spare one waits without a route, so it only has to render. Decisions later
+stages build on:
+
+- A page the app cannot render yet has a `Browser` row and opens in the in-app browser. The
+  change that moves it into `DAOlicious.UI` turns the row into `Page`; a test fails when a web
+  page has no row. The table has no sheet kind until 18c-3e brings the first sheet routes.
+- Links to the same path (jumps, filters) stay in the web view, everything else leaves it.
+- MAUI's Shell paints opaque bars and has no large titles on iOS, so `Frame/AppleFrame.cs`
+  replaces its bar appearance with the system's own and ties the scroll view to the bars.
+- Web views of pages that left their stack are ended by hand: each is a process of its own.
+- Android has no spare web view: Shell gives every page its own context there, and MAUI starts a
+  web view again when the context changes.
+- A pushed page has no title in the bar until its chrome record exists (18c-3d). Plan, shopping
+  and diary show one line of text until their pages move.
+
+SPIKE_NUMBERS
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

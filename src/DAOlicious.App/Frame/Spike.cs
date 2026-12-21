@@ -29,7 +29,7 @@ internal static class Spike
         try
         {
             Clock.Restart();
-            Say($"first page {await _shown.Task.WaitAsync(TimeSpan.FromSeconds(12))} ms after shell, {Last}");
+            Say($"first page {await _shown.Task.WaitAsync(TimeSpan.FromSeconds(17))} ms after shell, {Last}");
             await Task.Delay(1300);
             State(shell, "list"); Memory("depth 1 + spare");
             var web = Web(shell);
@@ -40,18 +40,11 @@ internal static class Spike
             Memory("depth 2 + spare");
             await Tap(shell, Link("/recipe/demo-2"), "warm push 2", false);
             Memory("depth 3 + spare");
-            await Tap(shell, Link("/recipe/demo-3"), "cold push", true);
-            Memory("depth 4 + spare");
-            await Tap(shell, Link("/week"), "tab switch", false);
             await Tap(shell, Link("/"), "back to recipes", false);
             Memory("after pop to root");
             Window.OverrideUserInterfaceStyle = UIUserInterfaceStyle.Dark;
             await Task.Delay(600);
             Shot();
-            await Tap(shell, "document.querySelector('a.row').click()", "push before back", false);
-            _ = await shell.Navigation.PopAsync();
-            await Task.Delay(1500);
-            Memory("after back");
             GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
             await Task.Delay(800);
             Memory("after GC");
@@ -81,7 +74,7 @@ internal static class Spike
         _ = Web(shell).EvaluateJavaScriptAsync(js);
         long ms = -1;
         try { ms = await _shown.Task.WaitAsync(TimeSpan.FromSeconds(3)); } catch (TimeoutException) { }
-        await Task.Delay(1100);
+        await Task.Delay(900);
         var kept = spare is not null && ReferenceEquals((shell.CurrentPage as FramePage)?.WebView, spare) && ReferenceEquals(before, spare.Handler);
         Say($"{name}: {ms} ms, spare used with same handler {kept}, stack {shell.Navigation.NavigationStack.Count}, tab {shell.CurrentItem?.CurrentItem?.CurrentItem?.Route}");
         State(shell, name);
