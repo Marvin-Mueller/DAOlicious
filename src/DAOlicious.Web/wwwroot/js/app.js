@@ -68,6 +68,8 @@
         else document.body.append(el);
     };
 
+    window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
+
     const failed = () => {
         if (!document.querySelector('[aria-busy="true"]')) return;
         clearBusy();
@@ -329,6 +331,13 @@
         document.querySelectorAll('main details').forEach(d => { if (openDetails.has(detailsKey(d))) d.open = true; });
         openDetails = null;
     };
+    const refreshInPlace = path => {
+        openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
+        remember();
+        Blazor.navigateTo(path, { replaceHistoryEntry: true });
+    };
+    // js/instant.js: what only the server can show after an instant action.
+    window.dao.refresh = () => refreshInPlace(location.pathname + location.search);
     const liveCheck = latest => {
         clearTimeout(liveTimer);
         // A short delay lets our own post's re-render land first: then nothing is left to do.
@@ -336,9 +345,7 @@
             const el = liveEl();
             if (!el || latest === el.dataset.liveVersion) return;
             if (busyHere()) { liveCheck(latest); return; }
-            openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
-            remember();
-            Blazor.navigateTo(location.pathname, { replaceHistoryEntry: true });
+            refreshInPlace(location.pathname);
         }, busyHere() ? 2000 : 400);
     };
     // An HTTP error on reconnect (a deploy's 502, a 401) closes an EventSource for good:
@@ -444,20 +451,9 @@
         });
         keepTyped();
         keepDetails();
-        markFav();
         armAutoRefresh();
         armLive();
     });
-
-    // The heart fills only after a tap, not each time a saved recipe opens (css/motion.css):
-    // the tap is remembered here and marked on the patched button once the post comes back.
-    let favTapped = false;
-    document.addEventListener('click', e => { if (e.target.closest?.('.fav-btn')) favTapped = true; });
-    const markFav = () => {
-        if (!favTapped) return;
-        favTapped = false;
-        document.querySelector('.fav-btn[aria-pressed="true"]')?.classList.add('fav-btn--just');
-    };
 
     // Back/forward cache: never show a page frozen in its busy state.
     window.addEventListener('pageshow', clearBusy);

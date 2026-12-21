@@ -12,10 +12,15 @@
 .fav-btn .icon { transition: transform var(--dur) var(--ease-out), fill var(--dur-fast) var(--ease); }
 .fav-btn:active .icon { transform: scale(0.8); }
 /* Saved: the heart fills from the bottom like a rising wave, with a small spring (prototype),
-   only right after the tap (js/app.js marks the button). */
+   only right at the tap (js/instant.js marks the button it just changed). */
 .recipe__fav .fav-btn[aria-pressed="true"] { color: var(--color-stop-dot); }
-.fav-btn--just[aria-pressed="true"] .icon__solid { animation: heart-fill var(--dur-liquid) var(--ease-spring) both; }
+.fav-btn[data-instant-just][aria-pressed="true"] .icon__solid { animation: heart-fill var(--dur-liquid) var(--ease-spring) both; }
 @keyframes heart-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-10% 0 0 0); } }
+
+/* An instant action that could not be saved (js/instant.js) shakes once as its old state comes
+   back, next to the "Nicht gespeichert" toast. With reduced motion only the toast remains. */
+.instant-shake { animation: instant-shake var(--dur-slow) var(--ease) both; }
+@keyframes instant-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 
 /* Collapsed sections (FAQ, "More", add forms, done items) glide open and shut instead of
    jumping. Browsers without size interpolation open them instantly, as before. */

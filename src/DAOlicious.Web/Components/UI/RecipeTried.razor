@@ -57,12 +57,12 @@
                 </div>
                 @if (entry is null)
                 {
-                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance aria-label="@T["Recipe.Tried.Question", person.Name]">
+                    <form class="tried__quick" method="post" action="/recipes/tolerated" data-enhance="@(!OnlyOpen)" data-instant="@(OnlyOpen ? null : "choice")" data-instant-refresh="@(!OnlyOpen)" aria-label="@T["Recipe.Tried.Question", person.Name]">
                         <AntiforgeryToken />
                         <input type="hidden" name="recipeId" value="@RecipeId" />
                         <input type="hidden" name="personId" value="@person.Id" />
-                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
-                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
+                        <button type="submit" name="tolerated" value="true" class="btn btn--secondary" aria-pressed="@Choice"><Icon Name="check" />@T["Recipe.Tried.Yes"]</button>
+                        <button type="submit" name="tolerated" value="false" class="btn btn--secondary" aria-pressed="@Choice"><Icon Name="x" />@T["Recipe.Tried.No"]</button>
                     </form>
                 }
                 else if (!OnlyOpen)
@@ -114,7 +114,7 @@
                 }
             </li>
         }
-        <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" />
+        <RecipeSubstituteWorked RecipeId="@RecipeId" Rows="_swaps" Refresh="@(!OnlyOpen)" />
     </ul>
     if (!OnlyOpen && Areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary))
     {
@@ -191,6 +191,11 @@
             : SubstituteWorked.Rows(german, shown, Audience, Experience.ForRecipe(RecipeId));
         _swaps = OnlyOpen ? [.. rows.Where(r => r.Answer is null)] : rows;
     }
+
+    // The cooking mode keeps a plain full post: the browser follows its redirect to the recipe
+    // page with "#vertragen", which opens the fold where a "Nein" asks which ingredient it was
+    // (an enhanced post would lose the fragment).
+    private string? Choice => OnlyOpen ? null : "false";
 
     private string HeadingId => OnlyOpen ? "tried-open-heading" : "tried-heading";
 

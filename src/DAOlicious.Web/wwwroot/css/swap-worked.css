@@ -1,7 +1,8 @@
 /* "Hat der Ersatz geklappt?": rows in the list of the "Wie war's?" card, below the people. */
 
-/* The stored answer is the pressed button. */
-.tried__row--swap .tried__quick .btn[aria-pressed="true"] {
+/* The stored answer is the pressed button; a person's "Vertragen?" shows the tap the same
+   way until the row re-renders with its answer (js/instant.js). */
+.tried__quick .btn[aria-pressed="true"] {
     background: var(--color-ink);
     color: var(--color-on-ink);
 }

@@ -1,6 +1,6 @@
 {
-  "_comment": "Ratchet: perf-budget.spec.ts fails when a core page needs more than this on the phone. Lower a number when a change makes pages lighter; raise it only with a reason in the PR. Measured 2026-12-20: 43 CSS/JS files on every page after the style bundle (was 167), LCP 96-772 ms, CLS 0. Target for files: 10 (the scripts are next).",
-  "files": 43,
+  "_comment": "Ratchet: perf-budget.spec.ts fails when a core page needs more than this on the phone. Lower a number when a change makes pages lighter; raise it only with a reason in the PR. Measured 2026-12-20: 43 CSS/JS files on every page after the style bundle (was 167), LCP 96-772 ms, CLS 0. Target for files: 10 (the scripts are next). 44 since js/instant.js (53b); the script bundle (53g) brings it down.",
+  "files": 44,
   "lcpMs": 2500,
   "cls": 0.02
 }

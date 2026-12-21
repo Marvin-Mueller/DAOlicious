@@ -56,10 +56,10 @@ else
             @* The compact title once the large one has scrolled away (phones, css/recipe-hero.css). *@
             <span class="recipe__bar-title" aria-hidden="true">@_recipe.Title</span>
         <div class="recipe__tools">
-            <form method="post" action="/recipes/favorite" data-enhance class="recipe__fav">
+            <form method="post" action="/recipes/favorite" data-enhance data-instant="pressed" class="recipe__fav">
                 <AntiforgeryToken />
                 <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" />
+                <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" data-instant-flip />
                 <button type="submit" class="icon-btn fav-btn glass-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
                         aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
                     <Icon Name="heart" />

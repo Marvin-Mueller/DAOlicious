@@ -37,7 +37,8 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
    and on the cooking mode's last screen becomes "Wie war's?" with one row per person of
    "Today for": the tolerance answer as today, and below it a row of five star buttons
    (44 px tap targets, `aria-pressed`, label "4 von 5 Sternen für Lena"). One tap stores
-   the stars (plain form post with `data-enhance`, like the tolerance buttons); tapping the
+   the stars (an instant action, `js/instant.js`: lit at the tap, saved in the background,
+   a plain form post without script, like the tolerance buttons); tapping the
    chosen star again clears it. The edit sheet of a row shows both answers. No extra
    prompt, no pop-up after cooking, no reminder.
 4. **Never part of the traffic light, never a filter by default.** Stars do not change the

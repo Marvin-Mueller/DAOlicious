@@ -30,6 +30,13 @@ export async function afterPost(page: Page, action: () => Promise<void>): Promis
   await done;
 }
 
+/** Taps a control of an instant action (js/instant.js) and waits until its post is saved. */
+export async function afterInstant(page: Page, action: () => Promise<void>): Promise<void> {
+  const saved = page.waitForResponse(r => r.request().method() === 'POST' && r.request().headers()['x-dao-instant'] === '1');
+  await action();
+  await saved;
+}
+
 /** Opens a group of the person page as its sheet, e.g. 'allergies', 'own', 'taste'. */
 export async function openPersonSheet(page: Page, id: string): Promise<void> {
   if (await page.locator('.settings-sheet:popover-open').count() > 0) {

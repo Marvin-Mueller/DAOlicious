@@ -39,6 +39,7 @@
   "Audience.EatingOut": "Auswärts essen: Allergiekarte",
   "Client.Failed": "Hat nicht geklappt",
   "Client.Failed.Hint": "Prüfe die Verbindung und versuche es nochmal.",
+  "Client.NotSaved": "Nicht gespeichert",
   "Client.Offline": "Keine Verbindung",
   "Client.Offline.Hint": "Nichts wurde gesendet. Versuche es gleich nochmal.",
   "Client.Reconnecting": "Verbinde neu, die App wird gerade aktualisiert …",
