@@ -28,3 +28,9 @@
 
 /* A ticked line in the cooking mode: the amount greys and strikes with the name. */
 .shop-item--done .amount-line__qty { color: var(--color-text-2); text-decoration: line-through; }
+
+/* The recipe page reads like the redesign's ingredient table: amounts start at the left edge in
+   the secondary colour, the names stay the line's voice. The coloured action under a flagged
+   name marks it, so the dot would only push its amount out of line. */
+.recipe .ingredients .amount-line__qty { justify-content: flex-start; text-align: start; color: var(--color-text-2); }
+.recipe .ingredients .amount-line__qty .ingredients__dot { display: none; }
