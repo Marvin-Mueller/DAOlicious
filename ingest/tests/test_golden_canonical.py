@@ -91,10 +91,7 @@ def _golden_lines(golden: Path) -> list[str]:
 
 def _expected_table(kind: str) -> str:
     golden, _, row = _TABLES[kind]
-    rows = [
-        "\t".join([line, *row(parse_ingredient(line))])
-        for line in _golden_lines(golden)
-    ]
+    rows = ["\t".join([line, *row(parse_ingredient(line))]) for line in _golden_lines(golden)]
     return "\n".join([_HEADERS[kind], *rows]) + "\n"
 
 
