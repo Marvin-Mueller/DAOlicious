@@ -17,6 +17,8 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      network first and stored; without a connection, after a server error or after
      6 seconds of waiting, the stored copy is shown. At most 80 pages (oldest go first;
      list, shopping list and offline page are pinned).
+     *Amended 2026-12-21:* a stored page that is still current opens at once and is checked
+     behind it ([ADR 0089](0089-instant-by-default.md) point 5); older ones as described here.
    - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
      refreshed in the background, fingerprinted files are never refreshed. At most 200.
    - A page that was never stored falls back to `/offline`: link to the shopping list

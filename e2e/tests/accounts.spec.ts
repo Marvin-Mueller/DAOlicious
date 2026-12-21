@@ -208,6 +208,8 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page).toHaveURL(/\/profile\/households$/);
   await page.locator('#household-name').fill('Nachbarn');
   await page.locator('#haushalte form[action="/account/invite-household"] button').click();
+  // Shown once: a live refresh must not render the page without it.
+  await expect(page.locator('[data-live-hold] #household-link')).toHaveCount(1);
   const householdLink = await page.locator('#household-link').inputValue();
   expect(householdLink).toContain('/invite/');
   await expect(page.locator('#haushalte .row', { hasText: 'Nachbarn' })).toBeVisible();

@@ -23,10 +23,12 @@
     const busyTimeoutMs = 10000;
     let origin = null;
     let timer;
+    let liveTimer;
     let busyTimer;
 
     const remember = () => {
         clearTimeout(timer); // a pending auto-refresh must not overtake this navigation
+        clearTimeout(liveTimer); // nor a live one: the page that arrives is compared again
         origin = { path: location.pathname, y: window.scrollY };
         quiet = false;
     };
@@ -317,23 +319,41 @@
     // and picks up again (with one version check) on the next tap, key or focus.
     const liveIdleMs = 10 * 60 * 1000;
     let source = null;
-    let liveTimer;
     let idleTimer;
     let lastUse = Date.now();
     let latestStamp = null;
+    let passed = new Set(); // stamps this page was at before its own instant actions
+    let tried = null; // the stamp the last refresh was made for
     const liveEl = () => document.querySelector('[data-live-hold]') ? null : document.querySelector('[data-live]');
     const sheetOpen = () => {
         try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
     };
     // Typed text counts even without focus (a closed phone keyboard blurs the field).
     const typedSomewhere = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
-        .some(el => el.value !== el.defaultValue);
-    // So does a choice in a form that is not sent yet (a select, a switch, a picked file).
-    let chosen = false;
-    document.addEventListener('change', e => {
-        if (e.target instanceof Element && e.target.matches('main form[method="post"] :is(select, [type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"], [type="file"])')) chosen = true;
+        .some(el => el.value !== el.defaultValue)
+        || !!document.querySelector('[data-fsearch] input:focus')?.value;
+    // So does a choice in a form that is not sent yet (a select, a switch, a picked file), until
+    // it is undone or its sheet is closed.
+    const touched = new Set();
+    const isDefault = el => {
+        if (el instanceof HTMLSelectElement) {
+            const start = [...el.options].findIndex(o => o.defaultSelected);
+            return el.selectedIndex === Math.max(0, start);
+        }
+        if (el.type === 'checkbox' || el.type === 'radio') return el.checked === el.defaultChecked;
+        return el.type === 'file' ? el.files.length === 0 : el.value === el.defaultValue;
+    };
+    const chosenSomewhere = () => [...touched].some(el => {
+        const sheet = el.closest('[popover]');
+        return el.isConnected && (!sheet || isOpen(sheet)) && !isDefault(el);
     });
-    const busyHere = () => chosen || typedSomewhere() || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    document.addEventListener('change', e => {
+        if (e.target instanceof Element && e.target.matches('main form[method="post"] :is(select, [type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"], [type="file"])')) touched.add(e.target);
+    });
+    // A view that lives in the page only (the full-screen kitchen card, an open map popup) says
+    // so with data-live-busy while it is open; js/instant.js counts its posts on the way.
+    const busyHere = () => chosenSomewhere() || typedSomewhere() || sheetOpen() || window.dao.saving > 0
+        || document.querySelector('[aria-busy="true"], [data-live-busy]') !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
     let openDetails = null;
@@ -355,8 +375,10 @@
     // that was up to date before shows the action already, so it takes over the new stamp.
     window.dao.adoptStamp = (before, after) => {
         const el = liveEl();
-        if (el && before && after && el.dataset.liveVersion === before) el.dataset.liveVersion = after;
         if (after) tellWorker({ type: 'stamp', stamp: after, own: true });
+        if (!el || !before || !after || el.dataset.liveVersion !== before) return;
+        passed.add(before);
+        el.dataset.liveVersion = after;
     };
     // Stored pages open at once (sw.js, "Current pages"). Every page on screen reports itself;
     // when the service worker opened it from its store and the server's copy has turned out
@@ -375,7 +397,7 @@
     worker?.addEventListener('controllerchange', reportShown);
     const showNewer = path => {
         clearTimeout(newerTimer);
-        if (path !== here()) return;
+        if (path !== here() || document.querySelector('[data-live-hold]')) return;
         if (busyHere()) newerTimer = setTimeout(() => showNewer(path), 2000);
         else refreshInPlace(path);
     };
@@ -390,10 +412,13 @@
         // A short delay lets our own post's re-render land first: then nothing is left to do.
         liveTimer = setTimeout(() => {
             const el = liveEl();
-            if (!el || latest === el.dataset.liveVersion) return;
+            // A stamp the page has passed comes late, and one a refresh did not reach (another
+            // device chose other people meanwhile) would only refresh again.
+            if (!el || latest === el.dataset.liveVersion || passed.has(latest) || latest === tried) return;
             if (busyHere()) { liveCheck(latest); return; }
             // The page answers a form post, so it was rendered with the change that raised the stamp.
             if (!el.dataset.liveVersion) { el.dataset.liveVersion = latest; return; }
+            tried = latest;
             refreshInPlace(location.pathname + location.search);
         }, busyHere() ? 2000 : 400);
     };
@@ -482,8 +507,10 @@
 
     Blazor.addEventListener('enhancedload', () => {
         clearBusy();
-        chosen = false;
+        touched.clear();
+        passed = new Set();
         const refreshed = quiet;
+        if (!refreshed) tried = null;
         quiet = false;
         // Blazor patches the body only; keep <html lang> in step after a language switch.
         if (texts().lang) document.documentElement.lang = texts().lang;
