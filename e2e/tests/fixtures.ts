@@ -4,11 +4,12 @@ import { test as base, expect, type Page } from '@playwright/test';
 // the three things a user notices first on the phone.
 // The specs run in parallel on one demo household, so every open page would refresh whenever
 // another spec stores something, in the middle of a tap. Pages therefore follow the live
-// stream only in the specs that test it: test.use({ live: true }). A 204 ends an EventSource.
+// stream only in the specs that test it: test.use({ live: true }). Without EventSource the app
+// opens none; routing /live away instead would make Playwright intercept every request.
 export const test = base.extend<{ page: Page; live: boolean }>({
   live: [false, { option: true }],
   context: async ({ context, live }, use) => {
-    if (!live) await context.route('**/live', route => route.fulfill({ status: 204 }));
+    if (!live) await context.addInitScript(() => { Reflect.deleteProperty(window, 'EventSource'); });
     await use(context);
   },
   page: async ({ page }, use) => {

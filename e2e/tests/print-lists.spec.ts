@@ -92,6 +92,9 @@ test.describe('live', () => {
     const liveOpen = () => page.evaluate(() => (window as unknown as { liveOpen: () => number }).liveOpen());
 
     await page.goto('/shopping');
+    // Only a list with something on it can be printed.
+    await page.locator('#shop-add-name').fill(`Kerzen ${Date.now()}`);
+    await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     await expect.poll(liveOpen).toBe(1);
 
     await page.evaluate(() => {
