@@ -152,7 +152,7 @@ public sealed class NutritionKnowledge
     }
 
     /// <summary>Adjective endings of German attributive adjectives ("weich-e", "gerieben-er").</summary>
-    private static readonly string[] AdjectiveEndings = ["e", "er", "es", "en", "em"];
+    internal static readonly string[] AdjectiveEndings = ["e", "er", "es", "en", "em"];
 
     /// <summary>
     /// The last word of a name whose other words all look like inflected adjectives, or null.
