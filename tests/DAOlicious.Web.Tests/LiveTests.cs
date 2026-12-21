@@ -101,6 +101,28 @@ public sealed class LiveTests : IDisposable
         Assert.NotEqual(before, _home.Stamp.Version);
     }
 
+    [Fact]
+    public async Task OwnChanges_AreToldFromSomeoneElses()
+    {
+        var allOwn = _home.Stamp.CountOwn();
+        Assert.True(allOwn());
+
+        // The request's own writes, also from a store it awaits.
+        _ = _list.AddOwn("Eier");
+        _ = await Task.Run(() => _list.AddOwn("Butter"));
+        Assert.True(allOwn());
+
+        // Another request has its own execution context.
+        Task other;
+        using (ExecutionContext.SuppressFlow())
+        {
+            other = Task.Run(() => _list.AddOwn("Brot"));
+        }
+
+        await other;
+        Assert.False(allOwn());
+    }
+
     /// <summary>
     /// The stores keep an optional stamp for unit tests, so this pins the app's wiring: a store
     /// file without the household's stamp would leave other people's pages old.

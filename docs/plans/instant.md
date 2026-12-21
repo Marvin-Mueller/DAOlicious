@@ -113,29 +113,49 @@ Status: built.
 - `/live` replaces `/shopping/live`: same rules (stamp only, pings, 5 minute streams, closed
   after 10 minutes without use). Changes without a signal (an import writing the recipe DB,
   midnight) are noticed with the next ping, within 25 s.
-- `liveCheck` in `js/app.js` refreshes the page in place. It waits while text is typed, a choice
-  in a form is not sent yet, a sheet is open or a form is busy. Pages marked `data-live-hold`
-  never follow and open no stream: the cooking mode and the long edit forms (person, group,
-  recipe, drafts, receipt).
+- `liveCheck` in `js/app.js` refreshes the page in place. It waits while text is typed (also in
+  the floating search), a changed choice in a form is not sent yet, a sheet is open, a form is
+  busy, an instant action is on its way, or a view that lives in the page only is open
+  (`data-live-busy`: the full-screen kitchen card, a map popup). Pages marked `data-live-hold`
+  never follow and open no stream: the cooking mode, the long edit forms (person, group,
+  recipe, drafts, receipt) and a page that shows a secret once (invitation links, keys).
+- The stream speaks for the cookies it was opened with. When a page arrives with another stamp
+  than the stream last sent (other people chosen), `js/app.js` opens a new stream instead of
+  comparing with the old one. A stamp the page has already passed, or that a refresh did not
+  reach, causes no refresh.
+- The `204` names the stamp before only when nobody else changed the household during the
+  request (`HouseholdStamp.CountOwn`); otherwise the page refreshes and shows both changes.
 - Tests: `LiveTests` (every store file carries the stamp, page, stream) and
   `live-pages.fresh.spec.ts`. All other specs share a demo household and run without the
   stream (`live` option in `e2e/tests/fixtures.ts`).
 
 ### 53e `instant-pages`
-- `sw.js` keeps the stamp with each stored page (cache metadata). A navigation or enhanced-nav
-  fetch to a stored page is answered from the cache at once when its stamp equals the newest
-  the device knows (from the last response, a `204`, or the live stream); the page is then
-  fetched again in the background and the cache updated. When the fresh copy has a newer
-  stamp, the page asks the open tab to refresh in place (same path as `liveCheck`).
-- The stamp does not cover how a page looks on this device (language, theme, accent, text size,
-  plain language are cookies): changing one of them drops the stored pages.
-- Pages whose stamp is older, and pages never stored, stay network-first with the 6 s
-  fallback of ADR 0017. Signing out still clears everything.
-- Pages added to the stored set: every tab page and its first-level sub-pages that only read
-  household data (`/diary`, `/profile`, help and news). Pages with forms that create things
-  (import, accounts) are not stored.
-- Tests: E2E with a delayed network: a tab visited once opens within 150 ms; after a write in
-  a second context the stored copy is not shown again without the refresh.
+Status: built.
+- Pages carry two headers: `X-DAO-Stamp` (53d) and `X-DAO-Look`, a hash of the cookies the
+  device has after the answer (language, theme, accent, a dish being picked, hints seen, the
+  form key; all but the sign-in, `Pwa/DeviceLook.cs`). All cookies instead of a list, so a new
+  preference cannot be forgotten; nothing has to be dropped by hand when one changes.
+- `sw.js` ("Current pages") remembers the newest stamp and look the device has heard of: from a
+  page, from the live stream, or from the `204` of an own instant action. A stored page with the
+  same two opens at once and is fetched again behind it, unless it is younger than 3 s.
+- A page on screen reports itself to the worker ("shown"). When the fetch behind it brought
+  something newer, the worker answers "newer" and the page refreshes in place, with the same
+  waiting rules as a live change. So the message never meets a page that is still loading.
+- Every post, and every address that only redirects (choose people, language, theme), makes the
+  copies from before untrusted, also when the stamp stays: a page can show what the stamp does
+  not cover (a running import). Pages that follow a running job (`data-autorefresh`) are never
+  answered from the store.
+- Everything else stays network-first with the 6 s fallback of ADR 0017: older or unknown copies,
+  a reload, the cooking mode and the edit forms (they hold refreshes back, so an old copy would
+  stay), and browsers without a live stream, which would not hear of changes.
+- Stored in addition, only without a query: `/diary`, `/profile` with groups, areas and
+  language, `/help`, `/news`, `/roadmap`. Pages that create things (import, accounts) are not. A
+  page that shows a secret once (`X-DAO-Once`) is never stored.
+- The form key cookie now lives as long as the sign-in instead of the browser session, so forms
+  on a stored page still work after the app was closed.
+- Tests: `DeviceLookTests` and `instant-pages.fresh.spec.ts` (delay on the worker's own
+  requests: a tab seen before opens at once, an older copy refreshes itself, after an own post,
+  other people or another language the old copy does not come back).
 
 ### 53f `instant-prefetch`
 - After `enhancedload` and `requestIdleCallback`, the page sends the service worker the tab
