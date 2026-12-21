@@ -215,7 +215,7 @@ async function hear(stamp, own) {
 // Not the cooking mode and the edit forms: they never refresh themselves (data-live-hold), so an
 // old copy would stay. A reload asks for the server's page.
 const opensAtOnce = (req, url) => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname)
-    && (req.cache === 'default' || req.cache === 'force-cache');
+    && !(req.mode === 'navigate' && ['reload', 'no-cache'].includes(req.cache));
 
 const askedAt = res => Number(res.headers.get('x-dao-asked') ?? 0);
 const isCurrent = res => known.follows && known.stamp !== null && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since

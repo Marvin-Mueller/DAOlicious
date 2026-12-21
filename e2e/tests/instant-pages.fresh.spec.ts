@@ -32,10 +32,11 @@ async function start(page: Page, path: string): Promise<void> {
   await page.waitForTimeout(300);
 }
 
-/** Every page fetch waits, also the ones the service worker makes. */
-const slowNetwork = (page: Page) => page.context().route(
-  url => !/\.(css|js|woff2|png|svg|jpg|webmanifest)$/.test(url.pathname),
-  async route => { await new Promise(done => setTimeout(done, delayMs)); await route.continue().catch(() => {}); });
+/** What the service worker asks the server for waits; its own answers to the page do not. */
+const slowNetwork = (page: Page) => page.context().route('**/*', async route => {
+  if (route.request().serviceWorker()) await new Promise(done => setTimeout(done, delayMs));
+  await route.continue().catch(() => { /* the test is over */ });
+});
 
 /** Goes to a page like a tap on a link does; the milliseconds until it is on screen. */
 const open = (page: Page, path: string) => page.evaluate(to => new Promise<number>(done => {
