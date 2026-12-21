@@ -10,6 +10,9 @@
 #   file .automation-finish-only on master): fire only hand-backs and reviews (no fan-out,
 #   successor or idea agent); "idea" is refused then. The file also prints new_work=no, so
 #   no run starts a backlog entry, but it does not block fires for open work.
+# reserve=N% (only while the "Reserve exception" of limits.md applies): the reserve in force.
+# notice=redeem: near the cap during the exception, once a day; tell the maintainer right away
+#   (limits.md, "Reserve exception").
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
 # do not fire. With "review" as the first argument an active review run also blocks.
 # Usage: scripts/run-budget.sh [dev|review|idea] [--ignore-own-heartbeat <run-id>]
@@ -54,6 +57,12 @@ max_day=$(limit "Max fired runs per rolling 24 hours")
 max_parallel_table=$(limit "Max developer runs in parallel")
 reserve=$(limit "Weekly Claude usage kept free for the maintainer" || true)
 reserve=${reserve:-10}
+# Dated exception, for example "**Reserve exception until 2026-12-24 12:00 UTC: 2**".
+exception=$(grep -oE 'Reserve exception until [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC: [0-9]+' "$readme" | head -1 || true)
+if [ -n "$exception" ]; then
+  exception_until=$(sed -E 's/.*until (.*) UTC: .*/\1/' <<<"$exception")
+  [ "$now" -lt "$(date -u -d "$exception_until UTC" +%s)" ] || exception=""
+fi
 
 if [ -n "${RUN_BUDGET_LEDGER_FILE:-}" ]; then # offline test: JSON array of ledger comments
   comments=$(cat "$RUN_BUDGET_LEDGER_FILE"); record=no
@@ -82,6 +91,16 @@ if [ -n "$usage_arg" ]; then
     gh api -X POST "repos/$repo/issues/$issue/comments" -f body="$body" >/dev/null 2>&1 || true
     comments=$(jq --arg b "$body" --arg at "$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)" '. + [{body: $b, created_at: $at}]' <<<"$comments")
   fi
+fi
+
+# A clear drop between two readings means the usage was reset: the normal reserve is back.
+if [ -n "$exception" ]; then
+  was_reset=$(jq -r --arg u "$usage_arg" '
+    [ .[] | select(.body | startswith("<!-- auto-usage "))
+          | { t: .created_at, pct: (.body | capture("pct=(?<p>[0-9.]+)").p | tonumber) } ]
+    | (sort_by(.t) | map(.pct)) + (if $u != "" then [$u | tonumber] else [] end)
+    | . as $p | any(range(1; length); $p[.] < $p[. - 1] - 20)' <<<"$comments")
+  if [ "$was_reset" = "true" ]; then exception=""; else reserve=${exception##* }; fi
 fi
 
 usage_line=$(jq -r --argjson now "$now" --arg u "$usage_arg" --arg r "$resets_arg" --argjson reserve "$reserve" '
@@ -137,6 +156,18 @@ finish_only=no
 # Close to the reserve: finish what is open instead of starting runs that cannot finish.
 [ -n "${headroom:-}" ] && awk -v h="$headroom" 'BEGIN { exit !(h < 3) }' && finish_only=yes
 
+# The first run that sees the end of the exception near tells the maintainer; the marker keeps
+# later runs quiet. Only with a live reading, so that a run without a meter does not use it up.
+extra=""
+if [ -n "$exception" ]; then
+  extra=" reserve=$reserve%"
+  if [ -n "$usage_arg" ] && [ "$record" = "yes" ] && awk -v h="${headroom:-100}" 'BEGIN { exit !(h < 3) }' \
+    && ! jq -e 'any(.[]; .body | startswith("<!-- auto-redeem-notice "))' <<<"$comments" >/dev/null \
+    && gh api -X POST "repos/$repo/issues/$issue/comments" -f body="<!-- auto-redeem-notice pct=$usage_arg -->" >/dev/null 2>&1; then
+    extra="$extra notice=redeem"
+  fi
+fi
+
 fire=yes
 [ "$fired_hour" -lt "$max_hour" ] || fire=no
 [ "$fired_day" -lt "$max_day" ] || fire=no
@@ -150,5 +181,5 @@ if git -C "$(dirname "$0")/.." cat-file -e origin/master:.automation-finish-only
   if [ "$kind" = "idea" ]; then fire=no; fi
 fi
 
-echo "$usage_info max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active finish_only=$finish_only fire=$fire"
+echo "$usage_info$extra max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active finish_only=$finish_only fire=$fire"
 [ "$fire" = "yes" ]

@@ -23,6 +23,8 @@ draft, and [limits.md](limits.md) before your first `fire_trigger` or new backlo
 1a. **Usage budget:** the triage ran `scripts/run-budget.sh dev` with the usage meter and
    printed its line (`budget: …`). Keep its `max_parallel` and `new_work` for this run;
    pass the same `--usage`/`--resets-at` values to every later `run-budget.sh` call.
+   If the line shows `reserve=` or `notice=redeem`, follow "Reserve exception" in
+   [limits.md](limits.md).
 2. Tools: the SessionStart hook (`scripts/setup-cloud.sh`) sets up .NET, the Python venv
    and `extension/node_modules`. If something is missing, run the script by hand.
 3. GitHub only through `gh api` (REST). You may push only to branches with the prefix
