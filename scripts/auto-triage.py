@@ -305,7 +305,9 @@ def chain(
     if conflicts >= 4:
         brake.append(f"conflict brake ({conflicts} conflicts)")
     fired = re.match(r"(\d+)/(\d+)", b.get("fired_60m", "0/0"))
-    hour_left = int(fired.group(2)) - int(fired.group(1)) if fired else 0
+    # A fifth of the hourly fires stays free for reviews and hand-backs, so that new work
+    # does not starve what is already open.
+    hour_left = int(fired.group(2)) * 4 // 5 - int(fired.group(1)) if fired else 0
     if end:
         ok = not brake and bool(work) and hour_left > 0
         why = ", ".join(brake) or ("no work left" if not work else "hourly fire cap" if hour_left <= 0 else "work left")

@@ -59,11 +59,12 @@ until none is left, 90 minutes have passed or your context reaches 150,000 token
 fresh review run (fire rules in limits.md) instead of carrying on with a full context.
 
 **Review fan-out** (only when review is clearly the bottleneck): right after you locked
-your first candidate, if at least **4 more** unlocked candidates are waiting, fire the
+a candidate, if at least **3 more** unlocked candidates are waiting, fire the
 scheduled task "DAOlicious review agent" once (`fire_trigger` without text, id via
 `list_triggers`, following the fire rules in limits.md; check with
 `scripts/run-budget.sh review --ignore-own-heartbeat <your run id>`, so that only your own
-heartbeat does not block it). At most once per run; if the fire is refused, do not retry.
+heartbeat does not block it). At most once per run; if the fire is refused, check again after
+your next PR.
 
 - **Stacked PRs** (`auto:stacked`, base is not `master`): reviewing and judging
   is allowed, merging only once the base is `master`.

@@ -114,7 +114,8 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
    reserved `auto-fanout` entry, a PR with `auto:changes-requested` without an active
    lock, or a red deploy; a review run only for an unlocked PR with
    `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
-5. **Finishing beats starting:** once `fired_24h` has reached three quarters of the daily
+5. **Finishing beats starting:** fan-out and successors leave a fifth of the hourly fires to
+   reviews and hand-backs (`auto-triage.py` counts this into `fanout_now` and `successor`). Once `fired_24h` has reached three quarters of the daily
    maximum (`finish_only=yes`), only hand-backs (`auto:changes-requested`, red deploy) and reviews are fired;
    no fan-out, no successor and no idea agent until the count drops again. The file
    `.automation-finish-only` on `master` forces the same and also `new_work=no`, until it is
