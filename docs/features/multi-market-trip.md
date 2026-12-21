@@ -69,7 +69,7 @@ one list, the trip card and the item sheet instead of adding a second shopping f
   `TripMarkets`), usual market for new lines (`ShoppingListStore.UsualMarket`), share text and
   print by market. Form field `step` (not `action`: a control named `action` shadows
   `form.action` and breaks enhanced posts). "Wo kaufen?" appears with two or more markets.
-- 48b2: offline market move (`marketKey[i]` / `market[i]`, `dao-shop-market` in localStorage);
+- 48b2: offline market move (`marketKey[i]` / `market[i]`, an entry of the outbox, `js/outbox.js`);
   "Immer dort kaufen" hidden offline; the native outbox does not carry it yet (18c).
 - 48c: `MarketSuggestions` (household product, lower last price at the same pack size,
   drugstore or organic shop for free-from items), `ShopMarketSuggest`.

@@ -68,11 +68,10 @@ query keys of an earlier action, so an old toast does not play again.
   nothing (recipe gone, unknown person, rejected value) answers `422`.
 - Failure (non-2xx or a redirect): the state before the oldest unconfirmed tap of the form
   comes back, the control shakes once, a toast says "Nicht gespeichert" (keys in all
-  Locales). No answer after 10 s: the post may still be stored, so the page re-renders from
-  the server instead. A re-render a form asks for (`data-instant-refresh`) waits until no
+  Locales). No answer after 10 s: the tap waits in the outbox (53c). A re-render a form asks for (`data-instant-refresh`) waits until no
   instant post of the page is on its way. The cooking mode's "Wie war's?" stays a full
   post, so its redirect to the recipe page keeps `#vertragen` and the learning step. Offline the
-  action waits in the outbox (53c); until 53c the action stays a normal post when offline.
+  action waits in the outbox (53c).
 - Busy state: none. The control is never disabled while its post runs; a second tap sends
   the newer explicit state and the older answer is ignored (sequence number per control).
 - First actions: favourite, stars, tolerated, substitute worked, cooking-mode step and
@@ -90,14 +89,32 @@ query keys of an earlier action, so an old toast does not play again.
   answer reverts it and shows the toast; without script the form post still works.
 
 ### 53c `instant-outbox`
-- One outbox in `localStorage` (`dao-outbox`): entries `{id, path, fields, at}` with an id
-  made on the device. Replayed in order when online, before the live stream reconnects
-  (today's `dao:synced` event). The server skips ids it has already seen for the household
-  (a small rolling set, like the shopping `o-<id>` lines).
-- The shopping sync of ADR 0017 becomes one user of the outbox; its explicit states, own
-  lines and walk timings keep their fields. Offline pill and "waiting" rows stay as they are.
-- Tests: the offline spec of ADR 0017 plus a favourite and a diary mark made offline, sent
-  once after reconnecting, also when the page was reloaded in between.
+Status: built.
+- One outbox in `localStorage` (`dao-outbox`, `js/outbox.js`), oldest tap first. An entry is
+  `{id, path, fields, at}`: an id made on the device, the form's path, its fields as
+  `[name, value]` pairs (explicit states, no antiforgery token) and the time of the tap.
+  Optional: `key` (a newer entry with the same path and key replaces the older one), `batch`
+  (neighbours of the same path go out as one post) and `ago` (a field that gets the
+  milliseconds since the tap). The native app's outbox (18c-2b2) takes the same format.
+- A tap goes there when the device is offline, the connection fails, no answer comes within
+  10 s, or older taps still wait there. It is sent on `online`, on every page load and after
+  each new entry; a failed try repeats after 10, 30, then every 60 s. One tab sends at a time.
+- Each instant post carries `X-DAO-Action-Id`. `Pwa/InstantReplays` remembers the last 500
+  stored ids per household and answers a repeat with `204` without running it (`409` while the
+  first try still runs), so a tap sent again never undoes a later change of someone else. The
+  set is in memory: after a restart a repeat stores the same explicit state again.
+  `X-DAO-Action-Age` lets "tolerated on" keep the day of the tap.
+- A refused tap (`422`, ...) leaves the outbox with "Nicht gespeichert"; signed out, `409`,
+  `429` and server errors keep it waiting; a `400` (old antiforgery token) gets five tries.
+- A page that does not know the waiting taps (a stored copy) shows them: a button that would
+  send exactly a waiting tap is shown as tapped. Once all is through, the page re-renders.
+- The shopping sync of ADR 0017 is one user of the outbox (`js/offline.js`): each tick, own
+  line, market and staple is a `batch` entry with the fields `/shopping/sync` always took. The
+  "waiting" rows and the offline pill are unchanged. Changes kept in the old `dao-shop-*` keys
+  move over once.
+- Not offline: the people count (`data-instant-online`). Only the server scales the amounts, and
+  a new count above old amounts would mislead the cook.
+- Tests: `InstantReplaysTests`, `e2e/tests/outbox.spec.ts` and the offline spec of ADR 0017.
 
 ### 53d `instant-stamp`
 - One stamp per household: a counter the household stores raise on every write (they already

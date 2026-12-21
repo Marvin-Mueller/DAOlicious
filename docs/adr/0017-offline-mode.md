@@ -42,6 +42,9 @@ script cover both cases in the browser and in the installed app on iOS and Andro
    *Amended 2026-12-10:* each tick also notes when it was made (`dao-shop-walk`); the sync
    sends how long ago (`walkKey[i]`/`walkAgo[i]`), so trips ticked offline teach the walking
    order too ([ADR 0079](0079-learned-walking-order.md)).
+   *Amended 2026-12-21:* these changes are entries of the one outbox for every instant
+   action (`dao-outbox`, [ADR 0089](0089-instant-by-default.md) point 3); the fields of the sync
+   post stay the same.
 4. **Privacy**: stored pages stay on the device. Signing out must clear them
    (`Clear-Site-Data: "cache", "storage"` on the sign-out response, or the service
    worker message `{ type: 'clear' }`), so a shared device does not keep a household's
