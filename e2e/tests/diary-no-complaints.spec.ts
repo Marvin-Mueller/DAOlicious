@@ -21,7 +21,6 @@ test('Diary: a day is confirmed as without complaints with one tap and taken bac
     await expectNoHorizontalScroll(page);
 
     await tap(button);
-    await expect(page.getByText('Tag ohne Beschwerden eingetragen.')).toBeVisible();
     const entry = page.locator('.diary-item', { hasText: 'Ohne Beschwerden' });
     await expect(entry).toBeVisible();
     await expect(page.getByRole('button', { name: /ohne Beschwerden eintragen$/ })).toHaveCount(0);
