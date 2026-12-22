@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from daolicious_ingest.name_mentions import head_parts, starts_a_word
+from daolicious_ingest.spellings import without_kept_state
 
 # Minimum stem length for prefix-based title matching.  Prevents short words
 # like "ei" (2) or "öl" (2) from producing false positives — a candidate stem
@@ -25,7 +26,7 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
 
     Matching strategy
     -----------------
-    1. Normalise both strings to lowercase.
+    1. Normalise both strings to lowercase; a meat goes without how it is kept.
     2. Exact substring check: if ``name_lower`` is a substring of ``title_lower``,
        return True immediately.
     3. Prefix scan: iterate over all prefixes of ``name_lower`` from the full
@@ -62,7 +63,7 @@ def ingredient_matches_title(canonical_name: str, title: str, others: Sequence[s
     if not canonical_name or not title:
         return False
 
-    name_lower = canonical_name.lower()
+    name_lower = without_kept_state(canonical_name.lower())
 
     # Short-word guard: names shorter than _MIN_STEM_LENGTH are never matched as
     # substrings because a 2-3 character sequence would hit too many unrelated words.

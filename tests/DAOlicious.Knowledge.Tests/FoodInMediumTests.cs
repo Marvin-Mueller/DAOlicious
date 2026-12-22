@@ -118,7 +118,7 @@ public class FoodInMediumTests
     [InlineData("quark im becher", "quark")]
     [InlineData("quark in einem grossen becher", "quark")]
     [InlineData("reis im kochbeutel", "reis")]
-    [InlineData("gurken im schraubglas", "gurken")]
+    [InlineData("kichererbsen im schraubglas", "kichererbsen")]
     [InlineData("milch in pet-flaschen", "milch")]
     public void Parts_LeaveOutPacksCutsAndGrades(string canonical, string food) =>
         Assert.Equal([food], FoodInMedium.Parts(canonical));
@@ -366,7 +366,6 @@ public class FoodInMediumTests
     [Theory]
     [InlineData("zwiebeln in öl eingelegt")]
     [InlineData("paprika in öl eingelegt")]
-    [InlineData("rindfleisch in öl mariniert")]
     public void PickledInAMedium_LeavesTheHistamineOpen(string canonical)
     {
         var kb = KnowledgeBase.Create(TestSighi.Load());

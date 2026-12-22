@@ -87,7 +87,9 @@ public sealed partial class KnowledgeBase(
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {
         var whole = LookupOne(canonicalName, rawText);
-        if (Joined(canonicalName) is not { Count: > 0 } parts)
+        var parts = Joined(canonicalName);
+        var foods = FoodsInMedium(canonicalName, rawText);
+        if (parts.Count == 0 && foods.Count == 0)
         {
             return whole;
         }
@@ -96,9 +98,8 @@ public sealed partial class KnowledgeBase(
         // lies in something on its own. Histamine and lactose take the worst load of the foods.
         // "Filet in Streifen (Lachs)" says behind the name which food it is, so there the whole line counts too.
         // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
-        var foods = FoodsInMedium(canonicalName, rawText);
         var loads = JoinedFoods.Parts(canonicalName).Count == 0
-            ? foods.ConvertAll(f => LookupOne(f.Name, f.Text))
+            ? foods.ConvertAll(LookupLineFood)
             : [.. parts.Select(p => LookupOne(p, p))];
         var histamines = loads.Select(l => l.Histamine)
             .Append(foods.Count > 0 ? whole.Histamine : null)
@@ -151,6 +152,7 @@ public sealed partial class KnowledgeBase(
                 : (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
                     ?? (contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
                     ?? (contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
+                    ?? (contains.HasFlag(FoodTraits.Meat) ? sighi.HistamineOfKeptMeat(FoodInMedium.WithoutJoinedStates(food)) : null)
                     ?? HistamineOfPart(food, contains)
                     ?? (contains.HasFlag(FoodTraits.Mustard) && SauceWord().IsMatch(food) ? sighi.HistamineOf("senf") : null));
     }
