@@ -350,9 +350,13 @@ BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
 BirchPollenFoods golden delicious
 BirchPollenFoods karotte
+BirchPollenFoods mehlbirne
+BirchPollenFoods mehlbirnen
 BirchPollenFoods mirepoix
 BirchPollenFoods moehre
 BirchPollenFoods mohrruebe
+BirchPollenFoods ochsenherz karotte
+BirchPollenFoods ochsenherzkarotte
 BirchPollenFoods pflaumen getrocknet
 BirchPollenFoods ruebli
 BirchPollenFoods rueebli
@@ -372,6 +376,8 @@ BirchPollenFoods sojasahne
 BirchPollenFoods sojaschnetzel
 BirchPollenFoods sojawuerstchen
 BirchPollenFoods sojawurst
+BirchPollenFoods speckbirne
+BirchPollenFoods speckbirnen
 BirchPollenFoods tofu
 BirchPollenFoods tofuhack
 BirchPollenFoods tofuschnitzel
@@ -450,6 +456,8 @@ Egg meringue
 Egg pfannkuchen
 Egg pizokel
 Egg quorn
+Egg rehruecken kuchen
+Egg rehrueckenkuchen
 Egg remoulade
 Egg sauce hollandaise
 Egg schenkeli
@@ -531,6 +539,8 @@ Fructans gruenkern
 Fructans gruenkorn
 Fructans haselnuss schnecke
 Fructans haselnussschnecke
+Fructans hasenoehr
+Fructans hasenohr
 Fructans hefe schnecke
 Fructans hefeschnecke
 Fructans honigkuchen
@@ -580,6 +590,8 @@ Fructans quark schnecke
 Fructans quarkschnecke
 Fructans ramen
 Fructans ravioli
+Fructans rehruecken kuchen
+Fructans rehrueckenkuchen
 Fructans rigatoni
 Fructans roggen
 Fructans rosinen schnecke
@@ -746,11 +758,15 @@ Fructose golden delicious
 Fructose honigkuchen
 Fructose korinthe
 Fructose mango
+Fructose mehlbirne
+Fructose mehlbirnen
 Fructose rosine
 Fructose rosinen schnecke
 Fructose rosinenschnecke
 Fructose schattenmorelle
 Fructose spargel
+Fructose speckbirne
+Fructose speckbirnen
 Fructose studentenfutter
 Fructose suessmost
 Fructose sultanine
@@ -771,6 +787,8 @@ Gluten flaedle
 Gluten flaedli
 Gluten haselnuss schnecke
 Gluten haselnussschnecke
+Gluten hasenoehr
+Gluten hasenohr
 Gluten hefe schnecke
 Gluten hefeschnecke
 Gluten mandel schnecke
@@ -782,6 +800,8 @@ Gluten nussschnecke
 Gluten pizokel
 Gluten quark schnecke
 Gluten quarkschnecke
+Gluten rehruecken kuchen
+Gluten rehrueckenkuchen
 Gluten rosinen schnecke
 Gluten rosinenschnecke
 Gluten schoko schnecke
@@ -807,6 +827,10 @@ Wheat apfel schnecke
 Wheat apfelschnecke
 Wheat backwaren
 Wheat baguette
+Wheat hasenoehr
+Wheat hasenohr
+Wheat rehruecken kuchen
+Wheat rehrueckenkuchen
 Gluten bechamel
 Wheat bechamel
 Gluten blini
@@ -1320,6 +1344,8 @@ Lactose eiscreme
 Lactose flaedle
 Lactose flaedli
 Lactose glace
+Lactose hasenoehr
+Lactose hasenohr
 Lactose lactose
 Lactose laktose
 Lactose laktosepulver
@@ -1490,6 +1516,7 @@ Mannitol butterpilz
 Mannitol butterroehrling
 Mannitol champignon
 Mannitol egerling
+Mannitol kaesekohl
 Mannitol kaiserschote
 Mannitol karfiol
 Mannitol romanesco
@@ -1752,6 +1779,8 @@ MugwortPollenFoods mango
 MugwortPollenFoods mirepoix
 MugwortPollenFoods moehre
 MugwortPollenFoods mohrruebe
+MugwortPollenFoods ochsenherz karotte
+MugwortPollenFoods ochsenherzkarotte
 MugwortPollenFoods peterli
 MugwortPollenFoods petersil
 MugwortPollenFoods ruebli
@@ -1983,6 +2012,8 @@ Nightshades gochujang
 Nightshades goji
 Nightshades habanero
 Nightshades harissa
+Nightshades haselnusskartoffel
+Nightshades haselnusskartoffeln
 Nightshades jalapeno
 Nightshades kapstachelbeere
 Nightshades kartoffelmehl
@@ -2211,6 +2242,8 @@ Sorbitol getrocknete aprikose
 Sorbitol getrocknete pflaume
 Sorbitol getrocknete pflaumen
 Sorbitol marille
+Sorbitol mehlbirne
+Sorbitol mehlbirnen
 Sorbitol nektarine
 Sorbitol pfirsich
 Sorbitol pflaume
@@ -2218,6 +2251,8 @@ Sorbitol pflaumen getrocknet
 Sorbitol schattenmorelle
 Sorbitol softaprikose
 Sorbitol sorbit
+Sorbitol speckbirne
+Sorbitol speckbirnen
 Sorbitol suessmost
 Sorbitol trockenaprikose
 Sorbitol trockenfruecht
