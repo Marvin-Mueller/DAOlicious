@@ -6,7 +6,7 @@
 <h1 class="sheet__title">@Title</h1>
 <form class="plan-form" @onsubmit="() => OnPlan.InvokeAsync((_day, _meal))">
     <a class="chip audience__pill" href="@AppRoutes.Party">
-        <AudiencePillText Names="@([.. Party.People.Select(p => p.Name)])" Label="PartyText.Label(Party)" Guests="0" />
+        <AudiencePillText Names="@([.. Party.People.Select(p => p.Name)])" Label="@PartyText.Label(Party)" Guests="0" />
     </a>
     <PlanSlotFields Today="Today" Day="_day" Meal="_meal" OnPick="slot => (_day, _meal) = slot" />
     @if (!HasRoom)

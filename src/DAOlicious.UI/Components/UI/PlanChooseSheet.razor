@@ -10,8 +10,7 @@
     <input type="search" class="input search__input" autocomplete="off" enterkeyhint="search" maxlength="@RecipeListView.MaxQueryLength"
            placeholder="@T["Home.Search.Placeholder"]" aria-label="@T["Home.Search"]" @bind="_query" @bind:event="oninput" />
 </form>
-@{ var found = Find(_query.Trim()); }
-@if (found.Count > 0)
+@if (Found is { Count: > 0 } found)
 {
     <ul class="list section" aria-label="@T["Home.List"]">
         @foreach (var recipe in found)
@@ -27,6 +26,8 @@ else
 
 @code {
     private string _query = "";
+
+    private IReadOnlyList<RecipeListItem> Found => Find(_query.Trim());
 
     /// <summary>The day to plan.</summary>
     [Parameter, EditorRequired] public DateOnly Day { get; set; }

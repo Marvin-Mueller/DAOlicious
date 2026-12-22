@@ -125,6 +125,43 @@ public sealed class AppApiSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task WeekPlanSyncMovesADishOnce_AndRefusesAFullOrImpossibleDay()
+    {
+        await using var factory = new SyncFactory(_dir, _query);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var token = SignedInDevice(factory, profileId: null);
+        var home = factory.Services.GetRequiredService<HouseholdRegistry>().Home;
+        var today = (await ReadAsync<AppWeekPlanResponse>(await SendAsync(client, HttpMethod.Get, "/week-plan", null, token))).Today;
+        var planned = await SyncPlanAsync(new AppPlanChange(AppPlanChangeKind.Plan, Day: today, Meal: MealSlot.Dinner, RecipeId: "chefkoch-1", Party: "alle"));
+        var id = Assert.Single(planned.Plan.Meals).Id;
+        for (var i = 0; i < MealPlan.MaxPerDay; i++)
+        {
+            _ = home.MealPlan.Add(today.AddDays(2), MealSlot.Lunch, $"r{i}", $"Gericht {i}", "alle", today);
+        }
+
+        var move = new AppPlanChange(AppPlanChangeKind.Move, id, today.AddDays(1), MealSlot.Lunch);
+        _ = await SyncPlanAsync(move);
+        var synced = await SyncPlanAsync(
+            move,
+            move with { Id = "weg" },
+            move with { Day = today.AddDays(2) },
+            move with { Day = today.AddDays(-1) },
+            move with { Day = today.AddDays(PlanDays.Ahead + 1) },
+            move with { Meal = (MealSlot)99 },
+            move with { Meal = null },
+            move with { Id = "" });
+
+        Assert.Equal([2, 3, 4, 5, 6, 7], synced.Rejected);
+        var meal = Assert.Single(synced.Plan.Meals, m => m.Id == id);
+        Assert.Equal((today.AddDays(1), MealSlot.Lunch, "alle"), (meal.Day, meal.Meal, meal.AudienceKey));
+
+        async Task<AppPlanSyncResponse> SyncPlanAsync(params AppPlanChange[] changes)
+        {
+            return await ReadAsync<AppPlanSyncResponse>(await SendAsync(client, HttpMethod.Post, "/week-plan/sync", new AppPlanSyncRequest(changes), token));
+        }
+    }
+
+    [Fact]
     public async Task DiarySyncWritesOnlyVisibleDiariesAndEachEntryOnce()
     {
         await using var factory = new SyncFactory(_dir, _query);
