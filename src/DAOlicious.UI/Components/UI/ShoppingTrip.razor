@@ -31,32 +31,16 @@ else if (_open.Count == 0)
 {
     <Notice Kind="success" Title="@T["Shopping.AllDone"]" />
 }
-else if (_groups.Count > 1)
-{
-    <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
-        <ShopDepartments Groups="_groups" Line="Row" />
-    </div>
-}
 else
 {
-    <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
-        @foreach (var line in _open)
-        {
-            <li @key="line.Key">@Row(line)</li>
-        }
-    </ul>
+    <ShopDepartments Groups="_groups" Line="Row" />
 }
 
 @if (_done.Count > 0)
 {
     <details class="section shop-done">
         <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
-        <ul class="list shop-list" aria-label="@T["Shopping.DoneList"]">
-            @foreach (var line in _done)
-            {
-                <li @key="line.Key">@Row(line)</li>
-            }
-        </ul>
+        <ShopLines Lines="_done" Line="Row" Label="@T["Shopping.DoneList"]" />
     </details>
 }
 

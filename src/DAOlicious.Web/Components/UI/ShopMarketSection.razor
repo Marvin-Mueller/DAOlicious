@@ -30,19 +30,7 @@
             </form>
         </div>
     }
-    @if (Section.Groups.Count > 1)
-    {
-        <ShopDepartments Groups="Section.Groups" Line="Line" IdPrefix="@HeadId" InMarket="true" />
-    }
-    else
-    {
-        <ul class="list shop-list">
-            @foreach (var line in Section.Lines)
-            {
-                <li>@Line(line)</li>
-            }
-        </ul>
-    }
+    <ShopDepartments Groups="Section.Groups" Line="Line" IdPrefix="@HeadId" InMarket="true" />
 </section>
 
 @code {

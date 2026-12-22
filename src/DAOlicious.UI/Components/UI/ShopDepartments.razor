@@ -1,24 +1,18 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
-@* Open lines in the store's walking order: one short heading per department (ADR 0024). *@
-@foreach (var (department, lines) in Groups)
+@* Lines still to buy in the store's walking order: one short heading per department (ADR 0024),
+   none when all are from the same one. *@
+@if (Groups.Count > 1 && !InMarket)
 {
-    <section class="shop-group" aria-labelledby="@IdPrefix-@department">
-        @if (InMarket)
-        {
-            <h3 id="@IdPrefix-@department" class="shop-group__title">@T.DepartmentName(department)</h3>
-        }
-        else
-        {
-            <h2 id="@IdPrefix-@department" class="shop-group__title">@T.DepartmentName(department)</h2>
-        }
-        <ul class="list shop-list">
-            @foreach (var line in lines)
-            {
-                <li @key="line.Key">@Line(line)</li>
-            }
-        </ul>
-    </section>
+    <div class="shop-groups" role="group" aria-label="@Label">@Sections</div>
+}
+else if (Groups.Count > 1)
+{
+    @Sections
+}
+else
+{
+    <ShopLines Lines="Groups.SelectMany(group => group.Lines)" Line="Line" Label="@Label" />
 }
 
 @code {
@@ -31,6 +25,27 @@
     /// <summary>Start of the headings' ids, unique on the page.</summary>
     [Parameter] public string IdPrefix { get; set; } = "shop-dept";
 
-    /// <summary>True below a market's own heading.</summary>
+    /// <summary>True below a market's own heading, which then names the lines.</summary>
     [Parameter] public bool InMarket { get; set; }
+
+    private string? Label => InMarket ? null : T["Shopping.ToBuy"];
+
+    private RenderFragment Sections => __builder =>
+    {
+        foreach (var (department, lines) in Groups)
+        {
+            var id = $"{IdPrefix}-{department}";
+            <section class="shop-group" aria-labelledby="@id">
+                @if (InMarket)
+                {
+                    <h3 id="@id" class="shop-group__title">@T.DepartmentName(department)</h3>
+                }
+                else
+                {
+                    <h2 id="@id" class="shop-group__title">@T.DepartmentName(department)</h2>
+                }
+                <ShopLines Lines="lines" Line="Line" />
+            </section>
+        }
+    };
 }

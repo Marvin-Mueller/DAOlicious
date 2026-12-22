@@ -129,20 +129,9 @@ else
             }
         </div>
     }
-    else if (_open.Count > 0 && _groups.Count > 1)
-    {
-        <div class="shop-groups" role="group" aria-label="@T["Shopping.ToBuy"]">
-            <ShopDepartments Groups="_groups" Line="LineRow" />
-        </div>
-    }
     else if (_open.Count > 0)
     {
-        <ul class="list shop-list" aria-label="@T["Shopping.ToBuy"]">
-            @foreach (var line in _open)
-            {
-                <li>@LineRow(line)</li>
-            }
-        </ul>
+        <ShopDepartments Groups="_groups" Line="LineRow" />
     }
     else
     {
@@ -153,12 +142,7 @@ else
     {
         <details class="section shop-done" open="@(NotedPrices is not null)">
             <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
-            <ul class="list shop-list" aria-label="@T["Shopping.DoneList"]">
-                @foreach (var line in _done)
-                {
-                    <li>@LineRow(line)</li>
-                }
-            </ul>
+            <ShopLines Lines="_done" Line="LineRow" Label="@T["Shopping.DoneList"]" />
             <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget"><ShopPrices Lines="_done" Prices="_prices" TripMarket="@_trip?.Name" /></AreaGate>
             <ShopDoneActions />
         </details>
