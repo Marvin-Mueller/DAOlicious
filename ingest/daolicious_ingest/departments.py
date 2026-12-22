@@ -30,6 +30,9 @@ FROZEN = "frozen"
 _WHOLE_WORD_MAX = 2
 #: Marks a longer stem that matches whole words (and their plurals) only.
 _WHOLE_WORD = "="
+#: Whole word as well, but any other food in the name wins: a cake is often only the purpose of a
+#: line ("Butter für Kuchen").
+_WEAKEST = "~"
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
 _FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
@@ -65,7 +68,7 @@ def normalize(text: str) -> str:
 
 def word_matches(word: str, stem: str) -> bool:
     """A stem matches at the end of a word with the usual plural endings; short stems whole only."""
-    if stem.startswith(_WHOLE_WORD):
+    if stem.startswith((_WHOLE_WORD, _WEAKEST)):
         return any(word == stem[1:] + ending for ending in _PLURAL_ENDINGS)
     if len(stem) <= _WHOLE_WORD_MAX:
         return word == stem
@@ -95,9 +98,14 @@ def stem_in(words: list[str], stem: str) -> bool:
 
 def department_of(name: str | None) -> str:
     """Department key for an ingredient name; ``other`` when nothing matches."""
+    return _ranked_department(name)[1]
+
+
+def _ranked_department(name: str | None) -> tuple[int, str]:
+    """The department with the length of its stem; 0 for a finished bake and for no match."""
     words = content_words(name)
     if not words:
-        return OTHER
+        return 0, OTHER
     best: tuple[int, str] | None = None
     for stem, department in _vocabulary()[1]:
         if " " in stem:
@@ -105,16 +113,20 @@ def department_of(name: str | None) -> str:
         else:
             hit = any(_word_matches(word, stem, department) for word in words)
         if hit and department == FROZEN:
-            return FROZEN
-        if hit and (best is None or len(stem) > best[0]):
-            best = (len(stem), department)
-    return best[1] if best else OTHER
+            return len(stem), FROZEN
+        rank = 0 if stem.startswith(_WEAKEST) else len(stem)
+        if hit and (best is None or rank > best[0]):
+            best = (rank, department)
+    return best or (0, OTHER)
 
 
 def _line_department(line: dict[str, Any]) -> str:
-    department = department_of(line.get("canonical_name"))
-    if department == OTHER:
-        department = department_of(line.get("raw"))
+    rank, department = _ranked_department(line.get("canonical_name"))
+    if rank == 0:
+        written = department_of(line.get("raw"))
+        # "1 Strudel, tiefgekühlt": the parser drops the state, and only it moves a finished bake.
+        if department == OTHER or written == FROZEN:
+            return written
     return department
 
 
