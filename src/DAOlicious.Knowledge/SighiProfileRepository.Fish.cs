@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
@@ -66,6 +67,16 @@ public sealed partial class SighiProfileRepository
         ("worcester", "fischsauce"),
     ];
 
+    /// <summary>
+    /// Fish cured raw with salt, sugar and herbs and left to ripen [CURED] ("Graved Lachs",
+    /// "hausgebeizte Forelle", "Gravlax").
+    /// </summary>
+    [GeneratedRegex(@"gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))")]
+    private static partial Regex CuredFish();
+
+    /// <summary>Cured fish is listed as salted fish.</summary>
+    private const string CuredFishKey = "gesalzene fische";
+
     /// <summary>Generic SIGHI entries for fish the list does not name.</summary>
     private const string SmokedFishKey = "geräucherte fische";
 
@@ -74,8 +85,8 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Histamine profile of an ingredient that certainly contains fish: fish stock → the broth
-    /// entry; preserved products → their generic entry ("Matjes" → salted fish, "Fischkonserve" →
-    /// canned fish); smoked fish → the smoked entry; otherwise the listed fish in the name, with
+    /// entry; preserved products → their generic entry ("Matjes", "Graved Lachs" → salted fish,
+    /// "Fischkonserve" → canned fish); smoked fish → the smoked entry; otherwise the listed fish in the name, with
     /// the cut and plural or linking forms stripped ("Makrelenfilets" → "Makrele") or as what a
     /// dish is made of ("Thonsalat" → "Thunfisch"), the strictest when it names several; otherwise, if
     /// the head is a cut or unknown, the entry for fresh fish from the shop. null when none of
@@ -85,7 +96,8 @@ public sealed partial class SighiProfileRepository
     public HistamineProfile? HistamineOfFish(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        // "Lachs mit Gravlaxsauce" may be fresh: the sauce of cured fish holds none.
+        var words = Normalize(CuredFishSauces.Drop(canonicalName)).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
         {
             return null;
@@ -95,6 +107,7 @@ public sealed partial class SighiProfileRepository
         var key = StockEndings.Any(e => words[^1].EndsWith(e, StringComparison.Ordinal))
             ? StockKey
             : PreservedFishKey(name)
+                ?? (CuredFish().IsMatch(name) ? CuredFishKey : null)
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
                 ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>().MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);

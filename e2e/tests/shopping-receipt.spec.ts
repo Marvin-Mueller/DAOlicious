@@ -74,7 +74,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
     // No word of the line fits the item: pick it by hand, the price field stays empty.
     const pick = page.getByLabel(`Zeile vom Kassenzettel für ${item}`);
     await expect(pick).toBeVisible({ timeout: 3_000 });
-    await expect(page.getByText('Fehlt die Zeile zu einem Artikel?')).toBeVisible();
+    await expect(page.getByText('Fehlt eine Zeile?')).toBeVisible();
     await pick.selectOption(`2.40|${line}`);
     await expectNoHorizontalScroll(page);
   }).toPass({ timeout: 60_000 });

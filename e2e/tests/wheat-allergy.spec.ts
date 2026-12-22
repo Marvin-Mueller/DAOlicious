@@ -12,7 +12,7 @@ test('Wheat is its own choice next to gluten', async ({ page }) => {
   const wheat = page.locator('input[name="avoid"][value="Wheat"]');
   const gluten = page.locator('input[name="avoid"][value="Gluten"]').first();
   await expect(page.locator('[data-trait-hint="Wheat"]')).toBeVisible();
-  await expect(page.locator('[data-trait-hint="Wheat"]')).toContainText('nicht Zöliakie');
+  await expect(page.locator('[data-trait-hint="Wheat"]')).toContainText('Bei Zöliakie wähle „Gluten“');
   await page.locator('label.chip', { has: wheat }).click();
 
   await expect(wheat).toBeChecked();

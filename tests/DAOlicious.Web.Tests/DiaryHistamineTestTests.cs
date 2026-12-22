@@ -35,7 +35,7 @@ public sealed partial class DiaryEndpointTests
     [Theory]
     [InlineData("Bergkäse", "20", DiaryTestEndpoints.UnknownFood, "Dieses Lebensmittel kennen die Rezepte noch nicht")]
     [InlineData("Altkäse", "20", DiaryTestEndpoints.UnknownFood, "Dieses Lebensmittel kennen die Rezepte noch nicht")]
-    [InlineData("Parmesan", "20", DiaryTestEndpoints.AvoidedFood, "Das testest du nicht zu Hause")]
+    [InlineData("Parmesan", "20", DiaryTestEndpoints.AvoidedFood, "Teste das nicht zu Hause")]
     [InlineData("Tomate", "", "fehlt", "Nichts eingetragen")]
     public async Task Histamine_RefusesUnknownAvoidedOrAmountlessFoods(string food, string grams, string status, string notice)
     {

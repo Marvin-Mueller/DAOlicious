@@ -2,12 +2,8 @@
    Chain chips on the markets page: narrow the nearby markets to the chains you shop at
 --------------------------------------------------------------------------- */
 .market-chains { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); scroll-margin-top: var(--space-6); }
-.market-chains__label {
-    margin: 0;
-    font: var(--type-caption);
-    color: var(--color-text-2);
-}
-.market-chains .hint { margin: 0; }
+.market-chains .fold__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.market-chains .hint { margin: var(--space-2) 0 0; }
 
 /* Grouped by kind of shop: a quiet label above each kind's chips. */
 .market-chains__groups { display: grid; gap: var(--space-3); }
