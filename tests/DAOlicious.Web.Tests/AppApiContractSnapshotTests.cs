@@ -47,6 +47,7 @@ public sealed class AppApiContractSnapshotTests
         ("GET household", typeof(AppHouseholdResponse)),
         ("GET recipes", typeof(AppRecipeListResponse)),
         ("GET recipes/{id}", typeof(RecipeDetail)),
+        ("GET stored-recipes", typeof(AppStoredRecipesResponse)),
         ("GET shopping-list", typeof(AppShoppingListResponse)),
         ("POST shopping-list/sync (request)", typeof(AppShoppingSyncRequest)),
         ("GET week-plan", typeof(AppWeekPlanResponse)),

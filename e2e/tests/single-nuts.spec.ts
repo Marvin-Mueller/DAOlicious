@@ -40,5 +40,8 @@ test('Pine nuts are their own choice next to nuts', async ({ page }) => {
   await expect(pineNuts).toBeChecked();
   await expect(allNuts).not.toBeChecked();
   await expect(page.locator('[data-trait-hint="PineNuts"]')).toBeVisible();
+  // Labels name pine nuts by their own word, so their traces have their own switch.
+  await expect(page.locator('label[for="tracesToo-PineNuts"]')).toBeVisible();
+  await expect(page.locator('label[for="tracesToo-TreeNuts"]')).toBeHidden();
   await expectNoHorizontalScroll(page);
 });

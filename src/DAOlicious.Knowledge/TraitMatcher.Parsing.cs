@@ -36,7 +36,7 @@ public sealed partial class TraitMatcher
                 [.. (e.Alternatives ?? []).Select(a => ParseAlternative(a, e.Key))],
                 e.Species, e.Cut, e.Protein, HeatLabile(e, PollenKinds.Normalize(contains, may)),
                 e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
-                e.ByTitle, e.Sausage, e.Bridges);
+                e.ByTitle, e.Sausage, e.Bridges, e.Fruit);
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -164,7 +164,8 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("alternativesOf")] string? AlternativesOf = null,
         [property: JsonPropertyName("byTitle")] bool ByTitle = false,
         [property: JsonPropertyName("sausage")] bool Sausage = false,
-        [property: JsonPropertyName("bridges")] bool Bridges = false);
+        [property: JsonPropertyName("bridges")] bool Bridges = false,
+        [property: JsonPropertyName("fruit")] bool Fruit = false);
 
     private sealed record AlternativeRaw(
         [property: JsonPropertyName("toDisplay")] string? ToDisplay,

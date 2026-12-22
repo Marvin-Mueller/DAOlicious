@@ -10,6 +10,9 @@
     display: grid;
     gap: var(--space-6);
     margin-block: var(--space-4) var(--space-6);
+    /* A shelf runs to the screen edge: that much room when far shelves are skipped (app.css). */
+    --skip-side: var(--gutter);
+    --skip-size: 17rem;
 }
 
 .shelf { display: grid; gap: var(--space-2); min-width: 0; }

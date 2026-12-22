@@ -13,7 +13,11 @@ namespace DAOlicious.App.Frame;
 /// </summary>
 public sealed class FrameSheet
 {
+    /// <summary>Longer than the system takes to slide a sheet out.</summary>
+    private static readonly TimeSpan DismissLimit = TimeSpan.FromSeconds(1);
+
     private readonly UINavigationController _controller;
+    private readonly TaskCompletionSource _gone = new();
 
     /// <summary>Prepares the sheet.</summary>
     /// <param name="webView">The content, its address already set.</param>
@@ -22,7 +26,7 @@ public sealed class FrameSheet
     public FrameSheet(FrameWebView webView, IMauiContext context, FrameColor paper)
     {
         // The navigation bar only carries the system's close button: the Mac has no swipe down.
-        var content = new SheetContent(webView.ToPlatform(context), AppleFrame.Dynamic(paper), () => Closed?.Invoke());
+        var content = new SheetContent(webView.ToPlatform(context), AppleFrame.Dynamic(paper), OnGone);
         _controller = new UINavigationController(content) { ModalPresentationStyle = UIModalPresentationStyle.PageSheet };
         if (_controller.SheetPresentationController is { } sheet)
         {
@@ -35,12 +39,40 @@ public sealed class FrameSheet
     public event Action? Closed;
 
     /// <summary>Slides the sheet in over the current page or sheet.</summary>
-    public Task PresentAsync() =>
-        Platform.GetCurrentUIViewController() is { } top ? top.PresentViewControllerAsync(_controller, animated: true) : Task.CompletedTask;
+    /// <returns>False when it could not be shown; <see cref="Closed"/> is then never raised.</returns>
+    public async Task<bool> PresentAsync()
+    {
+        // The system refuses to present over a sheet that is sliding out, and then may never call
+        // back. Its links are leaving with it, so the tap does nothing.
+        if (Platform.GetCurrentUIViewController() is not { IsBeingDismissed: false } top)
+        {
+            return false;
+        }
+
+        var shown = top.PresentViewControllerAsync(_controller, animated: true);
+        if (_controller.PresentingViewController is null)
+        {
+            return false;
+        }
+
+        await shown;
+        return true;
+    }
 
     /// <summary>Slides the sheet out.</summary>
-    public Task CloseAsync() =>
-        _controller.PresentingViewController is { } below ? below.DismissViewControllerAsync(animated: true) : Task.CompletedTask;
+    public Task CloseAsync() => _controller switch
+    {
+        // Already on its way out by hand: a second dismissal may never call back.
+        { IsBeingDismissed: true } => Task.WhenAny(_gone.Task, Task.Delay(DismissLimit)),
+        { PresentingViewController: { } below } => below.DismissViewControllerAsync(animated: true),
+        _ => Task.CompletedTask,
+    };
+
+    private void OnGone()
+    {
+        _ = _gone.TrySetResult();
+        Closed?.Invoke();
+    }
 
     /// <summary>The web view, edge to edge under the bar.</summary>
     /// <param name="web">The web view's native side.</param>

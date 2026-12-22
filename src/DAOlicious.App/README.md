@@ -14,7 +14,7 @@ verdict on the device matches the web app.
 | Where | What |
 |---|---|
 | `MauiProgram.cs`, `App.cs` | start-up and services |
-| `Frame/` | the native frame: tabs and page stacks (`AppShell`), native sheets (`FrameSheet`), one web view per page or sheet, the bars and what a page puts on them |
+| `Frame/` | the native frame: tabs and page stacks (`AppShell`), native sheets (`FrameSheet`), one web view per page or sheet, the bars and what a page puts on them, pull to refresh, and what the content may ask of the device (`DeviceBridge`) |
 | `Components/` | what a web view renders: router, layout without bars, the app's own pages |
 | `Demo/` | built-in demo recipes until the app syncs with a household |
 | `Platforms/` | platform glue from the MAUI templates |
@@ -26,6 +26,12 @@ without a device. A page that moves into `DAOlicious.UI` changes its row there.
 
 A page draws no bar itself: it declares its title, buttons and menu once as a `PageChrome`
 (`DAOlicious.UI`), and `<FrameBars>` hands that to the native bars.
+
+Shared components use the web platform's own functions, and `wwwroot/device.js` lets the
+device answer them: `navigator.share` opens the system's share sheet, `navigator.vibrate`
+and every tick (checkbox, `aria-pressed` button) are haptics, and `<details class="confirm">`
+asks in a native sheet unless it has a field to fill in. A component needs no code for the
+app; `e2e/tests/app-device.spec.ts` checks the script in a browser.
 
 ## Build it
 
