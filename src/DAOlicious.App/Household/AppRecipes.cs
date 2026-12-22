@@ -21,15 +21,7 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
     public DeviceParty? Today() => Samples ? null : keeper.Data.Today();
 
     /// <summary>Every recipe rated for the party, in the server's order.</summary>
-    public IReadOnlyList<RecipeListItem> All()
-    {
-        if (Samples)
-        {
-            return demo.All;
-        }
-
-        return Today() is { } today ? keeper.Data.RecipesFor(today.Party) : [];
-    }
+    public IReadOnlyList<RecipeListItem> All() => Samples ? demo.All : HouseholdRecipes();
 
     /// <summary>Whom the recipes are rated for.</summary>
     public IReadOnlyList<PersonProfile> People => Samples ? demo.People : Today()?.Party.People ?? [];
@@ -40,20 +32,19 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
 
     /// <summary>What is marked in a recipe, blocking ingredients first.</summary>
     /// <param name="recipeId">The recipe.</param>
-    public IReadOnlyList<FlaggedIngredientDto> FlagsOf(string recipeId)
-    {
-        if (Samples)
-        {
-            return demo.FlagsOf(recipeId);
-        }
-
-        return keeper.Data.Recipe(recipeId) is { } stored && Today() is { } today
-            ? DeviceHousehold.Rate(stored, today.Party).Flags
-            : [];
-    }
+    public IReadOnlyList<FlaggedIngredientDto> FlagsOf(string recipeId) =>
+        Samples ? demo.FlagsOf(recipeId) : HouseholdFlags(recipeId);
 
     /// <summary>One reason of a recipe, null when there is none.</summary>
     /// <param name="recipeId">The recipe.</param>
     /// <param name="number">Its position, from 1.</param>
     public FlaggedIngredientDto? Flag(string recipeId, int number) => FlagsOf(recipeId).ElementAtOrDefault(number - 1);
+
+    private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
+        Today() is { } today ? keeper.Data.RecipesFor(today.Party) : [];
+
+    private IReadOnlyList<FlaggedIngredientDto> HouseholdFlags(string recipeId) =>
+        keeper.Data.Recipe(recipeId) is { } stored && Today() is { } today
+            ? DeviceHousehold.Rate(stored, today.Party).Flags
+            : [];
 }

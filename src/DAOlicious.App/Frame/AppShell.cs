@@ -151,6 +151,8 @@ public sealed class AppShell : Shell
     }
 
     /// <summary>Shows a tab. A link in a sheet says exactly what the page below shows, also when it takes every filter away.</summary>
+    /// <param name="path">The address in the tab.</param>
+    /// <param name="fromSheet">The link was tapped in a sheet.</param>
     private async Task SwitchTabAsync(string path, bool fromSheet)
     {
         await GoToAsync($"//{RouteName(AppRoutes.PathOnly(path))}");
