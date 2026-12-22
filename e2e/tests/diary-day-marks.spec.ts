@@ -258,17 +258,24 @@ test('Diary: chips in an instant form send their change, and keep the other mark
       form.dataset.enhance = '';
       form.dataset.instant = 'done';
       form.id = 'instant-check';
-      form.innerHTML = `
-        <input type="hidden" name="__RequestVerificationToken" value="${token}">
-        <input type="hidden" name="personId" value="${person}">
-        <input type="hidden" name="complaint" value="Headache">
-        <input type="hidden" name="strength" value="2">
-        <input type="hidden" name="at" value="${day}T20:00">
-        <input type="hidden" name="dayFactors" value="1" disabled data-sent-on-change>
-        <label class="chip"><input type="checkbox" name="factor" value="Alcohol" checked>Alkohol</label>
-        <label class="chip"><input type="checkbox" name="factor" value="Stress">Stress</label>
-        <button type="submit">Senden</button>
-        <span data-instant-done hidden tabindex="-1">Gesendet</span>`;
+      const add = (tag: string, attrs: Record<string, string>, text = '') => {
+        const el = document.createElement(tag);
+        for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+        el.textContent = text;
+        form.append(el);
+        return el;
+      };
+      const hidden = { __RequestVerificationToken: token, personId: person, complaint: 'Headache', strength: '2', at: `${day}T20:00` };
+      for (const [name, value] of Object.entries(hidden)) add('input', { type: 'hidden', name, value });
+      add('input', { type: 'hidden', name: 'dayFactors', value: '1', disabled: '', 'data-sent-on-change': '' });
+      for (const [value, label] of [['Alcohol', 'Alkohol'], ['Stress', 'Stress']]) {
+        const chip = add('label', { class: 'chip' }, label);
+        const box = document.createElement('input');
+        Object.assign(box, { type: 'checkbox', name: 'factor', value, defaultChecked: value === 'Alcohol' });
+        chip.prepend(box);
+      }
+      add('button', { type: 'submit' }, 'Senden');
+      add('span', { 'data-instant-done': '', hidden: '', tabindex: '-1' }, 'Gesendet');
       document.querySelector('main')!.prepend(form);
     }, [personId, yesterday]);
     const form = page.locator('#instant-check');
