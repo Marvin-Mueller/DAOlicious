@@ -208,14 +208,15 @@ plain('Live: later changes elsewhere do not play "not saved" again', async ({ pa
   await refusedTap(page);
   await expect(notSaved(page)).toBeVisible();
   const shown = Date.now();
-  // Its place in its animation: at least as far as the time since it first showed.
+  // Its place in its animation. It moves on frame by frame, so on a busy machine it lags a little
+  // behind the clock; played again, it would be near its start.
   const played = () => notSaved(page).evaluate(el => Math.min(...el.getAnimations().map(a => Number(a.currentTime))));
 
   const before = await stamp(page);
   await heartElsewhere(browser, info.project.use);
   await expect.poll(() => stamp(page)).not.toBe(before);
   const since = Date.now() - shown;
-  expect(await played()).toBeGreaterThanOrEqual(since);
+  expect(await played()).toBeGreaterThan(since / 2);
   await expect(page.getByRole('alert')).toHaveCount(0); // a screen reader says it once
   await expect(notSaved(page)).toBeHidden({ timeout: 10_000 });
 
