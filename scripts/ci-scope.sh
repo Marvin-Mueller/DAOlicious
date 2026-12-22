@@ -50,7 +50,7 @@ for_path() {
     # Tools of the automation and the maintainer: no build, no test and no page reads them.
     scripts/auto-triage.py | scripts/run-budget.sh | scripts/scorecard.py | scripts/guardrails.sh | scripts/stylelint.sh \
       | scripts/duplication.sh | scripts/check.sh | scripts/live-check.sh | scripts/setup-cloud.sh | scripts/zap-* \
-      | scripts/screenshots.sh | scripts/screenshots/* | scripts/icons.sh | scripts/icons/* | scripts/phosphor.sh | scripts/phosphor/*)
+      | scripts/screenshots.sh | scripts/app-screens.sh | scripts/screenshots/* | scripts/icons.sh | scripts/icons/* | scripts/phosphor.sh | scripts/phosphor/*)
       ;;
     scripts/coverage-floor.py | tests/coverage-floor.json) unit=true ;;
     scripts/e2e.sh) e2e=true ;;

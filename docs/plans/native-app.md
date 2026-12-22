@@ -104,7 +104,8 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
-| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
+| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
+| 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | no | open |
 | 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
@@ -315,10 +316,27 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 - `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
   sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
 - `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
-- Times in a step are plain text in the app until cooking mode brings something that runs them
-  (`Timers="false"`), so there are no dead buttons. Ticks last as long as the page is open.
+- Ticks last as long as the page is open.
 - The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
   code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
+
+**Cooking mode as built (18c-4c).** `CookingContent` (`DAOlicious.UI`) is the whole cooking mode; the
+web page fills its slots with what needs the household (pictures, how-tos, "How was it?", voice).
+
+- The app loads the web's own scripts (`cooking.js`, `timer-hero.js`, `recipe-checks.js`). The page is
+  rendered after they ran, so it calls `daoCook.start` once. They must not come after Blazor's script.
+- `PageChrome.Focus` marks a page with one thing to do: no tab bar, screen stays on while the page
+  shows, and on iOS 26 and later no "swipe back" across the content, which would take the swipe that turns a
+  step. The swipe from the edge stays.
+- `ChromePress` lets a bar's button press a button of the page: the clock for a timer set by hand.
+- "Done" goes back to the recipe instead of opening it again (`AppShell.PushAsync`): a link to the page
+  right below is a step back.
+- Timers live in the web views' shared storage, so the recipe page shows a running one too. A web
+  view that is hidden, shows no timers or was never touched (no sound without a touch) does not
+  ring and leaves the ring to the next one; the system notification is 18c-4e.
+- Checked in the iPhone simulator (run 50964529103): screen on and off again, stack after "Done",
+  timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
+  from `app://`); open, for 18c-4b.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

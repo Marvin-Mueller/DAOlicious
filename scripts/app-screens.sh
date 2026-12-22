@@ -6,7 +6,8 @@
 #   scripts/app-screens.sh fetch <run id> [folder]            pictures of an app.yml run
 #
 # ios and android run in .github/workflows/app.yml, write out/screens/<platform>-<page>-
-# <light|dark>.png and fail when the app is gone after a page. Small copies also go into the
+# <light|dark>.png and fail when the app is gone after a page or a dark picture is still light.
+# Small copies also go into the
 # job log, because a cloud session can read logs but not download artifacts; fetch gets them
 # from there.
 #
@@ -18,6 +19,8 @@ set -euo pipefail
 # page when it gets real content in the app.
 PAGES="
 recipes /
+for /for
+filter /filter
 recipe /recipe/demo-3
 why /recipe/demo-3 /recipe/demo-3/why/1
 swap /recipe/demo-3 /recipe/demo-3/swap/1
@@ -58,6 +61,36 @@ small() { # png, jpg
   fi
 }
 
+brightness() { # png; mean from 0 to 255, measured on a tiny uncompressed copy
+  if [ "$platform" = ios ]; then
+    sips -s format bmp -z 32 16 "$1" --out "$OUT/tiny.bmp" >/dev/null
+  else
+    convert "$1" -resize '16x32!' -type truecolor "BMP3:$OUT/tiny.bmp"
+  fi
+  python3 -c '
+import sys
+data = open(sys.argv[1], "rb").read()
+start, bits = int.from_bytes(data[10:14], "little"), int.from_bytes(data[28:30], "little")
+step = bits // 8
+colours = [b for i, b in enumerate(data[start:]) if step == 3 or i % step != step - 1]
+print(sum(colours) // len(colours))' "$OUT/tiny.bmp"
+  rm "$OUT/tiny.bmp"
+}
+
+# The switch reaches the app after anything from a moment to several seconds.
+shoot_dark() { # file without ending, brightness of the light picture
+  local try
+  for try in 1 2 3 4 5; do
+    sleep 2
+    shoot "$1.png"
+    [ "$(brightness "$1.png")" -lt "$(($2 - 80))" ] && return
+    echo "Try $try: $(basename "$1") is still light."
+    look dark
+  done
+  echo "::error::$(basename "$1") is still light 10 s after the switch to dark."
+  return 1
+}
+
 running() {
   if [ "$platform" = ios ]; then
     xcrun simctl spawn "$device" launchctl list | grep -F "$app" >/dev/null
@@ -78,7 +111,7 @@ crash_log() {
 take() {
   mkdir -p "$OUT"
   # The first start is the slowest: the system is still busy after booting.
-  local wait=25 name addresses mode file
+  local wait=25 name addresses file
   # Through descriptor 3: adb would swallow the list from standard input.
   while read -r name addresses <&3; do
     [ -n "$name" ] || continue
@@ -86,13 +119,12 @@ take() {
     start "$addresses"
     sleep "$wait"
     wait=12
-    for mode in light dark; do
-      look "$mode"
-      sleep 2
-      file="$OUT/$platform-$name-$mode"
-      shoot "$file.png"
-      small "$file.png" "$file.jpg"
-    done
+    file="$OUT/$platform-$name"
+    shoot "$file-light.png"
+    look dark
+    shoot_dark "$file-dark" "$(brightness "$file-light.png")"
+    small "$file-light.png" "$file-light.jpg"
+    small "$file-dark.png" "$file-dark.jpg"
     if ! running; then
       echo "::error::The app is no longer running after opening: $addresses"
       crash_log

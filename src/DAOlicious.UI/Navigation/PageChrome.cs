@@ -16,6 +16,12 @@ public sealed record PageChrome(string Title)
     /// <summary>The page's next steps on the bar at the bottom, in the tab bar's place.</summary>
     public IReadOnlyList<ChromeItem> Dock { get; init; } = [];
 
+    /// <summary>
+    /// One thing at a time, hands busy: the app hides its tabs, keeps the screen on and leaves
+    /// sideways swipes to the page.
+    /// </summary>
+    public bool Focus { get; init; }
+
     /// <summary>The same chrome with only what the native app can carry out so far.</summary>
     public PageChrome ForApp() => this with
     {
@@ -71,6 +77,14 @@ public sealed record ChromeSource(string Url) : ChromeAction
 /// <summary>Raises one of the page's sheets.</summary>
 /// <param name="Id">The sheet's element id.</param>
 public sealed record ChromeSheet(string Id) : ChromeAction;
+
+/// <summary>Presses a button that stands on the page, whose script does the work.</summary>
+/// <param name="Id">The button's element id.</param>
+public sealed record ChromePress(string Id) : ChromeAction
+{
+    /// <inheritdoc />
+    public override bool InApp => true;
+}
 
 /// <summary>Submits a form that stands on the page.</summary>
 /// <param name="Id">The form's element id.</param>

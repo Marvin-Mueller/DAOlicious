@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal, openMealMenu } from './fixtures';
 
 // "Move" on a planned dish: the sheet picks another day and meal, the dish lands there with
 // a notice, and the old day is free again. Shared week plan: phone run only, in the serial project "handy-plan" (playwright.config.ts).
@@ -22,6 +22,7 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
 
   await page.goto(`/week?from=${from}`);
   const meal = mealOn(from);
+  await openMealMenu(meal);
   await meal.locator('[data-plan-move]').click();
   const sheet = page.locator('.plan-move:popover-open');
   await expect(sheet).toBeVisible();
@@ -41,7 +42,7 @@ test('Week plan: a planned dish moves to another day and meal', async ({ page })
 
   // Tidy up.
   await page.goto(`/week?from=${to}`);
-  await afterPost(page, () => mealOn(to).locator('form[action="/week/remove"] button').click());
+  await afterPost(page, () => removeMeal(mealOn(to)));
   await expect(mealOn(to)).toHaveCount(0);
 });
 
@@ -63,5 +64,5 @@ test('Week plan: with a dish planned the tour ends at the bag', async ({ page })
 
   // Tidy up: remove the dish again.
   const meal = page.locator('.plan-meal').filter({ has: page.locator(`a[href="${recipe}"]`) }).first();
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
+  await afterPost(page, () => removeMeal(meal));
 });
