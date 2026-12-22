@@ -66,7 +66,8 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 |---|---|---|---|
 | 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
 | 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
-| 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
+| 18e-3 `app-widgets` | Android: home screen widgets for today's dishes and the open shopping lines, in C# | 18c-4d | done, see "Home screen widgets as built" |
+| 18e-3b `app-widgets-iphone` | The same two widgets on the iPhone with WidgetKit, reading the same `HomeGlance` from an app group | 18e-2 (brings the widget extension) | open |
 | 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | the diary in the app | open |
 
 **Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
@@ -81,6 +82,26 @@ while it counts.
 - From Android 14 it can be swiped away on an unlocked phone. The timer goes on and rings.
 - No buttons: the page keeps the timers, so stopping one without the page would need a second
   owner. A tap opens the step.
+
+**Home screen widgets as built (18e-3).** Two widgets, "Today" (the day's dishes, each with the verdict
+for its own party) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
+week or the list.
+
+- The app writes a `HomeGlance` (`DAOlicious.UI`, `Widgets/`) whenever the household on the device
+  changed: finished words, no rating left to do. A widget only reads it, so it works while the app is
+  not running, and signing out empties it. The iPhone's extension can read the same JSON.
+- It holds the dishes of seven days, so a new day needs no app. The system redraws once an hour.
+- **A widget never syncs.** An hourly request per phone would keep waking the server's machine, which
+  sleeps to save cost. So what others change shows once the app was open. After a week without the app
+  "Today" is empty rather than showing old verdicts.
+- Only whole rows, as many as fit; the count in the title says what is missing. No ticking yet.
+- The launcher draws the layouts, so colours and names are Android resources; `HomeGlanceTests` compares
+  them with `tokens.css` and the locale files.
+- `scripts/app-screens.sh` photographs both on one page (`WidgetPictures`), because placing real ones
+  needs somebody to drag them.
+
+Rejected: a widget that reads the household's database itself (it would have to rate, and to know who is
+signed in, which asks the server), and a scrolling list (needs a service of its own below Android 12).
 
 ### 18h `native-store-map` (big wish)
 
