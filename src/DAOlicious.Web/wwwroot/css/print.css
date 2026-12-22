@@ -32,6 +32,7 @@
         position: static;
         max-height: none;
         overflow: visible;
+        margin-inline-start: 0;
         padding: 0;
         border: 0;
         background: none;

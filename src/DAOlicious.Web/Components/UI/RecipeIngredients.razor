@@ -49,43 +49,23 @@
             else if (flag is null && IngredientMarks.Carried(Marks, Recipe.Flags, Homemade.ForLine(ing)?.RecipeId) is { } carried)
             {
                 @* Homemade, and the own recipe brings a problem along (ADR 0073): its dot and reason, the fix sits there. *@
-                <li class="ingredients__item ingredients__item--@(FlagText.Blocks(carried) ? "stop" : "warn")">
-                    <CheckLine CheckKey="index">
-                    <AmountLine Text="@Line(ing)" Unit="@ing.Unit" Icon="@ing.Icon" Dot="@(FlagText.Blocks(carried) ? "stop" : "warn")">
-                        <SeasonMark Season="Recipe.Season" Line="index" />
-                        <sup class="print-only">@(Flags.IndexOf(carried) + 1)</sup>
-                    </AmountLine>
-                    </CheckLine>
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="carried" Number="Flags.IndexOf(carried) + 1" Advice="false">
                     @FindButton(index, ing)
                     @WhyButton(carried)
                     @HomemadeLine(ing)
-                </li>
+                </RecipeLine>
             }
             else if (flag is null)
             {
-                <li class="ingredients__item"><CheckLine CheckKey="index"><AmountLine Text="@Line(ing)" Unit="@ing.Unit" Icon="@ing.Icon"><SeasonMark Season="Recipe.Season" Line="index" /></AmountLine></CheckLine>@FindButton(index, ing)@HomemadeLine(ing)</li>
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season">@FindButton(index, ing)@HomemadeLine(ing)</RecipeLine>
             }
             else
             {
-                <li class="ingredients__item ingredients__item--@(FlagText.Blocks(flag) ? "stop" : "warn")">
-                    <CheckLine CheckKey="index">
-                    <AmountLine Text="@Line(ing)" Unit="@ing.Unit" Icon="@ing.Icon" Dot="@(FlagText.Blocks(flag) ? "stop" : "warn")">
-                        <SeasonMark Season="Recipe.Season" Line="index" />
-                        <sup class="print-only">@(Flags.IndexOf(flag) + 1)</sup> @* on paper: number of the reason under "Why?" *@
-                        <span class="ingredients__action">
-                            @if (FlagText.HasSwap(flag))
-                            {
-                                <Icon Name="chevron-right" Class="ingredients__arrow" />
-                                <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                            }
-                            @T.ShortAction(flag)
-                        </span>
-                    </AmountLine>
-                    </CheckLine>
+                <RecipeLine Index="index" Line="ing" Text="@Line(ing)" Season="Recipe.Season" Flag="flag" Number="Flags.IndexOf(flag) + 1">
                     @FindButton(index, ing)
                     @WhyButton(flag)
                     @HomemadeLine(ing)
-                </li>
+                </RecipeLine>
             }
         }
     </ul>
@@ -156,7 +136,7 @@
             @for (var i = 0; i < _leftOut.Count; i++)
             {
                 var flag = _leftOut[i];
-                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
+                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
             }
         </p>
     };
@@ -210,20 +190,6 @@
     public static IReadOnlyList<string> LeftOutNames(RecipeDetail recipe) =>
         [.. LeftOutMarks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>
-    /// The names every line of the recipe goes by (canonical and what to buy), so a step can
-    /// tell a sentence about left-out lines only (<see cref="StepLeaveOut"/>).
-    /// </summary>
-    public static IReadOnlyList<string> LineNames(RecipeDetail recipe)
-    {
-        ArgumentNullException.ThrowIfNull(recipe);
-        return [.. recipe.Ingredients
-            .SelectMany(l => new[] { l.CanonicalName, l.Item })
-            .OfType<string>()
-            .Where(n => n.Length > 1)
-            .Distinct(StringComparer.OrdinalIgnoreCase)];
-    }
-
     private static IEnumerable<FlaggedIngredientDto> LeftOutMarks(RecipeDetail recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
@@ -236,8 +202,7 @@
     // (rendered once in the traffic light). Not on paper: the reasons print in full there.
     private RenderFragment? WhyButton(FlaggedIngredientDto? flag) => flag is null || Flags.IndexOf(flag) < 0 ? null : __builder =>
     {
-        <button type="button" class="ingredients__why" popovertarget="@RecipeWhySheet.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog"
-                aria-label="@T["Recipe.Why.Open", flag.DisplayName]"><Icon Name="info" /></button>
+        <WhyOpener Class="ingredients__why" Index="Flags.IndexOf(flag)" Name="@flag.DisplayName"><Icon Name="info" /></WhyOpener>
     };
 
     // "› Selbst gemacht: Unsere Gemüsebouillon" under a line the household makes itself (ADR 0073):

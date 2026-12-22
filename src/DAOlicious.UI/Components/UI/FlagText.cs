@@ -177,6 +177,9 @@ public static class FlagText
         return parts.Count == 0 ? null : string.Join(", ", parts);
     }
 
+    /// <summary>The reasons in the order every page and sheet counts them: what decides a red verdict first.</summary>
+    public static IReadOnlyList<FlaggedIngredientDto> BlockingFirst(IReadOnlyList<FlaggedIngredientDto> flags) => [.. flags.OrderByDescending(Blocks)];
+
     /// <summary>True when this flag alone makes the recipe "Doesn't suit".</summary>
     public static bool Blocks(FlaggedIngredientDto flag)
     {

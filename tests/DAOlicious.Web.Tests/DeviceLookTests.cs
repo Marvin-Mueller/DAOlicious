@@ -65,6 +65,12 @@ public sealed class DeviceLookTests : IDisposable
         OneTimeSecret.Put(put, OneTimeSecret.ShareKey, "secret", "/profile");
         var cookie = Assert.Single(put.Response.Headers.SetCookie)!.Split(';')[0];
 
+        // Loaded ahead, nobody sees it yet: the secret stays for the real view.
+        var ahead = Request(cookie);
+        ahead.Request.Headers["Purpose"] = "prefetch";
+        Assert.Null(OneTimeSecret.Take(ahead, OneTimeSecret.ShareKey, "/profile"));
+        Assert.Equal(0, ahead.Response.Headers.SetCookie.Count);
+
         var shown = Request(cookie);
         shown.RequestServices = services;
         Assert.Equal("secret", OneTimeSecret.Take(shown, OneTimeSecret.ShareKey, "/profile"));
