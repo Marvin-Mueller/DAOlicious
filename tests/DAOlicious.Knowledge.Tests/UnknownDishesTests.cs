@@ -24,6 +24,84 @@ public class UnknownDishesTests
     public void Dish_IsNoLongerUnknown(string name) =>
         Assert.NotEqual(KnowledgeGap.Unknown, Kb.GapOf(name, name));
 
+    /// <summary>An occasion, a size or a named mixture in front leaves no filling open (unknown-dishes-rest).</summary>
+    [Theory]
+    [InlineData("christstollen")]
+    [InlineData("weihnachtsstollen")]
+    [InlineData("faschingskrapfen")]
+    [InlineData("gemüsequiche")]
+    [InlineData("gemüse-quiche")]
+    [InlineData("baby-spareribs")]
+    [InlineData("bourbon-vanillesauce")]
+    [InlineData("bourbonvanillesauce")]
+    [InlineData("schoko-berliner")]
+    [InlineData("kokosecken")]
+    [InlineData("pizzastangen")]
+    [InlineData("mohnstangen")]
+    public void JoinedDish_HasItsAllergensChecked(string name) =>
+        Assert.True(Kb.GapOf(name, name) is KnowledgeGap.None or KnowledgeGap.Histamine);
+
+    /// <summary>A bake with a mixture is checked only because it passes on what that mixture may hold.</summary>
+    [Theory]
+    [InlineData("gemüsequiche", "gemüse")]
+    [InlineData("gemüse-frühlingsrollen", "gemüse")]
+    [InlineData("wurzelgemüsekuchen", "wurzelgemüse")]
+    public void BakeWithAMixture_MayHoldWhatTheMixtureMayHold(string name, string mixture)
+    {
+        Assert.True(Kb.GapOf(name, name) is KnowledgeGap.None or KnowledgeGap.Histamine);
+        var bake = Traits.Match(name);
+        var may = Traits.Match(mixture).MayContain;
+        Assert.NotEqual(FoodTraits.None, may);
+        Assert.Equal(may, may & (bake.Contains | bake.MayContain));
+    }
+
+    /// <summary>Any other word in front may be a filling nobody named: whiskey in a cake, fruit on a tart.</summary>
+    [Theory]
+    [InlineData("bourbon-kuchen")]
+    [InlineData("obsttarte")]
+    [InlineData("blubberquiche")]
+    public void JoinedDish_WithAnOpenFilling_StaysUnchecked(string name) =>
+        Assert.False(Kb.GapOf(name, name) is KnowledgeGap.None or KnowledgeGap.Histamine);
+
+    /// <summary>
+    /// A meat dish behind a separator is a second food. A cut or a breading there still describes the
+    /// fish, and in one name the fish is what the dish is made of.
+    /// </summary>
+    [Theory]
+    [InlineData("Lachs, Pulled Pork", true)]
+    [InlineData("Lachs + Pulled Pork", true)]
+    [InlineData("Lachs (Spareribs)", true)]
+    [InlineData("Tofu, Cordon bleu", true)]
+    [InlineData("Lachs, Filet", false)]
+    [InlineData("Lachs, Nuggets", false)]
+    [InlineData("Lachs-Cordon-bleu", false)]
+    [InlineData("Tofu Tonkatsu", false)]
+    public void MeatDish_ListedNextToFishOrTofu_KeepsItsMeat(string line, bool meat) =>
+        Assert.Equal(meat, Traits.Match(line).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>Casein left out says nothing about whey, so the milk stays possible, never certain and never gone.</summary>
+    [Theory]
+    [InlineData("kasein- und glutenfreies brot")]
+    [InlineData("casein- und glutenfreies brot")]
+    [InlineData("kasein-, soja- und glutenfreies brot")]
+    [InlineData("kasein-/glutenfreies brot")]
+    public void CaseinFree_WithASharedEnding_LeavesTheMilkOpen(string name)
+    {
+        var match = Traits.Match(name);
+        Assert.False(match.Contains.HasFlag(FoodTraits.Milk));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Milk));
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
+    }
+
+    /// <summary>Without a shared "frei" the word is the casein itself, and any other word may be a food of its own.</summary>
+    [Theory]
+    [InlineData("joghurt mit kasein- und molkenprotein", FoodTraits.Milk)]
+    [InlineData("kasein und glutenfreies mehl", FoodTraits.Milk)]
+    [InlineData("ei- und glutenfreie nudeln", FoodTraits.Egg)]
+    [InlineData("gluten- und laktosefreies brot", FoodTraits.Wheat)]
+    public void SharedEnding_TakesNothingElseAway(string name, FoodTraits kept) =>
+        Assert.True(Traits.Match(name).Contains.HasFlag(kept));
+
     /// <summary>The ham in it may be pork whatever the cutlet is.</summary>
     [Theory]
     [InlineData("poulet-cordon-bleu")]

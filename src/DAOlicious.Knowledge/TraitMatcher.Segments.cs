@@ -106,9 +106,10 @@ public sealed partial class TraitMatcher
     /// seafood or plant protein in the same word or the word before ("Lachsfiletstreifen",
     /// "Tofu-Geschnetzeltes", "Thunfisch Steak") is that protein, not meat: the cut loses its
     /// meat traits and its meat substitutes, but keeps those for its breading ("Fischnuggets").
-    /// One rule instead of a counter-entry per pair.
+    /// One rule instead of a counter-entry per pair. A meat dish behind a comma or "+" is a food of
+    /// its own ("Lachs, Pulled Pork"), while a cut or a breading there still describes the fish ("Lachs, Filet", "Lachs, Nuggets").
     /// </summary>
-    private static List<(TraitEntry Entry, int End)> WithoutMeatOfProteinCuts(List<(TraitEntry Entry, int End)> found, string text)
+    private static List<(TraitEntry Entry, int End)> WithoutMeatOfProteinCuts(List<(TraitEntry Entry, int End)> found, string text, List<int> gaps)
     {
         const FoodTraits meat = FoodTraits.Meat | MeatKinds.All;
         const FoodTraits seafood = FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs;
@@ -126,6 +127,7 @@ public sealed partial class TraitMatcher
 
             var start = f.End - f.Entry.Key.Length;
             var afterProtein = found.Any(p => IsProtein(p.Entry) && p.End <= start
+                && !(f.Entry.Bake && f.Entry.Contains.HasFlag(FoodTraits.Meat) && gaps.Exists(g => p.End <= g && g < start))
                 && TrimOneSpace(text[p.End..start]) is var gap
                 && (CutLinks.Contains(gap, StringComparer.Ordinal) || OnlyCutsBetweenRegex().IsMatch(gap)));
             return afterProtein

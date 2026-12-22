@@ -138,7 +138,7 @@ public sealed partial class TraitMatcher
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
         var shape = LineShape.Of(name, line);
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(name), written, shape), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(name), written, shape), text, LooseGaps(written));
         var all = found.ToList();
         _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
@@ -256,7 +256,7 @@ public sealed partial class TraitMatcher
     }
 
     /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
-    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithPlainHyphens(text)))));
+    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(NutForms.Respell(VarietyExamples.Drop(WithWholeFreeWords(WithPlainHyphens(text))))));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);
@@ -291,7 +291,7 @@ public sealed partial class TraitMatcher
 
         candidates.AddRange(BridgedCandidates(text, joined));
         candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, [text]), candidates));
-        candidates.AddRange([.. FillingCandidates(text, candidates)]);
+        candidates.AddRange([.. FillingCandidates(text, joined ?? text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
         foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start))
