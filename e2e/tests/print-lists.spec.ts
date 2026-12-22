@@ -104,13 +104,17 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(recipe).toBeVisible();
   await expect(page.getByLabel('Titel')).toBeHidden();
   await expect(print).toBeHidden();
-  // Nor those of the week and its days: only the dates stay on the subtitle line.
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.goto(week);
+  // Printed by the browser's own command, the week shows no controls either: only the dates
+  // stay on the subtitle line.
+  await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.plan-week-nav')).toBeVisible();
   for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
-  await page.goto(week);
   const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
   await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
 });
