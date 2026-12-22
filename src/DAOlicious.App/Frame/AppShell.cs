@@ -150,7 +150,7 @@ public sealed class AppShell : Shell
         }
     }
 
-    // A link in a sheet says exactly what the page below shows, also when it takes every filter away.
+    /// <summary>Shows a tab. A link in a sheet says exactly what the page below shows, also when it takes every filter away.</summary>
     private async Task SwitchTabAsync(string path, bool fromSheet)
     {
         await GoToAsync($"//{RouteName(AppRoutes.PathOnly(path))}");

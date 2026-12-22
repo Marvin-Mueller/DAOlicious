@@ -42,7 +42,7 @@ public abstract class HouseholdView : ComponentBase, IDisposable
 
     private void Refresh(object? sender, EventArgs e) => ReadAgain();
 
-    // The address may already belong to the next page while this one is being thrown away.
+    /// <summary>The page's own path: the address may already belong to the next page while this one is being thrown away.</summary>
     private string _path = "";
 
     /// <inheritdoc/>
