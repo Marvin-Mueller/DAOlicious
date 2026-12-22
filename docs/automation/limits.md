@@ -108,7 +108,7 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
    picks the work up. This is normal, not an error, and needs no message to the maintainer.
 3. **Review** is fired only below "Max review runs in parallel", and next to review runs
-   that already work only while at least 3 unlocked PRs per such run, or one with `auto:urgent`, are waiting (the script
+   that already work only while at least 3 unlocked PRs per such run, or one with `auto:urgent` (only while no fired review run is still starting), are waiting (the script
    checks both for `review` and also counts runs fired in the last 10 minutes without a heartbeat yet).
    A working review run picks up newly ready PRs itself (reviewer.md section 1), so with
    fewer PRs waiting another one would only find locked PRs.

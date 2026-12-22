@@ -17,6 +17,8 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      network first and stored; without a connection, after a server error or after
      6 seconds of waiting, the stored copy is shown. At most 80 pages (oldest go first;
      list, shopping list and offline page are pinned).
+     *Amended 2026-12-21:* a stored page that is still current opens at once and is checked
+     behind it ([ADR 0089](0089-instant-by-default.md) point 5); older ones as described here.
    - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
      refreshed in the background, fingerprinted files are never refreshed. At most 200.
    - A page that was never stored falls back to `/offline`: link to the shopping list
@@ -42,10 +44,16 @@ script cover both cases in the browser and in the installed app on iOS and Andro
    *Amended 2026-12-10:* each tick also notes when it was made (`dao-shop-walk`); the sync
    sends how long ago (`walkKey[i]`/`walkAgo[i]`), so trips ticked offline teach the walking
    order too ([ADR 0079](0079-learned-walking-order.md)).
+   *Amended 2026-12-21:* these changes are entries of the one outbox for every instant
+   action (`dao-outbox`, [ADR 0089](0089-instant-by-default.md) point 3); the fields of the sync
+   post stay the same.
 4. **Privacy**: stored pages stay on the device. Signing out must clear them
    (`Clear-Site-Data: "cache", "storage"` on the sign-out response, or the service
    worker message `{ type: 'clear' }`), so a shared device does not keep a household's
    list (to be wired into the sign-out of ADR 0015).
+   *Amended 2026-12-22:* a sign-in can also end elsewhere (removed passkey, deleted household).
+   When the server then answers a page with 401 or leads to the sign-in page, the service worker
+   empties its store the same way; changes waiting in `localStorage` stay.
 
 ## Consequences
 - Recipes once opened, favourites and the shopping list work without a connection, in

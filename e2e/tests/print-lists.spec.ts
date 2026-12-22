@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
@@ -23,23 +23,26 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   await page.locator('#shop-add-name').fill(own);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
+  // Print is a row of the list's "⋯"; it closes the sheet before the dialog opens.
+  await page.locator('[aria-haspopup][popovertarget="shop-more"]').click();
   const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
   await expect(print).toBeVisible();
   await expectNoHorizontalScroll(page);
   await stubPrint(page);
   await print.click();
   expect(await printed(page)).toBe(1);
+  await expect(page.locator('#shop-more')).not.toBeVisible();
 
   await page.emulateMedia({ media: 'print' });
   const line = page.locator('.shop-item', { hasText: own });
   await expect(line).toBeVisible();
   await expect(page.locator('#shop-add-name')).toBeHidden();
-  await expect(print).toBeHidden();
+  await expect(page.locator('[aria-haspopup][popovertarget="shop-more"]')).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: tick the line off and clear the ticked lines.
   await afterPost(page, () => line.click());
-  await page.locator('.shop-done__summary').click();
+  await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
   await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
 });
@@ -68,6 +71,9 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   for (const control of await meal.locator('form, button').all()) await expect(control).toBeHidden();
   await expect(meal.locator('[data-plan-move]')).toBeHidden();
   await expect(print).toBeHidden();
+  // Nor those of the week and its days: only the dates stay on the subtitle line.
+  await expect(page.locator('.plan-week-nav')).toBeVisible();
+  for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
@@ -102,6 +108,7 @@ test.describe('live', () => {
       w.openAtPrint = -1;
       w.print = () => { w.openAtPrint = w.liveOpen(); };
     });
+    await page.locator('[aria-haspopup][popovertarget="shop-more"]').click();
     await page.getByRole('button', { name: 'Drucken oder als PDF' }).click();
     expect(await page.evaluate(() => (window as unknown as { openAtPrint: number }).openAtPrint)).toBe(0);
 

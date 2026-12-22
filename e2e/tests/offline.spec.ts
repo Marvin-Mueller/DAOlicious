@@ -130,7 +130,7 @@ test('Ticking off online stays quiet: no "not synced yet" hint flashes up', asyn
   await row.click();
   await expect(row).toHaveAttribute('aria-pressed', 'true');
   // Through to the server: nothing waits on the device any more.
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-shop-pending'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-outbox'))).toBeNull();
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => (window as unknown as { shownPending: boolean }).shownPending)).toBe(false);
 
@@ -151,9 +151,9 @@ test('Ticks made offline keep their time and teach the walk once back online', a
 
   await context.setOffline(true);
   for (const item of items) await page.locator('form[action="/shopping/tick"] button', { hasText: item }).click();
-  const walk = await page.evaluate(() => JSON.parse(localStorage.getItem('dao-shop-walk') ?? '{}'));
-  expect(Object.keys(walk)).toHaveLength(2);
-  expect(Object.values(walk).every(at => typeof at === 'number')).toBe(true);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('dao-outbox') ?? '[]') as { at: unknown; ago?: string }[]);
+  expect(kept).toHaveLength(2);
+  expect(kept.every(e => typeof e.at === 'number' && e.ago === 'walkAgo')).toBe(true);
 
   const sync = page.waitForRequest(r => r.url().endsWith('/shopping/sync') && r.method() === 'POST');
   await context.setOffline(false);
@@ -161,5 +161,5 @@ test('Ticks made offline keep their time and teach the walk once back online', a
   const body = (await sync).postData() ?? '';
   expect(body).toContain('walkKey');
   expect(body).toContain('walkAgo');
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-shop-walk'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-outbox'))).toBeNull();
 });

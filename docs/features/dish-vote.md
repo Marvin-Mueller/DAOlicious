@@ -16,7 +16,7 @@ and the winner goes into the week plan. What exists today:
   flags only: not planned this or last week, main dishes first, no main ingredient twice in
   a row.
 - The week plan (`meal-plan.json`, `PlannedMeal`) holds a dish per day and slot with its
-  party key; the week plan's "+" has a pick mode (`/week/choose`, notice on the list,
+  party key; the week plan has a pick mode (a day's "+ Abendessen" or its "⋯", `/week/choose`, notice on the list,
   "Für heute planen" on the recipe page, `Plan.PickFor`).
 - Accounts (ADR 0015) may be linked to a person (`Account.ProfileId`). The diary already
   decides who may act for whom (`DiaryAccess.Visible`: one's own person and the people
@@ -43,7 +43,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    ("Mit Anpassung" before "Ungeprüft", ADR 0074)
    are left. Never Red. The person who
    started the vote (anyone, when it was started without accounts) can swap any candidate
-   while it runs ("Tauschen" on its row, `VoteSwap`): a pick mode like the week plan's "+"
+   while it runs ("Tauschen" on its row, `VoteSwap`): a pick mode like the week plan's
    (cookie `dao-wahl-tausch`, one hour; it ends the week's pick mode and the other way
    round). The list says "Wähle ein Gericht für die Wahl statt …"; the recipe page offers
    "Zur Wahl" instead of "Für … planen", or says why the dish cannot go up (already a

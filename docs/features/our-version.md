@@ -47,7 +47,8 @@ changed by each household for itself.
 6. **Going back.** "Unsere Fassung löschen" (with confirmation) is a runtime command like
    deleting a recipe (`IRecipeCommands.DeleteOwnVersion`, ADR 0013): it removes the own row
    and the adapted variants on top of it. A household that lets go of a recipe takes its own
-   version along.
+   version along. Where the household makes ingredients itself (ADR 0073), a job
+   then rates the recipes that use this one again.
 7. **Words.** "Unsere Fassung" / "Unsere" (de), "Our version" / "Ours" (en), "Nuestra
    versión" / "Nuestra" (es). Never "Kopie", "Variante" or "Version" in the UI.
 8. **Written versions on top of ours.** The adapted view of a recipe with our version is

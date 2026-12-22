@@ -1562,8 +1562,8 @@
           "amount": 50,
           "unit": "g",
           "role": "defining",
-          "context": "any",
-          "heat": "unknown"
+          "context": "raw_topping",
+          "heat": "raw"
         }
       ],
       "expected": {
@@ -2713,10 +2713,10 @@
         }
       ],
       "expected": {
-        "default": "Yellow (uncertain): Spätzle, Bergkäse",
-        "histamine": "Yellow (uncertain): Spätzle, Bergkäse",
-        "histamine-not-fresh": "Yellow (uncertain): Spätzle, Bergkäse",
-        "histamine-avoid-only": "Yellow (uncertain): Spätzle, Bergkäse",
+        "default": "Yellow (uncertain): Bergkäse",
+        "histamine": "Yellow (uncertain): Bergkäse",
+        "histamine-not-fresh": "Yellow (uncertain): Bergkäse",
+        "histamine-avoid-only": "Yellow (uncertain): Bergkäse",
         "lactose": "Green",
         "lactose-strict": "Yellow: Bergkäse (omit), Butter → Pflanzenöl (z. B. Rapsöl)",
         "vegetarian": "Yellow: Bergkäse → Vegetarischer Käse (mikrobielles Lab)",

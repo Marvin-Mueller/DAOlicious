@@ -160,7 +160,7 @@
 
     private string SheetId => SheetIdOf(Day);
 
-    /// <summary>Id of the day's guest sheet, opened from the day's "+" (<see cref="PlanDayAdd"/>).</summary>
+    /// <summary>Id of the day's guest sheet, opened from the day's "⋯" (<see cref="PlanDayAdd"/>).</summary>
     public static string SheetIdOf(DateOnly day) => $"guests-{MealPlanEndpoints.Iso(day)}";
 
     private string StripTitle(MealSlot meal) => meal switch

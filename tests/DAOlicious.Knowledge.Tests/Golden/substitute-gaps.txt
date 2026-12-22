@@ -17,15 +17,19 @@ Crustaceans kaisergranat
 Crustaceans krabbe
 Crustaceans krabben
 Crustaceans krebs
+Crustaceans krevette
+Crustaceans krustentier
 Crustaceans languste
 Crustaceans langustine
 Crustaceans prawn
 Crustaceans scampi
+Crustaceans schalentier
 Crustaceans shrimp
 Fish aal
 Fish anchovi
 Fish barsch
 Fish brasse
+Fish bueckling
 Fish dorade
 Fish dorsch
 Fish egli
@@ -44,6 +48,8 @@ Fish kaviar
 Fish lachs
 Fish lachsforelle
 Fish loup de mer
+Fish mahi mahi
+Fish mahimahi
 Fish makrele
 Fish matjes
 Fish pangasius
@@ -72,6 +78,7 @@ Fish thunfisch
 Fish tilapia
 Fish waller
 Fish wels
+Fish welsfilet
 Fish wolfsbarsch
 Fish zander
 Molluscs auster
@@ -81,6 +88,7 @@ Molluscs krake
 Molluscs muschel
 Molluscs oktopus
 Molluscs pulpo
+Molluscs schalentier
 Molluscs schnecke
 Molluscs sepia
 Molluscs tintenfisch
@@ -105,6 +113,8 @@ MammalMeat roastbeef
 MammalMeat rumpsteak
 MammalMeat t bone
 MammalMeat tafelspitz
+MammalMeat zunge
+MammalMeat zungen
 Meat braten
 Meat carpaccio
 Meat entrecote
@@ -117,6 +127,7 @@ Meat leber
 Meat markknochen
 Meat nierchen
 Meat niere
+Meat nierli
 Meat ochsenschwanz
 Meat rib eye
 Meat ribeye
@@ -127,6 +138,8 @@ Meat steak
 Meat t bone
 Meat tafelspitz
 Meat tatar
+Meat zunge
+Meat zungen
 
 ## open: No substitute fixes Alcohol for these entries yet.
 Alcohol alkohol
@@ -141,10 +154,13 @@ Alcohol birnengeist
 Alcohol birnenschnaps
 Alcohol brandy
 Alcohol calvados
+Alcohol cava
 Alcohol champagner
 Alcohol cidre
 Alcohol cognac
+Alcohol cremant
 Alcohol eierlikoer
+Alcohol ethanol
 Alcohol gin
 Alcohol grappa
 Alcohol kirsch
@@ -166,15 +182,20 @@ Alcohol ouzo
 Alcohol pastis
 Alcohol pflaumenbrand
 Alcohol pflaumenschnaps
+Alcohol pils
+Alcohol pilsener
+Alcohol pilsner
 Alcohol portwein
 Alcohol prosecco
 Alcohol reiswein
+Alcohol rhum
 Alcohol rum
 Alcohol sake
 Alcohol schnaps
 Alcohol sekt
 Alcohol shaoxing
 Alcohol sherry
+Alcohol spirituose
 Alcohol tequila
 Alcohol vin santo
 Alcohol vodka
@@ -208,12 +229,14 @@ BirchPollenFoods edamame
 BirchPollenFoods getrocknete aprikose
 BirchPollenFoods getrocknete pflaume
 BirchPollenFoods getrocknete pflaumen
+BirchPollenFoods golden delicious
 BirchPollenFoods karotte
 BirchPollenFoods moehre
 BirchPollenFoods mohrruebe
 BirchPollenFoods pflaumen getrocknet
 BirchPollenFoods ruebli
 BirchPollenFoods rueebli
+BirchPollenFoods schattenmorelle
 BirchPollenFoods softaprikose
 BirchPollenFoods soja
 BirchPollenFoods sojabohne
@@ -224,6 +247,7 @@ BirchPollenFoods sojahack
 BirchPollenFoods sojajoghurt
 BirchPollenFoods sojamehl
 BirchPollenFoods sojamilch
+BirchPollenFoods sojaobers
 BirchPollenFoods sojasahne
 BirchPollenFoods sojaschnetzel
 BirchPollenFoods sojawuerstchen
@@ -235,6 +259,7 @@ BirchPollenFoods tofuwuerstchen
 BirchPollenFoods tofuwurst
 BirchPollenFoods trockenaprikose
 BirchPollenFoods trockenpflaume
+BirchPollenFoods weichsel
 BirchPollenFoods zwetsch
 
 ## open: No substitute fixes Buckwheat for these entries yet (pizzoccheri and Heidensterz are buckwheat dishes; sarrasin names the grain in French recipes).
@@ -285,6 +310,7 @@ Egg grana
 Egg hollandaise
 Egg japonais
 Egg knoepfle
+Egg knoepfli
 Egg loeffelbiskuit
 Egg maultasche
 Egg mayo
@@ -296,6 +322,7 @@ Egg sauce hollandaise
 Egg schenkeli
 Egg semmelknoedel
 Egg spaetzle
+Egg spaetzli
 Egg tortellini
 Egg tortelloni
 Egg zimtstern
@@ -312,10 +339,10 @@ Fish worcester
 ## open: No substitute fixes Fructans for these entries yet.
 Fructans aioli
 Fructans artischocke
+Fructans backwaren
 Fructans baguette
 Fructans blini
 Fructans brezel
-Fructans broesel
 Fructans butter blaetterteig
 Fructans butter kuchenteig
 Fructans butter muerbeteig
@@ -330,8 +357,9 @@ Fructans conchiglie
 Fructans cracker
 Fructans crepe
 Fructans croissant
-Fructans croutons
+Fructans crouton
 Fructans dinkel
+Fructans dunst
 Fructans eierteigwaren
 Fructans einkorn
 Fructans emmer
@@ -340,17 +368,20 @@ Fructans fettuccine
 Fructans fladenbrot
 Fructans flammkuchen
 Fructans fusilli
+Fructans gebaeck
 Fructans gerste
 Fructans gersten
 Fructans gipfeli
 Fructans graupen
 Fructans grissini
 Fructans gruenkern
+Fructans gruenkorn
 Fructans honigkuchen
 Fructans inulin
 Fructans kamut
 Fructans khorasan
 Fructans knoepfle
+Fructans knoepfli
 Fructans kuchenteig
 Fructans lasagne
 Fructans laugen
@@ -387,8 +418,10 @@ Fructans schenkeli
 Fructans semmel
 Fructans semmelknoedel
 Fructans spaetzle
+Fructans spaetzli
 Fructans spaghettini
 Fructans spekulatius
+Fructans spelz
 Fructans tagliatelle
 Fructans teig
 Fructans toast
@@ -405,6 +438,7 @@ Fructans weizen
 Fructans wrap
 Fructans wraps
 Fructans zichorie
+Fructans zweikorn
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -419,10 +453,12 @@ Fructose feigen getrocknet
 Fructose fruktoseglukose
 Fructose getrocknete feige
 Fructose getrocknete feigen
+Fructose golden delicious
 Fructose honigkuchen
 Fructose korinthe
 Fructose mango
 Fructose rosine
+Fructose schattenmorelle
 Fructose spargel
 Fructose studentenfutter
 Fructose suessmost
@@ -431,9 +467,23 @@ Fructose trockenfeige
 Fructose trockenfruecht
 Fructose trockenobst
 Fructose wassermelone
+Fructose weichsel
 
 ## open: No substitute fixes Gluten for these entries yet.
+Gluten backwaren
 Gluten baguette
+Gluten dunst
+Gluten gebaeck
+Gluten getreide
+Gluten gluten
+Gluten gruenkorn
+Gluten haferobers
+Gluten knoepfli
+Gluten ovomaltine
+Gluten spaetzli
+Gluten spelz
+Gluten zweikorn
+Wheat backwaren
 Wheat baguette
 Gluten bechamel
 Wheat bechamel
@@ -441,8 +491,6 @@ Gluten blini
 Wheat blini
 Gluten brezel
 Wheat brezel
-Gluten broesel
-Wheat broesel
 Wheat buttergipfeli
 Gluten cannelloni
 Wheat cannelloni
@@ -457,8 +505,8 @@ Wheat cracker
 Gluten crepe
 Wheat crepe
 Wheat croissant
-Gluten croutons
-Wheat croutons
+Gluten crouton
+Wheat crouton
 Gluten dinkel
 Wheat dinkel
 Gluten dinkelmilch
@@ -466,6 +514,7 @@ Wheat dinkelmilch
 Gluten dinkelsauerteig
 Wheat dinkelsauerteig
 Gluten eierteigwaren
+Wheat dunst
 Wheat eierteigwaren
 Gluten einkorn
 Wheat einkorn
@@ -487,8 +536,10 @@ Gluten fusilli
 Wheat fusilli
 Gluten gerste
 Gluten gersten
+Wheat gebaeck
 Wheat gipfeli
 Gluten gnocchi
+Wheat gluten
 Wheat gnocchi
 Gluten granola
 Gluten graupen
@@ -497,6 +548,7 @@ Gluten gruenkern
 Wheat gruenkern
 Gluten hafersahne
 Gluten honigkuchen
+Wheat gruenkorn
 Wheat honigkuchen
 Gluten kamut
 Wheat kamut
@@ -505,6 +557,7 @@ Wheat khorasan
 Gluten knoepfle
 Wheat knoepfle
 Gluten krokette
+Wheat knoepfli
 Wheat krokette
 Gluten lasagne
 Wheat lasagne
@@ -582,10 +635,12 @@ Wheat semmelknoedel
 Gluten spaetzle
 Wheat spaetzle
 Gluten spaghettini
+Wheat spaetzli
 Wheat spaghettini
 Gluten spekulatius
 Wheat spekulatius
 Gluten suppenwuerze
+Wheat spelz
 Wheat suppenwuerze
 Gluten tagliatelle
 Wheat tagliatelle
@@ -620,6 +675,7 @@ Wheat tortilla
 Gluten triticale
 Wheat triticale
 Gluten udon
+Gluten vitalgluten
 Wheat udon
 Gluten waffel
 Wheat waffel
@@ -635,6 +691,8 @@ Gluten wraps
 Wheat wraps
 Wheat grissini
 Wheat muffin
+Wheat vitalgluten
+Wheat zweikorn
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -645,8 +703,12 @@ Gos dal
 Gos dhal
 Gos erbse
 Gos erbsenmehl
+Gos erbsli
 Gos falafel
+Gos hommus
+Gos houmous
 Gos hummus
+Gos humus
 Gos kichererbse
 Gos kichererbsenmehl
 Gos linse
@@ -661,6 +723,7 @@ GrassPollenFoods fleischtomate
 GrassPollenFoods ketchup
 GrassPollenFoods kirschtomate
 GrassPollenFoods pflaumentomate
+GrassPollenFoods pico de gallo
 GrassPollenFoods pomodor
 GrassPollenFoods tomatenmark
 
@@ -681,8 +744,12 @@ Lactose creme double
 Lactose crepe
 Lactose eiscreme
 Lactose glace
+Lactose lactose
+Lactose laktose
+Lactose laktosepulver
 Lactose milcheis
 Lactose milchschokolade
+Lactose ovomaltine
 Lactose paneer
 Lactose pfannkuchen
 Lactose raita
@@ -697,7 +764,9 @@ Lactose softeis
 Lactose tsatsiki
 Lactose tzatziki
 Lactose vanilleeis
+Lactose weisse couverture
 Lactose weisse kuvertuere
+Lactose weisse schoggi
 Lactose weisse schokolade
 Lactose zaziki
 
@@ -716,10 +785,15 @@ Legumes erbse
 Legumes erbsenhack
 Legumes erbsenmehl
 Legumes erbsenmilch
+Legumes erbsli
 Legumes falafel
+Legumes fisole
 Legumes gruene bohne
 Legumes gruene bohnen
+Legumes hommus
+Legumes houmous
 Legumes hummus
+Legumes humus
 Legumes kefe
 Legumes keniabohne
 Legumes kichererbse
@@ -744,16 +818,15 @@ Macadamia macadamiaoel
 
 ## open: No substitute fixes MammalMeat for these entries yet (alpha-gal: poultry or fish would fit many of them).
 MammalMeat aspik
-MammalMeat bacon
 MammalMeat beef
 MammalMeat bresaola
 MammalMeat buendnerfleisch
 MammalMeat cabanossi
 MammalMeat cervelat
 MammalMeat chorizo
+MammalMeat coppa
 MammalMeat goetterspeise
 MammalMeat griebenschmalz
-MammalMeat guanciale
 MammalMeat hackepeter
 MammalMeat hammel
 MammalMeat hase
@@ -770,13 +843,11 @@ MammalMeat lachsschinken
 MammalMeat lamm
 MammalMeat lammfleisch
 MammalMeat landjaeger
-MammalMeat lardo
 MammalMeat mett
 MammalMeat milchlamm
 MammalMeat mortadella
 MammalMeat nduja
 MammalMeat ochse
-MammalMeat pancetta
 MammalMeat pastrami
 MammalMeat pferd
 MammalMeat reh
@@ -788,9 +859,14 @@ MammalMeat schaf
 MammalMeat schinken
 MammalMeat schwein
 MammalMeat talg
+MammalMeat wild
+MammalMeat wildbret
 MammalMeat wildfleisch
 MammalMeat wildfond
+MammalMeat wild gulasch
+MammalMeat wild ragout
 MammalMeat wildgulasch
+MammalMeat wildragout
 MammalMeat wildschwein
 MammalMeat zicklein
 MammalMeat ziegenfleisch
@@ -799,10 +875,13 @@ MammalMeat ziegenfleisch
 Mannitol bleichsellerie
 Mannitol blumenkohl
 Mannitol champignon
+Mannitol egerling
 Mannitol kaiserschote
+Mannitol karfiol
 Mannitol kefe
 Mannitol mannit
 Mannitol pilz
+Mannitol schwammerl
 Mannitol selleriestange
 Mannitol shiitake
 Mannitol stangen sellerie
@@ -814,7 +893,6 @@ Mannitol zuckerschote
 ## open: No substitute fixes Meat for these entries yet.
 Meat aspik
 Meat aufschnitt
-Meat bacon
 Meat beef
 Meat bierschinken
 Meat braet
@@ -830,6 +908,7 @@ Meat cabanossi
 Meat cervelat
 Meat cevapcici
 Meat chorizo
+Meat coppa
 Meat doener
 Meat ente
 Meat fasan
@@ -840,7 +919,6 @@ Meat gans
 Meat gefluegelschinken
 Meat goetterspeise
 Meat griebenschmalz
-Meat guanciale
 Meat hackbaell
 Meat hackepeter
 Meat hammel
@@ -859,14 +937,12 @@ Meat lachsschinken
 Meat lamm
 Meat lammfleisch
 Meat landjaeger
-Meat lardo
 Meat leberkaese
 Meat mett
 Meat milchlamm
 Meat mortadella
 Meat nduja
 Meat ochse
-Meat pancetta
 Meat pastrami
 Meat pferd
 Meat prosciutto
@@ -889,13 +965,19 @@ Meat schaf
 Meat schinken
 Meat schmalz
 Meat schwein
+Meat strauss
 Meat talg
 Meat taube
 Meat tierische fette
 Meat wachtel
+Meat wild
+Meat wildbret
 Meat wildfleisch
 Meat wildfond
+Meat wild gulasch
+Meat wild ragout
 Meat wildgulasch
+Meat wildragout
 Meat wildschwein
 Meat zicklein
 Meat ziegenfleisch
@@ -932,12 +1014,17 @@ Milk halloumi
 Milk hollandaise
 Milk huettenkaese
 Milk kondensmilch
+Milk lactose
+Milk laktose
+Milk laktosepulver
 Milk manchego
+Milk manchegokaese
 Milk milcheis
 Milk milchschokolade
 Milk molke
 Milk nussbutter
 Milk nutella
+Milk ovomaltine
 Milk paneer
 Milk parmigiano
 Milk pecorino
@@ -945,6 +1032,7 @@ Milk pfannkuchen
 Milk provolone
 Milk raclette
 Milk raita
+Milk rochefort
 Milk roquefort
 Milk sahneeis
 Milk sauce hollandaise
@@ -961,12 +1049,15 @@ Milk skyr
 Milk softeis
 Milk taleggio
 Milk tilsiter
+Milk tilsiterkaese
 Milk tsatsiki
 Milk tzatziki
 Milk vacherin
 Milk vanilleeis
 Milk weggli
+Milk weisse couverture
 Milk weisse kuvertuere
+Milk weisse schoggi
 Milk weisse schokolade
 Milk zaziki
 
@@ -984,20 +1075,26 @@ MugwortPollenFoods karotte
 MugwortPollenFoods koriander
 MugwortPollenFoods kreuzkuemmel
 MugwortPollenFoods kuemmel
+MugwortPollenFoods kumin
 MugwortPollenFoods mango
 MugwortPollenFoods moehre
 MugwortPollenFoods mohrruebe
+MugwortPollenFoods peterli
 MugwortPollenFoods petersil
 MugwortPollenFoods ruebli
 MugwortPollenFoods rueebli
 
 ## open: No substitute fixes Mustard for these entries yet.
 Mustard dijon
+Mustard moutarde
 Mustard senf
 
 ## open: No substitute fixes Nickel for these entries yet.
 Nickel baumnuesse
 Nickel baumnuss
+Nickel baumnusshaelfte
+Nickel baumnusskern
+Nickel baumnussstueck
 Nickel bohne
 Nickel borlotti
 Nickel brechbohne
@@ -1007,6 +1104,7 @@ Nickel butterbohne
 Nickel cannellini
 Nickel cantucci
 Nickel cashew
+Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewmus
@@ -1022,17 +1120,23 @@ Nickel erbse
 Nickel erbsenhack
 Nickel erbsenmehl
 Nickel erbsenmilch
+Nickel erbsli
 Nickel erdnuesse
+Nickel erdnuessli
 Nickel erdnuss
 Nickel erdnussbutter
 Nickel falafel
+Nickel fisole
 Nickel gianduja
 Nickel granola
 Nickel gruene bohne
 Nickel gruene bohnen
 Nickel hafer
 Nickel hafermehl
+Nickel haferobers
 Nickel hafersahne
+Nickel halbe baumnuesse
+Nickel halbe walnuesse
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnussbutter
@@ -1040,7 +1144,10 @@ Nickel haselnussmehl
 Nickel haselnussmus
 Nickel heidensterz
 Nickel hoisin
+Nickel hommus
+Nickel houmous
 Nickel hummus
+Nickel humus
 Nickel kakao
 Nickel kakaobohne
 Nickel kascha
@@ -1071,6 +1178,7 @@ Nickel nuss
 Nickel nussmischung
 Nickel nussmus
 Nickel nutella
+Nickel ovomaltine
 Nickel para
 Nickel paranuesse
 Nickel paranuss
@@ -1094,10 +1202,12 @@ Nickel sojahack
 Nickel sojajoghurt
 Nickel sojamehl
 Nickel sojamilch
+Nickel sojaobers
 Nickel sojasahne
 Nickel sojaschnetzel
 Nickel sojawuerstchen
 Nickel sojawurst
+Nickel spanische nuessli
 Nickel speckbohne
 Nickel stangenbohne
 Nickel studentenfutter
@@ -1111,6 +1221,10 @@ Nickel tofuwurst
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
+Nickel walnusshaelfte
+Nickel walnusskern
+Nickel walnussmehl
+Nickel walnussstueck
 Nickel zimtstern
 
 ## open: No substitute fixes Nightshades for these entries yet.
@@ -1155,6 +1269,7 @@ Nightshades pfefferoni
 Nightshades pfefferschote
 Nightshades pflaumentomate
 Nightshades physalis
+Nightshades pico de gallo
 Nightshades pimenton
 Nightshades pimiento
 Nightshades piri piri
@@ -1197,21 +1312,18 @@ PineNuts zirbennuss
 Pistachio pistazienoel
 
 ## open: No substitute fixes Pork for these entries yet.
-Pork bacon
 Pork cabanossi
 Pork chorizo
+Pork coppa
 Pork griebenschmalz
-Pork guanciale
 Pork hackepeter
 Pork kasseler
 Pork kassler
 Pork rippli
 Pork lachsschinken
-Pork lardo
 Pork mett
 Pork mortadella
 Pork nduja
-Pork pancetta
 Pork salsiccia
 Pork schinken
 Pork schwein
@@ -1224,9 +1336,11 @@ Salicylates aprikosen getrocknet
 Salicylates backpflaume
 Salicylates bockshornklee
 Salicylates brombeere
+Salicylates cava
 Salicylates cayenne
 Salicylates chiliflocken
 Salicylates chilipulver
+Salicylates cremant
 Salicylates cumin
 Salicylates curcuma
 Salicylates currypulver
@@ -1251,6 +1365,7 @@ Salicylates ingwerpulver
 Salicylates ingwerwurzel
 Salicylates korinthe
 Salicylates kreuzkuemmel
+Salicylates kumin
 Salicylates kurkuma
 Salicylates lebkuchengewuerz
 Salicylates madeira
@@ -1259,6 +1374,7 @@ Salicylates matcha
 Salicylates met
 Salicylates minz
 Salicylates oregano
+Salicylates origano
 Salicylates paprikapulver
 Salicylates pfeffer
 Salicylates pfefferkoerner
@@ -1317,6 +1433,8 @@ Sorbitol birnel
 Sorbitol birnendicksaft
 Sorbitol brombeere
 Sorbitol doerrpflaume
+Sorbitol glucitol
+Sorbitol golden delicious
 Sorbitol guacamole
 Sorbitol getrocknete aprikose
 Sorbitol getrocknete pflaume
@@ -1326,6 +1444,7 @@ Sorbitol nektarine
 Sorbitol pfirsich
 Sorbitol pflaume
 Sorbitol pflaumen getrocknet
+Sorbitol schattenmorelle
 Sorbitol softaprikose
 Sorbitol sorbit
 Sorbitol suessmost
@@ -1333,6 +1452,7 @@ Sorbitol trockenaprikose
 Sorbitol trockenfruecht
 Sorbitol trockenobst
 Sorbitol trockenpflaume
+Sorbitol weichsel
 Sorbitol zwetsch
 
 ## open: No substitute fixes Soy for these entries yet (backlog nut-sesame-soy-swaps).
@@ -1350,8 +1470,10 @@ Soy sojagranulat
 Soy sojahack
 Soy sojajoghurt
 Soy sojalecithin
+Soy sojalezithin
 Soy sojamehl
 Soy sojamilch
+Soy sojaobers
 Soy sojaoel
 Soy sojasahne
 Soy sojaschnetzel
@@ -1366,7 +1488,9 @@ Soy tofuwuerstchen
 Soy tofuwurst
 
 ## open: No substitute fixes Sulphites for these entries yet.
+Sulphites cava
 Sulphites champagner
+Sulphites cremant
 Sulphites madeira
 Sulphites marsala
 Sulphites portwein

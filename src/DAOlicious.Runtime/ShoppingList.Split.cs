@@ -34,7 +34,7 @@ public static partial class ShoppingList
         List<ShoppingEntry> bought = [entry with { Amount = DAOlicious.Data.Portions.Scale(line.Amount, unit, factor * (1 - split.Share)) }];
         if (split.Portion is { } portion && !string.IsNullOrWhiteSpace(portion.ToDisplay))
         {
-            var measure = portion.MeasureFor(unit);
+            var measure = portion.MeasureFor(unit, line.Amount);
             var extra = entry with { Id = newId(), Amount = DAOlicious.Data.Portions.Scale(line.Amount, measure.Unit, factor * split.Share * measure.Ratio), Unit = measure.Unit };
             bought.Add(Swapped(extra, dto, portion, affected));
         }
