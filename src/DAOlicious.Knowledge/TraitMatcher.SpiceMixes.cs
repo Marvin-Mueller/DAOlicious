@@ -17,8 +17,15 @@ public sealed partial class TraitMatcher
     private static readonly string[] SpiceTails = ["", "e", "mischung", "mischungen", "salz", "zubereitung"];
 
     /// <summary>
+    /// Word parts that say what is in a seasoning, not what it is for: broth seasonings
+    /// ("Rinderbrühgewürz") hold meat extract or fat, bacon and ham ones may hold the meat itself.
+    /// </summary>
+    private static readonly string[] MeatyContents = ["brueh", "bouillon", "fond", "speck", "schinken"];
+
+    /// <summary>
     /// Takes meat, and only meat, from the first part of a spice mix: other traits stay, because a
     /// mix can carry them ("Frikadellengewürz" with breadcrumbs), so a doubt never turns green.
+    /// Such mixes usually hold paprika [SPX], so nightshades depend on the product.
     /// </summary>
     private static (TraitEntry Entry, int End) WithoutMeatOfSpiceMix((TraitEntry Entry, int End) match, string text, string? joined)
     {
@@ -28,7 +35,7 @@ public sealed partial class TraitMatcher
             ? (entry with
             {
                 Contains = entry.Contains & ~meat,
-                MayContain = entry.MayContain & ~meat,
+                MayContain = (entry.MayContain & ~meat) | FoodTraits.Nightshades,
                 Alternatives = [],
                 Species = false,
                 Cut = false,
@@ -46,6 +53,12 @@ public sealed partial class TraitMatcher
     private static bool NamesSpiceMix(string text, string? joined, int end)
     {
         var wordEnd = WordEnd(text, end);
+        var word = text[(text.AsSpan(0, end).LastIndexOf(' ') + 1)..wordEnd];
+        if (MeatyContents.Any(part => word.Contains(part, StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
         if (EndsAsSpiceMix(text[end..wordEnd]))
         {
             return true;
@@ -57,7 +70,6 @@ public sealed partial class TraitMatcher
         }
 
         var next = text[(wordEnd + 1)..WordEnd(text, wordEnd + 1)];
-        var word = text[(text.AsSpan(0, end).LastIndexOf(' ') + 1)..wordEnd];
         return next.StartsWith(Spice, StringComparison.Ordinal)
             && EndsAsSpiceMix(next)
             && Occurrences(joined, word + next, TraitMatchMode.Suffix)

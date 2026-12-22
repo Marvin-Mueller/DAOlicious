@@ -46,7 +46,7 @@
         { "keys": ["weisskabis", "weisskohl"], "fresh": [6, 7, 8, 9, 10, 11], "stored": [1, 2, 3, 4, 12] },
         { "keys": ["wirz", "wirsing"], "fresh": [6, 7, 8, 9, 10, 11] },
         { "keys": ["chinakohl"], "fresh": [7, 8, 9, 10, 11] },
-        { "keys": ["kürbis", "butternut", "butternutkürbis", "butternut-kürbis", "butternusskürbis", "butternuss-kürbis", "hokkaido", "hokkaidokürbis", "hokkaido-kürbis"], "fresh": [9, 10], "stored": [11, 12, 1] },
+        { "keys": ["kürbis", "butternut", "butternutkürbis", "butternut-kürbis", "butternuss", "butternusskürbis", "butternuss-kürbis", "nusskürbis", "hokkaido", "hokkaidokürbis", "hokkaido-kürbis"], "fresh": [9, 10], "stored": [11, 12, 1] },
         { "keys": ["pastinake", "pastinaken"], "fresh": [10, 11, 12, 1, 2] },
         { "keys": ["schwarzwurzel", "schwarzwurzeln"], "fresh": [11, 12, 1] },
         { "keys": ["topinambur"], "fresh": [11, 12, 1, 2] },

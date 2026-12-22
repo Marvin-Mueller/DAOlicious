@@ -102,6 +102,32 @@ public class TraitMatcherTests
     }
 
     [Theory]
+    [InlineData("Gyrosgewürz")]
+    [InlineData("Gyrosgewürze")]
+    [InlineData("Hähnchen-Gewürz")]
+    [InlineData("Grillhähnchen-Gewürz")]
+    [InlineData("Steakgewürz")]
+    public void SpiceMix_NamedAfterMeat_MayHoldPaprikaInEverySpelling(string text) =>
+        Assert.True(Matcher.Match(string.Empty, text).MayContain.HasFlag(FoodTraits.Nightshades));
+
+    [Theory]
+    [InlineData("Rinderbrühegewürz")]
+    [InlineData("Rinderbrühe-Gewürz")]
+    [InlineData("Rinderbrühgewürz")]
+    [InlineData("Hühnerbrühgewürz")]
+    [InlineData("Hühnerbouillon-Gewürzmischung")]
+    [InlineData("Fleischbrühe-Gewürz")]
+    [InlineData("Brühe-Gewürz")]
+    [InlineData("Wildfond-Gewürz")]
+    [InlineData("Speckgewürz")]
+    [InlineData("Schinken-Gewürz")]
+    public void SeasoningNamedAfterItsContent_KeepsItsMeat(string text)
+    {
+        var match = Matcher.Match(string.Empty, text);
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.Meat));
+    }
+
+    [Theory]
     [InlineData("Hackfleisch, Gewürze")]
     [InlineData("Hackfleisch (Gewürz)")]
     [InlineData("Hackfleischgewürzt")]

@@ -882,13 +882,24 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 1 EL Gyros-Gewürz                      => - ; Nightshades
 1 EL Gyros Gewürz                      => - ; Nightshades
 1 TL Hähnchengewürz                    => - ; Nightshades
-1 TL Hähnchen-Gewürz                   => - ; -
+1 TL Hähnchen-Gewürz                   => - ; Nightshades
 1 TL Hackfleischgewürz                 => - ; Nightshades
 1 TL Gulaschgewürz                     => - ; Nightshades
-1 TL Steakgewürz                       => - ; -
+1 TL Steakgewürz                       => - ; Nightshades
 400 g Gyros                            => Meat ; Pork, MammalMeat
 500 g Hackfleisch, Gewürze             => Meat ; Pork, MammalMeat
 50 g Kräuterbutter                     => Milk ; -
+1 Butternuss                           => - ; -
+4 Butternussecken                      => Milk, Nickel, TreeNuts ; AllNutKinds, BirchPollenFoods
+200 g Kräuterbutterpilze               => Mannitol, Milk ; -
+4 Kräuterbutterkrebse                  => Crustaceans, Milk ; -
+2 Butterkohlrabi                       => Milk ; -
+1 TL Rinderbrühgewürz                  => MammalMeat, Meat ; -
+1 TL Rinderbrühe-Gewürz                => MammalMeat, Meat ; Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1 TL Hühnerbouillon-Gewürzmischung     => Meat ; Mustard, Nightshades, Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1 TL Fleischbrühe-Gewürz               => Meat ; Pork, MammalMeat, Celery, Gluten, Fructans, BirchPollenFoods, MugwortPollenFoods, Wheat
+1 TL Speckgewürz                       => MammalMeat, Meat, Pork ; -
+1 TL Schinken-Gewürz                   => MammalMeat, Meat, Pork ; -
 
 # --- names from the live app's coverage list (live-gaps-mixes) ---
 2 Pck. Tortenguss, klar                => - ; -

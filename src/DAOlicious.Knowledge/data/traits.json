@@ -807,14 +807,17 @@
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
-    { "key": "butternuss",  "match": "part",   "note": "Butternut squash (\"Butternusskürbis\"): no butter, no nut" },
+    // Word, not part: "Butternussecken" and "Butternusskuchen" are made with butter and nuts.
+    { "key": "butternuss",  "match": "word",   "note": "Butternut squash: no butter, no nut" },
+    { "key": "butternusskuerbis", "match": "part", "note": "Butternut squash: no butter, no nut" },
     { "key": "nusskuerbis", "match": "prefix", "note": "Butternut squash" },
     // Plants, mushrooms and animals named after butter for their colour or texture: no milk.
-    { "key": "butterkohl",  "match": "part",   "note": "Cabbage variety" },
-    { "key": "buttersalat", "match": "part",   "note": "Butterhead lettuce" },
-    { "key": "butterkopfsalat", "match": "part", "note": "Butterhead lettuce" },
-    { "key": "butterfisch", "match": "part",   "contains": ["Fish"] },
-    { "key": "butterkrebs", "match": "part",   "contains": ["Crustaceans"], "note": "Soft-shell crab" },
+    // Prefix, not part: "Kräuterbutterpilze" have herb butter. "Butterkohlrabi" is kohlrabi in butter.
+    { "key": "butterkohl",  "match": "word",   "note": "Cabbage variety" },
+    { "key": "buttersalat", "match": "prefix",  "note": "Butterhead lettuce" },
+    { "key": "butterkopfsalat", "match": "prefix","note": "Butterhead lettuce" },
+    { "key": "butterfisch", "match": "prefix",  "contains": ["Fish"] },
+    { "key": "butterkrebs", "match": "prefix",  "contains": ["Crustaceans"], "note": "Soft-shell crab" },
     // Plant dairy alternatives: longer than "butter", "quark", "kaese", so no milk; the base
     // (soy, oats, nuts) depends on the product (plant-dairy-swaps).
     { "key": "pflanzenbutter", "match": "part", "may": ["Soy"] },
@@ -1584,7 +1587,7 @@
         { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
     { "key": "erdaepfel",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
-    { "key": "butterbirne", "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Pear variety, no milk" },
+    { "key": "butterbirne", "match": "prefix",  "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Pear variety, no milk" },
     { "key": "mango",       "match": "part",   "contains": ["Fructose", "MugwortPollenFoods"] },
     { "key": "mangold",     "match": "part",   "note": "Chard" },
     { "key": "wassermelone","match": "part",   "contains": ["Fructose"] },
@@ -1721,8 +1724,8 @@
     // Chanterelles (Swiss "Eierschwämme"): no egg; longer than "eier", so it wins.
     { "key": "eierschwamm", "match": "part" },
     { "key": "eierschwaemm", "match": "part" },
-    { "key": "butterpilz",  "match": "part",   "contains": ["Mannitol"], "note": "Slippery jack, no milk" },
-    { "key": "butterroehrling", "match": "part", "contains": ["Mannitol"], "note": "Slippery jack, no milk" },
+    { "key": "butterpilz",  "match": "prefix",  "contains": ["Mannitol"], "note": "Slippery jack, no milk" },
+    { "key": "butterroehrling", "match": "prefix","contains": ["Mannitol"], "note": "Slippery jack, no milk" },
     { "key": "champignon",  "match": "part",   "contains": ["Mannitol"] },
     { "key": "shiitake",    "match": "part",   "contains": ["Mannitol"] },
     { "key": "blumenkohl",  "match": "part",   "contains": ["Mannitol"] },
@@ -1964,16 +1967,8 @@
     { "key": "cocktailsauce","match": "part",  "may": ["Nightshades"] },
     { "key": "cocktail sauce","match": "word", "may": ["Nightshades"] },
     // Mixes named after the dish they season: no meat (TraitMatcher.SpiceMixes), often paprika [SPX].
-    // Word and suffix, not part: "hackfleischgewürzt" is seasoned mince.
-    { "key": "gyrosgewuerz", "match": "word", "may": ["Nightshades"] },
-    { "key": "gyrosgewuerz", "match": "suffix", "may": ["Nightshades"] },
+    // The matcher adds that hint itself; only the form with a space needs an entry.
     { "key": "gyros gewuerz","match": "word",  "may": ["Nightshades"] },
-    { "key": "haehnchengewuerz", "match": "word", "may": ["Nightshades"] },
-    { "key": "haehnchengewuerz", "match": "suffix", "may": ["Nightshades"] },
-    { "key": "hackfleischgewuerz", "match": "word", "may": ["Nightshades"] },
-    { "key": "hackfleischgewuerz", "match": "suffix", "may": ["Nightshades"] },
-    { "key": "gulaschgewuerz", "match": "word", "may": ["Nightshades"] },
-    { "key": "gulaschgewuerz", "match": "suffix", "may": ["Nightshades"] },
     { "key": "tacogewuerz", "match": "part",   "may": ["Nightshades"] },
     { "key": "taco gewuerz","match": "word",   "may": ["Nightshades"] },
     { "key": "fajitagewuerz","match": "part",  "may": ["Nightshades"] },
