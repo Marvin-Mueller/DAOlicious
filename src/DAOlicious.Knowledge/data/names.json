@@ -3969,6 +3969,30 @@
     "en": "Without buckwheat and wheat; finer and without the nutty taste, cook for less time. Nickel levels vary widely; this list is less certain than the histamine list.",
     "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
   },
+  "Glutenfreie Croissants": {
+    "en": "Gluten-free croissants",
+    "es": "Cruasanes sin gluten"
+  },
+  "Glutenfreier Zopf": {
+    "en": "Gluten-free Zopf (plaited loaf made with a gluten-free flour mix)",
+    "es": "Zopf sin gluten (pan trenzado con mezcla de harinas sin gluten)"
+  },
+  "Glutenfreier Butterzopf": {
+    "en": "Gluten-free butter Zopf (plaited loaf made with a gluten-free flour mix)",
+    "es": "Zopf de mantequilla sin gluten (pan trenzado con mezcla de harinas sin gluten)"
+  },
+  "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, oft mit Margarine statt Butter. Kann glutenfreie Weizenstärke und Zichorienfaser enthalten: bei Weizenallergie oder FODMAP-Diät nicht geeignet.": {
+    "en": "Ready to bake and labelled gluten-free, with milk and egg, often with margarine instead of butter. Can contain gluten-free wheat starch and chicory fibre: not suitable for a wheat allergy or a FODMAP diet.",
+    "es": "Para hornear y etiquetados sin gluten, con leche y huevo, a menudo con margarina en lugar de mantequilla. Pueden contener almidón de trigo sin gluten y fibra de achicoria: no aptos en caso de alergia al trigo o dieta FODMAP."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Milch, Butter und Ei wie im gewohnten Rezept. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-baked: gluten-free flour mix with psyllium husks instead of the usual wheat flour; the crumb turns out denser. Milk, butter and egg as in the usual recipe. For a wheat allergy, take a mix without wheat starch.",
+    "es": "Hecho en casa: mezcla de harinas sin gluten con cáscara de psilio en lugar de la harina de trigo; la miga queda más compacta. Leche, mantequilla y huevo como en la receta habitual. En caso de alergia al trigo, elige una mezcla sin almidón de trigo."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Die Butter bleibt. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-baked: gluten-free flour mix with psyllium husks instead of the usual wheat flour; the crumb turns out denser. The butter stays. For a wheat allergy, take a mix without wheat starch.",
+    "es": "Hecho en casa: mezcla de harinas sin gluten con cáscara de psilio en lugar de la harina de trigo; la miga queda más compacta. La mantequilla se mantiene. En caso de alergia al trigo, elige una mezcla sin almidón de trigo."
+  },
   "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen.": {
     "en": "Gluten-free like buckwheat, milder and without its nutty taste; cook a little shorter.",
     "es": "Sin gluten como el trigo sarraceno, más suave y sin su sabor a nuez; cocer algo menos."

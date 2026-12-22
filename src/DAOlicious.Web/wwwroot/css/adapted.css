@@ -49,8 +49,8 @@ mark.adapted {
     -webkit-box-decoration-break: clone;
 }
 /* The substitute is a yellow swap chip: after the struck original in an ingredient line, after
-   the original in a step. In a step icon and name stay on one line; a long substitute in an
-   ingredient line wraps inside its chip instead of overflowing the column. */
+   the original in a step. In a step the chip moves to the next line as a whole;
+   a substitute longer than the column wraps inside its chip instead of overflowing. */
 mark.adapted--line,
 mark.adapted--step {
     padding: 0.1em 0.55em;
@@ -58,12 +58,14 @@ mark.adapted--step {
     background: var(--color-warn-bg);
     color: var(--color-warn);
     font-weight: var(--weight-strong);
-    white-space: nowrap;
+}
+mark.adapted--step {
+    display: inline-block;
+    max-width: 100%;
 }
 mark.adapted--line {
     font: var(--type-footnote);
     font-weight: var(--weight-strong);
-    white-space: normal;
     box-decoration-break: clone;
 }
 mark.adapted .adapted__arrow {
