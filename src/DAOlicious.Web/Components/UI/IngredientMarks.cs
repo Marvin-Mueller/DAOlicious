@@ -9,6 +9,8 @@ namespace DAOlicious.Web.Components.UI;
 /// Always case-insensitive. Pure string matching on stored data; no knowledge-base lookup.
 /// All or nothing: if any flag finds no line (e.g. "Eier (Huhn)" vs "ei"), no line is marked,
 /// because unmarked problem lines would look safe. The verdict panel always lists every flag.
+/// A flag carried from the household's own recipe (<c>via</c>, ADR 0073) names a line of that
+/// recipe, not of this one, so it marks no line here; <see cref="Carried"/> finds its line.
 /// </summary>
 public static class IngredientMarks
 {
@@ -21,15 +23,48 @@ public static class IngredientMarks
         ArgumentNullException.ThrowIfNull(flags);
 
         var byName = new Dictionary<string, FlaggedIngredientDto>(StringComparer.OrdinalIgnoreCase);
-        foreach (var flag in flags)
+        foreach (var flag in flags.Where(f => f.Via is null))
         {
-            _ = byName.TryAdd(Normalize(flag.CanonicalName ?? flag.DisplayName), flag);
+            _ = byName.TryAdd(NameOf(flag), flag);
         }
 
         var marks = ingredients.Select(i => byName.GetValueOrDefault(Normalize(i.CanonicalName))).ToList();
         var matched = marks.OfType<FlaggedIngredientDto>().Distinct().Count();
         return matched == byName.Count ? marks : [.. marks.Select(_ => (FlaggedIngredientDto?)null)];
     }
+
+    /// <summary>
+    /// The problem a line the household makes itself brings from the own recipe
+    /// <paramref name="recipeId"/>: a blocking one first, null when it brings none. Also null when
+    /// <see cref="Match"/> gave up (<paramref name="marks"/>): one marked line would make the
+    /// unmarked ones look safe.
+    /// </summary>
+    public static FlaggedIngredientDto? Carried(
+        IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags, string? recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(marks);
+        ArgumentNullException.ThrowIfNull(flags);
+        var gaveUp = flags.Any(f => f.Via is null) && marks.All(m => m is null);
+        return recipeId is null || gaveUp ? null : flags
+            .Where(f => string.Equals(f.Via, recipeId, StringComparison.Ordinal))
+            .OrderByDescending(FlagText.Blocks)
+            .FirstOrDefault();
+    }
+
+    /// <summary>
+    /// The flags no line shows, to be listed on their own. An ingredient listed twice has one flag
+    /// per line but <see cref="Match"/> marks both with the first, so flags of this recipe compare by name.
+    /// </summary>
+    public static IEnumerable<FlaggedIngredientDto> Unmarked(
+        IReadOnlyList<FlaggedIngredientDto?> marks, IReadOnlyList<FlaggedIngredientDto> flags)
+    {
+        ArgumentNullException.ThrowIfNull(marks);
+        ArgumentNullException.ThrowIfNull(flags);
+        var shown = marks.OfType<FlaggedIngredientDto>().Select(NameOf).ToHashSet(StringComparer.Ordinal);
+        return flags.Where(f => f.Via is not null || !shown.Contains(NameOf(f)));
+    }
+
+    private static string NameOf(FlaggedIngredientDto flag) => Normalize(flag.CanonicalName ?? flag.DisplayName);
 
     /// <summary>"Sahne (Rahm)" → "sahne".</summary>
     public static string Normalize(string name)

@@ -8,7 +8,7 @@
 @inject DraftStore Drafts
 @inject DraftReading Reading
 @* "Check a product" on the shopping list (ADR 0032): one sheet with three steps.
-   1. Camera and number field: js/scanner.js reads the barcode on the phone (native
+   1. Camera and number field: js/pages/scanner.js reads the barcode on the phone (native
       BarcodeDetector, else the self-hosted reader in /lib/barcode/) and submits the form;
       the image never leaves the device.
    2. Lookup: an unknown barcode runs as a product job in the import queue; the sheet re-renders
@@ -19,6 +19,7 @@
    second job; then the answer shows the rated product.
    The step comes from the address (?scan=…), so the result survives a reload. *@
 <div id="@SheetId" popover class="sheet scan" aria-labelledby="scan-title" data-scan-sheet
+     data-page-script="@Assets["js/pages/scanner.js"]"
      data-open="@(Scan is null ? null : "")">
     <div class="sheet__head">
         <h2 id="scan-title" class="sheet__title">@T["Scan.Title"]</h2>
@@ -67,7 +68,7 @@
             <Notice Kind="warn">@T["Scan.Busy"]</Notice>
         }
 
-        @* Only on the first step: the camera starts when the sheet opens (js/scanner.js). *@
+        @* Only on the first step: the camera starts when the sheet opens (js/pages/scanner.js). *@
         <div class="scan-view" data-scan-view hidden>
             <video class="scan-view__video" muted playsinline aria-label="@T["Scan.Camera"]"></video>
             <span class="scan-view__frame" aria-hidden="true"></span>
