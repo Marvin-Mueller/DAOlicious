@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -71,7 +72,7 @@ public sealed record MarketSnapshot(
 /// file reads only. <paramref name="gate"/> is the household's lock (ADR 0027); without one
 /// the store locks on its own.
 /// </summary>
-public sealed class MarketStore(string marketsPath, string favouritesPath, Lock? gate = null)
+public sealed class MarketStore(string marketsPath, string favouritesPath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>Markets near the household, next to the profiles (also in the backup).</summary>
     public const string FileName = "markets.json";
@@ -82,7 +83,7 @@ public sealed class MarketStore(string marketsPath, string favouritesPath, Lock?
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<Market> _favourites = new(favouritesPath);
+    private readonly JsonListFile<Market> _favourites = new(favouritesPath, stamp);
     private DateTime _stamp = DateTime.MinValue;
     private MarketSnapshot? _snapshot;
 

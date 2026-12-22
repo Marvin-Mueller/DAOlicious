@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -10,7 +11,7 @@ namespace DAOlicious.Web.Profiles;
 /// </summary>
 /// <paramref name="today"/> gives the household's date: guests whose meal is over are left out
 /// of every read (docs/features/guests.md) and deleted by <see cref="Guests.GuestHost.Sweep"/>; without it nothing is filtered.
-public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOnly>? today = null)
+public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOnly>? today = null, HouseholdStamp? stamp = null)
 {
     /// <summary>Id of the built-in fallback profile.</summary>
     public const string DefaultId = "standard";
@@ -19,7 +20,7 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     public const string DefaultName = "Standard";
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<PersonProfile> _file = new(filePath);
+    private readonly JsonListFile<PersonProfile> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

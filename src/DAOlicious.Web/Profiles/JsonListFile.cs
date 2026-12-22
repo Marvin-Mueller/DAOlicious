@@ -1,15 +1,17 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Profiles;
 
 /// <summary>
 /// A small JSON array file with a write-time cache, atomic writes and a backup of
 /// unreadable content. Shared by the user-configuration stores (people, groups).
-/// Not thread-safe on its own: callers serialise access with their own lock.
+/// Not thread-safe on its own: callers serialise access with their own lock. A save that
+/// changes the content raises <paramref name="stamp"/>, the household's change signal.
 /// </summary>
-internal sealed class JsonListFile<T>(string filePath)
+internal sealed class JsonListFile<T>(string filePath, HouseholdStamp? stamp = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -56,12 +58,19 @@ internal sealed class JsonListFile<T>(string filePath)
             _ = Directory.CreateDirectory(dir);
         }
 
+        var text = JsonSerializer.Serialize(items, JsonOptions);
+        // A save of the same content must not make every open page refresh.
+        var changed = stamp is not null && !(File.Exists(FilePath) && File.ReadAllText(FilePath) == text);
         var tmp = FilePath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(items, JsonOptions));
+        File.WriteAllText(tmp, text);
         File.Move(tmp, FilePath, overwrite: true);
         _cached = items;
         _loaded = true;
         _cachedStamp = File.GetLastWriteTimeUtc(FilePath);
+        if (changed)
+        {
+            stamp!.Bump();
+        }
     }
 
     private List<T>? Read(Func<T, bool> isValid)

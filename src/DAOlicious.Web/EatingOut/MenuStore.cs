@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.EatingOut;
@@ -28,7 +29,7 @@ public sealed record SavedMenu(string Id, DateTimeOffset At, string Language, IR
 /// Kept until the household deletes them; the page lists the newest <see cref="ShownCount"/>.
 /// Runtime path: file reads and writes only, the dishes are rated per party by <c>DishRating</c>.
 /// </summary>
-public sealed class MenuStore(string filePath, Lock? gate = null)
+public sealed class MenuStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name in the household folder.</summary>
     public const string FileName = "menus.json";
@@ -40,7 +41,7 @@ public sealed class MenuStore(string filePath, Lock? gate = null)
     public const int MaxKept = 50;
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<SavedMenu> _file = new(filePath);
+    private readonly JsonListFile<SavedMenu> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
