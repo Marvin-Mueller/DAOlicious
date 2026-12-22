@@ -104,6 +104,9 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(recipe).toBeVisible();
   await expect(page.getByLabel('Titel')).toBeHidden();
   await expect(print).toBeHidden();
+  // Nor those of the week and its days: only the dates stay on the subtitle line.
+  await expect(page.locator('.plan-week-nav')).toBeVisible();
+  for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.

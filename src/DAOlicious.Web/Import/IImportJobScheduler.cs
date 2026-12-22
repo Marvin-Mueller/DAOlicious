@@ -70,6 +70,13 @@ public interface IImportJobScheduler
     ImportJob EnqueueHomemade(string ingredient, string? recipeId);
 
     /// <summary>
+    /// Queues rating what the requesting household's homemade links change, after the text of one of
+    /// its recipes did (ADR 0073). A refresh still waiting is returned; one already running is not,
+    /// because it may have read the text from before.
+    /// </summary>
+    ImportJob EnqueueHomemadeRefresh();
+
+    /// <summary>
     /// Marks an import started from the import page as running in the background: the person
     /// lands on the recipe list, which shows it until it is done and seen, and this device gets
     /// a push when it ends (if it has reminders on). Returns the job's id for chaining.
