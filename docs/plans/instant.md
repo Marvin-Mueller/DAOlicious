@@ -163,6 +163,10 @@ Status: built.
   without the newest allergy), a full load whose script files are no longer stored (after a
   deploy), and browsers without a live stream, which would not hear of changes.
 - After a sign-out nothing asked for before it is stored, also when its answer comes later.
+- A page answered with 401 or the sign-in page means the sign-in ended elsewhere: the store is
+  emptied, so the diary does not stay readable on that device.
+- What a check found before a post is not reported after it, and when the fresh copy cannot be
+  stored (storage full), the old one is no longer trusted.
 - An answer that comes after the 6 s fallback was shown is still stored, a slower answer never
   replaces a copy asked for later, and a copy from before an own instant tap does not end the wait
   for the page after it.
