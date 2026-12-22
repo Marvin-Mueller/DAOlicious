@@ -1,0 +1,91 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@* One row of a diary day: when, what, its energy and the button that deletes it. *@
+<li class="diary-item @(Row.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
+    <span class="diary-item__time">@(Row.Time?.ToString("t", T.Language.Culture) ?? "")</span>
+    <span class="diary-item__body">
+        @if (Row.Entry is { Kind: DiaryKind.Complaint } c)
+        {
+            <span class="diary-item__title">@DiaryText.ComplaintList(c.Complaints, T)</span>
+            <span class="diary-item__meta">
+                <span class="diary-strength diary-strength--@c.Strength">@DiaryText.Strength(c.Strength, T)</span>
+                @if (c.Note is { Length: > 0 } note)
+                {
+                    <span>@note</span>
+                }
+            </span>
+        }
+        else if (Row.Entry is { Kind: DiaryKind.Phase } phase)
+        {
+            <span class="diary-item__title">@DiaryText.Label(phase, T)</span>
+            <span class="diary-item__meta">@T["Diary.Phase.Label"]</span>
+        }
+        else if (Row.Entry is { Kind: DiaryKind.NoComplaints })
+        {
+            <span class="diary-item__title"><DiaryNoComplaintsDone Shown="true" /></span>
+        }
+        else if (Row.Entry is { } meal)
+        {
+            @if (meal.RecipeId is { } id)
+            {
+                <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(id)}")">@meal.Title</a>
+            }
+            else
+            {
+                <span class="diary-item__title">@meal.Title</span>
+            }
+            @if (meal.IsTest || DiaryText.LoadedCount(meal) > 0)
+            {
+                <span class="diary-item__meta">
+                    @if (meal.IsTest)
+                    {
+                        <span class="diary-item__test">@T["Diary.Meal.Test.Badge"]</span>
+                    }
+                    @if (DiaryText.LoadedCount(meal) is > 0 and var loaded)
+                    {
+                        <span>@T.Plural("Diary.Meal.Loaded", loaded)</span>
+                    }
+                </span>
+            }
+        }
+        else if (Row.Tried is { } tried)
+        {
+            <a class="diary-item__title" href="@($"/recipe/{Uri.EscapeDataString(Row.RecipeId!)}#vertragen")">@Row.TriedTitle</a>
+            <span class="diary-item__meta">
+                <span class="tried__state @(tried.Tolerated ? "tried__state--ok" : "tried__state--no")">
+                    <Icon Name="@(tried.Tolerated ? "check" : "x")" />@(tried.Tolerated ? T["Recipe.Tried.Yes.State"] : T["Recipe.Tried.No.State"])
+                </span>
+                @if (tried.Note is { Length: > 0 } note)
+                {
+                    <span>@note</span>
+                }
+            </span>
+        }
+    </span>
+    @if (Row.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten } logged)
+    {
+        <span class="diary-item__nutrition">
+            <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]</span>
+            @Health?.Invoke(logged)
+        </span>
+    }
+    @if (Row.Entry is { } own)
+    {
+        <button type="@(OnDelete.HasDelegate ? "button" : "submit")" form="@DeleteForm" name="id" value="@own.Id" class="btn btn--quiet btn--sm"
+                @onclick="() => OnDelete.InvokeAsync(own)" aria-label="@T["Diary.Delete", DiaryText.Label(own, T)]"><Icon Name="x" /></button>
+    }
+</li>
+
+@code {
+    /// <summary>The row.</summary>
+    [Parameter, EditorRequired] public DiaryRow Row { get; set; } = null!;
+
+    /// <summary>Id of the form the delete button posts (web).</summary>
+    [Parameter] public string? DeleteForm { get; set; }
+
+    /// <summary>Deletes the entry (app); without it the button submits <see cref="DeleteForm"/>.</summary>
+    [Parameter] public EventCallback<DiaryEntry> OnDelete { get; set; }
+
+    /// <summary>Slot next to a meal's energy: handing it to a health app.</summary>
+    [Parameter] public RenderFragment<DiaryEntry>? Health { get; set; }
+}

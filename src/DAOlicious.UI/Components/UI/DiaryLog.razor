@@ -1,0 +1,97 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Navigation
+@using DAOlicious.Web.Planning
+@* The diary as the native app shows it: how today is, the days with their entries. Same parts as
+   the web's DiaryPage, which adds hints, tests, phases and the month from the household's stores. *@
+<DiaryPeople People="People" Current="@Person.Id" />
+<SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="Refused" OnRefusedSeen="OnRefusedSeen" />
+
+<DiaryTodayCard Name="@Person.Name" Mood="Timeline.Mood" OnGood="() => OnGood.InvokeAsync(Today)" OnComplaints="OnComplaints" />
+<a class="btn btn--secondary btn--block diary__add-meal" href="@AppRoutes.For(AppRoutes.DiaryMeal, Person.Id)"><Icon Name="plus" />@T["Diary.Meal"]</a>
+
+@* Takes the focus when the tapped button goes away with its row. *@
+<div class="diary__days" tabindex="-1" @ref="_days">
+    @if (Timeline.Days.Count == 0)
+    {
+        <EmptyState Title="@T["Diary.Empty.Title"]" IconName="info">@T["Diary.Empty.Text"]</EmptyState>
+    }
+    @foreach (var day in Timeline.Days)
+    {
+        <DiaryDaySection @key="day.Date" Day="day" Today="Today" OnDelete="DeleteAsync" DayRow="RowOf(day)" />
+    }
+</div>
+@if (Timeline.HasOlder)
+{
+    <button type="button" class="btn btn--quiet diary__older" @onclick="OnOlder">@T["Diary.Earlier"]</button>
+}
+
+<p class="hint diary__visibility"><Icon Name="info" />@(Private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", Person.Name])</p>
+
+@code {
+    private ElementReference _days;
+
+    /// <summary>The people whose diary this account may see.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Id, string Name)> People { get; set; } = [];
+
+    /// <summary>Whose diary shows.</summary>
+    [Parameter, EditorRequired] public (string Id, string Name) Person { get; set; }
+
+    /// <summary>Only this account sees the diary.</summary>
+    [Parameter] public bool Private { get; set; }
+
+    /// <summary>The person's days.</summary>
+    [Parameter, EditorRequired] public DiaryTimeline Timeline { get; set; } = null!;
+
+    /// <summary>The device's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <inheritdoc cref="SyncNotices.Trouble"/>
+    [Parameter] public SyncTrouble? Trouble { get; set; }
+
+    /// <inheritdoc cref="SyncNotices.Unsent"/>
+    [Parameter] public bool Unsent { get; set; }
+
+    /// <inheritdoc cref="SyncNotices.Refused"/>
+    [Parameter] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <inheritdoc cref="SyncNotices.OnRefusedSeen"/>
+    [Parameter] public EventCallback OnRefusedSeen { get; set; }
+
+    /// <summary>A day went without complaints.</summary>
+    [Parameter, EditorRequired] public EventCallback<DateOnly> OnGood { get; set; }
+
+    /// <summary>The person wants to log complaints.</summary>
+    [Parameter, EditorRequired] public EventCallback OnComplaints { get; set; }
+
+    /// <summary>An entry goes.</summary>
+    [Parameter, EditorRequired] public EventCallback<DiaryEntry> OnDelete { get; set; }
+
+    /// <summary>The earlier days are asked for.</summary>
+    [Parameter, EditorRequired] public EventCallback OnOlder { get; set; }
+
+    private RenderFragment? RowOf(DiaryDay day) => !day.Unknown && day.Marks == DayFactors.None ? null :
+        @<text>
+            @if (day.Unknown)
+            {
+                <button type="button" class="btn btn--secondary btn--sm" @onclick="() => GoodAsync(day.Date)"
+                        aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, Today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
+            }
+            @if (day.Marks != DayFactors.None)
+            {
+                <DiaryDayMarks Marks="day.Marks" />
+            }
+        </text>;
+
+    private async Task GoodAsync(DateOnly day)
+    {
+        await OnGood.InvokeAsync(day);
+        await _days.FocusAsync(preventScroll: true);
+    }
+
+    private async Task DeleteAsync(DiaryEntry entry)
+    {
+        await OnDelete.InvokeAsync(entry);
+        await _days.FocusAsync(preventScroll: true);
+    }
+}

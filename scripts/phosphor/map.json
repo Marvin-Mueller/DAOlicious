@@ -38,7 +38,7 @@
   "text": { "icon": "text-aa" },
   "share": { "icon": "export" },
   "copy": { "icon": "copy" },
-  "printer": { "icon": "printer" },
+  "printer": { "icon": "printer", "bar": true },
   "languages": { "icon": "translate" },
   "swap": { "icon": "arrows-left-right" },
   "search": { "icon": "magnifying-glass" },

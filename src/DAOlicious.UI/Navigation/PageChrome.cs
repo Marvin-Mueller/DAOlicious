@@ -74,6 +74,14 @@ public sealed record ChromeSource(string Url) : ChromeAction
     public override bool InApp => true;
 }
 
+/// <summary>Opens the web app's page, also where the app has a page of its own with the same address.</summary>
+/// <param name="Path">Its path.</param>
+public sealed record ChromeWeb(string Path) : ChromeAction
+{
+    /// <inheritdoc />
+    public override bool InApp => true;
+}
+
 /// <summary>Raises one of the page's sheets.</summary>
 /// <param name="Id">The sheet's element id.</param>
 public sealed record ChromeSheet(string Id) : ChromeAction;

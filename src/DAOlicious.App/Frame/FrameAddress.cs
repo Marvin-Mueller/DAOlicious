@@ -57,6 +57,8 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
         {
             case ChromeSource source:
                 return open(FrameAction.OpenBrowser, source.Url);
+            case ChromeWeb page:
+                return open(FrameAction.OpenBrowser, page.Path);
             case ChromeOpen link when AppRoutes.Decide(Path ?? "/", link.Path) is var action && action != FrameAction.Stay:
                 return open(action, link.Path);
             case ChromeOpen link:

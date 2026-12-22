@@ -63,6 +63,12 @@ public static class AppRoutes
     /// <summary>The sheet that checks a scanned product; the web opens the same steps on its shopping page.</summary>
     public const string Scan = "/shopping/scan";
 
+    /// <summary>The sheet that logs a meal; the web opens a popover on its diary.</summary>
+    public const string DiaryMeal = "/diary/meal";
+
+    /// <summary>The sheet that logs complaints; the web opens a popover on its diary.</summary>
+    public const string DiaryComplaint = "/diary/complaint";
+
     /// <summary>The tabs in their order.</summary>
     public static readonly IReadOnlyList<AppTab> Tabs =
     [
@@ -89,6 +95,8 @@ public static class AppRoutes
         new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
 
         new(Scan, AppRouteKind.Sheet),
+        new(DiaryMeal, AppRouteKind.Sheet),
+        new(DiaryComplaint, AppRouteKind.Sheet),
 
         // Not in the shared components yet.
         new("/recipe/{Id}/edit", AppRouteKind.Browser),
@@ -161,6 +169,11 @@ public static class AppRoutes
         ArgumentNullException.ThrowIfNull(path);
         return path.AsSpan().ContainsAny('?', '#');
     }
+
+    /// <summary>Address of a page about one person.</summary>
+    /// <param name="path">The page or sheet.</param>
+    /// <param name="personId">The person.</param>
+    public static string For(string path, string personId) => $"{path}?person={Uri.EscapeDataString(personId)}";
 
     /// <summary>Address of a recipe.</summary>
     /// <param name="recipeId">The recipe.</param>

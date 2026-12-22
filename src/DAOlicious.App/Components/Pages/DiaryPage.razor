@@ -1,0 +1,60 @@
+@page "/diary"
+@inherits DiaryPersonView
+@using DAOlicious.Web.Diary
+
+<FrameBars Chrome="_chrome" />
+
+@if (Person is { } person)
+{
+    <DiaryLog People="_people" Person="(person.Id, person.Name)" Private="Session.Account?.PersonId == person.Id" Timeline="_timeline"
+              Today="DateOnly.FromDateTime(Now)" Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="Household.ClearRefused"
+              OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll" />
+}
+else if (Diary is not null)
+{
+    <EmptyState Title="@T["Diary.NoPerson"]" IconName="info" />
+}
+else
+{
+    <HouseholdGap IconName="notebook" />
+}
+
+@code {
+    private PageChrome _chrome = null!;
+    private IReadOnlyList<(string Id, string Name)> _people = [];
+    private DiaryTimeline _timeline = null!;
+    private bool _all;
+    private SyncTrouble? _trouble;
+    private bool _unsent;
+    private IReadOnlyList<string>? _refused;
+
+    protected override void Read()
+    {
+        base.Read();
+        _chrome = AppChrome.ForDiary(T, Person?.Id);
+        if (Household.Data is not { } data || Diary is not { } diary)
+        {
+            return;
+        }
+
+        _people = [.. diary.People.Select(p => (p.Id, p.Name))];
+        _timeline = DiaryTimeline.Of([.. diary.Entries.Where(e => e.PersonId == Person?.Id)], [], DateOnly.FromDateTime(Now), _all, data.ToLocal);
+        _trouble = SyncTroubles.Of(Household.Problem);
+        _unsent = data.HasWaiting;
+        var refused = data.Refused().Where(change => change.Lane == OutboxLane.Diary).ToList();
+        _refused = refused.Count == 0 ? null : [.. refused.OfType<DiaryAdded>().Select(added => added.RecipeTitle ?? added.Entry.Text).OfType<string>()];
+    }
+
+    // Not awaited: the entries count on the device, the sending goes on behind them.
+    private void Good(DateOnly day) => _ = Household.ChangeAsync(data => data.LogNoComplaints(Person!.Id, day));
+
+    private void Delete(DiaryEntry entry) => _ = Household.ChangeAsync(data => data.RemoveDiaryEntry(entry.Id));
+
+    private void Complain() => Navigation.NavigateTo(AppRoutes.For(AppRoutes.DiaryComplaint, Person!.Id));
+
+    private void ShowAll()
+    {
+        _all = true;
+        Read();
+    }
+}

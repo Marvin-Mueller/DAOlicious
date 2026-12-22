@@ -16,28 +16,7 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
-@if (Trouble == SyncTrouble.AppTooOld)
-{
-    <Notice Kind="warn" Title="@(Unsent ? T["Shopping.Offline.Pending"] : null)">@T["App.TooOld"]</Notice>
-}
-else if (Unsent && Trouble is { } trouble)
-{
-    <Notice Title="@T["Shopping.Offline.Pending"]">
-        @(trouble == SyncTrouble.Offline ? T["App.Offline.Pending"] : T["App.ServerFailed.Pending"])
-    </Notice>
-}
-
-@if (Refused is { } refused)
-{
-    <Notice Kind="warn" Title="@T["App.Refused"]">
-        @if (refused.Count > 0)
-        {
-            <p>@string.Join(", ", refused)</p>
-        }
-        <p>@T["App.Refused.Text"]</p>
-        <span class="notice__action"><button type="button" class="btn btn--quiet" @onclick="OnRefusedSeen">@T["Common.Close"]</button></span>
-    </Notice>
-}
+<SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="Refused" OnRefusedSeen="OnRefusedSeen" />
 
 @if (Lines.Count == 0)
 {
@@ -84,16 +63,16 @@ else
     /// <summary>Name of the signed-in account: lines only say who added them when it was somebody else.</summary>
     [Parameter] public string? Me { get; set; }
 
-    /// <summary>Why the list is not in step with the server; null when it is.</summary>
+    /// <inheritdoc cref="SyncNotices.Trouble"/>
     [Parameter] public SyncTrouble? Trouble { get; set; }
 
-    /// <summary>Changes wait on the device for the server.</summary>
+    /// <inheritdoc cref="SyncNotices.Unsent"/>
     [Parameter] public bool Unsent { get; set; }
 
-    /// <summary>Names of lines the server did not take, empty when only other changes were refused; null when it took all.</summary>
+    /// <inheritdoc cref="SyncNotices.Refused"/>
     [Parameter] public IReadOnlyList<string>? Refused { get; set; }
 
-    /// <summary>The person closed the notice about <see cref="Refused"/>.</summary>
+    /// <inheritdoc cref="SyncNotices.OnRefusedSeen"/>
     [Parameter] public EventCallback OnRefusedSeen { get; set; }
 
     /// <summary>A line was ticked off or opened again; carries the line as it was.</summary>

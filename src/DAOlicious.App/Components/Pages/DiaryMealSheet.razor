@@ -1,0 +1,27 @@
+@page "/diary/meal"
+@inherits DiaryPersonView
+
+@* "Mahlzeit eintragen" in a native sheet over the diary (ADR 0088). *@
+@if (Person is not null)
+{
+    <DiaryMealForm Dishes="_dishes" Titles="_titles" Now="Now" OnLog="LogMeal" />
+}
+else
+{
+    <HouseholdGap IconName="notebook" />
+}
+
+@code {
+    private IReadOnlyList<(string Id, string Title)> _dishes = [];
+    private IReadOnlyList<string> _titles = [];
+
+    protected override void Read()
+    {
+        base.Read();
+        var today = DateOnly.FromDateTime(Now);
+        _dishes = [.. (Household.Data?.WeekPlan()?.Meals ?? []).Where(m => m.Day == today).DistinctBy(m => m.RecipeId).Select(m => (m.RecipeId, m.RecipeTitle))];
+        _titles = [.. (Household.Data?.Recipes() ?? []).Select(r => r.Recipe.Title).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCulture)];
+    }
+
+    private void LogMeal(DiaryMealForm.Meal meal) => Log((data, person) => data.LogMeal(person, meal.At, meal.RecipeId, meal.Text));
+}
