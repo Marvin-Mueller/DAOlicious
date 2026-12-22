@@ -95,7 +95,7 @@ else
             <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
             <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
             <input type="hidden" name="title" value="@_typed" />
-            @foreach (var part in ShowRaw ?? [])
+            @foreach (var part in _parts)
             {
                 <input type="hidden" name="@ShowParam" value="@part" />
             }
@@ -157,6 +157,8 @@ else
     private string _named = "";
     private bool _recipes;
     private bool _shopping;
+    // What a saved menu's page keeps showing; empty while nothing was chosen, so the default applies.
+    private IReadOnlyList<string> _parts = [];
     private bool _failed;
 
     /// <summary>The menu card of one occasion.</summary>
@@ -186,6 +188,7 @@ else
         var chosen = ShowRaw is { Length: > 0 };
         _recipes = chosen ? ShowRaw!.Contains("recipes") : one is null;
         _shopping = Areas.Get().Shows(FeatureArea.Shopping) && (chosen ? ShowRaw!.Contains("shopping") : one is null);
+        _parts = chosen ? ["menu", .. _recipes ? ["recipes"] : Array.Empty<string>(), .. _shopping ? ["shopping"] : Array.Empty<string>()] : [];
 
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<MenuBookletPage>());
         _booklet = Builder.Build(_range, recipes, T.Language.Content);
