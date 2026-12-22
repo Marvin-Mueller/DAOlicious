@@ -74,7 +74,7 @@ def test_a_state_that_names_the_food_stays(line: str, name: str) -> None:
     ("line", "name"),
     [
         ("je 1 gelbe und rote Peperoni", "gelbe peperoni und rote peperoni"),
-        ("je 1 rote, gelbe und grüne Peperoni", "rote peperoni und gelbe peperoni und grüne peperoni"),
+        ("rote, gelbe und grüne Trauben", "rote trauben und gelbe trauben und grüne trauben"),
         ("100 g dunkle und weisse Schokolade, gehackt", "dunkle schokolade und weisse schokolade"),
         ("rote und grüne Trauben (kernlos)", "rote trauben und grüne trauben"),
         # one food with a second one, not two colours of the first

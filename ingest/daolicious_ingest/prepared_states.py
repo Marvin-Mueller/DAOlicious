@@ -10,9 +10,7 @@ from __future__ import annotations
 
 import re
 
-_HOW = (
-    r"(?:(?:sehr|ganz|fein|grob|klein|frisch|l(?:ä|ae)ngs|quer|gut|leicht|d(?:ü|ue)nn|dick)\s+)*"
-)
+_HOW = r"(?:(?:sehr|ganz|fein|grob|klein|frisch|l(?:ä|ae)ngs|quer|gut|leicht|d(?:ü|ue)nn|dick)\s+)*"
 _STATE = (
     r"(?:entgr(?:ä|ae)tet|entkernt|entsteint|ger(?:ü|ue)stet|geputzt|gewaschen|gesch(?:ä|ae)lt"
     r"|halbiert|geviertelt|gew(?:ü|ue)rfelt|aufgeschnitten|geschnitten|gehobelt|geraspelt"
