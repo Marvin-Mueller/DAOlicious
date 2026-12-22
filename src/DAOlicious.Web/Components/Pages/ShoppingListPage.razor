@@ -422,6 +422,10 @@ else
                         <span class="shop-item__by">@T["Shopping.AddedBy", string.Join(", ", by)]</span>
                     }
                 </span>
+                @if (!line.Done)
+                {
+                    <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
+                }
             </button>
         </form>
     };
