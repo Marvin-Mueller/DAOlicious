@@ -60,7 +60,7 @@ done either way, only sooner (decided 2026-12-09). The reserve keeps room for ma
   - below the cap (100 % minus the reserve): `factor=1`, the throughput table applies
     unchanged (`max_parallel` is the table value).
   - less than 3 points below the cap: `finish_only=yes` (rule 5 below): no fan-out, no
-    successor, no idea agent; open work gets finished.
+    idea agent, a successor only for a hand-back; open work gets finished.
   - usage at or above the cap: `factor=0`, `new_work=no` and `fire=no` for every kind.
     Developer runs then start no backlog entry (developer.md section 4); they still fix red
     deploys and hand-backs, and the reviewer still reviews and merges.
@@ -113,13 +113,13 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
    A working review run picks up newly ready PRs itself (reviewer.md section 1), so with
    fewer PRs waiting another one would only find locked PRs.
 4. **Only fire for work that exists now and that nobody holds:** a dev run only for a
-   reserved `auto-fanout` entry, a PR with `auto:changes-requested` without an active
-   lock, or a red deploy; a review run only for an unlocked PR with
+   reserved `auto-fanout` entry, an open PR that needs a developer and has no active
+   lock (one run per PR, `handback_fires` of `auto-triage.py review --end`), or a red deploy; a review run only for an unlocked PR with
    `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
 5. **Finishing beats starting:** fan-out and successors leave three tenths of the hourly fires to
    reviews and hand-backs (`auto-triage.py` counts this into `fanout_now` and `successor`). Once `fired_24h` has reached three quarters of the daily
-   maximum (`finish_only=yes`), only hand-backs (`auto:changes-requested`, red deploy) and reviews are fired;
-   no fan-out, no successor and no idea agent until the count drops again. The file
+   maximum (`finish_only=yes`), only hand-backs (open PRs that need a developer, red deploy) and reviews are fired;
+   no fan-out, no idea agent, and a successor only while a hand-back waits, until the count drops again. The file
    `.automation-finish-only` on `master` forces the same and also `new_work=no`, until it is
    deleted (README, "Pausing").
 6. Otherwise post the `auto-fire` comment, then fire. If the fire is refused, edit the

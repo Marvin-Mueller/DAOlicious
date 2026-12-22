@@ -110,8 +110,11 @@ changed for **30 minutes**, adopt it instead of skipping it:
 
 ## 3. Auto draft left behind
 
+Take these in the order of the triage's `work:` lines, together with section 2: an old draft
+does not wait until every handed-back PR is done.
+
 Draft PR on `auto/…`, not locked (see 0.6), either with `auto:changes-requested` or
-without activity for 2 h: set the lock, take over and finish it (developer-build.md section 4d, then sections 5 and 6). This
+without activity for 2 h or with a stuck alert for its head: set the lock, take over and finish it (developer-build.md section 4d, then sections 5 and 6). This
 also applies to drafts with `auto:changes-requested`: remove the label and bring the PR to
 "ready" via section 5. If a feature is not finished in one run, push the intermediate
 state, leave the PR as a draft and remove the lock; a later run will take it over.
@@ -277,8 +280,8 @@ rules in [limits.md](limits.md) ("Start budget and run ledger"):
 `scripts/run-budget.sh dev` (or `idea`) first, ledger comment, then fire; no fire on
 `fire=no`. A fired run must find work: an empty start costs as much of the account's session
 budget (500 starts a day, manual threads included) as a feature.
-Fan-out, successor and idea agent stop once three quarters of the daily fired-run budget
-is used (limits.md rule 5); hand-backs and reviews get the rest.
+Fan-out, idea agent and successors for new work stop once three quarters of the daily
+fired-run budget is used (limits.md rule 5); hand-backs and reviews get the rest.
 
 Thresholds below come from the throughput limits in [limits.md](limits.md) (boost or
 normal column by date). The conflict brake there blocks fan-out and successors.
