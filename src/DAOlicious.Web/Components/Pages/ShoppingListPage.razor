@@ -357,6 +357,12 @@ else
                         <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
                     }
                 </Household>
+                <End>
+                    @if (!line.Done)
+                    {
+                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
+                    }
+                </End>
             </ShopItem>
         </form>
     };
