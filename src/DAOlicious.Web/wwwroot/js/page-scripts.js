@@ -3,13 +3,16 @@
 // Such a script finds its element already there, so it starts itself when it runs.
 (() => {
     const loaded = new Set();
+    // Without the fingerprint: after a deploy the open app must not start a second copy.
+    const nameOf = src => src.replace(/\.[a-z0-9]{8,}(?=\.js$)/, '');
     const load = src => {
-        if (loaded.has(src)) return;
-        loaded.add(src);
+        const name = nameOf(src);
+        if (loaded.has(name)) return;
+        loaded.add(name);
         const script = document.createElement('script');
         script.src = src;
         // Offline and not stored: the next page load tries again.
-        script.onerror = () => { loaded.delete(src); script.remove(); };
+        script.onerror = () => { loaded.delete(name); script.remove(); };
         document.head.append(script);
     };
     const scan = () => document.querySelectorAll('[data-page-script]').forEach(el => load(el.dataset.pageScript));
