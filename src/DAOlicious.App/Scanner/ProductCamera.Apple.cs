@@ -122,8 +122,10 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
             NavigationItem.LeftBarButtonItem = new UIBarButtonItem(UIBarButtonSystemItem.Close, (_, _) => _code.TrySetResult(null));
             if (_device.HasTorch)
             {
-                var light = new UIBarButtonItem(UIImage.GetSystemImage("flashlight.off.fill"), UIBarButtonItemStyle.Plain, (_, _) => SwitchLight());
-                light.AccessibilityLabel = _texts["Scan.Torch"];
+                var light = new UIBarButtonItem(UIImage.GetSystemImage("flashlight.off.fill"), UIBarButtonItemStyle.Plain, (_, _) => SwitchLight())
+                {
+                    AccessibilityLabel = _texts["Scan.Torch"],
+                };
                 NavigationItem.RightBarButtonItem = light;
             }
         }
@@ -158,13 +160,13 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
         }
 
         /// <summary>Called by the system for every picture with a barcode in it.</summary>
-        /// <param name="output">The reader.</param>
-        /// <param name="read">What it read.</param>
+        /// <param name="captureOutput">The reader.</param>
+        /// <param name="metadataObjects">What it read.</param>
         /// <param name="connection">Where the picture came from.</param>
         [Foundation.Export("captureOutput:didOutputMetadataObjects:fromConnection:")]
-        public void DidOutputMetadataObjects(AVCaptureMetadataOutput output, AVMetadataObject[] read, AVCaptureConnection connection)
+        public void DidOutputMetadataObjects(AVCaptureMetadataOutput captureOutput, AVMetadataObject[] metadataObjects, AVCaptureConnection connection)
         {
-            var code = read.OfType<AVMetadataMachineReadableCodeObject>()
+            var code = metadataObjects.OfType<AVMetadataMachineReadableCodeObject>()
                 .Select(found => found.Type == AVMetadataObjectType.UPCECode ? Gtin.ExpandUpcE(found.StringValue ?? "") : found.StringValue)
                 .FirstOrDefault(value => Gtin.Normalise(value) is not null);
             if (code is not null)
