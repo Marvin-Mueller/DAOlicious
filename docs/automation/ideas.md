@@ -97,6 +97,7 @@ the slug out of this list for the rest.
 
 - Pictures of the app in its CI build (18c-3g `app-screens` and `app-android-shot`): touches the
   protected `app.yml`, so not on an `auto/` branch.
+- Thread "App ohne Wartezeiten machen" (wish 53, 2026-12-22): `instant-launch` (plan stage 53j).
 
 ## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 

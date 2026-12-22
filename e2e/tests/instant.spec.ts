@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, notSaved } from './fixtures';
 import { test as plain, type Page } from '@playwright/test';
 
 // Instant actions (ADR 0089, docs/plans/instant.md 53b): the heart shows its new state at the
@@ -62,7 +62,7 @@ plain('Instant: a failed save brings the old state back and says so', async ({ p
 
   await heart.click();
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect(notSaved(page)).toBeVisible();
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
 
   // Two quick taps that both fail: back to the state before the first one, not to the

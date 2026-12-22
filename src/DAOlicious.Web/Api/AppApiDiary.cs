@@ -63,7 +63,7 @@ internal static class AppApiDiary
     /// </summary>
     private static DiaryEntry? Entry(AppDiaryAdd? add, IReadOnlyList<PersonProfile> visible, DateTimeOffset now, IServiceProvider services)
     {
-        if (add is null || !IsDeviceId(add.Id)
+        if (add is null || !StoreText.IsDeviceId(add.Id)
             || visible.FirstOrDefault(p => string.Equals(p.Id, add.PersonId, StringComparison.Ordinal)) is not { } person)
         {
             return null;
@@ -108,7 +108,4 @@ internal static class AppApiDiary
 
     private static IReadOnlyList<PersonProfile> Visible(HttpContext ctx) =>
         DiaryAccess.Visible(ctx, ctx.RequestServices.GetRequiredService<ProfileStore>().GetAll());
-
-    private static bool IsDeviceId(string? id) =>
-        id is { Length: >= 8 and <= 64 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 }

@@ -88,7 +88,7 @@ review slots any more. Three roles, each as its own cloud session:
   full on "ready", every later push and every master push; `scripts/ci-scope.sh` leaves out
   the jobs a change cannot affect (docs and automation scripts: only the light web tests,
   which check docs links across the repo; knowledge base, `extension/` and `e2e/`: the light web
-  tests instead of all). Try a change with
+  tests instead of all; code and texts of the app: no image build). Try a change with
   `git diff --name-only origin/master... | scripts/ci-scope.sh -`. PRs run the phone E2E only,
   the desktop E2E runs on every master push. Master runs are never cancelled (that turns the
   README badge red); one that is overtaken by a newer push skips its checks. E2E specs that change the shared week
