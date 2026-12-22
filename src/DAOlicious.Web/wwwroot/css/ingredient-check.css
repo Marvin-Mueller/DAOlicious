@@ -13,8 +13,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
 }
 .ingredient-check__icon { width: 1.1rem; height: 1.1rem; color: var(--color-text-2); }
 .ingredient-check__people { margin-top: var(--space-2); }

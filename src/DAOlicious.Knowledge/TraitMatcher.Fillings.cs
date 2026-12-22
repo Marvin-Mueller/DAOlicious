@@ -12,7 +12,8 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// Entries that hold only at the end of a word ("rum", "wein", "aal") and are the filling of a
     /// bake: without this "Rumkuchen" would hold no alcohol, because the word goes on after "rum".
-    /// Ranked below every other entry, so nothing found before is lost ("Kirschkuchen" stays the cherry, not the spirit).
+    /// Ranked below every other entry, so nothing found before is lost ("Kirschkuchen" stays the cherry, not the spirit),
+    /// except an animal named with its cut: "Brosmenfiletstrudel" is the fish, not the breadcrumbs.
     /// </summary>
     private IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> FillingCandidates(
         string text, IEnumerable<(int Start, int End, int Rank, TraitEntry Entry)> candidates)
@@ -23,19 +24,29 @@ public sealed partial class TraitMatcher
             var filling = text[wordStart..bake];
             foreach (var entry in Entries)
             {
+                var begins = filling.StartsWith(entry.Key, StringComparison.Ordinal);
                 var fits = entry.Mode switch
                 {
                     TraitMatchMode.Word => filling == entry.Key,
+                    // The word ends where the bake starts, so the rules for cuts read the filling alone:
+                    // "Störfiletstrudel" is the fish, "Köhlerstrudel" without a cut is not.
+                    TraitMatchMode.Cuts => begins && OnlyCutsRegex().IsMatch(filling, entry.Key.Length),
+                    TraitMatchMode.BeforeCut => begins && BeforeCutRegex().IsMatch(filling, entry.Key.Length),
                     TraitMatchMode.Suffix => filling.Length > entry.Key.Length && filling.EndsWith(entry.Key, StringComparison.Ordinal),
                     TraitMatchMode.Prefix or TraitMatchMode.Part or TraitMatchMode.Name or _ => false,
                 };
                 if (fits)
                 {
-                    yield return (bake - entry.Key.Length, bake, 0, entry);
+                    var start = entry.Mode == TraitMatchMode.Suffix ? bake - entry.Key.Length : wordStart;
+                    yield return (start, start + entry.Key.Length, entry.Mode == TraitMatchMode.BeforeCut ? RankOf(entry) : 0, entry);
                 }
             }
         }
     }
+
+    /// <summary>The longer entry wins, and an animal named with its cut wins over the same word alone.</summary>
+    private static int RankOf(TraitEntry entry) =>
+        (entry.Key.Length * 2) + (entry.Mode == TraitMatchMode.BeforeCut ? 1 : 0);
 
     /// <summary>True when the first part of a joined bake is neither a food with an entry nor a reviewed plain word.</summary>
     private static bool HasOpenFilling(List<(TraitEntry Entry, int End)> found, string text, string joined) =>

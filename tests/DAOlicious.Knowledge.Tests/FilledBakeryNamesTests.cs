@@ -204,8 +204,10 @@ public class FilledBakeryNamesTests
             from entry in TraitMatcher.LoadEmbedded().Entries
             where (entry.Contains & stated) != FoodTraits.None && !entry.Bake && !entry.Key.Contains(' ', StringComparison.Ordinal)
                 && entry.Key != "kirsch" // alone the spirit, in a joined name the cherry
+            // Such a name is the animal only with its cut: "Brosmenkuchen" holds breadcrumbs.
+            let filling = entry.Mode == TraitMatchMode.BeforeCut ? entry.Key + "filet" : entry.Key
             from pastry in Pastries.Except(["ecken", "stangen"])
-            from name in new[] { entry.Key + pastry, $"{entry.Key}-{pastry}" }
+            from name in new[] { filling + pastry, $"{filling}-{pastry}" }
             where (entry.Contains & stated & ~Contains(name, name)) != FoodTraits.None && Kb.GapOf(name, name) != KnowledgeGap.Unknown
             select name;
         var names = string.Join(" ", lost.Distinct());

@@ -56,6 +56,40 @@ public sealed partial class NameTranslationsTests
     }
 
     [Fact]
+    public void EveryTraitAlternative_HasEnglishAndSpanish()
+    {
+        var missing = TraitMatcher.LoadEmbedded().Entries
+            .SelectMany(e => e.Alternatives)
+            .SelectMany(a => new[] { a.ToDisplay, a.Note })
+            .Where(text => text.Length > 0 && !Complete(text))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Empty(missing);
+    }
+
+    /// <summary>The substitute sheet tells a line's swaps apart by the shown name.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void SwapsOfOneEntry_KeepDistinctNames(string language)
+    {
+        var merged = TraitMatcher.LoadEmbedded().Entries
+            .SelectMany(e => e.Alternatives.Select(a => a.ToDisplay).Distinct(StringComparer.Ordinal)
+                .GroupBy(german => Names.For(german)![language], StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() > 1)
+                .Select(g => $"{e.Key}: {string.Join(", ", g)}"))
+            .ToList();
+
+        Assert.Empty(merged);
+    }
+
+    [Theory]
+    [InlineData(KnowledgeBase.LabelCheckNote)]
+    [InlineData(KnowledgeBase.EitherOrNote)]
+    public void EveryNoteFromCode_HasEnglishAndSpanish(string note) => Assert.True(Complete(note));
+
+    [Fact]
     public void EveryLactoseOnlyName_HasEnglishAndSpanish()
     {
         var json = File.ReadAllText(Path.Combine(RepoRoot, "src", "DAOlicious.Knowledge", "data", "lactose.json"));

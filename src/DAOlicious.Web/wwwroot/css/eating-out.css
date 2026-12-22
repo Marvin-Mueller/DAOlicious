@@ -17,7 +17,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     color: var(--color-text-2);
 }
 .eat__language-select { width: auto; min-width: 10rem; }
@@ -31,15 +31,19 @@
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-control);
-    font-size: var(--text-lg);
+    font: var(--type-headline);
+    font-weight: var(--weight-regular);
     line-height: var(--leading-body);
+    /* Allergen words are long ("Nachtschattengewächse") and must never leave the screen; short
+       food names stay whole. */
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 14 5 5;
 }
 
 .allergy-card__title {
     margin: 0 0 var(--space-3);
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    line-height: var(--leading-tight);
+    font: var(--type-title-1);
 }
 
 .allergy-card__intro {
@@ -48,15 +52,13 @@
 
 .allergy-card__heading {
     margin: var(--space-5) 0 var(--space-2);
-    font-size: var(--text-lg);
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
 }
 
 /* Whose lines follow, once the card is for more than one person. */
 .allergy-card__person {
     margin: var(--space-4) 0 var(--space-1);
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
     color: var(--color-text-2);
 }
 
@@ -80,7 +82,7 @@
 
 .allergy-card__note {
     margin: 0;
-    font-size: var(--text-md);
+    font: var(--type-body);
     color: var(--color-text-2);
 }
 
@@ -101,15 +103,22 @@
     box-shadow: none;
     overflow-y: auto;
     padding: var(--space-12) var(--space-6) var(--space-8);
-    font-size: var(--text-xl);
+    font: var(--type-body);
+    font-size: var(--size-card-read);
+    line-height: var(--leading-body);
 }
 
 .allergy-card--full .allergy-card__title {
-    font-size: var(--text-3xl);
+    font: var(--type-large-title);
 }
 
 .allergy-card--full .allergy-card__heading {
-    font-size: var(--text-xl);
+    font: var(--type-headline);
+    font-size: var(--size-card-read);
+}
+
+.allergy-card--full .allergy-card__person {
+    font-size: var(--size-card-read);
 }
 
 .eat__actions {

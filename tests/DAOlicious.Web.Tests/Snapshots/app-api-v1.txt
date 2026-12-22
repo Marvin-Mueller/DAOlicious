@@ -423,6 +423,7 @@ SubstitutionDto
   cookedAway: string[]?
   cooks: bool
   department: string?
+  germanName: string?
   icon: string?
   labelCheck: bool
   note: string

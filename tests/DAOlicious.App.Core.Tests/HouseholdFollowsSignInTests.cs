@@ -9,34 +9,34 @@ using Microsoft.Data.Sqlite;
 namespace DAOlicious.App.Core.Tests;
 
 /// <summary>The household follows the sign-in, and "Today for" lives on the device until the next morning.</summary>
-public sealed class HouseholdKeeperTests : IDisposable
+public sealed class HouseholdFollowsSignInTests : IDisposable
 {
     private static readonly IntoleranceSettings Histamine = new(HistamineActive: true, LactoseActive: false, AssumeFresh: true);
     private static readonly IntoleranceSettings Nothing = new(HistamineActive: false, LactoseActive: false, AssumeFresh: true);
 
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-keeper-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-household-" + Guid.NewGuid().ToString("N"));
     private readonly Clock _clock = new() { Now = new DateTimeOffset(2026, 12, 22, 20, 0, 0, TimeSpan.Zero) };
     private readonly Safe _safe = new();
     private readonly Server _server = new();
     private readonly HttpClient _http;
     private readonly AppSession _session;
     private readonly DeviceData _data;
-    private readonly HouseholdKeeper _keeper;
+    private readonly HouseholdSync _household;
 
-    public HouseholdKeeperTests()
+    public HouseholdFollowsSignInTests()
     {
         _ = Directory.CreateDirectory(_dir);
         _http = new HttpClient(_server) { BaseAddress = new Uri("https://dao.test/") };
         var api = new AppApiClient(_http);
         _session = new AppSession(api, new Dialog(), _safe, "iPhone");
         _data = new DeviceData(Path.Combine(_dir, "household.db"), api, _clock);
-        _keeper = new HouseholdKeeper(_data, _session);
+        _household = new HouseholdSync(_session, _data);
     }
 
     /// <inheritdoc/>
     public void Dispose()
     {
-        _keeper.Dispose();
+        _household.Dispose();
         _data.Dispose();
         _session.Dispose();
         _http.Dispose();
@@ -53,7 +53,7 @@ public sealed class HouseholdKeeperTests : IDisposable
         Assert.Equal("g1", today.Party.Key);
         Assert.Equal(0, today.Guests);
         Assert.Equal([Verdict.Red, Verdict.Green], _data.RecipesFor(today.Party).Select(r => r.Verdict));
-        Assert.False(_keeper.Syncing);
+        Assert.False(_household.Syncing);
     }
 
     [Fact]
@@ -61,18 +61,18 @@ public sealed class HouseholdKeeperTests : IDisposable
     {
         await StartAsync();
 
-        Assert.False(_keeper.Choose("guests", "plus"));
-        Assert.True(_keeper.Choose("person", "p-luca"));
+        Assert.False(_household.Choose("guests", "plus"));
+        Assert.True(_household.Choose("person", "p-luca"));
         Assert.Equal("p-kim", _data.Today()!.Party.Key);
         Assert.Equal(1, _data.Today()!.Guests);
 
         // The last person stays.
-        Assert.False(_keeper.Choose("person", "p-kim"));
+        Assert.False(_household.Choose("person", "p-kim"));
         Assert.Equal("p-kim", _data.Today()!.Party.Key);
 
-        Assert.True(_keeper.Choose("group", "g1"));
+        Assert.True(_household.Choose("group", "g1"));
         Assert.Equal("g1", _data.Today()!.Party.Key);
-        Assert.False(_keeper.Choose("all", "1"));
+        Assert.False(_household.Choose("all", "1"));
         Assert.True(_data.Today()!.Party.IsEveryone);
     }
 
@@ -80,8 +80,8 @@ public sealed class HouseholdKeeperTests : IDisposable
     public async Task TheChoiceEndsAtFourInTheMorning()
     {
         await StartAsync();
-        _ = _keeper.Choose("person", "p-luca");
-        _ = _keeper.Choose("guests", "plus");
+        _ = _household.Choose("person", "p-luca");
+        _ = _household.Choose("guests", "plus");
 
         _clock.Now = new DateTimeOffset(2026, 12, 23, 3, 59, 0, TimeSpan.Zero);
         Assert.Equal("p-kim", _data.Today()!.Party.Key);
@@ -95,9 +95,9 @@ public sealed class HouseholdKeeperTests : IDisposable
     public async Task SigningOut_DeletesTheHouseholdAndTheChoice()
     {
         await StartAsync();
-        _ = _keeper.Choose("person", "p-luca");
+        _ = _household.Choose("person", "p-luca");
 
-        Assert.True(await _session.SignOutAsync());
+        Assert.Null(await _session.SignOutAsync());
         await UntilAsync(() => _data.Today() is null);
 
         Assert.Empty(_data.Recipes());
@@ -109,7 +109,7 @@ public sealed class HouseholdKeeperTests : IDisposable
         await StartAsync();
         _server.Refuses = true;
 
-        await _keeper.SyncAsync();
+        await _household.RefreshAsync();
         await UntilAsync(() => _data.Today() is null);
 
         Assert.Equal(AppSessionState.SignedOut, _session.State);
@@ -122,9 +122,9 @@ public sealed class HouseholdKeeperTests : IDisposable
         await StartAsync();
         _server.Offline = true;
 
-        await _keeper.SyncAsync();
+        await _household.RefreshAsync();
 
-        Assert.Equal(AppApiFailure.Offline, _keeper.Failure);
+        Assert.Equal(AppApiFailure.Offline, _household.Problem);
         Assert.Equal(2, _data.Recipes().Count);
     }
 
@@ -133,23 +133,23 @@ public sealed class HouseholdKeeperTests : IDisposable
     public async Task AfterAQuickAccountChange_NobodySeesTheFirstHousehold()
     {
         await StartAsync();
-        Assert.NotNull(_keeper.Data);
+        Assert.NotNull(_household.Data);
         var hold = new TaskCompletionSource();
         _server.Hold = hold.Task;
-        var slow = _keeper.SyncAsync();
+        var slow = _household.RefreshAsync();
 
-        Assert.True(await _session.SignOutAsync());
-        Assert.Null(_keeper.Data);
+        Assert.Null(await _session.SignOutAsync());
+        Assert.Null(_household.Data);
         _server.Account = new("b2", "Robin", "p-kim");
         Assert.Equal(SignInOutcome.Done, await _session.SignInAsync());
 
         Assert.Equal("a1", _data.AccountId);
-        Assert.Null(_keeper.Data);
-        Assert.False(_keeper.Choose("person", "p-luca"));
+        Assert.Null(_household.Data);
+        Assert.False(_household.Choose("person", "p-luca"));
 
         hold.SetResult();
         await slow;
-        await UntilAsync(() => _keeper.Data is not null && !_keeper.Syncing);
+        await UntilAsync(() => _household.Data is not null && !_household.Syncing);
         Assert.Equal("b2", _data.AccountId);
         Assert.Equal(2, _data.Recipes().Count);
     }
@@ -166,19 +166,19 @@ public sealed class HouseholdKeeperTests : IDisposable
             _ = await drop.ExecuteNonQueryAsync();
         }
 
-        await _keeper.SyncAsync();
+        await _household.RefreshAsync();
 
-        Assert.Equal(AppApiFailure.ServerError, _keeper.Failure);
-        Assert.False(_keeper.Syncing);
+        Assert.Equal(AppApiFailure.ServerError, _household.Problem);
+        Assert.False(_household.Syncing);
     }
 
     private async Task StartAsync()
     {
         await _session.RestoreAsync();
-        await UntilAsync(() => _data.Recipes().Count > 0 && !_keeper.Syncing);
+        await UntilAsync(() => _data.Recipes().Count > 0 && !_household.Syncing);
     }
 
-    /// <summary>The keeper follows the session in the background.</summary>
+    /// <summary>The household follows the session in the background.</summary>
     private static async Task UntilAsync(Func<bool> done)
     {
         for (var i = 0; i < 500 && !done(); i++)

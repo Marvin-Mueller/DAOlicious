@@ -7,7 +7,7 @@
     padding: var(--space-3) var(--space-4);
     background: var(--color-stop-bg);
     color: var(--color-stop);
-    font-size: var(--text-sm);
+    font: var(--type-footnote);
 }
 
 #blazor-error-ui .dismiss {
