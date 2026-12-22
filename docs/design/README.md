@@ -74,7 +74,8 @@ You do not have to remember the system; the defaults apply it and the CI catches
   colours (hex, `rgb()`/`hsl()`/`oklch()`…, named colours), `font-size`, `font-weight`,
   `font-family`, `font`, `border-radius`, `z-index` and `transition-duration`. Only
   `tokens.css` and vendored `wwwroot/lib/` hold raw values. `0`, `1`–`9` (local z-index),
-  `50%`, `inherit`, `currentColor` and friends are allowed.
+  `50%`, `inherit`, `currentColor` and friends are allowed, and so are the system colours
+  `css/forced-colors.css` needs (`Canvas`, `CanvasText`, `GrayText`, `Highlight`, `HighlightText`).
 - **Guardrails** fail on a `var(--x)` that no token defines (`scripts/guardrails.sh`).
 - A real exception (an alpha mask is not a colour) names its reason in place:
 
@@ -218,6 +219,14 @@ with and without *Increase contrast*, and names each pair that falls below. Glas
 pure black (light) and pure white (dark). A new `--color-*` token fails the test until it is listed
 there: with the surfaces it is used on, or as decorative with a reason. Not covered: colours mixed
 in a component (`color-mix()`, opacity); measure those by hand and write the result into the PR.
+
+**Windows high contrast** (`forced-colors: active`) replaces every colour and drops shadows and
+gradients. `css/forced-colors.css` is the one place that answers it: a chosen thing is
+`Highlight`, a surface gets an outline, glass turns solid, and only the traffic-light dots (and the
+accent swatches) keep their own colour. A new block that shows a state or an edge **only** through
+a fill or a shadow gets a line there. `forced-color-adjust: none` is inherited: a child with its own
+colour inside a chosen thing needs `color: inherit`, or it is unreadable on the fill. Check it in
+Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 
 ## Building blocks
 

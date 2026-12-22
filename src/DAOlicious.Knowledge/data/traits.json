@@ -96,6 +96,10 @@
   //             cancel its "may be pork", because casing and fat need not come from that species
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
+  //   notBefore words (by their start) that rule the entry out when one comes right after the key:
+  //             "Butternuss" is a squash, "Butternuss Kekse" are not
+  //   hyphenBefore words (by their start) the entry holds before when a hyphen joins them; any
+  //             other hyphenated word rules it out: "Butternuss-Würfel", but not "Butternuss-Cookies"
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
   // Longest match wins: an entry without traits neutralizes shorter
@@ -862,6 +866,22 @@
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
+    // Word, not part: "Butternussecken" and "Butternusskuchen" are made with butter and nuts.
+    // "hyphenBefore" and "notBefore" keep the same pastry with a hyphen ("Butternuss-Ecken") or a
+    // space ("Butternuss Ecken") butter and nuts.
+    { "key": "butternuss",  "match": "word",   "note": "Butternut squash: no butter, no nut",
+      "hyphenBefore": ["fleisch", "haelfte", "kuerbis", "pueree", "scheibe", "spalte", "squash", "stueck", "wuerfel"],
+      "notBefore": ["brot", "brownie", "cookie", "creme", "ecke", "eis", "fuellung", "gebaeck", "guetzli", "hoernchen", "keks", "kipferl", "kuchen", "makrone", "muffin",
+                    "plaetzchen", "plaetzli", "riegel", "schnitte", "stollen", "streusel", "taler", "torte", "waffel", "zopf"] },
+    { "key": "butternusskuerbis", "match": "part", "note": "Butternut squash: no butter, no nut" },
+    { "key": "nusskuerbis", "match": "prefix", "note": "Butternut squash" },
+    // Plants, mushrooms and animals named after butter for their colour or texture: no milk.
+    // Prefix, not part: "Kräuterbutterpilze" have herb butter. "Butterkohlrabi" is kohlrabi in butter.
+    { "key": "butterkohl",  "match": "word",   "note": "Cabbage variety" },
+    { "key": "buttersalat", "match": "prefix",  "note": "Butterhead lettuce" },
+    { "key": "butterkopfsalat", "match": "prefix","note": "Butterhead lettuce" },
+    { "key": "butterfisch", "match": "prefix",  "contains": ["Fish"] },
+    { "key": "butterkrebs", "match": "prefix",  "contains": ["Crustaceans"], "note": "Soft-shell crab" },
     // Plant dairy alternatives: longer than "butter", "quark", "kaese", so no milk; the base
     // (soy, oats, nuts) depends on the product (plant-dairy-swaps).
     { "key": "pflanzenbutter", "match": "part", "may": ["Soy"] },
@@ -1738,6 +1758,7 @@
         { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
     { "key": "erdaepfel",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "birne",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "butterbirne", "match": "prefix",  "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Pear variety, no milk" },
     { "key": "mango",       "match": "part",   "contains": ["Fructose", "MugwortPollenFoods"] },
     { "key": "mangold",     "match": "part",   "note": "Chard" },
     { "key": "wassermelone","match": "part",   "contains": ["Fructose"] },
@@ -1777,6 +1798,7 @@
     { "key": "fruchtzucker","match": "part",   "contains": ["Fructose"],
       "alternatives": [ { "toDisplay": "Traubenzucker", "context": "Any", "quality": "Acceptable", "fixes": ["Fructose"], "note": "Etwas weniger süss: nach Geschmack mehr nehmen." } ] },
     { "key": "pflaume",     "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "eierpflaume", "match": "part",   "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "note": "Egg-shaped plum, no egg" },
     // Dried plums (prunes) are high in salicylates [SAL]; fresh plums are not in every source.
     { "key": "backpflaume", "match": "part",   "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "trockenpflaume","match": "part", "contains": ["Sorbitol", "Salicylates", "BirchPollenFoods"], "may": ["Sulphites"], "heatLabile": ["BirchPollenFoods"] },
@@ -1876,6 +1898,8 @@
     // Chanterelles (Swiss "Eierschwämme"): no egg; longer than "eier", so it wins.
     { "key": "eierschwamm", "match": "part" },
     { "key": "eierschwaemm", "match": "part" },
+    { "key": "butterpilz",  "match": "prefix",  "contains": ["Mannitol"], "note": "Slippery jack, no milk" },
+    { "key": "butterroehrling", "match": "prefix","contains": ["Mannitol"], "note": "Slippery jack, no milk" },
     { "key": "champignon",  "match": "part",   "contains": ["Mannitol"] },
     { "key": "egerling", "match": "part", "contains": ["Mannitol"] },
     { "key": "schwammerl", "match": "part", "contains": ["Mannitol"], "note": "Austrian word for mushrooms" },
@@ -2126,6 +2150,9 @@
     { "key": "pizza sauce", "match": "word",   "may": ["Nightshades"] },
     { "key": "cocktailsauce","match": "part",  "may": ["Nightshades"] },
     { "key": "cocktail sauce","match": "word", "may": ["Nightshades"] },
+    // Mixes named after the dish they season: no meat (TraitMatcher.SpiceMixes), often paprika [SPX].
+    // The matcher adds that hint itself. With a space ("Gyros Gewürz") the meat stays: folded, it
+    // reads the same as the list "Gyros, Gewürz".
     { "key": "tacogewuerz", "match": "part",   "may": ["Nightshades"] },
     { "key": "taco gewuerz","match": "word",   "may": ["Nightshades"] },
     { "key": "fajitagewuerz","match": "part",  "may": ["Nightshades"] },
@@ -2142,6 +2169,9 @@
     { "key": "melanzan",    "match": "part",   "contains": ["Nightshades"],
       "alternatives": [
         { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },
+    // Word, not part: "Eiertomatensalat" can hold real eggs.
+    { "key": "eiertomate",  "match": "word",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate", "note": "Egg-shaped tomato, no egg" },
+    { "key": "eiertomaten", "match": "word",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"], "alternativesOf": "tomate", "note": "Egg-shaped tomatoes, no egg" },
     { "key": "eierfrucht",  "match": "part",   "contains": ["Nightshades"], "note": "Aubergine, no egg",
       "alternatives": [
         { "toDisplay": "Zucchini", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Histamine"], "note": "Ähnlicher Biss, aber wässriger und milder; kürzer garen." } ] },

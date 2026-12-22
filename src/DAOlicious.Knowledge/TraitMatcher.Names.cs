@@ -83,4 +83,29 @@ public sealed partial class TraitMatcher
 
     /// <summary>What may stand between a cut and its animal ("Filet <b>vom</b> Rind").</summary>
     private static readonly string[] CutLinkWords = ["", "vom ", "von "];
+
+    /// <summary>
+    /// True when the word right after the key makes the whole name something else, so its parts are
+    /// matched on their own. A hyphen makes one compound of both, so there every word that
+    /// <see cref="TraitEntry.HyphenBefore"/> does not know rules the entry out (the safe side). After
+    /// a space the next word may just as well be a unit or "gewürfelt", so only the words of
+    /// <see cref="TraitEntry.NotBefore"/> do.
+    /// </summary>
+    private static bool IsRuledOut(TraitEntry entry, string text, string? joined, int start)
+    {
+        var next = start + entry.Key.Length + 1;
+        if (next >= text.Length)
+        {
+            return false;
+        }
+
+        var word = text[next..WordEnd(text, next)];
+        return StartsWithAny(entry.NotBefore, word)
+            || (entry.HyphenBefore is { } known
+                && joined?.Contains(entry.Key + word, StringComparison.Ordinal) == true
+                && !StartsWithAny(known, word));
+    }
+
+    private static bool StartsWithAny(IReadOnlyList<string>? starts, string word) =>
+        starts?.Any(start => word.StartsWith(start, StringComparison.Ordinal)) == true;
 }
