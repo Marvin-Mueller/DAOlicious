@@ -74,8 +74,16 @@ test.describe('with "Sehr gross" at 320 px', () => {
     for (const part of [card.locator('.allergy-card__list li').first(), card.locator('.allergy-card__heading').first()]) {
       await expect(part).toHaveCSS('font-size', '33px');
     }
+    // The longest allergen word on the card (allergy-card.json), put in place of a line so the
+    // shared demo person keeps their settings.
+    await card.locator('.allergy-card__list li').first().evaluate(el => {
+      el.textContent = 'Nachtschattengewächse: Tomate, Kartoffel, Peperoni, Chili, Paprikapulver';
+    });
     await expectNoHorizontalScroll(page);
-    expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await card.evaluate(el => el.scrollWidth - el.clientWidth), `card at ${width} px`).toBeLessThanOrEqual(1);
+    }
   });
 
   for (const path of ['/', '/profile', '/recipe/yellow-kartoffelgratin']) {
