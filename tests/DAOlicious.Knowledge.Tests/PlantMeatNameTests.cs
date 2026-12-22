@@ -29,6 +29,15 @@ public class PlantMeatNameTests
     [InlineData("Quorn Hack", FoodTraits.Egg)]
     [InlineData("Quorn-Würstchen", FoodTraits.Egg)]
     [InlineData("Quorn Chicken Nuggets", FoodTraits.Egg)]
+    [InlineData("Quorn® Schnitzel", FoodTraits.Egg)]
+    [InlineData("Quorn® Hack", FoodTraits.Egg)]
+    [InlineData("Quorn-Hack-Pfanne", FoodTraits.Egg)]
+    [InlineData("Tofu (Geschnetzeltes)", FoodTraits.Soy)]
+    [InlineData("Seitan (Steaks)", FoodTraits.Gluten)]
+    [InlineData("Tofu-Hack, gewürzt", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack mariniert", FoodTraits.Soy)]
+    [InlineData("Tofu-Hack in Sauce", FoodTraits.Soy)]
+    [InlineData("Tofu-Fleischstreifen", FoodTraits.Soy)]
     public void MeatWordAfterAPlantProtein_IsNoMeat_AndKeepsItsAllergens(string line, FoodTraits keeps)
     {
         foreach (var canonical in new[] { string.Empty, line })
@@ -46,6 +55,7 @@ public class PlantMeatNameTests
     [InlineData("Planted Pulled Pork")]
     [InlineData("Planted Chicken Curry")]
     [InlineData("planted Hähnchen")]
+    [InlineData("Planted® Chicken")]
     public void MeatFreeBrand_IsNoMeat_AndLeavesItsProteinToTheLabel(string line)
     {
         var match = Traits.Match(line, line);
@@ -76,6 +86,21 @@ public class PlantMeatNameTests
     [InlineData("Quorn oder Hähnchen")]
     [InlineData("Quorn Hack und Speck")]
     [InlineData("Lachs-Würstchen")]
+    [InlineData("Quorn-Hackfleisch-Mischung")]
+    [InlineData("Quorn-Hähnchen-Mischung")]
+    [InlineData("Planted-Hackfleisch-Mix")]
+    [InlineData("Tofu-Hackfleisch-Suppe")]
+    [InlineData("Tofu-Hackfleisch-Lasagne")]
+    [InlineData("Tofu-Hackfleisch-Bolognese")]
+    [InlineData("Tofu-Hackfleisch-Ragout")]
+    [InlineData("Tofu-Hackfleisch-Masse")]
+    [InlineData("Tofu-Hackfleisch-Teigtaschen")]
+    [InlineData("Tofu Hackfleischsuppe")]
+    [InlineData("Tofu Fleischsalat")]
+    [InlineData("Tofu-Hackfleisch-Moussaka")]
+    [InlineData("Tofu (Hackfleisch)")]
+    [InlineData("Tofu Hackfleisch vom Rind")]
+    [InlineData("Quorn Hack vom Rind")]
     public void MeatNextToAPlantProtein_StaysMeat(string line)
     {
         Assert.True(Traits.Match(line, line).Contains.HasFlag(FoodTraits.Meat));
@@ -94,8 +119,30 @@ public class PlantMeatNameTests
     [InlineData("Tofu-Würstchen", true)]
     [InlineData("vegane Tofu-Würstchen", false)]
     [InlineData("Tofu-Hack", false)]
+    [InlineData("Tofu-Hackbällchen", true)]
+    [InlineData("Tofu-Hackbraten", true)]
+    [InlineData("Tofu-Fleischbällchen", true)]
+    [InlineData("Soja-Hackfleisch-Bällchen", true)]
+    [InlineData("Seitanbraten", false)]
     public void PlantSausage_MayBeBoundWithEgg_PlainMinceNot(string line, bool mayEgg) =>
         Assert.Equal(mayEgg, Traits.Match(line, line).MayContain.HasFlag(FoodTraits.Egg));
+
+    [Theory]
+    [InlineData("Tofu Hackfleisch vom Rind")]
+    [InlineData("Tofu Hack (Rind)")]
+    [InlineData("Soja Bratwurst vom Schwein")]
+    [InlineData("Quorn Hack vom Rind")]
+    public void MeatOfANamedAnimal_KeepsItsSwaps(string line)
+    {
+        var match = Traits.Match(line, line);
+        Assert.Contains(match.HeadEntries, e => e.Contains.HasFlag(FoodTraits.Meat) && e.Alternatives.Count > 0);
+    }
+
+    [Theory]
+    [InlineData("Sonnenblumenhack")]
+    [InlineData("Sonnenblumen-Hack")]
+    public void SunflowerMince_IsNoMeat(string line) =>
+        Assert.Equal(FoodTraits.None, (Traits.Match(line, line).Contains | Traits.Match(line, line).MayContain) & AnyMeat);
 
     [Theory]
     [InlineData("Tofu-Hack")]

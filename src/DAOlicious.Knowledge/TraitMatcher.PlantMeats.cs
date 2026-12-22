@@ -22,14 +22,19 @@ public sealed partial class TraitMatcher
     /// a bare cut (<see cref="TraitEntry.Cut"/>) after fish, seafood or a plant protein, mince,
     /// sausage and the like (<see cref="TraitEntry.MeatForm"/>) after a plant protein, and every
     /// meat word, a species too, after a meat-free brand (<see cref="TraitEntry.MeatFree"/>).
-    /// "Tofu, Hackfleisch" and "Tofu/Hackfleisch" are two foods, and so is what a mix joins
-    /// ("Tofu-Hackfleisch-Mischung").
+    /// "Tofu, Hackfleisch" and "Tofu/Hackfleisch" are two foods, and so is what a dish or mix joins
+    /// ("Tofu-Hackfleisch-Lasagne"): mince and sausage lose their meat only when nothing but the
+    /// form of a product follows. After a brand only a mix joins two foods, "Planted Chicken Curry"
+    /// is a product of the brand.
     /// </summary>
     private List<(TraitEntry Entry, int End)> WithoutMeatOfProteins(
         List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
     {
         // The canonical name and the line as written are two texts, whatever ends the one and starts the other.
-        List<int> gaps = [.. LooseGaps(DotInNameRegex().Replace($"{canonical} {raw}", " ")), Fold(canonical).Length];
+        var written = BrandSignRegex().Replace(DotInNameRegex().Replace($"{canonical} {raw}", " "), string.Empty);
+        List<int> gaps = [.. LooseGaps(written), Fold(canonical).Length];
+        // "Tofu (Geschnetzeltes)", "Hack (Rind)": here the bracket says more about the food in front.
+        List<int> gapsWithoutBrackets = [.. LooseGaps(BracketSignRegex().Replace(written, " ")), Fold(canonical).Length];
         var meatFree = found.FindAll(f => f.Entry.MeatFree);
         var result = new List<(TraitEntry Entry, int End)>(found);
         foreach (var (match, index) in found.Select((f, i) => (f, i)).OrderBy(x => x.f.End))
@@ -45,29 +50,54 @@ public sealed partial class TraitMatcher
                 return end <= start ? text[end..start] : null;
             }
 
-            bool IsJoined(int end)
+            bool IsJoined(int end, List<int> loose)
             {
-                return !gaps.Any(g => g >= end && g < start);
+                return !loose.Exists(g => g >= end && g < start);
             }
 
-            var isDishOfBoth = DishOfBothRegex().IsMatch(text, match.End);
-
-            if (meatFree.Any(p => GapAfter(p.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(p.End)))
+            var behind = NameBehind(text, match.End, gaps);
+            if (meatFree.Any(p => GapAfter(p.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(p.End, gaps))
+                && !MeatMixRegex().IsMatch(behind) && !IsOfAnimalBehind(match, found, text, gapsWithoutBrackets, ofBrand: true))
             {
                 // "Quorn Chicken Schnitzel": the brand reaches past its own words.
                 result[index] = WithoutMeat(match);
                 meatFree.Add(match);
             }
-            else if (found.Any(p => IsProtein(p.Entry) && GapAfter(p.End) is { } gap
-                && ((match.Entry.Cut && IsCutGap(gap) && (!p.Entry.Protein || IsJoined(p.End)))
-                    || (match.Entry.MeatForm && !isDishOfBoth && p.Entry.Protein && FormGapRegex().IsMatch(gap) && IsJoined(p.End)))))
+            else if (match.Entry.Cut && found.Any(p => IsProtein(p.Entry) && GapAfter(p.End) is { } gap
+                && IsCutGap(gap) && (!p.Entry.Protein || IsJoined(p.End, gapsWithoutBrackets))))
             {
-                result[index] = WithoutMeat(match, match.Entry is { MeatForm: true, ByTitle: false } ? MeatBinders : FoodTraits.None);
+                result[index] = WithoutMeat(match);
+            }
+            else if (match.Entry.MeatForm && ProductFormRegex().IsMatch(behind) && !IsOfAnimalBehind(match, found, text, gapsWithoutBrackets, ofBrand: false)
+                && found.FindIndex(p => IsProtein(p.Entry) && p.Entry.Protein && GapAfter(p.End) is { } gap && FormGapRegex().IsMatch(gap) && IsJoined(p.End, gaps)) is >= 0 and var protein)
+            {
+                var isBound = !match.Entry.ByTitle || BoundFormRegex().IsMatch(text[found[protein].End..match.End] + behind);
+                result[index] = WithoutMeat(match, isBound ? MeatBinders : FoodTraits.None);
             }
         }
 
         return result;
     }
+
+    /// <summary>The rest of the name behind a meat word: up to a comma, a bracket or a word like "mit" that starts something else.</summary>
+    private static string NameBehind(string text, int end, List<int> gaps)
+    {
+        var behind = text[end..gaps.Where(g => g >= end).DefaultIfEmpty(text.Length).Min()];
+        return LinkWordRegex().Match(behind) is { Success: true } link ? behind[..link.Index].TrimEnd() : behind;
+    }
+
+    /// <summary>
+    /// "Tofu Hackfleisch vom Rind", "Tofu Hack (Rind)": the animal behind the meat word says whose
+    /// meat it is, so it is real meat and keeps its swaps. Behind a comma or "mit" the animal is
+    /// another food, and right behind a word of a brand it is the brand's ("Quorn Hack Chicken").
+    /// </summary>
+    private static bool IsOfAnimalBehind(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, List<int> gaps, bool ofBrand) =>
+        found.Any(animal => (animal.Entry.Species || (animal.Entry.Contains & MeatKinds.All) != FoodTraits.None)
+            && animal.End - animal.Entry.Key.Length is var start && start >= match.End
+            && OriginRegex().IsMatch(text[match.End..start])
+            && !gaps.Exists(g => g >= match.End && g < start)
+            && !(ofBrand && FormGapRegex().IsMatch(text[match.End..start])));
 
     private static bool IsProtein(TraitEntry entry) =>
         (entry.Protein || (entry.Contains & Seafood) != FoodTraits.None) && (entry.Contains & AnyMeat) == FoodTraits.None;
@@ -103,11 +133,39 @@ public sealed partial class TraitMatcher
     [GeneratedRegex(@"\A(?:n|s|e|en)? ?(?:(?:grill|brat|rost|curry|knack|weiss|brueh|koch|fleisch|hack|mini|wiener|frankfurter|nuernberger|thueringer|pulled|crispy) ?)?\z", RegexOptions.CultureInvariant)]
     private static partial Regex FormGapRegex();
 
-    /// <summary>A dish or mix of both foods right behind the meat word: there the meat stays.</summary>
-    [GeneratedRegex(@"\G[a-z]{0,2} ?(?:misch|gemisch|mix|pfanne|topf|eintopf|auflauf|curry|fuellung|sauce|sosse|spiess)", RegexOptions.CultureInvariant)]
-    private static partial Regex DishOfBothRegex();
+    /// <summary>A mix of both foods: there the meat stays, also after a brand.</summary>
+    [GeneratedRegex("misch|mix", RegexOptions.CultureInvariant)]
+    private static partial Regex MeatMixRegex();
 
-    /// <summary>The dot in a brand name ("planted.chicken").</summary>
-    [GeneratedRegex(@"(?<=\p{L})\.(?=\p{L})", RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// All that may follow mince or sausage of a plant: its plural, a shape and how it is sold or
+    /// prepared. Any other word may be a dish that holds real meat too, so the meat stays.
+    /// </summary>
+    [GeneratedRegex(
+        @"\A(?:e|n|s|en|er|chen|li)?(?: ?(?:baell(?:chen|e|i)|kugeln?|streifen|wuerfel(?:chen|i)?|stuecke?(?:chen|li)?|scheiben?|scheibchen|broesel|kruemel|granulat|fleisch|patt(?:y|ys|ies)|nuggets?|sticks?|medaillons?|taler|laibchen|pflanzerl|taetschli|kuechle|kebab|kebap|ersatz|alternative|(?:[a-z]+er )?art|style|vegan(?:e[rsn]?)?|vegetarisch(?:e[rsn]?)?|bio|natur|classic|fein|grob|frisch|roh|tk|tiefgekuehlt|gefroren|aufgetaut|trocken|getrocknet|gewuerzt|mariniert|geraeuchert|(?:an)?gebraten|gekocht|gegart|zerbroeselt|zerkruemelt|zerkleinert|gehackt|gewuerfelt|geschnitten))*\z",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex ProductFormRegex();
+
+    /// <summary>Shapes of mince that need something to hold them together ("Tofu-<b>Hackbraten</b>"), read from the protein on.</summary>
+    [GeneratedRegex("hack(?:fleisch)? ?braten|baell|kugel|patt(?:y|ie)|nugget|stick|medaillon|taler|laibchen|pflanzerl|taetschli|kuechle", RegexOptions.CultureInvariant)]
+    private static partial Regex BoundFormRegex();
+
+    /// <summary>Words that end the name of the food.</summary>
+    [GeneratedRegex(@"(?<![a-z])(?:mit|und|oder|sowie|bzw|in|im|fuer|zum|zur|zu|aus|nach|auf|als|wie|ohne|von|vom)(?![a-z])", RegexOptions.CultureInvariant)]
+    private static partial Regex LinkWordRegex();
+
+    /// <summary>What may stand between a meat word and the animal it is from.</summary>
+    [GeneratedRegex(@"\A[a-z]{0,2} (?:(?:vom|von|von der|von dem|aus) )?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex OriginRegex();
+
+    /// <summary>A trademark sign belongs to the name in front of it, it separates nothing.</summary>
+    [GeneratedRegex(@"[\u00AE\u2122](?=[\s\-]|\z)", RegexOptions.CultureInvariant)]
+    private static partial Regex BrandSignRegex();
+
+    [GeneratedRegex(@"[()\[\]]", RegexOptions.CultureInvariant)]
+    private static partial Regex BracketSignRegex();
+
+    /// <summary>The dot or trademark sign inside a brand name ("planted.chicken").</summary>
+    [GeneratedRegex(@"(?<=\p{L})[.\u00AE\u2122](?=\p{L})", RegexOptions.CultureInvariant)]
     private static partial Regex DotInNameRegex();
 }

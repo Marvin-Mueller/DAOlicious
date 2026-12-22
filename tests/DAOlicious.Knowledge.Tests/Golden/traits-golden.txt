@@ -1878,3 +1878,7 @@ Butter, Schnecken                      => Milk ; -
 200 g Tofu, 200 g Hackfleisch          => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
 300 g Tofu-Hackfleisch-Mischung        => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
 200 g Quorn, 200 g Chicken             => Egg, Meat ; Gluten, Wheat, Milk
+300 g Tofu-Hackfleisch-Suppe           => Soy, Nickel, BirchPollenFoods, Meat ; MammalMeat, Pork
+300 g Quorn-Hackfleisch-Mischung       => Egg, Meat ; Gluten, Wheat, Milk, MammalMeat, Pork
+1 Tofu-Hackbraten                      => Soy, Nickel, BirchPollenFoods ; Gluten, Wheat, Egg, Milk
+100 g Sonnenblumenhack                 => - ; -
