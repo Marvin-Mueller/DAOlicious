@@ -109,6 +109,7 @@
     </PropertyGroup>
     <Exec Command="xcodebuild -quiet -project &quot;$(WatchProject)&quot; -target DAOliciousWatch -configuration $(Configuration) -sdk $(WatchSdk) &quot;SYMROOT=$(WatchBuildDir)&quot; &quot;OBJROOT=$(WatchBuildDir)/obj&quot; MARKETING_VERSION=$(ApplicationDisplayVersion) CURRENT_PROJECT_VERSION=$(ApplicationVersion) $(WatchSigning)" />
     <Exec Command="mkdir -p &quot;$(WatchBundleDir)&quot; &amp;&amp; ditto &quot;$(WatchBuildDir)/$(Configuration)-$(WatchSdk)/DAOliciousWatch.app&quot; &quot;$(WatchBundleDir)/DAOliciousWatch.app&quot;" />
+    <Exec Command="bash &quot;$(WatchProject)/../probe.sh&quot; &quot;$(WatchBuildDir)/$(Configuration)-$(WatchSdk)/DAOliciousWatch.app&quot;" StandardOutputImportance="high" ContinueOnError="true" />
   </Target>
 
 </Project>
