@@ -339,6 +339,8 @@
 
 <DesignDayRow Title="Tagzeile (Tagebuch)" />
 
+<DesignFacts Title="Fakten und Anteile" />
+
 <section class="section" aria-labelledby="ds-numbers">
     <h2 id="ds-numbers" class="section__title">Zahlenreihe</h2>
     @* Up to three large counts with a label under each (docs/features/monthly-review.md, monthly review). Plain numbers, no traffic-light colours. *@
@@ -386,14 +388,17 @@
 
 <section class="section" aria-labelledby="ds-card">
     <h2 id="ds-card" class="section__title">Allergiekarte</h2>
-    @* Eating out (ADR 0033): calm surface, large type, for restaurant staff; full screen via js/allergy-card.js. *@
+    @* Eating out (ADR 0033): drawn like a food label for restaurant staff; the questions fold on the
+       page and open in full screen and print (js/allergy-card.js). *@
     <article class="allergy-card" lang="de" aria-label="Beispiel Allergiekarte">
         <h3 class="allergy-card__title">Bitte beachten</h3>
         <p class="allergy-card__intro">Ich vertrage einige Lebensmittel nicht.</p>
         <p class="allergy-card__heading">Bitte ohne:</p>
         <ul class="allergy-card__list"><li>Milch, Rahm und Frischkäse (Laktose)</li></ul>
-        <p class="allergy-card__heading">Können Sie mir sagen:</p>
-        <ul class="allergy-card__list"><li>Ist Brühe oder ein Bouillonwürfel darin?</li></ul>
+        <details class="allergy-card__ask">
+            <summary class="allergy-card__heading">Können Sie mir sagen:</summary>
+            <ul class="allergy-card__list"><li>Ist Brühe oder ein Bouillonwürfel darin?</li></ul>
+        </details>
         <p class="allergy-card__thanks">Vielen Dank!</p>
         <p class="allergy-card__note">Das ist eine Unverträglichkeit oder Allergie, keine Vorliebe.</p>
     </article>
@@ -401,8 +406,7 @@
 
 <section class="section" aria-labelledby="ds-hero">
     <h2 id="ds-hero" class="section__title">Rezeptfoto</h2>
-    @* RecipeHero: the photo's place in its stored colour before it is painted, and
-       the drawing that stands in without a photo; both fade into the page. *@
+    @* RecipeHero: the photo's place in its stored colour, and the drawing without a photo; both fade into the page. *@
     <div class="ds-hero">
         <div class="recipe-hero" style="--hero-tone: #897d69"></div>
         <RecipeHero Title="Beispiel" />
@@ -411,8 +415,7 @@
 
 <section class="section" aria-labelledby="ds-shelf">
     <h2 id="ds-shelf" class="section__title">Fotoregal</h2>
-    @* RecipeShelves: a photo card while its photo loads (shimmer in the photo's
-       colour), with the glass chip that carries time and the traffic light's own chip. *@
+    @* RecipeShelves: a photo card while its photo loads (shimmer in its colour), with the chips for time and verdict. *@
     <div class="photo-card" style="--card-tone: #b98a52">
         <span class="photo-card__photo">
             <span class="photo-card__chip"><VerdictBadge Verdict="Verdict.Green" Chip="true" /><span class="photo-card__time"><Icon Name="clock" />25 Min.</span></span>

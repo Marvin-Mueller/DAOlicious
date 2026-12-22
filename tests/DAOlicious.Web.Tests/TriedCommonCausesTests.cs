@@ -85,9 +85,10 @@ public sealed class TriedCommonCausesTests : IDisposable
 
         var page = System.Net.WebUtility.HtmlDecode(await _host.Client.GetStringAsync(new Uri(PersonPage, UriKind.Relative)));
 
-        Assert.Contains("in 3 von 3 Rezepten", page, StringComparison.Ordinal);
-        Assert.Contains("in 2 von 3 Rezepten, aber auch in 1 von 1 vertragenen", page, StringComparison.Ordinal);
-        Assert.Contains("Was auch in vertragenen Rezepten war", page, StringComparison.Ordinal);
+        Assert.Contains("share-row__count\">3 von 3<", page, StringComparison.Ordinal);
+        Assert.Contains("share-row__name\">vertragen<", page, StringComparison.Ordinal);
+        Assert.Contains("share-row__count\">1 von 1<", page, StringComparison.Ordinal);
+        Assert.Contains("Gemerkt zählen sie für die Ampel", page, StringComparison.Ordinal);
     }
 
     [Fact]

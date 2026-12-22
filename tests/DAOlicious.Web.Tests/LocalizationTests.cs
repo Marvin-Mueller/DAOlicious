@@ -51,6 +51,35 @@ public sealed partial class LocalizationTests
         }
     }
 
+    /// <summary>Longest text a person meets without asking for it: about two short sentences on a phone.</summary>
+    private const int MaxTextLength = 140;
+
+    /// <summary>
+    /// Texts that people open to read, with the length they may have. Legal texts, the guides
+    /// and the about page are articles and have no limit.
+    /// </summary>
+    private static readonly (string Prefix, int Max)[] LongerTexts =
+    [
+        ("Help.", 660), ("Tour.", 160),
+        ("Privacy.", int.MaxValue), ("Guide.", int.MaxValue), ("TimerGuide.", int.MaxValue), ("About.", int.MaxValue),
+    ];
+
+    [Fact]
+    public void Texts_StayShort_InEveryLanguage()
+    {
+        var tooLong =
+            from lang in UiLanguage.All
+            from entry in TextCatalog.ReadFile(lang)
+                // Plain language explains more on purpose.
+            where !entry.Key.EndsWith(TextCatalog.PlainSuffix, StringComparison.Ordinal)
+            let max = LongerTexts.Where(t => entry.Key.StartsWith(t.Prefix, StringComparison.Ordinal))
+                .Select(t => t.Max).DefaultIfEmpty(MaxTextLength).First()
+            where entry.Value.Length > max
+            select $"{lang.Code} {entry.Key}: {entry.Value.Length} characters, at most {max}";
+
+        Assert.Empty(tooLong);
+    }
+
     [Fact]
     public void Placeholders_MatchGerman_InEveryLanguage()
     {

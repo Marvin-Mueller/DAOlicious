@@ -305,7 +305,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains("Vor Beschwerden öfter dabei", page, StringComparison.Ordinal);
         Assert.Contains("Setzt Histamin frei", page, StringComparison.Ordinal);
-        Assert.Contains("bei 3 von 4 Mahlzeiten", page, StringComparison.Ordinal);
+        Assert.Contains(">3 von 4<", page, StringComparison.Ordinal);
         Assert.Contains("name=\"word\" value=\"Tomate\"", page, StringComparison.Ordinal);
         Assert.Contains("6 Mahlzeiten, nie Beschwerden", page, StringComparison.Ordinal);
 
@@ -323,7 +323,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
     {
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
-        Assert.Contains("Hinweise gibt es ab 10 Mahlzeiten", page, StringComparison.Ordinal);
+        Assert.Contains("0 von 10", page, StringComparison.Ordinal);
         Assert.Contains("keine Diagnose", page, StringComparison.Ordinal);
     }
 

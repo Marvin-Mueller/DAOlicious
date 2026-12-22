@@ -24,6 +24,7 @@ public class FishHistamineTests
           { "name": "Tiefgekühlter Fisch", "canonical_name": "tiefgekühlter fisch", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Geräucherte Fische", "canonical_name": "geräucherte fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
+          { "name": "Senf", "canonical_name": "senf", "category": "Other", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Brühe", "canonical_name": "brühe", "category": "Spices", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Fischkonserven", "canonical_name": "fischkonserven", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Fische in Essig", "canonical_name": "fische in essig", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
@@ -132,6 +133,72 @@ public class FishHistamineTests
     [InlineData("Bottarga")]
     public void PreservedFish_IsAvoid_AndNotRescuedByFreshness(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("Graved Lachs")]
+    [InlineData("Graved-Lachs-Scheiben")]
+    [InlineData("Gravlachs")]
+    [InlineData("Gravlax")]
+    [InlineData("Gravad Lax")]
+    [InlineData("Graved Makrele")]
+    [InlineData("gebeizter Lachs")]
+    [InlineData("hausgebeizter Lachs")]
+    [InlineData("Beizlachs")]
+    [InlineData("gebeizte Forelle")]
+    [InlineData("gebeiztes Zanderfilet")]
+    [InlineData("gebeizter Kabeljau")]
+    [InlineData("Graved Lachs gewürzt")]
+    [InlineData("Gravlax gewürzt mit Dill")]
+    [InlineData("Graved Lachs mit Graved-Lachs-Sauce")]
+    [InlineData("Graved Lachs - Senfsauce")]
+    [InlineData("Graved Lachs Honig-Senf-Sauce")]
+    [InlineData("Gravlax Dillsauce")]
+    public void CuredFish_IsRatedLikeSaltedFish_EvenWhenTheFishItselfIsWellTolerated(string name)
+    {
+        var histamine = Histamine(name);
+        Assert.Equal(ToleranceClass.Avoid, histamine.Class);
+        Assert.False(histamine.FreshnessDependent);
+    }
+
+    [Theory]
+    [InlineData("Lachs mit Gravlaxsauce")]
+    [InlineData("Lachs mit Graved-Lachs-Sauce")]
+    [InlineData("Lachs mit Gravad-Gewürz")]
+    [InlineData("Lachs mit Graved Lachssauce")]
+    [InlineData("Lachs mit Gravlax-Senf-Dill-Sauce")]
+    public void FreshFishWithTheSauceOfCuredFish_StaysFresh(string name) =>
+        Assert.Equal(ToleranceClass.Uncertain, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("ungebeizter Lachs")]
+    [InlineData("ungebeizte Forelle")]
+    public void FishThatIsNotCured_IsNotRatedAsCured(string name) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("Senfsauce")]
+    [InlineData("Senfsoße")]
+    [InlineData("Honig-Senf-Sauce")]
+    [InlineData("Senfdressing")]
+    [InlineData("Gravlaxsauce")]
+    [InlineData("Graved-Lachs-Sauce")]
+    [InlineData("Gravlax-Senfsauce")]
+    [InlineData("Senfsauce für Gravlax")]
+    public void MustardSauce_IsRatedLikeMustard(string name)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, name));
+    }
+
+    [Theory]
+    [InlineData("Dillsauce")]
+    [InlineData("Senfkohl")]
+    public void OtherSaucesAndPlants_DoNotTakeTheRatingOfMustard(string name) =>
+        Assert.NotEqual(ToleranceClass.Avoid, Kb.LookupProfile(name, name)?.Histamine.Class);
+
+    [Fact]
+    public void SauceForCuredFish_KeepsTheFishItIsMadeOf() =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine("Sardellensauce für Gravlax").Class);
 
     [Theory]
     [InlineData("Fischbrühe")]

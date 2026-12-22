@@ -64,7 +64,7 @@ public sealed class AppShoppingTripTests
     }
 
     [Theory]
-    [InlineData(SyncTrouble.Offline, true, "sobald du wieder online bist")]
+    [InlineData(SyncTrouble.Offline, true, "werden online abgeglichen")]
     [InlineData(SyncTrouble.ServerFailed, true, "Der Server hat gerade ein Problem")]
     [InlineData(SyncTrouble.AppTooOld, true, "Diese App ist zu alt")]
     [InlineData(SyncTrouble.AppTooOld, false, "Diese App ist zu alt")]

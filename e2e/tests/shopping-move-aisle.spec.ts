@@ -1,7 +1,7 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
 
-// "Move to another department" on the shopping list: the signpost next to an open line opens
-// the item sheet, a tap on a department moves the line under that heading. The list is shared
+// "Move to another department" on the shopping list: "Artikel anpassen" shows a button on each open
+// line that opens the item sheet, a tap on a department moves the line under that heading. The list is shared
 // server state, so only the phone run taps it.
 
 test('Move a line: the sheet names the line, and the line lands under the new heading', async ({ page }, info) => {
@@ -19,7 +19,7 @@ test('Move a line: the sheet names the line, and the line lands under the new he
     await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
 
-  await page.getByRole('button', { name: `${item}: Abteilung und Produkt` }).click();
+  await openItem(page, item);
   const sheet = page.locator('#shop-move');
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole('heading', { level: 2 })).toHaveText(item);
@@ -35,6 +35,12 @@ test('Move a line: the sheet names the line, and the line lands under the new he
   await expect(frozen.getByText(anchor)).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
+
+  // "Fertig" ends adjusting: the rows are just the items again.
+  await expect(page.locator('.shop-move__open').first()).toBeVisible();
+  await page.locator('.shop-edit__done').click();
+  await expect(page.locator('.page-header__tools > [popovertarget="shop-more"]')).toBeFocused();
+  await expect(page.locator('.shop-move__open').filter({ visible: true })).toHaveCount(0);
 
   // Tidy up: tick both off (other specs share the list, so nothing is removed).
   for (const name of [item, anchor]) {
@@ -55,7 +61,7 @@ test('Forget a remembered aisle: the sheet names it, and after "Forget" it is go
 
   // Picked by hand, so remembered: the sheet says where it goes next time.
   const opener = page.getByRole('button', { name: `${item}: Abteilung und Produkt` });
-  await opener.click();
+  await openItem(page, item);
   const sheet = page.locator('#shop-move');
   const forget = sheet.locator('form[data-move-forget]');
   await expect(forget).toBeVisible();
@@ -67,7 +73,7 @@ test('Forget a remembered aisle: the sheet names it, and after "Forget" it is go
   // The line stays where it is (headings only show with several departments), only the memory is gone.
   await expect(opener).toHaveAttribute('data-move-department', 'frozen');
   await expect(opener).not.toHaveAttribute('data-move-remembered', /./);
-  await opener.click();
+  await openItem(page, item);
   await expect(sheet).toBeVisible();
   await expect(forget).toBeHidden();
   await expectNoHorizontalScroll(page);

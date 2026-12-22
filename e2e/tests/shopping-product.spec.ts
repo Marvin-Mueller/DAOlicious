@@ -1,6 +1,6 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openItem } from './fixtures';
 
-// "Our product" in the item sheet: the signpost next to an open line opens the
+// "Our product" in the item sheet: the button on an open line opens the
 // sheet, the household types the product it buys, and the line shows it. Opening the sheet
 // again puts the product in; saving it empty removes it. Shared list, so phone run only.
 
@@ -14,8 +14,7 @@ test('Our product: set in the item sheet, shown on the line, removed when saved 
   await page.locator('#shop-add-name').fill(item);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
-  const opener = page.getByRole('button', { name: `${item}: Abteilung und Produkt` });
-  await opener.click();
+  await openItem(page, item);
   const sheet = page.locator('#shop-move');
   await expect(sheet).toBeVisible();
   const field = sheet.getByLabel('Produkt', { exact: true });
@@ -28,7 +27,7 @@ test('Our product: set in the item sheet, shown on the line, removed when saved 
   await expect(line).toContainText('Unser Produkt: Oatly Barista 1 l');
 
   // Opening the sheet again shows the product to edit; saving it empty removes it.
-  await opener.click();
+  await openItem(page, item);
   await expect(sheet).toBeVisible();
   await expect(field).toHaveValue('Oatly Barista 1 l');
   await expectNoHorizontalScroll(page);
