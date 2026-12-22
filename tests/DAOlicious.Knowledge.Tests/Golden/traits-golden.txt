@@ -943,6 +943,39 @@ etwas blaue Lebensmittelfarbe          => - ; -
 1 TL Speckgewürz                       => MammalMeat, Meat, Pork ; -
 1 TL Bacon-Gewürz                      => Meat, Pork, MammalMeat ; -
 1 TL Schinken-Gewürz                   => MammalMeat, Meat, Pork ; -
+# --- named after an animal, milk, flour or a nut, but none of it inside (false-allergens-plants) ---
+1 TL Hirschhorn-Salz                   => - ; -
+400 g Hirschgulasch                    => Meat, MammalMeat ; -
+1 TL Schafgarbe                        => - ; -
+4 Hasenohren                           => Gluten, Fructans, Wheat ; Egg, Milk, Meat, Pork, MammalMeat
+4 Hasenöhrl                            => Gluten, Fructans, Wheat ; Egg, Milk, Meat, Pork, MammalMeat
+400 g Hasenrücken                      => Meat, MammalMeat ; -
+1 Rehrückenkuchen                      => Gluten, Egg, Fructans, Wheat, Nickel ; Soy, Milk, TreeNuts, BirchPollenFoods, AllNutKinds
+1 Rehrücken-Kuchen                     => Gluten, Egg, Fructans, Wheat, Nickel ; Soy, Milk, TreeNuts, BirchPollenFoods, AllNutKinds
+1 Rehrückenform                        => - ; -
+800 g Rehrücken                        => Meat, MammalMeat ; -
+3 Speckbirnen                          => Fructose, Sorbitol, BirchPollenFoods ; -
+3 Speck-Birnen                         => Meat, Pork, Fructose, Sorbitol, BirchPollenFoods, MammalMeat ; -
+1 Speckbirnen-Tarte                    => Gluten, Meat, Pork, Fructose, Sorbitol, Fructans, BirchPollenFoods, MammalMeat, Wheat ; Egg, Milk, TreeNuts, AllNutKinds
+250 g Austernseitlinge                 => - ; - ; H=Avoid
+6 Austern                              => Molluscs ; -
+2 Butterrüben                          => - ; -
+1 Butterrüben-Gratin                   => Milk ; -
+1 Handvoll Butterblumen                => - ; -
+100 g Milchlattich                     => - ; -
+1 Käsekohl                             => Mannitol ; -
+1 Eierkürbis                           => - ; -
+1 Eierkürbiskuchen                     => Gluten, Egg, Fructans, Wheat ; Soy, Milk, TreeNuts, BirchPollenFoods, AllNutKinds
+500 g Mandelkartoffeln                 => Nightshades ; TreeNuts, Nickel, Almond
+500 g Mandel-Kartoffeln                => TreeNuts, Nickel, Almond, Nightshades ; -
+400 g Haselnusskartoffeln              => Nightshades ; Milk, TreeNuts, Nickel, Hazelnut, BirchPollenFoods
+500 g Mehlkartoffeln                   => Nightshades ; -
+3 Mehlbirnen                           => Fructose, Sorbitol, BirchPollenFoods ; -
+50 g Kokos-Mehl                        => - ; -
+50 g Kokos, Mehl                       => Gluten, Fructans, Wheat ; -
+1 Bierrettich                          => - ; -
+2 Ochsenherzkarotten                   => BirchPollenFoods, MugwortPollenFoods ; -
+2 Ochsenherztomaten                    => Nightshades, GrassPollenFoods ; -
 # --- names only the histamine list knew: allergens and lactose hidden before (silent-allergens) ---
 500 g Spätzli                          => Gluten, Fructans, Wheat, Egg ; -
 500 g Knöpfli                          => Gluten, Fructans, Wheat, Egg ; -
@@ -1352,6 +1385,28 @@ Sahne für die Panna cotta              => Milk ; -
 4 EL Gyoza–Sauce                       => Gluten, Soy, Nickel, Wheat ; Sesame, Sulphites, Nightshades
 12 Gyoza – Sauce                       => Gluten, Fructans, Wheat ; Crustaceans, Egg, Soy, Sesame, Meat, Pork, MammalMeat
 100 g Joghurt ohne Kasein und Milch    => Milk ; -
+200 g Brot ohne Zucker mit Haselnüssen => Gluten, TreeNuts, Fructans, Nickel, Hazelnut, BirchPollenFoods, Wheat ; Soy, Milk, Sesame, Lupin
+1 Kuchen ohne Mehl mit Nüssen          => Gluten, TreeNuts, Fructans, Nickel, Wheat ; Egg, Soy, Milk, AllNutKinds, BirchPollenFoods
+100 g Schokolade ohne Zucker mit Milch => Milk, Nickel ; Soy
+500 ml Suppe ohne Fleisch mit Sellerie => Celery, BirchPollenFoods, MugwortPollenFoods ; -
+80 g Müsli ohne Nüsse mit Mandeln      => Gluten, TreeNuts, Nickel, Almond ; Peanut, Soy, Milk, Fructose, GrassPollenFoods, Wheat
+80 g Müsli ohne Mandeln mit Nüssen     => Gluten, TreeNuts, Nickel ; Peanut, Soy, Milk, Fructose, Hazelnut, Walnut, Cashew, Pecan, BrazilNut, Pistachio, Macadamia, BirchPollenFoods, GrassPollenFoods, Wheat
+500 ml Suppe ohne Fleisch mit Wurst    => Meat ; Pork, MammalMeat
+80 g Müsli ohne Rosinen und Nüsse      => Gluten, Nickel ; Peanut, Soy, Milk, GrassPollenFoods, Wheat
+4 Schnitzel ohne Panade mit veganer Sauce => Meat ; Pork, MammalMeat
+200 g Brot ohne Zucker mit glutenfreien Haferflocken => Gluten, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin
+1 Quiche ohne Speck mit veganer Sahne => Gluten, Egg, Milk, Fructans, Wheat ; Soy, TreeNuts, Meat, AnimalRennet, AllNutKinds, BirchPollenFoods, MammalMeat
+1 Nusskuchen ohne Nüsse mit Schokolade => Gluten, Fructans, Nickel, Wheat ; Egg, Soy, Milk
+4 Schnitzel ohne Panade mit Hühnerbrühe => Meat ; Gluten, Celery, Pork, Fructans, BirchPollenFoods, MugwortPollenFoods, MammalMeat, Wheat
+4 Schnitzel ohne Panade mit Geflügelfond => Meat ; Celery, Pork, BirchPollenFoods, MugwortPollenFoods, MammalMeat
+500 g Hackfleisch ohne Ei mit Rinderfond => Meat, MammalMeat ; Celery, Pork, BirchPollenFoods, MugwortPollenFoods
+200 g Filet ohne Butter mit Käse => Milk ; Fish, Meat, Pork, AnimalRennet, MammalMeat
+1 Kuchen ohne Butter mit veganer Butter => Gluten, Fructans, Wheat ; Egg, Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+1 Kuchen ohne Ei, mit Butter oder Margarine (vegan) => Gluten, Milk, Fructans, Wheat ; Soy, TreeNuts, AllNutKinds, BirchPollenFoods
+4 Schnitzel ohne Panade, mit Käse oder Tofu (vegan) => Soy, Milk, Meat, Nickel, BirchPollenFoods ; Pork, AnimalRennet, MammalMeat
+200 g Brot ohne Zucker, mit Weizen oder Hafer (glutenfrei) => Gluten, Fructans, Nickel, Wheat ; Soy, Milk, Sesame, Lupin
+500 ml Suppe ohne Ei mit Speck alternativ veganer Speck => Meat, Pork, MammalMeat ; Gluten, Soy, Milk, Wheat
+1 Pizza ohne Schinken mit Hackfleisch  => Meat ; Pork, MammalMeat
 2 EL Reisessig für die Gyoza-Sauce    => - ; -
 1 TL Salz für das Bagel-Gewürz        => - ; -
 2 EL Honig für die Spareribs-Marinade => Honey, Fructose, Salicylates ; -
@@ -1604,6 +1659,16 @@ Butter, Schnecken                      => Milk ; -
 1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
 1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
 
+# --- the food before "in", and what it lies in (food-before-in) ---
+200 g getrocknete Tomaten in Olivenöl  => Nightshades, GrassPollenFoods ; - ; H=Avoid
+1 Dose Thon im Wasser                  => Fish, Nickel ; - ; H=Avoid
+100 g Rohschinken in Butter            => Meat, MammalMeat, Pork, Milk ; - ; H=Avoid
+100 g Oliven in Öl                     => - ; - ; H=Avoid
+1 Dose Ananas im eigenen Saft          => Nickel ; - ; H=Avoid
+400 g Rindfleisch in Rotwein           => Meat, MammalMeat, Sulphites, Alcohol, Salicylates ; - ; H=Avoid
+200 g Kartoffeln in der Schale         => Nightshades ; - ; H=WellTolerated
+50 g Rosinen in Rum eingelegt          => Alcohol, Fructose, Salicylates ; Sulphites ; H=Avoid
+
 # --- plant substitutes that do not name their plant (vegan-products-allergens) ---
 2 dl veganer Rahm                      => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
 200 ml pflanzliche Sahne               => - ; Soy, Gluten, Wheat, TreeNuts, AllNutKinds, BirchPollenFoods
@@ -1682,3 +1747,20 @@ Butter, Schnecken                      => Milk ; -
 100 g Hülsenfruchtmehl                 => Gos, Legumes, Nickel ; Soy, Lupin
 500 g Rhabarber                        => - ; -
 300 g Turbotomaten                     => Nightshades, GrassPollenFoods ; -
+1 Msp. Schellack                       => Insects ; -
+1 TL Schellack (E 904)                 => Insects ; -
+20 g Bienenwachs                       => Honey ; -
+20 g Bienenwachs (E 901)               => Honey ; -
+1 Bienenwachstuch                      => - ; -
+2 EL Zuckerstreusel                    => - ; Insects, Honey, Soy
+2 EL bunte Zuckerstreusel              => - ; Insects, Honey, Soy
+2 EL bunte Streusel                    => - ; Insects, Honey, Soy
+1 Pck. Liebesperlen                    => - ; Insects, Honey, Soy
+2 EL Nonpareilles                      => - ; Insects, Honey, Soy
+2 EL vegane Zuckerstreusel             => - ; Soy
+1 Pck. Streudekor                      => - ; Insects, Honey, Soy, Milk, Gluten, Wheat
+1 Tube Zuckerschrift                   => - ; Insects, Milk, Soy
+100 g Gummibärchen                     => - ; Meat, MammalMeat, Pork, Insects, Honey, Fructose, Sorbitol
+100 g Weingummi                        => - ; Meat, MammalMeat, Pork, Insects, Honey, Fructose, Sorbitol
+100 g vegane Gummibärchen              => - ; Fructose, Sorbitol
+200 g Streusel                         => - ; -

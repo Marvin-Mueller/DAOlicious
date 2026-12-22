@@ -132,7 +132,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
 | 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite on the top bar, note and portions as native sheets, sent through the outbox | UI half: yes | done, see "Changing a recipe as built" |
-| 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, cached on the device, on the list and the recipe page | server and cache: yes | open, after 18c-4f |
+| 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, kept on the device, on the list and the recipe page | server and cache: yes | done, see "Recipe photos as built" |
 | 18c-4i `app-diary` | The diary tab: days with their entries, "Ohne Beschwerden", meals and complaints as native sheets, also offline; hints, tests and the report open the web page | page: no; `DiaryLog`, `DiaryTimeline` and `DeviceData`: yes | done (#885), see "Diary as built" |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
@@ -319,8 +319,7 @@ Decisions later stages build on:
   ingredient names a dislike in another language is compared with are not on the device.
 - Recipes in the trash are not sent to the device.
 - Not on the device yet, so not offered: search, hearts, own categories, stars, "Tolerated by
-  everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
-  initial).
+  everyone", the pantry and "I still have".
 
 **Changing a recipe as built (18c-4f).** Favourite, portions and note are changes like a ticked line:
 they count on the device at once and wait in an outbox lane of their own (`OutboxLane.Recipes`).
@@ -340,9 +339,28 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
   what is kept once, so a sync cannot replace what someone is typing.
 - The household's correction counts for both versions of a recipe. Without one, each version's amounts
   count in the portions it is written for, as on the web's recipe page.
-- A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
+- A refused change (usually the recipe was deleted meanwhile, also when it can still be restored) shows on the recipe list until closed,
   with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
+
+**Recipe photos as built (18c-4g).** The list and the recipe page show the same picture as the web: the
+household's own photo that stands for the recipe, else the source's. Without one the row shows the
+initial and the page the drawing (`RecipeHero`, now in `DAOlicious.UI`).
+
+- The app API serves both kinds under the web's own paths behind its prefix (`RecipePhotoPaths`), with
+  the device token. `AppStoredRecipe.Photo` names the own photo.
+- A shared component keeps its plain `<img src>`. The web view asks for that address,
+  `FrameWebView` answers it (`WebResourceRequested`) from `DevicePhotos`, which has the file or loads it.
+- A picture is loaded when it is first shown and stays from then on. Loading all of them ahead
+  would use a lot of mobile data for pictures nobody may look at (a source picture may have up to 10 MB).
+- `DevicePhotos.Shown` withholds the path of a picture that is not here and cannot come, so a page
+  shows the initial or the drawing instead of a broken picture. After the next contact with the server
+  it is offered again.
+- Pictures lie next to the household's file, with the same protection and no backup. They go with the
+  recipe, with signing out and with another account's sign-in.
+- Fetching a recipe again replaces its picture under the same name. So a picture older than 30 days is
+  loaded again, and the old one stays while that fails.
+- Not in the app yet: the photo viewer, the pictures of steps, and adding photos.
 
 ### Data on the device (18c-2b2)
 
@@ -373,9 +391,8 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-Recipe photos are not cached yet (18c-4g), and `/stored-recipes` reads and hashes every recipe
-again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
+`/stored-recipes` reads and hashes every recipe again after any household change (the stamp has to
+move with it, because the household's substitute picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
 (before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the
 app asks for recipes at a start, a sign-in and a pull, but when it only comes back at most once an
 hour (`DeviceSync.RecipesFresh`). A substitute picked on the web can therefore arrive up to an hour later.

@@ -41,6 +41,7 @@ public class AllergenFreeFoodsTests
     [InlineData("agar-agar")]
     [InlineData("natriumcitrat")]
     [InlineData("neutrales öl")]
+    [InlineData("frischen kräutern")] // "in Öl mit frischen Kräutern"
     [InlineData("getrocknetes basilikum")] // a word of the herbs' own
     [InlineData("morcheln, getrocknet")]
     [InlineData("salatgurke")]
@@ -52,6 +53,12 @@ public class AllergenFreeFoodsTests
     [InlineData("butternuss-kürbis")]
     [InlineData("nusskürbis")]
     [InlineData("butterkohl")]
+    [InlineData("butterrüben")]
+    [InlineData("austernseitlinge")]
+    [InlineData("eierkürbis")]
+    [InlineData("bierrettich")]
+    [InlineData("milchlattich")]
+    [InlineData("hirschhornsalz")]
     [InlineData("buttersalat")]
     [InlineData("ungesüsste kokosmilch")]
     [InlineData("paella-reis")]

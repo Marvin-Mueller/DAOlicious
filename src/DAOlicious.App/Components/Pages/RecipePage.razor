@@ -9,7 +9,7 @@
     <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Guests="shown.Guests" Party="@T.Text(PartyText.Label(shown.Party))"
                    Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade"
                    NoteHref="@(Recipes.Samples ? null : AppRoutes.Note(Id))"
-                   PortionsHref="@(Recipes.Samples || shown.Servings is not null ? null : AppRoutes.Portions(Id))" />
+                   Unscaled="shown.Unscaled" PortionsHref="@(Recipes.Samples || shown.Servings is not null ? null : AppRoutes.Portions(Id))" />
 }
 else if (_pending)
 {

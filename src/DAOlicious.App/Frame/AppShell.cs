@@ -1,4 +1,5 @@
 using DAOlicious.App.Accounts;
+using DAOlicious.App.Core;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
 
@@ -13,6 +14,7 @@ public sealed class AppShell : Shell
     /// <summary>Long enough for a page transition to end before web views are started or thrown away.</summary>
     private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(600);
 
+    private readonly DevicePhotos _photos;
     private readonly Color _paperLight;
     private readonly Color _paperDark;
     private readonly List<FramePage> _pushed = [];
@@ -22,9 +24,11 @@ public sealed class AppShell : Shell
     /// <summary>Creates the tabs.</summary>
     /// <param name="texts">Tab names in the device's language.</param>
     /// <param name="colors">The frame's colours, from the web app's tokens.</param>
-    public AppShell(Texts texts, FrameColors colors)
+    /// <param name="photos">The recipe pictures its web views show.</param>
+    public AppShell(Texts texts, FrameColors colors, DevicePhotos photos)
     {
         Colors = colors;
+        _photos = photos;
         (_paperLight, _paperDark) = (Color.FromArgb(colors.Background.Light), Color.FromArgb(colors.Background.Dark));
         FlyoutBehavior = FlyoutBehavior.Disabled;
 #if ANDROID
@@ -211,7 +215,7 @@ public sealed class AppShell : Shell
         return page;
     }
 
-    private FrameWebView NewWebView() => new(new FrameAddress(OpenAsync));
+    private FrameWebView NewWebView() => new(new FrameAddress(OpenAsync), _photos);
 
     private FrameWebView TakeWebView()
     {
