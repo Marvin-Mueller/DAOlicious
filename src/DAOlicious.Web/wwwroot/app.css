@@ -597,6 +597,8 @@ fieldset.field > .field__label { padding: 0; }
         padding: var(--space-1) var(--skip-side, var(--space-2)) var(--skip-below, var(--space-1));
         margin: calc(-1 * var(--space-1)) calc(-1 * var(--skip-side, var(--space-2))) calc(-1 * var(--skip-below, var(--space-1)));
     }
+    /* A guided tour scrolls to its element and measures it once (js/tour.js): no estimates then. */
+    body:has(> .tour-tip) [data-skip-far] > :is(li, section) { content-visibility: visible; }
 }
 
 /* Recipe list: photo cards on every width (ADR 0085, redesign R4), two columns on phones,

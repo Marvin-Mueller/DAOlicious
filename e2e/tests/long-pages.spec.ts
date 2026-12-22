@@ -1,56 +1,118 @@
-import { test, expect, afterPost, addDays } from './fixtures';
+import { test, expect, afterPost, addDays, type Page } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // Long pages skip rows far off screen ([data-skip-far], app.css; docs/plans/instant.md, 53h).
-// A skipped row only has an estimated height, so this follows a person who scrolls down a long
-// diary, opens a recipe and goes back: the same entry must be at the same place, also after a
-// reload. And an entry far down can still be deleted with its own button.
+// A skipped row only has an estimated height, so these follow a person far down a long diary:
+// going back, reloading and deleting keep the entry where it was, two quick deletes both count,
+// and a tour's spot sits on its element.
 
 const DAYS = 14;
 
-test('Long diary: far days are skipped, back lands on the same entry, deleting works far down', async ({ page }, testInfo) => {
-  const { personId, post } = await ownPerson(page, `Lang ${testInfo.project.name} ${testInfo.repeatEachIndex}`);
+/** Opens the diary of a person of its own with uneven days: an estimate that fits every row would hide a wrong restore. */
+async function withLongDiary(page: Page, name: string, run: (days: ReturnType<Page['locator']>) => Promise<void>) {
+  const { personId, post } = await ownPerson(page, name);
   try {
     const today = new Date().toISOString().slice(0, 10);
     for (let i = 1; i <= DAYS; i++) {
       const day = addDays(today, -i);
-      // Uneven days: an estimate that fits every row would hide a wrong restore.
       for (let meal = 0; meal <= i % 3; meal++) {
         await post('/diary/meal', { personId, recipeId: 'green-haehnchen-reis', at: `${day}T${12 + meal}:00` });
       }
     }
-
     await page.goto(`/diary?person=${personId}`);
     const days = page.locator('.diary-day', { has: page.locator('.diary-item') }); // today shows even when empty
     await expect(days).toHaveCount(DAYS);
+    await run(days);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+}
+
+type Row = ReturnType<Page['locator']>;
+const topOf = (row: Row) => row.evaluate(el => Math.round(el.getBoundingClientRect().top));
+
+/** Scrolls like a person, so every day above was on screen once, and returns where the row settled. */
+async function scrollTo(page: Page, row: Row): Promise<number> {
+  await expect(async () => {
+    await page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }));
+    expect(await topOf(row)).toBeLessThan(500);
+  }).toPass({ intervals: [50], timeout: 15_000 });
+  // Rows near the screen settle to their real height within a frame or two.
+  let at = await topOf(row);
+  await expect.poll(async () => { const last = at; at = await topOf(row); return at - last; }).toBe(0);
+  return at;
+}
+
+const deleteButtons = (day: Row) => day.getByRole('button', { name: /Pochiertes Hähnchen/ });
+
+test('Long diary: far days are skipped; back, reload and delete keep the entry in place', async ({ page }, testInfo) => {
+  await withLongDiary(page, `Lang ${testInfo.project.name} ${testInfo.repeatEachIndex}`, async days => {
     expect(await days.last().evaluate(el => getComputedStyle(el).contentVisibility)).toBe('auto');
 
-    // Scroll like a person, so every day above the spot was on screen once.
-    const meal = days.nth(DAYS - 3).locator('a.diary-item__title').first();
-    await expect(async () => {
-      await page.evaluate(() => window.scrollBy({ top: 300, behavior: 'instant' }));
-      expect(await meal.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(500);
-    }).toPass({ intervals: [50], timeout: 15_000 });
-    const top = () => meal.evaluate(el => Math.round(el.getBoundingClientRect().top));
-    // Rows near the screen settle to their real height within a frame or two.
-    let before = await top();
-    await expect.poll(async () => { const last = before; before = await top(); return before - last; }).toBe(0);
+    const day = days.nth(DAYS - 3);
+    const meal = day.locator('a.diary-item__title').first();
+    const before = await scrollTo(page, meal);
+    const inPlace = () => expect.poll(async () => Math.abs(await topOf(meal) - before)).toBeLessThanOrEqual(2);
 
     await meal.click();
     await expect(page.locator('h1.recipe__title')).toBeVisible();
     await page.goBack();
     await expect(meal).toBeInViewport();
-    await expect.poll(async () => Math.abs(await top() - before)).toBeLessThanOrEqual(2);
+    await inPlace();
 
-    await page.reload();
-    await expect.poll(async () => Math.abs(await top() - before)).toBeLessThanOrEqual(2);
-
+    // Blazor's patch drops the kept heights: they must be back before the page scrolls.
     const entries = page.locator('.diary-item');
     const count = await entries.count();
-    await afterPost(page, () => days.nth(DAYS - 3).getByRole('button', { name: /Pochiertes Hähnchen/ }).first().click());
-    await expect(page.getByText('Eintrag gelöscht.')).toBeVisible();
+    await afterPost(page, () => deleteButtons(day).last().click());
     await expect(entries).toHaveCount(count - 1);
-  } finally {
-    await post('/profile/delete', { id: personId });
-  }
+    await inPlace();
+
+    await page.reload();
+    await inPlace();
+    await afterPost(page, () => deleteButtons(day).last().click());
+    await expect(entries).toHaveCount(count - 2);
+    await expect(page.getByText('Eintrag gelöscht.')).toBeVisible();
+    await inPlace();
+  });
+});
+
+test('Long diary: two quick deletes both count, a double tap only once', async ({ page }, testInfo) => {
+  await withLongDiary(page, `Flink ${testInfo.project.name} ${testInfo.repeatEachIndex}`, async days => {
+    let posts = 0;
+    page.on('request', r => { if (r.method() === 'POST' && r.url().endsWith('/diary/delete')) posts++; });
+    // The answer comes late, not the request: routes do not see what the service worker fetches.
+    await page.evaluate(() => {
+      const send = window.fetch;
+      window.fetch = async (...args) => {
+        const answer = await send(...args);
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        return answer;
+      };
+    });
+    const entries = page.locator('.diary-item');
+    const count = await entries.count();
+    const first = deleteButtons(days.nth(0)).first();
+    await first.click();
+    await first.click();
+    expect(posts).toBe(1);
+    await deleteButtons(days.nth(1)).first().click();
+    await expect(entries).toHaveCount(count - 2);
+    expect(posts).toBe(2);
+  });
+});
+
+test('A tour points at an element far down although the rows above grow on the way', async ({ page }, testInfo) => {
+  await withLongDiary(page, `Rundgang ${testInfo.project.name} ${testInfo.repeatEachIndex}`, async days => {
+    await page.goto(`${page.url()}&tour=tagebuch`);
+    await expect(page.locator('.tour-tip')).toBeVisible();
+    // No tour has a step this far down yet: lend the next step's name to a far entry.
+    await page.evaluate(() => document.querySelectorAll('[data-tour="diary-add"]').forEach(el => el.removeAttribute('data-tour')));
+    const far = days.nth(DAYS - 2).locator('.diary-item').first();
+    await far.evaluate(el => el.setAttribute('data-tour', 'diary-add'));
+    await page.locator('.tour-tip .btn--primary').click();
+
+    await expect(far).toBeInViewport();
+    const spot = page.locator('.tour-spot');
+    await expect.poll(async () => Math.abs(await topOf(spot) + 6 - await topOf(far))).toBeLessThanOrEqual(2);
+  });
 });

@@ -168,7 +168,7 @@
 else
 {
     @* One form for every entry's delete button: a form per row was a third of the page. *@
-    <form id="@DeleteForm" method="post" action="/diary/delete" data-enhance>
+    <form id="@DeleteForm" method="post" action="/diary/delete" data-enhance data-busy-per-button>
         <AntiforgeryToken />
         <input type="hidden" name="personId" value="@_person.Id" />
     </form>
