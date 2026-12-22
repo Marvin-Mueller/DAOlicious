@@ -121,6 +121,14 @@ public class TraitMatcherTests
     [InlineData("Wildfond-Gewürz")]
     [InlineData("Speckgewürz")]
     [InlineData("Schinken-Gewürz")]
+    [InlineData("Bacon-Gewürz")]
+    [InlineData("Bacongewürz")]
+    [InlineData("Pancettagewürz")]
+    [InlineData("Fleischextraktgewürz")]
+    [InlineData("Schmalzgewürz")]
+    [InlineData("Rinderfettgewürz")]
+    [InlineData("Rindertalg-Gewürz")]
+    [InlineData("Hühnersuppengewürz")]
     public void SeasoningNamedAfterItsContent_KeepsItsMeat(string text)
     {
         var match = Matcher.Match(string.Empty, text);
@@ -130,6 +138,9 @@ public class TraitMatcherTests
     [Theory]
     [InlineData("Hackfleisch, Gewürze")]
     [InlineData("Hackfleisch (Gewürz)")]
+    [InlineData("400 g Gyros, Gewürz")]
+    [InlineData("400 g Gyros (Gewürz)")]
+    [InlineData("Gyros Gewürz")]
     [InlineData("Hackfleischgewürzt")]
     [InlineData("Hackfleisch gewürzt")]
     [InlineData("Hähnchen-Gewürz und Hackfleisch")]
@@ -140,6 +151,31 @@ public class TraitMatcherTests
         // The species of the spice mix does not settle the mince either.
         Assert.True(match.MayContain.HasFlag(FoodTraits.Pork));
     }
+
+    [Theory]
+    [InlineData("Butternuss-Ecken")]
+    [InlineData("Butternuss Ecken")]
+    [InlineData("Butternuss-Kekse")]
+    [InlineData("Butternuss-Kuchen")]
+    [InlineData("Butternuss-Stollen")]
+    [InlineData("Butternuss-Plätzchen")]
+    [InlineData("Butternuss-Kipferl")]
+    [InlineData("Butternuss-Hörnchen")]
+    [InlineData("Butternuss-Makronen")]
+    [InlineData("Butternuss-Schnitten")]
+    [InlineData("Butternuss-Torte")]
+    [InlineData("Butternuss-Gebäck")]
+    [InlineData("Butternuss-Eis")]
+    [InlineData("Butternusskekse")]
+    public void ButterNutPastry_KeepsMilkAndNutsInEverySpelling(string text) =>
+        Assert.True(Matcher.Match(string.Empty, text).Contains.HasFlag(FoodTraits.Milk | FoodTraits.TreeNuts));
+
+    [Theory]
+    [InlineData("Butternuss, gewürfelt")]
+    [InlineData("Butternuss-Kürbis")]
+    [InlineData("Butternuss Kürbis")]
+    public void ButternutSquash_HasNoMilkAndNoNuts(string text) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(string.Empty, text).Contains);
 
     [Fact]
     public void SpiceMix_KeepsOtherTraits_AndNamesNoSpeciesInTheTitle()

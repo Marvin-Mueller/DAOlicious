@@ -67,4 +67,6 @@ public sealed record TraitEntry(
     /// <summary>true = grain + head compound ("roggenbrot") that also holds with parts in between, see TraitMatcher.Bridges.cs.</summary>
     bool Bridges = false,
     /// <summary>true = a fruit that passes its swaps on to longer names of the fruit itself, see KnowledgeBase.Fruit.cs.</summary>
-    bool Fruit = false);
+    bool Fruit = false,
+    /// <summary>Starts of words that rule the entry out right after its key ("Butternuss-<b>Keks</b>e"), folded; null = none.</summary>
+    IReadOnlyList<string>? NotBefore = null);

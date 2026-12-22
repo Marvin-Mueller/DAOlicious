@@ -82,4 +82,15 @@ public sealed partial class TraitMatcher
 
     /// <summary>What may stand between a cut and its animal ("Filet <b>vom</b> Rind").</summary>
     private static readonly string[] CutLinkWords = ["", "vom ", "von "];
+
+    /// <summary>
+    /// True when the word right after the key makes the whole name something else
+    /// (<see cref="TraitEntry.NotBefore"/>), so its parts are matched on their own.
+    /// </summary>
+    private static bool IsRuledOut(TraitEntry entry, string text, int start)
+    {
+        var next = start + entry.Key.Length + 1;
+        return entry.NotBefore is { } words && next < text.Length
+            && words.Any(word => text.AsSpan(next).StartsWith(word, StringComparison.Ordinal));
+    }
 }

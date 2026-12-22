@@ -96,6 +96,8 @@
   //             cancel its "may be pork", because casing and fat need not come from that species
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
+  //   notBefore words (by their start) that rule the entry out when one comes right after the key:
+  //             "Butternuss" is a squash, "Butternuss-Kekse" are not
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
   // Longest match wins: an entry without traits neutralizes shorter
@@ -861,7 +863,9 @@
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
     // Word, not part: "Butternussecken" and "Butternusskuchen" are made with butter and nuts.
-    { "key": "butternuss",  "match": "word",   "note": "Butternut squash: no butter, no nut" },
+    // "notBefore" keeps the same pastry with a hyphen or a space ("Butternuss-Ecken") butter and nuts.
+    { "key": "butternuss",  "match": "word",   "note": "Butternut squash: no butter, no nut",
+      "notBefore": ["ecke", "eis", "gebaeck", "hoernchen", "keks", "kipferl", "kuchen", "makrone", "plaetzchen", "schnitte", "stollen", "torte"] },
     { "key": "butternusskuerbis", "match": "part", "note": "Butternut squash: no butter, no nut" },
     { "key": "nusskuerbis", "match": "prefix", "note": "Butternut squash" },
     // Plants, mushrooms and animals named after butter for their colour or texture: no milk.
@@ -2117,8 +2121,8 @@
     { "key": "cocktailsauce","match": "part",  "may": ["Nightshades"] },
     { "key": "cocktail sauce","match": "word", "may": ["Nightshades"] },
     // Mixes named after the dish they season: no meat (TraitMatcher.SpiceMixes), often paprika [SPX].
-    // The matcher adds that hint itself; only the form with a space needs an entry.
-    { "key": "gyros gewuerz","match": "word",  "may": ["Nightshades"] },
+    // The matcher adds that hint itself. With a space ("Gyros Gewürz") the meat stays: folded, it
+    // reads the same as the list "Gyros, Gewürz".
     { "key": "tacogewuerz", "match": "part",   "may": ["Nightshades"] },
     { "key": "taco gewuerz","match": "word",   "may": ["Nightshades"] },
     { "key": "fajitagewuerz","match": "part",  "may": ["Nightshades"] },

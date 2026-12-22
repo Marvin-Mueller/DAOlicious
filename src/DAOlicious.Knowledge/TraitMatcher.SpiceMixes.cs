@@ -19,8 +19,10 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// Word parts that say what is in a seasoning, not what it is for: broth seasonings
     /// ("Rinderbrühgewürz") hold meat extract or fat, bacon and ham ones may hold the meat itself.
+    /// Lard and soup ("Schmalzgewürz", "Hühnersuppengewürz") can mean either, so the meat stays.
     /// </summary>
-    private static readonly string[] MeatyContents = ["brueh", "bouillon", "fond", "speck", "schinken"];
+    private static readonly string[] MeatyContents =
+        ["brueh", "bouillon", "fond", "extrakt", "supp", "speck", "bacon", "pancetta", "schinken", "schmalz", "fett", "talg"];
 
     /// <summary>
     /// Takes meat, and only meat, from the first part of a spice mix: other traits stay, because a

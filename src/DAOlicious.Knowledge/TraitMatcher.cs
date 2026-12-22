@@ -212,7 +212,7 @@ public sealed partial class TraitMatcher
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
         {
-            foreach (var start in Occurrences(text, entry.Key, entry.Mode))
+            foreach (var start in Occurrences(text, entry.Key, entry.Mode).Where(s => !IsRuledOut(entry, text, s)))
             {
                 candidates.Add((start, start + entry.Key.Length, entry.Key.Length * 2, entry));
             }
