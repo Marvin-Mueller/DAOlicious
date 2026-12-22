@@ -175,7 +175,7 @@ def master_ci() -> list[Line]:
     for run in week[:10]:
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=50")
         for job in (jobs or {}).get("jobs", []) if isinstance(jobs, dict) else []:
-            if job["name"].startswith(".NET"):
+            if job["name"].startswith("E2E "):
                 log = subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job['id']}/logs"],
                                      capture_output=True, text=True, check=False).stdout
                 flaky += sum(int(n) for n in re.findall(r"(\d+) flaky", log))
