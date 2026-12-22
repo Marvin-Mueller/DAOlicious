@@ -120,7 +120,7 @@ spices (curry, paprika powder, cinnamon, black pepper, ginger), dried fruit, ber
 tea, wine. Aspirin and medicines are not food and out of scope.
 
 **9b Nickel.** One trait `Nickel` for foods that low-nickel diets in dermatology agree on:
-cocoa and chocolate, soy, legumes, nuts, oats and whole grain, buckwheat, canned foods
+cocoa and chocolate, soy, legumes, nuts, oats and whole grain, buckwheat, millet, canned foods
 ("depends on the product"). Content varies with soil and cookware (stainless steel
 releases nickel with acid food), so the "why?" text says so and the trait helps only
 people with systemic nickel allergy diagnosed by a doctor. Same source rule as 9a.
@@ -156,8 +156,8 @@ sorbitol, the FODMAP groups and the pollen kinds (swap-families-fodmap, sources 
   drink carries the tree nut and nickel, no FODMAP (Monash: almond milk low, unlike whole
   almonds). Coconut milk, rice drink, oil and margarine carry nothing; plant butter, quark,
   cream cheese and cheese "depend on the product" for soy, gluten or nuts.
-- Gluten: quinoa, millet, polenta, corn starch, rice flour and the gluten-free flour mix carry
-  nothing; gluten-free oats carry nickel; gluten-free bread and rolls "depend on the product"
+- Gluten: quinoa, polenta, corn starch, rice flour and the gluten-free flour mix carry
+  nothing; millet and gluten-free oats carry nickel; gluten-free bread and rolls "depend on the product"
   for soy and milk. Gluten-free bread can also hold inulin, chicory fibre or legume flour
   (fructans, GOS) [FOD]. Not flagged, as a "depends" would block the only bread swap for low
   FODMAP people; instead the swap's note for bread and rolls says to check the label for these.
