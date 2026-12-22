@@ -89,7 +89,6 @@ public sealed partial class TimerAlarms
             .SetUsesChronometer(true)
             .SetChronometerCountDown(true)
             .SetOngoing(true)
-            .SetCategory(Notification.CategoryStopwatch)
             .SetContentIntent(OpenIntent(ring.Data, alarm.Url));
         if (OperatingSystem.IsAndroidVersionAtLeast(36, 1))
         {
