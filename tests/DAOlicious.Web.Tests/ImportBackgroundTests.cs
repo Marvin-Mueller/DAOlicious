@@ -83,6 +83,11 @@ public sealed class ImportBackgroundTests
         _ = jobs.RunInBackground(job);
         await WaitForAsync(jobs, job.Id, ImportJobState.Running);
 
+        // Loaded ahead, nobody sees it yet: the notice stays for the real view.
+        using var ahead = new HttpRequestMessage(HttpMethod.Get, new Uri("/", UriKind.Relative)) { Headers = { { "Purpose", "prefetch" } } };
+        using var guess = await client.SendAsync(ahead);
+        Assert.DoesNotContain("Wird im Hintergrund gelesen", await guess.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
         var running = await client.GetStringAsync(new Uri("/", UriKind.Relative));
         Assert.Contains("Wird gelesen", running, StringComparison.Ordinal);
         Assert.Contains("data-autorefresh=\"3000\"", running, StringComparison.Ordinal);
