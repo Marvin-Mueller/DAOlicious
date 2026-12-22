@@ -50,6 +50,24 @@ internal static class AppleFrame
     }
 
     /// <summary>
+    /// Where a part of the current page's content is in the view that presents a popover. The page
+    /// measures from below the bars, the web view itself reaches under them.
+    /// </summary>
+    /// <param name="inContent">The rectangle as the page measures it.</param>
+    /// <returns>The same place in the presenting view.</returns>
+    public static Rect OnScreen(Rect inContent)
+    {
+        if ((Shell.Current.CurrentPage as FramePage)?.WebView.Handler?.PlatformView is not WKWebView web
+            || Platform.GetCurrentUIViewController()?.View is not { } target)
+        {
+            return inContent;
+        }
+
+        var inset = web.ScrollView.AdjustedContentInset;
+        return web.ConvertRectToView(inContent.Offset(inset.Left, inset.Top).ToCGRect(), target).ToRectangle();
+    }
+
+    /// <summary>
     /// The system's own control instead of MAUI's <c>RefreshView</c>, which lays it over the content
     /// of a web view and does not know the large title.
     /// </summary>

@@ -81,8 +81,55 @@ test('a confirmation asks natively and sends the form after a yes', async ({ pag
   await page.locator('#probe summary').click();
 
   await expect(page.locator('#probe')).toHaveAttribute('data-sent', '');
-  expect(await calls(page)).toEqual([['ConfirmAsync', 'Your version goes.', 'Yes, discard']]);
+  expect(await calls(page)).toEqual([['ConfirmAsync', 'Discard (Soup)', 'Your version goes.', 'Yes, discard']]);
   await expect(page.locator('#probe details')).not.toHaveAttribute('open');
+});
+
+test('an icon alone asks with its label', async ({ page }) => {
+  // The same shape as the removal of an own shop in MarketRow.razor.
+  await markup(page, `<details class="confirm">
+    <summary class="btn" aria-label="Remove Corner shop"><svg width="20" height="20"></svg></summary>
+    <form method="post"><button type="submit" class="btn">Remove shop</button></form></details>`);
+  await connect(page);
+  await page.locator('#probe summary').click();
+
+  await expect.poll(() => calls(page)).toEqual([['ConfirmAsync', 'Remove Corner shop', '', 'Remove shop']]);
+});
+
+test('a second tap neither asks nor sends again', async ({ page }) => {
+  await markup(page, confirmation());
+  await connect(page);
+  const sent = await page.evaluate(async () => {
+    const w = window as unknown as { calls: unknown[]; daoDevice: { connect(b: unknown): void } };
+    const answers: ((yes: boolean) => void)[] = [];
+    w.daoDevice.connect({
+      invokeMethodAsync: (...call: unknown[]) => { w.calls.push(call); return new Promise(r => { answers.push(r); }); },
+    });
+    let count = 0;
+    document.querySelector('#probe form')!.addEventListener('submit', () => { count++; });
+    const summary = document.querySelector<HTMLElement>('#probe summary')!;
+    summary.click();
+    summary.click();
+    answers.forEach(answer => { answer(true); });
+    await new Promise(r => { setTimeout(r); });
+    const first = count;
+    summary.click(); // answered, so the next tap asks again
+    return [first, answers.length];
+  });
+  expect(sent).toEqual([1, 2]);
+});
+
+test('without a native answer the page asks itself', async ({ page }) => {
+  await markup(page, confirmation());
+  await connect(page);
+  await page.evaluate(() => {
+    (window as unknown as { daoDevice: { connect(b: unknown): void } }).daoDevice
+      .connect({ invokeMethodAsync: () => Promise.reject(new Error('gone')) });
+  });
+  await page.locator('#probe summary').click();
+
+  await expect(page.locator('#probe details')).toHaveAttribute('open');
+  await expect(page.locator('#probe')).not.toHaveAttribute('data-sent');
 });
 
 test('without a hint the question names what goes, and a no sends nothing', async ({ page }) => {
@@ -90,7 +137,7 @@ test('without a hint the question names what goes, and a no sends nothing', asyn
   await connect(page, false);
   await page.locator('#probe summary').click();
 
-  await expect.poll(() => calls(page)).toEqual([['ConfirmAsync', 'Discard (Soup)', 'Yes, discard']]);
+  await expect.poll(() => calls(page)).toEqual([['ConfirmAsync', 'Discard (Soup)', '', 'Yes, discard']]);
   await expect(page.locator('#probe')).not.toHaveAttribute('data-sent');
 });
 

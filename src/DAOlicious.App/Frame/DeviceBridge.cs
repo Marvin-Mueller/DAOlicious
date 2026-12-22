@@ -26,7 +26,7 @@ public sealed class DeviceBridge(Texts texts)
             Title = title,
             Text = text.Length > 0 ? text : null,
             Uri = link.Length > 0 ? link : null,
-            PresentationSourceBounds = new Rect(x, y, width, height),
+            PresentationSourceBounds = OnScreen(new Rect(x, y, width, height)),
         });
 
     /// <summary>Lets the device tap back, where it can.</summary>
@@ -34,17 +34,38 @@ public sealed class DeviceBridge(Texts texts)
     [JSInvokable]
     public void Vibrate(bool strong)
     {
-        if (HapticFeedback.Default.IsSupported)
+        // A single tap is easy to miss when the phone lies on the counter.
+        if (strong && Vibration.Default.IsSupported)
         {
-            HapticFeedback.Default.Perform(strong ? HapticFeedbackType.LongPress : HapticFeedbackType.Click);
+            Vibration.Default.Vibrate(TimeSpan.FromSeconds(1));
+        }
+        else if (HapticFeedback.Default.IsSupported)
+        {
+            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
         }
     }
 
     /// <summary>Asks before something is removed, the way the system does.</summary>
-    /// <param name="question">What happens.</param>
+    /// <param name="title">What is removed.</param>
+    /// <param name="hint">What that means, may be empty.</param>
     /// <param name="accept">The button that does it.</param>
     /// <returns>True when the person agreed.</returns>
     [JSInvokable]
-    public async Task<bool> ConfirmAsync(string question, string accept) =>
-        await Shell.Current.DisplayActionSheetAsync(question, texts["Common.Cancel"], accept) == accept;
+    public async Task<bool> ConfirmAsync(string title, string hint, string accept)
+    {
+        var cancel = texts["Common.Cancel"];
+#if ANDROID
+        // Android shortens a long title, only the message wraps and scrolls.
+        return await Shell.Current.DisplayAlertAsync(title, hint, accept, cancel);
+#else
+        return await Shell.Current.DisplayActionSheetAsync(hint.Length > 0 ? hint : title, cancel, accept) == accept;
+#endif
+    }
+
+    private static Rect OnScreen(Rect inContent) =>
+#if IOS || MACCATALYST
+        AppleFrame.OnScreen(inContent);
+#else
+        inContent;
+#endif
 }

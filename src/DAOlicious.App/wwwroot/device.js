@@ -9,12 +9,14 @@
     const call = (method, ...args) => device.invokeMethodAsync(method, ...args);
     const vibrate = strong => { call('Vibrate', strong).catch(() => { }); };
 
-    // The question names what goes ("Discard (Pumpkin soup)"), which the page only tells screen
-    // readers; the button stays short.
+    // The title names what goes ("Discard (Pumpkin soup)"), which the page may only tell screen
+    // readers, for an icon alone in its aria-label; the button stays short.
     const textOf = (element, short = false) => {
+        const label = element?.getAttribute('aria-label') ?? '';
+        if (!element || (label && !short)) return label;
         const copy = element.cloneNode(true);
         if (short) copy.querySelectorAll('.visually-hidden').forEach(part => part.remove());
-        return copy.textContent.replace(/\s+/g, ' ').trim();
+        return copy.textContent.replace(/\s+/g, ' ').trim() || label;
     };
 
     const canShare = data => Boolean(data && !data.files?.length && (data.text || data.url));
@@ -26,11 +28,22 @@
         await call('ShareAsync', data.title ?? '', data.text ?? '', data.url ?? '', box.x, box.y, box.width, box.height);
     };
 
+    const asking = new WeakSet(); // a second tap must neither ask nor send again
+
     const confirm = async box => {
+        if (asking.has(box)) return;
+        asking.add(box);
         const form = box.querySelector('form');
         const submit = form.querySelector('[type="submit"]');
-        const question = box.querySelector(':scope > .hint') ?? box.querySelector(':scope > summary');
-        if (await call('ConfirmAsync', textOf(question), textOf(submit, true))) form.requestSubmit(submit);
+        const title = textOf(box.querySelector(':scope > summary'));
+        const hint = textOf(box.querySelector(':scope > .hint'));
+        try {
+            if (await call('ConfirmAsync', title, hint, textOf(submit, true))) form.requestSubmit(submit);
+        } catch {
+            box.open = true; // no native question: the page asks itself
+        } finally {
+            asking.delete(box);
+        }
     };
 
     const onClick = e => {
