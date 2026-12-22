@@ -355,7 +355,8 @@ for (const answer of [{ name: 'is refused', status: 401 }, { name: 'leads to the
       await expect.poll(() => isStored(page, '/diary')).toBe(true);
       const behind = way === 'behind the stored page';
       await age(page, '/diary', behind ? { 'x-dao-asked': String(Date.now() - 5000) } : { 'x-dao-until': '1' });
-      await page.evaluate(() => localStorage.setItem('dao-shop-walk', '{"kept":1}'));
+      // Stands for everything a device keeps outside the page store, such as taps not sent yet.
+      await page.evaluate(() => localStorage.setItem('e2e-kept', '1'));
       await page.context().route('**/diary', route => (route.request().serviceWorker()
         ? route.fulfill({ status: answer.status, headers: answer.headers ?? {}, body: '' }) : route.continue()));
 
@@ -365,7 +366,7 @@ for (const answer of [{ name: 'is refused', status: 401 }, { name: 'leads to the
       await other.goto('/privacy');
       await expect.poll(() => isStored(other, '/diary')).toBe(false);
       expect(await isStored(other, '/week')).toBe(false);
-      expect(await other.evaluate(() => localStorage.getItem('dao-shop-walk'))).toBe('{"kept":1}');
+      expect(await other.evaluate(() => localStorage.getItem('e2e-kept'))).toBe('1');
     });
   }
 }

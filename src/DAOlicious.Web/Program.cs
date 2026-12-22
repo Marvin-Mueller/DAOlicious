@@ -79,6 +79,8 @@ _ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
 // The data stamp on every page (ADR 0089): after the access gate, so it is the household's own.
 _ = app.UseDataStamp();
+// Taps sent again from a device's outbox run once (ADR 0089).
+_ = app.UseInstantReplays();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
 _ = app.MapStaticAssets().AllowAnonymous();
