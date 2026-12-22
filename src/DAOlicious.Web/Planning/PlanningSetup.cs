@@ -20,6 +20,7 @@ public static class PlanningSetup
         _ = app.MapMealPlanEndpoints();
         _ = app.MapVoteEndpoints();
         _ = app.MapGuestEndpoints();
+        _ = app.MapSavedMenuEndpoints();
         return app;
     }
 }

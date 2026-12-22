@@ -81,7 +81,7 @@ public sealed partial class TraitMatcher
         }
 
         var isSpecies = entry.Contains.HasFlag(FoodTraits.Meat)
-            && (entry.Species || entry.Contains.HasFlag(FoodTraits.Pork))
+            && NamesSpecies(entry)
             && (entry.MayContain & MeatKinds.All) == FoodTraits.None
             && !entry.Cut;
 
@@ -91,9 +91,16 @@ public sealed partial class TraitMatcher
             && e.Key.Length < entry.Key.Length
             && entry.Key.StartsWith(e.Key, StringComparison.Ordinal)
             && e.Contains.HasFlag(FoodTraits.Meat)
-            && (e.Species || e.Contains.HasFlag(FoodTraits.Pork)));
+            && NamesSpecies(e));
         return isSpecies && isRoot ? entry.Contains & MeatKinds.All : null;
     }
+
+    /// <summary>
+    /// True when the entry says which animal the dish is. Pork does, unless it is only the ham or
+    /// casing of something else (<see cref="TraitEntry.Sausage"/>): saltimbocca is veal.
+    /// </summary>
+    private static bool NamesSpecies(TraitEntry entry) =>
+        entry.Species || (entry.Contains.HasFlag(FoodTraits.Pork) && !entry.Sausage);
 
     /// <summary>
     /// The distinct kinds of meat (<see cref="MeatKinds.All"/>) of the species a text names;
@@ -104,9 +111,9 @@ public sealed partial class TraitMatcher
         var folded = Fold(text);
         return _qualifiers.Any(q => q.Removes.HasFlag(FoodTraits.Meat) && Occurrences(folded, q.Key, q.Mode).Any())
             ? null
-            : [.. FindLongestMatches(folded, Fold(JoinHyphens(text)))
+            : [.. FindInText(text)
                 .Select(f => f.Entry)
-                .Where(e => e.Contains.HasFlag(FoodTraits.Meat) && (e.Species || e.Contains.HasFlag(FoodTraits.Pork)))
+                .Where(e => e.Contains.HasFlag(FoodTraits.Meat) && NamesSpecies(e))
                 .Select(e => e.Contains & MeatKinds.All)
                 .Distinct()];
     }
@@ -114,7 +121,7 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// True when the line is meat that names no species and leaves its kind open, and every
     /// meat word in it is a bare cut or an entry marked <c>byTitle</c> ("Brustfilet",
-    /// "Hackfleisch"). Sausages, gelatine and mixed mince stay as they are: their species is
+    /// "Hackfleisch"). Sausages, dishes with ham in them, gelatine and mixed mince stay as they are: their species is
     /// not the dish's.
     /// </summary>
     public bool SettlesByTitle(string canonicalName, string rawText)
@@ -128,6 +135,6 @@ public sealed partial class TraitMatcher
         }
 
         var meat = match.Entries.Where(e => e.Contains.HasFlag(FoodTraits.Meat)).ToList();
-        return meat.Count > 0 && meat.All(e => e.Cut || e.ByTitle);
+        return meat.Count > 0 && meat.All(e => (e.Cut || e.ByTitle) && !e.Sausage);
     }
 }

@@ -1,0 +1,17 @@
+@using DAOlicious.Web.Components.Pages
+@using DAOlicious.Web.Planning
+@inject SavedMenuStore Menus
+
+@* From the week to its printable menu; an empty week leads there too once a menu is saved. *@
+@if (HasMeals || Menus.GetAll().Count > 0)
+{
+    <a href="@MenuBookletPage.WeekHref(WeekStart)" class="icon-btn" data-tour="plan-print" aria-label="@T["Booklet.Title"]" title="@T["Booklet.Title"]"><Icon Name="printer" /></a>
+}
+
+@code {
+    /// <summary>Monday of the shown week.</summary>
+    [Parameter, EditorRequired] public DateOnly WeekStart { get; set; }
+
+    /// <summary>Whether the week has planned dishes.</summary>
+    [Parameter] public bool HasMeals { get; set; }
+}

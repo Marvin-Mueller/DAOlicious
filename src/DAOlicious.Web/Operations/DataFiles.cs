@@ -29,6 +29,7 @@ public static class DataFiles
         // Areas of the app the household switched off (ADR 0078).
         DAOlicious.Web.Household.FeatureAreaStore.FileName,
         OccasionStore.FileName,
+        SavedMenuStore.FileName,
         // Food and symptom diary: health data per person (ADR 0025).
         DAOlicious.Web.Diary.DiaryStore.FileName,
         MarketStore.FileName,

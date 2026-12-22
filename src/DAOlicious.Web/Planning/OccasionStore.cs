@@ -63,8 +63,10 @@ public sealed class OccasionStore(HouseholdFolder household)
     /// <summary>
     /// Names the slot (or renames it, keeping its id and gaps). The name is trimmed and cut to
     /// <see cref="Occasion.MaxName"/>; an empty name or a past day changes nothing (null).
+    /// The gaps only count for a slot that has no name yet.
     /// </summary>
-    public Occasion? Set(DateOnly day, MealSlot meal, string? name, TimeOnly serveAt, DateOnly today)
+    public Occasion? Set(DateOnly day, MealSlot meal, string? name, TimeOnly serveAt, DateOnly today,
+        int mainGap = Occasion.DefaultMainGap, int dessertGap = Occasion.DefaultDessertGap)
     {
         var clean = (name ?? "").Trim();
         if (clean.Length == 0 || day < today || !Enum.IsDefined(meal))
@@ -80,7 +82,7 @@ public sealed class OccasionStore(HouseholdFolder household)
             var index = all.FindIndex(o => o.Day == day && o.Meal == meal);
             var saved = index >= 0
                 ? all[index] with { Name = clean, ServeAt = serveAt }
-                : new Occasion(StoreText.NewId(), day, meal, clean, serveAt);
+                : new Occasion(StoreText.NewId(), day, meal, clean, serveAt, mainGap, dessertGap);
             if (index >= 0)
             {
                 all[index] = saved;

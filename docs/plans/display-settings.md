@@ -139,6 +139,8 @@ Measured with the root font size raised on the phone (390 px, demo data):
   shows icons only below 360 px; list thumbnails keep 56 px, stars shrink to the 44 px floor,
   accent names sit beside their swatch, long words in steps and list titles may break.
   Gate: `e2e/tests/text-size.spec.ts` (17 pages at 320 px with *Sehr gross*, axe on three).
+  *Follows iOS (2026-12-22):* without a choice, an iPhone or iPad gets the size that fits its own
+  text size setting ([design system](../design/README.md#text-size)); *Normal* is a stored choice since then.
 - **45c Read new steps aloud (built):** a switch "Neue Schritte vorlesen" (icon `speaker-steps`)
   next to the cooking mode's microphone, per device (`localStorage`), off by default; reads each step when it opens, stops when
   the mode closes; local voices only ([features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)). E2E with a stubbed `speechSynthesis`.
