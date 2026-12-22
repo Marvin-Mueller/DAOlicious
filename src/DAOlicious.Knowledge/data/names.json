@@ -4855,6 +4855,14 @@
     "en": "Vegan shortcrust pastry",
     "es": "Masa quebrada vegana"
   },
+  "Vegane Würstchen": {
+    "en": "Vegan sausages",
+    "es": "Salchichas veganas"
+  },
+  "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten.": {
+    "en": "Sold ready-made; check the label, often with soy or gluten.",
+    "es": "Se venden listas; mira la etiqueta, a menudo con soja o gluten."
+  },
   "Vegetarische Würstchen": {
     "en": "Vegetarian sausages",
     "es": "Salchichas vegetarianas"
@@ -4959,13 +4967,13 @@
     "en": "Sold ready-made, for example based on sunflower seeds or beans; check the label.",
     "es": "Se vende listo, por ejemplo a base de pipas de girasol o alubias; revisa la etiqueta."
   },
-  "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei.": {
-    "en": "Sold ready-made; check the label, often with soy, gluten or egg.",
-    "es": "Se venden listas; revisa la etiqueta, a menudo llevan soja, gluten o huevo."
+  "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch.": {
+    "en": "Sold ready-made; check the label, often with soy, gluten, egg or milk.",
+    "es": "Se venden listas; revisa la etiqueta, a menudo llevan soja, gluten, huevo o leche."
   },
-  "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen oder Ei.": {
-    "en": "Sold ready-made; check the label, often with soy, wheat or egg.",
-    "es": "Se venden listas; revisa la etiqueta, a menudo llevan soja, trigo o huevo."
+  "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen, Ei oder Milch.": {
+    "en": "Sold ready-made; check the label, often with soy, wheat, egg or milk.",
+    "es": "Se venden listas; revisa la etiqueta, a menudo llevan soja, trigo, huevo o leche."
   },
   "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder.": {
     "en": "For a sauce without tomato: cook the pumpkin until soft, purée it and season with a little acidity. Sweeter and milder.",
