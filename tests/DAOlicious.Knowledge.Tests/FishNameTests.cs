@@ -42,8 +42,9 @@ public partial class FishNameTests
     [MemberData(nameof(FishKeys))]
     public void FilletOfAKnownFish_IsFish(string fish)
     {
+        ArgumentNullException.ThrowIfNull(fish);
         // "Renke" links with an n: "Renkenfilet".
-        var stem = fish.EndsWith('e') ? fish + "n" : fish;
+        var stem = fish.EndsWith('e', StringComparison.Ordinal) ? fish + "n" : fish;
         foreach (var cut in (string[])["filet", "filets"])
         {
             Assert.True(Matcher.Match(stem + cut, $"500 g {stem}{cut}").Contains.HasFlag(FoodTraits.Fish), stem + cut);
