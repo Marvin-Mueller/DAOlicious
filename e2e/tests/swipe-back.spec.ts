@@ -29,13 +29,13 @@ test('A swipe from the left edge goes back; a short one springs back', async ({ 
 
   await swipe(page, 60);
   await expect(page).toHaveURL(/\/help/);
-  await expect.poll(() => page.locator('.main').evaluate(el => el.style.transform)).toBe('');
+  await expect.poll(() => page.locator('.main').evaluate(el => el.style.left)).toBe('');
 
   await swipe(page, 300, async () => {
-    expect(await page.locator('.main').evaluate(el => el.style.transform)).toMatch(/translateX\(\d+/);
+    expect(await page.locator('.main').evaluate(el => el.style.left)).toMatch(/^\d+(\.\d+)?px$/);
   });
   await expect(page).toHaveURL(/\/$/);
-  await expect.poll(() => page.locator('.main').evaluate(el => el.style.transform)).toBe('');
+  await expect.poll(() => page.locator('.main').evaluate(el => el.style.left)).toBe('');
 });
 
 test('In the browser the edge belongs to the system gesture: the page does not follow', async ({ page, isMobile }) => {
@@ -48,6 +48,34 @@ test('In the browser the edge belongs to the system gesture: the page does not f
   for (let x = 20; x <= 160; x += 20) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: 400 }] });
   }
-  expect(await page.locator('.main').evaluate(el => el.style.transform)).toBe('');
+  expect(await page.locator('.main').evaluate(el => el.style.left)).toBe('');
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+});
+
+test('A tap at the edge leaves nothing behind, and a swipe whose page never lands comes back', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a swipe is a touch gesture');
+  await installed(page);
+  await page.goto('/');
+  await page.locator('.topbar__help').click();
+  await expect(page).toHaveURL(/\/help/);
+  const main = page.locator('.main');
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 4, y: 400 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect(await main.evaluate(el => el.style.transition)).toBe('');
+
+  // The fixed bars stay where they are while the page is pulled.
+  const back = page.locator('.main .back-link');
+  const before = await back.boundingBox();
+  await swipe(page, 120, async () => {
+    const during = await back.boundingBox();
+    expect(Math.abs(during!.y - before!.y)).toBeLessThan(2);
+  });
+
+  // Going back that lands nowhere (offline without a stored copy) is a back that does nothing.
+  await page.evaluate(() => { history.back = () => {}; });
+  await swipe(page, 300);
+  await expect.poll(() => main.evaluate(el => el.style.left), { timeout: 4000 }).toBe('');
+  await expect(page).toHaveURL(/\/help/);
 });

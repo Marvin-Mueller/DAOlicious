@@ -44,9 +44,15 @@ test('Shell: compact title and a tab bar that shrinks while scrolling', async ({
 
   // A second tap on the tab you are on scrolls to the top and stays on the page.
   // Dispatched: a real click lets Playwright nudge the scroll, which shrinks the bar again.
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const entries = await page.evaluate(() => history.length);
+  let loads = 0;
+  page.on('request', r => { if (new URL(r.url()).pathname === '/shopping') loads++; });
   await bar.locator('.nav-item.active').dispatchEvent('click');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page).toHaveURL(/\/shopping$/);
+  expect(await page.evaluate(() => history.length)).toBe(entries);
+  expect(loads).toBe(0);
 });
 
 test('Shell: the nav is a rail on the left on wide screens', async ({ page, isMobile }) => {
@@ -133,7 +139,15 @@ test('Tabs keep their place: back on a tab, its page is where it was left', asyn
   // Dispatched, so Playwright does not scroll on the way and shrink the bar again.
   await bar.getByRole('link', { name: 'Woche' }).dispatchEvent('click');
   await expect(page).toHaveURL(/\/week$/);
+  await expect(bar.getByRole('link', { name: 'Woche' })).toHaveAttribute('aria-current', 'page');
   await bar.getByRole('link', { name: 'Rezepte' }).dispatchEvent('click');
   await expect(page).toHaveURL(/\/$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(left - 40);
+});
+
+test('On a filtered list the tab goes back to its plain start', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the tab bar is the phone nav');
+  await page.goto('/?show=all');
+  await page.locator('nav.tabbar').getByRole('link', { name: 'Rezepte' }).dispatchEvent('click');
+  await expect(page).toHaveURL(/\/$/);
 });

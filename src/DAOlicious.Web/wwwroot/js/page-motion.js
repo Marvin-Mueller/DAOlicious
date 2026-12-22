@@ -38,6 +38,7 @@
     window.daoPageMove = pageMove;
 
     let shownPath = location.pathname;
+    let shownSearch = location.search; // a filtered list keeps its spot apart from the plain one
     let popped = false;
     let tap = null; // { inBars, row, at }
     let pending = null; // resolves the running transition's update
@@ -129,6 +130,8 @@
         keepHeights(path);
     };
     const savedSpot = path => { try { return Number(sessionStorage.getItem(scrollKey(path))) || 0; } catch { return 0; } };
+    const keepQuery = (path, search) => { try { sessionStorage.setItem(`dao-scroll-q:${path}`, search); } catch { } };
+    const leftWith = path => { try { return sessionStorage.getItem(`dao-scroll-q:${path}`) ?? ''; } catch { return ''; } };
     let restoreTo = null;
     let leftPath = null; // the page the running navigation started on
     if (window.Blazor && 'scrollRestoration' in history) {
@@ -168,13 +171,17 @@
         const move = pageMove(from, to, { popped: traversed, inBars: recentTap?.inBars ?? false, inTabs: recentTap?.inTabs ?? false });
         if (history.scrollRestoration === 'manual') {
             keepSpot(from);
+            keepQuery(from, shownSearch);
             leftPath = from;
-            // Back, forward and a tab keep their place (iOS: every tab keeps its state).
-            restoreTo = traversed || recentTap?.inTabs ? savedSpot(to) : null;
+            // Back, forward and a tab keep their place (iOS: every tab keeps its state); a tab only
+            // when its page was left as the tab opens it, not filtered.
+            const sameTab = recentTap?.inTabs && leftWith(to) === location.search;
+            restoreTo = traversed || sameTab ? savedSpot(to) : null;
         }
         popped = false;
         tap = null;
         shownPath = to;
+        shownSearch = location.search;
         // A swipe back (js/swipe-back.js) has already moved the page away.
         if (move === 'none' || !canMove() || window.dao?.swipedBack) return;
 
@@ -222,6 +229,7 @@
 
     const landed = () => {
         shownPath = location.pathname;
+        shownSearch = location.search;
         if (restoreTo !== null && !location.hash) restoreSpot(location.pathname, restoreTo);
         restoreTo = null;
         const done = pending;

@@ -1,12 +1,16 @@
 // Swipe back from the left edge (prototype, plan redesign R7). The installed app runs without the
 // browser's own back gesture, so on a sub-page (one with a back link) a finger that starts at the
 // left edge pulls the page to the right; let go past 35 % of the width or with a quick flick and
-// the page leaves and the one before shows, else it springs back. Only in the installed app: in
-// the browser the system gesture does this already and the two would fight. Reduced motion: the
-// page does not follow the finger, a finished swipe still goes back.
+// the page leaves and the one before shows, else it springs back. Only in the app installed on an
+// iPhone or iPad (navigator.standalone, Apple only): Safari and Android have a back gesture of
+// their own and the two would fight. Reduced motion: the page does not follow the finger, a
+// finished swipe still goes back.
+//
+// The page moves by `left` (position: relative), not by a transform: a transform would become the
+// containing block of the page's fixed bars (back button, dock) and throw them off screen.
 (() => {
     const edge = 24; // px from the left edge that start a swipe
-    const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const standalone = () => navigator.standalone === true;
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     let drag = null;
 
@@ -14,16 +18,24 @@
     const page = () => document.querySelector('.main');
 
     const place = (el, dx) => {
-        el.style.transform = dx > 0 ? `translateX(${dx}px)` : '';
-        el.style.boxShadow = dx > 0 ? '-8px 0 24px rgb(0 0 0 / 0.12)' : '';
+        el.style.position = dx > 0 ? 'relative' : '';
+        el.style.left = dx > 0 ? `${dx}px` : '';
+        el.style.boxShadow = dx > 0 ? 'var(--shadow-float)' : '';
         el.style.background = dx > 0 ? 'var(--color-bg)' : '';
     };
-    const settle = el => { el.style.transform = ''; el.style.boxShadow = ''; el.style.background = ''; el.style.transition = ''; };
+    let springing = null; // the transitionend listener of a spring back still running
+    const settle = el => {
+        if (springing) el.removeEventListener('transitionend', springing);
+        springing = null;
+        place(el, 0);
+        el.style.transition = '';
+    };
 
     document.addEventListener('touchstart', e => {
         if (!standalone() || e.touches.length !== 1 || e.touches[0].clientX > edge) return;
         if (!backLink() || document.querySelector(':popover-open')) return;
         const t = e.touches[0];
+        settle(page());
         drag = { x: t.clientX, y: t.clientY, at: e.timeStamp, dx: 0, v: 0, sideways: null, el: page() };
     }, { passive: true });
 
@@ -45,14 +57,17 @@
 
     const end = () => {
         if (!drag) return;
-        const { el, dx, v } = drag;
+        const { el, dx, v, sideways } = drag;
         drag = null;
+        if (!sideways) return; // a tap near the edge
         const width = window.innerWidth;
         const going = dx > width * 0.35 || (dx > 30 && v > 0.5);
         if (!going) {
-            el.style.transition = 'transform var(--dur-liquid) var(--ease-liquid), box-shadow var(--dur-liquid) var(--ease)';
-            place(el, 0);
-            el.addEventListener('transitionend', () => settle(el), { once: true });
+            el.style.transition = 'left var(--dur-liquid) var(--ease-liquid), box-shadow var(--dur-liquid) var(--ease)';
+            el.style.left = '0px';
+            el.style.boxShadow = '';
+            springing = () => settle(el);
+            el.addEventListener('transitionend', springing, { once: true });
             return;
         }
         // The page leaves the screen; the next one comes without another move on top.
@@ -60,13 +75,15 @@
         window.dao.swipedBack = true;
         const link = backLink();
         const leave = reduced() ? Promise.resolve() : new Promise(done => {
-            el.style.transition = 'transform var(--dur-page) var(--ease-out)';
+            el.style.transition = 'left var(--dur-page) var(--ease-out)';
             requestAnimationFrame(() => { place(el, width); });
             el.addEventListener('transitionend', done, { once: true });
             setTimeout(done, 400);
         });
         leave.then(() => {
             if (history.length > 1) history.back(); else link?.click();
+            // Nothing landed (offline, no stored copy): the page comes back instead of staying away.
+            setTimeout(() => { if (window.dao?.swipedBack) reset(); }, 1500);
         });
     };
     document.addEventListener('touchend', end);
@@ -77,7 +94,7 @@
     });
 
     // Blazor patches the page into the same element: the new page must not inherit the push.
-    const reset = () => { const el = page(); if (el) settle(el); if (window.dao) window.dao.swipedBack = false; };
+    function reset() { const el = page(); if (el) settle(el); if (window.dao) window.dao.swipedBack = false; }
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', reset));
     window.addEventListener('pageshow', reset);
 })();

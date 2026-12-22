@@ -93,15 +93,22 @@
         setMin(false);
     }, true);
 
-    // Tapping the tab you are on scrolls its page to the top instead of reloading it (iOS); on
-    // a page below the tab (aria-current "true") the link goes to the tab's root as usual.
-    document.addEventListener('click', event => {
+    // Tapping the tab you are on scrolls its page to the top instead of loading it again (iOS).
+    // On a page below the tab (aria-current "true") or a filtered one (a query) the link goes to
+    // the tab's plain root as usual: the second tap returns to where the tab starts. Capture on
+    // window, ahead of Blazor's own link handling; the shrunken bar keeps its own tap (above).
+    window.addEventListener('click', event => {
         const tab = event.target instanceof Element ? event.target.closest('.nav-item[aria-current="page"]') : null;
         if (!tab || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        if (root.dataset.tabbar === 'min' && phone.matches) return;
+        if (location.search || location.hash) return;
+        // aria-current can lag a moment behind an enhanced navigation that just changed the URL.
+        if (new URL(tab.href, location.href).pathname !== location.pathname) return;
         event.preventDefault();
+        event.stopPropagation();
         const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
-    });
+    }, true);
 
     window.addEventListener('scroll', onScroll, { passive: true });
     phone.addEventListener('change', () => setMin(false));

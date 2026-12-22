@@ -29,7 +29,7 @@ public sealed partial class DiaryEndpointTests
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
-        Assert.Contains("data-autosubmit class=\"section diary__else\"", page, StringComparison.Ordinal);
+        Assert.Contains("data-day-chips class=\"section diary__else\"", page, StringComparison.Ordinal);
         Assert.Contains("Was sonst war", page, StringComparison.Ordinal);
         Assert.Contains("value=\"Exercise\" checked", page, StringComparison.Ordinal);
         Assert.Contains("data-day-bound", page, StringComparison.Ordinal);
@@ -53,6 +53,29 @@ public sealed partial class DiaryEndpointTests
         _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(1)));
 
         Assert.Empty(Marks());
+    }
+
+    [Fact]
+    public async Task DayMark_Toggle_ChangesOnlyThatChip_AndKeepsTheOthers()
+    {
+        _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(0)), ("factor", "Stress"));
+
+        _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(0)), ("toggle", "Alcohol"), ("on", "true"), ("factor", "Alcohol"));
+        Assert.Equal(DayFactors.Stress | DayFactors.Alcohol, Assert.Single(Marks()).Factors);
+
+        _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(0)), ("toggle", "Stress"), ("on", "false"));
+        Assert.Equal(DayFactors.Alcohol, Assert.Single(Marks()).Factors);
+
+        _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(0)), ("toggle", "Nonsense"), ("on", "true"));
+        Assert.Equal(DayFactors.Alcohol, Assert.Single(Marks()).Factors);
+    }
+
+    [Fact]
+    public async Task DayMark_ComplaintSheet_SendsTheChipsOnlyOnceOneChanged()
+    {
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains($"name=\"{DiaryDayEndpoints.ShownField}\" value=\"1\" disabled data-sent-on-change", page, StringComparison.Ordinal);
     }
 
     [Theory]

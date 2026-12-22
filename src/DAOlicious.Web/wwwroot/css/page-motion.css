@@ -65,8 +65,8 @@ html:active-view-transition-type(uncook)::view-transition-group(cook) {
     animation-duration: var(--dur-slow);
     animation-timing-function: var(--ease-enter);
 }
-html:active-view-transition-type(cook)::view-transition-old(cook),
-html:active-view-transition-type(uncook)::view-transition-new(cook) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+html:active-view-transition-type(cook)::view-transition-old(cook) { animation: page-fade-out var(--dur-fade) var(--ease) both; }
+html:active-view-transition-type(uncook)::view-transition-new(cook) { animation: page-fade-in var(--dur-page) var(--ease) both; }
 html:active-view-transition-type(cook)::view-transition-new(cook),
 html:active-view-transition-type(uncook)::view-transition-old(cook) {
     height: 100%;

@@ -17,6 +17,12 @@ public static class DiaryDayEndpoints
     /// <summary>Name of the chip fields.</summary>
     public const string FactorField = "factor";
 
+    /// <summary>One chip that changed (js/day-chips.js): only it is set or cleared, the others stay.</summary>
+    public const string ToggleField = "toggle";
+
+    /// <summary>Whether the <see cref="ToggleField"/> chip is now on.</summary>
+    public const string OnField = "on";
+
     /// <summary>Hidden field of the complaint sheet: its day chips were shown, so their state counts.</summary>
     public const string ShownField = "dayFactors";
 
@@ -30,7 +36,11 @@ public static class DiaryDayEndpoints
                 return DiaryEndpoints.NothingSaved;
             }
 
-            ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, at, Factors(form), audiences.LocalDate, now);
+            var store = ctx.RequestServices.GetRequiredService<DiaryStore>();
+            var factors = form.ContainsKey(ToggleField)
+                ? Toggled(DiaryDays.Marked(store.For(person.Id), audiences.LocalDate).GetValueOrDefault(audiences.LocalDate(at)), form)
+                : Factors(form);
+            store.SetDayMark(person.Id, at, factors, audiences.LocalDate, now);
             return "tag";
         });
 
@@ -51,6 +61,20 @@ public static class DiaryDayEndpoints
         {
             ctx.RequestServices.GetRequiredService<DiaryStore>().SetDayMark(person.Id, noon, Factors(form), audiences.LocalDate, now);
         }
+    }
+
+    /// <summary>The day's marks with one chip set or cleared; an unknown chip changes nothing.</summary>
+    public static DayFactors Toggled(DayFactors current, IFormCollection form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        var known = Enum.TryParse<DayFactors>(form[ToggleField].ToString(), out var factor) && DiaryEntry.FactorKinds.Contains(factor);
+        var on = string.Equals(form[OnField].ToString(), "true", StringComparison.Ordinal);
+        return (known, on) switch
+        {
+            (false, _) => current,
+            (true, true) => current | factor,
+            (true, false) => current & ~factor,
+        };
     }
 
     /// <summary>The chips of a form; unknown values are ignored.</summary>

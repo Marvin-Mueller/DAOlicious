@@ -76,3 +76,54 @@ test('Diary: a mark with complaints on its days shows up in the hints', async ({
     await post('/profile/delete', { id: personId });
   }
 });
+
+test('Diary: quick taps on two chips while the first is still saving keep both', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Schnell ${testInfo.project.name}`);
+  try {
+    await post('/diary/meal', { personId, what: 'Reis' });
+    await page.goto(`/diary?person=${personId}`);
+    await page.route('**/diary/day', async route => {
+      await new Promise(r => setTimeout(r, 700));
+      await route.continue();
+    });
+    const today = page.locator('.diary__else');
+    await tap(today.locator('label.chip', { hasText: 'Alkohol' }));
+    await page.waitForTimeout(150);
+    await tap(today.locator('label.chip', { hasText: 'Stress' }));
+    await expect(today).toContainText('Zählt nicht für Hinweise');
+    await page.unroute('**/diary/day');
+
+    await expect.poll(async () => {
+      await page.goto(`/diary?person=${personId}`);
+      return today.locator('input:checked').evaluateAll(els => els.map(el => (el as HTMLInputElement).value).sort());
+    }).toEqual(['Alcohol', 'Stress']);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
+
+test('Diary: a complaint for an earlier day keeps that day\'s marks; today without entries has no empty section', async ({ page, hasTouch }, testInfo) => {
+  const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
+  const { personId, post } = await ownPerson(page, `Gestern ${testInfo.project.name}`);
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  try {
+    await post('/diary/meal', { personId, what: 'Brot', at: `${yesterday}T12:00` });
+    await post('/diary/day', { personId, day: yesterday, factor: 'Alcohol' });
+    await page.goto(`/diary?person=${personId}`);
+    await expect(page.locator('.diary-day')).toHaveCount(1);
+    await expect(page.locator('.diary-day__row:empty')).toHaveCount(0);
+
+    await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
+    const sheet = page.locator('#diary-complaint');
+    await tap(sheet.locator('label.chip', { hasText: 'Kopfschmerzen' }));
+    await sheet.locator('input[name=at]').fill(`${yesterday}T20:00`);
+    await tap(sheet.getByRole('button', { name: 'Eintragen' }));
+    await expect(sheet).toBeHidden();
+
+    await page.goto(`/diary?person=${personId}`);
+    await expect(page.locator('.day-marks__mark')).toHaveText(['Alkohol']);
+  } finally {
+    await post('/profile/delete', { id: personId });
+  }
+});
