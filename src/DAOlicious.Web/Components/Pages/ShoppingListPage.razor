@@ -341,6 +341,10 @@ else
         return notes.GetValueOrDefault(line.Key);
     }
 
+    // The dishes only tell lines apart when the list holds more than one.
+    private string SubLine(ShoppingLine line) =>
+        string.Join(" · ", new[] { line.Quantity }.Concat(_recipes.Count > 1 ? line.Recipes : []).Where(s => s.Length > 0));
+
     private RenderFragment LineRow(ShoppingLine line) => __builder =>
     {
         @if (line.Done)
@@ -368,14 +372,15 @@ else
         <form method="post" data-enhance action="/shopping/tick">
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
-            <button type="submit" class="shop-item @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
+            <button type="submit" class="shop-item shop-item--line @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
                 @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
                 <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
                 <span class="shop-item__body">
                     <span class="shop-item__name">@line.Name</span>
-                    @if (line.Quantity.Length > 0)
+                    @* Amount and the dishes it is for on one quiet line under the name (prototype). *@
+                    @if (SubLine(line) is { Length: > 0 } sub)
                     {
-                        <span class="shop-item__qty">@line.Quantity</span>
+                        <span class="shop-item__qty">@sub</span>
                     }
                     @if (line.Replaces.Count > 0)
                     {
