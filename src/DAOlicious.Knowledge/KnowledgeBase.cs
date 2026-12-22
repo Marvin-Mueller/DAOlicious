@@ -238,7 +238,7 @@ public sealed partial class KnowledgeBase(
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives)
-            .Where(a => a.Context == context || a.Context == CookingContext.Any)
+            .Where(a => (a.Context == context || a.Context == CookingContext.Any) && !IsAlreadyDone(a, match, canonicalName))
             .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
             {
                 Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
@@ -303,6 +303,13 @@ public sealed partial class KnowledgeBase(
     /// </summary>
     private static bool IsSameFood(string swap, string line) =>
         WordStems(swap).IsSubsetOf(WordStems(line));
+
+    /// <summary>
+    /// "Glutenfreie Cookies" are no swap for themselves. A line that names the swap next to the
+    /// food it replaces ("Bulgur mit Quinoa") still carries the trait, so there the swap stays.
+    /// </summary>
+    private static bool IsAlreadyDone(TraitAlternative swap, TraitMatch line, string canonicalName) =>
+        IsSameFood(swap.ToDisplay, canonicalName) && (swap.FixesTraits & line.Contains) == FoodTraits.None;
 
     private static HashSet<string> WordStems(string name) =>
         [.. TraitMatcher.Fold(name).Split(' ').Select(WithoutAdjectiveEnding)];

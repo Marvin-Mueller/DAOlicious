@@ -48,8 +48,9 @@ public sealed partial class KnowledgeBase
         var (match, histamine, _) = Lookup(canonicalName, rawText);
 
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
-        // lactose value alone says nothing about allergens: neither counts as checked.
-        var allergensChecked = match.Entries.Any(e => States(e) && AnswersFor(e, line))
+        // lactose value alone says nothing about allergens: neither counts as checked. Nor does a
+        // bake whose filling nobody knows ("Blubberstrudel").
+        var allergensChecked = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && AnswersFor(e, line))
             || (allergenFree.Contains(canonicalName, line) && !SighiProfileRepository.NamesSnackFlavour(canonicalName, line));
         return (histamine is not null, allergensChecked) switch
         {
@@ -77,7 +78,4 @@ public sealed partial class KnowledgeBase
         return Lookup(canonicalName, rawText).Match.Entries.Any(e =>
             e.Mode == TraitMatchMode.Name && e.Contains == FoodTraits.None && e.MayContain != FoodTraits.None);
     }
-
-    private static bool States(TraitEntry entry) =>
-        entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
 }
