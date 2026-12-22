@@ -140,6 +140,18 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task SigningOut_SaysWhenTheServerFailed_WhateverTheLastSyncSaid()
+    {
+        await SignInAsync("alex");
+        _network.Broken = "/sign-out";
+        Assert.Equal(SignOutOutcome.ServerFailed, await _household.SignOutAsync());
+        Assert.NotNull(_household.Data);
+
+        _network.Offline = true;
+        Assert.Equal(SignOutOutcome.Unreachable, await _household.SignOutAsync());
+    }
+
+    [Fact]
     public async Task SigningOutAnyway_StillSendsFirst_InCaseTheServerTakesTheChangesNow()
     {
         await SignInAsync("alex");

@@ -83,9 +83,16 @@ public sealed class HouseholdSync : IDisposable
             }
         }
 
-        if (!await _session.SignOutAsync().ConfigureAwait(false))
+        if (await _session.SignOutAsync().ConfigureAwait(false) is { } failure)
         {
-            return Problem == AppApiFailure.WrongVersion ? SignOutOutcome.AppTooOld : SignOutOutcome.Unreachable;
+#pragma warning disable IDE0072 // Every other failure is an answer from a server that did not sign out.
+            return failure switch
+            {
+                AppApiFailure.Offline => SignOutOutcome.Unreachable,
+                AppApiFailure.WrongVersion => SignOutOutcome.AppTooOld,
+                _ => SignOutOutcome.ServerFailed,
+            };
+#pragma warning restore IDE0072
         }
 
         await _data.ForgetAsync().ConfigureAwait(false);
@@ -134,7 +141,7 @@ public enum SignOutOutcome
     /// <summary>Signed out; the household is gone from the device.</summary>
     Done = 0,
 
-    /// <summary>The server could not be told; still signed in.</summary>
+    /// <summary>No connection, so the server could not be told; still signed in.</summary>
     Unreachable = 1,
 
     /// <summary>The server did not take changes made on the device, and signing out would lose them; still signed in.</summary>
@@ -148,4 +155,7 @@ public enum SignOutOutcome
 
     /// <summary>The server speaks a newer contract, so it could not be told; still signed in.</summary>
     AppTooOld = 4,
+
+    /// <summary>The server answered with a failure; still signed in, trying later helps.</summary>
+    ServerFailed = 5,
 }

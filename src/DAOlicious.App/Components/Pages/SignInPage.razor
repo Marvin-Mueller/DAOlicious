@@ -14,6 +14,10 @@
     {
         <Notice Kind="error">@problem</Notice>
     }
+    else if (_changesKept)
+    {
+        <Notice>@T["App.SignOut.Kept"]</Notice>
+    }
 
     @if (Session.State == AppSessionState.SignedIn)
     {
@@ -39,6 +43,7 @@
     private PageChrome _chrome = null!;
     private bool _busy;
     private bool _loseChanges;
+    private bool _changesKept;
     private string? _problem;
 
     protected override void OnInitialized()
@@ -70,12 +75,13 @@
     {
         var outcome = await Household.SignOutAsync(_loseChanges);
         _loseChanges = outcome == SignOutOutcome.ChangesWait;
+        _changesKept = outcome == SignOutOutcome.ChangesKept;
         return outcome switch
         {
-            SignOutOutcome.Done => null,
+            SignOutOutcome.Done or SignOutOutcome.ChangesKept => null,
             SignOutOutcome.ChangesWait => T["App.SignOut.Unsent"],
-            SignOutOutcome.ChangesKept => T["App.SignOut.Kept"],
             SignOutOutcome.AppTooOld => T["App.TooOld"],
+            SignOutOutcome.ServerFailed => $"{T["App.ServerFailed"]}. {T["App.ServerFailed.Hint"]}",
             _ => Offline,
         };
     });
@@ -84,7 +90,7 @@
 
     private async Task RunAsync(Func<Task<string?>> action)
     {
-        (_busy, _problem) = (true, null);
+        (_busy, _problem, _changesKept) = (true, null, false);
         try
         {
             _problem = await action();

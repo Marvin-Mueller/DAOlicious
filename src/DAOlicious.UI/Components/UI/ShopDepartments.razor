@@ -35,7 +35,7 @@ else
         foreach (var (department, lines) in Groups)
         {
             var id = $"{IdPrefix}-{department}";
-            <section class="shop-group" aria-labelledby="@id">
+            <section @key="department" class="shop-group" aria-labelledby="@id">
                 @if (InMarket)
                 {
                     <h3 id="@id" class="shop-group__title">@T.DepartmentName(department)</h3>

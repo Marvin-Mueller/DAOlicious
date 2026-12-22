@@ -28,6 +28,7 @@ test('Shopping: a tapped line moves to "Erledigt" and back, and the focus goes o
   await expect(page.getByText('4 offen')).toBeVisible();
   await expect(group(page, 'dairy').locator('.shop-item', { hasText: 'Milch' })).toBeVisible();
   await expect(page.getByText(/^Erledigt \(/)).toHaveCount(0);
+  await expect(item(page, 'Milch')).toBeFocused();
 });
 
 test('Shopping: ticking everything off ends with "Alles erledigt"', async ({ page }) => {
@@ -38,7 +39,26 @@ test('Shopping: ticking everything off ends with "Alles erledigt"', async ({ pag
   }
   await item(page, 'Quark').click();
   await expect(page.getByText('Alles erledigt')).toBeVisible();
-  await expect(page.getByText('Erledigt (4)')).toBeVisible();
+  await expect(page.locator('summary', { hasText: 'Erledigt (4)' })).toBeFocused();
+});
+
+test('Shopping: after a tick, lines in new departments leave the focus in the field', async ({ page }) => {
+  await open(page);
+  await item(page, 'Karotten').click();
+  await expect(item(page, 'Brot')).toBeFocused();
+
+  const field = page.getByPlaceholder(/./);
+  await field.fill('Erbsen');
+  await page.getByLabel('Abteilung', { exact: true }).selectOption('produce');
+  await field.press('Enter');
+  await expect(group(page, 'produce').getByText('Erbsen')).toBeVisible();
+  await expect(field).toBeFocused();
+
+  await page.keyboard.type('Reis');
+  await page.keyboard.press('Enter');
+  await expect(item(page, 'Reis')).toBeVisible();
+  await expect(item(page, 'Brot')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('5 offen')).toBeVisible();
 });
 
 test('Shopping: an own line lands in the picked department, then field and picker start over', async ({ page }) => {

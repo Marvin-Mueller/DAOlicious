@@ -57,7 +57,7 @@ else
 @if (_done.Count > 0)
 {
     <details class="section shop-done">
-        <summary class="shop-done__summary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
+        <summary class="shop-done__summary" @ref="_doneSummary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
         <ShopLines Lines="_done" Line="Row" Label="@T["Shopping.DoneList"]" />
     </details>
 }
@@ -71,7 +71,9 @@ else
     private string _name = "";
     private string? _department;
     private int _added;
+    private ElementReference _doneSummary;
     private (string? Key, int Turn) _focus;
+    private bool _focusDone;
 
     /// <summary>The list's lines, open and done.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Lines { get; set; } = [];
@@ -110,6 +112,20 @@ else
         _showRecipes = lines.SelectMany(l => l.Recipes).Distinct().Skip(1).Any();
     }
 
+    // Each request holds for one render only: a row that is created anew later must not take the
+    // focus out of the field while somebody types.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focusDone = _focusDone;
+        ForgetFocus();
+        if (focusDone && _done.Count > 0)
+        {
+            await _doneSummary.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private void ForgetFocus() => (_focus.Key, _focusDone) = (null, false);
+
     private RenderFragment Row(ShoppingLine line) =>
         @<ShopItem Line="line" Today="Today" ShowAddedBy="_showAddedBy" ShowRecipes="_showRecipes" OnTick="() => TickAsync(line)"
                    FocusTurn="line.Key == _focus.Key ? _focus.Turn : 0" />;
@@ -120,7 +136,9 @@ else
         List<ShoppingLine> shown = line.Done ? _done : [.. _groups.SelectMany(group => group.Lines)];
         var at = shown.FindIndex(l => l.Key == line.Key);
         var next = shown.ElementAtOrDefault(at + 1) ?? shown.ElementAtOrDefault(at - 1);
-        _focus = (next?.Key, _focus.Turn + 1);
+        // The last open line leaves only the done ones, the last done line only itself among the open ones.
+        _focus = (next?.Key ?? (line.Done ? line.Key : null), _focus.Turn + 1);
+        _focusDone = next is null && !line.Done;
         return OnTick.InvokeAsync(line);
     }
 
@@ -131,6 +149,7 @@ else
             return;
         }
 
+        ForgetFocus();
         var line = (_name, _department);
         // A new key gives the picker back its first choice.
         (_name, _department, _added) = ("", null, _added + 1);
