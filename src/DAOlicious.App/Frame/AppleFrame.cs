@@ -41,6 +41,14 @@ internal static class AppleFrame
             ? UINavigationItemLargeTitleDisplayMode.Always
             : UINavigationItemLargeTitleDisplayMode.Never;
     }
+
+    /// <summary>A token's colour that follows light and dark.</summary>
+    /// <param name="color">The token's two values.</param>
+    public static UIColor Dynamic(FrameColor color)
+    {
+        var (light, dark) = (Color.FromArgb(color.Light).ToPlatform(), Color.FromArgb(color.Dark).ToPlatform());
+        return UIColor.FromDynamicProvider(traits => traits.UserInterfaceStyle == UIUserInterfaceStyle.Dark ? dark : light);
+    }
 }
 
 /// <summary>MAUI's Shell with the system's bars.</summary>
@@ -57,7 +65,7 @@ internal sealed class AppleShellRenderer : ShellRenderer
 /// <param name="colors">The frame's colours.</param>
 internal sealed class SystemBars(FrameColors colors) : IShellNavBarAppearanceTracker, IShellTabBarAppearanceTracker
 {
-    private readonly UIColor _accent = Dynamic(colors.Accent);
+    private readonly UIColor _accent = AppleFrame.Dynamic(colors.Accent);
 
     /// <inheritdoc />
     public void SetAppearance(UINavigationController controller, ShellAppearance appearance) => ResetAppearance(controller);
@@ -94,11 +102,5 @@ internal sealed class SystemBars(FrameColors colors) : IShellNavBarAppearanceTra
 
     /// <inheritdoc />
     public void Dispose() => _accent.Dispose();
-
-    private static UIColor Dynamic(FrameColor color)
-    {
-        var (light, dark) = (Color.FromArgb(color.Light).ToPlatform(), Color.FromArgb(color.Dark).ToPlatform());
-        return UIColor.FromDynamicProvider(traits => traits.UserInterfaceStyle == UIUserInterfaceStyle.Dark ? dark : light);
-    }
 }
 #endif

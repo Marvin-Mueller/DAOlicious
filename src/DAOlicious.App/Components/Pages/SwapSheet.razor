@@ -1,0 +1,16 @@
+@page "/recipe/{Id}/swap/{Number:int}"
+@inject DAOlicious.App.Demo.DemoRecipes Recipes
+
+@* All about a reason's substitute, in a native sheet (ADR 0088); the content is the web's. *@
+@if (Recipes.Flag(Id, Number) is { SuggestedSubstitution: { } sub } flag)
+{
+    <h1 class="sheet__title">@T["Swap.Sheet.Title", sub.ToDisplay, flag.DisplayName]</h1>
+    <SubstituteFacts Flag="flag" Sub="sub" People="Recipes.People" />
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    /// <summary>Position of the reason, from 1.</summary>
+    [Parameter] public int Number { get; set; }
+}

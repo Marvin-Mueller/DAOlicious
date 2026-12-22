@@ -14,6 +14,15 @@
                 <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
             }
         </p>
+        @if (Recipes.FlagsOf(Id) is { Count: > 0 } flags)
+        {
+            <ul class="list">
+                @foreach (var (flag, number) in flags.Select((flag, index) => (flag, index + 1)))
+                {
+                    <li><a class="swap-link" href="@AppRoutes.Why(Id, number)">@T["Recipe.Why.Open", flag.DisplayName]</a></li>
+                }
+            </ul>
+        }
     </article>
 }
 
