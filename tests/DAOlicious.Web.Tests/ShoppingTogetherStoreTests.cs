@@ -28,11 +28,9 @@ public sealed class ShoppingTogetherStoreTests : IDisposable
     }
 
     [Fact]
-    public void A_split_needs_a_market_and_two_people_and_bumps_the_version()
+    public void A_split_needs_two_people_and_bumps_the_version()
     {
         var store = NewStore();
-        Assert.False(store.StartTogether(TwoParts, Noon)); // no market chosen
-        store.ChooseTrip("node/7");
         Assert.False(store.StartTogether([new("tom", ["produce"])], Noon)); // alone
 
         var before = store.Version;
@@ -41,6 +39,18 @@ public sealed class ShoppingTogetherStoreTests : IDisposable
         Assert.NotEqual(before, store.Version);
         Assert.Equal(["tom", "ana"], store.Together(Noon)!.Parts.Select(p => p.PersonId));
         Assert.True(File.Exists(Path.Combine(_dir, ShoppingListStore.TogetherFileName)));
+    }
+
+    [Fact]
+    public void Without_a_market_the_split_runs_until_one_is_chosen()
+    {
+        var store = NewStore();
+
+        Assert.True(store.StartTogether(TwoParts, Noon));
+        Assert.NotNull(store.Together(Noon));
+
+        store.ChooseTrip("node/7");
+        Assert.Null(store.Together(Noon));
     }
 
     [Fact]

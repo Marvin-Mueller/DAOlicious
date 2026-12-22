@@ -1,42 +1,21 @@
+using DAOlicious.App.Core;
 using DAOlicious.Data;
 using DAOlicious.Domain;
-using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Api;
 
 namespace DAOlicious.App.Demo;
 
 /// <summary>
-/// A few made-up recipes for the first app builds, until the app reads the household's recipes
-/// through <c>DAOlicious.App.Core</c>. Own titles and texts, no third-party ones. They are stored
-/// with flags like real ones, so the verdicts come from the same evaluation as on the server.
+/// A few made-up recipes to look at before signing in. Own titles and texts, no third-party ones.
+/// They are stored with flags like real ones, so the verdicts come from the same evaluation.
 /// </summary>
-public sealed class DemoRecipes
+public static class DemoRecipes
 {
     private static readonly LoadDto FreeOfLoad = new("WellTolerated", false, "None", [], []);
 
-    /// <summary>Whom the demo cooks for.</summary>
-    public static IReadOnlyList<PersonProfile> People { get; } = [new("demo", "Robin", IntoleranceSettings.Default)];
-
-    private readonly List<RecipeDetail> _recipes =
-    [
-        .. Stored().Select(recipe => recipe.EvaluatedFor([.. People.Select(p => p.Settings)])),
-    ];
-
-    /// <summary>The recipes as the list shows them.</summary>
-    public IReadOnlyList<RecipeListItem> All =>
-    [
-        .. _recipes.Select(r => new RecipeListItem(r.Id, r.Title, "", r.Verdict, r.HasUnfixableCore,
-            [.. r.Flags.Select(f => f.DisplayName)], TotalTimeMinutes: r.TotalTimeMinutes)),
-    ];
-
-    /// <summary>One recipe, evaluated for <see cref="People"/>; null when there is none.</summary>
-    /// <param name="recipeId">The recipe.</param>
-    public RecipeDetail? Find(string recipeId) => _recipes.Find(r => r.Id == recipeId);
-
-    /// <summary>One reason of a recipe, null when there is none.</summary>
-    /// <param name="recipeId">The recipe.</param>
-    /// <param name="number">Its position, from 1, blocking ingredients first.</param>
-    public FlaggedIngredientDto? Flag(string recipeId, int number) =>
-        Find(recipeId) is { } recipe ? FlagText.BlockingFirst(recipe.Flags).ElementAtOrDefault(number - 1) : null;
+    /// <summary>The recipes and whom the demo cooks for.</summary>
+    public static SampleRecipes Samples { get; } =
+        new([.. Stored().Select(recipe => new AppStoredRecipe(recipe, null))], new("demo", "Robin", IntoleranceSettings.Default));
 
     private static IEnumerable<RecipeDetail> Stored() =>
     [

@@ -505,6 +505,7 @@ Fructans crepe
 Fructans croissant
 Fructans crouton
 Fructans dinkel
+Fructans dinkelmilch
 Fructans dunst
 Fructans eierteigwaren
 Fructans einkorn

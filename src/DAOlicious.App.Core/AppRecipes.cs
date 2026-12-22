@@ -1,0 +1,112 @@
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Api;
+
+namespace DAOlicious.App.Core;
+
+/// <summary>Recipes to look at while nobody is signed in.</summary>
+/// <param name="Recipes">Made-up recipes, stored with flags like real ones.</param>
+/// <param name="Person">Whom they are rated for.</param>
+public sealed record SampleRecipes(IReadOnlyList<AppStoredRecipe> Recipes, PersonProfile Person);
+
+/// <summary>A recipe as a screen shows it.</summary>
+/// <param name="Recipe">The chosen text, rated for the party.</param>
+/// <param name="Party">Who it is rated for.</param>
+/// <param name="Guests">Guests who only count for the amounts.</param>
+/// <param name="Factor">What its amounts are multiplied by for everyone at the table.</param>
+/// <param name="Each">The recipe rated for each person alone.</param>
+/// <param name="Own">What the household's own version changed, also while the original is shown; null without one.</param>
+/// <param name="Extras">The household's additions, if any.</param>
+/// <param name="Homemade">The household's own recipes that stand for lines of this one (ADR 0073).</param>
+public sealed record ShownRecipe(
+    RecipeDetail Recipe,
+    PartySelection Party,
+    int Guests,
+    double Factor,
+    IReadOnlyList<(PersonProfile Person, RecipeDetail Recipe)> Each,
+    OwnVersionNote? Own,
+    AppRecipeExtras? Extras,
+    IReadOnlyList<StoredHomemadeLink> Homemade);
+
+/// <summary>Whether there are recipes to show.</summary>
+public enum AppRecipesState
+{
+    /// <summary>On their way, or the kept sign-in has not been read yet.</summary>
+    Loading = 0,
+
+    /// <summary>They never arrived; <see cref="HouseholdSync.Problem"/> says why.</summary>
+    Failed = 1,
+
+    /// <summary>The household has none.</summary>
+    Empty = 2,
+
+    /// <summary>There are some, though maybe none that fits.</summary>
+    Ready = 3,
+}
+
+/// <summary>
+/// The recipes the pages and sheets show: the household's from this device, rated for today's
+/// party, or the samples while nobody is signed in. Only reads; <see cref="HouseholdSync"/> loads
+/// them and says when to read again.
+/// </summary>
+/// <param name="household">The household on this device.</param>
+/// <param name="session">Whether someone is signed in.</param>
+/// <param name="samples">The samples.</param>
+public sealed class AppRecipes(HouseholdSync household, AppSession session, SampleRecipes samples)
+{
+    private readonly PartySelection _sampleParty = PartySelection.Resolve(null, samples.Person.Id, [samples.Person], []);
+
+    /// <summary>The samples are shown, because nobody is signed in.</summary>
+    public bool Samples => session.State == AppSessionState.SignedOut;
+
+    /// <summary>Whether there is something to show, and if not, why.</summary>
+    public AppRecipesState State => (Samples, Arrived) switch
+    {
+        (true, _) => AppRecipesState.Ready,
+        (_, { } data) when data.Recipes().Count > 0 => AppRecipesState.Ready,
+        (_, not null) => AppRecipesState.Empty,
+        _ when session.State == AppSessionState.Starting || household.Syncing => AppRecipesState.Loading,
+        _ => AppRecipesState.Failed,
+    };
+
+    /// <summary>The household's data once it is complete and readable by this build: people first, recipes last.</summary>
+    private DeviceData? Arrived => household.Data is { HasRecipes: true, Household: not null } data ? data : null;
+
+    /// <summary>Today's party; null with the samples and before the first sync.</summary>
+    public DeviceParty? Today() => household.Data?.Today();
+
+    /// <summary>Every recipe rated for the party, in the server's order.</summary>
+    public IReadOnlyList<RecipeListItem> All() =>
+        Samples ? [.. samples.Recipes.Select(r => r.Recipe.ListItem(r.AddedAt, _sampleParty.Settings))] : HouseholdRecipes();
+
+    /// <summary>Whom the recipes are rated for.</summary>
+    public IReadOnlyList<PersonProfile> People => Samples ? _sampleParty.People : Today()?.Party.People ?? [];
+
+    /// <summary>One recipe rated for the party; null when the device does not have it.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    /// <param name="original">The original instead of the household's own version.</param>
+    public ShownRecipe? Find(string recipeId, bool original = false)
+    {
+        var (stored, party, guests) = Samples
+            ? (samples.Recipes.FirstOrDefault(r => r.Recipe.Id == recipeId), _sampleParty, 0)
+            : (Arrived?.StoredRecipe(recipeId), Today()?.Party, Today()?.Guests ?? 0);
+        return stored is null || party is null ? null : Show(stored, party, guests, original);
+    }
+
+    private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
+        Arrived is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
+
+    private static ShownRecipe Show(AppStoredRecipe stored, PartySelection party, int guests, bool original)
+    {
+        var text = original && stored.Original is { } first ? first : stored.Recipe;
+        return new(
+            DeviceHousehold.Rate(text, party),
+            party,
+            guests,
+            Portions.Factor(stored.Extras?.Servings ?? text.Servings, PortionFactors.Default.Sum(party.People, guests)),
+            [.. party.People.Select(p => (p, text.EvaluatedFor([p.Settings])))],
+            stored.Recipe.Own,
+            stored.Extras,
+            stored.Homemade ?? []);
+    }
+}

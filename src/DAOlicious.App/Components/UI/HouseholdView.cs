@@ -1,5 +1,4 @@
 using DAOlicious.App.Core;
-using DAOlicious.App.Household;
 using DAOlicious.Web.Navigation;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
