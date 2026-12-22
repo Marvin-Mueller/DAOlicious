@@ -77,18 +77,20 @@ print(sum(colours) // len(colours))' "$OUT/tiny.bmp"
   rm "$OUT/tiny.bmp"
 }
 
-# The switch reaches the app after anything from a moment to several seconds.
+# The switch reaches the app after anything from a moment to several seconds. A page that did
+# not change at all differs by 1 or 2; a sheet over a dimmed page still changes by far more than 20.
 shoot_dark() { # file without ending, brightness of the light picture
-  local try
+  local try now
   for try in 1 2 3 4 5; do
     sleep 2
     shoot "$1.png"
-    [ "$(brightness "$1.png")" -lt "$(($2 - 80))" ] && return
-    echo "Try $try: $(basename "$1") is still light."
+    now=$(brightness "$1.png")
+    [ "$now" -lt "$(($2 - 20))" ] && return
+    echo "Try $try: $(basename "$1") is still light ($now, light picture $2)."
     look dark
   done
   echo "::error::$(basename "$1") is still light 10 s after the switch to dark."
-  return 1
+  failed=true
 }
 
 running() {
@@ -111,7 +113,7 @@ crash_log() {
 take() {
   mkdir -p "$OUT"
   # The first start is the slowest: the system is still busy after booting.
-  local wait=25 name addresses file
+  local wait=25 failed=false name addresses file
   # Through descriptor 3: adb would swallow the list from standard input.
   while read -r name addresses <&3; do
     [ -n "$name" ] || continue
@@ -128,7 +130,7 @@ take() {
     if ! running; then
       echo "::error::The app is no longer running after opening: $addresses"
       crash_log
-      exit 1
+      failed=true
     fi
   done 3<<<"$PAGES"
   for file in "$OUT/$platform"-*.jpg; do
@@ -140,6 +142,8 @@ take() {
     echo "::endgroup::"
     rm "$file"
   done
+  # Only now, so that the pictures of a failed run can be looked at too.
+  [ "$failed" = false ]
 }
 
 fetch() { # run id, folder
