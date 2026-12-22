@@ -8,22 +8,6 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
-/// <summary>How a key must sit in a word of the ingredient text.</summary>
-public enum TraitMatchMode
-{
-    /// <summary>The whole word (or several words for keys with spaces).</summary>
-    Word = 0,
-
-    /// <summary>Start of a word ("eier" in "Eiernudeln").</summary>
-    Prefix = 1,
-
-    /// <summary>End of a longer compound word ("hack" in "Rinderhack", not "Hack" alone).</summary>
-    Suffix = 2,
-
-    /// <summary>Anywhere inside a word ("weizen" in "Weizenmehl").</summary>
-    Part = 3,
-}
-
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>
 public sealed record TraitAlternative(
     string ToDisplay,
@@ -177,7 +161,7 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}"))), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}")), Fold(canonicalContent)), text);
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
@@ -264,7 +248,7 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, string? name = null)
     {
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
@@ -275,6 +259,8 @@ public sealed partial class TraitMatcher
             }
         }
 
+        candidates.AddRange(Entries.Where(e => e.Mode == TraitMatchMode.Name && e.Key == name)
+            .Select(e => (0, e.Key.Length, e.Key.Length * 2, e)));
         candidates.AddRange(BridgedCandidates(text, joined));
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
@@ -340,6 +326,7 @@ public sealed partial class TraitMatcher
                 TraitMatchMode.Prefix => atWordStart,
                 TraitMatchMode.Suffix => atWordEnd && !atWordStart,
                 TraitMatchMode.Part => true,
+                TraitMatchMode.Name => false,
                 _ => false,
             };
             if (fits)

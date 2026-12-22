@@ -4,6 +4,28 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Knowledge;
 
+/// <summary>How a key must sit in a word of the ingredient text.</summary>
+public enum TraitMatchMode
+{
+    /// <summary>The whole word (or several words for keys with spaces).</summary>
+    Word = 0,
+
+    /// <summary>Start of a word ("eier" in "Eiernudeln").</summary>
+    Prefix = 1,
+
+    /// <summary>End of a longer compound word ("hack" in "Rinderhack", not "Hack" alone).</summary>
+    Suffix = 2,
+
+    /// <summary>Anywhere inside a word ("weizen" in "Weizenmehl").</summary>
+    Part = 3,
+
+    /// <summary>
+    /// The whole canonical name ("wild" for game): for words that mean something else inside a
+    /// longer line ("Brombeeren, wild").
+    /// </summary>
+    Name = 4,
+}
+
 /// <summary>
 /// A qualifier such as "glutenfrei" or "vegan" that removes traits. <paramref name="RemovesAlong"/>
 /// goes only from the entries that carry a trait of <paramref name="Removes"/>: gluten-free pasta
