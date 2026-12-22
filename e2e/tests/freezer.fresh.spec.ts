@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addDays } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays, removeMeal, openMealMenu } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // What is in the freezer: a batch cooked today puts its freezer portion into
@@ -32,17 +32,20 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
 
   await page.goto(`/week?from=${today}`);
-  await mealOn(page, today, 'Frühstück').locator('[data-tour=plan-meal-prep] > button').click();
+  await openMealMenu(mealOn(page, today, 'Frühstück'));
+  await mealOn(page, today, 'Frühstück').locator('[data-tour=plan-meal-prep]').click();
   const sheet = mealOn(page, today, 'Frühstück').locator('form[action="/week/prep"]');
   await sheet.locator('[data-step="1"]').click();
   await expect(sheet.locator('input[name=einfrieren]')).toHaveValue('1');
   await afterPost(page, () => sheet.locator('button[type=submit]').click());
 
   // After cooking: one tap puts the portion in; the button goes, the row is at home.
+  await openMealMenu(mealOn(page, today, 'Frühstück'));
   const putIn = mealOn(page, today, 'Frühstück').getByRole('button', { name: /1 Portion in den Tiefkühler/ });
   await expect(putIn).toBeVisible();
   await expectNoHorizontalScroll(page);
   await afterPost(page, () => putIn.click());
+  await openMealMenu(mealOn(page, today, 'Frühstück'));
   await expect(mealOn(page, today, 'Frühstück').getByRole('button', { name: /in den Tiefkühler/ })).toHaveCount(0);
   await expect(mealOn(page, today, 'Frühstück').getByRole('link', { name: 'Im Tiefkühler unter „Zu Hause“.' })).toBeVisible();
 
@@ -73,6 +76,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   await expect(thaw).toHaveText(`Für morgen: ${title} heute Abend im Kühlschrank auftauen lassen, nicht bei Zimmertemperatur.`);
   await expectNoHorizontalScroll(page);
   await page.goto(`/week?from=${tomorrow}`);
+  await openMealMenu(frozen);
   await afterPost(page, () => frozen.getByRole('button', { name: `${title}: aus dem Tiefkühler genommen` }).click());
   await expect(mealOn(page, tomorrow)).toContainText('Herausgenommen: Im Kühlschrank auftauen lassen');
 
@@ -84,7 +88,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   // Tidy up: remove both meals.
   for (const d of [today, tomorrow]) {
     await page.goto(`/week?from=${d}`);
-    await afterPost(page, () => mealOn(page, d, d === today ? 'Frühstück' : undefined).locator('form[action="/week/remove"] button').click());
+    await afterPost(page, () => removeMeal(mealOn(page, d, d === today ? 'Frühstück' : undefined)));
   }
 
   expect(errors).toEqual([]);

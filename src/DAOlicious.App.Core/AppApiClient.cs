@@ -153,8 +153,9 @@ public sealed class AppApiClient(HttpClient http)
             return await response.Content.ReadFromJsonAsync<T>(AppApiContract.JsonOptions, cancel).ConfigureAwait(false)
                 ?? throw new AppApiException(AppApiFailure.ServerError, "empty_answer");
         }
-        catch (JsonException e)
+        catch (Exception e) when (e is JsonException or InvalidOperationException or NotSupportedException)
         {
+            // The last two: a type of the contract the serializer cannot build.
             throw new AppApiException(AppApiFailure.ServerError, "unreadable_answer", inner: e);
         }
     }

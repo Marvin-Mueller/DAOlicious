@@ -397,7 +397,8 @@ StepMedia
   image: string?
   video: string?
 
-StepTags = {}
+StepTags
+  steps: string[][]
 
 StepTechnique
   at: int

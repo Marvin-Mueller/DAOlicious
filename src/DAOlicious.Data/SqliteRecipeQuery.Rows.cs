@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using Microsoft.Data.Sqlite;
+using static DAOlicious.Data.RecipeListFacts;
 
 namespace DAOlicious.Data;
 
@@ -107,7 +108,7 @@ public sealed partial class SqliteRecipeQuery
             var flags = DeserializeFlags(reader.GetString(5));
             var legacy = IsLegacy(reader, 6);
             var ingredients = reader.IsDBNull(11) ? [] : DeserializeIngredients(reader.GetString(11));
-            var (searchNames, canonicalNames) = IngredientNames(ingredients);
+            var (searchNames, canonicalNames) = NamesOf(ingredients);
             // flags_json holds every candidate; the stored verdict is for the default
             // profile, so the default summary is filtered for the default profile too.
             var forDefault = RecipeEvaluation.Evaluate(flags, [IntoleranceSettings.Default]);
@@ -138,44 +139,5 @@ public sealed partial class SqliteRecipeQuery
         }
 
         return rows;
-    }
-
-    /// <summary>
-    /// When the verdict is uncertain (ADR 0074): the names of the lines no list knows that count
-    /// for the audience, in the chosen language; otherwise null.
-    /// </summary>
-    private static string[]? Unchecked(
-        bool uncertain, IEnumerable<FlaggedIngredientDto> flags, IReadOnlyList<IntoleranceSettings> audience, ContentLanguage language) =>
-        uncertain
-            ? [.. Summary(flags.Where(f => f.Gap is not null && KnowledgeGapRule.CountsForAny(RecipeEvaluation.ToDomain(f), audience)), language)
-                .Distinct(StringComparer.OrdinalIgnoreCase)]
-            : null;
-
-    /// <summary>Display names of the flags behind a verdict, in the chosen language.</summary>
-    private static string[] Summary(IEnumerable<FlaggedIngredientDto> relevant, ContentLanguage language) =>
-        [.. relevant
-            .Where(f => !string.IsNullOrWhiteSpace(f.DisplayName))
-            .Select(f => RecipeTranslations.Localize(f, language).DisplayName)];
-
-    /// <summary>
-    /// The real swaps among the party's relevant flags (no label checks), by line: what
-    /// "Cook with what I have" looks for at home instead of the original. Kept in the original
-    /// language, like the canonical names and the pantry rows it is compared with.
-    /// </summary>
-    private static LineSwap[]? Swaps(IEnumerable<FlaggedIngredientDto> relevant)
-    {
-        LineSwap[] swaps = [.. relevant
-            .Where(f => !string.IsNullOrWhiteSpace(f.CanonicalName)
-                && f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
-            .Select(f => new LineSwap(f.CanonicalName!.Trim(), WithoutBrackets(f.SuggestedSubstitution!.ToDisplay)))
-            .Where(s => s.Substitute.Length > 0)];
-        return swaps.Length == 0 ? null : swaps;
-    }
-
-    /// <summary>"Kokosmilch (Dose)" as "Kokosmilch".</summary>
-    private static string WithoutBrackets(string name)
-    {
-        var bracket = name.IndexOf('(', StringComparison.Ordinal);
-        return (bracket >= 0 ? name[..bracket] : name).Trim();
     }
 }
