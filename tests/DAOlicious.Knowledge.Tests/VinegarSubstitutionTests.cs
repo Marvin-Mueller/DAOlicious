@@ -56,6 +56,20 @@ public sealed class VinegarSubstitutionTests
     [InlineData("rotwein-essig")]
     [InlineData("weißwein-essig")]
     [InlineData("sherry-essig")]
+    [InlineData("champagner-essig")]
+    [InlineData("sektessig")]
+    [InlineData("proseccoessig")]
+    [InlineData("prosecco-essig")]
+    [InlineData("portwein-essig")]
+    [InlineData("reiswein-essig")]
+    [InlineData("marsalaessig")]
+    [InlineData("madeiraessig")]
+    [InlineData("cidreessig")]
+    [InlineData("cidre-essig")]
+    [InlineData("apfelweinessig")]
+    [InlineData("apfelwein-essig")]
+    [InlineData("bieressig")]
+    [InlineData("bier-essig")]
     public void Vinegar_GetsSpiritVinegar_InAnyContext(string canonical)
     {
         foreach (var context in Enum.GetValues<CookingContext>())
@@ -104,6 +118,42 @@ public sealed class VinegarSubstitutionTests
         Assert.False(profile.Contains.HasFlag(FoodTraits.Alcohol));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Sulphites));
         Assert.DoesNotContain(Kb.FindAll(canonical, raw, CookingContext.Any), s => s.ToDisplay.Contains("saft", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("sherryessig")]
+    [InlineData("champagneressig")]
+    [InlineData("champagner-essig")]
+    [InlineData("sektessig")]
+    [InlineData("proseccoessig")]
+    [InlineData("prosecco-essig")]
+    [InlineData("portwein-essig")]
+    [InlineData("reiswein-essig")]
+    [InlineData("marsalaessig")]
+    [InlineData("madeiraessig")]
+    [InlineData("cidreessig")]
+    [InlineData("cidre-essig")]
+    [InlineData("apfelweinessig")]
+    [InlineData("apfelwein-essig")]
+    public void VinegarNamedAfterADrink_OnlyMayContainSulphites(string canonical)
+    {
+        var profile = Kb.LookupProfile(canonical, canonical)!;
+
+        Assert.Equal(FoodTraits.None, profile.Contains);
+        Assert.Equal(FoodTraits.Sulphites, profile.MayContain);
+    }
+
+    [Theory]
+    [InlineData("bieressig")]
+    [InlineData("bier-essig")]
+    public void BeerVinegar_KeepsTheGluten_ButNotTheAlcohol(string canonical)
+    {
+        Assert.Equal(FoodTraits.Gluten, Kb.LookupProfile(canonical, canonical)!.Contains);
+
+        // Beer's own swap makes no sense for a vinegar.
+        var swaps = Kb.FindAll(canonical, canonical, CookingContext.Any);
+        Assert.DoesNotContain(swaps, s => s.ToDisplay == "Glutenfreies Bier");
+        Assert.True(swaps.Single(s => s.ToDisplay == "Branntweinessig").Fixes!.Traits.HasFlag(FoodTraits.Gluten));
     }
 
     [Fact]

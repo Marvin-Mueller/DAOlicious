@@ -63,7 +63,7 @@
     case DiaryTestEndpoints.AvoidedFood:
         <Notice Kind="warn">@T["Diary.Test.Allergen"]</Notice>
         break;
-    case "fehlt":
+    case DiaryEndpoints.NothingSaved:
         <Notice Kind="warn">@T["Diary.Missing"]</Notice>
         break;
     case "rezepte-fehlen":
@@ -189,11 +189,12 @@ else
                     <li class="diary-day__row" data-tour="diary-day-marks">
                         @if (day.Unknown)
                         {
-                            <form method="post" action="/diary/no-symptoms" data-enhance>
+                            <form method="post" action="/diary/no-symptoms" data-enhance data-instant="done" data-instant-refresh="added">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="personId" value="@_person.Id" />
                                 <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
                                 <button type="submit" class="btn btn--secondary btn--sm" aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, _today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
+                                <DiaryNoComplaintsDone />
                             </form>
                         }
                         <DiaryDayRow PersonId="@_person.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
@@ -221,7 +222,7 @@ else
                                 }
                                 else if (item.Entry is { Kind: DiaryKind.NoComplaints })
                                 {
-                                    <span class="diary-item__title"><span class="tried__state tried__state--ok"><Icon Name="check" />@T["Diary.NoComplaints.State"]</span></span>
+                                    <span class="diary-item__title"><DiaryNoComplaintsDone Shown="true" /></span>
                                 }
                                 else if (item.Entry is { } meal)
                                 {
