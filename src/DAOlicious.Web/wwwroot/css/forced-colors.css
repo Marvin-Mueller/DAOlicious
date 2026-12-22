@@ -22,9 +22,20 @@
         .segmented,
         .section-dock__item,
         .cook-timer,
+        .plan-strip__day,
         .avatar {
             outline: 1px solid CanvasText;
             outline-offset: -1px;
+        }
+
+        /* Substitutes: the browser gives <mark> black text and then lays its own dark backplate
+           behind the chip in a step, black on black. The backplate only goes with `none`. */
+        mark.adapted {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+            background: Canvas;
+            color: CanvasText;
         }
 
         /* Switch: a framed track with a knob; on is filled. */
@@ -46,6 +57,7 @@
         .segmented__item[aria-current="page"],
         .segmented--radio .segmented__item:has(input:checked),
         .nav-item.active,
+        .plan-strip__day.is-today,
         .tried__quick .btn[aria-pressed="true"],
         .scan-view__torch[aria-pressed="true"],
         .cook-voice[aria-pressed="true"],

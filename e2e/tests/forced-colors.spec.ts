@@ -104,3 +104,25 @@ test('High contrast: the number in a chosen segment is readable', async ({ page 
   expect(await style(chosen, 'color')).toBe(text);
   expect(await style(chosen.locator('.roadmap__count'), 'color')).toBe(text);
 });
+
+test('High contrast: today stands out in the day strip', async ({ page }) => {
+  await page.goto('/week');
+  const today = page.locator('.plan-strip__day.is-today');
+  expect(await style(today, 'background-color')).toBe(await system(today, 'Highlight'));
+  expect(await style(today, 'color')).toBe(await system(today, 'HighlightText'));
+  expect(await style(page.locator('.plan-strip__day:not(.is-today)').first(), 'outline-style')).toBe('solid');
+});
+
+test.describe('dark', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('High contrast: the substitute in a preparation step is readable', async ({ page }) => {
+    await page.goto('/recipe/yellow-kartoffelgratin');
+    const chip = page.locator('mark.adapted--step').first();
+    await expect(chip).toBeAttached();
+    expect(await style(chip, 'color')).toBe(await system(chip, 'CanvasText'));
+    expect(await style(chip, 'background-color')).toBe(await system(chip, 'Canvas'));
+    // The browser's backplate behind the text is in no computed colour; only `none` removes it.
+    expect(await style(chip, 'forced-color-adjust')).toBe('none');
+  });
+});

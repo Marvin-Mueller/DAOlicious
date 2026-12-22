@@ -225,8 +225,8 @@ gradients. `css/forced-colors.css` is the one place that answers it: a chosen th
 `Highlight`, a surface gets an outline, glass turns solid, and only the traffic-light dots (and the
 accent swatches) keep their own colour. A new block that shows a state or an edge **only** through
 a fill or a shadow gets a line there. `forced-color-adjust: none` is inherited: a child with its own
-colour inside a chosen thing needs `color: inherit`, or it is unreadable on the fill. Check it in Playwright with `forcedColors: 'active'`
-(`e2e/tests/forced-colors.spec.ts`).
+colour inside a chosen thing needs `color: inherit`, or it is unreadable on the fill. Check it in
+Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 
 ## Building blocks
 
