@@ -52,6 +52,19 @@ public sealed partial class SighiProfileRepository
     }
 
     /// <summary>
+    /// Histamine profile of a plant cream or milk by its plant, however it is spelled: the listed
+    /// plant drink ("Bio-Soja-Sahne" → "Sojamilch"), else the plant itself ("Cashewrahm" →
+    /// "Cashewnuss"). null when neither is listed: the dairy word at the end says nothing about it.
+    /// </summary>
+    public HistamineProfile? HistamineOfPlantCream(string plant)
+    {
+        ArgumentNullException.ThrowIfNull(plant);
+        var name = Normalize(plant);
+        string[] keys = [name + "milch", name, name + "nuss", name + "samen"];
+        return name.Length > 0 && keys.FirstOrDefault(_sighiIndex.ContainsKey) is { } key ? MapHistamine(_sighiIndex[key]) : null;
+    }
+
+    /// <summary>
     /// Histamine profile via the head of a German compound when the exact name is not listed:
     /// the longest listed single-word ingredient (at least 4 letters) the last word ends with,
     /// e.g. "Gemüsebrühe" → "Brühe", "Kirschtomaten" → "Tomate", "Trockenhefe" → "Hefe".

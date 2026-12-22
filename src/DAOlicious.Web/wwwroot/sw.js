@@ -4,7 +4,8 @@
 //   from the network first and stored; without a connection the stored copy is shown,
 //   with a slow connection (supermarket basement) after a few seconds as well.
 // - A stored page that is still current opens at once, without waiting for the network, and is
-//   fetched again behind it (ADR 0089 point 5, "Current pages" below).
+//   fetched again behind it (ADR 0089 point 5, "Current pages" below). At an opening of the app
+//   that also goes for one that may be older ("Opening the app").
 // - Tab pages, visible recipes and a pressed link are fetched ahead ("Pages loaded ahead").
 // - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
 //   refreshed in the background; fingerprinted files never change and are not refreshed.
@@ -245,13 +246,77 @@ async function currentCopy(url) {
     return undefined;
 }
 
+// Opening the app -------------------------------------------------------------------------
+// A full load with no window of ours on screen yet (home screen icon). Until the first paint the
+// phone shows an empty screen, so a stored copy opens even when the device cannot tell whether it
+// is current: a new day, or someone else's change while the app was closed. A copy with the newest
+// stamp the device knows is no exception: it heard of nothing while it was closed. The fetch behind
+// it corrects the page. Still waiting: a copy older than our own last post, from another look, of a
+// polling page, or made for people or guests chosen for a day that is over.
+const OPENING_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
+async function isOpening(event, req) {
+    if (req.mode !== 'navigate') return false;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    return windows.every(client => client.id === event.resultingClientId);
+}
+
+const dayIsOver = res => Date.now() >= until(res);
+// An expired choice of people is gone from the cookies, which `known.look` cannot notice. A copy
+// that says nothing about one is from before the server did, and has no marked buttons either.
+const fitsTheDay = res => res.headers.has('x-dao-day-choice') && !(res.headers.get('x-dao-day-choice') === '1' && dayIsOver(res));
+const opensTheApp = res => known.follows && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
+    && Date.now() - askedAt(res) < OPENING_MAX_AGE_MS && res.headers.get('x-dao-look') === known.look && fitsTheDay(res);
+
+// The settings consist of forms that send whole values: an old copy would undo someone else's change.
+const opensOlder = url => !/^\/profile(\/|$)/.test(url.pathname);
+
+async function openingCopy(url) {
+    if (!opensOlder(url)) return undefined;
+    for (const name of [PAGES, AHEAD]) {
+        const copy = await caches.open(name).then(c => c.match(pageKey(url)));
+        // A sheet that is open from the start would hold back the refresh and could send old values.
+        if (copy && opensTheApp(copy) && await hasFiles(copy) && !/\sdata-open[\s=>]/.test(await copy.clone().text())) return copy;
+    }
+    return undefined;
+}
+
+// Such a copy says so (data-opening): until the check has answered, js/opening.js lets no sheet
+// open that would send its values. On a copy from an earlier day "today" is that day, so
+// buttons that would store something for it stay off until the fresh page is there.
+async function asOpening(res) {
+    const over = dayIsOver(res);
+    let html = (await res.text()).replace(' data-live="', ` data-opening="${over ? 'day-over' : 'unchecked'}" data-live="`);
+    if (over) html = html.replaceAll(' data-day-bound', ' disabled data-day-bound');
+    return new Response(html, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
+// The app always starts on this page, and an own post makes its copy untrusted: it is fetched
+// again once no further post follows, so the next opening finds one.
+const START = new URL('/', self.location.origin);
+const START_CALM_MS = 1000;
+let posts = 0;
+async function renewStart() {
+    const post = ++posts;
+    await sleep(START_CALM_MS);
+    if (post === posts && known.follows) await aheadCopy(START);
+}
+
 // A full load of a copy from before a deploy names the script files of that time. Without them the
 // page would be dead, so it only opens when they are still here; a tab change keeps its scripts.
 async function hasFiles(res) {
     const cache = await caches.open(ASSETS);
-    const files = JSON.parse(res.headers.get('x-dao-files') ?? '[]');
-    const held = await Promise.all(files.map(file => cache.match(new URL(file, self.location.origin))));
+    const held = await Promise.all(filesOf(res).map(file => cache.match(new URL(file, self.location.origin))));
     return held.every(Boolean);
+}
+
+const filesOf = res => JSON.parse(res.headers.get('x-dao-files') ?? '[]');
+
+async function storeFiles(files) {
+    const cache = await caches.open(ASSETS);
+    await Promise.all(files.map(async file => {
+        const url = new URL(file, self.location.origin);
+        if (url.origin === self.location.origin && !await cache.match(url)) await fetchAsset(cache, new Request(url), url);
+    }));
 }
 
 // What a page shows, without what differs in every answer: the form key, fields that carry the
@@ -259,17 +324,21 @@ async function hasFiles(res) {
 const varies = /<input\b[^>]*\b(?:__RequestVerificationToken|data-now)\b[^>]*>|<!--[\s\S]*?-->|\bnonce="[^"]*"|\b[0-9a-f]{32}\b/g;
 const shownBy = html => html.split(varies).join('');
 
-// The fetch behind a page that opened at once: null when it was right, otherwise what is newer and
+// The fetch behind a page that opened at once: null when it was right, UNANSWERED without a usable
+// answer, otherwise what is newer and
 // since when that is known (`at`). With the same stamp the content decides: opening hours or the
-// roadmap change without one.
+// roadmap change without one. `scripts`: the script files of the server's page, which the page on
+// screen compares with its running ones (js/app.js). An opening often meets a machine that restarts, so there it is waited for.
 // `asking` is a request already on its way for the page: page() learns from it and stores it (`noted`).
-async function check(url, shown, asking) {
+const UNANSWERED = { unanswered: true };
+async function check(url, shown, asking, opening) {
     const at = asking?.at ?? Date.now();
     let res, html;
     try {
-        res = await (asking?.answer ?? fetch(pageKey(url), { credentials: 'same-origin', headers: { accept: 'text/html' } }));
+        const req = new Request(pageKey(url), { credentials: 'same-origin', headers: { accept: 'text/html' } });
+        res = await (asking?.answer ?? (opening ? throughRestart(req) : fetch(req)));
         html = await res.clone().text();
-    } catch { return null; } // no connection: the copy stays
+    } catch { return UNANSWERED; } // no connection: the copy stays
     if (signInEnded(res, url)) {
         await clearAll();
         return { stamp: null, at: known.since };
@@ -278,15 +347,18 @@ async function check(url, shown, asking) {
         await distrust();
         return { stamp: null, at: known.since };
     }
-    if (!worthKeeping(res, url)) return null;
+    if (!worthKeeping(res, url)) return UNANSWERED;
     if (!asking) await learn(res, at);
     const [stamp, look] = [res.headers.get('x-dao-stamp'), res.headers.get('x-dao-look')];
     const kept = await (asking?.noted ?? savePage(url, res, at)).then(() => true, () => false);
+    const files = filesIn(html);
+    if (String(files) !== String(filesOf(shown))) await storeFiles(files).catch(() => { /* offline or storage full: the full load asks for them */ });
     const sameLook = look === shown.headers.get('x-dao-look');
-    if (sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
+    // Past its day the copy went out without its day buttons: only a refresh brings them back.
+    if (!dayIsOver(shown) && sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
     // Storage full: the refresh must not meet the old copy again.
     if (!kept) await distrust();
-    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since };
+    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since, scripts: files.filter(file => file.endsWith('.js')) };
 }
 
 // A page asks after it is on screen, so the answer never meets a page that is still loading.
@@ -297,9 +369,10 @@ async function answerShown(client, path) {
         await writeKnown();
     }
     const newer = await checks.get(path);
-    // A check from before a post says nothing about the page after it: a refresh would only risk
-    // showing the copy from before the post on a slow connection.
-    if (newer && newer.at >= known.since) client?.postMessage({ type: 'newer', path, stamp: newer.stamp });
+    if (!newer || newer.unanswered) client?.postMessage({ type: 'checked', path, answered: newer === null });
+    // `late`: a check from before a post says nothing about the page after it, and a refresh would only
+    // risk showing the copy from before the post on a slow connection.
+    else client?.postMessage({ type: 'newer', path, stamp: newer.stamp, scripts: newer.scripts ?? [], late: newer.at < known.since });
     await restoreOfflinePage();
 }
 
@@ -390,6 +463,7 @@ async function formPost(event, req, url) {
     // Pages asked for while it ran may show the time before it.
     event.waitUntil(distrust());
     event.waitUntil(learn(res, Date.now()));
+    if (!endsSignIn(url)) event.waitUntil(renewStart());
     return res;
 }
 
@@ -400,20 +474,24 @@ async function page(event, req, url) {
     checks.delete(path);
     // A copy loaded ahead is always fetched again (`asking`: already on its way): that request counts as the reading and
     // moves the page into the store of read ones.
-    const open = (stored, asking) => {
+    const open = (stored, asking, opening = false) => {
         const guess = stored.headers.has('x-dao-ahead');
-        if (guess || at - askedAt(stored) > RECENT_MS) {
+        if (guess || opening || at - askedAt(stored) > RECENT_MS) {
             // Moved first, so the page counts as read offline even when the check fails.
             const moved = guess ? moveToRead(url).catch(() => { /* storage full */ }) : Promise.resolve();
             const shown = stored.clone();
-            const behind = moved.then(() => check(url, shown, asking));
+            const behind = moved.then(() => check(url, shown, asking, opening));
             checks.set(path, behind);
             event.waitUntil(behind);
         }
         return stored;
     };
-    const stored = opensAtOnce(req, url) ? await currentCopy(url) : undefined;
-    if (stored && (req.mode !== 'navigate' || await hasFiles(stored))) return open(stored);
+    if (opensAtOnce(req, url)) {
+        const opening = await isOpening(event, req);
+        const stored = opening ? await openingCopy(url) : await currentCopy(url);
+        if (stored && opening) return asOpening(open(stored, undefined, true));
+        if (stored && (req.mode !== 'navigate' || await hasFiles(stored))) return open(stored);
+    }
 
     const state = {};
     const asking = throughRestart(req, state);
@@ -568,27 +646,18 @@ async function storedCopy(res, at) {
     headers.delete('content-length');
     if (html.includes('data-autorefresh="')) headers.set('x-dao-polls', '1');
     headers.set('x-dao-until', String(at + 1000 * Number(headers.get('x-dao-stamp-seconds') ?? 0)));
-    headers.set('x-dao-files', JSON.stringify([...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+\.(?:css|js))"/g)].map(m => m[1])));
+    headers.set('x-dao-files', JSON.stringify(filesIn(html)));
     return new Response(html, { status: res.status, statusText: res.statusText, headers });
 }
+
+const filesIn = html => [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+\.(?:css|js))"/g)].map(m => m[1]);
 
 async function asset(event, req, url) {
     const cache = await caches.open(ASSETS);
     const cached = await cache.match(req);
     const isBundle = BUNDLE.test(url.pathname);
     if (cached && isBundle) return cached;
-    // Past the browser's HTTP cache: it would answer an older bundle with the immutable header from
-    // the days when that one was current, and it would replace the newest.
-    const refresh = fetch(req, isBundle ? { cache: 'reload' } : undefined).then(async res => {
-        // An old bundle address answers with today's content, not immutable: never stored as the old one.
-        const current = !isBundle || (res.headers.get('cache-control') ?? '').includes('immutable');
-        if (res.ok && res.type === 'basic' && current) {
-            await cache.put(req, res.clone());
-            if (isBundle) await dropOtherBundles(cache, url.pathname);
-            await trim(cache, MAX_ASSETS, key => BUNDLE.test(new URL(key.url).pathname));
-        }
-        return res;
-    });
+    const refresh = fetchAsset(cache, req, url);
     if (isBundle) {
         event.waitUntil(refresh.catch(() => { /* offline */ })); // may arrive after the stored one was shown
         return bundleOrStored(cache, url.pathname, refresh);
@@ -596,6 +665,21 @@ async function asset(event, req, url) {
     if (!cached) return refresh;
     if (!fingerprinted(url.pathname)) event.waitUntil(refresh.catch(() => { /* offline: keep the copy */ }));
     return cached;
+}
+
+async function fetchAsset(cache, req, url) {
+    const isBundle = BUNDLE.test(url.pathname);
+    // Past the browser's HTTP cache: it would answer an older bundle with the immutable header from
+    // the days when that one was current, and it would replace the newest.
+    const res = await fetch(req, isBundle ? { cache: 'reload' } : undefined);
+    // An old bundle address answers with today's content, not immutable: never stored as the old one.
+    const current = !isBundle || (res.headers.get('cache-control') ?? '').includes('immutable');
+    if (res.ok && res.type === 'basic' && current) {
+        await cache.put(req, res.clone());
+        if (isBundle) await dropOtherBundles(cache, url.pathname);
+        await trim(cache, MAX_ASSETS, key => BUNDLE.test(new URL(key.url).pathname));
+    }
+    return res;
 }
 
 const bundlesLike = async (cache, path) => (await cache.keys())

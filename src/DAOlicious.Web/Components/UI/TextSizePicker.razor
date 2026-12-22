@@ -6,13 +6,16 @@
 <div class="text-size-picker" data-tour="text-size" data-scroll-here="@(_back ? "" : null)">
     <p id="text-size-heading" class="settings__label">@T["Theme.TextSize"]</p>
     <nav class="segmented segmented--fill" aria-labelledby="text-size-heading">
+        @if (_canFollow)
+        {
+            <a href="@Link(TextSizePreference.AutoKey)" class="segmented__item" aria-current="@(_choice is null ? "page" : null)">@T["Theme.Auto"]</a>
+        }
         @foreach (var size in TextSizePreference.All)
         {
-            <a href="@($"/appearance?text={TextSizePreference.Key(size)}&returnUrl={Uri.EscapeDataString(ReturnUrl)}")"
-               class="segmented__item" aria-current="@(size == _chosen ? "page" : null)">@Name(size)</a>
+            <a href="@Link(TextSizePreference.Key(size))" class="segmented__item" aria-current="@(size == Marked ? "page" : null)">@Name(size)</a>
         }
     </nav>
-    <p class="hint">@T["Theme.TextSize.Hint"]</p>
+    <p class="hint">@T["Theme.TextSize.Hint"]@(_canFollow ? $" {T["Theme.Hint"]}" : "")</p>
 </div>
 
 @code {
@@ -21,14 +24,21 @@
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    private TextSize _chosen;
+    private TextSize? _choice;
+    private bool _canFollow;
     private bool _back;
 
     protected override void OnInitialized()
     {
-        _chosen = TextSizePreference.Resolve(HttpContext);
+        _choice = TextSizePreference.Choice(HttpContext);
+        _canFollow = TextSizePreference.CanFollowDevice(HttpContext);
         _back = HttpContext?.Request.Query.ContainsKey("text-size") == true;
     }
+
+    // Without "Automatic" on offer, no choice is the same as Normal.
+    private TextSize? Marked => _choice ?? (_canFollow ? null : TextSize.Normal);
+
+    private string Link(string key) => $"/appearance?text={key}&returnUrl={Uri.EscapeDataString(ReturnUrl)}";
 
     private string Name(TextSize size) => size switch
     {

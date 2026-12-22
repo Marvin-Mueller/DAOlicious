@@ -30,6 +30,12 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <summary>Seeds the fake DB with a specific response for <paramref name="id"/>.</summary>
     public void Setup(string id, RecipeDetail? detail) => _db[id] = detail;
 
+    /// <summary>Originals next to a household's own version, by id.</summary>
+    public Dictionary<string, RecipeDetail> Originals { get; } = [with(StringComparer.Ordinal)];
+
+    /// <inheritdoc/>
+    public RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => Originals.GetValueOrDefault(id) ?? GetById(id, language);
+
     /// <summary>When set, GetById throws it (an unreadable recipe DB).</summary>
     public Exception? Failure { get; set; }
 
