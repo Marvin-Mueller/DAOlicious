@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DAOlicious.App.Core.Tests" />
+    <InternalsVisibleTo Include="DAOlicious.Web.Tests" />
   </ItemGroup>
 
 </Project>

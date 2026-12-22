@@ -4883,6 +4883,14 @@
     "en": "Bakes differently; take a mix that contains a binder.",
     "es": "Se comporta distinto al hornear; elige una mezcla con aglutinante."
   },
+  "Bindet in Saucen, kocht nicht aus; ohne Mandelgeschmack.": {
+    "en": "Binds sauces and does not split when boiled; no almond taste.",
+    "es": "Liga las salsas y no se corta al hervir; sin sabor a almendra."
+  },
+  "Verhält sich wie Sahne; ohne Mandelgeschmack.": {
+    "en": "Behaves like cream; no almond taste.",
+    "es": "Se comporta como la nata; sin sabor a almendra."
+  },
   "Bindet in Saucen, kocht nicht aus.": {
     "en": "Binds sauces and does not split when boiled.",
     "es": "Liga las salsas y no se corta al hervir."

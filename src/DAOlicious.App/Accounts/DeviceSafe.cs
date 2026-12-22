@@ -29,12 +29,10 @@ internal sealed partial class DeviceSafe(ILogger<DeviceSafe> log) : ISecretStore
 
             return await SecureStorage.Default.GetAsync(Key);
         }
-#pragma warning disable CA1031 // Every platform throws its own kinds; the contract is "never throws".
-        catch (Exception e)
-#pragma warning restore CA1031
+        catch (Exception e) // Every platform throws its own kinds.
         {
             Refused(log, e);
-            return null;
+            throw new SecretUnreadableException("The device's safe could not be read.", e);
         }
     }
 
@@ -49,7 +47,7 @@ internal sealed partial class DeviceSafe(ILogger<DeviceSafe> log) : ISecretStore
 #endif
             await SecureStorage.Default.SetAsync(Key, secret);
         }
-#pragma warning disable CA1031 // As above.
+#pragma warning disable CA1031 // Every platform throws its own kinds; the contract is "never throws".
         catch (Exception e)
 #pragma warning restore CA1031
         {

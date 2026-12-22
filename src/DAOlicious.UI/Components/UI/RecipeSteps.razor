@@ -35,7 +35,7 @@
             {
                 @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
                 var step = Device.Step(written);
-                <li class="steps__item"><CheckLine>@(Mark is null ? null : Mark(i))@StepText(i, step)</CheckLine></li>
+                <li class="steps__item"><CheckLine Position="i">@(Mark is null ? null : Mark(i))@StepText(i, step)</CheckLine></li>
             }
         </ol>
     }
