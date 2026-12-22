@@ -154,6 +154,33 @@
       "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Insects", "AnimalRennet"] }
   ],
 
+  // What a substitute may be made of once a qualifier takes the animal food away ("veganer Rahm",
+  // "pflanzliches Poulet"): the name does not say the plant, so the label decides [PLS]. Each
+  // replaced trait takes the first rule that fits the entry; a named plant ("Soja-Joghurt", "auf
+  // Haferbasis") leaves only the binders open (TraitMatcher.PlantSubstitutes.cs).
+  //   replaces  traits of the entry that the qualifier takes away
+  //   may       what the substitute may hold instead ("depends on the product")
+  //   keys      only these entries, also when they only may hold the replaced trait
+  //   binders   part of "may" that stays open when the plant is named: "Soja-Würstchen" may still
+  //             be bound with egg or wheat protein
+  //   flavoured true = a plant in front of the food is its flavour ("Mandel-Eis"), not its base
+  //   notKeys   never these entries: their substitute is no such product (agar for gelatine)
+  "plantSubstitutes": [
+    // Margarine, and bakes and doughs whose butter becomes margarine.
+    { "replaces": ["Milk"], "may": ["Soy"],
+      "keys": ["margarine", "butterkeks", "butterguetzli", "buttergipfeli", "butterzopf", "sable", "mailaenderli", "weggli", "butterblaetterteig",
+        "butterkuchenteig", "buttermuerbeteig", "butter blaetterteig", "butter kuchenteig", "butter muerbeteig"] },
+    { "replaces": ["Milk"], "flavoured": true,
+      "keys": ["pudding", "eis", "speiseeis", "glace", "vanilleeis", "schokoladeneis", "schokoeis", "sahneeis", "milcheis", "softeis", "eiscreme",
+        "mandeleis", "haselnusseis", "walnusseis", "pistazieneis", "nusseis", "kokoseis"],
+      "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
+    { "replaces": ["Milk"], "notKeys": ["laktose", "lactose", "laktosepulver"], "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
+    { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"],
+      "binders": ["Gluten", "Wheat", "Egg", "Milk"],
+      "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette"] },
+    { "replaces": ["Egg"], "notKeys": ["quorn"], "may": ["Soy"] }
+  ],
+
   "entries": [
     // ======================= Gluten [EU][DZG] =======================
     // Wheat (incl. spelt, green spelt, emmer, einkorn, kamut), rye, barley, oats.
@@ -455,38 +482,19 @@
     { "key": "cookie",       "match": "part",     "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true,
       "alternatives": [ { "toDisplay": "Glutenfreie Cookies", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Kann glutenfreie Weizenstärke enthalten: bei Weizenallergie nicht geeignet." },
                         { "toDisplay": "Glutenfreie Cookies ohne Weizenstärke", "toCanonical": "glutenfreie cookies", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei, Soja oder Nüsse. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
-    // Prefix: "Erdnussecken" hold peanut and "Walnussecken" walnut, so each nut has its own keys
-    // (another nut's name keeps at least the nut). "ecke" alone is also a cheese or polenta corner.
-    { "key": "nussecke",     "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "haselnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "haselnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "nuss ecke", "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "nussstange",   "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "note": "\"stange\" alone is also a leek or cinnamon stick, so each pastry stick is named" },
-    { "key": "nuss stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "haselnussstange", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "haselnuss stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "mandelstange", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "mandel stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "walnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "walnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "baumnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "baumnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "pekannussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "pekannuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "erdnussecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "erdnuss ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "mandelecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "mandel ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Almond", "Nickel"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true },
-    { "key": "walnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "walnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "baumnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "baumnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Walnut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "pekannussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "pekannuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Pecan", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "erdnussstange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "erdnuss stangen", "match": "word", "contains": ["Gluten", "Wheat", "Fructans", "Peanut", "Nickel"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
-    { "key": "kaesestange",  "match": "prefix",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
-    { "key": "kaese stangen", "match": "word",     "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet"], "lactose": "Low", "bake": true },
+    // "ecke" alone is also a cheese or polenta corner and "stange" a leek or cinnamon stick, so both
+    // are a pastry only behind the foods in "after" (TraitMatcher.SplitBakes.cs); "Käseecken" stay cheese.
+    // The word may go on after the key ("Nusseckerl", "Käsestangerl", "Nusseckenteig").
+    { "key": "ecke", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true,
+      "after": ["nuss", "nuesse", "haselnuss", "haselnuesse", "mandel", "walnuss", "walnuesse", "baumnuss", "baumnuesse", "pekannuss", "pekannuesse", "pekan", "erdnuss", "erdnuesse", "cashew", "cashewnuss", "cashewnuesse", "cashewkern", "walnusskern", "baumnusskern", "pistazie", "macadamia", "macadamianuss", "macadamianuesse", "paranuss", "paranuesse", "pinienkern", "pecan", "pecannuss", "pecannuesse", "piniennuss", "piniennuesse", "pinien nuss", "pinien nuesse", "zedernuss", "zedernuesse", "zedernnuss", "zedernnuesse", "zirbelnuss", "zirbelnuesse", "zirbennuss", "zirbennuesse", "kokosnuss", "kokosnuesse", "erdmandel"] },
+    { "key": "eckchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true, "afterOf": "ecke" },
+    { "key": "ecklein", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true, "afterOf": "ecke" },
+    { "key": "eckli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"], "lactose": "Low", "bake": true, "afterOf": "ecke" },
+    { "key": "stange", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true,
+      "after": ["nuss", "nuesse", "haselnuss", "haselnuesse", "mandel", "walnuss", "walnuesse", "baumnuss", "baumnuesse", "pekannuss", "pekannuesse", "pekan", "erdnuss", "erdnuesse", "cashew", "cashewnuss", "cashewnuesse", "cashewkern", "walnusskern", "baumnusskern", "pistazie", "macadamia", "macadamianuss", "macadamianuesse", "paranuss", "paranuesse", "pinienkern", "pecan", "pecannuss", "pecannuesse", "piniennuss", "piniennuesse", "pinien nuss", "pinien nuesse", "zedernuss", "zedernuesse", "zedernnuss", "zedernnuesse", "zirbelnuss", "zirbelnuesse", "zirbennuss", "zirbennuesse", "kokosnuss", "kokosnuesse", "erdmandel", "kaese", "parmesan", "parmesankaese", "parmigiano", "gruyere", "greyerzer", "sbrinz", "emmentaler", "emmentalerkaese", "cheddar", "gouda", "edamer", "appenzeller", "tilsiter", "cheddarkaese", "goudakaese", "edamerkaese", "tilsiterkaese", "pecorino", "grana", "manchego", "manchegokaese", "raclette", "schafskaese", "schafkaese", "sesam"] },
+    { "key": "staengel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "afterOf": "stange" },
+    { "key": "staengchen", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "afterOf": "stange" },
+    { "key": "staenglein", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "afterOf": "stange" },
     { "key": "mandelhoernchen", "match": "part",     "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans", "Milk", "Egg"], "bake": true, "note": "Almond paste, mostly without flour" },
     { "key": "mandel hoernchen", "match": "part",     "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Gluten", "Wheat", "Fructans", "Milk", "Egg"], "bake": true },
     { "key": "linzertorte", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Milk", "Egg", "Soy"], "lactose": "Low", "bake": true,
@@ -495,6 +503,7 @@
     { "key": "linzer torte", "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "TreeNuts", "Nickel"], "may": ["Almond", "Hazelnut", "Milk", "Egg", "Soy"], "lactose": "Low", "bake": true, "alternativesOf": "linzertorte" },
     { "key": "mettorte",    "match": "prefix",   "contains": ["Gluten", "Wheat", "Fructans", "Meat", "Pork"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "note": "Mett and Torte share the t's; read as the meat, the safe side" },
     { "key": "lakritzschnecke", "match": "part", "may": ["Gluten", "Wheat"], "note": "Liquorice wheel, like \"lakritz\"" },
+    { "key": "lakritz schnecke", "match": "part", "may": ["Gluten", "Wheat"] },
     { "key": "teig",         "match": "name",     "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Dough", "may": ["Milk", "Egg"], "bake": true, "note": "Only the name: \"Butter für den Teig\" is butter" },
     { "key": "boden",        "match": "name",     "contains": ["Gluten", "Wheat", "Fructans"], "grain": "Dough", "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Cake base" },
     // Rice and fish cakes are no bakes: rice cake stays unchecked, fish cake may hold flour.
@@ -839,13 +848,21 @@
     { "key": "weinberg schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "weinbergschnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "meeresschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "meeres schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "meerschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "meer schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "strandschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "strand schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "wellhornschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "wellhorn schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "achatschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "achat schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "seeschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "see schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "burgunderschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "burgunder schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "turmschnecke", "match": "part", "contains": ["Molluscs"] },
+    { "key": "turm schnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "schnecke",     "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Yeast bun; known snails have entries of their own, any other first part than a bun's adds molluscs as \"may\" (TraitMatcher.Bakes.cs)" },
     { "key": "schnecken",    "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
     // Everyday bakes, meats and milk foods whose name hides the allergen (unknown-dishes-allergens,
@@ -1681,6 +1698,13 @@
     { "key": "karamell",    "match": "part",   "may": ["Milk"] },
     { "key": "caramel",     "match": "part",   "may": ["Milk"], "alternativesOf": "karamell" },
     { "key": "eis",         "match": "word",   "may": ["Milk", "Egg"] },
+    // Ice cream named after a nut: the longer word swallows the nut, so it names the nut too.
+    { "key": "mandeleis", "match": "part", "contains": ["Milk", "TreeNuts", "Almond", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "haselnusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Hazelnut", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "walnusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Walnut", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "pistazieneis", "match": "part", "contains": ["Milk", "TreeNuts", "Pistachio", "Gos", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "nusseis", "match": "part", "contains": ["Milk", "TreeNuts", "Nickel"], "may": ["Egg"], "lactose": "High" },
+    { "key": "kokoseis", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "vanilleeis",  "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "note": "Ice cream; plain \"Eis\" may be ice cubes" },
     { "key": "schokoladeneis", "match": "part", "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High" },
     { "key": "schokoeis",   "match": "part",   "contains": ["Milk"], "may": ["Egg", "Soy"], "lactose": "High" },
@@ -2055,7 +2079,7 @@
     { "key": "tofuhack",    "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "linsenhack",  "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "erbsenhack",  "match": "part",   "contains": ["Legumes", "Nickel"] },
-    { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "veganhack",   "match": "part",   "may": ["Soy", "Gluten", "Wheat"] },
     // "Veganes Hack" as two words: the qualifier removes the meat, the plant protein stays open.
     { "key": "vegane hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
@@ -2066,25 +2090,25 @@
     { "key": "veganer hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
     { "key": "veganem hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
     { "key": "veganem hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "vegetarische hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "vegetarische hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "vegetarisches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "vegetarisches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "vegetarische hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "vegetarische hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "vegetarisches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "vegetarisches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "pflanzliche hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
     { "key": "pflanzliche hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
     { "key": "pflanzliches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
     { "key": "pflanzliches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
-    { "key": "hackfleischalternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg"] },
-    { "key": "hackfleisch alternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg"] },
+    { "key": "hackfleischalternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "hackfleisch alternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "gemuesehack", "match": "part" },
-    { "key": "fleischersatz","match": "part",  "may": ["Soy", "Gluten", "Wheat", "Egg"] },
+    { "key": "fleischersatz","match": "part",  "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     // Plant-based sausage and strips: the longer words swallow "wurst" and "schnitzel".
-    { "key": "sojawurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
-    { "key": "tofuwurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
-    { "key": "veggiewurst", "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Egg"] },
+    { "key": "sojawurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "tofuwurst",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "veggiewurst", "match": "part",   "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "gemuesewurst","match": "part" },
     { "key": "sojaschnetzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
-    { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat"] },
+    { "key": "tofuschnitzel","match": "part",  "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "gemueseschnitzel","match": "part", "may": ["Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "hackfleisch", "match": "part", "byTitle": true,   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
@@ -2140,7 +2164,8 @@
     { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
     { "key": "galler bratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low",
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Milk", "Lactose"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+        // Vegan, not vegetarian: vegetarian sausages may be made with milk [PLS].
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Milk", "Lactose"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "galler bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
     { "key": "galler kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
     { "key": "galler kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
@@ -2355,7 +2380,8 @@
     { "key": "goetterspeise","match": "part",  "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Traditionally made with gelatine" },
     { "key": "bratwurst",   "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "leber",       "match": "part", "byTitle": true,   "contains": ["Meat"] },
     { "key": "niere",       "match": "word",   "contains": ["Meat"] },
     { "key": "nierli", "match": "part", "contains": ["Meat"] },
@@ -2398,13 +2424,16 @@
     { "key": "geselchtes", "match": "part", "contains": ["Meat", "Pork"], "note": "Austrian smoked pork", "alternativesOf": "speck" },
     { "key": "wurst",       "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "wuerst",      "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "wuerstchen",  "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten, Ei oder Milch." },
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     // Spreadable sausage: the substitute is a spread, not sausages.
     { "key": "leberwurst",  "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
@@ -2412,9 +2441,9 @@
     { "key": "teewurst",    "match": "part",   "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Vegetarischer Brotaufstrich", "toCanonical": "brotaufstrich", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich, z. B. auf Basis von Sonnenblumenkernen oder Bohnen; Etikett prüfen." } ] },
-    { "key": "sojawuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
-    { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
-    { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg"] },
+    { "key": "sojawuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gluten", "Wheat", "Egg", "Milk"] },
+    { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"] },
     { "key": "brotaufstrich", "match": "part" },
     { "key": "salami",      "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true },
     { "key": "chorizo",     "match": "part",   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo" },
@@ -2426,7 +2455,8 @@
     { "key": "lyoner", "match": "word", "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "wurst", "sausage": true },
     { "key": "merguez", "match": "part", "contains": ["Meat", "MammalMeat", "Nightshades"], "note": "Lamb or beef with chili", "sausage": true,
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen oder Ei." } ] },
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen, Ei oder Milch." },
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "chipolata", "match": "part", "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
     { "key": "mett",        "match": "prefix", "contains": ["Meat", "Pork"] },
     { "key": "cervelat",    "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },

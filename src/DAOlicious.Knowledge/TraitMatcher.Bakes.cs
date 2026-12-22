@@ -12,19 +12,23 @@ public sealed partial class TraitMatcher
     /// ("butter für einen kuchen"), and a "Kuchen-Glasur" is a glaze. Only the bake itself is
     /// dropped, not the filling it names, so nothing known before is lost.
     /// </summary>
-    private static bool IsPurposeBake((TraitEntry Entry, int End) match, string text, string canonical, string raw)
+    private static bool IsPurposeBake(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
     {
-        if (!match.Entry.Bake)
-        {
-            return false;
-        }
+        return SplitBakeAround(match, found, text) is { } filled
+            ? IsInPurpose(filled, text, canonical, raw)
+            : match.Entry.Bake
+                && (IsSausageCoil(match, text)
+                    || IsInPurpose(match, text, canonical, raw)
+                    || NamesTopping(match, text, Fold(JoinHyphens(PartAt(match.End - match.Entry.Key.Length, canonical, raw).Part))));
+    }
 
-        var start = match.End - match.Entry.Key.Length;
+    private static bool IsInPurpose((TraitEntry Entry, int End) bake, string text, string canonical, string raw)
+    {
+        var start = bake.End - bake.Entry.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
-        return IsSausageCoil(match, text)
-            || PurposeSpans(part, raw).Any(span => !span.OfDough && span.Start <= start - offset && start - offset < span.End
-                && !(start - offset >= span.NounEnd && IsUninflectedBreaded(match, text)))
-            || NamesTopping(match, text, Fold(JoinHyphens(part)));
+        return PurposeSpans(part, raw).Any(span => !span.OfDough && span.Start <= start - offset && start - offset < span.End
+            && !(start - offset >= span.NounEnd && IsUninflectedBreaded(bake, text)));
     }
 
     /// <summary>
@@ -39,14 +43,16 @@ public sealed partial class TraitMatcher
     /// filling of that bake: what the bake contains only depends on the product there. The recipe
     /// needs a dough, so a swap for the finished bake is no swap for the line.
     /// </summary>
-    private static (TraitEntry Entry, int End) AsPurposeOfDough((TraitEntry Entry, int End) match, string canonical, string raw)
+    private static (TraitEntry Entry, int End) AsPurposeOfDough(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, string text, string canonical, string raw)
     {
-        if (!match.Entry.Bake)
+        var (bake, bakeEnd) = SplitBakeAround(match, found, text) ?? match;
+        if (!bake.Bake)
         {
             return match;
         }
 
-        var start = match.End - match.Entry.Key.Length;
+        var start = bakeEnd - bake.Key.Length;
         var (part, offset) = PartAt(start, canonical, raw);
         return PurposeSpans(part, raw).Any(span => span.OfDough && span.Start <= start - offset && start - offset < span.End)
             ? (match.Entry with { Contains = FoodTraits.None, MayContain = match.Entry.Contains | match.Entry.MayContain, Alternatives = [], Grain = GrainRole.Purpose }, match.End)
@@ -63,7 +69,7 @@ public sealed partial class TraitMatcher
     /// <summary>A "Bratwurstschnecke" or "Grillschnecke" is a coiled sausage, not a bun.</summary>
     private static bool IsSausageCoil((TraitEntry Entry, int End) match, string text) =>
         IsSnailWord(match.Entry)
-        && SausageParts.Any(part => text.AsSpan(0, match.End - match.Entry.Key.Length).EndsWith(part, StringComparison.Ordinal));
+        && SausageParts.Any(part => text.AsSpan(0, match.End - match.Entry.Key.Length).TrimEnd(' ').EndsWith(part, StringComparison.Ordinal));
 
     private static readonly string[] SausageParts = ["wurst", "grill"];
 
@@ -159,7 +165,7 @@ public sealed partial class TraitMatcher
         }
 
         var starch = removed.HasFlag(FoodTraits.Gluten) ? entry.Contains & FoodTraits.Wheat : FoodTraits.None;
-        return IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)])
+        return IsSnailWord(entry) && !IsBun(text[..(end - entry.Key.Length)].TrimEnd(' '))
             ? starch | FoodTraits.Molluscs
             : starch;
     }

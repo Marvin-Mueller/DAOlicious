@@ -131,7 +131,7 @@ public sealed class FramePage : ContentPage
         var button = new ToolbarItem
         {
             Text = item.Label,
-            IconImageSource = $"bar_{item.Icon}.png",
+            IconImageSource = item.Pressed == true ? $"bar_{item.Icon}_on.png" : $"bar_{item.Icon}.png",
             Order = order,
             AutomationId = item.Id,
         };

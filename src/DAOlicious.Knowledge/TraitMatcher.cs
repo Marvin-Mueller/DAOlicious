@@ -94,11 +94,14 @@ public sealed partial class TraitMatcher
          "stange", "stangen", "ringe", "knolle", "knollen"];
 
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
+    private readonly IReadOnlyList<PlantSubstitute> _plantSubstitutes;
 
-    private TraitMatcher(IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers)
+    private TraitMatcher(
+        IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
         _qualifiers = qualifiers;
+        _plantSubstitutes = plantSubstitutes;
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -122,19 +125,22 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(canonicalName)));
-        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(rawText)));
+        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(canonicalName))));
+        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(rawText))));
         var written = $"{canonicalContent} {rawContent}";
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written), text);
-        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
+        var shape = LineShape.Of(canonicalContent, rawContent);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written, shape), text);
+        var all = found.ToList();
+        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
         }
 
-        found = WithGrainRoles(found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
+        found = WithGrainRoles(
+            found.ConvertAll(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent)), text, joined, canonicalContent, rawContent);
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat.
@@ -155,17 +161,29 @@ public sealed partial class TraitMatcher
             return (e.Contains & qualified) != FoodTraits.None ? traits & ~along : traits;
         }
 
+        var without = $"{canonicalWithout} {rawWithout}";
+        var excluded = Excludes(FindInText(without));
+        if (Occurrences(Fold(without), "gluten", TraitMatchMode.Word).Any())
+        {
+            excluded |= FoodTraits.Gluten;
+        }
+
+        // A substitute without gluten is not made of spelt or wheat protein either.
+        var settled = excluded.HasFlag(FoodTraits.Gluten) ? along | FoodTraits.Wheat : along;
+
         var matched = found.ConvertAll(f => f.Entry);
         var contains = matched.Aggregate(FoodTraits.None, (all, e) => all | Own(e, e.Contains));
         // "Rindfleisch", "Hackfleisch vom Rind": the species is named, so the generic "might be
         // pork" or "might be mammal meat" of the head word does not apply. Only within the part
         // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
         // still be pork or beef (alpha-gal must not be hidden by a neighbour).
-        var named = NamedBySpecies(found, SegmentStarts(text, canonicalContent, rawContent));
+        var segments = SegmentStarts(text, canonicalContent, rawContent);
+        var named = NamedBySpecies(found, segments);
+        var line = IngredientLine.Of(text, segments, canonicalContent);
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f, found, line, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
@@ -176,8 +194,6 @@ public sealed partial class TraitMatcher
         // the rest of the line leaves open ("may"); a trait the rest carries itself stays,
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
-        var without = $"{canonicalWithout} {rawWithout}";
-        var excluded = Excludes(FindInText(without));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -185,7 +201,7 @@ public sealed partial class TraitMatcher
         (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
-            HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
+            HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
         };
     }
@@ -223,11 +239,11 @@ public sealed partial class TraitMatcher
         FindLongestMatches(Fold(written), Fold(JoinHyphens(written)), written: written);
 
     private List<(TraitEntry Entry, int End)> FindLongestMatches(
-        string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null)
+        string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null, LineShape? shape = null)
     {
         var gaps = LooseGaps(written ?? text);
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
-        foreach (var entry in Entries)
+        foreach (var entry in Entries.Where(e => e.After is null))
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode)
                 .Where(s => !IsRuledOut(entry, text, joined, s) && StandsTogether(entry, s, gaps)))
@@ -243,6 +259,7 @@ public sealed partial class TraitMatcher
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
+        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, [text]), candidates));
         candidates.AddRange([.. FillingCandidates(text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();

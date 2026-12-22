@@ -120,6 +120,10 @@ public sealed class AppApiClient(HttpClient http)
     public Task<AppDiaryResponse> SyncDiaryAsync(AppDiarySyncRequest changes, CancellationToken cancel = default) =>
         PostAsync<AppDiarySyncRequest, AppDiaryResponse>("/diary/sync", changes, cancel);
 
+    /// <summary>Sends the device's changes to recipes, oldest first; the answer has the changed recipes and names the changes the server could not apply.</summary>
+    public Task<AppRecipeSyncResponse> SyncRecipesAsync(AppRecipeSyncRequest changes, CancellationToken cancel = default) =>
+        PostAsync<AppRecipeSyncRequest, AppRecipeSyncResponse>("/recipes/sync", changes, cancel);
+
     /// <summary>Ends this device's token on the server and forgets it here.</summary>
     public async Task SignOutAsync(CancellationToken cancel = default)
     {

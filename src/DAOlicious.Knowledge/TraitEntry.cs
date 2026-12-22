@@ -126,6 +126,8 @@ public sealed record TraitEntry(
     bool Component = false,
     /// <summary>Which part of a bake or a breaded food the word names, see KnowledgeBase.GrainSwaps.cs.</summary>
     GrainRole Grain = GrainRole.None,
+    /// <summary>Keys of the only foods the entry holds right behind ("<b>Käse</b>stange", not "Zimtstange"), folded; null = any. The word may go on after the key ("Käsestange<b>rl</b>").</summary>
+    IReadOnlyList<string>? After = null,
     /// <summary>
     /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
     /// folded; null = none.

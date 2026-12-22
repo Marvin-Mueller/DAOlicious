@@ -98,6 +98,75 @@ test('Shopping: without a list the page says why and tries again', async ({ page
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+const openSheet = async (page: Page, sheet: string) => {
+  await page.goto(`/recipe-sheets/${sheet}`);
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+
+test('Recipe: the note and missing portions lead to their sheets', async ({ page }) => {
+  await openSheet(page, 'recipe?note=Mehr%20Zitrone');
+  await page.getByRole('link', { name: 'Ändern' }).click();
+  await expect(page.getByRole('heading', { name: 'Meine Notiz' })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('link', { name: 'Portionen angeben' }).click();
+  await expect(page.getByRole('heading', { name: 'Portionen im Rezept' })).toBeVisible();
+});
+
+test('Note sheet: what is typed is saved, and an existing note can be changed or deleted', async ({ page }) => {
+  await openSheet(page, 'note');
+  await expect(page.getByRole('button', { name: 'Notiz löschen' })).toHaveCount(0);
+  await page.getByLabel('Meine Notiz').fill('Weniger Salz\nund Dill');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText(/Weniger Salz\s+und Dill/);
+
+  await openSheet(page, 'note?note=Mehr%20Zitrone');
+  await expect(page.getByLabel('Meine Notiz')).toHaveValue('Mehr Zitrone');
+  await page.getByRole('button', { name: 'Notiz löschen' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('(removed)');
+});
+
+test('Note sheet: fast typing in the middle of a note loses nothing', async ({ page }) => {
+  await openSheet(page, 'note?note=Anfang%20Ende');
+  const note = page.getByLabel('Meine Notiz');
+  await note.evaluate((field: HTMLTextAreaElement) => {
+    field.focus();
+    field.setSelectionRange(7, 7);
+  });
+  await page.keyboard.type('Mehr Salz, dazu etwas frischer Dill ');
+  await expect(note).toHaveValue('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
+});
+
+test('Portions sheet: a sync that changes the party leaves the typed number alone', async ({ page }) => {
+  await openSheet(page, 'portions');
+  const field = page.getByLabel('Portionen im Rezept');
+  await field.fill('6');
+  await page.getByRole('button', { name: 'Sync' }).click();
+  await expect(page.getByTestId('portions-need')).toContainText('4,5');
+  await expect(field).toHaveValue('6');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('6');
+});
+
+test('Portions sheet: suggests what the table eats, saves the number and refuses an impossible one', async ({ page }) => {
+  await openSheet(page, 'portions');
+  const field = page.getByLabel('Portionen im Rezept');
+  await expect(field).toHaveValue('3');
+  await expect(page.getByTestId('portions-need')).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('3');
+
+  await openSheet(page, 'portions?servings=4');
+  await expect(field).toHaveValue('4');
+  await field.fill('0');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('');
+  await field.fill('6');
+  await field.press('Enter');
+  await expect(page.getByTestId('saved')).toHaveText('6');
+});
+
 const openScan = async (page: Page, query = '') => {
   await page.goto(`/shopping/scan${query}`);
   await expect(page.locator('[data-ready]')).toBeAttached();
