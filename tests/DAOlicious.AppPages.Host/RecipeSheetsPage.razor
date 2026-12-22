@@ -3,10 +3,14 @@
 @* The app's sheets for what the household keeps with a recipe; what they hand back shows below instead of on
    the recipe page. ?note= and ?servings= are what is kept already.
    "Sync" stands for one that brings two more people to the table.
-   "recipe" is the page that leads to them. *@
+   "recipe" is the page that leads to them, "refused" the recipe list's notice about notes the server did not take. *@
 @if (Sheet == "recipe")
 {
-    <RecipeContent Recipe="Soup" People="[Alex]" Note="@Note" NoteHref="/recipe-sheets/note" PortionsHref="/recipe-sheets/portions" />
+    <RecipeContent Recipe="Soup" People="[Alex]" Note="@Note" Unscaled NoteHref="/recipe-sheets/note" PortionsHref="/recipe-sheets/portions" />
+}
+else if (Sheet == "refused")
+{
+    <RefusedNotice Refused="@(["200 g Mehl\n2 Eier\nmehr Salz", "Mehr Zitrone"])" Texts Text="Das Rezept wurde vermutlich gelöscht." />
 }
 else if (Sheet == "note")
 {

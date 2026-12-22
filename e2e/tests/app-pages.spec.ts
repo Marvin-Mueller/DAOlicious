@@ -138,6 +138,14 @@ test('Note sheet: fast typing in the middle of a note loses nothing', async ({ p
   await expect(page.getByTestId('saved')).toHaveText('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
 });
 
+test('Recipes: refused notes are shown as they were written', async ({ page }) => {
+  await openSheet(page, 'refused');
+  const notes = page.getByRole('alert').locator('.recipe-note__text');
+  await expect(notes).toHaveCount(2);
+  expect(await notes.first().innerText()).toBe('200 g Mehl\n2 Eier\nmehr Salz');
+  await expect(notes.last()).toHaveText('Mehr Zitrone');
+});
+
 test('Portions sheet: a sync that changes the party leaves the typed number alone', async ({ page }) => {
   await openSheet(page, 'portions');
   const field = page.getByLabel('Portionen im Rezept');
