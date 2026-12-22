@@ -40,12 +40,12 @@
             }
         </div>
     </div>
-    @if (_open.Count > 0)
-    {
-        <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)@(_recipes.Count > 0 ? " " + T.Plural("Shopping.FromRecipes", _recipes.Count) : "")</p>
-    }
 </header>
 <ShopViewSwitch />
+@if (_lines.Count > 0)
+{
+    <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
+}
 
 @* What the list is for comes first: the recipes, each with the people it was scaled to. *@
 @if (_recipes.Count > 0)
@@ -83,23 +83,12 @@
     </Notice>
 }
 
-<form method="post" data-enhance action="/shopping/own" class="shop-add" data-tour="shop-add">
-    <AntiforgeryToken />
-    <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
-    <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
-           placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required />
-    <ShopAddDepartment />
-    <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
-</form>
 <ProductScanSheet Scan="@ScanStep" Job="ScanJob" Invalid="@ScanInvalid" Busy="ScanBusy is not null" Audience="Audiences.Resolve(HttpContext)" />
 
 @* js/offline.js shows this while lines ticked off or typed in without a connection wait to be sent. *@
 <div data-shop-pending hidden>
     <Notice Kind="info" Title="@T["Shopping.Offline.Pending"]">@T["Shopping.Offline.Pending.Text"]</Notice>
 </div>
-@* js/offline.js lists own lines typed in without a connection here until the sync takes them. *@
-<ul class="list shop-list shop-queued" data-shop-queued data-note="@T["Shopping.Offline.Queued.Note"]"
-    aria-label="@T["Shopping.Offline.Queued"]" hidden></ul>
 
 @if (_lines.Count == 0)
 {
@@ -112,6 +101,7 @@
             <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
         </EmptyState>
     </div>
+    @AddLine()
     @TripCard()
     @MarketsSection()
 }
@@ -137,6 +127,7 @@ else
     {
         <Notice Kind="success" Title="@T["Shopping.AllDone"]">@T["Shopping.AllDone.Text"]</Notice>
     }
+    @AddLine()
 
     @if (_done.Count > 0)
     {
@@ -283,6 +274,22 @@ else
         }
     };
 
+    // An own line goes in under the list, where the list ends (prototype).
+    private RenderFragment AddLine() => __builder =>
+    {
+        @* js/offline.js lists own lines typed in without a connection here, by the field, until the sync takes them. *@
+        <ul class="list shop-list shop-queued" data-shop-queued data-note="@T["Shopping.Offline.Queued.Note"]"
+            aria-label="@T["Shopping.Offline.Queued"]" hidden></ul>
+        <form method="post" data-enhance action="/shopping/own" class="shop-add" data-tour="shop-add">
+            <AntiforgeryToken />
+            <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
+            <input id="shop-add-name" name="name" class="input" maxlength="@ShoppingListStore.MaxNameLength"
+                   placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required />
+            <ShopAddDepartment />
+            <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
+        </form>
+    };
+
     // Reachable with an empty list too: choosing markets does not need anything to buy.
     private RenderFragment MarketsSection() => __builder =>
     {
@@ -357,6 +364,12 @@ else
                         <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Others="OtherPrices(line.Name)" Here="@HereMarket(line)" />
                     }
                 </Household>
+                <End>
+                    @if (!line.Done)
+                    {
+                        <ShopLinePrice Price="ShoppingPriceStore.For(_prices, line.Name)" Here="@HereMarket(line)" Amount />
+                    }
+                </End>
             </ShopItem>
         </form>
     };

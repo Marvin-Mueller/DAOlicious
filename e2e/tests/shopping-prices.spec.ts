@@ -43,15 +43,17 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
 
   // Clear the ticked-off lines, put the item on the list again: the line shows the price.
   // Retried like the step above: another spec may clear or tick lines in between, and one
-  // that picks a market for the trip turns the note into "Zuletzt 2.40 bei <market>".
+  // that picks a market for the trip adds "bei <market>" to what screen readers hear.
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(async () => {
     await page.goto('/shopping');
     if (await page.locator('.shop-item', { hasText: item }).count() === 0) {
       await add();
     }
-    await expect(page.locator('.shop-item', { hasText: item }).locator('.shop-item__note--price'))
-      .toHaveText(/^Zuletzt 2\.40\b/, { timeout: 3_000 });
+    // The number at the row's end, the whole sentence for screen readers.
+    const price = page.locator('.shop-item', { hasText: item }).locator('.shop-item__price');
+    await expect(price.locator('[aria-hidden=true]')).toHaveText('2.40', { timeout: 3_000 });
+    await expect(price.locator('.visually-hidden')).toHaveText(/^Zuletzt 2\.40\b/, { timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
 
   // Clean up: tick it off and remove the ticked-off lines.

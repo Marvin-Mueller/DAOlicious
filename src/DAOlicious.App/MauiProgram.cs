@@ -2,6 +2,7 @@ using System.Globalization;
 using DAOlicious.App.Accounts;
 using DAOlicious.App.Frame;
 using DAOlicious.App.Household;
+using DAOlicious.App.Scanner;
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
@@ -37,7 +38,7 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton(TimeProvider.System);
-        _ = builder.Services.AddSignIn().AddHousehold();
+        _ = builder.Services.AddSignIn().AddHousehold().AddScanner();
         return builder.Build();
     }
 

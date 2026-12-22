@@ -75,6 +75,8 @@
     -->
     <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
     <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+    <!-- Google's own scan screen from Play services: no camera permission and no scanner code in the app. -->
+    <PackageReference Include="Xamarin.GooglePlayServices.Code.Scanner" Version="116.1.0.18" />
   </ItemGroup>
 
   <ItemGroup>
