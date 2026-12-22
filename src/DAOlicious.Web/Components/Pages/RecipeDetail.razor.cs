@@ -149,7 +149,12 @@ public partial class RecipeDetail
         // After a failure it waits for a tap, so a broken call is not repeated on every visit.
         if (ShowAdapted && _written is { Step: Recipes.WrittenVariantStep.CanRequest, LastFailed: false } ask)
         {
-            _ = Jobs.EnqueueVariant(Id, ask.SwapKey, ask.Base);
+            // A page loaded ahead was not opened by anyone: the paid call waits for the real view.
+            if (HttpContext is not { } context || !Operations.UsageCounting.IsPrefetch(context.Request))
+            {
+                _ = Jobs.EnqueueVariant(Id, ask.SwapKey, ask.Base);
+            }
+
             _written = ask with { Step = Recipes.WrittenVariantStep.Writing };
         }
         _writtenRecipe = Recipes.RecipeVariantEndpoints.AcceptedVersion(_written, Id, RecipeQuery, _audience);

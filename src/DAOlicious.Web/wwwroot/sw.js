@@ -308,6 +308,8 @@ async function fetchAhead(url) {
     if (!worthKeeping(res, url) || at < known.since) return null;
     await learn(res, at);
     const copy = await storedCopy(res, at);
+    // Follows a running job: the real view asks for itself, and may start what a prefetch must not.
+    if (copy.headers.has('x-dao-polls')) return null;
     copy.headers.set('x-dao-ahead', '1');
     const pages = await caches.open(PAGES);
     const kept = await pages.match(pageKey(url)) !== undefined;
@@ -333,8 +335,12 @@ async function page(event, req, url) {
     // A copy loaded ahead is always fetched again: that request counts as the reading and
     // moves the page into the store of read ones.
     const open = stored => {
-        if (stored.headers.has('x-dao-ahead') || at - askedAt(stored) > RECENT_MS) {
-            const behind = check(url, { stamp: stored.headers.get('x-dao-stamp'), look: stored.headers.get('x-dao-look') });
+        const guess = stored.headers.has('x-dao-ahead');
+        if (guess || at - askedAt(stored) > RECENT_MS) {
+            // Moved first, so the page counts as read offline even when the check fails.
+            const moved = guess ? moveToRead(url).catch(() => { /* storage full */ }) : Promise.resolve();
+            const shown = { stamp: stored.headers.get('x-dao-stamp'), look: stored.headers.get('x-dao-look') };
+            const behind = moved.then(() => check(url, shown));
             checks.set(path, behind);
             event.waitUntil(behind);
         }
@@ -365,6 +371,15 @@ async function page(event, req, url) {
     return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
 }
 
+async function moveToRead(url) {
+    const [pages, guesses] = [await caches.open(PAGES), await caches.open(AHEAD)];
+    const copy = await guesses.match(pageKey(url));
+    if (!copy) return;
+    await pages.put(pageKey(url), copy);
+    await guesses.delete(pageKey(url));
+    await trim(pages, MAX_PAGES, key => pinned(new URL(key.url).pathname), forget);
+}
+
 const worthKeeping = (res, url) => res.ok && !res.headers.has('x-dao-once') && res.type === 'basic' && !res.redirected && keepUrl(url)
     && (res.headers.get('content-type') ?? '').includes('text/html');
 
@@ -393,7 +408,7 @@ async function samePersonCard(cache, url) {
 // The cooking mode of a recipe that was read but never cooked offline: the stored recipe.
 async function fallback(url) {
     const recipe = url.pathname.match(/^(\/recipe\/[^/]+)\/cook$/)?.[1];
-    const stored = recipe ? await caches.open(PAGES).then(c => c.match(recipe + url.search)) : undefined;
+    const stored = recipe ? await matchPage(new URL(recipe + url.search, url)) : undefined;
     return stored ?? offlinePage();
 }
 
@@ -502,8 +517,8 @@ async function forget(path) {
 
 async function readIndexResponse() {
     const index = await readIndex();
-    const pages = await caches.open(PAGES);
-    const stored = new Set((await pages.keys()).map(k => new URL(k.url).pathname));
+    const keys = await Promise.all([PAGES, AHEAD].map(async name => (await caches.open(name)).keys()));
+    const stored = new Set(keys.flat().map(k => new URL(k.url).pathname));
     const recipes = Object.entries(index)
         .filter(([path]) => stored.has(path))
         .map(([path, { title, at }]) => ({ path, title, at }))

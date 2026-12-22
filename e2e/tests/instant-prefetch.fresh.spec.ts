@@ -131,3 +131,45 @@ test('Loaded ahead: the press starts the fetch and the tap takes its answer', as
   // The second request is the check behind the opened page, not the one the person waited for.
   await expect.poll(() => asked).toEqual(['prefetch', 'read']);
 });
+
+test('Loaded ahead: refreshing the page in place does not start the limit again', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/week', seen);
+  // Each press asks for another week; halfway the page refreshes itself, as a running import does.
+  const press = (days: number[]) => page.evaluate(list => list.forEach(day => {
+    const a = document.createElement('a');
+    a.href = `/week?from=2027-03-${String(day).padStart(2, '0')}`;
+    document.querySelector('main')!.append(a);
+    a.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true, button: 0, bubbles: true }));
+    a.remove();
+  }), days);
+  const days = Array.from({ length: 30 }, (_, i) => i + 1);
+  await press(days.slice(0, 15));
+  await calm(page, seen);
+  await page.evaluate(() => new Promise<void>(done => {
+    const w = window as unknown as { dao: { refresh: () => void }; Blazor: { addEventListener: (e: string, f: () => void) => void } };
+    w.Blazor.addEventListener('enhancedload', () => done());
+    w.dao.refresh();
+  }));
+  await press(days.slice(15));
+  await calm(page, seen);
+  expect(new Set(seen).size, 'the limit is reached and holds').toBe(20);
+});
+
+test('Loaded ahead: a recipe opened without a connection counts as read offline', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/', seen);
+  const href = seen.find(path => path.startsWith('/recipe/'))!;
+  await page.context().route('**/*', route => (route.request().serviceWorker() ? route.abort() : route.continue()));
+
+  await until(page, () => page.locator(`main a[href="${href}"]`).filter({ visible: true }).first().click());
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  const title = await page.locator('h1').innerText();
+  const inPages = () => page.evaluate(async path => !!await (await caches.open('dao-pages-v2')).match(path), href);
+  await expect.poll(inPages).toBe(true);
+  const listed = () => page.evaluate(async () => (await (await fetch('/offline/index.json')).json() as { path: string }[]).map(r => r.path));
+  await expect.poll(listed).toContain(href);
+  // The cooking mode was never opened: the stored recipe stands in.
+  await page.goto(`${href}/cook`);
+  await expect(page.locator('h1')).toHaveText(title);
+});

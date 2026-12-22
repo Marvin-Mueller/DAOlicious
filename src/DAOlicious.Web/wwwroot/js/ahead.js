@@ -14,13 +14,15 @@
     const allowed = () => worker.controller && navigator.onLine && !navigator.connection?.saveData
         && document.visibilityState === 'visible';
     const address = a => a.origin === location.origin && !a.target && !a.hasAttribute('download') ? a.pathname + a.search : null;
+    const here = () => location.pathname + location.search;
     const whenIdle = work => (window.requestIdleCallback ? requestIdleCallback(work, { timeout: 2000 }) : setTimeout(work, 200)); // Safari has none
 
     let asked = new Set();
+    let view = '';
     const ask = (paths, press) => {
         // A pressed link may still wait in the worker's queue: say so again, it costs nothing.
         const again = press ? paths.filter(p => asked.has(p)) : [];
-        const fresh = paths.filter(p => p && !asked.has(p) && p !== location.pathname + location.search)
+        const fresh = paths.filter(p => p && !asked.has(p) && p !== here())
             .slice(0, MAX_PER_VIEW - asked.size);
         const wanted = [...again, ...fresh];
         if (!wanted.length || !allowed()) return;
@@ -46,7 +48,9 @@
     };
 
     const arm = () => {
-        asked = new Set();
+        // An in-place refresh (a running import asks every few seconds) is still the same view.
+        if (view !== here()) asked = new Set();
+        view = here();
         visible.clear();
         observer.disconnect();
         document.querySelectorAll('main a[href^="/recipe/"]').forEach(a => observer.observe(a));
