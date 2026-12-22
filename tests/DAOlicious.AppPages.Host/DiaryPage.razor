@@ -1,0 +1,97 @@
+@page "/diary"
+@page "/diary/meal"
+@page "/diary/complaint"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject Texts T
+@using DAOlicious.Domain
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Localization
+@using DAOlicious.Web.Navigation
+@* The app's diary tab and its two sheets over entries in memory: here a sheet takes the page's place
+   until it logs. ?empty=, ?trouble=, ?unsent= and ?refused= set the states around it. *@
+@if (_path == AppRoutes.DiaryMeal)
+{
+    <DiaryMealForm Dishes="@([("soup", "Kürbissuppe")])" Titles="@(["Hirsepfanne", "Kürbissuppe"])" Now="Now"
+                   OnLog="@(meal => Add(new("", _person, At(meal.At), DiaryKind.Meal, meal.RecipeId, meal.Text)))" />
+}
+else if (_path == AppRoutes.DiaryComplaint)
+{
+    <DiaryComplaintForm Now="Now" OnLog="@(e => Add(new("", _person, At(e.At), DiaryKind.Complaint, Complaints: e.Kinds, Strength: e.Strength, Note: e.Note)))" />
+}
+else
+{
+    <SyncNotices Trouble="Trouble" Unsent="Unsent" Refused="_refused" RefusedText="@T["Diary.Refused"]" OnRefusedSeen="() => _refused = null" />
+    <DiaryLog People="_people" Person="_people.First(p => p.Id == _person)" Private="@(_person == "alex")" Timeline="Timeline" Today="_today"
+              Look="@(id => id == "soup" ? new(null, Verdict.Yellow, false) : null)"
+              OnGood="@(day => Add(new("", _person, At(day.ToDateTime(new(12, 0))), DiaryKind.NoComplaints)))"
+              OnComplaints="@(() => _path = AppRoutes.DiaryComplaint)" OnDelete="entry => _entries.Remove(entry)" OnOlder="() => _all = true" />
+}
+
+@if (_ready)
+{
+    <span hidden data-ready></span>
+}
+
+@code {
+    private static readonly DateOnly _today = new(2026, 12, 22);
+    private readonly (string Id, string Name)[] _people = [("alex", "Alex"), ("robin", "Robin")];
+    private List<DiaryEntry> _entries = [];
+    private IReadOnlyList<string>? _refused;
+    private string _person = "alex";
+    private string _path = "/diary";
+    private bool _all;
+    private bool _ready;
+
+    [SupplyParameterFromQuery(Name = "trouble")] private string? TroubleName { get; set; }
+    [SupplyParameterFromQuery] private bool Unsent { get; set; }
+    [SupplyParameterFromQuery] private bool Empty { get; set; }
+    [SupplyParameterFromQuery(Name = "refused")] private string? RefusedName { get; set; }
+    [SupplyParameterFromQuery(Name = "person")] private string? PersonId { get; set; }
+
+    private static DateTime Now => _today.ToDateTime(new(18, 30));
+
+    private SyncTrouble? Trouble => Enum.TryParse<SyncTrouble>(TroubleName, out var trouble) ? trouble : null;
+
+    private DiaryTimeline Timeline => DiaryTimeline.Of([.. _entries.Where(e => e.PersonId == _person)], [], _today, _all, at => at.DateTime);
+
+    protected override void OnInitialized()
+    {
+        _refused = RefusedName is null ? null : [RefusedName];
+        _entries = Empty ? [] :
+        [
+            Entry(0, 12, DiaryKind.Meal) with { RecipeId = "soup", Title = "Kürbissuppe", Foods = [new("rahm", FoodLoads.Lactose)] },
+            Entry(1, 19, DiaryKind.Meal) with { Title = "Käsebrot" },
+            Entry(2, 20, DiaryKind.Complaint) with { Complaints = Complaints.Headache | Complaints.Nausea, Strength = 3, Note = "zwei Stunden lang" },
+            Entry(2, 12, DiaryKind.DayMark) with { Factors = DayFactors.Alcohol | DayFactors.Stress },
+            Entry(2, 13, DiaryKind.Meal) with { RecipeId = "millet", Title = "Hirsepfanne" },
+            Entry(40, 13, DiaryKind.Meal) with { Title = "Alte Mahlzeit" },
+        ];
+    }
+
+    protected override void OnParametersSet()
+    {
+        _person = PersonId ?? "alex";
+        _path = AppRoutes.PathOnly(Navigation.ToBaseRelativePath(Navigation.Uri));
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Add(DiaryEntry entry)
+    {
+        _entries.Add(entry with { Id = Guid.NewGuid().ToString("N") });
+        _path = "/diary";
+    }
+
+    private static DateTimeOffset At(DateTime local) => new(local, TimeSpan.Zero);
+
+    private static DiaryEntry Entry(int daysAgo, int hour, DiaryKind kind) =>
+        new(Guid.NewGuid().ToString("N"), "alex", At(_today.AddDays(-daysAgo).ToDateTime(new(hour, 0))), kind);
+}
