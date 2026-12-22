@@ -45,7 +45,7 @@ public static class MenuDesignEndpoints
 
             // The address names the design before it exists: once it does, the page simply shows it.
             var job = jobs.EnqueueDesignMenu(id);
-            return Results.LocalRedirect($"{Back(form, MenuDesignStore.IdOf(id), plan, occasions, audiences)}&{JobParam}={job.Id}");
+            return Results.LocalRedirect(Back(form, MenuDesignStore.IdOf(id), plan, occasions, audiences, job.Id.ToString()));
         });
 
         _ = app.MapPost(DeletePath, (IFormCollection form, MenuDesignStore designs, MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences) =>
@@ -57,9 +57,9 @@ public static class MenuDesignEndpoints
         return app;
     }
 
-    private static string Back(IFormCollection form, string? design, MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences)
+    private static string Back(IFormCollection form, string? design, MealPlanStore plan, OccasionStore occasions, AudienceResolver audiences, string? job = null)
     {
         var range = MenuRange.Of(form["occasion"], form["from"], form["to"], null, plan.GetAll(), occasions.GetAll(), audiences.Today());
-        return MenuBookletPage.Href(range, form["title"], form[MenuBookletPage.ShowParam], design, form[MenuBookletPage.ToleranceParam]);
+        return MenuBookletPage.Href(range, form["title"], form[MenuBookletPage.ShowParam], design, form[MenuBookletPage.ToleranceParam], job ?? form[JobParam]);
     }
 }

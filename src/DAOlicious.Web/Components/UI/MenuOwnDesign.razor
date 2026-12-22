@@ -1,17 +1,13 @@
 @using DAOlicious.Web.Import
 @using DAOlicious.Web.Planning
-@inject IImportJobScheduler Jobs
 
 @* A print design of one's own (docs/features/menu-booklet.md point 11): what became of the last
    description, and the sheet the picker's last tile opens. *@
-@if (_working)
+@if (Working)
 {
-    <div class="menu-own" aria-live="polite" data-autorefresh="2000">
-        <LoadingShape Shape="rows" />
-        <p class="hint">@T["Booklet.Design.Own.Working"]</p>
-    </div>
+    <p class="hint menu-own" aria-live="polite" data-autorefresh="2000" data-autorefresh-polite="visible"><Icon Name="refresh" />@T["Booklet.Design.Own.Working"]</p>
 }
-else if (_failed)
+else if (Failed)
 {
     <Notice Kind="error">@T["Booklet.Design.Own.Failed"]</Notice>
 }
@@ -26,14 +22,21 @@ else if (_failed)
             <label for="menu-own-text" class="field__label">@T["Booklet.Design.Own.Label"]</label>
             <input id="menu-own-text" name="@MenuDesignEndpoints.TextField" class="input" required maxlength="@DraftStore.MaxDesignText" autocomplete="off" placeholder="@T["Booklet.Design.Own.Placeholder"]" />
         </div>
+        @if (Replaces is not null)
+        {
+            <p class="hint">@T["Booklet.Design.Own.Replaces", Replaces]</p>
+        }
         <button type="submit" class="btn btn--primary btn--block">@T["Booklet.Design.Own.Submit"]</button>
     </form>
     @if (Chosen.Name is { } name)
     {
-        <form method="post" data-enhance data-close-sheet action="@MenuDesignEndpoints.DeletePath" class="form">
-            @State
-            <button type="submit" class="btn btn--quiet btn--block">@T["Booklet.Design.Own.Delete", name]</button>
-        </form>
+        <details class="confirm">
+            <summary class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Booklet.Design.Own.Delete", name]</summary>
+            <form method="post" data-enhance data-close-sheet action="@MenuDesignEndpoints.DeletePath">
+                @State
+                <button type="submit" class="btn btn--secondary btn--danger">@T["Booklet.Design.Own.Delete.Confirm"]</button>
+            </form>
+        </details>
     }
 </div>
 
@@ -47,20 +50,12 @@ else if (_failed)
     /// <summary>The design in use.</summary>
     [Parameter, EditorRequired] public MenuDesign Chosen { get; set; } = MenuDesign.Plain;
 
-    /// <summary>The design's key in the address.</summary>
-    [Parameter] public string? Key { get; set; }
+    /// <summary>Whether a description is being turned into a design right now.</summary>
+    [Parameter] public bool Working { get; set; }
 
-    [SupplyParameterFromQuery(Name = MenuDesignEndpoints.JobParam)] private string? JobRaw { get; set; }
+    /// <summary>Whether the last description became nothing.</summary>
+    [Parameter] public bool Failed { get; set; }
 
-    private bool _working;
-    private bool _failed;
-
-    protected override void OnParametersSet()
-    {
-        var job = Guid.TryParse(JobRaw, out var id) ? Jobs.Find(id) : null;
-        var missing = JobRaw is not null && Key != Chosen.Key;
-        _working = missing && job is { IsFinished: false };
-        // Finished without a design, or forgotten by a restart.
-        _failed = missing && !_working;
-    }
+    /// <summary>Name of the design the next one pushes out; null while there is room.</summary>
+    [Parameter] public string? Replaces { get; set; }
 }

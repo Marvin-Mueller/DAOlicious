@@ -87,10 +87,24 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expectNoHorizontalScroll(page);
   await own.getByLabel('Kurz beschreiben').fill('Omas 80., Lavendel, schlicht');
   await own.getByRole('button', { name: 'Gestalten' }).click();
+  const working = page.locator('p.menu-own');
+  await expect(working).toBeVisible();
+  // The page asks again every two seconds: neither a sheet nor its text may get lost to that.
+  await page.getByRole('button', { name: 'Speichern', exact: true }).first().click();
+  const save = page.locator('#menu-save');
+  await save.getByLabel('Name').fill('Mein Testmenü');
+  await page.waitForTimeout(3000);
+  await expect(save).toBeVisible();
+  await expect(save.getByLabel('Name')).toHaveValue('Mein Testmenü');
+  await expect(working).toBeVisible();
+  // Saving while it is made keeps waiting for it.
+  await afterPost(page, () => save.getByRole('button', { name: 'Speichern' }).click());
   await expect(page.locator('.menu-sheets')).toHaveClass(/menu-look--lavender/, { timeout: 30_000 });
+  await expect(working).toBeHidden();
   await expect(own).toBeHidden();
   await page.locator('.menu-designs__new').click();
-  await afterPost(page, () => own.getByRole('button', { name: /löschen/ }).click());
+  await own.locator('summary').click();
+  await afterPost(page, () => own.getByRole('button', { name: 'Design löschen' }).click());
   await expect(page.locator('.menu-look--lavender')).toHaveCount(0);
   await page.goto(`/week?from=${day}`);
 

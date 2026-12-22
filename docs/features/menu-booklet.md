@@ -70,8 +70,9 @@ by day, one sheet per recipe and the shopping list.
     `menu_design.py`) asks Claude once for a palette, an ornament, a lettering and a short name, all
     but the name from the fixed sets, so an own design prints as safely as the app's. Only the
     description is sent, and its folder is deleted afterwards. The address names the design before it exists: the
-    page waits, then shows it, or says that it failed and keeps the look that suits the menu. A
-    household keeps the latest five and makes at most ten a day. Without a Claude key there is no tile.
+    page waits, then shows it, or says that it failed and keeps the look that suits the menu. The
+    job's id stays in the address while the options are changed or the menu is saved. A household keeps the
+    latest five (the sheet names the one the next replaces) and tries at most ten a day. Without a Claude key there is no tile.
 
 ## Rejected alternatives
 - **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.

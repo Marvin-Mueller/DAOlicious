@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using DAOlicious.Data;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Import;
@@ -165,6 +166,68 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Empty(new MenuDesignStore(new HouseholdFolder(_dir)).GetAll());
         Assert.DoesNotContain("design=", gone.Headers.Location!.ToString(), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task OwnDesign_InTheMaking_SurvivesChangedOptionsAndSaving_AndIsNoImport()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        using var answer = new ManualResetEventSlim();
+        using var client = WithClaude(new FakeRecipeImporter
+        {
+            OnExtract = folder =>
+            {
+                _ = answer.Wait(TimeSpan.FromSeconds(30));
+                File.WriteAllText(
+                    Path.Combine(folder, "design.json"),
+                    """{"v":1,"name":"Lavendel","palette":"lavender","ornament":"lavender","lettering":"italic"}""");
+            },
+        });
+
+        using var sent = await DescribeAsync(client, MenuDesignEndpoints.CreatePath, new() { [MenuDesignEndpoints.TextField] = "Lavendel" });
+        var waiting = await client.GetStringAsync(sent.Headers.Location);
+        var job = DesigningPattern().Match(waiting).Groups[1].Value;
+        Assert.True(Guid.TryParse(job, out _));
+        Assert.Contains("data-autorefresh-polite", waiting, StringComparison.Ordinal);
+
+        // What the options form and the save sheet send while the design is being made.
+        var changed = new Uri($"/week/menu{Days(0, 0)}&design=&{MenuDesignEndpoints.JobParam}={job}&show=menu", UriKind.Relative);
+        Assert.Contains("Dein Design entsteht", WebUtility.HtmlDecode(await client.GetStringAsync(changed)), StringComparison.Ordinal);
+        using var saved = await DescribeAsync(client, SavedMenuEndpoints.SavePath, new() { ["name"] = "Fest", [MenuDesignEndpoints.JobParam] = job });
+        Assert.Contains($"{MenuDesignEndpoints.JobParam}={job}", saved.Headers.Location!.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Dein Design entsteht", WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/import", UriKind.Relative))), StringComparison.Ordinal);
+
+        answer.Set();
+        foreach (var address in new[] { changed, saved.Headers.Location! })
+        {
+            var page = await FinishedAsync(client, address);
+            Assert.Contains("menu-look--lavender", Sheets(page), StringComparison.Ordinal);
+            Assert.DoesNotMatch(DesigningPattern(), page);
+        }
+    }
+
+    [Fact]
+    public async Task OwnDesign_WhenAllPlacesAreTaken_NamesTheOneThatGoes()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        var store = new MenuDesignStore(new HouseholdFolder(_dir));
+        using var client = WithClaude(new FakeRecipeImporter());
+        for (var i = 1; i <= MenuDesignStore.MaxDesigns; i++)
+        {
+            Assert.DoesNotContain("ältestes Design", await PageAsync(), StringComparison.Ordinal);
+            Assert.True(store.Add(new MenuDesign(
+                MenuDesignStore.IdOf(Guid.NewGuid().ToString("N")), MenuPalette.Wine, MenuOrnament.Vine, MenuLettering.Upright, "Wein " + i)));
+        }
+
+        Assert.Contains("Ersetzt euer ältestes Design „Wein 1“.", await PageAsync(), StringComparison.Ordinal);
+
+        async Task<string> PageAsync()
+        {
+            return WebUtility.HtmlDecode(await client.GetStringAsync(new Uri("/week/menu" + Days(0, 0), UriKind.Relative)));
+        }
+    }
+
+    [GeneratedRegex("name=\"designing\" value=\"([^\"]+)\"")]
+    private static partial Regex DesigningPattern();
 
     [Fact]
     public async Task OwnDesign_WithoutAnAnswer_SaysSo_AndTheMenuKeepsItsLook()

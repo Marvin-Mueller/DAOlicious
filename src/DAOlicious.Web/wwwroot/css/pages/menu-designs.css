@@ -45,6 +45,8 @@
 /* The last tile makes a design of one's own: an empty sheet, in the app's own colours. */
 .menu-designs__new { padding: 0; border: 0; background: none; color: inherit; }
 .menu-designs__new .menu-designs__sheet { color-scheme: inherit; align-items: center; justify-content: center; background: none; box-shadow: none; outline-style: dashed; color: var(--color-text-2); }
+.menu-own { display: flex; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
+.menu-own .icon { width: 1rem; height: 1rem; flex-shrink: 0; }
 /* A little wider than its sheet: "Weihnachten" fits on one line on a phone. */
 .menu-designs__name { margin-inline: calc(-1 * var(--space-1)); font: var(--type-caption); font-weight: var(--weight-regular); color: var(--color-text-2); text-align: center; hyphens: auto; overflow-wrap: anywhere; }
 .menu-designs__item:has(input:checked) .menu-designs__ring { outline: 3px solid var(--color-text); outline-offset: 2px; }

@@ -8,6 +8,10 @@
 <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(Range.To)" />
 <input type="hidden" name="title" value="@Typed" />
 <input type="hidden" name="@MenuBookletPage.DesignParam" value="@Design" />
+@if (Designing is not null)
+{
+    <input type="hidden" name="@MenuDesignEndpoints.JobParam" value="@Designing" />
+}
 @foreach (var value in Tolerance ?? [])
 {
     <input type="hidden" name="@MenuBookletPage.ToleranceParam" value="@value" />
@@ -26,6 +30,9 @@
 
     /// <summary>Key of the design picked by hand; null when it follows the name.</summary>
     [Parameter] public string? Design { get; set; }
+
+    /// <summary>The job of a design still being made; null when none is.</summary>
+    [Parameter] public string? Designing { get; set; }
 
     /// <summary>What the verdict switch sent.</summary>
     [Parameter] public IReadOnlyList<string>? Tolerance { get; set; }
