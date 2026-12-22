@@ -54,6 +54,7 @@
   "barcode": { "icon": "barcode" },
   "flashlight": { "icon": "flashlight" },
   "star": { "icon": "star", "fill": true },
+  "sparkle": { "icon": "sparkle" },
   "more": { "icon": "dots-three" },
   "grid": { "icon": "squares-four" },
   "shield": { "icon": "shield-check" },

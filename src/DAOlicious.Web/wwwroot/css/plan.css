@@ -8,10 +8,55 @@
 /* Underlined: inside the subtitle text the link must not rely on colour alone (WCAG 1.4.1). */
 .plan-nav__now { margin-left: var(--space-2); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 0.2em; }
 
-.plan-shop, .plan-fill { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+.plan-week-nav { display: flex; align-items: center; margin-right: calc(-1 * (2 * var(--tap-min) + var(--space-4))); }
+.plan-week-nav__step {
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    margin-block: calc((1.5rem - var(--tap-min)) / 2);
+    color: var(--color-text-2);
+}
+.plan-week-nav__step:first-child { margin-left: calc((1.25rem - var(--tap-min)) / 2); }
+
+/* The bag beside the print button: the whole week onto the shopping list. */
+.plan-shop { display: contents; }
+
+/* The week at a glance: one chip per day, today in ink. Scrolls sideways when narrow. */
+.plan-strip {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    /* The header keeps room for "?" and the profile button (css/shell.css); the strip runs past it. */
+    margin-right: calc(-1 * (2 * var(--tap-min) + var(--space-4)));
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+}
+.plan-strip__day {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.125rem;
+    width: 2.875rem;
+    height: 3.875rem;
+    border-radius: var(--radius-inner);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    text-decoration: none;
+    scroll-snap-align: start;
+}
+.plan-strip__name { font-size: var(--text-xs); font-weight: var(--weight-strong); }
+.plan-strip__no { font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.plan-strip__day.is-today { background: var(--color-ink); color: var(--color-on-ink); }
+.plan-week [id^="day-"] { scroll-margin-top: var(--space-4); }
+
+/* "Fill the week" and "Surprise me" side by side, no hints: the result shows what they did. */
+.plan-fill { display: flex; gap: var(--space-2); margin-bottom: var(--space-6); }
+.plan-fill > .btn { flex: 1; }
 @media (min-width: 48rem) {
-    .plan-shop, .plan-fill { justify-items: start; }
-    .plan-shop .btn--block, .plan-fill .btn--block { width: auto; }
+    .plan-fill > .btn { flex: 0 1 auto; }
 }
 
 .plan-week { display: grid; gap: var(--space-6); }
@@ -26,35 +71,15 @@
 .plan-past { grid-column: 1 / -1; margin-top: 0; }
 .plan-past__days { margin-top: var(--space-2); }
 .plan-day { display: grid; gap: var(--space-2); align-content: start; }
-.plan-day__title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
-    padding-bottom: var(--space-2);
-    border-bottom: 1px solid var(--color-line-strong);
-}
-.plan-day__date { color: var(--color-text-2); font-weight: var(--weight-regular); }
-.plan-day__badge {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-strong);
-    color: var(--color-on-accent);
-    background: var(--color-accent);
-    border-radius: var(--radius-pill);
-    padding: 0 var(--space-2);
-}
-.plan-day--today .plan-day__title { border-bottom-color: var(--color-accent); }
+.plan-day__title { font: var(--type-title-3); }
 /* Past days step back through colour, not opacity: opacity dimmed the secondary text
    below AA contrast (axe failed /week on every day after Monday). */
 .plan-day--past .plan-day__title,
 .plan-day--past .plan-meal__link { color: var(--color-text-2); }
-.plan-day--past .plan-day__title { border-bottom-color: var(--color-line); }
 /* One "+" per day (PlanDayAdd): top right on the day's title line, its rows in a sheet. */
 .plan-day:has(> .plan-day__plus) { position: relative; }
-.plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); min-height: calc(var(--tap-min) + var(--space-3)); align-items: center; }
-.plan-day__plus { position: absolute; top: 0; right: 0; color: var(--color-accent); }
+.plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); min-height: var(--tap-min); display: flex; align-items: center; }
+.plan-day__plus { position: absolute; top: 0; right: calc((1.25rem - var(--tap-min)) / 2); color: var(--color-text); background: transparent; }
 .plan-day-add__list { margin-top: var(--space-4); }
 
 .plan-meal { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
@@ -62,9 +87,36 @@
     flex: 1;
     min-width: 0;
     display: grid;
-    gap: var(--space-1);
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
     padding: var(--space-2) 0;
     color: var(--color-text);
+    text-decoration: none;
+}
+/* Every row after the photo sits in the text column. */
+.plan-meal__link > :not(.plan-meal__photo) { grid-column: 2; }
+.plan-meal__photo {
+    grid-row: 1 / span 4;
+    align-self: start;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-inner);
+    overflow: hidden;
+    background: var(--color-surface-2);
+}
+.plan-meal__photo img { width: 100%; height: 100%; object-fit: cover; }
+/* An evening without dinner shows where it goes: one dashed row, straight to the recipe choice. */
+.plan-day__dinner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 3.5rem;
+    padding: 0 var(--space-4);
+    border: 1.5px dashed var(--color-line-strong);
+    border-radius: var(--radius-inner);
+    color: var(--color-text-2);
+    font-weight: var(--weight-strong);
     text-decoration: none;
 }
 .plan-meal__slot { font-size: var(--text-xs); color: var(--color-text-2); }
@@ -83,7 +135,3 @@
 .plan-form .btn { justify-self: start; }
 
 /* "Surprise me" (docs/features/surprise-me.md): a quiet second option of "Fill the week", button and hint as one pair. */
-.plan-fill__surprise { display: grid; gap: var(--space-1); justify-items: stretch; }
-@media (min-width: 48rem) {
-    .plan-fill__surprise { justify-items: start; }
-}

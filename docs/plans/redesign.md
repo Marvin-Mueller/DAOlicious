@@ -166,7 +166,10 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R5 Comparison leftovers: verdict card with one line per person, adapt summary under the switch (not in the prototype), people/portions stepper (Marvin decides)
 - [ ] R5 Recipe page: amounts column, no-photo pot
 - [ ] R5 Cooking mode (`kochen`) with step progress line and timer pill
-- [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
+- [x] R6 Week top (`woche`): title, bag button, week between arrows, day strip with today in ink, "Woche füllen" and "Überrasch mich" side by side without hints
+- [x] R6 Week days: serif "Dienstag, 22.", "⋯" opens the day's sheet, 56px photo per dish, dashed "+ Abendessen"
+- [ ] R6 Week: party avatars beside the day, one "⋯" per dish (move, freezer, prep, remove), budget box "Rest der Woche"
+- [ ] R6 Shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
