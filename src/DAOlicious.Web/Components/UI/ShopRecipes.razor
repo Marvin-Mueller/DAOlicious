@@ -1,0 +1,31 @@
+@* The recipes the shopping list is for, folded into one row: in the shop only the list matters.
+   Open, each names the people it was scaled to and can be taken off the list. *@
+<SectionFold HeadingId="shop-recipes-heading" Title="@T["Shopping.Recipes"]" Value="@(Recipes.Count.ToString(T.Language.Culture))"
+             KeepOpen="shop-recipes" Class="shop-recipes" Tour="shop-recipes">
+    <ul class="list">
+        @foreach (var (id, title, portions) in Recipes)
+        {
+            <li class="shop-recipe">
+                <a href="/recipe/@id" class="shop-recipe__link" data-offline-keep>
+                    <span>@title</span>
+                    @if (portions is { } n)
+                    {
+                        <span class="shop-recipe__portions">@T.Plural("Portions.For", n)</span>
+                    }
+                </a>
+                <form method="post" data-enhance action="/shopping/remove-recipe">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@id" />
+                    <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Shopping.RemoveRecipe", title]">
+                        <Icon Name="x" />
+                    </button>
+                </form>
+            </li>
+        }
+    </ul>
+</SectionFold>
+
+@code {
+    /// <summary>Id, title and party size of each recipe on the list.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Id, string Title, int? Portions)> Recipes { get; set; } = [];
+}

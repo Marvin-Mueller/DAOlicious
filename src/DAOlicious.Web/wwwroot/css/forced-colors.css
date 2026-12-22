@@ -8,6 +8,7 @@
     :root:root {
         /* The traffic light keeps its colours; the ring shows the dot on any background. */
         .verdict__dot,
+        .share-bar,
         .ingredients__dot,
         .why__item::before {
             forced-color-adjust: none;

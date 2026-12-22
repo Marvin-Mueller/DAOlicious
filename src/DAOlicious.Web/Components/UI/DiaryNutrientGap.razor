@@ -10,9 +10,11 @@
     var calcium = view.Gap.Nutrient == GapNutrient.Calcium;
     <div class="diary-gap" data-nutrient-gap>
         <h3 class="diary-hints__title">@(calcium ? T["Diary.Gap.Title.Calcium"] : T["Diary.Gap.Title.Fibre"])</h3>
-        <p class="hint">@(calcium
-            ? T["Diary.Gap.Compare.Calcium", Shown(view.Gap.LastWeek), Shown(view.Gap.Before)]
-            : T["Diary.Gap.Compare.Fibre", Shown(view.Gap.LastWeek), Shown(view.Gap.Before)])</p>
+        <p class="hint">@T["Diary.Gap.Average"]</p>
+        <div class="diary-hints__list" data-gap-compare>
+            @Average(T["Diary.Gap.Before"], view.Gap.Before, view.Gap)
+            @Average(T["Diary.Gap.LastWeek"], view.Gap.LastWeek, view.Gap)
+        </div>
         @if (view.Recipes.Count > 0)
         {
             <p class="hint">@T["Diary.Gap.Recipes"]</p>
@@ -44,6 +46,13 @@
 }
 
 @code {
+    // Both bars share the larger amount as their whole, so their lengths compare directly.
+    private RenderFragment Average(string name, decimal amount, NutrientGap gap) => __builder =>
+    {
+        <ShareRow Name="@name" Count="@(gap.Nutrient == GapNutrient.Calcium ? T["Diary.Gap.Amount.Calcium", Shown(amount)] : T["Diary.Gap.Amount.Fibre", Shown(amount)])"
+                  Value="(int)(amount * 10)" Of="(int)(Math.Max(gap.Before, gap.LastWeek) * 10)" />
+    };
+
     /// <summary>The gaps with their recipes; nothing renders when empty.</summary>
     [Parameter] public IReadOnlyList<NutrientGapView> Gaps { get; set; } = [];
 

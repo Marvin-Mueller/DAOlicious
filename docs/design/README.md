@@ -273,7 +273,8 @@ Playwright with `forcedColors: 'active'` (`e2e/tests/forced-colors.spec.ts`).
 | Filter group with counts | `<details class="filter-group">`, `.filter-group__mark`, `.filter-chip__count`, `.filter-toggle__count`, `.is-none` (`css/filter-sheet.css`, `js/filter-sheet.js`) | a group of choices in a sheet that folds, marks with a dot when something in it is chosen and shows per choice how many results it leaves; the primary button counts too ("12 Rezepte anzeigen"); recipe filter sheet ([features/filter-counts.md](../features/filter-counts.md)) |
 | More sheet | `<RecipeMoreSheet>` (rows `<RecipeMoreRow>` from the page's chrome, `RecipeChrome`: add an action there, not in the markup): round `.more-btn` (icon `more`, 44 px) opens `[popover].sheet.more-sheet` with a recipe header (`__photo`, `__title`, time, verdict), `.more-sheet__list` of `.more-row` (icon + label, 44 px, one per action) and `.more-sheet__danger` for destructive rows; `css/recipe-more.css`, `js/recipe-more.js` | the rarer actions of a detail page (wish 49i: share, note, rate, print, original, edit, delete); only the page's main actions stay on the page. A row that opens another sheet carries `data-more-then` and hands over (this sheet closes, the other rises alone); a row that leaves carries `data-more-close` |
 | Photo strip and viewer | `<RecipeGallery>`: `.gallery__strip` of square `.gallery__thumb` buttons (step number in `.gallery__step`, `.gallery__add` tile) and `[popover].viewer` (full screen on `--color-media`, `.viewer__track` swiping `.viewer__slide`s, `.viewer__bar` with label and actions); `css/recipe-gallery.css`, `js/recipe-gallery.js` | the household's own photos of a recipe ([features/own-photos.md](../features/own-photos.md)): thumbnails carry no buttons, actions live in the viewer's bar; any element with `popovertarget="photo-viewer" data-viewer-index` opens it at that photo (hero, a step's camera mark) |
-| Facts list | `dl.facts` (`css/substitute-sheet.css`): term in `--color-text-2` left, value right, one row per fact | a few named facts in a sheet (substitute sheet, [features/substitutes.md](../features/substitutes.md)); rows without data are left out, never filled with a placeholder; later sheets (techniques, restaurants) reuse it |
+| Facts list | `dl.facts` (`css/substitute-sheet.css`): term in `--color-text-2` left, value right, one row per fact | a few named facts in a sheet (substitute sheet, [features/substitutes.md](../features/substitutes.md)); rows without data are left out, never filled with a placeholder; later sheets (techniques, restaurants) reuse it. `<Facts Rows>` is the small variant (`.facts--small`) in the size of the text around it, for a note or a card |
+| Share as a bar | `<ShareRow Name Count Value Of From>`, inside a list `<ShareBar Value Of From>` (`css/share-bar.css`): name left, numbers right, a thin neutral bar below; `From` marks where a goal range starts | a part of a whole or progress towards a goal (diary hints, test phase, common causes). Never without its numbers, never in a verdict colour |
 | Substitute sheet | `<SwapTarget SheetId>` (`.swap-link`: the substitute's name as a 44 px text button) opens `<SubstituteSheet>` (`[popover].sheet.swap-sheet`: facts, product hint, "Andere Möglichkeiten" with fit per candidate) | the "why" rows on the recipe page and "Check an ingredient" (wish 36b); print, share text and shopping list keep the plain name |
 | Switch | `.toggle` + `input.switch[role=switch]` | on/off settings |
 | Input | `.field`, `.input`, `.field__hint` | forms; font ≥ 16px (otherwise iOS zooms) |
@@ -590,8 +591,17 @@ The UI is German; the examples below are the German UI strings, with English glo
   „Histaminintoleranz berücksichtigen“ ("take histamine intolerance into account":
   what does the app do with it?).
 - **As short as possible.** Switches and labels 1 to 3 words. Hints at most one
-  short line. Explanatory texts at most two sentences. Every word must do something; „bitte“
+  short line. Explanatory texts at most two sentences and 140 characters in every
+  language, help answers 660 (`LocalizationTests.Texts_StayShort_InEveryLanguage`). Every word must do something; „bitte“
   ("please"), „einfach“ ("simply"), „hier“ ("here"), „jetzt“ ("now") can usually go.
+- **One piece of information per element.** Several facts in one text are slow to take in. Give
+  each its own element: a row with label and value (`Facts`), a chip, an icon with a word, one
+  person or ingredient per row; tappable where there is more to see. Running text is for one
+  thought only; longer explanations (help answers) are one short paragraph per thought.
+  Separate elements need space, not more boxes: no extra borders or cards around them.
+- **Show it when that is faster than reading it.** A share or progress is a thin neutral bar
+  (`ShareRow`, `ShareBar`) next to its numbers and replaces the sentence. Never colour or shape alone;
+  verdicts and allergens keep their words.
 - **Buttons say what happens:** a verb, with an object if needed („Importieren“, „Neu bewerten“,
   „Gruppe anlegen“, „Alex löschen“: import, re-assess, create group, delete Alex).
   Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").
