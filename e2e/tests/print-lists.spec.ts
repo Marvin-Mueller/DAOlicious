@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone, removeMeal } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
@@ -69,7 +69,7 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   await expect(meal.locator('.plan-meal__title')).toBeVisible();
   // No controls on paper: neither the meal's forms nor its buttons (meal prep, cook fresh, remove).
   for (const control of await meal.locator('form, button').all()) await expect(control).toBeHidden();
-  await expect(meal.locator('[data-plan-move]')).toBeHidden();
+  await expect(meal.locator('.plan-meal__more')).toBeHidden();
   await expect(print).toBeHidden();
   // Nor those of the week and its days: only the dates stay on the subtitle line.
   await expect(page.locator('.plan-week-nav')).toBeVisible();
@@ -77,7 +77,7 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
+  await afterPost(page, () => removeMeal(meal));
 });
 
 test.describe('live', () => {

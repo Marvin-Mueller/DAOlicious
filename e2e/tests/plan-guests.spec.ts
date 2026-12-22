@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 
 // Cooking for guests (docs/features/guests.md): the host makes a link for a meal on the week plan, a guest
@@ -65,7 +65,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   // suit host and guest. The demo recipes are main dishes; other specs may import a starter or
   // dessert into the shared household first, so the count of courses is not fixed.
   const meals = dayBox.locator('.plan-meal');
-  await afterPost(page, () => meals.first().locator('form[action="/week/remove"] button').click());
+  await afterPost(page, () => removeMeal(meals.first()));
   await expect(meals).toHaveCount(0);
   // The outcome shows inside the strip, where the thumb is (the page scrolls back to the button).
   const suggest = strip.getByRole('button', { name: 'Menü für alle vorschlagen' });
@@ -100,7 +100,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expect(other.locator('h1')).toHaveText('Diese Einladung ist vorbei');
   await other.close();
   for (let left = courses; left > 0; left--) {
-    await afterPost(page, () => meals.first().locator('form[action="/week/remove"] button').click());
+    await afterPost(page, () => removeMeal(meals.first()));
     await expect(meals).toHaveCount(left - 1);
   }
 });
@@ -146,7 +146,7 @@ async function cleanUp(page: Page, dayBox: Locator) {
     await afterPost(page, () => strip.getByRole('button', { name: 'Link beenden' }).click());
   }
   const meal = dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
 }
 

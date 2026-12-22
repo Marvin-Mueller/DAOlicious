@@ -216,26 +216,18 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                     <PlanFreshHint Items="meal.Fresh" />
                                 }
                             </a>
-                            @if (!past && meal.FromLeftovers)
+                            @{ var cookFresh = !past && meal.FromLeftovers; }
+                            <PlanMealMore Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" CanMove="!past"
+                                          CookFresh="cookFresh" Prep="@(!cookFresh && meal.BatchDays is not null)"
+                                          MoveTour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
+                            @if (!past)
                             {
-                                <PlanCookFresh Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" />
+                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
                             }
-                            else if (meal.BatchDays is { } batchDays)
+                            @if (!cookFresh && meal.BatchDays is { } batchDays)
                             {
                                 <PlanMealPrep Meal="meal.Entry" Title="@meal.Title" Days="batchDays" WeekStart="_weekStart" />
                             }
-                            @if (!past)
-                            {
-                                <PlanMoveSheet Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today"
-                                               Tour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
-                            }
-                            <PlanFreezer Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" />
-                            <form method="post" data-enhance action="/week/remove">
-                                <AntiforgeryToken />
-                                <input type="hidden" name="id" value="@meal.Entry.Id" />
-                                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-                                <button type="submit" class="btn btn--quiet btn--sm" aria-label="@T["Plan.Remove", meal.Title]"><Icon Name="x" /></button>
-                            </form>
                         </li>
                     }
                 </ul>
