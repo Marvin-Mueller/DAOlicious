@@ -15,6 +15,7 @@ builder.Services.AddScoped<SamplePlan>();
 
 await using var app = builder.Build();
 app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(AppFiles.WebRoot) });
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(AppFiles.DemoPhotos), RequestPath = "/recipe-images" });
 app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapGet("/healthz", () => "ok");

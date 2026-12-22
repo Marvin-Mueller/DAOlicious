@@ -85,32 +85,37 @@ internal sealed partial class DeviceStore : IDisposable
     /// Makes the file the account's: another account's data and unsent changes are deleted, so
     /// they are neither shown to nor sent for someone else.
     /// </summary>
-    public void UseAccount(string accountId)
+    /// <returns>Whether another account's data was deleted.</returns>
+    public bool UseAccount(string accountId)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
-        if (Read<string>(db, Account) is { } stored && stored != accountId)
+        var other = Read<string>(db, Account) is { } stored && stored != accountId;
+        if (other)
         {
             Clear(db);
         }
 
         Write(db, Account, accountId);
         transaction.Commit();
+        return other;
     }
 
     /// <summary>Deletes everything (signing out).</summary>
     /// <param name="unlessWaiting">Deletes nothing while the outbox holds changes.</param>
-    public void Clear(bool unlessWaiting = false)
+    /// <returns>Whether it was deleted.</returns>
+    public bool Clear(bool unlessWaiting = false)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
         if (unlessWaiting && LastSeq(db) > 0)
         {
-            return;
+            return false;
         }
 
         Clear(db);
         transaction.Commit();
+        return true;
     }
 
     /// <summary>

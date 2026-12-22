@@ -41,6 +41,7 @@ public class AllergenFreeFoodsTests
     [InlineData("agar-agar")]
     [InlineData("natriumcitrat")]
     [InlineData("neutrales öl")]
+    [InlineData("frischen kräutern")] // "in Öl mit frischen Kräutern"
     [InlineData("getrocknetes basilikum")] // a word of the herbs' own
     [InlineData("morcheln, getrocknet")]
     [InlineData("salatgurke")]

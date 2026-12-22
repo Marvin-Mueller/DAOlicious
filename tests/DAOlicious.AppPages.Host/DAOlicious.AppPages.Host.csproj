@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <AssemblyMetadata Include="AppIndex" Value="$(MSBuildThisFileDirectory)..\..\src\DAOlicious.App\wwwroot\index.html" />
+    <AssemblyMetadata Include="DemoPhotos" Value="$(MSBuildThisFileDirectory)..\..\docs\assets\demo-photos" />
     <AssemblyMetadata Include="WebRoot" Value="$(MSBuildThisFileDirectory)..\..\src\DAOlicious.Web\wwwroot" />
   </ItemGroup>
 

@@ -161,6 +161,7 @@ AppStoredRecipe
   extras: AppRecipeExtras?
   homemade: StoredHomemadeLink[]?
   original: RecipeDetail?
+  photo: string?
   recipe: RecipeDetail
 
 AppStoredRecipesResponse

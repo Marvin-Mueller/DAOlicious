@@ -27,7 +27,9 @@ public sealed partial class DeviceData : IDisposable
         _time = time ?? TimeProvider.System;
         ArgumentNullException.ThrowIfNull(api);
         _store = new DeviceStore(path);
-        _sync = new DeviceSync(_store, api, _time);
+        // Next to the file, so the folder's protection and "no backup" count for the pictures too.
+        Photos = new DevicePhotos(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "photos"), api, _time);
+        _sync = new DeviceSync(_store, Photos, api, _time);
     }
 
     /// <summary>Whose data this is; null before the first sync.</summary>
@@ -60,6 +62,12 @@ public sealed partial class DeviceData : IDisposable
 
         return PendingChanges.On(read ?? parsed?.Recipes ?? [], waiting);
     }
+
+    /// <summary>The recipes' pictures.</summary>
+    public DevicePhotos Photos { get; }
+
+    /// <summary>Web path of the picture that stands for a recipe, or null.</summary>
+    internal static string? PhotoOf(AppStoredRecipe stored) => stored.Photo ?? stored.Recipe.ImagePath;
 
     /// <summary>One recipe with its flags, or null when the device does not have it.</summary>
     public RecipeDetail? Recipe(string id) => StoredRecipe(id)?.Recipe;
