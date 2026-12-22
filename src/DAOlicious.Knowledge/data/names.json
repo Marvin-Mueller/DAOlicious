@@ -4229,5 +4229,33 @@
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
     "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Guss aus Speisestärke": {
+    "en": "Starch glaze",
+    "es": "Glaseado de almidón"
+  },
+  "2 EL Speisestärke in 3 bis 4 EL kaltem Wasser glatt rühren, in 150 ml heissen Saft mit 1 bis 2 EL Zucker geben und 1 Minute kochen, warm verteilen. Wird etwas trüber und weicher. Die Histaminliste führt Stärke als gut verträglich, das Geliermittel Carrageen im Tortenguss als zu meiden.": {
+    "en": "Stir 2 tbsp starch into 3 to 4 tbsp cold water until smooth, add to 150 ml hot juice with 1 to 2 tbsp sugar and boil for 1 minute, then spread while warm. Turns out slightly cloudier and softer. The histamine list rates starch as well tolerated, and the gelling agent carrageenan in cake glaze as one to avoid.",
+    "es": "Disuelve 2 cucharadas de almidón en 3 o 4 cucharadas de agua fría, añádelo a 150 ml de zumo caliente con 1 o 2 cucharadas de azúcar, hierve 1 minuto y repártelo templado. Queda algo más turbio y blando. La lista de histamina considera bien tolerado el almidón y a evitar el gelificante carragenano del glaseado para tartas."
+  },
+  "Speisestärke": {
+    "en": "Starch",
+    "es": "Almidón"
+  },
+  "Mit etwas kaltem Wasser glatt rühren, in die kochende Sauce geben und kurz aufkochen; bindet stärker, also mit weniger anfangen.": {
+    "en": "Stir with a little cold water until smooth, add to the boiling sauce and boil briefly; it thickens more strongly, so start with less.",
+    "es": "Dilúyelo en un poco de agua fría, añádelo a la salsa hirviendo y dale un hervor; espesa más, así que empieza con menos."
+  },
+  "Tortenguss": {
+    "en": "Cake glaze",
+    "es": "Glaseado para tartas"
+  },
+  "Saucenbinder": {
+    "en": "Sauce thickener",
+    "es": "Espesante para salsas"
+  },
+  "Soßenbinder": {
+    "en": "Sauce thickener",
+    "es": "Espesante para salsas"
   }
 }

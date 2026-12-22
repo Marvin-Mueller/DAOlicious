@@ -215,6 +215,15 @@ public sealed partial class SighiProfileRepository
             ("scharfe gewürze", ["peperoncini"]),
             ("schokoladenstreusel", ["schokostreusel"]),
             ("vanillearoma", ["vanillepuddingpulver"]),
+            // Names from the live app's coverage list. Cake glaze is starch set with carrageenan and
+            // sauce binder is starch with maltodextrin and milk sugar, all three well tolerated (product
+            // labels, sources.md TGL and SBI); the elderflower is what the list rates as its syrup;
+            // plain nachos are maize, oil and salt (NAC), so a flavoured name keeps its own lookup.
+            ("carrageen", ["tortenguss", "tortenguss klar", "tortenguss rot", "tortengusspulver"]),
+            ("stärke", ["saucenbinder", "saucenbinder hell", "saucenbinder dunkel", "soßenbinder", "sossenbinder",
+                "soßenbinder hell", "soßenbinder dunkel", "sossenbinder hell", "sossenbinder dunkel"]),
+            ("holunderblütensirup", ["holunderblüte", "holunderblütendolde", "holunderdolde"]),
+            ("mais", ["nacho", "nachochip", "tortillachip", "tortilla chips"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)

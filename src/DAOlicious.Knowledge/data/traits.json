@@ -53,6 +53,7 @@
   //   [AWMF] S2k guideline 061-031 (2022), food allergy management
   //   [GGA]  gesundheit.gv.at "Kreuzallergie"     [DAK] DAK "Kreuzallergie" table
   //          Pollen food syndrome: birch, grass and mugwort kinds; only foods every source lists
+  //   [TGL]  Cake glaze and [SBI] sauce binder: ingredient lists of the common brands (see sources.md)
   //   [SEED] Seed swaps for nuts, peanut, sesame and soy: Allergy & Asthma Network and Kids
   //          With Food Allergies substitution pages; coconut aminos: Healthline (see sources.md)
   //          Toasted pumpkin seeds for whole nuts on top (RawTopping) and pumpkin seed butter
@@ -402,8 +403,11 @@
     // Spekulatius may be spiced or not (Leitsaetze III.1), so salicylates "depend on the product".
     { "key": "spekulatius", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "TreeNuts", "Soy", "Salicylates"] },
     { "key": "amarettini",  "match": "part",   "contains": ["Egg"], "may": ["TreeNuts", "Gluten", "Wheat"] },
-    { "key": "saucenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"] },
-    { "key": "sossenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"] },
+    { "key": "tortenguss",  "match": "part",   "note": "Starch set with carrageenan [TGL]: no trait, a histamine swap only",
+      "alternatives": [ { "toDisplay": "Guss aus Speisestärke", "toCanonical": "speisestärke", "context": "Any", "quality": "Noticeable", "fixes": ["Histamine"], "note": "2 EL Speisestärke in 3 bis 4 EL kaltem Wasser glatt rühren, in 150 ml heissen Saft mit 1 bis 2 EL Zucker geben und 1 Minute kochen, warm verteilen. Wird etwas trüber und weicher. Die Histaminliste führt Stärke als gut verträglich, das Geliermittel Carrageen im Tortenguss als zu meiden." } ] },
+    { "key": "saucenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"], "lactose": "Low", "note": "Starch with milk sugar in the common brands [SBI]",
+      "alternatives": [ { "toDisplay": "Speisestärke", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Milk", "Lactose"], "note": "Mit etwas kaltem Wasser glatt rühren, in die kochende Sauce geben und kurz aufkochen; bindet stärker, also mit weniger anfangen." } ] },
+    { "key": "sossenbinder","match": "part",   "may": ["Gluten", "Wheat", "Milk"], "lactose": "Low", "alternativesOf": "saucenbinder" },
     { "key": "mehlschwitze","match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "roux",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"], "may": ["Wheat"],
