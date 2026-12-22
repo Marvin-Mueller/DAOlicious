@@ -78,6 +78,15 @@ public class OwnToleranceTests
         Assert.False((Strict with { Tolerated = ["Tomaten"] }).Tolerates("tomatenmark"));
     }
 
+    /// <summary>The ingest stores "3 Klementinen" as "klementine": the word as people write it must still reach it.</summary>
+    [Theory]
+    [InlineData("Klementinen", "klementine")]
+    [InlineData("Clementinen", "clementine")]
+    [InlineData("Mandarinen", "mandarine")]
+    [InlineData("Kiwis", "kiwi")]
+    public void NotTolerated_PluralWord_MeetsTheStoredSingular(string word, string canonical) =>
+        Assert.True((Strict with { NotTolerated = [word] }).DoesNotTolerate(canonical));
+
     [Fact]
     public void NotTolerated_WinsOverTolerated()
     {
