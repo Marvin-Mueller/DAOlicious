@@ -4,7 +4,7 @@
 <div class="field">
     <label for="note-text" class="visually-hidden">@T["Recipe.Note"]</label>
     <textarea id="note-text" name="note" class="input input--area" rows="6" maxlength="@RecipeNotes.MaxLength"
-              placeholder="@T["Recipe.Note.Placeholder"]" value="@Text" @oninput="@(e => Changed.InvokeAsync(e.Value as string))"></textarea>
+              placeholder="@T["Recipe.Note.Placeholder"]" @bind:get="Text" @bind:set="Changed.InvokeAsync" @bind:event="oninput"></textarea>
     <p class="field__hint">@T["Recipe.Note.Hint"]</p>
 </div>
 

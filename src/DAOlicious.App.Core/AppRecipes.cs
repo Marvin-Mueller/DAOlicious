@@ -13,6 +13,7 @@ public sealed record SampleRecipes(IReadOnlyList<AppStoredRecipe> Recipes, Perso
 /// <param name="Recipe">The chosen text, rated for the party.</param>
 /// <param name="Party">Who it is rated for.</param>
 /// <param name="Guests">Guests who only count for the amounts.</param>
+/// <param name="Servings">Portions the amounts are written for: the household's correction, else those of the version it keeps, also while the original is shown; null when neither is known.</param>
 /// <param name="Factor">What its amounts are multiplied by for everyone at the table.</param>
 /// <param name="Each">The recipe rated for each person alone.</param>
 /// <param name="Own">What the household's own version changed, also while the original is shown; null without one.</param>
@@ -22,15 +23,13 @@ public sealed record ShownRecipe(
     RecipeDetail Recipe,
     PartySelection Party,
     int Guests,
+    int? Servings,
     double Factor,
     IReadOnlyList<(PersonProfile Person, RecipeDetail Recipe)> Each,
     OwnVersionNote? Own,
     AppRecipeExtras? Extras,
     IReadOnlyList<StoredHomemadeLink> Homemade)
 {
-    /// <summary>Portions the amounts are written for: the household's correction, else the recipe's own; null when neither is known.</summary>
-    public int? Servings => Extras?.Servings ?? Recipe.Servings;
-
     /// <summary>Portions the people at the table eat together, guests included.</summary>
     public double Eaten => PortionFactors.Default.Sum(Party.People, Guests);
 }
@@ -110,11 +109,14 @@ public sealed class AppRecipes(HouseholdSync household, AppSession session, Samp
     private static ShownRecipe Show(AppStoredRecipe stored, PartySelection party, int guests, bool original)
     {
         var text = original && stored.Original is { } first ? first : stored.Recipe;
+        // One number for both texts, as on the web: the portions sheet sets it for the recipe, not for a version.
+        var servings = stored.Extras?.Servings ?? stored.Recipe.Servings;
         return new(
             DeviceHousehold.Rate(text, party),
             party,
             guests,
-            Portions.Factor(stored.Extras?.Servings ?? text.Servings, PortionFactors.Default.Sum(party.People, guests)),
+            servings,
+            Portions.Factor(servings, PortionFactors.Default.Sum(party.People, guests)),
             [.. party.People.Select(p => (p, text.EvaluatedFor([p.Settings])))],
             stored.Recipe.Own,
             stored.Extras,

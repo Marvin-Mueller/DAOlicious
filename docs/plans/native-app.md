@@ -313,6 +313,8 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
   the native sheet that has a web popover's content. The samples offer neither.
 - `RecipeNoteFields` and `RecipePortionsFields` are the web's fields too. The app's sheets take over
   what is kept once, so a sync cannot replace what someone is typing.
+- Both versions of a recipe count in the same portions, as on the web's recipe page: the household's
+  correction, else the number of the version it keeps.
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
 
 ### Data on the device (18c-2b2)
@@ -327,7 +329,8 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   hold back the others. A change stays until the server answered; sent twice, it changes nothing.
   A batch ends where one request would not keep the order (`DeviceSync.Batch`).
 - **Refused changes** (day full or past, recipe gone, not readable for the server) are kept in
-  `Refused()` for a notice; the screens bring its text. When the server answers 400 for a whole request, the
+  `Refused()` for a notice; the screens bring its text. Each screen clears and counts only its own
+  part (`ClearRefused(lane)`, `IsWaiting(lane)`). When the server answers 400 for a whole request, the
   batch is halved until the one change it cannot read is alone. For that, every answer of a
   route names the contract version, also when the body could not be parsed.
 - **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the

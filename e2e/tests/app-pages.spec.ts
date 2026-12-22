@@ -125,6 +125,30 @@ test('Note sheet: what is typed is saved, and an existing note can be changed or
   await expect(page.getByTestId('saved')).toHaveText('(removed)');
 });
 
+test('Note sheet: fast typing in the middle of a note loses nothing', async ({ page }) => {
+  await openSheet(page, 'note?note=Anfang%20Ende');
+  const note = page.getByLabel('Meine Notiz');
+  await note.evaluate((field: HTMLTextAreaElement) => {
+    field.focus();
+    field.setSelectionRange(7, 7);
+  });
+  await page.keyboard.type('Mehr Salz, dazu etwas frischer Dill ');
+  await expect(note).toHaveValue('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
+});
+
+test('Portions sheet: a sync that changes the party leaves the typed number alone', async ({ page }) => {
+  await openSheet(page, 'portions');
+  const field = page.getByLabel('Portionen im Rezept');
+  await field.fill('6');
+  await page.getByRole('button', { name: 'Sync' }).click();
+  await expect(page.getByTestId('portions-need')).toContainText('4,5');
+  await expect(field).toHaveValue('6');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('6');
+});
+
 test('Portions sheet: suggests what the table eats, saves the number and refuses an impossible one', async ({ page }) => {
   await openSheet(page, 'portions');
   const field = page.getByLabel('Portionen im Rezept');

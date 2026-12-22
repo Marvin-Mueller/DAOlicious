@@ -86,6 +86,17 @@ public sealed class AppRecipesTests : IDisposable
     }
 
     [Fact]
+    public async Task BothVersionsCountInTheSamePortions()
+    {
+        // The original names none, our version four: the page must not offer to set what the sheet already knows.
+        _server.Recipes = [new(Recipe("r1", "Unsere Suppe") with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", Recipe("r1", "Suppe") with { Servings = null })];
+        await SignInAsync();
+
+        Assert.Equal((4, 0.5), (_recipes.Find("r1")!.Servings, _recipes.Find("r1")!.Factor));
+        Assert.Equal((4, 0.5), (_recipes.Find("r1", original: true)!.Servings, _recipes.Find("r1", original: true)!.Factor));
+    }
+
+    [Fact]
     public async Task RedRecipesAreListedAsRed_AndOpen()
     {
         _server.Recipes = [new(Recipe("r2", "Shakshuka", core: true), null)];

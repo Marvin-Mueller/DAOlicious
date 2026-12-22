@@ -232,6 +232,13 @@ internal sealed class DeviceStore : IDisposable
         return LastSeq(db);
     }
 
+    /// <summary>The position of the lane's newest waiting change, 0 when none waits.</summary>
+    public long LastSeq(OutboxLane lane)
+    {
+        using var db = Open();
+        return Rows(db, "SELECT IFNULL(MAX(seq), 0) FROM outbox WHERE lane = $lane", r => r.GetInt64(0), ("$lane", (int)lane)).Single();
+    }
+
     private static long LastSeq(SqliteConnection db) =>
         Rows(db, "SELECT IFNULL(MAX(seq), 0) FROM outbox", r => r.GetInt64(0)).Single();
 
@@ -312,11 +319,20 @@ internal sealed class DeviceStore : IDisposable
         return [.. Rows(db, "SELECT json FROM refused ORDER BY seq", r => Parse<DeviceChange>(r.GetString(0))).OfType<DeviceChange>()];
     }
 
-    /// <summary>Forgets the refused changes once the person has seen them.</summary>
-    public void ClearRefused()
+    /// <summary>Forgets the lane's refused changes once the person has seen them.</summary>
+    public void ClearRefused(OutboxLane lane)
     {
         using var db = Open();
-        _ = Run(db, "DELETE FROM refused");
+        using var transaction = db.BeginTransaction();
+        foreach (var (seq, change) in Rows(db, "SELECT seq, json FROM refused", r => (r.GetInt64(0), Parse<DeviceChange>(r.GetString(1)))))
+        {
+            if (change?.Lane == lane)
+            {
+                _ = Run(db, "DELETE FROM refused WHERE seq = $seq", ("$seq", seq));
+            }
+        }
+
+        transaction.Commit();
     }
 
     private SqliteConnection Open()

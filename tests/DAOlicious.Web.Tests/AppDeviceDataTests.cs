@@ -369,7 +369,9 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Equal("r1", Assert.Single(refused.OfType<MealPlanned>()).RecipeId);
         Assert.Equal(["Reis", DeviceNetwork.Unreadable], refused.OfType<DiaryAdded>().Select(d => d.Entry.Text).Order(StringComparer.Ordinal));
 
-        _device.ClearRefused();
+        _device.ClearRefused(OutboxLane.Diary);
+        Assert.Equal("r1", Assert.IsType<MealPlanned>(Assert.Single(_device.Refused())).RecipeId);
+        _device.ClearRefused(OutboxLane.Plan);
         Assert.Empty(_device.Refused());
         _network.Requests.Clear();
         _ = await _device.SendAsync();
@@ -459,6 +461,8 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Equal(expected, _device.StoredRecipe("r1")!.Extras);
         Assert.Equal(AppApiFailure.Offline, await _device.SendAsync());
         Restart();
+        // The shopping list says "not synced yet" only for its own changes.
+        Assert.Equal((true, false), (_device.IsWaiting(OutboxLane.Recipes), _device.IsWaiting(OutboxLane.Shopping)));
         Assert.Equal([expected, null], _device.Recipes().Select(r => r.Extras));
 
         _network.Offline = false;

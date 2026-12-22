@@ -36,6 +36,10 @@ public sealed partial class DeviceData : IDisposable
     /// <summary>Whether changes made here still wait for the server.</summary>
     public bool HasWaiting => _store.LastSeq() > 0;
 
+    /// <summary>Whether changes to one part of the household still wait for the server.</summary>
+    /// <param name="lane">The part.</param>
+    public bool IsWaiting(OutboxLane lane) => _store.LastSeq(lane) > 0;
+
     /// <summary>People and groups for "Today for" and the verdicts; null before the first sync.</summary>
     public DeviceHousehold? Household =>
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
@@ -85,8 +89,9 @@ public sealed partial class DeviceData : IDisposable
     /// </summary>
     public IReadOnlyList<DeviceChange> Refused() => _store.Refused();
 
-    /// <summary>The person has seen the notice about <see cref="Refused"/>.</summary>
-    public void ClearRefused() => _store.ClearRefused();
+    /// <summary>The person has seen the notice about one part's <see cref="Refused"/> changes; the others stay for theirs.</summary>
+    /// <param name="lane">The part.</param>
+    public void ClearRefused(OutboxLane lane) => _store.ClearRefused(lane);
 
     /// <summary>Ticks a shopping line off or opens it again.</summary>
     public void Tick(string key, bool done) => _store.Add(new LineTicked(key, done));
