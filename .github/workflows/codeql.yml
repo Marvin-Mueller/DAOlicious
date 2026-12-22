@@ -1,12 +1,14 @@
 name: CodeQL
 
 # Replaces GitHub's CodeQL "default setup" (same languages, build mode none, default query
-# suite, weekly scan), with three differences that save runners: the account runs at most
+# suite, weekly scan), with four differences that save runners: the account runs at most
 # 20 Actions jobs at a time (GitHub Free), and the default setup started 4 jobs on every
 # PR push without cancelling superseded runs (measured 2026-12-08).
 # - A newer push to the same PR cancels its running analysis.
 # - Draft PRs are skipped; "ready for review" starts the analysis.
 # - PRs that only touch docs, Markdown or changelog fragments are skipped.
+# - A PR analyses only the languages it changes; it used a quarter of all runner time in a
+#   burst before (measured 2026-12-22). Master and the weekly scan analyse every language.
 # The default setup must be switched off in the repo settings (Code security, CodeQL
 # analysis), otherwise GitHub rejects these uploads.
 
@@ -32,9 +34,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  languages:
+    name: Languages (which ones this change touches)
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.pick.outputs.list }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # the PR merge commit and its base
+      - id: pick
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
+          else
+            files=everything
+          fi
+          # A file type without a rule here starts every language.
+          list=$(while IFS= read -r file; do
+            case "$file" in
+              .github/workflows/codeql.yml) echo actions csharp javascript-typescript python ;;
+              .github/*) echo actions ;;
+              *.cs | *.razor | *.csproj | *.props | *.targets | *.slnx) echo csharp ;;
+              *.js | *.cjs | *.mjs | *.ts | *.tsx | *.html | */package.json | */package-lock.json) echo javascript-typescript ;;
+              *.py) echo python ;;
+              *.md | *.json | *.css | *.svg | *.png | *.jpg | *.webp | *.txt | *.sh) ;;
+              *) echo actions csharp javascript-typescript python ;;
+            esac
+          done <<< "$files" | tr ' ' '\n' | sort -u | jq -Rnc '[inputs | select(. != "")]')
+          echo "list=$list" | tee -a "$GITHUB_OUTPUT"
+
   analyze:
     name: Analyze (${{ matrix.language }})
-    if: github.event.pull_request.draft != true
+    needs: languages
+    if: needs.languages.outputs.list != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -44,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, csharp, javascript-typescript, python]
+        language: ${{ fromJSON(needs.languages.outputs.list) }}
     steps:
       - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4

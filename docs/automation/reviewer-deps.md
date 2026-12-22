@@ -47,7 +47,7 @@ Security beats the "three per run" limit of section 2b.
      idea agent puts it at the top).
    - No fix yet, or the vulnerable code path is not used: leave it open and mention it
      in the final message. Never dismiss an alert yourself.
-2. **CodeQL in PRs:** the head commit has the check runs `Analyze (<language>)` and
+2. **CodeQL in PRs:** the head commit has the check runs `Analyze (<language>)` (only the languages the PR changes) and
    `CodeQL` (none on a PR that only touches docs, Markdown or `changelog.d/`). A failing `CodeQL` check, or annotations on it
    (`gh api repos/Marvin-Mueller/DAOlicious/check-runs/<id>/annotations`), are new
    alerts introduced by the PR: finding "blocking", the developer fixes the code

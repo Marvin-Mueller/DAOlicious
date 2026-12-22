@@ -62,7 +62,7 @@ review slots any more. Three roles, each as its own cloud session:
 - **Dependencies:** Dependabot opens update PRs weekly; the reviewer checks and merges
   them itself ([reviewer.md](reviewer.md), section 2b).
 - **Security alerts:** Dependabot alerts and security updates plus CodeQL
-  (`.github/workflows/codeql.yml`, skips drafts and docs-only PRs) run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
+  (`.github/workflows/codeql.yml`, skips drafts and docs-only PRs, a PR analyses only the languages it changes) run on GitHub; the reviewer works them off and blocks PRs that add CodeQL alerts
   ([reviewer.md](reviewer.md), section 2c).
 - **No waiting queue:** developer and reviewer fire each other right away (developer.md
   section 6, reviewer.md step 2.5) instead of waiting for the hourly run; a watchdog in
