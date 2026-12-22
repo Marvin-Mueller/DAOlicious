@@ -19,23 +19,44 @@ public enum TextSize
 /// </summary>
 public static class TextSizePreference
 {
-    /// <summary>Cookie holding the size key; absent means <see cref="TextSize.Normal"/>.</summary>
+    /// <summary>Cookie holding the chosen size key; absent means "Automatic".</summary>
     public const string CookieName = "dao-text";
+
+    /// <summary>
+    /// Cookie with the size key that fits the text size set in the device's own settings, written
+    /// by <c>js/text-size.js</c>; absent on devices that do not tell (then "Automatic" is Normal).
+    /// </summary>
+    public const string DeviceCookieName = "dao-text-device";
+
+    /// <summary>Value for "no choice of my own" in links; it removes the cookie.</summary>
+    public const string AutoKey = "auto";
 
     /// <summary>All sizes in the order the settings show them.</summary>
     public static IReadOnlyList<TextSize> All { get; } = [TextSize.Normal, TextSize.Large, TextSize.Larger];
 
     /// <summary>Parses the query/cookie value; anything unknown is the default.</summary>
-    public static TextSize Parse(string? value) => value?.Trim().ToUpperInvariant() switch
+    public static TextSize Parse(string? value) => ParseChoice(value) ?? TextSize.Normal;
+
+    /// <summary>Like <see cref="Parse"/>, but <see langword="null"/> ("Automatic") for anything that names no size.</summary>
+    public static TextSize? ParseChoice(string? value) => value?.Trim().ToUpperInvariant() switch
     {
         "GROSS" or "LARGE" => TextSize.Large,
         "SEHR-GROSS" or "LARGER" => TextSize.Larger,
-        _ => TextSize.Normal,
+        "NORMAL" => TextSize.Normal,
+        _ => null,
     };
 
-    /// <summary>Current choice of the request.</summary>
+    /// <summary>The size to render: the person's choice, else the device's own, else Normal.</summary>
     public static TextSize Resolve(HttpContext? ctx) =>
-        Parse(ctx?.Request.Cookies[CookieName]);
+        Choice(ctx) ?? Parse(ctx?.Request.Cookies[DeviceCookieName]);
+
+    /// <summary>The person's own choice; <see langword="null"/> is "Automatic".</summary>
+    public static TextSize? Choice(HttpContext? ctx) =>
+        ParseChoice(ctx?.Request.Cookies[CookieName]);
+
+    /// <summary>Whether this device tells its text size, so "Automatic" means something on it.</summary>
+    public static bool CanFollowDevice(HttpContext? ctx) =>
+        ParseChoice(ctx?.Request.Cookies[DeviceCookieName]) is not null;
 
     /// <summary>German value used in links and the cookie.</summary>
     public static string Key(TextSize size) => size switch

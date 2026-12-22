@@ -115,10 +115,22 @@
             yield return note;
         }
 
+        foreach (var note in text.Flags.Where(f => !Entry.Splits.ContainsKey(f))
+            .Select(f => RecipePartialSwap.Text(T, f, Entry.Party.People) is { } partial ? $"{f.DisplayName}: {partial}" : null)
+            .OfType<string>().Distinct(StringComparer.Ordinal))
+        {
+            yield return note;
+        }
+
         var unknown = (Entry.Recipe.GapFlags ?? []).Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (unknown.Count > 0)
         {
             yield return T["Verdict.Uncertain.Lines", string.Join(", ", unknown)];
+        }
+
+        if (Entry.Times > 1)
+        {
+            yield return T["Booklet.Times", Entry.Times];
         }
 
         if (Entry.Stored)

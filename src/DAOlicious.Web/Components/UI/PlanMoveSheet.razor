@@ -15,7 +15,7 @@
         <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
         <PlanSlotFields Today="Today" Day="Meal.Day" Meal="Meal.Meal" />
         <p class="hint">@T["Plan.Move.Hint"]</p>
-        <button type="submit" class="btn btn--primary">@T["Plan.Move.Submit"]</button>
+        <button data-day-bound type="submit" class="btn btn--primary">@T["Plan.Move.Submit"]</button>
     </form>
 </div>
 

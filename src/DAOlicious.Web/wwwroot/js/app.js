@@ -38,6 +38,8 @@
     let quiet = false;
     window.dao = { remember }; // js/offline.js refreshes the shopping list in place
 
+    // Not a tap that itself waits for the refresh (js/opening.js): it must not hold it back.
+    const busy = '[aria-busy="true"]:not([data-tap-kept])';
     const clearBusy = () => {
         clearTimeout(busyTimer);
         document.querySelectorAll('[aria-busy="true"]').forEach(el => el.removeAttribute('aria-busy'));
@@ -48,7 +50,7 @@
     // The server is restarting and the service worker retries (js/connection.js): give the
     // busy form more time before "failed" shows.
     window.dao.holdBusy = ms => {
-        if (!document.querySelector('[aria-busy="true"]')) return;
+        if (!document.querySelector(busy)) return;
         clearTimeout(busyTimer);
         busyTimer = setTimeout(failed, ms);
     };
@@ -97,7 +99,7 @@
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
 
     const failed = () => {
-        if (!document.querySelector('[aria-busy="true"]')) return;
+        if (!document.querySelector(busy)) return;
         clearBusy();
         origin = null;
         showError(text('failed'), text('failedHint'), lastButton);
@@ -333,17 +335,35 @@
     document.addEventListener('submit', e => {
         const form = e.target;
         keepSheets = [];
+        typedMeanwhile.clear();
         if (!(form instanceof HTMLFormElement) || form.matches('[popover], [data-close-sheet]')) return;
         for (let sheet = form.parentElement?.closest('[popover]'); sheet; sheet = sheet.parentElement?.closest('[popover]')) {
             if (!sheet.id || !isOpen(sheet)) break;
             keepSheets.unshift(sheet.id); // outermost first
         }
     }, true);
+    // Leaving a data-autosubmit field by tapping a button that opens a sheet sends the form first:
+    // the page that arrives keeps that sheet open and fills it with the new values, except the
+    // fields the person has typed into while it was on its way.
+    const typedMeanwhile = new Map(); // field -> its value
+    const optionsOnTheWay = () => document.querySelector('form[data-autosubmit][aria-busy="true"]') !== null;
+    document.addEventListener('click', e => {
+        const id = e.target instanceof Element ? e.target.closest('button[popovertarget]')?.getAttribute('popovertarget') : null;
+        const sheet = id && optionsOnTheWay() ? document.getElementById(id) : null;
+        if (sheet) keepSheets = isOpen(sheet) ? keepSheets.filter(k => k !== id) : [...keepSheets, id];
+    });
+    document.addEventListener('input', e => {
+        const sheet = e.target instanceof Element ? e.target.closest('[popover]') : null;
+        if (sheet && keepSheets.includes(sheet.id) && optionsOnTheWay()) typedMeanwhile.set(e.target, e.target.value);
+    });
+
     const closeSheets = () => {
         let open = [];
         try { open = [...document.querySelectorAll(':popover-open')]; } catch { return; } // no popover support
         const keep = keepSheets;
         keepSheets = [];
+        typedMeanwhile.forEach((value, field) => { if (field.value !== value) field.value = value; });
+        typedMeanwhile.clear();
         open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
         keep.map(id => document.getElementById(id))
             .filter(el => el?.matches('[popover]') && !isOpen(el))
@@ -393,7 +413,7 @@
     // A view that lives in the page only (the full-screen kitchen card, an open map popup) says
     // so with data-live-busy while it is open; js/instant.js counts its posts on the way.
     const busyHere = (typed = typedFields().length > 0 || searching()) => typed || chosenSomewhere() || sheetOpen() || window.dao.saving > 0
-        || document.querySelector('[aria-busy="true"], [data-live-busy]') !== null;
+        || document.querySelector(`${busy}, [data-live-busy]`) !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
     let openDetails = null;
@@ -455,16 +475,36 @@
     };
     // The first visit: the page was up before the worker took over.
     worker?.addEventListener('controllerchange', reportShown);
+    const onHold = () => document.querySelector('[data-live-hold]') !== null;
+    // A tap on its way to another page: a refresh or a full load now would undo it.
+    let leftAt = -Infinity;
+    Blazor.addEventListener('enhancednavigationstart', () => { leftAt = performance.now(); });
+    const leaving = () => performance.now() - leftAt < busyTimeoutMs;
     const showNewer = path => {
         clearTimeout(newerTimer);
-        if (path !== here() || document.querySelector('[data-live-hold]')) return;
-        if (busyHere()) newerTimer = setTimeout(() => showNewer(path), 2000);
+        if (path !== here() || onHold()) return;
+        if (busyHere() || leaving()) newerTimer = setTimeout(() => showNewer(path), 2000);
         else refreshInPlace(path);
     };
+    // Since a deploy the pages have other scripts, which only start in a full load. That is about the
+    // scripts running here, not those a stored copy names, so it stays due after a tab change and
+    // until the person is not busy.
+    const running = new Set([...document.scripts].map(el => el.getAttribute('src')));
+    let fullTimer;
+    const loadInFull = () => {
+        clearTimeout(fullTimer);
+        if (busyHere() || onHold() || leaving() || !navigator.onLine) fullTimer = setTimeout(loadInFull, 1000);
+        else { window.dao.keepTap?.(); location.reload(); }
+    };
     worker?.addEventListener('message', e => {
-        const { type, path, stamp } = e.data ?? {};
-        // Already refreshed by the live stream: the page shows that stamp.
-        if (type === 'newer' && !(stamp && liveEl()?.dataset.liveVersion === stamp)) showNewer(path);
+        const { type, path, stamp, scripts = [], late } = e.data ?? {};
+        if (type !== 'newer') return;
+        if (scripts.some(file => !running.has(file))) { loadInFull(); return; }
+        // Still the stored page of an opening (js/opening.js): no post and no live refresh has
+        // rendered it anew, so it takes every answer.
+        if (document.querySelector('[data-opening]')) showNewer(path);
+        // Otherwise not when the live stream has already refreshed it: the page shows that stamp.
+        else if (!late && !(stamp && liveEl()?.dataset.liveVersion === stamp)) showNewer(path);
     });
     // A stored page opens hours after it was made: its "when" fields (data-now holds the moment the
     // server filled them) move on by the time since. A time the person typed stays.
@@ -583,6 +623,7 @@
 
     Blazor.addEventListener('enhancedload', () => {
         clearBusy();
+        leftAt = -Infinity;
         touched.clear();
         passed = new Set();
         const refreshed = quiet;
