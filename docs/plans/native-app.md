@@ -310,6 +310,10 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
 - Android needs exact alarms (`USE_EXACT_ALARM`, below Android 13 `SCHEDULE_EXACT_ALARM`), which Google Play only
   allows for alarm, timer and calendar functions: declare the cooking timer at the store release (18g).
   Android forgets alarms when the phone restarts; a timer running then only shows in the app.
+- Checked in the iPhone simulator (run 50979468228): the page hands its timers over, the sound file is in the
+  app, and while the system has not answered the page keeps ringing itself. **Not seen yet: the notification itself.**
+  The notification centre of the CI simulator did not answer within the 30 s run, and nobody taps
+  "Allow" there. Ring, tap and "Allow" need a look on a real phone, iPhone and Android, with 18g at the latest.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
