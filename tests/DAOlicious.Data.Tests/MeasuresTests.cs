@@ -34,6 +34,7 @@ public sealed class MeasuresTests
     [InlineData("1 lb", "455 g")]
     [InlineData("1/2 cup", "120 ml")]
     [InlineData("1½cups", "355 ml")]
+    [InlineData("1 ⅜ cups", "325 ml")]
     public void US_amounts_are_shown_in_metric_measures(string amount, string expected) =>
         Assert.Equal(expected, Measures.Convert(amount, MeasureSystem.Metric, English));
 

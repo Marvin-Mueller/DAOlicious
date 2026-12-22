@@ -150,7 +150,7 @@ public static partial class Portions
 
     private static readonly HashSet<string> PieceUnits = new(
     [
-        "stück", "stk", "zehe", "zehen", "dose", "dosen", "becher", "packung", "pck", "flasche", "beutel", "tüte", "kistchen", "schale",
+        "stück", "stk", "zehe", "zehen", "dose", "dosen", "becher", "packung", "pck", "flasche", "beutel", "tüte", "kistchen", "schale", "schnitz",
         "kugel", "würfel", "rolle", "glas", "kopf", "knolle", "stange", "scheibe",
     ],
     StringComparer.OrdinalIgnoreCase);
@@ -182,9 +182,11 @@ public static partial class Portions
 
         // The written number may be in a larger unit than the stored amount: the ingest keeps
         // "1 kg" as 1000 g, so the "1" is compared converted to the stored unit as well.
+        // After "je" it is the amount of one food, the stored one counts them all ("je 1 gelbe
+        // und rote Peperoni" are two).
         bool Is(double value, string? writtenUnit)
         {
-            return Matches(value, amount) || Matches(value * Conversion(writtenUnit, unit), amount);
+            return IngredientAmount.IsEach(tokens, i) || Matches(value, amount) || Matches(value * Conversion(writtenUnit, unit), amount);
         }
 
         string? After(int length)
@@ -254,17 +256,17 @@ public static partial class Portions
 
     private static bool TryParseToken(string token, out double value)
     {
-        value = token switch
+        if (FractionSigns.Value(token) is { } sign)
         {
-            "½" => 0.5,
-            "¼" => 0.25,
-            "¾" => 0.75,
-            "⅓" => 1.0 / 3,
-            "⅔" => 2.0 / 3,
-            _ => double.NaN,
-        };
-        if (!double.IsNaN(value))
+            value = sign;
+            return true;
+        }
+
+        // "1⅖": the sign glued onto the whole number, one amount for the ingest as well.
+        if (token.Length > 1 && FractionSigns.Value(token[^1]) is { } part
+            && int.TryParse(token[..^1], NumberStyles.None, CultureInfo.InvariantCulture, out var whole))
         {
+            value = whole + part;
             return true;
         }
 
