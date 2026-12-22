@@ -73,9 +73,9 @@ public sealed class ThemeTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, "<html lang=\"de\">")]
-    [InlineData("dunkel", "<html lang=\"de\" data-theme=\"dark\">")]
-    [InlineData("hell", "<html lang=\"de\" data-theme=\"light\">")]
+    [InlineData(null, "<html lang=\"de\" data-text-auto=\"\">")]
+    [InlineData("dunkel", "<html lang=\"de\" data-theme=\"dark\" data-text-auto=\"\">")]
+    [InlineData("hell", "<html lang=\"de\" data-theme=\"light\" data-text-auto=\"\">")]
     public async Task Page_RendersThemeAttribute(string? cookie, string expectedHtmlTag)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, "/profile");
