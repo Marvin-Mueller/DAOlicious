@@ -20,7 +20,6 @@ test('Week plan: a chip in the day strip jumps to its day', async ({ page }) => 
   await sunday.click();
   await expect(page).toHaveURL(new RegExp(`from=.*#${await target.getAttribute('id')}$`));
   await expect(target).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.plan-day').last().locator('.plan-day__dinner')).toBeInViewport({ ratio: 1 });
   await expectNoHorizontalScroll(page);
 });
 

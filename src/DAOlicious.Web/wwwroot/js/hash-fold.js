@@ -8,22 +8,26 @@
 
     const key = name => `dao-fold:${location.pathname}:${name}`;
 
-    const openTarget = () => {
+    // jumped: the person just followed a link here. The browser may have opened the fold itself by
+    // then, so an open fold still needs the scroll; after any other patch it must stay where it is.
+    const openTarget = jumped => {
         if (!location.hash) return;
         const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
         const fold = target?.querySelector(':scope > details') ?? target?.closest('details');
-        if (!(fold instanceof HTMLDetailsElement) || fold.open) return;
+        if (!(fold instanceof HTMLDetailsElement) || (fold.open && !jumped)) return;
+        // Opened at once: while the fold still grows (css/motion.css) the browser does not reliably
+        // scroll to anything inside it.
+        fold.dataset.jump = '';
         fold.open = true;
-        // One frame later: the fold opens with a transition (css/motion.css), and until its first
-        // frame the browser does not scroll to anything inside it.
-        requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+        target.scrollIntoView({ block: 'start' });
+        requestAnimationFrame(() => delete fold.dataset.jump);
     };
 
-    const restore = () => {
+    const restore = (jumped = false) => {
         for (const fold of document.querySelectorAll('details[data-keep-open]')) {
             if (sessionStorage.getItem(key(fold.dataset.keepOpen)) === '1') fold.open = true;
         }
-        openTarget();
+        openTarget(jumped);
     };
 
     // "toggle" does not bubble; capture it on the document for every fold.
@@ -35,13 +39,13 @@
     }, true);
 
     // Enhanced navigation swaps the page without a load event; Blazor exists only after load.
-    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', restore));
-    window.addEventListener('hashchange', restore);
+    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => restore()));
+    window.addEventListener('hashchange', () => restore(true));
     // Blazor handles a link to a place on the same page itself, without a hashchange.
     document.addEventListener('click', e => {
         const link = e.target instanceof Element ? e.target.closest('a[href*="#"]') : null;
-        if (link && link.pathname === location.pathname && link.search === location.search) requestAnimationFrame(openTarget);
+        if (link && link.pathname === location.pathname && link.search === location.search) requestAnimationFrame(() => openTarget(true));
     });
-    document.addEventListener('DOMContentLoaded', restore);
+    document.addEventListener('DOMContentLoaded', () => restore());
     restore();
 })();
