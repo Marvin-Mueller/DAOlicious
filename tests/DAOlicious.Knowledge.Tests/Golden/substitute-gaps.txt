@@ -92,9 +92,15 @@ Molluscs pulpo
 Molluscs schalentier
 Molluscs schnecke
 Molluscs schnecken
-Molluscs schnecken aus
-Molluscs schnecken in
-Molluscs schnecken mit
+Molluscs schnecken aus der dose
+Molluscs schnecken im haus
+Molluscs schnecken in knoblauch kraeuterbutter
+Molluscs schnecken in knoblauchbutter
+Molluscs schnecken in kraeuterbutter
+Molluscs schnecken mit haus
+Molluscs schnecken mit knoblauch kraeuterbutter
+Molluscs schnecken mit knoblauchbutter
+Molluscs schnecken mit kraeuterbutter
 Molluscs sepia
 Molluscs tintenfisch
 Molluscs vongole
@@ -461,7 +467,11 @@ Fructans rosinen schnecke
 Fructans rosinenschnecke
 Fructans roux
 Fructans schenkeli
+Fructans schnecken in knoblauchbutter
+Fructans schnecken mit knoblauchbutter
 Fructans schoko schnecke
+Fructans schokoladen schnecke
+Fructans schokoladenschnecke
 Fructans schokoschnecke
 Fructans semmel
 Fructans semmelknoedel
@@ -549,6 +559,8 @@ Gluten quarkschnecke
 Gluten rosinen schnecke
 Gluten rosinenschnecke
 Gluten schoko schnecke
+Gluten schokoladen schnecke
+Gluten schokoladenschnecke
 Gluten schokoschnecke
 Gluten vanille kipferl
 Gluten vanillekipferl
@@ -731,6 +743,8 @@ Gluten schenkeli
 Wheat schenkeli
 Gluten schupfnudel
 Wheat schoko schnecke
+Wheat schokoladen schnecke
+Wheat schokoladenschnecke
 Wheat schokoschnecke
 Wheat schupfnudel
 Gluten seitan
@@ -1344,6 +1358,8 @@ Nickel sarrasin
 Nickel schoko schnecke
 Nickel schokobohne
 Nickel schokoladenbohne
+Nickel schokoladen schnecke
+Nickel schokoladenschnecke
 Nickel schokoschnecke
 Nickel soja
 Nickel sojabohne
