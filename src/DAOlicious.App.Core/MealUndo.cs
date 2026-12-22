@@ -30,8 +30,11 @@ internal sealed record MealUndo(IReadOnlyList<OutboxEntry> Dropped, MealRemoved?
         // Before an earlier removal the dish was another meal, and that removal already waits.
         var removedBefore = waiting.LastOrDefault(e => e.Change is MealRemoved removed && names.Contains(removed.MealId))?.Seq;
         var since = waiting.Where(e => removedBefore is null || e.Seq > removedBefore).ToList();
-        var id = (removedBefore is null ? onServer : null)
-            ?? (since.LastOrDefault(e => e.Sent && IsPlanOf(e, dish))?.Change as MealPlanned)?.LocalId;
+        // A plan that was sent goes again when its answer got lost, and may then create the meal
+        // anew under another id than the stored one. Named after that plan, the removal waits for
+        // its answer and gets the id the server really gave.
+        var id = (since.LastOrDefault(e => e.Sent && IsPlanOf(e, dish))?.Change as MealPlanned)?.LocalId
+            ?? (removedBefore is null ? onServer : null);
         return new MealUndo(
             [.. since.Where(e => !e.Sent && (IsPlanOf(e, dish) || (e.Change is LeftoversSet set && names.Contains(set.MealId))))],
             id is null ? null : new MealRemoved(id));

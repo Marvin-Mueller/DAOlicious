@@ -33,7 +33,10 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         try
         {
             // First of all whose token this is: changes of one account are never sent for another.
-            // The whole run keeps that token, a sign-in meanwhile counts from the next run on.
+            // The whole run keeps that token, a sign-in meanwhile counts from the next run on. A
+            // change does not say whose it is, so the run sends only what waited before it read
+            // the token (in this order): anything later may already be the next account's.
+            var last = store.LastSeq();
             var account = api.WithFixedToken();
             if (refresh || _checkedToken is null || _checkedToken != account.Token)
             {
@@ -43,7 +46,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
             AppApiFailure? first = null;
             foreach (var lane in Lanes)
             {
-                first = await TryAsync(() => LaneAsync(account, lane, refresh, cancel)).ConfigureAwait(false) ?? first;
+                first = await TryAsync(() => LaneAsync(account, lane, last, refresh, cancel)).ConfigureAwait(false) ?? first;
             }
 
             return refresh ? await TryAsync(() => RecipesAsync(account, cancel)).ConfigureAwait(false) ?? first : first;
@@ -117,11 +120,11 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         }
     }
 
-    private async Task LaneAsync(AppApiClient account, OutboxLane lane, bool refresh, CancellationToken cancel)
+    private async Task LaneAsync(AppApiClient account, OutboxLane lane, long last, bool refresh, CancellationToken cancel)
     {
         var size = BatchSize;
         var sent = false;
-        while (store.Take(lane, waiting => Batch(waiting, size)) is { Count: > 0 } batch)
+        while (store.Take(lane, waiting => Batch([.. waiting.Where(e => e.Seq <= last)], size)) is { Count: > 0 } batch)
         {
             try
             {

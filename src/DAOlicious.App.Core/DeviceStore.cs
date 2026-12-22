@@ -190,6 +190,13 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
+    /// <summary>The position of the newest waiting change; every later change gets a higher one.</summary>
+    public long LastSeq()
+    {
+        using var db = Open();
+        return Rows(db, "SELECT IFNULL(MAX(seq), 0) FROM outbox", r => r.GetInt64(0)).Single();
+    }
+
     /// <summary>The lane's next changes to send as <paramref name="choose"/> picks them, marked as sent.</summary>
     public IReadOnlyList<OutboxEntry> Take(OutboxLane lane, Func<IReadOnlyList<OutboxEntry>, IReadOnlyList<OutboxEntry>> choose)
     {

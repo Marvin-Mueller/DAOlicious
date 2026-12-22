@@ -175,12 +175,15 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
 - **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the
   server's in later changes, also when a screen still shows the old one. A dish planned twice
   for a meal shows once; removing it takes back every waiting plan it stands for (`MealUndo`).
+  When one of them was already sent, the removal waits for its answer: only that names the id
+  the meal has now.
 - **Recipes** come in one compressed answer with a version; without a change the answer is empty.
   An app update loads them again, because a flag detail the old app did not know is missing in
   what it stored.
 - **Accounts.** Before a token's first request the file is checked against its account; another
   account's data and unsent changes are deleted. A run keeps the token it started with, also
-  when a sign-in happens meanwhile.
+  when a sign-in happens meanwhile, and sends only what waited before it started; later changes
+  go with the next run.
 
 For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
@@ -190,7 +193,9 @@ app open.
 For 18c-5: give the `HttpClient` automatic decompression, keep the token in the system's
 keychain, and ask before signing out while changes wait (`SignOutAsync` deletes them). The
 file holds the diary, which is health data: give it the system's file protection and keep it
-out of device backups.
+out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked the account: the
+check deletes everything that waits when the account is another one, so a change a screen writes
+before it would be lost.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

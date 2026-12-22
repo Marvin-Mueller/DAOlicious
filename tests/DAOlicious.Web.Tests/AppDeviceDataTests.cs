@@ -217,6 +217,33 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Empty(Home.MealPlan.GetAll());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADishPlannedAgainStaysRemovedWhenAnswersGetLost(bool removedByAnotherPhone)
+    {
+        _ = await _device.SyncAsync();
+        var tomorrow = _device.WeekPlan()!.Today.AddDays(1);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        Assert.Null(await _device.SyncAsync());
+        if (removedByAnotherPhone)
+        {
+            Home.MealPlan.Remove(Assert.Single(Home.MealPlan.GetAll()).Id, tomorrow.AddDays(-1));
+        }
+
+        _network.LoseAnswers = true;
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, _me);
+        _ = await _device.SendAsync();
+        _device.RemoveMeal(Assert.Single(_device.WeekPlan()!.Meals).Id);
+        Assert.Empty(_device.WeekPlan()!.Meals);
+        _ = await _device.SendAsync();
+        _network.LoseAnswers = false;
+
+        Assert.Null(await _device.SyncAsync());
+        Assert.Empty(_device.WeekPlan()!.Meals);
+        Assert.Empty(Home.MealPlan.GetAll());
+    }
+
     [Fact]
     public async Task ALongOwnLineKeepsTheTickMadeBeforeTheFirstAnswer()
     {
@@ -306,6 +333,26 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
 
         Assert.Equal(second, _api.Token);
         Assert.Equal([first, first], _network.Tokens);
+    }
+
+    [Fact]
+    public async Task AChangeMadeAfterASignInDuringARunIsNotSentForTheFirstAccount()
+    {
+        _ = await _device.SyncAsync();
+        var second = SignIn("a2", personId: null);
+        _device.AddLine("Brot");
+        _network.OnRequest = _ =>
+        {
+            _network.OnRequest = null;
+            _api.Token = second;
+            _device.AddLine("Milch");
+            _device.LogNoComplaints(_me, DateTimeOffset.UtcNow);
+        };
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal("Brot", Assert.Single(Home.ShoppingList.GetAll()).Name);
+        Assert.Empty(Home.Diary.For(_me));
     }
 
     [Fact]

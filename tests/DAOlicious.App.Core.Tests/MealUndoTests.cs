@@ -47,6 +47,17 @@ public sealed class MealUndoTests
         Assert.Equal("m1", removed);
     }
 
+    [Theory]
+    [InlineData("m1")]
+    [InlineData("local-2")]
+    public void AfterASentPlanTheRemovalWaitsForItsAnswerEvenWhenTheServerHadTheMeal(string shownAs)
+    {
+        var (dropped, removed) = Undo(shownAs, [OnServer], Queue(2, Plan("local-1"), Plan("local-2")));
+
+        Assert.Empty(dropped);
+        Assert.Equal("local-2", removed);
+    }
+
     [Fact]
     public void AnEarlierRemovalStaysAndIsNotRepeated()
     {
