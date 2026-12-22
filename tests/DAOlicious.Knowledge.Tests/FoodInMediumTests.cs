@@ -335,8 +335,14 @@ public class FoodInMediumTests
     }
 
     [Fact]
-    public void FishNamedBehindTheCut_IsRatedAsFish() =>
-        Assert.Equal(ToleranceClass.Uncertain, Kb.LookupProfile("filet in streifen", "Filet in Streifen (Lachs)")?.Histamine.Class);
+    public void FishNamedBehindTheCut_IsRatedAsFish()
+    {
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+            """[{ "name": "Frischfisch", "canonical_name": "frischfisch ladenregal", "category": "Fish", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true }]""",
+            "[]"));
+
+        Assert.Equal(ToleranceClass.Uncertain, kb.LookupProfile("filet in streifen", "Filet in Streifen (Lachs)")?.Histamine.Class);
+    }
 
     [Fact]
     public void FishRatedByHowItIsKept_StillRatesItsMedium()

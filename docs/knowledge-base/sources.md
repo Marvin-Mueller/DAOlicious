@@ -202,7 +202,11 @@ is often sulphited. The food's curated swaps are offered only when the medium
 carries no load of its own. "Thunfisch in Öl oder Wasser" is tuna in both cases, and
 "Mais in der Dose oder tiefgekühlt" corn, but "Butter in Stückchen oder Öl" stays a choice of two
 foods, and so does "Thunfisch in Öl oder Lachs in Öl". Fish the list rates by how it is kept
-("Hering in Essig", "Lachs aus der Dose") keeps that entry.
+("Hering in Essig", "Lachs aus der Dose") keeps that entry. Allergens come from the whole
+line and from each of its foods by its own name, so "Köhler in Öl" carries the fish, "Gemüse in
+Streifen" may contain celery, and "in veganer Sauce" does not clear the schnitzel; "(vegan)" or
+"ohne Sellerie" behind the name holds for every food of the line. A swap of one food never claims to
+settle what another food of the line brings ("Salami in Rotwein").
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new
