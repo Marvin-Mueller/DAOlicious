@@ -11,6 +11,14 @@ public sealed record MealParty(IReadOnlyList<PersonProfile> People, TextRef Labe
 {
     /// <summary>Whether someone among them watches histamine.</summary>
     public bool HistamineActive => People.Any(p => p.Settings.HistamineActive);
+
+    /// <summary>The party a "Today for" key resolved to.</summary>
+    /// <param name="party">The resolved key.</param>
+    public static MealParty Of(PartySelection party)
+    {
+        ArgumentNullException.ThrowIfNull(party);
+        return new(party.People, PartyText.Label(party));
+    }
 }
 
 /// <summary>A planned dish as the week shows it: rated for its own party, with what to know before cooking it.</summary>

@@ -89,6 +89,10 @@ public static class AppRoutes
         new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
         new("/recipe/{Id}/note", AppRouteKind.Sheet),
         new("/recipe/{Id}/portions", AppRouteKind.Sheet),
+        new("/recipe/{Id}/plan", AppRouteKind.Sheet),
+
+        new("/week/choose", AppRouteKind.Sheet),
+        new("/week/meal/{MealId}", AppRouteKind.Sheet),
 
         new(Scan, AppRouteKind.Sheet),
 
@@ -189,6 +193,10 @@ public static class AppRoutes
     /// <summary>Address of the sheet for the portions a recipe is written for.</summary>
     /// <param name="recipeId">The recipe.</param>
     public static string Portions(string recipeId) => Recipe(recipeId) + "/portions";
+
+    /// <summary>Address of the sheet that plans a recipe for a day and meal.</summary>
+    /// <param name="recipeId">The recipe.</param>
+    public static string Plan(string recipeId) => Recipe(recipeId) + "/plan";
 
     /// <summary>The path without query, fragment and trailing slash, always with a leading one.</summary>
     public static string PathOnly(string path)

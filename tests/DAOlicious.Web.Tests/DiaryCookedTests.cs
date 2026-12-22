@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
 

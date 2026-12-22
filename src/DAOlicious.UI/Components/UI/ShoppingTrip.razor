@@ -16,17 +16,7 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
-@if (Trouble == SyncTrouble.AppTooOld)
-{
-    <Notice Kind="warn" Title="@(Unsent ? T["Shopping.Offline.Pending"] : null)">@T["App.TooOld"]</Notice>
-}
-else if (Unsent && Trouble is { } trouble)
-{
-    <Notice Title="@T["Shopping.Offline.Pending"]">
-        @(trouble == SyncTrouble.Offline ? T["App.Offline.Pending"] : T["App.ServerFailed.Pending"])
-    </Notice>
-}
-
+<UnsentNotice Trouble="Trouble" Unsent="Unsent" />
 <RefusedNotice Refused="Refused" Text="@T["App.Refused.Text"]" OnSeen="OnRefusedSeen" />
 
 @if (Lines.Count == 0)

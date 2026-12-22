@@ -160,10 +160,6 @@ public partial class WeekPlanPage
         return new(party.People, party.Label);
     }
 
-    /// <summary>Fill the day in the natural order: dinner first, then lunch, then breakfast.</summary>
-    private static MealSlot DefaultMeal(List<ShownMeal> meals) =>
-        new[] { MealSlot.Dinner, MealSlot.Lunch, MealSlot.Breakfast }.FirstOrDefault(s => meals.All(m => m.Entry.Meal != s), MealSlot.Dinner);
-
     /// <summary>Only the shown week that holds today folds its past days; a past week shows all of them.</summary>
     private List<DateOnly> _pastDays = [];
 

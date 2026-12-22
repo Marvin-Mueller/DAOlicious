@@ -50,6 +50,7 @@ else
         _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
         {
             Sample = Recipes.Samples,
+            CanPlan = !Recipes.Samples,
             Favorite = _shown.Extras?.Favorite == true,
             HasNote = _shown.Extras?.Note is not null,
             CookPath = recipe.Instructions.Count > 0 ? $"/recipe/{Uri.EscapeDataString(Id)}/cook{RecipeAdaptSwitch.Query(untranslated: false, _version)}" : null,

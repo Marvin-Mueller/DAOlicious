@@ -1,0 +1,51 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Navigation
+@using DAOlicious.Web.Planning
+@* Content of the app's native sheet that plans a recipe; the web has the same fields in a popover (PlanRecipe). *@
+<h1 class="sheet__title">@Title</h1>
+<form class="plan-form" @onsubmit="() => OnPlan.InvokeAsync((_day, _meal))">
+    <a class="chip audience__pill" href="@AppRoutes.Party">
+        <AudiencePillText Names="@([.. Party.People.Select(p => p.Name)])" Label="PartyText.Label(Party)" Guests="0" />
+    </a>
+    <PlanSlotFields Today="Today" Day="_day" Meal="_meal" OnPick="slot => (_day, _meal) = slot" />
+    @if (!HasRoom)
+    {
+        <Notice Kind="warn">@T["Plan.DayFull"]</Notice>
+    }
+    <button type="submit" class="btn btn--primary btn--block" disabled="@(!HasRoom)">@T["Plan.Cta"]</button>
+</form>
+
+@code {
+    private DateOnly _day;
+    private MealSlot _meal;
+
+    /// <summary>The recipe.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>Its title.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Who it is planned for.</summary>
+    [Parameter, EditorRequired] public PartySelection Party { get; set; } = null!;
+
+    /// <summary>The device's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The whole plan, to see whether a day is full.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PlannedMeal> Plan { get; set; } = [];
+
+    /// <summary>The day it was asked for; today when none.</summary>
+    [Parameter] public DateOnly? Day { get; set; }
+
+    /// <summary>The meal it was asked for.</summary>
+    [Parameter] public MealSlot Meal { get; set; } = MealSlot.Dinner;
+
+    /// <summary>The recipe goes into the plan.</summary>
+    [Parameter] public EventCallback<(DateOnly Day, MealSlot Meal)> OnPlan { get; set; }
+
+    private bool HasRoom => MealPlan.HasRoom(Plan, _day, _meal, RecipeId);
+
+    // Taken over once: a sync must not put back a day someone is changing.
+    protected override void OnInitialized() => (_day, _meal) = (Day is { } day && PlanDays.CanPlan(day, Today) ? day : Today, Meal);
+}

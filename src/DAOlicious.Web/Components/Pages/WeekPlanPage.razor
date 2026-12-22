@@ -152,7 +152,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             {
                 @* One "⋯" per day: recipe, occasion and guests in its sheet. *@
                 <PlanDayAdd Day="day" Today="_today"
-                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? $"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={DefaultMeal(meals)}" : null)"
+                            RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? PlanLinks.Choose(day, PlanLinks.NextMeal(meals.Select(m => m.Entry))) : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
             }
@@ -183,7 +183,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
             }
             @if (MealPlanEndpoints.CanPlan(day, _today) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) && meals.Count < MealPlan.MaxPerDay)
             {
-                <a href="@($"/week/choose?day={MealPlanEndpoints.Iso(day)}&meal={MealSlot.Dinner}")" class="plan-day__dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</a>
+                <a href="@PlanLinks.Choose(day, MealSlot.Dinner)" class="plan-day__dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</a>
             }
             <div class="plan-day__actions">
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))

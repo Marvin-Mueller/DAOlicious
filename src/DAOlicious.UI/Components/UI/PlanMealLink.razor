@@ -3,12 +3,14 @@
 @using DAOlicious.Web.Planning
 @* A planned dish in the week, a link to its recipe: meal, title, traffic light and what to know before cooking it. *@
 <a href="@AppRoutes.Recipe(Meal.Entry.RecipeId)" class="plan-meal__link" data-offline-keep="@(Past ? null : "")">
-    <span class="plan-meal__photo" aria-hidden="true">
-        @if (Meal.Image is { } image)
-        {
-            <img src="@image" alt="" loading="lazy" decoding="async" />
-        }
-    </span>
+    @if (Meal.Image is { } image)
+    {
+        <span class="plan-meal__photo" aria-hidden="true"><img src="@image" alt="" loading="lazy" decoding="async" /></span>
+    }
+    else
+    {
+        <span class="plan-meal__photo row__thumb--empty" aria-hidden="true">@RecipeInitial.Of(Meal.Title)</span>
+    }
     <span class="plan-meal__slot">@(Slot ?? PlanDates.Meal(Meal.Entry.Meal, T))</span>
     <span class="plan-meal__title row__title">@Meal.Title</span>
     <PlanMealMeta Verdict="Meal.Verdict" Uncertain="Meal.Uncertain" LoadError="LoadError" Party="Meal.Party" ShowParty="ShowParty" />

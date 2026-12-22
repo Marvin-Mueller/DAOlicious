@@ -1,0 +1,104 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Navigation
+@using DAOlicious.Web.Planning
+@* The week plan as the native app shows it: read, plan, open a dish's sheet. Same parts as the web's
+   WeekPlanPage, which adds occasions, guests, meal prep, filling and costs from the household's stores. *@
+<header class="page-header">
+    <PlanWeekNav WeekStart="WeekStart" Today="Today" Address="@PlanLinks.Week(WeekStart)" />
+</header>
+
+<UnsentNotice Trouble="Trouble" Unsent="Unsent" />
+<RefusedNotice Refused="Refused" Text="@T["App.Refused.Plan"]" OnSeen="OnRefusedSeen" />
+
+@if (Meals.Count == 0)
+{
+    <div class="plan-empty"><EmptyState Title="@T["Plan.Empty.Title"]" IconName="calendar" /></div>
+}
+
+<div class="plan-week">
+    @if (_past.Count > 0)
+    {
+        <details class="more plan-past" data-keep-open="plan-past">
+            <summary class="more__summary">@T.Plural("Plan.Past", _past.Count)<Icon Name="chevron-down" /></summary>
+            <div class="plan-week plan-past__days">
+                @foreach (var day in _past)
+                {
+                    @DaySection(day)
+                }
+            </div>
+        </details>
+    }
+    @foreach (var day in MealPlan.Days(WeekStart).Skip(_past.Count))
+    {
+        @DaySection(day)
+    }
+</div>
+
+@code {
+    private IReadOnlyList<DateOnly> _past = [];
+
+    /// <summary>The week's dishes in the order they are eaten.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ShownMeal> Meals { get; set; } = [];
+
+    /// <summary>Monday of the shown week.</summary>
+    [Parameter, EditorRequired] public DateOnly WeekStart { get; set; }
+
+    /// <summary>The device's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>More than one person lives here, so the week says who eats.</summary>
+    [Parameter] public bool ShowEaters { get; set; }
+
+    /// <summary>The recipes are not on the device yet: a dish without one is not a deleted one.</summary>
+    [Parameter] public bool RecipesMissing { get; set; }
+
+    /// <summary>Why the plan is not in step with the server; null when it is.</summary>
+    [Parameter] public SyncTrouble? Trouble { get; set; }
+
+    /// <summary>Changes wait on the device for the server.</summary>
+    [Parameter] public bool Unsent { get; set; }
+
+    /// <summary>Dishes the server did not take; null when it took all.</summary>
+    [Parameter] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <summary>The person closed the notice about <see cref="Refused"/>.</summary>
+    [Parameter] public EventCallback OnRefusedSeen { get; set; }
+
+    // A week that is over as a whole stays open: its days are what someone went back for.
+    protected override void OnParametersSet() =>
+        _past = WeekStart == MealPlan.WeekStart(Today) ? [.. MealPlan.Days(WeekStart).Where(d => d < Today)] : [];
+
+    private RenderFragment DaySection(DateOnly day)
+    {
+        var meals = Meals.Where(m => m.Entry.Day == day).ToList();
+        // Who eats shows once beside the day; a dish names its party only when the day's dishes differ.
+        var oneParty = meals.Select(m => m.Entry.AudienceKey).Distinct(StringComparer.Ordinal).Count() == 1;
+        var eaters = oneParty && (ShowEaters || meals[0].Eaters.Count > 1) ? meals[0].Eaters : [];
+        var hasRoom = PlanDays.CanPlan(day, Today) && meals.Count < MealPlan.MaxPerDay;
+        var hasDinner = meals.Exists(m => m.Entry.Meal == MealSlot.Dinner);
+        return @<section class="plan-day @(day == Today ? "plan-day--today" : "") @(day < Today ? "plan-day--past" : "")" aria-labelledby="@PlanLinks.DayId(day)">
+            <h2 id="@PlanLinks.DayId(day)" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
+                {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack Names="eaters" />}</h2>
+            @if (hasRoom && meals.Count > 0)
+            {
+                <a href="@PlanLinks.Choose(day, PlanLinks.NextMeal(meals.Select(m => m.Entry)))" class="icon-btn plan-day__plus" aria-label="@T["Plan.Day.Add", PlanDates.Date(day, T)]"><Icon Name="plus" /></a>
+            }
+            @if (meals.Count > 0)
+            {
+                <ul class="list plan-day__list">
+                    @foreach (var meal in meals)
+                    {
+                        <li class="plan-meal" @key="meal.Entry.Id">
+                            <PlanMealLink Meal="meal" Today="Today" LoadError="RecipesMissing" ShowParty="@(ShowEaters && !oneParty)" />
+                            <a href="@PlanLinks.Meal(meal.Entry.Id)" class="icon-btn plan-meal__more" aria-label="@T["Plan.Meal.More", meal.Title]"><Icon Name="more" /></a>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (hasRoom && !hasDinner)
+            {
+                <a href="@PlanLinks.Choose(day, MealSlot.Dinner)" class="plan-day__dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</a>
+            }
+        </section>;
+    }
+}

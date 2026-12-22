@@ -1,0 +1,42 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Navigation
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
+@* Content of the app's native sheet that asks for a recipe for one meal; a row leads on to planning it.
+   The web leads to its recipe list instead. *@
+<h1 class="sheet__title">@T["Plan.PickFor", PlanDates.Relative(Day, Today, T, inline: true)]</h1>
+<form class="search" role="search" @onsubmit="() => { }">
+    <Icon Name="search" Class="search__icon" />
+    <input type="search" class="input search__input" autocomplete="off" enterkeyhint="search" maxlength="@RecipeListView.MaxQueryLength"
+           placeholder="@T["Home.Search.Placeholder"]" aria-label="@T["Home.Search"]" @bind="_query" @bind:event="oninput" />
+</form>
+@{ var found = Find(_query.Trim()); }
+@if (found.Count > 0)
+{
+    <ul class="list section" aria-label="@T["Home.List"]">
+        @foreach (var recipe in found)
+        {
+            <li @key="recipe.Id"><RecipeRow Recipe="recipe" Season="false" Href="@($"{AppRoutes.Plan(recipe.Id)}?{PlanLinks.Slot(Day, Meal)}")" /></li>
+        }
+    </ul>
+}
+else
+{
+    <Notice Title="@(_query.Trim() is { Length: > 0 } query ? T["Home.NotFound", query] : T["Home.NoneTolerated"])" />
+}
+
+@code {
+    private string _query = "";
+
+    /// <summary>The day to plan.</summary>
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    /// <summary>The meal to plan.</summary>
+    [Parameter, EditorRequired] public MealSlot Meal { get; set; }
+
+    /// <summary>The device's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The fitting recipes for what is typed; all of them for nothing.</summary>
+    [Parameter, EditorRequired] public Func<string, IReadOnlyList<RecipeListItem>> Find { get; set; } = _ => [];
+}

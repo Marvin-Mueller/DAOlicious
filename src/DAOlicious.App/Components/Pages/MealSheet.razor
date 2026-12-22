@@ -1,0 +1,62 @@
+@page "/week/meal/{MealId}"
+@inherits HouseholdView
+@using DAOlicious.Web.Planning
+@inject TimeProvider Time
+@inject DeviceBridge Device
+
+@* One planned dish in a native sheet (ADR 0088); every step but "cooked" leads back to the week, which closes the sheet. *@
+@if (_meal is { } meal)
+{
+    <PlanMealSheet Meal="meal" Title="@_title" Today="_today" Plan="_plan" FromLeftovers="_fromLeftovers"
+                   Cooked="_cooked" OnMove="Move" OnCooked="Log" OnCookFresh="CookFresh" OnRemove="Remove" />
+}
+
+@code {
+    private PlannedMeal? _meal;
+    private string _title = "";
+    private bool _fromLeftovers;
+    private IReadOnlyList<PlannedMeal> _plan = [];
+    private bool? _cooked;
+    private DateOnly _today;
+
+    [Parameter] public string MealId { get; set; } = "";
+
+    protected override void Read()
+    {
+        _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+        _plan = Household.Data?.WeekPlan()?.Meals ?? [];
+        // Kept once it was there: a dish planned here gets the server's id while its sheet is open,
+        // and a removed one stays in sight until the sheet is closed.
+        _meal = _plan.FirstOrDefault(m => m.Id == MealId) ?? _meal;
+        if (_meal is not { } meal)
+        {
+            return;
+        }
+
+        _title = Household.Data?.Recipe(meal.RecipeId)?.Title ?? meal.RecipeTitle;
+        _fromLeftovers = meal.Day >= _today && CookOnce.CookedIn(_plan).ContainsKey(MealId);
+        _cooked = Household.Data?.IsCooked(meal);
+    }
+
+    private void Move((DateOnly Day, MealSlot Meal) slot) => Leave(slot.Day, data => data.MoveMeal(MealId, slot.Day, slot.Meal));
+
+    private void CookFresh() => Leave(_meal?.Day ?? _today, data => data.SetLeftovers(MealId, leftovers: false));
+
+    private void Remove() => Leave(_meal?.Day ?? _today, data => data.RemoveMeal(MealId));
+
+    private void Log()
+    {
+        if (_meal is { } meal)
+        {
+            Device.Vibrate(strong: false);
+            _ = Household.ChangeAsync(data => data.LogCooked(meal));
+        }
+    }
+
+    // Not awaited: the change counts on the device, the sending goes on behind it.
+    private void Leave(DateOnly day, Action<DeviceData> change)
+    {
+        _ = Household.ChangeAsync(change);
+        Navigation.NavigateTo(PlanLinks.Day(day));
+    }
+}

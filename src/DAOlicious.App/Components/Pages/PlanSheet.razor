@@ -1,0 +1,42 @@
+@page "/recipe/{Id}/plan"
+@inherits HouseholdView
+@using DAOlicious.Web.Planning
+@inject TimeProvider Time
+
+@* Plans the recipe in a native sheet (ADR 0088); saving leads to the day in the week, which closes the sheet. *@
+@if (_shown is { } shown && _plan is { } plan && !Recipes.Samples)
+{
+    <PlanRecipeSheet RecipeId="@Id" Title="@shown.Recipe.Title" Party="shown.Party" Today="Today" Plan="plan"
+                     Day="PlanDays.Parse(DayRaw)" Meal="@(PlanDays.ParseMeal(MealRaw) ?? MealSlot.Dinner)" OnPlan="Save" />
+}
+else
+{
+    <HouseholdGap IconName="calendar" />
+}
+
+@code {
+    private ShownRecipe? _shown;
+    private IReadOnlyList<PlannedMeal>? _plan;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "day")] private string? DayRaw { get; set; }
+    [SupplyParameterFromQuery(Name = "meal")] private string? MealRaw { get; set; }
+
+    private DateOnly Today => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
+
+    protected override void Read()
+    {
+        _shown = Recipes.Find(Id);
+        _plan = Household.Data?.WeekPlan()?.Meals;
+    }
+
+    private void Save((DateOnly Day, MealSlot Meal) slot)
+    {
+        if (_shown is { } shown)
+        {
+            _ = Household.ChangeAsync(data => data.Plan(slot.Day, slot.Meal, shown.Recipe, shown.Party.Key));
+            Navigation.NavigateTo(PlanLinks.Day(slot.Day));
+        }
+    }
+}
