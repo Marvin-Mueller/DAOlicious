@@ -872,6 +872,18 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 etwas rote Lebensmittelfarbe           => - ; Insects
 Lebensmittelfarbe (rosa)               => - ; Insects
 etwas vegane rote Lebensmittelfarbe    => - ; -
+etwas pinke Lebensmittelfarbe          => - ; Insects
+1 TL Lebensmittelfarben, rot           => - ; Insects
+Speisefarben rot                       => - ; Insects
+Lebensmittelfarbe, flüssig, rot        => - ; Insects
+rote Gel-Lebensmittelfarbe             => - ; Insects
+Lebensmittelfarbstoff rot              => - ; Insects
+etwas blaue Lebensmittelfarbe          => - ; -
+1 Pck. Tortenguss klar oder rot        => - ; Insects
+1 Pck. rotes Tortengusspulver          => - ; Insects
+1 Pck. Erdbeertortenguss               => - ; Insects
+1 Msp. Cochenille-Rot A                => - ; -
+1 Msp. Cochineal Red A                 => - ; -
 #
 # --- a preserved form after the comma names the food (smoked, dried, pickled) ---
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid

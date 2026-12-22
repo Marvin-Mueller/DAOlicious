@@ -237,7 +237,8 @@ public sealed partial class SighiProfileRepository
             // sauce binder is starch with maltodextrin and milk sugar, all three well tolerated (product
             // labels, sources.md TGL and SBI); the elderflower is what the list rates as its syrup;
             // plain nachos are maize, oil and salt (NAC), and a flavoured one does not take it (SighiProfileRepository.Snacks.cs).
-            ("carrageen", ["tortenguss", "tortenguss klar", "tortenguss rot", "tortengusspulver"]),
+            ("carrageen", ["tortenguss", "tortenguss klar", "tortenguss rot", "tortengusspulver",
+                "tortenguss erdbeer", "erdbeertortenguss", "erdbeer tortenguss", "erdbeer-tortenguss"]),
             ("stärke", ["saucenbinder", "saucenbinder hell", "saucenbinder dunkel", "soßenbinder", "sossenbinder",
                 "soßenbinder hell", "soßenbinder dunkel", "sossenbinder hell", "sossenbinder dunkel"]),
             ("holunderblütensirup", ["holunderblüte", "holunderblütendolde", "holunderdolde"]),

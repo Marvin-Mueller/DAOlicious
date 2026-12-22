@@ -29,6 +29,8 @@ public sealed class CarmineTests
     [Theory]
     [InlineData("e124")]
     [InlineData("cochenillerot a")]
+    [InlineData("cochenille rot a")]
+    [InlineData("cochineal red a")]
     [InlineData("e132")]
     [InlineData("indigokarmin")]
     public void SyntheticColours_ThatBorrowTheName_AreNoInsectProduct(string canonical)
@@ -59,13 +61,25 @@ public sealed class CarmineTests
     [Theory]
     [InlineData("roter tortenguss")]
     [InlineData("tortenguss rot")]
-    [InlineData("rote lebensmittelfarbe")]
-    public void RedGlazeAndColour_DependOnTheProduct(string canonical)
+    [InlineData("erdbeertortenguss")]
+    public void RedGlaze_IsSwappedForClearGlaze(string canonical)
     {
         var assessment = Score(canonical, Nothing with { Diet = Diet.Vegetarian });
 
         Assert.Equal(Verdict.Yellow, assessment.Verdict);
-        Assert.Contains(Kb.FindAll(canonical, canonical, CookingContext.Any), s => s.LabelCheck);
+        Assert.Equal("Klarer Tortenguss", assessment.Flags.Single().SuggestedSubstitution?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("rote lebensmittelfarbe")]
+    [InlineData("pinke lebensmittelfarbe")]
+    [InlineData("lebensmittelfarbstoff rot")]
+    public void RedFoodColour_AsksToCheckTheLabel(string canonical)
+    {
+        var assessment = Score(canonical, Nothing with { Diet = Diet.Vegetarian });
+
+        Assert.Equal(Verdict.Yellow, assessment.Verdict);
+        Assert.True(assessment.Flags.Single().SuggestedSubstitution?.LabelCheck);
     }
 
     [Theory]
