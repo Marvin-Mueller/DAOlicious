@@ -130,7 +130,6 @@ public class BakeSwapTests
     [InlineData("panierte Maultaschen")]
     [InlineData("panierte Spätzle")]
     [InlineData("panierte Dinkelbratlinge")]
-    [InlineData("panierte Haferbratlinge")]
     [InlineData("Couscous-Nuggets")]
     [InlineData("panierte Nudeln")]
     [InlineData("Seitanstrudel")]
@@ -147,6 +146,14 @@ public class BakeSwapTests
     [Fact]
     public void FoodInsideThatMayHoldGluten_IsNotSolved() =>
         Assert.Null(Rate("panierte Knödel", FoodTraits.Gluten).Swap);
+
+    /// <summary>Oats count as gluten but are no wheat, so the patty inside only matters without gluten.</summary>
+    [Fact]
+    public void OatsInside_AreNoWheat()
+    {
+        Assert.Null(Rate("panierte Haferbratlinge", FoodTraits.Gluten).Swap);
+        Assert.Equal("Glutenfrei Paniertes" + WithoutStarch, Rate("panierte Haferbratlinge", FoodTraits.Wheat).Swap?.ToDisplay);
+    }
 
     /// <summary>A word for the grain, the dough or the breading itself is no second food.</summary>
     [Theory]
