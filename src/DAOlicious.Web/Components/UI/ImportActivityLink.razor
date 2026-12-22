@@ -34,6 +34,8 @@ else if (_open.Count > 0)
 }
 
 @code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
     private ImportJob? _running;
     private ImportJob? _finished;
     private bool _announce;
@@ -46,7 +48,9 @@ else if (_open.Count > 0)
         var household = Services.CurrentHousehold().Id;
         var mine = Jobs.Recent(50).Where(j => j.IsBackgroundImport && j.IsFor(household)).ToList();
         _running = mine.FirstOrDefault(j => !j.IsFinished);
-        _announce = _running is not null && Jobs.Announce(_running.Id);
+        // Said once: a page loaded ahead, which nobody sees yet, must not use it up.
+        _announce = _running is not null && HttpContext is { } context
+            && !Operations.UsageCounting.IsPrefetch(context.Request) && Jobs.Announce(_running.Id);
         // A read draft shows as an open draft below; a new recipe or a failure until it is looked at.
         _finished = mine.FirstOrDefault(j => j is { IsFinished: true, Seen: false }
             && (j.State == ImportJobState.Failed || j.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft));
