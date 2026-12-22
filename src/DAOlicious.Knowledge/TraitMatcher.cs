@@ -214,7 +214,8 @@ public sealed partial class TraitMatcher
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode).Where(s => !IsRuledOut(entry, text, joined, s)))
             {
-                candidates.Add((start, start + entry.Key.Length, entry.Key.Length * 2, entry));
+                var rank = (entry.Key.Length * 2) + (entry.Mode == TraitMatchMode.BeforeCut ? 1 : 0);
+                candidates.Add((start, start + entry.Key.Length, rank, entry));
             }
         }
 
@@ -289,6 +290,8 @@ public sealed partial class TraitMatcher
                 TraitMatchMode.Prefix => atWordStart,
                 TraitMatchMode.Suffix => atWordEnd && !atWordStart,
                 TraitMatchMode.Part => true,
+                TraitMatchMode.Cuts => atWordStart && OnlyCutsRegex().IsMatch(text, end),
+                TraitMatchMode.BeforeCut => atWordStart && BeforeCutRegex().IsMatch(text, end),
                 TraitMatchMode.Name => false,
                 _ => false,
             };
