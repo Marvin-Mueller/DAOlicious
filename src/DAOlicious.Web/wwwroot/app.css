@@ -1254,7 +1254,7 @@ fieldset.field > .field__label { padding: 0; }
    swap/warn notes in the verdict tones. Recipe page: full-width call to action.
 --------------------------------------------------------------------------- */
 .shop-cta { margin-top: var(--space-4); }
-.shop-add { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+.shop-add { display: flex; gap: var(--space-2); margin-block: var(--space-4); }
 .shop-add__btn { flex-shrink: 0; width: 3rem; min-height: 3rem; padding: 0; }
 .shop-list form { display: block; }
 .shop-item {
