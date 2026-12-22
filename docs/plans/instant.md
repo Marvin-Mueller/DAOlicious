@@ -216,9 +216,23 @@ Original brief:
   every row on `enhancedload`. Target: tab Rezepte patch under 50 ms on the throttled phone.
 
 ### 53i `instant-budget`
-- `e2e/perf-budget.json` gets `tapMs` (100) and `storedPageMs` (150);
-  `perf-budget.spec.ts` measures both with an 800 ms network delay on the core actions and
-  tab pages. `scripts/scorecard.py` shows them next to files, LCP and CLS.
+Status: built.
+- `e2e/perf-budget.json` has `tapMs` (100) and `storedPageMs` (150). `instant-budget.fresh.spec.ts`
+  checks both while every request to the server is held back for 800 ms: heart, stars, people
+  count, shopping tick, cooking tick and the diary's "Ohne Beschwerden"; the four tabs and a
+  recipe opened before. Measured in the page, up to the frame that shows the change; the median
+  of several tries counts, so one busy moment of the CI machine does not fail the run.
+- A spec of its own instead of `perf-budget.spec.ts`: that one runs beside other specs on the
+  shared household and without a live stream, where no stored page opens at once. This one runs
+  alone (`handy-alone` in `e2e/playwright.config.ts`).
+- `scripts/scorecard.py` reads the "perf" lines of the newest measured `master` run and shows the
+  slowest tap, the slowest stored page, the largest LCP and the largest CLS against the budget.
+- Limit: the CI machine is faster than a phone, so this catches a tap or page that waits for the
+  network again, not a slightly slower script. Real phones show in the live INP (`/ops/status`).
+- The first measurements showed a page change that froze for 500 ms (`--nav-wait`) about once in 30:
+  the stored page landed before the browser had begun the view transition, which then waited for
+  a landing that was over. `js/page-motion.js` now skips the move in that case.
+- A new instant action adds its tap to the spec.
 
 ## Out of scope
 - Import, translation, the product scanner's lookup and account flows keep their network
