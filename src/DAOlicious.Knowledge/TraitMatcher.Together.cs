@@ -16,7 +16,8 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// Positions of the spaces in the folded text that stand for more than white space or one
-    /// hyphen in the line: "+", "&amp;", a comma, a bracket, a number, a spaced dash.
+    /// hyphen (also a typographic one or an unspaced en dash) in the line: "+", "&amp;", a comma,
+    /// a bracket, a number, a spaced dash.
     /// </summary>
     private static List<int> LooseGaps(string written)
     {
@@ -32,6 +33,6 @@ public sealed partial class TraitMatcher
         return gaps;
     }
 
-    [GeneratedRegex(@"(?!(?:\s+|-)[\p{L}\p{M}])[^\p{L}\p{M}]+", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?!(?:\s+|[-\u2010\u2011\u2013])[\p{L}\p{M}])[^\p{L}\p{M}]+", RegexOptions.CultureInvariant)]
     private static partial Regex LooseRegex();
 }

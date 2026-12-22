@@ -77,4 +77,6 @@ public sealed record TraitEntry(
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
     IReadOnlyList<string>? HyphenBefore = null,
     /// <summary>true = the words of the key count only as one name ("Pulled-Pork-Sauce", not "Pulled Pork + Sauce"), see TraitMatcher.Together.cs.</summary>
-    bool Together = false);
+    bool Together = false,
+    /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
+    bool Component = false);

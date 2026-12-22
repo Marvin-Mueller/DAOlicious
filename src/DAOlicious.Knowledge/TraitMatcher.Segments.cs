@@ -25,6 +25,11 @@ public sealed partial class TraitMatcher
 
     private static FoodTraits Excludes(TraitEntry entry, bool namesKind)
     {
+        if (entry.Component)
+        {
+            return FoodTraits.None;
+        }
+
         var traits = entry.Contains;
         if ((traits & TreeNutKinds.All) != FoodTraits.None)
         {

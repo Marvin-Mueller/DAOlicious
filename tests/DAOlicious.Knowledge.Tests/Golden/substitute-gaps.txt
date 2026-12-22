@@ -604,6 +604,8 @@ Fructans gyoza blaetter
 Fructans gyoza teig
 Fructans gyozablaetter
 Fructans gyozateig
+Fructans gyozateigtasche
+Fructans gyoza teigtasche
 Fructans kaiserschmarr
 Fructans krapfen
 Fructans mini berliner
@@ -627,9 +629,11 @@ Fructans tiramisu
 Fructans windbeutel
 Fructans yufka
 Fructans bagel gewuerz
+Fructans bagel gewuerze
 Fructans bagel gewuerzmischung
 Fructans bagel seasoning
 Fructans bagelgewuerz
+Fructans bagelgewuerze
 Fructans bagelgewuerzmischung
 Fructans boeregi
 Fructans borek
@@ -1067,6 +1071,8 @@ Gluten gyoza blaetter
 Gluten gyoza teig
 Gluten gyozablaetter
 Gluten gyozateig
+Gluten gyozateigtasche
+Gluten gyoza teigtasche
 Gluten hacktaetschli
 Gluten kaiserschmarr
 Gluten koettbullar
@@ -1121,6 +1127,8 @@ Wheat gyoza blaetter
 Wheat gyoza teig
 Wheat gyozablaetter
 Wheat gyozateig
+Wheat gyozateigtasche
+Wheat gyoza teigtasche
 Wheat hacktaetschli
 Wheat kaiserschmarr
 Wheat koettbullar
@@ -2075,9 +2083,11 @@ Sesame halva
 Sesame halwa
 Sesame sesamoel
 Sesame bagel gewuerz
+Sesame bagel gewuerze
 Sesame bagel gewuerzmischung
 Sesame bagel seasoning
 Sesame bagelgewuerz
+Sesame bagelgewuerze
 Sesame bagelgewuerzmischung
 
 ## open: No substitute fixes Sorbitol for these entries yet.
