@@ -130,6 +130,60 @@ public class NutFormTests
     }
 
     [Theory]
+    [InlineData("mortadella mit pistazienkernen", "mortadella")]
+    [InlineData("mortadella-pistazienkerne", "mortadella")]
+    [InlineData("salami mit pistazienkernen", "salami")]
+    [InlineData("parmesan mit pistazienkernen", "parmesan")]
+    [InlineData("parmesan mit gehackten haselnusskernen", "parmesan")]
+    public void AFoodWithNutsInIt_IsNeverMilderThanTheFood(string name, string food)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
+        var expected = Kb.LookupProfile(food, food)!.Histamine;
+        var actual = Kb.LookupProfile(name, name)!.Histamine;
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(food, food));
+        Assert.True(actual.Class <= expected.Class, $"{name}: {actual.Class}, {food}: {expected.Class}");
+        Assert.True(actual.Mechanisms.HasFlag(expected.Mechanisms));
+        Assert.True(actual.FreshnessDependent || !expected.FreshnessDependent);
+    }
+
+    [Theory]
+    [InlineData("blubber mit pistazienkernen")]
+    [InlineData("blubber-pistazienkerne")]
+    public void AnUnratedFoodWithMildNutsInIt_StaysAGap(string name) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+
+    [Theory]
+    [InlineData("bio-haselnusskerne", "haselnuss")]
+    [InlineData("gehackte bio-pistazienkerne", "pistazie")]
+    [InlineData("para-nusskerne", "paranuss")]
+    public void AWordThatDescribesTheNut_IsNoFoodInFront(string name, string nut)
+    {
+        Assert.Equal(Kb.LookupProfile(nut, nut)!.Histamine, Kb.LookupProfile(name, name)!.Histamine);
+        Assert.Equal(Kb.GapOf(nut, nut), Kb.GapOf(name, name));
+    }
+
+    [Theory]
+    [InlineData("muskatnuss mehl")]
+    [InlineData("muskatnuss mehl und butter")]
+    [InlineData("kalbsnuss mehl")]
+    [InlineData("butternuss griess")]
+    public void WheatAfterWhatOnlyEndsInNuss_Stays(string name) =>
+        Assert.True(TraitMatcher.LoadEmbedded().Match(name).Contains.HasFlag(Wheat), name);
+
+    [Theory]
+    [InlineData("walnuss mehl")]
+    [InlineData("kokosnuss mehl")]
+    [InlineData("nuss mehl")]
+    [InlineData("mandelgriess geschält")]
+    [InlineData("pistaziengriess ungesalzen")]
+    public void GroundNutWithASpaceOrADescription_HasNoWheat(string name) =>
+        Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains & Wheat);
+
+    [Theory]
     [InlineData("halbe walnuss", 2)]
     [InlineData("halbe walnusskerne", 2)]
     [InlineData("halbe baumnusskerne", 2)]

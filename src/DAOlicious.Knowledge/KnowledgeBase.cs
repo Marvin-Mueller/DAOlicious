@@ -142,13 +142,15 @@ public sealed partial class KnowledgeBase(
         // and lactose take the worst load of the foods it names.
         var loads = parts.Select(p => LookupOne(p, p)).ToList();
         var histamines = loads.Select(l => l.Histamine).OfType<HistamineProfile>().ToList();
-        var histamine = histamines.Count == 0 ? null : new HistamineProfile(
-            histamines.Min(h => h.Class),
-            histamines.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
-            histamines.Any(h => h.FreshnessDependent));
+        var histamine = histamines.Count == 0 ? null : Worst(histamines);
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
         return (whole.Match, histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
+
+    private static HistamineProfile Worst(IReadOnlyList<HistamineProfile> foods) => new(
+        foods.Min(h => h.Class),
+        foods.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
+        foods.Any(h => h.FreshnessDependent));
 
     /// <summary>
     /// The foods of a joined line ("salz und pfeffer"), or none when the whole name is a known
@@ -187,11 +189,25 @@ public sealed partial class KnowledgeBase(
         return (match, histamine, lactose);
     }
 
-    private HistamineProfile? HistamineOfNut(string nut) =>
-        sighi.HistamineOf(nut)
-            ?? sighi.HistamineOfAlias(nut)
-            ?? sighi.HistamineOfCompoundHead(nut)
-            ?? sighi.HistamineOfCommonName(nut);
+    /// <summary>
+    /// The rating of a nut, or the worse one of the nut and the food it is in ("mortadella mit
+    /// pistazie"). When nobody rated that food, only a nut to avoid settles the line; a milder one
+    /// would hide that the rest is unknown.
+    /// </summary>
+    private HistamineProfile? HistamineOfNut(string name)
+    {
+        var nut = sighi.HistamineOf(name)
+            ?? sighi.HistamineOfAlias(name)
+            ?? sighi.HistamineOfCompoundHead(name)
+            ?? sighi.HistamineOfCommonName(name);
+        var food = NutForms.FoodInFront(name);
+        return (nut, food is null ? null : LookupOne(food, food).Histamine) switch
+        {
+            (null, _) => null,
+            (_, { } rated) => Worst([rated, nut]),
+            _ => food is null || nut.Class == ToleranceClass.Avoid ? nut : null,
+        };
+    }
 
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>

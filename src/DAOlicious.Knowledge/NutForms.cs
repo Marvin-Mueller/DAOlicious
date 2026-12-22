@@ -32,10 +32,17 @@ internal static partial class NutForms
     /// food and the wheat of "griess" has to stay, so any other word keeps the name as it is.
     /// </summary>
     private const string NoOtherFood =
-        @"(?!\x20+(?!(?:und|oder|mit|ohne|für|zum|zur|aus|nach|natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt)\b)\p{L})";
+        @"(?!\x20+(?!(?:und|oder|mit|ohne|für|zum|zur|aus|nach|natur|nature|bio|extra|fein|grob|gemahlen|geröstet|blanchiert|entölt|geschält|ungeschält|gesalzen|ungesalzen|weiss|weiß|roh|gehackt|hell|dunkel)\b)\p{L})";
+
+    /// <summary>
+    /// "Muskatnuss Mehl" and "Kalbsnuss Mehl" are two foods with a missing comma: nobody sells nutmeg
+    /// or veal as flour, so after a space only a real nut takes the wheat of "mehl" away.
+    /// </summary>
+    private const string RealNut =
+        @"(?<!(?<=[\p{L}-])(?<!(?:hasel|wal|baum|erd|para|pekan|pecan|cashew|macadamia|kokos|tiger)-?)nu(?:ss|ß)n?\x20)";
 
     [GeneratedRegex(
-        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Gap}(?:kern{Gap})?(?:(?<ground>mehl|grie(?:ß|ss)|schrot){WordEnd}{NoOtherFood}|(?:(?<half>{Half})|{Cut})(?:{WordEnd}|(?=[-\u2010\u2011](?:mix|mischung)(?!\p{{L}}))))",
+        $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Gap}(?:kern{Gap})?(?:{RealNut}(?<ground>mehl|grie(?:ß|ss)|schrot){WordEnd}{NoOtherFood}|(?:(?<half>{Half})|{Cut})(?:{WordEnd}|(?=[-\u2010\u2011](?:mix|mischung)(?!\p{{L}}))))",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Shape();
 
@@ -87,4 +94,27 @@ internal static partial class NutForms
         var last = Shape().Matches(kind).LastOrDefault(m => m.Index + m.Length == kind.Length);
         return last is null ? null : kind[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
     }
+
+    /// <summary>
+    /// The food a rated name puts before its nuts ("mortadella mit pistazie", "mortadella-pistazie"
+    /// → "mortadella"), whose own rating counts too. null when the nut stands alone or only a word
+    /// that describes it comes first ("bio-haselnuss", "para-nuss").
+    /// </summary>
+    public static string? FoodInFront(string ratedName)
+    {
+        var with = ratedName.IndexOf(" mit ", StringComparison.OrdinalIgnoreCase);
+        if (with > 0)
+        {
+            return ratedName[..with];
+        }
+
+        var word = ratedName[(ratedName.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
+        var hyphen = word.LastIndexOfAny(['-', '\u2010', '\u2011']);
+        return hyphen <= 0 || DescribesTheNut().IsMatch(word[..hyphen]) ? null : word[..hyphen];
+    }
+
+    [GeneratedRegex(
+        @"^(?:(?:bio|demeter|natur|roh|röst|edel|premium|deko|snack|knabber|süss|süß|bitter|hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel)(?:[-\u2010\u2011]|$))+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex DescribesTheNut();
 }
