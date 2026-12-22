@@ -49,6 +49,24 @@ public sealed class RefusedSubstituteLanguageTests
         Assert.Null(Assert.Single(flags).SuggestedSubstitution);
     }
 
+    /// <summary>"Laktosefreier Rahm" does not contain the refused word, the German name does.</summary>
+    [Theory]
+    [InlineData("de")]
+    [InlineData("de-CH")]
+    public void SwissName_IsRefusedByTheGermanWord(string language)
+    {
+        var swap = new SubstitutionDto("Laktosefreie Sahne", "Any", "Good", "", new LoadDto("WellTolerated", false, "None", [], []),
+            ToDisplayNames: new Dictionary<string, string> { ["de-CH"] = "Laktosefreier Rahm" });
+        var flag = RecipeTranslations.Localize(
+            new FlaggedIngredientDto("Sahne", "Defining", "WellTolerated", [], false, "High", swap, CanonicalName: "sahne"),
+            language == "de" ? ContentLanguage.Original : new ContentLanguage([language]));
+        var lactose = new IntoleranceSettings(false, true, true);
+
+        Assert.Equal(language == "de" ? "Laktosefreie Sahne" : "Laktosefreier Rahm", flag.SuggestedSubstitution!.ToDisplay);
+        Assert.Equal(Verdict.Yellow, RecipeEvaluation.Evaluate([flag], [lactose]).Verdict);
+        Assert.Equal(Verdict.Red, RecipeEvaluation.Evaluate([flag], [lactose with { NotTolerated = ["Sahne"] }]).Verdict);
+    }
+
     [Theory]
     [MemberData(nameof(Languages))]
     public void HardToFindAlternativeRefused_IsNotOffered(string language)
