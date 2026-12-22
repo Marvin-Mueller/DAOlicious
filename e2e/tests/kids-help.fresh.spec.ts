@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet, openSavedRecipe } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, savePerson, openPersonSheet, openSavedRecipe, fillRows } from './fixtures';
 
 // Kids can help (docs/plans/kids.md point 5): the ingest tags the safe steps of
 // recipes that need no knife, heat or raw meat at all; the cooking mode shows "Kinder können
@@ -14,8 +14,8 @@ test('Cooking mode: a child in the party sees the steps kids can help with', { t
   await expect(page).toHaveURL(/\/import\/draft\//);
   const title = `Bircher ${Date.now() % 100000}`;
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill('100 g Haferflocken\n150 g Joghurt\n100 g Beeren');
-  await page.locator('textarea[name="Form.Steps"]').fill(
+  await fillRows(page, 'Ingredient', '100 g Haferflocken\n150 g Joghurt\n100 g Beeren');
+  await fillRows(page, 'Step',
     'Die Beeren waschen.\nJoghurt und Haferflocken verrühren.\nDie Beeren darüber verteilen.');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, title, 20_000);

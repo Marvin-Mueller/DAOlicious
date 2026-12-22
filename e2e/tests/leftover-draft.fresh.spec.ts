@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, openSavedRecipe, rowsText } from './fixtures';
 
 // (docs/features/leftovers.md): when no recipe uses the words under "Ich habe noch", the empty state
 // offers "Rezept daraus entwerfen". scripts/e2e.sh gives the fresh household a fixed model
@@ -18,7 +18,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', { tag:
   await expect(page).toHaveURL(/\/import\/draft\//, { timeout: 30_000 });
   await expect(page.locator('.notice', { hasText: 'Von der KI entworfen' })).toBeVisible();
   await expect(page.locator('input[name="Form.Title"]')).toHaveValue('Hirse-Pfanne mit Pastinake');
-  await expect(page.locator('textarea[name="Form.Ingredients"]')).toHaveValue(/150 g Hirse/);
+  await expect.poll(() => rowsText(page, 'Ingredient')).toMatch(/150 g Hirse/);
   await expectNoHorizontalScroll(page);
 
   // Saving rates it like any recipe; the recipe page names the origin.

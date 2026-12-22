@@ -70,7 +70,7 @@ AppPlanChange
   party: string?
   recipeId: string?
 
-AppPlanChangeKind = "Plan" | "Remove" | "Leftovers"
+AppPlanChangeKind = "Plan" | "Remove" | "Leftovers" | "Move"
 
 AppPlanSyncRequest
   changes: AppPlanChange[]?

@@ -39,7 +39,7 @@
     // A rough estimate says so while the section is closed.
     private string Energy(NutritionPerServing s)
     {
-        var kcal = NutritionTable.Whole(s.Values.EnergyKcal);
+        var kcal = NutritionText.Whole(s.Values.EnergyKcal);
         return s.Certainty == NutritionCertainty.Estimate ? T["Nutrition.Kcal", kcal] : T["Nutrition.KcalRough", kcal];
     }
 
