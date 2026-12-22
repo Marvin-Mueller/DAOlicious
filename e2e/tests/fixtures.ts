@@ -140,6 +140,28 @@ export async function pickMarket(page: Page, button: string | RegExp): Promise<v
   await expect(sheet).toBeHidden();
 }
 
+/**
+ * Replaces the recipe form's ingredient or step rows with these lines, as pasting a list into
+ * the first row does (js/recipe-rows.js).
+ */
+export async function fillRows(page: Page, kind: 'Ingredient' | 'Step', lines: string): Promise<void> {
+  const rows = page.locator(`[data-rows="${kind}"] [data-row-field]`);
+  while (await rows.count() > 1) await page.locator(`[data-rows="${kind}"] [data-row-remove]`).first().click();
+  await rows.first().fill('');
+  await rows.first().evaluate((field, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, lines.includes('\n') ? lines : `${lines}\n`);
+}
+
+/** The recipe form's ingredient or step rows as one text, one line each. */
+export async function rowsText(page: Page, kind: 'Ingredient' | 'Step'): Promise<string> {
+  const values = await page.locator(`[data-rows="${kind}"] [data-row-field]`).evaluateAll(
+    fields => fields.map(f => (f as HTMLInputElement).value.trim()).filter(v => v.length > 0));
+  return values.join('\n');
+}
+
 /** Deletes a diary entry: its "⋯" opens the sheet with "Löschen". */
 export async function deleteDiaryEntry(item: Locator): Promise<void> {
   await item.getByRole('button', { name: /^Mehr zu / }).click();

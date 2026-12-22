@@ -323,7 +323,6 @@ else
                 <button type="button" class="icon-btn shop-move__open" popovertarget="@ShopMoveAisle.SheetId" data-tour="shop-move"
                         data-move-key="@line.Key" data-move-name="@line.Name" data-move-department="@line.Department" data-move-market="@line.MarketId"
                         data-move-remembered="@Remembered.GetValueOrDefault(line.Key)" data-move-aisle="@AisleOf(line)"
-                        data-move-hints="@(line.Hints is { Count: > 0 } hints ? string.Join(" · ", hints) : null)"
                         data-product="@ShoppingProductStore.For(_products, line.Name)?.Product"
                         data-product-market="@ShoppingProductStore.For(_products, line.Name)?.Market"
                         aria-label="@T["Shopping.Item.Open", line.Name]" title="@T["Shopping.Item.Open", line.Name]">

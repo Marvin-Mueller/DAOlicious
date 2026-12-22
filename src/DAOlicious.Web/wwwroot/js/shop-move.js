@@ -39,12 +39,6 @@
             else option.removeAttribute('aria-current');
         });
 
-        const hints = sheet.querySelector('[data-move-hints-text]');
-        if (hints) {
-            hints.textContent = opener.dataset.moveHints ?? '';
-            hints.hidden = !hints.textContent;
-        }
-
         // "Our product" (ShopItemProduct): the line's name and the product it shows now, with
         // its market; without one the field is empty and the trip's market stays preselected.
         sheet.querySelectorAll('[data-move-name-field]').forEach(name => { name.value = opener.dataset.moveName ?? ''; });

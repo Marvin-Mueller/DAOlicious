@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, openSavedRecipe } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openSavedRecipe, fillRows } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Homemade ingredients (ADR 0073, docs/plans/base-recipes-fit.md stage c): on an own recipe,
@@ -64,8 +64,8 @@ async function saveOwn(page: Page, title: string, ingredients: string) {
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);
   await page.locator('input[name="Form.Title"]').fill(title);
-  await page.locator('textarea[name="Form.Ingredients"]').fill(ingredients);
-  await page.locator('textarea[name="Form.Steps"]').fill('Alles verrühren.');
+  await fillRows(page, 'Ingredient', ingredients);
+  await fillRows(page, 'Step', 'Alles verrühren.');
   await page.locator('button[name="Form.Action"][value="save"]').click();
   await openSavedRecipe(page, title, 30_000);
   return new URL(page.url()).pathname;

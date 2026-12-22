@@ -7,6 +7,20 @@ import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openIte
 
 const market = 'Quartiermarkt Demo';
 
+test('Market sheet: a long list scrolls inside the sheet, its head stays reachable', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone height only');
+  await page.goto('/shopping');
+  await page.locator('button[popovertarget="shop-markets"]').first().click();
+  const sheet = page.locator('#shop-markets');
+  await expect(sheet).toBeVisible();
+  // As many markets as a household with several chains has.
+  await sheet.locator('.list').evaluate(list => {
+    for (let i = 0; i < 9; i++) list.append(list.firstElementChild!.cloneNode(true));
+  });
+  await expect(sheet.getByRole('button', { name: 'Fertig' })).toBeInViewport({ ratio: 1 });
+  expect(await sheet.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+});
+
 test('Walking order: a department moves up and the list follows', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'shared trip state, phone run only');
 

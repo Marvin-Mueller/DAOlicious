@@ -35,6 +35,9 @@ test('Help: a group name finds its whole group, and the search leaves no group o
   const search = page.locator('[data-help-search] input');
   await search.fill('Rundgang');
   await expect(page.locator('#rundgaenge a[href="/?tour=start"]')).toBeVisible();
+  // A name of several words too.
+  await search.fill('Häufige Fragen');
+  await expect(page.locator('#fragen summary:visible').nth(5)).toBeVisible();
   // Words a row no longer shows still find it.
   await search.fill('Geplant, in Arbeit');
   await expect(page.locator('a[href="/roadmap"]')).toBeVisible();

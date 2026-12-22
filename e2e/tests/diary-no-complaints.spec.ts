@@ -15,7 +15,7 @@ test('Diary: a day is confirmed as without complaints with one tap and taken bac
 
     await page.goto(`/diary?person=${personId}`);
     const hints = page.locator('[data-tour="diary-hints"]');
-    await expect(hints).toContainText('1 Mahlzeit fehlt noch');
+    await expect(hints).toContainText('1 Mahlzeit zählt noch nicht');
     const button = page.getByRole('button', { name: /ohne Beschwerden eintragen$/ });
     await expect(button).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -24,7 +24,7 @@ test('Diary: a day is confirmed as without complaints with one tap and taken bac
     const entry = page.locator('.diary-item', { hasText: 'Ohne Beschwerden' });
     await expect(entry).toBeVisible();
     await expect(page.getByRole('button', { name: /ohne Beschwerden eintragen$/ })).toHaveCount(0);
-    await expect(hints).not.toContainText('Mahlzeit fehlt noch');
+    await expect(hints).not.toContainText('Mahlzeit zählt noch nicht');
     await expect(hints).toContainText('1 von 10');
 
     await deleteDiaryEntry(entry);

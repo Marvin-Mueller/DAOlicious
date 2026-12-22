@@ -10,11 +10,14 @@
     const words = item => norm(`${item.textContent} ${item.querySelector('[data-help-words]')?.dataset.helpWords ?? ''}`);
 
     // Naming a group lists all of it ("Rundgang" lists every tour). Only for a word of its heading
-    // typed almost to the end: "Hint" or "Grund" must not bring everything under "Hintergründe".
-    const namesGroup = (item, q) => q.length >= 4
-        && norm(item.closest('.fold')?.querySelector(':scope > summary')?.textContent ?? '')
-            .split(/[^\p{L}\p{N}]+/u)
-            .some(word => word.startsWith(q) && word.length - q.length <= 2);
+    // typed almost to the end, or for its first words ("Häufige Fragen"): "Hint" or "Grund" must
+    // not bring everything under "Hintergründe".
+    const namesGroup = (item, q) => {
+        const heading = norm(item.closest('.fold')?.querySelector(':scope > summary')?.textContent ?? '').trim();
+        return q.length >= 4 && (q.includes(' ')
+            ? heading.startsWith(q)
+            : heading.split(/[^\p{L}\p{N}]+/u).some(word => word.startsWith(q) && word.length - q.length <= 2));
+    };
 
     const filter = input => {
         const root = input.closest('[data-help]');

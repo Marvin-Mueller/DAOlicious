@@ -12,8 +12,6 @@
         <h2 id="shop-move-title" class="sheet__title" data-move-title="{0}">@T["Shopping.Item.TitlePlain"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
-    @* The whole shelf hint: the row on the list shows one line of it. *@
-    <p class="hint" data-move-hints-text hidden></p>
     <ShopLineMarket Trip="Trip" />
     @* The product first: one short form; the long department list below moves the line on tap. *@
     <ShopItemProduct Markets="Markets" TripMarketId="@TripMarketId" />

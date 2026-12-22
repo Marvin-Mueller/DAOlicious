@@ -5,7 +5,7 @@
    device are suggested (MarketTrip.Suggested). Without any market, one row to choose some. *@
 @if (Markets.Count > 0)
 {
-    <div id="@SheetId" popover class="sheet" role="dialog" aria-labelledby="shop-markets-heading" data-more-sheet data-tour="shop-markets">
+    <div id="@SheetId" popover class="sheet shop-markets" role="dialog" aria-labelledby="shop-markets-heading" data-more-sheet data-tour="shop-markets">
         <div class="sheet__head">
             <h2 id="shop-markets-heading" class="sheet__title">@(Chosen is null ? T["Shopping.Trip.Title"] : T["Shopping.Trip.Other"])</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
