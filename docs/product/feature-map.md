@@ -90,7 +90,7 @@ other gaps).
 | Substitutes that worked for us: "Did the substitute work?" inside the "How was it?" card, the household's answers put working substitutes first | ✅ M | recipe page and cooking mode; only reorders, never the traffic light; `substitute-experience.json`, [features/substitutes.md](../features/substitutes.md) |
 | Rating per person (profiles) | ✅ | `/profile` |
 | "Today for": combine people freely, groups with a default | ✅ M | chips above the list, ADR 0006 |
-| Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; ADR 0007 |
+| Diet (vegetarian, vegan, pescatarian) and allergies (14 EU allergens, pork, alcohol) per person | ✅ M | rating and setting per person; insects and carmine (E 120) count for every meat-free diet; ADR 0007 |
 | Fructose and sorbitol | ✅ M | food traits like the allergens, chips under "Allergies and more"; "small amounts are fine" per person (ADR 0028), also for fructans; a shared note under the fructan, GOS and polyol chips says the published FODMAP tables disagree, and so does "why?" on those flags |
 | Single tree nuts (almond, hazelnut, … under "nuts") | ✅ M | sub-traits like pork under meat, chips under "More" |
 | Pine nuts (seeds, not under "nuts") | ✅ M | own trait in "Other", hint that "nuts" does not cover them, pesto "check the label", sunflower seeds as substitute |

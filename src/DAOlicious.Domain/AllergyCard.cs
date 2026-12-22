@@ -92,7 +92,8 @@ public static class AllergyCard
     /// a card with only these must not claim an intolerance or allergy.
     /// </summary>
     public const FoodTraits ChoiceTraits =
-        FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet | FoodTraits.Alcohol;
+        FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet | FoodTraits.Alcohol
+        | FoodTraits.Insects;
 
     /// <summary>
     /// Whether a person's card lines include an intolerance or allergy (histamine, lactose or
