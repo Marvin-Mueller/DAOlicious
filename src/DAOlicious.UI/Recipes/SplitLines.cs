@@ -23,7 +23,13 @@ public sealed record PickedSplit(SplitPoint Point, IReadOnlyList<PersonProfile> 
 public static class SplitLines
 {
     /// <summary>The picked splits per flag of a recipe already evaluated for <paramref name="people"/>.</summary>
-    public static IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Picked(RecipeDetail recipe, IReadOnlyList<PersonProfile> people, int guests = 0)
+    /// <param name="recipe">The recipe.</param>
+    /// <param name="people">Who eats.</param>
+    /// <param name="guests">Guests eating along.</param>
+    /// <param name="weights">Portions each of <paramref name="people"/> eats, when they eat more than one meal of it; null = one meal.</param>
+    /// <param name="total">Portions the amounts are for; null = one meal for everyone.</param>
+    public static IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> Picked(
+        RecipeDetail recipe, IReadOnlyList<PersonProfile> people, int guests = 0, IReadOnlyList<double>? weights = null, double? total = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentNullException.ThrowIfNull(people);
@@ -32,11 +38,11 @@ public static class SplitLines
             return new Dictionary<FlaggedIngredientDto, PickedSplit>();
         }
 
-        var weights = people.Select(PortionFactors.Default.For).ToList();
+        weights ??= [.. people.Select(PortionFactors.Default.For)];
         var picked = new Dictionary<FlaggedIngredientDto, PickedSplit>(ReferenceEqualityComparer.Instance);
         foreach (var flag in recipe.Flags)
         {
-            if (RecipeEvaluation.PickedSplitFor(recipe, flag, [.. people.Select(p => p.Settings)], weights, PortionFactors.Default.Sum(people, guests)) is { } split)
+            if (RecipeEvaluation.PickedSplitFor(recipe, flag, [.. people.Select(p => p.Settings)], weights, total ?? PortionFactors.Default.Sum(people, guests)) is { } split)
             {
                 picked[flag] = new PickedSplit(split.Point, [.. split.Affected.Select(i => people[i])], split.Portion, split.Share);
             }
@@ -80,6 +86,25 @@ public static class SplitLines
             ? $"{Portions.FormatAmount(line.Amount.Value * factor * split.Share * measure.Ratio, measure.Unit)} {(measure.Unit is { Length: > 0 } unit ? unit + " " : "")}"
             : "";
         return t["Split.Portion.With", Names(split), amount + portion.ToDisplay, flag.DisplayName];
+    }
+
+    /// <summary>
+    /// What to do so the portion stays without the line, and what goes into it instead: "Die Portion
+    /// für Robin abnehmen, bevor Crème fraîche dazukommt. Für Robin: 50 g ...". Names no step, so it
+    /// can stand at the step or at the line.
+    /// </summary>
+    public static string TakeOutText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(split);
+        var how = split.Point.At switch
+        {
+            SplitKind.Dish => t["Split.Take.Dish", Names(split), flag.DisplayName],
+            SplitKind.Serve => t["Split.Take.Serve", Names(split), flag.DisplayName],
+            SplitKind.Pot or _ => t["Split.Take.Pot", Names(split), flag.DisplayName],
+        };
+        return split.Portion is null ? how : $"{how} {PortionText(t, line, flag, split, factor)}";
     }
 
     /// <summary>The affected people's names, as the split line and its portion name them.</summary>
