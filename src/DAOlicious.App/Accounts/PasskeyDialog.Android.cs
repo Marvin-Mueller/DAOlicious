@@ -36,9 +36,9 @@ internal sealed class PasskeyDialog : IPasskeyDialog
                 ? _json.TrySetResult(signed.AuthenticationResponseJson)
                 : _json.TrySetException(new PasskeyException(PasskeyFailure.Failed, "other_credential"));
 
-        // By name: the binding hands a Java exception over as a plain object, which no C# type pattern matches.
         public void OnError(Java.Lang.Object e)
         {
+            // By name: the binding hands a Java exception over as a plain object, which no C# type pattern matches.
             var name = e.Class?.SimpleName;
             _ = _json.TrySetException(new PasskeyException(
                 name switch
