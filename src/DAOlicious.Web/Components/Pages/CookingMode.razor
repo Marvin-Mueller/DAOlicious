@@ -77,13 +77,13 @@ else
             <li class="cook-step is-current" id="schritt-0" data-step>
                 <p class="cook-step__label">@T["Cook.Prepare"]@ReadAloud()</p>
                 <p class="cook-step__verdict"><VerdictBadge Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" /></p>
-                @* Lines carry their substitute only when every flag found its line (IngredientMarks);
-                   otherwise the flags are listed here, so no substitute gets lost while cooking. *@
-                @if (_recipe.Flags.Count > 0 && marks.All(m => m is null))
+                @* Lines carry their substitute only when every flag found its line (IngredientMarks); flags
+                   without a line, also those inside a homemade ingredient, are listed here. *@
+                @if (IngredientMarks.Unmarked(marks, _recipe.Flags).OrderByDescending(FlagText.Blocks).ToList() is { Count: > 0 } unmarked)
                 {
                     <p class="cook-step__sub">@T["Cook.WatchOut"]</p>
                     <ul class="list cook-step__list cook-step__watch">
-                        @foreach (var flag in _recipe.Flags.OrderByDescending(FlagText.Blocks))
+                        @foreach (var flag in unmarked)
                         {
                             <li>@WithSwap(flag, WatchLine(flag))</li>
                         }

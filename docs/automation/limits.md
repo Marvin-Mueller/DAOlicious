@@ -17,12 +17,12 @@ anything. To end the boost early, set the date to the past.
 | Value | Normal | Boost |
 |---|---|---|
 | Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
-| Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
-| Max review runs in parallel (active `auto-review-active` heartbeats) | 2 | 3 |
+| Max developer runs in parallel (open auto PRs with `auto:in-progress`, without those a reviewer holds: `auto:review-requested`) | 6 | 12 |
+| Max review runs in parallel (active `auto-review-active` heartbeats) | 2 | 5 |
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
 | Max fan-out per run (developer runs fired right after reserving an entry) | 1 | 3 |
 | Fire the idea agent when free "Core track" and "Ready" entries drop below | 3 | 24 (2 × parallel) |
-| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 20 |
+| Max fired runs per rolling 60 minutes (all kinds, ledger below) | 5 | 30 |
 | Max fired runs per rolling 24 hours (all kinds, ledger below) | 100 | 300 |
 | Weekly Claude usage kept free for the maintainer (%, "Weekly usage budget" below) | 10 | 10 |
 
@@ -103,7 +103,7 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
 1. Check the budget with `scripts/run-budget.sh <dev|review|idea>` (from `origin/master`).
    It reads the ledger, compares it with both "Max fired runs" rows of the throughput
    table (boost or normal by date) and prints e.g.
-   `fired_60m=3/20 fired_24h=41/300 review_active=1/3 finish_only=no fire=yes`; exit code 1 means
+   `fired_60m=3/30 fired_24h=41/300 review_active=1/5 finish_only=no fire=yes`; exit code 1 means
    do **not** fire.
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
    picks the work up. This is normal, not an error, and needs no message to the maintainer.

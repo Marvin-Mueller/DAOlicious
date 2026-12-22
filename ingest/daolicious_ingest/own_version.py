@@ -28,7 +28,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from daolicious_ingest import households, variant_store
+from daolicious_ingest import homemade, households, variant_store
 from daolicious_ingest.llm_role import RoleClassifier, default_role_classifier
 from daolicious_ingest.llm_variant import Change, WrittenVariant
 from daolicious_ingest.score_bridge import score_recipe
@@ -198,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.action == "delete":
         removed = delete(args.db, args.target, args.household)
+        homemade.refresh(args.db, args.household)
         print(f"  OK      {args.target}  removed={removed}  own-version")
         return 0
     path = Path(args.target)
@@ -209,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
             household=args.household,
             written_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
         )
+        homemade.refresh(args.db, args.household)
     except (OSError, ValueError) as exc:
         print(f"  ERR     {path}  -- {exc}")
         print("Error-Code: invalid_draft")
