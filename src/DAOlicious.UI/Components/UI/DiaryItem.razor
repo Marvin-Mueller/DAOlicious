@@ -1,8 +1,18 @@
-@using DAOlicious.Data
 @using DAOlicious.Web.Diary
-@* One row of a diary day: when, what, its energy and the button that deletes it. *@
+@using DAOlicious.Web.Recipes
+@* One diary entry (prototype): time, the recipe's photo, what it was and its traffic light for the
+   person. What can be done with an entry comes in through the slot. *@
 <li class="diary-item @(Row.Entry?.Kind switch { DiaryKind.Complaint => "diary-item--complaint", DiaryKind.Phase => "diary-item--phase", _ => "" })">
     <span class="diary-item__time">@(Row.Time?.ToString("t", T.Language.Culture) ?? "")</span>
+    @if (Photos && Recipe is not null)
+    {
+        <span class="diary-item__photo" aria-hidden="true">
+            @if (Recipe?.Image is { } image)
+            {
+                <img src="@image" alt="" loading="lazy" decoding="async" />
+            }
+        </span>
+    }
     <span class="diary-item__body">
         @if (Row.Entry is { Kind: DiaryKind.Complaint } c)
         {
@@ -34,16 +44,25 @@
             {
                 <span class="diary-item__title">@meal.Title</span>
             }
-            @if (meal.IsTest || DiaryText.LoadedCount(meal) > 0)
+            @if (meal.IsTest || Recipe is not null || DiaryText.LoadedCount(meal) > 0 || meal.Nutrition is not null)
             {
                 <span class="diary-item__meta">
+                    @if (Recipe is { } look && meal.RecipeId is { } reasonsOf)
+                    {
+                        @* The reasons stay one tap away: the chip opens the recipe's "Warum?". *@
+                        <a class="diary-item__verdict" href="@($"/recipe/{Uri.EscapeDataString(reasonsOf)}#{RecipeSections.Verdict}")"><VerdictBadge Verdict="look.Verdict" Uncertain="look.Uncertain" Chip /><span class="visually-hidden">@T["Diary.Meal.Why", meal.Title ?? ""]</span></a>
+                    }
                     @if (meal.IsTest)
                     {
                         <span class="diary-item__test">@T["Diary.Meal.Test.Badge"]</span>
                     }
-                    @if (DiaryText.LoadedCount(meal) is > 0 and var loaded)
+                    @if (Recipe is null && DiaryText.LoadedCount(meal) is > 0 and var loaded)
                     {
                         <span>@T.Plural("Diary.Meal.Loaded", loaded)</span>
+                    }
+                    @if (meal.Nutrition is { } eaten)
+                    {
+                        <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]</span>
                     }
                 </span>
             }
@@ -62,17 +81,9 @@
             </span>
         }
     </span>
-    @if (Row.Entry is { Kind: DiaryKind.Meal, Nutrition: { } eaten } logged)
+    @if (Row.Entry is { } own && Actions is not null)
     {
-        <span class="diary-item__nutrition">
-            <span class="diary-item__energy">@T["Nutrition.Kcal", NutritionText.Whole(eaten.Values.EnergyKcal)]</span>
-            @(Health is null ? null : Health(logged))
-        </span>
-    }
-    @if (Row.Entry is { } own)
-    {
-        <button type="@(OnDelete.HasDelegate ? "button" : "submit")" form="@DeleteForm" name="id" value="@own.Id" class="btn btn--quiet btn--sm"
-                @onclick="() => OnDelete.InvokeAsync(own)" aria-label="@T["Diary.Delete", DiaryText.Label(own, T)]"><Icon Name="x" /></button>
+        @Actions(own)
     }
 </li>
 
@@ -80,12 +91,14 @@
     /// <summary>The row.</summary>
     [Parameter, EditorRequired] public DiaryRow Row { get; set; } = null!;
 
-    /// <summary>Id of the form the delete button posts (web).</summary>
-    [Parameter] public string? DeleteForm { get; set; }
+    /// <summary>Photo and verdict of a logged recipe, by its id; null when it is gone.</summary>
+    [Parameter, EditorRequired] public Func<string, DiaryRecipeLook?> Look { get; set; } = _ => null;
 
-    /// <summary>Deletes the entry (app); without it the button submits <see cref="DeleteForm"/>.</summary>
-    [Parameter] public EventCallback<DiaryEntry> OnDelete { get; set; }
+    /// <summary>Leaves room for the recipe's photo; the app has none yet.</summary>
+    [Parameter] public bool Photos { get; set; } = true;
 
-    /// <summary>Slot next to a meal's energy: handing it to a health app.</summary>
-    [Parameter] public RenderFragment<DiaryEntry>? Health { get; set; }
+    /// <summary>Slot at the row's end: deleting the entry and more.</summary>
+    [Parameter] public RenderFragment<DiaryEntry>? Actions { get; set; }
+
+    private DiaryRecipeLook? Recipe => (Row.Entry?.RecipeId ?? Row.RecipeId) is { } id ? Look(id) : null;
 }

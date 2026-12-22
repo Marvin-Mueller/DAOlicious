@@ -420,9 +420,10 @@ adds hints, tests, phases, the month and the day marks' sheet around them.
 - Days and times are the phone's, on the web they are the household's. `DeviceData` turns a typed
   recipe title into the recipe and keeps a day to one answer about complaints, as the web does.
 - The menu opens hints and tests (`ChromeWeb`: the web's page with the same address) and the report.
+- The app shows no recipe photo (18c-4g) and no strip of days yet.
 - Not in the sync contract, so only on the web: marking what else played a part (the app shows the
-  marks), a meal as a test, the plate photo and the answers to "Tolerated it?". Energy and loaded
-  ingredients of a meal show once the server has it.
+  marks), a meal as a test, the plate photo and the answers to "Tolerated it?". Energy of a
+  meal shows once the server has it.
 
 **Cooking mode as built (18c-4c).** `CookingContent` (`DAOlicious.UI`) is the whole cooking mode; the
 web page fills its slots with what needs the household (pictures, how-tos, "How was it?", voice).

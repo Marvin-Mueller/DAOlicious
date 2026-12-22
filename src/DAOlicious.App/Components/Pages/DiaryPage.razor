@@ -8,7 +8,7 @@
 {
     <SyncNotices Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Diary)" />
     <DiaryLog People="_people" Person="(person.Id, person.Name)" Private="Session.Account?.PersonId == person.Id" Timeline="_timeline"
-              Today="DateOnly.FromDateTime(Now)" OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll" />
+              Today="DateOnly.FromDateTime(Now)" Look="LookOf" OnGood="Good" OnComplaints="Complain" OnDelete="Delete" OnOlder="ShowAll" />
 }
 else if (Diary is not null)
 {
@@ -44,6 +44,12 @@ else
         var refused = data.Refused().Where(change => change.Lane == OutboxLane.Diary).ToList();
         _refused = refused.Count == 0 ? null : [.. refused.OfType<DiaryAdded>().Select(added => added.RecipeTitle ?? added.Entry.Text).OfType<string>()];
     }
+
+    private DiaryRecipeLook? LookOf(string recipeId) =>
+        Household.Data is { } data && data.Recipe(recipeId) is { } stored && data.Household?.People.FirstOrDefault(p => p.Id == Person?.Id) is { } person
+        && stored.EvaluatedFor([person.Settings]) is var rated
+            ? new(null, rated.Verdict, rated.Uncertain)
+            : null;
 
     // Not awaited: the entries count on the device, the sending goes on behind them.
     private void Good(DateOnly day) => _ = Household.ChangeAsync(data => data.LogNoComplaints(Person!.Id, day));

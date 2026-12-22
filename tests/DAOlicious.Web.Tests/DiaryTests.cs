@@ -177,7 +177,9 @@ public sealed partial class DiaryEndpointTests : IDisposable
 
         var page = await _client.GetStringAsync(new Uri(resp.Headers.Location!.OriginalString, UriKind.Relative));
         Assert.Contains("href=\"/recipe/shak\"", page, StringComparison.Ordinal);
-        Assert.Contains("1 Zutat mit Histamin oder Laktose", page, StringComparison.Ordinal);
+        // A logged recipe shows its traffic light for the person, not a count of its loads.
+        Assert.Contains("verdict--chip", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("1 Zutat mit Histamin oder Laktose", page, StringComparison.Ordinal);
         Assert.Contains("Mahlzeit eingetragen", page, StringComparison.Ordinal);
     }
 

@@ -88,6 +88,10 @@
 
 <DiaryPeople People="[.. _visible.Select(p => (p.Id, p.Name))]" Current="@_person.Id" />
 
+@if (_days.Count > 1)
+{
+    <DiaryDayStrip Days="StripDays()" Today="_today" />
+}
 <DiaryTodayCard Name="@_person.Name" Mood="_mood">
     <GoodForm Context="button">
         <form method="post" action="/diary/no-symptoms" data-enhance class="segmented__item-form">
@@ -124,10 +128,12 @@
     </div>
 </form>
 
-<a class="btn btn--quiet btn--sm diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-tour="diary-month"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 <DiaryMonthCard Person="_person" Private="_private" />
 
-<DiaryPhaseCard Suspects="_learnable" Current="_phase" Gaps="_gaps" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
+@if (_phase is not null)
+{
+    @PhaseCard
+}
 
 <div class="diary__layout">
 <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" Unknown="_unknown" DayHints="_dayHints" />
@@ -146,9 +152,9 @@ else
     <div class="diary__days" data-skip-far>
         @foreach (var day in _days)
         {
-            <DiaryDaySection Day="day" Today="_today" DeleteForm="@DeleteForm" Health="HealthLink">
+            <DiaryDaySection Day="day" Today="_today" Look="_lookOf">
                 <DayRow>
-                    @if (day.Unknown)
+                    @if (day.Unknown && day.Date != _today)
                     {
                         <form method="post" action="/diary/no-symptoms" data-enhance data-instant="done" data-instant-refresh="added">
                             <AntiforgeryToken />
@@ -160,6 +166,7 @@ else
                     }
                     <DiaryDayRow PersonId="@_person.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
                 </DayRow>
+                <Actions Context="entry"><DiaryItemMore Entry="entry" Health="_health" DeleteForm="@DeleteForm" /></Actions>
             </DiaryDaySection>
         }
     </div>
@@ -176,6 +183,12 @@ else
 {
     <p class="hint diary__health" hidden data-apple-health><Icon Name="share" />@T["Diary.Health.Hint"] <a href="@AppleHealth.HelpHref">@T["Diary.Health.Setup"]</a></p>
 }
+@* Without a running phase the card only offers to start one: that waits below the days. *@
+@if (_phase is null)
+{
+    @PhaseCard
+}
+<a class="btn btn--quiet btn--sm diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-tour="diary-month"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 <p class="hint diary__visibility"><Icon Name="info" />@(_private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", _person.Name])</p>
 </div>
 
@@ -197,6 +210,18 @@ else
     [SupplyParameterFromQuery(Name = PlateEndpoints.ProblemParam)] private string? PlateProblem { get; set; }
 
     private Func<string, string?> _titleOf = _ => null;
+    private Func<string, DiaryRecipeLook?> _lookOf = _ => null;
+
+    private RenderFragment PhaseCard => __builder =>
+    {
+        <DiaryPhaseCard Suspects="_learnable" Current="_phase" Gaps="_gaps" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person!.Id" />
+    };
+
+    private IEnumerable<(DateOnly Date, bool Complaint)> StripDays() =>
+        _days.Take(StripLength).Select(d => (d.Date, d.Rows.Any(r => r.Entry?.Kind == DiaryKind.Complaint))).Reverse();
+
+    /// <summary>The strip shows the last week of listed days: today stays in sight on a phone.</summary>
+    private const int StripLength = 7;
 
     private IReadOnlyList<PersonProfile> _visible = [];
     private PersonProfile? _person;
@@ -276,22 +301,16 @@ else
 
         _planned = [.. PlateEndpoints.TodayDishes(Plan, Extras, recipes, _today, language)];
         _titleOf = id => recipes.GetById(id, language)?.Title;
+        var settings = (IReadOnlyList<DAOlicious.Domain.IntoleranceSettings>)[_person.Settings];
+        _lookOf = id => recipes.GetById(id, language) is { } recipe && recipe.EvaluatedFor(settings) is var rated
+            ? new DiaryRecipeLook(RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id)), rated.Verdict, rated.Uncertain)
+            : null;
         _titles = [.. recipes.Query(new RecipeFilter(HideRed: false, Language: language))
             .Select(r => r.Title)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.CurrentCulture)];
         _recipesFailed = recipes.Failed;
     }
-
-    // Only iPhone and iPad have Apple Health; js/apple-health.js reveals the link there.
-    private RenderFragment<DiaryEntry> HealthLink => meal => __builder =>
-    {
-        @if (_health && AppleHealth.ShortcutLink(meal) is { } link)
-        {
-            <a class="btn btn--quiet btn--sm diary-item__health" href="@link" hidden data-apple-health
-               aria-label="@T["Diary.Health.Add", meal.Title ?? ""]"><Icon Name="share" /></a>
-        }
-    };
 
     // Time of the entry; "now" by default, never in the future.
     private RenderFragment When(string id) => __builder =>

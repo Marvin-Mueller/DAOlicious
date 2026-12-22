@@ -17,7 +17,12 @@
     }
     @foreach (var day in Timeline.Days)
     {
-        <DiaryDaySection @key="day.Date" Day="day" Today="Today" OnDelete="DeleteAsync" DayRow="RowOf(day)" />
+        <DiaryDaySection @key="day.Date" Day="day" Today="Today" Look="Look" Photos="false" DayRow="RowOf(day)">
+            <Actions Context="entry">
+                <button type="button" class="btn btn--quiet btn--sm" @onclick="() => DeleteAsync(entry)"
+                        aria-label="@T["Diary.Delete", DiaryText.Label(entry, T)]"><Icon Name="x" /></button>
+            </Actions>
+        </DiaryDaySection>
     }
 </div>
 @if (Timeline.HasOlder)
@@ -45,6 +50,9 @@
     /// <summary>The device's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
+    /// <inheritdoc cref="DiaryItem.Look"/>
+    [Parameter, EditorRequired] public Func<string, DiaryRecipeLook?> Look { get; set; } = _ => null;
+
     /// <summary>A day went without complaints.</summary>
     [Parameter, EditorRequired] public EventCallback<DateOnly> OnGood { get; set; }
 
@@ -57,9 +65,12 @@
     /// <summary>The earlier days are asked for.</summary>
     [Parameter, EditorRequired] public EventCallback OnOlder { get; set; }
 
-    private RenderFragment? RowOf(DiaryDay day) => !day.Unknown && day.Marks == DayFactors.None ? null :
+    // Today is asked about at the top.
+    private bool Asks(DiaryDay day) => day.Unknown && day.Date != Today;
+
+    private RenderFragment? RowOf(DiaryDay day) => !Asks(day) && day.Marks == DayFactors.None ? null :
         @<text>
-            @if (day.Unknown)
+            @if (Asks(day))
             {
                 <button type="button" class="btn btn--secondary btn--sm" @onclick="() => GoodAsync(day.Date)"
                         aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, Today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
