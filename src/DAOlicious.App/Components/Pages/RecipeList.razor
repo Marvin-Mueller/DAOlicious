@@ -30,9 +30,9 @@
 
 @if (!Recipes.Samples && Keeper.Failure is { } failure && !Keeper.Syncing)
 {
-    @if (failure == AppApiFailure.Offline && _today is not null)
+    @if (_all > 0)
     {
-        <Notice>@T["Offline.Bar"]</Notice>
+        <Notice>@T[failure switch { AppApiFailure.Offline => "Offline.Bar", AppApiFailure.WrongVersion => "App.TooOld", _ => "App.Stale" }]</Notice>
     }
     else
     {
