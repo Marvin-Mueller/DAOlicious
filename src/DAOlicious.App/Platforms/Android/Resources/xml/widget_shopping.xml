@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every hour, so that a new day shows its own dishes; drawing starts no sync.
-     Narrower or lower than this, a warning would be cut. -->
+     Narrower or lower than this, "no substitute known" would be cut. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
 	android:initialLayout="@layout/widget"
 	android:minHeight="180dp"
