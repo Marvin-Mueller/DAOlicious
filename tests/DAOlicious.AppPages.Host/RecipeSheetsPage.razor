@@ -3,10 +3,10 @@
 @* The app's sheets for what the household keeps with a recipe; what they hand back shows below instead of on
    the recipe page. ?note= and ?servings= are what is kept already.
    "Sync" stands for one that brings two more people to the table.
-   "recipe" is the page that leads to them. *@
+   "recipe" is the page that leads to them, with the picture in ?photo=. *@
 @if (Sheet == "recipe")
 {
-    <RecipeContent Recipe="Soup" People="[Alex]" Note="@Note" NoteHref="/recipe-sheets/note" PortionsHref="/recipe-sheets/portions" />
+    <RecipeContent Recipe="@(Soup with { ImagePath = Photo })" People="[Alex]" Note="@Note" NoteHref="/recipe-sheets/note" PortionsHref="/recipe-sheets/portions" />
 }
 else if (Sheet == "note")
 {
@@ -38,6 +38,7 @@ else
 
     [Parameter] public string Sheet { get; set; } = "";
     [SupplyParameterFromQuery] private string? Note { get; set; }
+    [SupplyParameterFromQuery] private string? Photo { get; set; }
     [SupplyParameterFromQuery] private int? Servings { get; set; }
 
     protected override void OnAfterRender(bool firstRender)

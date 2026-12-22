@@ -103,6 +103,17 @@ const openSheet = async (page: Page, sheet: string) => {
   await expect(page.locator('[data-ready]')).toBeAttached();
 };
 
+test('Recipe: its picture leads the page, a drawing stands in without one', async ({ page }) => {
+  await openSheet(page, 'recipe?photo=/recipe-images/yellow-kartoffelgratin.jpg');
+  const photo = page.getByRole('img', { name: 'Karottensuppe' });
+  await expect(photo).toBeInViewport();
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  await openSheet(page, 'recipe');
+  await expect(page.locator('.recipe-hero .empty-art')).toBeVisible();
+  await expect(photo).toHaveCount(0);
+});
+
 test('Recipe: the note and missing portions lead to their sheets', async ({ page }) => {
   await openSheet(page, 'recipe?note=Mehr%20Zitrone');
   await page.getByRole('link', { name: 'Ändern' }).click();

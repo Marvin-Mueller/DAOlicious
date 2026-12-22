@@ -214,6 +214,7 @@ body:has(.recipe__bar) .topbar { display: none; }
    column (ingredients, steps, the rest), so nothing floats beside the steps. The buttons stay on
    the photo's corners, the dock floats under the text. */
 @media (min-width: 64rem) {
+    [data-app] { --rail-space: 0px; } /* the native app has no rail */
     :root { --split-w: calc((100vw - var(--rail-space)) * 0.46); }
     /* A notice before the recipe (deleted, restored) moves over with the text, off the photo. */
     .recipe:has(> .recipe-hero),
