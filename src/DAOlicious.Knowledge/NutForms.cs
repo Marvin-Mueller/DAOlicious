@@ -36,10 +36,11 @@ internal static partial class NutForms
 
     /// <summary>
     /// "Muskatnuss Mehl" and "Kalbsnuss Mehl" are two foods with a missing comma: nobody sells nutmeg
-    /// or veal as flour, so after a space only a real nut takes the wheat of "mehl" away.
+    /// or veal as flour, so after a space only a real nut takes the wheat of "mehl" away. Neither does the plural in
+    /// "Pistazien Mehl", which can be two foods as well.
     /// </summary>
     private const string RealNut =
-        @"(?<!(?<=[\p{L}-])(?<!(?:hasel|wal|baum|erd|para|pekan|pecan|cashew|macadamia|kokos|tiger)-?)nu(?:ss|ß)n?\x20)";
+        @"(?<!(?<=[\p{L}-])(?<!(?:hasel|wal|baum|erd|para|pekan|pecan|cashew|macadamia|kokos|tiger)-?)nu(?:ss|ß)n?\x20)(?<!pistazien\x20)";
 
     [GeneratedRegex(
         $@"(?<nut>nuss|nuß|mandel|cashew|pistazie|pekan|pecan|macadamia)n?{Gap}(?:kern{Gap})?(?:{RealNut}(?<ground>mehl|grie(?:ß|ss)|schrot){WordEnd}{NoOtherFood}|(?:(?<half>{Half})|{Cut})(?:{WordEnd}|(?=[-\u2010\u2011](?:mix|mischung)(?!\p{{L}}))))",
@@ -78,43 +79,47 @@ internal static partial class NutForms
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex LeavesOutNuts();
 
+    /// <summary>The food in front of the nuts it does not contain ("nüsse ohne mandelkerne" → "nüsse"), or null.</summary>
+    public static string? WithoutExcludedNuts(string name) =>
+        LeavesOutNuts().Match(name) is { Success: true } without ? without.Groups["food"].Value : null;
+
     /// <summary>
-    /// The name the histamine list should rate instead: the nut without its shape ("gehackte
-    /// haselnusskerne" → "gehackte haselnuss"), since the list rates the nut and not its cut, or the
-    /// food in front of excluded nuts ("nüsse ohne mandelkerne" → "nüsse"). null when neither applies.
+    /// The nut without its shape ("gehackte haselnusskerne" → "gehackte haselnuss"), since the
+    /// histamine list rates the nut and not its cut. null when the name does not end in a shape.
     /// </summary>
     public static string? RatedName(string name)
     {
-        if (LeavesOutNuts().Match(name) is { Success: true } without)
-        {
-            return RatedName(without.Groups["food"].Value) ?? without.Groups["food"].Value;
-        }
-
         var kind = SighiProfileRepository.WithoutTrailingKind(name);
         var last = Shape().Matches(kind).LastOrDefault(m => m.Index + m.Length == kind.Length);
         return last is null ? null : kind[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
     }
 
     /// <summary>
-    /// The food a rated name puts before its nuts ("mortadella mit pistazie", "mortadella-pistazie"
-    /// → "mortadella"), whose own rating counts too. null when the nut stands alone or only a word
-    /// that describes it comes first ("bio-haselnuss", "para-nuss").
+    /// The food a rated name puts before "mit" and its nuts ("mortadella mit pistazie" → "mortadella"), or null.
     /// </summary>
-    public static string? FoodInFront(string ratedName)
+    public static string? FoodBeforeWith(string ratedName)
     {
         var with = ratedName.IndexOf(" mit ", StringComparison.OrdinalIgnoreCase);
-        if (with > 0)
-        {
-            return ratedName[..with];
-        }
+        return with > 0 ? ratedName[..with] : null;
+    }
 
+    /// <summary>The word a hyphen joins to the nut ("mortadella-pistazie" → "mortadella"), unless it describes the nut.</summary>
+    public static string? WordBeforeHyphen(string ratedName)
+    {
         var word = ratedName[(ratedName.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
         var hyphen = word.LastIndexOfAny(['-', '\u2010', '\u2011']);
         return hyphen <= 0 || DescribesTheNut().IsMatch(word[..hyphen]) ? null : word[..hyphen];
     }
 
+    /// <summary>
+    /// The separate words before the nut ("mortadella pistazie" → "mortadella"), without those that describe it.
+    /// </summary>
+    public static IEnumerable<string> WordsBefore(string ratedName) =>
+        ratedName.Split(' ', StringSplitOptions.RemoveEmptyEntries)[..^1]
+            .Where(w => w.Any(char.IsLetter) && !DescribesTheNut().IsMatch(w));
+
     [GeneratedRegex(
-        @"^(?:(?:bio|demeter|natur|roh|röst|edel|premium|deko|snack|knabber|süss|süß|bitter|hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel)(?:[-\u2010\u2011]|$))+$",
+        @"^(?:(?:bio|demeter|fairtrade|tk|tiefkühl|natur|roh|back|gourmet|röst|edel|premium|deko|snack|knabber|süss|süß|bitter|hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel)(?:[-\u2010\u2011]|$))+$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DescribesTheNut();
 }

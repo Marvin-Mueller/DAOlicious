@@ -96,6 +96,10 @@ public class NutFormTests
     [Theory]
     [InlineData("50 g Mehl und Mandelstifte", "mehl und mandelstifte")]
     [InlineData("Mandeln Mehl", "mandeln mehl")]
+    [InlineData("Pistazien Mehl", "pistazien mehl")]
+    [InlineData("2 halbe Walnussecken", "halbe walnussecken")]
+    [InlineData("halbe Baumnussstange", "halbe baumnussstange")]
+    [InlineData("halbe Walnuss-Ecke", "halbe walnuss-ecke")]
     [InlineData("Mandelblättchen-Kekse", "mandelblättchen-kekse")]
     [InlineData("Mandelgriess Pudding", "mandelgriess pudding")]
     [InlineData("Mandel-Griess Pudding", "mandel-griess pudding")]
@@ -135,6 +139,8 @@ public class NutFormTests
     [InlineData("salami mit pistazienkernen", "salami")]
     [InlineData("parmesan mit pistazienkernen", "parmesan")]
     [InlineData("parmesan mit gehackten haselnusskernen", "parmesan")]
+    [InlineData("mortadella pistazienkerne", "mortadella")]
+    [InlineData("parmesan + pistazienkerne", "parmesan")]
     public void AFoodWithNutsInIt_IsNeverMilderThanTheFood(string name, string food)
     {
         if (!TestSighi.HasFullList)
@@ -160,6 +166,13 @@ public class NutFormTests
     [InlineData("bio-haselnusskerne", "haselnuss")]
     [InlineData("gehackte bio-pistazienkerne", "pistazie")]
     [InlineData("para-nusskerne", "paranuss")]
+    [InlineData("tk-haselnusskerne", "haselnuss")]
+    [InlineData("tk-cashewkerne", "cashew")]
+    [InlineData("rauch-mandelkerne", "mandel")]
+    [InlineData("salz-mandelkerne", "mandel")]
+    [InlineData("piemont-haselnusskerne", "haselnuss")]
+    [InlineData("geröstete gesalzene pistazienkerne", "pistazie")]
+    [InlineData("ganze geschälte haselnusskerne", "haselnuss")]
     public void AWordThatDescribesTheNut_IsNoFoodInFront(string name, string nut)
     {
         Assert.Equal(Kb.LookupProfile(nut, nut)!.Histamine, Kb.LookupProfile(name, name)!.Histamine);
@@ -221,6 +234,8 @@ public class NutFormTests
     [InlineData("gehackte nuss", "nüsse")]
     [InlineData("nüsse ohne mandelkerne", "nüsse")]
     [InlineData("nüsse ohne mandel", "nüsse")]
+    [InlineData("soja-joghurt ohne mandeln", "soja-joghurt")]
+    [InlineData("vollkorn-brot ohne nüsse", "vollkorn-brot")]
     [InlineData("mandel mehl", "mandeln")]
     [InlineData("brot ohne zucker mit walnuss", "walnuss")]
     public void Histamine_GoesByTheFoodTheNameMeans(string name, string food)

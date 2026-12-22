@@ -182,6 +182,7 @@ public sealed partial class KnowledgeBase(
             ?? sighi.HistamineOfAlias(canonicalName)
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
             ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
+            ?? (NutForms.WithoutExcludedNuts(canonicalName) is { } food ? LookupOne(food, food).Histamine : null)
             ?? (NutForms.RatedName(canonicalName) is { } nut ? HistamineOfNut(nut) : null)
             ?? (PlantCreams.IsLastWord(canonicalName, out var plant)
                 ? sighi.HistamineOfPlantCream(plant)
@@ -192,9 +193,9 @@ public sealed partial class KnowledgeBase(
     }
 
     /// <summary>
-    /// The rating of a nut, or the worse one of the nut and the food it is in ("mortadella mit
-    /// pistazie"). When nobody rated that food, only a nut to avoid settles the line; a milder one
-    /// would hide that the rest is unknown.
+    /// The rating of a nut, or the worst one of the nut and the food it is in ("mortadella mit
+    /// pistazie"). When nobody rated that food, a well tolerated nut would hide that the rest is
+    /// unknown; the warning of any other nut stays.
     /// </summary>
     private HistamineProfile? HistamineOfNut(string name)
     {
@@ -202,13 +203,41 @@ public sealed partial class KnowledgeBase(
             ?? sighi.HistamineOfAlias(name)
             ?? sighi.HistamineOfCompoundHead(name)
             ?? sighi.HistamineOfCommonName(name);
-        var food = NutForms.FoodInFront(name);
-        return (nut, food is null ? null : LookupOne(food, food).Histamine) switch
+        if (nut is null)
         {
-            (null, _) => null,
-            (_, { } rated) => Worst([rated, nut]),
-            _ => food is null || nut.Class == ToleranceClass.Avoid ? nut : null,
-        };
+            return null;
+        }
+
+        var foods = FoodsInFront(name);
+        var rated = foods.OfType<HistamineProfile>().ToList();
+        return rated.Count < foods.Count && nut.Class == ToleranceClass.WellTolerated
+            ? null
+            : Worst([.. rated, nut]);
+    }
+
+    /// <summary>
+    /// The ratings of the foods in front of a nut; null = a food without one. A word before a hyphen
+    /// need not be a food ("rauch-mandel"), but an unknown one may be, so it counts as unrated. A
+    /// separate word is mostly an adjective, so it counts only when it is known as a food.
+    /// </summary>
+    private List<HistamineProfile?> FoodsInFront(string name)
+    {
+        if (NutForms.FoodBeforeWith(name) is { } food)
+        {
+            return [LookupOne(food, food).Histamine];
+        }
+
+        var foods = NutForms.WordsBefore(name)
+            .Select(w => LookupOne(w, w))
+            .Where(l => l.Histamine is not null || l.Match.Entries.Any(e => e.States))
+            .Select(l => l.Histamine)
+            .ToList();
+        if (NutForms.WordBeforeHyphen(name) is { } word)
+        {
+            foods.Add(LookupOne(word, word).Histamine);
+        }
+
+        return foods;
     }
 
     /// <inheritdoc />
