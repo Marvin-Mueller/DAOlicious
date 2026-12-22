@@ -176,3 +176,11 @@ must never be better than the data behind it (no medical promise).
   the amount class of item 5; `product_import --label` reads it with the same
   `serving_grams` rules as Open Food Facts' `serving_size` text. Without a printed serving
   in grams the amount class stays `unknown`, as for Open Food Facts.
+
+## Addendum (2026-12-22, `native-scanner`)
+
+The native app scans with the system's own camera functions (AVFoundation on Apple devices, Google's
+code scanner on Android) instead of the web's barcode reader. Everything behind the number stays as
+decided here: the server looks the product up at ingest and stores it with flags, the app gets them
+through `/api/app/v1/products/{barcode}` and rates them on the device with the same `VerdictRule`.
+The picture never leaves the phone; on Android, Google Play services read the barcode on the device.

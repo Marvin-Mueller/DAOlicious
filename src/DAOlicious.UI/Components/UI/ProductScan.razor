@@ -4,96 +4,98 @@
 @* "Check a product" in the native app (ADR 0032, wish 18d): the phone's camera reads the barcode,
    the server knows the product, and the device rates it for "Today for". The web has the same steps
    in ProductScanSheet, with addresses instead of state. *@
-<h1 class="sheet__title">@T["Scan.Title"]</h1>
+<div class="scan-page">
+    <h1 class="sheet__title">@T["Scan.Title"]</h1>
 
-@if (_barcode is not null && _result is null)
-{
-    <div class="scan__lookup" role="status">
-        <p class="scan__code">@_barcode</p>
-        <LoadingShape Shape="lines" />
-        <p class="hint">@T["Scan.Looking"]</p>
-    </div>
-}
-else if (_result?.Product is { } product)
-{
-    <div class="scan-answer">
-        <div class="scan-answer" role="status">
-            <ProductVerdict Product="product" People="People" For="@For" />
-        </div>
-
-        @if (_ticked is not null || _lines.Count > 0)
-        {
-            <section class="scan-lines" aria-labelledby="scan-lines-title">
-                <h4 id="scan-lines-title" class="scan-lines__title">@T["Scan.Lines.Title"]</h4>
-                @if (_ticked is not null)
-                {
-                    <p class="scan-lines__done" role="status"><Icon Name="check" />@T["Scan.Lines.Ticked", _ticked]</p>
-                }
-                @foreach (var line in _lines)
-                {
-                    <button type="button" class="btn btn--secondary" @key="line.Key" @onclick="() => TickAsync(line)">
-                        <Icon Name="check" />@T["Scan.Lines.Tick", line.Name]
-                    </button>
-                }
-            </section>
-        }
-
-        <div class="actions scan-answer__actions">
-            <button type="button" class="btn btn--primary" @onclick="NextAsync">@T["Scan.Next"]</button>
-            @if (_canAdd)
-            {
-                <button type="button" class="btn btn--secondary" @onclick="() => OnAdd.InvokeAsync(ListName(product))">@T["Scan.AddToList"]</button>
-            }
-        </div>
-    </div>
-}
-else
-{
-    @if (_result?.Problem is { } problem)
+    @if (_barcode is not null && _result is null)
     {
-        @switch (problem)
-        {
-            case ProductScanProblem.Offline:
-                <Notice Kind="warn">@T["Scan.Offline"]</Notice>
-                break;
-            case ProductScanProblem.Busy:
-                <Notice Kind="warn">@T["Scan.Busy"]</Notice>
-                break;
-            case ProductScanProblem.AppTooOld:
-                <Notice Kind="error">@T["App.TooOld"]</Notice>
-                break;
-            case ProductScanProblem.ServerFailed:
-                <Notice Kind="error" Title="@T["App.ServerFailed"]">@T["App.ServerFailed.Hint"]</Notice>
-                break;
-            case ProductScanProblem.LookupFailed:
-            default:
-                <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
-                break;
-        }
+        <div class="scan__lookup" role="status">
+            <p class="scan__code">@_barcode</p>
+            <LoadingShape Shape="lines" />
+            <p class="hint">@T["Scan.Looking"]</p>
+        </div>
     }
-
-    @if (Camera is not null && !_refused)
+    else if (_result?.Product is { } product)
     {
-        <p><button type="button" class="btn btn--primary btn--block" @onclick="ScanAsync"><Icon Name="barcode" />@T["Scan.Start"]</button></p>
+        <div class="scan-answer">
+            <div class="scan-answer" role="status">
+                <ProductVerdict Product="product" People="People" For="@For" />
+            </div>
+
+            @if (_ticked is not null || _lines.Count > 0)
+            {
+                <section class="scan-lines" aria-labelledby="scan-lines-title">
+                    <h4 id="scan-lines-title" class="scan-lines__title">@T["Scan.Lines.Title"]</h4>
+                    @if (_ticked is not null)
+                    {
+                        <p class="scan-lines__done" role="status"><Icon Name="check" />@T["Scan.Lines.Ticked", _ticked]</p>
+                    }
+                    @foreach (var line in _lines)
+                    {
+                        <button type="button" class="btn btn--secondary" @key="line.Key" @onclick="() => TickAsync(line)">
+                            <Icon Name="check" />@T["Scan.Lines.Tick", line.Name]
+                        </button>
+                    }
+                </section>
+            }
+
+            <div class="actions scan-answer__actions">
+                <button type="button" class="btn btn--primary" @onclick="NextAsync">@T["Scan.Next"]</button>
+                @if (_canAdd)
+                {
+                    <button type="button" class="btn btn--secondary" @onclick="() => OnAdd.InvokeAsync(ListName(product))">@T["Scan.AddToList"]</button>
+                }
+            </div>
+        </div>
     }
     else
     {
-        <p class="hint">@T["Scan.NoCamera"]</p>
-    }
-
-    <form class="scan-form" @onsubmit="() => CheckAsync(_typed)">
-        <label for="scan-code" class="scan-form__label">@T["Scan.Type"]</label>
-        <div class="scan-form__row">
-            <input id="scan-code" class="input" inputmode="numeric" autocomplete="off" maxlength="20" required
-                   @bind="_typed" @bind:event="oninput" aria-describedby="@(_invalid ? "scan-invalid" : null)" />
-            <button type="submit" class="btn @(Camera is null || _refused ? "btn--primary" : "btn--secondary")">@T["Scan.Check"]</button>
-        </div>
-        @if (_invalid)
+        @if (_result?.Problem is { } problem)
         {
-            <p id="scan-invalid" class="scan-form__error" role="alert">@T["Scan.Invalid"]</p>
+            @switch (problem)
+            {
+                case ProductScanProblem.Offline:
+                    <Notice Kind="warn">@T["Scan.Offline"]</Notice>
+                    break;
+                case ProductScanProblem.Busy:
+                    <Notice Kind="warn">@T["Scan.Busy"]</Notice>
+                    break;
+                case ProductScanProblem.AppTooOld:
+                    <Notice Kind="error">@T["App.TooOld"]</Notice>
+                    break;
+                case ProductScanProblem.ServerFailed:
+                    <Notice Kind="error" Title="@T["App.ServerFailed"]">@T["App.ServerFailed.Hint"]</Notice>
+                    break;
+                case ProductScanProblem.LookupFailed:
+                default:
+                    <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+                    break;
+            }
         }
-    </form>
-}
+
+        @if (Camera is not null && !_refused)
+        {
+            <button type="button" class="btn btn--primary btn--block" @onclick="ScanAsync"><Icon Name="barcode" />@T["Scan.Start"]</button>
+        }
+        else
+        {
+            <p class="hint">@T["Scan.NoCamera"]</p>
+        }
+
+        <form class="scan-form" @onsubmit="() => CheckAsync(_typed)">
+            <label for="scan-code" class="scan-form__label">@T["Scan.Type"]</label>
+            <div class="scan-form__row">
+                <input id="scan-code" class="input" inputmode="numeric" autocomplete="off" maxlength="20" required
+                       @bind="_typed" @bind:event="oninput" aria-describedby="@(_invalid ? "scan-invalid" : null)" />
+                <button type="submit" class="btn @(Camera is null || _refused ? "btn--primary" : "btn--secondary")">@T["Scan.Check"]</button>
+            </div>
+            @if (_invalid)
+            {
+                <p id="scan-invalid" class="scan-form__error" role="alert">@T["Scan.Invalid"]</p>
+            }
+        </form>
+    }
+</div>
 
 @code {
     private readonly CancellationTokenSource _closed = new();
