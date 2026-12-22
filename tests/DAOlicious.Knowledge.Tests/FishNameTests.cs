@@ -1,0 +1,124 @@
+using System.Text.RegularExpressions;
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// The histamine list files "Filet" under meat and rates any "…filet" by it, so a fish the trait
+/// list does not know passes as a checked food and the recipe is Green for a fish allergy.
+/// </summary>
+public partial class FishNameTests
+{
+    private const FoodTraits MeatOrFish = FoodTraits.Meat | FoodTraits.Fish | FoodTraits.Molluscs | FoodTraits.Crustaceans;
+
+    private static readonly TraitMatcher Matcher = TraitMatcher.LoadEmbedded();
+
+    private static readonly SighiProfileRepository Sighi = SighiProfileRepository.LoadFromJsonStrings(
+        """
+        [
+          { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Frischfisch", "canonical_name": "frischfisch ladenregal", "category": "Fish", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true },
+          { "name": "Getrocknete Fische", "canonical_name": "getrocknete fische", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """,
+        "[]");
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
+
+    /// <summary>Roe is sold as such, never as a fillet.</summary>
+    private static readonly string[] Roe = ["rogen", "tobiko", "ikura", "masago"];
+
+    /// <summary>Every single-word fish of the trait list; plurals ("aale") are covered by their singular.</summary>
+    public static TheoryData<string> FishKeys()
+    {
+        var keys = Matcher.Entries.Where(e => e.Contains == FoodTraits.Fish && !e.Key.Contains(' ', StringComparison.Ordinal))
+            .Select(e => e.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        return [.. keys.Where(k => !Roe.Contains(k, StringComparer.Ordinal) && !keys.Contains(k[..^1]))];
+    }
+
+    [Theory]
+    [MemberData(nameof(FishKeys))]
+    public void FilletOfAKnownFish_IsFish(string fish)
+    {
+        // "Renke" links with an n: "Renkenfilet".
+        var stem = fish.EndsWith('e') ? fish + "n" : fish;
+        foreach (var cut in (string[])["filet", "filets"])
+        {
+            Assert.True(Matcher.Match(stem + cut, $"500 g {stem}{cut}").Contains.HasFlag(FoodTraits.Fish), stem + cut);
+        }
+    }
+
+    /// <summary>A "…filet" the knowledge base names itself says which animal it is, or that it may be either.</summary>
+    [Fact]
+    public void EveryFilletOfTheKnowledgeBase_CarriesFishOrMeat()
+    {
+        var assembly = typeof(TraitMatcher).Assembly;
+        var fillets = assembly.GetManifestResourceNames()
+            .Where(n => n.EndsWith(".json", StringComparison.Ordinal))
+            .SelectMany(n =>
+            {
+                using var reader = new StreamReader(assembly.GetManifestResourceStream(n)!);
+                return FilletName().Matches(reader.ReadToEnd()).Select(m => m.Value);
+            })
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        Assert.NotEmpty(fillets);
+        Assert.All(fillets, name =>
+        {
+            var match = Matcher.Match(name, name);
+            Assert.True(((match.Contains | match.MayContain) & MeatOrFish) != FoodTraits.None, name);
+        });
+    }
+
+    [Theory]
+    [InlineData("hechtfilet")]
+    [InlineData("limandesfilet")]
+    [InlineData("rotzunge")]
+    [InlineData("rochenflügel")]
+    [InlineData("steinbeisser")]
+    [InlineData("seehasenrogen")]
+    public void FishAllergy_IsNeverGreen(string name)
+    {
+        var settings = new IntoleranceSettings(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: FoodTraits.Fish);
+        var line = new RecipeIngredient($"250 g {name}", name, null, StructuralRole.Supporting, CookingContext.Any);
+        Assert.NotEqual(Verdict.Green, new RecipeScorer(Kb, Kb).Score([line], settings).Verdict);
+    }
+
+    /// <summary>Fish livers are no mammal meat, butterfish no butter.</summary>
+    [Theory]
+    [InlineData("dorschleber", FoodTraits.Meat | FoodTraits.MammalMeat)]
+    [InlineData("quappenleber", FoodTraits.Meat | FoodTraits.MammalMeat)]
+    [InlineData("butterfisch", FoodTraits.Milk)]
+    [InlineData("buttermakrele", FoodTraits.Milk)]
+    public void FishName_BringsNoOtherAnimal(string name, FoodTraits other)
+    {
+        var match = Matcher.Match(name, $"200 g {name}");
+        Assert.True(match.Contains.HasFlag(FoodTraits.Fish));
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & other);
+    }
+
+    [Theory]
+    [InlineData("bacalao")]
+    [InlineData("bottarga")]
+    [InlineData("taramas")]
+    [InlineData("taramosalata")]
+    [InlineData("ikura")]
+    public void SaltedOrDriedFish_RatesLikeIt(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Sighi.HistamineOfFish(name)?.Class);
+
+    [Theory]
+    [InlineData("angebrochene packung nudeln")]
+    [InlineData("schleierkraut")]
+    [InlineData("hokkaido")]
+    [InlineData("welschriesling")]
+    [InlineData("thaifilet")]
+    [InlineData("köhler senf")]
+    public void WordThatOnlyHoldsAFishName_IsNoFish(string name) =>
+        Assert.False(Matcher.Match(name, $"1 {name}").Contains.HasFlag(FoodTraits.Fish));
+
+    [GeneratedRegex(@"[\p{L}-]+[Ff]ilets?(?![\p{L}])")]
+    private static partial Regex FilletName();
+}
