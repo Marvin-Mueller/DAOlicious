@@ -225,7 +225,7 @@ jobs:
           echo "Live app healthy, sign-in page 200, version $version."
           # Response time after the start (the first requests also warm up the JIT). A slow
           # warm sign-in page means the machine is starved (e.g. a background job): warn only,
-          # the 6-hourly ops check reports slow pages from real use (/ops/status timings).
+          # the hourly ops check reports slow pages from real use (/ops/status timings).
           for i in 1 2 3; do
             t=$(curl --silent --output /dev/null --write-out '%{time_total}' --max-time 30 "$url/sign-in")
             echo "Sign-in page, request $i: ${t}s"

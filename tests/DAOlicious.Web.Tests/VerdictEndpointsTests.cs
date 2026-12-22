@@ -77,6 +77,15 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <inheritdoc/>
     public IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => Links;
 
+    /// <summary>Recipe ids per ingredient key: with a line of it, and being it by title (none by default).</summary>
+    public Dictionary<string, (string[] With, string[] Named)> ByIngredient { get; } = [with(StringComparer.Ordinal)];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> RecipesWith(string ingredient) => ByIngredient.GetValueOrDefault(StoredHomemadeLink.Key(ingredient)).With ?? [];
+
+    /// <inheritdoc/>
+    public IReadOnlyList<string> RecipesNamed(string ingredient) => ByIngredient.GetValueOrDefault(StoredHomemadeLink.Key(ingredient)).Named ?? [];
+
     /// <summary>The ingredient names the recipes use (none by default).</summary>
     public List<string> Names { get; } = [];
 

@@ -82,7 +82,7 @@ public sealed partial class ImportJobWorker(
                 ImportJobKind.Product => await importer.ImportProductAsync(job.Barcode ?? string.Empty, ct).ConfigureAwait(false),
                 ImportJobKind.SaveLabel => await SaveLabelAsync(DraftsOf(scope, job), importer, job, ct).ConfigureAwait(false),
                 ImportJobKind.Variant => await importer.WriteVariantAsync(job.VariantOf ?? string.Empty, job.Swaps ?? string.Empty, job.VariantBase, ct).ConfigureAwait(false),
-                ImportJobKind.Homemade => await importer.HomemadeAsync(job.HouseholdId, job.Ingredient ?? string.Empty, job.HomemadeRecipe, ct).ConfigureAwait(false),
+                ImportJobKind.Homemade => await importer.HomemadeAsync(job.HouseholdId, job.Ingredient, job.HomemadeRecipe, ct).ConfigureAwait(false),
                 ImportJobKind.Recipe => await importer.ImportAsync(job.Url ?? string.Empty, job.HouseholdId, progress, ct).ConfigureAwait(false),
                 _ => throw new InvalidOperationException($"Unknown job kind {job.Kind}."),
             };
@@ -116,6 +116,12 @@ public sealed partial class ImportJobWorker(
         if (outcome.IsSuccess && job is { Kind: ImportJobKind.SaveDraft, DraftId: { } savedDraft })
         {
             MarkSaved(job, savedDraft);
+        }
+
+        // Before the save counts as done, so the recipe opened next already says it is being rated.
+        if (outcome.IsSuccess && job.Kind is ImportJobKind.Recipe or ImportJobKind.SaveDraft && HasHomemadeLinks(job))
+        {
+            _ = queue.EnqueueHomemadeRefresh(job.HouseholdId);
         }
 
         queue.Complete(id, outcome);
@@ -203,6 +209,19 @@ public sealed partial class ImportJobWorker(
         // Never household one's drafts for another household's job, also not after a delete.
         return scope.ServiceProvider.GetService<Household.HouseholdRegistry>()?.Find(id)?.Drafts
             ?? throw new InvalidOperationException("The job's household no longer exists.");
+    }
+
+    /// <summary>
+    /// Whether the job's household makes an ingredient itself (ADR 0073): then what it saved changes
+    /// other ratings. Those are a job of their own, because a stock used in every soup would eat into
+    /// the save's time limit. An unreadable DB answers no; the next start catches up.
+    /// </summary>
+    private bool HasHomemadeLinks(ImportJob job)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var shared = scope.ServiceProvider.GetService<Household.SharedRecipes>();
+        return shared is not null && new Recipes.FailSafeRecipeQuery(
+            shared.For(job.HouseholdId ?? Household.HouseholdRegistry.HomeId).Query, logger).HomemadeLinks().Count > 0;
     }
 
     /// <summary>The job's household was deleted; without households (tests) nothing is.</summary>
