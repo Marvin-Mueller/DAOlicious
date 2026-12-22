@@ -49,9 +49,10 @@
             @if (meal.IsTest || Recipe is not null || DiaryText.LoadedCount(meal) > 0 || meal.Nutrition is not null)
             {
                 <span class="diary-item__meta">
-                    @if (Recipe is { } look)
+                    @if (Recipe is { } look && meal.RecipeId is { } reasonsOf)
                     {
-                        <VerdictBadge Verdict="look.Verdict" Uncertain="look.Uncertain" Chip />
+                        @* The reasons stay one tap away: the chip opens the recipe's "Warum?". *@
+                        <a class="diary-item__verdict" href="@($"/recipe/{Uri.EscapeDataString(reasonsOf)}#{RecipeSections.Verdict}")"><VerdictBadge Verdict="look.Verdict" Uncertain="look.Uncertain" Chip /><span class="visually-hidden">@T["Diary.Meal.Why", meal.Title ?? ""]</span></a>
                     }
                     @if (meal.IsTest)
                     {

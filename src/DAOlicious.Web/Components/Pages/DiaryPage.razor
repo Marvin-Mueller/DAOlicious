@@ -257,7 +257,10 @@ else
     };
 
     private IEnumerable<(DateOnly Date, bool Complaint)> StripDays() =>
-        _days.Select(d => (d.Date, d.Items.Any(i => i.Entry?.Kind == DiaryKind.Complaint))).Reverse();
+        _days.Take(StripLength).Select(d => (d.Date, d.Items.Any(i => i.Entry?.Kind == DiaryKind.Complaint))).Reverse();
+
+    /// <summary>The strip shows the last week of listed days: today stays in sight on a phone.</summary>
+    private const int StripLength = 7;
 
     private sealed record Item(DateTime? Time, DiaryEntry? Entry, TriedEntry? Tried = null, string? RecipeId = null, string? TriedTitle = null);
 
