@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -28,13 +29,17 @@ public sealed class SitePasswordOptions
 
 /// <summary>
 /// Gate for the hosted instance, so the private app is not open to the internet: a passkey
-/// sign-in (ADR 0015); <c>/ops</c> also takes the site password for machines. The Verdict
+/// sign-in (ADR 0015). <c>/ops</c> spans all households, so it takes the site password for
+/// machines or an account of the operator household (ADR 0036). The Verdict
 /// API (<c>/api</c>) is excluded because it checks its token itself (<c>X-DAO-Token</c>) and
 /// answers with JSON. <c>/healthz</c> is excluded so Fly.io can probe it; it reveals only
 /// "Healthy" or "Unhealthy".
 /// </summary>
 public sealed class SitePasswordMiddleware
 {
+    /// <summary>The one operations path every browser calls (js/connection.js): write-only, page timings without ids.</summary>
+    private const string VitalsPath = "/ops/vitals";
+
     private readonly RequestDelegate _next;
     private readonly SitePasswordOptions _options;
     private readonly LoginThrottle _throttle;
@@ -66,28 +71,36 @@ public sealed class SitePasswordMiddleware
 
     /// <summary>
     /// Lets the request through when it is signed in with a passkey (cookie), goes to a page that
-    /// is open on purpose (sign-in, invitation, static files) or is a machine on <c>/ops</c> with
-    /// the site password. Otherwise a page request goes to the sign-in page, anything else gets 401.
+    /// is open on purpose (sign-in, invitation, static files) or may use <c>/ops</c>
+    /// (<see cref="MayUseOps"/>, or a machine with the site password). Otherwise a page request goes to the sign-in page, anything else gets 401.
     /// </summary>
     public Task InvokeAsync(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var path = context.Request.Path;
+        var isOps = path.StartsWithSegments("/ops", StringComparison.OrdinalIgnoreCase);
+        var signedIn = context.User.Identity?.IsAuthenticated == true;
         if (IsOpenToEveryone(_options, _accounts)
             || path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/healthz", StringComparison.OrdinalIgnoreCase)
             || IsInstallAsset(path)
             || IsPublicShare(path)
             || IsOpenEndpoint(context)
-            || context.User.Identity?.IsAuthenticated == true)
+            || (signedIn && (!isOps || MayUseOps(context))))
         {
             return _next(context);
         }
 
         // Machines (scheduled ops check, deploy, backups) use the site password, only for /ops.
-        if (path.StartsWithSegments("/ops", StringComparison.OrdinalIgnoreCase))
+        if (isOps)
         {
+            if (signedIn && context.Request.Headers.Authorization.Count == 0)
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+
             return CheckMachineAsync(context);
         }
 
@@ -100,6 +113,18 @@ public sealed class SitePasswordMiddleware
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// Whether a signed-in request may use this <c>/ops</c> path: an account of the operator
+    /// household, the agent key (<see cref="AgentAccessMiddleware"/> already limits it to
+    /// reading the status), or any browser reporting its page timings.
+    /// </summary>
+    private bool MayUseOps(HttpContext context) =>
+        AgentAccessMiddleware.IsAgent(context)
+        || (HttpMethods.IsPost(context.Request.Method)
+            && context.Request.Path.Equals(VitalsPath, StringComparison.OrdinalIgnoreCase))
+        || (_accounts.Find(context.User.FindFirstValue(ClaimTypes.NameIdentifier)) is { } account
+            && Household.HouseholdInvites.IsOperator(account));
 
     private Task CheckMachineAsync(HttpContext context)
     {
