@@ -1,0 +1,86 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Plain foods that read as unchecked although a list entry covers the same plant, and spice mixes
+/// that did not name what is in them (docs/knowledge-base/sources.md, PLN).
+/// </summary>
+public sealed class PlainFoodNamesTests
+{
+    /// <summary>Rows shaped like the list's own entries (the full list stays private, ADR 0016).</summary>
+    private const string SighiJson = """
+        [
+          { "name": "Blumenkohl", "canonical_name": "blumenkohl", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Chicorée", "canonical_name": "chicorée", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Okra", "canonical_name": "okra", "category": "VegetablesMushrooms", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Gemüse", "canonical_name": "gemüse allgemein", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Kokosnuss", "canonical_name": "kokosnuss", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Limette", "canonical_name": "limette", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Würze", "canonical_name": "würze", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """;
+
+    private static readonly SighiProfileRepository Sighi = SighiProfileRepository.LoadFromJsonStrings(SighiJson, "[]");
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(Sighi);
+
+    [Theory]
+    [InlineData("romanesco", "blumenkohl", FoodTraits.Mannitol)]
+    [InlineData("romanesco-röschen", "blumenkohl", FoodTraits.Mannitol)]
+    [InlineData("radicchio", "chicorée", FoodTraits.None)]
+    [InlineData("radicchio di treviso", "chicorée", FoodTraits.None)]
+    [InlineData("okraschoten", "okra", FoodTraits.None)]
+    [InlineData("schwarzwurzel", "gemüse allgemein", FoodTraits.Fructans)]
+    [InlineData("schwarzwurzeln", "gemüse allgemein", FoodTraits.Fructans)]
+    [InlineData("kokosmehl", "kokosnuss", FoodTraits.None)]
+    [InlineData("kokosnussmehl", "kokosnuss", FoodTraits.None)]
+    public void Name_TakesTheEntryOfTheSamePlant(string canonical, string key, FoodTraits traits)
+    {
+        Assert.Equal(key, Sighi.CommonNameKey(canonical));
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+        Assert.Equal(traits, Kb.LookupProfile(canonical, canonical)?.Contains ?? FoodTraits.None);
+    }
+
+    [Fact]
+    public void RiceSyrup_CarriesNothingToRate() => Assert.Equal(KnowledgeGap.None, Kb.GapOf("reissirup", "2 EL Reissirup"));
+
+    /// <summary>No source covers them, so the app keeps saying that it does not know.</summary>
+    [Theory]
+    [InlineData("jackfruit")]
+    [InlineData("bambussprossen")]
+    [InlineData("galgant")]
+    [InlineData("tamarindenpaste")]
+    [InlineData("kaffirlimettenblätter")]
+    [InlineData("melasse")]
+    [InlineData("zuckerrübensirup")]
+    [InlineData("hefeflocken")]
+    public void FoodWithoutASource_StaysUnknown(string canonical) =>
+        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, canonical));
+
+    [Theory]
+    [InlineData("zatar")]
+    [InlineData("zahtar")]
+    [InlineData("za'atar")]
+    [InlineData("za’atar")]
+    public void EverySpellingOfZaatar_MayHoldSesame(string canonical)
+    {
+        Assert.Equal(FoodTraits.Sesame, Kb.LookupProfile(canonical, canonical)!.MayContain);
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
+    }
+
+    /// <summary>"Gewürze" ends in the listed "Würze", a glutamate seasoning, but is none.</summary>
+    [Theory]
+    [InlineData("fünfgewürzpulver")]
+    [InlineData("fünf-gewürze-pulver")]
+    [InlineData("five spice")]
+    public void FiveSpice_NamesItsSpices_AndIsNoSeasoningSauce(string canonical)
+    {
+        Assert.Null(Sighi.CompoundHeadKey(canonical));
+        Assert.Equal(FoodTraits.Salicylates | FoodTraits.MugwortPollenFoods, Kb.LookupProfile(canonical, canonical)!.Contains);
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
+    }
+
+    [Fact]
+    public void SeasoningSauce_KeepsItsEntry() => Assert.Equal("würze", Sighi.CompoundHeadKey("suppenwürze"));
+}

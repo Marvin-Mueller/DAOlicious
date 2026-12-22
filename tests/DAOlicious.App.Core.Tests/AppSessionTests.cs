@@ -136,15 +136,16 @@ public sealed class AppSessionTests : IDisposable
     }
 
     [Theory]
-    [InlineData(HttpStatusCode.NoContent, true)]
-    [InlineData(HttpStatusCode.Unauthorized, true)]
-    [InlineData(HttpStatusCode.InternalServerError, false)]
-    public async Task SigningOut_NeedsTheServer(HttpStatusCode status, bool signedOut)
+    [InlineData(HttpStatusCode.NoContent, null)]
+    [InlineData(HttpStatusCode.Unauthorized, null)]
+    [InlineData(HttpStatusCode.InternalServerError, AppApiFailure.ServerError)]
+    public async Task SigningOut_NeedsTheServer(HttpStatusCode status, AppApiFailure? failure)
     {
+        var signedOut = failure is null;
         _ = await _session.SignInAsync();
         _server.SignOut = () => Answer("{}", status);
 
-        Assert.Equal(signedOut, await _session.SignOutAsync());
+        Assert.Equal(failure, await _session.SignOutAsync());
 
         Assert.Equal(signedOut ? AppSessionState.SignedOut : AppSessionState.SignedIn, _session.State);
         Assert.Equal(signedOut, _safe.Content is null);

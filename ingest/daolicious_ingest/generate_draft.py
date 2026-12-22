@@ -72,6 +72,7 @@ _RESTRICTIONS = {
     "trait:Mannitol": "no mannitol (no mushrooms or cauliflower, E 421)",
     "trait:Salicylates": "low salicylate",
     "trait:AnimalRennet": "no cheese made with animal rennet",
+    "trait:Insects": "no insects and no carmine colour (E 120)",
     "trait:Nightshades": "no nightshades (no tomato, potato, pepper or aubergine)",
 }
 

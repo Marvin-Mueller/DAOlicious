@@ -1,0 +1,31 @@
+@inherits HouseholdView
+@* What a page or sheet shows instead of the household's data: the way to sign in, or why there is
+   none yet with a retry. Nothing while the app still finds out whether someone is signed in. *@
+@if (Session.State == AppSessionState.SignedOut)
+{
+    <EmptyState Title="@T["SignIn.Title"]" IconName="@IconName">
+        <ChildContent><p>@T["SignIn.Lead"]</p></ChildContent>
+        <Actions><a href="/sign-in" class="btn btn--primary">@T["SignIn.WithPasskey"]</a></Actions>
+    </EmptyState>
+}
+else if (Session.State == AppSessionState.SignedIn)
+{
+    <SyncGap Trouble="_retrying ? null : _trouble" OnRetry="RetryAsync" />
+}
+
+@code {
+    private SyncTrouble? _trouble;
+    private bool _retrying;
+
+    /// <summary>The picture above the way to sign in.</summary>
+    [Parameter, EditorRequired] public string IconName { get; set; } = "";
+
+    protected override void Read() => _trouble = SyncTroubles.Of(Household.Problem);
+
+    private async Task RetryAsync()
+    {
+        _retrying = true;
+        await Household.RefreshAsync();
+        _retrying = false;
+    }
+}

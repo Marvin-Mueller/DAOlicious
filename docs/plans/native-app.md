@@ -52,7 +52,7 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 |---|---|
 | 18b `native-api` | Authenticated JSON API for household data (recipes with flags, profiles, groups, list, plan, diary), versioned contract, token per device after passkey sign-in, `.well-known` files for passkeys in apps |
 | 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
-| 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating |
+| 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating (built, see "Product scanner as built") |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes |
 | 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
 | 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
@@ -105,8 +105,8 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
+| 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | no | open |
-| 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -244,9 +244,8 @@ second version for the app and 18c-4 can move pages without touching these spots
 device. "Today for" (`/for`), the filters (`/filter`) and the order (`/sort`) are sheet routes.
 Decisions later stages build on:
 
-- `HouseholdKeeper` (`DAOlicious.App.Core`) is the one place that syncs: on signing in, on start,
-  on coming back to the app and on pull to refresh. Signing out, or a server that refuses the
-  token, deletes the household from the device.
+- `HouseholdSync` (`DAOlicious.App.Core`) is the one place that syncs, see "Household data in the
+  app, as built" below.
 - Pages take recipes from `AppRecipes`, which answers with the household or, signed out, with the
   samples. A page inherits `HouseholdView` to read again when the household or the choice changes.
 - "Today for" is the device's own choice and holds until 04:00, as on the web (ADR 0006). The
@@ -256,10 +255,6 @@ Decisions later stages build on:
 - Web and app share the choices themselves (`AudienceChoices`, `RecipeFilterFields`,
   `ActiveFilters`, `SortChoices`) and the row's facts (`RecipeListFacts`); a test holds the
   device's row equal to the server's.
-- The keeper hands out the household only when the stored account is the one signed in; while a
-  sync of the account before still runs, there is none.
-- The file lies in a folder of its own (`HouseholdFile`): unreadable until the first unlock after a
-  start and not in backups.
 - "Only what everyone likes" is offered only in the recipes' own language: the translated
   ingredient names a dislike in another language is compared with are not on the device.
 - Recipes in the trash are not sent to the device.
@@ -297,15 +292,41 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
 
 For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). `SyncAsync` runs on every app open and resume since 18c-3h. Measured
-with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB (before compression) per recipe.
-**Open:** the same with the real DB on the server's shared CPU; without a change the version is
-compared first and no recipe is read.
+picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
+(before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the
+app asks for recipes at a start, a sign-in and a pull, but when it only comes back at most once an
+hour (`DeviceSync.RecipesFresh`). A substitute picked on the web can therefore arrive up to an hour later.
 
-For the first stage whose screens change something: ask before signing out while changes wait
-(`SignOutAsync` deletes them). Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
-the account: the check deletes everything that waits when the account is another one, so a change a
-screen writes before it would be lost.
+**Household data in the app, as built (18c-4d).** `HouseholdSync` in `DAOlicious.App.Core` ties
+`DeviceData` to the sign-in; pages derive from `HouseholdView` and never talk to the server.
+
+- `HouseholdSync.Data` is null until the stored data belongs to the account that is signed in. So
+  nobody sees another account's data, and a change cannot be written before the check that would
+  delete it.
+- `ChangeAsync` writes on the device, tells all pages and sends; nobody waits for the sending. The
+  household is loaded at a sign-in, when the app or the connection comes back, and by pulling down.
+  Pages hear of each part as soon as it is stored; the recipes come last.
+- What keeps the data from being in step (`SyncTrouble`) is told apart, because only an update helps an
+  app that is too old, while offline and a failing server pass. Without stored data a page shows
+  `SyncGap`: the shape of what loads, or the reason with a retry.
+- Signing out always sends what waits first. If the server does not take it, the page says so and a
+  second tap signs out anyway; the warning ends when the data changes meanwhile. A token the server
+  revoked ends the session and deletes the household, but while unsent changes wait it stays for the
+  same account's next sign-in.
+- The file lies in a folder of its own (`HouseholdFile`): file protection until the first unlock and
+  no backup on Apple; Android encrypts app files itself and the manifest turns backups off.
+
+**Shopping list as built (18c-4d).** `ShoppingTrip` (`DAOlicious.UI`) is the list in the app: add
+with a department, tick off, done lines. `ShopItem` (one line) and `ShopDepartments` (headings) are
+the same components the web page uses; products, prices and restock notes come in through slots.
+
+- Departments stand in the default walking order. The app API names neither the household's markets
+  nor their learnt order, so sections per market, the trip card and aisles stay on the web until it does.
+- Changes the server refused are named above the list until the person closes the notice.
+- `tests/DAOlicious.AppPages.Host` serves `ShoppingTrip` with sample data and the stylesheets of the
+  app's `index.html`; `e2e/tests/app-pages.spec.ts` taps it. Later app pages add theirs there.
+- "Put done items away", clearing the list, moving a line and sharing are not in the sync contract yet; the
+  app shows no button for them.
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
 bars, put together from the same parts as the web's `RecipeDetail`:
@@ -337,6 +358,27 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
 - Checked in the iPhone simulator (run 50964529103): screen on and off again, stack after "Done",
   timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
   from `app://`); open, for 18c-4b.
+
+**Product scanner as built (18d).** The barcode button on the shopping list opens the sheet
+`/shopping/scan`; the camera comes first, the number field stays below it.
+
+- **Fit.** One answer for both: `ProductVerdict` (`DAOlicious.UI`) is what the web's
+  `ProductScanAnswer` and the app's `ProductScan` show. The rating is ADR 0032's, unchanged:
+  the server stores a product with flags, and `ProductEvaluation` (`DAOlicious.Runtime`) rates it on
+  the device for "Today for", like a recipe.
+- **Lookup.** `POST /api/app/v1/products/{barcode}` answers a known product, or starts the same import
+  job as the web and names it; `ProductLookup` (`DAOlicious.App.Core`) asks again until the job is
+  done, for 45 s at most. Only the number leaves the phone, never a picture.
+- **Camera.** iPhone and iPad: AVFoundation in a view of our own with light, close button and hint.
+  Android: Google's code scanner, which needs no camera permission and brings its own screen. Mac: no
+  camera, only the number field. A refused camera leaves the
+  number field and names the settings; one that only failed to start can be tried again.
+- **After the answer:** tick off the matching line, or put the product on the list. Both go through
+  `HouseholdSync` and work offline; the lookup needs a connection and says so.
+- **Only on the web so far:** label photo for a product without a German list, "keep as our product"
+  and "put away at home", because the app API has no routes for them.
+- **Not yet seen on a real device:** the camera itself, the light and the permission dialog. The
+  simulator has no camera, so CI only compiles them.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
@@ -372,7 +414,7 @@ follows the renames, and the namespaces stay, so callers need no change; merge `
 right before handing over. MAUI workload
 downloads may be blocked in cloud containers; then 18c-3 to 18c-5 rely on `app.yml`.
 
-**Out of scope.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
+**Out of scope of 18c.** Scanner (18d), widgets and Health (18e), Watch (18f), store release (18g),
 pantry and the remaining tabs (later stages of their own wishes).
 
 ## Test strategy

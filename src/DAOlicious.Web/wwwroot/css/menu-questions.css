@@ -10,12 +10,14 @@
 
 .menu-questions__title {
     margin: 0 0 var(--space-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     font-weight: var(--weight-strong);
 }
 
 .menu-questions__list {
-    font-size: var(--text-lg);
+    font: var(--type-headline);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
 }
 
 .menu-questions > :last-child {

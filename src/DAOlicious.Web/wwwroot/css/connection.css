@@ -37,11 +37,7 @@ html.dao-pending::before {
     z-index: var(--z-overlay);
     transform: translateX(-50%);
     margin: 0;
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-2);
-    color: var(--color-text-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     box-shadow: var(--shadow-float);
 }
 .status-pill[hidden] { display: none; }
@@ -55,7 +51,7 @@ html.dao-pending::before {
 /* Own lines typed in without a connection (js/offline.js): shown until the sync takes them. */
 .shop-queued { margin-bottom: var(--space-2); }
 /* Queued own lines are the start of the list: "nothing on the list yet" would contradict them. */
-.shop-queued:not([hidden]) + [data-shop-empty] { display: none; }
+main:has(.shop-queued:not([hidden])) [data-shop-empty] { display: none; }
 .shop-item--queued { cursor: default; }
 .shop-item--queued:active { background: transparent; }
 .shop-item--queued .shop-item__check { border-style: dashed; }

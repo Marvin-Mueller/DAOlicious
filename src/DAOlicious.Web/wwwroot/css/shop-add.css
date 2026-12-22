@@ -18,7 +18,13 @@
     width: auto;
     max-width: 100%;
     min-height: 2.75rem;
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     color: var(--color-text-2);
 }
 .shop-add:has(#shop-add-name:placeholder-shown) > .shop-add__dept { display: none; }
+
+/* The list at a glance under the switch: open of all, and the open lines' cost. */
+.shop-count {
+    margin: var(--space-3) 0;
+    font-variant-numeric: tabular-nums;
+}
