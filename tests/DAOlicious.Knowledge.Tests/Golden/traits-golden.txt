@@ -797,6 +797,16 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 Hefezopf                             => Gluten, Wheat, Fructans ; Milk, Egg
 500 g Zopfmehl                         => Gluten, Wheat, Fructans ; -
 4 Laugengipfeli                        => Gluten, Wheat, Fructans ; Milk, Egg
+# gluten-free croissants keep gluten-free wheat starch and chicory fibre (gf-bakery-swaps)
+4 glutenfreie Croissants               => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Croissant               => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Gipfeli                  => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Gipfeli                 => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Buttergipfeli            => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Buttergipfeli           => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Buttercroissants         => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Buttercroissant         => Milk, Egg ; Wheat, Fructans
+1 glutenfreier Zopf                    => - ; Milk, Egg
 # --- nut butters (nut-swap-histamine) ---
 2 EL Haselnussmus                      => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
 2 EL Haselnussbutter                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
