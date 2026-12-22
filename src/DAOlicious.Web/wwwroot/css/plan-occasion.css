@@ -31,6 +31,6 @@
 .timeline__meta { font-size: var(--text-sm); color: var(--color-text-2); overflow-wrap: anywhere; }
 
 @media print {
-    .plan-occasion__actions form,
+    .plan-occasion__actions,
     .plan-day__occasion { display: none; }
 }
