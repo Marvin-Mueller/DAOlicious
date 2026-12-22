@@ -49,7 +49,7 @@ public sealed partial class TraitMatcher
             var (product, _) = found.Find(p => p.Entry.Grain is GrainRole.Flour or GrainRole.Dough
                 && HeadStart(p) >= f.End && JoinsOnly(text[f.End..HeadStart(p)]));
             return product?.Grain
-                ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsAdded(at, part)) ? GrainRole.Whole : f.Entry.Grain);
+                ?? (hasBake && (IsWholeGrain(text, start, f.End) || IsFilling(at, part)) ? GrainRole.Whole : f.Entry.Grain);
         }
 
         // Behind flour the whole purpose is about it ("Mehl für Kuchen und Spätzle"); behind another food
@@ -91,8 +91,8 @@ public sealed partial class TraitMatcher
     /// True when the word follows a "mit" or "gefüllt": added to the bake ("Strudel mit Spinat, Dinkel und Feta"),
     /// unless "aus" names the dough again.
     /// </summary>
-    private static bool IsAdded(int start, string part) =>
-        AddedRegex().Match(part) is { Success: true } added
+    private static bool IsFilling(int start, string part) =>
+        FillingWordRegex().Match(part) is { Success: true } added
         && Fold(part[..added.Index]).Length <= start
         && !MadeFromRegex().Matches(part, added.Index).Any(from =>
             Fold(part[..from.Index]).Length <= start && start < Fold(part[..(from.Index + from.Length)]).Length);
@@ -104,7 +104,7 @@ public sealed partial class TraitMatcher
     private static partial Regex WholeGrainRegex();
 
     [GeneratedRegex(@"(?<!\p{L})(?:mit|gef(?:ü|ue)llt)(?!\p{L})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex AddedRegex();
+    private static partial Regex FillingWordRegex();
 
     [GeneratedRegex(@"(?<!\p{L})aus(?!\p{L})[^,():;]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MadeFromRegex();

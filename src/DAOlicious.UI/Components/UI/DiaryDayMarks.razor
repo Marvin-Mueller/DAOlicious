@@ -1,0 +1,13 @@
+@using DAOlicious.Web.Diary
+@* What else played a part on a day (docs/plans/diary-cofactors.md), as quiet chips. *@
+<span class="day-marks__list">
+    @foreach (var factor in DiaryEntry.FactorKinds.Where(f => Marks.HasFlag(f)))
+    {
+        <span class="day-marks__mark">@DiaryText.Factor(factor, T)</span>
+    }
+</span>
+
+@code {
+    /// <summary>The day's marks.</summary>
+    [Parameter, EditorRequired] public DayFactors Marks { get; set; }
+}

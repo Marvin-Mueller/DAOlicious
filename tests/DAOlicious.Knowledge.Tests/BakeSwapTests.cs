@@ -293,6 +293,46 @@ public class BakeSwapTests
         Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any),
             s => s.Fixes?.Traits.HasFlag(FoodTraits.Gluten) == true && !s.LabelCheck);
 
+    /// <summary>The soy sauce brings gluten, but no fructans: the pasta swap still settles those.</summary>
+    [Theory]
+    [InlineData("Nudeln in Sojasauce", "Glutenfreie Nudeln")]
+    [InlineData("Brot in Bier", "Glutenfreies Brot")]
+    public void MediumWithGluten_LeavesTheSwapForFructans(string ingredient, string expected)
+    {
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Fructans).Swap?.ToDisplay);
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+    }
+
+    [Theory]
+    [InlineData("Tofu-Nuggets in Tomatensauce")]
+    [InlineData("Lachs-Nuggets in Tomatensauce")]
+    [InlineData("Chicken Nuggets in Tomatensauce")]
+    public void NuggetsInASauce_KeepTheirSwap(string ingredient)
+    {
+        Assert.Equal("Glutenfreie Nuggets", Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
+        Assert.Equal("Glutenfreie Nuggets" + WithoutStarch, Rate(ingredient, FoodTraits.Wheat).Swap?.ToDisplay);
+    }
+
+    /// <summary>What an "ohne … mit" adds is a food inside: with gluten of its own it stays.</summary>
+    [Theory]
+    [InlineData("Strudel ohne Zucker mit Dinkel")]
+    [InlineData("Strudel ohne Ei mit Nudeln")]
+    [InlineData("Wähe ohne Käse mit veganem Speck")]
+    [InlineData("Strudel ohne Ei mit Nudeln und glutenfreiem Brot")]
+    public void AddedFoodWithGluten_GetsNoSwap(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Wheat).Swap);
+    }
+
+    /// <summary>A qualifier of the added food clears that food, so only the dough is left to swap.</summary>
+    [Theory]
+    [InlineData("Strudel ohne Ei mit glutenfreien Nudeln", "Glutenfreier Strudel")]
+    [InlineData("Kuchen ohne Zucker mit Mandeln", "Glutenfreier Kuchen")]
+    [InlineData("Kuchen ohne Zucker mit Dinkelmehl", "Glutenfreier Kuchen")]
+    public void AddedFoodWithoutGluten_KeepsTheSwap(string ingredient, string expected) =>
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
+
     private static RecipeIngredient Line(string ingredient) =>
         new("4 " + ingredient, ingredient, null, StructuralRole.Supporting, CookingContext.Any);
 

@@ -1,0 +1,46 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Diary
+@using DAOlicious.Web.Planning
+@* One day of the diary: its name and energy, the day row (what the slot brings) and its entries. *@
+<section class="diary-day" aria-labelledby="diary-day-@Day.Date.DayNumber">
+    <h2 id="diary-day-@Day.Date.DayNumber" class="plan-day__title diary-day__title">
+        <span>@PlanDates.Relative(Day.Date, Today, T)</span>
+        @if (DiaryNutrition.Total(Day.Rows.Select(r => r.Entry).OfType<DiaryEntry>()) is { } total)
+        {
+            <span class="diary-day__energy">@T["Diary.Energy.Day", NutritionText.Whole(total.Values.EnergyKcal), NutritionText.Whole(ReferenceIntake.Adult.EnergyKcal)]</span>
+        }
+    </h2>
+    <ul class="list diary-day__list">
+        @if (DayRow is not null)
+        {
+            <li class="diary-day__row" data-tour="diary-day-marks">@DayRow</li>
+        }
+        @foreach (var row in Day.Rows)
+        {
+            <DiaryItem @key="row.Entry?.Id ?? row.RecipeId" Row="row" Look="Look" Photos="Photos" Actions="Actions" />
+        }
+    </ul>
+</section>
+
+@code {
+    /// <summary>The day.</summary>
+    [Parameter, EditorRequired] public DiaryDay Day { get; set; } = null!;
+
+    /// <summary>The reader's today (for "Heute", "Gestern").</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>
+    /// What stands above the entries (docs/plans/diary-cofactors.md): "Ohne Beschwerden" for a day whose
+    /// meals are not counted yet (DiaryPatterns.Known), and what else played a part.
+    /// </summary>
+    [Parameter] public RenderFragment? DayRow { get; set; }
+
+    /// <inheritdoc cref="DiaryItem.Look"/>
+    [Parameter, EditorRequired] public Func<string, DiaryRecipeLook?> Look { get; set; } = _ => null;
+
+    /// <inheritdoc cref="DiaryItem.Photos"/>
+    [Parameter] public bool Photos { get; set; } = true;
+
+    /// <inheritdoc cref="DiaryItem.Actions"/>
+    [Parameter] public RenderFragment<DiaryEntry>? Actions { get; set; }
+}

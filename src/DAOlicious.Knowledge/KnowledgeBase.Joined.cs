@@ -78,7 +78,13 @@ public sealed partial class KnowledgeBase
             var contains = whole.Contains | food.Contains;
             var (all, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(
                 contains, (whole.MayContain | food.MayContain) & ~contains));
-            whole = whole with { Contains = all, MayContain = may, Entries = [.. whole.Entries.Union(food.Entries)] };
+            whole = whole with
+            {
+                Contains = all,
+                MayContain = may,
+                Entries = [.. whole.Entries.Union(food.Entries)],
+                EntriesInLine = [.. whole.EntriesInLine.Union(food.EntriesInLine)],
+            };
         }
 
         return whole;

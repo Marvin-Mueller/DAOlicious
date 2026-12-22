@@ -26,7 +26,7 @@ public sealed partial class KnowledgeBase
             return !entry.Grain.HasFlag(GrainRole.Purpose) && entry.Alternatives.All(a => a.ToDisplay != swap.ToDisplay);
         }
 
-        var others = line.Entries.Where(IsAnother).ToList();
+        var others = line.EntriesInLine.Where(IsAnother).ToList();
         var rest = others.Where(e => IsOtherPart(e, source, line))
             .Aggregate(FoodTraits.None, (all, e) => all | e.Contains | e.MayContain);
         if (source.Bake)
@@ -76,7 +76,7 @@ public sealed partial class KnowledgeBase
 
         var changesGrain = fixes.Traits.HasFlag(FoodTraits.Gluten);
         var otherSideHasFructans = (changesGrain || line.Contains.HasFlag(FoodTraits.Gluten))
-            && line.Entries.Any(e => !e.Grain.HasFlag(GrainRole.Purpose)
+            && line.EntriesInLine.Any(e => !e.Grain.HasFlag(GrainRole.Purpose)
                 && e.Contains.HasFlag(FoodTraits.Fructans) && e.Contains.HasFlag(FoodTraits.Gluten) != changesGrain);
         return otherSideHasFructans
             ? swap with { Fixes = fixes with { Traits = fixes.Traits & ~FoodTraits.Fructans } }
