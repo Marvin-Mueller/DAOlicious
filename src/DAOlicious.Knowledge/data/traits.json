@@ -907,13 +907,19 @@
         { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Hazelnut", "BirchPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "walnuss",     "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "note": "Swiss word for walnut",
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
     { "key": "cashew",      "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
@@ -939,8 +945,16 @@
     // ("Nüsse", "Nussmischung", "Krokant") make every single nut "depends on the product"
     // when loaded (TreeNutKinds.Normalize), so they need no list here.
     { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    // Shelled walnuts: "kern" is no head tail (it would turn "Kirschkerne" into cherries), so the
+    // kernels and halves are named here and share the walnut swaps.
+    { "key": "walnusskern",    "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "walnusshaelfte", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnusskern",   "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
@@ -1069,7 +1083,8 @@
     // ======================= Sesame [EU] =======================
     // Sesame seeds on top (buns, salads, stir-fries) get toasted pumpkin seeds; in a dough or a
     // crust the sesame defines the dish. Pumpkin seeds are well tolerated on the histamine list,
-    // sesame is "uncertain" there, so the swap fixes histamine too. Oil and paste have own entries.
+    // sesame is "uncertain" there, so the swap fixes histamine too, and so does pumpkin seed butter
+    // for the paste (sunflower seeds never do). Oil and paste have own entries.
     { "key": "sesam",       "match": "part",   "contains": ["Sesame"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann grob hacken; knusprig und nussig wie Sesam obendrauf, nur grösser und grün." } ] },
     { "key": "sesamsamen",  "match": "part",   "contains": ["Sesame"], "alternativesOf": "sesam" },
@@ -1080,11 +1095,11 @@
     { "key": "tahin",       "match": "part",   "contains": ["Sesame"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "tahini",      "match": "part",   "contains": ["Sesame"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
     { "key": "hummus",      "match": "part",   "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },
