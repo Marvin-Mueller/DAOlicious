@@ -5,7 +5,7 @@ desktop viewport, against the demo app with seeded demo recipes and no site pass
 CI runs the phone projects on every pull request and adds the desktop project on every
 push to `master`, so a green pull request can still break desktop E2E there. CI runs them in
 parallel parts (two shards of the demo household, one for the fresh household), each with its
-own app and data (`scripts/ci-scope.sh`): a spec must not rely on what another spec left behind.
+own app and data (`.github/workflows/ci.yml`): a spec must not rely on what another spec left behind.
 
 ## Run them
 

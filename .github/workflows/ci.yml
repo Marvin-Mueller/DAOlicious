@@ -6,8 +6,10 @@ name: CI
 # (measured 2026-12-08, again up to 5 min on 2026-12-22). So CI starts only the jobs a change needs:
 # - Draft PRs get no CI (every job is skipped); "ready for review" starts the full run.
 #   Agents check drafts locally with scripts/check.sh.
-# - The scope job (scripts/ci-scope.sh) leaves out what the changed files cannot affect. Docs-only
-#   PRs run a few tests, and a master run overtaken by a newer push skips its checks.
+# - Every job first asks scripts/ci-scope.sh whether the changed files can affect it, and ends
+#   after a few seconds if not. Docs-only PRs run a few tests, and a master run overtaken by a
+#   newer push skips its checks. One scope job for all would save those seconds, but the others
+#   would queue for a runner only after it: up to 8 min more in a burst.
 # - PRs run the phone E2E only; master pushes add the desktop E2E.
 # The slow checks run side by side: as one job they took 18.5 min (median, 2026-12-22).
 # "Guardrails", ".NET", "Python ingest", "Browser extension" and "Build Docker image" are the
@@ -70,66 +72,59 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
 
-  # Decides which of the jobs below this change needs. When it fails, they are all skipped, and
-  # a skipped job counts as passed; the .NET job at the end then fails, so nothing slips through.
-  scope:
+  # The only job that builds with the analyzers (warnings are errors), so it always builds the
+  # whole solution. The other .NET jobs leave them out, which makes their build 3x faster.
+  unit:
     if: github.event.pull_request.draft != true
-    name: Scope (which jobs this change needs)
+    name: .NET build and unit tests
     runs-on: ubuntu-latest
-    outputs:
-      unit: ${{ steps.scope.outputs.unit }}
-      web: ${{ steps.scope.outputs.web }}
-      e2e: ${{ steps.scope.outputs.e2e }}
-      python: ${{ steps.scope.outputs.python }}
-      extension: ${{ steps.scope.outputs.extension }}
-      docker: ${{ steps.scope.outputs.docker }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2 # the PR merge commit and its base
       - id: scope
         run: bash scripts/ci-scope.sh
-
-  # The only job that builds with the analyzers (warnings are errors), so it always builds the
-  # whole solution. The other .NET jobs leave them out, which makes their build 3x faster.
-  unit:
-    needs: scope
-    if: needs.scope.outputs.unit == 'true'
-    name: .NET build and unit tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - if: steps.scope.outputs.unit == 'true'
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "11.0.x"
-      - run: dotnet build DAOlicious.slnx
+      - if: steps.scope.outputs.unit == 'true'
+        run: dotnet build DAOlicious.slnx
       # Coverage of the core assemblies, checked against the ratchet in tests/coverage-floor.json
       # (audit 2026-12-19, chapter 7).
-      - run: >-
+      - if: steps.scope.outputs.unit == 'true'
+        run: >-
           dotnet test DAOlicious.slnx --no-build
           --filter "FullyQualifiedName!~DAOlicious.Architecture.Tests&FullyQualifiedName!~DAOlicious.Web.Tests"
           --collect:"XPlat Code Coverage" --
           DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Include="[DAOlicious.Domain]*,[DAOlicious.Knowledge]*,[DAOlicious.Data]*"
       # Without coverage: instrumented assemblies reference Coverlet, which the layer rules forbid.
-      - run: dotnet test tests/DAOlicious.Architecture.Tests --no-build
-      - run: python3 scripts/coverage-floor.py
+      - if: steps.scope.outputs.unit == 'true'
+        run: dotnet test tests/DAOlicious.Architecture.Tests --no-build
+      - if: steps.scope.outputs.unit == 'true'
+        run: python3 scripts/coverage-floor.py
 
   web:
-    needs: scope
-    if: needs.scope.outputs.web != 'false'
+    if: github.event.pull_request.draft != true
     name: .NET web tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+        with:
+          fetch-depth: 2 # the PR merge commit and its base
+      - id: scope
+        run: bash scripts/ci-scope.sh
+      - if: steps.scope.outputs.web != 'false'
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "11.0.x"
-      - run: dotnet build tests/DAOlicious.Web.Tests -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false
-      - if: needs.scope.outputs.web == 'true'
+      - if: steps.scope.outputs.web != 'false'
+        run: dotnet build tests/DAOlicious.Web.Tests -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false
+      - if: steps.scope.outputs.web == 'true'
         run: dotnet test tests/DAOlicious.Web.Tests --no-build
       # Only the tests that read files outside the web app: backlog, docs links, changelog
       # fragments, the knowledge base (scripts/ci-scope.sh).
-      - if: needs.scope.outputs.web == 'light'
+      - if: steps.scope.outputs.web == 'light'
         run: >-
           dotnet test tests/DAOlicious.Web.Tests --no-build
           --filter "FullyQualifiedName~RoadmapTests|FullyQualifiedName~DocsTests|FullyQualifiedName~NewsTests|FullyQualifiedName~DishQuestionsTests"
@@ -138,35 +133,55 @@ jobs:
   # Playwright and the runner's preinstalled Chrome. PRs test the phone projects only; the desktop
   # project runs on every master push (decided 2026-12-08: most use is on the phone).
   e2e:
-    needs: scope
-    if: needs.scope.outputs.e2e != '[]'
+    if: github.event.pull_request.draft != true
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(needs.scope.outputs.e2e || '[]') }}
-    name: E2E ${{ matrix.part.name }}
+        part: ${{ fromJSON(github.event_name == 'pull_request' && '["phone 1/2", "phone 2/2", "fresh household"]' || '["phone 1/2", "phone 2/2", "fresh household", "desktop"]') }}
+    name: E2E ${{ matrix.part }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+        with:
+          fetch-depth: 2 # the PR merge commit and its base
+      - id: scope
+        run: bash scripts/ci-scope.sh
+      - if: steps.scope.outputs.e2e == 'true'
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "11.0.x"
-      - run: |
+      - if: steps.scope.outputs.e2e == 'true'
+        run: |
           for project in DAOlicious.Web DAOlicious.Ingest.Cli; do
             dotnet build "src/$project" -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false
           done
-      - uses: actions/setup-python@v7
+      - if: steps.scope.outputs.e2e == 'true'
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: ingest/requirements.txt
-      - run: pip install -c ingest/requirements.txt -e ingest/
-      - uses: actions/setup-node@v7
+      - if: steps.scope.outputs.e2e == 'true'
+        run: pip install -c ingest/requirements.txt -e ingest/
+      - if: steps.scope.outputs.e2e == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: e2e/package-lock.json
-      - run: bash scripts/e2e.sh ${{ matrix.part.args }}
+      - if: steps.scope.outputs.e2e == 'true'
+        env:
+          PART: ${{ matrix.part }}
+        # Each part starts its own app and demo households. The fresh household is one part,
+        # because its projects depend on each other and Playwright would repeat that chain in
+        # every shard.
+        run: |
+          case "$PART" in
+            "phone "*) bash scripts/e2e.sh --project=handy --project=handy-plan --shard="${PART#phone }" ;;
+            "fresh household") bash scripts/e2e.sh --project=handy-fresh ;;
+            desktop) bash scripts/e2e.sh --project=desktop ;;
+            *) echo "::error::No browser tests for the part $PART"; exit 1 ;;
+          esac
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -177,7 +192,7 @@ jobs:
   # The required check for all of the above: its name is in the master ruleset, theirs are not,
   # so they can be split or renamed freely.
   dotnet:
-    needs: [scope, unit, web, e2e]
+    needs: [unit, web, e2e]
     # always(), not !cancelled(): skipped by a cancelled run, it would count as passed.
     if: ${{ always() && github.event.pull_request.draft != true }}
     name: .NET (build, tests, E2E phone + desktop)
@@ -187,11 +202,10 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
-          jq -e '.scope.result == "success" and all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<< "$NEEDS"
 
   python:
-    needs: scope
-    if: needs.scope.outputs.python == 'true'
+    if: github.event.pull_request.draft != true
     name: Python ingest (ruff, mypy, pytest)
     runs-on: ubuntu-latest
     defaults:
@@ -199,20 +213,30 @@ jobs:
         working-directory: ingest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+        with:
+          fetch-depth: 2 # the PR merge commit and its base
+      - id: scope
+        working-directory: .
+        run: bash scripts/ci-scope.sh
+      - if: steps.scope.outputs.python == 'true'
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: ingest/requirements.txt
-      - run: pip install -c requirements.txt -e ".[dev]"
-      - run: ruff check .
-      - run: ruff format --check .
-      - run: mypy daolicious_ingest
-      - run: pytest
+      - if: steps.scope.outputs.python == 'true'
+        run: pip install -c requirements.txt -e ".[dev]"
+      - if: steps.scope.outputs.python == 'true'
+        run: ruff check .
+      - if: steps.scope.outputs.python == 'true'
+        run: ruff format --check .
+      - if: steps.scope.outputs.python == 'true'
+        run: mypy daolicious_ingest
+      - if: steps.scope.outputs.python == 'true'
+        run: pytest
 
   extension:
-    needs: scope
-    if: needs.scope.outputs.extension == 'true'
+    if: github.event.pull_request.draft != true
     name: Browser extension (typecheck + tests)
     runs-on: ubuntu-latest
     defaults:
@@ -220,21 +244,35 @@ jobs:
         working-directory: extension
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+        with:
+          fetch-depth: 2 # the PR merge commit and its base
+      - id: scope
+        working-directory: .
+        run: bash scripts/ci-scope.sh
+      - if: steps.scope.outputs.extension == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: extension/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - if: steps.scope.outputs.extension == 'true'
+        run: npm ci
+      - if: steps.scope.outputs.extension == 'true'
+        run: npm run typecheck
+      - if: steps.scope.outputs.extension == 'true'
+        run: npm test
+      - if: steps.scope.outputs.extension == 'true'
+        run: npm run build
 
   docker:
-    needs: scope
-    if: needs.scope.outputs.docker == 'true'
+    if: github.event.pull_request.draft != true
     name: Build Docker image
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t daolicious:ci .
+        with:
+          fetch-depth: 2 # the PR merge commit and its base
+      - id: scope
+        run: bash scripts/ci-scope.sh
+      - if: steps.scope.outputs.docker == 'true'
+        run: docker build -t daolicious:ci .
