@@ -86,14 +86,41 @@ public sealed class AppRecipesTests : IDisposable
     }
 
     [Fact]
-    public async Task BothVersionsCountInTheSamePortions()
+    public async Task BothVersionsShareTheNumberTheSheetSets()
     {
         // The original names none, our version four: the page must not offer to set what the sheet already knows.
         _server.Recipes = [new(Recipe("r1", "Unsere Suppe") with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", Recipe("r1", "Suppe") with { Servings = null })];
         await SignInAsync();
 
         Assert.Equal((4, 0.5), (_recipes.Find("r1")!.Servings, _recipes.Find("r1")!.Factor));
-        Assert.Equal((4, 0.5), (_recipes.Find("r1", original: true)!.Servings, _recipes.Find("r1", original: true)!.Factor));
+        // An original without a number stays as written.
+        Assert.Equal((4, 1), (_recipes.Find("r1", original: true)!.Servings, _recipes.Find("r1", original: true)!.Factor));
+    }
+
+    [Fact]
+    public async Task EachVersionsAmountsCountInItsOwnPortions()
+    {
+        _server.Recipes = [new(Recipe("r1", "Unsere Suppe") with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", Recipe("r1", "Suppe") with { Servings = 8 })];
+        await SignInAsync();
+
+        Assert.Equal(0.5, _recipes.Find("r1")!.Factor);
+        Assert.Equal(0.25, _recipes.Find("r1", original: true)!.Factor);
+    }
+
+    [Fact]
+    public async Task ANoteTheServerRefused_IsKeptUntilSeen()
+    {
+        await SignInAsync();
+        Assert.Null(_recipes.RefusedNotes());
+
+        await _household.ChangeAsync(data => data.SetFavorite("weg", true));
+        Assert.Empty(_recipes.RefusedNotes()!);
+
+        await _household.ChangeAsync(data => data.SetNote("weg", "Mehr Salz"));
+        Assert.Equal(["Mehr Salz"], _recipes.RefusedNotes());
+
+        _household.ClearRefused(OutboxLane.Recipes);
+        Assert.Null(_recipes.RefusedNotes());
     }
 
     [Fact]
@@ -372,6 +399,7 @@ public sealed class AppRecipesTests : IDisposable
                 "/me" => new AppMeResponse(Account, new AppDeviceInfo("d1", "iPhone", DateTimeOffset.UnixEpoch)),
                 "/household" => new AppHouseholdResponse(Account, [Alex, Robin], [new CookingGroup("g1", "Paar", ["p-alex", "p-robin"], IsDefault: true)]),
                 "/stored-recipes" => new AppStoredRecipesResponse(string.Join(',', Recipes.Select(r => r.Recipe.Id)), Recipes),
+                "/recipes/sync" => new AppRecipeSyncResponse([], [0]),
                 "/shopping-list" => new AppShoppingListResponse("1", null, []),
                 "/week-plan" => new AppWeekPlanResponse(new(2026, 12, 22), new(2027, 1, 4), []),
                 "/diary" => new AppDiaryResponse([], []),

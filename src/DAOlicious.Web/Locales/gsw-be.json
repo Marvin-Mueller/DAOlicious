@@ -9,6 +9,7 @@
   "App.Loading": "Wird glade …",
   "App.Offline.Pending": "Was du ohni Verbindig änderisch, blibt hie gspicheret u wird abgliche, sobau du wider online bisch.",
   "App.Refused": "Nid aus isch übernoh worde",
+  "App.Refused.Recipe": "Ds Rezäpt isch vermuetlech glösche worde.",
   "App.Refused.Text": "Prüef d Lischte u änder's nomau.",
   "App.Sample": "Das si Bispiurezept.",
   "App.ServerFailed": "Der Server het grad es Problem",

@@ -9,6 +9,7 @@
   "App.Loading": "Wird geladen …",
   "App.Offline.Pending": "Was du ohne Verbindung änderst, bleibt hier gespeichert und wird abgeglichen, sobald du wieder online bist.",
   "App.Refused": "Nicht alles wurde übernommen",
+  "App.Refused.Recipe": "Das Rezept wurde vermutlich gelöscht.",
   "App.Refused.Text": "Prüfe die Liste und ändere es nochmal.",
   "App.Sample": "Das sind Beispielrezepte.",
   "App.ServerFailed": "Der Server hat gerade ein Problem",

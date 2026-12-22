@@ -313,8 +313,10 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
   the native sheet that has a web popover's content. The samples offer neither.
 - `RecipeNoteFields` and `RecipePortionsFields` are the web's fields too. The app's sheets take over
   what is kept once, so a sync cannot replace what someone is typing.
-- Both versions of a recipe count in the same portions, as on the web's recipe page: the household's
-  correction, else the number of the version it keeps.
+- The household's correction counts for both versions of a recipe. Without one, each version's amounts
+  count in the portions it is written for, as on the web's recipe page.
+- A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
+  with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
 
 ### Data on the device (18c-2b2)
