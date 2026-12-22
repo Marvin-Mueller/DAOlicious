@@ -116,7 +116,7 @@ test('Core job "what didn\'t agree": complaints land in the diary', async ({ pag
   await job.fromTab('/diary');
   const entries = page.locator('.diary-item', { hasText: 'Blähungen' });
   const before = await entries.count();
-  await job.tap(page.getByRole('button', { name: 'Beschwerden', exact: true }));
+  await job.tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
   const sheet = page.locator('#diary-complaint');
   await expect(sheet).toBeVisible();
   await job.tap(sheet.locator('label.chip', { hasText: 'Blähungen' }));

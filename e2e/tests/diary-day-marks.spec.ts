@@ -28,7 +28,7 @@ test('Diary: a day is marked with what else played a part, changed and cleared',
     await expect(row).toContainText('Zählt nicht für Hinweise');
     await expectNoHorizontalScroll(page);
 
-    await tap(page.getByRole('button', { name: 'Beschwerden', exact: true }));
+    await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     const complaint = page.locator('#diary-complaint');
     await expect(complaint.locator('label.chip', { hasText: 'Stress' }).locator('input')).toBeChecked();
     await tap(complaint.getByRole('button', { name: 'Abbrechen' }));
