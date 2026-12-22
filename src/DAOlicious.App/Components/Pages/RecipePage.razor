@@ -1,0 +1,22 @@
+@page "/recipe/{Id}"
+@inject DAOlicious.App.Demo.DemoRecipes Recipes
+
+@* Head of a demo recipe, so a tap on the list has a page to push until the shared recipe page
+   moves into DAOlicious.UI (docs/plans/native-app.md, 18c-4). *@
+@if (Recipes.All.FirstOrDefault(r => r.Id == Id) is { } recipe)
+{
+    <article class="recipe">
+        <h1 class="recipe__title">@recipe.Title</h1>
+        <p class="recipe__meta">
+            <VerdictBadge Verdict="recipe.Verdict" Uncertain="recipe.Uncertain" />
+            @if (recipe.TotalTimeMinutes is { } minutes)
+            {
+                <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
+            }
+        </p>
+    </article>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+}
