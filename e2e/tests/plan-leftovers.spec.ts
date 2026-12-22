@@ -125,7 +125,9 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
   await page.goto('/shopping');
   const line = page.locator('.shop-item', { hasText: 'schenkel' });
   await expect(line.locator('[data-tour=shop-fresh]')).toContainText(/Für \S+: erst am Kochtag kaufen/);
-  await expect(page.locator('.shop-item', { hasText: 'Reis' }).locator('[data-tour=shop-fresh]')).toHaveCount(0);
+  // By the name alone: the line below the name lists the dishes, and "Hähnchen-Reis" says "Reis" too.
+  const rice = page.locator('.shop-item', { has: page.locator('.shop-item__name', { hasText: 'Reis' }) });
+  await expect(rice.locator('[data-tour=shop-fresh]')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   // Ticked off, the line no longer needs the reminder.
