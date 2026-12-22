@@ -20,8 +20,8 @@ public enum TraitMatchMode
     Part = 3,
 
     /// <summary>
-    /// The whole canonical name ("wild" for game): for words that mean something else inside a
-    /// longer line ("Brombeeren, wild").
+    /// The canonical name, alone or after describing words only ("wild" and "frisches wild" for
+    /// game): for words that mean something else inside a longer line ("Brombeeren, wild").
     /// </summary>
     Name = 4,
 }

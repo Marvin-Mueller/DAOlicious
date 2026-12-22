@@ -15,7 +15,13 @@ public class HistamineListAllergenTests
           { "name": "Obers", "canonical_name": "obers", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Schlagobers", "canonical_name": "schlagobers", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Topfen", "canonical_name": "topfen", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Wild", "canonical_name": "wild", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Wild", "canonical_name": "wild", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Zunge", "canonical_name": "zunge", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Strauss", "canonical_name": "strauss", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Gluten", "canonical_name": "gluten", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Dunst", "canonical_name": "dunst", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Laktose", "canonical_name": "laktose", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
 
@@ -33,6 +39,17 @@ public class HistamineListAllergenTests
     [InlineData("schlagobers", FoodTraits.Milk)]
     [InlineData("topfen", FoodTraits.Milk)]
     [InlineData("wild", FoodTraits.MammalMeat)]
+    [InlineData("frisches wild", FoodTraits.Meat)]
+    [InlineData("gemischtes wild", FoodTraits.Meat)]
+    [InlineData("tk-wild", FoodTraits.Meat)]
+    [InlineData("gekochte zunge", FoodTraits.Meat)]
+    [InlineData("gepökelte zunge", FoodTraits.Meat)]
+    [InlineData("frischer strauss", FoodTraits.Meat)]
+    [InlineData("frisches filet", FoodTraits.Meat)]
+    [InlineData("reines gluten", FoodTraits.Gluten)]
+    [InlineData("vitalgluten", FoodTraits.Gluten)]
+    [InlineData("feiner dunst", FoodTraits.Gluten)]
+    [InlineData("reine laktose", FoodTraits.Milk)]
     public void AvoidedAllergen_IsNeverGreen(string name, FoodTraits avoid) =>
         Assert.NotEqual(Verdict.Green, VerdictFor(name, new(HistamineActive: false, LactoseActive: false, AssumeFresh: true, Avoid: avoid)));
 
@@ -46,8 +63,25 @@ public class HistamineListAllergenTests
     [Theory]
     [InlineData("brombeere", "200 g Brombeeren, wild")]
     [InlineData("strauss petersilie", "1 Strauss Petersilie")]
+    [InlineData("kräuter wild", "Kräuter wild")]
     public void WordThatOnlyDescribesTheLine_IsNoMeat(string name, string raw) =>
         Assert.False(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>A cook who writes everything small, or starts the line with a capital, still means the meat.</summary>
+    [Theory]
+    [InlineData("frisches wild", "frisches wild")]
+    [InlineData("frisches wild", "Frisches wild")]
+    [InlineData("gekochte zunge", "Gekochte zunge")]
+    public void SmallLetters_AreStillMeat(string name, string raw) =>
+        Assert.True(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(FoodTraits.Meat));
+
+    /// <summary>Only the animal right behind the cut settles it: a stock or bacon next to it does not.</summary>
+    [Theory]
+    [InlineData("filet", "500 g Filet vom Schwein", FoodTraits.Fish, false)]
+    [InlineData("filet", "500 g Filet in Fischfond", FoodTraits.Meat, true)]
+    [InlineData("filet", "500 g Filet im Speckmantel", FoodTraits.Fish, true)]
+    public void BareCut_IsSettledByItsAnimal(string name, string raw, FoodTraits trait, bool open) =>
+        Assert.Equal(open, TraitMatcher.LoadEmbedded().Match(name, raw).MayContain.HasFlag(trait));
 
     [Fact]
     public void LabelWordWithHyphen_BringsNoGluten() =>

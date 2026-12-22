@@ -674,6 +674,7 @@ Wheat tortilla
 Gluten triticale
 Wheat triticale
 Gluten udon
+Gluten vitalgluten
 Wheat udon
 Gluten waffel
 Wheat waffel
@@ -690,6 +691,7 @@ Wheat wraps
 Gluten zopf
 Wheat grissini
 Wheat muffin
+Wheat vitalgluten
 Wheat zopf
 Wheat zweikorn
 
@@ -721,7 +723,6 @@ GrassPollenFoods datteltomate
 GrassPollenFoods fleischtomate
 GrassPollenFoods ketchup
 GrassPollenFoods kirschtomate
-GrassPollenFoods paradeiser
 GrassPollenFoods pflaumentomate
 GrassPollenFoods pico de gallo
 GrassPollenFoods pomodor
@@ -826,7 +827,6 @@ MammalMeat cabanossi
 MammalMeat cervelat
 MammalMeat chorizo
 MammalMeat coppa
-MammalMeat geselchtes
 MammalMeat goetterspeise
 MammalMeat griebenschmalz
 MammalMeat guanciale
@@ -836,7 +836,6 @@ MammalMeat hase
 MammalMeat hasen
 MammalMeat hirsch
 MammalMeat hirschschinken
-MammalMeat kabanos
 MammalMeat kalb
 MammalMeat kalbs
 MammalMeat kaninchen
@@ -921,7 +920,6 @@ Meat frikadelle
 Meat gaense
 Meat gans
 Meat gefluegelschinken
-Meat geselchtes
 Meat goetterspeise
 Meat griebenschmalz
 Meat guanciale
@@ -932,7 +930,6 @@ Meat hase
 Meat hasen
 Meat hirsch
 Meat hirschschinken
-Meat kabanos
 Meat kalb
 Meat kalbs
 Meat kalbsbraet
@@ -1248,7 +1245,6 @@ Nightshades kirschtomate
 Nightshades ochsenherz
 Nightshades paprika
 Nightshades paprikapulver
-Nightshades paradeiser
 Nightshades peperonata
 Nightshades peperoncin
 Nightshades peperoni
@@ -1303,11 +1299,9 @@ Pork bacon
 Pork cabanossi
 Pork chorizo
 Pork coppa
-Pork geselchtes
 Pork griebenschmalz
 Pork guanciale
 Pork hackepeter
-Pork kabanos
 Pork kasseler
 Pork kassler
 Pork rippli

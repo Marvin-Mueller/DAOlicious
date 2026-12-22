@@ -54,7 +54,8 @@ Keep the groups and comment headers in the files.
   in between; add one there only if it can never name wheat.
 - A new histamine alias or list name needs its traits too: a food the histamine list knows is no
   knowledge gap, so a missing trait entry means a wrong Green for people with that allergy.
-  `"match": "name"` matches only the whole canonical name ("wild" for game, not "Brombeeren, wild").
+  `"match": "name"` matches only the canonical name, alone or after adjectives ("wild" and
+  "frisches wild" for game, not "Brombeeren, wild").
 - Traits: the longest word part wins. Always check a new word part against false matches
   ("wein" in "Schwein") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.

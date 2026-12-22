@@ -74,7 +74,7 @@
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
   //   match     word | prefix | suffix | part  (relative to one word of the ingredient text)
-  //             name  (the whole canonical name: for words that mean something else in a longer line)
+  //             name  (the canonical name, alone or after adjectives: for words that mean something else in a longer line)
   //   contains  certainly contained       may  depends on the product ("check label")
   //   lactose   High | Low | None — fallback only, when lactose.json knows nothing
   //   alternatives  substitutes that solve exactly the traits listed under fixes;
@@ -151,7 +151,8 @@
     { "key": "getreidefrei", "match": "part" },
     { "key": "lakritz", "match": "part", "may": ["Gluten", "Wheat"], "note": "Mostly bound with wheat flour" },
     { "key": "baerendreck", "match": "part", "may": ["Gluten", "Wheat"], "note": "Swiss and Southern German word for liquorice" },
-    { "key": "gluten", "match": "name", "contains": ["Gluten", "Wheat"], "note": "Vital wheat gluten; only the bare name, labels write \"gluten-frei\" too" },
+    { "key": "gluten", "match": "name", "contains": ["Gluten", "Wheat"], "note": "Vital wheat gluten; only the name, labels write \"gluten-frei\" too" },
+    { "key": "vitalgluten", "match": "part", "contains": ["Gluten", "Wheat"], "note": "Vital wheat gluten" },
     { "key": "kamut",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "khorasan",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "triticale",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -909,8 +910,8 @@
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten", "Wheat"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
     { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "alternativesOf": "schokolade" },
-    { "key": "laktose", "match": "name", "contains": ["Milk"], "lactose": "High", "note": "Milk sugar; only the bare name, never \"laktose-frei\"" },
-    { "key": "lactose", "match": "name", "contains": ["Milk"], "lactose": "High", "note": "Milk sugar; only the bare name, never \"laktose-frei\"" },
+    { "key": "laktose", "match": "name", "contains": ["Milk"], "lactose": "High", "note": "Milk sugar; only the name, never \"laktose-frei\"" },
+    { "key": "lactose", "match": "name", "contains": ["Milk"], "lactose": "High", "note": "Milk sugar; only the name, never \"laktose-frei\"" },
     { "key": "laktosepulver", "match": "part", "contains": ["Milk"], "lactose": "High" },
     { "key": "puddingpulver","match": "part",  "lactose": "None", "note": "Starch and flavoring; milk is only added during preparation (checked, kb-top-unknowns)" },
     // White chocolate is cocoa butter, milk and sugar: no cocoa solids, so no nickel
@@ -1132,6 +1133,9 @@
     { "key": "fix fuer",    "match": "word",   "may": ["Gluten", "Wheat", "Milk", "Celery", "Soy", "Mustard"] },
 
     // ======================= Mustard [EU] =======================
+    // Most tubes are horseradish with cream (sources.md REG); the plain root carries nothing.
+    { "key": "meerrettichcreme", "match": "part", "may": ["Milk", "Mustard", "Sulphites"], "lactose": "Low" },
+    { "key": "meerrettich creme", "match": "word", "may": ["Milk", "Mustard", "Sulphites"], "lactose": "Low" },
     { "key": "senf",        "match": "part",   "contains": ["Mustard"] },
     { "key": "moutarde", "match": "part", "contains": ["Mustard"] },
     { "key": "dijon",       "match": "part",   "contains": ["Mustard"] },
@@ -1370,10 +1374,11 @@
     { "key": "wildgulasch", "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "wildfond",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "hirsch",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
-    // Only as the whole name: "Brombeeren, wild", "1 Strauss Petersilie" (Swiss for a bunch).
+    // Only as the name: "Brombeeren, wild", "1 Strauss Petersilie" (Swiss for a bunch).
     { "key": "wild", "match": "name", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Game" },
     { "key": "wildbret", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
     { "key": "strauss", "match": "name", "contains": ["Meat"], "note": "Ostrich", "species": true },
+    { "key": "straussenfilet", "match": "part", "contains": ["Meat"], "note": "Ostrich; the letters of \"senf\" are inside", "species": true, "alternativesOf": "brustfilet" },
     { "key": "reh",         "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "reh",         "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "hase",        "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
@@ -1568,7 +1573,7 @@
     { "key": "prosciutto",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kassler",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kasseler",    "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "geselchtes", "match": "part", "contains": ["Meat", "Pork"], "note": "Austrian smoked pork" },
+    { "key": "geselchtes", "match": "part", "contains": ["Meat", "Pork"], "note": "Austrian smoked pork", "alternativesOf": "speck" },
     { "key": "wurst",       "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
@@ -1594,7 +1599,7 @@
     { "key": "salsiccia",   "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "mortadella",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "cabanossi",   "match": "part",   "contains": ["Meat", "Pork"] },
-    { "key": "kabanos", "match": "part", "contains": ["Meat", "Pork"] },
+    { "key": "kabanos", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
     { "key": "coppa", "match": "word", "contains": ["Meat", "Pork"] },
     { "key": "lyoner", "match": "word", "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "wurst", "sausage": true },
     { "key": "merguez", "match": "part", "contains": ["Meat", "MammalMeat", "Nightshades"], "note": "Lamb or beef with chili", "sausage": true,
@@ -1973,7 +1978,7 @@
       "alternatives": [
         { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
         { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
-    { "key": "paradeiser", "match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "note": "Austrian word for tomato", "heatLabile": ["GrassPollenFoods"] },
+    { "key": "paradeiser", "match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "note": "Austrian word for tomato", "alternativesOf": "tomate", "heatLabile": ["GrassPollenFoods"] },
     { "key": "pico de gallo", "match": "word", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "salsadip", "match": "part", "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
