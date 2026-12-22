@@ -2876,8 +2876,11 @@
     // A variety and a cut named after the shape of the nut, but also potatoes coated with it.
     { "key": "mandelkartoffel",  "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Almond", "Nickel"], "alternativesOf": "kartoffel", "note": "Potato variety [BOR]" },
     { "key": "mandelkartoffeln", "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Almond", "Nickel"], "alternativesOf": "kartoffel", "note": "Potato variety [BOR]" },
-    { "key": "haselnusskartoffel",  "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Hazelnut", "Nickel", "Milk"], "lactose": "Low", "alternativesOf": "kartoffel", "note": "Pommes noisettes: small balls browned in butter" },
-    { "key": "haselnusskartoffeln", "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Hazelnut", "Nickel", "Milk"], "lactose": "Low", "alternativesOf": "kartoffel", "note": "Pommes noisettes: small balls browned in butter" },
+    { "key": "haselnusskartoffel",  "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Hazelnut", "Nickel", "Milk"], "lactose": "Low", "note": "Pommes noisettes: small balls browned in butter; a plain vegetable instead also leaves the milk out",
+      "alternatives": [
+        { "toDisplay": "Süsskartoffel", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Lactose"], "note": "Süsser und weicher, gart schneller." },
+        { "toDisplay": "Knollensellerie", "context": "Any", "quality": "Noticeable", "fixes": ["Nightshades", "Lactose"], "note": "Gut als Stock, im Gratin und gekocht; schmeckt nach Sellerie." } ] },
+    { "key": "haselnusskartoffeln", "match": "word", "hyphenBefore": [], "contains": ["Nightshades"], "may": ["TreeNuts", "Hazelnut", "Nickel", "Milk"], "lactose": "Low", "alternativesOf": "haselnusskartoffel", "note": "Pommes noisettes: small balls browned in butter" },
     { "key": "suesskartoffel","match": "part", "note": "Sweet potato: bindweed family, no nightshade" },
     // Sweet potato dishes: longer than the potato entries they would otherwise fall into.
     { "key": "suesskartoffelpueree","match": "part" },
