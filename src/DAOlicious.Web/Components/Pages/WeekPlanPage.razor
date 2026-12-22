@@ -35,7 +35,7 @@
             </AreaGate>
             @if (_meals.Count > 0)
             {
-                <PrintButton Tour="plan-print" />
+                <a href="@MenuBookletPage.WeekHref(_weekStart)" class="icon-btn" data-tour="plan-print" aria-label="@T["Booklet.Title"]" title="@T["Booklet.Title"]"><Icon Name="printer" /></a>
             }
         </div>
     </div>
