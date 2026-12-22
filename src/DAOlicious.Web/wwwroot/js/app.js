@@ -7,7 +7,8 @@
 //  - pages marked data-autorefresh re-render in place instead of reloading;
 //  - a toast replays when the same action is repeated; open sheets close;
 //  - the recipe search runs while typing and never loses what was typed;
-//  - a form marked data-autosubmit (a single switch) is sent when it changes; a field marked
+//  - a form marked data-autosubmit (a single switch) is sent when it changes, a typed date
+//    when its field is left; a field marked
 //    data-submit-via="<button id>" sends that button's form with that button when it changes;
 //  - a form marked data-upload is sent as soon as files are chosen (photo import);
 //    photos in an input[data-resize] are shrunk in the browser first;
@@ -247,9 +248,25 @@
         }
     };
 
+    // Typing "28" into a date field reports a change for the "2" already: a typed date is sent
+    // when its field is left or on Enter, one picked in the calendar right away.
+    const typedDates = new Map(); // field -> changed since the first key
+    const sendTypedDate = field => {
+        const changed = typedDates.get(field);
+        typedDates.delete(field);
+        if (changed) field.form?.requestSubmit();
+    };
+    document.addEventListener('keydown', e => {
+        if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'date' || !e.target.closest('form[data-autosubmit]')) return;
+        if (e.key === 'Enter') sendTypedDate(e.target);
+        else if (!typedDates.has(e.target)) typedDates.set(e.target, false);
+    });
+    document.addEventListener('focusout', e => sendTypedDate(e.target));
+
     document.addEventListener('change', async e => {
         const form = e.target instanceof Element ? e.target.closest('form[data-autosubmit]') : null;
-        form?.requestSubmit();
+        if (typedDates.has(e.target)) typedDates.set(e.target, true);
+        else form?.requestSubmit();
         const via = e.target instanceof HTMLElement && e.target.dataset.submitVia
             ? document.getElementById(e.target.dataset.submitVia) : null;
         if (via instanceof HTMLButtonElement && via.form) via.form.requestSubmit(via);

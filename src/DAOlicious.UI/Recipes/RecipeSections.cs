@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Recipes;
 public static class RecipeSections
 {
     /// <summary>The verdict panel with the "why?" rows.</summary>
-    public const string Verdict = SubstitutePicking.Anchor;
+    public const string Verdict = "warum";
 
     /// <summary>The ingredient list.</summary>
     public const string Ingredients = "zutaten";

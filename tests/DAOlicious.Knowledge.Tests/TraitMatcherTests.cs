@@ -89,6 +89,128 @@ public class TraitMatcherTests
         Assert.Contains(apart.HeadEntries, e => e.Alternatives.Count > 0);
     }
 
+    [Theory]
+    [InlineData("Gyros-Gewürzmischung")]
+    [InlineData("Schweinebratengewürz")]
+    [InlineData("Hackfleisch-Gewürz")]
+    [InlineData("Geflügelgewürzsalz")]
+    public void SpiceMix_NamedAfterMeat_HasNoMeatAndNoMeatSubstitutes(string text)
+    {
+        var mix = Matcher.Match(string.Empty, text);
+        Assert.Equal(FoodTraits.None, (mix.Contains | mix.MayContain) & (FoodTraits.Meat | MeatKinds.All));
+        Assert.DoesNotContain(mix.HeadEntries, e => e.Alternatives.Count > 0);
+    }
+
+    [Theory]
+    [InlineData("Gyrosgewürz")]
+    [InlineData("Gyrosgewürze")]
+    [InlineData("Hähnchen-Gewürz")]
+    [InlineData("Grillhähnchen-Gewürz")]
+    [InlineData("Steakgewürz")]
+    public void SpiceMix_NamedAfterMeat_MayHoldPaprikaInEverySpelling(string text) =>
+        Assert.True(Matcher.Match(string.Empty, text).MayContain.HasFlag(FoodTraits.Nightshades));
+
+    [Theory]
+    [InlineData("Rinderbrühegewürz")]
+    [InlineData("Rinderbrühe-Gewürz")]
+    [InlineData("Rinderbrühgewürz")]
+    [InlineData("Hühnerbrühgewürz")]
+    [InlineData("Hühnerbouillon-Gewürzmischung")]
+    [InlineData("Fleischbrühe-Gewürz")]
+    [InlineData("Brühe-Gewürz")]
+    [InlineData("Wildfond-Gewürz")]
+    [InlineData("Speckgewürz")]
+    [InlineData("Schinken-Gewürz")]
+    [InlineData("Bacon-Gewürz")]
+    [InlineData("Bacongewürz")]
+    [InlineData("Pancettagewürz")]
+    [InlineData("Fleischextraktgewürz")]
+    [InlineData("Schmalzgewürz")]
+    [InlineData("Rinderfettgewürz")]
+    [InlineData("Rindertalg-Gewürz")]
+    [InlineData("Hühnersuppengewürz")]
+    [InlineData("Bratensaftgewürz")]
+    [InlineData("Bratensaucengewürz")]
+    [InlineData("Bratensaucen-Gewürz")]
+    [InlineData("Bratensossengewürz")]
+    public void SeasoningNamedAfterItsContent_KeepsItsMeat(string text)
+    {
+        var match = Matcher.Match(string.Empty, text);
+        Assert.True((match.Contains | match.MayContain).HasFlag(FoodTraits.Meat));
+    }
+
+    [Theory]
+    [InlineData("Hackfleisch, Gewürze")]
+    [InlineData("Hackfleisch (Gewürz)")]
+    [InlineData("400 g Gyros, Gewürz")]
+    [InlineData("400 g Gyros (Gewürz)")]
+    [InlineData("Gyros Gewürz")]
+    [InlineData("Hackfleischgewürzt")]
+    [InlineData("Hackfleisch gewürzt")]
+    [InlineData("Hähnchen-Gewürz und Hackfleisch")]
+    public void MeatNextToSpices_StaysMeat(string text)
+    {
+        var match = Matcher.Match(string.Empty, text);
+        Assert.True(match.Contains.HasFlag(FoodTraits.Meat));
+        // The species of the spice mix does not settle the mince either.
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Pork));
+    }
+
+    [Theory]
+    [InlineData("Butternuss-Ecken")]
+    [InlineData("Butternuss Ecken")]
+    [InlineData("Butternuss-Kekse")]
+    [InlineData("Butternuss-Kuchen")]
+    [InlineData("Butternuss-Stollen")]
+    [InlineData("Butternuss-Plätzchen")]
+    [InlineData("Butternuss-Kipferl")]
+    [InlineData("Butternuss-Hörnchen")]
+    [InlineData("Butternuss-Makronen")]
+    [InlineData("Butternuss-Schnitten")]
+    [InlineData("Butternuss-Torte")]
+    [InlineData("Butternuss-Gebäck")]
+    [InlineData("Butternuss-Eis")]
+    [InlineData("Butternusskekse")]
+    [InlineData("Butternuss-Cookies")]
+    [InlineData("Butternuss Cookies")]
+    [InlineData("Butternuss-Muffins")]
+    [InlineData("Butternuss Muffins")]
+    [InlineData("Butternuss-Creme")]
+    [InlineData("Butternuss-Plätzli")]
+    [InlineData("Butternuss-Guetzli")]
+    [InlineData("Butternuss-Riegel")]
+    [InlineData("Butternuss-Zauberling")]
+    [InlineData("Bio-Butternuss-Zauberling")]
+    public void ButterNutPastry_KeepsMilkAndNutsInEverySpelling(string text) =>
+        Assert.True(Matcher.Match(string.Empty, text).Contains.HasFlag(FoodTraits.Milk | FoodTraits.TreeNuts));
+
+    [Theory]
+    [InlineData("Butternuss, gewürfelt")]
+    [InlineData("Butternuss-Kürbis")]
+    [InlineData("Butternuss Kürbis")]
+    [InlineData("Butternuss-Würfel")]
+    [InlineData("Butternuss-Püree")]
+    [InlineData("Butternuss-Hälften")]
+    [InlineData("Butternuss in Würfeln")]
+    [InlineData("Butternuss- oder Hokkaidokürbis")]
+    [InlineData("Butternuss - gewürfelt")]
+    public void ButternutSquash_HasNoMilkAndNoNuts(string text) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(string.Empty, text).Contains);
+
+    [Theory]
+    [InlineData("Eiertomaten", false)]
+    [InlineData("Eiertomatensalat", true)]
+    [InlineData("Eiertomatenpfanne", true)]
+    public void EggTomato_HidesNoEggOfADish(string text, bool egg) =>
+        Assert.Equal(egg, Matcher.Match(string.Empty, text).Contains.HasFlag(FoodTraits.Egg));
+
+    [Fact]
+    public void SpiceMix_KeepsOtherTraits_AndNamesNoSpeciesInTheTitle()
+    {
+        Assert.True(Matcher.Match("frikadellengewürz").Contains.HasFlag(FoodTraits.Gluten));
+        Assert.Null(Matcher.SpeciesOfTitle("Hackpfanne mit Hähnchen-Gewürz"));
+    }
+
     [Fact]
     public void Suffix_RequiresCompound_VerbBratenIsNoMeat()
     {

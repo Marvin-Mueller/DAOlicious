@@ -18,6 +18,10 @@
         }
         <div class="plan-occasion__actions">
             <PlanTimelineSheet View="view" Today="Today" />
+            @if (view.Courses.Count > 0)
+            {
+                <a href="@DAOlicious.Web.Components.Pages.MenuBookletPage.OccasionHref(occasion.Id)" class="btn btn--quiet btn--sm" aria-label="@T["Booklet.Card.Label", occasion.Name]"><Icon Name="printer" />@T["Booklet.Card"]</a>
+            }
             @if (!Past)
             {
                 <button type="button" class="btn btn--quiet btn--sm" popovertarget="@SheetId" aria-label="@T["Plan.Occasion.Edit.Label", occasion.Name]"><Icon Name="pencil" />@T["Plan.Occasion.Edit"]</button>

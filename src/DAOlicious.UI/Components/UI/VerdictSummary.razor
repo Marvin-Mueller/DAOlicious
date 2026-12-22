@@ -1,0 +1,43 @@
+@using DAOlicious.Data
+
+@* The verdict card's words: the label, then why in one sentence, for the web's recipe page and
+   the native app's. *@
+<p class="verdict-panel__label"><span class="verdict__dot" aria-hidden="true"></span>@T.Label(Recipe.Verdict, Recipe.Uncertain)</p>
+@if (Recipe.Uncertain)
+{
+    <p class="verdict-panel__text">@T["Verdict.Uncertain.Explanation"]</p>
+}
+else if (Flags.Count == 0)
+{
+    <p class="verdict-panel__text">@GreenText()</p>
+}
+else
+{
+    <VerdictLines Flags="Flags" Verdict="Recipe.Verdict" People="People" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
+}
+
+@code {
+    /// <summary>The recipe, evaluated for "Today for".</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>Its reasons, blocking first (<see cref="FlagText.BlockingFirst"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
+
+    /// <summary>The people eating along, each with their own verdict.</summary>
+    [Parameter] public IReadOnlyList<VerdictLines.Person> People { get; set; } = [];
+
+    /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
+    [Parameter] public Func<int, string>? SheetHref { get; set; }
+
+    /// <summary>
+    /// Text of a verdict without remaining reasons: own experience, small amounts (ADR 0028),
+    /// cooked pollen foods (ADR 0071) or the plain explanation.
+    /// </summary>
+    private string GreenText() => Recipe switch
+    {
+        { ToleratedFlags.Count: > 0 } => T["Verdict.Green.Own"],
+        { SmallAmountFlags.Count: > 0 } => T["Verdict.Green.Small"],
+        { CookedFlags.Count: > 0 } => T["Verdict.Green.Cooked"],
+        _ => T.Explanation(Recipe.Verdict),
+    };
+}

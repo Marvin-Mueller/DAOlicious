@@ -47,9 +47,13 @@ public static class MealPlanEndpoints
         $"{PagePath}?{WeekParam}={Iso(MealPlan.WeekStart(day))}";
 #pragma warning restore CA1055
 
-    /// <summary>Reads a date in ISO form ("2026-12-08"); null when malformed.</summary>
+    /// <summary>
+    /// Reads a date in ISO form ("2026-12-08"); null when malformed or in the calendar's first or
+    /// last year, where the weeks around it cannot be counted.
+    /// </summary>
     public static DateOnly? ParseDay(string? value) =>
-        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null;
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            && day.Year > DateOnly.MinValue.Year && day.Year < DateOnly.MaxValue.Year ? day : null;
 
     /// <summary>Reads a meal by name; null when unknown.</summary>
     public static MealSlot? ParseMeal(string? value) =>
@@ -251,7 +255,15 @@ public static class MealPlanEndpoints
     public static IReadOnlyList<PlannedCooking> Upcoming(
         IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,
         AudienceResolver audiences) =>
-        [.. CookOnce.Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all)
+        Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all, recipes, language, audiences);
+
+    /// <summary>
+    /// What is cooked for the <paramref name="shown"/> meals of the plan, each with its party and
+    /// portions; a meal eaten from an earlier cooking counts there. Unknown recipes are left out.
+    /// </summary>
+    public static IReadOnlyList<PlannedCooking> Cookings(
+        IEnumerable<PlannedMeal> shown, IReadOnlyList<PlannedMeal> all, IRecipeQuery recipes, ContentLanguage? language, AudienceResolver audiences) =>
+        [.. CookOnce.Cookings(shown, all)
             .Select(c => (Cooking: c, Recipe: recipes.GetById(c.Meal.RecipeId, language)))
             .Where(c => c.Recipe is not null)
             .Select(c => Cooked(c.Recipe!, c.Cooking, audiences))];

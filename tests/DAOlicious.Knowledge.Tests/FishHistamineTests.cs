@@ -80,6 +80,7 @@ public class FishHistamineTests
     [InlineData("Matjesfilet")]
     [InlineData("Rollmops")]
     [InlineData("Anchovis")]
+    [InlineData("Bottarga")]
     public void PreservedFish_IsAvoid_AndNotRescuedByFreshness(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 

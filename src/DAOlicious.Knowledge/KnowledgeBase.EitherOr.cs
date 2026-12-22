@@ -20,7 +20,7 @@ public sealed partial class KnowledgeBase
     /// The alternatives of an either-or name, or null when the name is a single food: no
     /// " oder ", a list entry of its own, or a part the knowledge base does not know at all
     /// ("frische oder getrocknete Kräuter" is one food with two states, not two foods).
-    /// When a part is known but the whole name is not fully known ("tomate oder quorn" would
+    /// When a part is known but the whole name is not fully known ("tomate oder jackfruit" would
     /// only match the tomato's traits, not its histamine), the line is still split, so the
     /// unknown part does not hide the known part's flags; the line then carries the unknown gap.
     /// </summary>
@@ -70,7 +70,7 @@ public sealed partial class KnowledgeBase
     /// Every alternative as a substitute that replaces the whole line and keeps only its own
     /// load, then the curated swaps of each alternative. "Check the label" candidates of an
     /// alternative are left out: they only clear that one alternative. With an unknown
-    /// alternative ("tomate oder quorn") no pick is offered, as before the split:
+    /// alternative ("tomate oder jackfruit") no pick is offered, as before the split:
     /// the line keeps its unknown gap, and only the known parts' own swaps are listed.
     /// </summary>
     private IReadOnlyList<Substitution> EitherOrSubstitutions(string canonicalName, string[] alternatives, CookingContext context)
