@@ -1,0 +1,61 @@
+name: App, retry without a Mac
+
+# GitHub cancels a job on `xcode-27` after 15 minutes when it has no free Mac. The build
+# itself is fine then, but app PRs waited for hours until somebody started it again. This
+# starts it again, up to MAX_ATTEMPTS times per run. A failed build, and a run that a newer
+# push has cancelled, stay as they are.
+#
+# It runs from master with rights to start jobs, so it checks out no code of the PR.
+
+on:
+  workflow_run:
+    workflows: [App]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    # The run ends as cancelled or as failed, whichever GitHub reports first.
+    if: contains(fromJSON('["cancelled", "failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      MAX_ATTEMPTS: 8
+    steps:
+      - run: |
+          if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
+            echo "::notice::No Mac after $ATTEMPT attempts, giving up."
+            exit 0
+          fi
+          job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" \
+            --jq '[.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "") | .id][0] // empty')
+          [ -n "$job" ] || { echo "Every job had a runner."; exit 0; }
+          # Only this message tells a missing Mac from a run that was cancelled on purpose.
+          gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' \
+            | grep -q 'not acquired by Runner' || { echo "Cancelled for another reason."; exit 0; }
+          # A run for an old head would cancel the build of the new one, or take its place in the queue.
+          case "$EVENT" in
+            pull_request | workflow_dispatch)
+              head=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha || true)
+              [ "$head" = "$SHA" ] || { echo "The branch moved on or is gone."; exit 0; }
+              ;;
+          esac
+          if [ "$EVENT" != pull_request ]; then
+            newest=$(gh api -X GET "repos/$REPO/actions/workflows/app.yml/runs" -f branch="$BRANCH" -F per_page=50 \
+              --jq '[.workflow_runs[] | select(.event != "pull_request")][0].id')
+            [ "$newest" = "$RUN" ] || { echo "A newer run builds this branch."; exit 0; }
+          fi
+          # Only this job: an Android build that failed stays failed.
+          gh api -X POST "repos/$REPO/actions/jobs/$job/rerun"
+          echo "::notice::Started again, attempt $((ATTEMPT + 1)) of $MAX_ATTEMPTS."

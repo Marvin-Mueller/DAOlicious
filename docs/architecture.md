@@ -191,5 +191,5 @@ same CSS, [ADR 0084](adr/0084-native-app-screens-with-blazor-hybrid.md)) inside 
 frame of system tab bar, navigation bar, sheets and menus
 ([ADR 0088](adr/0088-native-frame-around-shared-content.md)), with the shared
 `DAOlicious.Domain` rating offline on the device and small Swift parts for what only Swift can do
-(`native/apple/Phone`: timers on the lock screen; Watch and widgets to come,
+(`native/apple/Phone`: timers on the lock screen; `native/apple/Watch`: shows what the phone cooks; widgets to come,
 [ADR 0037](adr/0037-native-app-with-dotnet-maui.md), wishes 18b to 18g); the PWA stays.

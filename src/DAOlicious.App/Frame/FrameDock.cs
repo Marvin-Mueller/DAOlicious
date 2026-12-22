@@ -28,7 +28,7 @@ internal sealed class FrameDock(FrameColors colors, FrameAddress address) : Hori
 
     private Button ButtonFor(ChromeItem item)
     {
-        var button = new Button { Text = item.Label, MinimumHeightRequest = 48, AutomationId = item.Id };
+        var button = new Button { Text = item.Label, MinimumHeightRequest = 48, CornerRadius = 24, Padding = new Thickness(24, 0), AutomationId = item.Id };
         button.SetAppThemeColor(VisualElement.BackgroundColorProperty, Color.FromArgb(colors.Text.Light), Color.FromArgb(colors.Text.Dark));
         button.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb(colors.Background.Light), Color.FromArgb(colors.Background.Dark));
         SemanticProperties.SetDescription(button, item.Spoken ?? item.Label);

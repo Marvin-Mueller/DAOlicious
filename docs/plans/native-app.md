@@ -54,7 +54,7 @@ Restructured: nothing in the running app. ADR 0004 point 3 is superseded and ADR
 | 18c `native-app-core` | `src/DAOlicious.Runtime` and `src/DAOlicious.App.Core` (ADR 0072), then `src/DAOlicious.UI` and `src/DAOlicious.App` (ADR 0084): shared Razor screens for list, recipe page, shopping trip, cooking mode in a `BlazorWebView`; local SQLite cache and outbox; CI workflow `app.yml` |
 | 18d `native-scanner` | Camera scan with torch in C# (platform APIs), answer from the server's product rating (built, see "Product scanner as built") |
 | 18e `native-widgets-health` | WidgetKit and ActivityKit in Swift (`native/apple/`), Android widget and timer in C#, HealthKit and Health Connect writes; built in stages, see "18e: stages" |
-| 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity |
+| 18f `native-watch` | SwiftUI watchOS companion over WatchConnectivity (built, see "Watch app as built") |
 | 18g `native-distribution` | TestFlight and Play internal testing; the maintainer's account decision |
 | 18h `native-store-map` | Big wish, not before the maintainer says go: see below |
 
@@ -173,6 +173,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | Pictures of the main pages (light and dark, iPhone and Android) in `app.yml` for the visual review, see "Pictures of the app" | no | done |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
+| 18c-3i `app-android-bars` | Android's status bar, toolbar icons, dock strip and sheets in the app's colours, also when the phone switches theme; see "Android bars as built" | no | done |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | The household's recipes in the app (list, recipe page, sheets) from `DeviceData`, rated for "Today for"; adapted view with its switch, our version and the original, amounts for the party, the note | UI half: yes | done (#819), see "Household's recipes as built" |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
@@ -269,10 +270,24 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
 - iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
 - Android puts the web view at its full height into a nested scroll view: a web view alone does not
   pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
-  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
-  or emulator.
+  MAUI's activity theme lacks the colours of the drag handle.
 - A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
   over it.
+
+**Android bars as built (18c-3i).** All colours come from `tokens.css` through `FrameColors`.
+
+- `MauiAndroidSystemBarsUseMauiChrome` (project file) lets MAUI carry the bars' colours on behind the
+  clock and the system buttons. Whether those are dark or light is set in `MainActivity`.
+- MAUI never tints toolbar pictures on Android; `Frame/AndroidBars.cs` does, whenever the items or the
+  bar's colour change.
+- A page's own background is `VisualElement.BackgroundColorProperty`: inside `AppShell` the short name
+  means the bar's colour.
+- A theme switch does not restart the app, and an open sheet keeps the Material theme it was made with,
+  so `FrameSheet` paints its frame and handle again itself, and sets the clock and the system buttons
+  of its own window. Its style (`FrameSheetDialog`) turns on edge to edge, otherwise a strip of the
+  page shows under the sheet.
+- The strip behind the system buttons has a colour of its own (from Android 15 on only with three-button
+  navigation). MAUI sets it only while the tab bar shows, so `MainActivity` sets it too on every theme switch (recipe page, cooking mode).
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
 bars, put together from the same parts as the web's `RecipeDetail`:
@@ -575,6 +590,30 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
   and "put away at home", because the app API has no routes for them.
 - **Not yet seen on a real device:** the camera itself, the light and the permission dialog. The
   simulator has no camera, so CI only compiles them.
+
+**Watch app as built (18f).** `native/apple/Watch` is a SwiftUI app (watchOS 10 and later) that shows the
+recipe the phone is cooking: one step per page like on the phone, its times as buttons, its ingredients with
+what to use instead, and the running timers with "+1 min" and cancel.
+
+- **Fit.** No concept of its own: it is the cooking mode's second screen. The steps, substitutes and amounts are
+  read off the phone's page (`wwwroot/watch-link.js`), so the watch cannot show an original where the phone
+  shows a substitute, and what the page learns next (our version, scaled amounts) is on the watch without a change.
+- **One state, one way.** On every change, and only once a page has reported, the phone sends everything (`WatchState` in `DAOlicious.UI`), with the
+  words and the accent colour; the newest wins. The watch keeps nothing and rates nothing. Both sides read the
+  same sample (`Preview Content/cooking.json`, `WatchStateTests`), so a renamed field fails a test on Linux.
+- **Taps go to the page.** The page owns the timers; a tap on the watch is a command that the page carries out like
+  its own button (`daoWatch.run`). The watch feels a tick, or a failure when no page could do it.
+- **Phone away.** All steps are on the watch, so turning pages goes on; starting a timer needs the phone, and the
+  watch says so.
+- **Ring.** The watch taps the wrist when a timer ends while its app is open. Otherwise the phone's notification
+  (18c-4e) comes to the watch by itself when the phone is locked. No second notification of our own: it would ring twice.
+- A recipe left open on the phone disappears from the watch after 12 hours, or as soon as cooking mode is closed.
+- **Build.** The target `BuildWatchApp` in `DAOlicious.App.csproj` runs `xcodebuild` and puts the app into the iPhone
+  app's `Watch` folder before that is signed. The simulator build is signed ad hoc; a build for a real watch
+  needs its own profile (18g).
+- **Not seen yet:** phone and watch talking to each other. CI has no paired simulators, so that part is only compiled;
+  the script's side is tested in the browser (`e2e/tests/app-watch-link.spec.ts`). It needs a look on a real pair at 18g.
+  Then also check that a tap that felt like a failure, while the phone's page slept, is not carried out later.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
