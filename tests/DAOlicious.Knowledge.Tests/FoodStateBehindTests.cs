@@ -257,6 +257,23 @@ public class FoodStateBehindTests
     public void Note_OfTheSecondFoodClearsOnlyThat() =>
         Assert.False(Kb.LookupProfile("nudeln getrocknet in sahne frisch", "Nudeln getrocknet in Sahne (vegan) frisch")?.Contains.HasFlag(FoodTraits.Milk));
 
+    /// <summary>
+    /// No medium is read here and no pattern drops "im Glas", so looking up the food without its
+    /// jar would look up the same name for ever.
+    /// </summary>
+    [Theory]
+    [InlineData("milde in öl eingelegte peperoni im glas")]
+    [InlineData("rote in streifen geschnittene paprika im glas")]
+    [InlineData("scharfe in essig eingelegte peperoni in gläsern")]
+    [InlineData("milde in öl eingelegter knoblauch im glas")]
+    [InlineData("bio in essig gekochter rotkohl in der dose")]
+    public void Jar_ThatCannotBeDroppedKeepsTheGap(string canonical)
+    {
+        _ = Kb.LookupProfile(canonical, canonical);
+
+        Assert.True(Kb.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+    }
+
     /// <summary>Names come from imported pages, so none may take a pattern exponentially long.</summary>
     [Theory]
     [InlineData("tomaten", " frisch", " y")]

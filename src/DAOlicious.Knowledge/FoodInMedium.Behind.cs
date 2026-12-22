@@ -155,15 +155,21 @@ public static partial class FoodInMedium
 
     /// <summary>
     /// The vegetable whose jar keeps a gap, without that jar ("chili in scheiben aus dem glas" →
-    /// "chili"); null for every other name.
+    /// "chili"); null for every other name and when the jar cannot be told apart from the food.
     /// </summary>
     internal static string? VegetableFromPickleJar(string canonicalName)
     {
         var name = canonicalName.Trim();
         var food = MediumOf(name) is { } medium ? InMedium().Match(name).Groups["food"].Value + PackBehindMedium(medium) : name;
-        return SoldPickled().Match(food) is { Success: true } jar && !jar.Groups["gherkin"].Success
-            ? OutOfPack().Replace(food, string.Empty)
-            : null;
+        if (SoldPickled().Match(food) is not { Success: true } jar || jar.Groups["gherkin"].Success)
+        {
+            return null;
+        }
+
+        // "Milde in Öl eingelegte Peperoni im Glas" has no medium and a pack nothing drops. The caller
+        // looks the result up again, so the name itself would never come to an end.
+        var fresh = OutOfPack().Replace(food, string.Empty);
+        return fresh == name ? null : fresh;
     }
 
     /// <summary>
