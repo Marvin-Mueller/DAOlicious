@@ -148,8 +148,8 @@ buttons, menu, dock. Each entry has one of a few actions (open a link, open the 
 sheet, submit a form, change the recipe, print). `RecipeChrome` builds it for the recipe page,
 `AppChrome` the help and settings buttons.
 
-- The web renders the recipe page's bar, "⋯" sheet (`RecipeMoreRow`) and dock from the record, with
-  the same HTML as before. The other web pages keep their back link and heading; each gets a
+- The web renders the recipe page's bar, "⋯" sheet (`RecipeMoreRow`) and dock from the record and
+  looks the same as before. The other web pages keep their back link and heading; each gets a
   record when it moves into `DAOlicious.UI`.
 - In the app a page hands its record to the frame through `<FrameBars>`. Buttons and menu are MAUI
   toolbar items, which are the navigation bar's own buttons and pull-down menu on iOS. The dock is
