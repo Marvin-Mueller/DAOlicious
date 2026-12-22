@@ -87,6 +87,13 @@ test('One jolt, as when the phone is put down, rolls nothing', async ({ page }) 
   await expect(page.locator('.egg-dice')).toHaveCount(0);
 });
 
+test('A stored plan from an earlier day, whose fill buttons are off, rolls nothing', async ({ page }) => {
+  await page.goto('/week');
+  await page.locator('.plan-fill button').evaluateAll(all => all.forEach(b => { (b as HTMLButtonElement).disabled = true; }));
+  await shake(page);
+  await expect(page.locator('.egg-dice')).toHaveCount(0);
+});
+
 test('Pulling down in the installed app refreshes the page and lets it settle again', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a pull is a touch gesture');
   await installed(page);
@@ -124,6 +131,8 @@ test('Seven taps on the version open the enzyme; histamine is fed by drag, tap a
 
   const text = page.locator('.dao-enzyme__text');
   const balls = page.locator('.dao-enzyme__h:not(.is-gone)');
+  // The substance, not the intolerance named after it.
+  await expect(balls.first()).toHaveAccessibleName('Histamin');
   const scene = (await page.locator('.dao-enzyme__scene').boundingBox())!;
   const ball = (await balls.first().boundingBox())!;
   await page.mouse.move(ball.x + ball.width / 2, ball.y + ball.height / 2);

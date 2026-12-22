@@ -54,6 +54,8 @@
     const roll = () => {
         const form = diceForm();
         if (!form || rolling || document.querySelector(':popover-open')) return;
+        // On a stored copy from an earlier day the fill buttons are off (sw.js); the dice too.
+        if (document.querySelector('.plan-fill button:disabled')) return;
         rolling = true;
         form.elements.roll.value = String(Math.floor(Math.random() * 1e6));
         const land = () => {

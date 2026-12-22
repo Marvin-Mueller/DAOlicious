@@ -2,8 +2,8 @@
 // the finger lets go. Only in the app installed on an iPhone or iPad (navigator.standalone,
 // Apple only): browsers and Android bring their own pull to refresh and the two would fight.
 //
-// The page moves by `top` (position: relative), not by a transform, for the reason given in
-// js/swipe-back.js: a transform would carry the page's fixed bars along.
+// The page moves by `top` (position: relative), not by a transform: a transform makes the page
+// the containing block of its fixed bars, and they would leave their place with it.
 (() => {
     const full = 110; // px of pull that count
     const rest = 64; // px the page stays down while it refreshes
