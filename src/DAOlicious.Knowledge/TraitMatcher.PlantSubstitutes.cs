@@ -26,16 +26,18 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// What the line may hold because a qualifier replaced the animal food of this match. Each
     /// replaced trait takes the first rule that fits: a St. Galler Bratwurst holds meat and milk, and
-    /// "vegetarisch" replaces only the meat. A curated plant product on the line ("Pflanzenkäse")
-    /// already says what stands in for the milk.
+    /// "vegetarisch" replaces only the meat. A curated plant product ("Pflanzenkäse") already says
+    /// what stands in for the milk of its own food.
     /// </summary>
     private FoodTraits PlantSubstituteMayOf(
-        TraitEntry entry, List<(TraitEntry Entry, int End)> found, string text, List<int> segments, FoodTraits removed)
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, IngredientLine line, FoodTraits removed)
     {
         // In "Soja-Schnitzel" the soy already took the meat off the cut; it is a meat substitute all the same.
+        var entry = match.Entry;
         var replaced = entry.Cut ? entry with { Contains = entry.Contains | FoodTraits.Meat } : entry;
         var open = removed & (replaced.Contains | replaced.MayContain);
-        if (found.Any(f => f.Entry.States && f.Entry.Key.StartsWith("pflanzen", StringComparison.Ordinal)))
+        if (open.HasFlag(FoodTraits.Milk)
+            && IsSettled(match, found, line, HoldsMilk, m => found.Any(f => IsCuratedPlant(f.Entry) && line.PartOf(f) == line.PartOf(m))))
         {
             open &= ~FoodTraits.Milk;
         }
@@ -49,10 +51,37 @@ public sealed partial class TraitMatcher
             }
 
             open &= ~rule.Replaces;
-            may |= found.Any(f => f.Entry == entry && NamesPlant(text, f, segments, rule)) ? rule.Binders : rule.MayContain;
+            may |= IsSettled(match, found, line, e => e == entry, m => NamesPlant(line, m, rule)) ? rule.Binders : rule.MayContain;
         }
 
         return may;
+    }
+
+    private static bool HoldsMilk(TraitEntry entry) => (entry.Contains | entry.MayContain).HasFlag(FoodTraits.Milk);
+
+    private static bool IsCuratedPlant(TraitEntry entry) =>
+        entry.States && entry.Key.StartsWith("pflanzen", StringComparison.Ordinal);
+
+    /// <summary>
+    /// True when the line says what this food is made of. Every food speaks for itself: in "Joghurt
+    /// oder Soja-Joghurt" the first one stays open. The canonical name repeats the first food of the
+    /// written line, so what only one of the two says counts for both ("pflanzenkäse" for
+    /// "Pflanzlicher Reibkäse").
+    /// </summary>
+    private static bool IsSettled(
+        (TraitEntry Entry, int End) match, List<(TraitEntry Entry, int End)> found, IngredientLine line,
+        Func<TraitEntry, bool> isSameKind, Func<(TraitEntry Entry, int End), bool> says)
+    {
+        if (says(match))
+        {
+            return true;
+        }
+
+        var written = line.IsWritten(match);
+        var inSameText = found.Where(f => line.IsWritten(f) == written).ToList();
+        return !inSameText.Any(f => f.End < match.End && isSameKind(f.Entry))
+            && !inSameText.Any(says)
+            && found.Any(f => line.IsWritten(f) != written && says(f));
     }
 
     private static bool Fits(PlantSubstitute rule, TraitEntry entry) =>
@@ -67,14 +96,41 @@ public sealed partial class TraitMatcher
     /// are an ingredient of their own. In front of a bake or batter the plant is the flour
     /// ("Dinkel-Pfannkuchen") and says nothing about the milk.
     /// </summary>
-    private static bool NamesPlant(string text, (TraitEntry Entry, int End) match, List<int> segments, PlantSubstitute rule)
+    private static bool NamesPlant(IngredientLine line, (TraitEntry Entry, int End) match, PlantSubstitute rule)
     {
         var start = match.End - match.Entry.Key.Length;
-        var from = segments.Where(s => s <= start).DefaultIfEmpty(0).Max();
-        var to = Math.Min(segments.Where(s => s > start).DefaultIfEmpty(text.Length).Min(), text.Length);
-        return (!rule.Flavoured && !match.Entry.Contains.HasFlag(FoodTraits.Gluten) && PlantBeforeRegex().IsMatch(text[from..start]))
-            || PlantBaseRegex().IsMatch(text[from..to]);
+        var (from, to) = line.PartOf(match);
+        return (!rule.Flavoured && !match.Entry.Contains.HasFlag(FoodTraits.Gluten) && PlantBeforeRegex().IsMatch(line.Text[from..start]))
+            || PlantBaseRegex().IsMatch(line.Text[from..to]);
     }
+
+    /// <summary>
+    /// The folded line: the canonical name up to <paramref name="WrittenStart"/>, then the line as
+    /// written. <paramref name="Starts"/> are the starts of its parts, one food each.
+    /// </summary>
+    private sealed record IngredientLine(string Text, List<int> Starts, int WrittenStart)
+    {
+        public static IngredientLine Of(string text, List<int> segments, string canonical)
+        {
+            var name = Fold(canonical);
+            return new(
+                text,
+                [.. segments, .. AlternativeRegex().Matches(text).Select(m => m.Index + m.Length)],
+                name.Length == 0 ? 0 : name.Length + 1);
+        }
+
+        public bool IsWritten((TraitEntry Entry, int End) match) => match.End > WrittenStart;
+
+        public (int From, int To) PartOf((TraitEntry Entry, int End) match)
+        {
+            var start = match.End - match.Entry.Key.Length;
+            return (Starts.Where(s => s <= start).DefaultIfEmpty(0).Max(),
+                Math.Min(Starts.Where(s => s > start).DefaultIfEmpty(Text.Length).Min(), Text.Length));
+        }
+    }
+
+    [GeneratedRegex("(?:^| )(?:oder|bzw) ", RegexOptions.CultureInvariant)]
+    private static partial Regex AlternativeRegex();
 
     /// <summary>Plants in front of the food; hazelnut and coconut are left out, they are usually its flavour.</summary>
     private const string PlantInFront =

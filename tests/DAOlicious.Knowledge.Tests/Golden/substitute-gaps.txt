@@ -320,6 +320,7 @@ Almond amaretti
 Almond cantucci
 Almond frangipane
 Almond mandel schnecke
+Almond mandeleis
 Almond mandelmilch
 Almond mandeloel
 Almond mandelschnecke
@@ -1275,6 +1276,7 @@ Gos kichererbsenmehl
 Gos linse
 Gos linsenhack
 Gos linsenmehl
+Gos pistazieneis
 Gos sojabohne
 Gos sojamehl
 
@@ -1295,6 +1297,7 @@ GrassPollenFoods tonkatsusosse
 ## open: No substitute fixes Hazelnut for these entries yet (backlog nut-sesame-soy-swaps).
 Hazelnut gianduja
 Hazelnut haselnuss schnecke
+Hazelnut haselnusseis
 Hazelnut haselnussoel
 Hazelnut haselnussschnecke
 Hazelnut nutella
@@ -1320,14 +1323,19 @@ Lactose eiscreme
 Lactose flaedle
 Lactose flaedli
 Lactose glace
+Lactose haselnusseis
+Lactose kokoseis
 Lactose lactose
 Lactose laktose
 Lactose laktosepulver
+Lactose mandeleis
 Lactose milcheis
 Lactose milchschokolade
+Lactose nusseis
 Lactose ovomaltine
 Lactose paneer
 Lactose pfannkuchen
+Lactose pistazieneis
 Lactose pizokel
 Lactose quark schnecke
 Lactose quarkschnecke
@@ -1344,6 +1352,7 @@ Lactose softeis
 Lactose tsatsiki
 Lactose tzatziki
 Lactose vanilleeis
+Lactose walnusseis
 Lactose weisse couverture
 Lactose weisse kuvertuere
 Lactose weisse schoggi
@@ -1649,24 +1658,29 @@ Milk glutenfreies gipfeli
 Milk gorgonzola
 Milk grana
 Milk halloumi
+Milk haselnusseis
 Milk hollandaise
 Milk huettenkaese
+Milk kokoseis
 Milk kondensmilch
 Milk lactose
 Milk laktose
 Milk laktosepulver
 Milk manchego
 Milk manchegokaese
+Milk mandeleis
 Milk milcheis
 Milk milchschokolade
 Milk molke
 Milk nussbutter
+Milk nusseis
 Milk nutella
 Milk ovomaltine
 Milk paneer
 Milk parmigiano
 Milk pecorino
 Milk pfannkuchen
+Milk pistazieneis
 Milk provolone
 Milk quark schnecke
 Milk quarkschnecke
@@ -1695,6 +1709,7 @@ Milk tsatsiki
 Milk tzatziki
 Milk vacherin
 Milk vanilleeis
+Milk walnusseis
 Milk weggli
 Milk weisse couverture
 Milk weisse kuvertuere
@@ -1817,6 +1832,7 @@ Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnuss schnecke
 Nickel haselnussbutter
+Nickel haselnusseis
 Nickel haselnussmehl
 Nickel haselnussmus
 Nickel haselnussschnecke
@@ -1845,6 +1861,7 @@ Nickel macadamianuss
 Nickel mandel
 Nickel mandel schnecke
 Nickel mandelbutter
+Nickel mandeleis
 Nickel mandelmehl
 Nickel mandelmilch
 Nickel mandelmus
@@ -1858,6 +1875,7 @@ Nickel nougat
 Nickel nuesse
 Nickel nuss
 Nickel nuss schnecke
+Nickel nusseis
 Nickel nussmischung
 Nickel nussmus
 Nickel nussschnecke
@@ -1873,6 +1891,7 @@ Nickel pekan
 Nickel pekannuesse
 Nickel pekannuss
 Nickel pistazie
+Nickel pistazieneis
 Nickel pizzoccheri
 Nickel sarrasin
 Nickel schoko schnecke
@@ -1911,6 +1930,7 @@ Nickel vanillekipferl
 Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
+Nickel walnusseis
 Nickel walnusshaelfte
 Nickel walnusskern
 Nickel walnussmehl
@@ -2055,6 +2075,7 @@ PineNuts zirbennuesse
 PineNuts zirbennuss
 
 ## open: No substitute fixes Pistachio for these entries yet (backlog nut-sesame-soy-swaps).
+Pistachio pistazieneis
 Pistachio pistazienoel
 
 ## open: No substitute fixes Pork for these entries yet.
@@ -2292,25 +2313,30 @@ TreeNuts dukkah
 TreeNuts frangipane
 TreeNuts gianduja
 TreeNuts haselnuss schnecke
+TreeNuts haselnusseis
 TreeNuts haselnussoel
 TreeNuts haselnussschnecke
 TreeNuts japonais
 TreeNuts krokant
 TreeNuts macadamiaoel
 TreeNuts mandel schnecke
+TreeNuts mandeleis
 TreeNuts mandelmilch
 TreeNuts mandeloel
 TreeNuts mandelschnecke
 TreeNuts marzipan
 TreeNuts nougat
 TreeNuts nuss schnecke
+TreeNuts nusseis
 TreeNuts nussoel
 TreeNuts nussschnecke
 TreeNuts nutella
+TreeNuts pistazieneis
 TreeNuts pistazienoel
 TreeNuts studentenfutter
 TreeNuts vanille kipferl
 TreeNuts vanillekipferl
+TreeNuts walnusseis
 TreeNuts walnussoel
 TreeNuts zimtstern
 TreeNuts haselnussstange
@@ -2343,6 +2369,7 @@ TreeNuts walnussecke
 TreeNuts walnussstange
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
+Walnut walnusseis
 Walnut walnussoel
 Walnut baumnuss ecke
 Walnut baumnuss stangen

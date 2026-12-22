@@ -176,10 +176,11 @@ public sealed partial class TraitMatcher
         // still be pork or beef (alpha-gal must not be hidden by a neighbour).
         var segments = SegmentStarts(text, canonicalContent, rawContent);
         var named = NamedBySpecies(found, segments);
+        var line = IngredientLine.Of(text, segments, canonicalContent);
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f.Entry, found, text, segments, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | (PlantSubstituteMayOf(f, found, line, qualified) & ~settled) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();

@@ -92,7 +92,8 @@
 - A qualifier that takes the milk, meat, fish or egg away leaves a substitute whose plant the name
   does not say ("veganer Rahm", "vegetarische Wurst"): what such products are commonly made of depends
   on the product [PLS]. A named plant ("Soja-Joghurt", "auf Haferbasis") and a curated entry
-  ("Pflanzenkäse") stay as they are.
+  ("Pflanzenkäse") stay as they are; they speak only for their own food, not for another one on the
+  line ("veganer Joghurt oder Soja-Joghurt").
 - A spice mix named after meat ("Gyrosgewürz", "Hähnchen-Gewürzmischung") never takes the meat of
   its first part; every other trait stays, and nightshades depend on the product. Seasonings named
   after broth, meat extract, bacon, ham, gravy or animal fat ("Rinderbrühgewürz", "Speckgewürz") keep the

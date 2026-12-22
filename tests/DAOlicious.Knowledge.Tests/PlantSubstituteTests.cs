@@ -37,6 +37,7 @@ public class PlantSubstituteTests
     [InlineData("vegetarisches Hack", true)]
     [InlineData("vegetarischer Hackbraten", true)]
     [InlineData("Veggiehack", true)]
+    [InlineData("Veggiewürstchen", true)]
     [InlineData("Pflanzenkäse, vegetarische Wurst", true)]
     [InlineData("Veggie-Schnitzel", true)]
     public void MeatSubstitute_DependsOnTheProduct_WithEggAndMilkOnlyWhenVegetarian(string line, bool eggAndMilk)
@@ -51,6 +52,7 @@ public class PlantSubstituteTests
     [InlineData("vegane Margarine")]
     [InlineData("vegane Mayonnaise")]
     [InlineData("vegane Butterkekse")]
+    [InlineData("vegane Mailänderli")]
     public void MargarineAndEggSubstitute_MayHoldSoyButNoNuts(string line)
     {
         var may = Matcher.Match(line).MayContain;
@@ -84,6 +86,11 @@ public class PlantSubstituteTests
     [Theory]
     [InlineData("vegetarische Soja-Würstchen", true)]
     [InlineData("vegetarische Sojawurst", true)]
+    [InlineData("Sojawürstchen", true)]
+    [InlineData("vegetarische Sojawürstchen", true)]
+    [InlineData("vegane Sojawürstchen", false)]
+    [InlineData("Tofuwürstchen", true)]
+    [InlineData("vegetarisches Tofuschnitzel", true)]
     [InlineData("vegetarisches Soja-Schnitzel", true)]
     [InlineData("vegetarische Bratwurst aus Soja", true)]
     [InlineData("vegane Bratwurst aus Soja", false)]
@@ -100,6 +107,10 @@ public class PlantSubstituteTests
     [InlineData("veganer Haselnuss-Joghurt")]
     [InlineData("veganes Haselnuss-Eis")]
     [InlineData("veganes Mandel-Eis")]
+    [InlineData("veganes Mandeleis")]
+    [InlineData("vegane Mandel-Glace")]
+    [InlineData("vegane Mandelglace")]
+    [InlineData("veganes Mandel-Vanilleeis")]
     [InlineData("veganer Kokos-Joghurt")]
     [InlineData("vegane Pfannkuchen")]
     [InlineData("vegane Dinkel-Pfannkuchen")]
@@ -113,6 +124,35 @@ public class PlantSubstituteTests
     [InlineData("Reis und Joghurt, vegan")]
     public void PlantBesideTheSubstitute_DoesNotNameIt(string line) =>
         Assert.True(Matcher.Match(line).MayContain.HasFlag(FoodTraits.Soy | FoodTraits.Gluten));
+
+    /// <summary>Every food on the line speaks for itself, also when another one names its plant or is curated.</summary>
+    [Theory]
+    [InlineData("veganer Joghurt oder Soja-Joghurt", "")]
+    [InlineData("veganer joghurt", "veganer Joghurt oder Soja-Joghurt")]
+    [InlineData("veganer Joghurt oder Joghurt aus Soja", "")]
+    [InlineData("veganer Käse und Cashew-Käse", "")]
+    [InlineData("Pflanzenkäse, veganer Joghurt", "")]
+    [InlineData("pflanzenkäse", "Pflanzenkäse, veganer Joghurt")]
+    public void NamedPlantOfAnotherFood_DoesNotSettleThisOne(string canonical, string line) =>
+        Assert.True(Matcher.Match(canonical, line).MayContain.HasFlag(FoodTraits.Gluten | FoodTraits.Wheat));
+
+    /// <summary>The canonical name and the written line are the same food, so one of them is enough.</summary>
+    [Theory]
+    [InlineData("joghurt", "veganer Joghurt aus Soja")]
+    [InlineData("soja-joghurt", "veganer Joghurt (Soja)")]
+    public void PlantNamedInOneOfTheTwoTexts_SettlesBoth(string canonical, string line) =>
+        Assert.Equal(FoodTraits.None, Matcher.Match(canonical, line).MayContain & (FoodTraits.Gluten | FoodTraits.TreeNuts));
+
+    /// <summary>The compound swallows the nut, so its entry has to name both the milk and the nut.</summary>
+    [Theory]
+    [InlineData("Mandeleis", FoodTraits.Milk | FoodTraits.Almond)]
+    [InlineData("Haselnusseis", FoodTraits.Milk | FoodTraits.Hazelnut)]
+    [InlineData("Walnusseis", FoodTraits.Milk | FoodTraits.Walnut)]
+    [InlineData("Pistazieneis", FoodTraits.Milk | FoodTraits.Pistachio)]
+    [InlineData("Nusseis", FoodTraits.Milk | FoodTraits.TreeNuts)]
+    [InlineData("Kokoseis", FoodTraits.Milk)]
+    public void NutIceCream_HoldsMilkAndTheNut(string line, FoodTraits expected) =>
+        Assert.True(Matcher.Match(line).Contains.HasFlag(expected));
 
     [Theory]
     [InlineData("Sahne")]
