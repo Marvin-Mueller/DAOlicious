@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.Data;
@@ -39,6 +40,18 @@ public static class RecipeDbSchema
             return null;
         }
     }
+
+    /// <summary>
+    /// Whether a failed read means there is no usable recipe DB yet (missing file, not a
+    /// database), as opposed to a passing problem such as a lock.
+    /// </summary>
+    public static bool IsMissing(DbException exception) =>
+        exception is SqliteException
+        {
+            SqliteErrorCode: 14 // SQLITE_CANTOPEN
+                or 26 // SQLITE_NOTADB
+                or 1 // SQLITE_ERROR (generic, also thrown for a missing file)
+        };
 
     /// <summary>
     /// A read-only, unpooled connection to the file, for the small status reads that must not

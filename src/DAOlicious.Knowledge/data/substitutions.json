@@ -607,6 +607,352 @@
     "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
   },
 
+  // --- Aged semi-hard cheese and cheddar (histamine; core source C3) ---
+  // The histamine list rates cheddar, old Gouda, fontina, raclette and semi-hard cheese as
+  // "avoid", young Gouda and Butterkäse as well tolerated. As with the hard cheeses above only
+  // in the oven or on top, and "notWhenDefining" also keeps the dish that is the cheese
+  // (raclette, fondue) without a swap although it goes in the oven.
+  {
+    "fromCanonical": "cheddar",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "cheddar",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "cheddar",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "cheddar",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "fontina",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "fontina",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "fontina",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "fontina",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "halbhartkäse",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "halbhartkäse",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "halbhartkäse",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "halbhartkäse",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclettekäse",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclettekäse",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclettekäse",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclettekäse",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclette",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclette",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclette",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "raclette",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "edamer",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "edamer",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "edamer",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "edamer",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "tilsiter",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auflegen oder darüberreiben. Schmeckt milder und weniger würzig als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "tilsiter",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "tilsiter",
+    "toDisplay": "Butterkäse",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "In Scheiben auf Brot, Toast oder Burger. Weich und buttrig-mild, ohne die Würze eines gereiften Käses; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "tilsiter",
+    "toDisplay": "Butterkäse",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken in Scheiben auflegen: schmilzt sehr cremig, schmeckt aber deutlich milder als ein gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "butterkäse",
+    "product": "Als «Butterkäse» im Kühlregal oder an der Käsetheke, am Stück oder in Scheiben; ein milder, nur wenige Wochen gereifter Schnittkäse.",
+    "notWhenDefining": true
+  },
+  // Young for old is the same cheese, so it fits everywhere, also where the cheese carries the
+  // dish. Gouda without an age counts as aged; "gouda" also covers "Gouda mittelalt" and the like.
+  {
+    "fromCanonical": "gouda",
+    "toDisplay": "Junger Gouda",
+    "context": "Any",
+    "quality": "Acceptable",
+    "note": "Derselbe Käse, nur wenige Wochen gereift: schmilzt genauso gut und schmeckt etwas milder; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "alter gouda",
+    "toDisplay": "Junger Gouda",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Derselbe Käse, nur wenige Wochen gereift: schmilzt gut, schmeckt aber viel milder und bröckelt nicht; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "gereifter gouda",
+    "toDisplay": "Junger Gouda",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Derselbe Käse, nur wenige Wochen gereift: schmilzt gut, schmeckt aber viel milder und bröckelt nicht; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+
   // --- Other ---
   {
     "fromCanonical": "rotwein",
@@ -819,8 +1165,9 @@
   // through their traits.json entries; names ending in plain "Balsamico" are not compounds of one
   // head word, so each common spelling has its own entry. Balsamic cream and reductions get none:
   // their thick sweetness has no swap. Never for a line that defines the dish ("Tomaten mit
-  // Balsamico"): "notWhenDefining" drops the swap there. Sherry, champagne, prosecco and
-  // raspberry vinegar also carry their source's traits by name; spirit vinegar has none of them.
+  // Balsamico"): "notWhenDefining" drops the swap there. Beer and raspberry vinegar also
+  // carry their source's traits, sherry, champagne and prosecco vinegar may carry sulphites; spirit
+  // vinegar has none of them.
   {
     "fromCanonical": "essig",
     "toDisplay": "Branntweinessig",
@@ -866,12 +1213,23 @@
     "notWhenDefining": true
   },
   {
-    "fromCanonical": "prosecco-essig",
+    "fromCanonical": "proseccoessig",
     "toDisplay": "Branntweinessig",
     "context": "Any",
     "quality": "Noticeable",
     "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
     "fixes": ["Histamine", "Sulphites", "Alcohol", "Salicylates"],
+    "toCanonical": "branntweinessig",
+    "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "bieressig",
+    "toDisplay": "Branntweinessig",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Für Dressings, Marinaden und zum Einlegen: ähnlich sauer, aber neutraler, ohne Wein- oder Fruchtaroma; erst wenig nehmen und abschmecken. Laut Histaminliste der histaminärmste Essig, aber nicht histaminfrei.",
+    "fixes": ["Histamine", "Gluten", "Wheat"],
     "toCanonical": "branntweinessig",
     "product": "Im Essigregal als Branntwein- oder Weingeistessig; bei «Tafelessig» auf der Zutatenliste prüfen, dass kein Weinessig drin ist.",
     "notWhenDefining": true
