@@ -33,9 +33,9 @@ public sealed class DeviceLookTests : IDisposable
     public void Look_IsThatOfTheNextRequest_WhenTheAnswerChangesCookies()
     {
         var context = Request("dao-theme=dark; dao-pick=2026-12-21|dinner");
-        context.Response.Cookies.Append("dao-seen", "a.b|c");
+        context.Response.Cookies.Append("dao-seen", "a.b|c", new CookieOptions { Secure = true });
         context.Response.Cookies.Delete("dao-pick");
-        context.Response.Cookies.Append("dao-once", "x", new CookieOptions { Path = "/week" });
+        context.Response.Cookies.Append("dao-once", "x", new CookieOptions { Path = "/week", Secure = true });
 
         Assert.Equal(DeviceLook.Of(Request("dao-theme=dark; dao-seen=a.b%7Cc")), DeviceLook.Of(context));
     }
