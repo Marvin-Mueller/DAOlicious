@@ -210,6 +210,9 @@ Status: built.
   slowest tap, the slowest stored page, the largest LCP and the largest CLS against the budget.
 - Limit: the CI machine is faster than a phone, so this catches a tap or page that waits for the
   network again, not a slightly slower script. Real phones show in the live INP (`/ops/status`).
+- The first measurements showed a page change that froze for 500 ms (`--nav-wait`) about once in 30:
+  the stored page landed before the browser had begun the view transition, which then waited for
+  a landing that was over. `js/page-motion.js` now skips the move in that case.
 - A new instant action adds its tap to the spec.
 
 ## Out of scope
