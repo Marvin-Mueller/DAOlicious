@@ -19,11 +19,8 @@ set -euo pipefail
 # page when it gets real content in the app. The sheets of the list (/for, /filter, /sort) are
 # empty without a signed-in household, so they wait for a made-up one.
 PAGES="
-recipes /
-recipe /recipe/demo-3
-why /recipe/demo-3 /recipe/demo-3/why/1
-swap /recipe/demo-3 /recipe/demo-3/swap/1
-sign-in /sign-in
+ask /
+granted /
 "
 OUT=out/screens
 
@@ -122,11 +119,13 @@ take() {
     sleep "$wait"
     wait=20
     file="$OUT/$platform-$name"
+    if [ "$platform" = android ]; then adb shell getprop ro.build.version.sdk; adb logcat -d | grep -F '@@probe' || true; fi
     shoot "$file-light.png"
     look dark
     shoot_dark "$file-dark" "$(brightness "$file-light.png")"
     small "$file-light.png" "$file-light.jpg"
     small "$file-dark.png" "$file-dark.jpg"
+    if [ "$platform" = android ]; then adb shell pm grant "$app" android.permission.health.WRITE_NUTRITION || true; fi
     if ! running; then
       echo "::error::The app is no longer running after opening: $addresses"
       crash_log

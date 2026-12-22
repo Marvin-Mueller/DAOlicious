@@ -20,6 +20,7 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
     protected override void OnStart()
     {
         _ = session.RestoreAsync();
+        _ = ProbeAsync();
         Connectivity.Current.ConnectivityChanged += (_, e) =>
         {
             if (e.NetworkAccess == NetworkAccess.Internet)
@@ -27,6 +28,26 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
                 _ = household.RefreshAsync(recipesOnlyWhenOld: true);
             }
         };
+    }
+
+    private async Task ProbeAsync()
+    {
+        await Task.Delay(5000);
+        string text;
+        try
+        {
+            var store = IPlatformApplication.Current!.Services.GetRequiredService<IHealthStore>();
+            var meal = new DAOlicious.Data.HealthMeal("probe", DateTimeOffset.Now, "Suppe", 420, 12, 45, 18, 8, 9, 6, 600);
+            text = $"{store.App} before: {await store.RemoveAsync("probe")}";
+            text += $" write: {await store.WriteAsync(meal)} again: {await store.WriteAsync(meal)} remove: {await store.RemoveAsync("probe")} gone: {await store.RemoveAsync("probe")}";
+        }
+        catch (Exception e)
+        {
+            text = e.ToString();
+        }
+
+        Console.Error.WriteLine("@@probe " + text);
+        await MainThread.InvokeOnMainThreadAsync(() => Windows[0].Page!.DisplayAlertAsync("Probe", text, "OK"));
     }
 
     /// <inheritdoc />
