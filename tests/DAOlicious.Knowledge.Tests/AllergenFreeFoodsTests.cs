@@ -45,6 +45,20 @@ public class AllergenFreeFoodsTests
     [InlineData("morcheln, getrocknet")]
     [InlineData("salatgurke")]
     [InlineData("puderzucker")]
+    [InlineData("gutes olivenöl")] // praise says nothing about what is in it
+    [InlineData("bestes olivenöl")]
+    [InlineData("gute bio-zitrone")]
+    [InlineData("butternusskürbis")]
+    [InlineData("butternuss-kürbis")]
+    [InlineData("nusskürbis")]
+    [InlineData("butterkohl")]
+    [InlineData("buttersalat")]
+    [InlineData("ungesüsste kokosmilch")]
+    [InlineData("paella-reis")]
+    [InlineData("kokosblütenzucker")]
+    [InlineData("römersalatherzen")]
+    [InlineData("hefewürfel")]
+    [InlineData("nachos natur")]
     public void KnowsAPlainFood_InTheSpellingsOfARecipe(string name) => Assert.True(AllergenFreeFoods.Embedded.Contains(name));
 
     [Theory]
@@ -76,6 +90,9 @@ public class AllergenFreeFoodsTests
     [InlineData("gewürzzucker")]
     [InlineData("gewürzkohl")]
     [InlineData("zitronensaftkonzentrat")]
+    [InlineData("kokosmilchpulver")] // often with milk protein
+    [InlineData("tafelmeerrettich")] // some with skimmed milk powder
+    [InlineData("tafel-meerrettich")]
     [InlineData("gemüse")] // a mixture nobody named may hold celery
     [InlineData("gemüse allgemein")]
     [InlineData("gemischtes gemüse")]
@@ -98,6 +115,15 @@ public class AllergenFreeFoodsTests
     [InlineData("nachos", "200 g Nachos, scharf")]
     [InlineData("basilikum und papaya", "Basilikum und Papaya, getrocknet")]
     [InlineData("papaya oder guave", "Papaya oder Guave, getrocknet")]
+    [InlineData("zitronensaft", "2 EL Zitronensaft (aus Konzentrat)")]
+    [InlineData("zitronensaft", "2 EL Zitronensaft, aus Konzentrat")]
+    [InlineData("gemüse", "300 g Gemüse, paniert")]
+    [InlineData("tk-gemüse", "300 g TK-Gemüse, gewürzt")]
+    [InlineData("gemüse", "Gemüse, asiatisch mariniert")]
+    [InlineData("wurzelgemüse", "300 g Wurzelgemüse, mariniert")]
+    [InlineData("paniertes wurzelgemüse", "500 g paniertes Wurzelgemüse")]
+    [InlineData("wurzelgemüse-gratin", "1 Wurzelgemüse-Gratin")]
+    [InlineData("wurzelgemüsekuchen", "1 Wurzelgemüsekuchen")]
     public void AWordBehindTheComma_ReopensTheAllergens(string canonical, string raw) =>
         Assert.Contains(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
 
@@ -108,6 +134,9 @@ public class AllergenFreeFoodsTests
     [InlineData("papaya", "1 Papaya, in Würfeln")]
     [InlineData("mais", "1 Dose Mais, ungewürzt")]
     [InlineData("nachos", "200 g Nachos, gesalzen")]
+    [InlineData("gemüse", "300 g Gemüse, gewürfelt")]
+    [InlineData("wurzelgemüse", "500 g Wurzelgemüse, gewürfelt")]
+    [InlineData("kokosmilch", "400 ml Kokosmilch, cremig")]
     public void AWordThatAddsNothing_KeepsTheAllergensChecked(string canonical, string raw) =>
         Assert.DoesNotContain(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
 
@@ -121,6 +150,16 @@ public class AllergenFreeFoodsTests
     [InlineData("saisongemüse")]
     public void VegetablesNobodyNamed_MayContainCelery(string name) =>
         Assert.True(Full.LookupProfile(name, name)!.MayContain.HasFlag(FoodTraits.Celery));
+
+    [Fact]
+    public void ChangedVegetables_StillMayContainCelery() =>
+        Assert.True(Full.LookupProfile("gemüse", "300 g Gemüse, paniert")!.MayContain.HasFlag(FoodTraits.Celery));
+
+    [Theory]
+    [InlineData("kokosmilchpulver", FoodTraits.Milk)]
+    [InlineData("tafelmeerrettich", FoodTraits.Milk | FoodTraits.Sulphites)]
+    public void ReadyMadeProducts_AskToCheckTheLabel(string name, FoodTraits expected) =>
+        Assert.True(Full.LookupProfile(name, name)!.MayContain.HasFlag(expected));
 
     [Fact]
     public void ListedFoods_StateNoTraitOrLactose_InTheOtherLists()

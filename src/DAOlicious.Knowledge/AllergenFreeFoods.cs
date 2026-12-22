@@ -85,10 +85,19 @@ public sealed class AllergenFreeFoods
     {
         ArgumentNullException.ThrowIfNull(line);
         return Contains(canonicalName)
-            && TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(ChangingWord).OfType<string>().Distinct()
-                .All(word => Contains($"{canonicalName} {word}"));
+            && ChangingWords(line).All(word => Contains($"{canonicalName} {word}"));
     }
+
+    /// <summary>Whether the recipe line names a drying, pickling or filling word ("Gemüse, paniert").</summary>
+    public bool IsChanged(string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return ChangingWords(line).Any();
+    }
+
+    private IEnumerable<string> ChangingWords(string line) =>
+        TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(ChangingWord).OfType<string>().Distinct();
 
     /// <summary>The listed word behind an adjective, also as its last part ("sonnen|getrocknet|e").</summary>
     private string? ChangingWord(string word) =>

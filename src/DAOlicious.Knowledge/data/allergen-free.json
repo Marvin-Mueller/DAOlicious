@@ -33,15 +33,15 @@
     {
       "reason": "Plain vegetables and salads, one plant and nothing added [EU]",
       "foods": [
-        "kohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
+        "kohl", "butterkohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
         "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
-        "krautstiel", "gurke", "kürbis", "butternut", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
+        "krautstiel", "gurke", "kürbis", "butternut", "butternuss", "nusskürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
         "rande", "rote bete", "rote beete", "rübe", "steckrübe", "räbe", "pastinake", "schwarzwurzel", "rettich",
         "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
         "okra", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "lollo", "lollo rosso",
         "lollo bionda", "batavia", "romana", "frisée", "radicchio", "portulak", "rapunzel", "nüssler", "blattsalat",
-        "kopfsalat", "eisbergsalat", "feldsalat", "nüsslisalat", "ackersalat", "vogerlsalat", "eichblattsalat",
-        "endiviensalat", "friséesalat", "romanasalat", "rucolasalat", "pflücksalat", "schnittsalat", "salatherz",
+        "buttersalat", "butterkopfsalat", "kopfsalat", "eisbergsalat", "feldsalat", "nüsslisalat", "ackersalat", "vogerlsalat", "eichblattsalat",
+        "endiviensalat", "friséesalat", "romanasalat", "rucolasalat", "römersalat", "römersalatherz", "pflücksalat", "schnittsalat", "salatherz",
         "brennnessel", "brennessel", "bambussprosse", "palmherz"
       ],
       // No "Gemüse" or "Wurzelgemüse": vegetables nobody named may be celery (traits.json).
@@ -66,10 +66,11 @@
         "maracuja", "melone", "cantaloupe", "granatapfel", "quitte", "rhabarber", "traube", "hagebutte", "sanddorn",
         "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
         "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
-        "kokosmilch", "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "marone", "maroni",
+        "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "marone", "maroni",
         "marroni", "kastanie"
       ],
-      "names": ["guacamol", "konfitüre", "marmelade", "fruchtgelee"]
+      // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).
+      "names": ["guacamol", "konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch"]
     },
     {
       "reason": "Grains without gluten, pseudo-grains, starches and seeds that are no Annex II allergen [EU]",
@@ -83,7 +84,7 @@
         "maisdunst", "pseudogetreide", "nacho", "nachos", "nachochip", "nachochips", "tortillachip", "tortillachips",
         "tortilla chip", "tortilla chips", "mais nachos", "mais tortillachips", "mais tortilla chips"
       ],
-      "describing": ["getrocknet"]
+      "describing": ["getrocknet", "natur"]
     },
     {
       "reason": "Pure plant oils and fats; oils from nuts, sesame, soy and peanut have their own trait entries [EU]",
@@ -103,7 +104,7 @@
         "gurkenkraut", "zitronenmelisse", "zitronengras", "kresse", "lorbeer", "lorbeerblatt", "wacholderbeere",
         "kardamom", "kardamomkapsel", "muskatnuss", "muskat", "nelke", "gewürznelke", "gelbwurz", "vanille",
         "vanilleschote", "vanillestange", "vanillestängel", "vanillemark", "vanillin", "nigella", "sumach",
-        "gerbersumach", "schabzigerklee", "safran", "süssholz", "süssholzwurzel"
+        "gerbersumach", "safran", "süssholz", "süssholzwurzel"
       ],
       "names": ["kräuter", "küchenkräuter", "gartenkräuter", "vanillepaste"],
       "describing": ["getrocknet", "gerebelt", "scharf", "mild"]
@@ -111,7 +112,7 @@
     {
       "reason": "Sugars and syrups; caramel, honey and malt have their own trait entries [EU]",
       "foods": [
-        "zucker", "saccharose", "maltose", "invertzuckersirup", "zuckersirup", "ahornsirup", "holunderblütensirup",
+        "zucker", "kokosblütenzucker", "saccharose", "maltose", "invertzuckersirup", "zuckersirup", "ahornsirup", "holunderblütensirup",
         "holundersirup", "stevia", "steviosid", "sucralose", "zuckerkulör", "zuckercouleur"
       ],
       "names": []
@@ -132,7 +133,7 @@
         "branntweinessig", "weingeistessig", "apfelessig", "reisessig", "essigessenz", "backhefe", "bäckerhefe",
         "trockenhefe"
       ],
-      "names": ["hefe", "frischhefe", "frische hefe"]
+      "names": ["hefe", "frischhefe", "frische hefe", "hefewürfel"]
     },
     {
       "reason": "Additives of one defined compound, plant gums and vitamins (salts: \"endings\"); sulphites, lecithin, gelatine and sugar alcohols have trait entries [ADD]",
@@ -154,10 +155,10 @@
   ],
   "prefixes": [
     "spitz", "china", "feder", "palm", "salat", "schlangen", "feld", "schmor", "garten", "brunnen", "kapuziner", "land",
-    "moschus", "muskat", "speise", "riesen", "herbst", "winter", "sommer", "mai", "blatt", "sushi", "natur", "risotto",
+    "moschus", "muskat", "speise", "riesen", "herbst", "winter", "sommer", "mai", "blatt", "sushi", "paella", "natur", "risotto",
     "basmati", "jasmin", "langkorn", "rundkorn", "mittelkorn", "vollkorn", "kleb", "duft", "arborio", "carnaroli",
     "rohr", "rohrohr", "puder", "staub", "kristall", "hagel", "kandis", "trauben", "rüben", "mineral", "leitungs",
-    "trink", "sprudel", "soda", "eis", "honig", "netz", "galia", "wein", "tafel", "blut", "kaffir",
+    "trink", "sprudel", "soda", "eis", "honig", "netz", "galia", "wein", "blut", "kaffir",
     "rosen", "gelier", "vollrohr", "küchen", "edel", "ess", "gold", "grau", "meer", "meeres", "färber"
   ],
   "forms": [
@@ -168,10 +169,10 @@
   ],
   "changing": [
     "getrocknet", "gedörrt", "dörr", "kandiert", "sauer", "saur", "süsssauer", "eingelegt", "mariniert",
-    "gewürzt", "gefüllt", "paniert"
+    "gewürzt", "gefüllt", "paniert", "konzentrat", "konzentriert"
   ],
   "describing": [
-    "frisch", "gepresst", "gehackt", "gehobelt", "gemahlen", "gerieben", "geraspelt",
+    "gut", "best", "hochwertig", "frisch", "gepresst", "gehackt", "gehobelt", "gemahlen", "gerieben", "geraspelt",
     "geschnitten", "geschält", "gewürfelt", "gekocht", "gegart", "vorgekocht", "gedämpft", "geröstet", "gefroren",
     "tiefgekühlt", "tiefgefroren", "unbehandelt", "gewaschen", "geputzt", "entsteint", "entkernt", "abgetropft",
     "abgerieben", "ungesüsst", "gebrannt", "getrennt", "gezupft", "zerstossen", "ganz", "halb", "klein", "gross",

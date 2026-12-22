@@ -128,7 +128,7 @@ public sealed partial class KnowledgeBase(
 
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
         // lactose value alone says nothing about allergens: neither counts as checked.
-        var allergensChecked = match.Entries.Any(States)
+        var allergensChecked = match.Entries.Any(e => States(e) && AnswersFor(e, line))
             || (allergenFree.Contains(canonicalName, line) && !SighiProfileRepository.NamesSnackFlavour(canonicalName, line));
         return (histamine is not null, allergensChecked) switch
         {
@@ -138,6 +138,13 @@ public sealed partial class KnowledgeBase(
             _ => KnowledgeGap.Unknown,
         };
     }
+
+    /// <summary>
+    /// A bare name that only says what may be in it ("Gemüse", "Filet") answers for the plain food:
+    /// a drying, pickling or filling word anywhere in the line ("Gemüse, paniert") reopens the question.
+    /// </summary>
+    private bool AnswersFor(TraitEntry entry, string line) =>
+        entry.Mode != TraitMatchMode.Name || entry.Contains != FoodTraits.None || !allergenFree.IsChanged(line);
 
     private static bool States(TraitEntry entry) =>
         entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null;
