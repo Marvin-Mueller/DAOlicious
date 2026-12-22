@@ -41,6 +41,9 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton(TimeProvider.System);
         _ = builder.Services.AddSignIn().AddHousehold().AddScanner();
         _ = builder.Services.AddSingleton<TimerAlarms>();
+#if ANDROID
+        _ = builder.Services.AddSingleton<Widgets.HomeWidgets>();
+#endif
         var app = builder.Build();
 #if IOS || MACCATALYST
         app.Services.GetRequiredService<TimerAlarms>().Listen();
