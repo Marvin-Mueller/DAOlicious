@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
 // Text size per device (plans/display-settings.md): a segmented control under
@@ -26,6 +27,56 @@ test('Settings: tapping a text size grows the page and marks the choice', async 
   await picker.getByRole('link', { name: 'Normal', exact: true }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-text', /.+/);
   expect(await rootSize()).toBeCloseTo(before, 1);
+});
+
+// Chromium has no iOS text size, so the system font and its measured size are put in place.
+const setIosTextSize = (page: Page, px: number) => page.addInitScript(size => {
+  const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
+  CSS.supports = (...args: string[]) => args[1] === '-apple-system-body' || supports(...args);
+  const computed = window.getComputedStyle.bind(window);
+  const w = window as unknown as { iosBody: number };
+  w.iosBody = size;
+  window.getComputedStyle = (el: Element, pseudo?: string | null) =>
+    el instanceof HTMLSpanElement && el.parentNode === document.documentElement
+      ? { fontSize: `${w.iosBody}px` } as CSSStyleDeclaration
+      : computed(el, pseudo);
+}, px);
+
+test('Automatic follows the iPhone text size until the person chooses one', async ({ page }) => {
+  await setIosTextSize(page, 17);
+  const html = page.locator('html');
+  await page.goto('/profile');
+  await expect(html).not.toHaveAttribute('data-text', /.+/);
+
+  // Larger text set in the iOS settings, then back to the app.
+  await page.evaluate(() => {
+    (window as unknown as { iosBody: number }).iosBody = 21;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(html).toHaveAttribute('data-text', 'large');
+
+  await setIosTextSize(page, 33);
+  await page.goto('/profile');
+  await expect(html).toHaveAttribute('data-text', 'larger');
+  await page.reload(); // now the server knows it and offers "Automatisch"
+  await page.getByTestId('look-row').click();
+  const picker = page.locator('.text-size-picker');
+  await expect(picker.locator('[aria-current="page"]')).toHaveText('Automatisch');
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 640 });
+    for (const item of await picker.getByRole('link').all()) {
+      const box = (await item.boundingBox())!;
+      expect(box.x + box.width, `segment at ${width} px`).toBeLessThanOrEqual(width);
+    }
+  }
+
+  await picker.getByRole('link', { name: 'Normal', exact: true }).click();
+  await expect(picker.locator('[aria-current="page"]')).toHaveText('Normal');
+  await expect(html).not.toHaveAttribute('data-text', /.+/);
+
+  await picker.getByRole('link', { name: 'Automatisch', exact: true }).click();
+  await expect(picker.locator('[aria-current="page"]')).toHaveText('Automatisch');
+  await expect(html).toHaveAttribute('data-text', 'larger');
 });
 
 // The market map's tiles come from OpenStreetMap, which CI cannot rely on (as in a11y.spec.ts).
