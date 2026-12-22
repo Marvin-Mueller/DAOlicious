@@ -30,12 +30,11 @@
 }
 
 <div class="settings__col">
-    @* Household, people, groups and other households are one area ("das
-       gehört alles zusammen", as simple as possible): one section under the household's name.
-       The people come first because they are what one opens most; people who only eat along
-       now and then follow under a small label; groups and other households, rarely touched,
-       are one row each that opens its own page. Guests of one meal and access show below
-       only while something needs them. *@
+    @* Household, people, groups and other households are one area: one section under the
+       household's name. One list: the household people first because they are what one opens
+       most, then people who only eat along now and then, marked on their row, one add row,
+       and groups; other households, rarely touched, are one row that opens its own page.
+       Guests of one meal and access show below only while something needs them. *@
     <section class="section settings__first" id="leute" aria-labelledby="people-heading">
         @* The household is the default group: its heading opens it (rename, members). *@
         <div class="settings__heading">
@@ -50,26 +49,19 @@
             {
                 <li>@PersonRow(p)</li>
             }
+            @* People who only eat along now and then follow the household in the same list, their
+               row says so; whether someone belongs to the household is a switch on their page, so
+               one add row covers both. *@
+            @foreach (var p in _others)
+            {
+                <li data-other>@PersonRow(p, T["People.Other"])</li>
+            }
             <li>@AddRow("/profile/person/new", T["People.Add"])</li>
+            @* Groups mostly bring these people together with the household (the Sunday round
+               with grandma), so they sit here. *@
+            <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
         </ul>
         <OnceHint Key="people-today">@T["People.Hint"]</OnceHint>
-
-        @* Always there, so adding someone who only eats along now and then is found where they
-           will be listed ("Wie fügt man weitere Leute hinzu?"). *@
-        <div class="settings__group" id="weitere">
-            <h3 id="others-heading" class="settings__label">@T["People.Others"]</h3>
-            <p class="hint">@T["People.Others.Hint"]</p>
-            <ul class="list" aria-labelledby="others-heading">
-                @foreach (var p in _others)
-                {
-                    <li>@PersonRow(p)</li>
-                }
-                <li>@AddRow("/profile/person/new?household=0", T["People.Add"])</li>
-                @* Groups mostly bring these people together with the household (the Sunday
-                   round with grandma), so they sit here. *@
-                <li><SettingsRow Href="@ProfileEndpoints.GroupsPath" Icon="users" Title="@T["Groups.Title"]" Meta="@GroupsSummary()" TestId="groups-row" /></li>
-            </ul>
-        </div>
 
         @if (!IsAgent)
         {
@@ -205,10 +197,12 @@
         return names.Count == 0 ? T["Groups.None"] : string.Join(", ", names);
     }
 
-    // "Das bist du" first, then what sets the person apart; a key when they sign in themselves.
-    private RenderFragment PersonRow(PersonProfile p) => __builder =>
+    // Your own person carries the accent ring; the meta says what sets the person apart, after
+    // "Weitere Person" for someone outside the household; a key when they sign in themselves.
+    private RenderFragment PersonRow(PersonProfile p, string? kind = null) => __builder =>
     {
-        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Avatar.Of(p.Name)" Title="@p.Name" Meta="@PersonSummary(p)"
+        <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Avatar.Of(p.Name)" Title="@p.Name"
+                     Meta="@(kind is null ? PersonSummary(p) : $"{kind} · {PersonSummary(p)}")"
                      Me="@(p.Id == _myPerson ? T["People.You.Mark"] : null)">
             <Trailing>
                 @if (_signsIn.Contains(p.Id))

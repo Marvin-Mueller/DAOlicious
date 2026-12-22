@@ -45,14 +45,14 @@ const paths = [
   ['Import status', '/import', p => p.locator('a.row--compact').first()],
   // Shopping list: put a recipe on it, then the list's own actions in order.
   ['Tab shopping', '/', p => p.locator('.tabbar a[href="/shopping"]')],
-  ['Add to list', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
+  ['Add to list', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
   ['Own entry', '/shopping', p => p.locator('.shop-add button[type=submit]'), p => p.fill('#shop-add-name', 'Brot')],
   ['Check off', '/shopping', p => p.locator('[aria-label="Noch einkaufen"] .shop-item').first()],
   ['Uncheck', '/shopping', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
   ['Check off bread', '/shopping', p => p.locator('.shop-item', { hasText: 'Brot' })],
   ['Remove done', '/shopping', p => p.locator('form[action="/shopping/remove-done"] button'), p => p.locator('.shop-done__summary').click()],
-  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first()],
-  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
+  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first(), p => p.locator('.shop-recipes .fold__summary').click()],
+  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).

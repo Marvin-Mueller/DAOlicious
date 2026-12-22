@@ -31,9 +31,9 @@ public sealed class RecipeAlternativesTests : IDisposable
 
     [Theory]
     [InlineData(Verdict.Green, false)]
-    [InlineData(Verdict.Yellow, true)]
+    [InlineData(Verdict.Yellow, false)]
     [InlineData(Verdict.Red, true)]
-    public void Offered_OnlyOnYellowAndRed(Verdict verdict, bool expected) =>
+    public void Offered_OnlyOnRed(Verdict verdict, bool expected) =>
         Assert.Equal(expected, RecipeAlternatives.Offered(verdict));
 
     [Fact]

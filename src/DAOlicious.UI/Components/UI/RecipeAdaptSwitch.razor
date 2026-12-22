@@ -11,22 +11,36 @@
 @if (Changes)
 {
     @* In the "Warum?" sheet: what the adapted view changed, in one place instead of under the switch. *@
-    @if (ShowsAdaptedSummary && AdaptedSummary() is { Length: > 0 } sentence)
+    @if (ShowsAdaptedChanges)
     {
         <div class="adapt-changes" data-testid="adapt-changes">
-            <p class="adapt-changes__sentence">@sentence</p>
-            @if (ReplacedText() is { Length: > 0 } replaced)
+            <dl class="facts">
+                @if (Replaced() is { Count: > 0 } replaced)
+                {
+                    <dt>@Label("Recipe.Adapt.Replaced")</dt>
+                    @foreach (var line in replaced)
+                    {
+                        <dd>@line</dd>
+                    }
+                }
+                @if (StepNumbers() is { Length: > 0 } steps)
+                {
+                    <dt>@T["Recipe.Adapt.Adapted"]</dt>
+                    <dd>@T["Recipe.Variant.Change.Step", steps]</dd>
+                }
+                @if (LeftOutFlags.Count > 0)
+                {
+                    @* The lines leave the list, and with them their "i": each name opens its reason here. *@
+                    <dt>@Label("Recipe.Adapt.LeftOut")</dt>
+                    @foreach (var flag in LeftOutFlags)
+                    {
+                        <dd data-testid="left-out"><ReasonName Flag="flag" Reasons="Reasons" SheetHref="SheetHref" /></dd>
+                    }
+                }
+            </dl>
+            @if (Split > 0)
             {
-                <p class="hint adapt__changes-line">@T["Recipe.Adapt.Replaced"] @replaced</p>
-            }
-            @if (StepNumbers() is { Length: > 0 } steps)
-            {
-                <p class="hint adapt__changes-line">@T["Recipe.Adapt.StepNumbers", steps]</p>
-            }
-            @if (LeftOutFlags.Count > 0)
-            {
-                @* The lines leave the list, and with them their "i": each name opens its reason here. *@
-                <ReasonNames Label="@T["Recipe.Adapt.LeftOut"]" TestId="left-out" Flags="LeftOutFlags" Reasons="Reasons" SheetHref="SheetHref" />
+                <p class="hint adapt__changes-line">@T.Plural("Recipe.Adapt.SplitLines", Split)</p>
             }
         </div>
     }
@@ -53,7 +67,7 @@ else
     </nav>
     @* What the substitutes changed lives in the "Warum?" sheet (Changes); the lines themselves show
        it inline. Only our version's own note and its "Original ansehen" stay here. *@
-    @if (Summary(adapted: false) is { Length: > 0 } lead)
+    @if (Summary() is { Length: > 0 } lead)
     {
         <p class="hint adapt__summary">@lead@OriginalLink()</p>
     }
@@ -94,7 +108,6 @@ else
     private bool OursThenAdapted => Own is not null && Adapts && Version != RecipeVersion.Original;
 
     private AdaptedRecipe? Adapted => View.Swaps;
-    private int LeftOut => View.LeftOut;
     private int Split => View.Split;
     private bool Adapts => View.Changes;
 
@@ -134,25 +147,26 @@ else
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
-    private bool ShowsAdaptedSummary => Adapts && Version is null;
+    private bool ShowsAdaptedChanges => Adapts && Version is null;
 
-    /// <param name="adapted">With the adapted view's sentence ("Für Alex: 2 Zutaten ersetzt.").</param>
-    private string Summary(bool adapted)
+    // Our version's own note under the switch.
+    private string Summary()
     {
-        var showsOriginal = Version == RecipeVersion.Original;
-        var own = Own is null || showsOriginal ? "" : OwnSummary(Own);
+        if (Own is null || Version == RecipeVersion.Original)
+            return "";
         // Said once, before the one "Original ansehen" link (docs/features/our-version.md point 5).
-        var changed = Own is { OriginalChanged: true } && !showsOriginal ? T["Recipe.Adapt.OriginalChanged"] : "";
-        var sentence = adapted && ShowsAdaptedSummary ? AdaptedSummary() : "";
-        return string.Join(' ', new[] { own, sentence, changed }.Where(s => s.Length > 0));
+        return Own.OriginalChanged ? $"{OwnSummary(Own)} {T["Recipe.Adapt.OriginalChanged"]}" : OwnSummary(Own);
     }
 
-    // "Laktosefreie Sahne statt Sahne, Kokosaminos statt Sojasauce": the lines, in list order.
-    private string ReplacedText() => Adapted is null ? "" : string.Join(", ", Adapted.Lines
+    // The keys carry a colon for running text; as the label of a row they go without.
+    private string Label(string key) => T[key].TrimEnd(':');
+
+    // "Laktosefreie Sahne statt Sahne", one per line of the list, in its order.
+    private List<string> Replaced() => Adapted is null ? [] : [.. Adapted.Lines
         .Select(l => (Substitute: l.Segments.FirstOrDefault(s => s.Substitute is not null)?.Substitute, l.Original))
         .Where(l => l.Substitute is not null)
         .Select(l => $"{l.Substitute} {T["Recipe.Adapt.Instead", l.Original]}")
-        .Distinct(StringComparer.Ordinal));
+        .Distinct(StringComparer.Ordinal)];
 
     // "2, 4": the steps that name a substitute, counted from 1 like the list.
     private string StepNumbers() => Adapted is null ? "" : string.Join(", ", Adapted.Steps
@@ -167,25 +181,4 @@ else
         (0, _) => T["Recipe.Adapt.OursSummary.One", T.Plural("Recipe.Adapt.OursSteps", own.ChangedSteps)],
         _ => T["Recipe.Adapt.OursSummary", T.Plural("Recipe.Adapt.OursLines", own.ChangedLines), T.Plural("Recipe.Adapt.OursSteps", own.ChangedSteps)],
     };
-
-    // "Für Alex: 2 Zutaten ersetzt, 1 Schritt angepasst, 1 Zutat weggelassen."
-    private string AdaptedSummary()
-    {
-        var parts = SummaryParts();
-        return parts.Length switch
-        {
-            0 => "",
-            1 => T["Recipe.Adapt.Summary.Lines", Party, parts[0]],
-            2 => T["Recipe.Adapt.Summary", Party, parts[0], parts[1]],
-            _ => T["Recipe.Adapt.Summary.Three", Party, parts[0], parts[1], string.Join(", ", parts[2..])],
-        };
-    }
-
-    private string[] SummaryParts() =>
-    [
-        .. Adapted is { ChangedLines: > 0 } a ? [T.Plural("Recipe.Adapt.Lines", a.ChangedLines)] : Array.Empty<string>(),
-        .. Adapted is { ChangedSteps: > 0 } s ? [T.Plural("Recipe.Adapt.Steps", s.ChangedSteps)] : Array.Empty<string>(),
-        .. LeftOut > 0 ? [T.Plural("Recipe.Adapt.LeftOutLines", LeftOut)] : Array.Empty<string>(),
-        .. Split > 0 ? [T.Plural("Recipe.Adapt.SplitLines", Split)] : Array.Empty<string>(),
-    ];
 }

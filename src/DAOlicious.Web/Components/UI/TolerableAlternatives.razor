@@ -4,7 +4,7 @@
 @inject RecipeExtrasStore Extras
 @inject ILoggerFactory Logs
 
-@* On yellow and red recipes: up to three green recipes of the same category for the chosen
+@* On red recipes: up to three green recipes of the same category for the chosen
    party, so red is not a dead end. Plain query over the precomputed flags (no scoring). *@
 @if (_alternatives.Count > 0)
 {

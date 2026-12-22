@@ -1,12 +1,15 @@
-@* "Where are you shopping?" on the shopping list:
-   the household's markets, open and near ones first, each with "Shop here". The chosen
-   market is not repeated here: the page shows it on top of the list (TripMarketCard). The
-   market of the last trip comes first and says "again". Without favourites, the nearby
-   markets of the chains chosen on this device are suggested (MarketTrip.Suggested). *@
-<section class="section" aria-labelledby="shop-markets-heading" data-tour="shop-markets">
-    <h2 id="shop-markets-heading" class="section__title">@(Chosen is null ? T["Shopping.Trip.Title"] : T["Shopping.Trip.Other"])</h2>
-    @if (Markets.Count > 0)
-    {
+@* "Where are you shopping?": a sheet behind the market card (ShopMarketCard) or, on a trip, behind
+   "Lieber woanders?" on the trip card: the household's markets, open and near ones first, each
+   with "Shop here". The chosen market is not repeated here. The market of the last trip comes
+   first and says "again". Without favourites, the nearby markets of the chains chosen on this
+   device are suggested (MarketTrip.Suggested). Without any market, one row to choose some. *@
+@if (Markets.Count > 0)
+{
+    <div id="@SheetId" popover class="sheet shop-markets" role="dialog" aria-labelledby="shop-markets-heading" data-more-sheet data-tour="shop-markets">
+        <div class="sheet__head">
+            <h2 id="shop-markets-heading" class="sheet__title">@(Chosen is null ? T["Shopping.Trip.Title"] : T["Shopping.Trip.Other"])</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
         @if (Suggested)
         {
             <p class="hint">@T["Shopping.Trip.Suggested"]</p>
@@ -15,10 +18,10 @@
             @foreach (var market in Markets.Where(m => m.Id != Chosen?.Id && !OnTrip.Contains(m.Id)))
             {
                 <li>
-                    <MarketRow Market="market" IsFavourite="@(!Suggested)" ShowHints="@ShowHints"
+                    <MarketRow Market="market" IsFavourite="@(!Suggested)" CanFavourite="false" ShowHints="@ShowHints"
                                Notes="@(Notes.GetValueOrDefault(market.Id) ?? [])" Back="@ShoppingEndpoints.PagePath">
                         <Actions>
-                            <form method="post" data-enhance action="@ShoppingEndpoints.TripPath">
+                            <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.TripPath">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="id" value="@market.Id" />
                                 @* The visible text starts the accessible name (WCAG 2.5.3), the market name follows hidden. *@
@@ -27,7 +30,7 @@
                             @if (Chosen is not null && !Suggested)
                             {
                                 @* 48b: one more stop on this trip, after the ones already on it. *@
-                                <form method="post" data-enhance action="@ShoppingMarketEndpoints.StopPath">
+                                <form method="post" data-enhance data-close-sheet action="@ShoppingMarketEndpoints.StopPath">
                                     <AntiforgeryToken />
                                     <input type="hidden" name="id" value="@market.Id" />
                                     <button type="submit" name="step" value="add" class="btn btn--quiet btn--sm market__trip" data-tour="shop-also">@T["Shopping.Trip.Also"]<span class="visually-hidden"> (@market.Name)</span></button>
@@ -38,15 +41,21 @@
                 </li>
             }
         </ul>
-    }
-    else
-    {
-        <p class="hint">@T["Markets.ShopHint"]</p>
-    }
-    <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
-</section>
+        <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
+    </div>
+}
+else
+{
+    <section class="section" aria-labelledby="shop-markets-heading" data-tour="shop-markets">
+        <h2 id="shop-markets-heading" class="visually-hidden">@T["Shopping.Trip.Title"]</h2>
+        <a href="@MarketEndpoints.PagePath" class="btn btn--quiet btn--sm">@T["Markets.Choose"]<Icon Name="chevron-right" /></a>
+    </section>
+}
 
 @code {
+    /// <summary>Id of the sheet, the target of the cards that open it.</summary>
+    public const string SheetId = "shop-markets";
+
     /// <summary>The household's markets in the order to show (<see cref="MarketTrip.Order"/>).</summary>
     [Parameter, EditorRequired] public IReadOnlyList<Market> Markets { get; set; } = [];
 

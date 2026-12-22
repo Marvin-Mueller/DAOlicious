@@ -10,7 +10,7 @@ test('Settings: the FODMAP chips share one certainty note', async ({ page }) => 
   const form = page.locator('form[action="/profile/save"]');
   const all = form.locator('details.traits__all');
   const group = all.locator('[data-trait-group]', { hasText: 'Zucker und FODMAP' });
-  const notes = group.locator('[data-trait-hint]', { hasText: 'veröffentlichten Tabellen' });
+  const notes = group.locator('[data-trait-hint]', { hasText: 'schwanken je nach Tabelle' });
   const chip = (trait: string) => form.locator(`label.chip:has(input[name="avoid"][value="${trait}"])`);
 
   await all.locator('.more__summary').click();

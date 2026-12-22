@@ -20,6 +20,7 @@
         @* Low FODMAP uses the same three phases; its results live in the person's settings. *@
         <h3 class="diary-phase__subtitle">@T["Diary.Fodmap.Title"]</h3>
         <p class="hint">@T["Diary.Fodmap.Intro"]</p>
+        <p class="hint">@T["Diary.Fodmap.Start.Hint"]</p>
         @PhaseButton(DietPhase.Avoidance, T["Diary.Fodmap.Begin"], "btn--secondary", EliminationDiet.LowFodmap)
     </details>
 }
@@ -35,9 +36,10 @@ else
         <p class="hint">@DiaryText.PhaseText(Current.Phase, T, Current.Diet)</p>
         @if (Current.Phase == DietPhase.Avoidance)
         {
-            <p class="hint">@(IsFodmap
-                ? T["Diary.Fodmap.AvoidanceWeeks", FodmapPhases.AvoidanceWeeks.From, FodmapPhases.AvoidanceWeeks.To]
-                : T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To])</p>
+            <ShareRow Name="@T["Diary.Phase.Recommended"]" Value="Current.Day(Today, LocalDate)" Of="MaxAvoidanceDays" From="MinAvoidanceDays"
+                      Count="@(IsFodmap
+                          ? T["Diary.Fodmap.AvoidanceWeeks", FodmapPhases.AvoidanceWeeks.From, FodmapPhases.AvoidanceWeeks.To]
+                          : T["Diary.Phase.AvoidanceDays", DiaryPhases.AvoidanceDays.From, DiaryPhases.AvoidanceDays.To])" />
             @if (IsFodmap)
             {
                 @* The sourced reminder before any counting is possible (docs/features/nutrient-gaps.md point 7, source MON-N). *@
@@ -124,6 +126,8 @@ else
 
     // The testing button turns primary once the shortest recommended avoidance is over.
     private int MinAvoidanceDays => IsFodmap ? FodmapPhases.AvoidanceWeeks.From * 7 : DiaryPhases.AvoidanceDays.From;
+
+    private int MaxAvoidanceDays => IsFodmap ? FodmapPhases.AvoidanceWeeks.To * 7 : DiaryPhases.AvoidanceDays.To;
 
     private RenderFragment PhaseButton(DietPhase phase, string label, string style, EliminationDiet diet = EliminationDiet.Histamine) => __builder =>
     {
