@@ -22,7 +22,8 @@ by day, one sheet per recipe and the shopping list.
    steps, but the verdict stays the recipe's own and a note names what was replaced. The page
    never asks for a written version. A dish that does not suit everyone eating from its
    cooking, leftovers included, says so on the overview too (while the verdicts print, point 9). The shopping list keeps the notes of
-   `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow".
+   `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow",
+   but not the lines the sheets leave out (`LeftOutLines.Without`). In a step the substitute comes first, "coconut milk (instead of cream)": an arrow as on the screen reads like two things to add.
    A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
    line; a written version has its own steps, so there the line says it. A substitute that
    helps only some of the table is named with whom it helps.
@@ -30,9 +31,10 @@ by day, one sheet per recipe and the shopping list.
    shopping list; for a recipe without known portions it says how many times to cook it. Who eats twice from one cooking counts twice. A dish from an earlier
    cooking says so on the overview, and the sheet of a cooking that is partly kept says how to
    freeze and thaw it when someone eating it is histamine-sensitive.
-6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
-   preview is always light. Without photos and without a design's drawing, the overview shows the
-   menu's own ingredient icons ([ingredient-icons.md](ingredient-icons.md)).
+6. **Paper:** a sheet is laid out once, at A4 in millimetres and points, and the preview is that
+   sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
+   drawings run to the edge; a printer that cannot print there crops them. No sheet has a full-page fill, and
+   nothing uses gradients, masks or transparency: Apple's PDF viewer showed a photo's fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
    week from a chosen day on, for the people cooked for right now (its sheet names them): a menu stores no people, so
@@ -43,7 +45,7 @@ by day, one sheet per recipe and the shopping list.
    dishes was planned, so it never names a dinner that was there before. The same name replaces.
    The week's button also shows for an empty week once a menu is saved.
 8. **Designs** (`MenuDesign`): plain, festive, Christmas, birthday and summer. A design is
-   data only, picked from fixed sets: palette, ornament, frame and lettering. The layout, the
+   data only, picked from fixed sets: palette, ornament and lettering. The layout, the
    text, the verdict and the substitutes stay the same in every one, so nothing gets hard to
    read, also in black and white. The name of the menu suggests the design, then the
    occasion's day; only a design picked by hand stands in the address, so the suggestion keeps
@@ -53,13 +55,17 @@ by day, one sheet per recipe and the shopping list.
    left-out lines always print, or someone cooks the wrong version. With the switch off, the
    page (not the paper) names dishes that do not suit everyone. The address carries the
    default that was shown, so only a switch moved by hand counts as a choice.
-10. **Photos belong to the page:** a recipe that fits one page opens with its photo, which fades
-    into the paper under the title and takes the height the text leaves free. A photo narrower
-    than 640 px stays small instead of blurring, a long recipe gets a thumbnail, one without a
-    photo the design's drawing and larger text. Printing waits up to four seconds for photos
-    still loading. The card for the table has none.
+10. **One picture per sheet, and it leads:** a recipe opens with its photo, edge to edge at the top,
+    taking the height the text leaves free. A long recipe (over 20 lines) has photo and ingredients on
+    one sheet and the steps on the next. A photo narrower than 800 px stands in the corner beside the
+    name instead of blurring. Without a photo the design's drawing takes the corner, in the plain
+    design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
+    in the plain design the first dish's photo. The card for the table has no photo, in the plain
+    design its day as the number. Printing waits up to four seconds for photos still loading.
 
 ## Rejected alternatives
 - **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
   already saves a PDF on every platform.
+- **A photo that fades into the paper, or a boxed one with rounded corners:** looks like a web card on
+  paper, and the fade depends on the PDF viewer (point 6).

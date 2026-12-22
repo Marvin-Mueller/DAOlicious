@@ -112,10 +112,39 @@ public sealed partial class MealPlanEndpointsTests
     {
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
 
-        Assert.Contains("menu-recipe__art", await MenuPage(Days(0, 0) + "&design=christmas"), StringComparison.Ordinal);
+        Assert.Contains("menu-paper__art", await MenuPage(Days(0, 0) + "&design=christmas"), StringComparison.Ordinal);
         var plain = await MenuPage(Days(0, 0) + "&design=plain");
-        Assert.DoesNotContain("menu-recipe__art", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("menu-paper__art", plain, StringComparison.Ordinal);
         Assert.Contains("menu-recipe--brief", plain, StringComparison.Ordinal);
+        Assert.Contains("menu-paper__numeral", plain, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_Step_NamesTheSubstituteFirst()
+    {
+        _query.Setup("gratin", _query.GetById("gratin")! with { Instructions = ["Sahne erhitzen."] });
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+
+        Assert.Matches("<mark class=\"adapted\">[^<]+</mark> \\(statt Sahne\\) erhitzen", await MenuPage(Days(0, 0)));
+    }
+
+    [Fact]
+    public async Task Menu_ShoppingList_LeavesOutWhatTheSheetLeavesOut()
+    {
+        _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
+        var gratin = _query.GetById("gratin")!;
+        _query.Setup("gratin", gratin with
+        {
+            Ingredients = [.. gratin.Ingredients, new RecipeIngredientDto("1 Zehe Knoblauch", "knoblauch", 1, "Zehe", "Supporting")],
+            Flags = [.. gratin.Flags, new("Knoblauch", "Supporting", "PoorlyTolerated", [], false, "None", null, CanonicalName: "knoblauch")],
+        });
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+
+        var page = await MenuPage(Days(0, 0));
+        var list = page.IndexOf("data-testid=\"menu-shopping\"", StringComparison.Ordinal);
+
+        Assert.Contains("Weggelassen: Knoblauch", page[..list], StringComparison.Ordinal);
+        Assert.DoesNotContain("Knoblauch", page[list..], StringComparison.Ordinal);
     }
 
     [Fact]

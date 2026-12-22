@@ -71,7 +71,7 @@ public static partial class Portions
     /// <summary>
     /// Amount rounded the way it is bought and measured: whole pieces (eggs, cloves, cans) are
     /// rounded up; metric units go to steps a scale or jug shows (steps of 5 from 20, whole
-    /// from 10, halves from 1, two places below); spoons and the like go to quarters.
+    /// from 10, halves from 1, two places below); spoons and the like go to quarters, a pinch stays whole.
     /// </summary>
     public static double Round(double value, string? unit)
     {
@@ -81,6 +81,7 @@ public static partial class Portions
             {
                 UnitKind.Piece => Math.Max(1, Math.Ceiling(value - 0.01)),
                 UnitKind.Metric => RoundMetric(value * BaseFactor(unit)) / BaseFactor(unit),
+                UnitKind.Measure when IsPinch(unit) => Math.Max(1, Math.Round(value, MidpointRounding.AwayFromZero)),
                 UnitKind.Measure => value >= 10
                     ? Math.Round(value, MidpointRounding.AwayFromZero)
                     : Math.Max(1, Math.Round(value * 4, MidpointRounding.AwayFromZero)) / 4,
@@ -135,9 +136,24 @@ public static partial class Portions
         };
     }
 
+    /// <summary>
+    /// A summed amount for the shopping list: exact, except that quarters of spoons and the like are
+    /// fractions as in the recipe ("¾ EL"), and part of a pinch is a pinch.
+    /// </summary>
+    public static string SumText(double value, string? unit)
+    {
+        var exact = IsPinch(unit) ? Round(value, unit) : value;
+        return KindOf(unit) == UnitKind.Measure && Math.Abs(Round(exact, unit) - exact) < 0.001
+            ? FormatAmount(exact, unit)
+            : exact.ToString("0.##", Swiss);
+    }
+
     /// <summary>Amount scaled by the factor and rounded like <see cref="Round"/>; unchanged at factor 1.</summary>
     public static double? Scale(double? amount, string? unit, double factor) =>
         amount is { } a && Math.Abs(factor - 1.0) >= 0.001 ? Round(a * factor, unit) : amount;
+
+    /// <summary>Nobody measures half a pinch.</summary>
+    private static bool IsPinch(string? unit) => string.Equals(unit?.Trim(), "Prise", StringComparison.OrdinalIgnoreCase);
 
     private enum UnitKind
     {

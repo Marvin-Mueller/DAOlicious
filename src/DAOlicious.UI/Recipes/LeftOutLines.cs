@@ -44,6 +44,28 @@ public static class LeftOutLines
     public static IReadOnlyList<string> NamesOf(RecipeDetail recipe) =>
         [.. Marks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>
+    /// The stored recipe without the lines the adapted view for <paramref name="settings"/> leaves out,
+    /// and without their flags; the other flags stay, also those that are no problem for them.
+    /// </summary>
+    public static RecipeDetail Without(RecipeDetail recipe, IReadOnlyList<IntoleranceSettings> settings)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        var gone = IndexesOf(recipe.EvaluatedFor(settings));
+        if (gone.Count == 0)
+        {
+            return recipe;
+        }
+
+        var marks = IngredientMarks.Match(recipe.Ingredients, recipe.Flags);
+        var flags = gone.Select(i => marks[i]).ToHashSet();
+        return recipe with
+        {
+            Ingredients = [.. recipe.Ingredients.Index().Where(l => !gone.Contains(l.Index)).Select(l => l.Item)],
+            Flags = [.. recipe.Flags.Where(f => !flags.Contains(f))],
+        };
+    }
+
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);

@@ -32,11 +32,11 @@
         ]).then(() => { if (location.pathname === path) print(); });
     };
 
-    // A small photo stretched across the sheet prints as mush: it stands on the page as a picture instead.
-    const sharpFrom = 640;
+    // A small photo stretched across the sheet prints as mush: it takes the corner of the sheet instead.
+    const sharpFrom = 800;
     const sizeUp = img => {
-        if (img.matches?.('.menu-recipe__photo img') && img.naturalWidth > 0)
-            img.parentElement.classList.toggle('menu-recipe__photo--small', img.naturalWidth < sharpFrom);
+        if (img.matches?.('.menu-paper__photo img') && img.naturalWidth > 0)
+            img.closest('.menu-paper').classList.toggle('menu-paper--small', img.naturalWidth < sharpFrom);
     };
     document.addEventListener('load', e => sizeUp(e.target), true);
 
@@ -53,10 +53,10 @@
     document.addEventListener('DOMContentLoaded', reveal);
     window.Blazor?.addEventListener('enhancedload', () => {
         reveal();
-        document.querySelectorAll('.menu-recipe__photo img').forEach(sizeUp);
+        document.querySelectorAll('.menu-paper__photo img').forEach(sizeUp);
         if (Date.now() < printBy && location.pathname === printPath) printWithPhotos();
         printBy = 0;
     });
     reveal();
-    document.querySelectorAll('.menu-recipe__photo img').forEach(sizeUp);
+    document.querySelectorAll('.menu-paper__photo img').forEach(sizeUp);
 })();

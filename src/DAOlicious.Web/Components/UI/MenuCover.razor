@@ -1,70 +1,63 @@
 @using DAOlicious.Web.Planning
 
 @* First sheet of the printed menu (docs/features/menu-booklet.md): the name, the days and every dish with the
-   number of its recipe. One occasion is a menu card instead: its courses, centred, as they are
-   served. The little drawings are the menu's own ingredients, unless the look has its own. *@
-<section class="menu-paper menu-cover@(Occasion is null ? "" : " menu-cover--card")" aria-labelledby="menu-title" data-testid="menu-cover">
-    <MenuOrnamentArt Ornament="Ornament" />
-    <header class="menu-cover__head">
+   number of its recipe. One occasion is a menu card instead: its courses, as they are served. *@
+<section class="menu-paper menu-cover @Css" aria-labelledby="menu-title" data-testid="menu-cover">
+    @if (Photo is { } photo)
+    {
+        <div class="menu-paper__photo"><img src="@photo" alt="" /></div>
+    }
+    @if (Art is { } art)
+    {
+        <img class="menu-paper__art" src="@Assets[art]" alt="" />
+    }
+    else if (CardDay is { } number)
+    {
+        <p class="menu-paper__numeral" aria-hidden="true">@number</p>
+    }
+    <div class="menu-paper__main">
         <p class="menu-paper__kicker">@Dates</p>
         <h2 id="menu-title" class="menu-cover__title">@Title</h2>
-        @if (Ornament == MenuOrnament.None && Booklet.Icons.Count > 0 && Photos.Count == 0)
+        <div class="menu-cover__days">
+        @foreach (var day in Booklet.Days)
         {
-            <p class="menu-cover__icons" aria-hidden="true">
-                @foreach (var icon in Booklet.Icons)
+            <div class="menu-day">
+                @if (Occasion is null)
                 {
-                    <IngredientIcon Id="@icon" />
+                    <div class="menu-day__when">
+                        <h3 class="menu-day__name">@PlanDates.Weekday(day.Day, T)</h3>
+                        <p class="menu-day__date">@PlanDates.Date(day.Day, T)</p>
+                    </div>
                 }
-            </p>
-        }
-    </header>
-    @if (Photos.Count > 0)
-    {
-        <div class="menu-cover__photos">
-            @foreach (var photo in Photos)
-            {
-                <img src="@photo" alt="" />
-            }
-        </div>
-    }
-    @foreach (var day in Booklet.Days)
-    {
-        <div class="menu-day">
-            @if (Occasion is null)
-            {
-                <div class="menu-day__when">
-                    <h3 class="menu-day__name">@PlanDates.Weekday(day.Day, T)</h3>
-                    <p class="menu-day__date">@PlanDates.Date(day.Day, T)</p>
-                </div>
-            }
-            <div class="menu-day__meals">
-                @foreach (var meal in day.Dishes.GroupBy(d => d.Meal.Meal))
-                {
-                    @if (OccasionOf(day, meal.First()) is { } name)
+                <div class="menu-day__meals">
+                    @foreach (var meal in day.Dishes.GroupBy(d => d.Meal.Meal))
                     {
-                        <p class="menu-day__occasion">@name <span class="menu-day__meal">@PlanDates.Meal(meal.Key, T)</span></p>
-                    }
-                    <ul class="menu-day__dishes">
-                        @foreach (var (dish, repeated) in WithLabels([.. meal]))
+                        @if (OccasionOf(day, meal.First()) is { } occasion)
                         {
-                            <li class="menu-item@(repeated ? " menu-item--same" : "")">
-                                <span class="menu-item__label@(repeated ? " visually-hidden" : "")">@MenuText.Label(dish, T)</span>
-                                <span class="menu-item__title">@dish.Title@Unfit(dish)@Kept(dish)</span>
-                                @if (Numbers && dish.Recipe is { } number)
-                                {
-                                    <span class="menu-item__no"><span class="visually-hidden">@T["Booklet.Recipe", number]</span><span aria-hidden="true">@number</span></span>
-                                }
-                            </li>
+                            <p class="menu-day__occasion">@occasion</p>
                         }
-                    </ul>
-                }
+                        <ul class="menu-day__dishes">
+                            @foreach (var (dish, repeated) in WithLabels([.. meal]))
+                            {
+                                <li class="menu-item@(repeated ? " menu-item--same" : "")">
+                                    <span class="menu-item__label@(repeated ? " visually-hidden" : "")">@MenuText.Label(dish, T)</span>
+                                    <span class="menu-item__title">@dish.Title@Unfit(dish)@Kept(dish)</span>
+                                    @if (Numbers && dish.Recipe is { } number)
+                                    {
+                                        <span class="menu-item__no"><span class="visually-hidden">@T["Booklet.Recipe", number]</span><span aria-hidden="true">@number</span></span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
             </div>
+        }
         </div>
-    }
-    <MenuOrnamentArt Ornament="Ornament" Small="true" />
+    </div>
     @if (Tolerance && !Numbers)
     {
-        <p class="menu-paper__foot">@T["About.Disclaimer"]</p>
+        <p class="menu-paper__folio"><span>@T["About.Disclaimer"]</span></p>
     }
 </section>
 
@@ -87,22 +80,42 @@
     /// <summary>Print the verdicts, with the disclaimer where they start.</summary>
     [Parameter] public bool Tolerance { get; set; }
 
-    // The card for the table is all type.
-    private IReadOnlyList<string> Photos => Occasion is null ? Booklet.Photos : [];
+    /// <summary>The look's drawing; null for type only.</summary>
+    [Parameter] public string? Art { get; set; }
 
-    /// <summary>The look's drawing.</summary>
-    [Parameter] public MenuOrnament Ornament { get; set; }
+    // One picture per sheet: the look's drawing, else a dish. The card for the table has no photo.
+    private string? Photo => Art is null && Occasion is null ? Booklet.Photo : null;
+
+    private string Css => string.Join(' ', new[]
+    {
+        Occasion is null ? null : "menu-cover--card",
+        Booklet.Days.Sum(d => d.Dishes.Count) > 6 ? "menu-cover--many" : null,
+        Photo is null ? null : "menu-paper--photo",
+        Art is null ? null : "menu-paper--art",
+        CardDay is null ? null : "menu-paper--numeral",
+    }.OfType<string>());
 
     // "Abendessen" once for two dishes of the same meal; screen readers still hear it with each.
     private IEnumerable<(MenuDish Dish, bool Repeated)> WithLabels(IReadOnlyList<MenuDish> dishes) =>
         dishes.Select((d, i) => (d, i > 0 && MenuText.Label(dishes[i - 1], T) == MenuText.Label(d, T)));
 
-    // Courses alone do not say which meal they belong to; only a menu that is nothing but the
-    // occasion it is named after says it already in its title.
-    private string? OccasionOf(MenuDay day, MenuDish dish) =>
-        Occasion is not null || (dish.Occasion == Title && Booklet.Days.Count == 1 && day.Dishes.All(d => d.Meal.Meal == dish.Meal.Meal))
-            ? null
-            : dish.Occasion;
+    // A card without a drawing or a photo carries its day, large.
+    private int? CardDay => Art is null && Occasion is not null ? Booklet.Days.FirstOrDefault()?.Day.Day : null;
+
+    // Courses alone do not say which meal they belong to. The occasion the menu is named after is
+    // in its title already, so only the meal is left to say, unless there is just this one.
+    private string? OccasionOf(MenuDay day, MenuDish dish)
+    {
+        if (Occasion is not null || dish.Occasion is not { } name)
+        {
+            return null;
+        }
+
+        var meal = PlanDates.Meal(dish.Meal.Meal, T);
+        return name != Title ? $"{name} · {meal}"
+            : Booklet.Days.Count == 1 && day.Dishes.All(d => d.Meal.Meal == dish.Meal.Meal) ? null
+            : meal;
+    }
 
     // The card for the table says nothing about the kitchen.
     private RenderFragment? Kept(MenuDish dish) => Occasion is not null || MenuText.Kept(dish, T) is not { } kept ? null : __builder =>
@@ -110,7 +123,8 @@
         <span class="menu-item__kept">@kept</span>
     };
 
-    private RenderFragment? Unfit(MenuDish dish) => !dish.Unfit || !Tolerance ? null : __builder =>
+    // With the recipes behind it, each one says so on its own sheet.
+    private RenderFragment? Unfit(MenuDish dish) => !dish.Unfit || !Tolerance || Numbers ? null : __builder =>
     {
         @(" ")<VerdictBadge Verdict="Verdict.Red" />
     };

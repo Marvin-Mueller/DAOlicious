@@ -426,7 +426,7 @@ public static partial class ShoppingList
             .GroupBy(e => e.Unit ?? "", StringComparer.OrdinalIgnoreCase)
             .Select(g =>
             {
-                var sum = g.Sum(e => e.Amount!.Value).ToString("0.##", CultureInfo.GetCultureInfo("de-CH"));
+                var sum = DAOlicious.Data.Portions.SumText(g.Sum(e => e.Amount!.Value), g.Key);
                 return g.Key.Length == 0 ? sum : $"{sum} {g.First().Unit}";
             });
         return string.Join(" + ", parts);

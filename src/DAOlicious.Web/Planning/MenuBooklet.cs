@@ -47,10 +47,10 @@ public sealed record MenuRecipe(
     /// <summary>The text to print: lines and steps.</summary>
     public RecipeDetail Text => Written ?? Recipe;
 
-    /// <summary>Whether text and a large photo share one page.</summary>
+    /// <summary>Whether text and a large photo share one page with the ingredients beside the steps.</summary>
     public bool OnePage => Lines <= 20;
 
-    /// <summary>Little enough text to print it larger where no photo fills the page.</summary>
+    /// <summary>Little enough text to print it larger where no large photo fills the page.</summary>
     public bool Brief => Lines <= 12;
 
     /// <summary>Rough height in lines, ingredients and steps side by side; a step runs about 58 letters to the line.</summary>
@@ -78,33 +78,13 @@ public sealed record MenuBooklet(
     IReadOnlyList<MenuRecipe> Recipes,
     IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Shopping)
 {
-    /// <summary>Most pictures on the overview.</summary>
-    public const int MaxIcons = 7;
-
-    /// <summary>Most photos on the overview.</summary>
-    public const int MaxPhotos = 3;
-
-    /// <summary>Photos for the overview, each once; none when the dishes need the room themselves.</summary>
-    public IReadOnlyList<string> Photos
+    /// <summary>The overview's photo, from the first dish that has one; null when the dishes need the room themselves.</summary>
+    public string? Photo
     {
         get
         {
             var dishes = Days.SelectMany(d => d.Dishes).ToList();
-            return dishes.Count > 8 ? [] : [.. dishes.Select(d => d.Image).OfType<string>().Distinct(StringComparer.Ordinal).Take(MaxPhotos)];
-        }
-    }
-
-    /// <summary>Drawn icons of the menu's own ingredients, a few from every recipe in turn.</summary>
-    public IReadOnlyList<string> Icons
-    {
-        get
-        {
-            var perRecipe = Recipes.Select(r => r.Recipe.Ingredients.Select(i => i.Icon).OfType<string>().Where(i => i.Length > 0).ToList()).ToList();
-            var longest = perRecipe.Select(l => l.Count).DefaultIfEmpty().Max();
-            return [.. Enumerable.Range(0, longest)
-                .SelectMany(n => perRecipe.Where(l => l.Count > n).Select(l => l[n]))
-                .Distinct(StringComparer.Ordinal)
-                .Take(MaxIcons)];
+            return dishes.Count > 10 ? null : dishes.Select(d => d.Image).FirstOrDefault(i => i is not null);
         }
     }
 }

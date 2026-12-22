@@ -133,17 +133,17 @@ else
     }
     var dates = MenuText.Dates(_range, T);
     <div class="menu-sheets @_design.Css">
-        <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Ornament="_design.Ornament" />
+        <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Art="@_design.Art" />
         @if (_recipes)
         {
             @foreach (var recipe in _booklet.Recipes)
             {
-                <MenuRecipeSheet Entry="recipe" MenuTitle="@_title" Tolerance="_tolerance" Ornament="_design.Ornament" />
+                <MenuRecipeSheet Entry="recipe" MenuTitle="@_title" Tolerance="_tolerance" Art="@_design.Art" />
             }
         }
         @if (_shopping && _booklet.Shopping.Count > 0)
         {
-            <MenuShoppingSheet Groups="_booklet.Shopping" Range="_range" Today="@Audiences.Today()" Dates="@dates" MenuTitle="@_title" Ornament="_design.Ornament" />
+            <MenuShoppingSheet Groups="_booklet.Shopping" Range="_range" Today="@Audiences.Today()" Dates="@dates" MenuTitle="@_title" Art="@_design.Art" />
         }
     </div>
 }

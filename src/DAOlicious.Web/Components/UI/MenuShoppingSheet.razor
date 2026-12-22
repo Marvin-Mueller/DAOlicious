@@ -2,8 +2,13 @@
 @using DAOlicious.Web.Planning
 
 @* Last sheet of the printed menu: what all its dishes need, by department, with a box to tick. *@
-<section class="menu-paper menu-shopping" aria-labelledby="menu-shopping-title" data-testid="menu-shopping">
-    <p class="menu-paper__running"><span>@Dates</span><MenuOrnamentArt Ornament="Ornament" Small="true" /><span>@MenuTitle</span></p>
+<section class="menu-paper menu-paper--flow menu-shopping@(Art is null ? "" : " menu-paper--art")" aria-labelledby="menu-shopping-title" data-testid="menu-shopping">
+    @if (Art is { } art)
+    {
+        <img class="menu-paper__art" src="@Assets[art]" alt="" />
+    }
+    <div class="menu-paper__main">
+    <p class="menu-paper__kicker">@MenuTitle · @Dates</p>
     <h2 id="menu-shopping-title" class="menu-recipe__title">@T["Shopping.Title"]</h2>
     <div class="menu-shopping__groups">
         @foreach (var (department, lines) in Groups)
@@ -18,6 +23,7 @@
                 </ul>
             </section>
         }
+    </div>
     </div>
 </section>
 
@@ -37,8 +43,8 @@
     /// <summary>The menu's name.</summary>
     [Parameter, EditorRequired] public string MenuTitle { get; set; } = "";
 
-    /// <summary>The look's drawing.</summary>
-    [Parameter] public MenuOrnament Ornament { get; set; }
+    /// <summary>The look's drawing; null for type only.</summary>
+    [Parameter] public string? Art { get; set; }
 
     private static RenderFragment? Quantity(ShoppingLine line) => string.IsNullOrEmpty(line.Quantity) ? null : __builder =>
     {

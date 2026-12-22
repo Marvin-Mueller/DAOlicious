@@ -57,8 +57,17 @@
     --type-card-title:var(--weight-strong) 0.9375rem/1.18 var(--font-display);  /* 15 photo card title */
     --type-headline:  var(--weight-strong) 1.0625rem/1.3 var(--font-body);      /* 17 row title, h3 */
     --type-body:      var(--weight-regular) 1rem/1.45 var(--font-body);         /* 16 running text */
-    --type-paper-title: var(--weight-strong) 3.25rem/1.08 var(--font-display);  /* 52 name on a printed menu card */
-    --type-paper-dish:  var(--weight-strong) 2.125rem/1.2 var(--font-display);  /* 34 dishes on it */
+    /* Printed menu, in points: paper has one size, and the preview shows it scaled. */
+    --type-paper-hero:   var(--weight-regular) 60pt/1 var(--font-display);
+    --type-paper-numeral: var(--weight-regular) 230pt/0.8 var(--font-display);
+    --type-paper-title:  var(--weight-regular) 40pt/1.04 var(--font-display);
+    --type-paper-title-s: var(--weight-regular) 27pt/1.1 var(--font-display);
+    --type-paper-dish:   var(--weight-regular) 23pt/1.2 var(--font-display);
+    --type-paper-dish-s: var(--weight-regular) 16pt/1.25 var(--font-display);
+    --type-paper-head:   var(--weight-medium) 13.5pt/1.3 var(--font-display);
+    --type-paper-lead:   var(--weight-regular) 12.5pt/1.5 var(--font-body);
+    --type-paper-body:   var(--weight-regular) 10.5pt/1.5 var(--font-body);
+    --type-paper-small:  var(--weight-regular) 9.5pt/1.4 var(--font-body);
     --type-callout:   var(--weight-regular) 0.9375rem/1.4 var(--font-body);     /* 15 ingredient lines */
     --type-subhead:   var(--weight-medium) 0.875rem/1.35 var(--font-body);      /* 14 meta, chips, buttons */
     --type-footnote:  var(--weight-regular) 0.8125rem/1.35 var(--font-body);    /* 13 hints, small */
@@ -174,23 +183,12 @@
     --accent-beetroot-on:     light-dark(#FFFFFF, #25101A);
     --accent-beetroot-soft:   light-dark(#F7E4EB, #311B24);
 
-    /* Printed menu looks (css/pages/menu-designs.css). One value each: paper is always light.
-       The first of a family is text on white, surface-2 and its soft fill (>= 4.5:1); berry, brass,
-       orange, yellow and the light greens only colour drawings. */
-    --paper-gold:        #7A5C1E;
-    --paper-gold-soft:   #F4EDDC;
-    --paper-fir:         #2B5A45;
-    --paper-fir-soft:    #E3EDE7;
-    --paper-fir-light:   #4F8268;
-    --paper-berry:       #A3333A;
-    --paper-brass:       #C2973F;
-    --paper-petrol:      #1F6170;
-    --paper-petrol-soft: #E0ECEF;
-    --paper-orange:      #D0603F;
-    --paper-yellow:      #E4B53C;
-    --paper-leaf:        #4C6A2A;
-    --paper-leaf-soft:   #EAF0DF;
-    --paper-leaf-light:  #7E9B4F;
+    /* Printed menu looks (css/pages/menu-designs.css). One value each, because paper is always
+       light: small text and numbers on white and on surface-2 (>= 4.5:1). */
+    --paper-gold:   #7A5C1E;
+    --paper-fir:    #24503D;
+    --paper-petrol: #1F6170;
+    --paper-leaf:   #47682F;
 
     /* Accent in use: links, primary button, active tab. Mapped below by data-accent. */
     --color-accent:      var(--accent-blueberry);

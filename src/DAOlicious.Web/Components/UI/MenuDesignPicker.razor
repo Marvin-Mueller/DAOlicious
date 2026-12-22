@@ -11,7 +11,10 @@
                 <input type="radio" name="@Name" value="@(design == Suggested ? "" : design.Key)" checked="@(design == Chosen)" class="visually-hidden" />
                 <span class="menu-designs__ring" aria-hidden="true">
                     <span class="menu-designs__sheet @design.Css">
-                        <MenuOrnamentArt Ornament="design.Ornament" Small="true" />
+                        @if (design.Art is { } art)
+                        {
+                            <img src="@Assets[art]" alt="" />
+                        }
                         <span class="menu-designs__title"></span>
                         <span class="menu-designs__line"></span>
                         <span class="menu-designs__line"></span>

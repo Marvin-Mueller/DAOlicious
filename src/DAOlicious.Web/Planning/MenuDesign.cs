@@ -12,43 +12,33 @@ public enum MenuPalette
     /// <summary>Dark gold.</summary>
     Gold = 1,
 
-    /// <summary>Fir green with berries and gold.</summary>
+    /// <summary>Fir green.</summary>
     Fir = 2,
 
-    /// <summary>Petrol with orange and yellow.</summary>
+    /// <summary>Petrol.</summary>
     Party = 3,
 
-    /// <summary>Leaf green with lemon.</summary>
+    /// <summary>Leaf green.</summary>
     Lemon = 4,
 }
 
-/// <summary>The drawing of a printed menu (<c>MenuOrnamentArt</c>).</summary>
+/// <summary>The drawing that grows out of the corner of a sheet; each value is a file in <c>img/menu/</c>.</summary>
 public enum MenuOrnament
 {
-    /// <summary>None: the menu's own ingredients are drawn instead.</summary>
+    /// <summary>None: type only.</summary>
     None = 0,
 
-    /// <summary>Scrolls around a star.</summary>
-    Scroll = 1,
+    /// <summary>Golden twigs.</summary>
+    Gilded = 1,
 
-    /// <summary>A fir garland with baubles.</summary>
+    /// <summary>Fir, eucalyptus and berries.</summary>
     Fir = 2,
 
-    /// <summary>Bunting and confetti.</summary>
-    Bunting = 3,
+    /// <summary>Balloons and confetti.</summary>
+    Balloons = 3,
 
-    /// <summary>A lemon branch.</summary>
+    /// <summary>A lemon tree in blossom.</summary>
     Lemon = 4,
-}
-
-/// <summary>The line around the overview.</summary>
-public enum MenuFrame
-{
-    /// <summary>No line.</summary>
-    None = 0,
-
-    /// <summary>A double line.</summary>
-    TwoLines = 1,
 }
 
 /// <summary>The face of the menu's name.</summary>
@@ -68,24 +58,23 @@ public enum MenuLettering
 /// <param name="Key">Its name in the address.</param>
 /// <param name="Palette">The colours.</param>
 /// <param name="Ornament">The drawing.</param>
-/// <param name="Frame">The line around the overview.</param>
 /// <param name="Lettering">The face of the menu's name.</param>
-public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Ornament, MenuFrame Frame = MenuFrame.None, MenuLettering Lettering = MenuLettering.Upright)
+public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Ornament, MenuLettering Lettering = MenuLettering.Upright)
 {
     /// <summary>As the app itself looks.</summary>
     public static readonly MenuDesign Plain = new("plain", MenuPalette.Accent, MenuOrnament.None);
 
     /// <summary>For any occasion.</summary>
-    public static readonly MenuDesign Festive = new("festive", MenuPalette.Gold, MenuOrnament.Scroll, MenuFrame.TwoLines, MenuLettering.Italic);
+    public static readonly MenuDesign Festive = new("festive", MenuPalette.Gold, MenuOrnament.Gilded, MenuLettering.Italic);
 
     /// <summary>For Christmas.</summary>
     public static readonly MenuDesign Christmas = new("christmas", MenuPalette.Fir, MenuOrnament.Fir);
 
     /// <summary>For birthdays.</summary>
-    public static readonly MenuDesign Birthday = new("birthday", MenuPalette.Party, MenuOrnament.Bunting);
+    public static readonly MenuDesign Birthday = new("birthday", MenuPalette.Party, MenuOrnament.Balloons);
 
     /// <summary>For summer evenings.</summary>
-    public static readonly MenuDesign Summer = new("summer", MenuPalette.Lemon, MenuOrnament.Lemon, Lettering: MenuLettering.Italic);
+    public static readonly MenuDesign Summer = new("summer", MenuPalette.Lemon, MenuOrnament.Lemon);
 
     /// <summary>All designs in the order of the picker.</summary>
     public static readonly IReadOnlyList<MenuDesign> All = [Plain, Festive, Christmas, Birthday, Summer];
@@ -111,10 +100,19 @@ public sealed record MenuDesign(string Key, MenuPalette Palette, MenuOrnament Or
             MenuPalette.Accent => null,
             _ => null,
         },
-        Ornament == MenuOrnament.None ? null : "menu-look--ornate",
-        Frame == MenuFrame.TwoLines ? "menu-frame--double" : null,
         Lettering == MenuLettering.Italic ? "menu-lettering--italic" : null,
     }.OfType<string>());
+
+    /// <summary>Its drawing under <c>wwwroot</c>; null for type only.</summary>
+    public string? Art => Ornament switch
+    {
+        MenuOrnament.Gilded => "img/menu/festive.svg",
+        MenuOrnament.Fir => "img/menu/christmas.svg",
+        MenuOrnament.Balloons => "img/menu/birthday.svg",
+        MenuOrnament.Lemon => "img/menu/summer.svg",
+        MenuOrnament.None => null,
+        _ => null,
+    };
 
     /// <summary>The design of an address; null when it names none.</summary>
     public static MenuDesign? Find(string? key) => All.FirstOrDefault(d => d.Key == key);

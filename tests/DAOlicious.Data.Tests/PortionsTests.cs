@@ -97,8 +97,18 @@ public sealed class PortionsTests
     [InlineData(1.25, "kg", "1.25")]
     [InlineData(37.0, "g", "35")]
     [InlineData(2.3, "g", "2.5")]
+    [InlineData(0.25, "Prise", "1")]
     public void FormatAmount_RoundsTheWayItIsBought(double value, string? unit, string expected) =>
         Assert.Equal(expected, Portions.FormatAmount(value, unit));
+
+    [Theory]
+    [InlineData(0.75, "EL", "¾")]
+    [InlineData(0.3, "EL", "0.3")]
+    [InlineData(0.5, "Prise", "1")]
+    [InlineData(37.0, "g", "37")]
+    [InlineData(1.5, null, "1.5")]
+    public void SumText_WritesQuartersAsFractions_AndRoundsNothingElse(double value, string? unit, string expected) =>
+        Assert.Equal(expected, Portions.SumText(value, unit));
 
     [Fact]
     public void Scale_LeavesUnscaledAmountsExact() =>
