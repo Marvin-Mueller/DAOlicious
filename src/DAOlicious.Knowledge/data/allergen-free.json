@@ -42,10 +42,10 @@
       "foods": [
         "kohl", "butterkohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
         "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
-        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
-        "rande", "rote bete", "rote beete", "rübe", "steckrübe", "räbe", "pastinake", "rettich",
+        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "eierkürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
+        "rande", "rote bete", "rote beete", "rübe", "steckrübe", "butterrübe", "räbe", "pastinake", "rettich", "bierrettich",
         "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
-        "okra", "okraschote", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "lollo", "lollo rosso",
+        "okra", "okraschote", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "milchlattich", "lollo", "lollo rosso",
         "lollo bionda", "batavia", "romana", "frisée", "radicchio", "portulak", "rapunzel", "nüssler", "blattsalat",
         "buttersalat", "butterkopfsalat", "kopfsalat", "eisbergsalat", "feldsalat", "nüsslisalat", "ackersalat", "vogerlsalat", "eichblattsalat",
         "endiviensalat", "friséesalat", "romanasalat", "rucolasalat", "römersalat", "römersalatherz", "pflücksalat", "schnittsalat", "salatherz",
@@ -58,7 +58,7 @@
     {
       "reason": "Mushrooms and seaweed, fresh or dried, nothing added [EU]",
       "foods": [
-        "pfifferling", "kräuterseitling", "austernpilz", "eierschwamm", "eierschwämme", "eierschwämmli", "enoki", "reishi", "morchel",
+        "pfifferling", "kräuterseitling", "austernpilz", "austernseitling", "eierschwamm", "eierschwämme", "eierschwämmli", "enoki", "reishi", "morchel",
         "nori", "noriblatt", "wakame", "kombu", "kelp", "seetang", "alge", "spirulina"
       ],
       "describing": ["getrocknet", "trocken"]
@@ -157,7 +157,7 @@
         "essigsäure", "milchsäure", "weinsäure", "zitronensäure", "citronensäure", "ascorbinsäure", "sorbinsäure",
         "benzoesäure", "alginsäure", "glutaminsäure", "folsäure", "salzsäure", "phosphorsäure", "xanthan",
         "xanthangummi", "guarkernmehl", "johannisbrotkernmehl", "gummi arabicum", "carrageen", "carrageenan",
-        "karrageen", "agar", "traganth", "tragant", "pektin", "glycerin", "glycerol", "glyzerin", "natron", "backsoda",
+        "karrageen", "agar", "traganth", "tragant", "pektin", "glycerin", "glycerol", "glyzerin", "natron", "hirschhornsalz", "backsoda",
         "pottasche", "weinstein", "titandioxid", "tocopherol", "annatto", "kurkumin", "anthocyan",
         "chlorophyll", "beetenrot", "tartrazin", "pflanzenkohle", "menthol", "koffein", "chinin"
       ],
