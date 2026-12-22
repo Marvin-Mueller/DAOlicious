@@ -56,3 +56,24 @@
 .shop-market-card__body { display: grid; flex: 1; min-width: 0; }
 .shop-market-card__name { font-weight: var(--weight-strong); }
 .shop-market-card__meta { color: var(--color-text-2); font: var(--type-footnote); }
+
+/* The count line with "Gemeinsam einkaufen" at its end (prototype); a running split takes the full row below. */
+.shop-count-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--space-3);
+}
+
+.shop-count-row > .together { flex-basis: 100%; }
+
+.shop-count__together {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--color-accent);
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+}
