@@ -51,7 +51,7 @@ const paths = [
   ['Uncheck', '/shopping', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
   ['Check off bread', '/shopping', p => p.locator('.shop-item', { hasText: 'Brot' })],
   ['Remove done', '/shopping', p => p.locator('form[action="/shopping/remove-done"] button'), p => p.locator('.shop-done__summary').click()],
-  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first()],
+  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first(), p => p.locator('.shop-recipes .fold__summary').click()],
   ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],

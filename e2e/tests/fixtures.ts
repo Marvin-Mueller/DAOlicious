@@ -127,6 +127,7 @@ export async function openItem(page: Page, name: string): Promise<void> {
     await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
     await page.getByRole('button', { name: 'Artikel anpassen' }).click();
     await expect(adjusting).toBeVisible();
+    await expect(adjusting).toBeFocused(); // the pressed row is gone, the keyboard goes on here
   }
   await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
 }

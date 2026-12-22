@@ -39,6 +39,7 @@ test('Move a line: the sheet names the line, and the line lands under the new he
   // "Fertig" ends adjusting: the rows are just the items again.
   await expect(page.locator('.shop-move__open').first()).toBeVisible();
   await page.locator('.shop-edit__done').click();
+  await expect(page.locator('.page-header__tools > [popovertarget="shop-more"]')).toBeFocused();
   await expect(page.locator('.shop-move__open').filter({ visible: true })).toHaveCount(0);
 
   // Tidy up: tick both off (other specs share the list, so nothing is removed).

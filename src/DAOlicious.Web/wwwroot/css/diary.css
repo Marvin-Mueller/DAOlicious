@@ -77,7 +77,6 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary .diary-hints { margin-block: 0; }
 .diary-hints .section__title { margin: 0; }
 .diary-hints__title { font: var(--type-subhead); font-weight: var(--weight-strong); margin-top: var(--space-2); }
-.diary-hints__base { font: var(--type-footnote); }
 .diary-hints__list { list-style: none; display: grid; gap: var(--space-3); }
 .diary-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font: var(--type-footnote); }
 .diary-hint--base .diary-hint__name { font-weight: inherit; }

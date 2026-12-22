@@ -1295,9 +1295,7 @@ fieldset.field > .field__label { padding: 0; }
 .shop-item__qty { color: var(--color-text-2); font: var(--type-subhead); }
 /* A line of the shopping list: the name alone, amount and dish on a quiet line below (prototype). */
 .shop-item--line :is(.shop-item__name, .shop-item__qty) { flex-basis: 100%; overflow-wrap: anywhere; }
-/* Dishes and the shelf hint keep to one line; the item sheet has the hint in full. */
 .shop-item--line .shop-item__note--product { min-width: 0; max-width: 100%; }
-.shop-item--line :is(.shop-item__qty, .shop-item__hint) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .shop-item--done .shop-item__name { color: var(--color-text-2); text-decoration: line-through; }
 .shop-item__note {
     display: inline-flex;
@@ -1427,6 +1425,7 @@ fieldset.field > .field__label { padding: 0; }
 }
 .shop-text { min-height: 8rem; padding: var(--space-3); font: var(--type-body); line-height: var(--leading-body); resize: vertical; }
 .shop-recipes { margin-block: 0 var(--space-3); }
+.shop-recipes .fold[open] { padding-bottom: var(--space-3); }
 .shop-recipes .section__title { font: var(--type-subhead); }
 /* Department headings on the list (ADR 0024): small serif headings, like the prototype's. */
 .shop-group + .shop-group { margin-top: var(--space-5); }

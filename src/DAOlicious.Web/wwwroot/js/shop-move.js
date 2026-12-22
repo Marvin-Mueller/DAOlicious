@@ -13,6 +13,10 @@
         if (!toggle) return;
         editing = toggle.dataset.shopEdit === 'on';
         showEditing();
+        // The pressed button is gone with the mode: go on at its counterpart, after "⋯" has closed
+        // and given the focus back to its own, by then hidden, button.
+        requestAnimationFrame(() => document.querySelector(editing
+            ? '.shop-edit__done' : '.page-header__tools > [popovertarget="shop-more"]')?.focus());
     });
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => {
         // Nothing left to adjust (or another page): the way out of the mode is gone with it.
