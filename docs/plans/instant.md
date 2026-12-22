@@ -164,6 +164,7 @@ Status: built.
   opens within 150 ms with a delayed network.
 
 ### 53g `instant-scripts`
+Status: built (`ScriptBundle`, [ADR 0023](../adr/0023-conflict-free-parallel-prs.md) item 2).
 - Bundle the page scripts like the style bundle (one fingerprinted file for the shell and
   every page's small modules, page-only heavy scripts such as the scanner and the market map
   stay separate and load on demand). Lower `files` in `e2e/perf-budget.json` to the result,
