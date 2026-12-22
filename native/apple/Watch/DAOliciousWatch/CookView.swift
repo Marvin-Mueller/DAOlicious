@@ -21,22 +21,25 @@ struct CookView: View {
     }
 
     private func steps(of cooking: CookState.Cooking) -> some View {
-        TabView(selection: Binding(get: { phone.step }, set: { phone.turn(to: $0) })) {
-            ForEach(Array(cooking.steps.enumerated()), id: \.offset) { index, step in
-                StepView(index: index, step: step).tag(index)
+        // Below the step, not over it: a page does not make room for an inset around it.
+        VStack(spacing: 4) {
+            TabView(selection: Binding(get: { phone.step }, set: { phone.turn(to: $0) })) {
+                ForEach(Array(cooking.steps.enumerated()), id: \.offset) { index, step in
+                    StepView(index: index, step: step).tag(index)
+                }
             }
-        }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .navigationTitle(cooking.title)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .clipped()
             if let next = phone.timers.first {
                 Button { showsTimers = true } label: {
                     TimerRow(timer: next, more: phone.timers.count - 1)
                 }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
+                .controlSize(.small)
             }
         }
+        .navigationTitle(cooking.title)
         .sheet(isPresented: $showsTimers) {
             NavigationStack { TimerList() }
         }
