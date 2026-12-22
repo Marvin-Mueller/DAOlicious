@@ -225,6 +225,19 @@ allergens and its lactose (`FoodNotes`): "(vegan)" or "ohne Sellerie" behind the
 food of the line, a note in brackets in front of "in" ("Nudeln (glutenfrei) in Salzwasser") only for
 the food it follows. "Zwiebeln in Öl eingelegt" are pickles, so their histamine stays open. A swap of one food never claims to
 settle what another food of the line brings ("Salami in Rotwein").
+A pack or state behind the food without an "in" ("Kichererbsen aus dem Glas", "Pilze getrocknet",
+"Eier hart gekocht") is read like the same words in front ("getrocknete Pilze"). States that make
+another food ("eingelegt", "mariniert", "geräuchert", "fermentiert") are not, so such a line keeps
+its gap. Gherkins from a jar or can are pickled ("essiggurke"), and vegetables usually sold in
+vinegar (artichokes, peppers, beetroot, onions, cabbage ...) keep a gap when they come from a jar.
+One the list flags fresh already (chilli, garlic) keeps that rating instead.
+A line with "mit" keeps its pack and gap too, because only its last food would be rated.
+Meat goes by how it is kept, wherever the name says so (`HistamineOfKeptMeat`): dried, smoked,
+marinated or pickled, cured (rated like raw ham), canned and minced meat take the list's entry for
+it. The worst of all named states and of the meat's own entry counts. Behind "in ... mit" the meat is
+one food next to the others ("Nudeln in Tomatensauce mit gehacktem Rindfleisch"). Chopped or dried behind
+herbs ("in Petersilie gehackt") is said of the herbs. "Gesalzen" cures only in
+front ("gesalzenes Rindfleisch"); behind the name it is seasoning.
 Wrong heads are listed in `CompoundExceptions` ("Butterschmalz" is not "Malz"). Spices called
 pepper that are none (allspice, Sichuan, pink peppercorns) never take the pepper entry
 (`NotPepper`). Every new
