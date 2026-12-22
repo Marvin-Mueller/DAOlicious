@@ -1,5 +1,6 @@
 #if ANDROID
 using Android.Content;
+using Android.Util;
 using Android.Views;
 using Android.Widget;
 using DAOlicious.App.Timers;
@@ -23,12 +24,20 @@ internal sealed class WidgetViews(Context context, Texts texts)
     private const int LineRow = 28;
     private const int WarnedRow = 46;
 
+    /// <summary>Everything beside a dish's words in their row: the widget's padding, the dot and the gaps, in dp.</summary>
+    private const int DishFrame = 70;
+
+    /// <summary>The words' size in <c>layout/widget_dish.xml</c>, in sp.</summary>
+    private const int DishWords = 13;
+
     /// <summary>The widget "Today".</summary>
     /// <param name="glance">What the app wrote; null while it has not.</param>
     /// <param name="today">Today on this device.</param>
+    /// <param name="width">The widget's width in dp, 0 when the launcher does not say.</param>
     /// <param name="height">The widget's height in dp, 0 when the launcher does not say.</param>
-    public RemoteViews Dishes(HomeGlance? glance, DateOnly today, int height)
+    public RemoteViews Dishes(HomeGlance? glance, DateOnly today, int width, int height)
     {
+        glance = glance?.Knows(today) == true ? glance : null;
         var dishes = glance?.On(today) ?? [];
         var shown = Fitting(dishes, height, _ => DishRow);
         var widget = Widget(texts["Today.Title"], shown.Count < dishes.Count ? $"+{dishes.Count - shown.Count}" : "", PathOr(glance, "/week"));
@@ -42,9 +51,10 @@ internal sealed class WidgetViews(Context context, Texts texts)
             using var row = new RemoteViews(context.PackageName, Resource.Layout.widget_dish);
             row.SetTextViewText(Resource.Id.widget_dish_title, dish.Title);
             row.SetTextViewText(Resource.Id.widget_dish_party, dish.Party);
-            row.SetViewVisibility(Resource.Id.widget_dish_party, dish.Party is null ? ViewStates.Gone : ViewStates.Visible);
             row.SetTextViewText(Resource.Id.widget_dish_meal, dish.Meal);
+            row.SetViewVisibility(Resource.Id.widget_dish_meal, HasRoomForMeal(dish, width) ? ViewStates.Visible : ViewStates.Gone);
             row.SetTextViewText(Resource.Id.widget_dish_verdict, dish.Verdict);
+            row.SetViewVisibility(Resource.Id.widget_dish_verdict, dish.Verdict is null ? ViewStates.Gone : ViewStates.Visible);
             row.SetViewVisibility(Resource.Id.widget_dish_dot, dish.Tone is null ? ViewStates.Gone : ViewStates.Visible);
             row.SetImageViewResource(Resource.Id.widget_dish_dot, dish.Tone switch
             {
@@ -82,6 +92,18 @@ internal sealed class WidgetViews(Context context, Texts texts)
         }
 
         return widget;
+    }
+
+    /// <summary>The meal is the first to go: a verdict cut short can say the opposite, and it needs to say for whom.</summary>
+    /// <param name="dish">The dish.</param>
+    /// <param name="width">The widget's width in dp, 0 when the launcher does not say.</param>
+    private bool HasRoomForMeal(GlanceDish dish, int width)
+    {
+        var metrics = context.Resources?.DisplayMetrics;
+        using var paint = new Android.Graphics.Paint { TextSize = TypedValue.ApplyDimension(ComplexUnitType.Sp, DishWords, metrics) };
+        var words = paint.MeasureText(dish.Verdict ?? "") + paint.MeasureText(dish.Party ?? "") + paint.MeasureText(dish.Meal);
+        return words + TypedValue.ApplyDimension(ComplexUnitType.Dip, DishFrame, metrics)
+            <= TypedValue.ApplyDimension(ComplexUnitType.Dip, width, metrics);
     }
 
     /// <summary>Without a written glance a tap opens the app, which writes one.</summary>

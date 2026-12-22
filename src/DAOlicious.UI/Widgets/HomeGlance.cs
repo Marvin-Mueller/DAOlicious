@@ -34,12 +34,13 @@ public sealed record GlanceLine(string Name, string Quantity, string? Warning);
 /// <param name="Lines">The first open shopping lines, in the list's own order.</param>
 /// <param name="Open">How many lines are open in all.</param>
 /// <param name="Bought">Nothing is open because everything is ticked off, not because the list is empty.</param>
+/// <param name="Until">The last day <paramref name="Dishes"/> covers; nothing is known about the days after it.</param>
 /// <param name="SignedOut">Nobody is signed in, so there is nothing to show.</param>
 public sealed partial record HomeGlance(
-    IReadOnlyList<GlanceDish> Dishes, IReadOnlyList<GlanceLine> Lines, int Open, bool Bought, bool SignedOut = false)
+    IReadOnlyList<GlanceDish> Dishes, IReadOnlyList<GlanceLine> Lines, int Open, bool Bought, DateOnly Until, bool SignedOut = false)
 {
     /// <summary>What the widgets get while nobody is signed in.</summary>
-    public static HomeGlance ForNobody { get; } = new([], [], Open: 0, Bought: false, SignedOut: true);
+    public static HomeGlance ForNobody { get; } = new([], [], Open: 0, Bought: false, DateOnly.MaxValue, SignedOut: true);
 
     /// <summary>Dishes are kept for a week, like the plan's page; after that an unopened app shows none rather than old verdicts.</summary>
     private const int Days = 7;
@@ -75,12 +76,17 @@ public sealed partial record HomeGlance(
                 .Select(meal => Dish(meal, partyOf(meal.AudienceKey), recipeOf(meal.RecipeId), texts))],
             [.. ShoppingList.ByDepartment(open).SelectMany(group => group.Lines).Take(MaxLines).Select(line => Line(line, texts))],
             open.Count,
-            Bought: open.Count == 0 && list.Count > 0);
+            Bought: open.Count == 0 && list.Count > 0,
+            today.AddDays(Days - 1));
     }
 
     /// <summary>The dishes of one day, breakfast first.</summary>
     /// <param name="day">The day.</param>
     public IReadOnlyList<GlanceDish> On(DateOnly day) => [.. Dishes.Where(dish => dish.Day == day)];
+
+    /// <summary>Whether a day without dishes really has none planned; false when the app was not open for too long.</summary>
+    /// <param name="day">The day.</param>
+    public bool Knows(DateOnly day) => day <= Until;
 
     /// <summary>Reads what <see cref="Write"/> wrote; null when there is nothing or another version wrote it.</summary>
     /// <param name="json">The written glance, may be empty.</param>

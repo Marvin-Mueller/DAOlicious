@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Every hour, so that a new day shows its own dishes; drawing starts no sync. -->
+<!-- Every hour, so that a new day shows its own dishes; drawing starts no sync.
+     Narrower or lower than this, a verdict would lose whom it is for. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
 	android:initialLayout="@layout/widget"
 	android:minHeight="170dp"
 	android:minResizeHeight="115dp"
-	android:minResizeWidth="140dp"
-	android:minWidth="180dp"
+	android:minResizeWidth="250dp"
+	android:minWidth="250dp"
 	android:resizeMode="horizontal|vertical"
 	android:updatePeriodMillis="3600000"
 	android:widgetCategory="home_screen" />

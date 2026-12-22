@@ -30,15 +30,19 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
 
-    /// <summary>Follows the household from now on; the activity can start more than once.</summary>
+    /// <summary>
+    /// Follows the household from now on. Called whenever the app comes to the front, because the days
+    /// a glance covers move on without any change.
+    /// </summary>
     public void Follow()
     {
         if (!_following)
         {
             _following = true;
             household.Changed += (_, _) => Update();
-            Update();
         }
+
+        Update();
     }
 
     /// <summary>Draws all placed widgets from what was written last; never at the same time as a writing, or old content could come last.</summary>
@@ -59,24 +63,26 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
 
         var glance = HomeGlance.Read(Preferences.Default.Get(StoreKey, ""));
         var views = new WidgetViews(Device, texts);
-        Draw<TodayWidget>(manager, height => views.Dishes(glance, Today, height));
-        Draw<ShoppingWidget>(manager, height => views.Shopping(glance, height));
+        Draw<TodayWidget>(manager, (width, height) => views.Dishes(glance, Today, width, height));
+        Draw<ShoppingWidget>(manager, (_, height) => views.Shopping(glance, height));
     }
 
-    private static void Draw<TWidget>(AppWidgetManager manager, Func<int, Android.Widget.RemoteViews> compose)
+    private static void Draw<TWidget>(AppWidgetManager manager, Func<int, int, Android.Widget.RemoteViews> compose)
         where TWidget : HomeWidget
     {
         using var widget = new ComponentName(Device, Java.Lang.Class.FromType(typeof(TWidget)));
         foreach (var id in manager.GetAppWidgetIds(widget) ?? [])
         {
             using var size = manager.GetAppWidgetOptions(id);
-            // The smaller height is the landscape one. The launcher takes the fitting views when it turns.
-            using var landscape = compose(size?.GetInt(AppWidgetManager.OptionAppwidgetMinHeight) ?? 0);
-            using var portrait = compose(size?.GetInt(AppWidgetManager.OptionAppwidgetMaxHeight) ?? 0);
+            // Landscape is the larger width and the smaller height. The launcher takes the fitting views when it turns.
+            using var landscape = compose(In(size, AppWidgetManager.OptionAppwidgetMaxWidth), In(size, AppWidgetManager.OptionAppwidgetMinHeight));
+            using var portrait = compose(In(size, AppWidgetManager.OptionAppwidgetMinWidth), In(size, AppWidgetManager.OptionAppwidgetMaxHeight));
             using var views = new Android.Widget.RemoteViews(landscape, portrait);
             manager.UpdateAppWidget(id, views);
         }
     }
+
+    private static int In(Android.OS.Bundle? size, string side) => size?.GetInt(side) ?? 0;
 
     /// <summary>Changes come in bursts and on any thread: one writing serves all that arrived before it began.</summary>
     private void Update()

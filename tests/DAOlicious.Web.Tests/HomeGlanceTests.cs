@@ -78,6 +78,16 @@ public sealed partial class HomeGlanceTests
     }
 
     [Fact]
+    public void AfterAWeekWithoutTheApp_TheDayIsUnknown_NotEmpty()
+    {
+        var read = HomeGlance.Read(Glance([], []).Write())!;
+
+        Assert.True(read.Knows(Today.AddDays(6)));
+        Assert.False(read.Knows(Today.AddDays(7)));
+        Assert.True(HomeGlance.ForNobody.Knows(Today.AddDays(7)));
+    }
+
+    [Fact]
     public void ARecipeThatIsGone_KeepsItsTitle_AndGetsNoVerdict()
     {
         var glance = Glance([Meal("1", Today, MealSlot.Dinner) with { RecipeId = "gone", RecipeTitle = "Risotto" }], []);

@@ -21,32 +21,63 @@ public sealed class WidgetPictures : Activity
     /// <summary>The address that shows this page.</summary>
     public const string Path = "/widgets";
 
+    /// <summary>The address that shows the smallest sizes the widgets may have (<c>xml/widget_*.xml</c>), in German, which has the longest words.</summary>
+    public const string SmallPath = "/widgets/small";
+
     /// <inheritdoc />
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        var texts = IPlatformApplication.Current!.Services.GetRequiredService<Texts>();
-        var views = new WidgetViews(this, texts);
-        var glance = Sample(texts);
         var page = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         page.SetGravity(GravityFlags.CenterVertical);
         page.SetBackgroundColor(Android.Graphics.Color.Rgb(96, 110, 125));
-        var today = DateOnly.FromDateTime(DateTime.Now);
-        Add(page, 170, height => views.Dishes(glance, today, height));
-        Add(page, 115, height => views.Dishes(glance, today, height));
-        Add(page, 180, height => views.Shopping(glance, height));
-        Add(page, 90, height => views.Dishes(HomeGlance.ForNobody, today, height));
-        Add(page, 90, height => views.Shopping(null, height));
+        if (Intent?.GetStringExtra("dao.open") == SmallPath)
+        {
+            AddSmall(page);
+        }
+        else
+        {
+            AddUsual(page);
+        }
+
         SetContentView(page);
     }
 
-    private void Add(LinearLayout page, int height, Func<int, RemoteViews> compose)
+    private void AddUsual(LinearLayout page)
+    {
+        var texts = IPlatformApplication.Current!.Services.GetRequiredService<Texts>();
+        var views = new WidgetViews(this, texts);
+        var glance = Sample(texts);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        Add(page, 380, 170, (width, height) => views.Dishes(glance, today, width, height));
+        Add(page, 380, 115, (width, height) => views.Dishes(glance, today, width, height));
+        Add(page, 380, 180, (_, height) => views.Shopping(glance, height));
+        Add(page, 380, 90, (width, height) => views.Dishes(HomeGlance.ForNobody, today, width, height));
+        Add(page, 380, 90, (_, height) => views.Shopping(null, height));
+    }
+
+    private void AddSmall(LinearLayout page)
+    {
+        var texts = Texts.For(UiLanguage.German);
+        var views = new WidgetViews(this, texts);
+        var sample = Sample(texts);
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var red = sample.Dishes[0] with { Title = "Shakshuka mit Feta", Tone = "stop", Verdict = texts["Verdict.Red"], Party = texts["Audience.Everyone"] };
+        var glance = sample with { Dishes = [red, sample.Dishes[1]], Lines = [.. sample.Lines.OrderByDescending(line => line.Warning is not null)] };
+        Add(page, 250, 115, (width, height) => views.Dishes(glance, today, width, height));
+        Add(page, 250, 170, (width, height) => views.Dishes(glance, today, width, height));
+        Add(page, 190, 110, (_, height) => views.Shopping(glance, height));
+        Add(page, 190, 180, (_, height) => views.Shopping(glance, height));
+        Add(page, 250, 115, (width, height) => views.Dishes(glance, glance.Until.AddDays(1), width, height));
+    }
+
+    private void Add(LinearLayout page, int width, int height, Func<int, int, RemoteViews> compose)
     {
         var density = Resources?.DisplayMetrics?.Density ?? 1;
         var margin = (int)(12 * density);
-        var size = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, (int)(height * density));
+        var size = new LinearLayout.LayoutParams((int)(width * density), (int)(height * density));
         size.SetMargins(margin, margin, margin, 0);
-        using var views = compose(height);
+        using var views = compose(width, height);
         page.AddView(views.Apply(this, page), size);
     }
 

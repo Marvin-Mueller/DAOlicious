@@ -18,20 +18,27 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnCreate(savedInstanceState);
 #if APP_SCREENS
-        if (Intent?.GetStringExtra("dao.open") == WidgetPictures.Path)
+        if (Intent?.GetStringExtra("dao.open") is WidgetPictures.Path or WidgetPictures.SmallPath)
         {
-            StartActivity(typeof(WidgetPictures));
+            using var pictures = new Intent(this, typeof(WidgetPictures));
+            _ = pictures.PutExtras(Intent);
+            StartActivity(pictures);
             Finish();
             return;
         }
 #endif
-        IPlatformApplication.Current?.Services.GetService<HomeWidgets>()?.Follow();
-
         // A restored activity still has the intent it was first started with; a new tap comes to OnNewIntent.
         if (savedInstanceState is null)
         {
             OpenTapped(Intent);
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnResume()
+    {
+        base.OnResume();
+        IPlatformApplication.Current?.Services.GetService<HomeWidgets>()?.Follow();
     }
 
     /// <inheritdoc />
