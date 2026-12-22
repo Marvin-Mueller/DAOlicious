@@ -25,7 +25,7 @@
 .shop-suggest__item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .shop-suggest__body { display: grid; gap: 0.125rem; min-width: 0; }
 .shop-suggest__name { overflow-wrap: anywhere; }
-.shop-suggest__why { color: var(--color-text-2); font-size: var(--text-sm); }
+.shop-suggest__why { color: var(--color-text-2); font: var(--type-footnote); }
 .shop-suggest__item .btn, .shop-suggest__all .btn { min-height: var(--tap-min); flex: none; }
 .shop-suggest__all { display: flex; justify-content: flex-end; padding: var(--space-3); }
 .shop-suggest[open] .shop-suggest__list:last-child { padding-bottom: var(--space-3); }

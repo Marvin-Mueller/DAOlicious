@@ -25,9 +25,7 @@
 }
 .shelf__title {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    line-height: 1.2;
+    font: var(--type-title-2);
 }
 .shelf__more {
     display: inline-grid;
@@ -115,7 +113,7 @@
     max-width: calc(100% - 2 * var(--space-2));
     padding: var(--space-1);
     border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     box-shadow: 0 0 0 1px var(--glass-line);
 }
 .photo-card__chip .verdict { white-space: nowrap; }
@@ -162,7 +160,7 @@
     overflow: hidden;
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     font-weight: var(--weight-strong);
     text-align: center;
     text-overflow: ellipsis;
@@ -172,8 +170,7 @@
 
 .shelves__list-title {
     margin: 0 0 var(--space-2);
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
+    font: var(--type-title-2);
     scroll-margin-top: var(--space-4);
 }
 

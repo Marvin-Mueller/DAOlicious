@@ -30,7 +30,7 @@
 
 /* Recent searches under the field (js/recent-searches.js). */
 .recent-searches { margin-top: var(--space-3); }
-.recent-searches__title { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--color-text-2); }
+.recent-searches__title { margin: 0 0 var(--space-2); font: var(--type-subhead); color: var(--color-text-2); }
 
 /* "Heute für" as in the redesign prototype (docs/plans/redesign.md, R4): people as large
    avatars in a row that toggle with a green ring and tick, "+ Person" at the end, groups as

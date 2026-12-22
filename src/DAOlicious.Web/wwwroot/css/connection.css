@@ -41,7 +41,7 @@ html.dao-pending::before {
     border-radius: var(--radius-pill);
     background: var(--color-surface-2);
     color: var(--color-text-2);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     box-shadow: var(--shadow-float);
 }
 .status-pill[hidden] { display: none; }
