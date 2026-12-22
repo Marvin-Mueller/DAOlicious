@@ -1,0 +1,139 @@
+#if ANDROID
+using Android.App;
+using Android.Content;
+using Android.Media;
+using DAOlicious.Web.Recipes;
+using AndroidApp = Android.App.Application;
+using AndroidUri = Android.Net.Uri;
+
+namespace DAOlicious.App.Timers;
+
+/// <content>Android: an exact alarm that posts the notification.</content>
+public sealed partial class TimerAlarms
+{
+    /// <summary>A channel keeps its sound for good once it was created; another sound needs another id.</summary>
+    private const string Channel = "cook-timers";
+    private const string LabelKey = "label";
+    private const string UrlKey = "url";
+    private const PendingIntentFlags Flags = PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable;
+
+    private static Context Device => AndroidApp.Context;
+
+    private static AlarmManager? Alarms => Device.GetSystemService(Context.AlarmService) as AlarmManager;
+
+    private static NotificationManager? Notifications => Device.GetSystemService(Context.NotificationService) as NotificationManager;
+
+    /// <summary>Opens the timer's page when the activity was started by a tap on its notification.</summary>
+    /// <param name="intent">What the activity was started with.</param>
+    public void OpenFrom(Intent? intent)
+    {
+        if (intent?.GetStringExtra(UrlKey) is { } url)
+        {
+            intent.RemoveExtra(UrlKey); // the activity keeps the intent and would open it again
+            Tap(url);
+        }
+    }
+
+    /// <summary>Shows the notification of a timer that has just ended.</summary>
+    /// <param name="intent">The alarm's intent, see <see cref="RingAtAsync"/>.</param>
+    public void Ring(Intent intent)
+    {
+        ArgumentNullException.ThrowIfNull(intent);
+        if (PageRings || Notifications is not { } notifications)
+        {
+            return;
+        }
+
+        notifications.CreateNotificationChannel(NewChannel());
+        using var notification = new Notification.Builder(Device, Channel)
+            .SetSmallIcon(Resource.Drawable.bar_clock)
+            .SetContentTitle(texts["Cook.Timer.Notify"])
+            .SetContentText(intent.GetStringExtra(LabelKey))
+            .SetCategory(Notification.CategoryAlarm)
+            .SetContentIntent(OpenIntent(intent.Data, intent.GetStringExtra(UrlKey)))
+            .SetAutoCancel(true)
+            .Build();
+        notifications.Notify(intent.DataString, 0, notification);
+    }
+
+    private NotificationChannel NewChannel()
+    {
+        var channel = new NotificationChannel(Channel, texts["Cook.Timers"], NotificationImportance.High);
+        // The volume of the alarm clock: a timer is wanted, also while the ringer is quiet.
+        using var asAlarm = new AudioAttributes.Builder()
+            .SetUsage(AudioUsageKind.Alarm)!
+            .SetContentType(AudioContentType.Sonification)!
+            .Build();
+        channel.SetSound(AndroidUri.Parse($"android.resource://{Device.PackageName}/raw/timer"), asAlarm);
+        channel.EnableVibration(true);
+        channel.SetVibrationPattern([0, 400, 200, 400, 200, 400]);
+        return channel;
+    }
+
+    private static partial void Cancel(string id)
+    {
+        using var intent = RingIntent(id);
+        if (PendingIntent.GetBroadcast(Device, 0, intent, Flags) is { } pending)
+        {
+            Alarms?.Cancel(pending);
+        }
+
+        Notifications?.Cancel(intent.DataString, 0);
+    }
+
+    private static async partial Task<bool> AskAsync()
+    {
+        _ = await Permissions.RequestAsync<Permissions.PostNotifications>();
+        return await IsAllowedAsync();
+    }
+
+    private static partial Task<bool> IsAllowedAsync() => Task.FromResult(Notifications?.AreNotificationsEnabled() == true);
+
+    private partial Task RingAtAsync(CookAlarm alarm)
+    {
+        using var intent = RingIntent(alarm.Id);
+        _ = intent.PutExtra(LabelKey, alarm.Label).PutExtra(UrlKey, alarm.Url);
+        if (Alarms is not { } alarms || PendingIntent.GetBroadcast(Device, 0, intent, Flags) is not { } ring)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (!OperatingSystem.IsAndroidVersionAtLeast(31) || alarms.CanScheduleExactAlarms())
+        {
+            // The only alarm that a sleeping phone never holds back.
+            alarms.SetAlarmClock(new AlarmManager.AlarmClockInfo(alarm.End, OpenIntent(intent.Data, alarm.Url)), ring);
+        }
+        else
+        {
+            alarms.SetAndAllowWhileIdle(AlarmType.RtcWakeup, alarm.End, ring);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The address in the data tells the timers apart; extras do not count when intents are compared.</summary>
+    private static Intent RingIntent(string id) =>
+        new Intent(Device, typeof(TimerAlarmReceiver)).SetData(AndroidUri.Parse($"cook-timer:{id}"));
+
+    private static PendingIntent? OpenIntent(AndroidUri? timer, string? url)
+    {
+        using var intent = new Intent(Device, typeof(MainActivity));
+        _ = intent.SetData(timer).PutExtra(UrlKey, url).AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop);
+        return PendingIntent.GetActivity(Device, 0, intent, Flags);
+    }
+}
+
+/// <summary>Woken by the system when a timer ends, also when the app is no longer running.</summary>
+[BroadcastReceiver(Enabled = true, Exported = false)]
+public sealed class TimerAlarmReceiver : BroadcastReceiver
+{
+    /// <inheritdoc />
+    public override void OnReceive(Context? context, Intent? intent)
+    {
+        if (intent is not null)
+        {
+            IPlatformApplication.Current?.Services.GetService<TimerAlarms>()?.Ring(intent);
+        }
+    }
+}
+#endif

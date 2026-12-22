@@ -62,6 +62,11 @@ public sealed class AppShell : Shell
     /// <summary>A started web view without a page, taken by the next push.</summary>
     private FrameWebView? Spare { get; set; }
 
+    /// <summary>Opens a page that was asked for outside the content, e.g. by a tapped notification.</summary>
+    /// <param name="path">The page's path.</param>
+    public Task OpenLinkAsync(string path) =>
+        OpenAsync(AppRoutes.Decide((CurrentPage as FramePage)?.WebView.Address.Path ?? "/", path), path);
+
     private async Task OpenAsync(FrameAction action, string path)
     {
         // A second tap while the first one's page is still arriving.

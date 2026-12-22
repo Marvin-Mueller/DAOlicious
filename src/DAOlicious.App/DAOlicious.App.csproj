@@ -57,6 +57,11 @@
     <EmbeddedResource Include="..\DAOlicious.Web\wwwroot\css\tokens.css" LogicalName="tokens.css" />
   </ItemGroup>
 
+  <!-- The timers' notification sound (scripts/timer-sound.py); Android finds it in its own folder. -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'">
+    <BundleResource Include="Platforms\Android\Resources\raw\timer.wav" LogicalName="timer.wav" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />

@@ -104,7 +104,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
-| 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | no | open |
+| 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
 | 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
@@ -220,10 +220,27 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
 - "Done" goes back to the recipe instead of opening it again (`AppShell.PushAsync`): a link to the page
   right below is a step back.
 - Timers live in the web views' shared storage, so the recipe page shows a running one too. A web
-  view that is hidden or shows no timers does not ring; the system notification is 18c-4e.
+  view that is hidden or shows no timers does not ring; the system notification does (18c-4e).
 - Checked in the iPhone simulator (run 50964529103): screen on and off again, stack after "Done",
   timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
   from `app://`); open, for 18c-4b.
+
+**Timer alarms as built (18c-4e).** The page keeps the timers (`js/cooking.js`, shared storage) and says so on
+every change (`dao-timers-changed`); `wwwroot/timer-alarms.js` hands the whole list to `Timers/TimerAlarms`.
+What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`, tested without a device.
+
+- One ring per timer: the recipe page and the cooking mode ring themselves while on screen, so the
+  notification stays quiet there; everywhere else it rings. Back on the page, a timer that rang
+  meanwhile shows as finished without beeping again.
+- Cancelling a timer or adding a minute also takes back its notification, before and after it rang.
+- The question for permission comes with the first timer. After a "no" the page still rings while it is on screen.
+- A tap opens the step that started the timer, also when the app has to start first.
+- The sound is the page's three beeps, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
+  plays at the volume of the alarm clock. On an iPhone the silent switch and Focus still mute it; only
+  AlarmKit (iOS 26, Swift) gets past them, which belongs to the Live Activity of 18e.
+- Android needs exact alarms (`USE_EXACT_ALARM`, below Android 13 `SCHEDULE_EXACT_ALARM`), which Google Play only
+  allows for alarm, timer and calendar functions: declare the cooking timer at the store release (18g).
+  Android forgets alarms when the phone restarts; a timer running then only shows in the app.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

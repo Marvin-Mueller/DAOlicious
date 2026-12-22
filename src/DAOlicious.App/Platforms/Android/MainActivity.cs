@@ -1,5 +1,8 @@
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
+using Android.OS;
+using DAOlicious.App.Timers;
 
 namespace DAOlicious.App;
 
@@ -7,4 +10,22 @@ namespace DAOlicious.App;
 [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true, LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode
         | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density)]
-public class MainActivity : MauiAppCompatActivity;
+public class MainActivity : MauiAppCompatActivity
+{
+    /// <inheritdoc />
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        OpenTimer(Intent);
+    }
+
+    /// <inheritdoc />
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        OpenTimer(intent);
+    }
+
+    private static void OpenTimer(Intent? intent) =>
+        IPlatformApplication.Current?.Services.GetService<TimerAlarms>()?.OpenFrom(intent);
+}

@@ -172,6 +172,7 @@ public sealed partial class AppFrameTests
 
         Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js"], scripts);
         Assert.All(scripts, script => Assert.Contains($"js\\{script}", project, StringComparison.Ordinal));
+        Assert.Contains("src=\"timer-alarms.js\"", page, StringComparison.Ordinal);
         Assert.True(page.IndexOf("js/cooking.js", StringComparison.Ordinal) < page.IndexOf("blazor.webview.js", StringComparison.Ordinal));
     }
 

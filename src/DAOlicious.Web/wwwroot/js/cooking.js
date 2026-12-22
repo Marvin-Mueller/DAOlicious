@@ -137,6 +137,7 @@
             if (list.length) localStorage.setItem(timersKey, JSON.stringify(list));
             else localStorage.removeItem(timersKey);
         } catch { /* see timers() */ }
+        document.dispatchEvent(new CustomEvent('dao-timers-changed', { detail: list })); // the native app rings for them
     };
 
     // The recipe page has no cooking root, only its timer pill, which carries the same texts.
@@ -377,7 +378,8 @@
     // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
     const ringOut = t => {
         window.daoTimerHero?.open(t.id); // the finish is worth seeing large
-        if (t.clock) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; } // the Clock app rings
+        // The Clock app rings, or the native app's notification already did.
+        if (t.clock || window.daoTimerAlarms?.rang(t)) { announce(`${texts().textNotify ?? ''}: ${t.label}`); return; }
         beep();
         setTimeout(beep, 5000);
         setTimeout(beep, 10000);
