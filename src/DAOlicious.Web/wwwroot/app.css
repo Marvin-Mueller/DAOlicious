@@ -301,6 +301,8 @@ a:hover { color: var(--color-accent-hover); }
 /* `display` above beats the browser rule for [hidden]: keep hidden buttons hidden
    (e.g. the print button, which only its script shows). */
 .btn[hidden] { display: none; }
+/* Off until the fresh page is there (sw.js, withoutDayButtons). */
+.btn[data-day-bound]:disabled { opacity: 0.5; cursor: default; }
 
 .btn--primary { background: var(--color-ink); color: var(--color-on-ink); }
 .btn--primary:hover { background: var(--color-ink-hover); color: var(--color-on-ink); }
