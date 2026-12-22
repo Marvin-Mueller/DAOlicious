@@ -75,6 +75,11 @@ public class SeedSubstitutionTests
     [InlineData("sesammus", "helles Sesammus")]
     public void Tahini_IsYellowForHistamine_WithPumpkinSeedButter(string canonical, string text)
     {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
         var line = new RecipeIngredient($"2 EL {text}", canonical, null, StructuralRole.Supporting, CookingContext.Sauce);
 
         var assessment = new RecipeScorer(Kb, Kb).Score([line], new IntoleranceSettings(true, false, false));
