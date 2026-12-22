@@ -79,6 +79,7 @@ internal static class AppleFrame
     /// Going back by a swipe anywhere on the page would take the swipe that turns a cooking step;
     /// the swipe from the edge stays.
     /// </summary>
+    /// <param name="page">The page on top of its stack.</param>
     public static void ShareSwipes(FramePage page)
     {
         if ((OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26))

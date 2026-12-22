@@ -97,6 +97,7 @@ public sealed class FramePage : ContentPage
     }
 
     /// <summary>Only a page that asks for it touches the setting, so the next page's start cannot undo it.</summary>
+    /// <param name="on">The page is on screen.</param>
     private void KeepScreenOn(bool on)
     {
         if (WebView.Address.Chrome is { Focus: true })

@@ -63,3 +63,20 @@ test('The clock in the bar sets a timer by hand; closing it starts nothing', asy
   await expect(page.locator('[data-timer-hero]')).toBeHidden();
   await expect(page.locator('[data-cook-timers] .cook-timer')).toHaveCount(0);
 });
+
+test('The clock opens at its own time at once, not at the last timer\'s', async ({ page }) => {
+  await page.goto(cook);
+  const time = page.locator('[data-hero-left]');
+  await page.locator('[data-timer-new]').click();
+  await expect(time).toHaveText('5:00');
+  await page.getByRole('slider', { name: 'Dauer' }).press('PageUp');
+  await expect(time).toHaveText('10:00');
+  await page.getByRole('button', { name: 'Zum Schritt' }).click();
+
+  // Read right after the tap: the view also refreshes itself every second.
+  const shown = await page.evaluate(() => {
+    document.querySelector<HTMLElement>('[data-timer-new]')!.click();
+    return document.querySelector('[data-hero-left]')!.textContent;
+  });
+  expect(shown).toBe('5:00');
+});

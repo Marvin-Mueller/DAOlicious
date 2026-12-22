@@ -289,8 +289,10 @@
         b.className = 'icon-btn';
         b.setAttribute('aria-label', texts().textCancel ?? '');
         b.title = texts().textCancel ?? '';
-        const x = root()?.querySelector('template[data-icon="x"]');
-        if (x) b.append(x.content.cloneNode(true));
+        // Blazor in the native app builds the template node by node, so its icon is a plain child there.
+        const template = root()?.querySelector('template[data-icon="x"]');
+        const icon = template?.content.firstElementChild ?? template?.firstElementChild;
+        if (icon) b.append(icon.cloneNode(true));
         return b;
     };
 

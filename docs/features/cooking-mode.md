@@ -9,7 +9,7 @@ the ingredients of that step with their substitute, timers for the times named i
 and a screen that does not turn off. The phone is often offline in the kitchen (ADR 0017).
 
 ## How it works
-1. **Own page `/recipe/<id>/cook`** (`CookingMode.razor`), linked from the method section
+1. **Own page `/recipe/<id>/cook`** (`CookingMode.razor` around the shared `CookingContent.razor`), linked from the method section
    of the recipe page. A page of its own gives a clean back button and a link that works
    offline: `sw.js` keeps it like every `/recipe/*` page once it was opened. It is not
    pre-stored for every recipe read (that would take half of the 80 page slots); offline
@@ -28,7 +28,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    cooking mode), keeps the screen on with the Screen Wake Lock API while the page is
    visible, and lets you tick off ingredients on the first screen (sessionStorage).
 3. **Durations and step ingredients are read from the stored step text at display time**
-   (`StepTimers` in `DAOlicious.UI`, `StepIngredients` in `DAOlicious.Web/Recipes`). This is presentation,
+   (`StepTimers` and `StepIngredients` in `DAOlicious.UI/Recipes`). This is presentation,
    like `IngredientMarks`: deterministic string matching on stored fields, German, English
    and Spanish wording, no knowledge-base lookup, no network, no rating. The verdict and
    the substitutes still come from the flags of the import (ADR 0001). Fractions and mixed
@@ -82,6 +82,11 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    screens. Deterministic and free, so no LLM at import: the sources' sentences are already
    single actions often enough, and the text stays exactly as written. The recipe page keeps
    the steps whole.
+
+7. **In the native app** (docs/plans/native-app.md, 18c-4c) the same component and scripts run under
+   the system's bar. A timer rings there only on the page on screen that shows the timers
+   (cooking mode or recipe): each page has a web view of its own, and a hidden one must not
+   use up the ring.
 
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every
