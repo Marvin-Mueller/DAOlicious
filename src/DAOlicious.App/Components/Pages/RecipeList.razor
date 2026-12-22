@@ -1,19 +1,111 @@
 @page "/"
-@inject DAOlicious.App.Demo.DemoRecipes Recipes
+@inherits HouseholdView
+@inject ISeasonMonth Month
 
 <FrameBars Chrome="_chrome" />
 <SignInHint />
 
-@* The recipe list with the shared row (DAOlicious.UI): the same card as on the web. *@
-<ul class="list recipe-list" aria-label="@T["Home.List"]">
-    @foreach (var recipe in Recipes.All)
+@if (_today is { } today)
+{
+    @* Whom for, filters and order open as native sheets (ADR 0088); the rest is the web's list head. *@
+    <div class="page-toolbar__row">
+        <a class="chip audience__pill" href="@AppRoutes.Party">
+            <AudiencePillText Names="@([.. today.Party.People.Select(p => p.Name)])" Label="PartyText.Label(today.Party)" Guests="today.Guests" />
+        </a>
+        <a class="btn btn--secondary finder__toggle" href="@_view.Url(AppRoutes.Filter)" aria-label="@FilterLabel">
+            <Icon Name="filter" />
+            @if (_view.FilterCount > 0)
+            {
+                <span class="finder__count" aria-hidden="true">@_view.FilterCount</span>
+            }
+        </a>
+    </div>
+    <div class="list-tools">
+        <ActiveFilters View="_view" />
+        <a class="btn btn--quiet list-tools__sort" href="@_view.Url(AppRoutes.Sort)" aria-label="@T["Home.Sort.Current", RecipeListText.Sort(T, _view.Sort)]">
+            <Icon Name="sort" /><span>@RecipeListText.Sort(T, _view.Sort)</span>
+        </a>
+    </div>
+}
+
+@if (!Recipes.Samples && Keeper.Failure is { } failure && !Keeper.Syncing)
+{
+    @if (failure == AppApiFailure.Offline && _today is not null)
     {
-        <li><RecipeRow Recipe="recipe" Season="false" Chevron="false" /></li>
+        <Notice>@T["Offline.Bar"]</Notice>
     }
-</ul>
+    else
+    {
+        <Notice Kind="error" Title="@T["Home.LoadError"]">
+            @(failure == AppApiFailure.WrongVersion ? T["App.TooOld"] : T["Common.TryLater"])
+        </Notice>
+    }
+}
+
+@if (_recipes.Count > 0)
+{
+    @* The shared row (DAOlicious.UI): the same card as on the web. *@
+    <ul class="list recipe-list" aria-label="@T["Home.List"]">
+        @foreach (var recipe in _recipes)
+        {
+            <li @key="recipe.Id"><RecipeRow Recipe="recipe" Season="false" Chevron="false" /></li>
+        }
+    </ul>
+    @if (_today is not null)
+    {
+        <p class="list-footer" role="status">
+            @(_view.FilterCount > 0
+                ? T.Plural("Home.CountFound", _recipes.Count)
+                : _view.ShowRed ? T.Plural("Home.Count", _recipes.Count) : T.Plural("Home.CountTolerated", _recipes.Count))
+        </p>
+    }
+}
+else if (Keeper.Syncing)
+{
+    <p class="hint" role="status">@T["App.Loading"]</p>
+}
+else if (_today is { } party)
+{
+    @if (_all == 0)
+    {
+        <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
+    }
+    else if (_view.FilterCount > 0)
+    {
+        <Notice Title="@T["Home.NotFound.Filter"]">
+            <a href="@((_view.WithoutFilters() with { Sort = _view.Sort }).Url())">@T["Home.Filter.Reset"]</a>
+        </Notice>
+    }
+    else
+    {
+        <Notice Title="@T["Home.NoneTolerated"]">
+            <span>@T["Home.NoneTolerated.Text", T.Text(PartyText.Label(party.Party))]</span>
+            <a href="@((_view with { ShowRed = true }).Url())">@T["Home.ShowAll"]</a>
+        </Notice>
+    }
+}
 
 @code {
     private PageChrome _chrome = null!;
+    private DeviceParty? _today;
+    private RecipeListView _view = new();
+    private IReadOnlyList<RecipeListItem> _recipes = [];
+    private int _all;
 
-    protected override void OnInitialized() => _chrome = AppChrome.ForTab(T, AppRoutes.Tabs[0]);
+    private string FilterLabel => _view.FilterCount > 0 ? T.Plural("Home.Filter.Count", _view.FilterCount) : T["Home.Filter"];
+
+    protected override void OnInitialized()
+    {
+        _chrome = AppChrome.ForTab(T, AppRoutes.Tabs[0]);
+        base.OnInitialized();
+    }
+
+    protected override void Read()
+    {
+        _today = Recipes.Today();
+        _view = RecipeListView.FromAddress(Address);
+        var all = Recipes.All();
+        _all = all.Count;
+        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current).Shown(_view);
+    }
 }

@@ -10,14 +10,21 @@ namespace DAOlicious.App.Core;
 /// changes wait in the outbox and go to the server in order (<see cref="SendAsync"/> after a tap,
 /// <see cref="SyncAsync"/> when the app opens). One instance per app.
 /// </summary>
-public sealed class DeviceData : IDisposable
+public sealed partial class DeviceData : IDisposable
 {
     private readonly DeviceStore _store;
     private readonly DeviceSync _sync;
+    private volatile ParsedRecipes? _parsed;
 
-    /// <summary>Opens the device's file at <paramref name="path"/>, creating it when missing.</summary>
-    public DeviceData(string path, AppApiClient api)
+    private sealed record ParsedRecipes(string Version, IReadOnlyList<AppStoredRecipe> Recipes);
+
+    /// <summary>Opens the device's file, creating it when missing.</summary>
+    /// <param name="path">Where the file is.</param>
+    /// <param name="api">The server.</param>
+    /// <param name="time">The device's clock, for when "today" ends.</param>
+    public DeviceData(string path, AppApiClient api, TimeProvider? time = null)
     {
+        _time = time ?? TimeProvider.System;
         ArgumentNullException.ThrowIfNull(api);
         _store = new DeviceStore(path);
         _sync = new DeviceSync(_store, api);
@@ -28,7 +35,19 @@ public sealed class DeviceData : IDisposable
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
 
     /// <summary>All recipes with their flags in the list's order, not rated for anyone (<see cref="DeviceHousehold.Rate"/>).</summary>
-    public IReadOnlyList<AppStoredRecipe> Recipes() => _store.Recipes();
+    public IReadOnlyList<AppStoredRecipe> Recipes()
+    {
+        // Read once per version: the list, its sheets and every tap in "Today for" go through all of them.
+        var version = _store.KnownRecipes();
+        if (version is not null && _parsed is { } parsed && parsed.Version == version)
+        {
+            return parsed.Recipes;
+        }
+
+        var recipes = _store.Recipes();
+        _parsed = version is null ? null : new ParsedRecipes(version, recipes);
+        return recipes;
+    }
 
     /// <summary>One recipe with its flags, or null when the device does not have it.</summary>
     public RecipeDetail? Recipe(string id) => _store.Recipe(id)?.Recipe;
@@ -113,6 +132,9 @@ public sealed class DeviceData : IDisposable
     /// Without a connection it throws and keeps both, so a token is never left behind unseen.
     /// </summary>
     public Task SignOutAsync(CancellationToken cancel = default) => _sync.SignOutAsync(cancel);
+
+    /// <summary>Deletes everything stored here when the session has already ended without this class.</summary>
+    public Task ForgetAsync(CancellationToken cancel = default) => _sync.ForgetAsync(cancel);
 
     /// <inheritdoc/>
     public void Dispose()

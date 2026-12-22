@@ -1,5 +1,5 @@
 @page "/recipe/{Id}/why/{Number:int}"
-@inject DAOlicious.App.Demo.DemoRecipes Recipes
+@inject AppRecipes Recipes
 
 @* Why an ingredient is marked, in a native sheet (ADR 0088); the content is the web's. *@
 @if (Recipes.Flag(Id, Number) is { } flag)

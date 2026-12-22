@@ -1,0 +1,43 @@
+@page "/filter"
+@inherits HouseholdView
+@inject ISeasonMonth Month
+
+@* The list's filters in a native sheet (ADR 0088); the choices are the web's. The button leads back
+   to the list with what was chosen, closing the sheet without it changes nothing. *@
+@if (_list is { } list)
+{
+    <h1 class="sheet__title">@T["Home.Filter"]</h1>
+    <RecipeFilterFields View="_view" Categories="list.Categories(_view)" Counts="_counts" OffersSeason="list.OffersSeason(_view)"
+                        OffersTastes="list.OffersTastes" Changed="Change" />
+    <div class="sheet__actions filter-sheet__actions">
+        @if (_view.FilterCount > 0)
+        {
+            <button type="button" class="btn btn--quiet" @onclick="@(() => Change(_view.WithoutFilters() with { Sort = _view.Sort }))">@T["Home.Filter.Reset"]</button>
+        }
+        <a class="btn btn--primary" href="@_view.Url()">@RecipeListText.Apply(T, _counts)</a>
+    </div>
+}
+
+@code {
+    private DeviceRecipeList? _list;
+    private RecipeListView _view = new();
+    private RecipeFilterCounts _counts = RecipeFilterCounts.None;
+
+    protected override void OnInitialized()
+    {
+        _view = RecipeListView.FromAddress(Address);
+        base.OnInitialized();
+    }
+
+    protected override void Read()
+    {
+        _list = Recipes.Today() is { } today ? new(Recipes.All(), today.Party.People, Month.Current) : null;
+        Change(_view);
+    }
+
+    private void Change(RecipeListView view)
+    {
+        _view = view;
+        _counts = _list?.Counts(view) ?? RecipeFilterCounts.None;
+    }
+}

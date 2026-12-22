@@ -1,0 +1,99 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+
+@* The choices of "Today for": people, groups and guests without details. On the web they are
+   the submit buttons of the sheet's GET form (AudiencePicker); in the app each tap is
+   reported with the same field and value. *@
+<p id="@LabelId" class="visually-hidden">@T["Audience.Today"]</p>
+<div class="audience__people" role="group" aria-labelledby="@LabelId">
+    <PersonToggleChips Shown="Shown" More="More" Chosen="Chosen" Picked="@(id => PickAsync("person", id))"
+                       Name="person" LockedId="@LockedId" Avatars="true" />
+    <a href="/profile/person/new" class="person-pick person-pick--add" aria-label="@T["People.Add"]">
+        <span class="avatar" aria-hidden="true"><Icon Name="plus" /></span>
+        <span class="person-pick__name" aria-hidden="true">@T["Audience.AddPerson"]</span>
+    </a>
+</div>
+@if (People.Count > 1)
+{
+    @* Groups as rows: name, who is in it, a tick on the chosen one. *@
+    <div class="audience__groups">
+        @foreach (var g in Groups)
+        {
+            @GroupRow("group", g.Id, g.Name, [.. People.Where(p => g.MemberIds.Contains(p.Id)).Select(p => p.Name)], g.Id == GroupId)
+        }
+        @if (!Groups.Any(CoversEveryone))
+        {
+            @GroupRow("all", "1", T["Audience.All"], [.. People.Select(p => p.Name)], IsEveryone && GroupId is null)
+        }
+    </div>
+}
+<div class="audience__guests">
+    @GuestStepper($"{LabelId}-guest-count")
+</div>
+
+@code {
+    /// <summary>Everyone in display order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>The saved groups.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<CookingGroup> Groups { get; set; } = [];
+
+    /// <summary>Ids of the chosen people.</summary>
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> Chosen { get; set; } = [];
+
+    /// <summary>The group the choice stands for, if any.</summary>
+    [Parameter] public string? GroupId { get; set; }
+
+    /// <summary>Everyone is chosen.</summary>
+    [Parameter] public bool IsEveryone { get; set; }
+
+    /// <summary>Guests without details.</summary>
+    [Parameter] public int Guests { get; set; }
+
+    /// <summary>Id of the group's label, unique on the page.</summary>
+    [Parameter] public string LabelId { get; set; } = "audience-label";
+
+    /// <summary>Id of the hidden "at least one stays" text.</summary>
+    [Parameter, EditorRequired] public string LockedId { get; set; } = "";
+
+    /// <summary>A tap, as the form would send it; only where the page is interactive.</summary>
+    [Parameter] public EventCallback<(string Field, string Value)> Picked { get; set; }
+
+    // The household (default group) is always in view, plus whoever is chosen today;
+    // everyone else is rare and follows after a divider in the sheet. Without a default group all show.
+    private List<PersonProfile> Shown =>
+        [.. People.Where(p => Groups.FirstOrDefault(g => g.IsDefault)?.MemberIds.Contains(p.Id) != false || Chosen.Contains(p.Id))];
+
+    private List<PersonProfile> More => [.. People.Except(Shown)];
+
+    private Task PickAsync(string field, string value) => Picked.InvokeAsync((field, value));
+
+    private bool CoversEveryone(CookingGroup g) => People.All(p => g.MemberIds.Contains(p.Id));
+
+    private static string Pressed(bool on) => on ? "true" : "false";
+
+    private RenderFragment GroupRow(string name, string value, string label, IReadOnlyList<string> members, bool on) => __builder =>
+    {
+        <button type="submit" name="@name" value="@value" class="audience__group" aria-pressed="@Pressed(on)" @onclick="@(() => PickAsync(name, value))">
+            <span class="audience__group-name">@label</span>
+            <AvatarStack Names="members" />
+            <Icon Name="check" Class="audience__group-check" />
+        </button>
+    };
+
+    private RenderFragment GuestStepper(string id) => __builder =>
+    {
+        <span id="@id" class="audience__guests-label">@T["Audience.Guests"]<span class="audience__guests-hint">@T["Audience.Guests.Hint"]</span></span>
+        <div class="stepper" role="group" aria-labelledby="@id">
+            <button type="submit" name="guests" value="minus" class="stepper__btn" @onclick="@(() => PickAsync("guests", "minus"))"
+                    aria-label="@T["Audience.Guests.Less"]" disabled="@(Guests == 0)">
+                <Icon Name="minus" />
+            </button>
+            <output class="stepper__value" aria-live="polite">@Guests</output>
+            <button type="submit" name="guests" value="plus" class="stepper__btn" @onclick="@(() => PickAsync("guests", "plus"))"
+                    aria-label="@T["Audience.Guests.More"]" disabled="@(Guests >= Portions.MaxGuests)">
+                <Icon Name="plus" />
+            </button>
+        </div>
+    };
+}

@@ -50,6 +50,15 @@ public sealed record AppTab(string Path, string TextKey, string Icon);
 /// </summary>
 public static class AppRoutes
 {
+    /// <summary>The sheet "Today for".</summary>
+    public const string Party = "/for";
+
+    /// <summary>The recipe list's filters; the query is the list's own.</summary>
+    public const string Filter = "/filter";
+
+    /// <summary>The recipe list's order; the query is the list's own.</summary>
+    public const string Sort = "/sort";
+
     /// <summary>The tabs in their order.</summary>
     public static readonly IReadOnlyList<AppTab> Tabs =
     [
@@ -68,6 +77,9 @@ public static class AppRoutes
         new("/sign-in", AppRouteKind.Page),
 
         // Only the app has these addresses: number of the reason, blocking ones first.
+        new(Party, AppRouteKind.Sheet),
+        new(Filter, AppRouteKind.Sheet),
+        new(Sort, AppRouteKind.Sheet),
         new("/recipe/{Id}/why/{Number}", AppRouteKind.Sheet),
         new("/recipe/{Id}/swap/{Number}", AppRouteKind.Sheet),
 

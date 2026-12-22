@@ -1,0 +1,18 @@
+@page "/sort"
+@inherits HouseholdView
+@inject ISeasonMonth Month
+
+@* The list's order in a native sheet (ADR 0088). The household's stars are not on the device yet. *@
+<h1 class="sheet__title">@T["Home.Sort"]</h1>
+<SortChoices View="_view" OffersSeason="_season" OffersStars="false" />
+
+@code {
+    private RecipeListView _view = new();
+    private bool _season;
+
+    protected override void Read()
+    {
+        _view = RecipeListView.FromAddress(Address);
+        _season = new DeviceRecipeList(Recipes.All(), Recipes.People, Month.Current).OffersSeason(_view);
+    }
+}
