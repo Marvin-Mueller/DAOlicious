@@ -24,6 +24,9 @@
     /// <summary>The trip's market (prices are noted per market), null when none is chosen.</summary>
     [Parameter] public string? Market { get; set; }
 
+    /// <summary>With several markets, each section with its market's name: lines are priced where they are bought, as in the sections.</summary>
+    [Parameter] public IReadOnlyList<(ShoppingSection Section, string? Market)>? Sections { get; set; }
+
     // Only when the budget area shows and some open line has a price.
     private (decimal Sum, int Known, int Items)? Cost()
     {
@@ -32,8 +35,16 @@
             return null;
         }
 
-        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.All(Market), Open.Select(l => l.Name), Market);
+        var (sum, known, items) = Sections is { } sections
+            ? SectionCost.Add(sections.Select(s => SectionCost.Of(Prices, s.Section, s.Market)))
+            : Single();
         return known > 0 ? (sum, known, items) : null;
+    }
+
+    private (decimal Sum, int Known, int Items) Single()
+    {
+        var (sum, known, items, _) = ShoppingPriceStore.Total(Prices.All(Market), Open.Select(l => l.Name), Market);
+        return (sum, known, items);
     }
 
     private string Money(decimal amount) => amount.ToString("0.00", T.Language.Culture);

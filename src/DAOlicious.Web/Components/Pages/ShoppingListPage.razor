@@ -44,7 +44,7 @@
 <ShopViewSwitch />
 @if (_lines.Count > 0)
 {
-    <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" />
+    <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
 }
 
 @* What the list is for comes first: the recipes, each with the people it was scaled to. *@
@@ -89,9 +89,6 @@
 <div data-shop-pending hidden>
     <Notice Kind="info" Title="@T["Shopping.Offline.Pending"]">@T["Shopping.Offline.Pending.Text"]</Notice>
 </div>
-@* js/offline.js lists own lines typed in without a connection here until the sync takes them. *@
-<ul class="list shop-list shop-queued" data-shop-queued data-note="@T["Shopping.Offline.Queued.Note"]"
-    aria-label="@T["Shopping.Offline.Queued"]" hidden></ul>
 
 @if (_lines.Count == 0)
 {
@@ -280,6 +277,9 @@ else
     // An own line goes in under the list, where the list ends (prototype).
     private RenderFragment AddLine() => __builder =>
     {
+        @* js/offline.js lists own lines typed in without a connection here, by the field, until the sync takes them. *@
+        <ul class="list shop-list shop-queued" data-shop-queued data-note="@T["Shopping.Offline.Queued.Note"]"
+            aria-label="@T["Shopping.Offline.Queued"]" hidden></ul>
         <form method="post" data-enhance action="/shopping/own" class="shop-add" data-tour="shop-add">
             <AntiforgeryToken />
             <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
