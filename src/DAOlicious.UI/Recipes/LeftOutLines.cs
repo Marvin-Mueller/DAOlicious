@@ -45,13 +45,21 @@ public static class LeftOutLines
         [.. Marks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>
-    /// The stored recipe without the lines the adapted view for <paramref name="settings"/> leaves out,
-    /// and without their flags; the other flags stay, also those that are no problem for them.
+    /// The stored recipe without the lines the adapted view for <paramref name="people"/> leaves out,
+    /// and without their flags; the other flags stay, also those that are no problem for them. A line
+    /// one of them only takes out of their own portion stays: the others eat it.
     /// </summary>
-    public static RecipeDetail Without(RecipeDetail recipe, IReadOnlyList<IntoleranceSettings> settings)
+    public static RecipeDetail Without(RecipeDetail recipe, IReadOnlyList<ShoppingPerson> people)
     {
         ArgumentNullException.ThrowIfNull(recipe);
-        var gone = IndexesOf(recipe.EvaluatedFor(settings));
+        ArgumentNullException.ThrowIfNull(people);
+        IReadOnlyList<IntoleranceSettings> settings = [.. people.Select(p => p.Settings)];
+        IReadOnlyList<double> weights = [.. people.Select(p => p.Portion)];
+        var evaluated = recipe.EvaluatedFor(settings);
+        var shown = IngredientMarks.Match(evaluated.Ingredients, evaluated.Flags);
+        var gone = IndexesOf(evaluated)
+            .Where(i => RecipeEvaluation.PickedSplitFor(evaluated, shown[i]!, settings, weights, weights.Sum()) is null)
+            .ToHashSet();
         if (gone.Count == 0)
         {
             return recipe;
@@ -65,6 +73,9 @@ public static class LeftOutLines
             Flags = [.. recipe.Flags.Where(f => !flags.Contains(f))],
         };
     }
+
+    /// <summary>The reasons of the left-out lines, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>
+    public static IReadOnlyList<FlaggedIngredientDto> FlagsOf(RecipeDetail recipe) => [.. Marks(recipe).Distinct()];
 
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
     {

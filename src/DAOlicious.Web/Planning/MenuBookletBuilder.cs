@@ -144,5 +144,5 @@ public sealed class MenuBookletBuilder(
 
     /// <summary>The list lies next to the recipe sheets: nothing is on it that its sheet leaves out.</summary>
     private static PlannedCooking WithoutLeftOut(PlannedCooking cooking) =>
-        cooking with { Recipe = LeftOutLines.Without(cooking.Recipe, [.. cooking.People.Select(p => p.Settings)]) };
+        cooking with { Recipe = LeftOutLines.Without(cooking.Recipe, cooking.People) };
 }

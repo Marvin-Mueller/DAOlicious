@@ -399,8 +399,10 @@ public static partial class ShoppingList
     private static string WithoutQuantity(string raw, string? unit, bool hasAmount)
     {
         var tokens = (raw ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var start = 0;
-        while (start < tokens.Length && tokens[start].Any(c => char.IsDigit(c) || c is '½' or '¼' or '¾'))
+        // "je 1 gelbe und rote Peperoni": the stored amount already counts both.
+        var first = Array.FindIndex(tokens, IngredientAmount.HasNumber);
+        var start = hasAmount && first > 0 && IngredientAmount.IsEach(tokens, first) ? first : 0;
+        while (start < tokens.Length && IngredientAmount.HasNumber(tokens[start]))
         {
             start++;
         }
