@@ -27,14 +27,82 @@ public sealed partial class KnowledgeBase
     }
 
     /// <summary>
-    /// A fish the list rates by how it is kept ("Hering in Essig", "Lachs in der Dose") stays one
-    /// food: its fresh entry does not count for it.
+    /// A fish the list rates by how it is kept in the medium ("Hering in Essig", "Lachs in der Dose")
+    /// stays one food: its fresh entry does not count for it. A fish whose own name says how it is
+    /// kept ("Fischstäbchen in Tomatensauce") keeps that entry next to its medium.
     /// </summary>
     private IReadOnlyList<string> FoodAndMedium(string name) =>
         IsKnownWhole(name)
-            || (sighi.HistamineOfPreservedFish(name) is not null && traits.Match(name).Contains.HasFlag(FoodTraits.Fish))
+            || FoodInMedium.Parts(name) is not { Count: > 0 } foods
+            || (KeptFish(name) is { } kept && kept != KeptFish(foods[0]))
                 ? []
-                : FoodInMedium.Parts(name);
+                : foods;
+
+    private HistamineProfile? KeptFish(string name) =>
+        sighi.HistamineOfPreservedFish(name) is { } kept && traits.Match(name).Contains.HasFlag(FoodTraits.Fish) ? kept : null;
+
+    /// <summary>The foods of the parts of a line that say what they lie in; none for a line without "in".</summary>
+    private List<string> FoodsInMedium(string canonicalName)
+    {
+        if (IsKnownWhole(canonicalName))
+        {
+            return [];
+        }
+
+        var joined = JoinedFoods.Parts(canonicalName);
+        return [.. (joined.Count == 0 ? [canonicalName] : joined).SelectMany(FoodAndMedium)];
+    }
+
+    /// <summary>
+    /// The traits of the whole line and of every food in it that lies in something. Entries that
+    /// hold for a bare name only ("Köhler", "Gemüse") do not see such a food from the whole line,
+    /// but the food counts as checked by them (<see cref="SingleGap"/>). Each food is read by its own
+    /// name, so "vegan" in front of the sauce does not clear the schnitzel; what the line says behind
+    /// its name ("(vegan)", "ohne Sellerie", "vom Rind") holds for all of them.
+    /// </summary>
+    private TraitMatch WithFoodsInMedium(TraitMatch whole, string canonicalName, string? rawText)
+    {
+        var foods = FoodsInMedium(canonicalName);
+        var said = foods.Count == 0 ? string.Empty : SaidBehind(canonicalName, rawText);
+        foreach (var food in foods.Select(f => traits.Match(f, f + said)))
+        {
+            var contains = whole.Contains | food.Contains;
+            var (all, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(
+                contains, (whole.MayContain | food.MayContain) & ~contains));
+            whole = whole with { Contains = all, MayContain = may, Entries = [.. whole.Entries.Union(food.Entries)] };
+        }
+
+        return whole;
+    }
+
+    /// <summary>What the line says behind the name of its foods, and so of every one of them.</summary>
+    private static string SaidBehind(string canonicalName, string? rawText)
+    {
+        var at = rawText?.IndexOf(canonicalName, StringComparison.OrdinalIgnoreCase) ?? -1;
+        return FoodInMedium.SaidOfTheFood(canonicalName) + (at < 0 ? string.Empty : ", " + rawText![(at + canonicalName.Length)..]);
+    }
+
+    /// <summary>
+    /// A swap of one food does not settle what another food of the line brings: without the salami
+    /// the wine of "Salami in Rotwein" is still there. Null when nothing is left that it settles.
+    /// </summary>
+    private Substitution? SettlingOnlyItsFood(Substitution swap, IReadOnlyList<string> foods, Func<string, bool> isItsFood)
+    {
+        if (swap.Fixes is not { } fixes)
+        {
+            return swap;
+        }
+
+        var others = foods.Where(f => !isItsFood(f) && !FoodInMedium.IsCutOfTheFood(f))
+            .Select(f => SingleProfile(f, f)?.ToLoad()).OfType<IngredientLoad>().ToList();
+        var left = fixes with
+        {
+            Histamine = fixes.Histamine && others.All(o => o.Histamine == ToleranceClass.WellTolerated),
+            Lactose = fixes.Lactose && others.All(o => o.Lactose == LactoseLoad.None),
+            Traits = others.Aggregate(fixes.Traits, (t, o) => t & ~(o.Contains | o.MayContain)),
+        };
+        return left == fixes || left.Histamine || left.Lactose || left.Traits != FoodTraits.None ? swap with { Fixes = left } : null;
+    }
 
     private bool IsKnownWhole(string canonicalName) =>
         neutral.Contains(canonicalName)
