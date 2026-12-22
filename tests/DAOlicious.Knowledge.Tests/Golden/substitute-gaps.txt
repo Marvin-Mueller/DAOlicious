@@ -1832,12 +1832,6 @@ Nickel haselnussmehl
 Nickel haselnussmus
 Nickel haselnussschnecke
 Nickel heidensterz
-Nickel hirse brot
-Nickel hirse broetchen
-Nickel hirse nudeln
-Nickel hirsebrot
-Nickel hirsebroetchen
-Nickel hirsenudel
 Nickel hoisin
 Nickel hommus
 Nickel houmous

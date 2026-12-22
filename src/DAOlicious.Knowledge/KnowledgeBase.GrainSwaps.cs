@@ -44,17 +44,6 @@ public sealed partial class KnowledgeBase
         };
     }
 
-    /// <summary>
-    /// A swap takes the nickel of its own food only: rice for the millet leaves the chickpeas of "Hirse und
-    /// <b>Kichererbsen</b>". A word with the same swap ("<b>Zartbitter</b>schokolade") is no other food.
-    /// </summary>
-    private static TraitAlternative LeavingOtherNickel(TraitEntry source, TraitAlternative swap, TraitMatch line) =>
-        swap.FixesTraits.HasFlag(FoodTraits.Nickel)
-            && line.EntriesInLine.Any(e => e.Key != source.Key && e.Contains.HasFlag(FoodTraits.Nickel)
-                && !e.Grain.HasFlag(GrainRole.Purpose) && e.Alternatives.All(a => a.ToDisplay != swap.ToDisplay))
-            ? swap with { FixesTraits = swap.FixesTraits & ~FoodTraits.Nickel }
-            : swap;
-
     private static bool IsOtherPart(TraitEntry entry, TraitEntry source, TraitMatch line) => source switch
     {
         { Coating: true } => !entry.Grain.HasFlag(GrainRole.Breading),

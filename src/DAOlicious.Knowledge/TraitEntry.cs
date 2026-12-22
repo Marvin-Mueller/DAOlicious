@@ -136,9 +136,14 @@ public sealed record TraitEntry(
     /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
     /// folded; null = none.
     /// </summary>
-    IReadOnlyList<string>? SpansBefore = null)
+    IReadOnlyList<string>? SpansBefore = null,
+    /// <summary>
+    /// true = says nothing about allergens: only allergen-free.json or another entry answers for them, so
+    /// "Hirse" is checked and "Hirsebällchen", which may hold egg, is not.
+    /// </summary>
+    bool AllergensOpen = false)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
-        !Coating && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
+        !Coating && !AllergensOpen && (Contains != FoodTraits.None || MayContain != FoodTraits.None || Lactose is not null);
 }
