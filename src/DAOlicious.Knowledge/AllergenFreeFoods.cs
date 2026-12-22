@@ -6,7 +6,8 @@ namespace DAOlicious.Knowledge;
 /// Foods checked to carry no allergen, no lactose and no other trait (allergen-free.json,
 /// ADR 0070). The histamine list says nothing about allergens, so a food only it knows is fully
 /// known only when it stands here. The match is strict on purpose: every word of the name must be
-/// a listed food or a describing word, because a wrong hit would hide a missing allergen. Ingest only.
+/// a listed food or a describing word, and a compound needs a known first part, because a wrong
+/// hit would hide a missing allergen. Ingest only.
 /// </summary>
 public sealed class AllergenFreeFoods
 {
@@ -24,24 +25,34 @@ public sealed class AllergenFreeFoods
 
     private static readonly string[] AdjectiveEndings = ["", .. NutritionKnowledge.AdjectiveEndings];
 
-    /// <summary>Shorter foods end too many other words to stand for a compound.</summary>
-    private const int ShortestCompoundHead = 4;
-
     private readonly HashSet<string> _foods;
     private readonly HashSet<string> _names;
     private readonly HashSet<string> _describing;
-    private readonly string[] _compoundHeads;
+    private readonly HashSet<string> _prefixes;
     private readonly HashSet<string> _forms;
+    private readonly string[] _endings;
     private readonly int _longestFood;
 
+    /// <summary>One list per group with describing words of its own: they count only next to its foods.</summary>
+    private readonly AllergenFreeFoods[] _ownWords;
+
     private AllergenFreeFoods(FileRaw raw)
+        : this(raw, raw.Groups!, [])
     {
-        _foods = [.. Folded(raw.Groups!.SelectMany(g => g.Foods ?? []))];
-        _names = [.. Folded(raw.Groups!.SelectMany(g => g.Names ?? []))];
-        _describing = [.. Folded(raw.Describing ?? [])];
+        _ownWords = [.. raw.Groups!.Where(g => g.Describing is { Count: > 0 })
+            .Select(g => new AllergenFreeFoods(raw, [g], g.Describing!))];
+    }
+
+    private AllergenFreeFoods(FileRaw raw, IReadOnlyList<GroupRaw> groups, IReadOnlyList<string> ownDescribing)
+    {
+        _foods = [.. Folded(groups.SelectMany(g => g.Foods!))];
+        _names = [.. Folded(groups.SelectMany(g => g.Names ?? []))];
+        _describing = [.. Folded(raw.Describing ?? []), .. Folded(ownDescribing)];
+        _prefixes = [.. Folded(raw.Prefixes ?? [])];
         _forms = [.. Folded(raw.Forms ?? [])];
-        _compoundHeads = [.. _foods.Where(f => f.Length >= ShortestCompoundHead && !f.Contains(' ', StringComparison.Ordinal))];
+        _endings = [.. Folded(raw.Endings ?? [])];
         _longestFood = _foods.Max(f => f.Split(' ').Length);
+        _ownWords = [];
     }
 
     /// <summary>The embedded list.</summary>
@@ -58,7 +69,9 @@ public sealed class AllergenFreeFoods
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         // A hyphen may join one compound ("Sushi-Reis") or two words ("Agar-Agar"): either may match.
-        return Matches(canonicalName) || Matches(canonicalName.Replace("-", string.Empty, StringComparison.Ordinal));
+        return Matches(canonicalName)
+            || Matches(canonicalName.Replace("-", string.Empty, StringComparison.Ordinal))
+            || _ownWords.Any(own => own.Contains(canonicalName));
     }
 
     private bool Matches(string name)
@@ -105,10 +118,17 @@ public sealed class AllergenFreeFoods
     private bool IsFood(string word) =>
         IsListed(word)
         || Stems(word, FoodEndings).Any(stem =>
-            _compoundHeads.Any(head => stem.EndsWith(head, StringComparison.Ordinal))
+            _endings.Any(ending => stem.EndsWith(ending, StringComparison.Ordinal))
+            || IsCompound(stem)
             || _forms.Any(form => stem.Length > form.Length
                 && stem.EndsWith(form, StringComparison.Ordinal)
                 && IsFood(stem[..^form.Length])));
+
+    /// <summary>A listed food behind a first part that adds nothing ("Spitz|kohl"); "Brat|reis" is a dish.</summary>
+    private bool IsCompound(string stem) =>
+        Enumerable.Range(1, stem.Length - 1).Any(at => _foods.Contains(stem[at..]) && MayPrecede(stem[..at]));
+
+    private bool MayPrecede(string first) => _prefixes.Contains(first) || IsListed(first) || Describes(first);
 
     private bool IsListed(string word) => Stems(word, FoodEndings).Any(_foods.Contains);
 
@@ -131,7 +151,12 @@ public sealed class AllergenFreeFoods
                 : throw new InvalidOperationException("allergen-free.json needs groups, each with a reason and foods.");
     }
 
-    private sealed record FileRaw(IReadOnlyList<GroupRaw>? Groups, IReadOnlyList<string>? Forms, IReadOnlyList<string>? Describing);
+    private sealed record FileRaw(
+        IReadOnlyList<GroupRaw>? Groups,
+        IReadOnlyList<string>? Endings,
+        IReadOnlyList<string>? Prefixes,
+        IReadOnlyList<string>? Forms,
+        IReadOnlyList<string>? Describing);
 
-    private sealed record GroupRaw(string? Reason, IReadOnlyList<string>? Foods, IReadOnlyList<string>? Names);
+    private sealed record GroupRaw(string? Reason, IReadOnlyList<string>? Foods, IReadOnlyList<string>? Names, IReadOnlyList<string>? Describing);
 }

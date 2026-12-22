@@ -11,8 +11,9 @@ public static class KnowledgeGapRule
     /// <summary>
     /// Whether the line's gap counts for this person: an unknown line for anyone with a setting
     /// (histamine, lactose or an avoided trait), a line missing from the histamine list only with
-    /// histamine on, one whose allergens nobody checked only with lactose or an avoided trait. The person's own experience comes first: a line they marked as tolerated is
-    /// no gap for them, one they marked as not tolerated is a problem anyway (not a gap).
+    /// histamine on, one whose allergens nobody checked only with lactose or an avoided trait.
+    /// The person's own experience comes first: a line they marked as tolerated is no gap for
+    /// them, one they marked as not tolerated is a problem anyway (not a gap).
     /// </summary>
     public static bool Counts(FlaggedIngredient flag, IntoleranceSettings settings)
     {

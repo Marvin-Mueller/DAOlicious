@@ -27,7 +27,6 @@
   with any setting (histamine, lactose or an avoided trait).
 - **Histamine:** a trait entry knows the line (allergens and lactose checked), the histamine
   list does not, also not through a synonym or a common name. Counts only with histamine on.
-
 - **Allergens** (since flags version 10): the histamine list knows the line, but nobody checked its
   allergens and lactose. Counts only for people who avoid lactose or a trait. Before, such a line
   passed as checked, so a food whose trait entry was missing came out Green ("Spätzli" for gluten).
@@ -35,6 +34,11 @@
 Allergens count as checked when a trait entry states something, or when `allergen-free.json`
 names the food. That list is strict: every word of the name must be a listed food, a part of it
 ("Limettenabrieb", "Blätter Basilikum") or a describing word, so "Sauce Zitrone" stays open.
+A compound counts only when its first part is a listed food, a describing word or a reviewed prefix
+("Spitzkohl", "Sushi-Reis"), so "Bratreis" and "Gewürzzucker" stay open. Words that change what is
+in the product never describe: "süss-sauer" anywhere, "getrocknet" next to fruit (often sulphited).
+For the FODMAP groups, salicylates and nickel the lists hold only the high sources, so for these
+"checked" means "no known high source" (`sources.md`, row AFR).
 Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.
 A joined or either-or line keeps every open question: one food open for histamine and another
 for allergens make the line unknown (`KnowledgeGapRule.Combine`).

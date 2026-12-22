@@ -39,6 +39,10 @@ public class AllergenFreeFoodsTests
     [InlineData("agar-agar")]
     [InlineData("natriumcitrat")]
     [InlineData("neutrales öl")]
+    [InlineData("getrocknetes basilikum")] // a word of the herbs' own
+    [InlineData("morcheln, getrocknet")]
+    [InlineData("salatgurke")]
+    [InlineData("puderzucker")]
     public void KnowsAPlainFood_InTheSpellingsOfARecipe(string name) => Assert.True(AllergenFreeFoods.Embedded.Contains(name));
 
     [Theory]
@@ -56,6 +60,20 @@ public class AllergenFreeFoodsTests
     [InlineData("süssstoff")]
     [InlineData("hefeextrakt")]
     [InlineData("tapenade")]
+    [InlineData("kürbis süss-sauer")] // pickled, often with mustard seed
+    [InlineData("mais süss-sauer")]
+    [InlineData("papaya getrocknet")] // dried fruit is often sulphited
+    [InlineData("getrocknete trauben")]
+    [InlineData("basilikum und papaya getrocknet")]
+    [InlineData("delikatessgurken")]
+    [InlineData("einlegegurken")]
+    [InlineData("burgergurken")]
+    [InlineData("bratreis")] // a dish
+    [InlineData("gewürzreis")] // mixtures
+    [InlineData("kräuterreis")]
+    [InlineData("gewürzzucker")]
+    [InlineData("gewürzkohl")]
+    [InlineData("zitronensaftkonzentrat")]
     public void DoesNotVouchFor_AnythingElse(string name) => Assert.False(AllergenFreeFoods.Embedded.Contains(name));
 
     [Fact]

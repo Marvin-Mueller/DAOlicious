@@ -996,6 +996,10 @@ Kräuter wild                           => - ; -
 4 Essiggurken                          => - ; Mustard
 4 Gewürzgurken                         => - ; Mustard
 4 Salzgurken                           => - ; -
+4 saure Gurken                         => - ; Mustard
+4 Delikatessgurken                     => - ; Mustard
+8 Burgergurken                         => - ; Mustard
+1 kg Einlegegurken                     => - ; Mustard
 
 # --- everyday spellings of listed foods (everyday-names-histamine) ---
 100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet

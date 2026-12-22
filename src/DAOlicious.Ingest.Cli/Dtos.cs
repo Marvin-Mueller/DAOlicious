@@ -156,7 +156,7 @@ public sealed record FlagOutputDto(
     // Grams of the food per serving (docs/features/personal-thresholds.md); left out when they cannot be known.
     [property: JsonPropertyName("grams"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     decimal? Grams = null,
-    // Which rating lists do not know the line: "unknown" or "histamine" (ADR 0070); left out when all do.
+    // Which rating lists do not know the line: "unknown", "histamine" or "allergens" (ADR 0070); left out when all do.
     [property: JsonPropertyName("gap"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     string? Gap = null,
     // Raw or heated on the plate (ADR 0071): "heated", "raw" or "unknown"; only on a line with a pollen kind.

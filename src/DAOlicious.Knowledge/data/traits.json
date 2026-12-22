@@ -2165,6 +2165,11 @@
     { "key": "cornichon",   "match": "part",   "may": ["Mustard"], "note": "Mostly pickled with mustard seed [AFR]" },
     { "key": "essiggurke",  "match": "part",   "may": ["Mustard"], "alternativesOf": "cornichon" },
     { "key": "gewuerzgurke", "match": "part",  "may": ["Mustard"], "alternativesOf": "cornichon" },
+    { "key": "saure gurke", "match": "word",   "may": ["Mustard"], "alternativesOf": "cornichon" },
+    { "key": "saure gurken", "match": "word",  "may": ["Mustard"], "alternativesOf": "cornichon" },
+    { "key": "delikatessgurke", "match": "part", "may": ["Mustard"], "alternativesOf": "cornichon" },
+    { "key": "burgergurke", "match": "part",   "may": ["Mustard"], "alternativesOf": "cornichon" },
+    { "key": "einlegegurke", "match": "part",  "may": ["Mustard"], "alternativesOf": "cornichon" },
     // Written with a hyphen ("Weisswein-Essig") it is still vinegar, not wine: no alcohol, no juice swap.
     { "key": "wein essig",      "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
     { "key": "rotwein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
