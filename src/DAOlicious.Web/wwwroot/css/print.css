@@ -85,8 +85,8 @@
         margin-top: var(--space-8);
         padding-top: var(--space-3);
         border-top: 1px solid var(--color-line);
-        font: var(--type-footnote);
-        color: var(--color-text-2);
         overflow-wrap: anywhere;
+        color: var(--color-text-2);
+        font: var(--type-footnote);
     }
 }

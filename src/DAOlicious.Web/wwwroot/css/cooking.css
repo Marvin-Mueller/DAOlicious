@@ -53,12 +53,7 @@ body:has(.cook) .tabbar { display: none; }
 /* Steps: a list without JS, one screen each with JS. */
 .cook__steps { list-style: none; display: grid; gap: var(--space-10); padding-top: var(--space-6); }
 
-.cook-step__label {
-    margin-bottom: var(--space-3);
-    font: var(--type-subhead);
-    font-weight: var(--weight-strong);
-    color: var(--color-text-2);
-}
+.cook-step__label { margin-bottom: var(--space-3); }
 .cook-step__verdict { margin-bottom: var(--space-4); }
 .cook-step__part::before { content: ' · '; white-space: pre; }
 /* The step in the serif at title size, like a cookbook page. */
@@ -80,12 +75,7 @@ body:has(.cook) .tabbar { display: none; }
     color: var(--color-text-2);
 }
 .cook-step__note .icon { width: 1rem; height: 1rem; margin-top: 0.15em; }
-.cook-step__sub {
-    margin: var(--space-8) 0 var(--space-1);
-    font: var(--type-subhead);
-    font-weight: var(--weight-strong);
-    color: var(--color-text-2);
-}
+.cook-step__sub { margin: var(--space-8) 0 var(--space-1); }
 .cook-step__list .shop-item { font: var(--type-body); }
 .cook-step__line { cursor: default; }
 .cook-step .hint + .cook-step__list { margin-top: var(--space-2); }

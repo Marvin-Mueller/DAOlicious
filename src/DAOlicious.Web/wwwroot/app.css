@@ -263,6 +263,15 @@ a:hover { color: var(--color-accent-hover); }
     margin-bottom: var(--space-3);
 }
 
+/* Quiet heading of a group inside a section (news kinds, parts of a cooking step). */
+.cook-step__label,
+.cook-step__sub,
+.news-group {
+    font: var(--type-subhead);
+    font-weight: var(--weight-strong);
+    color: var(--color-text-2);
+}
+
 .hint,
 .list-footer {
     margin-top: var(--space-2);
@@ -710,6 +719,14 @@ fieldset.field > .field__label { padding: 0; }
 .notice--success { background: var(--color-ok-bg);   color: var(--color-ok); }
 .notice--warn    { background: var(--color-warn-bg); color: var(--color-warn); }
 .notice--error   { background: var(--color-stop-bg); color: var(--color-stop); }
+/* Shared look of the quiet pills: no connection, and the floating one (css/connection.css). */
+.offline-bar,
+.status-pill {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    color: var(--color-text-2);
+}
 /* No connection (ADR 0017): a quiet pill at the top of the page, set by js/app.js. */
 .offline-bar {
     display: flex;
@@ -717,10 +734,6 @@ fieldset.field > .field__label { padding: 0; }
     gap: var(--space-2);
     width: fit-content;
     margin: 0 0 var(--space-4);
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-2);
-    color: var(--color-text-2);
     font: var(--type-footnote);
 }
 .offline-bar[hidden] { display: none; }

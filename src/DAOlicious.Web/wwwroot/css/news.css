@@ -52,12 +52,7 @@
 
 /* News page */
 .news-day:first-of-type { margin-top: 0; }
-.news-group {
-    margin: var(--space-5) 0 var(--space-1);
-    font: var(--type-subhead);
-    font-weight: var(--weight-strong);
-    color: var(--color-text-2);
-}
+.news-group { margin: var(--space-5) 0 var(--space-1); }
 .news-item { padding: var(--space-3) 0; }
 .news-item p { line-height: var(--leading-body); overflow-wrap: break-word; }
 .news-item__title { font-weight: var(--weight-strong); margin-right: var(--space-1); }
