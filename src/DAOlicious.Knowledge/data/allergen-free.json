@@ -30,6 +30,7 @@
   //   "describing". Amounts, cuts and "nach Wahl"; no "Glas" or "Dose" (often pickled, with
   //   mustard) and none of the "forms" (flour, starch, powder).
   // The shared "describing" says how a food is cut, kept or sold; stems, matched with adjective endings.
+  //   "nicht" is safe: what it negates must be one of these words too ("nicht kaltgepresst").
   //   Never a word that changes what is in it ("süss-sauer" may mean mustard and vinegar).
   //
   // Sources (details: docs/knowledge-base/sources.md, row AFR):
@@ -41,7 +42,7 @@
       "foods": [
         "kohl", "butterkohl", "kabis", "blaukraut", "rotkraut", "weisskraut", "welschkraut", "sauerkraut", "kohlrabi", "brokkoli",
         "broccoli", "wirsing", "wirz", "pak choi", "pak choy", "pok choi", "bok choy", "spinat", "mangold",
-        "krautstiel", "gurke", "kürbis", "butternut", "butternuss", "nusskürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
+        "krautstiel", "gurke", "snackgurke", "kürbis", "butternut", "butternuss", "nusskürbis", "hokkaido", "zucchini", "zucchino", "zucchetti", "patisson",
         "rande", "rote bete", "rote beete", "rübe", "steckrübe", "räbe", "pastinake", "rettich",
         "radieschen", "radiesli", "daikon", "meerrettich", "kren", "süsskartoffel", "batate", "yamswurzel", "maniok",
         "okra", "okraschote", "olive", "rucola", "rukola", "rauke", "chicorée", "endivie", "lattich", "lollo", "lollo rosso",
@@ -66,9 +67,9 @@
       "reason": "Fruit, coconut, chestnuts and tiger nuts; coconut and chestnut are no tree nuts in Annex II [EU]",
       "foods": [
         "zitrone", "limette", "limone", "orange", "apfelsine", "blutorange", "mandarine", "clementine", "klementine",
-        "satsuma", "grapefruit", "pomelo", "kumquat", "yuzu", "bergamotte", "zitrusfrucht", "zitrusfrüchte", "holunder",
-        "carob", "banane", "ananas", "kiwi", "papaya", "guave", "guava", "kaki", "persimone", "sharonfrucht", "litschi",
-        "litchi", "lychee", "karambole", "carambola", "sternfrucht", "drachenfrucht", "pitaya", "passionsfrucht",
+        "satsuma", "kumquat", "yuzu", "bergamotte", "zitrusfrucht", "zitrusfrüchte", "holunder",
+        "carob", "banane", "ananas", "kiwi", "papaya", "kaki", "persimone", "sharonfrucht", "litschi",
+        "litchi", "lychee", "karambole", "carambola", "sternfrucht", "passionsfrucht",
         "maracuja", "melone", "cantaloupe", "granatapfel", "quitte", "rhabarber", "traube", "hagebutte", "sanddorn",
         "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
         "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
@@ -76,12 +77,19 @@
         "marroni", "kastanie"
       ],
       // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).
-      "names": ["guacamol", "konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch"]
+      "names": ["guacamol", "konfitüre", "marmelade", "fruchtgelee", "kokosmilch", "kokosnussmilch",
+        "orangenkonfitüre", "orangenmarmelade", "bitterorangenkonfitüre", "bitterorangenmarmelade", "zitronenkonfitüre", "zitronenmarmelade"]
+    },
+    {
+      "reason": "Fruit with pink varieties [EU]",
+      "foods": ["grapefruit", "pomelo", "guave", "guava", "drachenfrucht", "pitaya"],
+      // Only here: "rosa Pfeffer" comes from the cashew family, and pink coconut flakes are dyed.
+      "describing": ["rosa", "pink"]
     },
     {
       "reason": "Grains without gluten, pseudo-grains, starches and seeds that are no Annex II allergen [EU]",
       "foods": [
-        "reis", "reisnudel", "puffreis", "mais", "zuckermais", "maisgriess", "polenta", "maisstärke", "maizena",
+        "reis", "reisnudel", "puffreis", "mais", "zuckermais", "popcornmais", "parfümreis", "parfumreis", "maisgriess", "polenta", "maisstärke", "maizena",
         "hirse", "quinoa", "amaranth", "amarant", "sago", "tapioka", "tapiokastärke", "kürbiskern", "sonnenblumenkern",
         "leinsamen", "chia", "hanfsamen", "flohsamen", "mohn", "mohnsamen", "tortenguss"
       ],
@@ -90,7 +98,8 @@
         "maisdunst", "pseudogetreide", "nacho", "nachos", "nachochip", "nachochips", "tortillachip", "tortillachips",
         "tortilla chip", "tortilla chips", "mais nachos", "mais tortillachips", "mais tortilla chips"
       ],
-      "describing": ["getrocknet", "trocken", "natur"]
+      // "hydrolisiert" as recipes misspell it.
+      "describing": ["getrocknet", "trocken", "natur", "hydrolysiert", "hydrolisiert"]
     },
     {
       "reason": "Pure plant oils and fats; oils from nuts, sesame, soy and peanut have their own trait entries [EU]",
@@ -130,7 +139,7 @@
         "rooibos", "verveine", "limonade", "energydrink", "cola"
       ],
       "names": [
-        "kaffee", "mate", "energy drink", "energy drinks", "coca cola", "o saft", "mineralwasser mit kohlensäure", "bitter lemon", "tonic water", "reisdrink", "reismilch"
+        "salzwasser", "kaffee", "mate", "energy drink", "energy drinks", "coca cola", "o saft", "mineralwasser mit kohlensäure", "bitter lemon", "tonic water", "reisdrink", "reismilch"
       ]
     },
     {
@@ -166,7 +175,7 @@
     "basmati", "jasmin", "langkorn", "rundkorn", "mittelkorn", "vollkorn", "kleb", "duft", "arborio", "carnaroli",
     "rohr", "rohrohr", "puder", "staub", "kristall", "hagel", "kandis", "trauben", "rüben", "mineral", "leitungs",
     "trink", "sprudel", "soda", "eis", "honig", "netz", "galia", "wein", "blut", "kaffir",
-    "rosen", "gelier", "vollrohr", "küchen", "edel", "ess", "gold", "grau", "meer", "meeres", "färber"
+    "holl", "rosen", "gelier", "vollrohr", "küchen", "edel", "ess", "gold", "grau", "meer", "meeres", "färber"
   ],
   "forms": [
     "abrieb", "zeste", "schale", "saft", "fruchtfleisch", "filet", "kern", "samen", "blatt",
@@ -191,9 +200,10 @@
   "describing": [
     "gut", "best", "hochwertig", "frisch", "gepresst", "gehackt", "gehobelt", "gemahlen", "gerieben", "geraspelt",
     "geschnitten", "geschält", "gewürfelt", "gekocht", "gegart", "vorgekocht", "gedämpft", "geröstet", "gefroren",
-    "tiefgekühlt", "tiefgefroren", "unbehandelt", "gewaschen", "geputzt", "entsteint", "entkernt", "abgetropft",
+    "tiefgekühlt", "tiefgefroren", "unbehandelt", "gewaschen", "geputzt", "entsteint", "entkernt", "kernlos", "abgetropft",
     "abgerieben", "ungesüsst", "gebrannt", "getrennt", "gezupft", "zerstossen", "ganz", "halb", "klein", "gross",
-    "mittelgross", "dick", "dünn", "lang", "kurz", "rund", "fein", "grob", "zart", "jung", "alt", "reif", "überreif",
+    "mittelgross", "dick", "dünn", "lang", "kurz", "rund", "fein", "mittelfein", "grob", "mittelgrob",
+    "feinkörnig", "grobkörnig", "geschrotet", "nicht", "zart", "jung", "alt", "reif", "überreif",
     "roh", "rot", "grün", "gelb", "weiss", "schwarz", "braun", "bunt", "violett", "blau", "orange", "hell", "dunkel",
     "kistchen", "neutral", "nativ", "kaltgepresst", "raffiniert", "desodoriert",
     "hitzebeständig", "warm", "lauwarm", "heiss", "kalt", "kochend", "siedend", "still", "stark", "löslich",

@@ -125,7 +125,12 @@ public sealed record TraitEntry(
     /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
     bool Component = false,
     /// <summary>Which part of a bake or a breaded food the word names, see KnowledgeBase.GrainSwaps.cs.</summary>
-    GrainRole Grain = GrainRole.None)
+    GrainRole Grain = GrainRole.None,
+    /// <summary>
+    /// Letters right after the key that show it only spans two parts of a compound ("Brach<b>senf</b>ilet"),
+    /// folded; null = none.
+    /// </summary>
+    IReadOnlyList<string>? SpansBefore = null)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>
