@@ -1053,3 +1053,14 @@ Butter für die Palatschinken           => Milk ; -
 2 Haselnussecken                       => Gluten, TreeNuts, Fructans, Nickel, Hazelnut, BirchPollenFoods, Wheat ; Egg, Soy, Milk
 2 Käse-Stangen                         => Gluten, Milk, Fructans, Wheat ; Egg, AnimalRennet
 2 Mandel-Hörnchen                      => TreeNuts, Nickel, Almond ; Gluten, Egg, Milk, Fructans, Wheat
+# --- everyday spellings of listed foods (everyday-names-histamine) ---
+100 g Cheddarkäse, gerieben            => Milk ; AnimalRennet
+150 g Goudakäse                        => Milk ; AnimalRennet
+50 g Parmesankäse                      => AnimalRennet, Milk ; -
+100 g Pancetta, in Würfeln             => MammalMeat, Meat, Pork ; -
+80 g Bresaola                          => MammalMeat, Meat ; -
+400 g Eierspätzli                      => Gluten, Egg, Fructans, Wheat ; -
+2 Brötchen vom Vortag                  => Gluten, Fructans, Wheat ; Soy, Milk, Sesame, Lupin
+3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
+1 Handvoll Rucolablätter               => - ; -
+100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -

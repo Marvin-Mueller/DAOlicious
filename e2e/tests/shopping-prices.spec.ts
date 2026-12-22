@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
 
 // "Note prices" under the ticked-off lines: type what you paid, and the next time the item
 // is on the list its line shows the last price. The list is shared server state, so only
@@ -24,7 +24,7 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
     const line = page.locator('.shop-item', { hasText: item });
     await afterPost(page, () => line.tap({ timeout: 3_000 }));
 
-    await page.locator('.shop-done__summary').tap({ timeout: 3_000 });
+    await openDone(page);
     const prices = page.locator('#shop-prices');
     await prices.locator('summary').tap({ timeout: 3_000 });
     const input = prices.getByLabel(item);
@@ -56,7 +56,7 @@ test('Shopping list: a noted price shows on the line next time', async ({ page }
 
   // Clean up: tick it off and remove the ticked-off lines.
   await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap());
-  await page.locator('.shop-done__summary').tap();
+  await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });

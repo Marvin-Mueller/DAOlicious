@@ -35,7 +35,7 @@ public sealed class TriedSuspectsTests : IDisposable
         var before = await _host.Client.GetStringAsync(new Uri("/recipe/suppe", UriKind.Relative));
         Assert.DoesNotContain("tried__learn", before, StringComparison.Ordinal);
 
-        _host.Extras.SetTried("suppe", ProfileStore.DefaultId, tolerated: false, null, Day);
+        _ = _host.Extras.SetTried("suppe", ProfileStore.DefaultId, tolerated: false, null, Day);
         var page = await _host.Client.GetStringAsync(new Uri("/recipe/suppe", UriKind.Relative));
 
         Assert.Contains("action=\"/recipes/tolerated/remember\"", page, StringComparison.Ordinal);
@@ -46,7 +46,7 @@ public sealed class TriedSuspectsTests : IDisposable
     [Fact]
     public async Task Post_NotesTheTickedWords_AndThePageConfirms()
     {
-        _host.Extras.SetTried("suppe", ProfileStore.DefaultId, tolerated: false, null, Day);
+        _ = _host.Extras.SetTried("suppe", ProfileStore.DefaultId, tolerated: false, null, Day);
         var token = await _host.TokenAsync("/recipe/suppe");
 
         var resp = await _host.PostAsync("/recipes/tolerated/remember", token,
