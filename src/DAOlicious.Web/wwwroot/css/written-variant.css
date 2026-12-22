@@ -22,7 +22,7 @@
     padding-left: var(--space-3);
     border-left: 3px solid var(--color-accent);
 }
-.written__what { font: var(--type-footnote); }
+.written__what { font: var(--type-subhead); font-weight: var(--weight-strong); }
 .written--answered > summary {
     min-height: var(--tap-min);
     display: flex;

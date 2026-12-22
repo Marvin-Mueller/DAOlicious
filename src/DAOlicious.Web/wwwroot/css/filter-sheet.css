@@ -99,6 +99,7 @@
     min-height: var(--tap-min);
     color: var(--color-text-2);
     font: var(--type-subhead);
+    font-weight: var(--weight-strong);
 }
 .list-tools__sort .icon { width: 1rem; height: 1rem; }
 .sort-choices__item {
