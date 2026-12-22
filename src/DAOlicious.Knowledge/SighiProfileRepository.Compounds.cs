@@ -19,10 +19,10 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Word endings whose head looks like a listed ingredient but is something else
-    /// ("Vanillebohne" is no legume, "Butterschmalz" contains no malt, "Grillgewürze" are no "Würze").
+    /// ("Vanillebohne" is no legume, "Butterschmalz" contains no malt, "Grillgewürze" are no "Würze", "Wildschwein" is no "Wein").
     /// </summary>
     private static readonly string[] CompoundExceptions =
-        ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", "gewürze", .. NotPepper];
+        ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", "gewürze", "schwein", .. NotPepper];
 
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
