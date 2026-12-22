@@ -418,10 +418,16 @@ public interface IIntoleranceProfileLookup
 
     /// <summary>
     /// Which rating lists do not know the line (ADR 0070). Default: a line without any profile is
-    /// unknown; lookups that know their lists apart (the knowledge base) also name histamine gaps.
+    /// unknown; lookups that know their lists apart (the knowledge base) also name histamine and allergen gaps.
     /// </summary>
     KnowledgeGap GapOf(string canonicalName, string rawText) =>
         LookupProfile(canonicalName, rawText) is null ? KnowledgeGap.Unknown : KnowledgeGap.None;
+
+    /// <summary>
+    /// Whether the name leaves open which food it is ("Gemüse", "Filet"): the lists only say what
+    /// may be in it. Default: no name does.
+    /// </summary>
+    bool LeavesFoodOpen(string canonicalName, string rawText) => false;
 }
 
 public interface ISubstitutionLookup

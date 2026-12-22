@@ -589,6 +589,8 @@ Butter zum Ausbraten                   => Milk ; -
 2 EL Erdnussbutter                     => Peanut, Nickel, GrassPollenFoods ; -
 2 EL Walnussöl                         => TreeNuts, Walnut ; -
 200 ml Kokosmilch                      => - ; -
+2 EL Kokosmilchpulver                  => - ; Milk
+2 EL Kokosmilch-Pulver                 => - ; Milk
 1 Dose Tomaten, gehackt                => Nickel, Nightshades, GrassPollenFoods ; -
 # --- nickel review (#199): shared traits survive an "ohne" aside, swallowing entries ---
 200 g Vollkornbrot ohne Nüsse          => Fructans, Gluten, Nickel, Wheat ; Lupin, Milk, Sesame, Soy
@@ -747,7 +749,7 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 EL helle Misopaste                             => Soy, Nickel ; Gluten ; H=Avoid
 200 g Paneer                                     => Milk ; - ; H=WellTolerated
 2 Kumquats                                       => - ; - ; H=Avoid
-50 g Orangeat                                    => - ; - ; H=Avoid
+50 g Orangeat                                    => - ; Sulphites ; H=Avoid
 2 Noriblätter                                    => - ; - ; H=Avoid
 1 TL Koriandersamen                              => MugwortPollenFoods ; - ; H=WellTolerated
 1 TL Fenchelsamen                                => MugwortPollenFoods ; - ; H=WellTolerated
@@ -875,7 +877,12 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 12 Heuschrecken, frittiert             => Crustaceans, Molluscs, Insects ; -
 2 EL Insektenmehl                      => Crustaceans, Insects ; Molluscs
 200 g Insektenpasta                    => Crustaceans, Gluten, Fructans, Wheat, Insects ; Molluscs, Egg
-600 g Gemüse zum Grillen               => - ; -
+600 g Gemüse zum Grillen               => - ; Celery, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
+500 g gemischtes Gemüse                => - ; Celery, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
+300 g TK-Gemüse                        => - ; Celery, Soy, Nightshades, Legumes, Fructans, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
+500 g Wurzelgemüse                     => - ; Celery, Fructans, BirchPollenFoods, MugwortPollenFoods
+1 Wurzelgemüsekuchen                   => Gluten, Fructans, Wheat ; TreeNuts, AllNutKinds, BirchPollenFoods, Egg, Milk, Soy
+300 g Gemüse, paniert                  => Gluten, Fructans, Wheat ; Egg, Milk, Celery, Soy, Nightshades, Legumes, Gos, Fructose, Sorbitol, Mannitol, Salicylates, Nickel, BirchPollenFoods, GrassPollenFoods, MugwortPollenFoods
 #
 # --- carmine, the red colour made from scale insects (carmine-animal) ---
 1 Msp. Karmin                          => Insects ; -
@@ -904,7 +911,7 @@ etwas blaue Lebensmittelfarbe          => - ; -
 200 g Lachs, geräuchert                => Fish ; - ; H=Avoid
 2 Forellenfilets, heiß geräuchert      => Fish ; - ; H=Avoid
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
-2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
+2 Gurken, sauer eingelegt              => - ; Mustard ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
 #
 # --- named after butter, eggs, nuts or a meat dish, but none of it inside ---
@@ -1034,6 +1041,9 @@ Backwaren                              => Gluten, Fructans, Wheat ; Milk, Egg, S
 Kräuter wild                           => - ; -
 1 EL Meerrettichcreme                  => - ; Milk, Mustard, Sulphites
 1 EL Meerrettich                       => - ; -
+1 EL Tafelmeerrettich                  => - ; Milk, Sulphites
+1 EL Tafel-Meerrettich                 => - ; Milk, Sulphites
+1 EL Tafelkren                         => - ; Milk, Sulphites
 500 g Zander-Filet                     => Fish ; -
 500 g Makrelen-Filets                  => Fish ; -
 500 g Hähnchen-Filet                   => Meat ; -
@@ -1062,6 +1072,20 @@ Kräuter wild                           => - ; -
 1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
 10 Holunderblütendolden                => - ; -
 200 g Nachos                           => - ; -
+# --- foods whose allergens were lost because only the histamine list knew them (allergen-checked-gap) ---
+50 g Caramel                           => - ; Milk
+2 EL Essig                             => - ; Sulphites
+1 EL weisser Essig                     => - ; Sulphites
+2 EL Kräuteressig                      => - ; -
+50 g Zitronat                          => - ; Sulphites
+6 Cornichons                           => - ; Mustard
+4 Essiggurken                          => - ; Mustard
+4 Gewürzgurken                         => - ; Mustard
+4 Salzgurken                           => - ; -
+4 saure Gurken                         => - ; Mustard
+4 Delikatessgurken                     => - ; Mustard
+8 Burgergurken                         => - ; Mustard
+1 kg Einlegegurken                     => - ; Mustard
 
 # --- fish the histamine list only knows as fillet, further fish names (2026-12-22) ---
 2 Hechtfilets                          => Fish ; -
