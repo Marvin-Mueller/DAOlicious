@@ -242,18 +242,8 @@ public static partial class Measures
 
     private static double? Number(string token)
     {
-        double? fraction = token switch
-        {
-            "½" => 0.5,
-            "¼" => 0.25,
-            "¾" => 0.75,
-            "⅓" => 1.0 / 3,
-            "⅔" => 2.0 / 3,
-            "⅛" => 0.125,
-            _ => null,
-        };
         // "1½": a whole number with the fraction glued on.
-        return fraction ?? (token.Length > 1 && token[^1] is '½' or '¼' or '¾' or '⅓' or '⅔' or '⅛' && Number(token[^1..]) is { } part && Plain(token[..^1]) is { } whole
+        return FractionSigns.Value(token) ?? (token.Length > 1 && FractionSigns.Value(token[^1]) is { } part && Plain(token[..^1]) is { } whole
             ? whole + part
             : Plain(token));
     }

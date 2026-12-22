@@ -19,10 +19,10 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Word endings whose head looks like a listed ingredient but is something else
-    /// ("Vanillebohne" is no legume, "Butterschmalz" contains no malt, "Grillgewürze" are no "Würze").
+    /// ("Vanillebohne" is no legume, "Butterschmalz" contains no malt, "Grillgewürze" are no "Würze", "Wildschwein" is no "Wein").
     /// </summary>
     private static readonly string[] CompoundExceptions =
-        ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", "gewürze", .. NotPepper];
+        ["vanillebohne", "vanilleschote", "tonkabohne", "kaffeebohne", "glühbirne", "schmalz", "gewürze", "schwein", .. NotPepper];
 
     /// <summary>Plant drinks are listed as "…milch" ("Sojamilch"); shops call them "…drink".</summary>
     private static readonly string[] PlantBases = ["soja", "hafer", "reis", "mandel", "kokos", "dinkel", "cashew", "erbsen"];
@@ -65,6 +65,33 @@ public sealed partial class SighiProfileRepository
     }
 
     /// <summary>
+    /// Foods that lose their last "e" before the ending: "Gemüsebrühwürfel", "Kirschkonzentrat". Not
+    /// any food: "Pimente" would end in "Ente".
+    /// </summary>
+    private static readonly string[] ShortenedStems = ["brüh", "brueh", "kirsch"];
+
+    /// <summary>
+    /// The food a powder, paste or cube is made of, however it is joined: "erdnussbutter" for
+    /// "Erdnussbutterpulver" and "Erdnussbutter-Pulver". It is then rated as that whole food, not by
+    /// the last word of it ("Butter"). Null when the powder has an entry of its own ("Milchpulver").
+    /// </summary>
+    public string? FoodOfPowder(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        var name = Normalize(canonicalName);
+        if (NonHeadEndings.FirstOrDefault(e => name.EndsWith(e, StringComparison.Ordinal)) is not { } ending)
+        {
+            return null;
+        }
+
+        var food = name[..^ending.Length].TrimEnd('-');
+        var last = food.Split([' ', '-'])[^1];
+        var hasOwnEntry = CommonNameKey(name) is not null || Known(last + ending) is not null;
+        var linking = ShortenedStems.Any(s => last.EndsWith(s, StringComparison.Ordinal)) ? "e" : string.Empty;
+        return last.Length > 3 && !hasOwnEntry ? food + linking : null;
+    }
+
+    /// <summary>
     /// Histamine profile via the head of a German compound when the exact name is not listed:
     /// the longest listed single-word ingredient (at least 4 letters) the last word ends with,
     /// e.g. "Gemüsebrühe" → "Brühe", "Kirschtomaten" → "Tomate", "Trockenhefe" → "Hefe".
@@ -91,9 +118,11 @@ public sealed partial class SighiProfileRepository
         var word = joins ? words[^2] + words[^1] : words[^1];
 
         // "Soja-Milch-Pulver" is no dairy milk: an earlier word may make another food of the last one.
+        // "Laktosefreies Milchpulver" still is.
         string? IfOnlyDescribed(string? key)
         {
-            return key is null || words[..^(joins ? 2 : 1)].All(w => DescribesOnly(w, key)) ? key : null;
+            return key is null || words[..^(joins ? 2 : 1)]
+                .All(w => w.StartsWith("laktosefrei", StringComparison.Ordinal) || DescribesOnly(w, key)) ? key : null;
         }
 
         // A powder or paste with an entry of its own goes by that entry, not by its milder food.

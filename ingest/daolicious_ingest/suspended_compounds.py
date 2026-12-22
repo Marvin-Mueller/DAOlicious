@@ -4,6 +4,8 @@ German shares the last part of two compounds and leaves a hyphen behind. Read as
 first food is lost or wrong ("Weiß-" is no wine, "Rinder-" no broth). Where a compound splits
 cannot be guessed from its letters ("Schwein" ends in "wein"), so only listed heads are read.
 "Salz- und Pfeffermischung" names one product, not a choice, and stays as it is.
+
+Two colours share their noun the same way: "gelbe und rote Peperoni".
 """
 
 from __future__ import annotations
@@ -48,6 +50,25 @@ _SUSPENDED_RE = re.compile(
     r"(?P<last>[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?)(?![\w-])"
 )
 _STEM_SPLIT_RE = re.compile(r"\s*[,/]\s*")
+
+_COLOUR = r"(?:rot|gelb|gr(?:ü|ue)n|schwarz|wei(?:ß|ss)|braun|blau|orang|hell|dunkl)(?:e|er|es|en)"
+_COLOURS_RE = re.compile(
+    rf"^(?P<first>{_COLOUR}(?:\s*,\s*{_COLOUR})*)\s+(?:und|&)\s+(?P<last>{_COLOUR})"
+    r"\s+(?P<noun>[A-ZÄÖÜ][\w-]+)(?![\w-])(?!\s*(?:/|(?:oder|bzw|beziehungsweise)\b))"
+)
+
+
+def write_out_colours(text: str) -> str:
+    """Give each colour the noun: "gelbe und rote Peperoni" -> "gelbe Peperoni und rote Peperoni".
+
+    The knowledge base rates both foods of such a line; "gelbe" alone is none it knows, and
+    white and dark chocolate do not carry the same.
+    """
+    match = _COLOURS_RE.match(text)
+    if match is None:
+        return text
+    colours = [*re.split(r"\s*,\s*", match["first"]), match["last"]]
+    return " und ".join(f"{c} {match['noun']}" for c in colours) + text[match.end() :]
 
 
 def write_out(text: str) -> str:

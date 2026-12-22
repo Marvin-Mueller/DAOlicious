@@ -73,6 +73,8 @@ public class AuditFourGapsTests
     [InlineData("shirataki-nudeln")]
     [InlineData("shiratakinudeln")]
     [InlineData("konjak-spaghetti")]
+    [InlineData("konjac-nudeln")]
+    [InlineData("konjacmehl")]
     [InlineData("sauerteigextrakt")]
     [InlineData("zuckeraugen")]
     public void NoListEntryCoversIt_StaysAHistamineGap(string canonical) =>
@@ -133,7 +135,13 @@ public class AuditFourGapsTests
           { "name": "Milch", "canonical_name": "milch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Milchpulver", "canonical_name": "milchpulver", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Paprika", "canonical_name": "paprika", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "scharfes Paprikapulver", "canonical_name": "scharfes paprikapulver", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+          { "name": "scharfes Paprikapulver", "canonical_name": "scharfes paprikapulver", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Butter", "canonical_name": "butter", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Erdnuss", "canonical_name": "erdnuss", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sahne", "canonical_name": "sahne", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "saure Sahne", "canonical_name": "saure sahne", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Sojamilch", "canonical_name": "sojamilch", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Brühe", "canonical_name": "brühe", "category": "Other", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
         ]
         """, "[]"));
 
@@ -144,7 +152,21 @@ public class AuditFourGapsTests
     [InlineData("feines milch-pulver")]
     [InlineData("scharfes paprikapulver")]
     [InlineData("scharfes paprika-pulver")]
+    [InlineData("laktosefreies milchpulver")]
     public void PowderWithAnEntryOfItsOwn_NeverTakesTheMilderFood(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
+
+    /// <summary>The whole food decides, not the milder word at its end ("Butter", "Sahne").</summary>
+    [Theory]
+    [InlineData("erdnussbutter-pulver")]
+    [InlineData("erdnussbutterpulver")]
+    [InlineData("saure sahne-pulver")]
+    [InlineData("saure sahnepulver")]
+    [InlineData("soja-sahne-pulver")]
+    [InlineData("sojasahnepulver")]
+    [InlineData("gemüsebrühwürfel")]
+    [InlineData("gemüsebrüh-würfel")]
+    public void PowderWithoutAnEntry_IsRatedLikeItsWholeFood(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
 
     [Theory]
@@ -153,5 +175,5 @@ public class AuditFourGapsTests
     [InlineData("mandel-milch-pulver")]
     [InlineData("soja milchpulver")]
     public void PlantMilkPowder_IsNoDairyMilk(string canonical) =>
-        Assert.True(Powders.GapOf(canonical, canonical).HasFlag(KnowledgeGap.Histamine));
+        Assert.True(Powders.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
 }

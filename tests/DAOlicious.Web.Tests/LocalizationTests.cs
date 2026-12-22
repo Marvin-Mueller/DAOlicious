@@ -261,7 +261,7 @@ public sealed partial class LocalizationTests
     [GeneratedRegex(@"\{\d+\}")]
     private static partial Regex PlaceholderRegex();
 
-    [GeneratedRegex(@"\b[Tt](?:\[|\.Text\(new TextRef\()""(?<key>[A-Za-z][A-Za-z0-9.]*)""|new TextRef\(\s*""(?<key>[A-Za-z][A-Za-z0-9.]*)""|""(?<key>[A-Z][A-Za-z]+\.[A-Za-z0-9.]+)""\s*:\s*""")]
+    [GeneratedRegex(@"\b(?:[Tt]|texts)(?:\[|\.Text\(new TextRef\()""(?<key>[A-Za-z][A-Za-z0-9.]*)""|new TextRef\(\s*""(?<key>[A-Za-z][A-Za-z0-9.]*)""|""(?<key>[A-Z][A-Za-z]+\.[A-Za-z0-9.]+)""\s*:\s*""")]
     private static partial Regex KeyUseRegex();
 
     [GeneratedRegex(@"\b[Tt]\.Plural\(""(?<key>[A-Za-z][A-Za-z0-9.]*)""")]

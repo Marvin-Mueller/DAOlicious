@@ -918,6 +918,7 @@ Gluten mehlschwitze
 Wheat mehlschwitze
 Gluten mie
 Wheat mie
+Gluten mueesli
 Gluten muesli
 Gluten muffin
 Gluten naan
@@ -1468,13 +1469,14 @@ MammalMeat schinken
 MammalMeat schwein
 MammalMeat talg
 MammalMeat wild
+MammalMeat wildbraten
 MammalMeat wildbret
 MammalMeat wildfleisch
 MammalMeat wildfond
-MammalMeat wild gulasch
+MammalMeat wildplaetzli
 MammalMeat wild ragout
-MammalMeat wildgulasch
 MammalMeat wildragout
+MammalMeat wildschulter
 MammalMeat wildschwein
 MammalMeat zicklein
 MammalMeat ziegenfleisch
@@ -1593,13 +1595,15 @@ Meat taube
 Meat tierische fette
 Meat wachtel
 Meat wild
+Meat wildbraten
 Meat wildbret
+Meat wildente
 Meat wildfleisch
 Meat wildfond
-Meat wild gulasch
+Meat wildplaetzli
 Meat wild ragout
-Meat wildgulasch
 Meat wildragout
+Meat wildschulter
 Meat wildschwein
 Meat zicklein
 Meat ziegenfleisch
@@ -1859,6 +1863,7 @@ Nickel mandelmus
 Nickel mandelschnecke
 Nickel marzipan
 Nickel miso
+Nickel mueesli
 Nickel muesli
 Nickel natto
 Nickel nattobohne
@@ -2171,6 +2176,8 @@ Salicylates vin santo
 Salicylates weinbeere
 Salicylates weintraube
 Salicylates wermut
+Salicylates wild pfeffer
+Salicylates wildpfeffer
 Salicylates worcester
 Salicylates zimt
 Salicylates zimt schnecke

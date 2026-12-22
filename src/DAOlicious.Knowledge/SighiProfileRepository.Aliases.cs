@@ -35,7 +35,7 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] BaseWords =
     [
         "soja", "hafer", "mandel", "reis", "kokos", "cashew", "dinkel", "erbsen", "hanf", "haselnuss",
-        "lupinen", "shirataki", "konjak", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
+        "lupinen", "shirataki", "konjak", "konjac", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
     ];
 
     /// <summary>Bread, dough and pasta entries: with a filling in front the name is a dish, not the plain food.</summary>
@@ -51,8 +51,10 @@ public sealed partial class SighiProfileRepository
         "fisch", "matjes", "krabben", "butter", "schoko", "belegt", "gefüllt",
     ];
 
+    private static readonly string[] GameKeys = [FreshWildBoar, Game, Venison, RoeDeer];
+
     /// <summary>Cured and game meat entries: a plant version is another food. Not cheese, where "vegetarisch" only names the rennet.</summary>
-    private static readonly string[] MeatKeys = ["speck", "trockenfleisch", "wildfleisch"];
+    private static readonly string[] MeatKeys = ["speck", "trockenfleisch", .. GameKeys];
 
     private static readonly string[] MeatFreeWords = ["vegetarisch", "veggie", "pflanzlich", "fleischlos"];
 
@@ -264,7 +266,8 @@ public sealed partial class SighiProfileRepository
             ("halbhartkäse", ["edamerkäse", "tilsiterkäse"]),
             ("speck", ["bacon", "baconwürfel", "pancetta", "pancettawürfel", "guanciale", "lardo", "lardo di colonnata"]),
             ("trockenfleisch", ["bresaola"]),
-            ("wildfleisch", ["wildgulasch", "wildragout"]),
+            (Game, ["wildgulasch", "wildragout"]),
+            (FreshWildBoar, ["wildschwein"]),
             ("cashewnuss", ["cashew", "cashewkern", "cashewmus"]),
             ("rucola", ["rucolablatt", "rucolablätter"]),
             ("teigwaren", ["spätzle", "eierspätzle", "eierspätzli", "knöpfle"]),

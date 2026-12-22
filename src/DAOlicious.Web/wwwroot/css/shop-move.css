@@ -57,3 +57,34 @@
 .shop-aisle { padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-line); }
 .shop-aisle__row { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .shop-aisle__row .input { flex: 1; min-width: 0; }
+
+/* Swipe right to tick (prototype): the row scrolls sideways over a "done" underlay. row-reverse
+   makes the resting position the row itself, so nothing jumps before the script runs. */
+.shop-swipe {
+    display: flex;
+    flex-direction: row-reverse;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.shop-swipe::-webkit-scrollbar { display: none; }
+.shop-swipe > .shop-row { flex: 0 0 100%; scroll-snap-align: end; background: var(--color-bg); }
+
+.shop-swipe__under {
+    display: flex;
+    flex: 0 0 40%;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-ok-bg);
+    color: var(--color-ok);
+    font-weight: var(--weight-strong);
+    scroll-snap-align: start;
+}
+
+@media print {
+    .shop-swipe__under { display: none; }
+}
