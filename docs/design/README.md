@@ -202,7 +202,13 @@ bg / surface / surface-2 / soft, on-accent on accent):
 
 Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or **Sehr gross**
 (150 %) for this device (wish 45b, [plans/display-settings.md](../plans/display-settings.md)).
-`/appearance?text=normal|gross|sehr-gross` sets the cookie `dao-text`, `App.razor` writes
+On an iPhone or iPad there is also **Automatisch**, the default: the app follows the text size of the
+iOS settings. `js/text-size.js` measures `-apple-system-body` (17 px is the iOS default) and maps
+it to the three sizes (from 19 px *Gross*, from 28 px, the accessibility sizes, *Sehr gross*), so
+only checked sizes appear; the cookie `dao-text-device` tells the server. It is not used as the
+root size itself, because iOS goes up to 53 px and no page holds there, and
+`<meta name="text-scale">` stays out for the same reason.
+`/appearance?text=auto|normal|gross|sehr-gross` sets the cookie `dao-text` (`auto` removes it), `App.razor` writes
 `data-text="large|larger"` onto `<html>`, and `tokens.css` raises the root size; everything in
 `rem` follows, media queries keep their breakpoints. Rules for building with it:
 - Size text, spacing and tap targets in `rem` (they grow); a hard minimum that must not grow

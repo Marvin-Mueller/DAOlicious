@@ -24,14 +24,24 @@ by day, one sheet per recipe and the shopping list.
    cooking, leftovers included, says so on the overview too. The shopping list keeps the notes of
    `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow".
    A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
-   line; a written version has its own steps, so there the line says it.
+   line; a written version has its own steps, so there the line says it. A substitute that
+   helps only some of the table is named with whom it helps.
 5. **Whole portions:** a sheet names the portions its amounts make, rounded up like the
-   shopping list. Who eats twice from one cooking counts twice. A dish from an earlier
+   shopping list; for a recipe without known portions it says how many times to cook it. Who eats twice from one cooking counts twice. A dish from an earlier
    cooking says so on the overview, and the sheet of a cooking that is partly kept says how to
    freeze and thaw it when someone eating it is histamine-sensitive.
 6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
    preview is always light. The drawings on the overview are the menu's own ingredient
    icons ([ingredient-icons.md](ingredient-icons.md)).
+7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
+   as days after the first one, with the occasions' names and times. "Plan" puts them into the
+   week from a chosen day on, for the people cooked for right now (its sheet names them): a menu stores no people, so
+   substitutes always fit who is at the table. Meal-prep and freezer links are not kept, those
+   dishes come back as cooked fresh. The first day can be chosen so that
+   the whole menu lies in the plan's window. A dish whose recipe is gone or in the trash, or whose
+   day is full, is named as not planned. An occasion only comes along when one of its
+   dishes was planned, so it never names a dinner that was there before. The same name replaces.
+   The week's button also shows for an empty week once a menu is saved.
 
 ## Rejected alternatives
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
