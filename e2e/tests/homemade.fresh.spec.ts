@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openSavedRecipe } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Homemade ingredients (ADR 0073, docs/plans/base-recipes-fit.md stage c): on an own recipe,
@@ -57,4 +57,54 @@ test('Recipe: use an own recipe as homemade and take it back', async ({ page }, 
 
   sheet = await openSheet(page);
   await expect(sheet.getByTestId('homemade-links')).toHaveCount(0);
+});
+
+async function saveOwn(page: Page, title: string, ingredients: string) {
+  await page.goto('/import');
+  await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/import\/draft\//);
+  await page.locator('input[name="Form.Title"]').fill(title);
+  await page.locator('textarea[name="Form.Ingredients"]').fill(ingredients);
+  await page.locator('textarea[name="Form.Steps"]').fill('Alles verrühren.');
+  await page.locator('button[name="Form.Action"][value="save"]').click();
+  await openSavedRecipe(page, title, 30_000);
+  return new URL(page.url()).pathname;
+}
+
+async function trash(page: Page, path: string) {
+  await page.goto(path);
+  await page.locator('.more-btn').first().click();
+  await afterPost(page, () => page.locator('#recipe-more form[action="/recipes/delete"] button').click());
+}
+
+// Stage c2: the own recipe is offered where the bought ingredient does not fit. Both recipes are
+// the test's own and quark is in no demo recipe, so nothing another spec reads changes.
+test('Substitute sheet: the own recipe stands in for the ingredient from now on', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
+  test.setTimeout(180_000);
+  const n = Date.now() % 100000;
+  const own = await saveOwn(page, `Haus${n} Quark`, '100 g Reis\n1 l Wasser');
+  const host = await saveOwn(page, `Auflauf ${n}`, '200 g Quark\n100 g Reis');
+
+  try {
+    const line = page.locator('.ingredients__item', { hasText: 'Quark' });
+    await line.locator('.ingredients__why').click();
+    const why = page.locator('.why-sheet:popover-open');
+    await why.locator('.why__head button').click();
+    const offer = page.locator('.swap-sheet:popover-open').getByTestId('homemade-swap');
+    await expect(offer).toContainText(`Haus${n} Quark`);
+    await expect(offer).toContainText('Passt');
+    await expectNoHorizontalScroll(page);
+    await afterPost(page, () => offer.getByRole('button', { name: 'Bei uns immer selbst gemacht' }).click());
+
+    // Still on the recipe being read; once rated, the line leads to the own recipe without a warning.
+    await expect(page).toHaveURL(new RegExp(`${host}$`));
+    await waitUntilRated(page);
+    await expect(line.getByTestId('homemade-line')).toHaveText(`Selbst gemacht: Haus${n} Quark`);
+    await expect(line.locator('.ingredients__why')).toHaveCount(0);
+    await expect(page.locator('.verdict-panel__label')).toHaveText('Passt');
+  } finally {
+    await trash(page, own);
+    await trash(page, host);
+  }
 });

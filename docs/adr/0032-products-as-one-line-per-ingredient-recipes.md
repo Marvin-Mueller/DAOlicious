@@ -58,7 +58,7 @@ must never be better than the data behind it (no medical promise).
    recipes (ADR 0019), without fetching. A scan of a product fetched more than 30 days ago
    shows the stored answer at once and starts one background refresh.
 8. **Scanning in the PWA, decoding on the device.** The camera image never leaves the phone.
-   `js/scanner.js` uses the native `BarcodeDetector` where present and otherwise the
+   `js/pages/scanner.js` uses the native `BarcodeDetector` where present and otherwise the
    `barcode-detector` polyfill (MIT, on `zxing-wasm`, MIT, on ZXing-C++, Apache 2.0), vendored
    under `wwwroot/lib/barcode/` and loaded only when the scan sheet opens. The WebAssembly file
    is served by the app itself, never from a CDN. Formats: EAN-13, EAN-8, UPC-A, UPC-E.

@@ -51,7 +51,8 @@ public enum ImportJobKind
 
     /// <summary>
     /// Set or remove a homemade link of the household and rebuild its overlay (ADR 0073):
-    /// <c>daolicious_ingest.homemade link</c> or <c>unlink</c>.
+    /// <c>daolicious_ingest.homemade link</c> or <c>unlink</c>; without an ingredient only the
+    /// rebuild after a recipe was saved (<c>refresh</c>).
     /// </summary>
     Homemade = 13,
 }
