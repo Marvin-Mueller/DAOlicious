@@ -98,18 +98,20 @@ public sealed class AppShell : Shell
         Environment.Exit(3);
     }
 
+    private static void Draw(UIKit.UIWindow[] windows, CoreGraphics.CGRect bounds)
+    {
+        foreach (var window in windows)
+        {
+            _ = window.DrawViewHierarchy(bounds, true);
+        }
+    }
+
     private static void Shot(string name)
     {
         var windows = UIKit.UIApplication.SharedApplication.ConnectedScenes.OfType<UIKit.UIWindowScene>().First().Windows;
         var bounds = windows[0].Bounds;
         var renderer = new UIKit.UIGraphicsImageRenderer(bounds.Size, new UIKit.UIGraphicsImageRendererFormat { Scale = 1 });
-        var data = renderer.CreateJpeg(0.45f, context =>
-        {
-            foreach (var window in windows)
-            {
-                _ = window.DrawViewHierarchy(bounds, true);
-            }
-        });
+        var data = renderer.CreateJpeg(0.45f, _ => Draw(windows, bounds));
         var text = Convert.ToBase64String(data.ToArray());
         for (var i = 0; i * 900 < text.Length; i++)
         {
