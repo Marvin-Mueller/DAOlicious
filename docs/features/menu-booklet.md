@@ -21,7 +21,7 @@ by day, one sheet per recipe and the shopping list.
    lines, lines without data, an old rating. An accepted written version prints its lines and
    steps, but the verdict stays the recipe's own and a note names what was replaced. The page
    never asks for a written version. A dish that does not suit everyone eating from its
-   cooking, leftovers included, says so on the overview too (while the verdicts print, point 9). The shopping list keeps the notes of
+   cooking, leftovers included, says so while the verdicts print (point 9): on its recipe sheet, and on the overview when it has none there (no recipes printed, or cooked on a day outside the menu). The shopping list keeps the notes of
    `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow",
    but not the lines the sheets leave out (`LeftOutLines.Without`). In a step the substitute comes first, "coconut milk (instead of cream)": an arrow as on the screen reads like two things to add.
    A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
@@ -34,7 +34,7 @@ by day, one sheet per recipe and the shopping list.
 6. **Paper:** a sheet is laid out once, at A4 in millimetres and points, and the preview is that
    sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
    drawings run to the edge; a printer that cannot print there crops or shrinks the
-   sheet, which only leaves a white frame: text keeps 10 mm from every edge. No sheet has a full-page fill, and
+   sheet, which only leaves a white frame: text keeps 10 mm from every edge, also where a long recipe or list runs onto the next page. No sheet has a full-page fill, and
    nothing uses CSS gradients, masks or transparency: Apple's PDF viewer showed such a fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
@@ -52,7 +52,7 @@ by day, one sheet per recipe and the shopping list.
    occasion's day; only a design picked by hand stands in the address, so the suggestion keeps
    following the name.
 9. **Verdicts on paper are a switch** (`tolerance`): on with the recipes, off on a card for the
-   table. The disclaimer prints once, where verdicts first appear, and only with them. Substitutes and
+   table. The disclaimer prints once and only with verdicts: on the first recipe, at the end of its text when that runs over several pages, or on the overview when no recipe follows. Substitutes and
    left-out lines always print, or someone cooks the wrong version. With the switch off, the
    page (not the paper) names dishes that do not suit everyone. The address carries the
    default that was shown, so only a switch moved by hand counts as a choice.

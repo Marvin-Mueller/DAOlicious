@@ -53,6 +53,9 @@ public sealed record MenuRecipe(
     /// <summary>Little enough text to print it larger where no large photo fills the page.</summary>
     public bool Brief => Lines <= 12;
 
+    /// <summary>Too much text for the larger type a sheet with a small photo has.</summary>
+    public bool Full => Lines > 15;
+
     /// <summary>Rough height in lines, ingredients and steps side by side; a step runs about 58 letters to the line.</summary>
     private double Lines => Math.Max(Text.Ingredients.Count * 1.4, Text.Instructions.Sum(s => Math.Ceiling(s.Length / 58.0) + 0.7));
 

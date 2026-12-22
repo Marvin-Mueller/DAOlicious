@@ -15,6 +15,7 @@
 
     const originals = new WeakMap();
     const running = new Map();
+    const shown = new Set();
     const photos = () => document.querySelectorAll('.menu-paper__photo img');
 
     // Eases in and out with no visible start or end.
@@ -87,6 +88,11 @@
         return new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.92));
     };
 
+    const release = img => {
+        if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        shown.delete(img);
+    };
+
     const update = async img => {
         let photo = originals.get(img);
         if (!photo) {
@@ -110,8 +116,9 @@
         if (img.dataset.melted === shape) return;
         const blob = await melt(photo, box, small, dark, name);
         if (!blob) return;
-        if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+        release(img);
         img.src = URL.createObjectURL(blob);
+        shown.add(img);
         img.dataset.melted = shape;
         await img.decode();
     };
@@ -123,7 +130,11 @@
         void next.finally(() => { if (running.get(img) === next) running.delete(img); });
     };
     const resized = new ResizeObserver(entries => entries.forEach(e => e.target.querySelectorAll('img').forEach(run)));
-    const all = () => photos().forEach(run);
+    const all = () => {
+        // Sheets switched off or left behind still hold their pictures.
+        [...shown].filter(img => !img.isConnected).forEach(release);
+        photos().forEach(run);
+    };
 
     window.dao = window.dao || {};
     window.dao.menuPhotos = () => [...running.values()];

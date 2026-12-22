@@ -1,5 +1,6 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, removeMeal } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, addDays, openDone, openSavedRecipe, removeMeal } from './fixtures';
 import type { Page } from '@playwright/test';
+import { firstLines } from './pdf-text';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
 // dialog (stubbed here), and the print view keeps the lines but drops every control.
@@ -164,6 +165,43 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   for (const address of [`/week?from=${again}`, week]) {
     await page.goto(address);
     await afterPost(page, () => removeMeal(meal));
+  }
+});
+
+test('Menu on paper: a recipe over several pages keeps its margin and prints the disclaimer', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
+  test.slow();
+
+  await page.goto('/import');
+  await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
+  const title = `Lange Suppe ${Date.now()}`;
+  await page.locator('input[name="Form.Title"]').fill(title);
+  await page.locator('textarea[name="Form.Ingredients"]').fill('50 g Haferflocken\n1 l Wasser');
+  await page.locator('textarea[name="Form.Steps"]').fill(
+    Array.from({ length: 60 }, (_, i) => `Runde ${i + 1}: Die Haferflocken langsam in das Wasser rühren und warten, bis alles sämig ist.`).join('\n'));
+  await page.locator('button[name="Form.Action"][value="save"]').click();
+  await openSavedRecipe(page, title);
+  const recipe = new URL(page.url()).pathname;
+
+  await page.locator('.section-dock [data-tour="plan"]').click();
+  const day = (await page.locator('form[action="/week/plan"] select[name=day] option').last().getAttribute('value'))!;
+  await page.locator('form[action="/week/plan"] select[name=day]').selectOption(day);
+  await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+
+  try {
+    await page.goto(`/week/menu?from=${day}&to=${day}&show=menu&show=recipes`);
+    await expect(page.getByTestId('menu-recipe').first()).toContainText(title);
+    const pages = firstLines(await page.pdf({ preferCSSPageSize: true }));
+    // The overview, the recipe's first page and at least one more.
+    expect(pages.length).toBeGreaterThan(2);
+    for (const top of pages) expect(top).toBeGreaterThan(10);
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.menu-sheets').getByText('Kein medizinisches Versprechen').filter({ visible: true })).toHaveCount(1);
+    await page.emulateMedia({ media: 'screen' });
+  } finally {
+    await page.goto(`/week?from=${day}`);
+    await afterPost(page, () => removeMeal(page.locator('.plan-meal').filter({ has: page.locator(`a[href="${recipe}"]`) }).first()));
   }
 });
 

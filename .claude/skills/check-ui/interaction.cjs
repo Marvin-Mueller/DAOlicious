@@ -57,6 +57,10 @@ const paths = [
   ['Cook next', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current a.btn--primary')],
   ['Cook timer', '/recipe/yellow-kartoffelgratin/cook#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/shopping', p => p.locator('form[action="/shopping/clear"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
+  // Menu to print: another look and the verdict switch keep the page in place.
+  ['Plan dish', '/recipe/yellow-kartoffelgratin', p => p.locator('form[action="/week/plan"] button[type=submit]'), p => p.locator('.section-dock [data-tour="plan"]').click()],
+  ['Menu design', '/week/menu', p => p.locator('.menu-designs__item', { hasText: 'Sommer' })],
+  ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]')],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
   ['Add person', '/profile/person/new', p => p.locator('form[action="/profile/save"] .person-form__footer button'), p => p.fill('#name', 'Robin')],

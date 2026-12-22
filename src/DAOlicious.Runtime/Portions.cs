@@ -153,7 +153,7 @@ public static partial class Portions
         amount is { } a && Math.Abs(factor - 1.0) >= 0.001 ? Round(a * factor, unit) : amount;
 
     /// <summary>Nobody measures half a pinch.</summary>
-    private static bool IsPinch(string? unit) => string.Equals(unit?.Trim(), "Prise", StringComparison.OrdinalIgnoreCase);
+    private static bool IsPinch(string? unit) => string.Equals(Bare(unit), "Prise", StringComparison.OrdinalIgnoreCase);
 
     private enum UnitKind
     {
@@ -171,9 +171,12 @@ public static partial class Portions
     ],
     StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The unit without spaces around it and the dot of an abbreviation.</summary>
+    private static string Bare(string? unit) => unit?.Trim().TrimEnd('.') ?? "";
+
     private static UnitKind KindOf(string? unit)
     {
-        var u = unit?.Trim().TrimEnd('.') ?? "";
+        var u = Bare(unit);
         return u switch
         {
             "" => UnitKind.Piece,

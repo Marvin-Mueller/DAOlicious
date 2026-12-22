@@ -57,7 +57,7 @@
         }
         </div>
     </div>
-    @if (Tolerance && !Numbers)
+    @if (Tolerance && (!Numbers || Booklet.Recipes.Count == 0))
     {
         <p class="menu-paper__folio"><span>@T["About.Disclaimer"]</span></p>
     }
@@ -125,8 +125,9 @@
         <span class="menu-item__kept">@kept</span>
     };
 
-    // With the recipes behind it, each one says so on its own sheet.
-    private RenderFragment? Unfit(MenuDish dish) => !dish.Unfit || !Tolerance || Numbers ? null : __builder =>
+    // A dish with a recipe behind it says so on that sheet. Leftovers and freezer meals cooked on
+    // other days have none, so they say it here.
+    private RenderFragment? Unfit(MenuDish dish) => !dish.Unfit || !Tolerance || (Numbers && dish.Recipe is not null) ? null : __builder =>
     {
         @(" ")<VerdictBadge Verdict="Verdict.Red" />
     };

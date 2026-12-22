@@ -108,6 +108,7 @@
 .menu-recipe__ingredients .amount-line__qty { justify-content: flex-start; text-align: start; font-weight: var(--weight-strong); }
 .menu-recipe__swap { display: block; font: var(--type-paper-small); color: var(--color-text-2); }
 .menu-recipe__note { padding-top: 2mm; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-recipe__disclaimer { padding-top: 6mm; font: var(--type-paper-small); color: var(--color-text-2); }
 .menu-recipe__steps ol { counter-reset: menu-step; }
 .menu-recipe__steps li { display: grid; grid-template-columns: 9mm minmax(0, 1fr); align-items: baseline; margin-bottom: 0.5lh; counter-increment: menu-step; break-inside: avoid; }
 .menu-recipe__steps li:last-child, .menu-shopping__group:last-child { margin-bottom: 0; }
@@ -140,7 +141,7 @@
 .menu-paper--small .menu-recipe__title { margin-bottom: 0 !important; font: var(--type-paper-title-s); hyphens: auto; }
 /* The steps start where the photo does. */
 .menu-paper--small:not(.menu-recipe--long) .menu-recipe__body { grid-template-columns: 66mm minmax(0, 1fr); margin-top: 12mm; }
-.menu-paper--small:not(.menu-recipe--long) :is(.menu-recipe__steps, .menu-recipe__ingredients) { font: var(--type-paper-lead); }
+.menu-paper--small:not(.menu-recipe--long, .menu-recipe--full) :is(.menu-recipe__steps, .menu-recipe__ingredients) { font: var(--type-paper-lead); }
 .menu-paper--small.menu-paper--dark .menu-paper__photo { width: auto; max-height: none; left: 0; height: var(--menu-name); }
 .menu-paper--small.menu-paper--dark .menu-paper__name { min-height: 122mm; margin-bottom: 0; }
 .menu-cover.menu-paper--small .menu-paper__photo { display: none; }
@@ -177,12 +178,13 @@
     .menu-paper { zoom: 1; width: 100%; min-height: 288mm; margin: 0; box-shadow: none; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }
     .menu-recipe--spread .menu-paper__first { min-height: 288mm; }
-    /* Sheets that may run over: a table repeats its head on every page, the foot is a page margin. */
+    /* Sheets that may run over: a table repeats its head on every page, but only a head that must not
+       break itself. The foot is a page margin. */
     .menu-paper--flow, .menu-paper__next { page: menu-flow; display: table; min-height: 0; padding: 0; border: 0; }
-    .menu-paper--flow::before { content: ""; display: table-header-group; height: 14mm; }
+    .menu-paper--flow::before { content: ""; display: table-header-group; height: 14mm; break-inside: avoid; }
     .menu-paper--flow .menu-paper__main { padding-bottom: 0; }
     .menu-paper--flow .menu-paper__folio { display: none; }
     .menu-paper__next { width: calc(100% - 36mm); margin-inline: 18mm; break-before: page; }
-    .menu-paper__top { display: table-header-group; }
+    .menu-paper__top { display: table-header-group; break-inside: avoid; }
     .menu-paper__running { padding: 12mm 0 5mm !important; }
 }

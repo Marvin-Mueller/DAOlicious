@@ -34,7 +34,8 @@
 .menu-designs__sheet img { position: absolute; top: 0; right: 0; width: 92%; height: auto; }
 .menu-designs__title, .menu-designs__line { display: block; height: 2px; width: 55%; background: var(--color-line-strong); }
 .menu-designs__title { height: 5px; width: 75%; margin-bottom: var(--space-1); background: var(--color-accent); border-radius: var(--radius-pill); }
-.menu-designs__name { font: var(--type-caption); font-weight: var(--weight-regular); color: var(--color-text-2); text-align: center; hyphens: auto; overflow-wrap: anywhere; }
+/* A little wider than its sheet: "Weihnachten" fits on one line on a phone. */
+.menu-designs__name { margin-inline: calc(-1 * var(--space-1)); font: var(--type-caption); font-weight: var(--weight-regular); color: var(--color-text-2); text-align: center; hyphens: auto; overflow-wrap: anywhere; }
 .menu-designs__item:has(input:checked) .menu-designs__ring { outline: 3px solid var(--color-text); outline-offset: 2px; }
 .menu-designs__item:has(input:checked) .menu-designs__name { color: var(--color-text); font-weight: var(--weight-strong); }
 .menu-designs__item:has(input:focus-visible) .menu-designs__ring { outline: 3px solid var(--color-focus); outline-offset: 2px; }

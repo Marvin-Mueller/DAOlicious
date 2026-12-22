@@ -46,6 +46,10 @@
                 @Steps
             }
         </div>
+        @if (Flows && Disclaims)
+        {
+            <p class="menu-recipe__disclaimer">@T["About.Disclaimer"]</p>
+        }
     </div>
     <p class="menu-paper__folio"><span>@FootText</span><span class="menu-paper__no">@Entry.Number</span></p>
     </div>
@@ -76,14 +80,18 @@
     // Much text with a photo: photo and ingredients on one sheet, the steps on the next.
     private bool Spread => !Entry.OnePage && Photo is not null;
 
+    // Runs over onto further pages, where a foot at the end of the sheet does not print.
+    private bool Flows => !Entry.OnePage && !Spread;
+
     private string Css => string.Join(' ', new[]
     {
         Photo is null ? null : "menu-paper--photo",
         Photo is null && Art is not null ? "menu-paper--art" : null,
-        Entry.OnePage || Spread ? null : "menu-paper--flow",
+        Flows ? "menu-paper--flow" : null,
         Entry.OnePage ? null : "menu-recipe--long",
         Spread ? "menu-recipe--spread" : null,
         Entry.Brief ? "menu-recipe--brief" : null,
+        Entry.Full ? "menu-recipe--full" : null,
         Photo is null && Art is null ? "menu-paper--numeral" : null,
     }.OfType<string>());
 
@@ -218,7 +226,9 @@
     };
 
     // The disclaimer once in the booklet, where the verdicts start; the menu's name on the other sheets.
-    private string FootText => Tolerance && Entry.Number == 1 ? T["About.Disclaimer"] : MenuTitle;
+    private bool Disclaims => Tolerance && Entry.Number == 1;
+
+    private string FootText => Disclaims && !Flows ? T["About.Disclaimer"] : MenuTitle;
 
     // On paper the substitute comes first and the original is named behind it: "cream → coconut milk"
     // reads as two things to add when the arrow is a millimetre wide.

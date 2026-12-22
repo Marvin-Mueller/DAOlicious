@@ -93,6 +93,40 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Equal(1, Count(Sheets(chosen), Disclaimer));
     }
 
+    [Fact]
+    public async Task Menu_LeftoversCookedBeforeTheMenu_SayOnTheOverviewThatTheyDoNotFit()
+    {
+        var tomorrow = _today.AddDays(1);
+        PlanUnfitDinner();
+        _ = _plan.Add(tomorrow, MealSlot.Dinner, "shakshuka", "Shakshuka", _robin.Id, _today);
+        _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
+
+        // No sheet of its own on that day, so the overview is the only place left.
+        var alone = Sheets(await MenuPage(Days(1, 1)));
+        Assert.DoesNotContain("data-testid=\"menu-recipe\"", alone, StringComparison.Ordinal);
+        Assert.Contains("Passt nicht", alone, StringComparison.Ordinal);
+        Assert.Equal(1, Count(alone, Disclaimer));
+
+        // Beside a recipe with a sheet the disclaimer still prints once.
+        _ = _plan.Add(tomorrow, MealSlot.Lunch, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        var both = Sheets(await MenuPage(Days(1, 1)));
+        Assert.Contains("Passt nicht", both, StringComparison.Ordinal);
+        Assert.Equal(1, Count(both, Disclaimer));
+    }
+
+    [Fact]
+    public async Task Menu_RecipeOverSeveralPages_HasTheDisclaimerInItsText()
+    {
+        _query.Setup("gratin", _query.GetById("gratin")! with { Instructions = [.. Enumerable.Repeat("Sahne erhitzen.", 30)] });
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+
+        var sheets = Sheets(await MenuPage(Days(0, 0)));
+
+        Assert.Contains("menu-paper--flow", sheets, StringComparison.Ordinal);
+        Assert.Matches($"menu-recipe__disclaimer\">[^<]*{Disclaimer}", sheets);
+        Assert.Equal(1, Count(sheets, Disclaimer));
+    }
+
     [Theory]
     // The switch was not touched, only the recipes were: the verdicts follow them.
     [InlineData("&show=menu&tolerance=on&tolerance=yes", false)]
