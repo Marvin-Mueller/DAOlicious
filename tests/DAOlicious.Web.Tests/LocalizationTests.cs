@@ -20,6 +20,9 @@ public sealed partial class LocalizationTests
 
     /// <summary>Every source folder whose files use UI texts.</summary>
     private static readonly string[] TextSources = [Web, Ui];
+
+    /// <summary>The native app has a few texts of its own; its demo recipes are German data.</summary>
+    private static readonly string App = Path.Combine(Root, "src", "DAOlicious.App");
     private static readonly IReadOnlyDictionary<string, string> German = TextCatalog.ReadFile(UiLanguage.German);
 
     /// <summary>Internal tool page with sample content, not part of the user-facing app.</summary>
@@ -199,7 +202,7 @@ public sealed partial class LocalizationTests
     private static HashSet<string> UsedKeys()
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
-        var sources = TextSources.SelectMany(d => Directory.EnumerateFiles(d, "*.razor", SearchOption.AllDirectories)
+        var sources = TextSources.Append(App).SelectMany(d => Directory.EnumerateFiles(d, "*.razor", SearchOption.AllDirectories)
                 .Concat(Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
         foreach (var source in sources)

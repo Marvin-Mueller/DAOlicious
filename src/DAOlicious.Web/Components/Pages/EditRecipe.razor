@@ -40,7 +40,7 @@ else
         <Notice Kind="error">@T.Text(_error)</Notice>
     }
 
-    <form method="post" data-enhance @formname="recipe-edit" @onsubmit="HandleSubmit" class="form">
+    <form method="post" data-enhance @formname="recipe-edit" data-live-hold @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <input type="hidden" name="Form.Sent" value="1" />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />

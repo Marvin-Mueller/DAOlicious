@@ -135,8 +135,11 @@
         });
 
         // An open popup covers the search button's place: hide it meanwhile.
-        map.on('popupopen', () => el.classList.add('market-map--popup'));
-        map.on('popupclose', () => el.classList.remove('market-map--popup'));
+        // An open popup or an offered search holds a live refresh back (js/app.js), which would
+        // draw the map anew.
+        const holdLive = () => el.toggleAttribute('data-live-busy', el.classList.contains('market-map--popup') || !form.hidden);
+        map.on('popupopen', () => { el.classList.add('market-map--popup'); holdLive(); });
+        map.on('popupclose', () => { el.classList.remove('market-map--popup'); holdLive(); });
 
         // Only a move by the person offers the search: not the first fit, not a popup's
         // auto-pan, not a resize. Input on the map itself (not on a pin or popup) counts.
@@ -150,6 +153,7 @@
             sessionStorage.setItem(VIEW_KEY, JSON.stringify({ loadedAt, center: [c.lat, c.lng], zoom: map.getZoom() }));
             if (byPerson) form.hidden = false;
             byPerson = false; // a later auto-pan does not count
+            holdLive();
         });
         form.addEventListener('submit', () => {
             const c = map.getCenter().wrap(); // after panning across the date line

@@ -106,6 +106,25 @@ def requests(home: tuple[str, dict[str, str]] | None) -> Line:
     return Line("Performance", "CSS and JS files on the home page", str(n), "≤ 10", n <= 10)
 
 
+def vitals(status: dict | None) -> list[Line]:
+    """Slowest page area in real use, by the limits the app itself reports (WebVitals.cs)."""
+    data = (status or {}).get("vitals") or {}
+    limits = data.get("limits") or {}
+    lines = []
+    for key, name in (("lcp", "LCP"), ("inp", "INP")):
+        limit = limits.get(f"{key}Ms")
+        views = [(a[key]["p75"], a["area"]) for a in data.get("areas") or []
+                 if a.get(key) and a[key]["count"] >= limits.get("minViews", float("inf"))]
+        metric = f"Live {name} p75 of the slowest area"
+        threshold = "good limit" if limit is None else f"≤ {limit:.0f} ms"
+        if limit is None or not views:
+            lines.append(Line("Performance", metric, "?", threshold, None))
+        else:
+            p75, area = max(views)
+            lines.append(Line("Performance", metric, f"{p75:.0f} ms ({area})", threshold, p75 <= limit))
+    return lines
+
+
 def csp(home: tuple[str, dict[str, str]] | None) -> Line:
     if home is None:
         return Line("Security", "Script CSP enforced (not Report-Only)", "?", "enforced", None)
@@ -189,7 +208,7 @@ def main() -> int:
         status = None
     home = fetch(f"{base}/")
     lines = [audit_age(), gold_set(), false_green(status), gap_lines(status), requests(home),
-             wcag22(), csp(home), hsts(home), *dependabot(), *master_ci(), mutation_floor(),
+             *vitals(status), wcag22(), csp(home), hsts(home), *dependabot(), *master_ci(), mutation_floor(),
              workflow_green("Tests", "Last mutation run on master", "mutation.yml"),
              workflow_green("Security", "Last ZAP baseline scan", "zap.yml"),
              prod_errors(status)]

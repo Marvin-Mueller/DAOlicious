@@ -62,25 +62,36 @@
     // Before sign-in /ops answers 401 and the server would not keep the numbers anyway.
     const signedOut = path => /^\/(sign-in|invite)(\/|$)/.test(path);
     const first = location.pathname;
-    let view = { path: first, lcp: null, inp: null, cls: null };
+    const FAST_TAP_MS = 40;
+    const viewOf = path => ({ path, lcp: null, inp: null, cls: null, tapped: false });
+    let view = viewOf(first);
 
     const watch = (type, onEntry, options = {}) => {
         try {
-            new PerformanceObserver(list => list.getEntries().forEach(onEntry)).observe({ type, buffered: true, ...options });
-        } catch { /* entry type not supported here */ }
+            const observer = new PerformanceObserver(list => list.getEntries().forEach(onEntry));
+            observer.observe({ type, buffered: true, ...options });
+            return () => observer.takeRecords().forEach(onEntry);
+        } catch { return () => {}; } // entry type not supported here
     };
     watch('largest-contentful-paint', e => { if (view.path === first) view.lcp = e.startTime; });
     watch('layout-shift', e => { if (!e.hadRecentInput) view.cls = (view.cls ?? 0) + e.value; });
-    watch('event', e => { if (e.interactionId) view.inp = Math.max(view.inp ?? 0, e.duration); }, { durationThreshold: 40 });
+    const flushTaps = watch('event', e => { if (e.interactionId) view.inp = Math.max(view.inp ?? 0, e.duration); }, { durationThreshold: FAST_TAP_MS });
+    // The browser reports no tap faster than the threshold. Such a view still has to count, with
+    // the threshold as upper bound, or the percentile would cover the slow views only.
+    if (PerformanceObserver.supportedEntryTypes?.includes('event')) {
+        ['click', 'keydown'].forEach(type => document.addEventListener(type, e => { if (e.isTrusted) view.tapped = true; }, { capture: true, passive: true }));
+    }
 
     const send = () => {
-        const { path, lcp, inp, cls } = view;
+        flushTaps();
+        const { path, lcp, cls } = view;
+        const inp = view.inp ?? (view.tapped ? FAST_TAP_MS : null);
         if ((lcp === null && inp === null && cls === null) || signedOut(path)) return;
         const round = v => (v === null ? null : Math.round(v * 1000) / 1000);
         navigator.sendBeacon('/ops/vitals', new Blob(
             [JSON.stringify({ path, lcp: round(lcp), inp: round(inp), cls: round(cls) })],
             { type: 'application/json' }));
-        view = { path, lcp: null, inp: null, cls: null };
+        view = viewOf(path);
     };
 
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); });
@@ -88,6 +99,6 @@
     window.Blazor?.addEventListener('enhancedload', () => {
         if (location.pathname === view.path) return;
         send();
-        view = { path: location.pathname, lcp: null, inp: null, cls: null };
+        view = viewOf(location.pathname);
     });
 })();
