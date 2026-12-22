@@ -109,7 +109,7 @@
 </div>
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
-                Phase="_phase" Now="@_now" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
+                Phase="_phase" Now="@_now.Field" NowMs="_now.Ms" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
 
 <form id="diary-complaint" popover class="sheet" method="post" action="/diary/symptoms" data-enhance aria-labelledby="diary-complaint-title">
     <AntiforgeryToken />
@@ -340,7 +340,7 @@ else
     private List<(string Id, string Title)> _planned = [];
     private List<string> _titles = [];
     private bool _recipesFailed;
-    private string _now = "";
+    private (string Field, long Ms) _now = ("", 0);
     private DiaryPatternResult _hints = null!;
     private int _unknown;
     private IReadOnlyList<DayMarkHint> _dayHints = [];
@@ -362,7 +362,8 @@ else
 
         _private = DiaryAccess.IsPrivate(HttpContext, _person.Id);
         _today = Audiences.Today();
-        _now = Audiences.LocalNow().ToString(DiaryEndpoints.TimeFormat, System.Globalization.CultureInfo.InvariantCulture);
+        var now = Audiences.LocalNow();
+        _now = (now.ToString(DiaryEndpoints.TimeFormat, System.Globalization.CultureInfo.InvariantCulture), Audiences.FromLocal(now).ToUnixTimeMilliseconds());
         var language = T.Language.Content;
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<DiaryPage>());
         var since = AllParam == "1" ? DateOnly.MinValue : _today.AddDays(-RecentDays);
@@ -442,7 +443,7 @@ else
     {
         <div class="field">
             <label for="@id" class="field__label">@T["Diary.When"]</label>
-            <input id="@id" name="at" type="datetime-local" class="input" value="@_now" max="@_now" />
+            <input id="@id" name="at" type="datetime-local" class="input" value="@_now.Field" max="@_now.Field" data-now="@_now.Ms" />
         </div>
     };
 }

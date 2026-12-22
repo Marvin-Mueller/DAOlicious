@@ -76,6 +76,7 @@
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
   //   match     word | prefix | suffix | part  (relative to one word of the ingredient text)
+  //             name  (the canonical name, alone or after adjectives: for words that mean something else in a longer line)
   //   contains  certainly contained       may  depends on the product ("check label")
   //   lactose   High | Low | None — fallback only, when lactose.json knows nothing
   //   alternatives  substitutes that solve exactly the traits listed under fixes;
@@ -142,6 +143,18 @@
     { "key": "gruenkern",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "emmer",       "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "einkorn",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
+    { "key": "gruenkorn", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Green spelt (Grünkern)" },
+    { "key": "zweikorn", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Emmer" },
+    { "key": "spelz", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Spelt; \"kleiner Spelz\" is einkorn" },
+    { "key": "dunst", "match": "name", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Fine wheat semolina; \"Maisdunst\" is corn" },
+    // A grain that is not named: gluten in practice, wheat depends. Pseudo-cereals carry none.
+    { "key": "getreide", "match": "part", "contains": ["Gluten"], "may": ["Wheat", "Fructans"] },
+    { "key": "pseudogetreide", "match": "part" },
+    { "key": "getreidefrei", "match": "part" },
+    { "key": "lakritz", "match": "part", "may": ["Gluten", "Wheat"], "note": "Mostly bound with wheat flour" },
+    { "key": "baerendreck", "match": "part", "may": ["Gluten", "Wheat"], "note": "Swiss and Southern German word for liquorice" },
+    { "key": "gluten", "match": "name", "contains": ["Gluten", "Wheat"], "note": "Vital wheat gluten; only the name, labels write \"gluten-frei\" too" },
+    { "key": "vitalgluten", "match": "part", "contains": ["Gluten", "Wheat"], "note": "Vital wheat gluten" },
     { "key": "kamut",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "khorasan",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "triticale",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -157,6 +170,9 @@
     { "key": "seitan",      "match": "part", "protein": true, "contains": ["Gluten", "Wheat"] },
     { "key": "bulgur",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Quinoa", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, eigener Geschmack." } ] },
+    { "key": "bulghur", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
+    { "key": "boulghour", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
+    { "key": "boulgour", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "bulgur" },
     { "key": "couscous",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Hirse", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Ähnliche Körnung, kürzer garen." } ] },
     { "key": "griess",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"],
@@ -211,6 +227,7 @@
       "alternatives": [ { "toDisplay": "Glutenfreies Paniermehl", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Gibt es fertig; oder gemahlene Cornflakes ohne Malz." } ] },
     { "key": "semmelbroesel", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"],
       "alternatives": [ { "toDisplay": "Glutenfreies Paniermehl", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Gibt es fertig; oder gemahlene Cornflakes ohne Malz." } ] },
+    { "key": "broesmeli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "note": "Swiss word for breadcrumbs", "alternativesOf": "paniermehl" },
     { "key": "broesel",     "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "broesel",     "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "panko",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -225,6 +242,9 @@
       "alternatives": [ { "toDisplay": "Glutenfreie Brötchen", "context": "Any", "quality": "Noticeable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl." } ] },
     { "key": "semmel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "toast",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Soy"] },
+    { "key": "backwaren", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "Sesame", "TreeNuts"] },
+    { "key": "gebaeck", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"] },
+    { "key": "gebaeck", "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"] },
     { "key": "baguette",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     // Swiss rolls (gold set 2026-12-20).
     { "key": "buerli",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame", "Soy", "Lupin"], "alternativesOf": "broetchen" },
@@ -295,6 +315,7 @@
     { "key": "biskuit",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"],
       "alternatives": [ { "toDisplay": "Biskuit aus glutenfreier Mehlmischung", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Selbst gebacken: glutenfreie Mehlmischung in gleicher Menge statt Weizenmehl, etwas lockerer mit einem Teil Stärke. Das Ei bleibt." } ] },
     { "key": "biskuitboden", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "note": "Sponge base, bought or baked", "alternativesOf": "biskuit" },
+    { "key": "tortenboden", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Milk"], "note": "Ready-made cake base", "alternativesOf": "biskuit" },
     { "key": "loeffelbiskuit", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Löffelbiskuits", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Nur als glutenfrei gekennzeichnete Ware; das Ei bleibt." } ] },
     { "key": "teig",        "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "note": "Ready-made doughs (puff, pizza, shortcrust, yeast dough)" },
@@ -359,6 +380,13 @@
     { "key": "gnocchi",     "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Egg", "Fructans", "Nightshades"] },
     { "key": "spaetzle",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },
     { "key": "knoepfle",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    // Swiss spellings. Their flours are plain wheat flour: no egg.
+    { "key": "spaetzli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "knoepfli", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"] },
+    { "key": "spaetzlemehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "mehl" },
+    { "key": "knoepflemehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "mehl" },
+    { "key": "spaetzlimehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "mehl" },
+    { "key": "knoepflimehl", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "alternativesOf": "mehl" },
     { "key": "maultasche",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Meat", "Pork"] },
     { "key": "schupfnudel", "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Egg", "Fructans", "Nightshades"] },
     { "key": "udon",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
@@ -398,6 +426,8 @@
     { "key": "tortillachip", "match": "part" },
     { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"] },
     { "key": "cornflakes",  "match": "part",   "may": ["Gluten"], "note": "May contain barley malt" },
+    { "key": "rice crispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
+    { "key": "rice krispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "oblate",      "match": "part",   "contains": ["Gluten", "Wheat"] },
     { "key": "waffel",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy"] },
     { "key": "pumpernickel","match": "part",   "contains": ["Gluten", "Fructans"], "may": ["Wheat"] },
@@ -429,6 +459,9 @@
     { "key": "roux",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"] },
     { "key": "bier",        "match": "part",   "contains": ["Gluten", "Alcohol"], "may": ["Wheat"],
       "alternatives": [ { "toDisplay": "Glutenfreies Bier", "context": "Any", "quality": "Equivalent", "fixes": ["Gluten"], "note": "Löst nur das Gluten, der Alkohol bleibt." } ] },
+    { "key": "pils", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
+    { "key": "pilsner", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
+    { "key": "pilsener", "match": "word", "contains": ["Gluten", "Alcohol"], "may": ["Wheat"], "alternativesOf": "bier" },
     { "key": "bierschinken","match": "part",   "contains": ["Meat"], "may": ["Pork"] },
     // Verbs that contain "bier" ("längs halbiert", "probieren"): no beer (accuracy audit 2026-12-09).
     { "key": "halbier",     "match": "part" },
@@ -440,6 +473,9 @@
     { "key": "scampi",      "match": "part",   "contains": ["Crustaceans"] },
     { "key": "gamba",       "match": "prefix", "contains": ["Crustaceans"] },
     { "key": "crevette",    "match": "part",   "contains": ["Crustaceans"] },
+    { "key": "krevette", "match": "part", "contains": ["Crustaceans"] },
+    { "key": "krustentier", "match": "part", "contains": ["Crustaceans"] },
+    { "key": "schalentier", "match": "part", "contains": ["Crustaceans", "Molluscs"], "note": "Crustaceans or shelled molluscs: the word covers both" },
     { "key": "prawn",       "match": "part",   "contains": ["Crustaceans"] },
     { "key": "krabbe",      "match": "part",   "contains": ["Crustaceans"] },
     { "key": "krabben",     "match": "prefix", "contains": ["Crustaceans"] },
@@ -549,6 +585,9 @@
     { "key": "matjes",      "match": "part",   "contains": ["Fish"] },
     { "key": "rollmops",    "match": "part",   "contains": ["Fish"] },
     { "key": "makrele",     "match": "part",   "contains": ["Fish"] },
+    { "key": "mahi mahi", "match": "word", "contains": ["Fish"], "note": "Dolphinfish" },
+    { "key": "mahimahi", "match": "part", "contains": ["Fish"] },
+    { "key": "bueckling", "match": "part", "contains": ["Fish"], "note": "Smoked herring" },
     { "key": "sardine",     "match": "part",   "contains": ["Fish"] },
     { "key": "sardelle",    "match": "part",   "contains": ["Fish"] },
     { "key": "anchovi",     "match": "part",   "contains": ["Fish"] },
@@ -564,6 +603,7 @@
     { "key": "saibling",    "match": "part",   "contains": ["Fish"] },
     { "key": "karpfen",     "match": "part",   "contains": ["Fish"] },
     { "key": "wels",        "match": "word",   "contains": ["Fish"] },
+    { "key": "welsfilet",   "match": "part",   "contains": ["Fish"] },
     { "key": "waller",      "match": "word",   "contains": ["Fish"] },
     { "key": "pangasius",   "match": "part",   "contains": ["Fish"] },
     { "key": "tilapia",     "match": "part",   "contains": ["Fish"] },
@@ -597,6 +637,8 @@
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Peanut", "GrassPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
     { "key": "erdnuesse",   "match": "part",   "contains": ["Peanut", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Peanut", "GrassPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." } ] },
+    { "key": "erdnuessli", "match": "part", "contains": ["Peanut", "Nickel"], "alternativesOf": "erdnuss" },
+    { "key": "spanische nuessli", "match": "word", "contains": ["Peanut", "Nickel"], "note": "Swiss word for peanuts; \"Nüsslisalat\" is lamb's lettuce", "alternativesOf": "erdnuss" },
     { "key": "satay",       "match": "part",   "may": ["Peanut"] },
 
     // ======================= Soy [EU] =======================
@@ -679,6 +721,14 @@
         { "toDisplay": "Soja-Schlagcreme", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
         { "toDisplay": "Hafer-Schlagcreme", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
         { "toDisplay": "Kokos-Schlagcreme", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
+    // Austrian names. "obers" only as a word or its end: "Oberschenkel" is a thigh.
+    { "key": "obers", "match": "word", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
+    { "key": "obers", "match": "suffix", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sahne" },
+    { "key": "schlagobers", "match": "part", "contains": ["Milk"], "lactose": "High", "alternativesOf": "schlagsahne" },
+    { "key": "kokosobers", "match": "part" },
+    { "key": "sojaobers", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
+    { "key": "haferobers", "match": "part", "contains": ["Gluten", "Nickel"] },
+    { "key": "pflanzenobers", "match": "part" },
     { "key": "sahnesteif",  "match": "part" },
     { "key": "kokossahne",  "match": "part" },
     { "key": "sojasahne",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
@@ -722,6 +772,7 @@
         { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
         { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
         { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "Histamine"], "note": "Leicht kokosig." } ] },
+    { "key": "sauerobers", "match": "part", "contains": ["Milk"], "lactose": "High", "alternativesOf": "sauerrahm" },
     { "key": "saure sahne", "match": "word",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         // A dollop on top (chili, baked potato, soup): plain soy yoghurt (plant-raw-dairy-swaps, sources.md DFS).
@@ -755,6 +806,8 @@
     { "key": "quark",       "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Pflanzliche Quark-Alternative", "toCanonical": "pflanzenquark", "context": "Any", "quality": "Noticeable", "fixes": ["Milk", "Lactose"], "note": "Etwas weicher und milder als Quark; für Dips, Füllungen und Cremes gut." } ] },
+    { "key": "topfen", "match": "part", "contains": ["Milk"], "lactose": "High", "note": "Austrian word for quark", "alternativesOf": "quark" },
+    { "key": "stopfen", "match": "part", "note": "\"zum Stopfen\"" },
     { "key": "skyr",        "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "joghurt",     "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
@@ -782,29 +835,29 @@
     { "key": "erdnussbutter","match": "part",  "contains": ["Peanut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut"], "note": "Streicht und bindet ähnlich, schmeckt nach Kernen statt nach Erdnuss; Etikett prüfen, ob Spuren von Erdnüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Peanut", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "kakaobutter", "match": "part" },
     { "key": "sheabutter",  "match": "part" },
     { "key": "mandelbutter","match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Streicht und bindet ähnlich wie Mandelmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "mandelmus",   "match": "part",   "contains": ["TreeNuts", "Almond", "Nickel"], "alternativesOf": "mandelbutter" },
     { "key": "cashewbutter","match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Cremig wie Cashewmus, aber weniger süss; in Saucen und Dressings mit etwas Wasser glatt rühren. Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "cashewmus",   "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"], "alternativesOf": "cashewbutter" },
     { "key": "haselnussmus","match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods"], "note": "Streicht und bindet ähnlich wie Nussmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "haselnussbutter","match": "part", "contains": ["TreeNuts", "Hazelnut", "Nickel"], "alternativesOf": "haselnussmus" },
     // Plain "Nussmus" names no nut; "word" so that "Erdnussmus" or "Walnussmus" keep their own nut.
     { "key": "nussmus",     "match": "word",   "contains": ["TreeNuts", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Streicht und bindet ähnlich wie Nussmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "butterbohne", "match": "part",   "contains": ["Legumes", "Gos", "Nickel"] },
     { "key": "butternut",   "match": "part",   "note": "Squash variety" },
     // Plant dairy alternatives: longer than "butter", "quark", "kaese", so no milk; the base
@@ -819,6 +872,8 @@
       "alternatives": [ { "toDisplay": "Vegetarischer Käse (mikrobielles Lab)", "toCanonical": "", "context": "Any", "quality": "Equivalent", "fixes": ["AnimalRennet"], "note": "Viele Käse gibt es mit mikrobiellem Lab; Etikett prüfen." },
         // Melting cheese on a gratin or bake: plant grated cheese (plant-dairy-swaps).
         { "toDisplay": "Pflanzlicher Reibkäse", "toCanonical": "pflanzenkäse", "context": "Baking", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "AnimalRennet"], "note": "Schmilzt im Ofen, zieht aber kaum Fäden und schmeckt milder." } ] },
+    { "key": "hartkase", "match": "part", "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "alternativesOf": "kaese" },
+    { "key": "scheiblette", "match": "part", "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Processed cheese slices", "alternativesOf": "kaese" },
     { "key": "frischkaese", "match": "part",   "contains": ["Milk"], "lactose": "High",
       "alternatives": [
         { "toDisplay": "Pflanzlicher Frischkäse", "toCanonical": "pflanzenfrischkäse", "context": "Any", "quality": "Acceptable", "fixes": ["Milk", "Lactose"], "note": "Streicht und bindet ähnlich, schmeckt etwas milder." } ] },
@@ -871,11 +926,15 @@
     { "key": "taleggio",    "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "provolone",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
     { "key": "roquefort",   "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low" },
+    { "key": "rochefort", "match": "part", "contains": ["Milk"], "may": ["AnimalRennet"], "lactose": "Low", "note": "Common misspelling of Roquefort" },
     { "key": "paneer",      "match": "part",   "contains": ["Milk"], "lactose": "High" },
     { "key": "fondue",      "match": "part",   "contains": ["Milk"], "may": ["AnimalRennet", "Alcohol"], "lactose": "Low" },
     { "key": "bechamel",    "match": "part",   "contains": ["Milk", "Gluten", "Wheat"], "lactose": "High" },
     { "key": "pudding",     "match": "part",   "may": ["Milk", "Egg"] },
     { "key": "milchschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "alternativesOf": "schokolade" },
+    { "key": "laktose", "match": "name", "contains": ["Milk"], "lactose": "High", "note": "Milk sugar; only the name, never \"laktose-frei\"" },
+    { "key": "lactose", "match": "name", "contains": ["Milk"], "lactose": "High", "note": "Milk sugar; only the name, never \"laktose-frei\"" },
+    { "key": "laktosepulver", "match": "part", "contains": ["Milk"], "lactose": "High" },
     { "key": "puddingpulver","match": "part",  "lactose": "None", "note": "Starch and flavoring; milk is only added during preparation (checked, kb-top-unknowns)" },
     // White chocolate is cocoa butter, milk and sugar: no cocoa solids, so no nickel
     { "key": "weisse schokolade", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
@@ -884,8 +943,13 @@
     { "key": "schokolade",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low",
       "alternatives": [
         { "toDisplay": "Weisse Schokolade", "toCanonical": "weisse schokolade", "context": "Any", "quality": "Noticeable", "fixes": ["Nickel"], "notWhenDefining": true, "note": "Ohne Kakaomasse, also ohne den Nickel aus dem Kakao; schmeckt süsser und nach Vanille statt nach Schokolade. Nickelwerte schwanken stark, die Liste ist unsicherer als die Histaminliste." } ] },
-    { "key": "schoko",      "match": "prefix", "contains": ["Nickel"], "may": ["Milk", "Soy"], "alternativesOf": "schokolade" },
-    { "key": "kuvertuere",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"], "alternativesOf": "schokolade" },
+    { "key": "schoko",      "match": "prefix", "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low", "alternativesOf": "schokolade" },
+    { "key": "kuvertuere",  "match": "part",   "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low", "alternativesOf": "schokolade" },
+    { "key": "couverture", "match": "part", "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low", "alternativesOf": "schokolade" },
+    { "key": "schoggi", "match": "part", "contains": ["Nickel"], "may": ["Milk", "Soy"], "lactose": "Low", "alternativesOf": "schokolade" },
+    { "key": "weisse couverture", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
+    { "key": "weisse schoggi", "match": "word", "contains": ["Milk"], "may": ["Soy"], "lactose": "High" },
+    { "key": "ovomaltine", "match": "part", "contains": ["Gluten", "Milk", "Nickel"], "may": ["Soy"], "lactose": "High", "note": "Barley malt extract, skimmed milk and cocoa" },
     { "key": "kakao",       "match": "part",   "contains": ["Nickel"] },
     { "key": "nougat",      "match": "part",   "contains": ["TreeNuts", "Nickel"], "may": ["Milk", "Soy"] },
     { "key": "nutella",     "match": "part",   "contains": ["TreeNuts", "Hazelnut", "Milk", "Soy", "Nickel"], "lactose": "Low" },
@@ -927,15 +991,14 @@
         { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt der Nüsse; zweite Wahl für alle, die auch Sonnenblumenkerne meiden. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
         { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Hazelnut", "BirchPollenFoods", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    // Nuts counted in pieces get grams, else "10 Walnüsse" would become ten pumpkin seeds (sources.md, SEED).
     { "key": "walnuss",     "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+      "alternatives": [
+        { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 4, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 4, "unit": "g" } ], "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
-    { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
-        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
-    { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "note": "Swiss word for walnut",
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
-        { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    { "key": "walnuesse",   "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnuss",    "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss", "note": "Swiss word for walnut" },
     { "key": "cashew",      "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
@@ -959,9 +1022,22 @@
     // A single nut names its sub-trait too (wish 10a); entries that name no single nut
     // ("Nüsse", "Nussmischung", "Krokant") make every single nut "depends on the product"
     // when loaded (TreeNutKinds.Normalize), so they need no list here.
-    { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
-      "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
+    { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    // Shelled walnuts: "kern" is no head tail (it would turn "Kirschkerne" into cherries), so the
+    // kernels, pieces and flour are named here and share the walnut swaps. Halves have their own amount.
+    { "key": "walnusskern",    "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "walnusshaelfte", "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
+      "alternatives": [
+        { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
+        { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "g" } ], "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
+    { "key": "baumnusskern",   "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "walnussmehl", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "walnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe walnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe baumnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Cashew", "Gos", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
@@ -1046,6 +1122,8 @@
     { "key": "macadamiaoel","match": "part",   "contains": ["TreeNuts", "Macadamia"] },
     // Lecithin is a refined extract: soy allergen yes, nickel no (plan)
     { "key": "sojalecithin","match": "part",   "contains": ["Soy"] },
+    { "key": "lezithin", "match": "part", "may": ["Soy"], "note": "Spelling of Lecithin" },
+    { "key": "sojalezithin", "match": "part", "contains": ["Soy"] },
     // "sojafrei" is no soy part: the word must not bring soy's nickel (the qualifier removes soy)
     { "key": "sojafrei",    "match": "part" },
 
@@ -1065,6 +1143,12 @@
     { "key": "gemuesefond", "match": "part",   "may": ["Celery"] },
     { "key": "fischfond",   "match": "part",   "contains": ["Fish"], "may": ["Celery"] },
     { "key": "bruehwuerfel","match": "part",   "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"] },
+    { "key": "bruehpulver", "match": "part", "may": ["Meat", "Celery", "Gluten", "Wheat", "Fructans"], "alternativesOf": "bruehe" },
+    { "key": "gemuesebruehpulver", "match": "part", "may": ["Celery", "Gluten", "Wheat", "Fructans"] },
+    // Liquid seasoning is hydrolysed plant protein, mostly wheat or soy.
+    { "key": "fluessigwuerze", "match": "part", "may": ["Gluten", "Wheat", "Soy", "Celery"] },
+    { "key": "speisewuerze", "match": "part", "may": ["Gluten", "Wheat", "Soy", "Celery"] },
+    { "key": "wuerze", "match": "word", "may": ["Gluten", "Wheat", "Soy", "Celery"] },
     { "key": "suppenwuerze","match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Celery"] },
     { "key": "maggi",       "match": "part",   "contains": ["Gluten", "Wheat"], "may": ["Celery"] },
     // Italian cheese ("Formaggini", "4 formaggi") and lovage ("Maggikraut") are no Maggi seasoning.
@@ -1083,14 +1167,19 @@
     { "key": "fix fuer",    "match": "word",   "may": ["Gluten", "Wheat", "Milk", "Celery", "Soy", "Mustard"] },
 
     // ======================= Mustard [EU] =======================
+    // Most tubes are horseradish with cream (sources.md REG); the plain root carries nothing.
+    { "key": "meerrettichcreme", "match": "part", "may": ["Milk", "Mustard", "Sulphites"], "lactose": "Low" },
+    { "key": "meerrettich creme", "match": "word", "may": ["Milk", "Mustard", "Sulphites"], "lactose": "Low" },
     { "key": "senf",        "match": "part",   "contains": ["Mustard"] },
+    { "key": "moutarde", "match": "part", "contains": ["Mustard"] },
     { "key": "dijon",       "match": "part",   "contains": ["Mustard"] },
     { "key": "dressing",    "match": "part",   "may": ["Mustard", "Egg", "Milk"] },
 
     // ======================= Sesame [EU] =======================
     // Sesame seeds on top (buns, salads, stir-fries) get toasted pumpkin seeds; in a dough or a
     // crust the sesame defines the dish. Pumpkin seeds are well tolerated on the histamine list,
-    // sesame is "uncertain" there, so the swap fixes histamine too. Oil and paste have own entries.
+    // sesame is "uncertain" there, so the swap fixes histamine too, and so does pumpkin seed butter
+    // for the paste (sunflower seeds never do). Oil and paste have own entries.
     { "key": "sesam",       "match": "part",   "contains": ["Sesame"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen, dann grob hacken; knusprig und nussig wie Sesam obendrauf, nur grösser und grün." } ] },
     { "key": "sesamsamen",  "match": "part",   "contains": ["Sesame"], "alternativesOf": "sesam" },
@@ -1101,13 +1190,16 @@
     { "key": "tahin",       "match": "part",   "contains": ["Sesame"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "tahini",      "match": "part",   "contains": ["Sesame"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Milder als Sesampaste; im Hummus und in Dressings gut." },
-        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame"], "note": "Zweite Wahl für alle, die auch Sonnenblumenkerne meiden: bindet ähnlich, ist dunkelgrün und schmeckt kräftiger." } ] },
+        { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["Sesame", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "gomasio",     "match": "part",   "contains": ["Sesame"] },
     { "key": "hummus",      "match": "part",   "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
+    { "key": "humus", "match": "word", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
+    { "key": "hommus", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
+    { "key": "houmous", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "may": ["Sesame"] },
     { "key": "zaatar",      "match": "part",   "may": ["Sesame"] },
     { "key": "halva",       "match": "part",   "contains": ["Sesame"] },
     { "key": "halwa",       "match": "part",   "contains": ["Sesame"] },
@@ -1166,6 +1258,7 @@
     { "key": "brechbohne",  "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "wachsbohne",  "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "buschbohne",  "match": "part",   "contains": ["Legumes", "Nickel"] },
+    { "key": "fisole", "match": "part", "contains": ["Legumes", "Nickel"], "note": "Austrian word for green beans" },
     { "key": "stangenbohne","match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "prinzessbohne","match": "part",  "contains": ["Legumes"] },
     { "key": "keniabohne",  "match": "part",   "contains": ["Legumes"] },
@@ -1173,6 +1266,7 @@
     { "key": "cannellini",  "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "borlotti",    "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
     { "key": "erbse",       "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
+    { "key": "erbsli", "match": "part", "contains": ["Gos", "Legumes", "Nickel"], "note": "Swiss word for peas" },
     { "key": "zuckerschote","match": "part",   "contains": ["Legumes", "Mannitol"], "note": "Snow peas" },
     { "key": "kefe",        "match": "prefix", "contains": ["Legumes", "Mannitol"], "note": "Swiss for snow peas" },
     { "key": "linse",       "match": "part",   "contains": ["Gos", "Legumes", "Nickel"] },
@@ -1210,6 +1304,25 @@
     { "key": "erbsenhack",  "match": "part",   "contains": ["Legumes", "Nickel"] },
     { "key": "veggiehack",  "match": "part",   "may": ["Soy", "Gluten", "Wheat"] },
     { "key": "veganhack",   "match": "part",   "may": ["Soy", "Gluten", "Wheat"] },
+    // "Veganes Hack" as two words: the qualifier removes the meat, the plant protein stays open.
+    { "key": "vegane hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "vegane hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veganes hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veganes hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veganer hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veganer hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veganem hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "veganem hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "vegetarische hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "vegetarische hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "vegetarisches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "vegetarisches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "pflanzliche hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "pflanzliche hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "pflanzliches hack", "match": "prefix", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "pflanzliches hackfleisch", "match": "word", "may": ["Soy", "Gluten", "Wheat"] },
+    { "key": "hackfleischalternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg"] },
+    { "key": "hackfleisch alternative", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg"] },
     { "key": "gemuesehack", "match": "part" },
     { "key": "fleischersatz","match": "part",  "may": ["Soy", "Gluten", "Wheat", "Egg"] },
     // Plant-based sausage and strips: the longer words swallow "wurst" and "schnitzel".
@@ -1296,6 +1409,12 @@
     { "key": "wildgulasch", "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "wildfond",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "hirsch",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    // Only as the name: "Brombeeren, wild", "1 Strauss Petersilie" (Swiss for a bunch).
+    { "key": "wild", "match": "name", "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "note": "Game" },
+    { "key": "wildbret", "match": "part", "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "strauss", "match": "name", "contains": ["Meat"], "note": "Ostrich", "species": true },
+    { "key": "straussenfilet", "match": "part", "contains": ["Meat"], "note": "Ostrich; the letters of \"senf\" are inside", "species": true, "alternativesOf": "brustfilet" },
+    { "key": "strauss filet", "match": "prefix", "contains": ["Meat"], "note": "Ostrich", "species": true, "alternativesOf": "brustfilet" },
     { "key": "reh",         "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "reh",         "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "hase",        "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
@@ -1333,6 +1452,7 @@
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
+    { "key": "trute", "match": "part", "contains": ["Meat"], "note": "Swiss word for turkey", "alternativesOf": "pute", "species": true },
     { "key": "puten",       "match": "prefix", "contains": ["Meat"], "species": true,
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
@@ -1378,6 +1498,10 @@
       "alternatives": [
         { "toDisplay": "Fester Tofu", "toCanonical": "tofu", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Gut abtropfen, würfeln, kräftig anbraten; vorher marinieren." },
         { "toDisplay": "Kichererbsen", "toCanonical": "kichererbse", "context": "Sauce", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "In Currys und Eintöpfen; geben Biss und Eiweiss." } ] },
+    // The bare name says neither the animal nor whether it is fish.
+    { "key": "filet", "match": "name", "may": ["Meat", "Pork", "Fish"] },
+    { "key": "filets", "match": "name", "may": ["Meat", "Pork", "Fish"] },
+    { "key": "innenfilet", "match": "part", "cut": true, "contains": ["Meat"], "alternativesOf": "brustfilet" },
     // Not meat: Swiss carnival pastry. Fish and tofu strips need no entry: a fish, seafood or
     // "protein" word right before a "cut" cancels its meat (TraitMatcher).
     { "key": "schenkeli",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk"], "note": "Swiss fried pastry" },
@@ -1449,6 +1573,9 @@
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
     { "key": "leber",       "match": "part", "byTitle": true,   "contains": ["Meat"] },
     { "key": "niere",       "match": "word",   "contains": ["Meat"] },
+    { "key": "nierli", "match": "part", "contains": ["Meat"] },
+    { "key": "zunge", "match": "name", "contains": ["Meat", "MammalMeat"], "note": "\"Seezunge\" is a fish" },
+    { "key": "zungen", "match": "name", "contains": ["Meat", "MammalMeat"], "note": "Plural of \"zunge\"" },
     { "key": "nierchen",    "match": "part",   "contains": ["Meat"] },
     { "key": "kutteln",     "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "innereien",   "match": "part",   "contains": ["Meat"] },
@@ -1483,6 +1610,7 @@
     { "key": "prosciutto",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kassler",     "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "kasseler",    "match": "part",   "contains": ["Meat", "Pork"] },
+    { "key": "geselchtes", "match": "part", "contains": ["Meat", "Pork"], "note": "Austrian smoked pork", "alternativesOf": "speck" },
     { "key": "wurst",       "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true,
       "alternatives": [
         { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
@@ -1508,6 +1636,13 @@
     { "key": "salsiccia",   "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "mortadella",  "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "cabanossi",   "match": "part",   "contains": ["Meat", "Pork"] },
+    { "key": "kabanos", "match": "part", "contains": ["Meat", "Pork"], "alternativesOf": "wurst" },
+    { "key": "coppa", "match": "word", "contains": ["Meat", "Pork"] },
+    { "key": "lyoner", "match": "word", "contains": ["Meat"], "may": ["Pork"], "alternativesOf": "wurst", "sausage": true },
+    { "key": "merguez", "match": "part", "contains": ["Meat", "MammalMeat", "Nightshades"], "note": "Lamb or beef with chili", "sausage": true,
+      "alternatives": [
+        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Nightshades"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Weizen oder Ei." } ] },
+    { "key": "chipolata", "match": "part", "contains": ["Meat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst", "sausage": true },
     { "key": "mett",        "match": "prefix", "contains": ["Meat", "Pork"] },
     { "key": "cervelat",    "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     { "key": "landjaeger",  "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
@@ -1543,6 +1678,7 @@
     { "key": "koriander",   "match": "part",   "contains": ["MugwortPollenFoods"] },
     { "key": "kuemmel",     "match": "part",   "contains": ["MugwortPollenFoods"], "note": "Caraway; cumin is kreuzkuemmel" },
     { "key": "petersil",    "match": "part",   "contains": ["MugwortPollenFoods"] },
+    { "key": "peterli", "match": "part", "contains": ["MugwortPollenFoods"], "note": "Swiss word for parsley" },
 
     // ======================= Honey [PV] =======================
     { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
@@ -1555,6 +1691,7 @@
     // sorbitol. Fruit with balanced sugars (banana, berries, citrus) is not flagged.
     // No substitutes for fruit: it usually carries the dish; Red/Yellow stays honest.
     { "key": "apfel",       "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "golden delicious", "match": "word", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     { "key": "aepfel",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
     // Boiled-down fruit syrups: sugar, next to no protein, so no pollen cross-reaction [GGA].
     { "key": "apfeldicksaft", "match": "part", "contains": ["Fructose", "Sorbitol"] },
@@ -1583,6 +1720,8 @@
     // because of equal length the earlier entry wins.
     { "key": "kirsch",      "match": "word",   "contains": ["Alcohol"], "note": "Cherry spirit" },
     { "key": "kirsch",      "match": "part",   "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "weichsel", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
+    { "key": "schattenmorelle", "match": "part", "contains": ["Fructose", "Sorbitol", "BirchPollenFoods"], "note": "Sour cherry", "heatLabile": ["BirchPollenFoods"] },
     { "key": "kirschpaprika","match": "part",  "contains": ["Nightshades"], "note": "Cherry pepper" },
     // Over-matches without the fruit sugars: oils, herbs, vinegar.
     { "key": "avocadooel",  "match": "part" },
@@ -1631,6 +1770,7 @@
     { "key": "guacamole",   "match": "part",   "contains": ["Sorbitol"], "may": ["Fructans", "Nightshades"],
       "note": "Avocado; onion and chili or tomato in most recipes" },
     { "key": "sorbit",      "match": "part",   "contains": ["Sorbitol"] },
+    { "key": "glucitol", "match": "part", "contains": ["Sorbitol"], "note": "Chemical name of sorbitol" },
     // Other polyols (sugar alcohols) on the sorbitol axis: low-FODMAP diets limit isomalt,
     // maltitol and xylitol with sorbitol and mannitol [ACI], and people with sorbitol
     // intolerance often tolerate isomalt, maltitol and lactitol badly too [GLX]. Erythritol is
@@ -1712,8 +1852,12 @@
     { "key": "eierschwamm", "match": "part" },
     { "key": "eierschwaemm", "match": "part" },
     { "key": "champignon",  "match": "part",   "contains": ["Mannitol"] },
+    { "key": "egerling", "match": "part", "contains": ["Mannitol"] },
+    { "key": "schwammerl", "match": "part", "contains": ["Mannitol"], "note": "Austrian word for mushrooms" },
+    { "key": "eierschwammerl", "match": "part" },
     { "key": "shiitake",    "match": "part",   "contains": ["Mannitol"] },
     { "key": "blumenkohl",  "match": "part",   "contains": ["Mannitol"] },
+    { "key": "karfiol", "match": "part", "contains": ["Mannitol"], "note": "Austrian word for cauliflower" },
     { "key": "staudensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "stangensellerie", "match": "part", "contains": ["Celery", "Mannitol"] },
     { "key": "bleichsellerie",  "match": "part", "contains": ["Celery", "Mannitol"] },
@@ -1733,6 +1877,7 @@
     { "key": "kurkuma",     "match": "part",   "contains": ["Salicylates"] },
     { "key": "curcuma",     "match": "part",   "contains": ["Salicylates"] },
     { "key": "kreuzkuemmel","match": "part",   "contains": ["Salicylates", "MugwortPollenFoods"] },
+    { "key": "kumin", "match": "word", "contains": ["Salicylates", "MugwortPollenFoods"] },
     { "key": "cumin",       "match": "part",   "contains": ["Salicylates", "MugwortPollenFoods"] },
     { "key": "garam masala","match": "word",   "contains": ["Salicylates"] },
     { "key": "paprikapulver","match": "part",  "contains": ["Nightshades", "Salicylates"] },
@@ -1744,6 +1889,7 @@
     { "key": "anis",        "match": "prefix", "contains": ["Salicylates", "MugwortPollenFoods"] },
     { "key": "sternanis",   "match": "part",   "contains": ["Salicylates"] },
     { "key": "oregano",     "match": "part",   "contains": ["Salicylates"] },
+    { "key": "origano", "match": "part", "contains": ["Salicylates"] },
     { "key": "provence",    "match": "word",   "contains": ["Salicylates"], "note": "Herbes de Provence, dried" },
     { "key": "thymian",     "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
     { "key": "rosmarin",    "match": "part",   "may": ["Salicylates"], "note": "High when dried" },
@@ -1759,6 +1905,7 @@
     { "key": "heidelbeer",  "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "blaubeer",    "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "johannisbeer","match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
+    { "key": "ribisel", "match": "part", "contains": ["Salicylates"], "note": "Austrian word for currants", "alternativesOf": "himbeer" },
     { "key": "preiselbeer", "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "cranberr",    "match": "part",   "contains": ["Salicylates"], "alternativesOf": "himbeer" },
     { "key": "schwarztee",  "match": "part",   "contains": ["Salicylates"] },
@@ -1874,6 +2021,9 @@
       "alternatives": [
         { "toDisplay": "Kürbis (püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Für eine Sauce ohne Tomate: Kürbis weich kochen und pürieren, mit etwas Säure abschmecken. Süsser und milder." },
         { "toDisplay": "Rote Bete (gekocht, püriert)", "context": "Sauce", "quality": "Noticeable", "fixes": ["Nightshades", "GrassPollenFoods", "Histamine"], "note": "Gibt Farbe und Körper wie Tomate, schmeckt erdiger; mit etwas Säure abrunden." } ] },
+    { "key": "paradeiser", "match": "part", "contains": ["Nightshades", "GrassPollenFoods"], "note": "Austrian word for tomato", "alternativesOf": "tomate", "heatLabile": ["GrassPollenFoods"] },
+    { "key": "pico de gallo", "match": "word", "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "salsadip", "match": "part", "may": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "tomatillo",   "match": "part",   "contains": ["Nightshades"] },
     { "key": "pomodor",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"] },
     { "key": "passata",     "match": "part",   "contains": ["Nightshades", "GrassPollenFoods"], "heatLabile": ["GrassPollenFoods"],
@@ -2011,6 +2161,8 @@
     { "key": "weinstein",   "match": "part" },
     { "key": "weinsauerkraut","match": "part", "may": ["Alcohol"] },
     { "key": "sekt",        "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "cava", "match": "word", "contains": ["Alcohol", "Sulphites", "Salicylates"] },
+    { "key": "cremant", "match": "word", "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "prosecco",    "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "champagner",  "match": "part",   "contains": ["Alcohol", "Sulphites"] },
     { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
@@ -2046,6 +2198,9 @@
     { "key": "martini",     "match": "part",   "contains": ["Alcohol"] },
     { "key": "cidre",       "match": "part",   "contains": ["Alcohol"], "may": ["Sulphites"] },
     { "key": "rum",         "match": "word",   "contains": ["Alcohol"] },
+    { "key": "rhum", "match": "word", "contains": ["Alcohol"] },
+    { "key": "spirituose", "match": "part", "contains": ["Alcohol"] },
+    { "key": "ethanol", "match": "word", "contains": ["Alcohol"] },
     { "key": "rumaroma",    "match": "part",   "may": ["Alcohol"] },
     { "key": "brandy",      "match": "part",   "contains": ["Alcohol"] },
     { "key": "cognac",      "match": "part",   "contains": ["Alcohol"] },

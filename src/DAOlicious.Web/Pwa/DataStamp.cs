@@ -27,6 +27,12 @@ public static class DataStamp
     /// </summary>
     public const string BeforeHeader = "X-DAO-Stamp-Before";
 
+    /// <summary>
+    /// For how many seconds the stamp can stand at most: a new day changes it without anything
+    /// being saved, and a device that was away would not hear of it (<c>wwwroot/sw.js</c>).
+    /// </summary>
+    public const string SecondsHeader = "X-DAO-Stamp-Seconds";
+
     private static readonly object PageKey = new();
 
     /// <summary>The stamp now, for the household, party and day of <paramref name="context"/>.</summary>
@@ -84,12 +90,15 @@ public static class DataStamp
         // instead of being missed.
         // The count starts first: a change between the two then counts as someone else's.
         var allOwn = instant ? context.RequestServices.GetRequiredService<HouseholdFolder>().Stamp.CountOwn() : null;
+        var seconds = (long)context.RequestServices.GetRequiredService<AudienceResolver>().UntilNextDay().TotalSeconds;
         var before = Of(context);
         var reads = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
         context.Items[PageKey] = reads ? before : "";
         context.Response.OnStarting(() =>
         {
             context.Response.Headers[Header] = reads ? before : Of(context);
+            context.Response.Headers[SecondsHeader] = seconds.ToString(CultureInfo.InvariantCulture);
+            context.Response.Headers[DeviceLook.Header] = DeviceLook.Of(context);
             // Checked after the stamp was read: without the "before" the page takes nothing over
             // and follows the stream, which also shows what someone else changed meanwhile.
             if (allOwn?.Invoke() == true)

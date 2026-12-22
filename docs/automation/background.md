@@ -85,9 +85,12 @@ review slots any more. Three roles, each as its own cloud session:
 - **GitHub Actions minutes:** free on standard runners since the repo is public. The real
   limit is concurrency: GitHub Free runs at most 20 jobs at a time for the whole account,
   and CI, CodeQL, deploy and the footer workflow share them. So CI skips drafts and runs in
-  full on "ready", every later push and every master push; docs-only PRs skip unit tests,
-  E2E and the Docker build (`scripts/ci-scope.sh`); PRs run the phone E2E only, the
-  desktop E2E runs on every master push. Master runs are never cancelled (that turns the
+  full on "ready", every later push and every master push; `scripts/ci-scope.sh` leaves out
+  the jobs a change cannot affect (docs and automation scripts: only the light web tests,
+  which check docs links across the repo; knowledge base, `extension/` and `e2e/`: the light web
+  tests instead of all). Try a change with
+  `git diff --name-only origin/master... | scripts/ci-scope.sh -`. PRs run the phone E2E only,
+  the desktop E2E runs on every master push. Master runs are never cancelled (that turns the
   README badge red); one that is overtaken by a newer push skips its checks. E2E specs that change the shared week
   plan run one after the other (project `handy-plan`). Run `scripts/check.sh` locally
   before "ready": it is faster than waiting for a runner. The private repo `DAOlicious-data` still has
