@@ -80,6 +80,16 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
         }
     }
 
+    /// <summary>The frame's window is gone, on Android also while the app lives on; a tap then waits for the next one.</summary>
+    /// <param name="open">What <see cref="OpenWith"/> got; a newer window's stays.</param>
+    public void CloseWith(Func<string, Task> open)
+    {
+        if (_open == open)
+        {
+            _open = null;
+        }
+    }
+
     /// <summary>Opens the page of a tapped notification, now or as soon as the app has started.</summary>
     /// <param name="path">The timer's page.</param>
     public void Tap(string path)
