@@ -33,14 +33,14 @@ public sealed partial class TimerAlarms
     private static async partial Task<bool> AskAsync()
     {
         var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(
-            UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound);
+            UNAuthorizationOptions.Alert | UNAuthorizationOptions.Sound | UNAuthorizationOptions.Provisional);
         return granted;
     }
 
     private static async partial Task<bool> IsAllowedAsync()
     {
         var settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
-        return settings.AuthorizationStatus == UNAuthorizationStatus.Authorized;
+        return settings.AuthorizationStatus is UNAuthorizationStatus.Authorized or UNAuthorizationStatus.Provisional;
     }
 
     private async partial Task RingAtAsync(CookAlarm alarm)
@@ -59,6 +59,72 @@ public sealed partial class TimerAlarms
         await UNUserNotificationCenter.Current.AddNotificationRequestAsync(request);
     }
 
+    private static void Say(Action<UNNotificationPresentationOptions> done, UNNotificationPresentationOptions options)
+    {
+        ProbeLog.Add($"presented with {options}");
+        done(options);
+    }
+
+    private static readonly List<string> ProbeLog = [];
+
+    /// <summary>Probe.</summary>
+    /// <param name="shell">Shell.</param>
+    public async Task ProbeAsync(AppShell shell)
+    {
+        try
+        {
+            async Task<string> Js(string code)
+            {
+                return (shell.CurrentPage as FramePage)?.WebView.Handler?.PlatformView is WebKit.WKWebView view
+                    ? (await view.EvaluateJavaScriptAsync(code))?.ToString() ?? "null"
+                    : "no view";
+            }
+
+            async Task Counts(string at)
+            {
+                var pending = await UNUserNotificationCenter.Current.GetPendingNotificationRequestsAsync();
+                var shown = await UNUserNotificationCenter.Current.GetDeliveredNotificationsAsync();
+                ProbeLog.Add($"{at}: pending {pending.Length} delivered {shown.Length} path {(shell.CurrentPage as FramePage)?.WebView.Address.Path} store {Preferences.Default.Get(StoreKey, "")}");
+            }
+
+            ProbeLog.Add($"sound {NSBundle.MainBundle.PathForResource("timer", "wav")}");
+            await shell.OpenLinkAsync("/recipe/demo-1/cook");
+            for (var i = 0; i < 40 && await Js("String(!!window.daoTimerAlarms && !!document.querySelector('[data-cook]'))") != "true"; i++)
+            {
+                await Task.Delay(250);
+            }
+
+            await Task.Delay(500);
+            ProbeLog.Add("start " + await Js("daoCook.startTimer({seconds:3,label:'probe one',step:'schritt-1'});'ok'"));
+            await Task.Delay(1000);
+            await Counts("A running on page");
+            await Task.Delay(3500);
+            await Counts("A after ring on page");
+            ProbeLog.Add("timers " + await Js("localStorage.getItem('dao-cook-timers')"));
+            _ = await Js("daoCook.startTimer({seconds:3,label:'probe two',step:'schritt-1'});'ok'");
+            await Task.Delay(300);
+            await shell.OpenLinkAsync("/week");
+            await Task.Delay(3700);
+            await Counts("B after ring elsewhere");
+            Tap("/recipe/demo-1/cook#schritt-1");
+            await Task.Delay(4500);
+            await Counts("C after tap");
+            ProbeLog.Add("hash " + await Js("location.pathname + location.hash + ' ' + document.querySelector('[data-step].is-current')?.id + ' timers ' + localStorage.getItem('dao-cook-timers')"));
+        }
+        catch (Exception e)
+        {
+            ProbeLog.Add("failed " + e);
+        }
+
+        foreach (var line in ProbeLog)
+        {
+            await Console.Error.WriteLineAsync("PROBE " + line);
+        }
+
+        await Task.Delay(300);
+        Environment.Exit(3);
+    }
+
     private static string RequestId(string id) => $"cook-timer-{id}";
 
     /// <summary>Hears about taps, and about rings while the app is open.</summary>
@@ -72,7 +138,7 @@ public sealed partial class TimerAlarms
             Action<UNNotificationPresentationOptions> completionHandler)
         {
             // The page shows the finished timer large, a banner on top would only cover it.
-            completionHandler(Shell.Current?.CurrentPage is FramePage page && CookAlarms.ShownOn(page.WebView.Address.Path)
+            Say(completionHandler, Shell.Current?.CurrentPage is FramePage page && CookAlarms.ShownOn(page.WebView.Address.Path)
                 ? UNNotificationPresentationOptions.Sound
                 : UNNotificationPresentationOptions.Banner | UNNotificationPresentationOptions.List | UNNotificationPresentationOptions.Sound);
         }
