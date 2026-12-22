@@ -1,7 +1,7 @@
 @* Editable recipe fields (title, ingredients, steps): one row per ingredient and per step, as in
    the prototype's edit screen. Rows post as Prefix + "IngredientRows[n]" / "StepRows[n]"; one empty
-   row at the end adds a line without script, js/recipe-rows.js adds "+", removing, and pasting a
-   whole list. Only the fields: the page owns the form and decides what happens on submit. *@
+   row at the end adds a line without script, js/recipe-rows.js adds "+", removing, Enter for a
+   new row below, and pasting a whole list; it keeps the numbered names screen readers hear. Only the fields: the page owns the form and decides what happens on submit. *@
 <div class="field">
     <label for="draft-title" class="field__label">@T["Draft.Field.Title"]</label>
     <input id="draft-title" name="@($"{Prefix}Title")" value="@Title" class="input" maxlength="200" required />
@@ -9,34 +9,36 @@
 
 <fieldset class="field rows" data-rows="Ingredient">
     <legend class="field__label">@T["Draft.Field.Ingredients"]</legend>
-    <ol class="rows__list" data-rows-list data-name="@($"{Prefix}IngredientRows")">
+    <ol class="rows__list" data-rows-list data-name="@($"{Prefix}IngredientRows")"
+        data-label="@T["Draft.Row.Ingredient", "{0}"]" data-remove-label="@T["Draft.Row.Remove", "{0}"]">
         @for (var i = 0; i <= Ingredients.Count; i++)
         {
             var text = i < Ingredients.Count ? Ingredients[i] : null;
             <li class="rows__row">
                 <input name="@($"{Prefix}IngredientRows[{i}]")" value="@text" class="input" data-row-field enterkeyhint="next"
-                       aria-label="@T["Draft.Row.Ingredient"]" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
-                @RemoveButton
+                       aria-label="@T["Draft.Row.Ingredient", i + 1]" placeholder="@(i == Ingredients.Count ? T["Draft.Row.Ingredient.Example"] : null)" />
+                @RemoveButton(T["Draft.Row.Ingredient", i + 1])
             </li>
         }
     </ol>
-    @AddButton(T["Draft.Row.AddIngredient"])
+    @AddButton(T["Draft.Row.AddIngredient"], T["Draft.Row.AddIngredient.Label"])
 </fieldset>
 
 <fieldset class="field rows" data-rows="Step">
     <legend class="field__label">@T["Draft.Field.Steps"]</legend>
-    <ol class="rows__list rows__list--steps" data-rows-list data-name="@($"{Prefix}StepRows")">
+    <ol class="rows__list rows__list--steps" data-rows-list data-name="@($"{Prefix}StepRows")"
+        data-label="@T["Draft.Row.Step", "{0}"]" data-remove-label="@T["Draft.Row.Remove", "{0}"]">
         @for (var i = 0; i <= Steps.Count; i++)
         {
             var text = i < Steps.Count ? Steps[i] : null;
             <li class="rows__row">
                 <textarea name="@($"{Prefix}StepRows[{i}]")" class="input input--area" rows="@Rows(text)" data-row-field
-                          aria-label="@T["Draft.Row.Step"]">@text</textarea>
-                @RemoveButton
+                          aria-label="@T["Draft.Row.Step", i + 1]">@text</textarea>
+                @RemoveButton(T["Draft.Row.Step", i + 1])
             </li>
         }
     </ol>
-    @AddButton(T["Draft.Row.AddStep"])
+    @AddButton(T["Draft.Row.AddStep"], T["Draft.Row.AddStep.Label"])
 </fieldset>
 
 @code {
@@ -52,11 +54,11 @@
     [Parameter] public IReadOnlyList<string> Steps { get; set; } = [];
 
     // Shown by js/recipe-rows.js: without script the empty last row adds a line.
-    private RenderFragment RemoveButton =>
-        @<button type="button" class="icon-btn rows__remove" data-row-remove hidden aria-label="@T["Draft.Row.Remove"]"><Icon Name="x" /></button>;
+    private RenderFragment RemoveButton(string row) =>
+        @<button type="button" class="icon-btn rows__remove" data-row-remove hidden aria-label="@T["Draft.Row.Remove", row]"><Icon Name="x" /></button>;
 
-    private static RenderFragment AddButton(string label) =>
-        @<button type="button" class="btn btn--secondary btn--block rows__add" data-row-add hidden><Icon Name="plus" />@label</button>;
+    private static RenderFragment AddButton(string label, string spoken) =>
+        @<button type="button" class="btn btn--secondary btn--block rows__add" data-row-add hidden aria-label="@spoken"><Icon Name="plus" />@label</button>;
 
     // A long step wraps, so it gets a line per ~40 characters (phone width).
     private static int Rows(string? text) => Math.Clamp(1 + ((text?.Length ?? 0) / 40), 2, 8);

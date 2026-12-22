@@ -1,10 +1,15 @@
-// Recipe form rows (RecipeDraftFields.razor): "+" adds a row, "×" removes one, and pasting several
-// lines into a row spreads them over rows of their own. Names stay "<prefix>Rows[0..n]" without
-// gaps, because the form binding stops at the first missing index. Delegated, so it survives
-// Blazor's enhanced navigation.
+// Recipe form rows (RecipeDraftFields.razor): "+" adds a row, "×" removes one, Enter starts a new
+// row right below (Shift+Enter keeps a line break inside a step), and pasting several lines into
+// a row spreads them over rows of their own. Names stay "<prefix>Rows[0..n]" without gaps, because
+// the form binding stops at the first missing index; the spoken names ("Zutat 2") follow the
+// position. Delegated, so it survives Blazor's enhanced navigation.
 (() => {
     const renumber = list => [...list.children].forEach((row, i) => {
-        row.querySelector('[data-row-field]').name = `${list.dataset.name}[${i}]`;
+        const field = row.querySelector('[data-row-field]');
+        const label = list.dataset.label.replace('{0}', i + 1);
+        field.name = `${list.dataset.name}[${i}]`;
+        field.setAttribute('aria-label', label);
+        row.querySelector('[data-row-remove]')?.setAttribute('aria-label', list.dataset.removeLabel.replace('{0}', label));
     });
 
     const addAfter = (row, text = '') => {
@@ -35,33 +40,50 @@
             renumber(list);
             row.querySelector('[data-row-field]').focus();
         } else if (remove) {
+            // Focus stays where the person is: on the "×" of the row that moved into the place,
+            // without scrolling and without opening the keyboard.
             const list = remove.closest('[data-rows-list]');
             const row = remove.closest('li');
-            if (list.children.length > 1) row.remove(); else row.querySelector('[data-row-field]').value = '';
+            let stay = row;
+            if (list.children.length > 1) {
+                stay = row.nextElementSibling ?? row.previousElementSibling;
+                row.remove();
+            } else {
+                row.querySelector('[data-row-field]').value = '';
+            }
             renumber(list);
-            list.lastElementChild.querySelector('[data-row-field]').focus();
+            stay.querySelector('[data-row-remove]').focus({ preventScroll: true });
         }
     });
 
-    // Enter in an ingredient row starts the next ingredient instead of sending the form.
     document.addEventListener('keydown', e => {
-        const field = e.target.closest?.('[data-rows] input[data-row-field]');
-        if (!field || e.key !== 'Enter' || e.isComposing) return;
+        const field = e.target.closest?.('[data-rows] [data-row-field]');
+        if (!field || e.key !== 'Enter' || e.isComposing || (e.shiftKey && field.tagName === 'TEXTAREA')) return;
         e.preventDefault();
         const row = field.closest('li');
-        const next = row.nextElementSibling ?? addAfter(row);
+        const next = row.nextElementSibling;
+        const target = next && next.querySelector('[data-row-field]').value.trim() === '' ? next : addAfter(row);
         renumber(field.closest('[data-rows-list]'));
-        next.querySelector('[data-row-field]').focus();
+        target.querySelector('[data-row-field]').focus();
     });
 
     document.addEventListener('paste', e => {
         const field = e.target.closest?.('[data-rows] [data-row-field]');
         const text = e.clipboardData?.getData('text/plain') ?? '';
-        if (!field || !text.includes('\n')) return;
-        e.preventDefault();
+        if (!field) return;
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
-        // An empty row takes the first line; a filled one keeps its text and the lines follow it.
-        if (field.value.trim() === '' && lines.length > 0) field.value = lines.shift();
+        // One line (even with a trailing break) goes in at the cursor like any paste, trimmed.
+        if (lines.length < 2) {
+            if (!text.includes('\n')) return;
+            e.preventDefault();
+            field.setRangeText(lines[0] ?? '', field.selectionStart, field.selectionEnd, 'end');
+            return;
+        }
+        e.preventDefault();
+        // What was selected is replaced; an empty row then takes the first line, a filled one
+        // keeps its text and the lines follow it.
+        field.setRangeText('', field.selectionStart, field.selectionEnd, 'end');
+        if (field.value.trim() === '') field.value = lines.shift();
         let row = field.closest('li');
         lines.forEach(line => { row = addAfter(row, line); });
         renumber(field.closest('[data-rows-list]'));

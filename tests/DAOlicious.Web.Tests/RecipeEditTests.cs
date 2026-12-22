@@ -79,6 +79,13 @@ public sealed class RecipeEditTests : IDisposable
         Assert.Contains("name=\"Form.IngredientRows[0]\"", page, StringComparison.Ordinal);
         Assert.Contains("name=\"Form.StepRows[0]\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"Form.Ingredients\"", page, StringComparison.Ordinal);
+        // One empty row after the recipe's lines adds a line without script, with the example
+        // only there; every field is numbered for screen readers.
+        var rows = page.Split("name=\"Form.IngredientRows[").Length - 1;
+        Assert.Contains($"name=\"Form.IngredientRows[{rows - 1}]\" class=\"input\" data-row-field", page, StringComparison.Ordinal);
+        Assert.Equal(2, page.Split("placeholder=\"z. B. 200 g Mehl\"").Length);
+        Assert.Contains("aria-label=\"Zutat 1\"", page, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Zutat 1 entfernen\"", page, StringComparison.Ordinal);
     }
 
     [Fact]
