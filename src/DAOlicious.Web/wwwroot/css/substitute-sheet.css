@@ -29,7 +29,7 @@ a.swap-link { display: inline-flex; align-items: center; }
 /* In the native sheet the title stands alone, without the web sheet's head row. */
 .sheet__title + .facts { margin-top: var(--space-3); }
 .facts dt { color: var(--color-text-2); font: var(--type-subhead); padding-top: 2px; }
-.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts dd { grid-column: 2; margin: 0; overflow-wrap: anywhere; }
 /* Inside a note or a card (Facts): the size of the text around it. */
 .facts--small { gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font: var(--type-footnote); }
 .facts--small dt { padding-top: 0; font: inherit; }

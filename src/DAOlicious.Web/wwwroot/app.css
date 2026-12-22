@@ -190,7 +190,7 @@ a:hover { color: var(--color-accent-hover); }
 .page-header {
     padding: var(--space-4) 0 var(--space-5);
 }
-.page-header__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-header__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-1); }
 
 /* Round icon button for a page's primary action ("+" on the recipe list). */
 .icon-btn {
