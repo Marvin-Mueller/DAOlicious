@@ -13,6 +13,7 @@ public static class SyncTroubles
         null => null,
         AppApiFailure.Offline => SyncTrouble.Offline,
         AppApiFailure.WrongVersion => SyncTrouble.AppTooOld,
-        _ => SyncTrouble.ServerFailed,
+        AppApiFailure.ServerError or AppApiFailure.Rejected or AppApiFailure.NotFound or AppApiFailure.TooManyAttempts
+            or AppApiFailure.SignedOut or _ => SyncTrouble.ServerFailed,
     };
 }
