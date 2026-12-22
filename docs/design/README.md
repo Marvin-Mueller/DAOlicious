@@ -370,14 +370,18 @@ Motion answers something the person just did or where they are going; it never d
   its way) breathes slowly while it waits: the one loop allowed, it ends with the content.
 - **Yes, navigation:** a page answers the way the person moves, like a native app.
   Going deeper (list to recipe, recipe to cooking mode) slides the new page in from the
-  right over the old one, which drifts a little left; back does the reverse. Sheets and the
-  cooking mode rise from below and close by swiping down. A thumbnail may grow into the
-  photo it opens. Bars stay still while the page moves.
+  right over the old one, which drifts 28 % left and dims; back does the reverse. Sheets rise
+  from below with the glass spring (`--ease-liquid`) and close by swiping down; "Kochen" grows
+  into the cooking mode and the cooking mode shrinks back into it (type `cook`/`uncook`). A
+  thumbnail may grow into the photo it opens. Bars stay still while the page moves. Tabs
+  cross-fade and keep their scroll place; tapping the tab you are on scrolls to the top. In
+  the installed app a swipe from the left edge goes back (`js/swipe-back.js`, 35 % or a
+  flick); the browser keeps its own gesture there.
 - **Yes, scrolling:** a scroll-linked effect is allowed where it says where you are, e.g. a
   recipe photo that gives way to the title while the bar turns to glass. Never on text the
   person is reading.
-- **No:** fly-ins or staggered lists on page load, loops, decorative parallax, motion on a
-  tab change (tabs are places, they switch at once), motion when only the same page
+- **No:** fly-ins or staggered lists on page load, loops, decorative parallax, a slide on a
+  tab change (tabs are places: only a short cross-fade), motion when only the same page
   updates (filters, forms, "Heute für"), a cross-fade of the whole page (text ghosts).
 - **Curves:** something that arrives takes `--ease-enter` (fast, then settles), the same thing
   leaving takes `--ease-exit` (gathers speed); a state change in place `--ease`, a glide

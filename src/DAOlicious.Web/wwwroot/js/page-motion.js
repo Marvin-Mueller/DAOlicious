@@ -175,7 +175,8 @@
         popped = false;
         tap = null;
         shownPath = to;
-        if (move === 'none' || !canMove()) return;
+        // A swipe back (js/swipe-back.js) has already moved the page away.
+        if (move === 'none' || !canMove() || window.dao?.swipedBack) return;
 
         running?.skipTransition();
         // The list thumbnail (or shelf photo, 49h) grows into the recipe photo, and shrinks back into it.
