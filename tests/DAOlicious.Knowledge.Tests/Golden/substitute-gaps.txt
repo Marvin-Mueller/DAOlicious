@@ -95,6 +95,7 @@ Molluscs tintenfisch
 Molluscs vongole
 Molluscs weinbergschnecke
 Fish fischkuchen
+Fish fisch kuchen
 Molluscs achatschnecke
 Molluscs meeresschnecke
 Molluscs meerschnecke
@@ -222,6 +223,8 @@ Almond mandeloel
 Almond marzipan
 Almond mandelhoernchen
 Almond mandelstange
+Almond mandel hoernchen
+Almond mandel stangen
 
 ## open: No substitute fixes AnimalRennet for these entries yet.
 AnimalRennet grana
@@ -473,6 +476,17 @@ Fructans torten
 Fructans vanillekipferl
 Fructans waehe
 Fructans waehen
+Fructans haselnuss ecke
+Fructans haselnuss stangen
+Fructans haselnussecke
+Fructans kaese stangen
+Fructans linzer torte
+Fructans mandel stangen
+Fructans milchreis kuchen
+Fructans milchreiskuchen
+Fructans nuss ecke
+Fructans nuss stangen
+Fructans vanille kipferl
 
 ## open: No substitute fixes Fructose for these entries yet.
 Fructose aepfel
@@ -775,6 +789,29 @@ Wheat torten
 Wheat vanillekipferl
 Wheat waehe
 Wheat waehen
+Gluten haselnuss ecke
+Gluten haselnuss stangen
+Gluten haselnussecke
+Gluten kaese stangen
+Gluten linzer torte
+Gluten mandel stangen
+Gluten milchreis kuchen
+Gluten milchreiskuchen
+Gluten nuss ecke
+Gluten nuss stangen
+Gluten vanille kipferl
+Wheat cookie
+Wheat haselnuss ecke
+Wheat haselnuss stangen
+Wheat haselnussecke
+Wheat kaese stangen
+Wheat linzer torte
+Wheat mandel stangen
+Wheat milchreis kuchen
+Wheat milchreiskuchen
+Wheat nuss ecke
+Wheat nuss stangen
+Wheat vanille kipferl
 
 ## open: No substitute fixes Gos for these entries yet.
 Gos bohne
@@ -814,6 +851,9 @@ Hazelnut gianduja
 Hazelnut haselnussoel
 Hazelnut nutella
 Hazelnut haselnussstange
+Hazelnut haselnuss ecke
+Hazelnut haselnuss stangen
+Hazelnut haselnussecke
 
 ## open: No substitute fixes Honey for these entries yet.
 Honey honigkuchen
@@ -854,6 +894,8 @@ Lactose weisse schokolade
 Lactose zaziki
 Lactose eierkuchen
 Lactose palatschinke
+Lactose milchreis kuchen
+Lactose milchreiskuchen
 
 ## open: No substitute fixes Legumes for these entries yet.
 Legumes bockshornklee
@@ -1148,6 +1190,9 @@ Milk zaziki
 Milk eierkuchen
 Milk kaesestange
 Milk palatschinke
+Milk kaese stangen
+Milk milchreis kuchen
+Milk milchreiskuchen
 
 ## open: No substitute fixes Molluscs for these entries yet.
 Molluscs austernsauce
@@ -1320,6 +1365,15 @@ Nickel mandelstange
 Nickel nussecke
 Nickel nussstange
 Nickel vanillekipferl
+Nickel haselnuss ecke
+Nickel haselnuss stangen
+Nickel haselnussecke
+Nickel linzer torte
+Nickel mandel hoernchen
+Nickel mandel stangen
+Nickel nuss ecke
+Nickel nuss stangen
+Nickel vanille kipferl
 
 ## open: No substitute fixes Nightshades for these entries yet.
 Nightshades ajvar
@@ -1380,6 +1434,9 @@ Nightshades tabasco
 Nightshades tamarillo
 Nightshades tomatenmark
 Nightshades tomatillo
+Nightshades bamberger hoernchen
+Nightshades reibe kuchen
+Nightshades reibekuchen
 
 ## open: No substitute fixes Peanut for these entries yet (backlog nut-sesame-soy-swaps).
 Peanut erdnussoel
@@ -1623,6 +1680,15 @@ TreeNuts mandelstange
 TreeNuts nussecke
 TreeNuts nussstange
 TreeNuts vanillekipferl
+TreeNuts haselnuss ecke
+TreeNuts haselnuss stangen
+TreeNuts haselnussecke
+TreeNuts linzer torte
+TreeNuts mandel hoernchen
+TreeNuts mandel stangen
+TreeNuts nuss ecke
+TreeNuts nuss stangen
+TreeNuts vanille kipferl
 
 ## open: No substitute fixes Walnut for these entries yet (backlog nut-sesame-soy-swaps).
 Walnut walnussoel
