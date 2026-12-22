@@ -192,22 +192,24 @@ snap() { # name
 
 probe() {
   mkdir -p "$OUT"
+  adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+  look light; start "/"; sleep 35
+  probe_dark p35
   boot 34
   adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-  look light; start "/recipe/demo-3"; sleep 40; snap p34-recipe-light
-  look dark; sleep 5; snap p34-recipe-to-dark
-  adb shell input keyevent BACK; sleep 3; snap p34-list-after-dark
-  start "/recipe/demo-3"; sleep 20; snap p34-recipe-dark
-  look light; sleep 5; snap p34-recipe-to-light
-  adb shell input keyevent BACK; sleep 3; snap p34-list-after-light
-  boot 30
-  look light; start "/"; sleep 40; snap p30-list-light
-  adb shell pidof "$app"
-  adb shell input keyevent BACK; sleep 3
-  adb shell dumpsys activity activities | grep Hist || true
-  look dark; sleep 3
-  adb shell pidof "$app"
-  adb shell am start -W -n "$activity"; sleep 12; snap p30-list-reopened-dark
+  look light; start "/"; sleep 35
+  probe_dark p34
+}
+
+probe_dark() { # name
+  adb logcat -c || true
+  look dark; sleep 6
+  start "/recipe/demo-3"; sleep 20; adb shell pidof "$app" || echo "GONE after dark start"
+  snap "$1-recipe-dark"
+  adb logcat -b crash -d | tail -60 || true
+  adb logcat -d | grep -iE "ActivityManager|ActivityTaskManager|AndroidRuntime|mono" | grep -i daolicious | tail -30 || true
+  look light; sleep 6; snap "$1-recipe-to-light"
+  adb shell input keyevent BACK; sleep 3; snap "$1-list-after-light"
 }
 
 case "${1:-}" in
