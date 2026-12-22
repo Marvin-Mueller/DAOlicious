@@ -23,18 +23,21 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
   await page.locator('#shop-add-name').fill(own);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
+  // Print is a row of the list's "⋯"; it closes the sheet before the dialog opens.
+  await page.locator('[aria-haspopup][popovertarget="shop-more"]').click();
   const print = page.getByRole('button', { name: 'Drucken oder als PDF' });
   await expect(print).toBeVisible();
   await expectNoHorizontalScroll(page);
   await stubPrint(page);
   await print.click();
   expect(await printed(page)).toBe(1);
+  await expect(page.locator('#shop-more')).not.toBeVisible();
 
   await page.emulateMedia({ media: 'print' });
   const line = page.locator('.shop-item', { hasText: own });
   await expect(line).toBeVisible();
   await expect(page.locator('#shop-add-name')).toBeHidden();
-  await expect(print).toBeHidden();
+  await expect(page.locator('[aria-haspopup][popovertarget="shop-more"]')).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: tick the line off and clear the ticked lines.
@@ -102,6 +105,7 @@ test.describe('live', () => {
       w.openAtPrint = -1;
       w.print = () => { w.openAtPrint = w.liveOpen(); };
     });
+    await page.locator('[aria-haspopup][popovertarget="shop-more"]').click();
     await page.getByRole('button', { name: 'Drucken oder als PDF' }).click();
     expect(await page.evaluate(() => (window as unknown as { openAtPrint: number }).openAtPrint)).toBe(0);
 

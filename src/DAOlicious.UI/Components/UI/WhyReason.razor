@@ -1,0 +1,76 @@
+@using DAOlicious.Data
+
+@* One marked ingredient under "Why?" (the transparency rule, CLAUDE.md): name, amount, what to
+   take instead, the reason for the people it is for, measured values, notes and the product hint.
+   Content only, shared by the web's popover sheet and the app's native one (ADR 0088). What needs
+   the household's stores (keeping a choice, splitting a portion) comes in through the slots. *@
+<ul class="why" aria-label="@T["Recipe.Why"]">
+    <li class="why__item why__item--@(FlagText.Blocks(Flag) ? "stop" : "warn")">
+        <p class="why__head">
+            <strong>@Flag.DisplayName</strong>
+            @if (HomemadeTitle is { } homemade)
+            {
+                @* Carried from the household's own recipe (ADR 0073): say where it sits. *@
+                <span class="why__detail" data-testid="why-via">@T["Homemade.In", homemade]</span>
+            }
+            <WhyAmount Flag="Flag" />
+            @if (Swap is { } sub)
+            {
+                <Icon Name="chevron-right" Class="why__arrow" />
+                <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
+                <SwapTarget Sub="sub" SheetId="@SwapSheetId" Href="@SwapHref" />
+            }
+        </p>
+        @SwapSheet
+        @{
+            var concerns = RecipeEvaluation.ConcernsFor(Flag, Settings);
+        }
+        <p class="why__reason">
+            @T.Reason(Flag, concerns)
+            @T.WithoutSwap(Flag)
+        </p>
+        @if (T.Measured(Flag, concerns.Histamine) is { } measured)
+        {
+            @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
+            <p class="why__note">@measured</p>
+        }
+        @AfterReason
+        @if (Flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
+        {
+            <p class="why__note">@noted.Note</p>
+        }
+        @if (Swap is { Product.Length: > 0 } product)
+        {
+            <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
+        }
+        @AfterNotes
+    </li>
+</ul>
+
+@code {
+    /// <summary>The marked ingredient, as evaluated for the people.</summary>
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>The settings of the people whose concerns the reason names.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<IntoleranceSettings> Settings { get; set; } = [];
+
+    /// <summary>Title of the household's own recipe the ingredient comes from; null for the recipe's own line.</summary>
+    [Parameter] public string? HomemadeTitle { get; set; }
+
+    /// <summary>Id of the popover the substitute's name opens (web).</summary>
+    [Parameter] public string? SwapSheetId { get; set; }
+
+    /// <summary>Address of the substitute's sheet (native app).</summary>
+    [Parameter] public string? SwapHref { get; set; }
+
+    /// <summary>The popover <see cref="SwapSheetId"/> points at (web).</summary>
+    [Parameter] public RenderFragment? SwapSheet { get; set; }
+
+    /// <summary>After the reason: a substitute for part of the table.</summary>
+    [Parameter] public RenderFragment? AfterReason { get; set; }
+
+    /// <summary>After the substitute's own notes: the second way out.</summary>
+    [Parameter] public RenderFragment? AfterNotes { get; set; }
+
+    private SubstitutionDto? Swap => FlagText.HasSwap(Flag) ? Flag.SuggestedSubstitution : null;
+}
