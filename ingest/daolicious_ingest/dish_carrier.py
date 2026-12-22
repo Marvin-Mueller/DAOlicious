@@ -8,17 +8,17 @@ line *is* helps: most dishes have one main protein and one base.
 - **Protein** (meat, poultry, fish, seafood, tofu): the heaviest one of the recipe. Bacon, ham
   and other cured cuts season more dishes than they carry, so they never count here.
 - **Base** (dough, flatbread, pasta, rice, bread, flour, grains, legumes): the heaviest one. A
-  dough or wrap shapes the dish however thin it is; the others need a bigger share, because
-  rice, bread and pasta are also served on the side and flour also thickens a sauce. Green
-  beans are a vegetable here, not a legume.
+  dough or a wrap around the filling (tortilla, piadina) shapes the dish however thin it is;
+  the others need a bigger share, because rice, bread, naan and pasta are also served on the
+  side and flour also thickens a sauce. Green beans are a vegetable here, not a legume.
 - **Nothing found:** a dish without any 'defining' line is built on something all the same.
   Then a smaller share of a protein or base among the foods is enough, else the heaviest
   line counts; a liquid or fat only when no other line is heavy enough (drinks, dressings).
 
 Kinds come from the icon vocabulary (``ingredient_icons.json``), which already knows most
-foods; ``_CUTS`` and ``_LEGUMES`` add foods whose icon does not tell. The shares are tuned on
-the gold set (``accuracy-gold.roles.tsv``). Deterministic; no I/O apart from that cached
-vocabulary.
+foods; ``_WRAPS``, ``_CUTS`` and ``_LEGUMES`` add foods whose icon does not tell enough. The
+shares are tuned on the gold set (``accuracy-gold.roles.tsv``). Deterministic; no I/O apart
+from that cached vocabulary.
 """
 
 from __future__ import annotations
@@ -65,13 +65,16 @@ _KIND_OF_ICON: dict[str, _Kind] = {
     **dict.fromkeys(
         ("chicken", "fish", "meat", "mince", "mussel", "salmon", "shrimp", "squid", "tofu"), _MAIN
     ),
-    **dict.fromkeys(("dough", "flatbread"), _WRAPPING),
+    "dough": _WRAPPING,
     **dict.fromkeys(
-        ("bean", "bread", "chickpea", "flour", "gnocchi", "grain", "lentil", "noodles", "pasta",
-         "ravioli", "rice"),
+        ("bean", "bread", "chickpea", "flatbread", "flour", "gnocchi", "grain", "lentil",
+         "noodles", "pasta", "ravioli", "rice"),
         _STARCH,
     ),
 }  # fmt: skip
+
+# Flatbreads that hold the filling; naan or pita is mostly eaten alongside.
+_WRAPS: tuple[str, ...] = ("tortilla", "wrap", "piadina", "yufka")
 
 # Meat cuts without an icon of their own, matched like the icon stems.
 _CUTS: tuple[str, ...] = (
@@ -84,12 +87,13 @@ _CUTS: tuple[str, ...] = (
 # Drawn as a tin like coconut milk, so the icon does not say what is in it.
 _LEGUMES: tuple[str, ...] = ("kidneybohne",)
 
-# Beans eaten as pods: by name, or by the word in front ("grüne", "feine", "breite").
+# Beans eaten as pods: by name, or by a word next to a plain "Bohnen" ("grüne", "breite").
 _POD_BEANS: tuple[str, ...] = (
     "buschbohne", "stangenbohne", "prinzessbohne", "keniabohne", "brechbohne", "schnittbohne",
     "bobbybohne", "wachsbohne", "doerrbohne",
 )  # fmt: skip
 _POD_WORDS = ("gruen", "fein", "breit", "gelb")
+_DRIED_WORDS = ("weiss", "schwarz", "rot", "braun", "soja")
 
 # "Fleisch" of a fruit.
 _FRUIT_FLESH: tuple[str, ...] = ("fruchtfleisch", "kuerbisfleisch", "kokosfleisch")
@@ -119,6 +123,8 @@ def _kind(line: DishLine) -> _Kind | None:
         return None
     if _any_stem(words, _LEGUMES):
         return _STARCH
+    if icon == "flatbread" and _any_stem(words, _WRAPS) and "chips" not in words:
+        return _WRAPPING
     kind = _KIND_OF_ICON.get(icon or "")
     if kind is None and _any_stem(words, _CUTS):
         return _MAIN
@@ -126,10 +132,17 @@ def _kind(line: DishLine) -> _Kind | None:
 
 
 def _is_pod_bean(words: list[str], written: list[str]) -> bool:
-    if _any_stem(words, _POD_BEANS) or any(word.startswith(_POD_WORDS) for word in words):
+    if _any_stem(words, _POD_BEANS):
         return True
-    # "Bohnen, grün" is named "bohne"; a colour behind a named bean belongs to something else.
-    return len(words) == 1 and any(word.startswith("gruen") for word in written)
+    # Borlotti or butter beans stay dried beans, whatever colour stands next to them.
+    if not {"bohne", "bohnen"}.intersection(words):
+        return False
+    if len(words) == 1:
+        # "Bohnen, grün" is named "bohne"; what follows "mit" describes another food.
+        words = written[: written.index("mit")] if "mit" in written else written
+    if any(word.startswith(_DRIED_WORDS) for word in words):
+        return False
+    return any(word.startswith(_POD_WORDS) for word in words)
 
 
 def _is_liquid_or_fat(name: str) -> bool:

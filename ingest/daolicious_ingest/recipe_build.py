@@ -70,8 +70,8 @@ def _lift_carriers(
 ) -> None:
     """Make the lines that carry the dish 'defining' (in place).
 
-    ``kept`` lines are weighed but stay as stored; ``judged`` ones, settled by the tie-breaker,
-    are passed over, so that another food can carry the dish.
+    ``kept`` lines are weighed but stay as stored; ``judged`` ones, a food the tie-breaker
+    settled, are passed over, so that another food can carry the dish.
     """
     candidates = [
         DishLine(
@@ -189,7 +189,10 @@ def build_recipe_dict(
             ingredient_dicts[idx]["role"] = role
         # Its answers may leave the dish without any 'defining' line; then the next food counts.
         if not any(_is_defining(line) for line in ingredient_dicts):
-            _lift_carriers(parsed, ingredient_dicts, kept_indices, frozenset(judged))
+            # An answer is about the food, so its other lines are passed over as well.
+            names = {parsed[idx].name for idx in judged}
+            same_food = frozenset(idx for idx, p in enumerate(parsed) if p.name in names)
+            _lift_carriers(parsed, ingredient_dicts, kept_indices, same_food)
 
     return {
         "id": recipe_id,

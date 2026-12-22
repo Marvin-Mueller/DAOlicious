@@ -57,6 +57,18 @@ def test_a_side_starch_does_not_hide_a_thin_dough() -> None:
     assert _carried(*wraps) == ["tortillas"]
 
 
+@pytest.mark.parametrize("bread", ["naan", "fladenbrote", "chapati", "pita", "tortilla-chips"])
+def test_a_flatbread_eaten_alongside_does_not_carry(bread: str) -> None:
+    curry = [DishLine("pouletbrust", 500), DishLine("basmatireis", 250), DishLine("tomate", 600)]
+    assert _carried(*curry, DishLine(bread, 160)) == ["pouletbrust"]
+
+
+@pytest.mark.parametrize("wrap", ["weizentortillas", "wraps", "piadina", "yufkateig"])
+def test_a_thin_wrap_around_the_filling_carries(wrap: str) -> None:
+    filled = [DishLine("pouletbrust", 500), DishLine("tomate", 600), DishLine(wrap, 160)]
+    assert _carried(*filled) == ["pouletbrust", wrap]
+
+
 @pytest.mark.parametrize(
     "beans", ["grüne bohnen", "feine bohnen", "buschbohnen", "stangenbohnen", "dörrbohnen"]
 )
@@ -71,6 +83,25 @@ def test_a_green_bean_is_known_by_its_written_line() -> None:
     assert _carried(pork, DishLine("bohne", 600, raw="600 g Bohnen")) == ["schweinshals", "bohne"]
     white = DishLine("weisse bohnen", 600, raw="600 g weisse Bohnen mit grünem Pfeffer")
     assert _carried(pork, white) == ["schweinshals", "weisse bohnen"]
+
+
+@pytest.mark.parametrize(
+    ("name", "raw"),
+    [("feine weisse bohnen", "600 g feine weisse Bohnen"),
+     ("borlottibohnen", "600 g Borlottibohnen, mit grünem Pfeffer"),
+     ("bohne", "600 g Bohnen, weiss"),
+     ("bohne", "600 g Bohnen, mit grünem Pfeffer")],
+)  # fmt: skip
+def test_a_dried_bean_is_no_pod_because_of_a_colour(name: str, raw: str) -> None:
+    assert _carried(DishLine("schweinshals", 800), DishLine(name, 600, raw=raw)) == [
+        "schweinshals",
+        name,
+    ]
+
+
+def test_yellow_beans_behind_the_name_are_pods() -> None:
+    beans = DishLine("bohne", 600, raw="600 g Bohnen (frisch, gelb)")
+    assert _carried(DishLine("schweinshals", 800), beans) == ["schweinshals"]
 
 
 @pytest.mark.parametrize("beans", ["kidneybohnen", "schwarze bohnen", "borlottibohnen"])
@@ -182,3 +213,15 @@ def test_a_dish_the_tie_breaker_emptied_is_built_on_the_next_food() -> None:
     assert "rüebli" not in judge.asked
     assert _role(built, "hackfleisch") == "supporting"
     assert _role(built, "rüebli") == "defining"
+
+
+def test_a_judged_food_is_passed_over_on_its_other_lines_too() -> None:
+    twice = {
+        **BIBIMBAP,
+        "ingredients": [
+            "400 g Rindshackfleisch", "300 g Spinat", "200 g Rüebli", "350 g Rindshackfleisch",
+        ],
+    }  # fmt: skip
+    built = build_recipe_dict("", "b", twice, _Judge())
+    minced = [i["role"] for i in built["ingredients"] if "hackfleisch" in i["canonical_name"]]
+    assert "defining" not in minced
