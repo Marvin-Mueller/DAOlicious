@@ -59,4 +59,17 @@ public interface IRecipeQuery
     /// for a file without links. Read only: the ingest writes them.
     /// </summary>
     IReadOnlyList<StoredHomemadeLink> HomemadeLinks() => [];
+
+    /// <summary>
+    /// The request household's recipes whose original text has a line of <paramref name="ingredient"/>
+    /// (compared as <see cref="StoredHomemadeLink.Key"/>), so the homemade sheets can say how many
+    /// recipes a link reaches. Stored lines only.
+    /// </summary>
+    IReadOnlyList<string> RecipesWith(string ingredient) => [];
+
+    /// <summary>
+    /// The request household's recipes that are <paramref name="ingredient"/> by their title
+    /// ("Unsere Gemüsebouillon" for Gemüsebouillon, <see cref="HomemadeTitles.Names"/>).
+    /// </summary>
+    IReadOnlyList<string> RecipesNamed(string ingredient) => [];
 }

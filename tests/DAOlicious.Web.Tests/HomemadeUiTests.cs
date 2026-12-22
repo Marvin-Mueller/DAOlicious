@@ -116,6 +116,8 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
             PythonRecipeImporter.HomemadeArguments("r.db", null, " Gemüsebouillon ", "stock"));
         Assert.Equal(["-m", "daolicious_ingest.homemade", "--db", "r.db", "--household", "abcdefgh23", "unlink", "pesto"],
             PythonRecipeImporter.HomemadeArguments("r.db", "abcdefgh23", "pesto", null));
+        Assert.Equal(["-m", "daolicious_ingest.homemade", "--db", "r.db", "--household", "abcdefgh23", "refresh"],
+            PythonRecipeImporter.RefreshArguments("r.db", "abcdefgh23"));
         Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "-x", "stock"));
         Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "pesto", "--db"));
         Assert.Null(PythonRecipeImporter.HomemadeArguments("r.db", null, "  ", "stock"));
@@ -186,6 +188,125 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
         var html = await PageAsync("stock");
 
         Assert.Contains("class=\"chip__so-far\">bisher Kürbissuppe<", html, StringComparison.Ordinal);
+    }
+
+    private static FlaggedIngredientDto StockFlag(SubstitutionDto? swap = null) =>
+        new("Gem\u00FCsebouillon", "Supporting", "Avoid", [], false, "None", swap, CanonicalName: "gem\u00FCsebouillon");
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FlaggedLine_OffersTheOwnRecipe_WithItsFitAndHowManyRecipesUseIt(bool withSubstitute)
+    {
+        SetupSoupAndStock(StockFlag(withSubstitute ? new SubstitutionDto("Bouillon ohne Hefeextrakt", "Any", "Acceptable", "") : null));
+        Query.ByIngredient[StoredHomemadeLink.Key("gem\u00FCsebouillon")] = (["soup", "stew"], ["soup", "stock"]);
+
+        var html = await PageAsync("soup");
+
+        // The recipe being read never stands in for its own line.
+        var group = Assert.Single(html.Split("data-testid=\"homemade-swap\"")[1..]);
+        Assert.Contains("Unsere Gem\u00FCsebouillon", group, StringComparison.Ordinal);
+        Assert.Contains("Kommt in 2 eurer Rezepte vor", group, StringComparison.Ordinal);
+        Assert.Contains("verdict--ok", group, StringComparison.Ordinal);
+        Assert.Contains("Bei uns immer selbst gemacht", group, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FlaggedLine_WithoutAnOwnRecipe_OffersNothing()
+    {
+        SetupSoupAndStock(StockFlag());
+
+        Assert.DoesNotContain("data-testid=\"homemade-swap\"", await PageAsync("soup"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FlaggedLine_DoesNotOfferARecipeThatContainsTheIngredient()
+    {
+        SetupSoupAndStock(StockFlag());
+        Query.Setup("stock", TestData.MakeDetail("stock", Verdict.Green) with
+        {
+            Title = "Kr\u00E4uter-Gem\u00FCsebouillon",
+            Ingredients = [new("1 l Gem\u00FCsebouillon", "Gem\u00FCsebouillon", 1, "l", "Defining")],
+        });
+        Query.ByIngredient[StoredHomemadeLink.Key("gem\u00FCsebouillon")] = (["soup", "stock"], ["stock"]);
+
+        Assert.DoesNotContain("data-testid=\"homemade-swap\"", await PageAsync("soup"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task LinkFromTheSubstituteSheet_StaysOnTheRecipeBeingRead()
+    {
+        SetupSoupAndStock(StockFlag());
+        var token = await TokenAsync("soup");
+
+        using var response = await PostAsync(HomemadeEndpoints.LinkPath, token,
+            ("recipeId", "stock"), ("ingredient", "gem\u00FCsebouillon"), ("from", "soup"));
+
+        var job = Assert.Single(Jobs.Recent(10), j => j.Kind == ImportJobKind.Homemade);
+        Assert.Equal("stock", job.RecipeId);
+        Assert.EndsWith("/recipe/soup", (response.Headers.Location ?? response.RequestMessage!.RequestUri!).ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CarriedFlag_MarksTheLinkedLine_AndNoLineOfTheSameName()
+    {
+        var own = StockFlag() with { DisplayName = "K\u00FCrbis", CanonicalName = "k\u00FCrbis" };
+        var carried = new FlaggedIngredientDto("Tomate", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "tomate", Via: "stock");
+        RecipeIngredientDto[] lines =
+        [
+            new("500 g K\u00FCrbis", "k\u00FCrbis", 500, "g", "Defining"),
+            new("1 Tomate", "tomate", 1, null, "Supporting"),
+        ];
+
+        Assert.Equal([own, null], IngredientMarks.Match(lines, [own, carried]));
+        Assert.Same(carried, IngredientMarks.Carried([own, null], [own, carried], "stock"));
+        Assert.Same(carried, IngredientMarks.Carried([null, null], [carried], "stock"));
+        Assert.Null(IngredientMarks.Carried([own, null], [own, carried], "other"));
+        // No line could be matched, so none is marked: a single dot would make the others look safe.
+        Assert.Null(IngredientMarks.Carried([null, null], [own, carried], "stock"));
+    }
+
+    [Fact]
+    public void Unmarked_SkipsTheSecondFlagOfADoubledIngredient_AndListsCarriedOnes()
+    {
+        var first = StockFlag() with { DisplayName = "Quark", CanonicalName = "quark" };
+        var second = first with { Role = "Garnish" };
+        var carried = first with { Via = "stock" };
+        RecipeIngredientDto[] lines =
+        [
+            new("200 g Quark", "quark", 200, "g", "Supporting"),
+            new("100 g Quark", "quark", 100, "g", "Garnish"),
+        ];
+        FlaggedIngredientDto[] flags = [first, second, carried];
+
+        Assert.Equal([carried], IngredientMarks.Unmarked(IngredientMarks.Match(lines, flags), flags));
+        Assert.Equal(flags, IngredientMarks.Unmarked([null, null], flags));
+    }
+
+    [Fact]
+    public async Task ImportPage_ListsALinkButNotTheRefreshAfterASave()
+    {
+        _ = ((ImportJobScheduler)Jobs).EnqueueHomemadeRefresh(null);
+        Assert.DoesNotContain("Selbst gemacht festlegen", await ImportPageAsync(), StringComparison.Ordinal);
+
+        _ = Jobs.EnqueueHomemade("gem\u00FCsebouillon", "stock");
+        Assert.Contains("Selbst gemacht festlegen", await ImportPageAsync(), StringComparison.Ordinal);
+    }
+
+    private async Task<string> ImportPageAsync() =>
+        WebUtility.HtmlDecode(await Client.GetStringAsync(new Uri("/import", UriKind.Relative)));
+
+    [Fact]
+    public async Task LinkedLineWithAProblemInside_GetsItsDotAndReason()
+    {
+        SetupSoupAndStock(new FlaggedIngredientDto("Tomate", "Supporting", "Avoid", [], false, "None", null, CanonicalName: "tomate", Via: "stock"));
+        Query.Links.Add(Stock);
+
+        var html = await PageAsync("soup");
+
+        var line = html.Split("<li class=\"ingredients__item").Single(l => l.Contains("data-testid=\"homemade-line\"", StringComparison.Ordinal));
+        Assert.StartsWith(" ingredients__item--warn", line, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"why-1\"", line, StringComparison.Ordinal);
     }
 
     /// <summary>

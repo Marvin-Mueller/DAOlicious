@@ -3,12 +3,9 @@
 How the live app (https://daolicious.fly.dev) is monitored, backed up and repaired.
 Decision and reasons: [ADR 0009](../adr/0009-operations-backup-rollback-monitoring.md).
 
-Workflow, job, action and artifact names of `ops.yml` live in the private repo and are
-quoted here exactly as they are there (German).
-
 ## Overview
 
-The workflow "Betrieb" (operations, `ops.yml`) runs in the **private** repo
+The workflow "Operations" (`ops.yml`) runs in the **private** repo
 `Marvin-Mueller/DAOlicious-data`, because its logs, backup artifacts and issues
 contain private data (ADR 0016). The issues `prod-error` and `feedback` live there
 too. PRs in the public code repo close them with
@@ -18,10 +15,10 @@ names into public PRs, commits or comments, only describe them in your own words
 | What | Where | When |
 |---|---|---|
 | Smoke test + automatic rollback | `.github/workflows/deploy.yml` | every deploy |
-| Health, error accumulation, storage | workflow "Betrieb" (`ops.yml` in DAOlicious-data), job *Gesundheit und Fehler* (health and errors) | every 6 h (03:23, 09:23, 15:23, 21:23 UTC) |
-| Backup outside Fly + restore test | `ops.yml`, job *Sicherung* (backup) | daily 03:23 UTC |
+| Health, error accumulation, storage | workflow "Operations" (`ops.yml` in DAOlicious-data), job *Health and errors* | hourly at minute 23 (GitHub often starts scheduled runs late or skips some) |
+| Backup outside Fly + restore test | `ops.yml`, job *Backup* | daily 03:23 UTC |
 | Volume snapshots (incl. images and own photos `recipe-photos/`) | Fly.io, 14 days | daily, automatic |
-| Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Gesundheit und Fehler* | every 6 h |
+| Feedback from the app as issues (label `feedback`) | `ops.yml`, job *Health and errors* | hourly, with the check |
 | E2E tests phone + desktop | `ci.yml`, jobs *E2E …* (`scripts/e2e.sh`), summed up in the required check *.NET* | phone: every PR; desktop: every master push |
 
 ## Reading the status (agents)
@@ -41,8 +38,8 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
   median over 3 s (with few requests the p95 is just the slowest one).
 
 `*.fly.dev` is not reachable from the cloud session. Then read the last run of the
-workflow "Betrieb" in `Marvin-Mueller/DAOlicious-data` (the log shows the JSON) or start
-the workflow via `workflow_dispatch` with action `pruefen` (check).
+workflow "Operations" in `Marvin-Mueller/DAOlicious-data` (the log shows the JSON) or start
+the workflow via `workflow_dispatch` with action `check`.
 
 ## Issue with label `prod-error`
 
@@ -93,9 +90,9 @@ check, the deploy and backups.
 Replaces the DB, people and groups in production. The previous version stays in
 `/data/backups` on the volume. Only with the maintainer's consent (data change).
 
-1. Actions → "Betrieb" → open the run with the desired backup, note the run ID from the
-   URL (artifact `sicherung-<run_id>`, kept for 14 days).
-2. "Run workflow": action `wiederherstellen` (restore), `run_id`, confirmation `WIEDERHERSTELLEN`.
+1. Actions → "Operations" → open the run with the desired backup, note the run ID from the
+   URL (artifact `backup-<run_id>`, kept for 14 days).
+2. "Run workflow": action `restore`, `run_id`, confirmation `RESTORE`.
 3. The job restores the backup with `deploy/restore-data.sh`, restarts the
    machine and shows `/ops/status`.
 
@@ -122,5 +119,5 @@ full on every PR push and master push, but not on drafts: the account runs at mo
 jobs at a time, and with many parallel agent PRs jobs waited 2-12 min for a runner
 (measured 2026-12-08), so CI starts as few jobs as possible. The private repo
 `DAOlicious-data` stays on GitHub Free's included compute (12 USD per month, after that
-GitHub blocks its workflows; no paid budget). Therefore the operations check there runs
-only every 6 hours. Measure new workflows in the data repo against this.
+GitHub blocks its workflows; no paid budget). The hourly
+operations check uses about half of it. Measure new workflows in the data repo against this.
