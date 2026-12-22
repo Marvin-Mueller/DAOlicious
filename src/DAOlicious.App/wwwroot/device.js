@@ -78,5 +78,11 @@
                 if (e.target instanceof Element && e.target.matches(toggles)) vibrate(false);
             }, true);
         },
+        // A place on the page already shown, asked for from outside it. The scripts of the page
+        // follow the address, but Blazor changes it without a hashchange.
+        jump(path) {
+            history.replaceState(history.state, '', path);
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
+        },
     };
 })();
