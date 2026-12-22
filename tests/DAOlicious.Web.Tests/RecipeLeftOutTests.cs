@@ -1,6 +1,7 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 

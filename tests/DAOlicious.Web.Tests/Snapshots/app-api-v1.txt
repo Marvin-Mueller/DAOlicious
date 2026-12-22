@@ -76,6 +76,11 @@ AppPlanSyncResponse
   plan: AppWeekPlanResponse
   rejected: int[]
 
+AppRecipeExtras
+  favorite: bool
+  note: string?
+  servings: int?
+
 AppRecipeListResponse
   recipes: AppRecipeSummary[]
 
@@ -123,6 +128,8 @@ AppSignInResponse
 
 AppStoredRecipe
   addedAt: string?
+  extras: AppRecipeExtras?
+  original: RecipeDetail?
   recipe: RecipeDetail
 
 AppStoredRecipesResponse

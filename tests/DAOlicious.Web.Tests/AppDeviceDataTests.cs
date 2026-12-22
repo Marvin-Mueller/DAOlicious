@@ -101,6 +101,24 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARecipeBringsItsOriginalAndWhatTheHouseholdAdded()
+    {
+        var ours = _query.GetById("r1")!;
+        _query.Setup("r1", ours with { Title = "Unsere Suppe", Own = new OwnVersionNote(1, 0) });
+        _query.Originals["r1"] = ours;
+        Home.Extras.SetFavorite("r1", true);
+        Home.Extras.SetServings("r1", 6);
+        Home.Extras.SetNote("r1", "Mehr Zitrone");
+
+        _ = await _device.SyncAsync();
+
+        var stored = _device.StoredRecipe("r1")!;
+        Assert.Equal(("Unsere Suppe", "Suppe"), (stored.Recipe.Title, stored.Original?.Title));
+        Assert.Equal(new AppRecipeExtras(Favorite: true, 6, "Mehr Zitrone"), stored.Extras);
+        Assert.Equal((null, null), (_device.StoredRecipe("r2")!.Original, _device.StoredRecipe("r2")!.Extras));
+    }
+
+    [Fact]
     public async Task TheRecipesTravelCompressedAndAreTheOnesTheRecipeRouteGives()
     {
         using var plain = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

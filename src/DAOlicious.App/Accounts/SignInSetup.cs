@@ -12,15 +12,7 @@ public static class SignInSetup
     /// <summary>Adds the sign-in.</summary>
     /// <param name="services">The app's services.</param>
     public static IServiceCollection AddSignIn(this IServiceCollection services) => services
-        .AddSingleton(_ => new AppApiClient(new HttpClient(new HttpClientHandler
-        {
-            // The passkey challenge is tied to a cookie of the options answer.
-            CookieContainer = new CookieContainer(),
-#if ANDROID
-            // Apple's own handler always unpacks; all recipes in one answer are large.
-            AutomaticDecompression = DecompressionMethods.All,
-#endif
-        }) { BaseAddress = Server }))
+        .AddSingleton(_ => new AppApiClient(new HttpClient(Handler()) { BaseAddress = Server }))
         .AddSingleton<ISecretStore, DeviceSafe>()
         .AddSingleton<IPasskeyDialog, PasskeyDialog>()
         .AddSingleton(sp => new AppSession(
@@ -28,4 +20,14 @@ public static class SignInSetup
             sp.GetRequiredService<IPasskeyDialog>(),
             sp.GetRequiredService<ISecretStore>(),
             DeviceInfo.Current.Name));
+
+    private static HttpClientHandler Handler() => new()
+    {
+        // The passkey challenge is tied to a cookie of the options answer.
+        CookieContainer = new CookieContainer(),
+#if ANDROID
+        // Apple's own handler always unpacks; all recipes in one answer are large.
+        AutomaticDecompression = DecompressionMethods.All,
+#endif
+    };
 }

@@ -1,0 +1,215 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using DAOlicious.Data;
+using DAOlicious.Domain;
+using DAOlicious.Web.Api;
+using Microsoft.Data.Sqlite;
+
+namespace DAOlicious.App.Core.Tests;
+
+/// <summary>What the app's recipe screens read: samples before a sign-in, then the household's recipes rated for its party.</summary>
+public sealed class DeviceRecipesTests : IDisposable
+{
+    private static readonly IntoleranceSettings Lactose = new(HistamineActive: false, LactoseActive: true, AssumeFresh: true);
+    private static readonly PersonProfile Alex = new("p-alex", "Alex", IntoleranceSettings.Default with { HistamineActive = false, LactoseActive = false });
+    private static readonly PersonProfile Robin = new("p-robin", "Robin", Lactose);
+    private static readonly AppAccountInfo Account = new("a1", "Alex", "p-alex");
+
+    private readonly string _dir = Directory.CreateTempSubdirectory("dao-devicerecipes-").FullName;
+    private readonly Server _server = new();
+    private readonly Safe _safe = new();
+    private readonly HttpClient _http;
+    private readonly AppSession _session;
+    private readonly DeviceData _data;
+    private readonly DeviceRecipes _recipes;
+
+    public DeviceRecipesTests()
+    {
+        _http = new HttpClient(_server) { BaseAddress = new Uri("https://dao.test/") };
+        var client = new AppApiClient(_http);
+        _session = new AppSession(client, new NoDialog(), _safe, "iPhone");
+        _data = new DeviceData(Path.Combine(_dir, "household.db"), client);
+        _recipes = new DeviceRecipes(_session, _data, new SampleRecipes([new(Recipe("s1", "Beispiel"), null)], Robin));
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _recipes.Dispose();
+        _data.Dispose();
+        _session.Dispose();
+        _http.Dispose();
+        _server.Dispose();
+        SqliteConnection.ClearAllPools();
+        Directory.Delete(_dir, recursive: true);
+    }
+
+    [Fact]
+    public async Task SignedOutTheSamplesShow_AndNothingIsAsked()
+    {
+        await _session.RestoreAsync();
+        await _recipes.RefreshAsync();
+
+        Assert.Equal(["Beispiel"], _recipes.List()!.Select(r => r.Title));
+        Assert.Equal(Verdict.Yellow, _recipes.Find("s1")!.Recipe.Verdict);
+        Assert.Empty(_server.Paths);
+    }
+
+    [Fact]
+    public async Task SignedInTheHouseholdsRecipesShow_RatedAndScaledForItsParty()
+    {
+        await SignInAsync();
+
+        Assert.Null(_recipes.Problem);
+        Assert.Equal([("r1", Verdict.Yellow)], _recipes.List()!.Select(r => (r.Id, r.Verdict)));
+        Assert.Null(_recipes.Find("s1"));
+        var shown = _recipes.Find("r1")!;
+        Assert.Equal(["Alex", "Robin"], shown.Party.People.Select(p => p.Name));
+        Assert.Equal([Verdict.Green, Verdict.Yellow], shown.Each.Select(e => e.Recipe.Verdict));
+        // Two people, and the household says the recipe is for eight.
+        Assert.Equal(0.25, shown.Factor, 3);
+        Assert.Equal("Mehr Zitrone", shown.Extras?.Note);
+    }
+
+    [Fact]
+    public async Task TheOriginalIsThereNextToOurVersion()
+    {
+        await SignInAsync();
+
+        Assert.Equal("Unsere Suppe", _recipes.Find("r1")!.Recipe.Title);
+        var original = _recipes.Find("r1", original: true)!;
+        Assert.Equal("Suppe", original.Recipe.Title);
+        Assert.NotNull(original.Own);
+    }
+
+    [Fact]
+    public async Task RedRecipesStayOutOfTheListButOpen()
+    {
+        _server.Recipes = [new(Recipe("r2", "Shakshuka", core: true), null)];
+        await SignInAsync();
+
+        Assert.Empty(_recipes.List()!);
+        Assert.Equal(Verdict.Red, _recipes.Find("r2")!.Recipe.Verdict);
+    }
+
+    [Fact]
+    public async Task WithoutAConnectionTheListWaitsAndSaysWhy_ThenArrives()
+    {
+        _server.Offline = true;
+        await SignInAsync();
+        Assert.Null(_recipes.List());
+        Assert.Equal(AppApiFailure.Offline, _recipes.Problem);
+
+        _server.Offline = false;
+        await _recipes.RefreshAsync();
+        Assert.NotNull(_recipes.List());
+
+        _server.Offline = true;
+        await _recipes.RefreshAsync();
+        Assert.NotNull(_recipes.List());
+    }
+
+    [Fact]
+    public async Task SigningOutDeletesTheHouseholdFromTheDevice()
+    {
+        await SignInAsync();
+
+        Assert.True(await _session.SignOutAsync());
+        await _recipes.Following;
+
+        Assert.Null(_data.Household);
+        Assert.Empty(_data.Recipes());
+        Assert.Equal(["Beispiel"], _recipes.List()!.Select(r => r.Title));
+    }
+
+    [Fact]
+    public async Task ATokenTheServerEndedSignsOutAndDeletesToo()
+    {
+        await SignInAsync();
+        _server.Refuses = true;
+
+        await _recipes.RefreshAsync();
+        await _recipes.Following;
+
+        Assert.Equal(AppSessionState.SignedOut, _session.State);
+        Assert.Null(_data.Household);
+    }
+
+    private async Task SignInAsync()
+    {
+        _safe.Content = JsonSerializer.Serialize(new { Token = "t", Account }, AppApiContract.JsonOptions);
+        await _session.RestoreAsync();
+        await _recipes.Following;
+    }
+
+    private static RecipeDetail Recipe(string id, string title, bool core = false)
+    {
+        var free = new LoadDto("WellTolerated", false, "None", [], []);
+        var cream = new FlaggedIngredientDto("Rahm", core ? "Defining" : "Supporting", "WellTolerated", [], FreshnessDependent: false, "High",
+            core ? null : new SubstitutionDto("laktosefreier Rahm", "Any", "Equivalent", "", free), CanonicalName: "rahm");
+        return new(id, title, "", Verdict.Green, core, [new RecipeIngredientDto("200 g Rahm", "rahm", 200, "g", cream.Role)], [cream], ["Rühren."], Servings: 4);
+    }
+
+    private sealed class Server : HttpMessageHandler
+    {
+        public bool Offline { get; set; }
+
+        public bool Refuses { get; set; }
+
+        public List<string> Paths { get; } = [];
+
+        public IReadOnlyList<AppStoredRecipe> Recipes { get; set; } =
+        [
+            new(Recipe("r1", "Unsere Suppe") with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", Recipe("r1", "Suppe"),
+                new AppRecipeExtras(Favorite: true, 8, "Mehr Zitrone")),
+        ];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.AbsolutePath[AppApiContract.Prefix.Length..];
+            Paths.Add(path);
+            if (Offline)
+            {
+                throw new HttpRequestException("offline");
+            }
+
+            object? answer = path switch
+            {
+                "/me" => new AppMeResponse(Account, new AppDeviceInfo("d1", "iPhone", DateTimeOffset.UnixEpoch)),
+                "/household" => new AppHouseholdResponse(Account, [Alex, Robin], [new CookingGroup("g1", "Paar", ["p-alex", "p-robin"], IsDefault: true)]),
+                "/stored-recipes" => new AppStoredRecipesResponse("v1", Recipes),
+                "/shopping-list" => new AppShoppingListResponse("1", null, []),
+                "/week-plan" => new AppWeekPlanResponse(new(2026, 12, 22), new(2027, 1, 4), []),
+                "/diary" => new AppDiaryResponse([], []),
+                _ => null,
+            };
+            var response = new HttpResponseMessage(Refuses ? HttpStatusCode.Unauthorized : HttpStatusCode.OK)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(answer, AppApiContract.JsonOptions), Encoding.UTF8, "application/json"),
+            };
+            response.Headers.Add("X-DAO-Api", "1");
+            return Task.FromResult(response);
+        }
+    }
+
+    private sealed class NoDialog : IPasskeyDialog
+    {
+        public Task<string> AssertAsync(string optionsJson, CancellationToken cancel = default) => throw new NotSupportedException();
+    }
+
+    private sealed class Safe : ISecretStore
+    {
+        public string? Content { get; set; }
+
+        public Task<string?> ReadAsync() => Task.FromResult(Content);
+
+        public Task WriteAsync(string secret)
+        {
+            Content = secret;
+            return Task.CompletedTask;
+        }
+
+        public void Clear() => Content = null;
+    }
+}
