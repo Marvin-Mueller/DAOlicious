@@ -1,8 +1,13 @@
 @page "/recipe-sheets/{Sheet}"
 @rendermode InteractiveServer
 @* The app's sheets for what the household keeps with a recipe; what they hand back shows below instead of on
-   the recipe page. ?note= and ?servings= are what is kept already. *@
-@if (Sheet == "note")
+   the recipe page. ?note= and ?servings= are what is kept already.
+   "recipe" is the page that leads to them. *@
+@if (Sheet == "recipe")
+{
+    <RecipeContent Recipe="Soup" People="[Alex]" Note="@Note" NoteHref="/recipe-sheets/note" PortionsHref="/recipe-sheets/portions" />
+}
+else if (Sheet == "note")
 {
     <RecipeNoteSheet Note="@Note" OnSave="@(note => _saved = note ?? "(removed)")" />
 }
@@ -19,6 +24,11 @@ else
 
 @code {
     private static readonly PersonProfile Alex = Person("Alex", AgeGroup.Adult), Kim = Person("Kim", AgeGroup.Small);
+
+    /// <summary>A recipe that does not say how many it feeds: the page then offers to set it.</summary>
+    private static readonly RecipeDetail Soup = new("soup", "Karottensuppe", "", Verdict.Green, HasUnfixableCore: false,
+        [new RecipeIngredientDto("500 g Karotten", "karotte", 500, "g", "Defining"), new RecipeIngredientDto("1 l Wasser", "wasser", 1, "l", "Supporting")],
+        [], ["Karotten schälen und schneiden.", "20 Minuten im Wasser kochen und pürieren."], TotalTimeMinutes: 30);
 
     private string? _saved;
     private bool _ready;

@@ -103,6 +103,15 @@ const openSheet = async (page: Page, sheet: string) => {
   await expect(page.locator('[data-ready]')).toBeAttached();
 };
 
+test('Recipe: the note and missing portions lead to their sheets', async ({ page }) => {
+  await openSheet(page, 'recipe?note=Mehr%20Zitrone');
+  await page.getByRole('link', { name: 'Ändern' }).click();
+  await expect(page.getByRole('heading', { name: 'Meine Notiz' })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('link', { name: 'Portionen angeben' }).click();
+  await expect(page.getByRole('heading', { name: 'Portionen im Rezept' })).toBeVisible();
+});
+
 test('Note sheet: what is typed is saved, and an existing note can be changed or deleted', async ({ page }) => {
   await openSheet(page, 'note');
   await expect(page.getByRole('button', { name: 'Notiz löschen' })).toHaveCount(0);
