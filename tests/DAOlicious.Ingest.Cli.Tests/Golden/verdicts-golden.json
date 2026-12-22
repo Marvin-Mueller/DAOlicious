@@ -1562,8 +1562,8 @@
           "amount": 50,
           "unit": "g",
           "role": "defining",
-          "context": "any",
-          "heat": "unknown"
+          "context": "raw_topping",
+          "heat": "raw"
         }
       ],
       "expected": {

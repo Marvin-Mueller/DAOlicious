@@ -46,6 +46,7 @@ import re
 from collections.abc import Sequence
 
 from daolicious_ingest.either_or import alternatives
+from daolicious_ingest.name_mentions import umlaut_last
 
 ANY = "any"
 SEARING = "searing"
@@ -191,6 +192,19 @@ _COOKED_IN_IT = re.compile(
 # 'raw_topping' (mousse). "Eischnee" is whipped by its name. Never egg-white protein powder.
 _EGG_WHITE = re.compile(r"^(?:eiwei(?:ss|ß)|eiklar|eischnee)(?!\w)")
 _EGG_WHITE_WHIP = re.compile(r"(?<!\w)(?:halb)?steif|schnee|auf(?:ge)?schlagen|schaumig")
+# How a nut was cut, in front of its name. Never "getrocknet" or "geräuchert": dried tomatoes
+# and smoked salmon are other foods than the bare noun.
+_CUT_ADVERBS = ("grob", "fein", "frisch")
+_CUT_ADJECTIVES = re.compile(
+    rf"^(?:(?:{'|'.join(_CUT_ADVERBS)})\s+)?"
+    r"(?:(?:gemahlen|gehackt|gehobelt|gerieben|gestiftelt|geschält|blanchiert)e[nrs]?\s+)+"
+)
+# Kernels, halves and pieces are the nut itself, and steps say just "die Walnüsse". Never flour
+# ("walnussmehl"), which stands next to whole nuts as a line of its own.
+_HALF_NUT = re.compile(r"^halbe[nrs]?\s+(?=\w*n[uü]ss)")
+_NUT_PIECE = re.compile(
+    r"(nuss|mandel|cashew|pistazie)n?(?:kern(?:e|en)?|(?:kern)?hälften?|stück(?:e|en|chen)?)$"
+)
 _SENTENCE_SPLIT = re.compile(r"[.!?;\n]+")
 # Clauses of one sentence: "Eier unterrühren, Sahne steif schlagen" stirs the eggs, not the cream.
 _CLAUSE_SPLIT = re.compile(r",\s*")
@@ -234,11 +248,7 @@ def detect_context(raw_line: str, canonical_name: str, instructions: Sequence[st
     if not name or not instructions:
         return ANY
 
-    # Whole word incl. common German inflection endings: "butter" matches
-    # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
-    # "tomate oder peperoni": a step that names any alternative names the line.
-    either = "|".join(re.escape(part) for part in alternatives(name))
-    mention = re.compile(r"(?<!\w)(?:" + either + r")(?:e|n|en|s|es|er)?(?!\w)")
+    mention = _mention(name, instructions)
 
     if _is_cream(name) and _is_whipped(mention, instructions):
         return RAW_TOPPING
@@ -283,6 +293,53 @@ def eggs_cooked_in_base(instructions: Sequence[str]) -> bool:
         _EGG.search(s) and _COOKED_IN_IT.search(s) and not _DOUGH.search(s)
         for s in _sentences(instructions or ())
     )
+
+
+def _mention(name: str, instructions: Sequence[str]) -> re.Pattern[str]:
+    """The pattern that finds the ingredient in a step.
+
+    A step rarely repeats how the nut was cut ("gemahlene mandeln" is just "die Mandeln",
+    "walnusskerne" are "die Walnüsse"), so the bare noun counts too, but only when no step uses
+    the full name: with "gemahlene Mandeln" in the dough and "Mandeln" on top, the bare noun
+    may be the other line.
+    """
+    parts = alternatives(name)
+    full = _whole_word(parts)
+    if any(full.search(s) for s in _sentences(instructions)):
+        return full
+    return _whole_word([_bare_noun(part) for part in parts])
+
+
+def _bare_noun(name: str) -> str:
+    uncut = _HALF_NUT.sub("", _CUT_ADJECTIVES.sub("", name))
+    return _NUT_PIECE.sub(r"\1", uncut)
+
+
+def _whole_word(names: Sequence[str]) -> re.Pattern[str]:
+    # Whole word incl. common German inflection endings: "butter" matches
+    # "Butter", but neither "Buttermilch" nor "ei" inside "einer".
+    # "tomate oder peperoni": a step that names any alternative names the line.
+    # Umlaut plurals only for nuts ("walnuss" -> "Walnüsse"): the general rule would find
+    # "topfen" (quark) in "in zwei Töpfen".
+    words = [*names, *(umlaut_last(n) for n in names if n.endswith("nuss"))]
+    either = "|".join(_inflected_adjectives(w) for w in words)
+    return re.compile(r"(?<!\w)(?:" + either + r")(?:e|n|en|s|es|er)?(?!\w)")
+
+
+def _inflected_adjectives(name: str) -> str:
+    """The name as a pattern whose cut adjectives take any ending.
+
+    "Die gemahlenen Mandeln" is the full name of ``gemahlene mandeln``, and "die gehackten
+    Nüsse" the one of ``grob gehackte nüsse``.
+    """
+    cut = _CUT_ADJECTIVES.match(name)
+    if cut is None:
+        return re.escape(name)
+    adjectives = "".join(
+        rf"(?:{w}\s+)?" if w in _CUT_ADVERBS else re.sub(r"e[nrs]?$", "", w) + r"e[mnrs]?\s+"
+        for w in cut.group().split()
+    )
+    return adjectives + re.escape(name[cut.end() :])
 
 
 def _is_cream(name: str) -> bool:
