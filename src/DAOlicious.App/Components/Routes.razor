@@ -1,6 +1,90 @@
-<Router AppAssembly="typeof(Routes).Assembly">
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(AppLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
-    </Found>
-</Router>
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@* One web view's content: the route its native page asks for. A link to another page never
+   navigates in here, the frame opens it (ADR 0088, point 4). *@
+@if (_shown)
+{
+    <NavigationLock OnBeforeInternalNavigation="LeaveAsync" />
+    <Router AppAssembly="typeof(Routes).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(AppLayout)" />
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+    </Router>
+}
+
+@code {
+    private bool _shown;
+
+    /// <summary>What to show, set by the native page.</summary>
+    [Parameter, EditorRequired] public FrameAddress Address { get; set; } = null!;
+
+    private string Current => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    protected override void OnInitialized()
+    {
+        Address.Changed += Follow;
+        Navigation.LocationChanged += Arrive;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            Follow();
+        }
+    }
+
+    public void Dispose()
+    {
+        Address.Changed -= Follow;
+        Navigation.LocationChanged -= Arrive;
+    }
+
+    // Every web view starts at "/", also the spare one, and gets its route from here.
+    private void Follow() => _ = InvokeAsync(() =>
+    {
+        if (Address.Path is not { } path)
+        {
+            return;
+        }
+
+        if (path == Current)
+        {
+            Show();
+        }
+        else
+        {
+            Navigation.NavigateTo(path, replace: true);
+        }
+    });
+
+    private void Arrive(object? sender, LocationChangedEventArgs e)
+    {
+        if (Address.Path is not null)
+        {
+            Show();
+        }
+    }
+
+    private void Show()
+    {
+        if (!_shown)
+        {
+            _shown = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LeaveAsync(LocationChangingContext context)
+    {
+        var target = "/" + Navigation.ToBaseRelativePath(Navigation.ToAbsoluteUri(context.TargetLocation).ToString());
+        var action = AppRoutes.Decide(Current, target);
+        if (action != FrameAction.Stay)
+        {
+            context.PreventNavigation();
+            await Address.OpenAsync(action, target);
+        }
+    }
+}

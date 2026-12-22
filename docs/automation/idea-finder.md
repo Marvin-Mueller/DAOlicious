@@ -226,8 +226,8 @@ New ideas that need the maintainer (cost, accounts, secrets) go under "Needs the
 Branch `auto/ideas-<YYYY-MM-DD-HHMM>`, docs only (`ideas.md`, `feature-map.md`,
 `rejected.md`), no changelog needed. PR with labels `auto` and `auto:review-requested`,
 title "Backlog: …", body with the new entries and one sentence of reasoning each. Then
-trigger the review as in `developer.md` section 6 (which skips the fire if a review run
-is active or the start budget is used up).
+trigger the review as in `developer.md` section 6 (which skips the fire if enough
+review runs are active or the start budget is used up).
 
 ## Wrap-up
 

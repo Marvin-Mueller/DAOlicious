@@ -430,14 +430,16 @@
     // server filled them) move on by the time since. A time the person typed stays.
     const wallClock = ms => new Date(ms).toISOString().slice(0, 16);
     const moveNow = () => document.querySelectorAll('input[data-now]').forEach(el => {
-        const passedMs = Date.now() - Number(el.dataset.now);
-        if (!(passedMs >= 60000)) return;
-        const now = wallClock(Date.parse(el.defaultValue + 'Z') + passedMs);
+        // The field shows whole minutes, so whole minutes are counted: rests would add up.
+        const made = Math.floor(Number(el.dataset.now) / 60000);
+        const minutes = Math.floor(Date.now() / 60000) - made;
+        if (!(minutes >= 1)) return;
+        const now = wallClock(Date.parse(el.defaultValue + 'Z') + minutes * 60000);
         const typed = el.value !== el.defaultValue;
         el.max = now;
         el.defaultValue = now;
         if (!typed) el.value = now;
-        el.dataset.now = String(Number(el.dataset.now) + passedMs);
+        el.dataset.now = String((made + minutes) * 60000);
     });
     document.addEventListener('toggle', e => { if (e.newState === 'open') moveNow(); }, true);
     const liveCheck = latest => {

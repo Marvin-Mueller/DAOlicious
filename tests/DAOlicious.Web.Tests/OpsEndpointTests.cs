@@ -154,6 +154,31 @@ public sealed class OpsEndpointTests : IDisposable
         Assert.Equal(1, week.GetProperty("inp").GetProperty("count").GetInt32());
     }
 
+    [Fact]
+    public async Task StatusNamesTheAreasThatAreSlowInTheBrowser()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        for (var i = 0; i < WebVitals.MinViews; i++)
+        {
+            using var posted = await PostVitalsAsync(client, """{"path":"/week","lcp":900,"inp":350}""");
+        }
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var vitals = doc.RootElement.GetProperty("vitals");
+        // The names the ops check (ops.yml in DAOlicious-data) and scripts/scorecard.py read.
+        var slow = Assert.Single(vitals.GetProperty("slow").EnumerateArray());
+        Assert.Equal("/week", slow.GetProperty("area").GetString());
+        Assert.Equal("inp", slow.GetProperty("measure").GetString());
+        Assert.Equal(350, slow.GetProperty("p75").GetDouble());
+        Assert.Equal(200, slow.GetProperty("limit").GetDouble());
+        Assert.Equal(WebVitals.MinViews, slow.GetProperty("count").GetInt32());
+        var limits = vitals.GetProperty("limits");
+        Assert.Equal(WebVitals.MinViews, limits.GetProperty("minViews").GetInt32());
+        Assert.Equal(2500, limits.GetProperty("lcpMs").GetDouble());
+        Assert.Equal(200, limits.GetProperty("inpMs").GetDouble());
+    }
+
     [Theory]
     [InlineData("""{"path":"/ops/status","lcp":100}""", HttpStatusCode.NoContent)]
     [InlineData("""{"path":"week","lcp":100}""", HttpStatusCode.NoContent)]

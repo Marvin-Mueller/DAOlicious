@@ -1,13 +1,14 @@
 @using System.Text.Json
 
 @* Map of the loaded markets (ADR 0020). Leaflet and the OpenStreetMap tiles are loaded by
-   js/market-map.js only on this page; without JavaScript the lists below are the page.
+   js/pages/market-map.js only on this page; without JavaScript the lists below are the page.
    "Search this area" posts the map centre and a radius that covers the visible map. A tap on
    the map itself offers "Add your own shop here" (MarketOwnAdd). *@
 @* Leaflet's stylesheet lives in the page itself: enhanced navigation keeps the head in
    sync with the server's and would drop a link added there by script. *@
 <link rel="stylesheet" href="@Assets["lib/leaflet/leaflet.css"]" />
 <div class="market-map" data-market-map data-markets="@MarkersJson" data-loaded-at="@(LoadedAt?.ToUnixTimeSeconds())"
+     data-page-script="@Assets["js/pages/market-map.js"]"
      data-leaflet-js="@Assets["lib/leaflet/leaflet.js"]"
      data-text-favourite="@T["Markets.Map.Favourite"]"
      data-text-route="@T["Markets.Route"]" data-text-tiles="@T["Markets.Map.Tiles"]"
