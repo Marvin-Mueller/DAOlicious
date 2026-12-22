@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
 
 // "Zu Hause" (docs/features/pantry.md): a ticked-off line is put away with one tap, shows up at
 // home, its sheet sets amount and opened date, "Used up" removes it, and the switch leads
@@ -16,9 +16,7 @@ test('At home: put away from the list, edit in the sheet, use up', async ({ page
   await afterPost(page, () => page.locator('.shop-item', { hasText: item }).click());
 
   const done = page.locator('details.shop-done');
-  if (!(await done.evaluate(d => (d as HTMLDetailsElement).open))) {
-    await done.locator('.shop-done__summary').click();
-  }
+  await openDone(page);
   await afterPost(page, () => done.getByRole('button', { name: 'Einräumen' }).click());
 
   await expect(page).toHaveURL(/\/shopping\/pantry$/);

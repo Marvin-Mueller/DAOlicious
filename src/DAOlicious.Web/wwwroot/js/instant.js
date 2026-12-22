@@ -18,19 +18,24 @@
 // query keys that only describe an earlier action (their toast would come back), and
 // data-instant-fade the texts that fade in when that re-render changed them. A failure (no 2xx,
 // or a redirect: nothing was stored) brings back the state before the oldest unconfirmed tap,
-// shakes the control once and says "Nicht gespeichert". After 10 s without an answer the post
-// may still have been stored, so the page re-renders from the server instead; when that
-// re-render does not land either, the failure shows as above. While the server restarts, the
-// service worker repeats the post (sw.js), so all of this waits longer.
+// shakes the control once and says "Nicht gespeichert".
 // The server reads some counts from a cookie that only the answer sets (data-instant-first on
 // the form): other forms and links tapped meanwhile wait for that answer, so the next page or
 // the shopping list never works with an older count than the one shown.
 // A re-render patches forms in place, so it can show a state from before a tap made while it
 // was on its way: the forms with unconfirmed taps get their tapped state back once it lands,
 // and a snapshot is only put back on the render it was taken from.
-// Offline, or without fetch, the form stays a normal post (js/app.js says it is offline).
+// Without a connection, or without an answer after 10 s, the tap keeps its state and waits in the
+// outbox (js/outbox.js, 53c); every tap has an id, so one that was stored after all does not
+// run twice. A page opened meanwhile (stored, or rendered before the tap arrived) shows the
+// waiting taps too. data-instant-online: a form whose effect only the server can show (amounts)
+// never waits; offline it stays a normal post (js/app.js says it is offline), and without an
+// answer after 10 s the page re-renders from the server, because the post may still have been
+// stored; when that does not land either, the failure shows as above. While the server restarts,
+// the service worker repeats the post (sw.js), so every wait here is longer.
 (() => {
     if (!window.fetch || !window.AbortController) return;
+    const outbox = window.dao.outbox;
 
     const timeoutMs = 10000;
     const restartMs = 50000; // longer than the service worker keeps trying (sw.js, RESTART_WAIT_MS)
@@ -93,20 +98,25 @@
         fading = null;
     };
 
+    // The server answered, but stored nothing.
+    class Refused extends Error {
+        constructor(status) { super(String(status)); this.status = status; }
+    }
+
     // keepalive: a tap right before leaving the page is still saved.
-    const send = (form, body) => {
+    const send = (path, body, id) => {
         const abort = new AbortController();
         const limit = deadline(() => abort.abort());
-        return fetch(form.action, {
+        return fetch(path, {
             method: 'POST',
             body,
             credentials: 'same-origin',
-            headers: { 'X-DAO-Instant': '1' },
+            headers: { 'X-DAO-Instant': '1', 'X-DAO-Action-Id': id },
             keepalive: true,
             signal: abort.signal,
         })
             .then(r => {
-                if (!r.ok || r.redirected) throw Object.assign(new Error(String(r.status)), { status: r.status });
+                if (!r.ok || r.redirected) throw new Refused(r.status);
                 window.dao?.adoptStamp?.(r.headers.get('X-DAO-Stamp-Before'), r.headers.get('X-DAO-Stamp'));
             })
             .finally(limit.stop);
@@ -187,6 +197,40 @@
         return true;
     };
 
+    const pathOf = form => new URL(form.getAttribute('action'), location.href).pathname;
+    // What a tap says, without what only belongs to the page it was made on.
+    const fieldsOf = body => [...body].filter(([name]) => name !== '__RequestVerificationToken' && name !== 'returnUrl');
+    const waitingTaps = () => outbox.list().filter(e => !e.batch);
+
+    // Taps still in the outbox on a page that does not know them yet: a button that would send
+    // exactly such a tap has not been shown as tapped. In the order of the taps, so of two on
+    // one form the last one wins.
+    const showWaiting = () => {
+        for (const entry of waitingTaps()) {
+            const wanted = JSON.stringify(entry.fields);
+            for (const form of document.querySelectorAll('form[data-instant]')) {
+                if (pathOf(form) !== entry.path) continue;
+                const button = [...form.querySelectorAll('button')].find(b => {
+                    const body = new FormData(form);
+                    if (b.name) body.append(b.name, b.value);
+                    return JSON.stringify(fieldsOf(body)) === wanted;
+                });
+                if (button && apply(form, button)) button.removeAttribute('data-instant-just');
+            }
+        }
+    };
+
+    window.addEventListener('dao:synced', e => {
+        // The page shows the taps already; only what the server adds, or a refused tap shown as
+        // stored, needs a re-render. The cooking mode never does: it would start from the top.
+        const forms = [...document.querySelectorAll('form[data-instant]')].filter(form => e.detail.paths.includes(pathOf(form))
+            && (form.hasAttribute('data-instant-refresh') || e.detail.refused.includes(pathOf(form))));
+        if (forms.length === 0 || document.querySelector('[data-cook]')) return;
+        e.preventDefault();
+        dropKeys = forms.flatMap(form => (form.dataset.instantRefresh ?? '').split(' ').filter(Boolean));
+        refresh();
+    });
+
     window.Blazor?.addEventListener?.('enhancedload', () => {
         renders++;
         checks.forEach(d => d.stop());
@@ -200,6 +244,7 @@
             open.forEach(p => { p.saved.render = renders; });
         });
         fadeChanged();
+        showWaiting();
     });
 
     const fail = (form, button, saved) => {
@@ -245,16 +290,20 @@
     // Window, capture phase: before js/app.js marks the form busy and before Blazor posts it.
     window.addEventListener('submit', e => {
         const form = e.target;
-        if (!(form instanceof HTMLFormElement) || !navigator.onLine) return;
+        if (!(form instanceof HTMLFormElement)) return;
         const button = e.submitter;
         if (!form.matches('[data-instant]')) {
-            if (firstInFlight > 0) hold(e, button ?? form, () => form.requestSubmit(button));
+            if (navigator.onLine && firstInFlight > 0) hold(e, button ?? form, () => form.requestSubmit(button));
             return;
         }
+        const canWait = !form.hasAttribute('data-instant-online');
+        if (!navigator.onLine && !canWait) return;
         if (!(button instanceof HTMLButtonElement)) return;
         // Url-encoded like a plain post: the service worker repeats only those through a restart.
         const body = new URLSearchParams(new FormData(form));
         if (button.name) body.append(button.name, button.value); // before the state changes its value
+        const path = pathOf(form);
+        const tap = { id: outbox.newId(), at: Date.now(), path, fields: fieldsOf(body) };
         const saved = { items: snapshot(form), render: renders };
         if (!apply(form, button)) return;
         const shown = { items: snapshot(form), render: renders };
@@ -270,15 +319,28 @@
         const first = form.hasAttribute('data-instant-first');
         if (first) firstInFlight++;
         // One post at a time per form, so the server stores the taps in the order they were made.
-        const sent = (queue.get(form) ?? Promise.resolve()).then(() => send(form, body)).then(
-            () => {
-                // Stored: every older tap of this form is superseded by this one.
+        // Resolves to true when stored, false when the tap waits in the outbox; a tap made while
+        // older ones wait there queues behind them.
+        const wait = () => { if (!outbox.add(tap)) throw new Error('storage'); return false; };
+        const deliver = async () => {
+            if (canWait && (!navigator.onLine || waitingTaps().length > 0)) return wait();
+            try {
+                await send(path, body, tap.id);
+                return true;
+            } catch (error) {
+                if (error instanceof Refused || !canWait) throw error;
+                return wait(); // no connection, or no answer in time
+            }
+        };
+        const sent = (queue.get(form) ?? Promise.resolve()).then(deliver).then(
+            stored => {
+                // Stored or kept on the device: every older tap of this form is superseded by this one.
                 const open = unconfirmed.get(form) ?? [];
                 open.splice(0, open.filter(p => p.seq <= seq).length);
                 if (open.length === 0) pending.delete(form);
-                if (latest.get(form) !== seq) { storedBefore.add(form); return; } // a newer tap is on its way and wins
-                storedBefore.delete(form);
-                if (form.hasAttribute('data-instant-refresh')) refreshFor(form);
+                if (latest.get(form) !== seq) { if (stored) storedBefore.add(form); return; } // a newer tap is on its way and wins
+                storedBefore.delete(form); // a tap in the outbox re-renders the page once it is sent
+                if (stored && form.hasAttribute('data-instant-refresh')) refreshFor(form);
             },
             error => {
                 if (latest.get(form) !== seq) return; // the newest tap decides what is shown
@@ -291,8 +353,9 @@
                 const stale = storedBefore.delete(form) || error?.status === 422;
                 if (stale && form.hasAttribute('data-instant-refresh')) refreshFor(form);
                 if (error?.name !== 'AbortError') { fail(form, button, oldest); return; }
-                // No answer in time: the post may still have been stored, so ask the server, and
-                // say it was not saved when the server does not answer that either.
+                // No answer in time for a tap that cannot wait in the outbox: it may still have
+                // been stored, so ask the server, and say it was not saved when the server does
+                // not answer that either.
                 unchecked.push(() => fail(form, button, oldest));
                 refresh();
             })
@@ -303,4 +366,6 @@
             });
         queue.set(form, sent);
     }, true);
+
+    showWaiting();
 })();

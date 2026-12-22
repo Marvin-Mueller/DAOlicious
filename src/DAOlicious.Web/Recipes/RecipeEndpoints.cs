@@ -100,17 +100,16 @@ public static class RecipeEndpoints
                 }
                 else if (form["tolerated"].ToString() is "true" or "false")
                 {
-                    var on = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-                    extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
-                    stored = true;
+                    var on = DateOnly.FromDateTime(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()).UtcDateTime);
+                    stored = extras.SetTried(id, person.Id, form["tolerated"] == "true", form["note"].ToString(), on);
                 }
             }
 
             return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(id) + "#vertragen"));
         });
 
-        // Stars per person (docs/features/rating.md): taste only, never the traffic light. The chosen star
-        // again (or 0) clears them.
+        // Stars per person (docs/features/rating.md): taste only, never the traffic light. 0 clears them,
+        // which is what the chosen star sends; the same stars twice are stored once.
         _ = app.MapPost("/recipes/stars", (HttpRequest request, IFormCollection form, ProfileStore people, RecipeExtrasStore extras, IRecipeQuery recipes, TimeProvider time) =>
         {
             var recipeId = form["recipeId"].ToString();
@@ -124,8 +123,7 @@ public static class RecipeEndpoints
             var stored = false;
             if (person is not null && parsed && stars <= RatingEntry.Max)
             {
-                extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
-                stored = true;
+                stored = extras.SetRating(recipeId, person.Id, stars == 0 ? null : stars, DateOnly.FromDateTime(InstantReplayMiddleware.TappedAt(request, time.GetUtcNow()).UtcDateTime));
             }
 
             return InstantResults.Done(request, stored, Results.LocalRedirect(RecipePath(recipeId) + "#vertragen"));
