@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePerson, addDays } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePerson, addDays, removeMeal } from './fixtures';
 
 // "Surprise me" on the week plan (docs/features/surprise-me.md): hidden while no dish has stars from
 // everyone of the party; after one person (the whole party) gives a dish 5 stars, the button
@@ -59,7 +59,7 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
 
     // Tidy up: the planned dish goes again, so other fresh specs see an untouched today card.
     const meal = page.locator('.plan-meal', { has: page.locator(`a[href^="/recipe/${recipe}"]`) });
-    await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+    await afterPost(page, () => removeMeal(meal));
     await expect(meal).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {

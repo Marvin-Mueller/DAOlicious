@@ -1,5 +1,6 @@
 using DAOlicious.Domain;
 using Microsoft.Data.Sqlite;
+using static DAOlicious.Data.RecipeListFacts;
 
 namespace DAOlicious.Data;
 
@@ -59,7 +60,7 @@ public sealed partial class SqliteRecipeQuery
     private static ListRow WithOwn(ListRow row, StoredVariant own, string? nutritionJson)
     {
         RecipeIngredientDto[] lines = [.. own.Ingredients.Select(l => l.Line)];
-        var (search, canonical) = IngredientNames(lines);
+        var (search, canonical) = NamesOf(lines);
         int? prepAndCook = own.PrepTimeMinutes is null && own.CookTimeMinutes is null
             ? null
             : (own.PrepTimeMinutes ?? 0) + (own.CookTimeMinutes ?? 0);
