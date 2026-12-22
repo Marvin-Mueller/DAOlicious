@@ -17,6 +17,9 @@ public sealed partial class SighiProfileRepository
 {
     private static readonly Dictionary<string, string> HistamineAliases = BuildHistamineAliases();
 
+    /// <summary>Every alias of the table, for consistency checks against the other lists.</summary>
+    public static IReadOnlyCollection<string> AliasNames => HistamineAliases.Keys;
+
     /// <summary>Words that change what the food is: "eingelegte Zwiebeln" are pickles, not fresh vegetables.</summary>
     private static readonly string[] ProcessedMarkers = ["eingelegt", "mariniert", "fermentiert", "geräuchert", "sauer", "saure"];
 
@@ -232,7 +235,9 @@ public sealed partial class SighiProfileRepository
             ("fenchel", ["fenchelsamen", "fenchelsaat", "fenchelkörner"]),
             ("kardamom", ["kardamomkapsel", "kardamomkapseln", "kardamomsamen"]),
             ("gewürznelken", ["nelke", "gewürznelke", "nelkenpulver"]),
-            ("meerrettich", ["wasabi", "wasabipaste", "wasabi-paste"]),
+            ("meerrettich", ["wasabi", "wasabipaste", "wasabi-paste", "meerrettich glas", "glas meerrettich",
+                "meerrettich aus dem glas"]),
+            ("kokosmilch", ["kokosmilch-pulver", "kokosmilch pulver", "kokosnussmilch-pulver", "kokosnussmilch pulver"]),
             ("scharfe gewürze", ["garam masala"]),
             ("birne", ["birnensaft"]),
             ("karotte", ["karottensaft", "rüeblisaft", "möhrensaft"]),
@@ -354,7 +359,16 @@ public sealed partial class SighiProfileRepository
         !BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal))
         && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.Contains(f, StringComparison.Ordinal)))
         && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
-        && (Known(word) is not { } own || own == lastKey);
+        && (Known(word) is not { } own || own == lastKey)
+        && !IsShapeOfAStricterNut(word, lastKey);
+
+    /// <summary>
+    /// "Walnusskern-Nudeln": the pasta alone would hide the walnut. A nut that is no stricter than the
+    /// food behind it changes nothing, so "Pistazienkern-Pesto" keeps the warning of the pesto.
+    /// </summary>
+    private bool IsShapeOfAStricterNut(string word, string lastKey) =>
+        NutForms.RatedName(word) is { } name && Known(name) is { } nut
+        && MapHistamine(_sighiIndex[nut]).Class < MapHistamine(_sighiIndex[lastKey]).Class;
 
     private string? Known(string word)
     {

@@ -94,12 +94,14 @@ internal static partial class NutForms
         return last is null ? null : kind[..(last.Groups["nut"].Index + last.Groups["nut"].Length)];
     }
 
+    private const string With = " mit ";
+
     /// <summary>
     /// The food a rated name puts before "mit" and its nuts ("mortadella mit pistazie" → "mortadella"), or null.
     /// </summary>
     public static string? FoodBeforeWith(string ratedName)
     {
-        var with = ratedName.IndexOf(" mit ", StringComparison.OrdinalIgnoreCase);
+        var with = ratedName.IndexOf(With, StringComparison.OrdinalIgnoreCase);
         return with > 0 ? ratedName[..with] : null;
     }
 
@@ -107,19 +109,46 @@ internal static partial class NutForms
     public static string? WordBeforeHyphen(string ratedName)
     {
         var word = ratedName[(ratedName.LastIndexOf(' ', StringComparison.Ordinal) + 1)..];
-        var hyphen = word.LastIndexOfAny(['-', '\u2010', '\u2011']);
-        return hyphen <= 0 || DescribesTheNut().IsMatch(word[..hyphen]) ? null : word[..hyphen];
+        var hyphen = word.LastIndexOfAny(Hyphens);
+        return hyphen <= 0 || DescribesTheNut(word[..hyphen], ratedName) ? null : word[..hyphen];
     }
 
     /// <summary>
-    /// The separate words before the nut ("mortadella pistazie" → "mortadella"), without those that describe it.
+    /// The separate words before the nut ("mortadella pistazie" → "mortadella") and after "mit", without
+    /// those that describe it.
     /// </summary>
-    public static IEnumerable<string> WordsBefore(string ratedName) =>
-        ratedName.Split(' ', StringSplitOptions.RemoveEmptyEntries)[..^1]
-            .Where(w => w.Any(char.IsLetter) && !DescribesTheNut().IsMatch(w));
+    public static IEnumerable<string> WordsBefore(string ratedName)
+    {
+        var with = ratedName.IndexOf(With, StringComparison.OrdinalIgnoreCase);
+        var words = with > 0 ? ratedName[(with + With.Length)..] : ratedName;
+        return words.Split(' ', StringSplitOptions.RemoveEmptyEntries)[..^1]
+            .Where(w => w.Any(char.IsLetter) && !DescribesTheNut(w, ratedName));
+    }
+
+    private static readonly char[] Hyphens = ['-', '\u2010', '\u2011'];
+
+    /// <summary>
+    /// The name of a nut only describes a bare "nuss" ("Cashew-Nusskerne"). Before a nut with a name
+    /// of its own it is a second nut ("Cashew-Pistazienkerne").
+    /// </summary>
+    private static bool DescribesTheNut(string word, string ratedName)
+    {
+        var nut = ratedName[(ratedName.LastIndexOfAny([' ', .. Hyphens]) + 1)..];
+        return Describing().IsMatch(word)
+            || ((nut.Equals("nuss", StringComparison.OrdinalIgnoreCase) || nut.Equals("nuß", StringComparison.OrdinalIgnoreCase))
+                && KindOfNut().IsMatch(word));
+    }
+
+    private const string DescribingWord =
+        "bio|demeter|fairtrade|tk|tiefkühl|natur|roh|back|gourmet|röst|edel|premium|deko|snack|knabber|süss|süß|bitter";
 
     [GeneratedRegex(
-        @"^(?:(?:bio|demeter|fairtrade|tk|tiefkühl|natur|roh|back|gourmet|röst|edel|premium|deko|snack|knabber|süss|süß|bitter|hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel)(?:[-\u2010\u2011]|$))+$",
+        $@"^(?:(?:{DescribingWord})(?:[-\u2010\u2011]|$))+$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex DescribesTheNut();
+    private static partial Regex Describing();
+
+    [GeneratedRegex(
+        $@"^(?:(?:{DescribingWord}|hasel|wal|baum|erd|para|pekan|pecan|macadamia|cashew|pistazien?|mandel)(?:[-\u2010\u2011]|$))+$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex KindOfNut();
 }

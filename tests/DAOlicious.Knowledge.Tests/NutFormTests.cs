@@ -100,6 +100,10 @@ public class NutFormTests
     [InlineData("2 halbe Walnussecken", "halbe walnussecken")]
     [InlineData("halbe Baumnussstange", "halbe baumnussstange")]
     [InlineData("halbe Walnuss-Ecke", "halbe walnuss-ecke")]
+    [InlineData("halbe Walnuss Ecke", "halbe walnuss ecke")]
+    [InlineData("halbe Walnuss Ecken", "halbe walnuss ecken")]
+    [InlineData("halbe Baumnuss Ecke", "halbe baumnuss ecke")]
+    [InlineData("halbe Baumnuss Ecken", "halbe baumnuss ecken")]
     [InlineData("Mandelblättchen-Kekse", "mandelblättchen-kekse")]
     [InlineData("Mandelgriess Pudding", "mandelgriess pudding")]
     [InlineData("Mandel-Griess Pudding", "mandel-griess pudding")]
@@ -141,6 +145,11 @@ public class NutFormTests
     [InlineData("parmesan mit gehackten haselnusskernen", "parmesan")]
     [InlineData("mortadella pistazienkerne", "mortadella")]
     [InlineData("parmesan + pistazienkerne", "parmesan")]
+    [InlineData("cashew-pistazienkerne", "cashew")]
+    [InlineData("cashew pistazienkerne", "cashew")]
+    [InlineData("mandel-paranusskerne", "mandel")]
+    [InlineData("brot mit salami-pistazienkernen", "salami")]
+    [InlineData("brot mit mortadella pistazienkernen", "mortadella")]
     public void AFoodWithNutsInIt_IsNeverMilderThanTheFood(string name, string food)
     {
         if (!TestSighi.HasFullList)
@@ -166,6 +175,7 @@ public class NutFormTests
     [InlineData("bio-haselnusskerne", "haselnuss")]
     [InlineData("gehackte bio-pistazienkerne", "pistazie")]
     [InlineData("para-nusskerne", "paranuss")]
+    [InlineData("cashew-nusskerne", "cashew")]
     [InlineData("tk-haselnusskerne", "haselnuss")]
     [InlineData("tk-cashewkerne", "cashew")]
     [InlineData("rauch-mandelkerne", "mandel")]
@@ -248,6 +258,34 @@ public class NutFormTests
     [InlineData("pistazie nuss")]
     [InlineData("schokolade nuss")]
     public void AnotherFoodBeforeNuss_IsNotNutsInGeneral(string name) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+
+    [Theory]
+    [InlineData("walnusskern-nudeln")]
+    [InlineData("walnusskern ciabatta")]
+    [InlineData("baumnusskern-brötchen")]
+    public void AFoodWithANutShapeInFront_IsNotRatedWithoutTheNut(string name) =>
+        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+
+    [Theory]
+    [InlineData("pistazienkern-pesto", "pesto")]
+    [InlineData("paranusskern-ciabatta", "ciabatta")]
+    public void ANutShapeNoStricterThanTheFood_LeavesTheFoodsRating(string name, string food)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
+        Assert.Equal(Kb.LookupProfile(food, food)!.Histamine, Kb.LookupProfile(name, name)!.Histamine);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, name));
+    }
+
+    [Theory]
+    [InlineData("müsli ohne haselnusskerne")]
+    [InlineData("müsliriegel ohne mandelkerne")]
+    [InlineData("müsliriegel ohne nüsse")]
+    public void AnUnratedFoodWithoutNuts_IsNotRatedByTheNut(string name) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
 
     private static List<string> Swaps(string name, CookingContext context) =>

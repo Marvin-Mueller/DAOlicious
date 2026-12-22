@@ -81,13 +81,15 @@ in the meantime. Take `auto:urgent` first, then the oldest.
    **Stacked and base merged:** merge `master` in, re-target the base with
    `gh api -X PATCH repos/Marvin-Mueller/DAOlicious/pulls/<n> -f base=master`, remove the
    label `auto:stacked`.
-3. **Findings:** work off each one or reject it with a reason.
+3. **Findings:** work off each one or reject it with a reason. If a blocking finding comes
+   back after you rejected it, fix it. From the 4th round of fixes on, read all earlier
+   `auto-review` comments first and fix the common cause instead of the single spot.
 4. Local `scripts/check.sh` (or the affected suites) green, commit, push. In the PR, a
    comment with one line per finding. Remove the label `auto:changes-requested`, set
    `auto:review-requested`, remove the lock and **trigger the review** (section 6).
-5. There is no round limit: keep fixing until the review passes, without asking. From the
-   4th round of fixes on, read all earlier `auto-review` comments first and fix the common
-   cause instead of the single spot.
+5. There is no round limit: keep fixing until the review passes, without asking. Only when
+   a finding hangs on a question for the maintainer (README, "Guardrails"), set
+   `auto:needs-human` and explain it in a comment.
 
 **Handed-over PRs on other branches** (`claude/…` from a manual thread): you may push only
 to `auto/…`, so you cannot fix them in place, and their thread often no longer watches the
