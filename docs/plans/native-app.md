@@ -102,7 +102,8 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
-| 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
+| 18c-4 `app-trip-cooking` | Recipe page and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
+| 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -267,8 +268,9 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
 
 For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
-app open.
+picks are part of the answer). What that costs with the real DB is not measured yet, so the app asks
+for recipes at a start, a sign-in and a pull, but when it only comes back at most once an hour
+(`DeviceSync.RecipesFresh`). A substitute picked on the web can therefore arrive up to an hour later.
 
 **Household data in the app, as built (18c-4d).** `HouseholdSync` in `DAOlicious.App.Core` ties
 `DeviceData` to the sign-in; pages derive from `HouseholdView` and never talk to the server.
@@ -278,8 +280,12 @@ app open.
   delete it.
 - `ChangeAsync` writes on the device, tells all pages and sends; nobody waits for the sending. The
   household is loaded at a sign-in, when the app or the connection comes back, and by pulling down.
-- Signing out sends what waits first. If the server does not take it, the page says so and a second
-  tap signs out anyway. A token the server revoked ends the session but keeps unsent changes for
+  Pages hear of each part as soon as it is stored; the recipes come last.
+- What keeps the data from being in step (`SyncTrouble`) is told apart, because only an update helps an
+  app that is too old, while offline and a failing server pass. Without stored data a page shows
+  `SyncGap`: the shape of what loads, or the reason with a retry.
+- Signing out always sends what waits first. If the server does not take it, the page says so and a
+  second tap signs out anyway; the warning ends when the data changes meanwhile. A token the server revoked ends the session but keeps unsent changes for
   the same account's next sign-in.
 - The file lies in a folder of its own: file protection until the first unlock and no backup on
   Apple; Android encrypts app files itself and the manifest turns backups off.
@@ -290,6 +296,9 @@ the same components the web page uses; products, prices and restock notes come i
 
 - Departments stand in the default walking order. The app API names neither the household's markets
   nor their learnt order, so sections per market, the trip card and aisles stay on the web until it does.
+- Changes the server refused are named above the list until the person closes the notice.
+- `tests/DAOlicious.AppPages.Host` serves `ShoppingTrip` with sample data and the stylesheets of the
+  app's `index.html`; `e2e/tests/app-pages.spec.ts` taps it. Later app pages add theirs there.
 - "Put done items away", clearing the list, moving a line and sharing are not in the sync contract yet; the
   app shows no button for them.
 

@@ -18,6 +18,7 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
     private readonly AppSession _session;
     private readonly DeviceData _data;
     private readonly HouseholdSync _household;
+    private readonly Clock _time = new();
     private string? _device;
 
     public HouseholdSyncTests()
@@ -26,7 +27,7 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
         _server = new DeviceTestServer(_dir, new FakeRecipeQuery());
         var api = new AppApiClient(_server.CreateDefaultClient(_network));
         _session = new AppSession(api, new NoDialog(), _safe, "iPhone");
-        _data = new DeviceData(Path.Combine(_dir, "device.db"), api);
+        _data = new DeviceData(Path.Combine(_dir, "device.db"), api, _time);
         _household = new HouseholdSync(_session, _data);
         _ = Home.ShoppingList.AddOwn("Brot", "alex");
     }
@@ -135,7 +136,78 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
 
         Assert.Equal(SignOutOutcome.Done, await _household.SignOutAsync(loseChanges: true));
         Assert.False(_data.HasWaiting);
+        Assert.DoesNotContain(Home.ShoppingList.GetAll(), e => e.Name == "Reis");
     }
+
+    [Fact]
+    public async Task SigningOutAnyway_StillSendsFirst_InCaseTheServerTakesTheChangesNow()
+    {
+        await SignInAsync("alex");
+        _network.Broken = "/shopping-list/sync";
+        await _household.ChangeAsync(data => data.AddLine("Reis"));
+        Assert.Equal(SignOutOutcome.ChangesWait, await _household.SignOutAsync());
+
+        _network.Broken = null;
+        Assert.Equal(SignOutOutcome.Done, await _household.SignOutAsync(loseChanges: true));
+
+        Assert.Contains(Home.ShoppingList.GetAll(), e => e.Name == "Reis");
+    }
+
+    [Fact]
+    public async Task SigningOut_AfterTheTokenWasRevoked_KeepsTheChangesForTheNextSignIn()
+    {
+        await SignInAsync("alex");
+        _network.Offline = true;
+        await _household.ChangeAsync(data => data.AddLine("Reis"));
+        Accounts.RevokeDevice("alex", _device!);
+        _network.Offline = false;
+
+        Assert.Equal(SignOutOutcome.ChangesKept, await _household.SignOutAsync());
+        Assert.Equal(AppSessionState.SignedOut, _session.State);
+        Assert.True(_data.HasWaiting);
+
+        SignInAgain("alex");
+        await _session.RestoreAsync();
+        await _household.RefreshAsync();
+
+        Assert.Contains(Home.ShoppingList.GetAll(), e => e.Name == "Reis");
+        Assert.False(_data.HasWaiting);
+    }
+
+    [Fact]
+    public async Task TheList_ShowsBeforeTheRecipesAreLoaded()
+    {
+        var shownBeforeRecipes = false;
+        var shown = false;
+        _household.Changed += (_, _) => shown |= _household.Data?.ShoppingList() is not null;
+        _network.OnRequest = path => shownBeforeRecipes |= path.EndsWith("/stored-recipes", StringComparison.Ordinal) && shown;
+
+        await SignInAsync("alex");
+
+        Assert.True(shownBeforeRecipes);
+    }
+
+    [Fact]
+    public async Task ComingBack_LoadsTheListAgain_ButRecipesOnlyWhenOld()
+    {
+        await SignInAsync("alex");
+        _network.Requests.Clear();
+
+        await _household.RefreshAsync(recipesOnlyWhenOld: true);
+        Assert.Contains(_network.Requests, IsList);
+        Assert.DoesNotContain(_network.Requests, IsRecipes);
+
+        _time.Now += TimeSpan.FromHours(1);
+        await _household.RefreshAsync(recipesOnlyWhenOld: true);
+        _ = Assert.Single(_network.Requests, IsRecipes);
+
+        await _household.RefreshAsync();
+        Assert.Equal(2, _network.Requests.Count(IsRecipes));
+    }
+
+    private static bool IsList(string path) => path.EndsWith("/shopping-list", StringComparison.Ordinal);
+
+    private static bool IsRecipes(string path) => path.EndsWith("/stored-recipes", StringComparison.Ordinal);
 
     private AccountStore Accounts => _server.Services.GetRequiredService<AccountStore>();
 
@@ -150,9 +222,24 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
     private void Keep(string id)
     {
         Assert.True(Accounts.TryCreate(new Account { Id = id, Name = id, SecurityStamp = "s1", CreatedAt = DateTimeOffset.UnixEpoch }));
+        SignInAgain(id);
+    }
+
+    /// <summary>Another token for an account that exists.</summary>
+    private void SignInAgain(string id)
+    {
         var (token, device) = Accounts.CreateDeviceToken(id, "iPhone")!.Value;
         _device = device.Id;
         _safe.Content = JsonSerializer.Serialize(new { token, account = new AppAccountInfo(id, id, PersonId: null) }, AppApiContract.JsonOptions);
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        public TimeSpan Now { get; set; } = TimeSpan.FromHours(5);
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => Now.Ticks;
     }
 
     private sealed class Safe : ISecretStore

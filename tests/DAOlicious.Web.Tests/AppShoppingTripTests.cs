@@ -54,34 +54,72 @@ public sealed class AppShoppingTripTests
         Assert.DoesNotContain("offen", finished, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task UnsentChanges_AreNamed()
+    [Theory]
+    [InlineData(SyncTrouble.Offline, true, "sobald du wieder online bist")]
+    [InlineData(SyncTrouble.ServerFailed, true, "Der Server hat gerade ein Problem")]
+    [InlineData(SyncTrouble.AppTooOld, true, "Diese App ist zu alt")]
+    [InlineData(SyncTrouble.AppTooOld, false, "Diese App ist zu alt")]
+    [InlineData(SyncTrouble.Offline, false, null)]
+    [InlineData(null, true, null)]
+    public async Task AListOutOfStep_SaysWhy(SyncTrouble? trouble, bool unsent, string? said)
     {
-        Assert.Contains("notice--info", await RenderAsync([Line("Milch", "dairy")], unsent: true), StringComparison.Ordinal);
-        Assert.DoesNotContain("notice--info", await RenderAsync([Line("Milch", "dairy")]), StringComparison.Ordinal);
+        var html = await RenderAsync([Line("Milch", "dairy")], unsent: unsent, trouble: trouble);
+
+        Assert.Equal(said is not null, html.Contains("class=\"notice", StringComparison.Ordinal));
+        Assert.Contains(said ?? "Milch", html, StringComparison.Ordinal);
+        Assert.Equal(said is not null && unsent, html.Contains("Noch nicht abgeglichen", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task RefusedLines_AreNamed()
+    {
+        AssertInOrder(await RenderAsync([], refused: ["Reis", "Mehl"]), "notice--warn", "Nicht alles wurde übernommen", "Reis, Mehl");
+        Assert.Contains("Nicht alles wurde übernommen", await RenderAsync([], refused: []), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null, "loading-shape", false)]
+    [InlineData(SyncTrouble.Offline, "Keine Verbindung", true)]
+    [InlineData(SyncTrouble.ServerFailed, "Der Server hat gerade ein Problem", true)]
+    [InlineData(SyncTrouble.AppTooOld, "Diese App ist zu alt", false)]
+    public async Task WithoutAList_ThePageLoads_OrSaysWhyNot(SyncTrouble? trouble, string said, bool retry)
+    {
+        var html = await RenderAsync<SyncGap>(new()
+        {
+            [nameof(SyncGap.Trouble)] = trouble,
+            [nameof(SyncGap.OnRetry)] = EventCallback.Factory.Create(new object(), () => { }),
+        });
+
+        Assert.Contains(said, html, StringComparison.Ordinal);
+        Assert.Equal(retry, html.Contains("Nochmal versuchen", StringComparison.Ordinal));
     }
 
     private static ShoppingLine Line(string name, string department, bool done = false) =>
         new(ShoppingList.KeyOf(name), name, "", [], [], NoSubstituteKnown: false, [], done, Department: department);
 
-    private static async Task<string> RenderAsync(IReadOnlyList<ShoppingLine> lines, string me = "Alex", bool unsent = false)
+    private static Task<string> RenderAsync(
+        IReadOnlyList<ShoppingLine> lines, string me = "Alex", bool unsent = false, SyncTrouble? trouble = null, IReadOnlyList<string>? refused = null)
+    {
+        var receiver = new object();
+        return RenderAsync<ShoppingTrip>(new()
+        {
+            [nameof(ShoppingTrip.Lines)] = lines,
+            [nameof(ShoppingTrip.Today)] = Today,
+            [nameof(ShoppingTrip.Me)] = me,
+            [nameof(ShoppingTrip.Unsent)] = unsent,
+            [nameof(ShoppingTrip.Trouble)] = trouble,
+            [nameof(ShoppingTrip.Refused)] = refused,
+            [nameof(ShoppingTrip.OnTick)] = EventCallback.Factory.Create<ShoppingLine>(receiver, _ => { }),
+            [nameof(ShoppingTrip.OnAdd)] = EventCallback.Factory.Create<(string, string?)>(receiver, _ => { }),
+        });
+    }
+
+    private static async Task<string> RenderAsync<T>(Dictionary<string, object?> parameters) where T : IComponent
     {
         await using var services = new ServiceCollection().AddSingleton(Texts.For(UiLanguage.German)).BuildServiceProvider();
         await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
         return WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
-        {
-            var receiver = new object();
-            var page = await renderer.RenderComponentAsync<ShoppingTrip>(ParameterView.FromDictionary(new Dictionary<string, object?>
-            {
-                [nameof(ShoppingTrip.Lines)] = lines,
-                [nameof(ShoppingTrip.Today)] = Today,
-                [nameof(ShoppingTrip.Me)] = me,
-                [nameof(ShoppingTrip.Unsent)] = unsent,
-                [nameof(ShoppingTrip.OnTick)] = EventCallback.Factory.Create<ShoppingLine>(receiver, _ => { }),
-                [nameof(ShoppingTrip.OnAdd)] = EventCallback.Factory.Create<(string, string?)>(receiver, _ => { }),
-            }));
-            return page.ToHtmlString();
-        }));
+            (await renderer.RenderComponentAsync<T>(ParameterView.FromDictionary(parameters))).ToHtmlString()));
     }
 
     private static void AssertInOrder(string html, params string[] parts)

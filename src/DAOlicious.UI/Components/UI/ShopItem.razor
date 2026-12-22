@@ -2,7 +2,7 @@
 @using DAOlicious.Web.Shopping
 @* One line of the shopping list: the whole row ticks it off. On the web the button submits the
    form around it, in the app OnTick answers. *@
-<button type="@(OnTick.HasDelegate ? "button" : "submit")" class="shop-item @(Line.Done ? "shop-item--done" : "")" aria-pressed="@(Line.Done ? "true" : "false")" @onclick="OnTick">
+<button type="@(OnTick.HasDelegate ? "button" : "submit")" class="shop-item @(Line.Done ? "shop-item--done" : "")" aria-pressed="@(Line.Done ? "true" : "false")" @onclick="OnTick" @ref="_button">
     @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
     <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
     <span class="shop-item__body">
@@ -44,6 +44,9 @@
 </button>
 
 @code {
+    private ElementReference _button;
+    private int _focused;
+
     /// <summary>The line.</summary>
     [Parameter, EditorRequired] public ShoppingLine Line { get; set; } = default!;
 
@@ -56,9 +59,21 @@
     /// <summary>Ticks the line off or opens it again; without it the button submits its form.</summary>
     [Parameter] public EventCallback OnTick { get; set; }
 
+    /// <summary>Takes the focus each time this changes to another number than 0 (native app).</summary>
+    [Parameter] public int FocusTurn { get; set; }
+
     /// <summary>Slot for the note that a staple ran out.</summary>
     [Parameter] public RenderFragment? Restock { get; set; }
 
     /// <summary>Slot for what the household noted about the item: its product and prices.</summary>
     [Parameter] public RenderFragment? Household { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (FocusTurn != 0 && FocusTurn != _focused)
+        {
+            _focused = FocusTurn;
+            await _button.FocusAsync(preventScroll: true);
+        }
+    }
 }

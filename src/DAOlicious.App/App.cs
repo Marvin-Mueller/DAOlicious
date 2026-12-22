@@ -20,13 +20,13 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
         {
             if (e.NetworkAccess == NetworkAccess.Internet)
             {
-                _ = household.RefreshAsync();
+                _ = household.RefreshAsync(recipesOnlyWhenOld: true);
             }
         };
     }
 
     /// <inheritdoc />
-    protected override void OnResume() => _ = household.RefreshAsync();
+    protected override void OnResume() => _ = household.RefreshAsync(recipesOnlyWhenOld: true);
 
     /// <inheritdoc />
     protected override Window CreateWindow(IActivationState? activationState) =>

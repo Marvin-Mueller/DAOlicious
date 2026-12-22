@@ -1,0 +1,79 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// The native app's own content, tapped in a browser: tests/DAOlicious.AppPages.Host serves the
+// shared components with sample data in memory. Every test has a list of its own.
+test.use({ baseURL: process.env.E2E_APP_PAGES_URL ?? 'http://localhost:5243' });
+
+const item = (page: Page, name: string) => page.locator('.shop-item', { hasText: name });
+const group = (page: Page, department: string) => page.locator('.shop-group', { has: page.locator(`#shop-dept-${department}`) });
+
+const open = async (page: Page, query = '') => {
+  await page.goto(`/shopping${query}`);
+  // The page is there before it answers taps; the host marks when it does.
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+
+test('Shopping: a tapped line moves to "Erledigt" and back, and the focus goes on to the next one', async ({ page }) => {
+  await open(page);
+  await expect(page.getByText('4 offen')).toBeVisible();
+
+  await item(page, 'Milch').click();
+  await expect(page.getByText('3 offen')).toBeVisible();
+  await expect(group(page, 'dairy').locator('.shop-item', { hasText: 'Milch' })).toHaveCount(0);
+  await expect(item(page, 'Quark')).toBeFocused();
+
+  await page.getByText('Erledigt (1)').click();
+  await expect(item(page, 'Milch')).toHaveAttribute('aria-pressed', 'true');
+  await item(page, 'Milch').click();
+  await expect(page.getByText('4 offen')).toBeVisible();
+  await expect(group(page, 'dairy').locator('.shop-item', { hasText: 'Milch' })).toBeVisible();
+  await expect(page.getByText(/^Erledigt \(/)).toHaveCount(0);
+});
+
+test('Shopping: ticking everything off ends with "Alles erledigt"', async ({ page }) => {
+  await open(page);
+  for (const [name, left] of [['Karotten', '3 offen'], ['Brot', '2 offen'], ['Milch', '1 offen']]) {
+    await item(page, name).click();
+    await expect(page.getByText(left)).toBeVisible();
+  }
+  await item(page, 'Quark').click();
+  await expect(page.getByText('Alles erledigt')).toBeVisible();
+  await expect(page.getByText('Erledigt (4)')).toBeVisible();
+});
+
+test('Shopping: an own line lands in the picked department, then field and picker start over', async ({ page }) => {
+  await open(page);
+  const field = page.getByPlaceholder(/./);
+  const picker = page.getByLabel('Abteilung', { exact: true });
+  await expect(picker).toBeHidden();
+
+  await field.fill('Erbsen');
+  await picker.selectOption('frozen');
+  await page.locator('.shop-add__btn').click();
+  await expect(group(page, 'frozen').getByText('Erbsen')).toBeVisible();
+  await expect(field).toHaveValue('');
+  await expect(picker).toBeHidden();
+
+  // The next line must not inherit the department.
+  await field.fill('Kerzen');
+  await expect(picker).toHaveValue('');
+  await field.press('Enter');
+  await expect(group(page, 'other').getByText('Kerzen')).toBeVisible();
+  await expect(page.getByText('6 offen')).toBeVisible();
+});
+
+test('Shopping: what the server refused is named until closed', async ({ page }) => {
+  await open(page, '?refused=Reis');
+  const notice = page.getByRole('alert').filter({ hasText: 'Nicht alles wurde übernommen' });
+  await expect(notice).toContainText('Reis');
+  await notice.getByRole('button', { name: 'Schließen' }).click();
+  await expect(notice).toHaveCount(0);
+});
+
+test('Shopping: without a list the page says why and tries again', async ({ page }) => {
+  await open(page, '?empty=true&trouble=ServerFailed');
+  await expect(page.getByRole('alert')).toContainText('Der Server hat gerade ein Problem');
+  await page.getByRole('button', { name: 'Nochmal versuchen' }).click();
+  await expect(page.locator('.loading-shape')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

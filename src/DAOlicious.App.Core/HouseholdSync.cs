@@ -51,9 +51,22 @@ public sealed class HouseholdSync : IDisposable
         return RunAsync(data.SendAsync);
     }
 
-    /// <summary>Sends what waits and loads the household again, e.g. when the app comes back or the page is pulled down.</summary>
-    public Task RefreshAsync() =>
-        _session.State == AppSessionState.SignedIn ? RunAsync(_data.SyncAsync) : Task.CompletedTask;
+    /// <summary>
+    /// Sends what waits and loads the household again. <see cref="Changed"/> comes as soon as a part
+    /// is stored, so the shopping list does not wait for the recipes.
+    /// </summary>
+    /// <param name="recipesOnlyWhenOld">True when nobody asked for it, e.g. the app came back: recipes loaded within the hour stay.</param>
+    public Task RefreshAsync(bool recipesOnlyWhenOld = false) =>
+        _session.State == AppSessionState.SignedIn
+            ? RunAsync(cancel => _data.SyncAsync(recipesOnlyWhenOld, () => Changed?.Invoke(this, EventArgs.Empty), cancel))
+            : Task.CompletedTask;
+
+    /// <summary>The person has seen which changes the server did not take (<see cref="DeviceData.Refused"/>).</summary>
+    public void ClearRefused()
+    {
+        Data?.ClearRefused();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>
     /// Signs out and deletes the household from the device. Sends what waits first; when something
@@ -61,18 +74,18 @@ public sealed class HouseholdSync : IDisposable
     /// </summary>
     public async Task<SignOutOutcome> SignOutAsync(bool loseChanges = false)
     {
-        if (Data is { HasWaiting: true } data && !loseChanges)
+        if (Data is { HasWaiting: true } data)
         {
             await RunAsync(data.SendAsync).ConfigureAwait(false);
-            if (data.HasWaiting)
+            if (data.HasWaiting && !loseChanges)
             {
-                return Problem == AppApiFailure.Offline ? SignOutOutcome.Unreachable : SignOutOutcome.ChangesWait;
+                return _session.State == AppSessionState.SignedOut ? SignOutOutcome.ChangesKept : WhyWaiting();
             }
         }
 
         if (!await _session.SignOutAsync().ConfigureAwait(false))
         {
-            return SignOutOutcome.Unreachable;
+            return Problem == AppApiFailure.WrongVersion ? SignOutOutcome.AppTooOld : SignOutOutcome.Unreachable;
         }
 
         await _data.ForgetAsync().ConfigureAwait(false);
@@ -81,6 +94,8 @@ public sealed class HouseholdSync : IDisposable
 
     /// <inheritdoc/>
     public void Dispose() => _session.Changed -= FollowSession;
+
+    private SignOutOutcome WhyWaiting() => Problem == AppApiFailure.Offline ? SignOutOutcome.Unreachable : SignOutOutcome.ChangesWait;
 
     private async Task RunAsync(Func<CancellationToken, Task<AppApiFailure?>> contact)
     {
@@ -124,4 +139,13 @@ public enum SignOutOutcome
 
     /// <summary>The server did not take changes made on the device, and signing out would lose them; still signed in.</summary>
     ChangesWait = 2,
+
+    /// <summary>
+    /// The server had ended this sign-in before the changes arrived: signed out, and the changes stay
+    /// on the device for the same account's next sign-in.
+    /// </summary>
+    ChangesKept = 3,
+
+    /// <summary>The server speaks a newer contract, so it could not be told; still signed in.</summary>
+    AppTooOld = 4,
 }

@@ -1,6 +1,5 @@
 @page "/sign-in"
-@inherits SessionView
-@inject HouseholdSync Household
+@inherits HouseholdView
 
 @* The web app's sign-in page with the system's passkey dialog instead of the browser's. *@
 <FrameBars Chrome="_chrome" />
@@ -48,6 +47,15 @@
         _chrome = new(T["SignIn.Title"]);
     }
 
+    // A warning about unsent changes only holds for what was there when it was given.
+    protected override void Read()
+    {
+        if (_loseChanges && !_busy)
+        {
+            (_loseChanges, _problem) = (false, null);
+        }
+    }
+
     private Task SignInAsync() => RunAsync(async () => await Session.SignInAsync() switch
     {
         SignInOutcome.Done => null,
@@ -66,6 +74,8 @@
         {
             SignOutOutcome.Done => null,
             SignOutOutcome.ChangesWait => T["App.SignOut.Unsent"],
+            SignOutOutcome.ChangesKept => T["App.SignOut.Kept"],
+            SignOutOutcome.AppTooOld => T["App.TooOld"],
             _ => Offline,
         };
     });

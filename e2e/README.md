@@ -33,6 +33,7 @@ each other:
 | `*.areas.spec.ts` | fresh household, alone | they switch app areas on and off |
 | `live-pages`, `instant-pages`, `instant-budget` (`alone` in `playwright.config.ts`) | fresh household, alone | they count refreshes or measure times |
 | `*.fresh.spec.ts` | fresh household, last | states the demo household never reaches |
+| `app-pages.spec.ts` | none: `tests/DAOlicious.AppPages.Host` on port 5243 | taps the content of the native app, with sample data in memory |
 
 Shared helpers are in `tests/fixtures.ts` (console-error guard and more) and
 `tests/axe.ts` (accessibility checks); made-up data for the run is in `fixtures/`.

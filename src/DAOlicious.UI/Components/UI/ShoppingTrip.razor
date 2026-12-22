@@ -16,9 +16,27 @@
     <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
 </form>
 
-@if (Unsent)
+@if (Trouble == SyncTrouble.AppTooOld)
 {
-    <Notice Title="@T["Shopping.Offline.Pending"]">@T["Shopping.Offline.Pending.Text"]</Notice>
+    <Notice Kind="warn" Title="@(Unsent ? T["Shopping.Offline.Pending"] : null)">@T["App.TooOld"]</Notice>
+}
+else if (Unsent && Trouble is { } trouble)
+{
+    <Notice Title="@T["Shopping.Offline.Pending"]">
+        @(trouble == SyncTrouble.Offline ? T["App.Offline.Pending"] : T["App.ServerFailed.Pending"])
+    </Notice>
+}
+
+@if (Refused is { } refused)
+{
+    <Notice Kind="warn" Title="@T["App.Refused"]">
+        @if (refused.Count > 0)
+        {
+            <p>@string.Join(", ", refused)</p>
+        }
+        <p>@T["App.Refused.Text"]</p>
+        <span class="notice__action"><button type="button" class="btn btn--quiet" @onclick="OnRefusedSeen">@T["Common.Close"]</button></span>
+    </Notice>
 }
 
 @if (Lines.Count == 0)
@@ -52,6 +70,7 @@ else
     private string _name = "";
     private string? _department;
     private int _added;
+    private (string? Key, int Turn) _focus;
 
     /// <summary>The list's lines, open and done.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Lines { get; set; } = [];
@@ -62,8 +81,17 @@ else
     /// <summary>Name of the signed-in account: lines only say who added them when it was somebody else.</summary>
     [Parameter] public string? Me { get; set; }
 
-    /// <summary>Changes wait on the device because the server could not be reached.</summary>
+    /// <summary>Why the list is not in step with the server; null when it is.</summary>
+    [Parameter] public SyncTrouble? Trouble { get; set; }
+
+    /// <summary>Changes wait on the device for the server.</summary>
     [Parameter] public bool Unsent { get; set; }
+
+    /// <summary>Names of lines the server did not take, empty when only other changes were refused; null when it took all.</summary>
+    [Parameter] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <summary>The person closed the notice about <see cref="Refused"/>.</summary>
+    [Parameter] public EventCallback OnRefusedSeen { get; set; }
 
     /// <summary>A line was ticked off or opened again; carries the line as it was.</summary>
     [Parameter, EditorRequired] public EventCallback<ShoppingLine> OnTick { get; set; }
@@ -81,7 +109,18 @@ else
     }
 
     private RenderFragment Row(ShoppingLine line) =>
-        @<ShopItem Line="line" Today="Today" ShowAddedBy="_showAddedBy" OnTick="() => OnTick.InvokeAsync(line)" />;
+        @<ShopItem Line="line" Today="Today" ShowAddedBy="_showAddedBy" OnTick="() => TickAsync(line)"
+                   FocusTurn="line.Key == _focus.Key ? _focus.Turn : 0" />;
+
+    // The tapped line moves to the other list; without this the focus would fall back to the page's start.
+    private Task TickAsync(ShoppingLine line)
+    {
+        List<ShoppingLine> shown = line.Done ? _done : [.. _groups.SelectMany(group => group.Lines)];
+        var at = shown.FindIndex(l => l.Key == line.Key);
+        var next = shown.ElementAtOrDefault(at + 1) ?? shown.ElementAtOrDefault(at - 1);
+        _focus = (next?.Key, _focus.Turn + 1);
+        return OnTick.InvokeAsync(line);
+    }
 
     private async Task AddAsync()
     {
