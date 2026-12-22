@@ -73,7 +73,7 @@
                             <form class="today-card__cooked" method="post" action="@DAOlicious.Web.Diary.DiaryCooked.Path" data-enhance>
                                 <AntiforgeryToken />
                                 <input type="hidden" name="mealId" value="@meal.Entry.Id" />
-                                <button type="submit" class="btn btn--secondary" data-testid="today-cooked" aria-label="@T["Today.Cooked.Label", meal.Title]">
+                                <button data-day-bound type="submit" class="btn btn--secondary" data-testid="today-cooked" aria-label="@T["Today.Cooked.Label", meal.Title]">
                                     <Icon Name="check" />@T["Today.Cooked"]
                                 </button>
                             </form>

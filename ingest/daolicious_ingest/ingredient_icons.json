@@ -404,6 +404,16 @@
       "seezunge",
       "tilapia",
       "thunfisch",
+      "thon",
+      "thonfilet",
+      "thonsteak",
+      "tunafilet",
+      "tunasteak",
+      "=tuna",
+      "=tonno",
+      "albacore",
+      "=mahi",
+      "mahimahi",
       "sardellenfilet",
       "anchovisfilet",
       "matjesfilet",
@@ -1052,6 +1062,7 @@
     "eiersalat",
     "fleischsalat",
     "obstsalat",
-    "thunfischsalat"
+    "thunfischsalat",
+    "thonsalat"
   ]
 }

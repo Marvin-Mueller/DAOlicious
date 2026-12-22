@@ -160,9 +160,10 @@ seeds and pods of listed spices, pear and carrot juice → their fruit; sources 
 comment), and everyday spellings of listed foods (pancetta and bacon → "Speck", "Cheddarkäse" →
 "Hartkäse", spaetzle → "Teigwaren", rolls and baguette → "Brot"; source EVD); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
-"Rinderhack" → minced meat); the shape of a nut dropped
-("Haselnusskerne" → "Haselnuss", "Mandelblättchen" → "Mandeln", `NutForms.cs`, which the traits use too, so nut flour is no wheat; nuts after "ohne" do not count); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
-ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
+ "Rinderhack" → minced meat); the shape of a nut dropped
+ ("Haselnusskerne" → "Haselnuss", "Mandelblättchen" → "Mandeln", `NutForms.cs`, which the traits use too, so nut flour is no wheat; nuts after "ohne" do not count, and a food in front of the nut is rated too); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
+ ingredients; fish by the fish, by any of its names and also as what a dish is made of when the
+ fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
 pickled, marinated or smoked. Nut oils, seed oils other than rapeseed, sunflower and corn, processed meat, a bare "Fett", egg white under "Ei", mint and

@@ -73,7 +73,7 @@ playbook it needs:
 | `auto:stacked` | stacked PR, its base is another open PR |
 | `auto:core` | built from the core track (developer.md 4a counts it for the 70/30 split) |
 | `auto:urgent` | fixes a security hole, or food shown as tolerable that is not (missed allergen or intolerance, false green or yellow); reviewed and reworked before everything else. Nothing else gets it, Dependabot updates neither (reviewer-deps.md) |
-| `auto:needs-human` | the automation is stuck (e.g. > 4 rounds), the maintainer decides |
+| `auto:needs-human` | only the maintainer can go on (see "Guardrails", and the cases the playbooks name); never because of the number of review rounds |
 
 
 ## Guardrails
@@ -85,8 +85,10 @@ playbook it needs:
   `scripts/setup-cloud.sh`), the architecture tests (`tests/DAOlicious.Architecture.Tests/`)
   and the playbooks in `docs/automation/` (all `.md` files except `ideas.md` and
   `prod-access.md`) plus `scripts/run-budget.sh` and `scripts/auto-triage.py`.
-- Questions to the maintainer only for new accounts, cost, secrets/keys or irreversible data
-  changes (label `auto:needs-human`).
+- Questions to the maintainer only for new accounts, cost, secrets/keys, irreversible data
+  changes or a product choice only the maintainer can make (label `auto:needs-human`).
+- **No round limit:** a PR gets correction rounds, without asking, until the review passes.
+  A passing review and green CI stay mandatory for every merge.
 - The architecture rules from `CLAUDE.md` apply unchanged (ingest expensive/offline,
   runtime cheap/read-only, no LLM calls at runtime).
 
