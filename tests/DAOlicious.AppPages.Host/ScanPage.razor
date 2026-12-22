@@ -1,0 +1,65 @@
+@page "/shopping/scan"
+@rendermode InteractiveServer
+@using DAOlicious.Domain
+@using DAOlicious.Web.Shopping
+@* The app's product check with products and a list in memory. ?camera= is what the camera reads
+   (a number, "closed" or "refused"); without it the device has none. *@
+<ProductScan Camera="@(CameraReads is null ? null : ReadAsync)" Find="FindAsync" People="_people" For="Alex, Robin"
+             List="_list" OnTick="Tick" OnAdd="Add" />
+
+@if (_ready)
+{
+    <span hidden data-ready></span>
+}
+
+@code {
+    private static readonly PersonProfile[] _people =
+        [new("alex", "Alex", IntoleranceSettings.Default), new("robin", "Robin", IntoleranceSettings.Default with { HistamineActive = false })];
+
+    private static readonly FlaggedIngredientDto _tomato =
+        new FlaggedIngredientDto("Tomate", "defining", "Avoid", ["HighHistamineContent"], FreshnessDependent: false, Lactose: "None", SuggestedSubstitution: null);
+
+    private List<ShoppingLine> _list = [Line("Tomatensauce"), Line("Brot")];
+    private bool _ready;
+
+    [SupplyParameterFromQuery(Name = "camera")] private string? CameraReads { get; set; }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private Task<ProductScanCode> ReadAsync() => Task.FromResult(CameraReads switch
+    {
+        "closed" => new ProductScanCode(null),
+        "refused" => new ProductScanCode(null, Refused: true),
+        _ => new ProductScanCode(CameraReads),
+    });
+
+    private static async Task<ProductScanResult> FindAsync(string barcode, CancellationToken cancel)
+    {
+        await Task.Delay(300, cancel);
+        return barcode switch
+        {
+            "2000000000015" => new(Product(barcode, "Tomatensauce Demo", ProductState.Ok, _tomato)),
+            "2000000000022" => new(Product(barcode, "Haferdrink", ProductState.Ok)),
+            "2000000000039" => new(Product(barcode, "", ProductState.NotFound)),
+            _ => new(null, ProductScanProblem.Offline),
+        };
+    }
+
+    private void Tick(string key) => _list = [.. _list.Select(l => l.Key == key ? l with { Done = true } : l)];
+
+    private void Add(string name) => _list = [.. _list, Line(name)];
+
+    private static ProductReadModel Product(string barcode, string name, ProductState state, params FlaggedIngredientDto[] flags) =>
+        new(barcode, name, "Demo", "500 g", state, [new ProductLabelLine(name, "x", false)], flags, [], [], false, null,
+            new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero));
+
+    private static ShoppingLine Line(string name) =>
+        new(ShoppingList.KeyOf(name), name, "", [], [], NoSubstituteKnown: false, [], Done: false, Department: ShoppingDepartments.Other);
+}

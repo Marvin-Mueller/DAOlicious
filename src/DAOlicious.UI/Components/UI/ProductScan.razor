@@ -1,0 +1,221 @@
+@using DAOlicious.Web.Shopping
+@using DAOlicious.Data
+@implements IDisposable
+@* "Check a product" in the native app (ADR 0032, wish 18d): the phone's camera reads the barcode,
+   the server knows the product, and the device rates it for "Today for". The web has the same steps
+   in ProductScanSheet, with addresses instead of state. *@
+<h1 class="sheet__title">@T["Scan.Title"]</h1>
+
+@if (_barcode is not null && _result is null)
+{
+    <div class="scan__lookup" role="status">
+        <p class="scan__code">@_barcode</p>
+        <LoadingShape Shape="lines" />
+        <p class="hint">@T["Scan.Looking"]</p>
+    </div>
+}
+else if (_result?.Product is { } product)
+{
+    <div class="scan-answer">
+        <div class="scan-answer" role="status">
+            <ProductVerdict Product="product" People="People" For="@For" />
+        </div>
+
+        @if (_ticked is not null || _lines.Count > 0)
+        {
+            <section class="scan-lines" aria-labelledby="scan-lines-title">
+                <h4 id="scan-lines-title" class="scan-lines__title">@T["Scan.Lines.Title"]</h4>
+                @if (_ticked is not null)
+                {
+                    <p class="scan-lines__done" role="status"><Icon Name="check" />@T["Scan.Lines.Ticked", _ticked]</p>
+                }
+                @foreach (var line in _lines)
+                {
+                    <button type="button" class="btn btn--secondary" @key="line.Key" @onclick="() => TickAsync(line)">
+                        <Icon Name="check" />@T["Scan.Lines.Tick", line.Name]
+                    </button>
+                }
+            </section>
+        }
+
+        <div class="actions scan-answer__actions">
+            <button type="button" class="btn btn--primary" @onclick="NextAsync">@T["Scan.Next"]</button>
+            @if (_canAdd)
+            {
+                <button type="button" class="btn btn--secondary" @onclick="() => OnAdd.InvokeAsync(ListName(product))">@T["Scan.AddToList"]</button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    @if (_result?.Problem is { } problem)
+    {
+        @switch (problem)
+        {
+            case ProductScanProblem.Offline:
+                <Notice Kind="warn">@T["Scan.Offline"]</Notice>
+                break;
+            case ProductScanProblem.Busy:
+                <Notice Kind="warn">@T["Scan.Busy"]</Notice>
+                break;
+            case ProductScanProblem.AppTooOld:
+                <Notice Kind="error">@T["App.TooOld"]</Notice>
+                break;
+            case ProductScanProblem.ServerFailed:
+                <Notice Kind="error" Title="@T["App.ServerFailed"]">@T["App.ServerFailed.Hint"]</Notice>
+                break;
+            case ProductScanProblem.LookupFailed:
+            default:
+                <Notice Kind="error" Title="@T["Scan.Failed"]">@T["Scan.Failed.Text"]</Notice>
+                break;
+        }
+    }
+
+    @if (Camera is not null && !_refused)
+    {
+        <p><button type="button" class="btn btn--primary btn--block" @onclick="ScanAsync"><Icon Name="barcode" />@T["Scan.Start"]</button></p>
+    }
+    else
+    {
+        <p class="hint">@T["Scan.NoCamera"]</p>
+    }
+
+    <form class="scan-form" @onsubmit="() => CheckAsync(_typed)">
+        <label for="scan-code" class="scan-form__label">@T["Scan.Type"]</label>
+        <div class="scan-form__row">
+            <input id="scan-code" class="input" inputmode="numeric" autocomplete="off" maxlength="20" required
+                   @bind="_typed" @bind:event="oninput" aria-describedby="@(_invalid ? "scan-invalid" : null)" />
+            <button type="submit" class="btn @(Camera is null || _refused ? "btn--primary" : "btn--secondary")">@T["Scan.Check"]</button>
+        </div>
+        @if (_invalid)
+        {
+            <p id="scan-invalid" class="scan-form__error" role="alert">@T["Scan.Invalid"]</p>
+        }
+    </form>
+}
+
+@code {
+    private readonly CancellationTokenSource _closed = new();
+    private string _typed = "";
+    private string? _barcode;
+    private bool _invalid;
+    private bool _refused;
+    private bool _reading;
+    private bool _canAdd;
+    private ProductScanResult? _result;
+    private string? _ticked;
+    private IReadOnlyList<ScanListLine> _lines = [];
+
+    /// <summary>Shows the phone's camera until it read a code; null on a device without one.</summary>
+    [Parameter] public Func<Task<ProductScanCode>>? Camera { get; set; }
+
+    /// <summary>Gets the product of a normalised barcode.</summary>
+    [Parameter, EditorRequired] public Func<string, CancellationToken, Task<ProductScanResult>> Find { get; set; } = null!;
+
+    /// <summary>The people of "Today for".</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    /// <summary>What these people are called together.</summary>
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+
+    /// <summary>The household's shopping list.</summary>
+    [Parameter] public IReadOnlyList<ShoppingLine> List { get; set; } = [];
+
+    /// <summary>The scanned product ticks this line off.</summary>
+    [Parameter, EditorRequired] public EventCallback<string> OnTick { get; set; }
+
+    /// <summary>The scanned product goes on the list under this name.</summary>
+    [Parameter, EditorRequired] public EventCallback<string> OnAdd { get; set; }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+
+    protected override void OnParametersSet() => Suggest();
+
+    // Whoever opens the sheet wants to scan: the camera is the first step, the field the fallback.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Camera is not null)
+        {
+            await ScanAsync();
+            StateHasChanged();
+        }
+    }
+
+    private Task NextAsync()
+    {
+        (_barcode, _result, _ticked, _typed) = (null, null, null, "");
+        return Camera is null || _refused ? Task.CompletedTask : ScanAsync();
+    }
+
+    private async Task ScanAsync()
+    {
+        if (_reading || Camera is not { } camera)
+        {
+            return;
+        }
+
+        _reading = true;
+        var read = await camera();
+        _reading = false;
+        _refused = read.Refused;
+        if (read.Code is { } code)
+        {
+            await CheckAsync(code);
+        }
+    }
+
+    private async Task CheckAsync(string code)
+    {
+        _typed = code;
+        _barcode = Gtin.Normalise(code);
+        _invalid = _barcode is null;
+        (_result, _ticked) = (null, null);
+        if (_barcode is not { } barcode)
+        {
+            return;
+        }
+
+        StateHasChanged();
+        try
+        {
+            _result = await Find(barcode, _closed.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // The sheet is gone, nobody reads the answer.
+            return;
+        }
+
+        Suggest();
+    }
+
+    // Again after every change of the list: a line that was just added can be ticked off right away.
+    private void Suggest()
+    {
+        if (_result?.Product is not { State: not ProductState.NotFound, Name.Length: > 0 } product)
+        {
+            (_lines, _canAdd) = ([], false);
+            return;
+        }
+
+        var open = List.Where(l => !l.Done).ToList();
+        _lines = ScannedProductLines.Suggest(product.Name, product.Barcode, open.Select(l => new ScanListLine(l.Key, l.Name)));
+        _canAdd = _ticked is null && !open.Exists(l => l.Key == ShoppingList.KeyOf(ListName(product)));
+    }
+
+    private Task TickAsync(ScanListLine line)
+    {
+        _ticked = line.Name;
+        return OnTick.InvokeAsync(line.Key);
+    }
+
+    /// <summary>The product's name, cut to what the list accepts.</summary>
+    private static string ListName(ProductReadModel product) =>
+        product.Name.Length > ShoppingList.MaxNameLength ? product.Name[..ShoppingList.MaxNameLength] : product.Name;
+}

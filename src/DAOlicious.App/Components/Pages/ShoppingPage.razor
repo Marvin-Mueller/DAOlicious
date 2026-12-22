@@ -34,7 +34,7 @@ else if (Session.State == AppSessionState.SignedIn)
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        _chrome = AppChrome.ForTab(T, AppRoutes.Tabs.First(tab => tab.Path == "/shopping"));
+        _chrome = AppChrome.ForShopping(T);
     }
 
     protected override void Read()

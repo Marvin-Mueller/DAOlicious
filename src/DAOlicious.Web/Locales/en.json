@@ -1617,6 +1617,7 @@
   "Shopping.AddLabel": "Add your own item",
   "Scan.Open": "Check a product",
   "Scan.Title": "Check a product",
+  "Scan.Start": "Scan the barcode",
   "Scan.Close": "Done",
   "Scan.Camera": "Camera image for the barcode",
   "Scan.Hint": "Hold the barcode inside the frame",

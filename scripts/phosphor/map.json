@@ -51,7 +51,7 @@
   "signpost": { "icon": "signpost" },
   "utensils": { "icon": "fork-knife", "fill": true },
   "notebook": { "icon": "notebook", "fill": true, "tab": true },
-  "barcode": { "icon": "barcode" },
+  "barcode": { "icon": "barcode", "bar": true },
   "flashlight": { "icon": "flashlight" },
   "star": { "icon": "star", "fill": true, "bar": true },
   "sparkle": { "icon": "sparkle" },

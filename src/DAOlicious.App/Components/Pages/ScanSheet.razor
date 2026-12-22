@@ -1,0 +1,75 @@
+@page "/shopping/scan"
+@inherits HouseholdView
+@using DAOlicious.Web.Api
+@using DAOlicious.Web.Shopping
+@inject ProductLookup Lookup
+@inject IProductCamera Camera
+
+@* "Check a product" in a native sheet over the shopping list (wish 18d). *@
+@if (_party is not null)
+{
+    <ProductScan Camera="@(Camera.IsAvailable ? ReadAsync : null)" Find="FindAsync" People="_party.People"
+                 For="@T.Text(PartyText.Label(_party))" List="_lines" OnTick="Tick" OnAdd="Add" />
+}
+else if (Session.State == AppSessionState.SignedOut)
+{
+    <EmptyState Title="@T["SignIn.Title"]" IconName="barcode">
+        <ChildContent><p>@T["SignIn.Lead"]</p></ChildContent>
+        <Actions><a href="/sign-in" class="btn btn--primary">@T["SignIn.WithPasskey"]</a></Actions>
+    </EmptyState>
+}
+else if (Session.State == AppSessionState.SignedIn)
+{
+    <SyncGap Trouble="SyncTroubles.Of(Household.Problem)" OnRetry="() => Household.RefreshAsync()" />
+}
+
+@code {
+    private PartySelection? _party;
+    private IReadOnlyList<ShoppingLine> _lines = [];
+
+    protected override void Read()
+    {
+        _party = Household.Data?.Household?.Party(null);
+        _lines = Household.Data?.ShoppingList()?.Lines ?? [];
+    }
+
+    private async Task<ProductScanCode> ReadAsync()
+    {
+        var scan = await Camera.ReadAsync();
+        return new(scan.Code, scan.Refused);
+    }
+
+    private async Task<ProductScanResult> FindAsync(string barcode, CancellationToken cancel)
+    {
+        try
+        {
+            var answer = await Lookup.FindAsync(barcode, cancel);
+            return new(answer.Product, answer.State switch
+            {
+                AppProductState.Found => null,
+                AppProductState.Busy => ProductScanProblem.Busy,
+                AppProductState.Failed or AppProductState.Looking or _ => ProductScanProblem.LookupFailed,
+            });
+        }
+        catch (AppApiException e)
+        {
+            if (e.Failure == AppApiFailure.SignedOut)
+            {
+                // Finds out whether the sign-in has really ended, and then this sheet offers it.
+                await Household.RefreshAsync(recipesOnlyWhenOld: true);
+            }
+
+            return new(null, SyncTroubles.Of(e.Failure) switch
+            {
+                SyncTrouble.Offline => ProductScanProblem.Offline,
+                SyncTrouble.AppTooOld => ProductScanProblem.AppTooOld,
+                SyncTrouble.ServerFailed or null or _ => ProductScanProblem.ServerFailed,
+            });
+        }
+    }
+
+    // Not awaited: both count on the device, the sending goes on behind them.
+    private void Tick(string key) => _ = Household.ChangeAsync(data => data.Tick(key, done: true));
+
+    private void Add(string name) => _ = Household.ChangeAsync(data => data.AddLine(name));
+}

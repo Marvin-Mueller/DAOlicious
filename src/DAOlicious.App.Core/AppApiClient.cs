@@ -88,6 +88,14 @@ public sealed class AppApiClient(HttpClient http)
         }
     }
 
+    /// <summary>Asks for the product of a normalised barcode; the server starts looking up one it does not know.</summary>
+    public Task<AppProductResponse> CheckProductAsync(string barcode, CancellationToken cancel = default) =>
+        PostAsync<AppProductResponse>("/products/" + Uri.EscapeDataString(barcode), cancel);
+
+    /// <summary>How far the lookup <paramref name="job"/> of <see cref="CheckProductAsync"/> is.</summary>
+    public Task<AppProductResponse> ProductAsync(string barcode, Guid job, CancellationToken cancel = default) =>
+        GetAsync<AppProductResponse>($"/products/{Uri.EscapeDataString(barcode)}?job={job}", cancel);
+
     /// <summary>The shopping list with merged lines.</summary>
     public Task<AppShoppingListResponse> ShoppingListAsync(CancellationToken cancel = default) =>
         GetAsync<AppShoppingListResponse>("/shopping-list", cancel);
@@ -124,6 +132,12 @@ public sealed class AppApiClient(HttpClient http)
     {
         using var request = Request(HttpMethod.Get, route);
         return await CallAsync(request, ReadAsync<T>, cancel, timeout).ConfigureAwait(false);
+    }
+
+    private async Task<T> PostAsync<T>(string route, CancellationToken cancel)
+    {
+        using var request = Request(HttpMethod.Post, route);
+        return await CallAsync(request, ReadAsync<T>, cancel).ConfigureAwait(false);
     }
 
     private async Task<TAnswer> PostAsync<TBody, TAnswer>(string route, TBody body, CancellationToken cancel)
