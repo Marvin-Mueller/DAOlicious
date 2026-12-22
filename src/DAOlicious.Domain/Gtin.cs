@@ -20,6 +20,30 @@ public static class Gtin
         return valid ? digits.PadLeft(Math.Max(Gtin13, digits.Length), '0') : null;
     }
 
+    /// <summary>
+    /// An 8-digit UPC-E (number system 0 or 1) as its 12-digit UPC-A; anything else stays as it is.
+    /// Only the scanner knows that a code is a UPC-E: the digits alone could be an EAN-8. Same rule
+    /// as <c>upce_to_upca</c> in the ingest.
+    /// </summary>
+    public static string ExpandUpcE(string code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        if (code.Length != 8 || !code.All(char.IsAsciiDigit) || code[0] is not ('0' or '1'))
+        {
+            return code;
+        }
+
+        var body = code[1..7];
+        var middle = body[5] switch
+        {
+            '0' or '1' or '2' => $"{body[..2]}{body[5]}0000{body[2..5]}",
+            '3' => $"{body[..3]}00000{body[3..5]}",
+            '4' => $"{body[..4]}00000{body[4]}",
+            _ => $"{body[..5]}0000{body[5]}",
+        };
+        return $"{code[0]}{middle}{code[7]}";
+    }
+
     /// <summary>GS1 check digit: weights 3 and 1 from the right; the last digit makes a multiple of 10.</summary>
     public static bool HasValidCheckDigit(string digits)
     {

@@ -39,8 +39,8 @@ The app loads nearby markets the same way at the push of a button via the ingest
 | `DAOlicious.Domain` | model, `RecipeScorer`, `VerdictRule`; pure, without I/O | nothing |
 | `DAOlicious.Knowledge` | load the knowledge base (SIGHI cache, lactose, traits/allergens, substitutes; ADR 0007; seasonal calendar, ADR 0039; hard-to-find ingredients, ADR 0083) | Domain |
 | `DAOlicious.Ingest.Cli` | rating in the ingest (JSON in/out) | Domain, Knowledge |
-| `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, "Today for" resolution (`PartySelection`), verdict per party over stored flags (`RecipeEvaluation`), portions, shopping-list and week-plan logic, the `/api/app/v1` contract; no I/O, types keep their namespace (`DAOlicious.Data`, contract `DAOlicious.Web.Api`) | Domain |
-| `DAOlicious.App.Core` | the native app's logic without UI (ADR 0072 point 4): typed client for `/api/app/v1` (`AppApiClient`: timeouts, version check, failures as `AppApiFailure`), "Today for" party and verdicts on the device (`DeviceHousehold`), the household's data with or without a connection (`DeviceData`: SQLite cache of the server's answers and all recipes, outbox for changes), the sign-in (`AppSession`), and what keeps both in step for every page (`HouseholdSync`) | Domain, Runtime |
+| `DAOlicious.Runtime` | pure runtime shared by server and native app (ADR 0072): read models of stored recipes, "Today for" resolution (`PartySelection`), verdict per party over stored flags (`RecipeEvaluation`, `ProductEvaluation`), portions, shopping-list and week-plan logic, the `/api/app/v1` contract; no I/O, types keep their namespace (`DAOlicious.Data`, contract `DAOlicious.Web.Api`) | Domain |
+| `DAOlicious.App.Core` | the native app's logic without UI (ADR 0072 point 4): typed client for `/api/app/v1` (`AppApiClient`: timeouts, version check, failures as `AppApiFailure`), "Today for" party and verdicts on the device (`DeviceHousehold`), the household's data with or without a connection (`DeviceData`: SQLite cache of the server's answers and all recipes, outbox for changes), the sign-in (`AppSession`), the product lookup by barcode (`ProductLookup`), and what keeps both in step for every page (`HouseholdSync`) | Domain, Runtime |
 | `DAOlicious.Data` | SQLite read path, stores, search (ADR 0012) | Domain, Runtime |
 | `DAOlicious.UI` | Razor components shared by the web app and the native app (ADR 0084), the UI text catalogue (`Texts`, `Locales/*.json` embedded from `DAOlicious.Web`), the native app's route table and frame colours and what a page puts on its bars (`Navigation/`, ADR 0088); data through parameters or interfaces declared here; types keep their namespaces (`DAOlicious.Web.*`) | Domain, Runtime |
 | `DAOlicious.Web` | UI, API, import jobs, profiles, accounts (`Accounts/`, ASP.NET Core Identity with passkeys, ADR 0015), operations (`/ops`, ADR 0009) | Domain, Runtime, Data, UI |
@@ -170,7 +170,8 @@ flags, people, groups); the app rates on the device with `DAOlicious.Domain`. Sh
 week plan and diary (`Api/AppApiSync.cs`, `Api/AppApiDiary.cs`) are read and written through
 an outbox sync: the app sends its changes in order, each safe to replay (explicit states, ids
 made on the device), and gets the fresh state back; the shopping part shares `ShoppingSync`
-with the PWA's offline sync (ADR 0017). The token check fixes the request's account and
+with the PWA's offline sync (ADR 0017). A scanned product (`Api/AppApiProducts.cs`) is looked up
+like on the web, as an import job when it is unknown, and rated on the device. The token check fixes the request's account and
 household (`HouseholdRegistry.Pin`), so household stores are taken from the request services
 after it, never as handler parameters. A breaking change gets a new version prefix.
 
