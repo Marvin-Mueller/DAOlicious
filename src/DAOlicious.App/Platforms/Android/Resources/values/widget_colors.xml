@@ -8,4 +8,5 @@
 	<color name="widget_ok">#3D8B57</color>
 	<color name="widget_warn">#B87A0A</color>
 	<color name="widget_stop">#C4553D</color>
+	<color name="widget_warn_text">#85560A</color>
 </resources>

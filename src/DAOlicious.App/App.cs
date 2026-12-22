@@ -34,7 +34,10 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var shell = new AppShell(texts, colors);
-        shell.Loaded += (_, _) => alarms.OpenWith(shell.OpenLinkAsync);
-        return new Window(shell) { Title = "DAOlicious" };
+        Func<string, Task> open = shell.OpenLinkAsync;
+        shell.Loaded += (_, _) => alarms.OpenWith(open);
+        var window = new Window(shell) { Title = "DAOlicious" };
+        window.Destroying += (_, _) => alarms.CloseWith(open);
+        return window;
     }
 }

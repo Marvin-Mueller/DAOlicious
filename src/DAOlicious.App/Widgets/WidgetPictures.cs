@@ -31,9 +31,11 @@ public sealed class WidgetPictures : Activity
         var page = new LinearLayout(this) { Orientation = Android.Widget.Orientation.Vertical };
         page.SetGravity(GravityFlags.CenterVertical);
         page.SetBackgroundColor(Android.Graphics.Color.Rgb(96, 110, 125));
-        Add(page, 180, height => views.Dishes(glance.Dishes, height));
-        Add(page, 200, height => views.Shopping(glance, height));
-        Add(page, 90, height => views.Dishes([], height));
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        Add(page, 170, height => views.Dishes(glance, today, height));
+        Add(page, 115, height => views.Dishes(glance, today, height));
+        Add(page, 180, height => views.Shopping(glance, height));
+        Add(page, 90, height => views.Dishes(HomeGlance.ForNobody, today, height));
         Add(page, 90, height => views.Shopping(null, height));
         SetContentView(page);
     }
@@ -53,14 +55,14 @@ public sealed class WidgetPictures : Activity
         var today = DateOnly.FromDateTime(DateTime.Now);
         var recipes = DemoRecipes.Samples.Recipes.Select(stored => stored.Recipe).ToList();
         var meals = recipes.Take(2).Select((recipe, i) =>
-            new PlannedMeal($"{i}", today, i == 0 ? MealSlot.Lunch : MealSlot.Dinner, recipe.Id, recipe.Title, PartySelection.AllKey));
-        var party = PartySelection.Resolve(PartySelection.AllKey, null, [new PersonProfile("demo", "Robin", IntoleranceSettings.Default)], []);
+            new PlannedMeal($"{i}", today, i == 0 ? MealSlot.Lunch : MealSlot.Dinner, recipe.Id, recipe.Title, i == 0 ? "robin" : PartySelection.AllKey));
+        PersonProfile[] people = [new("robin", "Robin", IntoleranceSettings.Default), new("alex", "Alex", IntoleranceSettings.Default)];
         (string Name, string Quantity)[] lines =
             [("Hirse", "200 g"), ("Zucchini", "2"), ("Karotten", "2"), ("Laktosefreier Rahm", "2 dl"), ("Olivenöl", ""), ("Kürbis", "800 g"), ("Reis", "")];
         return HomeGlance.Of(
             [.. meals],
-            [.. lines.Select(line => new ShoppingLine(line.Name, line.Name, line.Quantity, [], [], false, [], Done: false))],
-            today, _ => party, id => recipes.Find(recipe => recipe.Id == id), texts);
+            [.. lines.Select(line => new ShoppingLine(line.Name, line.Name, line.Quantity, [], line.Name == "Zucchini" ? ["Robin"] : [], line.Name == "Zucchini", [], Done: false))],
+            today, key => PartySelection.Resolve(key, null, people, []), id => recipes.Find(recipe => recipe.Id == id), texts);
     }
 }
 #endif

@@ -84,17 +84,19 @@ while it counts.
   owner. A tap opens the step.
 
 **Home screen widgets as built (18e-3).** Two widgets, "Today" (the day's dishes, each with the verdict
-for its own party) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
+for its own party and, in a household of several, whom that is) and "Shopping" (the open lines and how many there are). A tap opens the recipe, the
 week or the list.
 
 - The app writes a `HomeGlance` (`DAOlicious.UI`, `Widgets/`) whenever the household on the device
   changed: finished words, no rating left to do. A widget only reads it, so it works while the app is
-  not running, and signing out empties it. The iPhone's extension can read the same JSON.
+  not running, and signing out empties it. Before the first one it asks to open the app. The iPhone's extension can read the same JSON.
 - It holds the dishes of seven days, so a new day needs no app. The system redraws once an hour.
 - **A widget never syncs.** An hourly request per phone would keep waking the server's machine, which
   sleeps to save cost. So what others change shows once the app was open. After a week without the app
   "Today" is empty rather than showing old verdicts.
-- Only whole rows, as many as fit; the count in the title says what is missing. No ticking yet.
+- A line somebody does not tolerate says so with a sign and words, as on the list.
+- Only whole rows, as many as fit. "+1" next to "Today" names the dishes left out, the list's title counts
+  all open lines. No ticking yet.
 - The launcher draws the layouts, so colours and names are Android resources; `HomeGlanceTests` compares
   them with `tokens.css` and the locale files.
 - `scripts/app-screens.sh` photographs both on one page (`WidgetPictures`), because placing real ones

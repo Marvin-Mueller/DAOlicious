@@ -5,6 +5,7 @@ using DAOlicious.Domain;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Widgets;
 
@@ -14,13 +15,15 @@ namespace DAOlicious.Web.Widgets;
 /// <param name="Title">The recipe's title.</param>
 /// <param name="Tone">The verdict's colour (<see cref="VerdictText.Tone"/>); null when the recipe is not on the device.</param>
 /// <param name="Verdict">The verdict for the meal's own party in words; null like <paramref name="Tone"/>.</param>
+/// <param name="Party">Whom the verdict is for; null in a household of one, where it can only be them.</param>
 /// <param name="Path">The page a tap opens.</param>
-public sealed record GlanceDish(DateOnly Day, string Meal, string Title, string? Tone, string? Verdict, string Path);
+public sealed record GlanceDish(DateOnly Day, string Meal, string Title, string? Tone, string? Verdict, string? Party, string Path);
 
 /// <summary>An open shopping line on the home screen.</summary>
 /// <param name="Name">What to buy.</param>
 /// <param name="Quantity">How much, may be empty.</param>
-public sealed record GlanceLine(string Name, string Quantity);
+/// <param name="Warning">"No substitute known, for Luca": somebody does not tolerate it; null without one.</param>
+public sealed record GlanceLine(string Name, string Quantity, string? Warning);
 
 /// <summary>
 /// What the native app's home screen widgets show. The app writes it whenever the household on the
@@ -31,8 +34,13 @@ public sealed record GlanceLine(string Name, string Quantity);
 /// <param name="Lines">The first open shopping lines, in the list's own order.</param>
 /// <param name="Open">How many lines are open in all.</param>
 /// <param name="Bought">Nothing is open because everything is ticked off, not because the list is empty.</param>
-public sealed partial record HomeGlance(IReadOnlyList<GlanceDish> Dishes, IReadOnlyList<GlanceLine> Lines, int Open, bool Bought)
+/// <param name="SignedOut">Nobody is signed in, so there is nothing to show.</param>
+public sealed partial record HomeGlance(
+    IReadOnlyList<GlanceDish> Dishes, IReadOnlyList<GlanceLine> Lines, int Open, bool Bought, bool SignedOut = false)
 {
+    /// <summary>What the widgets get while nobody is signed in.</summary>
+    public static HomeGlance ForNobody { get; } = new([], [], Open: 0, Bought: false, SignedOut: true);
+
     /// <summary>Dishes are kept for a week, like the plan's page; after that an unopened app shows none rather than old verdicts.</summary>
     private const int Days = 7;
 
@@ -64,8 +72,8 @@ public sealed partial record HomeGlance(IReadOnlyList<GlanceDish> Dishes, IReadO
             [.. plan.Where(meal => meal.Day >= today && meal.Day < today.AddDays(Days))
                 .OrderBy(meal => meal.Day)
                 .ThenBy(meal => meal.Meal)
-                .Select(meal => Dish(meal, recipeOf(meal.RecipeId)?.EvaluatedFor(partyOf(meal.AudienceKey).Settings), texts))],
-            [.. ShoppingList.ByDepartment(open).SelectMany(group => group.Lines).Take(MaxLines).Select(line => new GlanceLine(line.Name, line.Quantity))],
+                .Select(meal => Dish(meal, partyOf(meal.AudienceKey), recipeOf(meal.RecipeId), texts))],
+            [.. ShoppingList.ByDepartment(open).SelectMany(group => group.Lines).Take(MaxLines).Select(line => Line(line, texts))],
             open.Count,
             Bought: open.Count == 0 && list.Count > 0);
     }
@@ -91,13 +99,21 @@ public sealed partial record HomeGlance(IReadOnlyList<GlanceDish> Dishes, IReadO
     /// <summary>Writes the glance for the widgets.</summary>
     public string Write() => JsonSerializer.Serialize(this, GlanceJson.Default.HomeGlance);
 
-    private static GlanceDish Dish(PlannedMeal meal, RecipeDetail? rated, Texts texts) => new(
-        meal.Day,
-        PlanDates.Meal(meal.Meal, texts),
-        rated?.Title ?? meal.RecipeTitle,
-        rated is null ? null : VerdictText.Tone(rated.Verdict),
-        rated is null ? null : texts.Label(rated.Verdict, rated.Uncertain),
-        rated is null ? "/week" : $"/recipe/{Uri.EscapeDataString(meal.RecipeId)}");
+    private static GlanceDish Dish(PlannedMeal meal, PartySelection party, RecipeDetail? recipe, Texts texts)
+    {
+        var rated = recipe?.EvaluatedFor(party.Settings);
+        return new(
+            meal.Day,
+            PlanDates.Meal(meal.Meal, texts),
+            rated?.Title ?? meal.RecipeTitle,
+            rated is null ? null : VerdictText.Tone(rated.Verdict),
+            rated is null ? null : texts.Label(rated.Verdict, rated.Uncertain),
+            party.HouseholdSize > 1 ? texts.Text(PartyText.Label(party)) : null,
+            rated is null ? "/week" : $"/recipe/{Uri.EscapeDataString(meal.RecipeId)}");
+    }
+
+    private static GlanceLine Line(ShoppingLine line, Texts texts) =>
+        new(line.Name, line.Quantity, line.NoSubstituteKnown && line.Replaces.Count == 0 ? texts.ShoppingHint(line) : null);
 
     /// <summary>Source generated: the app is trimmed, reflection would find nothing.</summary>
     [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true)]

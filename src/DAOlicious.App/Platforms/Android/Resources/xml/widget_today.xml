@@ -2,8 +2,8 @@
 <!-- Every hour, so that a new day shows its own dishes; drawing starts no sync. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
 	android:initialLayout="@layout/widget"
-	android:minHeight="110dp"
-	android:minResizeHeight="90dp"
+	android:minHeight="170dp"
+	android:minResizeHeight="115dp"
 	android:minResizeWidth="140dp"
 	android:minWidth="180dp"
 	android:resizeMode="horizontal|vertical"

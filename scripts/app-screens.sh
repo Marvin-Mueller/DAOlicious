@@ -109,6 +109,21 @@ crash_log() {
   fi
 }
 
+probe() { # TEMPORARY: taps from outside
+  mkdir -p "$OUT"
+  tap() { adb shell "am start -W -n '$activity' -f 0x34000000 --es url '$1'"; }
+  state() { echo "PROBE $1"; adb shell pidof "$app"; adb shell dumpsys activity activities | grep -E 'Hist +#|ResumedActivity' | head -8; }
+  snap() { shoot "$OUT/p.png"; small "$OUT/p.png" "$OUT/$platform-probe-$1.jpg"; rm "$OUT/p.png"; }
+  start /; sleep 30; state started
+  tap /recipe/demo-3; sleep 15; state tapped; snap running
+  start "/recipe/demo-1 /settings"; sleep 25; state browser; snap browser
+  tap /recipe/demo-3; sleep 15; state "tapped over browser"; snap over-browser
+  adb shell settings put global always_finish_activities 1
+  start /; sleep 20; adb shell input keyevent HOME; sleep 5; state "home, activity gone"
+  tap /recipe/demo-3; sleep 25; state "tapped after gone"; snap gone
+  adb shell settings put global always_finish_activities 0
+}
+
 take() {
   mkdir -p "$OUT"
   # The first start is the slowest: the system is still busy after booting. A sheet has been
@@ -176,6 +191,7 @@ case "${1:-}" in
     platform=android app=$2
     PAGES="$PAGES
 widgets /widgets"
+    probe
     activity=$(adb shell cmd package resolve-activity --brief "$app" | tail -1 | tr -d '\r')
     take
     ;;

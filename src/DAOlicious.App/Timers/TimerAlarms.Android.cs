@@ -197,7 +197,8 @@ public sealed partial class TimerAlarms
     internal static PendingIntent? OpenIntent(AndroidUri? timer, string? url)
     {
         using var intent = new Intent(Device, typeof(MainActivity));
-        _ = intent.SetData(timer).PutExtra(UrlKey, url).AddFlags(ActivityFlags.NewTask | ActivityFlags.SingleTop);
+        _ = intent.SetData(timer).PutExtra(UrlKey, url).AddFlags(
+            ActivityFlags.NewTask | ActivityFlags.SingleTop | ActivityFlags.ClearTop); // back to the one open activity, also from a browser page above it
         return PendingIntent.GetActivity(Device, 0, intent, Flags);
     }
 }

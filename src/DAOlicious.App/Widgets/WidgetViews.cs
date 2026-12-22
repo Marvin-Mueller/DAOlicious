@@ -17,26 +17,32 @@ namespace DAOlicious.App.Widgets;
 /// <param name="texts">The words in the device's language.</param>
 internal sealed class WidgetViews(Context context, Texts texts)
 {
-    /// <summary>Title and padding, in dp like the rows' heights; measured from <c>layout/widget.xml</c>.</summary>
-    private const int Frame = 60;
+    /// <summary>Title and padding, in dp like the rows' heights; measured from the layouts.</summary>
+    private const int Frame = 56;
     private const int DishRow = 52;
     private const int LineRow = 28;
+    private const int WarnedRow = 46;
 
     /// <summary>The widget "Today".</summary>
-    /// <param name="dishes">Today's dishes; null while nobody is signed in.</param>
+    /// <param name="glance">What the app wrote; null while it has not.</param>
+    /// <param name="today">Today on this device.</param>
     /// <param name="height">The widget's height in dp, 0 when the launcher does not say.</param>
-    public RemoteViews Dishes(IReadOnlyList<GlanceDish>? dishes, int height)
+    public RemoteViews Dishes(HomeGlance? glance, DateOnly today, int height)
     {
-        var widget = Widget(texts["Today.Title"], "", dishes is null ? "/sign-in" : "/week");
-        if (dishes is null or [])
+        var dishes = glance?.On(today) ?? [];
+        var shown = Fitting(dishes, height, _ => DishRow);
+        var widget = Widget(texts["Today.Title"], shown.Count < dishes.Count ? $"+{dishes.Count - shown.Count}" : "", PathOr(glance, "/week"));
+        if (dishes.Count == 0)
         {
-            return WithNote(widget, texts[dishes is null ? "SignIn.Title" : "Today.Nothing"]);
+            return WithNote(widget, glance, "Today.Nothing");
         }
 
-        foreach (var dish in dishes.Take(Rows(height, DishRow)))
+        foreach (var dish in shown)
         {
             using var row = new RemoteViews(context.PackageName, Resource.Layout.widget_dish);
             row.SetTextViewText(Resource.Id.widget_dish_title, dish.Title);
+            row.SetTextViewText(Resource.Id.widget_dish_party, dish.Party);
+            row.SetViewVisibility(Resource.Id.widget_dish_party, dish.Party is null ? ViewStates.Gone : ViewStates.Visible);
             row.SetTextViewText(Resource.Id.widget_dish_meal, dish.Meal);
             row.SetTextViewText(Resource.Id.widget_dish_verdict, dish.Verdict);
             row.SetViewVisibility(Resource.Id.widget_dish_dot, dish.Tone is null ? ViewStates.Gone : ViewStates.Visible);
@@ -54,32 +60,39 @@ internal sealed class WidgetViews(Context context, Texts texts)
     }
 
     /// <summary>The widget "Shopping".</summary>
-    /// <param name="glance">The open lines; null while nobody is signed in.</param>
+    /// <param name="glance">What the app wrote; null while it has not.</param>
     /// <param name="height">The widget's height in dp, 0 when the launcher does not say.</param>
     public RemoteViews Shopping(HomeGlance? glance, int height)
     {
         var open = glance is { Open: > 0 } ? texts.Plural("Shopping.Open", glance.Open) : "";
-        var widget = Widget(texts["Nav.Shopping"], open, glance is null ? "/sign-in" : "/shopping");
+        var widget = Widget(texts["Nav.Shopping"], open, PathOr(glance, "/shopping"));
         if (glance is null or { Lines: [] })
         {
-            return WithNote(widget, texts[glance switch
-            {
-                null => "SignIn.Title",
-                { Bought: true } => "Shopping.AllDone",
-                _ => "Shopping.Empty",
-            }]);
+            return WithNote(widget, glance, glance?.Bought == true ? "Shopping.AllDone" : "Shopping.Empty");
         }
 
-        foreach (var line in glance.Lines.Take(Rows(height, LineRow)))
+        foreach (var line in Fitting(glance.Lines, height, line => line.Warning is null ? LineRow : WarnedRow))
         {
             using var row = new RemoteViews(context.PackageName, Resource.Layout.widget_line);
             row.SetTextViewText(Resource.Id.widget_line_name, line.Name);
             row.SetTextViewText(Resource.Id.widget_line_quantity, line.Quantity);
+            row.SetTextViewText(Resource.Id.widget_line_warning, line.Warning);
+            row.SetViewVisibility(Resource.Id.widget_line_warned, line.Warning is null ? ViewStates.Gone : ViewStates.Visible);
             widget.AddView(Resource.Id.widget_rows, row);
         }
 
         return widget;
     }
+
+    /// <summary>Without a written glance a tap opens the app, which writes one.</summary>
+    /// <param name="glance">What the app wrote; null while it has not.</param>
+    /// <param name="path">The page a filled widget opens.</param>
+    private static string PathOr(HomeGlance? glance, string path) => glance switch
+    {
+        null => "/",
+        { SignedOut: true } => "/sign-in",
+        _ => path,
+    };
 
     private RemoteViews Widget(string title, string count, string path)
     {
@@ -93,21 +106,40 @@ internal sealed class WidgetViews(Context context, Texts texts)
         return widget;
     }
 
-    private RemoteViews WithNote(RemoteViews widget, string note)
+    private RemoteViews WithNote(RemoteViews widget, HomeGlance? glance, string emptyKey)
     {
         using var row = new RemoteViews(context.PackageName, Resource.Layout.widget_note);
-        row.SetTextViewText(Resource.Id.widget_note, note);
+        row.SetTextViewText(Resource.Id.widget_note, glance switch
+        {
+            null => texts["Widget.OpenApp"],
+            { SignedOut: true } => texts["SignIn.Title"],
+            _ => texts[emptyKey],
+        });
         widget.AddView(Resource.Id.widget_rows, row);
         return widget;
     }
 
     /// <summary>Only whole rows: a widget does not scroll, and half a line looks broken. Rows grow with the person's text size.</summary>
+    /// <param name="items">What there is to show; the first always is.</param>
     /// <param name="height">The widget's height in dp, 0 when the launcher does not say.</param>
-    /// <param name="row">A row's height in dp.</param>
-    private int Rows(int height, int row)
+    /// <param name="heightOf">A row's height in dp.</param>
+    private List<T> Fitting<T>(IReadOnlyList<T> items, int height, Func<T, int> heightOf)
     {
         var scale = Math.Max(1, context.Resources?.Configuration?.FontScale ?? 1);
-        return Math.Max(1, (int)((height - Frame) / (row * scale)));
+        var left = height - (Frame * scale);
+        List<T> shown = [];
+        foreach (var item in items)
+        {
+            left -= heightOf(item) * scale;
+            if (left < 0 && shown.Count > 0)
+            {
+                break;
+            }
+
+            shown.Add(item);
+        }
+
+        return shown;
     }
 
     /// <summary>The address tells the taps apart; extras do not count when intents are compared.</summary>

@@ -1,26 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An open shopping line; the row's height is LineRow in Widgets/WidgetViews.cs. -->
+<!-- An open shopping line; the row's height is LineRow, with a warning WarnedRow, in Widgets/WidgetViews.cs. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:gravity="center_vertical"
-	android:minHeight="28dp"
-	android:orientation="horizontal">
-	<TextView
-		android:id="@+id/widget_line_name"
-		android:layout_width="0dp"
+	android:orientation="vertical">
+	<LinearLayout
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_weight="1"
-		android:ellipsize="end"
-		android:maxLines="1"
-		android:textColor="@color/widget_text"
-		android:textSize="15sp" />
-	<TextView
-		android:id="@+id/widget_line_quantity"
-		android:layout_width="wrap_content"
+		android:gravity="center_vertical"
+		android:minHeight="28dp"
+		android:orientation="horizontal">
+		<TextView
+			android:id="@+id/widget_line_name"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:ellipsize="end"
+			android:maxLines="1"
+			android:textColor="@color/widget_text"
+			android:textSize="15sp" />
+		<TextView
+			android:id="@+id/widget_line_quantity"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="12dp"
+			android:maxLines="1"
+			android:textColor="@color/widget_text_2"
+			android:textSize="13sp" />
+	</LinearLayout>
+	<LinearLayout
+		android:id="@+id/widget_line_warned"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="12dp"
-		android:maxLines="1"
-		android:textColor="@color/widget_text_2"
-		android:textSize="13sp" />
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+		<ImageView
+			android:layout_width="14dp"
+			android:layout_height="14dp"
+			android:layout_marginEnd="6dp"
+			android:importantForAccessibility="no"
+			android:src="@drawable/bar_alert"
+			android:tint="@color/widget_warn_text" />
+		<TextView
+			android:id="@+id/widget_line_warning"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:ellipsize="end"
+			android:maxLines="1"
+			android:textColor="@color/widget_warn_text"
+			android:textSize="13sp" />
+	</LinearLayout>
 </LinearLayout>

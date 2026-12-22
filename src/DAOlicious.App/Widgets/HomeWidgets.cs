@@ -41,8 +41,16 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
         }
     }
 
-    /// <summary>Draws all placed widgets from what was written last.</summary>
+    /// <summary>Draws all placed widgets from what was written last; never at the same time as a writing, or old content could come last.</summary>
     public void Show()
+    {
+        lock (_writing)
+        {
+            Draw();
+        }
+    }
+
+    private void Draw()
     {
         if (AppWidgetManager.GetInstance(Device) is not { } manager)
         {
@@ -51,8 +59,8 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
 
         var glance = HomeGlance.Read(Preferences.Default.Get(StoreKey, ""));
         var views = new WidgetViews(Device, texts);
-        Draw<TodayWidget>(manager, rows => views.Dishes(glance?.On(Today), rows));
-        Draw<ShoppingWidget>(manager, rows => views.Shopping(glance, rows));
+        Draw<TodayWidget>(manager, height => views.Dishes(glance, Today, height));
+        Draw<ShoppingWidget>(manager, height => views.Shopping(glance, height));
     }
 
     private static void Draw<TWidget>(AppWidgetManager manager, Func<int, Android.Widget.RemoteViews> compose)
@@ -62,10 +70,10 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
         foreach (var id in manager.GetAppWidgetIds(widget) ?? [])
         {
             using var size = manager.GetAppWidgetOptions(id);
-            var landscape = Device.Resources?.Configuration?.Orientation == Android.Content.Res.Orientation.Landscape;
-            // The system names a widget's height per orientation: the smaller one is landscape.
-            var height = size?.GetInt(landscape ? AppWidgetManager.OptionAppwidgetMinHeight : AppWidgetManager.OptionAppwidgetMaxHeight) ?? 0;
-            using var views = compose(height);
+            // The smaller height is the landscape one. The launcher takes the fitting views when it turns.
+            using var landscape = compose(size?.GetInt(AppWidgetManager.OptionAppwidgetMinHeight) ?? 0);
+            using var portrait = compose(size?.GetInt(AppWidgetManager.OptionAppwidgetMaxHeight) ?? 0);
+            using var views = new Android.Widget.RemoteViews(landscape, portrait);
             manager.UpdateAppWidget(id, views);
         }
     }
@@ -94,10 +102,13 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
             string json;
             try
             {
-                // Without data nobody is signed in, or somebody else is.
-                if (household.Data is not { } data)
+                if (session.State == AppSessionState.SignedOut)
                 {
-                    json = "";
+                    json = HomeGlance.ForNobody.Write();
+                }
+                else if (household.Data is not { } data)
+                {
+                    json = ""; // what is stored belongs to somebody else
                 }
                 else if (Glance(data) is { } glance)
                 {

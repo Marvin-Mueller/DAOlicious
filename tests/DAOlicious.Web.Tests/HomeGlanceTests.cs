@@ -26,10 +26,38 @@ public sealed partial class HomeGlanceTests
 
         Assert.Equal(
             [
-                new GlanceDish(Today, "Mittagessen", "Shakshuka", "ok", "Passt", "/recipe/r%201"),
-                new GlanceDish(Today, "Abendessen", "Shakshuka", "stop", "Passt nicht", "/recipe/r%201"),
+                new GlanceDish(Today, "Mittagessen", "Shakshuka", "ok", "Passt", "Luca", "/recipe/r%201"),
+                new GlanceDish(Today, "Abendessen", "Shakshuka", "stop", "Passt nicht", "Kim", "/recipe/r%201"),
             ],
             glance.On(Today));
+    }
+
+    [Fact]
+    public void AVerdict_SaysForWhom_UnlessOnlyOnePersonLivesHere()
+    {
+        PlannedMeal[] plan = [Meal("1", Today, MealSlot.Dinner, PartySelection.AllKey)];
+
+        var alone = HomeGlance.Of(plan, [], Today, key => PartySelection.Resolve(key, null, [Kim], []), _ => Shakshuka, German);
+
+        Assert.Null(Assert.Single(alone.Dishes).Party);
+        Assert.Equal(German["Audience.Everyone"], Assert.Single(Glance(plan, []).Dishes).Party);
+    }
+
+    [Fact]
+    public void ALineSomebodyDoesNotTolerate_SaysSo()
+    {
+        var glance = Glance([], [Line("Tomaten", ShoppingDepartments.Other) with { NoSubstituteKnown = true, ForPeople = ["Kim"] }]);
+
+        var warning = Assert.Single(glance.Lines).Warning;
+        Assert.Contains("kein Ersatz bekannt", warning, StringComparison.Ordinal);
+        Assert.Contains("Kim", warning, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SignedOut_IsWritten_AndIsNotTheSameAsNothing()
+    {
+        Assert.True(HomeGlance.Read(HomeGlance.ForNobody.Write())!.SignedOut);
+        Assert.False(HomeGlance.Read(Glance([], []).Write())!.SignedOut);
     }
 
     [Fact]
@@ -54,7 +82,7 @@ public sealed partial class HomeGlanceTests
     {
         var glance = Glance([Meal("1", Today, MealSlot.Dinner) with { RecipeId = "gone", RecipeTitle = "Risotto" }], []);
 
-        Assert.Equal(new GlanceDish(Today, "Abendessen", "Risotto", Tone: null, Verdict: null, "/week"), Assert.Single(glance.Dishes));
+        Assert.Equal(new GlanceDish(Today, "Abendessen", "Risotto", Tone: null, Verdict: null, "Luca", "/week"), Assert.Single(glance.Dishes));
     }
 
     [Fact]
@@ -68,7 +96,7 @@ public sealed partial class HomeGlanceTests
 
         var glance = Glance([], list);
 
-        Assert.Equal([new GlanceLine("Zucchini", "2"), new GlanceLine("Reis", "2")], glance.Lines);
+        Assert.Equal([new GlanceLine("Zucchini", "2", null), new GlanceLine("Reis", "2", null)], glance.Lines);
         Assert.Equal(2, glance.Open);
         Assert.False(glance.Bought);
     }
@@ -117,6 +145,7 @@ public sealed partial class HomeGlanceTests
     [InlineData("widget_ok", "--color-ok-dot")]
     [InlineData("widget_warn", "--color-warn-dot")]
     [InlineData("widget_stop", "--color-stop-dot")]
+    [InlineData("widget_warn_text", "--color-warn")]
     public void WidgetColours_AreTheTokens(string name, string token)
     {
         var css = File.ReadAllText(Path.Combine(AppFrameTests.Root, "src", "DAOlicious.Web", "wwwroot", "css", "tokens.css"));

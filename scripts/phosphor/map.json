@@ -15,7 +15,7 @@
   "maximize": { "icon": "corners-out" },
   "check": { "icon": "check" },
   "check-strong": { "icon": "check", "weight": "bold" },
-  "alert": { "icon": "warning" },
+  "alert": { "icon": "warning", "bar": true },
   "info": { "icon": "info" },
   "sun": { "icon": "sun" },
   "mic": { "icon": "microphone" },
