@@ -4,7 +4,7 @@ import SwiftUI
 struct CookView: View {
     @EnvironmentObject private var phone: PhoneLink
     @Environment(\.scenePhase) private var scenePhase
-    @State private var showsTimers = false
+    @State private var showsTimers = ProcessInfo.processInfo.environment["DAO_TIMERS"] != nil
 
     var body: some View {
         NavigationStack {
