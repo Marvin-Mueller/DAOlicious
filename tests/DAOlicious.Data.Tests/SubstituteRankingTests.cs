@@ -67,6 +67,41 @@ public sealed class SubstituteRankingTests
         Assert.Same(recipe, Ranked(recipe, Answers()));
     }
 
+    /// <summary>Values that do not belong to the candidates one by one stay where they are; a wrong number would be worse.</summary>
+    [Fact]
+    public void NutritionThatDoesNotMatchTheCandidates_IsLeftAlone()
+    {
+        var recipe = Gratin(LactoseFreeCream, OatCream);
+        var answers = Answers(("Laktosefreie Sahne", -1));
+        var line = recipe.Nutrition!.Lines[0];
+        StoredNutritionLine[] lines =
+            [line with { Swaps = [OatValues] }, line with { Swaps = null }, line with { Flag = null }, line with { Flag = -1 }, line with { Flag = 7 }];
+
+        var ranked = Ranked(recipe with { Nutrition = recipe.Nutrition with { Lines = lines } }, answers);
+
+        Assert.Equal("Haferrahm", ranked.Flags[0].Alternatives![0].ToDisplay);
+        Assert.Equal(lines, ranked.Nutrition!.Lines);
+        Assert.Null(Ranked(recipe with { Nutrition = null }, answers).Nutrition);
+    }
+
+    [Fact]
+    public void OrdersOfAnotherRecipe_ChangeNothing()
+    {
+        var recipe = Gratin(LactoseFreeCream, OatCream);
+
+        Assert.Same(recipe, SubstituteRanking.Apply(recipe, [[1, 0], [1, 0]]));
+        Assert.Equal(recipe.Flags, SubstituteRanking.Apply(recipe, [[2, 1, 0]]).Flags);
+    }
+
+    [Fact]
+    public void ASuggestionThatIsNotTheFirstCandidate_Stays()
+    {
+        var recipe = Gratin(LactoseFreeCream, OatCream);
+        var own = recipe with { Flags = [recipe.Flags[0] with { SuggestedSubstitution = SoyCream }] };
+
+        Assert.Equal("Sojasahne", Ranked(own, Answers(("Laktosefreie Sahne", -1))).Flags[0].SuggestedSubstitution!.ToDisplay);
+    }
+
     [Fact]
     public void DidNotWork_TheNextWorkingCandidateIsChosen()
     {

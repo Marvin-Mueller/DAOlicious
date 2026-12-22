@@ -1,15 +1,18 @@
+using Microsoft.Data.Sqlite;
+
 namespace DAOlicious.App.Core;
 
 /// <summary>
 /// Keeps the household on the device in step with the sign-in and the server, for all pages of the
-/// app: loads it when somebody signs in, sends a change right after the tap, and says when
-/// something changed. One instance per app.
+/// app: loads it when somebody signs in, sends a change right after the tap, deletes it when nobody
+/// is signed in, and says when something changed. One instance per app.
 /// </summary>
 public sealed class HouseholdSync : IDisposable
 {
     private readonly AppSession _session;
     private readonly DeviceData _data;
     private string? _loadedFor;
+    private int _running;
 
     /// <summary>Follows <paramref name="session"/> and fills <paramref name="data"/>.</summary>
     public HouseholdSync(AppSession session, DeviceData data)
@@ -33,6 +36,9 @@ public sealed class HouseholdSync : IDisposable
     /// <summary>Why the last contact with the server failed, or null when it worked.</summary>
     public AppApiFailure? Problem { get; private set; }
 
+    /// <summary>A contact with the server is running.</summary>
+    public bool Syncing => Volatile.Read(ref _running) > 0;
+
     /// <summary>
     /// Makes a change on the device and sends it. The change counts at once; without a connection
     /// it waits and goes with the next <see cref="RefreshAsync"/> or change.
@@ -47,7 +53,6 @@ public sealed class HouseholdSync : IDisposable
         }
 
         change(data);
-        Changed?.Invoke(this, EventArgs.Empty);
         return RunAsync(data.SendAsync);
     }
 
@@ -58,14 +63,32 @@ public sealed class HouseholdSync : IDisposable
     /// <param name="recipesOnlyWhenOld">True when nobody asked for it, e.g. the app came back: recipes loaded within the hour stay.</param>
     public Task RefreshAsync(bool recipesOnlyWhenOld = false) =>
         _session.State == AppSessionState.SignedIn
-            ? RunAsync(cancel => _data.SyncAsync(recipesOnlyWhenOld, () => Changed?.Invoke(this, EventArgs.Empty), cancel))
+            ? RunAsync(cancel => _data.SyncAsync(recipesOnlyWhenOld, Notify, cancel))
             : Task.CompletedTask;
 
     /// <summary>The person has seen which changes the server did not take (<see cref="DeviceData.Refused"/>).</summary>
     public void ClearRefused()
     {
         Data?.ClearRefused();
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
+    }
+
+    /// <summary>One tap in the "Today for" sheet, kept on the device; true when a recipe now has another verdict.</summary>
+    /// <param name="field">Which field, as in <see cref="DeviceData.Choose"/>.</param>
+    /// <param name="value">Its value.</param>
+    public bool Choose(string field, string value)
+    {
+        if (Data is not { } data || data.Today() is not { } before)
+        {
+            return false;
+        }
+
+        data.Choose(field, value);
+        var after = data.Today() ?? before;
+        var changed = before.Party.Key != after.Party.Key
+            && !data.RecipesFor(before.Party).Select(r => r.Verdict).SequenceEqual(data.RecipesFor(after.Party).Select(r => r.Verdict));
+        Notify();
+        return changed;
     }
 
     /// <summary>
@@ -104,16 +127,33 @@ public sealed class HouseholdSync : IDisposable
 
     private SignOutOutcome WhyWaiting() => Problem == AppApiFailure.Offline ? SignOutOutcome.Unreachable : SignOutOutcome.ChangesWait;
 
+    /// <summary>One contact with the server; pages read again when it starts (a change is already stored) and when it ends.</summary>
     private async Task RunAsync(Func<CancellationToken, Task<AppApiFailure?>> contact)
     {
-        Problem = await contact(CancellationToken.None).ConfigureAwait(false);
+        _ = Interlocked.Increment(ref _running);
+        Notify();
+        try
+        {
+            Problem = await contact(CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is SqliteException or IOException or InvalidOperationException or NotSupportedException)
+        {
+            // A full disk or an answer this build cannot read: most callers do not wait for this
+            // task, so the page has to say it.
+            Problem = AppApiFailure.ServerError;
+        }
+        finally
+        {
+            _ = Interlocked.Decrement(ref _running);
+        }
+
         if (Problem == AppApiFailure.SignedOut && _session.State == AppSessionState.SignedIn)
         {
             // The session decides whether the token is really void, and then ends it.
             await _session.RestoreAsync().ConfigureAwait(false);
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
     }
 
     /// <summary>Loads the household once per sign-in; the session also reports a changed name.</summary>
@@ -127,12 +167,28 @@ public sealed class HouseholdSync : IDisposable
             Problem = null;
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
+        Notify();
         if (load)
         {
             _ = RefreshAsync();
         }
+        else if (_session.State == AppSessionState.SignedOut)
+        {
+            _ = ForgetAsync();
+        }
     }
+
+    /// <summary>
+    /// A session that ended without <see cref="SignOutAsync"/> (a revoked token) leaves nothing on the
+    /// device, except while unsent changes wait for the same account's next sign-in.
+    /// </summary>
+    private async Task ForgetAsync()
+    {
+        await _data.ForgetAsync(unlessWaiting: true).ConfigureAwait(false);
+        Notify();
+    }
+
+    private void Notify() => Changed?.Invoke(this, EventArgs.Empty);
 }
 
 /// <summary>How signing out ended.</summary>

@@ -80,14 +80,16 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
     }
 
     /// <summary>Deletes the file's content once a running sync is through, so its answer is not written afterwards.</summary>
-    public async Task ForgetAsync(CancellationToken cancel)
+    /// <param name="unlessWaiting">Leaves the file as it is while the outbox holds changes.</param>
+    /// <param name="cancel">Ends the wait.</param>
+    public async Task ForgetAsync(bool unlessWaiting, CancellationToken cancel)
     {
         await _one.WaitAsync(cancel).ConfigureAwait(false);
         try
         {
             _checkedToken = null;
             _recipes = default;
-            store.Clear();
+            store.Clear(unlessWaiting);
         }
         finally
         {

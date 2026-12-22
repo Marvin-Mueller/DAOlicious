@@ -62,6 +62,9 @@ public partial class WeekPlanPage
         /// <summary>Yellow only because of lines no list knows: "Ungeprüft" (ADR 0074).</summary>
         public bool Uncertain { get; init; }
 
+        /// <summary>Names of the party's people, for the day's avatars.</summary>
+        public IReadOnlyList<string> Eaters { get; init; } = [];
+
         /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
         public IReadOnlyList<string> Fresh { get; init; } = [];
 
@@ -119,9 +122,10 @@ public partial class WeekPlanPage
             var leftover = leftovers.TryGetValue(entry.Id, out var role) ? role : (LeftoverRole?)null;
             var rated = recipe?.EvaluatedFor(party.Settings);
             return recipe is null || rated is null
-                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label, leftover)
+                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label, leftover) { Eaters = [.. party.People.Select(p => p.Name)] }
                 : new ShownMeal(entry, recipe.Title, rated.Verdict, party.Label, leftover)
                 {
+                    Eaters = [.. party.People.Select(p => p.Name)],
                     Uncertain = rated.Uncertain,
                     Fresh = party.Settings.Any(p => p.HistamineActive) ? FreshBuying.Items(recipe) : [],
                     Detail = recipe,

@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // Vote on tonight's dish (docs/features/dish-vote.md). Fresh household (*.fresh.spec.ts): a second
@@ -270,7 +270,7 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, con
   const meal = page
     .locator('.plan-day', { has: page.locator(`a[href*="day=${today}"]`) })
     .locator('.plan-meal', { has: page.locator(`a[href="${gratin}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
 });
 
