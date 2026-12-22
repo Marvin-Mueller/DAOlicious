@@ -1627,6 +1627,7 @@
   "Scan.Hint": "Strichcode in den Rahmen halten",
   "Scan.Torch": "Licht",
   "Scan.NoCamera": "Kamera nicht verfügbar. Tippe die Nummer unter dem Strichcode ein.",
+  "Scan.CameraRefused": "Kamera nicht erlaubt. Erlaube sie in den Einstellungen deines Geräts oder tippe die Nummer ein.",
   "Scan.Offline": "Ohne Verbindung kann ich keine Produkte nachschlagen.",
   "Scan.Type": "Oder Nummer eintippen",
   "Scan.Check": "Prüfen",

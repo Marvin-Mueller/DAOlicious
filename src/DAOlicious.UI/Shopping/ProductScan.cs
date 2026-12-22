@@ -29,5 +29,6 @@ public sealed record ProductScanResult(ProductReadModel? Product, ProductScanPro
 
 /// <summary>What the camera read.</summary>
 /// <param name="Code">The number; null when the person closed the camera.</param>
-/// <param name="Refused">The camera could not be used.</param>
-public sealed record ProductScanCode(string? Code, bool Refused = false);
+/// <param name="Refused">The person does not allow the camera.</param>
+/// <param name="Failed">The camera did not start this time; another try may work.</param>
+public sealed record ProductScanCode(string? Code, bool Refused = false, bool Failed = false);

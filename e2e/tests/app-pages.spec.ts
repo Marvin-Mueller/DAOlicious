@@ -141,13 +141,17 @@ test('Scan: a typed number is checked, a wrong one stays for correction, a new p
   await expect(page.getByRole('button', { name: 'Auf die Liste' })).toHaveCount(0);
 });
 
-test('Scan: a closed camera can be opened again, a refused one leaves the number field', async ({ page }) => {
+test('Scan: a closed camera can be opened again, a failed one too, a refused one leaves the number field', async ({ page }) => {
   await openScan(page, '?camera=closed');
   await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toBeVisible();
   await expect(page.getByText('Kamera nicht verfügbar')).toHaveCount(0);
 
-  await openScan(page, '?camera=refused');
+  await openScan(page, '?camera=failed');
   await expect(page.getByText('Kamera nicht verfügbar')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toBeVisible();
+
+  await openScan(page, '?camera=refused');
+  await expect(page.getByText('Kamera nicht erlaubt')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Strichcode scannen' })).toHaveCount(0);
 });
 

@@ -1627,6 +1627,7 @@
   "Scan.Hint": "Strichcode i Rahme ha",
   "Scan.Torch": "Liecht",
   "Scan.NoCamera": "Kei Kamera verfüegbar. Tipp d Nummere unger em Strichcode i.",
+  "Scan.CameraRefused": "Kamera nid erloubt. Erloub se i de Iistellige vo dim Grät oder tipp d Nummere i.",
   "Scan.Offline": "Ohni Verbindig chan i kener Produkt naeluege.",
   "Scan.Type": "Oder Nummere itippe",
   "Scan.Check": "Prüefe",

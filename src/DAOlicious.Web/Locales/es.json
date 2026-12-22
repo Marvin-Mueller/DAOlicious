@@ -1627,6 +1627,7 @@
   "Scan.Hint": "Pon el código de barras dentro del marco",
   "Scan.Torch": "Luz",
   "Scan.NoCamera": "Cámara no disponible. Escribe el número que hay debajo del código de barras.",
+  "Scan.CameraRefused": "Cámara no permitida. Permítela en los ajustes de tu dispositivo o escribe el número.",
   "Scan.Offline": "Sin conexión no puedo buscar productos.",
   "Scan.Type": "O escribe el número",
   "Scan.Check": "Comprobar",

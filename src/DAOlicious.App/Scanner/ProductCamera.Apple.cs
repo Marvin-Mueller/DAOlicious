@@ -22,10 +22,14 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
     /// <inheritdoc/>
     public Task<CameraScan> ReadAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
     {
-        if (!await AVCaptureDevice.RequestAccessForMediaTypeAsync(AVAuthorizationMediaType.Video)
-            || CameraView.Open(texts) is not { } camera)
+        if (!await AVCaptureDevice.RequestAccessForMediaTypeAsync(AVAuthorizationMediaType.Video))
         {
             return new CameraScan(null, Refused: true);
+        }
+
+        if (CameraView.Open(texts) is not { } camera)
+        {
+            return new CameraScan(null, Failed: true);
         }
 
         // The sheet that asks may still be sliding in, and the system presents nothing over it until then.
@@ -53,6 +57,8 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
     private sealed class CameraView : UIViewController, IAVCaptureMetadataOutputObjectsDelegate
     {
         private const float HintInset = 24;
+        private const float FrameWidth = 320;
+        private const string PreviewAngle = "videoRotationAngleForHorizonLevelPreview";
 
         private static readonly DispatchQueue Queue = new("dev.daolicious.app.scanner");
 
@@ -60,12 +66,15 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
         private readonly AVCaptureSession _session = new();
         private readonly AVCaptureDevice _device;
         private readonly AVCaptureVideoPreviewLayer _picture;
+        private readonly AVCaptureDeviceRotationCoordinator _rotation;
         private readonly Texts _texts;
+        private IDisposable? _turning;
 
         private CameraView(AVCaptureDevice device, Texts texts)
         {
             (_device, _texts) = (device, texts);
             _picture = new AVCaptureVideoPreviewLayer(_session) { VideoGravity = AVLayerVideoGravity.ResizeAspectFill };
+            _rotation = new AVCaptureDeviceRotationCoordinator(device, _picture);
         }
 
         /// <summary>The number that was read, or null once the person closed the camera.</summary>
@@ -104,7 +113,7 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
                 Text = _texts["Scan.Hint"],
                 TextColor = UIColor.White,
                 TextAlignment = UITextAlignment.Center,
-                Font = UIFont.PreferredBody,
+                Font = UIFont.PreferredBody!,
                 AdjustsFontForContentSizeCategory = true,
                 Lines = 0,
                 TranslatesAutoresizingMaskIntoConstraints = false,
@@ -112,17 +121,31 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
             hint.Layer.ShadowOpacity = 1;
             hint.Layer.ShadowOffset = CGSize.Empty;
             View.AddSubview(hint);
+
+            // Wide and low like a barcode itself. The camera reads the whole picture, the frame only shows where to aim.
+            var frame = new UIView { TranslatesAutoresizingMaskIntoConstraints = false };
+            frame.Layer.BorderColor = UIColor.White.CGColor;
+            frame.Layer.BorderWidth = 2;
+            frame.Layer.CornerRadius = 12;
+            View.AddSubview(frame);
+            var wide = frame.WidthAnchor.ConstraintEqualTo(FrameWidth);
+            wide.Priority = (float)UILayoutPriority.DefaultHigh;
             NSLayoutConstraint.ActivateConstraints(
             [
                 hint.LeadingAnchor.ConstraintEqualTo(View.LayoutMarginsGuide.LeadingAnchor),
                 hint.TrailingAnchor.ConstraintEqualTo(View.LayoutMarginsGuide.TrailingAnchor),
                 hint.BottomAnchor.ConstraintEqualTo(View.SafeAreaLayoutGuide.BottomAnchor, -HintInset),
+                wide,
+                frame.WidthAnchor.ConstraintLessThanOrEqualTo(View.LayoutMarginsGuide.WidthAnchor),
+                frame.HeightAnchor.ConstraintEqualTo(frame.WidthAnchor, 0.5f),
+                frame.CenterXAnchor.ConstraintEqualTo(View.CenterXAnchor),
+                frame.CenterYAnchor.ConstraintEqualTo(View.CenterYAnchor),
             ]);
 
             NavigationItem.LeftBarButtonItem = new UIBarButtonItem(UIBarButtonSystemItem.Close, (_, _) => _code.TrySetResult(null));
             if (_device.HasTorch)
             {
-                NavigationItem.RightBarButtonItem = new UIBarButtonItem(UIImage.GetSystemImage("flashlight.off.fill"), UIBarButtonItemStyle.Plain, (_, _) => SwitchLight())
+                NavigationItem.RightBarButtonItem = new UIBarButtonItem(LightImage(on: false), UIBarButtonItemStyle.Plain, (_, _) => SwitchLight())
                 {
                     AccessibilityLabel = _texts["Scan.Torch"],
                 };
@@ -141,6 +164,8 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
         {
             base.ViewWillAppear(animated);
 
+            _turning = _rotation.AddObserver(PreviewAngle, Foundation.NSKeyValueObservingOptions.Initial, _ => Turn());
+
             // Starting blocks until the camera runs, so never on the main thread.
             Queue.DispatchAsync(_session.StartRunning);
         }
@@ -149,6 +174,7 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
         public override void ViewDidDisappear(bool animated)
         {
             base.ViewDidDisappear(animated);
+            _turning?.Dispose();
 
             // Also turns the light off.
             Queue.DispatchAsync(_session.StopRunning);
@@ -174,6 +200,9 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
             }
         }
 
+        private static UIImage LightImage(bool on) =>
+            UIImage.GetSystemImage(on ? "flashlight.on.fill" : "flashlight.off.fill") ?? new UIImage();
+
         private bool Connect(AVCaptureDeviceInput input)
         {
             var output = new AVCaptureMetadataOutput();
@@ -192,6 +221,16 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
             return output.MetadataObjectTypes != AVMetadataObjectType.None;
         }
 
+        /// <summary>Keeps the picture upright when the phone or iPad is turned.</summary>
+        private void Turn()
+        {
+            var angle = _rotation.VideoRotationAngleForHorizonLevelPreview;
+            if (_picture.Connection is { } connection && connection.IsVideoRotationAngleSupported(angle))
+            {
+                connection.VideoRotationAngle = angle;
+            }
+        }
+
         private void SwitchLight()
         {
             if (!_device.LockForConfiguration(out _))
@@ -204,7 +243,7 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
             _device.UnlockForConfiguration();
             if (NavigationItem.RightBarButtonItem is { } light)
             {
-                light.Image = UIImage.GetSystemImage(on ? "flashlight.on.fill" : "flashlight.off.fill");
+                light.Image = LightImage(on);
                 light.AccessibilityTraits = on ? UIAccessibilityTrait.Button | UIAccessibilityTrait.Selected : UIAccessibilityTrait.Button;
             }
         }

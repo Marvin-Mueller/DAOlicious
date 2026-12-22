@@ -1,4 +1,4 @@
-@inherits SessionView
+@inherits HouseholdView
 @* What a page or sheet shows instead of the household's data: the way to sign in, or why there is
    none yet with a retry. Nothing while the app still finds out whether someone is signed in. *@
 @if (Session.State == AppSessionState.SignedOut)
@@ -10,16 +10,22 @@
 }
 else if (Session.State == AppSessionState.SignedIn)
 {
-    <SyncGap Trouble="Trouble" OnRetry="OnRetry" />
+    <SyncGap Trouble="_retrying ? null : _trouble" OnRetry="RetryAsync" />
 }
 
 @code {
+    private SyncTrouble? _trouble;
+    private bool _retrying;
+
     /// <summary>The picture above the way to sign in.</summary>
     [Parameter, EditorRequired] public string IconName { get; set; } = "";
 
-    /// <summary>Why there is no data; null while it loads.</summary>
-    [Parameter, EditorRequired] public SyncTrouble? Trouble { get; set; }
+    protected override void Read() => _trouble = SyncTroubles.Of(Household.Problem);
 
-    /// <summary>The person wants another try.</summary>
-    [Parameter, EditorRequired] public EventCallback OnRetry { get; set; }
+    private async Task RetryAsync()
+    {
+        _retrying = true;
+        await Household.RefreshAsync();
+        _retrying = false;
+    }
 }

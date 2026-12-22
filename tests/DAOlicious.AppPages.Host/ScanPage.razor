@@ -3,7 +3,7 @@
 @using DAOlicious.Domain
 @using DAOlicious.Web.Shopping
 @* The app's product check with products and a list in memory. ?camera= is what the camera reads
-   (a number, "closed" or "refused"); without it the device has none. *@
+   (a number, "closed", "refused" or "failed"); without it the device has none. *@
 <ProductScan Camera="@(CameraReads is null ? null : ReadAsync)" Find="FindAsync" People="_people" For="Alex, Robin"
              List="_list" OnTick="Tick" OnAdd="Add" />
 
@@ -37,6 +37,7 @@
     {
         "closed" => new ProductScanCode(null),
         "refused" => new ProductScanCode(null, Refused: true),
+        "failed" => new ProductScanCode(null, Failed: true),
         _ => new ProductScanCode(CameraReads),
     });
 

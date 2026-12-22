@@ -18,7 +18,7 @@ internal sealed class ProductCamera : IProductCamera
     {
         if (Platform.CurrentActivity is not { } activity)
         {
-            return new CameraScan(null, Refused: true);
+            return new CameraScan(null, Failed: true);
         }
 
         using var options = new GmsBarcodeScannerOptions.Builder()
@@ -31,7 +31,7 @@ internal sealed class ProductCamera : IProductCamera
         return await answer.Scan;
     });
 
-    /// <summary>Hands over what the screen read; closing it cancels the task, a phone without Play services fails it.</summary>
+    /// <summary>Hands over what the screen read; closing it cancels the task, Play services that are missing or still load the screen fail it.</summary>
     private sealed class Answer : Java.Lang.Object, IOnCompleteListener
     {
         private readonly TaskCompletionSource<CameraScan> _scan = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -42,7 +42,7 @@ internal sealed class ProductCamera : IProductCamera
         {
             var read = task.IsSuccessful ? task.Result as Barcode : null;
             var code = read?.RawValue is { } raw && read.Format == Barcode.FormatUpcE ? Gtin.ExpandUpcE(raw) : read?.RawValue;
-            _ = _scan.TrySetResult(new CameraScan(code, Refused: !task.IsSuccessful && !task.IsCanceled));
+            _ = _scan.TrySetResult(new CameraScan(code, Failed: !task.IsSuccessful && !task.IsCanceled));
         }
     }
 }

@@ -73,13 +73,18 @@
             }
         }
 
+        @if (_refused)
+        {
+            <p class="hint">@T["Scan.CameraRefused"]</p>
+        }
+        else if (Camera is null || _failed)
+        {
+            <p class="hint">@T["Scan.NoCamera"]</p>
+        }
+
         @if (Camera is not null && !_refused)
         {
             <button type="button" class="btn btn--primary btn--block" @onclick="ScanAsync"><Icon Name="barcode" />@T["Scan.Start"]</button>
-        }
-        else
-        {
-            <p class="hint">@T["Scan.NoCamera"]</p>
         }
 
         <form class="scan-form" @onsubmit="() => CheckAsync(_typed)">
@@ -103,6 +108,7 @@
     private string? _barcode;
     private bool _invalid;
     private bool _refused;
+    private bool _failed;
     private bool _reading;
     private bool _canAdd;
     private ProductScanResult? _result;
@@ -162,11 +168,19 @@
             return;
         }
 
+        ProductScanCode read;
         _reading = true;
-        var read = await camera();
-        _reading = false;
-        _refused = read.Refused;
-        if (read.Code is { } code)
+        try
+        {
+            read = await camera();
+        }
+        finally
+        {
+            _reading = false;
+        }
+
+        (_refused, _failed) = (read.Refused, read.Failed);
+        if (read.Code is { } code && !_closed.IsCancellationRequested)
         {
             await CheckAsync(code);
         }

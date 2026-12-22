@@ -12,5 +12,6 @@ public interface IProductCamera
 
 /// <summary>What came out of <see cref="IProductCamera.ReadAsync"/>.</summary>
 /// <param name="Code">The number as read; null when nothing was.</param>
-/// <param name="Refused">The camera could not be used, e.g. because the person does not allow it.</param>
-public sealed record CameraScan(string? Code, bool Refused = false);
+/// <param name="Refused">The person does not allow the camera.</param>
+/// <param name="Failed">The camera did not start this time; another try may work.</param>
+public sealed record CameraScan(string? Code, bool Refused = false, bool Failed = false);

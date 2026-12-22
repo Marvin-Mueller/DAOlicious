@@ -371,7 +371,8 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
   done, for 45 s at most. Only the number leaves the phone, never a picture.
 - **Camera.** iPhone and iPad: AVFoundation in a view of our own with light, close button and hint.
   Android: Google's code scanner, which needs no camera permission and brings its own screen. Mac: no
-  camera, only the number field. A refused or missing camera leaves the number field as well.
+  camera, only the number field. A refused camera leaves the
+  number field and names the settings; one that only failed to start can be tried again.
 - **After the answer:** tick off the matching line, or put the product on the list. Both go through
   `HouseholdSync` and work offline; the lookup needs a connection and says so.
 - **Only on the web so far:** label photo for a product without a German list, "keep as our product"

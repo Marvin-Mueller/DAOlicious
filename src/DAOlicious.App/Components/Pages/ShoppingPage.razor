@@ -12,7 +12,7 @@
 }
 else
 {
-    <HouseholdGap IconName="bag" Trouble="_retrying ? null : _trouble" OnRetry="RetryAsync" />
+    <HouseholdGap IconName="bag" />
 }
 
 @code {
@@ -21,7 +21,6 @@ else
     private DateOnly _today;
     private SyncTrouble? _trouble;
     private bool _unsent;
-    private bool _retrying;
     private IReadOnlyList<string>? _refused;
 
     protected override void OnInitialized()
@@ -38,13 +37,6 @@ else
         _unsent = Household.Data?.HasWaiting == true;
         var refused = Household.Data?.Refused().Where(change => change.Lane == OutboxLane.Shopping).ToList();
         _refused = refused is { Count: > 0 } ? [.. refused.OfType<LineAdded>().Select(line => line.Name)] : null;
-    }
-
-    private async Task RetryAsync()
-    {
-        _retrying = true;
-        await Household.RefreshAsync();
-        _retrying = false;
     }
 
     // Not awaited: the tick counts on the device, the sending goes on behind it.

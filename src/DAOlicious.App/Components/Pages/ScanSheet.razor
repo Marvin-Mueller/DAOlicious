@@ -13,7 +13,7 @@
 }
 else
 {
-    <HouseholdGap IconName="barcode" Trouble="SyncTroubles.Of(Household.Problem)" OnRetry="() => Household.RefreshAsync()" />
+    <HouseholdGap IconName="barcode" />
 }
 
 @code {
@@ -29,7 +29,7 @@ else
     private async Task<ProductScanCode> ReadAsync()
     {
         var scan = await Camera.ReadAsync();
-        return new(scan.Code, scan.Refused);
+        return new(scan.Code, scan.Refused, scan.Failed);
     }
 
     private async Task<ProductScanResult> FindAsync(string barcode, CancellationToken cancel)
