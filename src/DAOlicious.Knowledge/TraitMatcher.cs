@@ -155,7 +155,7 @@ public sealed partial class TraitMatcher
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | StarchOf(f.Entry, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
