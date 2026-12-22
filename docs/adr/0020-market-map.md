@@ -13,7 +13,7 @@ new dependency. The maintainer wants to pick markets farther away and on a map, 
 ## Decision
 1. **Map on the markets page only**: Leaflet 1.9.4 is vendored under
    `wwwroot/lib/leaflet` (BSD-2-Clause, no npm build step for the web app) and loaded by
-   `js/market-map.js` only when the page has a `[data-market-map]` element. Tiles come
+   `js/pages/market-map.js` only when the page has a `[data-market-map]` element. Tiles come
    from `tile.openstreetmap.org` with the required attribution; no other tile service,
    no API key, no account. The page hint says the map loads its tiles from
    openstreetmap.org. Other pages make no request to third parties.
