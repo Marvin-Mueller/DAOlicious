@@ -84,8 +84,20 @@ public sealed record AppRecipeSummary(
 /// <summary>The recipe list.</summary>
 public sealed record AppRecipeListResponse(IReadOnlyList<AppRecipeSummary> Recipes);
 
-/// <summary>A stored recipe for the device's cache: what <c>/recipes/{id}</c> answers, and when it was added.</summary>
-public sealed record AppStoredRecipe(RecipeDetail Recipe, string? AddedAt);
+/// <summary>A stored recipe for the device's cache: what <c>/recipes/{id}</c> answers, and what the household keeps with it.</summary>
+/// <param name="Recipe">The household's text: its own version where it keeps one.</param>
+/// <param name="AddedAt">When it was added.</param>
+/// <param name="Original">The recipe as it came in, only when <paramref name="Recipe"/> is the household's own version.</param>
+/// <param name="Extras">The household's additions; null when there are none.</param>
+/// <param name="Homemade">The household's own recipes that stand for lines of either text; null when there are none.</param>
+public sealed record AppStoredRecipe(
+    RecipeDetail Recipe, string? AddedAt, RecipeDetail? Original = null, AppRecipeExtras? Extras = null, IReadOnlyList<StoredHomemadeLink>? Homemade = null);
+
+/// <summary>What the household adds to a recipe.</summary>
+/// <param name="Favorite">Marked as a favourite.</param>
+/// <param name="Servings">The household's correction of the portions the recipe is written for, or null.</param>
+/// <param name="Note">Its note, or null.</param>
+public sealed record AppRecipeExtras(bool Favorite, int? Servings, string? Note);
 
 /// <summary>Every stored recipe with its flags in one answer, so the device can rate and show them offline.</summary>
 /// <param name="Version">Send it back as <c>known</c>; only compared for equality.</param>
