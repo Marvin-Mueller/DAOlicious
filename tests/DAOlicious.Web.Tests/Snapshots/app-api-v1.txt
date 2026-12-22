@@ -226,7 +226,7 @@ FodmapGroup = "None" | "Fructose" | "Lactose" | "Sorbitol" | "Mannitol" | "Gos" 
 
 FoodLoads = "None" | "Histamine" | "Amines" | "Liberator" | "DaoBlocker" | "Freshness" | "Lactose"
 
-FoodTraits = "None" | "Gluten" | "Crustaceans" | "Egg" | "Fish" | "Peanut" | "Soy" | "Milk" | "TreeNuts" | "Celery" | "Mustard" | "Sesame" | "Sulphites" | "Lupin" | "Molluscs" | "Meat" | "Pork" | "Honey" | "AnimalRennet" | "Alcohol" | "Fructose" | "Sorbitol" | "Fructans" | "Gos" | "Mannitol" | "Salicylates" | "Nickel" | "Almond" | "Hazelnut" | "Walnut" | "Cashew" | "Pecan" | "BrazilNut" | "Pistachio" | "Macadamia" | "Legumes" | "Nightshades" | "PineNuts" | "PollenFoods" | "BirchPollenFoods" | "GrassPollenFoods" | "MugwortPollenFoods" | "MammalMeat" | "Wheat" | "Buckwheat"
+FoodTraits = "None" | "Gluten" | "Crustaceans" | "Egg" | "Fish" | "Peanut" | "Soy" | "Milk" | "TreeNuts" | "Celery" | "Mustard" | "Sesame" | "Sulphites" | "Lupin" | "Molluscs" | "Meat" | "Pork" | "Honey" | "AnimalRennet" | "Alcohol" | "Fructose" | "Sorbitol" | "Fructans" | "Gos" | "Mannitol" | "Salicylates" | "Nickel" | "Almond" | "Hazelnut" | "Walnut" | "Cashew" | "Pecan" | "BrazilNut" | "Pistachio" | "Macadamia" | "Legumes" | "Nightshades" | "PineNuts" | "PollenFoods" | "BirchPollenFoods" | "GrassPollenFoods" | "MugwortPollenFoods" | "MammalMeat" | "Wheat" | "Buckwheat" | "Insects"
 
 GuestVisit
   day: date
@@ -453,6 +453,7 @@ SubstitutionDto
   cookedAway: string[]?
   cooks: bool
   department: string?
+  germanName: string?
   icon: string?
   labelCheck: bool
   note: string

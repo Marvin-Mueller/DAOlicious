@@ -9,7 +9,7 @@ versions of the key texts (verdict, "why", disclaimer). The app already has:
 - **Display preferences per device** (`Appearance/`): theme and accent are cookies
   (`dao-theme`, `dao-accent`) set by plain links on `/appearance`; `App.razor` writes them
   onto `<html>` (`data-theme`, `data-accent`), so the first paint is right and nothing flashes.
-- **Type scale in `rem`** (`tokens.css`, `--text-xs` to `--text-3xl`; spacing in `rem` too), so
+- **Type scale in `rem`** (`tokens.css`, the type roles `--type-*`; spacing in `rem` too), so
   one root size scales the whole layout.
 - **Read-aloud in the cooking mode** (#281, [features/voice-in-cooking-mode.md](../features/voice-in-cooking-mode.md)): local voices only, on tap or by voice
   command "vorlesen".
@@ -134,7 +134,7 @@ Measured with the root font size raised on the phone (390 px, demo data):
   sideways scroll; axe on the main pages with `larger`.
   *Built (2026-12-08):* the picker is its own component (`TextSizePicker`), the way back
   (`?text-size=1`) scrolls to it again because the page has just grown. The two display sizes
-  (`--text-2xl`, `--text-3xl`) keep their normal pixel size, so a recipe title is not squeezed
+  (`--size-title-1`, `--size-large-title`) keep their normal pixel size, so a recipe title is not squeezed
   into half-words. The tab bar keeps its labels as long as the longest one fits (`3cqi`) and
   shows icons only below 360 px; list thumbnails keep 56 px, stars shrink to the 44 px floor,
   accent names sit beside their swatch, long words in steps and list titles may break.

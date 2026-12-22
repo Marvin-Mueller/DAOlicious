@@ -92,7 +92,8 @@ public static class AllergyCard
     /// a card with only these must not claim an intolerance or allergy.
     /// </summary>
     public const FoodTraits ChoiceTraits =
-        FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet | FoodTraits.Alcohol;
+        FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Honey | FoodTraits.AnimalRennet | FoodTraits.Alcohol
+        | FoodTraits.Insects;
 
     /// <summary>
     /// Whether a person's card lines include an intolerance or allergy (histamine, lactose or
@@ -172,6 +173,7 @@ public static class AllergyCard
     /// but a trait someone ticked themselves is always named. Single nuts are dropped when
     /// "nuts" covers them, the pollen kinds when "pollen allergy" does. Animal rennet stays with a meat-free diet unless everyone allows
     /// it (<see cref="IntoleranceSettings.EffectiveAvoid"/>), because kitchens rarely think of it.
+    /// Insects get no line: hardly any dish has them, and every extra line hides the ones that matter.
     /// </summary>
     private static IEnumerable<FoodTraits> ShownTraits(FoodTraits avoided, FoodTraits ticked, Diet diet)
     {

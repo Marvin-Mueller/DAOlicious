@@ -75,7 +75,7 @@ mark.adapted .adapted__arrow {
     margin-right: 0.1em;
 }
 .adapted__was {
-    font-size: var(--text-xs);
+    font: var(--type-footnote);
     color: var(--color-text-2);
     white-space: nowrap;
 }

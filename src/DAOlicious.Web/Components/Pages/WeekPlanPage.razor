@@ -14,6 +14,7 @@
 @inject DAOlicious.Web.Shopping.ShoppingPriceStore Prices
 @inject RecipeExtrasStore Extras
 @inject PlanSettingsStore PlanSettings
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject OccasionStore OccasionStore
 
 <PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
@@ -125,15 +126,8 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     </form>
 }
 
-@* What the week's shopping costs, from the household's own price notes (docs/features/budget.md). *@
-<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
-@if (_cost is { } cost)
-{
-    <ShoppingCostLine Cost="cost" />
-}
-</AreaGate>
-
-@* The budget belongs to its area (ADR 0078). *@
+@* Budget and the week's cost from the household's own price notes belong to the budget area
+   (ADR 0078); the cost also needs shopping (docs/features/budget.md). *@
 <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget">
 @if (BudgetInvalid)
 {
@@ -141,7 +135,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 }
 @if (_budget is not null || _upcoming > 0)
 {
-    <PlanBudget Budget="_budget" Cost="_cost" WeekStart="_weekStart" />
+    <PlanBudget Budget="_budget" Cost="_cost" ShowCost="@Areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping)" WeekStart="_weekStart" />
 }
 </AreaGate>
 

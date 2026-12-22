@@ -50,6 +50,7 @@
     { "name": "glucose", "reason": "Glucose [EU][GLU]" },
     { "name": "glukosesirup", "reason": "Glucose syrup [ANX][GLU]" },
     { "name": "glucosesirup", "reason": "Glucose syrup [ANX][GLU]" },
+    { "name": "reissirup", "reason": "Rice starch broken down to glucose and maltose, hardly any fructose [EU][GLU]" },
     { "name": "maltodextrin", "reason": "Glucose chains from starch [ANX][GLU]" },
     { "name": "speisestärke", "reason": "Food starch, in Germany mostly maize starch; a gluten cereal starch must be named [EU][GLU][SRC]" },
     { "name": "stärke", "reason": "Starch without a named gluten cereal [SRC][GLU]" },
