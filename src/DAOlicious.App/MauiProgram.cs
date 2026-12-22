@@ -1,12 +1,14 @@
 using System.Globalization;
 using DAOlicious.App.Demo;
+using DAOlicious.App.Frame;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.App;
 
 /// <summary>
-/// Builds the app: a BlazorWebView that renders the shared components of DAOlicious.UI
+/// Builds the app: the native frame (ADR 0088) around the shared components of DAOlicious.UI
 /// (ADR 0084) with the services they inject.
 /// </summary>
 public static class MauiProgram
@@ -16,6 +18,9 @@ public static class MauiProgram
     {
         var builder = MauiApp.CreateBuilder();
         _ = builder.UseMauiApp<App>();
+#if IOS || MACCATALYST
+        _ = builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<AppShell, AppleShellRenderer>());
+#endif
         _ = builder.Services.AddMauiBlazorWebView();
 #if DEBUG
         _ = builder.Services.AddBlazorWebViewDeveloperTools();
@@ -23,8 +28,17 @@ public static class MauiProgram
 
         // Texts in the device's language, falling back like the web app's Accept-Language.
         _ = builder.Services.AddSingleton(Texts.For(UiLanguage.FromAcceptLanguage(CultureInfo.CurrentUICulture.Name)));
+        _ = builder.Services.AddSingleton(ReadFrameColors());
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton<DemoRecipes>();
         return builder.Build();
+    }
+
+    private static FrameColors ReadFrameColors()
+    {
+        using var css = typeof(MauiProgram).Assembly.GetManifestResourceStream("tokens.css")
+            ?? throw new InvalidOperationException("tokens.css is not embedded.");
+        using var reader = new StreamReader(css);
+        return FrameColors.FromTokens(reader.ReadToEnd());
     }
 }

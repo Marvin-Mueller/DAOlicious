@@ -278,6 +278,51 @@ public sealed class ImportJobWorkerTests
         Assert.Equal(1, importer.ImportCallCount);
     }
 
+    [Theory]
+    [InlineData("home", true)]
+    [InlineData("abcdefgh23", false)]
+    public async Task SavedRecipe_QueuesRatingWhatTheHouseholdsHomemadeLinksChange(string linking, bool expected)
+    {
+        var dir = Directory.CreateTempSubdirectory("dao-homemade-job-").FullName;
+        try
+        {
+            var db = Path.Combine(dir, "recipes.db");
+            await using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={db};Pooling=False"))
+            {
+                await conn.OpenAsync();
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = """
+                    CREATE TABLE recipes (id TEXT PRIMARY KEY, title TEXT NOT NULL);
+                    CREATE TABLE homemade_links (household_id TEXT NOT NULL, canonical_name TEXT NOT NULL, recipe_id TEXT NOT NULL);
+                    INSERT INTO recipes VALUES ('stock', 'Unsere Bouillon');
+                    INSERT INTO homemade_links VALUES (@household, 'bouillon', 'stock');
+                    """;
+                _ = cmd.Parameters.AddWithValue("@household", linking);
+                _ = await cmd.ExecuteNonQueryAsync();
+            }
+
+            var services = new ServiceCollection();
+            _ = services.AddScoped<IRecipeImporter>(_ => new FakeRecipeImporter());
+            _ = services.AddSingleton(new Household.SharedRecipes(db, dir));
+            await using var provider = services.BuildServiceProvider();
+            var jobs = new ImportJobScheduler(TimeProvider.System);
+            using var worker = new ImportJobWorker(
+                jobs, provider.GetRequiredService<IServiceScopeFactory>(), NullLogger<ImportJobWorker>.Instance);
+            var job = jobs.EnqueueRecipe(TestData.ValidUrl);
+
+            await worker.RunJobAsync(job.Id, CancellationToken.None);
+
+            Assert.Equal(ImportJobState.Succeeded, jobs.Find(job.Id)!.State);
+            var refresh = jobs.Recent(5).SingleOrDefault(j => j.Kind == ImportJobKind.Homemade);
+            Assert.Equal(expected, refresh is { Ingredient: null, HomemadeRecipe: null, HouseholdId: null });
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task RunJob_ForwardsProgressIntoJob()
     {
