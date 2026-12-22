@@ -142,7 +142,7 @@ public sealed class AppShell : Shell
 
         var webView = TakeWebView();
         webView.Address.Show(path);
-        var sheet = new FrameSheet(webView, context, Colors.Background);
+        var sheet = new FrameSheet(webView, context, Colors);
         sheet.Closed += Drop;
         _sheets.Add(sheet);
         if (!await sheet.PresentAsync())
@@ -202,7 +202,8 @@ public sealed class AppShell : Shell
     {
         webView.Address.Show(path);
         var page = new FramePage(webView, isRoot, Colors) { Title = title };
-        page.SetAppThemeColor(BackgroundColorProperty, _paperLight, _paperDark);
+        // Shell has a property of the same name, the bar's colour.
+        page.SetAppThemeColor(VisualElement.BackgroundColorProperty, _paperLight, _paperDark);
         page.NavigatedTo += (_, _) => Dispatcher.DispatchDelayed(SettleDelay, () =>
         {
             ReleasePopped();

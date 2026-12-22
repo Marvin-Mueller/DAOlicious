@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- FrameSheet.Android.cs: Material's own dialog theme leaves a strip of the page free under the sheet. -->
+  <style name="FrameSheetDialog" parent="Theme.Material3.DayNight.BottomSheetDialog">
+    <item name="enableEdgeToEdge">true</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>

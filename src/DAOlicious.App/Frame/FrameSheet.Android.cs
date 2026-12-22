@@ -1,4 +1,5 @@
 #if ANDROID
+using Android.Content.Res;
 using Android.Views;
 using Android.Widget;
 using AndroidX.Core.Widget;
@@ -15,27 +16,30 @@ namespace DAOlicious.App.Frame;
 public sealed class FrameSheet
 {
     private readonly BottomSheetDialog _dialog;
+    private readonly BottomSheetDragHandleView _handle;
+    private readonly Android.Views.View? _frame;
+    private readonly FrameColors _colors;
 
     /// <summary>Prepares the sheet.</summary>
     /// <param name="webView">The content, its address already set.</param>
     /// <param name="context">The window's context.</param>
-    /// <param name="paper">The sheet's own surface.</param>
-    public FrameSheet(FrameWebView webView, IMauiContext context, FrameColor paper)
+    /// <param name="colors">The frame's colours.</param>
+    public FrameSheet(FrameWebView webView, IMauiContext context, FrameColors colors)
     {
         var android = context.Context ?? throw new InvalidOperationException("The window has no Android context.");
-        var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        _colors = colors;
 
         // The activity's theme is not a Material 3 one and lacks the colours the drag handle reads,
         // so the dialog brings its own theme and the handle is built from it.
-        _dialog = new BottomSheetDialog(android, Resource.Style.Theme_Material3_DayNight_BottomSheetDialog);
+        _dialog = new BottomSheetDialog(android, Resource.Style.FrameSheetDialog);
 
         // A web view does not pass its scrolling on to the sheet; at its full height inside a
         // nested scroll view it does, so a pull at the top closes and anywhere else scrolls.
         var scroll = new NestedScrollView(android) { FillViewport = true };
         scroll.AddView(webView.ToPlatform(context), Size(ViewGroup.LayoutParams.WrapContent));
         var column = new LinearLayout(android) { Orientation = Orientation.Vertical };
-        column.SetBackgroundColor(Color.FromArgb(dark ? paper.Dark : paper.Light).ToPlatform());
-        column.AddView(new BottomSheetDragHandleView(_dialog.Context), Size(ViewGroup.LayoutParams.WrapContent));
+        _handle = new BottomSheetDragHandleView(_dialog.Context);
+        column.AddView(_handle, Size(ViewGroup.LayoutParams.WrapContent));
         column.AddView(scroll, Size(ViewGroup.LayoutParams.MatchParent));
 
         _dialog.SetContentView(column, Size(ViewGroup.LayoutParams.MatchParent));
@@ -45,12 +49,19 @@ public sealed class FrameSheet
         {
             container.Height = ViewGroup.LayoutParams.MatchParent;
             frame.LayoutParameters = container;
+            _frame = frame;
         }
+
+        Paint();
 
         _dialog.Behavior.FitToContents = false;
         _dialog.Behavior.SkipCollapsed = true;
         _dialog.Behavior.State = BottomSheetBehavior.StateHalfExpanded;
-        _dialog.DismissEvent += (_, _) => Closed?.Invoke();
+        _dialog.DismissEvent += (_, _) => OnGone();
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeChanged += OnThemeChanged;
+        }
     }
 
     /// <summary>Raised once the sheet is gone, whoever closed it.</summary>
@@ -69,6 +80,30 @@ public sealed class FrameSheet
     {
         _dialog.Dismiss();
         return Task.CompletedTask;
+    }
+
+    private void OnGone()
+    {
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeChanged -= OnThemeChanged;
+        }
+
+        Closed?.Invoke();
+    }
+
+    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Paint();
+
+    /// <summary>The dialog keeps the theme it was made with, so its colours are set by hand.</summary>
+    private void Paint()
+    {
+        _handle.ImageTintList = ColorStateList.ValueOf(AndroidBars.Now(_colors.TextQuiet));
+
+        // A tint keeps Material's own rounded corners; the system's strip below is part of the frame.
+        if (_frame is not null)
+        {
+            _frame.BackgroundTintList = ColorStateList.ValueOf(AndroidBars.Now(_colors.Background));
+        }
     }
 
     private static ViewGroup.LayoutParams Size(int height) => new(ViewGroup.LayoutParams.MatchParent, height);

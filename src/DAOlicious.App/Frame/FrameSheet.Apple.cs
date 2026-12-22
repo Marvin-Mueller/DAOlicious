@@ -22,11 +22,11 @@ public sealed class FrameSheet
     /// <summary>Prepares the sheet.</summary>
     /// <param name="webView">The content, its address already set.</param>
     /// <param name="context">The window's context.</param>
-    /// <param name="paper">Shows until the content has rendered.</param>
-    public FrameSheet(FrameWebView webView, IMauiContext context, FrameColor paper)
+    /// <param name="colors">The frame's colours; the background shows until the content has rendered.</param>
+    public FrameSheet(FrameWebView webView, IMauiContext context, FrameColors colors)
     {
         // The navigation bar only carries the system's close button: the Mac has no swipe down.
-        var content = new SheetContent(webView.ToPlatform(context), AppleFrame.Dynamic(paper), OnGone);
+        var content = new SheetContent(webView.ToPlatform(context), AppleFrame.Dynamic(colors.Background), OnGone);
         _controller = new UINavigationController(content) { ModalPresentationStyle = UIModalPresentationStyle.PageSheet };
         if (_controller.SheetPresentationController is { } sheet)
         {

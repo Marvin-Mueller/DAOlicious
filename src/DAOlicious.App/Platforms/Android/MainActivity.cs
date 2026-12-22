@@ -1,7 +1,9 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Content.Res;
 using Android.OS;
+using DAOlicious.App.Frame;
 using DAOlicious.App.Timers;
 
 namespace DAOlicious.App;
@@ -16,12 +18,20 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        AndroidBars.MatchSystemIcons(Window, Resources?.Configuration);
 
         // A restored activity still has the intent it was first started with; a new tap comes to OnNewIntent.
         if (savedInstanceState is null)
         {
             OpenTimer(Intent);
         }
+    }
+
+    /// <inheritdoc />
+    public override void OnConfigurationChanged(Configuration newConfig)
+    {
+        base.OnConfigurationChanged(newConfig);
+        AndroidBars.MatchSystemIcons(Window, newConfig);
     }
 
     /// <inheritdoc />
