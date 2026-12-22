@@ -136,20 +136,50 @@ Status: built.
   stream (`live` option in `e2e/tests/fixtures.ts`).
 
 ### 53e `instant-pages`
-- `sw.js` keeps the stamp with each stored page (cache metadata). A navigation or enhanced-nav
-  fetch to a stored page is answered from the cache at once when its stamp equals the newest
-  the device knows (from the last response, a `204`, or the live stream); the page is then
-  fetched again in the background and the cache updated. When the fresh copy has a newer
-  stamp, the page asks the open tab to refresh in place (same path as `liveCheck`).
-- The stamp does not cover how a page looks on this device (language, theme, accent, text size,
-  plain language are cookies): changing one of them drops the stored pages.
-- Pages whose stamp is older, and pages never stored, stay network-first with the 6 s
-  fallback of ADR 0017. Signing out still clears everything.
-- Pages added to the stored set: every tab page and its first-level sub-pages that only read
-  household data (`/diary`, `/profile`, help and news). Pages with forms that create things
-  (import, accounts) are not stored.
-- Tests: E2E with a delayed network: a tab visited once opens within 150 ms; after a write in
-  a second context the stored copy is not shown again without the refresh.
+Status: built.
+- Pages carry two headers: `X-DAO-Stamp` (53d) and `X-DAO-Look`, a hash of the cookies the
+  device has after the answer (language, theme, accent, a dish being picked, hints seen, the
+  form key; all but the sign-in, `Pwa/DeviceLook.cs`). All cookies instead of a list, so a new
+  preference cannot be forgotten; nothing has to be dropped by hand when one changes.
+- `sw.js` ("Current pages") remembers the newest stamp and look the device has heard of: from a
+  page, from the live stream, or from the `204` of an own instant action. A stored page with the
+  same two opens at once and is fetched again behind it, unless it is younger than 3 s.
+- A page on screen reports itself to the worker ("shown"). When the fetch behind it brought
+  something newer, the worker answers "newer" and the page refreshes in place, with the same
+  waiting rules as a live change. So the message never meets a page that is still loading. With the
+  same stamp the content decides (without form key, nonce and made-up ids), so what no stamp covers
+  is corrected too: opening hours, a roadmap that was out of reach.
+- A stamp stands for one day only: `X-DAO-Stamp-Seconds` says how long it still can (midnight, or
+  04:00 when "Today for" starts anew), and a copy from before is not opened at once.
+- "When" fields of the diary carry the moment they were filled (`data-now`); `js/app.js` moves
+  value and limit on when the page or its sheet opens. A time someone picked stays.
+- Every post, and every address that only redirects (choose people, language, theme), makes the
+  copies from before untrusted, also when the stamp stays: a page can show what the stamp does
+  not cover (a running import). Pages that follow a running job (`data-autorefresh`) are never
+  answered from the store.
+- Everything else stays network-first with the 6 s fallback of ADR 0017: older or unknown copies,
+  a reload, the cooking mode and the edit forms (they hold refreshes back, so an old copy would
+  stay), the kitchen card (full screen holds them back as well, and a waiter must not read a card
+  without the newest allergy), a full load whose script files are no longer stored (after a
+  deploy), and browsers without a live stream, which would not hear of changes.
+- After a sign-out nothing asked for before it is stored, also when its answer comes later.
+- A page answered with 401 or the sign-in page means the sign-in ended elsewhere: the store is
+  emptied, so the diary does not stay readable on that device.
+- What a check found before a post is not reported after it, and when the fresh copy cannot be
+  stored (storage full), the old one is no longer trusted.
+- An answer that comes after the 6 s fallback was shown is still stored, a slower answer never
+  replaces a copy asked for later, and a copy from before an own instant tap does not end the wait
+  for the page after it.
+- Stored in addition, only without a query: `/diary`, `/profile` with groups, areas and
+  language, `/help`, `/news`, `/roadmap`. Pages that create things (import, accounts) are not. A
+  page that shows a secret once (`X-DAO-Once`) is never stored.
+- The form key cookie now lives as long as the sign-in instead of the browser session, so forms
+  on a stored page still work after the app was closed.
+- Tests: `DeviceLookTests` and `instant-pages.fresh.spec.ts` (delay on the worker's own
+  requests: a tab seen before opens at once, an older copy refreshes itself, after an own post,
+  other people or another language the old copy does not come back; a copy from yesterday, the
+  kitchen card, sign-out during a check, missing script files, answers that come late or out of
+  order; no page refreshes for nothing).
 
 ### 53f `instant-prefetch`
 - After `enhancedload` and `requestIdleCallback`, the page sends the service worker the tab

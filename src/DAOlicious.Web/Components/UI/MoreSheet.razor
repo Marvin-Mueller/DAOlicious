@@ -1,0 +1,33 @@
+@* A "⋯" button and the small sheet of rows it opens (week days, planned dishes). Rows that open
+   another sheet hand over to it (data-more-then, js/recipe-more.js). *@
+<button type="button" class="icon-btn @ButtonClass" popovertarget="@Id" aria-haspopup="dialog"
+        aria-label="@Label" title="@Label" data-tour="@Tour">
+    <Icon Name="more" />
+</button>
+<div id="@Id" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{Id}-title")" data-more-sheet>
+    <div class="sheet__head">
+        <h2 id="@($"{Id}-title")" class="sheet__title">@Title</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
+    </div>
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>The sheet's id.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>The sheet's heading.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Accessible name of the "⋯" button.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Extra class on the button, for its place on the page.</summary>
+    [Parameter] public string? ButtonClass { get; set; }
+
+    /// <summary>Optional tour target on the button.</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>The rows.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
