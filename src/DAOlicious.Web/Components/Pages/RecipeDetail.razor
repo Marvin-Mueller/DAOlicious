@@ -117,13 +117,14 @@ else
             {
                 <RecipeWhySheet Flag="flags[i]" Audience="_audience" RecipeId="@Id" Lines="_recipe.Ingredients" SplitPicks="_recipe.SplitPicks" Id="@WhyOpener.SheetId(i)" />
             }
-            <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" />
+            <VerdictSummary Recipe="_recipe" Flags="flags" People="_verdictPeople" Brief Shown="ShownIngredientLists()" />
             <button type="button" class="verdict-panel__why" popovertarget="@WhySheetId" aria-haspopup="dialog">@T["Recipe.Why.Short"]<Icon Name="chevron-right" Class="verdict-panel__chevron" /></button>
             @* The background as one sheet (redesign direction D): a fact label per person first,
                then gaps, own experience, small amounts and the articles. *@
             <SettingsSheet Id="@WhySheetId" Title="@T["Recipe.Why.Short"]" Open="GapNoted">
                 <div class="why-all">
                 <RecipePeopleLabel Title="@_recipe.Title" Rows="_perPerson" />
+                @WhyChanges(flags, Version, answered: true)
                 <RecipeGaps Flags="_recipe.GapFlags ?? []" RecipeId="@Id" People="_audience.People" />
                 @if (tolerated.Count > 0)
                 {
@@ -248,6 +249,8 @@ else
         </div>
         @Dock(Version)
         <RecipeTimers />
+        @* What changed, on paper: the "Warum?" sheet does not print. *@
+        @WhyChanges(flags, Version, answered: false, print: true)
         @if (Alternative is (true, var other))
         {
             @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.
@@ -259,6 +262,8 @@ else
                 @Ingredients(flags, other)
                 @Steps(other)
                 @Dock(other)
+                @WhyChanges(flags, other, answered: true)
+                @WhyChanges(flags, other, answered: false, print: true)
             </template>
         }
         <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
@@ -366,6 +371,22 @@ else
         }
     };
 
+    // What the adapted view changed, for the "Warum?" sheet (with the written version's answer) and,
+    // without its forms, for paper; a version part each, so the switch swaps them along.
+    private RenderFragment WhyChanges(List<FlaggedIngredientDto> flags, string? version, bool answered, bool print = false) => __builder =>
+    {
+        <div class="@(print ? "print-only" : null)" data-version-part="@(print ? "print-changes" : "why-changes")">
+            @if (ShowAdaptedFor(version))
+            {
+                <RecipeAdaptSwitch Changes View="_view" LeftOutFlags="_leftOutFlags" Reasons="flags" Party="@T.Text(_audience.Label)" />
+                @if (answered)
+                {
+                    <RecipeWrittenVariant RecipeId="@Id" State="_written" Answered />
+                }
+            }
+        </div>
+    };
+
     private RenderFragment Steps(string? version) => __builder =>
     {
         <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)">
@@ -394,6 +415,7 @@ else
             _servings  = _extras.Servings ?? _recipe?.Servings;
             _factor    = Portions.Factor(_servings, _audience.Portions);
             _view      = _recipe is null ? AdaptedView.None : AdaptedView.For(_recipe, _audience.People, _factor, _audience.Guests);
+            _leftOutFlags = _recipe is null ? [] : LeftOutLines.FlagsOf(SplitLines.WithoutPicked(_recipe, _audience.People, _audience.Guests));
             LoadWritten();
             // What "Add to shopping list" would buy, priced from the household's own notes (docs/features/budget.md).
             // The list adds lines in the UI content language, so price those names, also under "show original".
