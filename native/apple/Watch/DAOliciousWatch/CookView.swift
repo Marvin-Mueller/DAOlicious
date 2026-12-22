@@ -43,6 +43,9 @@ struct CookView: View {
         .sheet(isPresented: $showsTimers) {
             NavigationStack { TimerList() }
         }
+        .onChange(of: phone.timers.isEmpty) { _, none in
+            if none { showsTimers = false }
+        }
     }
 
     private var empty: some View {
@@ -67,7 +70,7 @@ enum Samples {
         // swiftlint:disable:next force_try
         let sample = try! JSONDecoder().decode(CookState.self, from: Data(contentsOf: url))
         let now = Date.now.timeIntervalSince1970 * 1000
-        let timers = sample.timers.map { CookTimer(id: $0.id, label: $0.label, end: $0.end - sample.at + now) }
+        let timers = sample.timers.map { CookTimer(id: $0.id, label: $0.label, end: $0.end - sample.at + now, url: $0.url) }
         return CookState(at: now, cooking: sample.cooking, timers: timers, words: sample.words, accent: sample.accent)
     }
 }

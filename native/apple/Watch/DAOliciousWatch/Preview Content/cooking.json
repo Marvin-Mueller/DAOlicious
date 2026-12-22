@@ -8,6 +8,7 @@
       {
         "label": "Get the ingredients ready",
         "text": "",
+        "note": null,
         "times": [],
         "lines": [
           {
@@ -25,6 +26,7 @@
       {
         "label": "Step 1 of 2",
         "text": "Let the pumpkin simmer for 15 minutes.",
+        "note": "Do not let it boil.",
         "times": [
           {
             "text": "15 minutes",
@@ -48,6 +50,7 @@
       {
         "label": "Step 2 of 2",
         "text": "Stir in the cream and season.",
+        "note": null,
         "times": [],
         "lines": [
           {

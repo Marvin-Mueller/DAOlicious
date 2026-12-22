@@ -6,24 +6,31 @@ struct TimerList: View {
 
     var body: some View {
         if let words = phone.state?.words {
-            List(phone.timers) { timer in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(timer.label).font(.footnote)
-                    Countdown(timer: timer).font(.title3)
-                    HStack {
-                        Button(words.plus) { phone.addMinute(to: timer) }
-                        Button(role: timer.isOver ? nil : .destructive) { phone.stop(timer) } label: {
-                            if timer.isOver {
-                                Text(words.dismiss)
-                            } else {
-                                Image(systemName: "xmark").accessibilityLabel(words.cancel)
+            List {
+                if !phone.isReachable {
+                    Text(words.noPhone)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(phone.timers) { timer in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(timer.label).font(.footnote)
+                        Countdown(timer: timer).font(.title3)
+                        HStack {
+                            Button(words.plus) { phone.addMinute(to: timer) }
+                            Button(role: timer.isOver ? nil : .destructive) { phone.stop(timer) } label: {
+                                if timer.isOver {
+                                    Text(words.dismiss)
+                                } else {
+                                    Image(systemName: "xmark").accessibilityLabel(words.cancel)
+                                }
                             }
                         }
+                        .buttonStyle(.bordered)
+                        .disabled(!phone.isReachable)
                     }
-                    .buttonStyle(.bordered)
-                    .disabled(!phone.isReachable)
+                    .padding(.vertical, 4)
                 }
-                .padding(.vertical, 4)
             }
             .navigationTitle(words.timers)
         }

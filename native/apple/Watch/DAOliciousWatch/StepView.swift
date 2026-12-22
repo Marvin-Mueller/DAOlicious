@@ -16,8 +16,13 @@ struct StepView: View {
                 if !step.text.isEmpty {
                     Text(step.text)
                 }
+                if let note = step.note {
+                    Label(note, systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 ForEach(Array(step.times.enumerated()), id: \.offset) { position, time in
-                    if let timer = phone.timers.first(where: { $0.label == time.label && !$0.isOver }) {
+                    if let timer = running(time) {
                         Label { Countdown(timer: timer) } icon: { Image(systemName: "timer") }
                             .foregroundStyle(.tint)
                     } else {
@@ -40,6 +45,12 @@ struct StepView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
         }
+    }
+
+    /// The timer started from this time, in this recipe.
+    private func running(_ time: CookState.StepTime) -> CookTimer? {
+        guard let recipe = phone.cooking?.recipe else { return nil }
+        return phone.timers.first { $0.label == time.label && $0.isOf(recipe: recipe) && !$0.isOver }
     }
 }
 

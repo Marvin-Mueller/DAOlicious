@@ -56,8 +56,14 @@ final class PhoneLink: NSObject, ObservableObject {
         guard let cooking, step != self.step else { return }
         self.step = step
         asked = step
+        let known = state?.at ?? 0
         send(Command(kind: "step", recipe: cooking.recipe, step: step)) { [weak self] _ in
-            if self?.asked == step { self?.asked = nil }
+            guard let self, self.asked == step else { return }
+            self.asked = nil
+            // The phone may have turned on its own while it was asked; what it said then was not shown.
+            if let state = self.state, state.at > known, let shown = state.cooking?.step {
+                self.step = shown
+            }
         }
     }
 

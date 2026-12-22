@@ -16,8 +16,11 @@ namespace DAOlicious.App.Watch;
 public sealed partial class WatchLink(Texts texts, FrameColors colors, TimeProvider clock)
 {
     private readonly List<WatchPage> _pages = [];
-    private IReadOnlyList<CookAlarm> _timers = [];
+
+    /// <summary>Null until a page has reported: a tap on the watch can start the app without one, and nothing known is not nothing cooking.</summary>
+    private IReadOnlyList<CookAlarm>? _timers;
     private string? _shown;
+    private long _at;
 
     /// <summary>A web view started to show a page.</summary>
     /// <param name="page">Its link.</param>
@@ -42,10 +45,22 @@ public sealed partial class WatchLink(Texts texts, FrameColors colors, TimeProvi
     /// <summary>Sends the current state, unless the watch already has it.</summary>
     public void Show()
     {
+        if (_timers is null)
+        {
+            return;
+        }
+
         var cooking = _pages.LastOrDefault(page => page.Cooking is not null)?.Cooking;
         var state = new WatchState(0, cooking, _timers, Words(), colors.Accent.Dark);
         var content = state.Write();
-        if (content != _shown && Send((state with { At = clock.GetUtcNow().ToUnixTimeMilliseconds() }).Write()))
+        if (content == _shown)
+        {
+            return;
+        }
+
+        // The watch only takes a newer state, and two changes can fall into one millisecond.
+        _at = Math.Max(clock.GetUtcNow().ToUnixTimeMilliseconds(), _at + 1);
+        if (Send((state with { At = _at }).Write()))
         {
             _shown = content;
         }

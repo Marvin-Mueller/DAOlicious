@@ -7,12 +7,14 @@
     const current = () => Math.max(0, steps().findIndex(step => step.classList.contains('is-current')));
     let device = null;
 
-    // Words only for screen readers stay in: they say what an icon says on the page.
+    // Words only for screen readers stay in: they say what an icon says on the page. The page keeps
+    // neighbouring elements apart with CSS, plain text needs a space there, but none before punctuation.
     const words = element => {
         if (!element) return '';
         const copy = element.cloneNode(true);
         copy.querySelectorAll('svg, button').forEach(part => part.remove());
-        return copy.textContent.replace(/\s+/g, ' ').trim();
+        copy.querySelectorAll('*').forEach(part => { part.before(' '); part.after(' '); });
+        return copy.textContent.replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)\]])/g, '').replace(/([([]) /g, '$1').trim();
     };
 
     const lineOf = item => {
@@ -30,13 +32,19 @@
         if (!text) return '';
         // A time in the text is a button, and part of the sentence.
         const copy = text.cloneNode(true);
-        copy.querySelectorAll('[data-timer]').forEach(chip => chip.replaceWith(words(chip)));
+        copy.querySelectorAll('[data-timer]').forEach(chip => chip.replaceWith(` ${words(chip)} `));
+        // "Cream → coconut milk", as the page shows it; spelled out it would break the sentence.
+        copy.querySelectorAll('.adapted__arrow').forEach(arrow => {
+            arrow.parentElement.querySelector('.visually-hidden')?.remove();
+            arrow.replaceWith('→ ');
+        });
         return words(copy);
     };
 
     const stepOf = step => ({
         label: words(step.querySelector('.cook-step__label')),
         text: textOf(step),
+        note: words(step.querySelector('.cook-step__note')) || null,
         times: [...step.querySelectorAll('[data-timer]')].map(chip => ({
             text: words(chip), label: chip.dataset.label ?? words(chip), spoken: chip.getAttribute('aria-label') ?? words(chip),
         })),
@@ -60,6 +68,12 @@
     window.addEventListener('hashchange', tellCooking); // a tapped notification opens a step without the event
     document.addEventListener('dao-timers-changed', e => { tellTimers(e.detail); });
 
+    // Timers are shared by all recipes, and "Step 2: 10 minutes" is in more than one.
+    const isOf = (recipe, timer) => {
+        const [page, id] = new URL(timer.url ?? '', location.origin).pathname.split('/').slice(1);
+        return page === 'recipe' && decodeURIComponent(id ?? '') === recipe;
+    };
+
     // Each returns false when this page cannot do it; then the next one is asked.
     const commands = {
         step({ recipe, step }) {
@@ -72,7 +86,7 @@
             if (!chip) return false;
             const label = chip.dataset.label;
             // Tapped twice, or already started on the phone.
-            if (window.daoCook.timers().some(timer => timer.label === label && Date.now() < timer.end)) return true;
+            if (window.daoCook.timers().some(timer => timer.label === label && isOf(recipe, timer) && Date.now() < timer.end)) return true;
             window.daoCook.startTimer({ seconds: Number(chip.dataset.timer), label, step: steps()[step].id, chip });
             return true;
         },

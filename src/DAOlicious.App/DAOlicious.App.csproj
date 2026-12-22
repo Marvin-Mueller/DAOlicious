@@ -101,13 +101,14 @@
   -->
   <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
     <WatchProject>$(MSBuildThisFileDirectory)..\..\native\apple\Watch\DAOliciousWatch.xcodeproj</WatchProject>
-    <WatchSdk>watchos</WatchSdk>
-    <WatchSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">watchsimulator</WatchSdk>
-    <WatchSigning>CODE_SIGNING_ALLOWED=NO</WatchSigning>
-    <WatchSigning Condition="'$(WatchSdk)' == 'watchsimulator'">CODE_SIGN_IDENTITY=-</WatchSigning>
   </PropertyGroup>
   <Target Name="BuildWatchApp" BeforeTargets="_CodesignAppBundle" DependsOnTargets="_GenerateBundleName" Condition="'$(WatchProject)' != ''">
     <PropertyGroup>
+      <!-- Here, not above: a build without an explicit runtime identifier only gets its default later. -->
+      <WatchSdk>watchos</WatchSdk>
+      <WatchSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">watchsimulator</WatchSdk>
+      <WatchSigning>CODE_SIGNING_ALLOWED=NO</WatchSigning>
+      <WatchSigning Condition="'$(WatchSdk)' == 'watchsimulator'">CODE_SIGN_IDENTITY=-</WatchSigning>
       <WatchBuildDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)watch</WatchBuildDir>
       <WatchBundleDir>$(MSBuildProjectDirectory)/$(AppBundleDir)/Watch</WatchBundleDir>
     </PropertyGroup>

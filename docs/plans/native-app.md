@@ -579,6 +579,7 @@ what to use instead, and the running timers with "+1 min" and cancel.
   needs its own profile (18g).
 - **Not seen yet:** phone and watch talking to each other. CI has no paired simulators, so that part is only compiled;
   the script's side is tested in the browser (`e2e/tests/app-watch-link.spec.ts`). It needs a look on a real pair at 18g.
+  Then also check that a tap that felt like a failure, while the phone's page slept, is not carried out later.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

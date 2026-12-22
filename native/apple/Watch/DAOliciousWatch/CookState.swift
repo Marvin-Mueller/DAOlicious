@@ -20,6 +20,7 @@ struct CookState: Decodable, Equatable {
     struct Step: Decodable, Equatable {
         let label: String
         let text: String
+        let note: String?
         let times: [StepTime]
         let lines: [Line]
     }
@@ -51,9 +52,17 @@ struct CookTimer: Decodable, Equatable, Identifiable {
     let id: String
     let label: String
     let end: Double
+    /// The page that started it.
+    let url: String
 
     var endDate: Date { Date(timeIntervalSince1970: end / 1000) }
     var isOver: Bool { endDate <= .now }
+
+    /// Timers are shared by all recipes, and "Step 2: 10 minutes" is in more than one.
+    func isOf(recipe: String) -> Bool {
+        let path = URLComponents(string: url)?.path.split(separator: "/") ?? []
+        return path.count > 1 && path[0] == "recipe" && path[1] == recipe
+    }
 }
 
 /// Something tapped on the watch; `src/DAOlicious.App/wwwroot/watch-link.js` does it on the phone.

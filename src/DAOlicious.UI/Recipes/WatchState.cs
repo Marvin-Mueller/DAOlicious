@@ -18,9 +18,11 @@ public sealed record WatchLine(string Text, string? Note, bool Warn);
 /// <summary>One screen of the cooking mode.</summary>
 /// <param name="Label">Where in the recipe it is, e.g. "Step 2 of 7".</param>
 /// <param name="Text">The step; empty on the first screen, which only lays out the ingredients.</param>
+/// <param name="Note">A remark on the step; null = none.</param>
 /// <param name="Times">The times named in it.</param>
 /// <param name="Lines">The ingredients it needs.</param>
-public sealed record WatchStep(string Label, string Text, IReadOnlyList<WatchTime> Times, IReadOnlyList<WatchLine> Lines);
+public sealed record WatchStep(
+    string Label, string Text, string? Note, IReadOnlyList<WatchTime> Times, IReadOnlyList<WatchLine> Lines);
 
 /// <summary>The recipe being cooked, as <c>wwwroot/watch-link.js</c> reads it off the page.</summary>
 /// <param name="Recipe">The recipe's id.</param>
