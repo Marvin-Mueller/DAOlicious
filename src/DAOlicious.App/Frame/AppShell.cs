@@ -53,9 +53,6 @@ public sealed class AppShell : Shell
         }
 
         Items.Add(bar);
-#if IOS
-        _ = Spike.RunAsync(this);
-#endif
     }
 
     /// <summary>The frame's colours.</summary>

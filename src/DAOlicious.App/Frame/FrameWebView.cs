@@ -26,9 +26,6 @@ public sealed class FrameWebView : BlazorWebView
     public void Release()
     {
 #if IOS || MACCATALYST
-#if IOS
-        Spike.Released++;
-#endif
         var native = Handler?.PlatformView as WebKit.WKWebView;
         Handler?.DisconnectHandler();
         native?.RemoveFromSuperview();
