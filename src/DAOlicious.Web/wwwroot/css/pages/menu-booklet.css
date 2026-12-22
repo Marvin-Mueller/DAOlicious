@@ -8,7 +8,12 @@
 .menu-options__name { grid-column: 1 / -1; }
 .menu-options .input { width: 100%; min-width: 0; }
 .menu-options .menu-options__part { border: 0; }
-.menu-booklet__print { margin-top: var(--space-4); }
+.menu-booklet__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.menu-kept__row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+.menu-kept__text { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.menu-kept__name { font: var(--type-headline); }
+.menu-kept__dishes { display: grid; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.menu-kept__dishes .hint { display: block; }
 .menu-booklet__print[hidden] { display: none; }
 
 .menu-sheets { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
@@ -68,19 +73,19 @@
 .menu-day__occasion { font: var(--type-footnote); font-weight: var(--weight-strong); color: var(--color-accent); }
 .menu-day__meal { font-weight: var(--weight-regular); color: var(--color-text-2); }
 .menu-day__meals, .menu-day__dishes { display: grid; gap: var(--space-2); align-content: start; }
-.menu-dish { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; }
-.menu-dish__label { grid-column: 1; font: var(--type-footnote); color: var(--color-text-2); }
-.menu-dish__title { grid-column: 2; font: var(--type-body); overflow-wrap: anywhere; }
-.menu-dish__kept { display: block; font: var(--type-footnote); color: var(--color-text-2); }
-.menu-dish__no { grid-column: 3; font: var(--type-card-title); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.menu-item { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; }
+.menu-item__label { grid-column: 1; font: var(--type-footnote); color: var(--color-text-2); }
+.menu-item__title { grid-column: 2; font: var(--type-body); overflow-wrap: anywhere; }
+.menu-item__kept { display: block; font: var(--type-footnote); color: var(--color-text-2); }
+.menu-item__no { grid-column: 3; font: var(--type-card-title); color: var(--color-accent); font-variant-numeric: tabular-nums; }
 
 /* One occasion: a card for the table, centred, the dishes in the display face. */
 .menu-cover--card { text-align: center; }
 .menu-cover--card .menu-cover__icons { justify-content: center; }
 .menu-cover--card .menu-day { padding: 0; background: none; }
 .menu-cover--card .menu-day__dishes { gap: var(--space-8); }
-.menu-cover--card .menu-dish { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
-.menu-cover--card .menu-dish__title { font: var(--type-title-2); text-wrap: balance; }
+.menu-cover--card .menu-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.menu-cover--card .menu-item__title { font: var(--type-title-2); text-wrap: balance; }
 
 /* A recipe: number and title, then the ingredients beside the steps where there is room. */
 .menu-recipe { gap: var(--space-5); }
@@ -146,7 +151,7 @@
 
 @media print {
     .menu-booklet { max-width: none; }
-    .menu-booklet > .page-header, .menu-options, .menu-booklet__print { display: none !important; }
+    .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept { display: none !important; }
     .menu-sheets { display: block; margin: 0; }
     .menu-paper { padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }

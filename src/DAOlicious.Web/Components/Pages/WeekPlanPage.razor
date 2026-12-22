@@ -33,10 +33,7 @@
                 </form>
             }
             </AreaGate>
-            @if (_meals.Count > 0)
-            {
-                <a href="@MenuBookletPage.WeekHref(_weekStart)" class="icon-btn" data-tour="plan-print" aria-label="@T["Booklet.Title"]" title="@T["Booklet.Title"]"><Icon Name="printer" /></a>
-            }
+            <WeekMenuLink WeekStart="_weekStart" HasMeals="_meals.Count > 0" />
         </div>
     </div>
     @* The week's dates between its arrows: the title line keeps room for the page's actions. *@

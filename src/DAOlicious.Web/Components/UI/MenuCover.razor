@@ -37,12 +37,12 @@
                     <ul class="menu-day__dishes">
                         @foreach (var (dish, repeated) in WithLabels([.. meal]))
                         {
-                            <li class="menu-dish">
-                                <span class="menu-dish__label@(repeated ? " visually-hidden" : "")">@MenuText.Label(dish, T)</span>
-                                <span class="menu-dish__title">@dish.Title@Unfit(dish)@Kept(dish)</span>
+                            <li class="menu-item">
+                                <span class="menu-item__label@(repeated ? " visually-hidden" : "")">@MenuText.Label(dish, T)</span>
+                                <span class="menu-item__title">@dish.Title@Unfit(dish)@Kept(dish)</span>
                                 @if (Numbers && dish.Recipe is { } number)
                                 {
-                                    <span class="menu-dish__no"><span class="visually-hidden">@T["Booklet.Recipe", number]</span><span aria-hidden="true">@number</span></span>
+                                    <span class="menu-item__no"><span class="visually-hidden">@T["Booklet.Recipe", number]</span><span aria-hidden="true">@number</span></span>
                                 }
                             </li>
                         }
@@ -84,7 +84,7 @@
     // The card for the table says nothing about the kitchen.
     private RenderFragment? Kept(MenuDish dish) => Occasion is not null || MenuText.Kept(dish, T) is not { } kept ? null : __builder =>
     {
-        <span class="menu-dish__kept">@kept</span>
+        <span class="menu-item__kept">@kept</span>
     };
 
     private RenderFragment? Unfit(MenuDish dish) => !dish.Unfit ? null : __builder =>

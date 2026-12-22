@@ -58,7 +58,7 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   const week = page.url();
 
   await page.getByRole('link', { name: 'Menü drucken' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Menü drucken' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Menü', exact: true })).toBeVisible();
   const cover = page.getByTestId('menu-cover');
   const recipe = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelgratin' }).first();
   await expect(cover).toContainText('Kartoffelgratin');
@@ -106,6 +106,26 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await expect(print).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
+  // Kept under a name, it can be planned again from its sheet, and deleted.
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await page.locator('#menu-save').getByLabel('Name').fill('Testmenü');
+  await afterPost(page, () => page.locator('#menu-save').getByRole('button', { name: 'Speichern' }).click());
+  const saved = page.getByTestId('menu-kept');
+  await saved.getByRole('button', { name: 'Testmenü einplanen' }).click();
+  const sheet = page.locator('.sheet:popover-open');
+  await expect(sheet).toContainText('Kartoffelgratin');
+  const again = addDays(first, 20);
+  await sheet.getByLabel('Erster Tag').fill(again);
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Einplanen' }).click());
+  await expect(page.locator('.notice', { hasText: 'eingeplant' })).toBeVisible();
+  await expect(from).toHaveValue(again);
+  await expect(cover.getByRole('heading', { name: 'Testmenü' })).toBeVisible();
+  await expect(cover).toContainText('Kartoffelgratin');
+  await saved.getByRole('button', { name: 'Testmenü einplanen' }).click();
+  await sheet.locator('summary').click();
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Menü löschen' }).click());
+  await expect(saved.getByText('Testmenü')).toHaveCount(0);
+
   await page.goto(week);
   // Printed by the browser's own command, the week shows no controls either: only the dates
   // stay on the subtitle line.
@@ -114,9 +134,12 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
-  // Tidy up: remove the dish again.
+  // Tidy up: remove both dishes again.
   const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
+  for (const address of [`/week?from=${again}`, week]) {
+    await page.goto(address);
+    await afterPost(page, () => meal.locator('form[action="/week/remove"] button').click());
+  }
 });
 
 test.describe('live', () => {

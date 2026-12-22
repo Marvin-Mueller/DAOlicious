@@ -6,6 +6,7 @@
 @inject MenuBookletBuilder Builder
 @inject MealPlanStore Plan
 @inject OccasionStore Occasions
+@inject SavedMenuStore Menus
 @inject AudienceResolver Audiences
 @inject FeatureAreaStore Areas
 @inject IRecipeQuery RecipeQuery
@@ -15,12 +16,25 @@
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /></HeadContent>
 
 @* The menu to print (docs/features/menu-booklet.md): the planned dishes of some days, or of one occasion, as
-   sheets of paper. What is on it lives in the address, nothing is stored. *@
+   sheets of paper. What is on it lives in the address; below it the menus kept under a name. *@
 <div class="menu-booklet">
 <a class="back-link" href="@MealPlanEndpoints.WeekUrl(_range.From)"><Icon Name="chevron-left" />@T["Nav.Plan"]</a>
 <header class="page-header">
-    <h1 class="page-title">@T["Booklet.Title"]</h1>
+    <h1 class="page-title">@T["Booklet.Heading"]</h1>
 </header>
+
+@if (SavedRaw is not null)
+{
+    <Notice Kind="success">@T["Common.Saved"]</Notice>
+}
+@if (_planned > 0)
+{
+    <Notice Kind="success">@T.Plural("Menus.Planned", _planned)</Notice>
+}
+@if (_missing > 0)
+{
+    <Notice Kind="warn">@T.Plural("Menus.Missing", _missing)</Notice>
+}
 
 <form method="get" action="@PagePath" data-enhance data-autosubmit class="menu-options@(_range.Occasion is null ? "" : " menu-options--card")" data-tour="menu-options">
     @if (_range.Occasion is { } occasion)
@@ -59,6 +73,11 @@
     <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
 </form>
 
+@if (_menus.Count > 0 && _booklet.Days.Count == 0)
+{
+    <SavedMenus Menus="_menus" Today="_today" />
+}
+
 @if (_failed)
 {
     <Notice Kind="error" Title="@T["Plan.LoadError"]"><span>@T["Common.TryLater"]</span></Notice>
@@ -72,7 +91,32 @@ else if (_booklet.Days.Count == 0)
 }
 else
 {
-    <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+    <div class="menu-booklet__actions">
+        <button type="button" class="btn btn--primary menu-booklet__print" data-print hidden><Icon Name="printer" />@T["Recipe.Print"]</button>
+        <button type="button" class="btn btn--secondary" popovertarget="menu-save">@T["Common.Save"]</button>
+    </div>
+    <div id="menu-save" popover class="sheet" aria-labelledby="menu-save-title">
+        <div class="sheet__head">
+            <h2 id="menu-save-title" class="sheet__title">@T["Menus.Save.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="menu-save" popovertargetaction="hide">@T["Common.Cancel"]</button>
+        </div>
+        <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.SavePath" class="form">
+            <AntiforgeryToken />
+            <input type="hidden" name="occasion" value="@_range.Occasion?.Id" />
+            <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
+            <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
+            <div class="field">
+                <label for="menu-save-name" class="field__label">@T["Common.Name"]</label>
+                <input id="menu-save-name" name="name" class="input" required maxlength="@Occasion.MaxName" autocomplete="off" value="@_title" />
+                <p class="field__hint">@T["Menus.Save.Hint"]</p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
+        </form>
+    </div>
+    @if (_menus.Count > 0)
+    {
+        <SavedMenus Menus="_menus" Today="_today" />
+    }
     var dates = MenuText.Dates(_range, T);
     <div class="menu-sheets">
         <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" />
@@ -106,6 +150,14 @@ else
     [SupplyParameterFromQuery(Name = "title")] private string? TitleRaw { get; set; }
     [SupplyParameterFromQuery(Name = "show")] private string[]? ShowRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.SavedParam)] private string? SavedRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.PlannedParam)] private string? PlannedRaw { get; set; }
+    [SupplyParameterFromQuery(Name = SavedMenuEndpoints.MissingParam)] private string? MissingRaw { get; set; }
+
+    private IReadOnlyList<SavedMenu> _menus = [];
+    private DateOnly _today;
+    private int _planned;
+    private int _missing;
     private MenuRange _range = null!;
     private MenuBooklet _booklet = new([], [], []);
     private string _title = "";
@@ -122,13 +174,24 @@ else
     /// <summary>The menu of a week, cut to the days that have dishes.</summary>
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
+    /// <summary>The menu of a range under a typed name.</summary>
+    public static string Href(MenuRange range, string? title)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        var what = range.Occasion is { } o
+            ? OccasionHref(o.Id)
+            : $"{PagePath}?from={MealPlanEndpoints.Iso(range.From)}&to={MealPlanEndpoints.Iso(range.To)}";
+        return title is null ? what : $"{what}&title={Uri.EscapeDataString(title)}";
+    }
+
     protected override void OnParametersSet()
     {
-        var occasions = Occasions.GetAll();
-        var one = occasions.FirstOrDefault(o => o.Id == OccasionRaw);
-        _range = one is not null
-            ? new MenuRange(one.Day, one.Day, one)
-            : MenuRange.For(MealPlanEndpoints.ParseDay(FromRaw), MealPlanEndpoints.ParseDay(ToRaw), MealPlanEndpoints.ParseDay(ShownFromRaw), Plan.GetAll(), Audiences.Today());
+        _today = Audiences.Today();
+        _menus = Menus.GetAll();
+        _planned = Number(PlannedRaw);
+        _missing = Number(MissingRaw);
+        _range = MenuRange.Of(OccasionRaw, FromRaw, ToRaw, ShownFromRaw, Plan.GetAll(), Occasions.GetAll(), _today);
+        var one = _range.Occasion;
         // One occasion is a card for the table; the days are a booklet for the kitchen.
         var chosen = ShowRaw is { Length: > 0 };
         _recipes = chosen ? ShowRaw!.Contains("recipes") : one is null;
@@ -146,4 +209,7 @@ else
         _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
     }
+
+    private static int Number(string? raw) =>
+        int.TryParse(raw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;
 }

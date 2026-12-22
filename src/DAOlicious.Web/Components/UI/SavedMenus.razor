@@ -1,0 +1,58 @@
+@using DAOlicious.Web.Planning
+
+@* The household's saved menus (docs/features/menu-booklet.md point 6): each opens a sheet with
+   its dishes, where it is planned from a day on or deleted. *@
+<section class="section menu-kept" aria-labelledby="menu-kept-title" data-testid="menu-kept">
+    <h2 id="menu-kept-title" class="section__title">@T["Menus.Title"]</h2>
+    <ul class="list">
+        @foreach (var menu in Menus)
+        {
+            var sheet = $"menu-{menu.Id}";
+            <li class="menu-kept__row">
+                <div class="menu-kept__text">
+                    <span class="menu-kept__name">@menu.Name</span>
+                    <span class="hint">@T.Plural("Menus.Days", menu.Days) · @T.Plural("Menu.Count", menu.Dishes.Count)</span>
+                </div>
+                <button type="button" class="btn btn--secondary btn--sm" popovertarget="@sheet" aria-label="@T["Menus.Plan.Label", menu.Name]">@T["Plan.Cta"]</button>
+                <div id="@sheet" popover class="sheet" aria-labelledby="@($"{sheet}-title")">
+                    <div class="sheet__head">
+                        <h2 id="@($"{sheet}-title")" class="sheet__title">@menu.Name</h2>
+                        <button type="button" class="btn btn--quiet" popovertarget="@sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
+                    </div>
+                    <ul class="menu-kept__dishes">
+                        @foreach (var dish in menu.Dishes)
+                        {
+                            <li><span class="hint">@T["Menus.Slot", dish.Offset + 1, PlanDates.Meal(dish.Meal, T)]</span> @dish.RecipeTitle</li>
+                        }
+                    </ul>
+                    <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.PlanPath" class="form">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="id" value="@menu.Id" />
+                        <div class="field">
+                            <label for="@($"{sheet}-day")" class="field__label">@T["Menus.FirstDay"]</label>
+                            <input id="@($"{sheet}-day")" name="day" type="date" class="input" required value="@MealPlanEndpoints.Iso(Today)"
+                                   min="@MealPlanEndpoints.Iso(Today)" max="@MealPlanEndpoints.Iso(Today.AddDays(MealPlanEndpoints.DaysAhead))" />
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--block">@T["Plan.Cta"]</button>
+                    </form>
+                    <details class="confirm">
+                        <summary class="btn btn--quiet btn--danger"><Icon Name="trash" />@T["Restaurants.Delete"]</summary>
+                        <form method="post" data-enhance data-close-sheet action="@SavedMenuEndpoints.DeletePath">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="id" value="@menu.Id" />
+                            <button type="submit" class="btn btn--secondary btn--danger">@T["Menus.Delete.Confirm"]</button>
+                        </form>
+                    </details>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    /// <summary>The saved menus.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SavedMenu> Menus { get; set; } = [];
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+}

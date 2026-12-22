@@ -32,6 +32,13 @@ by day, one sheet per recipe and the shopping list.
 6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
    preview is always light. The drawings on the overview are the menu's own ingredient
    icons ([ingredient-icons.md](ingredient-icons.md)).
+6. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
+   as days after the first one, with the occasions' names and times. "Plan" puts them into the
+   week from a chosen day on, for the people cooked for right now: a menu stores no people, so
+   substitutes always fit who is at the table. Meal-prep and freezer links are not kept, those
+   dishes come back as cooked fresh. A dish whose recipe is gone or whose day is full is named
+   as missing. The same name replaces. The week's button also shows for an empty week once a
+   menu is saved.
 
 ## Rejected alternatives
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
