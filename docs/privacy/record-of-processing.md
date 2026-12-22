@@ -29,7 +29,7 @@ about 14 days after it leaves the app.
 ## Technical and organisational measures
 
 - Passkeys only, no passwords; household gate on every store (ADR 0027); `/ops/*` behind
-  the site password and the agent key.
+  the site password, the agent key (status only) or an account of the operator household.
 - TLS everywhere, HSTS one year, strict CSP and the security headers of `SecurityHeaders`;
   a weekly ZAP scan (`zap.yml`) and CodeQL.
 - Runtime makes no LLM calls (CLAUDE.md); LLM calls run in the ingest with recipe content
