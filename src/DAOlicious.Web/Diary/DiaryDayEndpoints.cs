@@ -66,10 +66,14 @@ public static class DiaryDayEndpoints
     {
         var audiences = ctx.RequestServices.GetRequiredService<AudienceResolver>();
         var store = ctx.RequestServices.GetRequiredService<DiaryStore>();
-        var factors = form.ContainsKey(ToggleField)
-            ? Toggled(DiaryDays.Marked(store.For(person.Id), audiences.LocalDate).GetValueOrDefault(audiences.LocalDate(noon)), form)
-            : Factors(form);
-        store.SetDayMark(person.Id, noon, factors, audiences.LocalDate, now);
+        if (form.ContainsKey(ToggleField))
+        {
+            store.ChangeDayMark(person.Id, noon, current => Toggled(current, form), audiences.LocalDate, now);
+        }
+        else
+        {
+            store.SetDayMark(person.Id, noon, Factors(form), audiences.LocalDate, now);
+        }
     }
 
     /// <summary>The day's marks with the changed chips set or cleared; an unknown chip changes nothing.</summary>

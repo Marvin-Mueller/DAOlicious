@@ -37,7 +37,7 @@
 
     document.addEventListener('touchstart', e => {
         if (!standalone() || e.touches.length !== 1 || e.touches[0].clientX > edge) return;
-        if (!backLink() || document.querySelector(':popover-open')) return;
+        if (window.dao?.swipedBack || !backLink() || document.querySelector(':popover-open')) return;
         clearTimeout(fallback);
         const t = e.touches[0];
         settle(page());

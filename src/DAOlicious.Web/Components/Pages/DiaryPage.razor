@@ -103,15 +103,7 @@
     </GoodForm>
 </DiaryTodayCard>
 <button type="button" class="btn btn--secondary btn--block diary__add-meal" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
-@* Today's day marks right on the page: each tap saves that chip in the background (js/day-chips.js). *@
-<form id="diary-else" method="post" action="@DiaryDayEndpoints.Path" data-enhance data-day-chips class="section diary__else" data-tour="diary-else">
-    <AntiforgeryToken />
-    <input type="hidden" name="personId" value="@_person.Id" />
-    <input type="hidden" name="day" value="@_today.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
-    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Else"]" LegendClass="section__title" DayBound HintId="diary-else-hint" />
-    @* Always there, shown by CSS once a chip is on: its line is kept, so nothing moves on the first tap. *@
-    <p id="diary-else-hint" class="hint">@T["Diary.Day.NotCounted"]</p>
-</form>
+<DiaryElseChips PersonId="@_person.Id" Today="_today" Marks="_todayMarks" />
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now.Field" NowMs="_now.Ms" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
@@ -152,7 +144,7 @@
 <div class="diary__layout">
 <DiaryHintsPanel Result="_hints" PersonId="@_person.Id" Learnable="_learnable" Offers="_offers" Saved="@SavedParam" UpTo="_person.Settings.UpTo" Unknown="_unknown" DayHints="_dayHints" />
 <div class="diary__timeline">
-@if (_days.Count == 0)
+@if (_days.Count == 0 && !_hasOlder)
 {
     <EmptyState Title="@T["Diary.Empty.Title"]" IconName="info">@T["Diary.Empty.Text"]</EmptyState>
 }

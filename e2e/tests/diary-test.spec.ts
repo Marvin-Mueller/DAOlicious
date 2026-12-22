@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterInstant } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // Guided test in the test phase (docs/features/reintroduction.md, stage 1 for low FODMAP): the start
@@ -143,9 +143,11 @@ test('Diary: a suggested food is tested and the day check marks the day', async 
     const card = page.locator('[data-test-card]');
     await tap(card.getByRole('button', { name: 'Gegessen' }));
     const check = card.locator('[data-test-check]');
-    await expect(check).toContainText('Spielte noch etwas mit?');
-    await tap(check.locator('label.chip', { hasText: 'Alkohol' }));
-    await expect(check.locator('input[value="Alcohol"]')).toBeChecked();
+    // Eaten today: what else played a part is marked with the day's chips on the page, not again in the card.
+    await expect(check.locator('input[name=factor]')).toHaveCount(0);
+    const alcohol = page.locator('.diary__else button.chip', { hasText: 'Alkohol' });
+    await afterInstant(page, () => tap(alcohol));
+    await expect(alcohol).toHaveAttribute('aria-pressed', 'true');
     await expectNoHorizontalScroll(page);
     await tap(check.getByRole('button', { name: 'Ohne Beschwerden' }));
 

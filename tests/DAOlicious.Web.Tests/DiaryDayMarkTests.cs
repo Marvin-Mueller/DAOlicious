@@ -29,7 +29,9 @@ public sealed partial class DiaryEndpointTests
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
-        Assert.Contains("data-enhance data-day-chips class=\"section diary__else\"", page, StringComparison.Ordinal);
+        Assert.Equal(DiaryEntry.FactorKinds.Count, page.Split("data-instant=\"pressed\" class=\"diary__else-chip\"").Length - 1);
+        Assert.Contains("aria-pressed=\"true\" aria-describedby=\"diary-else-hint\" data-factor=\"Exercise\"", page, StringComparison.Ordinal);
+        Assert.Contains($"name=\"{DiaryDayEndpoints.OnField}\" value=\"false\" data-instant-flip", page, StringComparison.Ordinal);
         Assert.Contains("Was sonst war", page, StringComparison.Ordinal);
         Assert.Contains("value=\"Exercise\" checked", page, StringComparison.Ordinal);
         Assert.Contains("data-day-bound", page, StringComparison.Ordinal);
@@ -88,6 +90,38 @@ public sealed partial class DiaryEndpointTests
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 
         Assert.Contains($"name=\"{DiaryDayEndpoints.ShownField}\" value=\"1\" disabled data-sent-on-change", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ChangeDayMark_TwoChangesAtOnce_BothCount()
+    {
+        static DateOnly Local(DateTimeOffset at)
+        {
+            return DateOnly.FromDateTime(at.LocalDateTime);
+        }
+
+        var noon = new DateTimeOffset(DateTime.Today.AddHours(12));
+        var now = DateTimeOffset.UtcNow;
+
+        Diary.ChangeDayMark(ProfileStore.DefaultId, noon, current => current | DayFactors.Stress, Local, now);
+        Diary.ChangeDayMark(ProfileStore.DefaultId, noon, current => current | DayFactors.Alcohol, Local, now);
+        Diary.ChangeDayMark(ProfileStore.DefaultId, noon, current => current & ~DayFactors.Stress, Local, now);
+
+        Assert.Equal(DayFactors.Alcohol, Assert.Single(Marks()).Factors);
+        Diary.ChangeDayMark(ProfileStore.DefaultId, noon, current => current & ~DayFactors.Alcohol, Local, now);
+        Assert.Empty(Marks());
+    }
+
+    [Fact]
+    public async Task Page_OnlyOlderEntries_OffersThem_InsteadOfTheEmptyState()
+    {
+        var at = DateTimeOffset.UtcNow.AddDays(-(DiaryTimeline.RecentDays + 5));
+        _ = Diary.Add(new DiaryEntry("", ProfileStore.DefaultId, at, DiaryKind.Meal, Title: "Reis", Foods: [new DiaryFood("Reis")]), DateTimeOffset.UtcNow);
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains("Ältere Einträge zeigen", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Noch keine Einträge", page, StringComparison.Ordinal);
     }
 
     [Theory]

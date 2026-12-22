@@ -8,14 +8,14 @@ async function installed(page: Page): Promise<void> {
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
 }
 
-async function swipe(page: Page, toX: number, midway?: () => Promise<void>): Promise<void> {
+async function swipe(page: Page, toX: number, midway?: (cdp: import('@playwright/test').CDPSession) => Promise<void>): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
   const y = 400;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 4, y }] });
   for (let x = 20; x <= toX; x += 20) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
   }
-  await midway?.();
+  await midway?.(cdp);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -68,10 +68,13 @@ test('A tap at the edge leaves nothing behind, and a swipe whose page never land
   // The fixed bars stay where they are while the page is pulled.
   const back = page.locator('.main .back-link');
   const before = await back.boundingBox();
-  await swipe(page, 120, async () => {
+  await swipe(page, 120, async touch => {
     const during = await back.boundingBox();
     expect(Math.abs(during!.y - before!.y)).toBeLessThan(2);
+    // Let go near the edge again: a pull that is called off, not a flick that goes back.
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 10, y: 400 }] });
   });
+  await expect.poll(() => main.evaluate(el => el.style.left)).toBe('');
 
   // Going back that lands nowhere (offline without a stored copy) is a back that does nothing.
   await page.evaluate(() => { history.back = () => {}; });
