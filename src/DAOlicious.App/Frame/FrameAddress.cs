@@ -4,7 +4,8 @@ namespace DAOlicious.App.Frame;
 
 /// <summary>
 /// The line between one web view and the native frame: the frame says which route to show, the
-/// content hands back links that lead elsewhere. A spare web view has no path yet.
+/// content hands back links that lead elsewhere and what its page puts on the bars. A spare web view
+/// has no path yet.
 /// </summary>
 /// <param name="open">Carries out a link that leaves the content.</param>
 public sealed class FrameAddress(Func<FrameAction, string, Task> open)
@@ -21,6 +22,40 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
     {
         Path = path;
         Changed?.Invoke();
+    }
+
+    /// <summary>What the page puts on the bars, null until it has rendered.</summary>
+    public PageChrome? Chrome { get; private set; }
+
+    /// <summary>Raised when <see cref="Chrome"/> changed.</summary>
+    public event Action? ChromeChanged;
+
+    /// <summary>Puts a page's title, buttons and menu on the native bars.</summary>
+    /// <param name="chrome">The page's declaration.</param>
+    public void ShowChrome(PageChrome chrome)
+    {
+        ArgumentNullException.ThrowIfNull(chrome);
+        Chrome = chrome.ForApp();
+        ChromeChanged?.Invoke();
+    }
+
+    /// <summary>Carries out a tapped button or menu entry.</summary>
+    /// <param name="item">One of <see cref="Chrome"/>'s items.</param>
+    public Task RunAsync(ChromeItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        switch (item.Action)
+        {
+            case ChromeSource source:
+                return open(FrameAction.OpenBrowser, source.Url);
+            case ChromeOpen link when AppRoutes.Decide(Path ?? "/", link.Path) is var action && action != FrameAction.Stay:
+                return open(action, link.Path);
+            case ChromeOpen link:
+                Show(link.Path);
+                return Task.CompletedTask;
+            default:
+                return Task.CompletedTask;
+        }
     }
 
     /// <summary>Lets the frame open a link.</summary>
