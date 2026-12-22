@@ -1,45 +1,53 @@
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 import { ownPerson } from './diary-person';
 
-// "Spielte noch etwas mit?" (docs/plans/diary-cofactors.md): the day row opens a sheet with six
-// chips; saving shows the marks in the row with "Zählt nicht für Hinweise", "Ändern" opens the
-// sheet preset, and saving with no chip removes the mark. The complaint sheet shows the same
-// chips preset with today's mark. A person of its own.
+// "Was sonst war" (docs/plans/diary-cofactors.md): today's six chips sit on the page and save on
+// every tap; a marked day says "Zählt nicht für Hinweise", and the folded part of the complaint
+// sheet opens preset with today's mark. Earlier days keep "Spielte noch etwas mit?" in their row,
+// which opens the sheet; saving with no chip removes the mark. A person of its own.
 
-test('Diary: a day is marked with what else played a part, changed and cleared', async ({ page, hasTouch }, testInfo) => {
+test('Diary: today is marked with what else played a part, earlier days through their row', async ({ page, hasTouch }, testInfo) => {
   const tap = async (locator: import('@playwright/test').Locator) => (hasTouch ? locator.tap() : locator.click());
   const { personId, post } = await ownPerson(page, `Tag ${testInfo.project.name}`);
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   try {
     await post('/diary/meal', { personId, what: 'Reis' });
+    await post('/diary/meal', { personId, what: 'Brot', at: `${yesterday}T12:00` });
     await page.goto(`/diary?person=${personId}`);
 
-    const ask = page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' });
-    await expect(ask).toBeVisible();
+    const today = page.locator('.diary__else');
+    await expect(today.getByRole('group', { name: 'Was sonst war' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' })).toHaveCount(0);
     await expectNoHorizontalScroll(page);
-    await tap(ask);
-    const sheet = page.locator('form.sheet:popover-open');
-    await expect(sheet).toContainText('Was spielte mit?');
-    await tap(sheet.locator('label.chip', { hasText: 'Stress' }));
-    await tap(sheet.getByRole('button', { name: 'Speichern' }));
-
+    await tap(today.locator('label.chip', { hasText: 'Stress' }));
     await expect(page.getByText('Tag gespeichert.')).toBeVisible();
-    const row = page.locator('.diary-day__row').first();
-    await expect(row.locator('.day-marks__mark')).toHaveText(['Stress']);
-    await expect(row).toContainText('Zählt nicht für Hinweise');
-    await expectNoHorizontalScroll(page);
+    await expect(today.locator('label.chip', { hasText: 'Stress' }).locator('input')).toBeChecked();
+    await expect(today).toContainText('Zählt nicht für Hinweise');
 
     await tap(page.getByRole('button', { name: 'Mit Beschwerden', exact: true }));
     const complaint = page.locator('#diary-complaint');
     await expect(complaint.locator('label.chip', { hasText: 'Stress' }).locator('input')).toBeChecked();
+    await expect(complaint.getByRole('textbox', { name: /Notiz/ })).toBeHidden();
     await tap(complaint.getByRole('button', { name: 'Abbrechen' }));
 
-    await tap(row.getByRole('button', { name: 'Heute: ändern, was mitspielte' }));
-    const change = page.locator('form.sheet:popover-open');
-    await expect(change.locator('label.chip', { hasText: 'Stress' }).locator('input')).toBeChecked();
-    await tap(change.locator('label.chip', { hasText: 'Stress' }));
-    await tap(change.getByRole('button', { name: 'Speichern' }));
+    await tap(today.locator('label.chip', { hasText: 'Stress' }));
+    await expect(today).not.toContainText('Zählt nicht für Hinweise');
+    await expect(today.locator('input:checked')).toHaveCount(0);
 
-    await expect(page.getByRole('button', { name: 'Heute: Spielte noch etwas mit?' })).toBeVisible();
+    await tap(page.getByRole('button', { name: /: Spielte noch etwas mit\?$/ }));
+    const sheet = page.locator('form.sheet:popover-open');
+    await expect(sheet).toContainText('Was spielte mit?');
+    await tap(sheet.locator('label.chip', { hasText: 'Alkohol' }));
+    await tap(sheet.getByRole('button', { name: 'Speichern' }));
+    const row = page.locator('.day-marks--marked');
+    await expect(row.locator('.day-marks__mark')).toHaveText(['Alkohol']);
+
+    await tap(page.getByRole('button', { name: /: ändern, was mitspielte$/ }));
+    const change = page.locator('form.sheet:popover-open');
+    await expect(change.locator('label.chip', { hasText: 'Alkohol' }).locator('input')).toBeChecked();
+    await tap(change.locator('label.chip', { hasText: 'Alkohol' }));
+    await tap(change.getByRole('button', { name: 'Speichern' }));
+    await expect(page.getByRole('button', { name: /: Spielte noch etwas mit\?$/ })).toBeVisible();
     await expect(page.locator('.day-marks__mark')).toHaveCount(0);
   } finally {
     await post('/profile/delete', { id: personId });

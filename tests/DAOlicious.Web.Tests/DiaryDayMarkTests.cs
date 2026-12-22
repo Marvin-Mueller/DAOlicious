@@ -22,6 +22,22 @@ public sealed partial class DiaryEndpointTests
     }
 
     [Fact]
+    public async Task DayMark_TodayHasChipsOnThePage_SavingOnEveryTap_AndNoRowOfItsOwn()
+    {
+        MealYesterday();
+        _ = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(0)), ("factor", "Exercise"));
+
+        var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
+
+        Assert.Contains("data-autosubmit class=\"section diary__else\"", page, StringComparison.Ordinal);
+        Assert.Contains("Was sonst war", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"Exercise\" checked", page, StringComparison.Ordinal);
+        Assert.Contains("data-day-bound", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Heute: Spielte noch etwas mit?", page, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"diary-day-sheet-", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task DayMark_OnePerDay_ReplacedByTheNextSave_AndRemovedWithoutChips()
     {
         var first = await PostAsync(DiaryDayEndpoints.Path, ("personId", ProfileStore.DefaultId), ("day", Day(1)), ("factor", "Stress"));

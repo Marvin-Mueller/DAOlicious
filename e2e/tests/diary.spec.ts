@@ -20,13 +20,14 @@ test('Diary: log a meal and complaints, then delete them', async ({ page }, test
   await expect(page.locator('.diary-item__title', { hasText: meal })).toBeVisible();
   await expect(mealSheet).toBeHidden();
 
-  // Complaints: two chips, strength "Stark", a note.
+  // Complaints: two chips, strength "Stark", a note from the folded part.
   await page.getByRole('button', { name: 'Mit Beschwerden', exact: true }).click();
   const sheet = page.locator('#diary-complaint');
   await expect(sheet).toBeVisible();
   await sheet.locator('label.chip', { hasText: 'Kopfschmerzen' }).click();
   await sheet.locator('label.chip', { hasText: 'Müdigkeit' }).click();
   await sheet.locator('label.segmented__item', { hasText: 'Stark' }).click();
+  await sheet.locator('summary', { hasText: 'Notiz' }).click(); // folded: rarely needed
   await sheet.getByLabel('Notiz (freiwillig)').fill(note);
   await sheet.getByRole('button', { name: 'Eintragen' }).click();
   const complaint = page.locator('.diary-item', { hasText: note });

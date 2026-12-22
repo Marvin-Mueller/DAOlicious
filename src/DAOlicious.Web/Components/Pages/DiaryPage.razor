@@ -103,6 +103,17 @@
     </GoodForm>
 </DiaryTodayCard>
 <button type="button" class="btn btn--secondary btn--block diary__add-meal" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
+@* Today's day marks right on the page: each tap saves, no sheet in between. *@
+<form method="post" action="@DiaryDayEndpoints.Path" data-enhance data-autosubmit class="section diary__else" data-tour="diary-else">
+    <AntiforgeryToken />
+    <input type="hidden" name="personId" value="@_person.Id" />
+    <input type="hidden" name="day" value="@_today.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
+    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Else"]" LegendClass="section__title" DayBound HintId="@(_todayMarks == DayFactors.None ? null : "diary-else-hint")" />
+    @if (_todayMarks != DayFactors.None)
+    {
+        <p id="diary-else-hint" class="hint">@T["Diary.Day.NotCounted"]</p>
+    }
+</form>
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now.Field" NowMs="_now.Ms" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
@@ -117,12 +128,16 @@
     <DiaryComplaintFields />
     @When("diary-complaint-at")
     <input type="hidden" name="@DiaryDayEndpoints.ShownField" value="1" />
-    <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Day.Ask"]" />
-    <div class="field">
-        <label for="diary-complaint-note" class="field__label">@T["Diary.Note"]</label>
+    @* Rarely needed, so folded; open when today already carries a mark, so it never hides. *@
+    <details class="fold diary__fold" open="@(_todayMarks != DayFactors.None)">
+        <summary class="fold__summary"><span>@T["Diary.Day.Ask"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+        <DiaryDayChips Marks="_todayMarks" Legend="@T["Diary.Day.Ask"]" LegendClass="visually-hidden" />
+    </details>
+    <details class="fold diary__fold">
+        <summary class="fold__summary"><span>@T["Diary.Note"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
         <input id="diary-complaint-note" name="note" class="input" maxlength="@DiaryEntry.MaxTextLength" autocomplete="off"
-               placeholder="@T["Diary.Note.Placeholder"]" />
-    </div>
+               aria-label="@T["Diary.Note"]" placeholder="@T["Diary.Note.Placeholder"]" />
+    </details>
     <div class="sheet__actions">
         <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
     </div>
@@ -164,7 +179,10 @@ else
                             <DiaryNoComplaintsDone />
                         </form>
                     }
-                    <DiaryDayRow PersonId="@_person.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
+                    @if (day.Date != _today)
+                    {
+                        <DiaryDayRow PersonId="@_person.Id" Date="day.Date" Today="_today" Marks="day.Marks" />
+                    }
                 </DayRow>
                 <Actions Context="entry"><DiaryItemMore Entry="entry" Health="_health" DeleteForm="@DeleteForm" /></Actions>
             </DiaryDaySection>
