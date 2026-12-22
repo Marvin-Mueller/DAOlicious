@@ -1,0 +1,25 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+
+@* A step with a picture or video gets a quiet mark; the cooking mode shows it (docs/features/step-media.md).
+   The household's own picture opens in the photo viewer from the mark (docs/features/own-photos.md). *@
+@if (RecipeGalleryItems.IndexOfStep(Photos, Step + 1) is { } index)
+{
+    <button type="button" class="steps__media steps__media--open" popovertarget="@RecipeGallery.ViewerId" data-viewer-index="@index"
+            aria-label="@T["Recipe.Step.OpenPhoto"]" title="@T["Recipe.Step.OpenPhoto"]"><Icon Name="camera" /></button>
+}
+else if (StepMedia.At(Recipe.StepMedia, Step, Recipe.Instructions.Count) is not null)
+{
+    <span class="steps__media" role="img" aria-label="@T["Recipe.Step.HasMedia"]" title="@T["Recipe.Step.HasMedia"]"><Icon Name="camera" /></span>
+}
+
+@code {
+    /// <summary>The recipe as shown.</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>Position of the step, from 0.</summary>
+    [Parameter, EditorRequired] public int Step { get; set; }
+
+    /// <summary>The household's own photos in viewer order.</summary>
+    [Parameter] public IReadOnlyList<GalleryPhoto> Photos { get; set; } = [];
+}
