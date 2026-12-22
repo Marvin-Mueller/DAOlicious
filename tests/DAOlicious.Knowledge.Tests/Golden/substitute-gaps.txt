@@ -1186,6 +1186,7 @@ Lactose schafsmilch
 Lactose schillerlocke
 Lactose schokoeis
 Lactose schokoladeneis
+Lactose sushi
 Lactose semmelknoedel
 Lactose skyr
 Lactose softeis
@@ -1201,7 +1202,6 @@ Lactose eierkuchen
 Lactose palatschinke
 Lactose milchreis kuchen
 Lactose milchreiskuchen
-Lactose sushi
 
 ## open: No substitute fixes Legumes for these entries yet.
 Legumes bockshornklee
