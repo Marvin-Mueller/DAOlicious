@@ -25,6 +25,12 @@ public sealed record TraitMatch(
     public IReadOnlyList<TraitEntry> HeadEntries { get; init; } = [];
 
     /// <summary>
+    /// true = a bake whose filling nobody knows ("Blubberstrudel"): its dough is known, the line is
+    /// not checked. See TraitMatcher.Fillings.cs.
+    /// </summary>
+    public bool OpenFilling { get; init; }
+
+    /// <summary>
     /// Pollen kinds of the line whose cross-reaction cooking removes (ADR 0071): a kind counts
     /// only when every matched entry that brings it marks it heat labile, so a heat-stable food
     /// in the same line (celery next to apple) keeps it stable. A kind the whole line carries
@@ -119,12 +125,15 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}")), NameHead(canonicalContent)), text);
-        _ = found.RemoveAll(f => IsSettledCut(f, found, text));
+        var joined = Fold(JoinHyphens($"{canonicalContent} {rawContent}"));
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent)), text);
+        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
         }
+
+        found = found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent));
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat.
@@ -155,7 +164,7 @@ public sealed partial class TraitMatcher
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
@@ -176,6 +185,7 @@ public sealed partial class TraitMatcher
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
             HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
+            OpenFilling = HasOpenFilling(found, text, joined),
         };
     }
 
@@ -207,25 +217,25 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, (string Name, int Start)? head = null)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, List<(string Name, int Start)>? heads = null)
     {
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode).Where(s => !IsRuledOut(entry, text, joined, s)))
             {
-                var rank = (entry.Key.Length * 2) + (entry.Mode == TraitMatchMode.BeforeCut ? 1 : 0);
-                candidates.Add((start, start + entry.Key.Length, rank, entry));
+                candidates.Add((start, start + entry.Key.Length, RankOf(entry), entry));
             }
         }
 
-        if (head is { } h)
+        foreach (var (name, start) in heads ?? [])
         {
-            candidates.AddRange(Entries.Where(e => e.Mode == TraitMatchMode.Name && e.Key == h.Name)
-                .Select(e => (h.Start, h.Start + e.Key.Length, e.Key.Length * 2, e)));
+            candidates.AddRange(Entries.Where(e => e.Mode == TraitMatchMode.Name && e.Key == name)
+                .Select(e => (start, start + e.Key.Length, e.Key.Length * 2, e)));
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
+        candidates.AddRange([.. FillingCandidates(text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
         foreach (var (start, end, _, entry) in candidates.OrderByDescending(c => c.Rank).ThenBy(c => c.Start))
