@@ -37,7 +37,11 @@ const paths = [
     await p.locator('.news-hint__close').waitFor();
   }],
   ['Hint switch', '/help', p => p.locator('label[for="news-hint-toggle"]')],
-  ['Start tour', '/help', p => p.locator('a[href="/?tour=start"]')],
+  ['Start tour', '/help', p => p.locator('a[href="/?tour=start"]'), p => p.locator('#rundgaenge .fold__summary').click()],
+  // Folded sections open in place, without a jump.
+  ['Open help group', '/help', p => p.locator('#fragen > .fold > .fold__summary')],
+  ['Open older news', '/news', p => p.locator('.fold__summary').first()],
+  ['Open nutrition', '/recipe/yellow-kartoffelgratin', p => p.locator('.nutri .fold__summary')],
   ['Import status', '/import', p => p.locator('a.row--compact').first()],
   // Shopping list: put a recipe on it, then the list's own actions in order.
   ['Tab shopping', '/', p => p.locator('.tabbar a[href="/shopping"]')],

@@ -24,12 +24,13 @@ public static partial class FoodInMedium
         "späne", "spänen", "spalten", "blättchen", "raspel", "raspeln", "ganzen", "ganzes", "pulver", "pulverform", "qualität",
         "julienne", "rädchen", "rädli", "rauten", "ringli", "halbringe", "halbringen", "halbmonde", "halbmonden",
         "blätter", "blättern", "mocken", "möckli", "brocken", "klötzchen", "segmente", "segmenten", "grösse", "größe",
+        "bund", "topf", "töpfchen", "teile", "teilen", "zimmertemperatur", "raumtemperatur", "freilandhaltung", "bodenhaltung",
     ], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>What was done with the food: after the medium ("in Rum eingelegt") it hides the medium's own name.</summary>
     private const string Prepared =
         "eingelegt|eingeweicht|eingekocht|mariniert|geschnitten|gezupft|gewürfelt|gehackt|gehobelt|geteilt|zerteilt|zerkleinert"
-        + "|gekocht|gegart|gebraten|gebacken|geröstet|gedünstet|aufgelöst|angerührt|getaucht|gewendet|verpackt|abgefüllt|konserviert|abgetropft";
+        + "|gekocht|gegart|gebraten|gebacken|geröstet|gedünstet|aufgelöst|angerührt|getaucht|gewendet|verpackt|abgefüllt|konserviert|abgetropft|gerissen";
 
     [GeneratedRegex(@"^(?<food>.*?\p{L}.*?)\s+(?:im|in(?:\s+(?:der|dem|den|einer|einem))?)\s+(?<medium>.*\p{L}.*)$",
         RegexOptions.CultureInvariant)]
@@ -45,6 +46,14 @@ public static partial class FoodInMedium
     [GeneratedRegex(@"\s+(?:extra(?:\s+(?:vergine|nativ))?|vergine|nativ)$", RegexOptions.CultureInvariant)]
     private static partial Regex OilGrade();
 
+    /// <summary>"Wasser ohne Salz": what is left out is no part of the medium (<see cref="SaidOfTheFood"/>).</summary>
+    [GeneratedRegex(@"\s+ohne\s.*$", RegexOptions.CultureInvariant)]
+    private static partial Regex LeftOut();
+
+    /// <summary>"2 EL Wasser": the amount of the medium. A bare number may belong to a cut ("2 Hälften").</summary>
+    [GeneratedRegex(@"^(?:(?:ca\.?|circa|etwa)\s+)?(?:\d[\d.,/–-]*|[½¼¾⅓⅔]|eine[mnr]?|wenig|etwas)\s*(?:(?:el|tl|esslöffeln?|teelöffeln?|ml|dl|cl|l|litern?|g|kg|tassen?|prisen?|schuss)\.?\s+)", RegexOptions.CultureInvariant)]
+    private static partial Regex LeadingAmount();
+
     /// <summary>"in Grösse M", "in Bio-Qualität"; only a known grade, so that no food in front of it is lost.</summary>
     [GeneratedRegex(@"^grö(?:ss|ß)e\s+(?:x{0,2}[sl]|m|\d+)(?:\s*[-/]\s*(?:x{0,2}[sl]|m|\d+))?$|^(?:bio|premium|spitzen|top|sushi|sashimi)-qualität$", RegexOptions.CultureInvariant)]
     private static partial Regex Grade();
@@ -54,8 +63,8 @@ public static partial class FoodInMedium
     /// canned fruit ("Sirup") and salt water ("Lake"). Any other word in front ("Rum Sirup",
     /// "Tomaten Saft") or a "Sud" that is not the food's own names a food, and it is rated.
     /// </summary>
-    [GeneratedRegex(@"^(?:(?:(?:eigen|leicht|mild|natürlich|süß|süss|salzig|gezuckert|ungezuckert)(?:e[mnrs]?)?\s+)*(?:lake|salzlake|saft|sirup)"
-        + @"|eigene[mnr]?\s+(?:sud|aufguss|aufguß))$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:(?:(?:eigen|sein|ihr|leicht|mild|natürlich|süß|süss|salzig|gezuckert|ungezuckert)(?:e[mnrs]?)?\s+)*(?:lake|salzlake|saft|sirup)"
+        + @"|(?:(?:eigen|sein|ihr)e[mnr]?\s+)+(?:sud|aufguss|aufguß))$", RegexOptions.CultureInvariant)]
     private static partial Regex OwnLiquid();
 
     /// <summary>The size in front of a cut ("2-cm-würfel"), the only hyphenated word that is not a name.</summary>
@@ -98,6 +107,11 @@ public static partial class FoodInMedium
     public static IReadOnlyList<string> Parts(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
+        if (SoldPickled().Match(canonicalName.Trim()) is { Success: true } jar)
+        {
+            return jar.Groups["gherkin"].Success ? [PickledGherkin] : [];
+        }
+
         if (InMedium().Match(canonicalName.Trim()) is not { Success: true } line
             || DescribesNextFood(line.Groups["medium"].Value))
         {
@@ -114,11 +128,36 @@ public static partial class FoodInMedium
 
     /// <summary>
     /// "in Öl eingelegte Tomaten": the medium belongs to a food that follows it. "In aufgelöster
-    /// Butter" and "in fein gehackter Petersilie" name nothing in front, so they are the medium.
+    /// Butter", "in fein gehackter Petersilie" and "in Butter mit gehackter Petersilie" name nothing
+    /// in front, so they are the medium.
     /// </summary>
     private static bool DescribesNextFood(string medium) =>
         PreparedFood().Match(medium) is { Success: true } prepared
-            && prepared.Groups["front"].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(w => !OnlyDescribes().IsMatch(w));
+            && BehindLastMit(prepared.Groups["front"].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(w => !OnlyDescribes().IsMatch(w));
+
+    private static string BehindLastMit(string front) => $" {front}".Split(" mit ")[^1];
+
+    /// <summary>
+    /// What stands behind the medium and holds for the food in front too: what is left out ("ohne
+    /// Salz") and the animal ("in Streifen vom Rind"); empty when the line says neither.
+    /// </summary>
+    public static string SaidOfTheFood(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        return InMedium().Match(canonicalName.Trim()) is { Success: true } line
+            ? OfTheFood().Match(line.Groups["medium"].Value).Value
+            : string.Empty;
+    }
+
+    /// <summary>"Streifen vom Rind": a cut that names the animal of the food in front, no second food.</summary>
+    public static bool IsCutOfTheFood(string medium)
+    {
+        ArgumentNullException.ThrowIfNull(medium);
+        return OfTheFood().Match(medium) is { Success: true } said && WithoutPack(medium[..said.Index]).Length == 0;
+    }
+
+    [GeneratedRegex(@"\s+(?:ohne|vom|von)\s.*$", RegexOptions.CultureInvariant)]
+    private static partial Regex OfTheFood();
 
     /// <summary>
     /// "Thunfisch in Öl oder Wasser" offers two media of one food, not water instead of tuna: a
@@ -187,7 +226,7 @@ public static partial class FoodInMedium
     /// </summary>
     private static bool IsPlainLiquid(string medium)
     {
-        var name = TrailingPreparation().Replace(SecondPart().Replace(medium, string.Empty), string.Empty);
+        var name = OilGrade().Replace(TrailingPreparation().Replace(SecondPart().Replace(medium, string.Empty), string.Empty), string.Empty);
         return OwnLiquid().IsMatch(name)
             || name.EndsWith("wasser", StringComparison.Ordinal) || name.EndsWith("öl", StringComparison.Ordinal);
     }
@@ -198,7 +237,7 @@ public static partial class FoodInMedium
     /// </summary>
     private static string WithoutPack(string medium)
     {
-        var name = medium.Trim();
+        var name = LeadingAmount().Replace(LeftOut().Replace(medium.Trim(), string.Empty), string.Empty);
         for (var before = string.Empty; before != name;)
         {
             before = name;

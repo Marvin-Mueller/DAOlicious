@@ -92,16 +92,19 @@ public sealed partial class KnowledgeBase(
             return whole;
         }
 
-        // Traits come from the whole line (word matches already see every food); histamine
-        // and lactose take the worst load of the foods it names.
+        // Word matches see every food in the whole line, entries for a bare name only see a food that
+        // lies in something on its own. Histamine and lactose take the worst load of the foods.
+        // "Filet in Streifen (Lachs)" says behind the name which food it is, so there the whole line counts too.
         var loads = parts.Select(p => LookupOne(p, p)).ToList();
-        var histamines = loads.Select(l => l.Histamine).OfType<HistamineProfile>().ToList();
+        var histamines = loads.Select(l => l.Histamine)
+            .Append(FoodsInMedium(canonicalName).Count > 0 ? whole.Histamine : null)
+            .OfType<HistamineProfile>().ToList();
         var histamine = histamines.Count == 0 ? null : new HistamineProfile(
             histamines.Min(h => h.Class),
             histamines.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
             histamines.Any(h => h.FreshnessDependent));
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
-        return (whole.Match, histamine, lactoses.Count == 0 ? null : lactoses.Max());
+        return (WithFoodsInMedium(whole.Match, canonicalName, rawText), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
@@ -224,20 +227,16 @@ public sealed partial class KnowledgeBase(
 
     private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
     {
-        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
+        var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), canonicalName, rawText);
+        var foods = FoodsInMedium(canonicalName);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives)
-            .Where(a => (a.Context == context || a.Context == CookingContext.Any) && !IsAlreadyDone(a, match, canonicalName))
-            .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
-            {
-                Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
-                    a.ToCanonical ?? SubstituteKey(a.ToDisplay)),
-                Ratio = a.Ratio,
-                Units = a.Units ?? [],
-                NotWhenDefining = a.NotWhenDefining,
-            });
+            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: a))
+            .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
+            .Select(x => (x.Entry, Swap: ToSubstitution(x.Swap, canonicalName)))
+            .Select(x => foods.Count < 2 ? x.Swap : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Contains(x.Entry)))
+            .OfType<Substitution>();
 
         var labelCheck = match.MayContain == FoodTraits.None
             ? []
@@ -252,9 +251,15 @@ public sealed partial class KnowledgeBase(
             };
 
         var food = FoodToSwap(canonicalName);
-        var own = substitutions.FindAll(food, context);
-        return [.. own
-            .Concat(own.Count == 0 ? Inherited(food, context) : [])
+        var curated = Curated(food, context);
+        if (food == canonicalName && foods.Count > 1)
+        {
+            curated = [.. curated
+                .Select(s => SettlingOnlyItsFood(s, foods, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay)))
+                .OfType<Substitution>()];
+        }
+
+        return [.. curated
             .Select(s => s with { FromCanonical = canonicalName })
             .Concat(fromTraits)
             .Concat(labelCheck)
@@ -263,6 +268,20 @@ public sealed partial class KnowledgeBase(
             .ThenBy(s => s.Context == context ? 0 : 1)
             .ThenBy(s => s.LabelCheck ? 1 : 0)];
     }
+
+    /// <summary>The curated swaps of a name, or else those it inherits.</summary>
+    private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context) =>
+        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : [.. Inherited(canonicalName, context)];
+
+    private static Substitution ToSubstitution(TraitAlternative swap, string canonicalName) =>
+        new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)
+        {
+            Fixes = new SubstitutionFixes(swap.FixesHistamine, swap.FixesLactose, swap.FixesTraits,
+                swap.ToCanonical ?? SubstituteKey(swap.ToDisplay)),
+            Ratio = swap.Ratio,
+            Units = swap.Units ?? [],
+            NotWhenDefining = swap.NotWhenDefining,
+        };
 
     /// <summary>
     /// Word variants inherit the curated swaps of their main entry: "Magerquark" and

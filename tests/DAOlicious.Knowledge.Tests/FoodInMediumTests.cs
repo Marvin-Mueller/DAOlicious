@@ -59,6 +59,11 @@ public class FoodInMediumTests
     [InlineData("kartoffeln in würfeln mit schale", new[] { "kartoffeln" })]
     [InlineData("gurken in grösse m rotwein", new[] { "gurken", "grösse m rotwein" })] // a grade hides no food
     [InlineData("gurken in rotwein-qualität", new[] { "gurken", "rotwein-qualität" })]
+    [InlineData("tomaten in olivenöl mit gehackter petersilie", new[] { "tomaten", "olivenöl", "gehackter petersilie" })]
+    [InlineData("tomaten in butter mit fein gehacktem knoblauch", new[] { "tomaten", "butter", "fein gehacktem knoblauch" })]
+    [InlineData("thunfisch in wasser ohne salz", new[] { "thunfisch", "wasser" })]
+    [InlineData("safran in 2 el wasser", new[] { "safran", "wasser" })]
+    [InlineData("tomaten in ca. 2 el olivenöl", new[] { "tomaten", "olivenöl" })]
     public void Parts_AreTheFoodAndWhatItLiesIn(string canonical, string[] expected) =>
         Assert.Equal(expected, FoodInMedium.Parts(canonical));
 
@@ -101,6 +106,14 @@ public class FoodInMediumTests
     [InlineData("gelatine in blättern", "gelatine")]
     [InlineData("wurst in rädli", "wurst")]
     [InlineData("schweinefleisch in mocken", "schweinefleisch")]
+    [InlineData("thunfisch in seinem saft", "thunfisch")]
+    [InlineData("tomaten in ihrem eigenen saft", "tomaten")]
+    [InlineData("petersilie im bund", "petersilie")]
+    [InlineData("rosmarin im topf", "rosmarin")]
+    [InlineData("poulet in teilen", "poulet")]
+    [InlineData("butter in zimmertemperatur", "butter")]
+    [InlineData("eier in freilandhaltung", "eier")]
+    [InlineData("mozzarella in stücke gerissen", "mozzarella")]
     public void Parts_LeaveOutPacksCutsAndGrades(string canonical, string food) =>
         Assert.Equal([food], FoodInMedium.Parts(canonical));
 
@@ -108,6 +121,7 @@ public class FoodInMediumTests
     [InlineData("tomaten")]
     [InlineData("ingwer")] // "in" inside a word
     [InlineData("in öl eingelegte tomaten")] // the medium describes the food after it
+    [InlineData("frische in öl mit knoblauch eingelegte tomaten")]
     [InlineData("frische in scheiben geschnittene champignons")]
     [InlineData("frische in feine scheiben geschnittene champignons")]
     [InlineData("tomaten in 2")]
@@ -118,6 +132,10 @@ public class FoodInMediumTests
     [InlineData("tomaten in olivenöl", ToleranceClass.Avoid)]
     [InlineData("rohschinken in butter", ToleranceClass.Avoid)]
     [InlineData("tomaten in aufgelöster butter", ToleranceClass.Avoid)]
+    [InlineData("rohschinken in butter mit gehackter petersilie", ToleranceClass.Avoid)]
+    [InlineData("tomaten in olivenöl mit gehackter petersilie", ToleranceClass.Avoid)]
+    [InlineData("tomaten in olivenöl mit gehacktem knoblauch", ToleranceClass.Avoid)]
+    [InlineData("lachskonserve in olivenöl", ToleranceClass.Avoid)]
     [InlineData("gurken in öl mit tomaten", ToleranceClass.Avoid)]
     [InlineData("gurken in tomaten", ToleranceClass.Avoid)] // the worse of both, also when it is the medium
     [InlineData("gurken in rotwein", ToleranceClass.Avoid)]
@@ -254,4 +272,133 @@ public class FoodInMediumTests
         Assert.DoesNotContain(
             Kb.FindAll("rohschinken in rotwein", "", CookingContext.Any),
             s => s.Fixes is { Histamine: true });
+
+    [Theory]
+    [InlineData("300 g Köhler in Öl", "köhler in öl", FoodTraits.Fish)]
+    [InlineData("300 g Köhler in Streifen", "köhler in streifen", FoodTraits.Fish)]
+    [InlineData("300 g Köhler in Salzwasser", "köhler in salzwasser", FoodTraits.Fish)]
+    [InlineData("500 g gemischtes Gemüse in kleinen Würfeln", "gemischtes gemüse in kleinen würfeln", FoodTraits.Celery | FoodTraits.Soy)]
+    [InlineData("500 g Wurzelgemüse in Streifen", "wurzelgemüse in streifen", FoodTraits.Celery)]
+    [InlineData("12 Schnecken in Öl", "schnecken in öl", FoodTraits.Molluscs)]
+    [InlineData("12 Schnecken im Glas", "schnecken im glas", FoodTraits.Molluscs)]
+    [InlineData("600 g Filet in Streifen", "filet in streifen", FoodTraits.Meat | FoodTraits.Fish)]
+    [InlineData("1 Zunge in Salzwasser", "zunge in salzwasser", FoodTraits.Meat)]
+    [InlineData("600 g Wild in Rotwein", "wild in rotwein", FoodTraits.Meat | FoodTraits.Alcohol)]
+    [InlineData("3 EL Essig in Wasser", "essig in wasser", FoodTraits.Sulphites)]
+    [InlineData("4 Schnitzel in veganer Sauce", "schnitzel in veganer sauce", FoodTraits.Meat)] // only the sauce is vegan
+    public void Traits_OfTheFoodInFront_AreInTheLine(string raw, string canonical, FoodTraits expected)
+    {
+        var profile = Kb.LookupProfile(canonical, raw);
+
+        Assert.Equal(expected, expected & ((profile?.Contains | profile?.MayContain) ?? FoodTraits.None));
+    }
+
+    [Theory]
+    [InlineData("Gemüse in Streifen ohne Sellerie", "gemüse in streifen ohne sellerie", FoodTraits.Celery)]
+    [InlineData("Gemüse in Streifen (ohne Sellerie)", "gemüse in streifen", FoodTraits.Celery)]
+    [InlineData("Wurst in Scheiben (vegan)", "wurst in scheiben", FoodTraits.Meat)]
+    [InlineData("vegane Wurst in Öl", "vegane wurst in öl", FoodTraits.Meat)]
+    [InlineData("Filet in Streifen (Rind)", "filet in streifen", FoodTraits.Fish)]
+    [InlineData("Filet in Streifen vom Rind", "filet in streifen vom rind", FoodTraits.Fish | FoodTraits.Pork)]
+    [InlineData("Hackfleisch in Stücken vom Rind", "hackfleisch in stücken vom rind", FoodTraits.Pork)]
+    public void Traits_TheLineRulesOut_StayOut(string raw, string canonical, FoodTraits excluded)
+    {
+        var profile = Kb.LookupProfile(canonical, raw);
+
+        Assert.Equal(FoodTraits.None, excluded & ((profile?.Contains | profile?.MayContain) ?? FoodTraits.None));
+    }
+
+    private static readonly string[] CheckedMedia = ["in öl", "in salzwasser", "in feinen streifen"];
+
+    /// <summary>
+    /// An entry for a bare name answers for the food in front of "in", so the line must carry what
+    /// the entry says, or stay unchecked.
+    /// </summary>
+    [Fact]
+    public void EveryBareNameEntry_KeepsItsTraitsOrTheGap_InAMedium()
+    {
+        var traits = TraitMatcher.LoadEmbedded();
+        var names = traits.Entries.Where(e => e.Mode == TraitMatchMode.Name).Select(e => e.Key).Distinct().ToList();
+        var lost =
+            from name in names
+            from medium in CheckedMedia
+            let line = $"{name} {medium}"
+            where Kb.GapOf(line, line) is not (KnowledgeGap.Allergens or KnowledgeGap.Unknown)
+            let alone = traits.Match(name)
+            let profile = Kb.LookupProfile(line, line)
+            where (alone.Contains & ~(profile?.Contains ?? FoodTraits.None)) != FoodTraits.None
+                || (alone.MayContain & ~((profile?.Contains | profile?.MayContain) ?? FoodTraits.None)) != FoodTraits.None
+            select line;
+
+        Assert.NotEmpty(names);
+        Assert.Empty(lost);
+    }
+
+    [Fact]
+    public void FishNamedBehindTheCut_IsRatedAsFish()
+    {
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+            """[{ "name": "Frischfisch", "canonical_name": "frischfisch ladenregal", "category": "Fish", "class": "Uncertain", "mechanisms": [], "freshness_dependent": true }]""",
+            "[]"));
+
+        Assert.Equal(ToleranceClass.Uncertain, kb.LookupProfile("filet in streifen", "Filet in Streifen (Lachs)")?.Histamine.Class);
+    }
+
+    [Fact]
+    public void FishRatedByHowItIsKept_StillRatesItsMedium()
+    {
+        const string entries = """
+            [
+              { "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
+              { "name": "Gesalzene Fische", "canonical_name": "gesalzene fische", "category": "Fish", "class": "Uncertain", "mechanisms": [], "freshness_dependent": false },
+              { "name": "Fischkonserven", "canonical_name": "fischkonserven", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false }
+            ]
+            """;
+        var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(entries, "[]"));
+
+        Assert.Equal(ToleranceClass.Uncertain, kb.LookupProfile("matjes", "")?.Histamine.Class);
+        Assert.Equal(ToleranceClass.Avoid, kb.LookupProfile("matjes in tomaten", "")?.Histamine.Class);
+        Assert.Equal(ToleranceClass.Avoid, kb.LookupProfile("matjes in der dose", "")?.Histamine.Class); // the can counts, not the name
+        Assert.Equal(KnowledgeGap.Unknown, kb.GapOf("matjes in blubber", "matjes in blubber"));
+    }
+
+    [Theory]
+    [InlineData("tomaten in olivenöl extra vergine oder wasser", "wasser")]
+    [InlineData("tomaten in nativem olivenöl extra oder wasser", "wasser")]
+    [InlineData("tomaten in wasser oder olivenöl extra vergine", "olivenöl extra vergine")]
+    public void SecondMedium_IsNoSwap_AlsoWithTheGradeOfAnOil(string canonical, string medium)
+    {
+        var picks = Kb.FindAll(canonical, canonical, CookingContext.Any)
+            .Where(s => s.Note == KnowledgeBase.EitherOrNote)
+            .Select(s => s.Fixes?.SubstituteKey).ToList();
+
+        Assert.NotEmpty(picks);
+        Assert.DoesNotContain(medium, picks);
+    }
+
+    [Theory]
+    [InlineData("salami in rotwein")]
+    [InlineData("speck in rotwein")]
+    [InlineData("sauerkraut in weisswein")]
+    public void SwapOfOneFood_DoesNotClearTheHistamineOfTheOther(string canonical)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+        if (kb.GapOf(canonical, canonical) != KnowledgeGap.None)
+        {
+            Assert.False(TestSighi.HasFullList); // the demo list does not know every food here
+            return;
+        }
+
+        Assert.DoesNotContain(kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes is { Histamine: true });
+    }
+
+    [Fact]
+    public void SwapOfOneFood_DoesNotClearTheTraitsOfTheOther()
+    {
+        // The ham can go, the bacon it lies in stays.
+        Assert.Contains(Kb.FindAll("rohschinken", "", CookingContext.Any), s => s.Fixes?.Traits.HasFlag(FoodTraits.Pork) == true);
+        Assert.DoesNotContain(
+            Kb.FindAll("rohschinken in schweinefleisch", "", CookingContext.Any),
+            s => !s.LabelCheck && s.Fixes?.Traits.HasFlag(FoodTraits.Pork) == true);
+    }
 }

@@ -125,19 +125,21 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(canonicalName)));
-        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(rawText)));
+        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(canonicalName))));
+        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(rawText))));
         var written = $"{canonicalContent} {rawContent}";
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written), text);
-        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
+        var shape = LineShape.Of(canonicalContent, rawContent);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent), written, shape), text);
+        var all = found.ToList();
+        _ = found.RemoveAll(f => IsSettledCut(f, all, text) || IsPurposeBake(f, all, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
         }
 
-        found = found.ConvertAll(f => AsPurposeOfDough(f, canonicalContent, rawContent));
+        found = [.. found.Select(f => AsPurposeOfDough(f, all, text, canonicalContent, rawContent))];
 
         // Qualifiers only count for the ingredient itself, never inside an alternative:
         // "Hackfleisch oder veganes Hack" stays meat.
@@ -198,7 +200,7 @@ public sealed partial class TraitMatcher
         (contains, may) = PollenKinds.Normalize(TreeNutKinds.Normalize(contains, may, removes));
         return new TraitMatch(contains, may, lactoseFree ? LactoseLoad.None : lactose, lactoseFree, matched)
         {
-            HeadEntries = [.. found.Where(f => IsHead(text, f.End)).Select(f => f.Entry).Distinct()],
+            HeadEntries = [.. found.Where(f => IsHead(text, f.End) && SplitBakeAround(f, found, text) is null).Select(f => f.Entry).Distinct()],
             OpenFilling = HasOpenFilling(found, text, joined),
         };
     }
@@ -236,11 +238,11 @@ public sealed partial class TraitMatcher
         FindLongestMatches(Fold(written), Fold(JoinHyphens(written)), written: written);
 
     private List<(TraitEntry Entry, int End)> FindLongestMatches(
-        string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null)
+        string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null, LineShape? shape = null)
     {
         var gaps = LooseGaps(written ?? text);
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
-        foreach (var entry in Entries)
+        foreach (var entry in Entries.Where(e => e.After is null))
         {
             foreach (var start in Occurrences(text, entry.Key, entry.Mode)
                 .Where(s => !IsRuledOut(entry, text, joined, s) && StandsTogether(entry, s, gaps)))
@@ -256,6 +258,7 @@ public sealed partial class TraitMatcher
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
+        candidates.AddRange(SplitBakeCandidates(text, joined ?? text, shape ?? new LineShape(0, [text]), candidates));
         candidates.AddRange([.. FillingCandidates(text, candidates)]);
         var accepted = new List<(int Start, int End)>();
         var result = new List<(TraitEntry Entry, int End)>();
