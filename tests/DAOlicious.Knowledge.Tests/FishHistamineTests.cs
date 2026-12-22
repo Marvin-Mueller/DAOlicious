@@ -149,6 +149,9 @@ public class FishHistamineTests
     [InlineData("Graved Lachs gewürzt")]
     [InlineData("Gravlax gewürzt mit Dill")]
     [InlineData("Graved Lachs mit Graved-Lachs-Sauce")]
+    [InlineData("Graved Lachs - Senfsauce")]
+    [InlineData("Fischsauce für Gravlax")]
+    [InlineData("Sardellensauce für Gravlax")]
     public void CuredFish_IsRatedLikeSaltedFish_EvenWhenTheFishItselfIsWellTolerated(string name)
     {
         var histamine = Histamine(name);

@@ -13,7 +13,6 @@
 <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Import.Title"]</h1>
-    <p class="page-subtitle">@T["Import.Subtitle"]</p>
 </header>
 @if (Shortcut == "old")
 {
@@ -99,10 +98,9 @@
 
     @* Own recipe: an empty draft opens the same check page as a read one; no reading
        step, so it works without a Claude key too. *@
-    <form method="post" data-enhance @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="import-source">
+    <form method="post" data-enhance @formname="own-recipe" @onsubmit="HandleOwnRecipe" class="import-source" data-tour="import-own">
         <AntiforgeryToken />
         <button type="submit" class="btn btn--secondary btn--block"><Icon Name="pencil" />@T["Draft.Own"]</button>
-        <p class="hint">@T["Draft.Own.Hint"]</p>
     </form>
 
     @* Sharing from Instagram, TikTok & co. needs a one-time setup per phone: illustrated

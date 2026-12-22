@@ -31,9 +31,12 @@ _COLOUR_AFTER_RE = re.compile(
 # depends on the noun's gender and number, so only listed pairs are rewritten; other foods keep
 # the plain comma rule.
 _FORM_AFTER_RE = re.compile(
-    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild)[-\s]*)*"
-    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert|gebeizt|grav[ae]d)"
-    r"(?:e|er|es|en)?(?=[\s,;]|$)",
+    r"^([^\W\d_][\w-]*)\s*,\s*(?:"
+    # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
+    r"(?:(?:kalt|hei(?:ß|ss)|haus|selbst|frisch|mild|leicht)[-\s]*)*(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
+    r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
+    r"(?P<kept>getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
+    r")(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
 )
 
@@ -82,7 +85,7 @@ _FORMS: dict[str, dict[str, str]] = {
         **_fish(("wildlachs",), "gebeizter wildlachs"),
         **_fish(("forelle", "forellen"), "gebeizte forelle"),
         **_fish(("lachsforelle", "lachsforellen"), "gebeizte lachsforelle"),
-        **_fish(("saibling", "saiblings"), "gebeizter saibling"),
+        **_fish(("saibling", "saiblings", "saiblinge"), "gebeizter saibling"),
         **_fish(("zander",), "gebeizter zander"),
         **_fish(("felchen",), "gebeizte felchen"),
         **_fish(("makrele", "makrelen"), "gebeizte makrele"),
@@ -91,7 +94,7 @@ _FORMS: dict[str, dict[str, str]] = {
         **_fish(("dorsch",), "gebeizter dorsch"),
         **_fish(("thunfisch",), "gebeizter thunfisch"),
         **_fish(("wolfsbarsch",), "gebeizter wolfsbarsch"),
-        "fisch": "gebeizter fisch",
+        **_fish(("fisch",), "gebeizter fisch"),
     },
     "gesalzen": {"fisch": "gesalzene fische"},
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
@@ -110,7 +113,7 @@ def form_in_front(text: str) -> str:
     match = _FORM_AFTER_RE.match(text)
     if match is None:
         return text
-    method = match.group(2).lower()
+    method = (match["cured"] or match["kept"]).lower()
     food = match.group(1).lower()
     return _FORMS[_FORM_SPELLINGS.get(method, method)].get(food, text)
 
@@ -118,6 +121,23 @@ def form_in_front(text: str) -> str:
 def colour_in_front(text: str) -> str:
     """Move an inflected colour from after the noun in front of it ("weißer Pfeffer")."""
     return _COLOUR_AFTER_RE.sub(r"\2 \1", text)
+
+
+# Names after normalize(): "Gravlax-Senf-Dill-Sauce", "Graved Lachsgewürz". What goes with cured
+# fish holds none of it, the same rule as CuredFishSauces.cs has for the rating.
+_CURED_FISH = r"(?:grav(?:ed|ad)? ?(?:lachs|lax)|beizlachs)"
+_CURED_FISH_SAUCE_RE = re.compile(
+    rf"\b{_CURED_FISH}(?: ?(?:honig|senf|dill))* ?"
+    r"(?:(?P<sauce>saucen?|sossen?|dressings?)|gewuerz(?:e|mischung(?:en)?|zubereitung)?|beize)\b"
+)
+_FOR_CURED_FISH_RE = re.compile(rf"(?<=\w) (?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}$")
+
+
+def fold_cured_fish_sauce(name: str) -> str:
+    """The sauce or spice mix named after cured fish as "gravlaxsauce" or "gewuerz", and what is
+    only meant for the fish ("dill fuer gravlax") without it. ``name`` is normalized."""
+    folded = _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", name)
+    return _FOR_CURED_FISH_RE.sub("", folded)
 
 
 def fold_spelling(name: str) -> str:

@@ -276,5 +276,6 @@ test('Today card: "Gekocht" logs today\'s dish in the diary', async ({ page, con
 
 test('Help explains how choosing together works', async ({ page }) => {
   await page.goto('/help');
+  await page.locator('#fragen > .fold > .fold__summary').click();
   await expect(page.getByText('Wie funktioniert „Gemeinsam wählen“?')).toBeVisible();
 });

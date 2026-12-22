@@ -12,13 +12,14 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 internal static partial class CuredFishSauces
 {
-    private const string Join = @"[\s\u002D\u2010\u2011]*";
+    /// <summary>One gap or one hyphen: in "Graved Lachs - Senfsauce" the dash separates two foods.</summary>
+    private const string Join = @"(?:\s+|[\u002D\u2010\u2011])?";
 
     private const string Cured = $@"(?<!\p{{L}})(?:grav(?:ed|ad)?{Join}(?:lachs|lax)|grav(?:ed|ad)|beizlachs)";
 
     /// <summary>The end of the word counts: "Graved Lachs gewürzt" is the seasoned fish.</summary>
     private const string Head =
-        @"(?:(?<sauce>saucen?|so(?:ß|ss)en?|(?<dressing>dressing)s?)|gew(?:ü|ue)rz(?:e|mischung(?:en)?|zubereitung)?)(?!\p{L})";
+        @"(?:(?<sauce>saucen?|so(?:ß|ss)en?|(?<dressing>dressing)s?)|gew(?:ü|ue)rz(?:e|mischung(?:en)?|zubereitung)?|beize)(?!\p{L})";
 
     [GeneratedRegex(
         $@"{Cured}(?<with>(?:{Join}(?:honig|senf|dill))*){Join}{Head}"
@@ -30,6 +31,9 @@ internal static partial class CuredFishSauces
     public static string Respell(string text) => Name().Replace(text, m =>
         $"{m.Groups["with"].Value} {m.Groups["dressing"].Value} graved lachs {(m.Groups["sauce"].Success ? "sauce" : "gewürz")}");
 
-    /// <summary>The text without them, for asking which fish is left: "Forelle mit Gravlaxsauce" is the trout.</summary>
-    public static string Drop(string text) => Name().Replace(text, " ");
+    /// <summary>
+    /// The text without the cured fish in them, for asking which fish is left: "Forelle mit Gravlaxsauce"
+    /// is the trout, "Sardellensauce für Gravlax" the anchovy.
+    /// </summary>
+    public static string Drop(string text) => Name().Replace(text, m => $" {m.Groups["with"].Value} ");
 }

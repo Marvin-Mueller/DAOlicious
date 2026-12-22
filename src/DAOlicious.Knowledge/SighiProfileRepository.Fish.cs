@@ -106,13 +106,28 @@ public sealed partial class SighiProfileRepository
         var name = string.Join(' ', words);
         var key = StockEndings.Any(e => words[^1].EndsWith(e, StringComparison.Ordinal))
             ? StockKey
-            : PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key
+            : PreservedFishKey(name)
                 ?? (CuredFish().IsMatch(name) ? CuredFishKey : null)
                 ?? (words.Any(w => SmokedPrefixes.Any(p => w.StartsWith(p, StringComparison.Ordinal))) ? SmokedFishKey : null)
                 ?? words.Reverse().Select(w => ListedFishKey(w) ?? AvoidFishInFront(w)).OfType<string>().MinBy(k => _sighiIndex[k].ParsedClass)
                 ?? (HeadIsCutOrUnknown(canonicalName) ? FreshFishKey : null);
         return key is not null && _sighiIndex.TryGetValue(key, out var entry) ? MapHistamine(entry) : null;
     }
+
+    /// <summary>
+    /// The entry for how a fish is kept, when the name says so ("Hering in Essig", "Lachs in der
+    /// Dose"); null for any other name. It rates the kept fish instead of the fresh one.
+    /// </summary>
+    public HistamineProfile? HistamineOfPreservedFish(string canonicalName)
+    {
+        ArgumentNullException.ThrowIfNull(canonicalName);
+        return PreservedFishKey(Normalize(canonicalName)) is { } key && _sighiIndex.TryGetValue(key, out var entry)
+            ? MapHistamine(entry)
+            : null;
+    }
+
+    private static string? PreservedFishKey(string name) =>
+        PreservedFish.FirstOrDefault(p => name.Contains(p.Part, StringComparison.Ordinal)).Key;
 
     /// <summary>
     /// True when the compound head is missing or is a cut filed under meat ("Fischfilet"): only

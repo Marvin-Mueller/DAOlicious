@@ -83,6 +83,25 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Rhabarber") == "produce"
 
 
+def test_a_finished_bake_counts_only_without_another_food() -> None:
+    assert department_of("Glutenfreier Kuchen ohne Weizenstärke") == "bakery"
+    assert department_of("Glutenfrei Paniertes") == "meat-fish"
+    assert department_of("Butter für Kuchen") == "dairy"
+    assert department_of("Öl für die Nuggets") == "pantry"
+    assert department_of("Reiskuchen") == "other"
+
+
+def test_a_frozen_bake_is_found_by_the_written_line() -> None:
+    recipe = {
+        "ingredients": [
+            {"canonical_name": "strudel", "raw": "1 Strudel, tiefgekühlt"},
+            {"canonical_name": "strudel", "raw": "1 Strudel mit Sahne"},
+        ]
+    }
+    annotate(recipe)
+    assert [line["department"] for line in recipe["ingredients"]] == ["frozen", "bakery"]
+
+
 def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
     assert department_of("Brosmen") == "pantry"
     for name in ("Brosmen Filet", "Brosmen-Filets", "Brosmen Rückenfilet", "Brosmen Steaks"):
@@ -96,6 +115,34 @@ def test_the_glaze_for_eel_is_a_sauce() -> None:
         assert department_of(name) == "pantry"
         assert ingredient_icons.icon_of(name) == "sauce-bottle"
     assert department_of("Unagi") == "meat-fish"
+
+
+def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
+    for name in (
+        "Gravlax",
+        "Gravad Lax",
+        "Graved Lachs",
+        "Gravlax gewürzt",
+        "Graved Lachs - Senfsauce",
+    ):
+        assert department_of(name) == "meat-fish", name
+        assert ingredient_icons.icon_of(name) == "salmon", name
+    for name in (
+        "Gravlaxsauce",
+        "Gravlax-Sauce",
+        "Gravlax-Senf-Dill-Sauce",
+        "Graved Lachssauce",
+        "Gravlax Dressing",
+    ):
+        assert department_of(name) == "pantry", name
+        assert ingredient_icons.icon_of(name) == "sauce-bottle", name
+    for name in ("Gravlax-Gewürz", "Graved Lachsgewürz", "Gravlax-Beize", "Gewürz für Gravlax"):
+        assert department_of(name) == "spices", name
+        assert ingredient_icons.icon_of(name) != "salmon", name
+    assert department_of("Dill für Gravlax") == "produce"
+    assert ingredient_icons.icon_of("Dill für Gravlax") == "dill"
+    assert department_of("Senfsauce für Gravlax") == department_of("Senfsauce")
+    assert ingredient_icons.icon_of("Senfsauce für Gravlax") is None
 
 
 def test_order_lists_every_department_once_with_other_last() -> None:

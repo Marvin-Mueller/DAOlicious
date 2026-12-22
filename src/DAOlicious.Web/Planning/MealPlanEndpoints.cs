@@ -39,7 +39,7 @@ public static class MealPlanEndpoints
     public const string ModeParam = "mode";
 
     /// <summary>How far ahead a recipe can be planned.</summary>
-    public const int DaysAhead = 28;
+    public const int DaysAhead = PlanDays.Ahead;
 
     /// <summary>Address of the week that contains <paramref name="day"/>.</summary>
 #pragma warning disable CA1055 // relative URL for href attributes and redirects
@@ -47,17 +47,13 @@ public static class MealPlanEndpoints
         $"{PagePath}?{WeekParam}={Iso(MealPlan.WeekStart(day))}";
 #pragma warning restore CA1055
 
-    /// <summary>
-    /// Reads a date in ISO form ("2026-12-08"); null when malformed or in the calendar's first or
-    /// last year, where the weeks around it cannot be counted.
-    /// </summary>
+    /// <inheritdoc cref="PlanDays.Parse"/>
     public static DateOnly? ParseDay(string? value) =>
-        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
-            && day.Year > DateOnly.MinValue.Year && day.Year < DateOnly.MaxValue.Year ? day : null;
+        PlanDays.Parse(value);
 
     /// <summary>Reads a meal by name; null when unknown.</summary>
     public static MealSlot? ParseMeal(string? value) =>
-        Enum.TryParse<MealSlot>(value, ignoreCase: false, out var meal) && Enum.IsDefined(meal) && !int.TryParse(value, out _) ? meal : null;
+        PlanDays.ParseMeal(value);
 
     /// <summary>
     /// The day and meal the household is currently picking a recipe for, if any. A pick for
@@ -72,7 +68,7 @@ public static class MealPlanEndpoints
     }
 
     /// <summary>Whether a day can be planned: today up to <see cref="DaysAhead"/> days ahead.</summary>
-    public static bool CanPlan(DateOnly day, DateOnly today) => day >= today && day <= today.AddDays(DaysAhead);
+    public static bool CanPlan(DateOnly day, DateOnly today) => PlanDays.CanPlan(day, today);
 
     /// <summary>
     /// The day and meal a form posts (<c>day</c>, <c>meal</c>) when that day can still be
@@ -85,7 +81,7 @@ public static class MealPlanEndpoints
     }
 
     /// <summary>ISO form of a day for URLs and form values ("2026-12-08").</summary>
-    public static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    public static string Iso(DateOnly day) => PlanDays.Iso(day);
 
     /// <summary>Maps the week-plan routes.</summary>
     public static IEndpointRouteBuilder MapMealPlanEndpoints(this IEndpointRouteBuilder app)
@@ -183,18 +179,13 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(back);
             }
 
-            var move = host.Move(form["id"].ToString(), day, meal, today);
-            if (move.Result == PlanMoveResult.Full)
+            var move = Move(host, list, form["id"].ToString(), day, meal, today);
+            return Results.LocalRedirect(move.Result switch
             {
-                return Results.LocalRedirect($"{back}&{MovedParam}=voll");
-            }
-
-            if (move is { Result: PlanMoveResult.Moved, Before: { } before } && before.Day != day)
-            {
-                list.MoveFreshDay(before.RecipeId, before.Day, day);
-            }
-
-            return move.Result == PlanMoveResult.Moved ? Results.LocalRedirect($"{WeekUrl(day)}&{MovedParam}={Iso(day)}") : Results.LocalRedirect(back);
+                PlanMoveResult.Full => $"{back}&{MovedParam}=voll",
+                PlanMoveResult.Moved => $"{WeekUrl(day)}&{MovedParam}={Iso(day)}",
+                PlanMoveResult.NotFound or _ => back,
+            });
         });
 
         // "Fill the week": a green dinner for every open evening, for the party under "Today for".
@@ -245,6 +236,18 @@ public static class MealPlanEndpoints
         });
 
         return app;
+    }
+
+    /// <summary>Moves a planned dish with its party and guests; lines to buy fresh on the cooking day follow it on the shopping list.</summary>
+    internal static PlanMove Move(Guests.GuestHost host, ShoppingListStore list, string? id, DateOnly day, MealSlot meal, DateOnly today)
+    {
+        var move = host.Move(id, day, meal, today);
+        if (move is { Result: PlanMoveResult.Moved, Before: { } before } && before.Day != day)
+        {
+            list.MoveFreshDay(before.RecipeId, before.Day, day);
+        }
+
+        return move;
     }
 
     /// <summary>

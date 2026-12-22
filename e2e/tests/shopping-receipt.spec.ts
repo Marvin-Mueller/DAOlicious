@@ -24,6 +24,7 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
     await prices.getByRole('link', { name: 'Vom Kassenzettel übernehmen' }).tap({ timeout: 3_000 });
     await expect(page).toHaveURL(/\/shopping\/receipt$/);
 
+    await page.getByText('Text einfügen').click();
     await page.getByLabel('Text vom Kassenzettel').fill(`COOP\n${item} Bio   3.10 A\nTotal CHF   3.10\n`);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
 
@@ -58,6 +59,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
   const receipt = `MIGROS\n${line}   2.40 A\nTotal CHF   2.40\n`;
   const readReceipt = async () => {
     await page.goto('/shopping/receipt');
+    await page.getByText('Text einfügen').click();
     await page.getByLabel('Text vom Kassenzettel').fill(receipt);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
   };
@@ -103,6 +105,7 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
   const line = `${item} Bio`;
   const readReceipt = async () => {
     await page.goto('/shopping/receipt');
+    await page.getByText('Text einfügen').click();
     await page.getByLabel('Text vom Kassenzettel').fill(`COOP\n${line}   1.95 A\nTotal CHF   1.95\n`);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
   };

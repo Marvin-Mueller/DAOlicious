@@ -92,29 +92,24 @@ public sealed partial class KnowledgeBase(
             return whole;
         }
 
-        // Traits come from the whole line (word matches already see every food); histamine
-        // and lactose take the worst load of the foods it names.
-        var loads = parts.Select(p => LookupOne(p, p)).ToList();
-        var histamines = loads.Select(l => l.Histamine).OfType<HistamineProfile>().ToList();
+        // Word matches see every food in the whole line, entries for a bare name only see a food that
+        // lies in something on its own. Histamine and lactose take the worst load of the foods.
+        // "Filet in Streifen (Lachs)" says behind the name which food it is, so there the whole line counts too.
+        // What the line says of a food ("(laktosefrei)") holds for its load as well; next to "und" it is open which food is meant.
+        var foods = FoodsInMedium(canonicalName, rawText);
+        var loads = JoinedFoods.Parts(canonicalName).Count == 0
+            ? foods.ConvertAll(f => LookupOne(f.Name, f.Text))
+            : [.. parts.Select(p => LookupOne(p, p))];
+        var histamines = loads.Select(l => l.Histamine)
+            .Append(foods.Count > 0 ? whole.Histamine : null)
+            .OfType<HistamineProfile>().ToList();
         var histamine = histamines.Count == 0 ? null : new HistamineProfile(
             histamines.Min(h => h.Class),
             histamines.Aggregate(HistamineMechanisms.None, (m, h) => m | h.Mechanisms),
             histamines.Any(h => h.FreshnessDependent));
         var lactoses = loads.Select(l => l.Lactose).Append(whole.Lactose).OfType<LactoseLoad>().ToList();
-        return (whole.Match, histamine, lactoses.Count == 0 ? null : lactoses.Max());
+        return (WithFoodsInMedium(whole.Match, foods), histamine, lactoses.Count == 0 ? null : lactoses.Max());
     }
-
-    /// <summary>
-    /// The foods of a joined line ("salz und pfeffer"), or none when the whole name is a known
-    /// food of its own (a neutral food or an exact histamine entry or alias).
-    /// </summary>
-    private IReadOnlyList<string> Joined(string canonicalName) =>
-        JoinedFoods.Parts(canonicalName) is { Count: > 0 } parts
-            && !neutral.Contains(canonicalName)
-            && sighi.HistamineOf(canonicalName) is null
-            && sighi.HistamineOfAlias(canonicalName) is null
-                ? parts
-                : [];
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
@@ -128,13 +123,16 @@ public sealed partial class KnowledgeBase(
         // ("rote Zwiebeln"), see docs/knowledge-base/sources.md. A plant cream or milk goes by its
         // plant instead: the head of "Soja-Milch" is dairy milk, which is rated milder.
         // A maize snack with its flavour behind the name ("Nachos, Käse") has no rating of its own.
-        var histamine = sighi.IsSnackWithFlavourInText(canonicalName, rawText) ? null : sighi.HistamineOf(canonicalName)
+        // What the name leaves out ("Tomatensauce ohne Zucker") is no food of it.
+        var food = TraitMatcher.WithoutExclusions(canonicalName);
+        var histamine = sighi.IsSnackWithFlavourInText(food, rawText) ? null : sighi.HistamineOf(canonicalName)
             ?? sighi.HistamineOfAlias(canonicalName)
+            ?? (food == canonicalName ? null : sighi.HistamineOf(food) ?? sighi.HistamineOfAlias(food))
             ?? (match.Contains.HasFlag(FoodTraits.Alcohol) ? sighi.HistamineOf("alkohol") : null)
-            ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(canonicalName) : null)
-            ?? (PlantCreams.IsLastWord(canonicalName, out var plant)
+            ?? (match.Contains.HasFlag(FoodTraits.Fish) ? sighi.HistamineOfFish(food) : null)
+            ?? (PlantCreams.IsLastWord(food, out var plant)
                 ? sighi.HistamineOfPlantCream(plant)
-                : sighi.HistamineOfCompoundHead(canonicalName) ?? sighi.HistamineOfCommonName(canonicalName));
+                : sighi.HistamineOfCompoundHead(food) ?? sighi.HistamineOfCommonName(food));
         // Exact curated lactose wins; the word-part match only fills gaps ("Magerquark"),
         // unless the line says more than the name: "Kokosmilch, Pulver" is the powder, not the milk.
         var lactose = match.LactoseFree ? LactoseLoad.None
@@ -151,7 +149,7 @@ public sealed partial class KnowledgeBase(
     /// <inheritdoc />
     public string DisplayName(string canonicalName) =>
         AlternativesOf(canonicalName ?? string.Empty) is { } alternatives
-            ? string.Join(Or, alternatives.Select(SingleDisplayName))
+            ? string.Join(Or, alternatives.Select(a => AlternativeName(canonicalName!, a)))
             : SingleDisplayName(canonicalName ?? string.Empty);
 
     private string SingleDisplayName(string canonicalName)
@@ -235,20 +233,17 @@ public sealed partial class KnowledgeBase(
 
     private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
     {
-        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
+        var foods = FoodsInMedium(canonicalName, rawText);
+        var match = WithFoodsInMedium(traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty), foods);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives)
-            .Where(a => (a.Context == context || a.Context == CookingContext.Any) && !IsAlreadyDone(a, match, canonicalName))
-            .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
-            {
-                Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,
-                    a.ToCanonical ?? SubstituteKey(a.ToDisplay)),
-                Ratio = a.Ratio,
-                Units = a.Units ?? [],
-                NotWhenDefining = a.NotWhenDefining,
-            });
+            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: FixesOwnPart(e, a, match)))
+            .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
+            // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
+            .Select(x => (x.Entry, Swap: WithFructansOfTheOtherSide(ToSubstitution(x.Swap, canonicalName), match)))
+            .Select(x => foods.Count < 2 ? x.Swap : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
+            .OfType<Substitution>();
 
         var labelCheck = match.MayContain == FoodTraits.None
             ? []
@@ -262,9 +257,17 @@ public sealed partial class KnowledgeBase(
                 },
             };
 
-        var own = substitutions.FindAll(canonicalName, context);
-        return [.. own
-            .Concat(own.Count == 0 ? Inherited(canonicalName, context) : [])
+        var food = FoodToSwap(canonicalName);
+        var curated = Curated(food, context);
+        if (foods.Count > 1)
+        {
+            curated = [.. curated
+                .Select(s => SettlingOnlyItsFood(s, foods, f => Curated(f, context).Any(c => c.ToDisplay == s.ToDisplay)))
+                .OfType<Substitution>()];
+        }
+
+        return [.. curated
+            .Select(s => WithFructansOfTheOtherSide(s with { FromCanonical = canonicalName }, match))
             .Concat(fromTraits)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
@@ -272,6 +275,23 @@ public sealed partial class KnowledgeBase(
             .ThenBy(s => s.Context == context ? 0 : 1)
             .ThenBy(s => s.LabelCheck ? 1 : 0)];
     }
+
+    /// <summary>The curated swaps of a name, or else those it inherits.</summary>
+    private IReadOnlyList<Substitution> Curated(string canonicalName, CookingContext context) =>
+        substitutions.FindAll(canonicalName, context) is { Count: > 0 } own ? own : [.. Inherited(canonicalName, context)];
+
+    private static Substitution ToSubstitution(TraitAlternative swap, string canonicalName) =>
+        new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)
+        {
+            Fixes = new SubstitutionFixes(swap.FixesHistamine, swap.FixesLactose, swap.FixesTraits,
+                swap.ToCanonical ?? SubstituteKey(swap.ToDisplay))
+            {
+                KeptPollen = swap.KeptPollen,
+            },
+            Ratio = swap.Ratio,
+            Units = swap.Units ?? [],
+            NotWhenDefining = swap.NotWhenDefining,
+        };
 
     /// <summary>
     /// Word variants inherit the curated swaps of their main entry: "Magerquark" and
