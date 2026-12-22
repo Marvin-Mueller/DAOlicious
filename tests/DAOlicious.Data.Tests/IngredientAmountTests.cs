@@ -10,7 +10,7 @@ public sealed class IngredientAmountTests
     [InlineData("1 ½ EL Öl", "el", "1 ½ EL", "Öl")]
     [InlineData("1 1/2 TL Salz", null, "1 1/2 TL", "Salz")]
     [InlineData("1 ⅕ kg Kalbsbrust", "kg", "1 ⅕ kg", "Kalbsbrust")]
-    [InlineData("2 Schnitze Zitrone", null, "2 Schnitze", "Zitrone")]
+    [InlineData("1 Schnitz Melone", null, "1 Schnitz", "Melone")]
     [InlineData("4 - 6 Zwiebeln", null, "4 - 6", "Zwiebeln")]
     [InlineData("4–6 Zwiebeln", null, "4–6", "Zwiebeln")]
     [InlineData("2 bis 3 Karotten", null, "2 bis 3", "Karotten")]
