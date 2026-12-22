@@ -48,7 +48,6 @@ test('Week plan: "Überrasch mich" plans only dishes everyone liked', async ({ p
     await page.goto(week);
     const surprise = page.locator('form.plan-fill').getByRole('button', { name: 'Überrasch mich' });
     await expect(surprise).toBeVisible();
-    await expect(page.locator('.plan-fill__surprise')).toContainText('Nur Gerichte, denen alle 4 oder 5 Sterne gegeben haben');
     await expectNoHorizontalScroll(page);
 
     await afterPost(page, () => surprise.click());

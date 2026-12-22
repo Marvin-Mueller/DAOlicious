@@ -373,6 +373,22 @@ def test_own_version_of_the_homemade_recipe_is_what_it_carries(db):
     assert _overlay(db)["soup"][0] == [{"canonical_name": "Tomate", "via": "stock"}]
 
 
+def test_own_version_of_the_homemade_recipe_deleted_carries_the_original_again(db):
+    _keep_own(db, "red-stock", "Lauch")
+    homemade.link(db, "home", "Gemüsebouillon", "red-stock", linked_at=NOW, score_many=FakeScorer())
+    without_tomato = _overlay(db)["soup"][0]
+    conn = connect(db)
+    try:
+        conn.execute("DELETE FROM recipe_variants WHERE recipe_id = 'red-stock'")
+        conn.commit()
+    finally:
+        conn.close()
+
+    assert homemade.refresh(db, "home", FakeScorer()) == 1
+    assert without_tomato == []
+    assert [flag["via"] for flag in _overlay(db)["soup"][0]] == ["red-stock"]
+
+
 def test_a_newly_saved_recipe_follows_the_links(db):
     homemade.link(db, "home", "Gemüsebouillon", "stock", linked_at=NOW, score_many=FakeScorer())
     conn = connect(db)

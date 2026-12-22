@@ -17,7 +17,10 @@ test('Week plan: an empty week explains where to start and offers to fill it', a
   // Nothing planned: filling the week is offered, sending it to the shopping list is not.
   const fill = page.locator('form.plan-fill');
   await expect(fill.getByRole('button', { name: 'Woche füllen' })).toBeVisible();
-  await expect(fill.locator('.hint')).toContainText(/freie[nr]? Abend/);
+  // The day strip jumps to each day; today's evening offers "+ Abendessen" straight away.
+  await expect(page.locator('.plan-strip__day')).toHaveCount(7);
+  await expect(page.locator('.plan-strip__day[aria-current="date"]')).toHaveCount(1);
+  await expect(page.locator('.plan-day--today .plan-day__dinner')).toHaveText('Abendessen');
   await expect(page.locator('form.plan-shop')).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
