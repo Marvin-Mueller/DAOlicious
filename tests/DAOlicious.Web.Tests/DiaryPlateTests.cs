@@ -45,7 +45,7 @@ public sealed partial class DiaryEndpointTests
     {
         var today = _factory.Services.GetRequiredService<AudienceResolver>().Today();
         _ = _factory.Services.GetRequiredService<MealPlanStore>().Add(today, MealSlot.Dinner, "pasta", "Pasta mit Zucchini", "", today);
-        _factory.Services.GetRequiredService<RecipeExtrasStore>().SetRating("shak", ProfileStore.DefaultId, 4, today);
+        _ = _factory.Services.GetRequiredService<RecipeExtrasStore>().SetRating("shak", ProfileStore.DefaultId, 4, today);
 
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
 

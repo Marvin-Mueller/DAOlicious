@@ -129,8 +129,8 @@ public sealed class RecipeTriedListPageTests : IDisposable
     [Fact]
     public async Task Answers_OfferTheFilter_ThatKeepsWhatWasTolerated()
     {
-        _host.Extras.SetTried("gratin", ProfileStore.DefaultId, tolerated: false, null, new DateOnly(2026, 12, 7));
-        _host.Extras.SetTried("pasta", ProfileStore.DefaultId, tolerated: true, null, new DateOnly(2026, 12, 7));
+        _ = _host.Extras.SetTried("gratin", ProfileStore.DefaultId, tolerated: false, null, new DateOnly(2026, 12, 7));
+        _ = _host.Extras.SetTried("pasta", ProfileStore.DefaultId, tolerated: true, null, new DateOnly(2026, 12, 7));
 
         var page = await _host.Client.GetStringAsync(new Uri("/", UriKind.Relative));
         // Declutter: the answers wait on the recipe page, the card stays short.

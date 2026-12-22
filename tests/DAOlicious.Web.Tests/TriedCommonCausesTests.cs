@@ -36,7 +36,7 @@ public sealed class TriedCommonCausesTests : IDisposable
     {
         foreach (var id in ids)
         {
-            _host.Extras.SetTried(id, ProfileStore.DefaultId, tolerated: false, null, Day);
+            _ = _host.Extras.SetTried(id, ProfileStore.DefaultId, tolerated: false, null, Day);
         }
     }
 
@@ -44,8 +44,8 @@ public sealed class TriedCommonCausesTests : IDisposable
     public void For_CountsOnlyThisPersonsNoAnswers_OnRecipesNotDeleted()
     {
         No("suppe", "pasta");
-        _host.Extras.SetTried("curry", ProfileStore.DefaultId, tolerated: true, null, Day);
-        _host.Extras.SetTried("curry", "someone-else", tolerated: false, null, Day);
+        _ = _host.Extras.SetTried("curry", ProfileStore.DefaultId, tolerated: true, null, Day);
+        _ = _host.Extras.SetTried("curry", "someone-else", tolerated: false, null, Day);
         var person = People.Find(ProfileStore.DefaultId)!;
 
         var causes = Recipes.TriedCommonCauses.For(person, _host.Extras.GetAll(), Lookup);
@@ -81,7 +81,7 @@ public sealed class TriedCommonCausesTests : IDisposable
     {
         _host.Setup(Recipe("salat", "Spinatsalat", "spinat"));
         No("suppe", "pasta", "curry");
-        _host.Extras.SetTried("salat", ProfileStore.DefaultId, tolerated: true, null, Day);
+        _ = _host.Extras.SetTried("salat", ProfileStore.DefaultId, tolerated: true, null, Day);
 
         var page = System.Net.WebUtility.HtmlDecode(await _host.Client.GetStringAsync(new Uri(PersonPage, UriKind.Relative)));
 

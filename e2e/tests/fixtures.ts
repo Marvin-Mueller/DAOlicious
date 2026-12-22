@@ -46,6 +46,20 @@ export async function afterInstant(page: Page, action: () => Promise<void>): Pro
   await saved;
 }
 
+/**
+ * Opens "Erledigt" on the shopping list. The app keeps the section open when it re-renders after a
+ * tick, so a plain tap on its summary would close it again whenever it is already open.
+ */
+export async function openDone(page: Page): Promise<void> {
+  const done = page.locator('details.shop-done');
+  await expect(async () => {
+    if (!(await done.evaluate(d => (d as HTMLDetailsElement).open, undefined, { timeout: 3_000 }))) {
+      await done.locator('.shop-done__summary').click({ timeout: 3_000 });
+    }
+    await expect(done).toHaveAttribute('open', '', { timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
+
 /** Opens a group of the person page as its sheet, e.g. 'allergies', 'own', 'taste'. */
 export async function openPersonSheet(page: Page, id: string): Promise<void> {
   if (await page.locator('.settings-sheet:popover-open').count() > 0) {
@@ -91,3 +105,6 @@ export function addDays(day: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** The floating "Nicht gespeichert". By class: it speaks once, so a re-render puts it back without role="alert". */
+export const notSaved = (page: Page) => page.locator('.notice--toast.notice--client', { hasText: 'Nicht gespeichert' });

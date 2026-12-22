@@ -106,7 +106,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
 | 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
-| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
+| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
 
@@ -182,6 +182,25 @@ the spare is about 260 MB together.
 The processes of popped pages end: after five rounds forward and back there were still two (the
 list and the spare), and a push with the spare took about 100 ms (run 50932642675).
 
+**Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
+dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
+the safe. Decisions later stages build on:
+
+- The app starts without a wall: while nobody is signed in the list shows the samples and a
+  line with the way to sign in. 18c-4 replaces the samples with the household from the cache.
+- A start without a connection stays signed in; only a server that refuses the token ends the
+  session. Signing out needs the server, otherwise the token would stay valid there.
+- An app sends no `Origin` header, so Identity's own origin check refused every app. The server
+  now accepts, for the app's routes only, its own address (Apple) and the hash of a configured
+  signing certificate (Android); see `NativeAppIdentity`.
+- The Keychain outlives a deleted app, so the first start after an installation empties it
+  (`DeviceSafe`); nobody ends up signed in as the person who had the app before.
+- Android keeps no backup of the app's data (`allowBackup="false"`): the token stays on the
+  device, everything else comes from the server.
+- For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),
+  sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
+  unsigned Mac build with them does not start), then try the dialog on real devices.
+
 **Sheets as built (18c-3e).** A `Sheet` row in `AppRoutes` makes a link open in a `FrameSheet`
 (`Frame/FrameSheet.Apple.cs`, `FrameSheet.Android.cs`) over the current page. Only the app has these
 addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in a popover.
@@ -254,12 +273,12 @@ again after any household change (the stamp has to move with it, because the hou
 picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
 app open.
 
-For 18c-5: give the `HttpClient` automatic decompression, keep the token in the system's
-keychain, and ask before signing out while changes wait (`SignOutAsync` deletes them). The
-file holds the diary, which is health data: give it the system's file protection and keep it
-out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked the account: the
-check deletes everything that waits when the account is another one, so a change a screen writes
-before it would be lost.
+For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
+automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
+them). The file holds the diary, which is health data: give it the system's file protection and
+keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
+the account: the check deletes everything that waits when the account is another one, so a change a
+screen writes before it would be lost.
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
 bars, put together from the same parts as the web's `RecipeDetail`:

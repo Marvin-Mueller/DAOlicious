@@ -527,6 +527,26 @@
     "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
   },
   {
+    "fromCanonical": "manchego",
+    "toDisplay": "Junger Gouda",
+    "context": "RawTopping",
+    "quality": "Noticeable",
+    "note": "Zum Bestreuen fein reiben. Schmeckt milder und weniger würzig als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
+    "fromCanonical": "manchego",
+    "toDisplay": "Junger Gouda",
+    "context": "Baking",
+    "quality": "Noticeable",
+    "note": "Zum Überbacken reiben: schmilzt und bräunt gut, schmeckt aber milder als ein lange gereifter Käse; laut Liste gut verträglich.",
+    "fixes": ["Histamine"],
+    "toCanonical": "junger gouda",
+    "product": "Ausdrücklich «jung» auf der Packung, nur wenige Wochen gereift; mittelalter und alter Gouda sind gereift und zählen wie Hartkäse."
+  },
+  {
     "fromCanonical": "gruyère",
     "toDisplay": "Junger Gouda",
     "context": "RawTopping",
@@ -2028,6 +2048,28 @@
   // rocket defines the dish (rocket pesto, rocket soup).
   {
     "fromCanonical": "rucola",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rucolablatt",
+    "toDisplay": "Feldsalat",
+    "context": "Any",
+    "quality": "Noticeable",
+    "note": "Roh in Salaten und Bowls, auf Pizza und Brot: wie Rucola verwenden und erst nach dem Backen oder Kochen darübergeben. Die Histaminliste führt Feldsalat als gut verträglich, Rucola als zu meiden. Milder als Rucola, die pfeffrige Schärfe fehlt.",
+    "fixes": ["Histamine"],
+    "toCanonical": "feldsalat",
+    "product": "Im Gemüseregal, gewaschen auch als Beutel im Kühlregal.",
+    "notWhenDefining": true
+  },
+  {
+    "fromCanonical": "rucolablätter",
     "toDisplay": "Feldsalat",
     "context": "Any",
     "quality": "Noticeable",
