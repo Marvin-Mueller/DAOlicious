@@ -1,0 +1,115 @@
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Recipes;
+using Microsoft.JSInterop;
+
+namespace DAOlicious.App.Timers;
+
+/// <summary>
+/// Rings the cooking timers as system notifications, so they are heard on another page, in another
+/// app and on the lock screen. <c>wwwroot/timer-alarms.js</c> hands over the page's timers;
+/// what changes is decided by <see cref="CookAlarms"/>.
+/// </summary>
+/// <param name="texts">The notification's words in the device's language.</param>
+public sealed partial class TimerAlarms(Texts texts) : IDisposable
+{
+    /// <summary>Kept beyond the app's life: Android cannot be asked which alarms are set.</summary>
+    private const string StoreKey = "cook-alarms";
+
+    /// <summary>Two quick changes must not both start from the same known list.</summary>
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private Func<string, Task>? _open;
+    private string? _tapped;
+
+    /// <summary>Makes the alarms match the page's timers.</summary>
+    /// <param name="timers">The page's timers, as JSON.</param>
+    [JSInvokable]
+    public async Task SetAsync(string timers)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            var changes = CookAlarms.Plan(Known(), CookAlarms.Read(timers), Now);
+            foreach (var id in changes.Cancel)
+            {
+                Cancel(id);
+            }
+
+            List<CookAlarm> set = [.. changes.Known.Except(changes.Set)];
+            Remember(set);
+
+            // Asked when the first timer starts, where the reason is plain to see.
+            if (changes.Set.Count == 0 || !await AskAsync())
+            {
+                return;
+            }
+
+            // The page has rung for a timer that ended while the question was open.
+            foreach (var alarm in changes.Set.Where(alarm => alarm.End > Now))
+            {
+                await RingAtAsync(alarm);
+
+                // One by one: an alarm missing here after a failure could never be taken back.
+                set.Add(alarm);
+                Remember(set);
+            }
+        }
+        finally
+        {
+            _ = _gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Ids of the timers the system rings for, as far as the person hears it; the page rings for the
+    /// others. None when the system may ring late.
+    /// </summary>
+    [JSInvokable]
+    public async Task<IReadOnlyList<string>> RingingAsync() =>
+        RingsOnTime && await IsHeardAsync() ? [.. Known().Select(alarm => alarm.Id)] : [];
+
+    /// <summary>Says how a tapped notification's page is opened, once the frame can do it.</summary>
+    /// <param name="open">Opens a path.</param>
+    public void OpenWith(Func<string, Task> open)
+    {
+        ArgumentNullException.ThrowIfNull(open);
+        _open = open;
+        if (_tapped is { } path)
+        {
+            _tapped = null;
+            _ = open(path);
+        }
+    }
+
+    /// <summary>Opens the page of a tapped notification, now or as soon as the app has started.</summary>
+    /// <param name="path">The timer's page.</param>
+    public void Tap(string path)
+    {
+        if (_open is { } open)
+        {
+            MainThread.BeginInvokeOnMainThread(() => _ = open(path));
+        }
+        else
+        {
+            _tapped = path;
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _gate.Dispose();
+
+    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    private static IReadOnlyList<CookAlarm> Known() => CookAlarms.Read(Preferences.Default.Get(StoreKey, ""));
+
+    private static void Remember(IReadOnlyList<CookAlarm> alarms) => Preferences.Default.Set(StoreKey, CookAlarms.Write(alarms));
+
+    private static partial bool RingsOnTime { get; }
+
+    private static partial void Cancel(string id);
+
+    private static partial Task<bool> AskAsync();
+
+    private static partial Task<bool> IsHeardAsync();
+
+    private partial Task RingAtAsync(CookAlarm alarm);
+}

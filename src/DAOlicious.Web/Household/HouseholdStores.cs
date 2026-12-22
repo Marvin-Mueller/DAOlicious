@@ -65,6 +65,7 @@ public sealed class HouseholdStores
         PlanSettings = new PlanSettingsStore(folder);
         Areas = new FeatureAreaStore(folder);
         Occasions = new OccasionStore(folder);
+        SavedMenus = new SavedMenuStore(folder);
         MarketNotes = new MarketNoteStore(folder.PathOf(MarketNoteStore.FileName), gate, stamp);
         Prices = new ShoppingPriceStore(folder.PathOf(ShoppingPriceStore.FileName), gate, stamp);
         ReceiptAliases = new ReceiptAliasStore(folder.PathOf(ReceiptAliasStore.FileName), gate, stamp);
@@ -148,6 +149,9 @@ public sealed class HouseholdStores
 
     /// <summary>Named meal slots with a serving time (occasions, docs/features/occasions.md).</summary>
     public OccasionStore Occasions { get; }
+
+    /// <summary>Menus kept under a name (docs/features/menu-booklet.md).</summary>
+    public SavedMenuStore SavedMenus { get; }
 
     /// <summary>Markets near the household and favourites.</summary>
     public MarketStore Markets { get; }

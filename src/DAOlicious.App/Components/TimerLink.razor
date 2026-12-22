@@ -1,0 +1,28 @@
+@implements IDisposable
+@inject IJSRuntime Js
+@inject DAOlicious.App.Timers.TimerAlarms Alarms
+
+@* Connects this web view's timers with the system's notifications (wwwroot/timer-alarms.js); draws nothing. *@
+@code {
+    private DotNetObjectReference<DAOlicious.App.Timers.TimerAlarms>? _alarms;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _alarms = DotNetObjectReference.Create(Alarms);
+        try
+        {
+            await Js.InvokeVoidAsync("daoTimerAlarms.connect", _alarms);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException)
+        {
+            // The page still rings itself while it is on screen.
+        }
+    }
+
+    public void Dispose() => _alarms?.Dispose();
+}

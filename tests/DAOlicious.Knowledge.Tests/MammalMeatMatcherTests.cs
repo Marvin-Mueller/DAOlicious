@@ -18,7 +18,7 @@ public class MammalMeatMatcherTests
     [
         "fasan", "wachtel", "taube", "huhn", "huehn", "haehnchen", "hendl", "poulet", "chicken", "pute", "puten",
         "truthahn", "trute", "strauss", "straussenfilet", "strauss filet", "gefluegel", "huehnchen", "haehnchenfilet", "huehnerfilet", "putenfilet", "ente", "wildente", "gans", "gaense",
-        "putenspeck", "putenschinken", "gefluegelschinken",
+        "putenspeck", "putenschinken", "gefluegelschinken", "poularde",
     ];
 
     [Fact]
