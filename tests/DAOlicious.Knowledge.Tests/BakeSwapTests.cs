@@ -51,18 +51,19 @@ public class BakeSwapTests
         Assert.Equal(swap + WithoutStarch, Rate(ingredient, FoodTraits.Gluten | FoodTraits.Wheat).Swap?.ToDisplay);
     }
 
-    /// <summary>A cake the recipe already calls gluten-free may hold wheat starch, nothing else changes.</summary>
+    /// <summary>A cake the recipe already calls gluten-free may hold wheat starch: only the label tells.</summary>
     [Fact]
-    public void GlutenFreeCake_GetsASwapForWheatOnly()
+    public void GlutenFreeCake_IsFineForGlutenAndALabelCheckForWheat()
     {
         Assert.Equal(Verdict.Green, new RecipeScorer(Kb, Kb).Score([Line("glutenfreier Apfelkuchen")], Avoiding(FoodTraits.Gluten)).Verdict);
-        Assert.True(Kb.LookupProfile("glutenfreier Apfelkuchen")!.MayContain.HasFlag(FoodTraits.Wheat));
+        Assert.True(Rate("glutenfreier Apfelkuchen", FoodTraits.Wheat).Swap?.LabelCheck);
     }
 
     /// <summary>The swap changes the dough or the coating, never the filling or the food inside.</summary>
     [Theory]
     [InlineData("Nussgipfel", FoodTraits.TreeNuts)]
     [InlineData("Nusstorte", FoodTraits.TreeNuts)]
+    [InlineData("Pistazienkuchen", FoodTraits.Gos)]
     [InlineData("Quarkstrudel", FoodTraits.Milk)]
     [InlineData("Milchreiskuchen", FoodTraits.Milk)]
     [InlineData("paniertes Fischfilet", FoodTraits.Fish)]
@@ -73,6 +74,47 @@ public class BakeSwapTests
         Assert.True(swap!.Remaining!.Contains.HasFlag(filling));
         Assert.Null(Rate(ingredient, FoodTraits.Gluten | filling).Swap);
     }
+
+    /// <summary>Onion, leek or artichoke bring fructans of their own; the dough is not the only source.</summary>
+    [Theory]
+    [InlineData("Zwiebelkuchen")]
+    [InlineData("Lauchkuchen")]
+    [InlineData("Zwiebelwähe")]
+    [InlineData("Lauchwähe")]
+    [InlineData("Zwiebelstrudel")]
+    [InlineData("Lauchstrudel")]
+    [InlineData("panierte Zwiebelringe")]
+    [InlineData("panierte Artischocken")]
+    [InlineData("Zwiebelbrot")]
+    public void FillingWithFructans_IsSolvedForGlutenOnly(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.Fructans).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten | FoodTraits.Fructans).Swap);
+
+        var swap = Rate(ingredient, FoodTraits.Gluten).Swap;
+        Assert.NotNull(swap);
+        Assert.True(swap.Remaining!.Contains.HasFlag(FoodTraits.Fructans));
+        Assert.NotNull(Rate(ingredient, FoodTraits.Wheat).Swap);
+    }
+
+    /// <summary>The spring onion greens replace the onion, not its breading.</summary>
+    [Fact]
+    public void SwapForTheFood_LeavesTheFructansOfTheBreading()
+    {
+        var greens = Kb.FindAll("panierte Zwiebelringe", "panierte Zwiebelringe", CookingContext.Any)
+            .Single(s => s.ToDisplay == "Frühlingszwiebelgrün");
+
+        Assert.False(greens.Fixes!.Traits.HasFlag(FoodTraits.Fructans));
+        Assert.Equal("Frühlingszwiebelgrün", Rate("Zwiebeln", FoodTraits.Fructans).Swap?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("Apfelkuchen")]
+    [InlineData("Quarkstrudel")]
+    [InlineData("panierte Schnitzel")]
+    [InlineData("Roggenbrot")]
+    public void FillingWithoutFructans_IsSolvedForFructans(string ingredient) =>
+        Assert.False(Rate(ingredient, FoodTraits.Fructans).Swap!.Remaining!.Contains.HasFlag(FoodTraits.Fructans));
 
     /// <summary>A breaded food is dipped in egg, so the swap says nothing for who avoids egg too.</summary>
     [Fact]
