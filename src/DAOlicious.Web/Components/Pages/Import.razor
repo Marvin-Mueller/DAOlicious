@@ -185,11 +185,12 @@
         Url ??= SocialUrl is null ? Prefill : null;
         // The check after each start shows up only when it actually re-rated something.
         // Only this household's imports (ADR 0036); the app-wide re-rating shows for
-        // everyone. Receipts are household prices, not imports: they stay on the receipt page.
+        // everyone. Receipts are household prices and menu designs a look, not imports: they
+        // stay on their own pages.
         var household = Services.CurrentHousehold().Id;
         _recent = [.. Jobs.Recent(50).Where(j => j.Kind switch
         {
-            ImportJobKind.ExtractReceipt => false,
+            ImportJobKind.ExtractReceipt or ImportJobKind.DesignMenu => false,
             // Without an ingredient it only follows a save: nobody asked for it.
             ImportJobKind.Homemade when j.Ingredient is null => false,
             ImportJobKind.Reevaluate => j.Progress is not null,

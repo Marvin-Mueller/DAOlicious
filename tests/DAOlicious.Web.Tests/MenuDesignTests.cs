@@ -23,9 +23,9 @@ public sealed class MenuDesignTests
     [Fact]
     public void Find_KnowsEveryDesign_AndNothingElse()
     {
-        Assert.All(MenuDesign.All, d => Assert.Same(d, MenuDesign.Find(d.Key)));
-        Assert.Null(MenuDesign.Find("nope"));
-        Assert.Null(MenuDesign.Find(null));
+        Assert.All(MenuDesign.All, d => Assert.Same(d, MenuDesign.Find(d.Key, [])));
+        Assert.Null(MenuDesign.Find("nope", []));
+        Assert.Null(MenuDesign.Find(null, []));
     }
 }
 
@@ -52,9 +52,9 @@ public sealed partial class MealPlanEndpointsTests
     {
         _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
 
-        Assert.Contains("menu-look--party", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag")), StringComparison.Ordinal);
-        Assert.Contains("menu-look--lemon", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag&design=summer")), StringComparison.Ordinal);
-        Assert.Contains("menu-look--party", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag&design=nope")), StringComparison.Ordinal);
+        Assert.Contains("menu-look--petrol", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag")), StringComparison.Ordinal);
+        Assert.Contains("menu-look--leaf", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag&design=summer")), StringComparison.Ordinal);
+        Assert.Contains("menu-look--petrol", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag&design=nope")), StringComparison.Ordinal);
         Assert.DoesNotContain("menu-look--", Sheets(await MenuPage(Days(0, 0) + "&title=Geburtstag&design=plain")), StringComparison.Ordinal);
     }
 

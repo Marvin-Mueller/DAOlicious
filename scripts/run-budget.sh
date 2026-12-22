@@ -7,8 +7,8 @@
 # factor: 1 below the weekly usage cap (100 % minus the reserve), 0 at the cap; there is no
 #   pacing towards the reset (decided 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
 # finish_only=yes (3/4 of the daily fires used, less than 3 points below the usage cap, or the
-#   file .automation-finish-only on master): fire only hand-backs and reviews (no fan-out,
-#   successor or idea agent); "idea" is refused then. The file also prints new_work=no, so
+#   file .automation-finish-only on master): fire only hand-backs and reviews (no fan-out
+#   or idea agent, a successor only for a hand-back); "idea" is refused then. The file also prints new_work=no, so
 #   no run starts a backlog entry, but it does not block fires for open work.
 # reserve=N% (only while the "Reserve exception" of limits.md applies): the reserve in force.
 # notice=redeem: near the cap, once per exception; tell the maintainer right away

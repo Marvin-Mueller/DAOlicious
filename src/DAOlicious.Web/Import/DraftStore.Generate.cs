@@ -26,19 +26,12 @@ public sealed partial class DraftStore
     public string? CreateGenerated(LeftoverDraftRequest request, string? back = null)
     {
         ArgumentNullException.ThrowIfNull(request);
-        string id;
-        lock (GenerateLock)
+        if (!CountToday(GeneratedLog, MaxGeneratedPerDay))
         {
-            if (GeneratedToday() >= MaxGeneratedPerDay)
-            {
-                return null;
-            }
-
-            _ = Directory.CreateDirectory(Root);
-            File.AppendAllLines(Path.Combine(Root, GeneratedLog), [time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture)]);
-            id = Guid.NewGuid().ToString("N");
+            return null;
         }
 
+        var id = Guid.NewGuid().ToString("N");
         PruneOld();
         var dir = Directory.CreateDirectory(FolderOf(id)).FullName;
         if (back is { Length: > 0 })
@@ -62,9 +55,27 @@ public sealed partial class DraftStore
     }
 
     /// <summary>Drafts from leftovers started within the last 24 hours.</summary>
-    public int GeneratedToday()
+    public int GeneratedToday() => LoggedToday(GeneratedLog);
+
+    /// <summary>Counts one more use in a log file; false when <paramref name="max"/> is reached within 24 hours.</summary>
+    private bool CountToday(string log, int max)
     {
-        var path = Path.Combine(Root, GeneratedLog);
+        lock (GenerateLock)
+        {
+            if (LoggedToday(log) >= max)
+            {
+                return false;
+            }
+
+            _ = Directory.CreateDirectory(Root);
+            File.AppendAllLines(Path.Combine(Root, log), [time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture)]);
+            return true;
+        }
+    }
+
+    private int LoggedToday(string log)
+    {
+        var path = Path.Combine(Root, log);
         if (!File.Exists(path))
         {
             return 0;

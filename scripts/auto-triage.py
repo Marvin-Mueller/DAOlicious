@@ -5,7 +5,7 @@ Decides from GitHub state alone whether a run of the given role has work, before
 reads any playbook. Prints a few lines and ends with `work=yes` or `work=no`.
 
   scripts/auto-triage.py dev    [--usage U --resets-at T] [--end]
-  scripts/auto-triage.py review [--usage U --resets-at T]
+  scripts/auto-triage.py review [--usage U --resets-at T] [--end]
   scripts/auto-triage.py idea   [--usage U --resets-at T]
 
 For `dev` it also prints the first free backlog entries with their full row, so a
@@ -13,6 +13,8 @@ developer run does not have to read docs/automation/ideas.md (section 4a), and
 `fanout_now=<n>`: how many more developer runs to fire right after reserving an entry
 (developer.md section 8). With `--end` (the last step of every developer run that worked
 on something) it prints `successor=yes|no` instead: whether to fire one successor.
+For `review --end` (the last step of every review run) it prints `handback_fires=<n>`: how
+many developer runs to fire for open PRs that wait for one.
 The check is conservative: when in doubt it says `work=yes`; a wrong "yes" only costs a
 normal run, a wrong "no" delays work until the next hourly run.
 Exit code 0 in both cases; 2 when GitHub cannot be read (treat as work=yes).
@@ -24,6 +26,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from itertools import count
@@ -128,8 +131,13 @@ def ci_red(sha: str) -> bool:
     return any(r["conclusion"] in ("failure", "timed_out", "action_required") for r in runs)
 
 
-def mergeable(number: int) -> bool | None:
-    return api(f"repos/{REPO}/pulls/{number}").get("mergeable")  # type: ignore[union-attr]
+def mergeable(number: int, tries: int = 1) -> bool | None:
+    """GitHub answers null while it recomputes after a push to master; more tries wait for it."""
+    result = api(f"repos/{REPO}/pulls/{number}").get("mergeable")  # type: ignore[union-attr]
+    if result is None and tries > 1:
+        time.sleep(3)
+        return mergeable(number, tries - 1)
+    return result
 
 
 def owner_only(pr: dict) -> bool:
@@ -248,9 +256,13 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
     return ordered, ready_free, offered, track
 
 
-def ledger_comments(minutes: int) -> list[dict]:
+def recent_comments(issue: int, minutes: int) -> list[dict]:
     since = (NOW - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return api(f"repos/{REPO}/issues/{LEDGER}/comments?since={since}&per_page=100")  # type: ignore[return-value]
+    return api(f"repos/{REPO}/issues/{issue}/comments?since={since}&per_page=100")  # type: ignore[return-value]
+
+
+def ledger_comments(minutes: int) -> list[dict]:
+    return recent_comments(LEDGER, minutes)
 
 
 # --- roles -----------------------------------------------------------------------------
@@ -265,9 +277,29 @@ def is_auto(pr: dict) -> bool:
     return "auto" in labels(pr) and not ref.startswith("auto/ideas-")
 
 
-def dev(passthrough: list[str]) -> list[str]:
-    end = "--end" in passthrough
-    passthrough = [a for a in passthrough if a != "--end"]
+def dev_runs(prs: list[dict]) -> int:
+    """Developer runs at work. With auto:review-requested the lock is a reviewer's, which
+    takes no developer slot."""
+    return sum(
+        1
+        for pr in prs
+        if is_auto(pr)
+        and "auto:in-progress" in labels(pr)
+        and "auto:review-requested" not in labels(pr)
+    )
+
+
+def adoptable(pr: dict) -> bool:
+    """A manual thread's PR is left alone while its head is fresh (developer.md section 2)."""
+    if pr["head"]["ref"].startswith("auto/"):
+        return True
+    head = api(f"repos/{REPO}/commits/{pr['head']['sha']}")
+    return not pr["draft"] and age_min(head["commit"]["committer"]["date"]) >= 30  # type: ignore[index, call-overload]
+
+
+def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
+    """Open work that comes before any new entry: production errors, a red deploy and open
+    PRs nobody holds that need a developer."""
     work: list[str] = []
 
     def rework(pr: dict, line: str) -> None:
@@ -283,33 +315,90 @@ def dev(passthrough: list[str]) -> list[str]:
     if last and last[0]["conclusion"] == "failure":
         work.append(f"red deploy: {last[0]['html_url']}")
 
-    prs = open_prs()
     for pr in sorted(prs, key=urgent_first):
         lab = labels(pr)
-        if not is_auto(pr) or "auto:needs-human" in lab or locked(pr):
+        if not is_auto(pr) or "auto:needs-human" in lab or locked(pr) or not adoptable(pr):
             continue
         n = pr["number"]
         if pr["draft"]:
-            if "auto:changes-requested" in lab or age_min(pr["updated_at"]) > 120:
+            # The watchdog's comment counts as activity, so its marker ends the wait as well.
+            if (
+                "auto:changes-requested" in lab
+                or age_min(pr["updated_at"]) > 120
+                or stuck_unanswered(pr)
+            ):
                 rework(pr, f"draft left behind: #{n} {pr['head']['ref']}")
             continue
         if "auto:changes-requested" in lab:
             rework(pr, f"changes requested: #{n} {pr['head']['ref']}")
         elif "auto:stacked" in lab and pr["base"]["ref"] not in {p["head"]["ref"] for p in prs}:
             rework(pr, f"stacked, base merged: #{n}")
-        elif mergeable(n) is False:
+        elif mergeable(n, tries) is False:
             rework(pr, f"conflict: #{n} {pr['head']['ref']}")
         elif ci_red(pr["head"]["sha"]):
             rework(pr, f"red CI: #{n} {pr['head']['ref']}")
+    return work
+
+
+def unheld(work: list[str], prs: list[dict]) -> list[str]:
+    """The hand-backs worth a run of their own. A production error or red deploy stays open
+    until its fix is live, so it counts only while no fix PR is being worked on or reviewed."""
+    fixing = any(
+        pr["head"]["ref"].startswith("auto/fix-")
+        and labels(pr) & {"auto:in-progress", "auto:review-requested"}
+        for pr in prs
+    )
+    skip = ("fanout reservation:", "new work:", *(("prod-error:", "red deploy:") if fixing else ()))
+    return [w for w in work if not w.startswith(skip)]
+
+
+def starting_runs(prs: list[dict]) -> int:
+    """Developer runs fired moments ago for a hand-back that have not set their lock yet."""
+    ledger = [c for c in ledger_comments(10) if age_min(c["created_at"]) < 10]
+    fires = sum(c["body"].startswith("<!-- auto-fire kind=dev") for c in ledger)
+    if not fires:
+        return 0
+    fanouts = sum(c["body"].startswith("<!-- auto-fanout ") for c in ledger)
+    # A draft younger than that is new work, not a hand-back.
+    held = [p for p in prs if "auto:in-progress" in labels(p) and age_min(p["created_at"]) >= 10]
+    locks = sum(
+        c["body"].startswith("<!-- auto-lock run=dev-") and age_min(c["created_at"]) < 10
+        for pr in held
+        for c in recent_comments(pr["number"], 10)
+    )
+    return max(0, fires - fanouts - locks)
+
+
+def handback_fires(passthrough: list[str]) -> None:
+    """Prints `handback_fires=<n>`: one developer run per piece of waiting work, because a run
+    rarely gets through more than one."""
+    if paused():
+        print("handback_fires=0 (paused)")
+        return
+    b = budget("dev", passthrough)
+    prs = open_prs()
+    waiting = unheld(handbacks(prs, tries=3), prs)
+    for line in waiting:
+        print(f"waiting: {line}")
+    starting = starting_runs(prs)
+    slots = int(b.get("max_parallel", limit("Max developer runs in parallel"))) - dev_runs(prs)
+    fired = (re.match(r"(\d+)/(\d+)", b.get(key, "")) for key in ("fired_60m", "fired_24h"))
+    left = [int(m[2]) - int(m[1]) for m in fired if m]
+    n = max(0, min(len(waiting) - starting, slots - starting, *left)) if b.get("fire") == "yes" else 0
+    print(f"handback_fires={n} (waiting {len(waiting)}, starting {starting}, parallel slots {slots}, "
+          f"fire={b.get('fire', 'no')})")
+
+
+def dev(passthrough: list[str]) -> list[str]:
+    end = "--end" in passthrough
+    passthrough = [a for a in passthrough if a != "--end"]
+    prs = open_prs()
+    work = handbacks(prs, tries=3 if end else 1)
+    waiting = len(unheld(work, prs)) - starting_runs(prs) if end else 0
 
     b = budget("dev", passthrough)
     auto_open = [p for p in prs if is_auto(p) and p["user"]["login"] != "dependabot[bot]"]
-    # With auto:review-requested the lock is a reviewer's, which takes no developer slot.
-    in_progress = sum(
-        1
-        for p in auto_open
-        if "auto:in-progress" in labels(p) and "auto:review-requested" not in labels(p)
-    )
+    in_progress = dev_runs(prs)
     max_parallel = int(b.get("max_parallel", limit("Max developer runs in parallel")))
     max_open = limit("Max open auto PRs")
     feedback = [
@@ -335,7 +424,7 @@ def dev(passthrough: list[str]) -> list[str]:
     # The run's own entry plus one for every run it may fire.
     for slug, line in entries[: limit("Max fan-out per run") + 1]:
         print(f"next: {slug}\n  {line}")
-    chain(b, work, entries, auto_open, in_progress, max_parallel, max_open, conflicts, end)
+    chain(b, work, entries, auto_open, in_progress, max_parallel, max_open, conflicts, end, waiting)
     return work
 
 
@@ -349,21 +438,25 @@ def chain(
     max_open: int,
     conflicts: int,
     end: bool,
+    waiting: int,
 ) -> None:
     """Self-chaining decision (developer.md section 8), computed here so no run has to
     work it out (and none forgets it). Prints `fanout_now=<n>` or, with --end,
     `successor=yes|no`, each with the reason."""
+    handback = waiting > 0
     brake = []
     if b.get("fire") != "yes":
         brake.append("start budget (fire=no)")
-    if b.get("finish_only") == "yes":
+    # finish_only stops new work; what is already open still gets its run (limits.md rule 5).
+    if b.get("finish_only") == "yes" and not handback:
         brake.append("finish_only")
     if conflicts >= 4:
         brake.append(f"conflict brake ({conflicts} conflicts)")
     fired = re.match(r"(\d+)/(\d+)", b.get("fired_60m", "0/0"))
     # Three tenths of the hourly fires stay free for reviews and hand-backs, so that new work
     # does not starve what is already open.
-    hour_left = int(fired.group(2)) * 7 // 10 - int(fired.group(1)) if fired else 0
+    share = 10 if handback else 7
+    hour_left = int(fired.group(2)) * share // 10 - int(fired.group(1)) if fired else 0
     if end:
         ok = not brake and bool(work) and hour_left > 0
         why = ", ".join(brake) or ("no work left" if not work else "hourly fire cap" if hour_left <= 0 else "work left")
@@ -383,6 +476,9 @@ def chain(
 
 
 def review(passthrough: list[str]) -> list[str]:
+    if "--end" in passthrough:
+        handback_fires([a for a in passthrough if a != "--end"])
+        return []
     active = re.match(r"(\d+)/(\d+)", budget("review", passthrough).get("review_active", "0/1"))
     if active and int(active.group(1)) >= int(active.group(2)):
         # The active review runs pick up newly ready PRs and do the hygiene themselves.
@@ -421,6 +517,13 @@ def stuck_alert_posted(pr: dict) -> bool:
     return any(c["body"].startswith(marker) for c in comments)  # type: ignore[union-attr]
 
 
+def stuck_unanswered(pr: dict) -> bool:
+    """The alert for this head is the last word: no run has looked at the PR since."""
+    comments = api(f"repos/{REPO}/issues/{pr['number']}/comments?per_page=100")
+    marker = f"<!-- auto-watchdog stuck sha={pr['head']['sha']} -->"
+    return bool(comments) and comments[-1]["body"].startswith(marker)  # type: ignore[index, call-overload]
+
+
 def idea(passthrough: list[str]) -> list[str]:
     b = budget("idea", passthrough)
     if b.get("new_work") == "no" or b.get("finish_only") == "yes":
@@ -448,6 +551,8 @@ def main() -> int:
     except (subprocess.CalledProcessError, KeyError, ValueError) as error:
         print(f"GitHub not readable ({error}): treat as work=yes\nwork=yes")
         return 2
+    if role == "review" and "--end" in passthrough:
+        return 0
     if is_paused:
         # decided 2026-12-19: dependency and security updates keep flowing during a pause.
         work = [w for w in work if w.startswith(("dependabot: ", "new dependabot alerts"))]
