@@ -372,7 +372,7 @@ else
         <form method="post" data-enhance action="/shopping/tick">
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@line.Key" />
-            <button type="submit" class="shop-item @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
+            <button type="submit" class="shop-item shop-item--line @(line.Done ? "shop-item--done" : "")" aria-pressed="@(line.Done ? "true" : "false")">
                 @* The mark is always there (hidden while open), so js/offline.js can tick off offline. *@
                 <span class="shop-item__check" aria-hidden="true"><Icon Name="check-strong" /></span>
                 <span class="shop-item__body">
