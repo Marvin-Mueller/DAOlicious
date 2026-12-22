@@ -51,7 +51,7 @@ public static class ShoppingEndpoints
         return string.IsNullOrWhiteSpace(id)
             ? null
             // The text the page showed: the original when the form says so (?version=original).
-            : RecipeVersion.Load(recipes, id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content, form["fassung"].ToString());
+            : RecipeVersionText.Load(recipes, id, original ? ContentLanguage.Original : LanguagePreference.Resolve(ctx).Content, form["fassung"].ToString());
     }
 
     /// <summary>Maps the shopping-list routes.</summary>

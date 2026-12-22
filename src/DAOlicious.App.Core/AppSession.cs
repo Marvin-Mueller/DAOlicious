@@ -64,6 +64,12 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
     public AppAccountInfo? Account { get; private set; }
 
     /// <summary>
+    /// Nobody is signed in only because the device's safe could not be read: the sign-in may still
+    /// be in there, so what belongs to it must not be deleted.
+    /// </summary>
+    public bool KeptUnread { get; private set; }
+
+    /// <summary>
     /// Reads the kept sign-in at the start of the app, then asks the server whether the token still
     /// counts. Signed in from the first step on, so an offline start shows the cached household.
     /// </summary>
@@ -84,6 +90,15 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
             {
                 await KeepAsync(kept.Token, me.Account).ConfigureAwait(false);
             }
+        }
+        catch (SecretUnreadableException) when (State == AppSessionState.SignedIn)
+        {
+            // Only asked again because the server refused the token in use: there is nothing to keep.
+            Forget();
+        }
+        catch (SecretUnreadableException)
+        {
+            Set(token: null, account: null, keptUnread: true);
         }
         catch (AppApiException e) when (e.Failure == AppApiFailure.SignedOut)
         {
@@ -177,8 +192,9 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
         Set(token: null, account: null);
     }
 
-    private void Set(string? token, AppAccountInfo? account)
+    private void Set(string? token, AppAccountInfo? account, bool keptUnread = false)
     {
+        KeptUnread = keptUnread;
         client.Token = token;
         Account = account;
         State = token is null ? AppSessionState.SignedOut : AppSessionState.SignedIn;
