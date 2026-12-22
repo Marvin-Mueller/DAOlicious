@@ -137,7 +137,7 @@ stages build on:
 - MAUI's Shell paints opaque bars and has no large titles on iOS, so `Frame/AppleFrame.cs`
   replaces its bar appearance with the system's own and ties the scroll view to the bars.
 - Web views of pages that left their stack are ended by hand (`AppShell.ReleasePopped`): each is a
-  process of its own. **Open:** whether WebKit then ends the process is not confirmed, see below.
+  process of its own.
 - Android has no spare web view: Shell gives every page its own context there, and MAUI starts a
   web view again when the context changes.
 - A pushed page has no title in the bar until it has rendered and handed over its chrome. Plan, shopping
@@ -173,9 +173,9 @@ device; from the tap to the page's render):
 | Push without it | 699 ms | 1072 ms |
 
 Memory: about 21 MB per web view process, 120 to 135 MB for the app itself; four pages deep plus
-the spare is about 260 MB together. Two seconds after going back to the list the processes of the
-popped pages were still there. WebKit may keep them for reuse, or something still holds them;
-18c-4 must settle this before cooking mode adds a third level.
+the spare is about 260 MB together.
+The processes of popped pages end: after five rounds forward and back there were still two (the
+list and the spare), and a push with the spare took about 100 ms (run 50932642675).
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
