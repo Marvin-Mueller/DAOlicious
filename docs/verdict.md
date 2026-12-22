@@ -46,7 +46,7 @@ its canonical name and looks it up in the knowledge base. A line becomes a
 | Histamine class | `WellTolerated`, `Uncertain` or `Avoid` from the SIGHI list, plus whether freshness matters | knowledge base ([ADR 0016](adr/0016-public-code-private-data.md) for where the list lives) |
 | Lactose load | `None`, `Low` or `High` | `lactose.json` |
 | Traits | `Contains` (certainly in it) and `MayContain` (depends on the product): the 14 EU allergens, FODMAP groups, meat, pollen kinds and more | `traits.json`, word-part matching ([ADR 0007](adr/0007-diets-and-allergens.md)) |
-| Structural role | `Defining` (the dish is built on it, tomato in shakshuka, the broth of a soup), `Supporting` or `Garnish` | heuristics in `structural_role.py`, an LLM only for borderline lines ([ADR 0086](adr/0086-too-much-left-out-is-red.md) for soups) |
+| Structural role | `Defining` (the dish is built on it, tomato in shakshuka, the broth of a soup), `Supporting` or `Garnish` | heuristics in `structural_role.py` (one line at a time) and `dish_carrier.py` (the main protein and base, by kind and weight), an LLM only for borderline lines ([ADR 0086](adr/0086-too-much-left-out-is-red.md) for soups) |
 | Substitutes | every candidate with the load it *still* has, plus "check the label" for product-dependent traits | `substitutions.json` ([features/substitutes.md](features/substitutes.md)) |
 | Knowledge gap | `Unknown` (no list knows the line) or `Histamine` (only the histamine list misses it) | knowledge base ([ADR 0070](adr/0070-knowledge-gaps-as-flags.md)) |
 | Dose class | per trait with a published threshold (fructose, sorbitol): `small`, `large` or `unknown` per serving | `trait-doses.json` ([ADR 0028](adr/0028-dose-class-per-flag.md)) |

@@ -39,6 +39,12 @@ Signal weights for the non-title scoring path (tuned against Shakshuka fixture):
           (position_ratio > 0.67). The penalty ramps steeply (x3.0) so that
           late-list + low-amount items reliably fall below GARNISH_THRESHOLD.
 
+Carriers (second step, ``dish_carrier.carriers``, applied in ``recipe_build``)
+-----------------------------------------------------------------------------
+This module judges one line at a time. The main protein and the base of a dish ("das
+Fleisch", "der Teig") often stay below the threshold here; comparing all lines by kind and
+weight lifts them to 'defining' afterwards.
+
 Borderline cases (LLM hook)
 ---------------------------
 Only the boundary between 'defining' and the rest changes the verdict (a

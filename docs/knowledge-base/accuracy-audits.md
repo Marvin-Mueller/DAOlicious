@@ -79,6 +79,14 @@ never hides a flag error.
   LLM would be asked about 52 of them. Such a recipe can be rated too mildly: a problem without a
   substitute is Red only on a defining line. A lower threshold alone trades one mistake for the
   other (at 2.5: precision 0.600, recall 0.770), so the fix needs better signals.
+- **Roles with the dish carrier (2026-12-22, `dish_carrier.py`):** comparing all lines by kind and
+  weight brings defining to precision 0.721 and recall 0.723, supporting to 0.756 and 0.777. The
+  default verdict equals the one with the hand-set roles in 164 of 207 recipes (152 before). The
+  shares were tuned on this gold set, so the numbers are in-sample; the next audit measures fresh
+  recipes, and also how often a line lifted from far below the threshold is wrong, because the LLM
+  is never asked about those.
+  Known weak spots to look at there: a liquid can still count as the main food when it outweighs
+  everything else (a vegetable stew in 7.5 dl wine), and so can the flour of a very thin gravy.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
