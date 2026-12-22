@@ -455,6 +455,7 @@ One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn 
 
 - **Add one:** a line in `scripts/phosphor/map.json` (our name → Phosphor name), then
   `scripts/phosphor.sh` regenerates `IconPaths.cs`. No SVG copied by hand, no second set.
+  `"tab": true` also writes the icon as an image for the native app's tab bar.
 
 ```json
 "heart": { "icon": "heart", "fill": true },

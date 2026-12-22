@@ -49,8 +49,8 @@ review slots any more. Three roles, each as its own cloud session:
   work along, several auto PRs are open at once, each on its own branch.
 - **Review** ([reviewer.md](reviewer.md)): as soon as a PR is "ready", the developer
   triggers a fresh review session (fire the scheduled task right away, otherwise a review
-  subagent with an empty context), unless a review run is already working: that one picks
-  up newly ready PRs before it ends (see [limits.md](limits.md), "Start budget and run ledger"). The hourly review run is only the safety net for
+  subagent with an empty context), unless enough review runs are already working: they pick
+  up newly ready PRs before they end (see [limits.md](limits.md), "Start budget and run ledger"). The hourly review run is only the safety net for
   anything left behind. The reviewer writes no code and merges only with a verdict for
   exactly the current commit and green CI; while CI is still running it turns on GitHub
   auto-merge instead of waiting (reviewer.md step 4). Whoever pushes to a PR with
