@@ -97,3 +97,39 @@ test('Shopping: without a list the page says why and tries again', async ({ page
   await expect(page.locator('.loading-shape')).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+const openSheet = async (page: Page, sheet: string) => {
+  await page.goto(`/recipe-sheets/${sheet}`);
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+
+test('Note sheet: what is typed is saved, and an existing note can be changed or deleted', async ({ page }) => {
+  await openSheet(page, 'note');
+  await expect(page.getByRole('button', { name: 'Notiz löschen' })).toHaveCount(0);
+  await page.getByLabel('Meine Notiz').fill('Weniger Salz\nund Dill');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText(/Weniger Salz\s+und Dill/);
+
+  await openSheet(page, 'note?note=Mehr%20Zitrone');
+  await expect(page.getByLabel('Meine Notiz')).toHaveValue('Mehr Zitrone');
+  await page.getByRole('button', { name: 'Notiz löschen' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('(removed)');
+});
+
+test('Portions sheet: suggests what the table eats, saves the number and refuses an impossible one', async ({ page }) => {
+  await openSheet(page, 'portions');
+  const field = page.getByLabel('Portionen im Rezept');
+  await expect(field).toHaveValue('3');
+  await expect(page.getByTestId('portions-need')).toBeVisible();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('3');
+
+  await openSheet(page, 'portions?servings=4');
+  await expect(field).toHaveValue('4');
+  await field.fill('0');
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('');
+  await field.fill('6');
+  await field.press('Enter');
+  await expect(page.getByTestId('saved')).toHaveText('6');
+});

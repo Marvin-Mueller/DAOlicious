@@ -1,0 +1,40 @@
+@page "/recipe-sheets/{Sheet}"
+@rendermode InteractiveServer
+@* The app's sheets for what the household keeps with a recipe; what they hand back shows below instead of on
+   the recipe page. ?note= and ?servings= are what is kept already. *@
+@if (Sheet == "note")
+{
+    <RecipeNoteSheet Note="@Note" OnSave="@(note => _saved = note ?? "(removed)")" />
+}
+else
+{
+    <RecipePortionsSheet Servings="Servings" Eaten="2.5" People="[Alex, Kim]" OnSave="@(servings => _saved = servings.ToString(CultureInfo.InvariantCulture))" />
+}
+<output data-testid="saved">@_saved</output>
+
+@if (_ready)
+{
+    <span hidden data-ready></span>
+}
+
+@code {
+    private static readonly PersonProfile Alex = Person("Alex", AgeGroup.Adult), Kim = Person("Kim", AgeGroup.Small);
+
+    private string? _saved;
+    private bool _ready;
+
+    [Parameter] public string Sheet { get; set; } = "";
+    [SupplyParameterFromQuery] private string? Note { get; set; }
+    [SupplyParameterFromQuery] private int? Servings { get; set; }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private static PersonProfile Person(string name, AgeGroup age) => new(name, name, IntoleranceSettings.Default) { AgeGroup = age };
+}

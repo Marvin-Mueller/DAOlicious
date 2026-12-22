@@ -1101,6 +1101,7 @@
   "Recipe.More.Original": "Open the original",
   "Recipe.Edited": "Edited by you",
   "Recipe.Favorite": "Favourite",
+  "Recipe.Favorite.Remove": "Remove from favourites",
   "Recipe.Ingredients": "Ingredients",
   "Recipe.Legacy": "Old rating",
   "Recipe.Legacy.Text": "May be too lenient for the selected people. The next update re-rates it; until then, check the ingredients yourself.",

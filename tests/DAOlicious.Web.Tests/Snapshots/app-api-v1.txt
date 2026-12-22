@@ -5,6 +5,8 @@ GET household -> AppHouseholdResponse
 GET recipes -> AppRecipeListResponse
 GET recipes/{id} -> RecipeDetail
 GET stored-recipes -> AppStoredRecipesResponse
+POST recipes/sync (request) -> AppRecipeSyncRequest
+POST recipes/sync -> AppRecipeSyncResponse
 GET shopping-list -> AppShoppingListResponse
 POST shopping-list/sync (request) -> AppShoppingSyncRequest
 GET week-plan -> AppWeekPlanResponse
@@ -76,10 +78,23 @@ AppPlanSyncResponse
   plan: AppWeekPlanResponse
   rejected: int[]
 
+AppRecipeChange
+  favorite: bool
+  kind: AppRecipeChangeKind
+  note: string?
+  recipeId: string?
+  servings: int?
+
+AppRecipeChangeKind = "Favorite" | "Servings" | "Note"
+
 AppRecipeExtras
   favorite: bool
   note: string?
   servings: int?
+
+AppRecipeKept
+  extras: AppRecipeExtras?
+  recipeId: string
 
 AppRecipeListResponse
   recipes: AppRecipeSummary[]
@@ -92,6 +107,13 @@ AppRecipeSummary
   title: string
   totalTimeMinutes: int?
   verdict: Verdict
+
+AppRecipeSyncRequest
+  changes: AppRecipeChange[]?
+
+AppRecipeSyncResponse
+  recipes: AppRecipeKept[]
+  rejected: int[]
 
 AppShoppingListResponse
   lines: ShoppingLine[]

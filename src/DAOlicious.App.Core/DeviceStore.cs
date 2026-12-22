@@ -28,7 +28,11 @@ internal sealed class DeviceStore : IDisposable
 
     private readonly string _connectionString;
 
-    private sealed record RecipesStamp(string Version, string Build);
+    /// <summary>Names one state of the stored recipes.</summary>
+    /// <param name="Version">The server's version of its last answer.</param>
+    /// <param name="Build">The build that stored it.</param>
+    /// <param name="Edit">Set when an answer to a change made here has replaced a part since.</param>
+    internal sealed record RecipesStamp(string Version, string Build, string? Edit = null);
 
     /// <summary>Opens the file, creating it and its tables when missing.</summary>
     public DeviceStore(string path)
@@ -74,7 +78,7 @@ internal sealed class DeviceStore : IDisposable
     {
         using var db = Open();
         using var transaction = db.BeginTransaction(deferred: true);
-        return (Read<T>(db, name), [.. Waiting(db, lane).Select(e => e.Change)]);
+        return (Read<T>(db, name), WaitingChanges(db, lane));
     }
 
     /// <summary>
@@ -109,19 +113,32 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
-    /// <summary>All stored recipes in the list's order.</summary>
-    public IReadOnlyList<AppStoredRecipe> Recipes()
+    /// <summary>
+    /// All stored recipes in the list's order as the server sent them, and the changes waiting on
+    /// top of them, from the same moment.
+    /// </summary>
+    /// <param name="known">The state the caller still has; its recipes are not read again (null in the answer).</param>
+    public (RecipesStamp? Stamp, IReadOnlyList<AppStoredRecipe>? Recipes, IReadOnlyList<DeviceChange> Waiting) RecipesWithWaiting(RecipesStamp? known)
     {
         using var db = Open();
-        return [.. Rows(db, "SELECT json FROM recipe ORDER BY position", r => Parse<AppStoredRecipe>(r.GetString(0))).OfType<AppStoredRecipe>()];
+        using var transaction = db.BeginTransaction(deferred: true);
+        var stamp = Read<RecipesStamp>(db, RecipesVersion);
+        return (stamp, stamp is not null && stamp == known ? null : Recipes(db), WaitingChanges(db, OutboxLane.Recipes));
     }
 
-    /// <summary>One stored recipe, or null.</summary>
-    public AppStoredRecipe? Recipe(string id)
+    /// <summary>One stored recipe, or null, and the changes waiting on top of it.</summary>
+    public (AppStoredRecipe? Recipe, IReadOnlyList<DeviceChange> Waiting) RecipeWithWaiting(string id)
     {
         using var db = Open();
-        return Rows(db, "SELECT json FROM recipe WHERE id = $id", r => Parse<AppStoredRecipe>(r.GetString(0)), ("$id", id)).FirstOrDefault();
+        using var transaction = db.BeginTransaction(deferred: true);
+        return (Recipe(db, id), WaitingChanges(db, OutboxLane.Recipes));
     }
+
+    private static List<AppStoredRecipe> Recipes(SqliteConnection db) =>
+        [.. Rows(db, "SELECT json FROM recipe ORDER BY position", r => Parse<AppStoredRecipe>(r.GetString(0))).OfType<AppStoredRecipe>()];
+
+    private static AppStoredRecipe? Recipe(SqliteConnection db, string id) =>
+        Rows(db, "SELECT json FROM recipe WHERE id = $id", r => Parse<AppStoredRecipe>(r.GetString(0)), ("$id", id)).FirstOrDefault();
 
     /// <summary>Replaces the stored recipes with the server's.</summary>
     public void WriteRecipes(string version, IReadOnlyList<AppStoredRecipe> recipes)
@@ -143,9 +160,11 @@ internal sealed class DeviceStore : IDisposable
     /// The version of the stored recipes. Null after an app update: the recipes were stored with
     /// the fields the old app knew, so a flag detail that is new in this one is missing in them
     /// although nothing changed on the server, and all of them are loaded again. Null too when
-    /// none of them can be read.
+    /// none of them can be read, and after <see cref="CompleteRecipes"/>: what is stored is then no
+    /// longer the answer this version names.
     /// </summary>
-    public string? KnownRecipes() => Read<RecipesStamp>(RecipesVersion) is { } stamp && stamp.Build == Build && HasRecipes() ? stamp.Version : null;
+    public string? KnownRecipes() =>
+        Read<RecipesStamp>(RecipesVersion) is { Edit: null } stamp && stamp.Build == Build && HasRecipes() ? stamp.Version : null;
 
     /// <summary>Whether the server's recipes were ever stored, by any build, in a form this one can read; also when there are none.</summary>
     public bool HasRecipes()
@@ -153,7 +172,7 @@ internal sealed class DeviceStore : IDisposable
         using var db = Open();
         // The first row answers for all in the usual case; reading every one costs too much here.
         return Read<RecipesStamp>(db, RecipesVersion) is not null
-            && (Rows(db, "SELECT json FROM recipe ORDER BY position LIMIT 1", r => Parse<AppStoredRecipe>(r.GetString(0))) is not [null] || Recipes().Count > 0);
+            && (Rows(db, "SELECT json FROM recipe ORDER BY position LIMIT 1", r => Parse<AppStoredRecipe>(r.GetString(0))) is not [null] || Recipes(db).Count > 0);
     }
 
     /// <summary>The server's recipes did not change, only their version.</summary>
@@ -250,6 +269,33 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
+    /// <summary>
+    /// Takes over the server's answer to changes of recipes in one step: they leave the outbox, and
+    /// the recipes they were about keep what the server has now.
+    /// </summary>
+    public void CompleteRecipes(IReadOnlyList<AppRecipeKept> kept, IReadOnlyList<OutboxEntry> batch, IEnumerable<DeviceChange> refused)
+    {
+        using var db = Open();
+        using var transaction = db.BeginTransaction();
+        Drop(db, batch, refused);
+        var changed = false;
+        foreach (var (id, extras) in kept)
+        {
+            if (Recipe(db, id) is { } stored && stored.Extras != extras)
+            {
+                _ = Run(db, "UPDATE recipe SET json = $json WHERE id = $id", ("$id", id), ("$json", Json(stored with { Extras = extras })));
+                changed = true;
+            }
+        }
+
+        if (changed && Read<RecipesStamp>(db, RecipesVersion) is { } stamp)
+        {
+            Write(db, RecipesVersion, stamp with { Edit = Guid.NewGuid().ToString("N") });
+        }
+
+        transaction.Commit();
+    }
+
     /// <summary>Takes a change the server refuses to read out of the outbox and keeps it for a notice.</summary>
     public void Refuse(OutboxEntry entry)
     {
@@ -322,6 +368,8 @@ internal sealed class DeviceStore : IDisposable
                 _ => e.Change!,
             }))];
     }
+
+    private static IReadOnlyList<DeviceChange> WaitingChanges(SqliteConnection db, OutboxLane lane) => [.. Waiting(db, lane).Select(e => e.Change)];
 
     private static T? Read<T>(SqliteConnection db, string name)
         where T : class =>

@@ -23,12 +23,7 @@
         <h2 id="note-sheet-title" class="sheet__title">@T["Recipe.Note"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="note-sheet" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
-    <div class="field">
-        <label for="note-text" class="visually-hidden">@T["Recipe.Note"]</label>
-        <textarea id="note-text" name="note" class="input input--area" rows="6" maxlength="@RecipeExtras.MaxNoteLength"
-                  placeholder="@T["Recipe.Note.Placeholder"]">@Note</textarea>
-        <p class="field__hint">@T["Recipe.Note.Hint"]</p>
-    </div>
+    <RecipeNoteFields Text="@Note" />
     <div class="sheet__actions">
         <button type="submit" class="btn btn--primary btn--block">@T["Common.Save"]</button>
         @if (!string.IsNullOrEmpty(Note))

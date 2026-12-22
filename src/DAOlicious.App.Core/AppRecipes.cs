@@ -26,7 +26,14 @@ public sealed record ShownRecipe(
     IReadOnlyList<(PersonProfile Person, RecipeDetail Recipe)> Each,
     OwnVersionNote? Own,
     AppRecipeExtras? Extras,
-    IReadOnlyList<StoredHomemadeLink> Homemade);
+    IReadOnlyList<StoredHomemadeLink> Homemade)
+{
+    /// <summary>Portions the amounts are written for: the household's correction, else the recipe's own; null when neither is known.</summary>
+    public int? Servings => Extras?.Servings ?? Recipe.Servings;
+
+    /// <summary>Portions the people at the table eat together, guests included.</summary>
+    public double Eaten => PortionFactors.Default.Sum(Party.People, Guests);
+}
 
 /// <summary>Whether there are recipes to show.</summary>
 public enum AppRecipesState
@@ -81,6 +88,10 @@ public sealed class AppRecipes(HouseholdSync household, AppSession session, Samp
 
     /// <summary>Whom the recipes are rated for.</summary>
     public IReadOnlyList<PersonProfile> People => Samples ? _sampleParty.People : Today()?.Party.People ?? [];
+
+    /// <summary>What the household keeps with its recipes, by recipe; those without anything are left out.</summary>
+    public IReadOnlyDictionary<string, AppRecipeExtras> Kept() =>
+        (Arrived?.Recipes() ?? []).Where(r => r.Extras is not null).ToDictionary(r => r.Recipe.Id, r => r.Extras!, StringComparer.Ordinal);
 
     /// <summary>One recipe rated for the party; null when the device does not have it.</summary>
     /// <param name="recipeId">The recipe.</param>

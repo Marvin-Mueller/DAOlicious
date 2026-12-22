@@ -107,6 +107,6 @@ else if (_today is { } party)
         _view = RecipeListView.FromAddress(Address);
         var all = Recipes.All();
         _all = all.Count;
-        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current, T.Language.Content).Shown(_view);
+        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current, T.Language.Content, Recipes.Kept()).Shown(_view);
     }
 }

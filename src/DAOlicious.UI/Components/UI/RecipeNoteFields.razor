@@ -1,0 +1,17 @@
+@using DAOlicious.Data
+
+@* The field of the note sheet: the same on the web, where the sheet posts it, and in the app, which hears about every key. *@
+<div class="field">
+    <label for="note-text" class="visually-hidden">@T["Recipe.Note"]</label>
+    <textarea id="note-text" name="note" class="input input--area" rows="6" maxlength="@RecipeNotes.MaxLength"
+              placeholder="@T["Recipe.Note.Placeholder"]" value="@Text" @oninput="@(e => Changed.InvokeAsync(e.Value as string))"></textarea>
+    <p class="field__hint">@T["Recipe.Note.Hint"]</p>
+</div>
+
+@code {
+    /// <summary>The note as it stands.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>Something was typed.</summary>
+    [Parameter] public EventCallback<string?> Changed { get; set; }
+}
