@@ -30,10 +30,12 @@ public class PlantCreamNamesTests
         Assert.False(profile.Contains.HasFlag(FoodTraits.Milk));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Milk));
         Assert.Equal(LactoseLoad.High, profile.Lactose.Load);
-        foreach (var context in (CookingContext[])[CookingContext.Sauce, CookingContext.Baking, CookingContext.RawTopping])
+        foreach (var context in (CookingContext[])[CookingContext.Any, CookingContext.Sauce, CookingContext.Baking, CookingContext.Searing, CookingContext.RawTopping])
         {
             Assert.Contains(Kb.FindAll(name, name, context), s => s.Fixes is { Lactose: true });
         }
+
+        Assert.Contains(Kb.FindAll(name, name, CookingContext.Sauce), s => s.ToDisplay == "Kokosmilch (vollfett)");
     }
 
     [Theory]
@@ -101,6 +103,12 @@ public class PlantCreamNamesTests
         Assert.Equal(FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.TreeNuts,
             TraitMatcher.LoadEmbedded().Match(name, name).MayContain & (FoodTraits.Soy | FoodTraits.Gluten | FoodTraits.TreeNuts));
 
+    [Theory]
+    [InlineData("soja-sahne 7% fett")]
+    [InlineData("hafersahne, 15 % Fettgehalt")]
+    public void FatContentOfAPlantCream_IsNoButter(string name) =>
+        Assert.False(TraitMatcher.LoadEmbedded().Match(name, name).MayContain.HasFlag(FoodTraits.Milk));
+
     /// <summary>Made-up ratings, so the test does not depend on the list that is present.</summary>
     private const string RatedJson = """
         [
@@ -127,11 +135,20 @@ public class PlantCreamNamesTests
     [InlineData("soja-sahne 7%", "sojamilch")]
     [InlineData("hafersahne 15 %", "hafermilch")]
     [InlineData("soja-milch 1,8%", "sojamilch")]
+    [InlineData("soja-sahne 7% fett", "sojamilch")]
+    [InlineData("soja-sahne glutenfrei", "sojamilch")]
+    [InlineData("soja-milch ungesüßt", "sojamilch")]
+    [InlineData("hafer-milch, barista", "hafermilch")]
     [InlineData("soja-pflanzensahne", "sojamilch")]
     [InlineData("cashew-sahne", "cashewnuss")]
     [InlineData("cashewrahm", "cashewnuss")]
     public void PlantCream_TakesTheHistamineOfItsPlant(string name, string plant) =>
         Assert.Equal(Rated.LookupProfile(plant, plant)!.Histamine, Rated.LookupProfile(name, name)!.Histamine);
+
+    [Theory]
+    [InlineData("soja-sahne mit rahm")]
+    public void AnotherFoodBehindAPlantCream_DoesNotTakeThePlantsHistamine(string name) =>
+        Assert.NotEqual(Rated.LookupProfile("sojamilch", "sojamilch")!.Histamine, Rated.LookupProfile(name, name)?.Histamine);
 
     [Theory]
     [InlineData("pflanzen-sahne")]

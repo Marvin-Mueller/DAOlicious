@@ -1053,9 +1053,13 @@
         { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
         { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack." },
         { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        // Oat and soy both carry nickel, coconut does not.
+        { "toDisplay": "Kokosmilch (vollfett)", "toCanonical": "kokosmilch", "context": "Sauce", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Leicht kokosig." },
         { "toDisplay": "Hafer-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
         { "toDisplay": "Soja-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
-        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." },
+        // Steps that do not say how the cream is used must not turn the recipe red over its lactose.
+        { "toDisplay": "Laktosefreie Sahne", "toCanonical": "laktosefreie sahne", "context": "Any", "quality": "Acceptable", "fixes": ["Lactose", "TreeNuts", "Nickel"], "note": "Verhält sich wie Sahne; ohne Mandelgeschmack." } ] },
     // Any other plant cream ("Mandel-Rahm", "Reissahne") reads as the plant plus this entry (PlantCreams.cs).
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".

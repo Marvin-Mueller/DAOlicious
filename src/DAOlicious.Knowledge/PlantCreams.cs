@@ -21,16 +21,26 @@ internal static partial class PlantCreams
 
     private const string Hyphen = @"[-\u2010\u2011]";
 
-    private const string NoDish =
-        "(?:oder|und|bzw|alternativ|ersatzweise|statt|anstatt|anstelle|zum|zur|für|mit|ohne|aus|von|vom|nach|als|wie|in|im|z|ca"
-        + @"|\p{L}+frei|vegan\p{L}*|pflanzlich\p{L}*|bio|natur|nature|light|barista|cuisine|(?:un)?gesü(?:ß|ss)t\p{L}*"
+    /// <summary>Words that only describe the product, so the name before them is still its last food.</summary>
+    private const string Describing =
+        @"(?:\p{L}+frei|vegan\p{L}*|pflanzlich\p{L}*|bio|natur|nature|light|barista|cuisine|(?:un)?gesü(?:ß|ss)t\p{L}*"
         + @"|kalt|warm|lauwarm|gekühlt|geschlagen|aufgeschlagen|aufschlagbar|steif)(?![\p{L}-])";
+
+    private const string NoDish =
+        "(?:(?:oder|und|bzw|alternativ|ersatzweise|statt|anstatt|anstelle|zum|zur|für|mit|ohne|aus|von|vom|nach|als|wie|in|im|z|ca)"
+        + $@"(?![\p{{L}}-])|{Describing})";
+
+    /// <summary>"7% Fett" is the plant's own fat; read on its own, the word asks for butter.</summary>
+    private const string FatContent = @"(?:,?\s*\d+(?:[.,]\d+)?\s*%\s*fett(?:gehalt|anteil)?(?![\p{L}-]))?";
 
     [GeneratedRegex(
         $@"(?<=(?<!\p{{L}}|{Hyphen})(?:bio{Hyphen})?)(?:(?<plant>hafer|soja|reis|mandel|kokos)(?:(?<=kokos)nuss)?|(?<plant>cashew|dinkel|hanf)|pflanzen){Hyphen}?"
-        + $@"(?:(?:schlag|koch|sprüh|kaffee|saucen|pflanzen)?(?:sahne|rahm|obers)|(?<milk>milch))(?!\p{{L}}|{Hyphen}|\s+(?!{NoDish})\p{{L}})",
+        + $@"(?:(?:schlag|koch|sprüh|kaffee|saucen|pflanzen)?(?:sahne|rahm|obers)|(?<milk>milch))(?!\p{{L}}|{Hyphen}|\s+(?!{NoDish})\p{{L}}){FatContent}",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Name();
+
+    [GeneratedRegex(@"^(?:\P{L}*(?<!\p{L})" + Describing + @")*\P{L}*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex DescribingWordsOnly();
 
     /// <summary>The text with every plant cream and plant milk in its one spelling.</summary>
     public static string Respell(string text) => Name().Replace(text, m =>
@@ -43,11 +53,11 @@ internal static partial class PlantCreams
 
     /// <summary>
     /// True when the name's last word is a plant cream or milk; <paramref name="plant"/> is empty
-    /// when it does not say which plant ("Pflanzenrahm"). A number behind it ("Soja-Sahne 7%") is no word.
+    /// when it does not say which plant ("Pflanzenrahm"). Numbers and describing words behind it ("Soja-Sahne 7%", "Hafer-Milch barista") do not count.
     /// </summary>
     public static bool IsLastWord(string name, out string plant)
     {
-        var last = Name().Matches(name).LastOrDefault(m => !name.Skip(m.Index + m.Length).Any(char.IsLetter));
+        var last = Name().Matches(name).LastOrDefault(m => DescribingWordsOnly().IsMatch(name[(m.Index + m.Length)..]));
         plant = last?.Groups["plant"].Value ?? string.Empty;
         return last is not null;
     }
