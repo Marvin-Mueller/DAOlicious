@@ -1023,7 +1023,7 @@
     { "key": "sterlet",        "match": "cuts", "contains": ["Fish"] },
     { "key": "grouper",        "match": "part", "contains": ["Fish"] },
     { "key": "cobia",          "match": "cuts", "contains": ["Fish"] },
-    { "key": "kingfish",       "match": "part", "contains": ["Fish"] },
+    { "key": "kingfish",       "match": "cuts", "contains": ["Fish"], "note": "\"Kingfisher\" is a beer" },
     // Names from other kitchens: bacalao = dried salt cod, branzino = sea bass, hamachi = yellowtail, unagi = eel
     { "key": "bacalao",        "match": "part", "contains": ["Fish"] },
     { "key": "branzino",       "match": "part", "contains": ["Fish"] },
@@ -1035,7 +1035,7 @@
     { "key": "unagi",          "match": "cuts", "contains": ["Fish"], "may": ["Soy", "Gluten", "Wheat"], "note": "Mostly sold grilled with its soy glaze" },
     // Ready-made sushi names no filling, so everything common in it depends on the product. Only as the name of
     // the food: "Sushi-Reis" and "Lachs in Sushi-Qualität" go by their own words.
-    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard"] },
+    { "key": "sushi",          "match": "name", "may": ["Fish", "Crustaceans", "Molluscs", "Egg", "Milk", "Soy", "Gluten", "Wheat", "Sesame", "Mustard"], "lactose": "High", "note": "The milk is cream cheese in the roll" },
     { "key": "sashimi",        "match": "name", "may": ["Fish", "Crustaceans", "Molluscs"] },
     // The sweet soy glaze for eel, a sauce without eel in most bottles
     { "key": "unagisauce", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Fish", "Alcohol", "Sesame"], "alternativesOf": "sojasauce" },
@@ -1943,6 +1943,12 @@
     { "key": "wild ragout", "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "wildfond",    "match": "part",   "contains": ["Meat", "MammalMeat"] },
     { "key": "hirsch",      "match": "part",   "contains": ["Meat", "MammalMeat"], "species": true },
+    // "Little Gems" are lettuces, "Gemswurz" a plant: "Gems" alone names no animal, only before a cut or in a compound.
+    { "key": "gems",        "match": "word" },
+    { "key": "gemswurz",    "match": "prefix" },
+    { "key": "gaemswurz",   "match": "prefix" },
+    { "key": "gamswurz",    "match": "prefix" },
+    { "key": "gems",        "match": "beforeCut", "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "gems",        "match": "prefix",  "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "gaems",       "match": "prefix",  "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "gams",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
@@ -2168,7 +2174,7 @@
     { "key": "tofuwuerstchen", "match": "part", "contains": ["Soy", "Nickel", "BirchPollenFoods"] },
     { "key": "veggiewuerstchen", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Egg"] },
     { "key": "brotaufstrich", "match": "part" },
-    { "key": "salami",      "match": "part",   "contains": ["Meat"], "may": ["Pork"] },
+    { "key": "salami",      "match": "part",   "contains": ["Meat"], "may": ["Pork"], "sausage": true },
     { "key": "chorizo",     "match": "part",   "contains": ["Meat", "Pork", "Nightshades"], "note": "Paprika or chili is part of every chorizo" },
     { "key": "salsiccia",   "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "mortadella",  "match": "part",   "contains": ["Meat", "Pork"] },
@@ -2508,7 +2514,7 @@
     // Meat names of the same audit: Salsiz is a raw sausage of beef and mostly pork, Rippli
     // are cured pork ribs (Kulinarisches Erbe der Schweiz). Most wasabi pastes contain
     // mustard flour next to horseradish (product labels).
-    { "key": "salsiz",      "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"] },
+    { "key": "salsiz",      "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "sausage": true },
     { "key": "rippli",      "match": "part",   "contains": ["Meat", "Pork"] },
     { "key": "wasabi",      "match": "part",   "may": ["Mustard"] },
     // Hidden in processed ingredients [FM][EUZ]. EU labelling: a syrup with more than 50 %

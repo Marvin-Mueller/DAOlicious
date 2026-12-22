@@ -77,6 +77,9 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Rapfenfilet") == "meat-fish"
     assert department_of("Berliner Krapfen") == "other"
     assert department_of("Barben") == "meat-fish"
+    assert department_of("Kingfish-Steaks") == "meat-fish"
+    assert department_of("Kingfishfilet") == "meat-fish"
+    assert department_of("Kingfisher") == "drinks"
     assert department_of("Rhabarber") == "produce"
 
 
