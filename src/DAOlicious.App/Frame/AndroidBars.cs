@@ -22,26 +22,32 @@ internal static class AndroidBars
         ToolbarHandler.Mapper.AppendToMapping<MauiToolbar, IToolbarHandler>(nameof(MauiToolbar.IconColor), Tint);
     }
 
+    /// <summary>The app shows its dark theme now.</summary>
+    public static bool IsDark => Application.Current?.RequestedTheme == AppTheme.Dark;
+
+    /// <summary>Whether the system shows its dark theme, known before the app has started.</summary>
+    /// <param name="configuration">The activity's.</param>
+    public static bool IsNight(Configuration? configuration) =>
+        ((int)(configuration?.UiMode ?? UiMode.NightNo) & (int)UiMode.NightMask) == (int)UiMode.NightYes;
+
     /// <summary>Dark clock and system buttons on light bars, light ones on dark bars.</summary>
     /// <param name="window">The app's window or a sheet's.</param>
-    /// <param name="configuration">Says which theme the system shows.</param>
-    public static void MatchSystemIcons(Android.Views.Window? window, Configuration? configuration)
+    /// <param name="dark">The bars are dark.</param>
+    public static void MatchSystemIcons(Android.Views.Window? window, bool dark)
     {
         if (window is null || WindowCompat.GetInsetsController(window, window.DecorView) is not { } bars)
         {
             return;
         }
 
-        var night = (int)(configuration?.UiMode ?? UiMode.NightNo) & (int)UiMode.NightMask;
-        var light = night != (int)UiMode.NightYes;
-        bars.AppearanceLightStatusBars = light;
-        bars.AppearanceLightNavigationBars = light;
+        bars.AppearanceLightStatusBars = !dark;
+        bars.AppearanceLightNavigationBars = !dark;
     }
 
     /// <summary>The colour for the theme the app shows now.</summary>
     /// <param name="color">Both themes' colours.</param>
     public static Android.Graphics.Color Now(FrameColor color) =>
-        Color.FromArgb(Application.Current?.RequestedTheme == AppTheme.Dark ? color.Dark : color.Light).ToPlatform();
+        Color.FromArgb(IsDark ? color.Dark : color.Light).ToPlatform();
 
     private static void Tint(IToolbarHandler handler, MauiToolbar toolbar)
     {

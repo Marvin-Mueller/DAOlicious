@@ -236,7 +236,8 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
 - A page's own background is `VisualElement.BackgroundColorProperty`: inside `AppShell` the short name
   means the bar's colour.
 - A theme switch does not restart the app, and an open sheet keeps the Material theme it was made with,
-  so `FrameSheet` paints its frame and handle again itself. Its style (`FrameSheetDialog`) turns on edge
+  so `FrameSheet` paints its frame and handle again itself, and sets the clock and the system buttons
+  of its own window. Its style (`FrameSheetDialog`) turns on edge
   to edge, otherwise a strip of the page shows under the sheet.
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native

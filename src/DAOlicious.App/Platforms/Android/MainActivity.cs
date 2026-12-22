@@ -18,7 +18,7 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        AndroidBars.MatchSystemIcons(Window, Resources?.Configuration);
+        AndroidBars.MatchSystemIcons(Window, AndroidBars.IsNight(Resources?.Configuration));
 
         // A restored activity still has the intent it was first started with; a new tap comes to OnNewIntent.
         if (savedInstanceState is null)
@@ -31,7 +31,7 @@ public class MainActivity : MauiAppCompatActivity
     public override void OnConfigurationChanged(Configuration newConfig)
     {
         base.OnConfigurationChanged(newConfig);
-        AndroidBars.MatchSystemIcons(Window, newConfig);
+        AndroidBars.MatchSystemIcons(Window, AndroidBars.IsNight(newConfig));
     }
 
     /// <inheritdoc />
