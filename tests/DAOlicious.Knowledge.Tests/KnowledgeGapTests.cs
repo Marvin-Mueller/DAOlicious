@@ -45,6 +45,7 @@ public class KnowledgeGapTests
     [InlineData("pfeffer", "Salz und Pfeffer")] // checked spice: no allergen, not on the histamine list
     [InlineData("salz und pfeffer", "Salz und Pfeffer")]
     [InlineData("ingwer", "1 Stück Ingwer")]
+    [InlineData("citronensäure", "Säuerungsmittel: Citronensäure")] // free of allergens, histamine lists disagree
     [InlineData("vanillepuddingpulver", "1 Pck. Vanillepuddingpulver")]
     public void KnownForAllergensOrLactose_ButNotOnTheHistamineList_IsAHistamineGap(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, raw));
@@ -55,7 +56,6 @@ public class KnowledgeGapTests
     [InlineData("  ", "etwas")]
     [InlineData("proteindrink", "Proteindrink")] // only the trait-less guard entry "drink"
     [InlineData("brotaufstrich", "Brotaufstrich")] // only a trait-less guard entry
-    [InlineData("citronensäure", "Säuerungsmittel: Citronensäure")] // judged differently, deliberately not neutral
     [InlineData("aroma", "Aroma")] // composition not on the label
     public void NoListKnowsIt_OrNoName_IsUnknown(string canonical, string raw) =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf(canonical, raw));
