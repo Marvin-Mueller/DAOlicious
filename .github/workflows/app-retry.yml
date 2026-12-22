@@ -44,10 +44,15 @@ jobs:
           # Only this message tells a missing Mac from a run that was cancelled on purpose.
           gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' \
             | grep -q 'not acquired by Runner' || { echo "Cancelled for another reason."; exit 0; }
-          # A run for an old head would cancel the build of the new one.
+          # A run for an old head would cancel the build of the new one, or take its place in the queue.
           if [ "$EVENT" = pull_request ]; then
             head=$(gh api "repos/$REPO/git/ref/heads/$BRANCH" --jq .object.sha || true)
             [ "$head" = "$SHA" ] || { echo "The branch moved on or is gone."; exit 0; }
+          else
+            newest=$(gh api -X GET "repos/$REPO/actions/workflows/app.yml/runs" -f branch="$BRANCH" -f event="$EVENT" \
+              -F per_page=1 --jq '.workflow_runs[0].id')
+            [ "$newest" = "$RUN" ] || { echo "A newer run builds this branch."; exit 0; }
           fi
-          gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
+          # Only this job: an Android build that failed stays failed.
+          gh api -X POST "repos/$REPO/actions/jobs/$job/rerun"
           echo "::notice::Started again, attempt $((ATTEMPT + 1)) of $MAX_ATTEMPTS."

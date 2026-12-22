@@ -13,6 +13,8 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/auto-triage.py"
 BUDGET = {"max_parallel": "12", "fired_60m": "3/30", "fired_24h": "255/300", "fire": "yes"}
 
+FIX = "Fixes Marvin-Mueller/DAOlicious-data#1"
+
 
 @pytest.fixture
 def triage() -> ModuleType:
@@ -47,13 +49,22 @@ class GitHub:
     def at(self, minutes: float) -> str:
         return (self.t.NOW - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    def pr(self, n: int, *labels: str, ref: str = "", draft: bool = False, quiet: int = 5) -> None:
+    def pr(
+        self,
+        n: int,
+        *labels: str,
+        ref: str = "",
+        draft: bool = False,
+        quiet: int = 5,
+        body: str = "",
+    ) -> None:
         repo = {"full_name": self.t.REPO}
         self.prs.append(
             {
                 "number": n,
                 "labels": [{"name": name} for name in ("auto", *labels)],
                 "draft": draft,
+                "body": body,
                 "updated_at": self.at(quiet),
                 "created_at": self.at(300 - n),
                 "head": {"ref": ref or f"auto/x{n}", "sha": f"s{n}", "repo": repo},
@@ -71,9 +82,14 @@ class GitHub:
         if "/DAOlicious-data/" in path:
             answer = self.errors if "prod-error" in path else []
         elif tail[-1] == "comments":
-            answer = self.comments.get(int(tail[-2]), [])
+            page = int(path.partition("&page=")[2] or 1)
+            answer = self.comments.get(int(tail[-2]), [])[(page - 1) * 100 : page * 100]
         elif tail[-1] in ("runs", "check-runs"):
-            red = [{"conclusion": "failure", "html_url": "x"}] if self.red_deploy else []
+            red = (
+                [{"conclusion": "failure", "html_url": "x", "created_at": self.at(60)}]
+                if self.red_deploy
+                else []
+            )
             answer = {"workflow_runs": red, "check_runs": []}
         elif "labels=auto:needs-human" in path:
             answer = self.issues
@@ -154,7 +170,7 @@ def test_production_error_with_an_open_fix_starts_nobody(
     github.budget["finish_only"] = "yes"
     assert result(github, capsys) == "handback_fires=1"
     assert result(github, capsys, "dev") == "successor=yes"
-    github.pr(1, "auto:in-progress", ref="auto/fix-error")
+    github.pr(1, "auto:in-progress", ref="auto/fix-error", body=FIX)
     assert result(github, capsys) == "handback_fires=0"
     assert result(github, capsys, "dev") == "successor=no"
 
@@ -163,7 +179,7 @@ def test_production_error_and_its_handed_back_fix_are_one_piece_of_work(
     github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
     github.errors = [{"number": 1, "labels": []}]
-    github.pr(1, "auto:changes-requested", ref="auto/fix-error")
+    github.pr(1, "auto:changes-requested", ref="auto/fix-error", body=FIX)
     assert result(github, capsys) == "handback_fires=1"
 
 
@@ -173,8 +189,55 @@ def test_what_only_the_maintainer_can_repair_starts_nobody(
     github.errors = [{"number": 1, "labels": [{"name": "auto:needs-human"}]}]
     github.red_deploy = True
     assert result(github, capsys) == "handback_fires=1"
-    github.issues = [{"title": "Deploy needs a new token"}]
+    github.issues = [{"title": "Deploy blocked", "created_at": github.at(9000)}]
+    assert result(github, capsys) == "handback_fires=1"
+    github.issues.append({"title": "Deploy needs a new token", "created_at": github.at(30)})
     assert result(github, capsys) == "handback_fires=0"
+
+
+def test_a_fix_stands_only_for_its_own_error(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.errors = [{"number": 1, "labels": []}]
+    github.pr(1, "auto:in-progress", ref="auto/fix-other", body=f"{FIX}2")
+    assert result(github, capsys) == "handback_fires=1"
+    github.pr(2, "auto:needs-human", ref="auto/fix-error", body=FIX)
+    assert result(github, capsys) == "handback_fires=1"
+    github.pr(3, "auto:review-requested", ref="auto/fix-error-2", body=FIX)
+    assert result(github, capsys) == "handback_fires=0"
+
+
+def test_a_red_deploy_is_covered_by_a_deploy_fix_only(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.red_deploy = True
+    github.pr(1, "auto:in-progress", ref="auto/fix-colours")
+    assert result(github, capsys) == "handback_fires=1"
+    github.pr(2, "auto:in-progress", ref="auto/fix-deploy-2026-12-22")
+    assert result(github, capsys) == "handback_fires=0"
+
+
+def test_a_stuck_alert_counts_after_a_hundred_comments(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.pr(1, draft=True)
+    for _ in range(100):
+        github.comment(1, "Note", 60)
+    github.comment(1, "<!-- auto-watchdog stuck sha=s1 -->", 10)
+    assert result(github, capsys) == "handback_fires=1"
+
+
+def test_a_run_that_lost_a_lock_race_counts_once(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for n in range(1, 4):
+        github.pr(n, "auto:changes-requested")
+    for _ in range(2):
+        github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=rev-a -->", 5)
+    github.pr(4, "auto:changes-requested", "auto:in-progress")
+    github.comment(3, "<!-- auto-lock released run=6e6a2c -->", 3)
+    github.comment(4, "<!-- auto-lock run=6e6a2c -->", 2)
+    assert result(github, capsys) == "handback_fires=2"
 
 
 def test_a_fan_out_run_without_a_draft_takes_a_parallel_slot(
@@ -183,8 +246,8 @@ def test_a_fan_out_run_without_a_draft_takes_a_parallel_slot(
     for n in range(1, 4):
         github.pr(n, "auto:changes-requested")
     github.budget["max_parallel"] = "3"
-    for _ in range(2):
-        github.comment(github.t.LEDGER, "<!-- auto-fanout slug=a run=dev-a until=x -->", 4)
+    for slug in ("a", "b"):
+        github.comment(github.t.LEDGER, f"<!-- auto-fanout slug={slug} run=dev-a until=x -->", 4)
         github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
     assert result(github, capsys) == "handback_fires=1"
 
