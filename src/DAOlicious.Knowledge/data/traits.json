@@ -19,6 +19,8 @@
   //   [GFB]  Labels of gluten-free croissants and Swiss gluten-free Zopf recipes (gf-bakery-swaps)
   //   [FBW]  Austrian food code B 18 (bakery wares) and product and recipe ingredient lists of filled
   //          bakes and chicken nuggets (filled-bakery-names)
+  //   [UDA]  Labels, recipes and product specifications of everyday bakes, meats and milk foods whose
+  //          name hides the allergen (unknown-dishes-allergens)
   //   [INS]  EU novel food authorisations of edible insects (Implementing Regulations (EU)
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [KAR]  Carmine E 120: Verbraucherzentrale Hamburg and Utopia (origin, foods, not vegetarian);
@@ -107,16 +109,19 @@
   //             cancel its "may be pork", because casing and fat need not come from that species
   //             (beef sausage in pork casing; poultry sausage with pork fat or casing) [WURST]
   //   protein   true = a plant protein that cancels a following cut like fish does (tofu, seitan)
-  //   bake      true = a finished bake or dish ("kuchen", "strudel", "nugget"): as the purpose of a line
+  //   bake      true = a finished bake or dish ("kuchen", "strudel", "nugget") or its sauce or spice mix: as the purpose of a line
   //             ("Butter für den Kuchen") it does not count, only as the ingredient. A gluten-free one may
   //             still hold gluten-free wheat starch, so "Wheat" then depends on the product [LAEKH]
   //             (TraitMatcher.Bakes.cs). In a joined name the first part is matched as a food of its own; a
   //             filling nobody knows leaves the line unchecked (TraitMatcher.Fillings.cs)
   //   coating   true = says how the food is coated ("paniert", "nugget"), not what it is: an unknown food stays unknown
+  //   component true = only a part of the food its trait names (casein of milk): "ohne Kasein" leaves milk open, whey may remain
   //   notBefore words (by their start) that rule the entry out when one comes right after the key:
   //             "Butternuss" is a squash, "Butternuss Kekse" are not
   //   hyphenBefore words (by their start) the entry holds before when a hyphen joins them; any
   //             other hyphenated word rules it out: "Butternuss-Würfel", but not "Butternuss-Cookies"
+  //   together  true = the words of the key count only as one name, joined by a space or a hyphen:
+  //             "Pulled-Pork-Sauce" is a sauce, "Pulled Pork + Sauce" is pork (TraitMatcher.Together.cs)
   //   heatLabile pollen kinds of the entry that cooking removes (ADR 0071); the rest is heat stable
   //
   // Longest match wins: an entry without traits neutralizes shorter
@@ -822,6 +827,180 @@
     { "key": "turmschnecke", "match": "part", "contains": ["Molluscs"] },
     { "key": "schnecke",     "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Yeast bun; known snails have entries of their own, any other first part than a bun's adds molluscs as \"may\" (TraitMatcher.Bakes.cs)" },
     { "key": "schnecken",    "match": "suffix",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    // Everyday bakes, meats and milk foods whose name hides the allergen (unknown-dishes-allergens,
+    // sources.md UDA). "bake": as a purpose ("Sahne für die Panna cotta") a dish does not count.
+    { "key": "quiche",       "match": "word",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Meat", "Pork", "AnimalRennet"], "lactose": "High", "bake": true, "note": "Shortcrust with a custard of egg and cream, often bacon and cheese" },
+    { "key": "quiche",       "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Meat", "Pork", "AnimalRennet"], "lactose": "High", "bake": true },
+    { "key": "quiches",      "match": "word",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Meat", "Pork", "AnimalRennet"], "lactose": "High", "bake": true },
+    { "key": "quiches",      "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Meat", "Pork", "AnimalRennet"], "lactose": "High", "bake": true },
+    { "key": "quiche teig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true, "together": true, "note": "The dough, no custard" },
+    // "word" and "suffix": "Tartex" is a vegan spread and "Starterkultur" has "tarte" in it.
+    { "key": "tarte",        "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "tarte",        "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "tartes",       "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "tartes",       "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "tartelette",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "tarteboden",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg"], "lactose": "Low", "bake": true },
+    { "key": "plunder",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Laminated yeast pastry with butter or margarine" },
+    // Only the name: "Berliner Weisse" is a beer and "Berliner Currywurst" a sausage.
+    { "key": "berliner",     "match": "name",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Filled doughnut" },
+    { "key": "mini berliner", "match": "word",  "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Soy", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "berliner mit", "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "note": "\"Berliner mit Konfitüre\"" },
+    { "key": "krapfen",      "match": "word",   "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "note": "At least 6 egg yolks per kg flour" },
+    { "key": "krapfen",      "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "may": ["Milk", "Soy", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "donut",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true },
+    // A flat peach, not a doughnut.
+    { "key": "donutpfirsich", "match": "part", "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"] },
+    { "key": "donut pfirsich", "match": "part", "contains": ["Sorbitol", "BirchPollenFoods"], "heatLabile": ["BirchPollenFoods"], "together": true },
+    { "key": "doughnut",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true },
+    { "key": "brownie",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Nickel"], "may": ["Milk", "Egg", "Soy", "TreeNuts"], "lactose": "Low", "bake": true, "note": "Chocolate cake; a baking mix holds neither egg nor milk" },
+    { "key": "panettone",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk", "Fructose", "Salicylates"], "may": ["Sulphites", "TreeNuts", "Soy", "Alcohol"], "lactose": "Low", "bake": true, "note": "Italian law: butter, egg yolk, raisins and candied peel" },
+    { "key": "pandoro",      "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["TreeNuts", "Soy", "Alcohol"], "lactose": "Low", "bake": true, "note": "Italian law: butter and egg yolk" },
+    { "key": "stollen",      "match": "word",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy", "Alcohol", "Sulphites", "Fructose", "Salicylates"], "lactose": "Low", "bake": true, "note": "Yeast dough with dried fruit, or a poppy seed or nut filling" },
+    { "key": "stollen",      "match": "suffix", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy", "Alcohol", "Sulphites", "Fructose", "Salicylates"], "lactose": "Low", "bake": true },
+    { "key": "windbeutel",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Soy", "TreeNuts"], "lactose": "High", "bake": true, "note": "Choux pastry filled with cream" },
+    { "key": "eclair",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Soy", "TreeNuts"], "lactose": "High", "bake": true, "note": "Choux pastry filled with cream" },
+    { "key": "kaiserschmarr", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "may": ["Fructose", "Sulphites", "Alcohol"], "lactose": "High", "bake": true, "note": "Torn pancake, raisins optional" },
+    { "key": "bagel",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Sesame", "Soy", "Lupin"], "bake": true, "alternativesOf": "broetchen" },
+    // Spice mixes: "word", because "Spareribs gewürzt" folds to "gewuerzt" and stays the meat.
+    // The topping, no dough: sesame, poppy seed, garlic, onion and salt.
+    { "key": "bagelgewuerz", "match": "word", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
+    { "key": "bagelgewuerze", "match": "word", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
+    { "key": "bagel gewuerz", "match": "word", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "bagel gewuerze", "match": "word", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "bagelgewuerzmischung", "match": "part", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
+    { "key": "bagel gewuerzmischung", "match": "part", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "bagel seasoning", "match": "part", "contains": ["Sesame", "Fructans"], "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "yufka",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "bake": true, "note": "Thin wheat dough sheets" },
+    { "key": "burek",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Meat", "Pork", "Sesame", "AnimalRennet"], "lactose": "Low", "bake": true, "note": "Yufka filled with cheese, spinach or mince" },
+    { "key": "boerek",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Meat", "Pork", "Sesame", "AnimalRennet"], "lactose": "Low", "bake": true },
+    { "key": "borek", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Meat", "Pork", "Sesame", "AnimalRennet"], "lactose": "Low", "bake": true },
+    { "key": "boeregi", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "Meat", "Pork", "Sesame", "AnimalRennet"], "lactose": "Low", "bake": true },
+    { "key": "gyoza",        "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Soy", "Sesame", "Meat", "Pork", "Crustaceans", "Egg"], "bake": true, "note": "Japanese dumplings in a wheat wrapper" },
+    { "key": "gyozateig",    "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "bake": true, "note": "Wrapper only" },
+    // "Gyoza-Teigtaschen" are the filled dumplings, not the wrapper.
+    { "key": "gyozateigtasche", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Soy", "Sesame", "Meat", "Pork", "Crustaceans", "Egg"], "bake": true },
+    { "key": "gyoza teigtasche", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Soy", "Sesame", "Meat", "Pork", "Crustaceans", "Egg"], "bake": true },
+    { "key": "gyoza teig",   "match": "prefix", "contains": ["Gluten", "Wheat", "Fructans"], "bake": true, "together": true },
+    { "key": "gyozablaetter", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans"], "bake": true },
+    { "key": "gyoza blaetter", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "bake": true, "together": true },
+    // The dip, not the dumpling: soy sauce with vinegar.
+    { "key": "gyozasauce", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Sesame", "Nightshades", "Sulphites"], "bake": true },
+    { "key": "gyoza sauce", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Sesame", "Nightshades", "Sulphites"], "bake": true, "together": true },
+    { "key": "gyozasosse", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Sesame", "Nightshades", "Sulphites"], "bake": true },
+    { "key": "gyoza sosse", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Sesame", "Nightshades", "Sulphites"], "bake": true, "together": true },
+    { "key": "gyozadip", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Sesame", "Nightshades", "Sulphites"], "bake": true },
+    { "key": "gyoza dip", "match": "part", "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Sesame", "Nightshades", "Sulphites"], "bake": true, "together": true },
+    { "key": "fruehlingsrolle", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Soy", "Sesame", "Meat", "Pork", "Crustaceans", "Egg"], "bake": true, "note": "Fried rolls in a wheat wrapper" },
+    { "key": "fruehlingsrollenteig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "bake": true, "note": "Wrapper only" },
+    { "key": "fruehlingsrollen teig", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "bake": true, "together": true },
+    { "key": "fruehlingsrollenblaetter", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "bake": true },
+    { "key": "fruehlingsrollen blaetter", "match": "part", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "bake": true, "together": true },
+    { "key": "fruehlingsrollenreispapier", "match": "part", "note": "Rice paper, no wheat" },
+    { "key": "fruehlingsrollen reispapier", "match": "part", "together": true },
+    // The dip, not the roll: sweet chilli, soy or fish sauce.
+    { "key": "fruehlingsrollensauce", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Fish", "Nightshades", "Sesame", "Sulphites"], "bake": true },
+    { "key": "fruehlingsrollen sauce", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Fish", "Nightshades", "Sesame", "Sulphites"], "bake": true, "together": true },
+    { "key": "fruehlingsrollensosse", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Fish", "Nightshades", "Sesame", "Sulphites"], "bake": true },
+    { "key": "fruehlingsrollen sosse", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Fish", "Nightshades", "Sesame", "Sulphites"], "bake": true, "together": true },
+    { "key": "fruehlingsrollendip", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Fish", "Nightshades", "Sesame", "Sulphites"], "bake": true },
+    { "key": "fruehlingsrollen dip", "match": "part", "may": ["Soy", "Gluten", "Wheat", "Fish", "Nightshades", "Sesame", "Sulphites"], "bake": true, "together": true },
+    { "key": "pizzaboden",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"], "bake": true },
+    { "key": "pizzaboeden",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"], "bake": true },
+    { "key": "pizza boden",  "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"], "bake": true },
+    { "key": "pizza boeden", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk"], "bake": true },
+    { "key": "salzstange",   "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame"], "bake": true, "note": "Pretzel sticks with barley malt" },
+    { "key": "salzstaengel", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Sesame"], "bake": true },
+    { "key": "mailaenderli", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Swiss butter biscuit", "alternativesOf": "butterkeks" },
+    { "key": "spitzbub",     "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Milk", "Egg", "TreeNuts", "Soy"], "lactose": "Low", "bake": true, "note": "Jam sandwich biscuit; butter or margarine, some with egg white or almonds", "alternativesOf": "butterkeks" },
+    // Ham of pork or turkey, so a named species does not settle the pork ("sausage"); fish and tofu ones hold no meat ("cut").
+    { "key": "tonkatsu",     "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans"], "may": ["Pork", "Egg", "Milk", "Soy", "Nightshades", "Celery"], "bake": true, "note": "Breaded cutlet, mostly pork, also made with chicken; soy, nightshades and celery come with its sauce" },
+    { "key": "cordon bleu",  "match": "part", "cut": true, "sausage": true, "contains": ["Meat", "Gluten", "Wheat", "Fructans", "Milk"], "may": ["Pork", "Egg", "AnimalRennet"], "lactose": "Low", "bake": true, "note": "Breaded cutlet filled with ham and cheese" },
+    // Mostly sold with cheese only, some with ham.
+    { "key": "gemuese cordon bleu", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "AnimalRennet", "Meat", "Pork"], "lactose": "Low", "bake": true, "together": true },
+    { "key": "mostbroeckli", "match": "part",   "contains": ["Meat", "MammalMeat"], "note": "Dried smoked beef", "alternativesOf": "buendnerfleisch" },
+    { "key": "luganig",      "match": "part",   "contains": ["Meat", "Pork"], "may": ["Alcohol", "Sulphites", "Milk"], "note": "Ticino pork sausage, often with wine, sometimes with grated cheese" },
+    // Only the name: "1 Rippchen Schokolade" is chocolate.
+    { "key": "rippchen",     "match": "name", "cut": true, "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "bake": true },
+    { "key": "schaelrippchen", "match": "part", "contains": ["Meat", "Pork"], "bake": true },
+    { "key": "sparerib",     "match": "part", "cut": true, "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "bake": true },
+    { "key": "spare rib",    "match": "part", "cut": true, "contains": ["Meat", "MammalMeat"], "may": ["Pork"], "bake": true },
+    { "key": "pulled pork",  "match": "part", "cut": true, "contains": ["Meat", "Pork"], "may": ["Mustard", "Celery"], "bake": true },
+    { "key": "pulled pork gewuerz", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true, "note": "The spice mix, no meat" },
+    { "key": "pulled pork gewuerzmischung", "match": "part", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "pulled pork rub", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "pulled pork marinade", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "pulled pork sauce", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "pulled pork sosse", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spareribs gewuerz", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "spareribs gewuerzmischung", "match": "part", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "spareribs rub", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "spareribs marinade", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spareribs sauce", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spareribs sosse", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spare ribs gewuerz", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "spare ribs gewuerzmischung", "match": "part", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "spare ribs rub", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true, "together": true },
+    { "key": "spare ribs marinade", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spare ribs sauce", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spare ribs sosse", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true, "together": true },
+    { "key": "spareribsgewuerz", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
+    { "key": "spareribsgewuerzmischung", "match": "part", "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
+    { "key": "spareribsrub", "match": "word", "may": ["Mustard", "Celery", "Nightshades"], "bake": true },
+    { "key": "spareribsmarinade", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true },
+    { "key": "spareribssauce", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true },
+    { "key": "spareribssosse", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "bake": true },
+    // Pulled jackfruit in a sauce, no meat.
+    { "key": "jackfruit pulled pork", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "together": true },
+    { "key": "pulled pork jackfruit", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"], "together": true },
+    { "key": "pulled pork aus jackfruit", "match": "part", "may": ["Mustard", "Celery", "Nightshades", "Soy", "Gluten", "Wheat", "Sulphites"] },
+    // Holds ham, but the dish is veal: in a title it must not name the other meat as pork ("sausage").
+    { "key": "saltimbocca",  "match": "part", "sausage": true, "contains": ["Meat", "Pork"], "may": ["Alcohol", "Sulphites", "Gluten", "Wheat", "Milk"], "bake": true, "note": "Veal with raw ham and sage, often floured, with wine and butter" },
+    { "key": "koettbullar",  "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "alternativesOf": "frikadelle" },
+    { "key": "kottbullar",   "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "alternativesOf": "frikadelle" },
+    { "key": "hacktaetschli", "match": "part", "cut": true, "contains": ["Meat", "Gluten", "Wheat"], "may": ["Pork", "Egg", "Milk"], "lactose": "Low", "bake": true, "note": "Swiss word for Frikadelle", "alternativesOf": "frikadelle" },
+    { "key": "gitzi",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true, "note": "Swiss word for kid goat" },
+    { "key": "bison",        "match": "prefix", "contains": ["Meat", "MammalMeat"], "species": true },
+    { "key": "bisongras",    "match": "prefix", "note": "Sweet grass, a herb" },
+    { "key": "bison gras",   "match": "word" },
+    // No species: in a title ("Filet mit Foie gras") it must not settle the other meat as poultry.
+    { "key": "foie gras",    "match": "part",   "contains": ["Meat"], "may": ["Alcohol", "Sulphites"], "note": "Goose or duck liver, terrines often with port or sauternes" },
+    { "key": "poularde",     "match": "part",   "contains": ["Meat"], "species": true, "note": "Fattened hen, also Maispoularde", "alternativesOf": "poulet" },
+    { "key": "reblochon",    "match": "part",   "contains": ["Milk", "AnimalRennet"], "lactose": "Low", "note": "PDO rules allow calf rennet only" },
+    { "key": "blanc battu",  "match": "part",   "contains": ["Milk"], "lactose": "High", "note": "Swiss creamy fresh cheese that keeps its whey, close to quark", "alternativesOf": "quark" },
+    { "key": "clotted cream", "match": "part",  "contains": ["Milk"], "lactose": "High", "note": "Cream with at least 55 % milk fat", "alternativesOf": "rahm" },
+    { "key": "casein",       "match": "part",   "contains": ["Milk"], "lactose": "Low", "component": true, "note": "Milk protein, also caseinates" },
+    { "key": "kasein",       "match": "part",   "contains": ["Milk"], "lactose": "Low", "component": true },
+    // "Casein-free" names what is missing; the food itself is matched on its own.
+    { "key": "caseinfrei", "match": "part" },
+    { "key": "kaseinfrei", "match": "part" },
+    { "key": "casein frei", "match": "prefix" },
+    { "key": "kasein frei", "match": "prefix" },
+    { "key": "vanillesauce", "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "bake": true },
+    { "key": "vanillesosse", "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "bake": true },
+    { "key": "vanille sauce", "match": "part",  "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "bake": true },
+    { "key": "vanille sosse", "match": "part",  "contains": ["Milk"], "may": ["Egg"], "lactose": "High", "bake": true },
+    // The powder is starch and flavour; the milk is a line of its own.
+    { "key": "vanillesaucenpulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesaucepulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesossenpulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesauce pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesaucen pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesossepulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesosse pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanillesossen pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille saucepulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille sauce pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille saucenpulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille saucen pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille sossepulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille sosse pulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille sossenpulver", "match": "part", "may": ["Milk"] },
+    { "key": "vanille sossen pulver", "match": "part", "may": ["Milk"] },
+    { "key": "panna cotta",  "match": "part",   "contains": ["Milk"], "may": ["Meat", "Pork"], "lactose": "High", "bake": true, "note": "Cream set with gelatine or agar" },
+    { "key": "panna cotta pulver", "match": "part", "may": ["Milk", "Meat", "Pork"], "note": "The mix; the cream is a line of its own" },
+    { "key": "tiramisu",     "match": "part",   "contains": ["Milk", "Egg", "Gluten", "Wheat", "Fructans"], "may": ["Alcohol", "Sulphites", "Nickel", "Soy", "TreeNuts"], "lactose": "High", "bake": true, "note": "Mascarpone, sponge fingers, coffee, often Marsala" },
+    { "key": "toffee",       "match": "part",   "contains": ["Milk"], "may": ["Soy"], "lactose": "High", "note": "Sugar boiled with butter, mostly condensed milk or cream" },
     { "key": "vongole",     "match": "part",   "contains": ["Molluscs"] },
 
     // ======================= Eggs [EU] =======================
@@ -1083,11 +1262,10 @@
     { "key": "miso",        "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten"] },
     { "key": "hoisin",      "match": "part",   "contains": ["Soy", "Nickel"], "may": ["Gluten", "Wheat", "Sesame"] },
     { "key": "teriyaki",    "match": "part",   "contains": ["Soy", "Gluten", "Wheat", "Nickel"], "may": ["Alcohol", "Sesame"] },
-    // Not "tonkatsu" alone: that is the breaded pork cutlet.
     { "key": "tonkatsusauce", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"], "note": "Tomato, vinegar and fruit sauce with yeast extract from soy [UNK]" },
-    { "key": "tonkatsu sauce", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tonkatsu sauce", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"], "together": true },
     { "key": "tonkatsusosse", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"] },
-    { "key": "tonkatsu sosse", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"] },
+    { "key": "tonkatsu sosse", "match": "part", "contains": ["Soy", "Nightshades", "GrassPollenFoods"], "may": ["Gluten", "Wheat", "Celery"], "heatLabile": ["GrassPollenFoods"], "together": true },
     { "key": "lecithin",    "match": "part",   "may": ["Soy"] },
 
     // ======================= Milk [EU] (milk protein; lactose separately) =======================
