@@ -51,7 +51,10 @@
                 {
                     <span class="swap-sheet__fit">@fit</span>
                 }
-                @Pick?.Invoke(other)
+                @if (Pick is { } pick)
+                {
+                    @pick(other)
+                }
             </li>
         }
     </ul>
