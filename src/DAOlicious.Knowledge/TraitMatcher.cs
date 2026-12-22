@@ -94,11 +94,14 @@ public sealed partial class TraitMatcher
          "stange", "stangen", "ringe", "knolle", "knollen"];
 
     private readonly IReadOnlyList<TraitQualifier> _qualifiers;
+    private readonly IReadOnlyList<PlantSubstitute> _plantSubstitutes;
 
-    private TraitMatcher(IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers)
+    private TraitMatcher(
+        IReadOnlyList<TraitEntry> entries, IReadOnlyList<TraitQualifier> qualifiers, IReadOnlyList<PlantSubstitute> plantSubstitutes)
     {
         Entries = entries;
         _qualifiers = qualifiers;
+        _plantSubstitutes = plantSubstitutes;
     }
 
     /// <summary>All curated entries (for tests and documentation).</summary>
@@ -160,11 +163,12 @@ public sealed partial class TraitMatcher
         // pork" or "might be mammal meat" of the head word does not apply. Only within the part
         // of the line the species belongs to: in "Hähnchenbrust und Hackfleisch" the mince may
         // still be pork or beef (alpha-gal must not be hidden by a neighbour).
-        var named = NamedBySpecies(found, SegmentStarts(text, canonicalContent, rawContent));
+        var segments = SegmentStarts(text, canonicalContent, rawContent);
+        var named = NamedBySpecies(found, segments);
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | BakeMayOf(f, text, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | PlantSubstituteMayOf(f.Entry, found, text, segments, qualified, along) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();

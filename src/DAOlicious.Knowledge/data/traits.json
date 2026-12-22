@@ -146,6 +146,26 @@
       "removes": ["Meat", "Pork", "Fish", "Crustaceans", "Molluscs", "Insects", "AnimalRennet"] }
   ],
 
+  // What a substitute may be made of once a qualifier takes the animal food away ("veganer Rahm",
+  // "pflanzliches Poulet"): the name does not say the plant, so the label decides [PLS]. The first
+  // rule that fits an entry counts; a named plant ("Soja-Joghurt", "auf Haferbasis") needs none
+  // (TraitMatcher.PlantSubstitutes.cs).
+  //   replaces  traits of the entry that the qualifier takes away
+  //   may       what the substitute may hold instead ("depends on the product")
+  //   keys      only these entries, also when they only may hold the replaced trait
+  //   notKeys   never these entries: their substitute is no such product (agar for gelatine)
+  "plantSubstitutes": [
+    // Margarine, and bakes and doughs whose butter becomes margarine.
+    { "replaces": ["Milk"], "may": ["Soy"],
+      "keys": ["margarine", "butterkeks", "butterguetzli", "buttergipfeli", "butterzopf", "sable", "weggli", "butterblaetterteig",
+        "butterkuchenteig", "buttermuerbeteig", "butter blaetterteig", "butter kuchenteig", "butter muerbeteig"] },
+    { "replaces": ["Milk"], "keys": ["pudding", "eis", "speiseeis"], "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
+    { "replaces": ["Milk"], "notKeys": ["laktose", "lactose", "laktosepulver"], "may": ["Soy", "Gluten", "Wheat", "TreeNuts"] },
+    { "replaces": ["Meat", "Fish", "Crustaceans", "Molluscs"], "may": ["Soy", "Gluten", "Wheat", "Egg", "Milk"],
+      "notKeys": ["gelatine", "fischgelatine", "aspik", "goetterspeise", "talg", "tierische fette"] },
+    { "replaces": ["Egg"], "notKeys": ["quorn"], "may": ["Soy"] }
+  ],
+
   "entries": [
     // ======================= Gluten [EU][DZG] =======================
     // Wheat (incl. spelt, green spelt, emmer, einkorn, kamut), rye, barley, oats.
@@ -1856,7 +1876,8 @@
     { "key": "kalbswuerst", "match": "part",   "contains": ["Meat", "MammalMeat"], "may": ["Pork", "Milk"], "alternativesOf": "wurst" },
     { "key": "galler bratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low",
       "alternatives": [
-        { "toDisplay": "Vegetarische Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Milk", "Lactose"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja, Gluten oder Ei." } ] },
+        // Vegan, not vegetarian: vegetarian sausages may be made with milk [PLS].
+        { "toDisplay": "Vegane Würstchen", "toCanonical": "veggiewurst", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork", "Milk", "Lactose"], "note": "Fertig erhältlich; Etikett prüfen, oft mit Soja oder Gluten." } ] },
     { "key": "galler bratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
     { "key": "galler kalbsbratwurst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
     { "key": "galler kalbsbratwuerst", "match": "part", "contains": ["Meat", "MammalMeat", "Pork", "Milk"], "may": ["Celery", "Fructans"], "lactose": "Low", "alternativesOf": "galler bratwurst" },
