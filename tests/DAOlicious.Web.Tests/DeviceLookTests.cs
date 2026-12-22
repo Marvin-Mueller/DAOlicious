@@ -40,6 +40,26 @@ public sealed class DeviceLookTests : IDisposable
         Assert.Equal(DeviceLook.Of(Request("dao-theme=dark; dao-seen=a.b%7Cc")), DeviceLook.Of(context));
     }
 
+    [Theory]
+    [InlineData(null, "0")]
+    [InlineData("dao-theme=dark", "0")]
+    [InlineData("dao-fuer=alle", "1")]
+    [InlineData("dao-gaeste=2", "1")]
+    public async Task Pages_SayWhenTheyAreForPeopleChosenToday(string? cookie, string chosen)
+    {
+        await using var factory = new LookFactory(_dir);
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/week");
+        if (cookie is not null)
+        {
+            request.Headers.Add("Cookie", cookie);
+        }
+
+        using var page = await client.SendAsync(request);
+
+        Assert.Equal(chosen, Assert.Single(page.Headers.GetValues(DataStamp.DayChoiceHeader)));
+    }
+
     [Fact]
     public async Task Pages_KeepTheirLook_FromTheVeryFirstVisit()
     {

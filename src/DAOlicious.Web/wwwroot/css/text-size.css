@@ -40,6 +40,14 @@
     text-align: center;
 }
 
+/* With "Automatic" there are four sizes: one row where they fit, else two by two, so no segment
+   is left alone on a row or runs off the phone. */
+.text-size-picker .segmented:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, auto); border-radius: var(--radius-card); }
+:root:not([data-text]) .text-size-picker .segmented__item { flex: 1 1 auto; padding-inline: var(--space-2); white-space: nowrap; }
+@media (min-width: 23.4rem) {
+    :root:not([data-text]) .text-size-picker .segmented:has(> :nth-child(4)) { display: flex; border-radius: var(--radius-pill); }
+}
+
 /* Long German words ("Kartoffelscheiben", "Basmatireis") are wider than a narrow column at
    150 %: the step text and list titles may break inside a word rather than scroll sideways. */
 :root[data-text] .steps__item { grid-template-columns: 2rem minmax(0, 1fr); }
