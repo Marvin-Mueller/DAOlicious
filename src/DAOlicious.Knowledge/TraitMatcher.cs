@@ -119,7 +119,8 @@ public sealed partial class TraitMatcher
         var (canonicalContent, canonicalWithout) = SplitAsides(canonicalName);
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
-        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}"))), text);
+        var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}")), NameHead(canonicalContent)), text);
+        _ = found.RemoveAll(f => IsSettledCut(f, found, text));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
@@ -206,7 +207,7 @@ public sealed partial class TraitMatcher
     // Matching
     // ------------------------------------------------------------------
 
-    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null)
+    private List<(TraitEntry Entry, int End)> FindLongestMatches(string text, string? joined = null, (string Name, int Start)? head = null)
     {
         var candidates = new List<(int Start, int End, int Rank, TraitEntry Entry)>();
         foreach (var entry in Entries)
@@ -215,6 +216,12 @@ public sealed partial class TraitMatcher
             {
                 candidates.Add((start, start + entry.Key.Length, entry.Key.Length * 2, entry));
             }
+        }
+
+        if (head is { } h)
+        {
+            candidates.AddRange(Entries.Where(e => e.Mode == TraitMatchMode.Name && e.Key == h.Name)
+                .Select(e => (h.Start, h.Start + e.Key.Length, e.Key.Length * 2, e)));
         }
 
         candidates.AddRange(BridgedCandidates(text, joined));
@@ -282,6 +289,7 @@ public sealed partial class TraitMatcher
                 TraitMatchMode.Prefix => atWordStart,
                 TraitMatchMode.Suffix => atWordEnd && !atWordStart,
                 TraitMatchMode.Part => true,
+                TraitMatchMode.Name => false,
                 _ => false,
             };
             if (fits)
