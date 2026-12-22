@@ -1,6 +1,7 @@
 """The "may contain" statement of a label: which traits it names and what stays in the list."""
 
 import pytest
+
 from daolicious_ingest.label_traces import split_traces, trace_traits
 from daolicious_ingest.products import split_label
 

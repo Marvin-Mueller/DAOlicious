@@ -189,9 +189,7 @@ def test_wheat_and_buckwheat_traces_come_from_the_printed_statement():
 
 
 def test_a_label_with_only_a_statement_has_no_ingredients_but_keeps_the_traces():
-    product = parse_product(
-        EAN13, _payload(ingredients_text_de="Kann Spuren von Sesam enthalten.")
-    )
+    product = parse_product(EAN13, _payload(ingredients_text_de="Kann Spuren von Sesam enthalten."))
     assert product.state == STATE_NO_INGREDIENTS
     assert product.traces == ["Sesame"]
 

@@ -73,6 +73,16 @@ public class SplitRuleTests
     public void AllergyAmongTheAffected_NeverSplits() =>
         Assert.Null(SplitRule.Offer(CremeFraiche(), Pot4, [Relaxed, MilkAllergy]));
 
+    [Theory]
+    [InlineData(FoodTraits.Wheat)]
+    [InlineData(FoodTraits.Buckwheat)]
+    public void GrainAllergyAmongTheAffected_NeverSplits(FoodTraits grain)
+    {
+        var line = CremeFraiche() with { Contains = grain };
+
+        Assert.Null(SplitRule.Offer(line, Pot4, [Relaxed, new IntoleranceSettings(false, false, true, Avoid: grain)]));
+    }
+
     [Fact]
     public void AllergyAndIntoleranceTogether_NeverSplits() =>
         Assert.Null(SplitRule.Offer(CremeFraiche(), Pot4, [Relaxed, LactoseOnly, MilkAllergy]));

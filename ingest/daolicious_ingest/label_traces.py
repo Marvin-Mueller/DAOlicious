@@ -80,7 +80,7 @@ _VERB = r"\b(?:enthalten|aufweisen|vorkommen)\b"
 _STATEMENT = re.compile(
     _LEAD
     + "(?:"
-    # "Kann Spuren von Nüssen enthalten", "Kann enthalten: Nüsse, Weizen"
+    # The full form ("Kann Spuren von Nüssen enthalten") and the list form ("Kann enthalten: …")
     + rf"\bkann\b{_REST}{{0,400}}?{_VERB}(?:\s*(?::|\bvon\b){_REST}*)?"
     # "Kann Spuren von Nüssen", "Enthält möglicherweise Nüsse", "Spuren von Nüssen möglich"
     + rf"|(?:\bkann\s+|\benth(?:ä|ae)lt\s+)?(?<!keine )\bspuren\b{_REST}*"
