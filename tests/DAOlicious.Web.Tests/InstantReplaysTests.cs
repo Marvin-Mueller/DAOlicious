@@ -76,6 +76,24 @@ public sealed class InstantReplaysTests : IDisposable
         Assert.InRange(on, DateOnly.FromDateTime(before.AddDays(-2)), DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-2)));
     }
 
+    [Theory]
+    [InlineData("/recipes/stars", "stars", "2")]
+    [InlineData("/recipes/tolerated", "tolerated", "true")]
+    public async Task ATapOlderThanTheStoredAnswer_IsRefused_SoThePageShowsTheNewerOne(string url, string field, string value)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        _ = _host.Extras.SetRating("gratin", ProfileStore.DefaultId, 5, today);
+        _ = _host.Extras.SetTried("gratin", ProfileStore.DefaultId, tolerated: false, null, today);
+
+        using var resp = await PostAsync(url, "tap-00000005", age: "172800000", // two days
+            ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), (field, value));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
+        var kept = _host.Extras.Get("gratin");
+        Assert.Equal(5, Assert.Single(kept.Ratings ?? []).Stars);
+        Assert.False(Assert.Single(kept.Tried ?? []).Tolerated);
+    }
+
     [Fact]
     public void ATapStillRunning_IsNotStartedTwice()
     {

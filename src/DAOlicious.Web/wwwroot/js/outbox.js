@@ -13,9 +13,10 @@
 // An entry that has to wait holds back only its own path; without a connection all of them wait.
 // Events on window, in every open tab (only one tab sends):
 //  - "dao:sent" after each stored post (detail.entries);
-//  - "dao:synced" once everything of some paths is through (detail.paths, detail.refused: those
-//    of them the server took nothing of); a listener that re-renders the page calls
-//    preventDefault, so the "not saved" message outlives that re-render;
+//  - "dao:synced" once everything of some paths is through or a tap of theirs was refused
+//    (detail.paths, detail.refused: those with a refused tap); a listener that re-renders the
+//    page calls preventDefault, so the "not saved" message outlives that re-render;
+//  - "dao:refused" when a tap was refused but the page could not re-render now;
 //  - "dao:unsent" when a try failed and entries keep waiting.
 (() => {
     const storeKey = 'dao-outbox';
@@ -56,12 +57,30 @@
     const add = entry => addAll([entry]);
 
     const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel(storeKey) : null;
-    const dispatch = (type, detail) => window.dispatchEvent(new CustomEvent(type, { detail, cancelable: true }));
+
+    // "Not saved" shows where the person looks: a tab in the background keeps it until it is
+    // looked at, unless another tab has said it by then.
+    let owed = false;
+    const tell = rerenders => {
+        owed = document.visibilityState === 'hidden';
+        if (owed) return;
+        tabs?.postMessage({ type: 'told' });
+        window.dao.showError?.(document.getElementById('dao-texts')?.dataset.textNotSaved ?? '', '', null, rerenders);
+    };
+    document.addEventListener('visibilitychange', () => { if (owed) tell(false); });
+
+    const dispatch = (type, detail) => {
+        const rerenders = !window.dispatchEvent(new CustomEvent(type, { detail, cancelable: true }));
+        if (detail.tell) tell(rerenders);
+    };
     const announce = (type, detail = {}) => {
         tabs?.postMessage({ type, detail });
-        return dispatch(type, detail);
+        dispatch(type, detail);
     };
-    tabs?.addEventListener('message', e => dispatch(e.data.type, e.data.detail));
+    tabs?.addEventListener('message', e => {
+        if (e.data.type === 'told') owed = false;
+        else dispatch(e.data.type, e.data.detail);
+    });
 
     const token = root => root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
 
@@ -140,6 +159,7 @@
 
     const through = new Set(); // paths sent or refused, not announced as synced yet
     const refused = new Set(); // those of them with a refused entry
+    let untold = false; // a refused tap the person has not heard of
     const sendAll = async () => {
         const held = new Set(); // paths with an entry that has to wait
         const next = () => list().filter(e => !held.has(e.path));
@@ -155,8 +175,9 @@
             const ids = new Set(group.map(e => e.id));
             if (!write(list().filter(e => !ids.has(e.id)))) return;
             through.add(path);
-            if (result === 'refused') refused.add(path);
-            else announce('dao:sent', { entries: group });
+            if (result === 'sent') { announce('dao:sent', { entries: group }); continue; }
+            refused.add(path);
+            untold = true;
         }
         const waiting = new Set(list().map(e => e.path));
         if (waiting.size) {
@@ -165,13 +186,18 @@
         } else {
             failures = 0;
         }
-        if (stopped) return; // the page could not re-render now either
-        const paths = [...through].filter(path => !waiting.has(path));
+        const news = untold;
+        untold = false;
+        if (stopped) { // the page could not re-render now either: that follows with the next run
+            if (news) announce('dao:refused', { tell: true });
+            return;
+        }
+        // A refused tap does not wait for the rest of its path: the page shows it as stored.
+        const paths = [...through].filter(path => !waiting.has(path) || refused.has(path));
         if (paths.length === 0) return;
         const failed = paths.filter(path => refused.has(path));
         paths.forEach(path => { through.delete(path); refused.delete(path); });
-        const rerenders = !announce('dao:synced', { paths, refused: failed });
-        if (failed.length) window.dao.showError?.(document.getElementById('dao-texts')?.dataset.textNotSaved ?? '', '', null, rerenders);
+        announce('dao:synced', { paths, refused: failed, tell: news });
     };
 
     const flush = async () => {

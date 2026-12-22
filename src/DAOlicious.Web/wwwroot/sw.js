@@ -122,8 +122,10 @@ const outdated = new Set();
 
 async function post(req) {
     const res = await throughRestart(req);
-    const tap = req.headers.has('x-dao-instant') || new URL(req.url).pathname === '/shopping/sync';
-    if (res.ok && tap && req.referrer) outdated.add(new URL(req.referrer).pathname);
+    if (!res.ok) return res;
+    // The shopping sync may go out from any page; it changes the list, not that page.
+    if (new URL(req.url).pathname === '/shopping/sync') outdated.add('/shopping');
+    else if (req.headers.has('x-dao-instant') && req.referrer) outdated.add(new URL(req.referrer).pathname);
     return res;
 }
 

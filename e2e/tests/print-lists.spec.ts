@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // The printer button on the shopping list and the week plan: tapping it opens the print
@@ -39,7 +39,7 @@ test('Shopping list: print button opens the dialog, paper shows only the lines',
 
   // Tidy up: tick the line off and clear the ticked lines.
   await afterPost(page, () => line.click());
-  await page.locator('.shop-done__summary').click();
+  await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
   await expect(page.locator('.shop-item', { hasText: own })).toHaveCount(0);
 });

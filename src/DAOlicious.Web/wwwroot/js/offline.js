@@ -137,12 +137,14 @@
         try { names.forEach(name => localStorage.removeItem(name)); } catch { /* storage blocked */ }
     };
 
-    // Own lines waiting to be sent, as quiet rows above the list (not tickable yet).
+    // Own lines waiting to be sent, as quiet rows above the list (not tickable yet). Those the
+    // server has by now stay until a re-render shows them in the list.
+    let storedOwn = [];
     const showOwn = () => {
         const list = $('[data-shop-queued]');
         if (!list) return;
         const note = list.dataset.note ?? '';
-        const own = readOwn();
+        const own = [...storedOwn, ...readOwn()];
         list.replaceChildren(...own.map(name => {
             const li = document.createElement('li');
             const row = document.createElement('div');
@@ -234,6 +236,7 @@
             const button = form.querySelector('button');
             if (button && form.elements.key?.value in ticks) button.dataset.serverDone = ticks[form.elements.key.value];
         }
+        if ($('[data-shop-queued]')) storedOwn.push(...kindOf('own', e.detail.entries).map(([, f]) => f.ownName));
         const markets = Object.fromEntries(kindOf('market', e.detail.entries).map(([key, f]) => [key, f.market]));
         for (const opener of $$('[data-move-key]:not(input)')) {
             if (opener.dataset.moveKey in markets) opener.dataset.serverMarket = markets[opener.dataset.moveKey];
@@ -325,7 +328,7 @@
     window.addEventListener('online', refresh);
     window.addEventListener('offline', () => { showOnline(); showWaiting(); });
     window.addEventListener('pageshow', refresh);
-    window.Blazor?.addEventListener('enhancedload', refresh);
+    window.Blazor?.addEventListener('enhancedload', () => { storedOwn = []; refresh(); });
     moveOld();
     refresh();
 })();

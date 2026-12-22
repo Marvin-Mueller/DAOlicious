@@ -21,6 +21,20 @@ const addLine = async (page: Page, name: string) => {
   await expect(line).toBeVisible();
   return line;
 };
+// Lets the first post of the shopping sync through once goOn is called; later ones fail. The route
+// says when it is on its way: page.waitForRequest hears of it late under the service worker.
+const storeOnlyTheFirstSync = async (context: BrowserContext) => {
+  const sending = Promise.withResolvers<void>();
+  const tapped = Promise.withResolvers<void>();
+  let posts = 0;
+  await context.route('**/shopping/sync', async route => {
+    if (posts++ > 0) { await route.fulfill({ status: 500 }); return; }
+    sending.resolve();
+    await tapped.promise;
+    await route.continue();
+  });
+  return { sending: sending.promise, goOn: () => tapped.resolve(), posts: () => posts };
+};
 const countPosts = (context: BrowserContext, path: string) => {
   const ids: string[] = [];
   // The page's own posts: the service worker passes each one on as a request of its own.
@@ -147,18 +161,13 @@ plain('Outbox: a stored tick stays ticked while a later one has to wait', async 
   await page.goto('/shopping');
   const first = await addLine(page, `Erst-Reis ${Date.now()}`);
   const second = await addLine(page, `Dann-Reis ${Date.now()}`);
-  let posts = 0;
-  await context.route('**/shopping/sync', async route => {
-    if (posts++ > 0) { await route.fulfill({ status: 500 }); return; }
-    await new Promise(resolve => setTimeout(resolve, 1000)); // time for the second tap
-    await route.continue();
-  });
+  const { sending, goOn, posts } = await storeOnlyTheFirstSync(context);
 
   const stored = page.waitForResponse(r => r.url().endsWith('/shopping/sync') && r.status() === 204);
-  const sending = page.waitForRequest(r => r.url().endsWith('/shopping/sync'));
   await first.tap();
   await sending;
   await second.tap();
+  goOn();
   await stored;
   await expect(page.locator('[data-shop-pending]')).toBeVisible();
   expect(await waiting(page)).toEqual(['/shopping/sync']);
@@ -179,5 +188,62 @@ test('Outbox: another open tab hears that everything is through', async ({ page,
   const line = await addLine(page, `Tab-Reis ${Date.now()}`);
   await line.tap();
   await expect.poll(() => other.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual(['/shopping/sync']);
+  await other.close();
+});
+
+plain('Outbox: an own line that is stored stays in sight while a later change has to wait', async ({ page, context }, info) => {
+  plain.skip(info.project.name !== 'handy', 'phone run only');
+  // No live refresh: it would bring the stored line from the server and hide what is tested here.
+  await context.addInitScript(() => { Reflect.deleteProperty(window, 'EventSource'); });
+  await page.goto('/shopping');
+  const line = await addLine(page, `Rest-Reis ${Date.now()}`);
+  const own = `Milch ${Date.now()}`;
+  const { sending, goOn, posts } = await storeOnlyTheFirstSync(context);
+
+  await context.setOffline(true);
+  await page.locator('#shop-add-name').fill(own);
+  await page.locator('form[action="/shopping/own"] button[type=submit]').tap();
+  const queued = page.locator('[data-shop-queued]', { hasText: own });
+  await expect(queued).toBeVisible();
+
+  const stored = page.waitForResponse(r => r.url().endsWith('/shopping/sync') && r.status() === 204);
+  await context.setOffline(false);
+  await sending;
+  await line.tap();
+  goOn();
+  await stored;
+  await expect.poll(posts).toBeGreaterThan(1);
+  await expect(page.locator('[data-shop-pending]')).toBeVisible();
+  await line.tap(); // draws the waiting changes again
+  await expect(queued).toBeVisible();
+});
+
+plain('Outbox: a refused tap is reported although another of its path waits, in the tab in view', async ({ page, context }, info) => {
+  plain.skip(info.project.name !== 'handy', 'phone run only');
+  await context.route('**/recipes/favorite', route =>
+    route.fulfill({ status: (route.request().postData() ?? '').includes('refused') ? 422 : 500 }));
+  await context.route('**/recipes/stars', route => route.fulfill({ status: 422 }));
+  await page.goto('/help');
+  const other = await context.newPage();
+  await other.goto('/help');
+  const inView = (tab: Page, state: string) => tab.evaluate(value => {
+    Object.defineProperty(document, 'visibilityState', { value, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+
+  await inView(page, 'hidden');
+  await keep(page, favorite('refused'));
+  await keep(page, favorite('waits'));
+  await expect(other.getByRole('alert')).toContainText('Nicht gespeichert');
+  await expect.poll(() => waiting(page)).toEqual(['/recipes/favorite']);
+  await inView(page, 'visible');
+  await expect(page.getByRole('alert')).toHaveCount(0); // said once is enough
+
+  await inView(page, 'hidden');
+  await inView(other, 'hidden');
+  await keep(page, { path: '/recipes/stars', fields: [['recipeId', 'refused']] });
+  await expect.poll(() => waiting(page)).toEqual(['/recipes/favorite']);
+  await inView(page, 'visible');
+  await expect(page.getByRole('alert')).toContainText('Nicht gespeichert');
   await other.close();
 });

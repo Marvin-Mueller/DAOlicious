@@ -109,8 +109,11 @@ Status: built.
   first try still runs), so a tap sent again never undoes a later change of someone else. The
   set is in memory: after a restart a repeat stores the same explicit state again.
   `X-DAO-Action-Age` lets "tolerated on" keep the day of the tap; stars and "tolerated" of a
-  later day are not replaced by an older tap that arrives after them.
-- A refused tap (`422`, ...) leaves the outbox with "Nicht gespeichert"; signed out, `409`,
+  later day are not replaced by an older tap that arrives after them: the server answers `422`
+  and the page shows the newer ones. Known limit: a cleared answer leaves no day behind, so an
+  older tap that arrives later brings its answer back.
+- A refused tap (`422`, ...) leaves the outbox with "Nicht gespeichert", at once and in the tab
+  in view, also while other taps wait; signed out, `409`,
   `429` and server errors keep it waiting; a `400` (old antiforgery token) gets five tries.
 - A page that does not know the waiting taps (a stored copy) shows them: a button that would
   send exactly a waiting tap is shown as tapped. Once a path is through, the page re-renders if the

@@ -26,9 +26,9 @@ public sealed class RecipeTriedStoreTests : IDisposable
         var path = Path.Combine(_dir, RecipeExtrasStore.FileName);
         var store = new RecipeExtrasStore(path);
 
-        store.SetTried("gratin", "a", tolerated: true, "  halbe Portion\r\nging gut ", Day);
-        store.SetTried("gratin", "b", tolerated: true, null, Day);
-        store.SetTried("gratin", "b", tolerated: false, "", Day.AddDays(1));
+        _ = store.SetTried("gratin", "a", tolerated: true, "  halbe Portion\r\nging gut ", Day);
+        _ = store.SetTried("gratin", "b", tolerated: true, null, Day);
+        _ = store.SetTried("gratin", "b", tolerated: false, "", Day.AddDays(1));
 
         var tried = new RecipeExtrasStore(path).Get("gratin").Tried;
         Assert.NotNull(tried);
@@ -42,9 +42,9 @@ public sealed class RecipeTriedStoreTests : IDisposable
     {
         var path = Path.Combine(_dir, RecipeExtrasStore.FileName);
         var store = new RecipeExtrasStore(path);
-        store.SetTried("gratin", "a", tolerated: false, "Kopfweh", Day);
+        _ = store.SetTried("gratin", "a", tolerated: false, "Kopfweh", Day);
 
-        store.SetTried("gratin", "a", tolerated: true, null, Day.AddDays(-1));
+        Assert.False(store.SetTried("gratin", "a", tolerated: true, null, Day.AddDays(-1)));
 
         Assert.Equal([new TriedEntry("a", false, Day, "Kopfweh")], new RecipeExtrasStore(path).Get("gratin").Tried);
     }
@@ -54,7 +54,7 @@ public sealed class RecipeTriedStoreTests : IDisposable
     {
         var path = Path.Combine(_dir, RecipeExtrasStore.FileName);
         var store = new RecipeExtrasStore(path);
-        store.SetTried("gratin", "a", tolerated: false, null, Day);
+        _ = store.SetTried("gratin", "a", tolerated: false, null, Day);
 
         store.RemoveTried("gratin", "a");
 

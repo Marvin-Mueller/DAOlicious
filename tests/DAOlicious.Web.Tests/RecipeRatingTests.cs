@@ -29,9 +29,9 @@ public sealed class RecipeRatingTests : IDisposable
     public void SetRating_ReplacesPerPerson_MovesTheDate_AndSurvivesReload()
     {
         var store = Store();
-        store.SetRating("gratin", "kim", 3, Day);
-        store.SetRating("gratin", "robin", 5, Day);
-        store.SetRating("gratin", "kim", 4, Day.AddDays(1));
+        _ = store.SetRating("gratin", "kim", 3, Day);
+        _ = store.SetRating("gratin", "robin", 5, Day);
+        _ = store.SetRating("gratin", "kim", 4, Day.AddDays(1));
 
         var ratings = Store().Get("gratin").Ratings ?? [];
         Assert.Equal(2, ratings.Count);
@@ -46,9 +46,9 @@ public sealed class RecipeRatingTests : IDisposable
     public void SetRating_NullOrOutOfRange_Clears(int? stars)
     {
         var store = Store();
-        store.SetRating("gratin", "kim", 4, Day);
+        _ = store.SetRating("gratin", "kim", 4, Day);
 
-        store.SetRating("gratin", "kim", stars, Day);
+        _ = store.SetRating("gratin", "kim", stars, Day);
 
         Assert.Empty(Store().GetAll());
     }
@@ -57,9 +57,9 @@ public sealed class RecipeRatingTests : IDisposable
     public void SetRating_TheSameStarsAgain_StayStored()
     {
         var store = Store();
-        store.SetRating("gratin", "kim", 4, Day);
+        _ = store.SetRating("gratin", "kim", 4, Day);
 
-        store.SetRating("gratin", "kim", 4, Day);
+        _ = store.SetRating("gratin", "kim", 4, Day);
 
         Assert.Equal([new RatingEntry("kim", 4, Day)], Store().Get("gratin").Ratings);
     }
@@ -70,9 +70,9 @@ public sealed class RecipeRatingTests : IDisposable
     public void SetRating_ATapFromAnEarlierDay_DoesNotReplaceNewerStars(int? stars)
     {
         var store = Store();
-        store.SetRating("gratin", "kim", 5, Day);
+        _ = store.SetRating("gratin", "kim", 5, Day);
 
-        store.SetRating("gratin", "kim", stars, Day.AddDays(-1));
+        Assert.False(store.SetRating("gratin", "kim", stars, Day.AddDays(-1)));
 
         Assert.Equal([new RatingEntry("kim", 5, Day)], Store().Get("gratin").Ratings);
     }
