@@ -217,6 +217,8 @@ public class TraitMatcherTests
     [InlineData("Mandelkartoffelbällchen", FoodTraits.Almond)]
     [InlineData("Kokos + Mehl", FoodTraits.Gluten)]
     [InlineData("Kokos-Mehlspeise", FoodTraits.Gluten)]
+    [InlineData("Kokos-Mehl-Mischung", FoodTraits.Wheat)]
+    [InlineData("Kokos-Mehl-Streusel", FoodTraits.Wheat)]
     [InlineData("Rehrücken, Kuchenbrösel", FoodTraits.Meat)]
     public void BorrowedName_HidesNoRealAllergenNextToIt(string text, FoodTraits kept) =>
         Assert.True(Matcher.Match(string.Empty, text).Contains.HasFlag(kept));
@@ -246,7 +248,7 @@ public class TraitMatcherTests
     public void Qualifier_PlainInParentheses_Counts()
     {
         var match = Matcher.Match(string.Empty, "250 g Margarine (vegan)");
-        Assert.Equal(FoodTraits.None, match.Contains | match.MayContain);
+        Assert.Equal(FoodTraits.Soy, match.Contains | match.MayContain); // no milk; the fat may hold soy
     }
 
     [Fact]

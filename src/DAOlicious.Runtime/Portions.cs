@@ -16,6 +16,14 @@ public static partial class Portions
     /// <summary>Largest number of portions a recipe can be set to.</summary>
     public const int MaxServings = 50;
 
+    /// <summary>
+    /// What the household's number of portions stores: nothing when it is the recipe's own, so a
+    /// later import with a better number still applies.
+    /// </summary>
+    /// <param name="servings">The household's number, or null to go back to the recipe's.</param>
+    /// <param name="written">The recipe's own number, if it names one.</param>
+    public static int? Correction(int? servings, int? written) => servings == written ? null : servings;
+
     private static readonly CultureInfo Swiss = CultureInfo.GetCultureInfo("de-CH");
 
     /// <summary>

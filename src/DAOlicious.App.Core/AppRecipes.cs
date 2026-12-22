@@ -13,6 +13,7 @@ public sealed record SampleRecipes(IReadOnlyList<AppStoredRecipe> Recipes, Perso
 /// <param name="Recipe">The chosen text, rated for the party.</param>
 /// <param name="Party">Who it is rated for.</param>
 /// <param name="Guests">Guests who only count for the amounts.</param>
+/// <param name="Servings">Portions the household set for the recipe, else those of the version it keeps, also while the original is shown; null when neither is known.</param>
 /// <param name="Factor">What its amounts are multiplied by for everyone at the table.</param>
 /// <param name="Each">The recipe rated for each person alone.</param>
 /// <param name="Own">What the household's own version changed, also while the original is shown; null without one.</param>
@@ -22,11 +23,16 @@ public sealed record ShownRecipe(
     RecipeDetail Recipe,
     PartySelection Party,
     int Guests,
+    int? Servings,
     double Factor,
     IReadOnlyList<(PersonProfile Person, RecipeDetail Recipe)> Each,
     OwnVersionNote? Own,
     AppRecipeExtras? Extras,
-    IReadOnlyList<StoredHomemadeLink> Homemade);
+    IReadOnlyList<StoredHomemadeLink> Homemade)
+{
+    /// <summary>Portions the people at the table eat together, guests included.</summary>
+    public double Eaten => PortionFactors.Default.Sum(Party.People, Guests);
+}
 
 /// <summary>Whether there are recipes to show.</summary>
 public enum AppRecipesState
@@ -82,6 +88,19 @@ public sealed class AppRecipes(HouseholdSync household, AppSession session, Samp
     /// <summary>Whom the recipes are rated for.</summary>
     public IReadOnlyList<PersonProfile> People => Samples ? _sampleParty.People : Today()?.Party.People ?? [];
 
+    /// <summary>What the household keeps with its recipes, by recipe; those without anything are left out.</summary>
+    public IReadOnlyDictionary<string, AppRecipeExtras> Kept() =>
+        (Arrived?.Recipes() ?? []).Where(r => r.Extras is not null).ToDictionary(r => r.Recipe.Id, r => r.Extras!, StringComparer.Ordinal);
+
+    /// <summary>
+    /// The notes among the recipe changes the server did not take, so nobody loses what they wrote; empty
+    /// when only other changes were refused, null when it took all.
+    /// </summary>
+    public IReadOnlyList<string>? RefusedNotes() =>
+        household.Data?.Refused().OfType<RecipeChange>().ToList() is { Count: > 0 } refused
+            ? [.. refused.OfType<NoteWritten>().Select(n => n.Note).OfType<string>()]
+            : null;
+
     /// <summary>One recipe rated for the party; null when the device does not have it.</summary>
     /// <param name="recipeId">The recipe.</param>
     /// <param name="original">The original instead of the household's own version.</param>
@@ -99,11 +118,16 @@ public sealed class AppRecipes(HouseholdSync household, AppSession session, Samp
     private static ShownRecipe Show(AppStoredRecipe stored, PartySelection party, int guests, bool original)
     {
         var text = original && stored.Original is { } first ? first : stored.Recipe;
+        // The portions sheet sets one number for the recipe, not for a version, so it is only offered when the kept one has none.
+        var servings = stored.Extras?.Servings ?? stored.Recipe.Servings;
+        // Each text's amounts belong to its own number: our version may be written for other portions than the original.
+        var written = stored.Extras?.Servings ?? text.Servings;
         return new(
             DeviceHousehold.Rate(text, party),
             party,
             guests,
-            Portions.Factor(stored.Extras?.Servings ?? text.Servings, PortionFactors.Default.Sum(party.People, guests)),
+            servings,
+            Portions.Factor(written, PortionFactors.Default.Sum(party.People, guests)),
             [.. party.People.Select(p => (p, text.EvaluatedFor([p.Settings])))],
             stored.Recipe.Own,
             stored.Extras,
