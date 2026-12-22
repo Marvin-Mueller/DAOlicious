@@ -35,6 +35,9 @@ passes its own environment on to the ingest processes it starts.
 | `SignUp:AccountsPerHousehold` | `12` | Most accounts per household, open invitations included. | `Household/SignUpLimits.cs` |
 | `Daolicious:AgentDemo:Enabled` | unset (production only) | Builds the agent's demo household after every start (ADR 0038). | `Household/AgentDemoHousehold.cs` |
 | `Daolicious:AgentDemo:DelaySeconds` | `20` | Wait after the start before the demo household is built. | `Household/AgentDemoHousehold.cs` |
+| `Daolicious:NativeApp:AppId` | `dev.daolicious.app` | Id of the native app on both platforms. | `Accounts/NativeAppIdentity.cs` |
+| `Daolicious:NativeApp:AndroidCertificates` | none | SHA-256 fingerprints of the certificates the Android app is signed with; only these builds sign in ([hosting](hosting.md#native-app)). | `Accounts/NativeAppIdentity.cs` |
+| `Daolicious:NativeApp:AppleTeamId` | none | Apple Developer team id that signs the app. | `Accounts/NativeAppIdentity.cs` |
 
 ### Import (the web app starting the Python ingest)
 

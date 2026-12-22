@@ -3,10 +3,10 @@ using DAOlicious.Domain;
 namespace DAOlicious.Knowledge.Tests;
 
 /// <summary>
-/// The histamine list rates strawberries, banana, pineapple, kiwi and orange as "avoid" and
-/// blueberries, blackberries, redcurrants and apple as well tolerated, so each of these fruits
-/// gets a well-tolerated fruit as a histamine swap, never on a line that defines the dish
-/// (strawberry tart, banana bread).
+/// The histamine list rates strawberries, banana, pineapple, kiwi, orange, mandarin and
+/// clementine as "avoid" and blueberries, blackberries, redcurrants and apple as well tolerated,
+/// so each of these fruits gets a well-tolerated fruit as a histamine swap, never on a line that
+/// defines the dish (strawberry tart, banana bread).
 /// </summary>
 public sealed class FruitSubstitutionTests
 {
@@ -18,6 +18,9 @@ public sealed class FruitSubstitutionTests
           { "name": "Ananas", "canonical_name": "ananas", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
           { "name": "Kiwi", "canonical_name": "kiwi", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Orangen", "canonical_name": "orange", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": ["OtherBiogenicAmines", "HistamineLiberator"], "freshness_dependent": false },
+          { "name": "Mandarine", "canonical_name": "mandarine", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Mandarine", "canonical_name": "clementine", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Mandarine", "canonical_name": "klementine", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Heidelbeere", "canonical_name": "heidelbeere", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Brombeere", "canonical_name": "brombeere", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Rote Johannisbeeren", "canonical_name": "rote johannisbeere", "category": "FruitsNutsSeeds", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
@@ -37,8 +40,18 @@ public sealed class FruitSubstitutionTests
     [InlineData("ananas", "Apfel")]
     [InlineData("kiwi", "Rote Johannisbeeren")]
     [InlineData("kiwi", "Heidelbeeren")]
-    [InlineData("kiwis", "Rote Johannisbeeren")]
     [InlineData("orange", "Apfel")]
+    [InlineData("mandarine", "Apfel")]
+    [InlineData("clementine", "Apfel")]
+    [InlineData("klementine", "Apfel")]
+    [InlineData("bio-klementinen", "Apfel")]
+    [InlineData("mandarinen im eigenen saft", "Apfel")]
+    [InlineData("mandarinen ohne schale", "Apfel")]
+    [InlineData("kernlose mandarinen", "Apfel")]
+    [InlineData("bio-clementinen", "Apfel")]
+    [InlineData("reife kiwis", "Rote Johannisbeeren")]
+    [InlineData("kiwis oder clementinen", "Heidelbeeren")]
+    [InlineData("kiwis oder clementinen", "Apfel")]
     public void HistamineFruit_GetsWellToleratedFruit_InAnyContext(string canonical, string swap)
     {
         foreach (var context in Enum.GetValues<CookingContext>())
@@ -49,6 +62,49 @@ public sealed class FruitSubstitutionTests
             Assert.Equal(SubstitutionQuality.Noticeable, found.Quality);
         }
     }
+
+    [Theory]
+    [InlineData("mandarinensaft")]
+    [InlineData("clementinensaft")]
+    [InlineData("kiwisaft")]
+    [InlineData("mandarinenschale")]
+    [InlineData("clementinenschale")]
+    [InlineData("saft von 2 mandarinen")]
+    [InlineData("schale von 1 mandarine")]
+    [InlineData("saft und abrieb einer bio-clementine")]
+    [InlineData("schale mandarine")]
+    [InlineData("schale 1 klementine")]
+    [InlineData("abrieb 1 bio-mandarine")]
+    [InlineData("saft aus 2 mandarinen")]
+    [InlineData("saft 1 clementine")]
+    public void JuiceAndZest_GetNoFruitSwap(string canonical)
+    {
+        foreach (var context in Enum.GetValues<CookingContext>())
+        {
+            Assert.DoesNotContain(Kb.FindAll(canonical, canonical, context), s => s.Fixes?.Histamine == true);
+        }
+    }
+
+    [Theory]
+    [InlineData("kiwi-joghurt")]
+    [InlineData("kiwi joghurt")]
+    [InlineData("kiwi-eis")]
+    [InlineData("mandarinen-quark")]
+    [InlineData("mandarinen-likör")]
+    [InlineData("klementinen-sorbet")]
+    [InlineData("quark mit mandarinen")]
+    public void ProductNamedAfterAFruit_GetsNoFruitSwap(string canonical)
+    {
+        foreach (var context in Enum.GetValues<CookingContext>())
+        {
+            Assert.DoesNotContain(Kb.FindAll(canonical, canonical, context), s => s.Fixes?.Histamine == true);
+        }
+    }
+
+    [Theory]
+    [InlineData("clementine", "Clementine")]
+    [InlineData("klementine", "Klementine")]
+    public void Clementine_KeepsItsOwnName(string canonical, string shown) => Assert.Equal(shown, Kb.DisplayName(canonical));
 
     [Fact]
     public void BananaInBatter_GetsGratedAppleFirst()
@@ -71,6 +127,8 @@ public sealed class FruitSubstitutionTests
     [InlineData("2 Erdbeeren", "erdbeere", "Heidelbeeren")]
     [InlineData("1 Banane", "banane", "Heidelbeeren")]
     [InlineData("1 Kiwi", "kiwi", "Rote Johannisbeeren")]
+    [InlineData("2 Mandarinen", "mandarine", "Apfel")]
+    [InlineData("2 Clementinen", "clementine", "Apfel")]
     public void ToppingFruit_TurnsYellow(string raw, string canonical, string swap)
     {
         var assessment = Score(new RecipeIngredient(raw, canonical, null, StructuralRole.Supporting, CookingContext.RawTopping));
@@ -82,6 +140,7 @@ public sealed class FruitSubstitutionTests
     [Theory]
     [InlineData("500 g Erdbeeren", "erdbeere", CookingContext.Baking)]
     [InlineData("3 reife Bananen", "banane", CookingContext.Baking)]
+    [InlineData("8 Clementinen", "clementine", CookingContext.Any)]
     public void FruitDefiningTheDish_KeepsNoSwap(string raw, string canonical, CookingContext context)
     {
         var assessment = Score(new RecipeIngredient(raw, canonical, null, StructuralRole.Defining, context));

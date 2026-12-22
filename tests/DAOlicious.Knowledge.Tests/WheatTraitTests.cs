@@ -73,14 +73,19 @@ public class WheatTraitTests
         Assert.True(match.MayContain.HasFlag(FoodTraits.Wheat));
     }
 
+    /// <summary>
+    /// Either the swap solves wheat, or its own entry says that wheat may stay (gluten-free
+    /// croissants are made with gluten-free wheat starch), so nobody is told it is wheat-free.
+    /// </summary>
     [Fact]
-    public void GlutenFreeSwaps_SolveWheatToo()
+    public void GlutenFreeSwaps_SolveWheatTooOrNameIt()
     {
         foreach (var entry in Matcher.Entries.Where(e => e.Contains.HasFlag(FoodTraits.Wheat) && e.Contains.HasFlag(FoodTraits.Gluten)))
         {
             foreach (var alternative in entry.Alternatives.Where(a => a.FixesTraits.HasFlag(FoodTraits.Gluten)))
             {
-                Assert.True(alternative.FixesTraits.HasFlag(FoodTraits.Wheat), $"{entry.Key}: {alternative.ToDisplay}");
+                var namesWheat = Matcher.Match(alternative.ToDisplay).MayContain.HasFlag(FoodTraits.Wheat);
+                Assert.True(alternative.FixesTraits.HasFlag(FoodTraits.Wheat) != namesWheat, $"{entry.Key}: {alternative.ToDisplay}");
             }
         }
     }

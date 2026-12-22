@@ -335,6 +335,17 @@ public static partial class ShoppingList
             .Select(g => g.Key)
             .FirstOrDefault() ?? ShoppingDepartments.Other;
 
+    /// <summary>Maximum length of an own entry's name.</summary>
+    public const int MaxNameLength = 80;
+
+    /// <summary>An own entry's name as it is stored: trimmed and at most <see cref="MaxNameLength"/> long.</summary>
+    public static string CleanName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var clean = name.Trim();
+        return clean.Length > MaxNameLength ? clean[..MaxNameLength] : clean;
+    }
+
     /// <summary>Merge key of a name: trimmed, single spaces, upper case.</summary>
     public static string KeyOf(string name)
     {

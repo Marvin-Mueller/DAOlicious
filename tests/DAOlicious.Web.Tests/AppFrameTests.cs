@@ -44,6 +44,7 @@ public sealed partial class AppFrameTests
     [InlineData("/recipe/42", "/recipe/42/why/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42/swap/1", FrameAction.Present)]
     [InlineData("/recipe/42/why/1", "/recipe/42", FrameAction.Push)]
+    [InlineData("/", "/sign-in", FrameAction.Push)]
     [InlineData("/recipe/42", "/", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/shopping?market=x", FrameAction.SwitchTab)]
     [InlineData("/", "/WEEK/", FrameAction.SwitchTab)]
@@ -55,6 +56,14 @@ public sealed partial class AppFrameTests
     [InlineData("/", "/not/in/the/table", FrameAction.OpenBrowser)]
     public void Decide_FollowsTheTable(string from, string to, FrameAction expected) =>
         Assert.Equal(expected, AppRoutes.Decide(from, to));
+
+    /// <summary>MAUI throws without it, and the bridge script hides that: the phone would just stay silent.</summary>
+    [Fact]
+    public void AndroidManifest_AllowsVibrating()
+    {
+        var manifest = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Platforms", "Android", "AndroidManifest.xml"));
+        Assert.Contains("<uses-permission android:name=\"android.permission.VIBRATE\" />", manifest, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Tabs_HaveATextAndTheirIconAsAnAppImage()

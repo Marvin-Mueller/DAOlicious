@@ -34,6 +34,9 @@
     <!-- Platform glue follows the MAUI templates; the shared code it hosts keeps the full rule set. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AnalysisMode>Default</AnalysisMode>
+
+    <!-- The simulator runs the app's entitlements unsigned; only a device build needs a profile (18g). -->
+    <CodesignRequireProvisioningProfile Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">false</CodesignRequireProvisioningProfile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -60,8 +63,21 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
   </ItemGroup>
 
+  <!-- Passkeys on Android: Google's Credential Manager, with Play services as the provider below Android 14. -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <PackageReference Include="Xamarin.AndroidX.Credentials" Version="1.6.0.1" />
+    <PackageReference Include="Xamarin.AndroidX.Credentials.PlayServicesAuth" Version="1.6.0.3" />
+    <!--
+      MAUI asks for older -ktx packages than the Fragment and Collection versions Credentials brings in.
+      Each must match its base package, otherwise both contain the same classes and D8 fails.
+    -->
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
+    <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.7.0" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\DAOlicious.Domain\DAOlicious.Domain.csproj" />
+    <ProjectReference Include="..\DAOlicious.App.Core\DAOlicious.App.Core.csproj" />
     <ProjectReference Include="..\DAOlicious.Runtime\DAOlicious.Runtime.csproj" />
     <ProjectReference Include="..\DAOlicious.UI\DAOlicious.UI.csproj" />
   </ItemGroup>

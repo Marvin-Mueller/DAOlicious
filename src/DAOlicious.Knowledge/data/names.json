@@ -2188,6 +2188,14 @@
     "en": "Lychee",
     "es": "Lichi"
   },
+  "Clementine": {
+    "en": "Clementine",
+    "es": "Clementina"
+  },
+  "Klementine": {
+    "en": "Clementine",
+    "es": "Clementina"
+  },
   "Mandarine": {
     "en": "Mandarin",
     "es": "Mandarina"
@@ -3961,6 +3969,30 @@
     "en": "Without buckwheat and wheat; finer and without the nutty taste, cook for less time. Nickel levels vary widely; this list is less certain than the histamine list.",
     "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
   },
+  "Glutenfreie Croissants": {
+    "en": "Gluten-free croissants",
+    "es": "Cruasanes sin gluten"
+  },
+  "Glutenfreier Zopf": {
+    "en": "Gluten-free Zopf (plaited loaf made with a gluten-free flour mix)",
+    "es": "Zopf sin gluten (pan trenzado con mezcla de harinas sin gluten)"
+  },
+  "Glutenfreier Butterzopf": {
+    "en": "Gluten-free butter Zopf (plaited loaf made with a gluten-free flour mix)",
+    "es": "Zopf de mantequilla sin gluten (pan trenzado con mezcla de harinas sin gluten)"
+  },
+  "Als glutenfrei gekennzeichnete Aufbackware, mit Milch und Ei, oft mit Margarine statt Butter. Kann glutenfreie Weizenstärke und Zichorienfaser enthalten: bei Weizenallergie oder FODMAP-Diät nicht geeignet.": {
+    "en": "Ready to bake and labelled gluten-free, with milk and egg, often with margarine instead of butter. Can contain gluten-free wheat starch and chicory fibre: not suitable for a wheat allergy or a FODMAP diet.",
+    "es": "Para hornear y etiquetados sin gluten, con leche y huevo, a menudo con margarina en lugar de mantequilla. Pueden contener almidón de trigo sin gluten y fibra de achicoria: no aptos en caso de alergia al trigo o dieta FODMAP."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Milch, Butter und Ei wie im gewohnten Rezept. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-baked: gluten-free flour mix with psyllium husks instead of the usual wheat flour; the crumb turns out denser. Milk, butter and egg as in the usual recipe. For a wheat allergy, take a mix without wheat starch.",
+    "es": "Hecho en casa: mezcla de harinas sin gluten con cáscara de psilio en lugar de la harina de trigo; la miga queda más compacta. Leche, mantequilla y huevo como en la receta habitual. En caso de alergia al trigo, elige una mezcla sin almidón de trigo."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung mit Flohsamenschalen statt Zopfmehl; die Krume wird kompakter. Die Butter bleibt. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-baked: gluten-free flour mix with psyllium husks instead of the usual wheat flour; the crumb turns out denser. The butter stays. For a wheat allergy, take a mix without wheat starch.",
+    "es": "Hecho en casa: mezcla de harinas sin gluten con cáscara de psilio en lugar de la harina de trigo; la miga queda más compacta. La mantequilla se mantiene. En caso de alergia al trigo, elige una mezcla sin almidón de trigo."
+  },
   "Glutenfrei wie Buchweizen, milder und ohne dessen nussigen Geschmack; etwas kürzer garen.": {
     "en": "Gluten-free like buckwheat, milder and without its nutty taste; cook a little shorter.",
     "es": "Sin gluten como el trigo sarraceno, más suave y sin su sabor a nuez; cocer algo menos."
@@ -4166,6 +4198,10 @@
     "en": "As a topping, in muesli, fruit salad or on a cake: just as juicy, but milder and without the tartness of kiwi. The histamine list rates blueberries as well tolerated, kiwis as to be avoided.",
     "es": "Como topping, en el muesli, en la macedonia o sobre la tarta: igual de jugosos, pero más suaves y sin la acidez del kiwi. La lista de histamina considera los arándanos bien tolerados y los kiwis, a evitar."
   },
+  "Als Fruchtstücke im Obstsalat, im Müsli oder auf dem Kuchen: in feinen Schnitzen ähnlich saftig und frisch, aber fester und ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Mandarinen und Clementinen als zu meiden.": {
+    "en": "As fruit pieces in fruit salad, muesli or on a cake: in thin wedges similarly juicy and fresh, but firmer and without the citrus flavour. For juice or grated zest, apple is no substitute. The histamine list rates apples as well tolerated, mandarins and clementines as to be avoided.",
+    "es": "En trozos en la macedonia, en el muesli o sobre la tarta: en gajos finos es igual de jugosa y fresca, pero más firme y sin aroma cítrico. Para zumo o ralladura, la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las mandarinas y clementinas, a evitar."
+  },
   "Als Fruchtstücke im Salat, im Obstsalat oder auf dem Kuchen: ähnlich saftig und frisch, aber ohne Zitrusaroma. Für Saft oder abgeriebene Schale ist der Apfel kein Ersatz. Die Histaminliste führt Äpfel als gut verträglich, Orangen als zu meiden.": {
     "en": "As pieces of fruit in a salad, fruit salad or on a cake: similarly juicy and fresh, but without the citrus flavour. For juice or grated zest the apple is no substitute. The histamine list rates apples as well tolerated, oranges as to be avoided.",
     "es": "En trozos en ensalada, macedonia o sobre la tarta: igual de jugosa y fresca, pero sin el aroma cítrico. Para zumo o ralladura la manzana no sirve de sustituto. La lista de histamina considera las manzanas bien toleradas y las naranjas, a evitar."
@@ -4229,5 +4265,33 @@
   "Noch gefroren in die Pfanne geben und ganz durchgaren. Milder und heller als Thunfisch; nach dem Garen grob zerpflücken. Laut Histaminliste verträglich, wenn der Fisch nie auftaut und gleich gegessen wird.": {
     "en": "Put it in the pan still frozen and cook it through. Milder and paler than tuna; flake it coarsely once cooked. Tolerated according to the histamine list if the fish never thaws and is eaten right away.",
     "es": "Ponlo en la sartén aún congelado y cocínalo por completo. Más suave y claro que el atún; desmenúzalo en trozos grandes una vez cocido. Según la lista de histamina se tolera si el pescado no se descongela nunca y se come enseguida."
+  },
+  "Guss aus Speisestärke": {
+    "en": "Starch glaze",
+    "es": "Glaseado de almidón"
+  },
+  "2 EL Speisestärke in 3 bis 4 EL kaltem Wasser glatt rühren, in 150 ml heissen Saft mit 1 bis 2 EL Zucker geben und 1 Minute kochen, warm verteilen. Wird etwas trüber und weicher. Die Histaminliste führt Stärke als gut verträglich, das Geliermittel Carrageen im Tortenguss als zu meiden.": {
+    "en": "Stir 2 tbsp starch into 3 to 4 tbsp cold water until smooth, add to 150 ml hot juice with 1 to 2 tbsp sugar and boil for 1 minute, then spread while warm. Turns out slightly cloudier and softer. The histamine list rates starch as well tolerated, and the gelling agent carrageenan in cake glaze as one to avoid.",
+    "es": "Disuelve 2 cucharadas de almidón en 3 o 4 cucharadas de agua fría, añádelo a 150 ml de zumo caliente con 1 o 2 cucharadas de azúcar, hierve 1 minuto y repártelo templado. Queda algo más turbio y blando. La lista de histamina considera bien tolerado el almidón y a evitar el gelificante carragenano del glaseado para tartas."
+  },
+  "Speisestärke": {
+    "en": "Starch",
+    "es": "Almidón"
+  },
+  "Mit etwas kaltem Wasser glatt rühren, in die kochende Sauce geben und kurz aufkochen; bindet stärker, also mit weniger anfangen.": {
+    "en": "Stir with a little cold water until smooth, add to the boiling sauce and boil briefly; it thickens more strongly, so start with less.",
+    "es": "Dilúyelo en un poco de agua fría, añádelo a la salsa hirviendo y dale un hervor; espesa más, así que empieza con menos."
+  },
+  "Tortenguss": {
+    "en": "Cake glaze",
+    "es": "Glaseado para tartas"
+  },
+  "Saucenbinder": {
+    "en": "Sauce thickener",
+    "es": "Espesante para salsas"
+  },
+  "Soßenbinder": {
+    "en": "Sauce thickener",
+    "es": "Espesante para salsas"
   }
 }

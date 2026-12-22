@@ -74,6 +74,11 @@ def labels(pr: dict) -> set[str]:
     return {label["name"] for label in pr.get("labels", [])}
 
 
+def urgent_first(pr: dict) -> tuple[bool, str]:
+    """Sort key: `auto:urgent` (README, "States") before everything else, then oldest first."""
+    return "auto:urgent" not in labels(pr), pr["created_at"]
+
+
 def paused() -> bool:
     res = subprocess.run(
         ["git", "-C", str(ROOT), "cat-file", "-e", "origin/master:.automation-paused"],
@@ -255,7 +260,7 @@ def dev(passthrough: list[str]) -> list[str]:
         work.append(f"red deploy: {last[0]['html_url']}")
 
     prs = open_prs()
-    for pr in sorted(prs, key=lambda p: p["created_at"]):
+    for pr in sorted(prs, key=urgent_first):
         lab = labels(pr)
         if not is_auto(pr) or "auto:needs-human" in lab or locked(pr):
             continue
@@ -360,7 +365,7 @@ def review(passthrough: list[str]) -> list[str]:
         print("enough review runs are active (heartbeats in the ledger)")
         return []
     work = []
-    for pr in sorted(open_prs(), key=lambda p: p["created_at"]):
+    for pr in sorted(open_prs(), key=urgent_first):
         lab, n = labels(pr), pr["number"]
         if "auto:needs-human" in lab:
             continue
@@ -372,7 +377,7 @@ def review(passthrough: list[str]) -> list[str]:
                 work.append(f"quiet draft: #{n}")
             continue
         if "auto:review-requested" in lab and not locked(pr):
-            work.append(f"review: #{n} {pr['head']['ref']}")
+            work.append(f"review: #{n} {pr['head']['ref']}{' (urgent)' if 'auto:urgent' in lab else ''}")
         elif not lab and age_min(pr["updated_at"]) > 30:
             work.append(f"not handed over: #{n}")
         elif age_min(pr["updated_at"]) > 30 and not stuck_alert_posted(pr):

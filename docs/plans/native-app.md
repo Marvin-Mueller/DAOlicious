@@ -93,19 +93,20 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-1 `runtime-library` | `src/DAOlicious.Runtime` (ADR 0072): move the pure read models, `RecipeEvaluation`, portions, shopping-list and week-plan logic (and the step and season helpers they use) out of `Data`, namespaces unchanged; no behaviour change | yes | done (#403) |
 | 18c-2a `app-contract` | move the `/api/app/v1` contract records (and `ErrorResponse`) from `Web` into `Runtime`, with the contract's JSON settings and route prefix (`AppApiContract`) and a snapshot test of every request and answer shape (`tests/DAOlicious.Web.Tests/Snapshots/app-api-v1.txt`) | yes | done (#576) |
 | 18c-2b1 `app-core-client` | `src/DAOlicious.App.Core` + tests: typed client for `/api/app/v1` with timeouts and the `X-DAO-Api` check, party resolution and on-device verdicts with a fixture test "device = server" | yes | done (#732): `AppApiClient`, `DeviceHousehold`, `PartySelection` moved into `Runtime`; the layer rule for `App.Core` is a self-test in `tests/DAOlicious.App.Core.Tests` until the maintainer adds it to `LayerRulesTests` |
-| 18c-2b2 `app-core-cache` | local SQLite cache (recipes with flags, household, list, plan, diary) and the outbox replaying ticks, plan and diary changes in order (ADR 0017 rules) in `DAOlicious.App.Core`; a recipe list that carries the flags (`/recipes?flags=true`) fills the cache in one call, and a line the server cannot parse (400) is dropped with a notice instead of retried forever (review notes on #732) | yes | open |
+| 18c-2b2 `app-core-cache` | `DeviceData` in `DAOlicious.App.Core`: SQLite cache (recipes with flags, household, list, plan, diary) and the outbox replaying ticks, plan and diary changes in order (ADR 0017 rules); `/stored-recipes` fills the recipe cache in one call | yes | done (#783), see "Data on the device" |
 | 18c-3a `shared-ui` | Razor Class Library `src/DAOlicious.UI` (ADR 0084): first shared components (verdict chip, recipe card, recipe list) with their data interfaces, implemented in `Web` over `IRecipeQuery`; the web pages use them unchanged in look; architecture test "UI depends only on Domain and Runtime" | yes | first part done (#658): text catalogue, verdict badge, icon, recipe row, season mark |
 | 18c-3b `app-shell` | `src/DAOlicious.App` (MAUI Blazor Hybrid, not in `DAOlicious.slnx`; each OS restores only its targets: Apple on macOS, Android elsewhere, so neither runner needs the other's workloads): `BlazorWebView` with the tab shell and the recipe list from `DAOlicious.UI`, data from `DAOlicious.App.Core` (or the demo recipes until 18c-2b), CSS linked from `DAOlicious.Web/wwwroot/css`, Locales embedded; simulator smoke run with a screenshot in `app.yml` | no (needs MAUI workloads) | first build: recipe list over made-up demo recipes, recipes tab only |
 | 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | done (#771), see "Frame as built" |
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
+| 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
+| 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2 | no | open |
-| 18c-3f `app-native-feel` | System share sheet, haptics on tick, verdict change and timer end (MAUI `HapticFeedback`), native alerts and confirmations, pull to refresh, keyboard toolbar; a simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review | no | open |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
 | 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
-| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
+| 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
 
@@ -208,6 +209,87 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 - The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
   code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
 
+**Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
+dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
+the safe. Decisions later stages build on:
+
+- The app starts without a wall: while nobody is signed in the list shows the samples and a
+  line with the way to sign in. 18c-4 replaces the samples with the household from the cache.
+- A start without a connection stays signed in; only a server that refuses the token ends the
+  session. Signing out needs the server, otherwise the token would stay valid there.
+- An app sends no `Origin` header, so Identity's own origin check refused every app. The server
+  now accepts, for the app's routes only, its own address (Apple) and the hash of a configured
+  signing certificate (Android); see `NativeAppIdentity`.
+- The Keychain outlives a deleted app, so the first start after an installation empties it
+  (`DeviceSafe`); nobody ends up signed in as the person who had the app before.
+- Android keeps no backup of the app's data (`allowBackup="false"`): the token stays on the
+  device, everything else comes from the server.
+- For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),
+  sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
+  unsigned Mac build with them does not start), then try the dialog on real devices.
+
+**Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
+app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a
+second version for the app and 18c-4 can move pages without touching these spots:
+
+| Web markup or call | In the app |
+|---|---|
+| `navigator.share` with text or a link | system share sheet; files are refused, so the page's own fallback applies |
+| `navigator.vibrate`: one buzz, or a pattern (finished timer) | light tap, or one long buzz |
+| checkbox, radio or `aria-pressed` button | light tap |
+| `<details class="confirm">` with only a button | native confirmation (action sheet on Apple, alert on Android, where a long title is cut off), then the same form is sent; without an answer from the device the page opens its own |
+| `<details class="confirm">` with a field | unchanged, a native sheet has no fields |
+
+- A tab's first page can be pulled down. It then renders again and reads its data anew; with the
+  cache (18c-2b2) the pull must sync before that.
+- The web view already shows the system's bar with "Done" above the keyboard, so there is no own
+  keyboard toolbar.
+- Not yet seen on an iPad or Mac: the share popover's place. The button's rectangle is converted
+  from the page to the presenting view (`AppleFrame.OnScreen`); check it with the first page that
+  shares (18c-4).
+- A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
+  (18c-3e). It then calls `DeviceBridge.Vibrate`.
+
+### Data on the device (18c-2b2)
+
+Screens read and change the household only through `DeviceData`; `SendAsync` after a tap,
+`SyncAsync` when the app opens or comes back. Rules later stages build on:
+
+- **The server's answer plus what waits.** The file keeps the server's last answers as contract
+  JSON, and reads put the waiting changes on top (`PendingChanges`, pure). A refused change
+  therefore needs no undo: it stops waiting and disappears.
+- **Order and repeats.** One queue per list, plan and diary, so a part the server fails on does not
+  hold back the others. A change stays until the server answered; sent twice, it changes nothing.
+  A batch ends where one request would not keep the order (`DeviceSync.Batch`).
+- **Refused changes** (day full or past, recipe gone, not readable for the server) are kept in
+  `Refused()` for a notice; the screens bring its text. When the server answers 400 for a whole request, the
+  batch is halved until the one change it cannot read is alone. For that, every answer of a
+  route names the contract version, also when the body could not be parsed.
+- **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the
+  server's in later changes, also when a screen still shows the old one. A dish planned twice
+  for a meal shows once; removing it takes back every waiting plan it stands for (`MealUndo`).
+  When one of them was already sent, the removal waits for its answer: only that names the id
+  the meal has now.
+- **Recipes** come in one compressed answer with a version; without a change the answer is empty.
+  An app update loads them again, because a flag detail the old app did not know is missing in
+  what it stored.
+- **Accounts.** Before a token's first request the file is checked against its account; another
+  account's data and unsent changes are deleted. A run keeps the token it started with, also
+  when a sign-in happens meanwhile, and sends only what waited before it started; later changes
+  go with the next run.
+
+For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
+again after any household change (the stamp has to move with it, because the household's substitute
+picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
+app open.
+
+For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
+automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
+them). The file holds the diary, which is health data: give it the system's file protection and
+keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
+the account: the check deletes everything that waits when the account is another one, so a change a
+screen writes before it would be lost.
+
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
 app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
@@ -220,7 +302,7 @@ so that `-f <tfm>-android` restores on Linux without the Apple workloads.
 
 **Architecture tests** (`LayerRulesTests`): `Runtime` references only `Domain` and stays free
 of storage, HTTP and ASP.NET; `UI` references only `Domain` and `Runtime`, without storage,
-hosting or HTTP (added with 18c-3a). `App.Core` gets the same rule when 18c-2b adds it.
+hosting or HTTP (added with 18c-3a). `App.Core` may use SQLite for its cache but no ASP.NET and no server project (self-test in its test project).
 
 **Tests.** 18c-1: the whole suite stays green (pure move). 18c-2a: a snapshot test pins
 the JSON shape of every `/api/app/v1` request and answer (names, types, nullability, enum

@@ -1,4 +1,5 @@
 using System.Globalization;
+using DAOlicious.App.Accounts;
 using DAOlicious.App.Demo;
 using DAOlicious.App.Frame;
 using DAOlicious.Data;
@@ -33,8 +34,10 @@ public static class MauiProgram
         // Metric like the web's default; the choice comes with the settings.
         _ = builder.Services.AddSingleton(DeviceMeasures.For(texts, MeasureSystem.Metric));
         _ = builder.Services.AddSingleton(ReadFrameColors());
+        _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton<DemoRecipes>();
+        _ = builder.Services.AddSignIn();
         return builder.Build();
     }
 
