@@ -129,6 +129,7 @@ AppSignInResponse
 AppStoredRecipe
   addedAt: string?
   extras: AppRecipeExtras?
+  homemade: StoredHomemadeLink[]?
   original: RecipeDetail?
   recipe: RecipeDetail
 
@@ -410,6 +411,11 @@ StepTechnique
   at: int
   id: string
   step: int
+
+StoredHomemadeLink
+  canonicalName: string
+  recipeId: string
+  title: string
 
 StoredNutrition
   coverage: number

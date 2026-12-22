@@ -89,7 +89,9 @@ public sealed record AppRecipeListResponse(IReadOnlyList<AppRecipeSummary> Recip
 /// <param name="AddedAt">When it was added.</param>
 /// <param name="Original">The recipe as it came in, only when <paramref name="Recipe"/> is the household's own version.</param>
 /// <param name="Extras">The household's additions; null when there are none.</param>
-public sealed record AppStoredRecipe(RecipeDetail Recipe, string? AddedAt, RecipeDetail? Original = null, AppRecipeExtras? Extras = null);
+/// <param name="Homemade">The household's own recipes that stand for lines of either text; null when there are none.</param>
+public sealed record AppStoredRecipe(
+    RecipeDetail Recipe, string? AddedAt, RecipeDetail? Original = null, AppRecipeExtras? Extras = null, IReadOnlyList<StoredHomemadeLink>? Homemade = null);
 
 /// <summary>What the household adds to a recipe.</summary>
 /// <param name="Favorite">Marked as a favourite.</param>

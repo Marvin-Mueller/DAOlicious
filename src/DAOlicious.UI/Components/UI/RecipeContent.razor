@@ -31,25 +31,38 @@
                 <div class="ingredients__head">
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
                 </div>
+                @if (_unmarked.Count > 0)
+                {
+                    @* Without a line that shows them, these would only be read about in the verdict. *@
+                    <ReasonNames Label="@(T["Cook.WatchOut"] + ":")" TestId="unmarked" Flags="_unmarked" Reasons="_flags" SheetHref="WhyHref" />
+                }
+                <CascadingValue Value="Ticks">
                 <ul class="list ingredients">
                     @foreach (var (index, line) in Recipe.Ingredients.Index())
                     {
                         var flag = _marks[index];
+                        var carried = _carried[index];
                         @if (Adapted && flag is not null && _splits.GetValueOrDefault(flag) is { } split)
                         {
-                            <SplitLine Index="index" Line="line" Flag="flag" Split="split" Factor="Factor">@Why(flag)</SplitLine>
+                            <SplitLine @key="index" Index="index" Line="line" Flag="flag" Split="split" Factor="Factor">@Why(flag)</SplitLine>
                         }
                         else if (Adapted && _view.Swaps?.LineAt(index) is { } swapped)
                         {
-                            <SwappedLine Index="index" Line="line" Adapted="swapped">@Why(flag)</SwappedLine>
+                            <SwappedLine @key="index" Index="index" Line="line" Adapted="swapped">@Why(flag)</SwappedLine>
                         }
                         else if (flag is null || !_leftOut.Contains(flag))
                         {
-                            <RecipeLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
-                                        Season="Recipe.Season" Flag="flag" Number="@(flag is null ? 0 : _flags.IndexOf(flag) + 1)">@Why(flag)</RecipeLine>
+                            @* A homemade line has the dot and reason its own recipe brings along; the fix sits there (ADR 0073). *@
+                            var shown = flag ?? carried;
+                            <RecipeLine @key="index" Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)"
+                                        Season="Recipe.Season" Flag="shown" Number="@(shown is null ? 0 : _flags.IndexOf(shown) + 1)" Advice="@(carried is null)">
+                                @Why(shown)
+                                @HomemadeLine(line)
+                            </RecipeLine>
                         }
                     }
                 </ul>
+                </CascadingValue>
             </aside>
         }
         <RecipeSteps Recipe="Recipe" Adapted="@(Adapted ? _view.Swaps : null)" LeftOut="@(Adapted ? _view.LeftOutNames : [])" Timers="false" />
@@ -88,18 +101,38 @@
     /// <summary>The household's note, if any.</summary>
     [Parameter] public string? Note { get; set; }
 
+    /// <summary>The own recipes that stand for a line (ADR 0073).</summary>
+    [Parameter] public IReadOnlyList<StoredHomemadeLink> Homemade { get; set; } = [];
+
+    // Our version and the original are two lists: the same position can be another ingredient.
+    private readonly Dictionary<(string Recipe, bool Original), LineTicks> _ticks = [];
+
     private List<FlaggedIngredientDto> _flags = [];
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
+    private IReadOnlyList<FlaggedIngredientDto?> _carried = [];
+    private List<FlaggedIngredientDto> _unmarked = [];
     private AdaptedView _view = AdaptedView.None;
     private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
     private List<FlaggedIngredientDto> _leftOut = [];
 
     private bool Adapted => _view.Changes && Version is null;
 
+    private LineTicks Ticks
+    {
+        get
+        {
+            var text = (Recipe.Id, Own is not null && Version == RecipeVersion.Original);
+            return _ticks.TryGetValue(text, out var ticks) ? ticks : _ticks[text] = new();
+        }
+    }
+
     protected override void OnParametersSet()
     {
         _flags = [.. FlagText.BlockingFirst(Recipe.Flags)];
         _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+        _carried = [.. Recipe.Ingredients.Select((line, i) =>
+            _marks[i] is null ? IngredientMarks.Carried(_marks, Recipe.Flags, LinkOf(line)?.RecipeId) : null)];
+        _unmarked = [.. IngredientMarks.Unmarked(_marks, _flags).Except(_carried.OfType<FlaggedIngredientDto>())];
         _view = AdaptedView.For(Recipe, People, Factor);
         _splits = SplitLines.Picked(Recipe, People);
         _leftOut = Adapted
@@ -109,13 +142,20 @@
 
     private RenderFragment? LeftOutLine() => _leftOut.Count == 0 ? null : __builder =>
     {
-        <LeftOutNames Flags="_leftOut" Reasons="_flags" SheetHref="WhyHref" />
+        <ReasonNames Label="@T["Recipe.Adapt.LeftOut"]" TestId="left-out" Flags="_leftOut" Reasons="_flags" SheetHref="WhyHref" />
     };
 
     private RenderFragment? Why(FlaggedIngredientDto? flag) => flag is null ? null : __builder =>
     {
         var reason = _flags.IndexOf(flag);
         <WhyOpener Class="ingredients__why" Index="reason" Name="@flag.DisplayName" Href="@WhyHref(reason)"><Icon Name="info" /></WhyOpener>
+    };
+
+    private StoredHomemadeLink? LinkOf(RecipeIngredientDto line) => StoredHomemadeLink.Of(Homemade, line.CanonicalName);
+
+    private RenderFragment? HomemadeLine(RecipeIngredientDto line) => LinkOf(line) is not { } link ? null : __builder =>
+    {
+        <HomemadeLink Href="@AppRoutes.Recipe(link.RecipeId)" Title="@link.Title" />
     };
 
     private string WhyHref(int index) => AppRoutes.Why(Recipe.Id, index + 1, Version);

@@ -27,6 +27,12 @@ public sealed class DeviceData : IDisposable
     public DeviceHousehold? Household =>
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;
 
+    /// <summary>Whose data is stored here; null before the first sync.</summary>
+    public string? AccountId => _store.Read<string>(DeviceStore.Account);
+
+    /// <summary>Whether the recipes have arrived since the last <see cref="ForgetAsync"/>, also when there are none.</summary>
+    public bool HasRecipes => _store.HasRecipes();
+
     /// <summary>All recipes with their flags in the list's order, not rated for anyone (<see cref="DeviceHousehold.Rate"/>).</summary>
     public IReadOnlyList<AppStoredRecipe> Recipes() => _store.Recipes();
 

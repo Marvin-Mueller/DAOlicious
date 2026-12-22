@@ -216,18 +216,23 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 
 **Household's recipes as built (18c-4b).** `DeviceRecipes` (`DAOlicious.App.Core`) is what every recipe
 screen reads: the household's recipes when signed in, else the samples, rated on the device for the
-default "Today for". Pages inherit `RecipesView` and read again when it raises `Changed`.
+default "Today for". Pages inherit `RecipesView` and read again when it raises `Changed`; `State` says
+whether the recipes are on their way, failed to come, or are none (`RecipesPending`).
 
 - It loads after a sign-in, when the app comes back and on a pull, and keeps what it has without a
   connection. When a sign-in ends, here or on the server, it deletes the household from the device.
+  A start without a kept sign-in deletes too, and stored data shows only for the account it belongs to.
 - `/stored-recipes` also carries the original next to our version, and favourite, corrected portions
-  and note (`AppRecipeExtras`). The amounts need the portions; the favourite waits for 18c-4f.
+  and note (`AppRecipeExtras`), and which lines an own recipe stands for (`Homemade`). The amounts need the portions; the favourite waits for 18c-4f.
 - `AdaptedView` and `LeftOutLines` (`DAOlicious.UI`) decide what the adapted view changes, for both
   pages; `SwappedLine`, `SplitLine` and `RecipeAdaptSwitch` draw it. A why or swap sheet carries the
   chosen text in `?version=`, because our version and the original have different reasons.
-- The file lies in a folder of its own that is left out of backups (`HouseholdFile`).
+- Every reason stays reachable: from its line, for a homemade one from the line its own recipe stands
+  for, else from "Watch out for" above the list. Ticks live in the page (`LineTicks`), one set per text.
+- The file lies in a folder of its own that is left out of backups (`HouseholdFile`);
+  on Android `data_extraction_rules.xml` also keeps it out of the copy to a new phone.
 - Not in the app yet: versions written by a language model (the app shows the marked substitutes),
-  homemade lines, hard-to-find hints, choosing "Today for" (18c-3h).
+  hard-to-find hints, choosing "Today for" (18c-3h).
 
 **Sign-in as built (18c-5).** `AppSession` in `DAOlicious.App.Core` runs the exchange (options,
 dialog, token) and holds who is signed in; `Accounts/` in the app has the two system dialogs and
@@ -247,23 +252,6 @@ the safe. Decisions later stages build on:
 - For 18g: set the Android fingerprint and the Apple team id ([hosting](../hosting.md#native-app)),
   sign iOS with the associated-domains entitlement, give Mac Catalyst the same entitlements (an
   unsigned Mac build with them does not start), then try the dialog on real devices.
-
-**Sheets as built (18c-3e).** A `Sheet` row in `AppRoutes` makes a link open in a `FrameSheet`
-(`Frame/FrameSheet.Apple.cs`, `FrameSheet.Android.cs`) over the current page. Only the app has these
-addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in a popover.
-
-- Shared content without a frame: `WhyReason` and `SubstituteFacts` in `DAOlicious.UI`. What needs
-  the household's stores (keeping a substitute, splitting a portion) stays in the web's
-  `RecipeWhySheet` and `SubstituteSheet` and comes in through slots; the app fills them in 18c-4.
-- A sheet opened from a sheet lies on top of it. A link from a sheet to a page or tab closes all
-  sheets first; a link back to the page underneath only closes them.
-- iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
-- Android puts the web view at its full height into a nested scroll view: a web view alone does not
-  pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
-  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
-  or emulator.
-- A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
-  over it.
 
 **Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
 app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a

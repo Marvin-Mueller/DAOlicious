@@ -136,9 +136,85 @@ public sealed class DeviceRecipesTests : IDisposable
         Assert.Null(_data.Household);
     }
 
-    private async Task SignInAsync()
+    [Fact]
+    public async Task AStartWithoutAKeptSignIn_DeletesWhatAnEarlierOneLeft()
     {
-        _safe.Content = JsonSerializer.Serialize(new { Token = "t", Account }, AppApiContract.JsonOptions);
+        await LeaveAHouseholdBehindAsync();
+
+        await _session.RestoreAsync();
+        await _recipes.Following;
+
+        Assert.Null(_data.Household);
+        Assert.Null(_data.AccountId);
+    }
+
+    [Fact]
+    public async Task AnotherAccountNeverSeesWhatTheDeviceStillHolds()
+    {
+        await LeaveAHouseholdBehindAsync();
+        _server.Offline = true;
+
+        await SignInAsync(new AppAccountInfo("a2", "Kim", "p-kim"));
+
+        Assert.NotNull(_data.Household);
+        Assert.Null(_recipes.List());
+        Assert.Null(_recipes.Find("r1"));
+        Assert.Equal(DeviceRecipesState.Failed, _recipes.State);
+    }
+
+    [Fact]
+    public async Task UntilTheSignInIsRead_NothingShows()
+    {
+        Assert.Equal(DeviceRecipesState.Loading, _recipes.State);
+        Assert.Null(_recipes.List());
+        Assert.Null(_recipes.Find("s1"));
+
+        await _session.RestoreAsync();
+        Assert.Equal(DeviceRecipesState.Ready, _recipes.State);
+    }
+
+    [Fact]
+    public async Task WhenOnlyTheRecipesFail_TheListDoesNotClaimThereAreNone()
+    {
+        _server.Broken = "/stored-recipes";
+        await SignInAsync();
+
+        Assert.NotNull(_data.Household);
+        Assert.Null(_recipes.List());
+        Assert.Equal((DeviceRecipesState.Failed, AppApiFailure.ServerError), (_recipes.State, _recipes.Problem));
+
+        List<DeviceRecipesState> seen = [];
+        _recipes.Changed += (_, _) => seen.Add(_recipes.State);
+        _server.Broken = null;
+        await _recipes.RefreshAsync();
+        Assert.Equal([DeviceRecipesState.Loading, DeviceRecipesState.Ready], seen);
+    }
+
+    [Fact]
+    public async Task NoRecipesAndNoneThatFits_AreTwoThings()
+    {
+        _server.Recipes = [];
+        await SignInAsync();
+        Assert.Empty(_recipes.List()!);
+        Assert.Equal(DeviceRecipesState.Empty, _recipes.State);
+
+        _server.Recipes = [new(Recipe("r2", "Shakshuka", core: true), null)];
+        await _recipes.RefreshAsync();
+        Assert.Empty(_recipes.List()!);
+        Assert.Equal(DeviceRecipesState.Ready, _recipes.State);
+    }
+
+    /// <summary>The device's file as after a sign-out the app was closed in.</summary>
+    private async Task LeaveAHouseholdBehindAsync()
+    {
+        using var http = new HttpClient(_server, disposeHandler: false) { BaseAddress = new Uri("https://dao.test/") };
+        using var earlier = new DeviceData(Path.Combine(_dir, "household.db"), new AppApiClient(http) { Token = "t" });
+        Assert.Null(await earlier.SyncAsync());
+    }
+
+    private async Task SignInAsync(AppAccountInfo? account = null)
+    {
+        _safe.Content = JsonSerializer.Serialize(new { Token = "t", Account = account ?? Account }, AppApiContract.JsonOptions);
         await _session.RestoreAsync();
         await _recipes.Following;
     }
@@ -156,6 +232,9 @@ public sealed class DeviceRecipesTests : IDisposable
         public bool Offline { get; set; }
 
         public bool Refuses { get; set; }
+
+        /// <summary>The route that answers with a server error.</summary>
+        public string? Broken { get; set; }
 
         public List<string> Paths { get; } = [];
 
@@ -184,7 +263,13 @@ public sealed class DeviceRecipesTests : IDisposable
                 "/diary" => new AppDiaryResponse([], []),
                 _ => null,
             };
-            var response = new HttpResponseMessage(Refuses ? HttpStatusCode.Unauthorized : HttpStatusCode.OK)
+            var status = path == Broken ? HttpStatusCode.InternalServerError : HttpStatusCode.OK;
+            if (Refuses)
+            {
+                status = HttpStatusCode.Unauthorized;
+            }
+
+            var response = new HttpResponseMessage(status)
             {
                 Content = new StringContent(JsonSerializer.Serialize(answer, AppApiContract.JsonOptions), Encoding.UTF8, "application/json"),
             };

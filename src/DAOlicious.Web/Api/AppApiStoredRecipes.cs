@@ -39,11 +39,28 @@ internal static class AppApiStoredRecipes
         return signedIn;
     }
 
-    private static List<AppStoredRecipe> Read(IRecipeQuery query, RecipeExtrasStore extras) =>
-        [.. query.Query(RecipeFilter.Default with { HideRed = false })
-            .Select(item => query.GetById(item.Id) is { } recipe ? new AppStoredRecipe(
-                recipe, item.AddedAt, recipe.Own is null ? null : query.GetOriginal(item.Id), ExtrasOf(extras.Get(item.Id))) : null)
-            .OfType<AppStoredRecipe>()];
+    private static List<AppStoredRecipe> Read(IRecipeQuery query, RecipeExtrasStore extras)
+    {
+        var deleted = extras.DeletedIds();
+        List<StoredHomemadeLink> links = [.. query.HomemadeLinks().Where(l => !deleted.Contains(l.RecipeId))];
+        return [.. query.Query(RecipeFilter.Default with { HideRed = false }).Select(Stored).OfType<AppStoredRecipe>()];
+
+        AppStoredRecipe? Stored(RecipeListItem item)
+        {
+            if (query.GetById(item.Id) is not { } recipe)
+            {
+                return null;
+            }
+
+            var original = recipe.Own is null ? null : query.GetOriginal(item.Id);
+            List<StoredHomemadeLink> homemade = [.. recipe.Ingredients.Concat(original?.Ingredients ?? [])
+                .Select(line => StoredHomemadeLink.Of(links, line.CanonicalName))
+                .OfType<StoredHomemadeLink>()
+                .Where(l => l.RecipeId != item.Id)
+                .Distinct()];
+            return new(recipe, item.AddedAt, original, ExtrasOf(extras.Get(item.Id)), homemade.Count == 0 ? null : homemade);
+        }
+    }
 
     private static AppRecipeExtras? ExtrasOf(RecipeExtras extras) =>
         extras is { Favorite: false, Servings: null, Note: null or "" } ? null : new(extras.Favorite, extras.Servings, extras.Note);

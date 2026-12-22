@@ -1,9 +1,9 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Recipes
 
-@* "Weggelassen: Ingwer, Sojasauce": the lines the adapted view leaves out, each name opening its reason. *@
-<p class="hint adapt__changes-line" data-testid="left-out">
-    @T["Recipe.Adapt.LeftOut"]
+@* "Weggelassen: Ingwer, Sojasauce": what a sentence is about, each name opening its reason. *@
+<p class="hint adapt__changes-line" data-testid="@TestId">
+    @Label
     @foreach (var (i, flag) in Flags.Index())
     {
         var reason = Reasons.IndexOf(flag);
@@ -20,7 +20,13 @@
 </p>
 
 @code {
-    /// <summary>The flags of the left-out lines.</summary>
+    /// <summary>What the names have in common ("Weggelassen:").</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Name for the tests.</summary>
+    [Parameter] public string? TestId { get; set; }
+
+    /// <summary>The flags to name.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<FlaggedIngredientDto> Flags { get; set; } = [];
 
     /// <summary>All reasons, blocking first; a sheet goes by its position.</summary>

@@ -6,19 +6,11 @@
 
 @if (_list is null)
 {
-    @* Signed in, but the household has not arrived yet. *@
-    @if (Recipes.Problem is null)
-    {
-        <p class="hint" role="status">@T["App.Loading"]</p>
-    }
-    else
-    {
-        <Notice Kind="error" Title="@T["Home.LoadError"]">@T["Client.Failed.Hint"]</Notice>
-    }
+    <RecipesPending />
 }
 else if (_list.Count == 0)
 {
-    <p class="hint">@T["Home.Empty"]</p>
+    <p class="hint">@(Recipes.State == DeviceRecipesState.Empty ? T["Home.Empty"] : T["Home.NoneTolerated"])</p>
 }
 else
 {

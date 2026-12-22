@@ -113,7 +113,7 @@
 
     private RenderFragment? LeftOutLine() => _leftOut.Count == 0 ? null : __builder =>
     {
-        <LeftOutNames Flags="_leftOut" Reasons="Flags" />
+        <ReasonNames Label="@T["Recipe.Adapt.LeftOut"]" TestId="left-out" Flags="_leftOut" Reasons="Flags" />
     };
 
     private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeftOutLines.Applies(flag, Flags) && !_splits.ContainsKey(flag!);
@@ -125,14 +125,10 @@
         <WhyOpener Class="ingredients__why" Index="Flags.IndexOf(flag)" Name="@flag.DisplayName"><Icon Name="info" /></WhyOpener>
     };
 
-    // "› Selbst gemacht: Unsere Gemüsebouillon" under a line the household makes itself (ADR 0073):
-    // a quiet accent link to that recipe, not a warning; the rating already follows it.
     private RenderFragment? HomemadeLine(RecipeIngredientDto line) =>
         Homemade.ForLine(line) is not { } link || string.Equals(link.RecipeId, Recipe.Id, StringComparison.Ordinal) ? null : __builder =>
     {
-        <a class="ingredients__homemade" href="@RecipeEndpoints.RecipePath(link.RecipeId)" data-testid="homemade-line">
-            <Icon Name="chevron-right" Class="ingredients__arrow" />@T["Homemade.Line", link.Title]
-        </a>
+        <HomemadeLink Href="@RecipeEndpoints.RecipePath(link.RecipeId)" Title="@link.Title" />
     };
 
     // "?" beside a hard-to-find line: what it is and what to take instead, in its IngredientFindSheet.

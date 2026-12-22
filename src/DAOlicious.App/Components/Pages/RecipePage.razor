@@ -6,7 +6,11 @@
 @if (_shown is { } shown)
 {
     <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Party="@T.Text(shown.Party.Label())"
-                   Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" />
+                   Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade" />
+}
+else if (_pending)
+{
+    <RecipesPending />
 }
 else
 {
@@ -15,6 +19,7 @@ else
 
 @code {
     private ShownRecipe? _shown;
+    private bool _pending;
     private string? _version;
     private IReadOnlyList<VerdictLines.Person> _each = [];
     private PageChrome _chrome = null!;
@@ -28,9 +33,10 @@ else
     {
         _version = RecipeVersion.Normalize(VersionRaw);
         _shown = Recipes.Find(Id, original: _version == RecipeVersion.Original);
+        _pending = _shown is null && Recipes.State is DeviceRecipesState.Loading or DeviceRecipesState.Failed;
         _each = _shown is null ? [] :
             [.. _shown.Each.Select(e => new VerdictLines.Person(e.Person.Name, e.Recipe.Verdict, [.. FlagText.BlockingFirst(e.Recipe.Flags)]))];
-        _chrome = _shown is not { Recipe: var recipe } ? new(T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
+        _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
         {
             CookPath = recipe.Instructions.Count > 0 ? $"/recipe/{Uri.EscapeDataString(Id)}/cook{RecipeAdaptSwitch.Query(untranslated: false, _version)}" : null,
             SourceUrl = Uri.TryCreate(recipe.SourceUrl, UriKind.Absolute, out var source) && source.Scheme is "https" or "http" ? recipe.SourceUrl : null,

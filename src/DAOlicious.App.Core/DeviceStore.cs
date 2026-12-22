@@ -140,6 +140,9 @@ internal sealed class DeviceStore : IDisposable
     /// </summary>
     public string? KnownRecipes() => Read<RecipesStamp>(RecipesVersion) is { } stamp && stamp.Build == Build ? stamp.Version : null;
 
+    /// <summary>Whether the server's recipes were ever stored, by any build.</summary>
+    public bool HasRecipes() => Read<RecipesStamp>(RecipesVersion) is not null;
+
     /// <summary>The server's recipes did not change, only their version.</summary>
     public void KeepRecipes(string version) => Write(RecipesVersion, new RecipesStamp(version, Build));
 

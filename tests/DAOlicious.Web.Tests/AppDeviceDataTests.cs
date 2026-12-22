@@ -119,6 +119,20 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARecipeNamesTheOwnRecipesItsLinesFollow_ExceptThoseInTheTrash()
+    {
+        var soup = _query.GetById("r1")!;
+        _query.Setup("r1", soup with { Ingredients = [new RecipeIngredientDto("1 l Bouillon", "bouillon", 1, "l", "Supporting"), new RecipeIngredientDto("Pesto", "pesto", null, null, "Supporting")] });
+        _query.Links.AddRange([new("Bouillon", "r2", "Unsere Bouillon"), new("pesto", "r9", "Unser Pesto"), new("essig", "r2", "Essig")]);
+        Home.Extras.SetDeleted("r9", DateTimeOffset.UtcNow);
+
+        _ = await _device.SyncAsync();
+
+        Assert.Equal([new StoredHomemadeLink("Bouillon", "r2", "Unsere Bouillon")], _device.StoredRecipe("r1")!.Homemade!);
+        Assert.Null(_device.StoredRecipe("r2")!.Homemade);
+    }
+
+    [Fact]
     public async Task TheRecipesTravelCompressedAndAreTheOnesTheRecipeRouteGives()
     {
         using var plain = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

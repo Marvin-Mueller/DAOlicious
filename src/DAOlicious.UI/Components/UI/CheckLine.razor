@@ -2,9 +2,10 @@
    A native checkbox keeps it keyboard and screen-reader friendly without any script;
    the state lives only in the browser (autocomplete off stops browsers from restoring it).
    Lines with a CheckKey (ingredients) keep their tick for the browser session and share it
-   with the cooking mode (js/recipe-checks.js); the others are gone when the page is left. *@
+   with the cooking mode (js/recipe-checks.js); the others are gone when the page is left.
+   Below LineTicks (the native app) the tick survives a change of the text. *@
 <label class="@(Class is null ? "check" : $"check {Class}")">
-    <input type="checkbox" class="check__box visually-hidden" autocomplete="off" data-check-key="@CheckKey" />
+    <input type="checkbox" class="check__box visually-hidden" autocomplete="off" data-check-key="@CheckKey" @bind="Ticked" />
     @ChildContent
 </label>
 
@@ -16,4 +17,22 @@
 
     /// <summary>Index of the ingredient line, shared with the cooking mode's ticks; null = not kept.</summary>
     [Parameter] public int? CheckKey { get; set; }
+
+    [CascadingParameter] private LineTicks? Ticks { get; set; }
+
+    // The web renders the page once and leaves the tick to the browser and its script.
+    private bool Ticked
+    {
+        get => CheckKey is { } line ? Ticks?[line] ?? false : _ticked;
+        set
+        {
+            _ticked = value;
+            if (CheckKey is { } line && Ticks is not null)
+            {
+                Ticks[line] = value;
+            }
+        }
+    }
+
+    private bool _ticked;
 }

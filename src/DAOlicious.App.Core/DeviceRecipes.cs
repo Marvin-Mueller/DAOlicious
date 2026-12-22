@@ -16,13 +16,31 @@ public sealed record SampleRecipes(IReadOnlyList<AppStoredRecipe> Recipes, Perso
 /// <param name="Each">The recipe rated for each person alone.</param>
 /// <param name="Own">What the household's own version changed, also while the original is shown; null without one.</param>
 /// <param name="Extras">The household's additions, if any.</param>
+/// <param name="Homemade">The household's own recipes that stand for lines of this one (ADR 0073).</param>
 public sealed record ShownRecipe(
     RecipeDetail Recipe,
     PartySelection Party,
     double Factor,
     IReadOnlyList<(PersonProfile Person, RecipeDetail Recipe)> Each,
     OwnVersionNote? Own,
-    AppRecipeExtras? Extras);
+    AppRecipeExtras? Extras,
+    IReadOnlyList<StoredHomemadeLink> Homemade);
+
+/// <summary>Whether there are recipes to show.</summary>
+public enum DeviceRecipesState
+{
+    /// <summary>On their way, or the kept sign-in has not been read yet.</summary>
+    Loading = 0,
+
+    /// <summary>They never arrived, for <see cref="DeviceRecipes.Problem"/>.</summary>
+    Failed = 1,
+
+    /// <summary>The household has none.</summary>
+    Empty = 2,
+
+    /// <summary>There are some, though maybe none that fits.</summary>
+    Ready = 3,
+}
 
 /// <summary>
 /// The recipes the app's screens show, rated on the device for the default "Today for": the
@@ -36,7 +54,8 @@ public sealed class DeviceRecipes : IDisposable
     private readonly SampleRecipes _samples;
     private readonly PartySelection _sampleParty;
     private readonly Lock _gate = new();
-    private bool _signedIn;
+    private bool _restored;
+    private string? _account;
 
     /// <summary>Follows <paramref name="session"/> from now on.</summary>
     public DeviceRecipes(AppSession session, DeviceData data, SampleRecipes samples)
@@ -46,7 +65,8 @@ public sealed class DeviceRecipes : IDisposable
         ArgumentNullException.ThrowIfNull(samples);
         (_session, _data, _samples) = (session, data, samples);
         _sampleParty = PartySelection.Resolve(null, samples.Person.Id, [samples.Person], []);
-        _signedIn = session.State == AppSessionState.SignedIn;
+        _restored = session.State != AppSessionState.Starting;
+        _account = session.Account?.Id;
         session.Changed += Follow;
     }
 
@@ -59,7 +79,22 @@ public sealed class DeviceRecipes : IDisposable
     /// <summary>What <see cref="Changed"/> last set off, for tests.</summary>
     internal Task Following { get; private set; } = Task.CompletedTask;
 
-    /// <summary>The recipe list for the party without red ones, as the web's first look; null until the household has arrived.</summary>
+    /// <summary>Whether there is something to show, and if not, why.</summary>
+    public DeviceRecipesState State => _session.State switch
+    {
+        AppSessionState.SignedOut => DeviceRecipesState.Ready,
+        AppSessionState.SignedIn when Arrived => _data.Recipes().Count > 0 ? DeviceRecipesState.Ready : DeviceRecipesState.Empty,
+        AppSessionState.SignedIn when Problem is not null => DeviceRecipesState.Failed,
+        AppSessionState.SignedIn or AppSessionState.Starting or _ => DeviceRecipesState.Loading,
+    };
+
+    /// <summary>
+    /// What the device holds is this account's and complete: the household comes first, its recipes
+    /// last, and what an earlier account left behind is nobody's to see.
+    /// </summary>
+    private bool Arrived => _session.Account?.Id is { } id && id == _data.AccountId && _data.HasRecipes;
+
+    /// <summary>The recipe list for the party without red ones, as the web's first look; null until the recipes have arrived.</summary>
     public IReadOnlyList<RecipeListItem>? List()
     {
         if (Party() is not { } party)
@@ -78,10 +113,8 @@ public sealed class DeviceRecipes : IDisposable
     /// <param name="original">The original instead of the household's own version.</param>
     public ShownRecipe? Find(string id, bool original = false)
     {
-        var stored = _session.State == AppSessionState.SignedIn
-            ? _data.StoredRecipe(id)
-            : _samples.Recipes.FirstOrDefault(r => r.Recipe.Id == id);
-        if (stored is null || Party() is not { } party)
+        if (Party() is not { } party
+            || (_session.State == AppSessionState.SignedIn ? _data.StoredRecipe(id) : _samples.Recipes.FirstOrDefault(r => r.Recipe.Id == id)) is not { } stored)
         {
             return null;
         }
@@ -93,7 +126,8 @@ public sealed class DeviceRecipes : IDisposable
             Portions.Factor(stored.Extras?.Servings ?? text.Servings, PortionFactors.Default.Sum(party.People)),
             [.. party.People.Select(p => (p, text.EvaluatedFor([p.Settings])))],
             stored.Recipe.Own,
-            stored.Extras);
+            stored.Extras,
+            stored.Homemade ?? []);
     }
 
     /// <summary>Sends what waits and loads what changed; nothing to do while nobody is signed in.</summary>
@@ -102,6 +136,12 @@ public sealed class DeviceRecipes : IDisposable
         if (_session.State != AppSessionState.SignedIn)
         {
             return;
+        }
+
+        if (Problem is not null)
+        {
+            Problem = null;
+            Changed?.Invoke(this, EventArgs.Empty);
         }
 
         Problem = await _data.SyncAsync(cancel).ConfigureAwait(false);
@@ -117,18 +157,24 @@ public sealed class DeviceRecipes : IDisposable
     /// <inheritdoc/>
     public void Dispose() => _session.Changed -= Follow;
 
-    private PartySelection? Party() =>
-        _session.State == AppSessionState.SignedIn ? _data.Household?.Party(null) : _sampleParty;
+    private PartySelection? Party() => _session.State switch
+    {
+        AppSessionState.SignedOut => _sampleParty,
+        AppSessionState.SignedIn when Arrived => _data.Household?.Party(null),
+        AppSessionState.SignedIn or AppSessionState.Starting or _ => null,
+    };
 
     private void Follow(object? sender, EventArgs e)
     {
         lock (_gate)
         {
-            var signedIn = _session.State == AppSessionState.SignedIn;
-            if (signedIn != _signedIn)
+            // The first answer counts too: a start without a kept sign-in deletes what an earlier
+            // one may have left, because the app was closed before it was done.
+            var account = _session.Account?.Id;
+            if (!_restored || account != _account)
             {
-                _signedIn = signedIn;
-                Following = signedIn ? RefreshAsync() : ForgetAsync();
+                (_restored, _account) = (true, account);
+                Following = account is null ? ForgetAsync() : RefreshAsync();
             }
         }
 
