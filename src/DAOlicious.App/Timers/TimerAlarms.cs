@@ -22,33 +22,36 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     /// <summary>Makes the alarms match the page's timers.</summary>
     /// <param name="timers">The page's timers, as JSON.</param>
-    /// <returns>Ids of the timers the system rings for; the page rings for the others.</returns>
     [JSInvokable]
-    public async Task<IReadOnlyList<string>> SetAsync(string timers)
+    public async Task SetAsync(string timers)
     {
         await _gate.WaitAsync();
         try
         {
-            var known = CookAlarms.Read(Preferences.Default.Get(StoreKey, ""));
-            var changes = CookAlarms.Plan(known, CookAlarms.Read(timers), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            var changes = CookAlarms.Plan(Known(), CookAlarms.Read(timers), Now);
             foreach (var id in changes.Cancel)
             {
                 Cancel(id);
             }
 
+            List<CookAlarm> set = [.. changes.Known.Except(changes.Set)];
+            Remember(set);
+
             // Asked when the first timer starts, where the reason is plain to see.
-            var allowed = changes.Set.Count > 0 ? await AskAsync() : await IsAllowedAsync();
-            if (allowed)
+            if (changes.Set.Count == 0 || !await AskAsync())
             {
-                foreach (var alarm in changes.Set)
-                {
-                    await RingAtAsync(alarm);
-                }
+                return;
             }
 
-            IReadOnlyList<CookAlarm> ringing = allowed ? changes.Known : [.. changes.Known.Except(changes.Set)];
-            Preferences.Default.Set(StoreKey, CookAlarms.Write(ringing));
-            return allowed ? IdsOf(ringing) : [];
+            // The page has rung for a timer that ended while the question was open.
+            foreach (var alarm in changes.Set.Where(alarm => alarm.End > Now))
+            {
+                await RingAtAsync(alarm);
+
+                // One by one: an alarm missing here after a failure could never be taken back.
+                set.Add(alarm);
+                Remember(set);
+            }
         }
         finally
         {
@@ -56,10 +59,13 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
         }
     }
 
-    /// <summary>Ids of the timers the system rings for, as far as the person still lets it.</summary>
+    /// <summary>
+    /// Ids of the timers the system rings for, as far as the person hears it; the page rings for the
+    /// others. None when the system may ring late.
+    /// </summary>
     [JSInvokable]
     public async Task<IReadOnlyList<string>> RingingAsync() =>
-        await IsAllowedAsync() ? IdsOf(CookAlarms.Read(Preferences.Default.Get(StoreKey, ""))) : [];
+        RingsOnTime && await IsHeardAsync() ? [.. Known().Select(alarm => alarm.Id)] : [];
 
     /// <summary>Says how a tapped notification's page is opened, once the frame can do it.</summary>
     /// <param name="open">Opens a path.</param>
@@ -91,9 +97,11 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
     /// <inheritdoc />
     public void Dispose() => _gate.Dispose();
 
-    /// <summary>None when the system may ring late: then the page must ring as well.</summary>
-    /// <param name="alarms">The alarms the device has.</param>
-    private static IReadOnlyList<string> IdsOf(IReadOnlyList<CookAlarm> alarms) => RingsOnTime ? [.. alarms.Select(alarm => alarm.Id)] : [];
+    private static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    private static IReadOnlyList<CookAlarm> Known() => CookAlarms.Read(Preferences.Default.Get(StoreKey, ""));
+
+    private static void Remember(IReadOnlyList<CookAlarm> alarms) => Preferences.Default.Set(StoreKey, CookAlarms.Write(alarms));
 
     private static partial bool RingsOnTime { get; }
 
@@ -101,7 +109,7 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     private static partial Task<bool> AskAsync();
 
-    private static partial Task<bool> IsAllowedAsync();
+    private static partial Task<bool> IsHeardAsync();
 
     private partial Task RingAtAsync(CookAlarm alarm);
 }

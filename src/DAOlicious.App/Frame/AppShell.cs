@@ -77,7 +77,7 @@ public sealed class AppShell : Shell
         try
         {
             // A page or tab opened from a sheet shows behind it, so the sheets go first.
-            if (action is FrameAction.Push or FrameAction.SwitchTab)
+            if (action is FrameAction.Push or FrameAction.SwitchTab or FrameAction.Stay)
             {
                 await CloseSheetsAsync();
             }
@@ -88,7 +88,7 @@ public sealed class AppShell : Shell
                 FrameAction.Push => PushAsync(path),
                 FrameAction.Present => PresentAsync(path),
                 FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(SignInSetup.Server, path), BrowserLaunchMode.SystemPreferred),
-                FrameAction.Stay => Task.CompletedTask,
+                FrameAction.Stay => FollowAsync(CurrentPage, path),
                 _ => Task.CompletedTask,
             });
         }
@@ -104,11 +104,7 @@ public sealed class AppShell : Shell
         if (CurrentPage is FramePage current && current.WebView.Address.Path is { } shown
             && AppRoutes.Decide(shown, path) == FrameAction.Stay)
         {
-            if (path.Contains('?', StringComparison.Ordinal))
-            {
-                current.WebView.Address.Show(path);
-            }
-
+            await FollowAsync(current, path);
             return;
         }
 
@@ -117,6 +113,7 @@ public sealed class AppShell : Shell
             && AppRoutes.Decide(previous, path) == FrameAction.Stay)
         {
             _ = await Navigation.PopAsync();
+            await FollowAsync(below, path);
             return;
         }
 
@@ -165,10 +162,20 @@ public sealed class AppShell : Shell
     private async Task SwitchTabAsync(string path)
     {
         await GoToAsync($"//{RouteName(AppRoutes.PathOnly(path))}");
-        if (path.Contains('?', StringComparison.Ordinal) && CurrentPage is FramePage page)
+        await FollowAsync(CurrentPage, path);
+    }
+
+    /// <summary>Lets a page that is already open show the place a link names on it.</summary>
+    /// <param name="page">The open page.</param>
+    /// <param name="path">The link's path.</param>
+    private static Task FollowAsync(Page? page, string path)
+    {
+        if (page is FramePage open && AppRoutes.NamesAPlace(path))
         {
-            page.WebView.Address.Show(path);
+            open.WebView.Address.Show(path);
         }
+
+        return Task.CompletedTask;
     }
 
     private FramePage NewPage(FrameWebView webView, string path, bool isRoot, string title)

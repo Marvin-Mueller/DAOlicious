@@ -16,7 +16,12 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        OpenTimer(Intent);
+
+        // A restored activity still has the intent it was first started with; a new tap comes to OnNewIntent.
+        if (savedInstanceState is null)
+        {
+            OpenTimer(Intent);
+        }
     }
 
     /// <inheritdoc />

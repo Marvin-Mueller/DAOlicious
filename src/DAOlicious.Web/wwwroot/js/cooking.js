@@ -7,8 +7,8 @@
 //    per recipe, shared with the recipe page: js/recipe-checks.js);
 //  - on an iPhone a timer can go to the Clock app through a one-time Shortcut
 //    (/guide/timer), so it runs on the lock screen; a web app cannot show one there.
-// Without it the page is a long list of steps. In the web app timers ring on any
-// page; in the native app on the page on screen that shows them and can make a sound.
+// Without it the page is a long list of steps. In the web app timers ring on any page. In the
+// native app the system rings for them; where it may not, the page on screen that shows them does.
 (() => {
     const timersKey = 'dao-cook-timers';
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -389,7 +389,6 @@
 
     // Rings each finished timer once (three beeps, again after 5 and 10 seconds).
     const ringOut = t => {
-        if (t.clock || systemRings(t)) return; // the Clock app rings, or the native app's notification
         beep();
         setTimeout(beep, 5000);
         setTimeout(beep, 10000);
@@ -403,28 +402,48 @@
     // browser tab always may ring, and so may a timer that the Clock app sounds.
     const inApp = document.documentElement.hasAttribute('data-app');
     const watching = () => !inApp || (document.visibilityState === 'visible' && $('[data-cook-timers]') !== null);
-    const systemRings = t => window.daoTimerAlarms?.rings(t) === true;
-    const mayRing = t => {
-        if (!inApp || t.clock || systemRings(t)) return true;
+    const mayRing = () => {
+        if (!inApp) return true;
         if (audio && audio.state !== 'running') audio.resume().catch(() => {}); // after a call or another app's sound
         return audio?.state === 'running';
+    };
+
+    // Rings what is over, except for the timers whose ids are in `elsewhere`. Reads the list and
+    // the screen anew: both may have changed while the device was asked.
+    const ringDue = elsewhere => {
+        if (!watching()) return;
+        const list = timers();
+        let changed = false;
+        for (const t of list) {
+            if (t.rung || Date.now() < t.end) continue;
+            const quiet = t.clock || elsewhere.has(t.id); // the Clock app rings, or the native app's notification
+            if (!quiet && !mayRing()) continue;
+            t.rung = true;
+            changed = true;
+            if (!quiet) ringOut(t);
+        }
+        if (changed) writeTimers(list);
+        render();
+    };
+
+    // The device is asked anew for every finished timer: it may have been started in another web
+    // view, and notifications can be switched off at any time.
+    let asking = false;
+    const askDevice = async alarms => {
+        if (asking) return;
+        asking = true;
+        try { ringDue(await alarms.ringing()); } finally { asking = false; }
     };
 
     const tick = () => {
         if (!watching()) return;
         const list = timers();
         if (!list.length) return;
-        let changed = false;
-        for (const t of list) {
-            if (t.rung || Date.now() < t.end) continue;
-            showFinish(t);
-            if (!mayRing(t)) continue;
-            t.rung = true;
-            changed = true;
-            ringOut(t);
-        }
-        if (changed) writeTimers(list);
-        render();
+        const due = list.filter(t => !t.rung && Date.now() >= t.end);
+        due.forEach(showFinish);
+        if (!due.length) render();
+        else if (window.daoTimerAlarms) { render(); askDevice(window.daoTimerAlarms); }
+        else ringDue(new Set());
     };
     setInterval(tick, 1000);
 

@@ -316,13 +316,15 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
 every change (`dao-timers-changed`); `wwwroot/timer-alarms.js` hands the whole list to `Timers/TimerAlarms`.
 What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`, tested without a device.
 
-- One ring per timer: the page learns which timers the system rings for and beeps only for the others
-  (no permission, or an Android that may ring late). A page nobody has touched yet cannot make a sound,
+- One ring per timer: when a timer ends, the page asks the device which timers the system rings for and beeps
+  only for the others (no permission, sound switched off, or an Android that may ring late). It asks each time,
+  because every page has a web view of its own and does not know the timers started in another one. A page nobody has touched yet cannot make a sound,
   the notification can. On the recipe page and in cooking mode iOS plays only the sound, without a banner.
 - The sound ends when the timer is dismissed, in the app or on the notification.
 - Cancelling a timer or adding a minute also takes back its notification, before and after it rang.
 - The question for permission comes with the first timer. After a "no" the page still rings while it is on screen.
-- A tap opens the step that started the timer, also when the app has to start first.
+- A tap opens the step that started the timer, also when the app has to start first or cooking mode is
+  already open on another step (`AppRoutes.NamesAPlace`, `daoDevice.jump`).
 - The sound is the page's three beeps, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
   plays at the volume of the alarm clock. On an iPhone the silent switch and Focus still mute it; only
   AlarmKit (iOS 26, Swift) gets past them, which belongs to the Live Activity of 18e.
@@ -332,7 +334,8 @@ What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`,
 - Checked in the iPhone simulator (run 50979468228): the page hands its timers over, the sound file is in the
   app, and while the system has not answered the page keeps ringing itself. **Not seen yet: the notification itself.**
   The notification centre of the CI simulator did not answer within the 30 s run, and nobody taps
-  "Allow" there. Ring, tap and "Allow" need a look on a real phone, iPhone and Android, with 18g at the latest.
+  "Allow" there. Ring, tap and "Allow" need a look on a real phone, iPhone and Android, with 18g at the latest;
+  on Android also whether the banner covers the large finished timer (iOS shows none there).
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

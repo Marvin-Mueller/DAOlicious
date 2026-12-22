@@ -60,6 +60,15 @@ public sealed partial class AppFrameTests
     public void Decide_FollowsTheTable(string from, string to, FrameAction expected) =>
         Assert.Equal(expected, AppRoutes.Decide(from, to));
 
+    /// <summary>A tapped timer notification opens its step also when cooking mode is already on screen or below it.</summary>
+    [Theory]
+    [InlineData("/recipe/42/cook#schritt-2", true)]
+    [InlineData("/shopping?market=x", true)]
+    [InlineData("/recipe/42", false)]
+    [InlineData("/", false)]
+    public void AnOpenPage_FollowsALinkThatNamesAPlace(string path, bool follows) =>
+        Assert.Equal(follows, AppRoutes.NamesAPlace(path));
+
     /// <summary>MAUI throws without it, and the bridge script hides that: the phone would just stay silent.</summary>
     [Fact]
     public void AndroidManifest_AllowsVibrating()

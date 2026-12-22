@@ -23,11 +23,14 @@ public sealed partial class TimerAlarms
 
     private static NotificationManager? Notifications => Device.GetSystemService(Context.NotificationService) as NotificationManager;
 
-    /// <summary>Opens the timer's page when the activity was started by a tap on its notification.</summary>
+    /// <summary>
+    /// Opens the timer's page when the activity was started by a tap on its notification, not when the
+    /// person came back through the recent apps: the system then hands over the old intent again.
+    /// </summary>
     /// <param name="intent">What the activity was started with.</param>
     public void OpenFrom(Intent? intent)
     {
-        if (intent?.GetStringExtra(UrlKey) is { } url)
+        if (intent?.GetStringExtra(UrlKey) is { } url && !intent.Flags.HasFlag(ActivityFlags.LaunchedFromHistory))
         {
             intent.RemoveExtra(UrlKey); // the activity keeps the intent and would open it again
             Tap(url);
@@ -86,10 +89,14 @@ public sealed partial class TimerAlarms
     private static async partial Task<bool> AskAsync()
     {
         _ = await Permissions.RequestAsync<Permissions.PostNotifications>();
-        return await IsAllowedAsync();
+        return IsAllowed;
     }
 
-    private static partial Task<bool> IsAllowedAsync() => Task.FromResult(Notifications?.AreNotificationsEnabled() == true);
+    private static bool IsAllowed => Notifications?.AreNotificationsEnabled() == true;
+
+    /// <summary>The person can silence the channel alone; before the first ring there is none yet.</summary>
+    private static partial Task<bool> IsHeardAsync() => Task.FromResult(IsAllowed
+        && Notifications?.GetNotificationChannel(Channel) is null or { Importance: >= NotificationImportance.Default, Sound: not null });
 
     private partial Task RingAtAsync(CookAlarm alarm)
     {

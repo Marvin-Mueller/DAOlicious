@@ -61,7 +61,7 @@
     }
 
     // Every web view starts at "/", also the spare one, and gets its route from here.
-    private void Follow() => _ = InvokeAsync(() =>
+    private void Follow() => _ = InvokeAsync(async () =>
     {
         if (Address.Path is not { } path)
         {
@@ -76,7 +76,25 @@
         {
             Navigation.NavigateTo(path, replace: true);
         }
+
+        if (path.Contains('#', StringComparison.Ordinal))
+        {
+            await JumpAsync(path);
+        }
     });
+
+    // The page may have moved on by itself since it was opened there, e.g. to a later step.
+    private async Task JumpAsync(string path)
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("daoDevice.jump", path);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException)
+        {
+            // The right page shows, only not the place on it.
+        }
+    }
 
     // A new key starts the page over, so it reads its data again.
     private Task ReloadAsync() => InvokeAsync(() =>

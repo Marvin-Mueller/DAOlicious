@@ -37,10 +37,10 @@ public sealed partial class TimerAlarms
         return granted;
     }
 
-    private static async partial Task<bool> IsAllowedAsync()
+    private static async partial Task<bool> IsHeardAsync()
     {
         var settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
-        return settings.AuthorizationStatus == UNAuthorizationStatus.Authorized;
+        return settings is { AuthorizationStatus: UNAuthorizationStatus.Authorized, SoundSetting: UNNotificationSetting.Enabled };
     }
 
     private async partial Task RingAtAsync(CookAlarm alarm)
