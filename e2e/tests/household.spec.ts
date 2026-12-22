@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll , savePerson } from './fixtures';
 
 // The switch "Gehört zum Haushalt" on a person page (people, household and access are one
-// thing): off moves the person under "Weitere Personen", on brings them back. It writes
+// thing): off marks the person "Weitere Person" after the household, on brings them back. It writes
 // groups.json of the shared demo server, so only the phone project runs it, and it
 // leaves the data as it found it (person and household group deleted again).
 test('The household switch moves a person between household and others', async ({ page }, testInfo) => {
@@ -15,19 +15,19 @@ test('The household switch moves a person between household and others', async (
   await expect(household).not.toBeChecked();
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
-  await expect(page.locator('#weitere a.row', { hasText: 'Kim' })).toBeVisible();
-  await expect(page.locator('[data-testid="household-people"] a.row', { hasText: 'Kim' })).toHaveCount(0);
+  await expect(page.locator('li[data-other] a.row', { hasText: 'Kim' })).toBeVisible();
+  await expect(page.locator('[data-testid="household-people"] li:not([data-other]) a.row', { hasText: 'Kim' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
   // Back into the household from Kim's page.
-  await page.locator('#weitere a.row', { hasText: 'Kim' }).click();
+  await page.locator('li[data-other] a.row', { hasText: 'Kim' }).click();
   await expect(household).not.toBeChecked();
   await page.locator('label[for="household"]').click();
   await expect(household).toBeChecked();
   await savePerson(page);
   await expect(page).toHaveURL(/\/profile\?saved=1/);
   await expect(page.locator('#leute a.row', { hasText: 'Kim' })).toBeVisible();
-  await expect(page.locator('#weitere a.row', { hasText: 'Kim' })).toHaveCount(0);
+  await expect(page.locator('li[data-other] a.row', { hasText: 'Kim' })).toHaveCount(0);
 
   // Clean up: Kim, then the household group the switch created (its heading opens it).
   await page.locator('#leute a.row', { hasText: 'Kim' }).click();
@@ -44,9 +44,3 @@ test('A failed passkey setup says so on the overview', async ({ page }) => {
   await expect(page.locator('.notice[role="alert"]')).toBeVisible();
 });
 
-test('"Person hinzufügen" under Weitere Personen starts outside the household', async ({ page }) => {
-  await page.goto('/profile');
-  await page.locator('#weitere a.settings__add').click();
-  await expect(page).toHaveURL(/\/profile\/person\/new\?household=0/);
-  await expect(page.locator('#household')).not.toBeChecked();
-});

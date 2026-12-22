@@ -134,7 +134,8 @@ _CURED_FISH_SAUCE = (
 _CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
 # Behind another food neither the fish nor its sauce says what is bought.
 _BESIDE_A_FOOD_RE = re.compile(
-    rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}|mit {_CURED_FISH_SAUCE})$"
+    rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}"
+    rf"|(?:mit|in)(?: \w+)? {_CURED_FISH_SAUCE})$"
 )
 
 

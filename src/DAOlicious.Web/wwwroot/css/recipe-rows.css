@@ -1,6 +1,8 @@
 /* Recipe form rows (RecipeDraftFields.razor): one ingredient or step per row, steps numbered,
    "×" at the end of a row, "+" under the list (prototype "bearbeiten"). */
 .rows { border: 0; padding: 0; margin-inline: 0; min-inline-size: 0; }
+/* A fieldset's gap skips its legend: the same space under the heading as under "Titel". */
+.rows > legend { margin-bottom: var(--space-2); }
 .rows__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: row; }
 .rows__row { display: flex; align-items: flex-start; gap: var(--space-2); }
 .rows__row > [data-row-field] { flex: 1; min-width: 0; }
@@ -10,6 +12,7 @@
     flex: none;
     width: 1.5rem;
     padding-top: var(--space-3);
+    font-family: var(--font-display);
     font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-2);

@@ -35,8 +35,14 @@ else
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
+    /// <summary>
+    /// Every reason in the page's order, when the names must open their sheets whatever the lines
+    /// carry ("Warum?" names only reasons that some shown list leaves unmarked); null = decide from the lines.
+    /// </summary>
+    [Parameter] public IReadOnlyList<FlaggedIngredientDto>? Sheets { get; set; }
+
     private IReadOnlyList<FlaggedIngredientDto>? _sheets;
 
     protected override void OnParametersSet() =>
-        _sheets = IngredientMarks.Match(Ingredients, Flags).Any(m => m is not null) ? null : Flags;
+        _sheets = Sheets ?? (IngredientMarks.Match(Ingredients, Flags).Any(m => m is not null) ? null : Flags);
 }
