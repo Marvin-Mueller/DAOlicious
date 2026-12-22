@@ -30,10 +30,11 @@ public sealed partial class SighiProfileRepository
     [GeneratedRegex(@"(?<!\S)(?:mariniert|eingelegt)(?:e[nmrs]?)?(?!\S)", RegexOptions.CultureInvariant)]
     private static partial Regex MarinatedMeat();
 
-    [GeneratedRegex(@"(?<!\S)(?:gepökelt|gesalzen)(?:e[nmrs]?)?(?!\S)", RegexOptions.CultureInvariant)]
+    /// <summary>"Rindfleisch gesalzen" is seasoned in the pan, "gesalzenes Rindfleisch" is cured.</summary>
+    [GeneratedRegex(@"(?<!\S)(?:gepökelt(?:e[nmrs]?)?|gesalzene[nmrs]?)(?!\S)", RegexOptions.CultureInvariant)]
     private static partial Regex CuredMeat();
 
-    [GeneratedRegex(@"\s+(?:im|in\s+(?:der|einer|einem|dem)|aus(?:\s+(?:der|dem|einer|einem))?)\s+\S*(?:dosen?|büchsen?|konserven?|glas|gläsern)(?!\S)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex($@"\s+(?:im|in|aus|von|vom){FoodInMedium.OfThePack}\S*(?:dosen?|büchsen?|konserven?|glas|gläsern)(?!\S)", RegexOptions.CultureInvariant)]
     private static partial Regex CannedMeat();
 
     [GeneratedRegex(@"(?<!\S)(?:fein|grob|frisch)?(?:gehackt|gemahlen)(?:e[nmrs]?)?(?!\S)", RegexOptions.CultureInvariant)]

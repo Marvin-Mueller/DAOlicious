@@ -36,6 +36,7 @@ public class FoodInMediumTests
     [InlineData("hähnchen in tomaten saft", new[] { "hähnchen", "tomaten saft" })]
     [InlineData("gurken in tomaten-würfeln", new[] { "gurken", "tomaten-würfeln" })]
     [InlineData("hähnchen in tomaten-saft", new[] { "hähnchen", "tomaten-saft" })]
+    [InlineData("früchte im eisbecher", new[] { "früchte", "eisbecher" })] // a sundae, no pack
     [InlineData("speisestärke in milch angerührt", new[] { "speisestärke", "milch" })]
     [InlineData("fisch in würzigem sud", new[] { "fisch", "würzigem sud" })]
     [InlineData("rindfleisch in rotwein aus der flasche", new[] { "rindfleisch", "rotwein" })]
@@ -114,6 +115,11 @@ public class FoodInMediumTests
     [InlineData("butter in zimmertemperatur", "butter")]
     [InlineData("eier in freilandhaltung", "eier")]
     [InlineData("mozzarella in stücke gerissen", "mozzarella")]
+    [InlineData("quark im becher", "quark")]
+    [InlineData("quark in einem grossen becher", "quark")]
+    [InlineData("reis im kochbeutel", "reis")]
+    [InlineData("kichererbsen im schraubglas", "kichererbsen")]
+    [InlineData("milch in pet-flaschen", "milch")]
     public void Parts_LeaveOutPacksCutsAndGrades(string canonical, string food) =>
         Assert.Equal([food], FoodInMedium.Parts(canonical));
 
@@ -308,6 +314,73 @@ public class FoodInMediumTests
         Assert.Equal(FoodTraits.None, excluded & ((profile?.Contains | profile?.MayContain) ?? FoodTraits.None));
     }
 
+    [Theory]
+    [InlineData("1 Mozzarella in Lake (laktosefrei)", "mozzarella in lake")]
+    [InlineData("200 ml Milch in der Flasche (laktosefrei)", "milch in der flasche")]
+    [InlineData("200 g Joghurt im Glas (laktosefrei)", "joghurt im glas")]
+    [InlineData("100 g Butter in Flöckchen (laktosefrei)", "butter in flöckchen")]
+    [InlineData("100 g Butter (laktosefrei) in Flöckchen", "butter in flöckchen")]
+    [InlineData("200 g Feta in Lake, laktosefrei", "feta in lake")]
+    [InlineData("200 g Käse in Streifen (vegan)", "käse in streifen")]
+    [InlineData("200 g Butter (vegan) in Stückchen", "butter in stückchen")]
+    public void Lactose_TheLineRulesOut_StaysOut(string raw, string canonical)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.NotEqual(LactoseLoad.None, kb.LookupProfile(canonical, canonical)?.Lactose.Load);
+        Assert.Equal(LactoseLoad.None, kb.LookupProfile(canonical, raw)?.Lactose.Load);
+    }
+
+    [Theory]
+    [InlineData("500 g Nudeln (glutenfrei) in Salzwasser", "nudeln in salzwasser", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("200 g Käse (vegan) in Streifen", "käse in streifen", FoodTraits.Milk)]
+    [InlineData("200 g Butter (vegan) in Stückchen", "butter in stückchen", FoodTraits.Milk)]
+    [InlineData("Schnitzel (vegan) in Streifen", "schnitzel in streifen", FoodTraits.Meat)]
+    [InlineData("Filet (Rind) in Streifen", "filet in streifen", FoodTraits.Fish | FoodTraits.Pork)]
+    public void NoteInFrontOfIn_HoldsForItsFood(string raw, string canonical, FoodTraits excluded)
+    {
+        var profile = Kb.LookupProfile(canonical, raw);
+
+        Assert.Equal(FoodTraits.None, excluded & ((profile?.Contains | profile?.MayContain) ?? FoodTraits.None));
+    }
+
+    [Fact]
+    public void NoteOfTheFood_DoesNotClearItsMedium()
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+        var profile = kb.LookupProfile("schnitzel in butter", "Schnitzel (vegan) in Butter");
+
+        Assert.Equal(FoodTraits.Milk, profile!.Contains & (FoodTraits.Milk | FoodTraits.Meat));
+        Assert.Equal(LactoseLoad.Low, profile.Lactose.Load);
+    }
+
+    [Theory]
+    [InlineData("nudeln in sauce", "Nudeln (glutenfrei) in Sauce", " (glutenfrei), ", ", ")]
+    [InlineData("nudeln in sauce", "100 g (glutenfreie) Nudeln in Sauce (vegan)", " (glutenfreie),  (vegan)", ",  (vegan)")]
+    [InlineData("nudeln in sauce", "Nudeln (in Bio-Qualität) in Sauce", " (in Bio-Qualität), ", ", ")]
+    [InlineData("nudeln in veganer sauce", "Nudeln in veganer Soße", "", "")] // a word is missing: nothing is read
+    [InlineData("nudeln in sauce", "", "", "")]
+    public void Notes_BelongToTheFoodTheyFollow(string canonical, string raw, string food, string medium) =>
+        Assert.Equal([food, medium], FoodNotes.Of(canonical, raw, FoodInMedium.Parts(canonical)));
+
+    [Theory]
+    [InlineData("zwiebeln in öl eingelegt")]
+    [InlineData("paprika in öl eingelegt")]
+    public void PickledInAMedium_LeavesTheHistamineOpen(string canonical)
+    {
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.True(kb.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+    }
+
+    [Theory]
+    [InlineData("gurken in öl eingelegt", true)]
+    [InlineData("gurken in öl", false)]
+    [InlineData("eingelegte gurken in öl", false)] // the name says it
+    [InlineData("in öl eingelegt", false)]
+    public void IsPickled_SeesTheWordBehindTheMedium(string canonical, bool expected) =>
+        Assert.Equal(expected, FoodInMedium.IsPickled(canonical));
+
     private static readonly string[] CheckedMedia = ["in öl", "in salzwasser", "in feinen streifen"];
 
     /// <summary>
@@ -390,6 +463,20 @@ public class FoodInMediumTests
         }
 
         Assert.DoesNotContain(kb.FindAll(canonical, canonical, CookingContext.Any), s => s.Fixes is { Histamine: true });
+    }
+
+    [Theory]
+    [InlineData("rohschinken in schweineschmalz")]
+    [InlineData("speck in schweineschmalz")]
+    [InlineData("salami in schweineschmalz")]
+    public void SwapOfTheFood_LeavesThePorkOfItsFat(string canonical)
+    {
+        // The lard has no load on its own, so the swaps of the food are offered, but they do not settle the pork.
+        var kb = KnowledgeBase.Create(TestSighi.Load());
+
+        Assert.DoesNotContain(
+            kb.FindAll(canonical, canonical, CookingContext.Any),
+            s => !s.LabelCheck && s.Fixes is { } f && (f.Traits & (FoodTraits.Pork | FoodTraits.MammalMeat)) != FoodTraits.None);
     }
 
     [Fact]

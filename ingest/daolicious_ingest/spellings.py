@@ -28,13 +28,21 @@ _COLOUR_AFTER_RE = re.compile(
 # A preserving method written after a one-word food: "Lachs, geräuchert", "Tomaten, getrocknet".
 # Smoked, dried, pickled, salted or cured food is another entry on the histamine list than the
 # fresh one, so the line keeps its form instead of losing the comma part. The entry's wording
-# depends on the noun's gender and number, so only listed pairs and the words ending in
-# "fleisch" are rewritten; other foods keep the plain comma rule. Minced meat is an entry too.
+# depends on the noun's gender and number, so only listed pairs and the meats of _MEAT_RE are
+# rewritten; other foods keep the plain comma rule. Minced meat is an entry too.
 _FORM_AFTER_RE = re.compile(
     r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*|(?:fein|grob|frisch)\s+)?"
     r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert"
     r"|gehackt|gemahlen)(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
+)
+
+
+# Meat by its animal or cut: "Kokosfleisch" and "Krebsfleisch" end the same way and are none.
+_MEAT_RE = re.compile(
+    r"(?:bio-?)?(?:(?:jung)?rind(?:er|s)?|kalb|kalbs|schwein(?:e|s)?|(?:milch)?lamm|hammel|schaf|ziegen|zicklein|pferde?"
+    r"|wild|hirsch|reh|wildschwein|gefl(?:ü|ue)gel|h(?:ä|ae)hnchen|h(?:ü|ue)hner|huhn|poulet|puten|pute|truthahn|truten"
+    r"|enten|g(?:ä|ae)nse|kaninchen|hack|suppen|sied|gulasch|braten|schmor)?-?fleisch"
 )
 
 
@@ -93,7 +101,8 @@ def form_in_front(text: str) -> str:
     method = match.group(2).lower()
     method = _FORM_SPELLINGS.get(method, method)
     food = match.group(1).lower()
-    if food.endswith("fleisch"):
+    # Salt behind a meat is seasoning ("Rindfleisch, gesalzen und gepfeffert"), no curing.
+    if method != "gesalzen" and _MEAT_RE.fullmatch(food):
         return _FORMS.get(method, {}).get(food, f"{method}es {food}")
     return _FORMS.get(method, {}).get(food, text)
 

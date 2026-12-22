@@ -26,26 +26,39 @@ public static partial class FoodInMedium
     private const string PickledGherkin = "essiggurke";
 
     /// <summary>
-    /// Vegetables that lie in vinegar when they come from a jar, so the fresh food's entry would be
-    /// too mild. Gherkins have an entry of their own, the others keep a gap.
+    /// What may stand between "aus" and the pack ("aus einer großen Dose", "vom Glas"). Every pattern
+    /// that reads a pack takes it from here, so that none drops a pack another one had to see.
     /// </summary>
-    [GeneratedRegex($@"(?:^|\s)\S*(?:(?<gherkin>gurken?)|artischocken?(?:herz(?:en)?|böden)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
-        + $@"|zwiebeln?|zwiebelchen|rande|randen|bete|beete|sellerie|kürbis|maiskölbchen|maiskolben)(?:\s+(?:{HowDone}|{SameFood}|{Cut}))*"
-        + @"\s+(?:im|in\s+(?:der|einer|einem|dem)|aus(?:\s+(?:der|dem|einer|einem))?)\s+(?:\S*(?:glas|gläsern)|(?(gherkin)\S*(?:dosen?|büchsen?)|(?!)))$", RegexOptions.CultureInvariant)]
+    internal const string OfThePack = @"(?:\s+(?:der|dem|den|einer|einem))?(?:\s+\d+)?(?:\s+\S+e[nmr])?\s+";
+
+    private const string PackBehind = $@"\s+(?:im|in|aus|von|vom){OfThePack}(?:{Pack})";
+
+    /// <summary>
+    /// Vegetables that lie in vinegar when they come from a jar, so the fresh food's entry would be
+    /// too mild. Gherkins have an entry of their own, the others keep a gap; red cabbage is cooked
+    /// with vinegar in a can too. No "mit" in front, where another food would get lost.
+    /// </summary>
+    [GeneratedRegex($@"^(?:(?!(?:mit|ohne)\s)\S+\s+)*\S*(?:(?<gherkin>(?<can>gurken?))|(?<can>rotkohl|rotkraut|rotkabis|blaukraut)|artischocken?(?:herz(?:en)?|böden)?|peperoni|peperoncini|pepperoni|pfefferoni|pfefferonen|paprika|paprikaschoten?|jalape[nñ]os?"
+        + $@"|wei(?:ss|ß)(?:kohl|kraut|kabis)|blumenkohl|kohlrabi|radieschen|rettiche?|daikon|ingwer|knoblauch(?:zehen?)?|chilis?|chilischoten?|zwiebeln?|zwiebelchen|rande|randen|bete|beete|sellerie|kürbis|maiskölbchen|maiskolben)(?:\s+(?:{HowDone}|{SameFood}|{Cut}))*"
+        + $@"\s+(?:im|in|aus|von|vom){OfThePack}(?:\S*(?:glas|gläsern)|(?(can)\S*(?:dosen?|büchsen?)|(?!)))$", RegexOptions.CultureInvariant)]
     private static partial Regex SoldPickled();
 
     /// <summary>A word in front that makes another food of it: "marinierte Pilze tk" are not rated like "tk Pilze".</summary>
     [GeneratedRegex(@"(?:^|\s)\S*(?:eingelegt|mariniert|geräuchert|fermentiert|gepökelt|gebeizt)(?:e[nmrs]?)?\s", RegexOptions.CultureInvariant)]
     private static partial Regex AnotherFoodInFront();
 
-    /// <summary>What was done to a meat, written behind what it lies in ("in Öl mariniert").</summary>
-    [GeneratedRegex(@"\s(?:luft)?(?:getrocknet|gedörrt|geräuchert|mariniert|eingelegt|gepökelt|gesalzen|gehackt|gemahlen)(?=\s|$)", RegexOptions.CultureInvariant)]
+    /// <summary>What was done to a meat, written behind what it lies in ("in Öl mariniert"). "Gesalzen" is seasoning there.</summary>
+    [GeneratedRegex(@"\s(?:luft)?(?:getrocknet|gedörrt|geräuchert|mariniert|eingelegt|gepökelt|gehackt|gemahlen)(?=\s|$)", RegexOptions.CultureInvariant)]
     private static partial Regex KeptBehind();
 
     [GeneratedRegex($@"^(?<food>.*?\p{{L}}.*?)(?:\s+(?:(?:{HowDone})\s+)*(?<state>{SameFood}|tk))+$", RegexOptions.CultureInvariant)]
     private static partial Regex StatesBehind();
 
-    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?=(?:(?:{HowDone})\s+)*(?:{SameFood})(?:\s|$))", RegexOptions.CultureInvariant)]
+    /// <summary>
+    /// Only states may follow: in "Salami gebraten und frisch gehackte Petersilie" a second food does.
+    /// </summary>
+    [GeneratedRegex($@"(?<=\s(?:{SameFood}))\s+(?:und|&)\s+(?=(?:(?:{HowDone})\s+)*(?:{SameFood})(?:\s+(?:{HowDone}|{SameFood}|tk|{Cut}))*(?:{PackBehind})?(?:$|\s+(?:und|&|oder|in|im)\s))",
+        RegexOptions.CultureInvariant)]
     private static partial Regex JoinedStates();
 
     /// <summary>How a food in such a state is cut behind an "und".</summary>
@@ -62,20 +75,28 @@ public static partial class FoodInMedium
         return JoinedStates().Replace(JoinedCut().Replace(canonicalName, string.Empty), " ");
     }
 
-    /// <summary>The name with every state in front and without its pack; unchanged when it names neither.</summary>
+    /// <summary>
+    /// The name with every state in front and without its pack; unchanged when it names neither.
+    /// "Tomaten mit Basilikum aus der Dose" stays whole: without the pack only the basil would be rated.
+    /// Salt behind the name is seasoning and drops out; in front ("gesalzenes Rindfleisch") it cures.
+    /// </summary>
     private static string StateInFront(string name)
     {
         var food = OutOfPack().Replace(name.Trim(), string.Empty);
-        if (AnotherFoodInFront().IsMatch(food))
+        if (AnotherFoodInFront().IsMatch(food) || SecondFood().IsMatch(food))
         {
             return name.Trim();
         }
 
         var line = StatesBehind().Match(food);
         return line.Success && !IsHowDone(line.Groups["food"].Value)
-            ? string.Join(' ', line.Groups["state"].Captures.Select(s => s.Value == "tk" ? "tk" : $"{s.Value}e").Append(line.Groups["food"].Value))
+            ? string.Join(' ', line.Groups["state"].Captures.Select(s => s.Value).Where(s => s != "gesalzen")
+                .Select(s => s == "tk" ? s : $"{s}e").Append(line.Groups["food"].Value))
             : food;
     }
+
+    [GeneratedRegex(@"\s(?:mit|ohne)\s", RegexOptions.CultureInvariant)]
+    private static partial Regex SecondFood();
 
     /// <summary>The food in front of a pack or state, or empty when the name has neither.</summary>
     private static string BareFood(string name)
@@ -94,24 +115,33 @@ public static partial class FoodInMedium
             : food;
 
     /// <summary>
-    /// "gurken in lake aus dem glas" → "gurken aus dem glas" for a food that is sold pickled; for
-    /// any other the pack says nothing and the food stays as it is.
+    /// "gurken aus dem glas" → "essiggurke"; another vegetable that is sold pickled keeps its jar and
+    /// so its gap. Null for any other food, whose pack says nothing.
     /// </summary>
-    internal static string WithPickledPack(string canonicalName, string food) =>
-        MediumOf(canonicalName) is { } medium && food + PackBehindMedium(medium) is var packed && SoldPickled().IsMatch(packed)
-            ? packed
-            : food;
+    private static string? FromPickleJar(string name) => SoldPickled().Match(name) switch
+    {
+        { Success: false } => null,
+        var jar when jar.Groups["gherkin"].Success => PickledGherkin,
+        _ => name,
+    };
 
     /// <summary>
-    /// The pack that stands behind a cut or a plain liquid and so belongs to the food. In "Poulet
-    /// in Kokosmilch aus der Dose" only the milk is canned.
+    /// The pack that is the medium itself or stands behind a cut or a plain liquid, and so belongs to
+    /// the food, always as " aus dose". In "Poulet in Kokosmilch aus der Dose" only the milk is canned.
     /// </summary>
-    private static string PackBehindMedium(string medium) =>
-        OutOfPack().Match(TrailingPreparation().Replace(medium, string.Empty)) is { Success: true } pack
-            && medium[..pack.Index] is var bare
-            && (WithoutPack(bare).Length == 0 || IsPlainLiquid(bare))
-                ? pack.Value
-                : string.Empty;
+    private static string PackBehindMedium(string medium)
+    {
+        var name = TrailingPreparation().Replace(medium, string.Empty);
+        if (InMedium().Match(name) is { Success: true } line)
+        {
+            return SaysNoFood(line.Groups["food"].Value) ? PackBehindMedium(line.Groups["medium"].Value) : string.Empty;
+        }
+
+        var last = name.Split(' ')[^1];
+        return PackWord().IsMatch(last) && SaysNoFood(OutOfPack().Replace(name, string.Empty)) ? $" aus {last}" : string.Empty;
+    }
+
+    private static bool SaysNoFood(string part) => WithoutPack(part).Length == 0 || IsPlainLiquid(part);
 
     private static string? MediumOf(string canonicalName) =>
         InMedium().Match(canonicalName.Trim()) is { Success: true } line && !DescribesNextFood(line.Groups["medium"].Value)

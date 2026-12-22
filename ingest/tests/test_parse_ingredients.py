@@ -136,6 +136,11 @@ class TestParseIngredientCanonicalName:
             ("50 g Schinken, luftgetrocknet", "luftgetrockneter schinken"),
             ("500 g Rindfleisch, fein gehackt", "gehacktes rindfleisch"),
             ("500 g Rindfleisch, mariniert, in Streifen", "mariniertes rindfleisch"),
+            ("300 g Bio-Schweinefleisch, geräuchert", "geräuchertes bio-schweinefleisch"),
+            ("500 g Rindfleisch, gesalzen und gepfeffert", "rindfleisch"),
+            ("200 g Kokosfleisch, gehackt", "kokosfleisch"),
+            ("200 g Fruchtfleisch, gehackt", "fruchtfleisch"),
+            ("200 g Krebsfleisch, gehackt", "krebsfleisch"),
             ("2 Gurken, sauer eingelegt", "essiggurke"),
         ],
     )

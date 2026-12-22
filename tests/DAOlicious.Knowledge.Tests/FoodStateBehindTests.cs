@@ -38,7 +38,7 @@ public class FoodStateBehindTests
     [InlineData("pilze getrocknet", "getrocknete pilze")]
     [InlineData("erbsen tk", "tk erbsen")]
     [InlineData("eier hart gekocht", "gekochte eier")]
-    [InlineData("erdnüsse geröstet gesalzen", "geröstete gesalzene erdnüsse")]
+    [InlineData("erdnüsse geröstet gesalzen", "geröstete erdnüsse")] // salt behind the name is seasoning
     [InlineData("mais geröstet aus dem glas", "geröstete mais")]
     public void Parts_ReadThePackOrStateBehindTheFood(string canonical, string food) =>
         Assert.Equal([food], FoodInMedium.Parts(canonical));
@@ -52,8 +52,31 @@ public class FoodStateBehindTests
     [InlineData("marinierte pilze tk")]
     [InlineData("peperoni aus dem glas")] // usually in vinegar
     [InlineData("artischockenherzen im glas")]
+    [InlineData("peperoni aus einem grossen glas")]
+    [InlineData("artischocken vom glas")]
+    [InlineData("rotkohl aus dem glas")]
+    [InlineData("rotkohl aus der dose")]
+    [InlineData("radieschen aus dem glas")]
+    [InlineData("blumenkohl aus dem glas")]
+    [InlineData("tomaten mit gurken aus dem glas")] // the last word alone would hide the tomatoes
     public void Parts_KeepOtherNamesWhole(string canonical) =>
         Assert.Empty(FoodInMedium.Parts(canonical));
+
+    [Theory]
+    [InlineData("kartoffeln in der schale gekocht", "kartoffeln")]
+    [InlineData("pouletbrust in streifen gebraten", "pouletbrust")]
+    [InlineData("kartoffeln in würfeln geröstet", "kartoffeln")]
+    public void Parts_ReadNoStateInFrontOfACut(string canonical, string food) =>
+        Assert.Equal([food], FoodInMedium.Parts(canonical));
+
+    [Theory]
+    [InlineData("salami gebraten und frisch gehackte petersilie", "salami gebraten und frisch gehackte petersilie")]
+    [InlineData("tomaten gekocht und frisch gehacktes basilikum", "tomaten gekocht und frisch gehacktes basilikum")]
+    [InlineData("mandeln geröstet und gesalzen", "mandeln geröstet gesalzen")]
+    [InlineData("mandeln geröstet und gesalzen aus dem glas", "mandeln geröstet gesalzen aus dem glas")]
+    [InlineData("mandeln geröstet und gesalzen und tomaten", "mandeln geröstet gesalzen und tomaten")]
+    public void JoinedStates_LeaveASecondFoodAlone(string canonical, string expected) =>
+        Assert.Equal(expected, FoodInMedium.WithoutJoinedStates(canonical));
 
     [Theory]
     [InlineData("tomaten aus der dose", ToleranceClass.Avoid)]
@@ -63,6 +86,12 @@ public class FoodStateBehindTests
     [InlineData("gurken im glas", ToleranceClass.Avoid)]
     [InlineData("gurken in scheiben aus dem glas", ToleranceClass.Avoid)]
     [InlineData("gurken in lake aus der dose", ToleranceClass.Avoid)]
+    [InlineData("gurken aus einem grossen glas", ToleranceClass.Avoid)]
+    [InlineData("gurken vom glas", ToleranceClass.Avoid)]
+    [InlineData("gurken in einem grossen glas", ToleranceClass.Avoid)]
+    [InlineData("gurken in tomaten getrocknet", ToleranceClass.Avoid)] // a state behind the medium hides none
+    [InlineData("gurken in tomaten tk", ToleranceClass.Avoid)]
+    [InlineData("tomaten gekocht und frisch gehackte gurken", ToleranceClass.Avoid)]
     [InlineData("gurken tk", ToleranceClass.WellTolerated)]
     [InlineData("mandeln geröstet und gesalzen", ToleranceClass.Uncertain)]
     [InlineData("mandeln geröstet und in streifen geschnitten", ToleranceClass.Uncertain)]
@@ -84,6 +113,10 @@ public class FoodStateBehindTests
     [InlineData("artischocken aus dem glas")]
     [InlineData("artischocken in öl aus dem glas")]
     [InlineData("marinierte artischocken aus dem glas")]
+    [InlineData("artischocken in öl aus grossen gläsern")]
+    [InlineData("rindfleisch in artischocken aus dem glas")]
+    [InlineData("blubber mit gurken aus dem glas")]
+    [InlineData("tomaten mit gurken aus der dose")]
     [InlineData("eingelegte gurken tk")]
     [InlineData("rindfleisch gekocht und mariniert")]
     public void Gap_StaysWhenTheFoodIsOpen(string canonical) =>
@@ -98,6 +131,16 @@ public class FoodStateBehindTests
     [InlineData("gepökeltes rindfleisch", ToleranceClass.Avoid)]
     [InlineData("rindfleisch aus der dose", ToleranceClass.Avoid)]
     [InlineData("rindfleisch in der dose", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch in dosen", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch von der dose", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch aus einer großen dose", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch in einer gut verschlossenen dose", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch in streifen im glas", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch tk oder dose", ToleranceClass.Avoid)]
+    [InlineData("speck in artischocken aus dem glas", ToleranceClass.Avoid)] // the food in front stays
+    [InlineData("speck gebraten und frisch gehackte gurken", ToleranceClass.Avoid)]
+    [InlineData("gesalzenes rindfleisch", ToleranceClass.Avoid)]
+    [InlineData("rindfleisch gesalzen", ToleranceClass.WellTolerated)] // seasoned, not cured
     [InlineData("rindfleisch aus der dose in öl", ToleranceClass.Avoid)]
     [InlineData("rindfleisch getrocknet in öl", ToleranceClass.Avoid)]
     [InlineData("gehacktes rindfleisch", ToleranceClass.Uncertain)]
@@ -136,13 +179,15 @@ public class FoodStateBehindTests
     public void Meat_GoesByHowItIsKept(string canonical, ToleranceClass expected) =>
         Assert.Equal(expected, Kb.LookupProfile(canonical, canonical)?.Histamine.Class);
 
-    [Fact]
-    public void Meat_WithoutTheEntryStaysOpen_BehindTheName()
+    [Theory]
+    [InlineData("rindfleisch mariniert")]
+    [InlineData("rindfleisch in öl mariniert")]
+    public void Meat_WithoutTheEntryStaysOpen_BehindTheName(string canonical)
     {
         var kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("""
             [{ "name": "Rindfleisch (frisch)", "canonical_name": "rindfleisch frisch", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true }]
             """, "[]"));
 
-        Assert.Equal(KnowledgeGap.Histamine, kb.GapOf("rindfleisch mariniert", "rindfleisch mariniert"));
+        Assert.Equal(KnowledgeGap.Histamine, kb.GapOf(canonical, canonical));
     }
 }
