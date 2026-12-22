@@ -1,13 +1,9 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Planning
 
-@* "Move" on a planned dish: another day and meal in the planning window, as a sheet next to
-   the dish's remove button. Party and leftovers mark go with it; lines on the shopping list
+@* "Move" on a planned dish: another day and meal in the planning window, as a sheet opened from
+   the dish's "⋯" (PlanMealMore). Party and leftovers mark go with it; lines on the shopping list
    to buy fresh on the cooking day follow the new day (MealPlanEndpoints, "/week/move"). *@
-<button type="button" class="btn btn--quiet btn--sm" popovertarget="@_id"
-        aria-label="@T["Plan.Move.Label", Title]" title="@T["Plan.Move.Label", Title]" data-plan-move data-tour="@Tour">
-    <Icon Name="swap" />
-</button>
 <div id="@_id" popover class="sheet plan-move" aria-labelledby="@($"{_id}-title")">
     <div class="sheet__head">
         <h2 id="@($"{_id}-title")" class="sheet__title">@T["Plan.Move.Title", Title]</h2>
@@ -36,10 +32,10 @@
     /// <summary>The household's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
-    /// <summary>Tour target on this dish's button (the first movable dish of the week), else null.</summary>
-    [Parameter] public string? Tour { get; set; }
-
     private string _id = "";
 
-    protected override void OnParametersSet() => _id = $"plan-move-{Meal.Id}";
+    /// <summary>The sheet's id, for the row that opens it.</summary>
+    public static string SheetIdOf(PlannedMeal meal) => $"plan-move-{meal.Id}";
+
+    protected override void OnParametersSet() => _id = SheetIdOf(Meal);
 }

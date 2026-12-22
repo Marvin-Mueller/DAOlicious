@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 
 // Weekly budget on the week plan (docs/features/budget.md point 7): with a dish planned from
 // today, "Budget festlegen" opens a sheet with one amount field; saving shows the budget under
@@ -53,7 +53,7 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
 
   // Tidy up: the planned dish goes again.
   const meal = page.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
   expect(errors).toEqual([]);
 });

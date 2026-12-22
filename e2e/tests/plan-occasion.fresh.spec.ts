@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 
 // Occasions on the week plan (docs/features/occasions.md): "Anlass" names a day's meal with a serving
 // time, the dish of that meal shows its course, "Ablauf" opens the timeline counted back from
@@ -67,7 +67,7 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(meal.locator('.plan-meal__slot')).toHaveText('Abendessen');
 
   // Tidy up.
-  await afterPost(page, () => meal.locator('form[action="/week/remove"] button').first().click());
+  await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
   expect(errors).toEqual([]);
 });

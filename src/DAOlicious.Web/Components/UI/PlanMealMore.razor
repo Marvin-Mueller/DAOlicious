@@ -1,0 +1,70 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+
+@* One "⋯" per planned dish (prototype): move, cook ahead or fresh, the freezer step and remove
+   wait in one small sheet instead of a row of icons beside every dish. Rows that open another
+   sheet hand over to it (js/recipe-more.js); those sheets stay outside this one, since a
+   closing popover hides what it contains. *@
+<MoreSheet Id="@SheetId" Title="@Title" Label="@T["Plan.Meal.More", Title]" ButtonClass="plan-meal__more">
+    <ul class="more-sheet__list plan-meal-more__list">
+        @if (CanMove)
+        {
+            <li>
+                <button type="button" class="more-row" popovertarget="@PlanMoveSheet.SheetIdOf(Meal)" data-more-then data-plan-move data-tour="@MoveTour"
+                        aria-label="@T["Plan.Move.Label", Title]"><Icon Name="swap" /><span>@T["Plan.Move.Row"]</span></button>
+            </li>
+        }
+        @if (CookFresh)
+        {
+            <li><PlanCookFresh Meal="Meal" Title="@Title" WeekStart="WeekStart" /></li>
+        }
+        else if (Prep)
+        {
+            <li>
+                <button type="button" class="more-row" popovertarget="@PlanMealPrep.SheetIdOf(Meal)" data-more-then data-tour="plan-meal-prep">
+                    <Icon Name="snowflake" /><span>@T["Plan.MealPrep.Open"]<span class="visually-hidden"> (@Title)</span></span>
+                </button>
+            </li>
+        }
+        @if (Freezer.CanPutIn(Meal, Today) || Freezer.CanTakeOut(Meal, Today) || Meal is { FreezerDone: true, FromFreezer: false, FreezerPortions: > 0 })
+        {
+            <li><PlanFreezer Meal="Meal" Title="@Title" WeekStart="WeekStart" Today="Today" /></li>
+        }
+    </ul>
+    <div class="more-sheet__danger">
+        <form method="post" data-enhance data-close-sheet action="/week/remove">
+            <AntiforgeryToken />
+            <input type="hidden" name="id" value="@Meal.Id" />
+            <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
+            <button type="submit" class="more-row more-row--danger" aria-label="@T["Plan.Remove", Title]"><Icon Name="x" /><span>@T["Plan.Remove.Row"]</span></button>
+        </form>
+    </div>
+</MoreSheet>
+
+@code {
+    /// <summary>The planned dish.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Title as shown in the week.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Monday of the shown week, to come back to it.</summary>
+    [Parameter] public DateOnly WeekStart { get; set; }
+
+    /// <summary>The household's today.</summary>
+    [Parameter] public DateOnly Today { get; set; }
+
+    /// <summary>Not past: the dish can still move.</summary>
+    [Parameter] public bool CanMove { get; set; }
+
+    /// <summary>Eaten from an earlier cooking: offers cooking it fresh instead.</summary>
+    [Parameter] public bool CookFresh { get; set; }
+
+    /// <summary>Cooked itself and can feed later days: offers "Vorkochen" (its sheet sits beside this one).</summary>
+    [Parameter] public bool Prep { get; set; }
+
+    /// <summary>Tour target on the move row (the first movable dish of the week), else null.</summary>
+    [Parameter] public string? MoveTour { get; set; }
+
+    private string SheetId => $"plan-more-{Meal.Id}";
+}
