@@ -137,7 +137,7 @@ test('A staple marked on the list offline is kept once back online', async ({ pa
 
   await context.setOffline(false);
   await expect(page.locator('[data-shop-pending]')).toBeHidden();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-shop-staples'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('dao-outbox'))).toBeNull();
 
   // The household has it now: the list sheet shows it from the server, "Zu Hause" lists it.
   await page.reload();

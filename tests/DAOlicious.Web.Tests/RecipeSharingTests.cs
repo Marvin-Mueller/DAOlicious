@@ -75,8 +75,8 @@ public sealed class RecipeSharingTests : IDisposable
         var (_, photo) = _shared.Value.Photos.Save(new MemoryStream(RecipeMediaTests.Jpeg), RecipeMediaTests.Jpeg.Length);
         home.Extras.SetNote("gratin", "Mit Hafersahne top.");
         home.Extras.AddPhotos("gratin", [photo!]);
-        home.Extras.SetTried("gratin", "p1", tolerated: true, null, new DateOnly(2026, 12, 1));
-        home.Extras.SetTried("gratin", "p2", tolerated: false, null, new DateOnly(2026, 12, 1));
+        _ = home.Extras.SetTried("gratin", "p1", tolerated: true, null, new DateOnly(2026, 12, 1));
+        _ = home.Extras.SetTried("gratin", "p2", tolerated: false, null, new DateOnly(2026, 12, 1));
         Assert.Null(_shared.For(_neighbours.Id).Query.GetById("gratin"));
 
         Assert.True(_sharing.Send(home, "gratin", _neighbours.Id));

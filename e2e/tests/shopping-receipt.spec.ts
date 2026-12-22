@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './fixtures';
 
 // Prices from a receipt: from "Note prices", paste a receipt's text, check the prefilled
 // amount and save. The list is shared server state, so only the phone run touches it, and
@@ -18,7 +18,7 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
     await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     await afterPost(page, () => page.locator('.shop-item', { hasText: item }).tap({ timeout: 3_000 }));
 
-    await page.locator('.shop-done__summary').tap({ timeout: 3_000 });
+    await openDone(page);
     const prices = page.locator('#shop-prices');
     await prices.locator('summary').tap({ timeout: 3_000 });
     await prices.getByRole('link', { name: 'Vom Kassenzettel übernehmen' }).tap({ timeout: 3_000 });
@@ -41,7 +41,7 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
   await expect(page).toHaveURL(/\/shopping$/);
 
   // Clean up: remove the ticked-off lines (ours among them, if no other spec did already).
-  await page.locator('.shop-done__summary').tap();
+  await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });
@@ -87,7 +87,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
 
   // Clean up: remove the ticked-off lines (ours among them, if no other spec did already).
   await page.goto('/shopping');
-  await page.locator('.shop-done__summary').tap();
+  await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });
@@ -130,14 +130,14 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
 
   // Open lines show the product: untick ours, read the note, tick it again.
   await page.goto('/shopping');
-  await page.locator('.shop-done__summary').tap();
+  await openDone(page);
   const shopLine = page.locator('.shop-item', { hasText: item });
   await afterPost(page, () => shopLine.tap());
   await expect(shopLine).toContainText(new RegExp(`Unser Produkt( bei [^:]+)?: ${line}`));
   await afterPost(page, () => shopLine.tap());
 
   // Clean up: remove the ticked-off lines (ours among them, if no other spec did already).
-  await page.locator('.shop-done__summary').tap();
+  await openDone(page);
   await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').tap());
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(0);
 });

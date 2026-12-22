@@ -155,6 +155,24 @@ public sealed class OpsEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task AnOpeningOfTheAppShowsAsLaunchNotAsPageVitals()
+    {
+        await using var factory = new OpsFactory(DbPath);
+        using var client = Authorized(factory);
+        using var posted = await PostVitalsAsync(client, """{"path":"/","launch":{"ttfb":2400,"fcp":2650,"ready":3100,"type":"navigate"}}""");
+        Assert.Equal(HttpStatusCode.NoContent, posted.StatusCode);
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/ops/status", UriKind.Relative)));
+        var vitals = doc.RootElement.GetProperty("vitals");
+        Assert.Empty(vitals.GetProperty("areas").EnumerateArray());
+        var launch = Assert.Single(vitals.GetProperty("launches").EnumerateArray());
+        Assert.Equal("/", launch.GetProperty("area").GetString());
+        Assert.Equal(2400, launch.GetProperty("ttfb").GetDouble());
+        Assert.Equal(2650, launch.GetProperty("fcp").GetDouble());
+        Assert.Equal("navigate", launch.GetProperty("type").GetString());
+    }
+
+    [Fact]
     public async Task StatusNamesTheAreasThatAreSlowInTheBrowser()
     {
         await using var factory = new OpsFactory(DbPath);
