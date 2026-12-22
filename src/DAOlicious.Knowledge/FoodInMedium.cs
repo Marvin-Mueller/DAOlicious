@@ -46,7 +46,7 @@ public static partial class FoodInMedium
     private static partial Regex OilGrade();
 
     /// <summary>"in Grösse M", "in Bio-Qualität"; only a known grade, so that no food in front of it is lost.</summary>
-    [GeneratedRegex(@"^grö(?:ss|ß)e\s+(?:x{0,2}[sl]|m|\d+)(?:\s*[-/]\s*(?:x{0,2}[sl]|m|\d+))?$|^(?:bio|premium|spitzen|top)-qualität$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^grö(?:ss|ß)e\s+(?:x{0,2}[sl]|m|\d+)(?:\s*[-/]\s*(?:x{0,2}[sl]|m|\d+))?$|^(?:bio|premium|spitzen|top|sushi|sashimi)-qualität$", RegexOptions.CultureInvariant)]
     private static partial Regex Grade();
 
     /// <summary>

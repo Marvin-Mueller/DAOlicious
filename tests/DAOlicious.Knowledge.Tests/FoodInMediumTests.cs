@@ -72,6 +72,7 @@ public class FoodInMediumTests
     [InlineData("eier in grösse m-l", "eier")]
     [InlineData("eier in grösse xl", "eier")]
     [InlineData("milch in bio-qualität", "milch")]
+    [InlineData("lachs in sushi-qualität", "lachs")]
     [InlineData("pfirsiche in leicht gezuckertem sirup", "pfirsiche")]
     [InlineData("butter in flöckchen", "butter")]
     [InlineData("parmesan im stück", "parmesan")]
