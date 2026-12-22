@@ -177,7 +177,7 @@ public sealed partial class TraitMatcher
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
         var without = $"{canonicalWithout} {rawWithout}";
-        var excluded = Excludes(FindLongestMatches(Fold(without), without));
+        var excluded = Excludes(FindInText(without));
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;
@@ -217,6 +217,10 @@ public sealed partial class TraitMatcher
     // ------------------------------------------------------------------
     // Matching
     // ------------------------------------------------------------------
+
+    /// <summary>The matches of a text as written, for texts that need nothing but its entries.</summary>
+    private List<(TraitEntry Entry, int End)> FindInText(string written) =>
+        FindLongestMatches(Fold(written), Fold(JoinHyphens(written)), written: written);
 
     private List<(TraitEntry Entry, int End)> FindLongestMatches(
         string text, string? joined = null, List<(string Name, int Start)>? heads = null, string? written = null)

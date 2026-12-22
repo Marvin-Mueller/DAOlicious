@@ -111,7 +111,7 @@ public sealed partial class TraitMatcher
         var folded = Fold(text);
         return _qualifiers.Any(q => q.Removes.HasFlag(FoodTraits.Meat) && Occurrences(folded, q.Key, q.Mode).Any())
             ? null
-            : [.. FindLongestMatches(folded, Fold(JoinHyphens(text)), written: text)
+            : [.. FindInText(text)
                 .Select(f => f.Entry)
                 .Where(e => e.Contains.HasFlag(FoodTraits.Meat) && NamesSpecies(e))
                 .Select(e => e.Contains & MeatKinds.All)
