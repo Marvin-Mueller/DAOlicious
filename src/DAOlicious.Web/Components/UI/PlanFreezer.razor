@@ -3,7 +3,7 @@
 @using DAOlicious.Web.Shopping
 @* The freezer step of a planned meal (docs/features/meal-prep.md point 5): a cooked batch puts its
    freezer portions into "At home", a meal from the freezer takes its portions out from the
-   evening before. One quiet button, like "Vorkochen"; nothing moves without the tap. *@
+   evening before. One row in the dish's "⋯" sheet; nothing moves without the tap. *@
 @if (Freezer.CanPutIn(Meal, Today))
 {
     <PlanMealForm Action="@FreezerEndpoints.PutInPath" MealId="@Meal.Id" WeekStart="WeekStart" Tour="plan-freezer"
@@ -19,9 +19,7 @@ else if (Freezer.CanTakeOut(Meal, Today))
 }
 else if (Meal is { FreezerDone: true, FromFreezer: false, FreezerPortions: > 0 })
 {
-    <p class="plan-meal-prep plan-freezer-done">
-        <a href="@PantryEndpoints.PagePath"><Icon Name="snowflake" />@T["Freezer.PutIn.Done"]</a>
-    </p>
+    <a href="@PantryEndpoints.PagePath" class="more-row plan-freezer-done" data-more-close><Icon Name="snowflake" />@T["Freezer.PutIn.Done"]</a>
 }
 
 @code {

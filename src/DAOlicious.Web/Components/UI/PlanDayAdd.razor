@@ -2,18 +2,10 @@
 
 @* One "⋯" per day of the week plan (declutter): recipe, occasion and guests wait in one small
    sheet instead of three links under every day. Rows that open another sheet (occasion, guests)
-   hand over to it like the recipe page's "⋯" (js/recipe-more.js); without script the second
+   hand over to it (MoreSheet); without script the second
    sheet opens on top and the recipe row is a plain link. *@
-<button type="button" class="icon-btn plan-day__plus" popovertarget="@SheetId" aria-haspopup="dialog"
-        aria-label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]" title="@T["Plan.Day.Add", PlanDates.Date(Day, T)]"
-        data-tour="@(Day == Today ? "plan-add" : null)">
-    <Icon Name="more" />
-</button>
-<div id="@SheetId" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")" data-more-sheet>
-    <div class="sheet__head">
-        <h2 id="@($"{SheetId}-title")" class="sheet__title">@PlanDates.Relative(Day, Today, T)</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
-    </div>
+<MoreSheet Id="@SheetId" Title="@PlanDates.Relative(Day, Today, T)" Label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]"
+           ButtonClass="plan-day__plus" Tour="@(Day == Today ? "plan-add" : null)">
     <ul class="more-sheet__list plan-day-add__list" aria-label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]">
         @if (RecipeHref is { } href)
         {
@@ -35,7 +27,7 @@
             </li>
         }
     </ul>
-</div>
+</MoreSheet>
 
 @code {
     /// <summary>The day.</summary>

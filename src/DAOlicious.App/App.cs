@@ -10,11 +10,15 @@ namespace DAOlicious.App;
 /// <param name="texts">Tab names in the device's language.</param>
 /// <param name="colors">The frame's colours, from the web app's tokens.</param>
 /// <param name="session">The sign-in, read from the device's safe at the start.</param>
+/// <param name="household">The household on this device; it follows the sign-in once it exists.</param>
 /// <param name="alarms">Cooking timers as notifications.</param>
-public sealed class App(Texts texts, FrameColors colors, AppSession session, TimerAlarms alarms) : Application
+public sealed class App(Texts texts, FrameColors colors, AppSession session, HouseholdKeeper household, TimerAlarms alarms) : Application
 {
     /// <inheritdoc />
     protected override void OnStart() => _ = session.RestoreAsync();
+
+    /// <inheritdoc />
+    protected override void OnResume() => _ = household.SyncAsync();
 
     /// <inheritdoc />
     protected override Window CreateWindow(IActivationState? activationState)
