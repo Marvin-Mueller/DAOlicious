@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
 // The browser reports how fast a page felt (LCP, slowest tap, layout shift) to /ops/status,
@@ -47,16 +48,62 @@ test('a view whose taps were all fast counts as fast, not as unmeasured', async 
   await expect.poll(async () => (await reports()).find(r => r.path === '/diary')?.inp).toBe(40);
 });
 
-test('opening the installed app reports its start times', async ({ page }, info) => {
-  test.skip(info.project.name !== 'handy', 'phone run only');
-  // The home-screen app on the iPhone says so through navigator.standalone.
-  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-  const beacon = page.waitForRequest(r => r.url().endsWith('/ops/vitals') && r.method() === 'POST');
-  await page.goto('/week', { waitUntil: 'load' });
-  await beacon;
+type Launch = { area: string; ttfb: number | null; fcp: number | null; ready: number | null };
 
+// The home-screen app on the iPhone says so through navigator.standalone. Every load keeps what
+// it reports, because the status mixes the openings of all tests.
+const asInstalledApp = (page: Page) => page.addInitScript(() => {
+  const sent: Promise<string>[] = [];
+  Object.assign(window, { sentVitals: sent });
+  Object.defineProperty(navigator, 'standalone', { value: true });
+  const send = navigator.sendBeacon.bind(navigator);
+  navigator.sendBeacon = (url, data) => {
+    if (data instanceof Blob) sent.push(data.text());
+    return send(url, data);
+  };
+});
+const reported = (page: Page) => page.evaluate(async () =>
+  (await Promise.all((window as unknown as { sentVitals: Promise<string>[] }).sentVitals)).map(t => JSON.parse(t) as { launch?: Launch }));
+const openings = async (page: Page) => (await reported(page)).flatMap(r => r.launch ?? []);
+const leave = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+
+test('opening the installed app reports its start times once', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  await asInstalledApp(page);
+  await page.goto('/week', { waitUntil: 'load' });
+
+  await expect.poll(async () => (await openings(page)).length).toBe(1);
+  const [opened] = await openings(page);
+  expect(opened.ttfb).toBeGreaterThan(0);
+  expect(opened.fcp).toBeGreaterThan(0);
+  expect(opened.ready).toBeGreaterThan(0);
   await expect.poll(async () => {
-    const status = await (await page.request.get('/ops/status')).json() as { vitals: { launches: { area: string; ttfb: number | null }[] } };
-    return status.vitals.launches.find(l => l.area === '/week')?.ttfb ?? 0;
+    const status = await (await page.request.get('/ops/status')).json() as { vitals: { launches: Launch[] } };
+    return status.vitals.launches.find(l => l.area === '/week')?.fcp ?? 0;
   }).toBeGreaterThan(0);
+
+  // Leaving does not send it again, and a later full load in the opened app is no opening: it
+  // reports its page measures only, also when it is left.
+  await leave(page);
+  expect(await openings(page)).toHaveLength(1);
+  await page.reload({ waitUntil: 'load' });
+  await expect.poll(async () => { await leave(page); return (await reported(page)).length; }).toBeGreaterThan(0);
+  expect(await openings(page)).toHaveLength(0);
+});
+
+test('an opening left before it was complete still reports what is known', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  await asInstalledApp(page);
+  // An image that never arrives: the page never finishes loading.
+  await page.route('**/never.png', () => { /* no answer */ });
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    document.body.append(Object.assign(new Image(), { src: '/never.png' }));
+  }));
+  await page.goto('/help', { waitUntil: 'domcontentloaded' });
+  await page.locator('h1').first().waitFor();
+  expect(await openings(page)).toHaveLength(0);
+
+  await leave(page);
+  const [opened] = await openings(page);
+  expect(opened.ttfb).toBeGreaterThan(0);
 });

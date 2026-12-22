@@ -94,7 +94,8 @@ public static class OpsEndpoints
             });
         });
 
-        // One page view's browser measures (js/connection.js), sent once the page is left or hidden.
+        // One page view's browser measures (js/connection.js), sent once the page is left or hidden,
+        // or the start times of the installed app, sent once it is open.
         _ = app.MapPost("/ops/vitals", async (HttpContext ctx, WebVitals vitals, AppLaunches launches, CancellationToken ct) =>
         {
             // Checked before the body is read, so a large post is never parsed. Errors carry a

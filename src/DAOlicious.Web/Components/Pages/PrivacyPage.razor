@@ -24,7 +24,7 @@ else
 
 @foreach (var (id, heading, items, note) in Sections())
 {
-    <section class="section" aria-labelledby="@id" data-tour="@(id == "privacy-legal" ? "privacy-legal" : null)">
+    <section class="section" aria-labelledby="@id" data-tour="@(id is "privacy-legal" or "privacy-browser" ? id : null)">
         <h2 id="@id" class="section__title">@heading</h2>
         <ul class="list news-list">
             @foreach (var (title, text) in items)

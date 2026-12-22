@@ -2,7 +2,7 @@
 
 > Feature design for wish 53 (maintainer, 2026-12-20): the app should feel instant
 > everywhere, on the installed iPhone PWA first and later in the native app. Decision:
-> [ADR 0089](../adr/0089-instant-by-default.md). Rows 53a to 53i in
+> [ADR 0089](../adr/0089-instant-by-default.md). Rows 53a to 53j in
 > [ideas.md](../automation/ideas.md). Deleted once live; what lasts moves to
 > `docs/features/instant.md`.
 
@@ -185,10 +185,14 @@ Status: built (`ScriptBundle`, [ADR 0023](../adr/0023-conflict-free-parallel-prs
 Reported on 2026-12-22: opening the installed app on the iPhone mostly shows an empty (black)
 screen for a while. iOS shows that screen until the first paint, and today the first paint
 waits for the network: the start page is network-first (up to 6 s), the single machine may
-first have to wake from suspend, and after a deploy the page's 41 script files load again.
+first have to wake from suspend, and after a deploy the page's style and script files load again.
 - Part 1: the app reports each opening (first byte, first paint, ready) to `/ops/status`
   (`vitals.launches`, last 30, in memory), so the share of waking, network and files is
-  measured on the phone itself instead of guessed.
+  measured on the phone itself instead of guessed. Only the first full load of an opened app
+  counts. How to read them: the service worker answers a slow start from the stored page after
+  6 s (`NETWORK_WAIT_MS`), so a first byte of about 6000 ms means "6 s or longer", and with
+  53e a few ms mean the stored page opened at once. Part 2 changes that code and marks such
+  openings.
 - Part 2, after 53e: an opening shows the stored start page at once even when the device
   cannot yet tell whether it is current (a new day, a change by someone else while the app
   was closed), and refreshes it in place when the fresh page differs; without a stored copy
