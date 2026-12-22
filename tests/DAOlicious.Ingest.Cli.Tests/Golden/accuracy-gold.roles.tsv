@@ -1,8 +1,8 @@
 # Generated from accuracy-gold.json with build_recipe_dict, without the LLM tie-breaker.
 # Per role: precision, recall, right lines / detected lines / expected lines.
-# defining	0.721	0.723	230/319/318
-# supporting	0.756	0.777	538/712/692
-# garnish	0.645	0.586	136/211/232
+# defining	0.723	0.725	232/321/320
+# supporting	0.756	0.777	539/713/694
+# garnish	0.643	0.588	137/213/233
 # Differences: recipe, line, expected, detected, borderline (the LLM is asked).
 shakshuka	2 Knoblauchzehen, gepresst	supporting	garnish
 spaghetti-carbonara	3 Eier (Größe M)	defining	supporting	borderline
@@ -342,3 +342,4 @@ apero-platte	100 g Essiggurken, in Scheiben	garnish	supporting
 crostini-leber	½ Baguette, in Scheiben	defining	supporting
 spaetzli-pfanne	2 EL gehackter Peterli	garnish	supporting
 topfencreme	200 g Himbeeren	supporting	defining
+spaghetti-trockentomaten	1 Knoblauchzehe, gehackt	supporting	garnish

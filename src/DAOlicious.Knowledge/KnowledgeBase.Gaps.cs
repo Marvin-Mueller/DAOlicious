@@ -42,7 +42,7 @@ public sealed partial class KnowledgeBase
         {
             return KnowledgeGapRule.Combine(parts.Select(p => AlternativesOf(p) is { } either
                 ? KnowledgeGapRule.Combine(either.Select(a => SingleGap(a, a, line)))
-                : SingleGap(p, p, line)));
+                : SingleGap(p, p, line)).Append(PicklingGap(canonicalName)));
         }
 
         var (match, histamine, _) = Lookup(canonicalName, rawText);
@@ -60,6 +60,16 @@ public sealed partial class KnowledgeBase
             _ => KnowledgeGap.Unknown,
         };
     }
+
+    /// <summary>
+    /// "Zwiebeln in Öl eingelegt" are pickles, and the lists rate the fresh onion: the histamine
+    /// stays open, unless the line has the worst class anyway.
+    /// </summary>
+    private KnowledgeGap PicklingGap(string canonicalName) =>
+        FoodInMedium.IsPickled(canonicalName)
+            && Lookup(canonicalName, canonicalName).Histamine is { Class: not ToleranceClass.Avoid }
+                ? KnowledgeGap.Histamine
+                : KnowledgeGap.None;
 
     /// <summary>
     /// A bare name that only says what may be in it answers for the plain food. "Filet" stops
