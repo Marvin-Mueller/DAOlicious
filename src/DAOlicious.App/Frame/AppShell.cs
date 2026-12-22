@@ -57,9 +57,7 @@ public sealed class AppShell : Shell
         Dispatcher.DispatchDelayed(TimeSpan.FromSeconds(11), () => _ = ProbeAsync());
     }
 
-#if IOS
     private static readonly List<string> ProbeLines = [];
-#endif
 
     private async Task ProbeAsync()
     {
