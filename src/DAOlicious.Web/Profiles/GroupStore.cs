@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -8,10 +9,10 @@ namespace DAOlicious.Web.Profiles;
 /// simply means "no groups". At most one group is the default.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class GroupStore(string filePath, Lock? gate = null)
+public sealed class GroupStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<CookingGroup> _file = new(filePath);
+    private readonly JsonListFile<CookingGroup> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

@@ -13,7 +13,7 @@ public static class ShoppingSetup
         return services;
     }
 
-    /// <summary>Maps the shopping list, its prices, sharing and live view, the pantry, products and markets.</summary>
+    /// <summary>Maps the shopping list, its prices, sharing, the pantry, products and markets.</summary>
     public static IEndpointRouteBuilder MapShoppingArea(this IEndpointRouteBuilder app)
     {
         _ = app.MapShoppingEndpoints();
@@ -21,7 +21,6 @@ public static class ShoppingSetup
         _ = app.MapPantryEndpoints();
         _ = app.MapProductEndpoints();
         _ = app.MapShoppingShareEndpoints();
-        _ = app.MapShoppingLiveEndpoints();
         _ = app.MapMarketEndpoints();
         return app;
     }

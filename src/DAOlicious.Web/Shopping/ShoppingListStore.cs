@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -6,13 +7,13 @@ namespace DAOlicious.Web.Shopping;
 /// <summary>
 /// The household's shopping list in <c>shopping-list.json</c> next to the DB. User state like
 /// the profiles; a missing or empty file means an empty list. All changes are serialised.
-/// Every change bumps <see cref="Version"/> and wakes <see cref="WaitForChangeAsync"/>, so open
-/// lists can follow along live (<see cref="ShoppingLiveEndpoints"/>). The market chosen for
+/// Every change bumps <see cref="Version"/>, which the app API compares; open pages follow the
+/// household's stamp instead (<see cref="Pwa.LiveEndpoints"/>). The market chosen for
 /// this trip lives next to it in <c>shopping-trip.json</c>: shared like the list, and cleared
 /// when the list is emptied. <paramref name="gate"/> is the household's lock (ADR 0027); without
 /// one the store locks on its own.
 /// </summary>
-public sealed partial class ShoppingListStore(string filePath, Lock? gate = null)
+public sealed partial class ShoppingListStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles (also in the backup, <see cref="Operations.DataFiles"/>).</summary>
     public const string FileName = "shopping-list.json";
@@ -24,26 +25,22 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     public const int MaxNameLength = 80;
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<ShoppingEntry> _file = new(filePath);
-    private readonly JsonListFile<ShoppingTrip> _trip = new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(filePath))!, TripFileName));
+    private readonly JsonListFile<ShoppingEntry> _file = new(filePath, stamp);
+    private readonly JsonListFile<ShoppingTrip> _trip = new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(filePath))!, TripFileName), stamp);
 
     /// <summary>
-    /// A fresh prefix per process: after a restart every open page reloads once instead of
+    /// A fresh prefix per process: after a restart every app reads the list once instead of
     /// missing a change made while it was disconnected.
     /// </summary>
     private static readonly string Boot = Guid.NewGuid().ToString("N")[..8];
 
     private long _changes;
-    private TaskCompletionSource _changed = NewSignal();
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
 
     /// <summary>Changes with every write that changes something; opaque to callers, only compared for equality.</summary>
     public string Version => $"{Boot}.{Interlocked.Read(ref _changes)}";
-
-    /// <summary>Completes with the next change, or when <paramref name="cancel"/> fires (then it throws).</summary>
-    public Task WaitForChangeAsync(CancellationToken cancel) => Volatile.Read(ref _changed).Task.WaitAsync(cancel);
 
     /// <summary>All entries in insertion order.</summary>
     public IReadOnlyList<ShoppingEntry> GetAll()
@@ -359,15 +356,7 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
         }
     }
 
-    /// <summary>Tells open lists that something changed (call inside the lock).</summary>
-    private void Bump()
-    {
-        _ = Interlocked.Increment(ref _changes);
-        _ = Interlocked.Exchange(ref _changed, NewSignal()).TrySetResult();
-    }
-
-    /// <summary>Continuations run off the writer's thread, so a waiting stream never runs inside the lock.</summary>
-    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private void Bump() => _ = Interlocked.Increment(ref _changes);
 
     private List<ShoppingEntry> Load() =>
         _file.Load(e => !string.IsNullOrWhiteSpace(e.Id) && !string.IsNullOrWhiteSpace(e.Name))

@@ -103,6 +103,9 @@ one), each written by one store class in the web app with an atomic write-then-m
 Rules that hold for all of them:
 
 - Paths and the shared lock come from `Household/HouseholdFolder` ([ADR 0027](adr/0027-household-data-folder.md)).
+- The folder also carries the household's change signal (`HouseholdStamp`): every store save
+  that changes something bumps it, and open pages follow it over `/live`
+  ([ADR 0089](adr/0089-instant-by-default.md)).
 - The stores of a household are built once in `Household/HouseholdStores` and resolve per
   request through `HouseholdRegistry` (the signed-in account's household, household one
   without a request), never as root singletons ([ADR 0036](adr/0036-households-as-tenants.md)).

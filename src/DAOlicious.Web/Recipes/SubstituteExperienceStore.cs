@@ -1,3 +1,4 @@
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -20,7 +21,7 @@ public sealed record SubstituteAnswer(string Original, string Substitute, string
 /// never the traffic light. Answers stay when a recipe is deleted: they are about the substitute.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class SubstituteExperienceStore(string filePath, Lock? gate = null)
+public sealed class SubstituteExperienceStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "substitute-experience.json";
@@ -29,7 +30,7 @@ public sealed class SubstituteExperienceStore(string filePath, Lock? gate = null
     public const int MaxNameLength = 120;
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<SubstituteAnswer> _file = new(filePath);
+    private readonly JsonListFile<SubstituteAnswer> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

@@ -56,6 +56,12 @@
     let unchecked = []; // timed-out posts whose re-render has not begun: what to do if it fails
     const checks = new Set(); // the same once it has begun: their deadlines
 
+    // js/app.js holds live refreshes back while a tap is not confirmed.
+    const count = by => {
+        inFlight += by;
+        if (window.dao) window.dao.saving = inFlight;
+    };
+
     const refresh = () => {
         refreshWanted = true;
         if (inFlight === 0) {
@@ -109,7 +115,10 @@
             keepalive: true,
             signal: abort.signal,
         })
-            .then(r => { if (!r.ok || r.redirected) throw new Refused(r.status); })
+            .then(r => {
+                if (!r.ok || r.redirected) throw new Refused(r.status);
+                window.dao?.adoptStamp?.(r.headers.get('X-DAO-Stamp-Before'), r.headers.get('X-DAO-Stamp'));
+            })
             .finally(limit.stop);
     };
 
@@ -306,7 +315,7 @@
         if (!unconfirmed.has(form)) unconfirmed.set(form, []);
         unconfirmed.get(form).push({ seq, saved, shown });
         pending.add(form);
-        inFlight++;
+        count(1);
         const first = form.hasAttribute('data-instant-first');
         if (first) firstInFlight++;
         // One post at a time per form, so the server stores the taps in the order they were made.
@@ -351,7 +360,7 @@
                 refresh();
             })
             .finally(() => {
-                inFlight--;
+                count(-1);
                 if (first && --firstInFlight === 0) goOn();
                 if (refreshWanted) refresh();
             });

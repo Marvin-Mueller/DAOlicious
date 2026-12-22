@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Recipes;
@@ -88,13 +89,13 @@ public sealed record StepPhoto(int Step, string Photo);
 /// All changes are serialised; reads are cached until the file changes.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class RecipeExtrasStore(string filePath, Lock? gate = null)
+public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "recipe-extras.json";
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<RecipeExtras> _file = new(filePath);
+    private readonly JsonListFile<RecipeExtras> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

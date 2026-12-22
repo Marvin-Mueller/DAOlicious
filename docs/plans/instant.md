@@ -26,7 +26,7 @@ Switzerland, so absolute numbers are high; the shape is what matters.
 
 The existing pieces to build on: `wwwroot/sw.js` (stored pages, network-first with a 6 s
 fallback), the offline shopping ticks and `POST /shopping/sync` (explicit states, outbox in
-`localStorage`), the live version stream (`/shopping/live`, `js/app.js` `liveCheck` refreshes
+`localStorage`), the live version stream (`/shopping/live`, `/live` since 53d; `js/app.js` `liveCheck` refreshes
 the page in place), `js/connection.js` (progress line after 300 ms) and the perf budget
 (`e2e/perf-budget.json`, `e2e/tests/perf-budget.spec.ts`).
 
@@ -124,16 +124,37 @@ Status: built.
 - Tests: `InstantReplaysTests`, `e2e/tests/outbox.spec.ts` and the offline spec of ADR 0017.
 
 ### 53d `instant-stamp`
-- One stamp per household: a counter the household stores raise on every write (they already
-  raise the shopping list version; the others join through one shared helper), combined with
-  the app version and the party cookie into an opaque string.
-- Every HTML response carries `X-DAO-Stamp`; `204` answers of 53b too. The live stream moves
-  from `/shopping/live` to one stream for every page (`/live`, same SSE rules: version only,
-  pings, 5 minute streams, closed after 10 minutes without use) and sends the stamp.
-  `liveCheck` compares it with the page's own stamp, so another person's change refreshes any
-  page in place, not just the shopping list.
-- Tests: server tests that every store write raises the stamp and that a write by another
-  account changes it; E2E that a change in a second browser context refreshes the open week.
+Status: built.
+- `HouseholdStamp` (on `HouseholdFolder`) is the change signal of a household: every store file
+  is a `JsonListFile`, and a save that changes its content bumps the stamp. A save of the same
+  content does not, so no page refreshes for nothing. A restored export bumps it too.
+- `DataStamp` makes the opaque string a device sees: that signal (its prefix is new per process,
+  so it also stands for the app version), size and write time of the recipe DB file, the party
+  (both "Today for" cookies and the signed-in person) and the household's day, hashed. Import
+  drafts and the loaded markets are not in it; their pages follow the running job.
+- Every page behind the sign-in carries it as `X-DAO-Stamp` and as `data-live-version` in the
+  layout. A `204` of 53b carries it too, plus `X-DAO-Stamp-Before`: a page that was at the stamp
+  before the tap takes over the new one, so an own instant action causes no refresh. A page
+  that answers a form post is rendered while the data changes; it has no stamp of its own and
+  takes the next one from the stream.
+- `/live` replaces `/shopping/live`: same rules (stamp only, pings, 5 minute streams, closed
+  after 10 minutes without use). Changes without a signal (an import writing the recipe DB,
+  midnight) are noticed with the next ping, within 25 s.
+- `liveCheck` in `js/app.js` refreshes the page in place. It waits while text is typed (also in
+  the floating search), a changed choice in a form is not sent yet, a sheet is open, a form is
+  busy, an instant action is on its way, or a view that lives in the page only is open
+  (`data-live-busy`: the full-screen kitchen card, a map popup). Pages marked `data-live-hold`
+  never follow and open no stream: the cooking mode, the long edit forms (person, group,
+  recipe, drafts, receipt) and a page that shows a secret once (invitation links, keys).
+- The stream speaks for the cookies it was opened with. When a page arrives with another stamp
+  than the stream last sent (other people chosen), `js/app.js` opens a new stream instead of
+  comparing with the old one. A stamp the page has already passed, or that a refresh did not
+  reach, causes no refresh.
+- The `204` names the stamp before only when nobody else changed the household during the
+  request (`HouseholdStamp.CountOwn`); otherwise the page refreshes and shows both changes.
+- Tests: `LiveTests` (every store file carries the stamp, page, stream) and
+  `live-pages.fresh.spec.ts`. All other specs share a demo household and run without the
+  stream (`live` option in `e2e/tests/fixtures.ts`).
 
 ### 53e `instant-pages`
 - `sw.js` keeps the stamp with each stored page (cache metadata). A navigation or enhanced-nav
@@ -141,6 +162,8 @@ Status: built.
   the device knows (from the last response, a `204`, or the live stream); the page is then
   fetched again in the background and the cache updated. When the fresh copy has a newer
   stamp, the page asks the open tab to refresh in place (same path as `liveCheck`).
+- The stamp does not cover how a page looks on this device (language, theme, accent, text size,
+  plain language are cookies): changing one of them drops the stored pages.
 - Pages whose stamp is older, and pages never stored, stay network-first with the 6 s
   fallback of ADR 0017. Signing out still clears everything.
 - Pages added to the stored set: every tab page and its first-level sub-pages that only read

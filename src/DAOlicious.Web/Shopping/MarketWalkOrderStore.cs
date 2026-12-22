@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping;
@@ -26,7 +27,7 @@ public sealed record AisleNote(string MarketId, string Item, string Aisle, DateT
 /// market is chosen. Runtime path: file reads and writes and the pure <see cref="WalkLearning"/>.
 /// <paramref name="gate"/> is the household's lock (ADR 0027); without one the store locks on its own.
 /// </summary>
-public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null)
+public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles (also in the backup).</summary>
     public const string FileName = "market-walk-orders.json";
@@ -53,9 +54,9 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null)
     public static readonly TimeSpan Replay = TimeSpan.FromMinutes(1);
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<MarketWalkOrder> _file = new(filePath);
-    private readonly JsonListFile<WalkTick> _walks = new(Sibling(filePath, WalksFileName));
-    private readonly JsonListFile<AisleNote> _aisles = new(Sibling(filePath, AislesFileName));
+    private readonly JsonListFile<MarketWalkOrder> _file = new(filePath, stamp);
+    private readonly JsonListFile<WalkTick> _walks = new(Sibling(filePath, WalksFileName), stamp);
+    private readonly JsonListFile<AisleNote> _aisles = new(Sibling(filePath, AislesFileName), stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

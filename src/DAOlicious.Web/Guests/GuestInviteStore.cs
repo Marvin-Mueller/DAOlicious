@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using DAOlicious.Data;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Guests;
@@ -57,7 +58,7 @@ public sealed record GuestInvite(
 /// invitation per day and meal; a new link for the same meal replaces the token, so an old
 /// link stops working. <paramref name="gate"/> is the household's lock (ADR 0027).
 /// </summary>
-public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? gate = null)
+public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name in the household folder.</summary>
     public const string FileName = "guest-invites.json";
@@ -70,7 +71,7 @@ public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? 
     /// <summary>How far ahead a meal can be planned, and so how long a link can live (days).</summary>
     public const int MaxDaysAhead = Planning.MealPlanEndpoints.DaysAhead;
 
-    private readonly JsonListFile<GuestInvite> _file = new(filePath);
+    private readonly JsonListFile<GuestInvite> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;
