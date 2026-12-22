@@ -215,6 +215,16 @@ public enum FoodTraits : long
     /// soba, buckwheat galettes and blinis. Bit 57: 56 is the wheat allergy.
     /// </summary>
     Buckwheat = 1L << 57,
+
+    // --- Insects ---
+
+    /// <summary>
+    /// Insects and what is made of them: mealworms, crickets, insect flour, and the red colour
+    /// carmine (E 120) from scale insects. No diet without meat includes them, but they are neither
+    /// <see cref="Meat"/> (no alpha-gal) nor <see cref="Crustaceans"/> (carmine is no shellfish
+    /// warning), so they carry a trait of their own, reached through a diet only.
+    /// </summary>
+    Insects = 1L << 58,
 }
 
 /// <summary>
@@ -336,13 +346,14 @@ public static class DietRules
     /// <summary>
     /// Traits a diet excludes. Animal rennet comes from slaughtered calves, so it counts
     /// for every meat-free diet (vegetarian societies' definition); a person can allow it.
+    /// Insects are animals too, and no seafood, so a fish-eater leaves them out as well.
     /// </summary>
     public static FoodTraits Excludes(Diet diet) => diet switch
     {
         Diet.Omnivore => FoodTraits.None,
-        Diet.Pescetarian => Flesh | FoodTraits.AnimalRennet,
-        Diet.Vegetarian => Flesh | Seafood | FoodTraits.AnimalRennet,
-        Diet.Vegan => Flesh | Seafood | FoodTraits.AnimalRennet | AnimalProducts,
+        Diet.Pescetarian => Flesh | FoodTraits.Insects | FoodTraits.AnimalRennet,
+        Diet.Vegetarian => Flesh | Seafood | FoodTraits.Insects | FoodTraits.AnimalRennet,
+        Diet.Vegan => Flesh | Seafood | FoodTraits.Insects | FoodTraits.AnimalRennet | AnimalProducts,
         _ => throw new ArgumentOutOfRangeException(nameof(diet), $"Unknown diet: {diet}"),
     };
 }

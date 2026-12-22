@@ -108,6 +108,14 @@ public sealed class AppShell : Shell
             return;
         }
 
+        // "Done" in cooking mode leads to the recipe it was opened from: back to it, not a second one on top.
+        if (Navigation.NavigationStack is [.., FramePage below, _] && below.WebView.Address.Path is { } previous
+            && AppRoutes.Decide(previous, path) == FrameAction.Stay)
+        {
+            _ = await Navigation.PopAsync();
+            return;
+        }
+
         var page = NewPage(TakeWebView(), path, isRoot: false, title: "");
         await Navigation.PushAsync(page);
         _pushed.Add(page);

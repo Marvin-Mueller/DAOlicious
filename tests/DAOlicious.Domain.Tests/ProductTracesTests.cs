@@ -66,6 +66,33 @@ public class ProductTracesTests
         Assert.Equal(Verdict.Green, ProductAnswer.For(Facts(FoodTraits.Gluten), [wheat]).Verdict);
     }
 
+    [Theory]
+    [InlineData(FoodTraits.Gluten, FoodTraits.Wheat, true)]
+    [InlineData(FoodTraits.Gluten | FoodTraits.Wheat, FoodTraits.Wheat, false)]
+    [InlineData(FoodTraits.Milk, FoodTraits.Wheat, false)]
+    [InlineData(FoodTraits.Gluten, FoodTraits.Wheat | FoodTraits.Gluten, false)]
+    [InlineData(FoodTraits.Gluten, FoodTraits.Gluten, false)]
+    [InlineData(FoodTraits.Gluten, FoodTraits.Milk, false)]
+    public void GlutenTrace_MayBeWheat_OnlyForSomeoneWhoAvoidsWheatAlone(FoodTraits traces, FoodTraits avoid, bool expected)
+    {
+        var person = new IntoleranceSettings(false, false, true) { Avoid = avoid };
+
+        Assert.Equal(expected, ProductAnswer.For(Facts(traces), [person]).GlutenMayBeWheat);
+        Assert.Equal(expected, ProductAnswer.For(Facts(traces, ProductState.NoIngredients), [person]).GlutenMayBeWheat);
+    }
+
+    [Fact]
+    public void GlutenTrace_MayBeWheat_ForOnePersonOfAGroup()
+    {
+        var wheat = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Wheat };
+        var gluten = new IntoleranceSettings(false, false, true) { Avoid = FoodTraits.Gluten };
+
+        var answer = ProductAnswer.For(Facts(FoodTraits.Gluten), [gluten, wheat]);
+
+        Assert.True(answer.GlutenMayBeWheat);
+        Assert.Equal(FoodTraits.Gluten, answer.AvoidedTraces);
+    }
+
     [Fact]
     public void NutsTrace_CountsForSomeoneWhoAvoidsOneNut()
     {
