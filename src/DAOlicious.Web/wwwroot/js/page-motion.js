@@ -179,7 +179,9 @@
         if (shrinking) name(hero());
 
         let timedOut = false;
+        let early = false;
         const update = () => new Promise(resolve => {
+            if (early) { resolve(); return; }
             // Too slow: no move, and the late page must not name a photo nobody unnames.
             const timer = setTimeout(() => { timedOut = true; pending = null; resolve(); }, waitMs());
             pending = () => {
@@ -192,6 +194,10 @@
         });
         const transition = document.startViewTransition({ update, types: [reduced() ? 'fade' : move] });
         running = transition;
+        // A stored page can land before the browser has taken its picture of the old one and
+        // called `update`. There is nothing left to move from, and waiting for a landing that
+        // is already over would freeze the screen for the whole --nav-wait.
+        pending = () => { early = true; transition.skipTransition(); };
         transition.ready.then(() => { if (timedOut) transition.skipTransition(); else keepLevel(transition); }, () => { });
         transition.finished.finally(() => { if (running === transition) finish(); });
     };

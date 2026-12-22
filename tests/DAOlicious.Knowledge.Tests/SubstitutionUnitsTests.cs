@@ -3,7 +3,7 @@ using DAOlicious.Knowledge;
 
 namespace DAOlicious.Knowledge.Tests;
 
-/// <summary>"perUnit" in traits.json: substitutes in their own unit, from sourced amounts (sources.md GEL, EGG).</summary>
+/// <summary>"perUnit" in traits.json: substitutes in their own unit, from sourced amounts (sources.md GEL, EGG, SEED).</summary>
 public sealed class SubstitutionUnitsTests
 {
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings("[]", "[]"));
@@ -31,6 +31,23 @@ public sealed class SubstitutionUnitsTests
         Assert.Equal((1.0, amount, unit), (perEgg.Per, perEgg.Amount, perEgg.Unit));
         var perGrams = Assert.Single(sub.Units, u => u.From.Contains("g")); // "100 g Vollei": about 50 g per egg
         Assert.Equal((50.0, amount, unit), (perGrams.Per, perGrams.Amount, perGrams.Unit));
+    }
+
+    [Theory]
+    [InlineData("walnuss", "10 Walnüsse", CookingContext.Baking, 4)]
+    [InlineData("walnuesse", "10 Walnüsse", CookingContext.RawTopping, 4)]
+    [InlineData("baumnusskerne", "8 Baumnusskerne", CookingContext.Baking, 4)]
+    [InlineData("walnusshälften", "8 Walnusshälften", CookingContext.RawTopping, 2)]
+    [InlineData("baumnusshälften", "12 Baumnusshälften", CookingContext.Baking, 2)]
+    [InlineData("halbe walnüsse", "10 halbe Walnüsse", CookingContext.Baking, 2)]
+    [InlineData("halbe baumnüsse", "10 halbe Baumnüsse", CookingContext.RawTopping, 2)]
+    public void PumpkinSeeds_ForWalnutsInPieces_AreGivenInGrams(string canonical, string line, CookingContext context, double grams)
+    {
+        var seeds = Kb.FindAll(canonical, line, context).First(s => s.ToDisplay.EndsWith("Kürbiskerne", StringComparison.Ordinal));
+
+        var unit = Assert.Single(seeds.Units);
+        Assert.Equal((1.0, grams, "g"), (unit.Per, unit.Amount, unit.Unit));
+        Assert.Contains("Stück", unit.From);
     }
 
     [Fact]

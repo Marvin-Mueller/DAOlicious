@@ -12,53 +12,22 @@
         <h2 id="@($"{Id}-title")" class="sheet__title">@T["Recipe.Why.Open", Flag.DisplayName]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@Id" popovertargetaction="hide">@T["Common.Done"]</button>
     </div>
-    <ul class="why" aria-label="@T["Recipe.Why"]">
-        <li class="why__item why__item--@(FlagText.Blocks(Flag) ? "stop" : "warn")">
-            <p class="why__head">
-                <strong>@Flag.DisplayName</strong>
-                @if (Homemade.TitleOf(Flag.Via) is { } homemade)
-                {
-                    @* Carried from the household's own recipe (ADR 0073): say where it sits. *@
-                    <span class="why__detail" data-testid="why-via">@T["Homemade.In", homemade]</span>
-                }
-                <WhyAmount Flag="Flag" />
-                @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sub)
-                {
-                    <Icon Name="chevron-right" Class="why__arrow" />
-                    <span class="visually-hidden">@T["Swap.ReplaceWith"]</span>
-                    <SwapTarget Sub="sub" SheetId="@SubstituteText.SheetId("swap", Flag, sub)" />
-                }
-            </p>
-            @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sheetSub)
+    <WhyReason Flag="Flag" Settings="Audience.Settings" HomemadeTitle="@Homemade.TitleOf(Flag.Via)" SwapSheetId="@SwapId">
+        <SwapSheet>
+            @if (SwapId is { } swapId)
             {
-                <SubstituteSheet Flag="Flag" Sub="sheetSub" People="Audience.People" Id="@SubstituteText.SheetId("swap", Flag, sheetSub)" RecipeId="@RecipeId" />
+                <SubstituteSheet Flag="Flag" Sub="Flag.SuggestedSubstitution!" People="Audience.People" Id="@swapId" RecipeId="@RecipeId" />
             }
-            @{
-                var concerns = RecipeEvaluation.ConcernsFor(Flag, Audience.Settings);
-            }
-            <p class="why__reason">
-                @T.Reason(Flag, concerns)
-                @T.WithoutSwap(Flag)
-            </p>
-            @if (T.Measured(Flag, concerns.Histamine) is { } measured)
-            {
-                @* What studies measured in the food group (ADR 0075): detail, never a reason of its own. *@
-                <p class="why__note">@measured</p>
-            }
+        </SwapSheet>
+        <AfterReason>
             <RecipePartialSwap Flag="Flag" People="Audience.People" />
-            @if (Flag.SuggestedSubstitution is { Note.Length: > 0 } noted)
-            {
-                <p class="why__note">@noted.Note</p>
-            }
-            @if (FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { Product.Length: > 0 } product)
-            {
-                <p class="product-hint"><Icon Name="tag" /><span><span class="visually-hidden">@T["Shopping.ProductHint"]</span>@product.Product</span></p>
-            }
+        </AfterReason>
+        <AfterNotes>
             @* After the substitute's own notes: the second way, for part of the table (ADR 0076). *@
             <RecipeSplitOffer Flag="Flag" Lines="Lines" People="Audience.People" RecipeId="@RecipeId"
                 Picked="@(SplitPicks?.Contains(DAOlicious.Data.SubstituteRanking.OriginalKey(Flag), StringComparer.OrdinalIgnoreCase) == true)" />
-        </li>
-    </ul>
+        </AfterNotes>
+    </WhyReason>
     @if (!FlagText.HasSwap(Flag))
     {
         @* Without a substitute there is no sheet of its own to hold the household's recipe. *@
@@ -87,4 +56,9 @@
 
     /// <summary>Id of the sheet of the <paramref name="index"/>th reason (blocking first).</summary>
     public static string SheetId(int index) => $"why-{index + 1}";
+
+    /// <summary>Id of the sheet of the suggested substitute; null when there is none.</summary>
+    private string? SwapId => FlagText.HasSwap(Flag) && Flag.SuggestedSubstitution is { } sub
+        ? SubstituteText.SheetId("swap", Flag, sub)
+        : null;
 }
