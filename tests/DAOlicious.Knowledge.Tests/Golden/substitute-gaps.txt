@@ -413,6 +413,7 @@ BirchPollenFoods sojadrink
 BirchPollenFoods sojafleisch
 BirchPollenFoods sojagranulat
 BirchPollenFoods sojahack
+BirchPollenFoods sojaprotein
 BirchPollenFoods sojajoghurt
 BirchPollenFoods sojamehl
 BirchPollenFoods sojamilch
@@ -1011,7 +1012,9 @@ Wheat schokoladenschnecke
 Wheat schokoschnecke
 Wheat schupfnudel
 Gluten seitan
+Gluten weizenprotein
 Wheat seitan
+Wheat weizenprotein
 Gluten semmel
 Wheat semmel
 Gluten semmelknoedel
@@ -1250,6 +1253,7 @@ Gos linsenmehl
 Gos pistazieneis
 Gos sojabohne
 Gos sojamehl
+Gos erbsenprotein
 
 ## open: No substitute fixes GrassPollenFoods for these entries yet (tomato products outside a sauce).
 GrassPollenFoods datteltomate
@@ -1358,6 +1362,7 @@ Legumes dal
 Legumes dhal
 Legumes erbse
 Legumes erbsenhack
+Legumes erbsenprotein
 Legumes erbsenmehl
 Legumes erbsenmilch
 Legumes erbsli
@@ -1802,6 +1807,7 @@ Nickel dukkah
 Nickel edamame
 Nickel erbse
 Nickel erbsenhack
+Nickel erbsenprotein
 Nickel erbsenmehl
 Nickel erbsenmilch
 Nickel erbsli
@@ -1903,6 +1909,7 @@ Nickel sojadrink
 Nickel sojafleisch
 Nickel sojagranulat
 Nickel sojahack
+Nickel sojaprotein
 Nickel sojajoghurt
 Nickel sojamehl
 Nickel sojamilch
@@ -2240,6 +2247,7 @@ Soy sojabohnenoel
 Soy sojafleisch
 Soy sojagranulat
 Soy sojahack
+Soy sojaprotein
 Soy sojajoghurt
 Soy sojalecithin
 Soy sojalezithin

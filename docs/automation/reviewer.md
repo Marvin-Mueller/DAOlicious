@@ -166,6 +166,9 @@ comment is the oldest does sections 2a to 2c; the others skip them.
      unreviewed. GitHub merges once the required checks of the `master` ruleset pass;
      red checks keep it open (the developer agent picks it up). Add a line
      `Auto-merge on for <head-sha>.` to your verdict comment.
+   - **App job without a Mac:** GitHub cancels "App (iOS simulator, Mac Catalyst)" after 15
+     minutes without a free runner. `app-retry.yml` starts it again by itself, up to 8 times;
+     do not start it by hand while a retry is queued. The approval stays valid, the next run merges.
    - If auto-merge cannot be turned on (setting off, API error): fall back to waiting up
      to 20 min for the checks (every 60 s), then merge directly as above; after that
      the next run takes over, your verdict for this SHA stays valid and is not repeated.
