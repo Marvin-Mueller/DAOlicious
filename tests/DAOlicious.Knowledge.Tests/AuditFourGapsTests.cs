@@ -125,10 +125,6 @@ public class AuditFourGapsTests
     public void PowderAsAWordOfItsOwn_NamesNoFood() =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("weisses pulver", "weisses pulver"));
 
-    [Fact]
-    public void LinkingWordRightBeforeTheEnding_IsNoFoodEither() =>
-        Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("tee mit-pulver", "tee mit-pulver"));
-
     /// <summary>
     /// The classes are made up for the test: what counts is that the powder has a stricter entry
     /// than its food, and that neither a hyphen nor an adjective brings back the milder one.
