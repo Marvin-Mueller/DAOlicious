@@ -23,6 +23,12 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
         Changed?.Invoke();
     }
 
+    /// <summary>Raised when the person pulled the page down.</summary>
+    public event Func<Task>? Refreshing;
+
+    /// <summary>Loads the shown page again.</summary>
+    public Task RefreshAsync() => Refreshing?.Invoke() ?? Task.CompletedTask;
+
     /// <summary>Lets the frame open a link.</summary>
     /// <param name="action">What the route table says about it.</param>
     /// <param name="path">The link's path with its query.</param>

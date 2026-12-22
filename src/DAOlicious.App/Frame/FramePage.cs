@@ -10,13 +10,36 @@ public sealed class FramePage : ContentPage
     {
         WebView = webView;
         IsRoot = isRoot;
+#if ANDROID
+        Content = isRoot ? PullToRefresh(webView) : webView;
+#else
         Content = webView;
+#endif
 #if IOS || MACCATALYST
         // The content scrolls under the bars; the scroll view keeps the insets itself.
         SafeAreaEdges = SafeAreaEdges.None;
         NavigatedTo += (_, _) => AppleFrame.LinkToBars(this);
 #endif
     }
+
+#if ANDROID
+    private static RefreshView PullToRefresh(FrameWebView webView)
+    {
+        var view = new RefreshView { Content = webView };
+        view.Refreshing += async (_, _) =>
+        {
+            try
+            {
+                await webView.Address.RefreshAsync();
+            }
+            finally
+            {
+                view.IsRefreshing = false;
+            }
+        };
+        return view;
+    }
+#endif
 
     /// <summary>The content.</summary>
     public FrameWebView WebView { get; }

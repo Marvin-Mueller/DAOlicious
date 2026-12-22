@@ -40,6 +40,34 @@ internal static class AppleFrame
         controller.NavigationItem.LargeTitleDisplayMode = page.IsRoot
             ? UINavigationItemLargeTitleDisplayMode.Always
             : UINavigationItemLargeTitleDisplayMode.Never;
+
+        // The keyboard goes down with the finger, as in the system's own lists.
+        scroll.KeyboardDismissMode = UIScrollViewKeyboardDismissMode.Interactive;
+        if (page.IsRoot && scroll.RefreshControl is null)
+        {
+            scroll.RefreshControl = PullToRefresh(page.WebView.Address);
+        }
+    }
+
+    /// <summary>
+    /// The system's own control instead of MAUI's <c>RefreshView</c>, which lays it over the content
+    /// of a web view and does not know the large title.
+    /// </summary>
+    private static UIRefreshControl PullToRefresh(FrameAddress address)
+    {
+        var control = new UIRefreshControl();
+        control.ValueChanged += async (sender, _) =>
+        {
+            try
+            {
+                await address.RefreshAsync();
+            }
+            finally
+            {
+                (sender as UIRefreshControl)?.EndRefreshing();
+            }
+        };
+        return control;
     }
 }
 

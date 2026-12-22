@@ -99,7 +99,8 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3c `app-native-frame` | Native frame (ADR 0088): `Shell` with the four tabs and a navigation stack each, one `BlazorWebView` per page plus one kept warm, the route table in `DAOlicious.UI` with Linux unit tests, a `LocationChanging` handler that pushes instead of navigating, the app layout without web chrome, the web view's scroll view linked to the bar (large title, scroll edge effect); tab icons from the shared SVG set, tint from `tokens.css`; spike numbers (start-up per page, memory at depth 3) in the PR | no (route table: yes) | done (#771), see "Frame as built" |
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | open |
 | 18c-3e `app-sheets` | Sheet routes (why, substitutes, today for, filters) as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; the web keeps `<dialog>` | no | open |
-| 18c-3f `app-native-feel` | System share sheet, haptics on tick, verdict change and timer end (MAUI `HapticFeedback`), native alerts and confirmations, pull to refresh, keyboard toolbar; a simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review | no | open |
+| 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
+| 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
 | 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
@@ -156,6 +157,25 @@ Memory: about 21 MB per web view process, 120 to 135 MB for the app itself; four
 the spare is about 260 MB together. Two seconds after going back to the list the processes of the
 popped pages were still there. WebKit may keep them for reuse, or something still holds them;
 18c-4 must settle this before cooking mode adds a third level.
+
+**Native feel as built (18c-3f).** The shared components keep calling the web platform, and in the
+app the device answers (`wwwroot/device.js` to `Frame/DeviceBridge.cs`), so no component has a
+second version for the app and 18c-4 can move pages without touching these spots:
+
+| Web markup or call | In the app |
+|---|---|
+| `navigator.share` with text or a link | system share sheet; files are refused, so the page's own fallback applies |
+| `navigator.vibrate`: one buzz, or a pattern (finished timer) | light tap, or a stronger one |
+| checkbox, radio or `aria-pressed` button | light tap |
+| `<details class="confirm">` with only a button | native confirmation, then the same form is sent |
+| `<details class="confirm">` with a field | unchanged, a native sheet has no fields |
+
+- A tab's first page can be pulled down. It then renders again and reads its data anew; with the
+  cache (18c-2b2) the pull must sync before that.
+- The web view already shows the system's bar with "Done" above the keyboard, so there is no own
+  keyboard toolbar.
+- A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
+  (18c-3e). It then calls `DeviceBridge.Vibrate`.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
