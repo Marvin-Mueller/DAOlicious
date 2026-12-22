@@ -67,7 +67,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 | 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
 | 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
 | 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
-| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | the diary in the app | open |
+| 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | 18c-4i | open |
 
 **Running timers as built (18e-1).** `TimerAlarms` posts a silent, ongoing notification with the
 system's own countdown (`Chronometer`) next to the alarm it sets, so nothing in the app has to run
@@ -132,7 +132,9 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
 | 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
 | 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite on the top bar, note and portions as native sheets, sent through the outbox | UI half: yes | done, see "Changing a recipe as built" |
-| 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, cached on the device, on the list and the recipe page | server and cache: yes | open, after 18c-4f |
+| 18c-4g `app-recipe-photos` | Recipe photos in the app: over the device token, kept on the device, on the list and the recipe page | server and cache: yes | done, see "Recipe photos as built" |
+| 18c-4h `app-week-plan` | The tab "Woche": the week with dishes and lights, plan, move and remove a dish, "cooked" | UI half, move and "cooked": yes | done, see "Week plan as built" |
+| 18c-4i `app-diary` | The diary tab: days with their entries, "Ohne Beschwerden", meals and complaints as native sheets, also offline; hints, tests and the report open the web page | page: no; `DiaryLog`, `DiaryTimeline` and `DeviceData`: yes | done (#885), see "Diary as built" |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
 ### Native frame (ADR 0088)
@@ -172,8 +174,7 @@ stages build on:
   process of its own.
 - Android has no spare web view: Shell gives every page its own context there, and MAUI starts a
   web view again when the context changes.
-- A pushed page has no title in the bar until it has rendered and handed over its chrome. Plan, shopping
-  and diary show one line of text until their pages move.
+- A pushed page has no title in the bar until it has rendered and handed over its chrome.
 
 **Chrome as built (18c-3d).** A page declares a `PageChrome` (`DAOlicious.UI/Navigation`): title,
 buttons, menu, dock. Each entry has one of a few actions (open a link, open the source, raise a
@@ -318,8 +319,7 @@ Decisions later stages build on:
   ingredient names a dislike in another language is compared with are not on the device.
 - Recipes in the trash are not sent to the device.
 - Not on the device yet, so not offered: search, hearts, own categories, stars, "Tolerated by
-  everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
-  initial).
+  everyone", the pantry and "I still have".
 
 **Changing a recipe as built (18c-4f).** Favourite, portions and note are changes like a ticked line:
 they count on the device at once and wait in an outbox lane of their own (`OutboxLane.Recipes`).
@@ -339,9 +339,50 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
   what is kept once, so a sync cannot replace what someone is typing.
 - The household's correction counts for both versions of a recipe. Without one, each version's amounts
   count in the portions it is written for, as on the web's recipe page.
-- A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
+- A refused change (usually the recipe was deleted meanwhile, also when it can still be restored) shows on the recipe list until closed,
   with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
+
+**Week plan as built (18c-4h).** `PlanWeek` (`DAOlicious.UI`) is the tab "Woche"; the web's
+`/week` shares its week strip, dish link and hints (`PlanWeekNav`, `PlanMealLink`) and the rating of the
+dishes (`ShownMeal.Week`: each dish for its own party, leftovers and fresh buying included).
+
+- Three native sheets: `/week/choose` asks for a recipe for one meal (fitting ones for "Today for", with a
+  search), `/recipe/{id}/plan` plans it (also from the recipe's bar), `/week/meal/{id}` changes one dish. Each
+  leads back to the day in the week.
+- **Moving** is a change of its own in `/week-plan/sync` (`AppPlanChangeKind.Move`), with the rules of the web's
+  "Verschieben" (`MealPlanEndpoints.Move`). It names the day wanted, and it travels alone
+  (`DeviceSync.Batch`): repeated together with a later move or plan, it would undo that one or merge two dishes. An
+  older server does not know it and refuses the change, which the week then says.
+- A request never plans a dish and takes one away from its meal: repeated after a lost answer, the plan would
+  find the meal empty and bring the dish back. Once a move of a dish waits, removing it takes nothing
+  back but goes out last (`MealUndo`).
+- "Cooked" writes the diary of everyone the dish was planned for whose diary this account may write
+  (`CookedMeals`, the web's rule too), once a day; a deleted recipe counts by the dish's title.
+- The lines to buy fresh on the cooking day follow a moved dish on the server; the shopping list on the
+  device shows it after the next sync.
+- On the web only, behind "⋯" in the bar: the printed menu, and the week itself for occasions, guests, meal prep,
+  freezer, filling the week, budget and shopping for it. The week has no photos yet: a dish
+  shows its first letter.
+
+**Recipe photos as built (18c-4g).** The list and the recipe page show the same picture as the web: the
+household's own photo that stands for the recipe, else the source's. Without one the row shows the
+initial and the page the drawing (`RecipeHero`, now in `DAOlicious.UI`).
+
+- The app API serves both kinds under the web's own paths behind its prefix (`RecipePhotoPaths`), with
+  the device token. `AppStoredRecipe.Photo` names the own photo.
+- A shared component keeps its plain `<img src>`. The web view asks for that address,
+  `FrameWebView` answers it (`WebResourceRequested`) from `DevicePhotos`, which has the file or loads it.
+- A picture is loaded when it is first shown and stays from then on. Loading all of them ahead
+  would use a lot of mobile data for pictures nobody may look at (a source picture may have up to 10 MB).
+- `DevicePhotos.Shown` withholds the path of a picture that is not here and cannot come, so a page
+  shows the initial or the drawing instead of a broken picture. After the next contact with the server
+  it is offered again.
+- Pictures lie next to the household's file, with the same protection and no backup. They go with the
+  recipe, with signing out and with another account's sign-in.
+- Fetching a recipe again replaces its picture under the same name. So a picture older than 30 days is
+  loaded again, and the old one stays while that fails.
+- Not in the app yet: the photo viewer, the pictures of steps, and adding photos.
 
 ### Data on the device (18c-2b2)
 
@@ -372,9 +413,8 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   when a sign-in happens meanwhile, and sends only what waited before it started; later changes
   go with the next run.
 
-Recipe photos are not cached yet (18c-4g), and `/stored-recipes` reads and hashes every recipe
-again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
+`/stored-recipes` reads and hashes every recipe again after any household change (the stamp has to
+move with it, because the household's substitute picks are part of the answer). Measured with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB
 (before compression) per recipe; the real DB on the server's shared CPU is not measured yet. So the
 app asks for recipes at a start, a sign-in and a pull, but when it only comes back at most once an
 hour (`DeviceSync.RecipesFresh`). A substitute picked on the web can therefore arrive up to an hour later.
@@ -409,6 +449,21 @@ the same components the web page uses; products, prices and restock notes come i
   app's `index.html`; `e2e/tests/app-pages.spec.ts` taps it. Later app pages add theirs there.
 - "Put done items away", clearing the list, moving a line and sharing are not in the sync contract yet; the
   app shows no button for them.
+
+**Diary as built (18c-4i).** `DiaryLog` (`DAOlicious.UI`) is the diary in the app. Its days come from
+`DiaryTimeline`, its rows from `DiaryDaySection` and `DiaryItem`; the web page uses the same three and
+adds hints, tests, phases, the month and the day marks' sheet around them.
+
+- `/diary/meal` and `/diary/complaint` are sheet routes only the app has. Like the page they name the
+  person in `?person=`; after logging they lead back to that person's diary, which closes them.
+- Days and times are the phone's, on the web they are the household's. `DeviceData` turns a typed
+  recipe title into the recipe and keeps a day to one answer about complaints, as the web does.
+- The menu opens hints and tests (`ChromeWeb`: the web's page with the same address) and the report.
+- Deleting takes two taps as on the web: "⋯" opens `MoreSheet` (shared), "Löschen" waits in it.
+- The app shows no recipe photo (18c-4g) and no strip of days yet.
+- Not in the sync contract, so only on the web: marking what else played a part (the app shows the
+  marks), a meal as a test, the plate photo and the answers to "Tolerated it?". Energy of a
+  meal shows once the server has it.
 
 **Cooking mode as built (18c-4c).** `CookingContent` (`DAOlicious.UI`) is the whole cooking mode; the
 web page fills its slots with what needs the household (pictures, how-tos, "How was it?", voice).

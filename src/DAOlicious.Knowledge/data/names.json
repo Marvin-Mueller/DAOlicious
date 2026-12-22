@@ -4301,6 +4301,118 @@
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"
   },
+  "Glutenfreier Kuchen": {
+    "en": "Gluten-free cake",
+    "es": "Pastel sin gluten"
+  },
+  "Glutenfreier Kuchen ohne Weizenstärke": {
+    "en": "Gluten-free cake without wheat starch",
+    "es": "Pastel sin gluten y sin almidón de trigo"
+  },
+  "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet.": {
+    "en": "Baked at home with a gluten-free flour mix, ideally from a gluten-free recipe: the batter needs more liquid and a binder. If bought, only labelled gluten-free.",
+    "es": "Hecho en casa con mezcla de harinas sin gluten, mejor con una receta sin gluten: la masa necesita más líquido y un espesante. Si lo compras, solo etiquetado sin gluten."
+  },
+  "Selbst gebacken mit glutenfreier Mehlmischung, am besten nach einem glutenfreien Rezept: Der Teig braucht mehr Flüssigkeit und ein Bindemittel. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Baked at home with a gluten-free flour mix, ideally from a gluten-free recipe: the batter needs more liquid and a binder. If bought, only labelled gluten-free. Gluten-free products can also contain wheat starch: check the ingredients list.",
+    "es": "Hecho en casa con mezcla de harinas sin gluten, mejor con una receta sin gluten: la masa necesita más líquido y un espesante. Si lo compras, solo etiquetado sin gluten. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
+  },
+  "Glutenfreie Torte": {
+    "en": "Gluten-free layer cake",
+    "es": "Tarta sin gluten"
+  },
+  "Glutenfreie Torte ohne Weizenstärke": {
+    "en": "Gluten-free layer cake without wheat starch",
+    "es": "Tarta sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Strudel": {
+    "en": "Gluten-free strudel",
+    "es": "Strudel sin gluten"
+  },
+  "Glutenfreier Strudel ohne Weizenstärke": {
+    "en": "Gluten-free strudel without wheat starch",
+    "es": "Strudel sin gluten y sin almidón de trigo"
+  },
+  "Selbst gemacht: Teig aus glutenfreiem Mehl, Öl, etwas Essig und warmem Wasser, gut geknetet und geruht. Er dehnt sich weniger als gewohnt. Die Füllung bleibt.": {
+    "en": "Homemade: a dough of gluten-free flour, oil, a little vinegar and warm water, kneaded well and rested. It stretches less than usual. The filling stays.",
+    "es": "Hecho en casa: masa de harina sin gluten, aceite, un poco de vinagre y agua tibia, bien amasada y reposada. Se estira menos de lo habitual. El relleno se queda."
+  },
+  "Selbst gemacht: Teig aus glutenfreiem Mehl, Öl, etwas Essig und warmem Wasser, gut geknetet und geruht. Er dehnt sich weniger als gewohnt. Die Füllung bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Homemade: a dough of gluten-free flour, oil, a little vinegar and warm water, kneaded well and rested. It stretches less than usual. The filling stays. Gluten-free products can also contain wheat starch: check the ingredients list.",
+    "es": "Hecho en casa: masa de harina sin gluten, aceite, un poco de vinagre y agua tibia, bien amasada y reposada. Se estira menos de lo habitual. El relleno se queda. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
+  },
+  "Glutenfreie Gipfel": {
+    "en": "Gluten-free crescents",
+    "es": "Medialunas sin gluten"
+  },
+  "Glutenfreie Gipfel ohne Weizenstärke": {
+    "en": "Gluten-free crescents without wheat starch",
+    "es": "Medialunas sin gluten y sin almidón de trigo"
+  },
+  "Selbst gebacken: Teig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Die Füllung bleibt.": {
+    "en": "Baked at home: a dough made with a gluten-free flour mix, it breaks more easily than usual. The filling stays.",
+    "es": "Hechas en casa: masa con mezcla de harinas sin gluten, se rompe con más facilidad. El relleno se queda."
+  },
+  "Selbst gebacken: Teig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Die Füllung bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Baked at home: a dough made with a gluten-free flour mix, it breaks more easily than usual. The filling stays. Gluten-free products can also contain wheat starch: check the ingredients list.",
+    "es": "Hechas en casa: masa con mezcla de harinas sin gluten, se rompe con más facilidad. El relleno se queda. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
+  },
+  "Glutenfreie Wähe": {
+    "en": "Gluten-free Swiss tart",
+    "es": "Tarta suiza sin gluten"
+  },
+  "Glutenfreie Wähe ohne Weizenstärke": {
+    "en": "Gluten-free Swiss tart without wheat starch",
+    "es": "Tarta suiza sin gluten y sin almidón de trigo"
+  },
+  "Mit einem Kuchenteig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Der Belag bleibt; den Guss mit Maisstärke statt Mehl binden.": {
+    "en": "With a shortcrust made from a gluten-free flour mix, it breaks more easily than usual. The topping stays; thicken the custard with cornflour instead of flour.",
+    "es": "Con una masa quebrada de mezcla de harinas sin gluten, se rompe con más facilidad. La cobertura se queda; espesa la crema con maicena en vez de harina."
+  },
+  "Mit einem Kuchenteig aus glutenfreier Mehlmischung, er bricht leichter als gewohnt. Der Belag bleibt; den Guss mit Maisstärke statt Mehl binden. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "With a shortcrust made from a gluten-free flour mix, it breaks more easily than usual. The topping stays; thicken the custard with cornflour instead of flour. Gluten-free products can also contain wheat starch: check the ingredients list.",
+    "es": "Con una masa quebrada de mezcla de harinas sin gluten, se rompe con más facilidad. La cobertura se queda; espesa la crema con maicena en vez de harina. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
+  },
+  "Glutenfrei Paniertes": {
+    "en": "Gluten-free breaded pieces",
+    "es": "Empanado sin gluten"
+  },
+  "Glutenfrei Paniertes ohne Weizenstärke": {
+    "en": "Gluten-free breaded pieces without wheat starch",
+    "es": "Empanado sin gluten y sin almidón de trigo"
+  },
+  "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet.": {
+    "en": "Buy it unbreaded and bread it yourself: gluten-free flour, egg and gluten-free breadcrumbs. Fry in fresh fat that has had no wheat breading in it. If bought, only labelled gluten-free.",
+    "es": "Cómpralo sin empanar y empánalo en casa: harina sin gluten, huevo y pan rallado sin gluten. Fríe en grasa limpia, sin restos de empanado de trigo. Si lo compras, solo etiquetado sin gluten."
+  },
+  "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Buy it unbreaded and bread it yourself: gluten-free flour, egg and gluten-free breadcrumbs. Fry in fresh fat that has had no wheat breading in it. If bought, only labelled gluten-free. Gluten-free products can also contain wheat starch: check the ingredients list.",
+    "es": "Cómpralo sin empanar y empánalo en casa: harina sin gluten, huevo y pan rallado sin gluten. Fríe en grasa limpia, sin restos de empanado de trigo. Si lo compras, solo etiquetado sin gluten. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
+  },
+  "Glutenfreie Nuggets": {
+    "en": "Gluten-free nuggets",
+    "es": "Nuggets sin gluten"
+  },
+  "Glutenfreie Nuggets ohne Weizenstärke": {
+    "en": "Gluten-free nuggets without wheat starch",
+    "es": "Nuggets sin gluten y sin almidón de trigo"
+  },
+  "Als glutenfrei gekennzeichnete Ware, oder selbst paniert mit glutenfreiem Mehl, Ei und glutenfreiem Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war.": {
+    "en": "Labelled gluten-free, or breaded at home with gluten-free flour, egg and gluten-free breadcrumbs. Fry in fresh fat that has had no wheat breading in it.",
+    "es": "Etiquetados sin gluten, o empanados en casa con harina sin gluten, huevo y pan rallado sin gluten. Fríe en grasa limpia, sin restos de empanado de trigo."
+  },
+  "Als glutenfrei gekennzeichnete Ware, oder selbst paniert mit glutenfreiem Mehl, Ei und glutenfreiem Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free, or breaded at home with gluten-free flour, egg and gluten-free breadcrumbs. Fry in fresh fat that has had no wheat breading in it. Gluten-free products can also contain wheat starch: check the ingredients list.",
+    "es": "Etiquetados sin gluten, o empanados en casa con harina sin gluten, huevo y pan rallado sin gluten. Fríe en grasa limpia, sin restos de empanado de trigo. Los productos sin gluten también pueden llevar almidón de trigo: mira la lista de ingredientes."
+  },
+  "Glutenfreie Linzertorte": {
+    "en": "Gluten-free Linzer torte",
+    "es": "Tarta Linzer sin gluten"
+  },
+  "Glutenfreie Linzertorte ohne Weizenstärke": {
+    "en": "Gluten-free Linzer torte without wheat starch",
+    "es": "Tarta Linzer sin gluten y sin almidón de trigo"
+  },
   "Glutenfreier Zopf": {
     "en": "Gluten-free Zopf (plaited loaf made with a gluten-free flour mix)",
     "es": "Zopf sin gluten (pan trenzado con mezcla de harinas sin gluten)"
@@ -4609,6 +4721,10 @@
   "Tropfenweise zugeben, bis der Ton passt; färbt weniger kräftig.": {
     "en": "Add drop by drop until the shade is right; the colour is less strong.",
     "es": "Añádelo gota a gota hasta lograr el tono; colorea con menos fuerza."
+  },
+  "Zum Einfetten von Förmchen: schmelzen und dünn auspinseln.": {
+    "en": "For greasing small moulds: melt it and brush on a thin coat.",
+    "es": "Para engrasar moldes pequeños: derrítela y pincela una capa fina."
   },
   "Guss aus Speisestärke": {
     "en": "Starch glaze",

@@ -1,11 +1,11 @@
 @using DAOlicious.Web.EatingOut
-@* "Welches Restaurant?" on a kept menu: links it to one of the household's restaurants,
+@* "Welches Restaurant?" on a kept menu, one row: links it to one of the household's restaurants,
    so its dishes show what the party had there before. Sent on change (data-autosubmit). *@
-<form method="post" action="@(MenuEndpoints.PagePath)/restaurant" data-enhance data-autosubmit class="menu-restaurant field" data-tour="menu-restaurant">
+<form method="post" action="@(MenuEndpoints.PagePath)/restaurant" data-enhance data-autosubmit class="menu-restaurant" data-tour="menu-restaurant">
     <AntiforgeryToken />
     <input type="hidden" name="id" value="@Menu.Id" />
-    <label for="menu-restaurant" class="field__label">@T["Restaurants.MenuPick"]</label>
-    <select id="menu-restaurant" name="restaurant" class="input">
+    <label for="menu-restaurant" class="menu-restaurant__label">@T["Restaurants.MenuPick"]</label>
+    <select id="menu-restaurant" name="restaurant" class="input select menu-restaurant__select">
         <option value="" selected="@(Menu.RestaurantId is null)">@T["Restaurants.MenuPick.None"]</option>
         @foreach (var restaurant in Restaurants)
         {
@@ -14,7 +14,7 @@
     </select>
     @if (Restaurants.Count == 0)
     {
-        <p class="hint"><a href="@RestaurantEndpoints.PagePath">@T["Restaurants.Add"]</a></p>
+        <a href="@RestaurantEndpoints.PagePath" class="icon-btn" aria-label="@T["Restaurants.Add"]" title="@T["Restaurants.Add"]"><Icon Name="plus" /></a>
     }
     <noscript><button type="submit" class="btn btn--quiet">@T["Common.Save"]</button></noscript>
 </form>

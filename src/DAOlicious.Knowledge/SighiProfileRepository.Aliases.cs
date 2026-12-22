@@ -35,7 +35,7 @@ public sealed partial class SighiProfileRepository
     private static readonly string[] BaseWords =
     [
         "soja", "hafer", "mandel", "reis", "kokos", "cashew", "dinkel", "erbsen", "hanf", "haselnuss",
-        "lupinen", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
+        "lupinen", "shirataki", "konjak", "konjac", "pflanzen", "vegan", "vegane", "veganer", "veganes", "laktosefrei", "laktosefreie",
     ];
 
     /// <summary>Bread, dough and pasta entries: with a filling in front the name is a dish, not the plain food.</summary>
@@ -166,7 +166,7 @@ public sealed partial class SighiProfileRepository
             ("gemüse allgemein", ["lauchzwiebel"]),
             ("walnuss", ["baumnusshälfte", "walnusskern", "walnusshälfte"]),
             ("nüsse", ["mandelstift", "mandelsplitter", "mandelmehl", "mandelmus", "mandelkern", "rauchmandel", "haselnusskern", "haselnussmus"]),
-            ("pilze", ["shiitake", "austernpilz", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
+            ("pilze", ["shiitake", "austernpilz", "austernseitling", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
             ("tierische fette", ["butterschmalz", "bratbutter", "ghee"]),
             ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
             ("mate-tee", ["mate", "mate tee"]),
@@ -280,11 +280,28 @@ public sealed partial class SighiProfileRepository
             // variety, radicchio the same chicory variety as Chicorée, coconut flour ground dried
             // coconut. Bamboo shoots and jackfruit stay a gap: they come canned in brine, and the
             // group entry is for fresh and frozen vegetables only.
-            ("blumenkohl", ["romanesco", "romanescoröschen"]),
+            ("blumenkohl", ["romanesco", "romanescoröschen", "käsekohl"]),
             ("chicorée", ["radicchio", "radicchio rosso", "radicchio di treviso", "radicchiosalat", "cicorino rosso"]),
             ("okra", ["okraschote", "okraschoten"]),
             ("gemüse allgemein", ["schwarzwurzel", "schwarzwurzeln"]),
             ("kokosnuss", ["kokosmehl", "kokosnussmehl"]),
+            // Gaps of the fourth accuracy audit (sources.md GAP). Burrata is a mozzarella shell around
+            // cream, both well tolerated; teff is a grain; a berry mix holds strawberries and
+            // raspberries, so it takes the stricter berry. Peanut and sesame oil, ice cream ("Glace"),
+            // shirataki, sugar eyes and baby-leaf salad (often with spinach and rocket) stay a gap.
+            ("entrecôte", ["entrecôte double", "entrecôtes doubles"]),
+            ("salami", ["salamischeibe", "salamitranche"]),
+            ("schokolade", ["schokowürfel", "schokowürfeli"]),
+            ("haferflocken", ["haferflöckli"]),
+            ("eiweiß", ["eiweiss"]),
+            ("mozzarella", ["burrata", "burratina"]),
+            ("apfel", ["apfelsaft"]),
+            ("reis", ["riso venere"]),
+            ("getreide", ["teff", "teffmehl", "teff-mehl"]),
+            ("kürbis", ["kürbispüree", "kürbismus"]),
+            ("himbeere", ["beerenmischung", "beerenmix", "gemischte beeren"]),
+            ("ingwer", ["ginger beer", "gingerbeer"]),
+            ("tierische fette", ["bratcrème", "bratcreme"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)
@@ -351,6 +368,9 @@ public sealed partial class SighiProfileRepository
         && !(FillableKeys.Contains(lastKey, StringComparer.Ordinal) && FillingWords.Any(f => word.Contains(f, StringComparison.Ordinal)))
         && !(MeatKeys.Contains(lastKey, StringComparer.Ordinal) && MeatFreeWords.Any(m => word.StartsWith(m, StringComparison.Ordinal)))
         && (Known(word) is not { } own || own == lastKey);
+
+    private static bool IsPlantBase(string word) =>
+        !word.StartsWith("laktosefrei", StringComparison.Ordinal) && BaseWords.Any(b => word.StartsWith(b, StringComparison.Ordinal));
 
     private string? Known(string word)
     {

@@ -9,7 +9,7 @@
     <RecipeContent Recipe="shown.Recipe" Factor="shown.Factor" People="shown.Party.People" Guests="shown.Guests" Party="@T.Text(PartyText.Label(shown.Party))"
                    Each="_each" Own="shown.Own" Version="@_version" Note="@shown.Extras?.Note" Homemade="shown.Homemade"
                    NoteHref="@(Recipes.Samples ? null : AppRoutes.Note(Id))"
-                   PortionsHref="@(Recipes.Samples || shown.Servings is not null ? null : AppRoutes.Portions(Id))" />
+                   Unscaled="shown.Unscaled" PortionsHref="@(Recipes.Samples || shown.Servings is not null ? null : AppRoutes.Portions(Id))" />
 }
 else if (_pending)
 {
@@ -50,6 +50,7 @@ else
         _chrome = _shown is not { Recipe: var recipe } ? new(_pending ? "" : T["Recipe.NotFound"]) : RecipeChrome.For(T, new(recipe.Id, recipe.Title)
         {
             Sample = Recipes.Samples,
+            CanPlan = !Recipes.Samples,
             Favorite = _shown.Extras?.Favorite == true,
             HasNote = _shown.Extras?.Note is not null,
             CookPath = recipe.Instructions.Count > 0 ? $"/recipe/{Uri.EscapeDataString(Id)}/cook{RecipeAdaptSwitch.Query(untranslated: false, _version)}" : null,

@@ -346,5 +346,10 @@ sent through the rating again together with about 180 similar lines of our own.
   recipes, both rightly Green, lose their verdict to them. Row `audit4-allergen-free`.
 - **Names.** Rare fractions (⅕), "je 1 gelbe und rote", states without a comma ("entgrätet",
   "am Stück") stay in the name. Row `parser-names-audit4`; remaining gaps in `audit4-gaps`.
+- **Gaps (`audit4-gaps`).** Swiss cuts ("Rindshuft", "Kalbsbrust", "Entenbrüstli") rate as the
+  fresh meat, "-würfeli" and a hyphenated "-Pulver" as the food before them, and the other names
+  through the entry that covers them (source GAP). Left open on purpose: peanut and sesame oil
+  (the list rates both seeds unfavourably and names several oils apart), ice cream, shirataki, sugar
+  eyes, sourdough extract, and baby-leaf salad, which some shops mix with spinach and rocket.
 - **Roles.** No garnish line of 100 g or 1 dl and more any more (103 on 2026-12-10); 22 recipes
   have no defining line. Row `role-defining-recall`.

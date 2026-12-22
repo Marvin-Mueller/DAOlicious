@@ -3,7 +3,9 @@
 #   unit       build of the whole solution with all analyzers, tests of everything but the web app
 #   web        true: all tests of the web app; light: only those that read files all over the
 #              repo (docs links, backlog, changelog, knowledge base), for every change; false: none
-#   e2e, python, extension, docker
+#   e2e        true: all browser tests; ingest: only those that rate something themselves (import,
+#              edit, scan; tag @ingest), for changes to what the ingest knows about food; false: none
+#   python, extension, docker
 # Every job asks for itself in its first step: a job of its own would make all others wait for a
 # runner a second time.
 #
@@ -22,6 +24,7 @@
 set -euo pipefail
 
 unit=false web=light e2e=false python=false extension=false docker=false
+rated() { [ "$e2e" = true ] || e2e=ingest; }
 everything() { unit=true web=true e2e=true python=true extension=true docker=true; }
 
 # The image copies what publish makes of these files, which the .NET jobs compile and test (in
@@ -36,8 +39,8 @@ image() {
 
 for_path() {
   case "$1" in
-    # The ingest tests and the README screenshots read the demo photos.
-    docs/assets/*) python=true; e2e=true ;;
+    # The ingest tests, the README screenshots and the checked-in demo data read the demo photos.
+    docs/assets/*) python=true; e2e=true; unit=true ;;
     # The roadmap page parses the backlog, the docs tests check links and ADRs.
     docs/*) ;;
     # Shown as "News" in the app; NewsTests parse every entry.
@@ -56,6 +59,8 @@ for_path() {
     scripts/e2e.sh) e2e=true ;;
 
     extension/*) extension=true ;;
+    # The unit job checks it against the ingest.
+    e2e/fixtures/demo-data.json) unit=true e2e=true ;;
     e2e/*) e2e=true ;;
 
     # The unit job builds every test project with the analyzers, whichever tests changed.
@@ -67,9 +72,19 @@ for_path() {
 
     # The native app has its own workflow (app.yml); only source-reading tests see it here.
     src/DAOlicious.App/*) unit=true web=true ;;
-    # The web app never references the knowledge base (docs/architecture.md); the browser tests do
-    # see it, because the ingest rates their demo recipes with it.
-    src/DAOlicious.Knowledge/* | src/DAOlicious.Ingest.Cli/*) unit=true e2e=true python=true; image "$1" ;;
+    # The web app never references the knowledge base (docs/architecture.md). The browser tests see
+    # it only in their demo data, whose rating is checked in (e2e/fixtures/demo-data.json: when a
+    # change moves it, the unit job fails until the file is updated, and that starts them all),
+    # and in what they rate themselves.
+    src/DAOlicious.Knowledge/* | src/DAOlicious.Ingest.Cli/*) unit=true python=true; rated; image "$1" ;;
+    # What the ingest knows about ingredient names, in the same demo data.
+    ingest/daolicious_ingest/parse_ingredients.py | ingest/daolicious_ingest/spellings.py | ingest/daolicious_ingest/amount_units.py \
+      | ingest/daolicious_ingest/structural_role.py | ingest/daolicious_ingest/suspended_compounds.py | ingest/daolicious_ingest/cooking_context.py \
+      | ingest/daolicious_ingest/departments.* | ingest/daolicious_ingest/ingredient_icons.*) unit=true python=true; rated ;;
+    # WebRecipeIdTests reads it too.
+    ingest/tests/fixtures/web_recipe_ids.json) web=true python=true ;;
+    ingest/tests/*) python=true ;;
+    scripts/demo-data.py) unit=true ;;
     # The ingest tests check their icon names against the sprite.
     src/DAOlicious.Web/wwwroot/img/*) unit=true web=true e2e=true python=true; image "$1" ;;
     src/DAOlicious.Web/* | src/DAOlicious.UI/* | src/DAOlicious.App.Core/*) unit=true web=true e2e=true; image "$1" ;;

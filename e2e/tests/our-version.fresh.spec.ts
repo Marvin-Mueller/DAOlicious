@@ -1,11 +1,11 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, fillRows, rowsText } from './fixtures';
 
 // Our version of a recipe (docs/features/our-version.md): editing a recipe from elsewhere
 // saves "Unsere Fassung", the original stays one tap away, and deleting ours brings it back.
 // The demo recipes count as recipes from elsewhere. Second household (project "handy-fresh"),
 // and only a step is added to the red Shakshuka: plan-budget.fresh plans it, but reads only its
 // lines, which stay the same. The test ends by deleting our version again.
-test('Our version: save it from the edit page, switch to the original, delete it', async ({ page }, info) => {
+test('Our version: save it from the edit page, switch to the original, delete it', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -14,8 +14,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
   await page.goto('/recipe/red-shakshuka/edit');
   await expect(page.locator('.edit-ours')).toHaveText('Das Original bleibt erhalten und ist auf der Rezeptseite einen Tipp entfernt.');
   await page.locator('input[name="Form.Title"]').fill('Unsere Shakshuka');
-  const steps = page.locator('textarea[name="Form.Steps"]');
-  await steps.fill(`${await steps.inputValue()}\n${step}`);
+  await fillRows(page, 'Step', `${await rowsText(page, 'Step')}\n${step}`);
   await expectNoHorizontalScroll(page);
   await page.getByRole('button', { name: 'Als unsere Fassung speichern' }).click();
 
@@ -43,7 +42,7 @@ test('Our version: save it from the edit page, switch to the original, delete it
 
   // The edit page opens with our text and saves it again as ours.
   await page.goto('/recipe/red-shakshuka/edit');
-  await expect(page.locator('textarea[name="Form.Steps"]')).toContainText(step);
+  expect(await rowsText(page, 'Step')).toContain(step);
   await expect(page.getByRole('button', { name: 'Unsere Fassung speichern' })).toBeVisible();
 
   // Deleting ours asks once, then the original shows again.

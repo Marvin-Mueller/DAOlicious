@@ -27,11 +27,13 @@ internal static class AppApiRecipeSync
             var recipes = ctx.RequestServices.GetRequiredService<IRecipeQuery>();
             var extras = ctx.RequestServices.GetRequiredService<RecipeExtrasStore>();
             var today = ctx.RequestServices.GetRequiredService<AudienceResolver>().Today();
+            // Still readable until it is purged, but its note goes with it: the app has to say so while it has the text.
+            var deleted = extras.DeletedIds();
             List<string> touched = [];
             List<int> rejected = [];
             foreach (var (index, change) in changes.Index())
             {
-                if (change is { RecipeId: { Length: > 0 and <= 100 } id } && recipes.GetById(id) is { } recipe && Apply(change, recipe, extras, today))
+                if (change is { RecipeId: { Length: > 0 and <= 100 } id } && !deleted.Contains(id) && recipes.GetById(id) is { } recipe && Apply(change, recipe, extras, today))
                 {
                     touched.Add(id);
                 }

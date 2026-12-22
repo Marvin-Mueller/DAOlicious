@@ -18,7 +18,7 @@ internal sealed record OutboxEntry(long Seq, bool Sent, DeviceChange Change);
 /// loaded again, so an answer an older app version stored and this one cannot read counts as
 /// not stored. Every call opens its own pooled connection and may run on any thread.
 /// </summary>
-internal sealed class DeviceStore : IDisposable
+internal sealed partial class DeviceStore : IDisposable
 {
     /// <summary>State names.</summary>
     public const string Account = "account", Household = "household", Shopping = "shopping", Plan = "plan", Diary = "diary", RecipesVersion = "recipes", Today = "today";
@@ -85,32 +85,37 @@ internal sealed class DeviceStore : IDisposable
     /// Makes the file the account's: another account's data and unsent changes are deleted, so
     /// they are neither shown to nor sent for someone else.
     /// </summary>
-    public void UseAccount(string accountId)
+    /// <returns>Whether another account's data was deleted.</returns>
+    public bool UseAccount(string accountId)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
-        if (Read<string>(db, Account) is { } stored && stored != accountId)
+        var other = Read<string>(db, Account) is { } stored && stored != accountId;
+        if (other)
         {
             Clear(db);
         }
 
         Write(db, Account, accountId);
         transaction.Commit();
+        return other;
     }
 
     /// <summary>Deletes everything (signing out).</summary>
     /// <param name="unlessWaiting">Deletes nothing while the outbox holds changes.</param>
-    public void Clear(bool unlessWaiting = false)
+    /// <returns>Whether it was deleted.</returns>
+    public bool Clear(bool unlessWaiting = false)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
         if (unlessWaiting && LastSeq(db) > 0)
         {
-            return;
+            return false;
         }
 
         Clear(db);
         transaction.Commit();
+        return true;
     }
 
     /// <summary>
@@ -200,26 +205,6 @@ internal sealed class DeviceStore : IDisposable
         else
         {
             Add(db, change);
-        }
-
-        transaction.Commit();
-    }
-
-    /// <summary>Takes a planned meal off the plan (<see cref="MealUndo"/>).</summary>
-    public void RemoveMeal(string mealId)
-    {
-        using var db = Open();
-        using var transaction = db.BeginTransaction();
-        var undo = MealUndo.Of(
-            MealIds(db).GetValueOrDefault(mealId, mealId), Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], Waiting(db, OutboxLane.Plan));
-        foreach (var entry in undo.Dropped)
-        {
-            Delete(db, entry.Seq);
-        }
-
-        if (undo.Removal is { } removal)
-        {
-            Add(db, removal);
         }
 
         transaction.Commit();
@@ -363,10 +348,6 @@ internal sealed class DeviceStore : IDisposable
     private static void Clear(SqliteConnection db) =>
         _ = Run(db, "DELETE FROM state; DELETE FROM recipe; DELETE FROM outbox; DELETE FROM meal_id; DELETE FROM refused;");
 
-    /// <summary>The server's ids of the meals planned on this device.</summary>
-    private static Dictionary<string, string> MealIds(SqliteConnection db) =>
-        Rows(db, "SELECT local, id FROM meal_id", r => (Local: r.GetString(0), Id: r.GetString(1))).ToDictionary(m => m.Local, m => m.Id, StringComparer.Ordinal);
-
     /// <summary>
     /// The lane's changes in order, meals named by the server's id where it is known. A row this
     /// version cannot read (written by a newer one before going back) stays for the version that can.
@@ -381,6 +362,7 @@ internal sealed class DeviceStore : IDisposable
             {
                 MealRemoved removed => removed with { MealId = ids.GetValueOrDefault(removed.MealId, removed.MealId) },
                 LeftoversSet set => set with { MealId = ids.GetValueOrDefault(set.MealId, set.MealId) },
+                MealMoved moved => moved with { MealId = ids.GetValueOrDefault(moved.MealId, moved.MealId) },
                 _ => e.Change!,
             }))];
     }
