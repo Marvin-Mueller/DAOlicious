@@ -91,3 +91,53 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(meal).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test.describe('Menu with a small photo', () => {
+  test.use({ serviceWorkers: 'block' }); // page.route does not see what a service worker fetches
+
+  for (const [kind, colour] of [['dark', '#140f0c'], ['light', '#e9e2d6']]) {
+    test(`a ${kind} one leaves the overview readable and long names off the paper's edge`, async ({ page }) => {
+      await page.goto(recipe);
+      const photo = Buffer.from((await page.evaluate(fill => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 400;
+        const pen = canvas.getContext('2d')!;
+        pen.fillStyle = fill;
+        pen.fillRect(0, 0, 600, 400);
+        return canvas.toDataURL('image/png');
+      }, colour)).split(',')[1], 'base64');
+      await page.route(/\/recipe-images\/yellow-kartoffelstock\.jpg/, route => route.fulfill({ contentType: 'image/png', body: photo }));
+
+      await page.locator('.section-dock [data-tour="plan"]').click();
+      const days = page.locator('form[action="/week/plan"] select[name=day] option');
+      const day = (await days.nth(await days.count() - (kind === 'dark' ? 1 : 2)).getAttribute('value'))!;
+      await page.locator('form[action="/week/plan"] select[name=day]').selectOption(day);
+      await page.locator('form[action="/week/plan"] select[name=meal]').selectOption('Dinner');
+      await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+
+      try {
+        await page.goto(`/week/menu?from=${day}&to=${day}&show=menu&show=recipes&design=plain&title=Familienwochenende%20in%20den%20Bergen`);
+        const sheet = page.getByTestId('menu-recipe').first();
+        await expect(sheet).toHaveClass(/menu-paper--small/);
+        await expect(sheet).toHaveClass(kind === 'dark' ? /menu-paper--dark/ : /^(?!.*menu-paper--dark)/);
+
+        // The overview goes without the photo, so its name is dark on white in either case.
+        const cover = page.getByTestId('menu-cover');
+        await expect(cover).toHaveClass(/menu-paper--bare/);
+        await expect(cover.locator('.menu-paper__photo')).toBeHidden();
+        expect(await cover.locator('.menu-cover__title').evaluate(el => getComputedStyle(el).color))
+          .toBe(await cover.evaluate(el => getComputedStyle(el).color));
+
+        await sheet.locator('.menu-recipe__title').evaluate(el => {
+          el.textContent = 'Mediterrane Hähnchen-Gemüse-Pfanne mit Süsskartoffeln, Zucchini und Kokosmilch';
+        });
+        for (const top of firstLines(await page.pdf({ preferCSSPageSize: true }))) expect(top).toBeGreaterThan(10);
+      } finally {
+        await page.goto(`/week?from=${day}`);
+        await afterPost(page, () => removeMeal(page.locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) })
+          .locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) }).first()));
+      }
+    });
+  }
+});

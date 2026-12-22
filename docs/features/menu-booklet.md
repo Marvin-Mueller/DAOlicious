@@ -34,7 +34,7 @@ by day, one sheet per recipe and the shopping list.
 6. **Paper:** a sheet is laid out once, at A4 in millimetres and points, and the preview is that
    sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
    drawings run to the edge; a printer that cannot print there crops or shrinks the
-   sheet, which only leaves a white frame: text keeps 10 mm from every edge, also on the pages a sheet runs onto. No sheet has a full-page fill, and
+   sheet, which only leaves a white frame: text keeps 10 mm from every edge, also on the pages a sheet runs onto (`box-decoration-break: clone`; not checked in Safari, which may print the next page of a very long overview or ingredient list from the edge). No sheet has a full-page fill, and
    nothing uses CSS gradients, masks or transparency: Apple's PDF viewer showed such a fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
@@ -61,7 +61,7 @@ by day, one sheet per recipe and the shopping list.
     the picture itself (`js/menu-photos.js`) and ends in the paper's white. A dark photo (its lower
     corners decide) would turn to grey fog on the way: it runs into its own dark instead, and the name stands on it in white. A long recipe (over 20 lines) has photo and ingredients on
     one sheet and the steps on the next. A photo narrower than 800 px takes the top right
-    corner instead of blurring, and melts towards the name beside it as well. Without a photo the design's drawing takes the corner, in the plain
+    corner instead of blurring, and melts towards the name beside it as well; the overview leaves it out. Without a photo the design's drawing takes the corner, in the plain
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
     in the plain design the first dish's photo. The card for the table has no photo, in the plain
     design its day as the number. Printing waits up to four seconds for photos still loading or melting. Without script a photo ends in a straight edge.

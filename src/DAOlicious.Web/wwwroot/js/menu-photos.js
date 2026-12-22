@@ -105,6 +105,10 @@
         const small = photo.naturalWidth < sharpFrom;
         const dark = lightness(edgeColour(photo)) < darkBelow;
         const sheet = img.closest('.menu-paper');
+        // The overview has room for a large photo or none: without one it stays plain type.
+        const bare = small && sheet.classList.contains('menu-cover');
+        sheet.classList.toggle('menu-paper--bare', bare);
+        if (bare) return;
         sheet.classList.toggle('menu-paper--small', small);
         sheet.classList.toggle('menu-paper--dark', dark);
         const name = dark ? sheet.querySelector('.menu-paper__name').offsetHeight : 0;

@@ -13,7 +13,7 @@
     <div class="menu-shopping__groups">
         @foreach (var (department, lines) in Groups)
         {
-            <section class="menu-shopping__group@(lines.Count > LongGroup ? " menu-shopping__group--long" : "")">
+            <section class="menu-shopping__group@(lines.Sum(l => 1 + Notes(l).Count()) > LongGroup ? " menu-shopping__group--long" : "")">
                 <h3>@T.DepartmentName(department)</h3>
                 <ul>
                     @foreach (var line in lines)
@@ -28,7 +28,7 @@
 </section>
 
 @code {
-    // From here on a department may not fit what is left of a page.
+    // Lines and their notes: from here on a department may not fit what is left of a page.
     private const int LongGroup = 14;
 
     /// <summary>The lines by department.</summary>
