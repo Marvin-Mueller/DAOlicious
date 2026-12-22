@@ -247,7 +247,7 @@ public sealed partial class ShoppingEndpointsTests
         Assert.Contains("data-shop-pending", html, StringComparison.Ordinal);
         Assert.Contains("data-shop-queued", html, StringComparison.Ordinal);
         Assert.Contains("action=\"/shopping/tick\"", html, StringComparison.Ordinal);
-        Assert.Contains("js/offline", html, StringComparison.Ordinal);
+        Assert.Contains("js/bundle.", html, StringComparison.Ordinal);
     }
 
     [Fact]
