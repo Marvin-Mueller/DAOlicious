@@ -139,6 +139,10 @@ def test_what_goes_with_cured_fish_is_not_the_fish() -> None:
     for name in ("Gravlax-Gewürz", "Graved Lachsgewürz", "Gravlax-Beize", "Gewürz für Gravlax"):
         assert department_of(name) == "spices", name
         assert ingredient_icons.icon_of(name) != "salmon", name
+    for name in ("Lachs mit Gravlaxsauce", "Lachs mit Gravlax-Gewürz", "Graved Lachs + Senfsauce"):
+        assert department_of(name) == "meat-fish", name
+        assert ingredient_icons.icon_of(name) == "salmon", name
+    assert department_of("Nudeln mit Graved-Lachs-Sauce") == "pantry"
     assert department_of("Dill für Gravlax") == "produce"
     assert ingredient_icons.icon_of("Dill für Gravlax") == "dill"
     assert department_of("Senfsauce für Gravlax") == department_of("Senfsauce")

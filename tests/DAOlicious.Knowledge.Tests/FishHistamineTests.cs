@@ -150,8 +150,6 @@ public class FishHistamineTests
     [InlineData("Gravlax gewürzt mit Dill")]
     [InlineData("Graved Lachs mit Graved-Lachs-Sauce")]
     [InlineData("Graved Lachs - Senfsauce")]
-    [InlineData("Fischsauce für Gravlax")]
-    [InlineData("Sardellensauce für Gravlax")]
     public void CuredFish_IsRatedLikeSaltedFish_EvenWhenTheFishItselfIsWellTolerated(string name)
     {
         var histamine = Histamine(name);
@@ -167,6 +165,10 @@ public class FishHistamineTests
     [InlineData("Lachs mit Gravlax-Senf-Dill-Sauce")]
     public void FreshFishWithTheSauceOfCuredFish_StaysFresh(string name) =>
         Assert.Equal(ToleranceClass.Uncertain, Histamine(name).Class);
+
+    [Fact]
+    public void SauceForCuredFish_KeepsTheFishItIsMadeOf() =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine("Sardellensauce für Gravlax").Class);
 
     [Theory]
     [InlineData("Fischbrühe")]

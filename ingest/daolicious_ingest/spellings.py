@@ -33,7 +33,8 @@ _COLOUR_AFTER_RE = re.compile(
 _FORM_AFTER_RE = re.compile(
     r"^([^\W\d_][\w-]*)\s*,\s*(?:"
     # "frisch mariniert" is fresh fish the cook marinates, "frisch gebeizt" is still cured.
-    r"(?:(?:kalt|hei(?:ß|ss)|haus|selbst|frisch|mild|leicht)[-\s]*)*(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
+    r"(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild|leicht)[-\s]*)*"
+    r"(?P<cured>ger(?:ä|ae)uchert|gebeizt|grav[ae]d)"
     r"|(?:(?:kalt|hei(?:ß|ss)|sauer|luft)[-\s]*)?"
     r"(?P<kept>getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert)"
     r")(?:e|er|es|en)?(?=[\s,;]|$)",
@@ -126,18 +127,22 @@ def colour_in_front(text: str) -> str:
 # Names after normalize(): "Gravlax-Senf-Dill-Sauce", "Graved Lachsgewürz". What goes with cured
 # fish holds none of it, the same rule as CuredFishSauces.cs has for the rating.
 _CURED_FISH = r"(?:grav(?:ed|ad)? ?(?:lachs|lax)|beizlachs)"
-_CURED_FISH_SAUCE_RE = re.compile(
+_CURED_FISH_SAUCE = (
     rf"\b{_CURED_FISH}(?: ?(?:honig|senf|dill))* ?"
     r"(?:(?P<sauce>saucen?|sossen?|dressings?)|gewuerz(?:e|mischung(?:en)?|zubereitung)?|beize)\b"
 )
-_FOR_CURED_FISH_RE = re.compile(rf"(?<=\w) (?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}$")
+_CURED_FISH_SAUCE_RE = re.compile(_CURED_FISH_SAUCE)
+# Behind another food neither the fish nor its sauce says what is bought.
+_BESIDE_A_FOOD_RE = re.compile(
+    rf"(?<=\w) (?:(?:fuer|zum?) (?:(?:den|einen) )?{_CURED_FISH}|mit {_CURED_FISH_SAUCE})$"
+)
 
 
 def fold_cured_fish_sauce(name: str) -> str:
-    """The sauce or spice mix named after cured fish as "gravlaxsauce" or "gewuerz", and what is
-    only meant for the fish ("dill fuer gravlax") without it. ``name`` is normalized."""
-    folded = _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", name)
-    return _FOR_CURED_FISH_RE.sub("", folded)
+    """The sauce or spice mix named after cured fish as "gravlaxsauce" or "gewuerz"; "dill fuer
+    gravlax" and "lachs mit gravlaxsauce" keep only the food in front. ``name`` is normalized."""
+    food = _BESIDE_A_FOOD_RE.sub("", name)
+    return _CURED_FISH_SAUCE_RE.sub(lambda m: "gravlaxsauce" if m["sauce"] else "gewuerz", food)
 
 
 def fold_spelling(name: str) -> str:
