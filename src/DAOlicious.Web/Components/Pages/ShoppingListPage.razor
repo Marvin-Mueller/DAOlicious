@@ -42,6 +42,10 @@
     </div>
 </header>
 <ShopViewSwitch />
+@if (_lines.Count > 0 && _trip is null && _markets.FirstOrDefault() is { } first)
+{
+    <ShopMarketCard Market="first" />
+}
 @if (_lines.Count > 0)
 {
     <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
