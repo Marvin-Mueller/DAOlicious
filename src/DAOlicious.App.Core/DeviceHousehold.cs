@@ -18,6 +18,12 @@ public sealed class DeviceHousehold(AppHouseholdResponse household)
     /// <summary>The account's own person ("that's me"), or null.</summary>
     public string? OwnPersonId => _household.Me.PersonId;
 
+    /// <summary>Everyone in display order.</summary>
+    public IReadOnlyList<PersonProfile> People => _household.People;
+
+    /// <summary>The saved groups.</summary>
+    public IReadOnlyList<CookingGroup> Groups => _household.Groups;
+
     /// <summary>
     /// The party for a "Today for" key; without a valid key the default group, else the own
     /// person, else everyone together (the web app's fallback for a signed-in account).

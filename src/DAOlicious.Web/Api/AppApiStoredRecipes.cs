@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Web.Pwa;
+using DAOlicious.Web.Recipes;
 using Microsoft.Net.Http.Headers;
 
 namespace DAOlicious.Web.Api;
@@ -29,7 +30,7 @@ internal static class AppApiStoredRecipes
                 return;
             }
 
-            var recipes = Read(ctx.RequestServices.GetRequiredService<IRecipeQuery>());
+            var recipes = Read(ctx.RequestServices.GetRequiredService<IRecipeQuery>(), ctx.RequestServices.GetRequiredService<RecipeExtrasStore>());
             var hash = await HashAsync(recipes, ctx.RequestAborted).ConfigureAwait(false);
             var same = known?.EndsWith("." + hash, StringComparison.Ordinal) == true;
             await WriteAsync(ctx, new AppStoredRecipesResponse($"{stamp}.{hash}", same ? null : recipes)).ConfigureAwait(false);
@@ -38,10 +39,15 @@ internal static class AppApiStoredRecipes
         return signedIn;
     }
 
-    private static List<AppStoredRecipe> Read(IRecipeQuery query) =>
-        [.. query.Query(RecipeFilter.Default with { HideRed = false })
+    private static List<AppStoredRecipe> Read(IRecipeQuery query, RecipeExtrasStore extras)
+    {
+        // Recipes in the trash stay in the DB; no list shows them.
+        var deleted = extras.DeletedIds();
+        return [.. query.Query(RecipeFilter.Default with { HideRed = false })
+            .Where(item => !deleted.Contains(item.Id))
             .Select(item => query.GetById(item.Id) is { } recipe ? new AppStoredRecipe(recipe, item.AddedAt) : null)
             .OfType<AppStoredRecipe>()];
+    }
 
     private static async Task<string> HashAsync(List<AppStoredRecipe> recipes, CancellationToken cancel)
     {
