@@ -1,0 +1,115 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Kernels, pieces, slivers, flakes and flour of a nut are the nut (NutForms.cs): same swaps, same
+/// histamine rating, and never the wheat of "mehl" or "griess".
+/// </summary>
+public class NutFormTests
+{
+    private const FoodTraits Wheat = FoodTraits.Gluten | FoodTraits.Wheat | FoodTraits.Fructans;
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+
+    [Theory]
+    [InlineData("haselnusskerne", "haselnuss")]
+    [InlineData("gehackte haselnusskerne", "haselnuss")]
+    [InlineData("haselnussblättchen", "haselnuss")]
+    [InlineData("haselnuss-stücke", "haselnuss")]
+    [InlineData("mandelblättchen", "mandel")]
+    [InlineData("mandelstifte", "mandel")]
+    [InlineData("mandelsplitter", "mandel")]
+    [InlineData("cashewkerne", "cashew")]
+    [InlineData("cashewnusskerne", "cashew")]
+    [InlineData("pistazienkerne", "pistazie")]
+    [InlineData("pekannusshälften", "pekannuss")]
+    [InlineData("paranusskerne", "paranuss")]
+    [InlineData("macadamianusskerne", "macadamianuss")]
+    [InlineData("walnussstückchen", "walnuss")]
+    [InlineData("baumnussmehl", "walnuss")]
+    [InlineData("erdnusskerne", "erdnuss")]
+    public void Shape_HasTheSwapsTraitsAndRatingOfItsNut(string shape, string nut)
+    {
+        foreach (var context in new[] { CookingContext.Baking, CookingContext.RawTopping, CookingContext.Any })
+        {
+            Assert.Equal(Swaps(nut, context), Swaps(shape, context));
+        }
+
+        Assert.NotEmpty(Swaps(shape, CookingContext.RawTopping));
+        var expected = Kb.LookupProfile(nut, nut)!;
+        var actual = Kb.LookupProfile(shape, shape)!;
+        Assert.Equal(expected.Contains, actual.Contains);
+        Assert.Equal(expected.Histamine, actual.Histamine);
+        Assert.Equal(Kb.GapOf(nut, nut), Kb.GapOf(shape, shape));
+    }
+
+    [Theory]
+    [InlineData("pistazienmehl", FoodTraits.Pistachio)]
+    [InlineData("cashewmehl", FoodTraits.Cashew)]
+    [InlineData("pekannussmehl", FoodTraits.Pecan)]
+    [InlineData("nussmehl", FoodTraits.TreeNuts)]
+    [InlineData("mandelgriess", FoodTraits.Almond)]
+    [InlineData("haselnussgrieß", FoodTraits.Hazelnut)]
+    [InlineData("erdnussmehl", FoodTraits.Peanut)]
+    public void GroundNuts_CarryTheNut_AndNoWheat(string name, FoodTraits nut)
+    {
+        var profile = Kb.LookupProfile(name, name)!;
+
+        Assert.True(profile.Contains.HasFlag(nut));
+        Assert.Equal(FoodTraits.None, (profile.Contains | profile.MayContain) & Wheat);
+        Assert.DoesNotContain(Swaps(name, CookingContext.Baking), s => s.StartsWith("Glutenfreie", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("mandelgriess", "mandelmehl")]
+    [InlineData("haselnussschrot", "haselnussmehl")]
+    public void GroundNuts_GetTheSwapsOfNutFlour(string name, string flour) =>
+        Assert.Equal(Swaps(flour, CookingContext.Baking), Swaps(name, CookingContext.Baking));
+
+    [Theory]
+    [InlineData("erdmandelmehl")]
+    [InlineData("kokosnussmehl")]
+    [InlineData("kokosnussstücke")]
+    [InlineData("butternusskerne")]
+    public void WhatOnlySoundsLikeANut_CarriesNone(string name) =>
+        Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains);
+
+    [Theory]
+    [InlineData("50 g Mehl und Mandelstifte", "mehl und mandelstifte")]
+    [InlineData("Mandelblättchen-Kekse", "mandelblättchen-kekse")]
+    public void WheatNextToANut_Stays(string raw, string name) =>
+        Assert.True(TraitMatcher.LoadEmbedded().Match(name, raw).Contains.HasFlag(FoodTraits.Wheat | FoodTraits.Almond));
+
+    [Theory]
+    [InlineData("halbe walnuss", 2)]
+    [InlineData("halbe walnusskerne", 2)]
+    [InlineData("halbe baumnusskerne", 2)]
+    [InlineData("walnusskernhälften", 2)]
+    [InlineData("halbierte walnüsse", 4)]
+    [InlineData("walnusskerne", 4)]
+    public void CountedWalnuts_WeighAsWholeOrHalf(string name, int gramsPerPiece)
+    {
+        var swap = Assert.Single(Kb.FindAll(name, name, CookingContext.Baking), s => s.ToDisplay == "Gemahlene Kürbiskerne");
+
+        Assert.Equal(gramsPerPiece, Assert.Single(swap.Units).Amount);
+    }
+
+    [Theory]
+    [InlineData("mandel")]
+    [InlineData("mandelmus")]
+    [InlineData("mandelmehl")]
+    [InlineData("ganze mandeln")]
+    public void Almonds_TakeTheAlmondRowOfTheList_NotNutsInGeneral(string name)
+    {
+        if (!TestSighi.HasFullList)
+        {
+            return;
+        }
+
+        Assert.Equal(Kb.LookupProfile("mandeln", "")!.Histamine, Kb.LookupProfile(name, name)!.Histamine);
+    }
+
+    private static List<string> Swaps(string name, CookingContext context) =>
+        [.. Kb.FindAll(name, name, context).Where(s => !s.LabelCheck).Select(s => s.ToDisplay)];
+}

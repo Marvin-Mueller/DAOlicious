@@ -1254,8 +1254,6 @@ Nickel amaretti
 Nickel baumnuesse
 Nickel baumnuss
 Nickel baumnusshaelfte
-Nickel baumnusskern
-Nickel baumnussstueck
 Nickel bohne
 Nickel borlotti
 Nickel brechbohne
@@ -1265,7 +1263,6 @@ Nickel butterbohne
 Nickel cannellini
 Nickel cantucci
 Nickel cashew
-Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewmus
@@ -1298,7 +1295,9 @@ Nickel hafermehl
 Nickel haferobers
 Nickel hafersahne
 Nickel halbe baumnuesse
+Nickel halbe baumnuss
 Nickel halbe walnuesse
+Nickel halbe walnuss
 Nickel haselnuesse
 Nickel haselnuss
 Nickel haselnuss schnecke
@@ -1398,9 +1397,6 @@ Nickel wachsbohne
 Nickel walnuesse
 Nickel walnuss
 Nickel walnusshaelfte
-Nickel walnusskern
-Nickel walnussmehl
-Nickel walnussstueck
 Nickel zimtstern
 
 ## open: No substitute fixes Nightshades for these entries yet.

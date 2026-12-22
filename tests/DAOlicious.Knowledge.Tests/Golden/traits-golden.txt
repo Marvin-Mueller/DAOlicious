@@ -500,6 +500,27 @@ Butter zum Ausbraten                   => Milk ; -
 80 g Walnusshälften                    => TreeNuts, Walnut, Nickel ; -
 100 g Baumnusskerne, gemahlen          => TreeNuts, Walnut, Nickel ; -
 12 Baumnusshälften                     => TreeNuts, Walnut, Nickel ; -
+# shapes of a nut read as the nut (NutForms.cs): no wheat from "mehl" or "griess"
+50 g Haselnussblättchen                => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; - ; H=Uncertain
+100 g Haselnusskerne                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; - ; H=Uncertain
+50 g Haselnussgriess                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
+50 g Mandelgriess                      => TreeNuts, Almond, Nickel ; - ; H=Uncertain
+2 EL Mandel-Stifte                     => TreeNuts, Almond, Nickel ; - ; H=Uncertain
+100 g Mandeln                          => TreeNuts, Almond, Nickel ; - ; H=Uncertain
+100 g Baumnussmehl                     => TreeNuts, Walnut, Nickel ; - ; H=Avoid
+8 halbe Walnusskerne                   => TreeNuts, Walnut, Nickel ; - ; H=Avoid
+50 g Walnussbruch                      => TreeNuts, Walnut, Nickel ; - ; H=Avoid
+50 g Cashewstücke                      => TreeNuts, Cashew, Gos, Nickel ; - ; H=Uncertain
+50 g Cashewmehl                        => TreeNuts, Cashew, Gos, Nickel ; -
+50 g Pistazienmehl                     => TreeNuts, Pistachio, Gos, Nickel ; - ; H=WellTolerated
+50 g Pekannussmehl                     => TreeNuts, Pecan, Nickel ; -
+50 g Nussmehl                          => TreeNuts, Nickel ; AllNutKinds, BirchPollenFoods
+50 g Erdnussmehl                       => Peanut, Nickel, GrassPollenFoods ; - ; H=Avoid
+50 g Erdmandelmehl                     => - ; -
+50 g Kokosnussmehl                     => - ; -
+50 g Butternusskerne                   => - ; -
+300 g Kalbsnussstück                   => Meat, MammalMeat ; -
+4 Mandelblättchen-Kekse                => Gluten, Wheat, Fructans, Nickel, TreeNuts, Almond ; Milk, Egg, Soy
 200 g Nussmischung                     => TreeNuts, Nickel ; AllNutKinds, Peanut, BirchPollenFoods, GrassPollenFoods
 1 EL Walnussöl                         => TreeNuts, Walnut ; -
 30 g Pinienkerne, geröstet               => PineNuts ; -

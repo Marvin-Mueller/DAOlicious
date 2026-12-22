@@ -970,7 +970,6 @@
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts"], "note": "Cremig wie Cashewmus, aber weniger süss; in Saucen und Dressings mit etwas Wasser glatt rühren. Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
         { "toDisplay": "Kürbiskernmus", "toCanonical": "kürbiskernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "note": "Bindet ähnlich wie das Original, ist dunkelgrün und schmeckt kräftiger." } ] },
     { "key": "cashewmus",   "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"], "alternativesOf": "cashewbutter" },
-    { "key": "cashewkern",  "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"], "alternativesOf": "cashew" },
     { "key": "haselnussmus","match": "part",   "contains": ["TreeNuts", "Hazelnut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Sonnenblumenkernmus", "toCanonical": "sonnenblumenkernmus", "context": "Any", "quality": "Noticeable", "fixes": ["TreeNuts", "BirchPollenFoods"], "note": "Streicht und bindet ähnlich wie Nussmus, schmeckt aber kräftiger nach Kernen; Etikett prüfen, ob Spuren von Nüssen ausgeschlossen sind." },
@@ -1180,20 +1179,17 @@
     // ("Nüsse", "Nussmischung", "Krokant") make every single nut "depends on the product"
     // when loaded (TreeNutKinds.Normalize), so they need no list here.
     { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
-    // Shelled walnuts: "kern" is no head tail (it would turn "Kirschkerne" into cherries), so the
-    // kernels, pieces and flour are named here and share the walnut swaps. Halves have their own amount.
-    { "key": "walnusskern",    "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    // Kernels, pieces, slivers and flour of any nut read as the nut itself (NutForms.cs), so they
+    // need no entry. Walnut halves have their own amount.
     { "key": "walnusshaelfte", "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
         { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "g" } ], "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
-    { "key": "baumnusskern",   "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
-    { "key": "walnussmehl", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
-    { "key": "walnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
-    { "key": "baumnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe walnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe walnuss", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
+    { "key": "halbe baumnuss", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe baumnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "cashewnuss",    "match": "part",   "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"],
       "alternatives": [ { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Gos", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
