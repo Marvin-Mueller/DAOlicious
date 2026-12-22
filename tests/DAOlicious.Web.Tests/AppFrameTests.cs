@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
@@ -53,9 +54,70 @@ public sealed partial class AppFrameTests
         Assert.All(AppRoutes.Tabs, tab =>
         {
             Assert.NotEqual(tab.TextKey, texts[tab.TextKey]);
-            var image = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Resources", "Images", $"tab_{tab.Icon}.svg"));
-            Assert.Contains($"d=\"{IconPaths.Phosphor[tab.Icon].Line}\"", image, StringComparison.Ordinal);
+            AssertAppImage("tab", tab.Icon);
         });
+    }
+
+    [Fact]
+    public void Chrome_InTheApp_KeepsOnlyWhatItCanCarryOut_WithAnImageEach()
+    {
+        var texts = Texts.For(UiLanguage.German);
+        var recipe = RecipeChrome.For(texts, EveryStep).ForApp();
+
+        Assert.Empty(recipe.Actions);
+        Assert.Equal(["tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
+        Assert.Equal(["cook"], recipe.Dock.Select(item => item.Id));
+        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. recipe.Menu, .. recipe.Dock],
+            item => AssertAppImage("bar", item.Icon));
+    }
+
+    [Fact]
+    public void Chrome_OfATab_LeadsToHelpForItAndToTheSettings()
+    {
+        var chrome = AppChrome.ForTab(Texts.For(UiLanguage.German), AppRoutes.Tabs[1]);
+
+        Assert.Equal("Woche", chrome.Title);
+        Assert.Equal([new ChromeOpen("/help?from=%2Fweek"), new ChromeOpen("/profile")], chrome.Actions.Select(item => item.Action));
+    }
+
+    [Fact]
+    public void Chrome_OfARecipeInTheTrash_OffersNeitherEditNorDelete()
+    {
+        var chrome = RecipeChrome.For(Texts.For(UiLanguage.German), EveryStep with { Deleted = true });
+
+        Assert.DoesNotContain(chrome.Menu, item => item.Id is "homemade" or "edit" || item.Destructive);
+    }
+
+    [Fact]
+    public void Chrome_PutsWhatTakesAwayLast_AndAsksOnlyWhereThereIsNoUndo()
+    {
+        var chrome = RecipeChrome.For(Texts.For(UiLanguage.German), EveryStep);
+
+        Assert.Equal(["delete-own", "delete"], chrome.Menu.SkipWhile(item => !item.Destructive).Select(item => item.Id));
+        Assert.NotNull(Assert.IsType<ChromeChange>(chrome.Menu[^2].Action).Confirm);
+        Assert.Null(Assert.IsType<ChromeChange>(chrome.Menu[^1].Action).Confirm);
+    }
+
+    [Fact]
+    public void Chrome_WithoutAnyNextStep_HasNoDock() =>
+        Assert.Empty(RecipeChrome.For(Texts.For(UiLanguage.German), new("1", "Suppe")).Dock);
+
+    private static readonly RecipeChromeState EveryStep = new("1", "Suppe")
+    {
+        HasOwn = true,
+        CanAddPhoto = true,
+        CanAddVideo = true,
+        SourceUrl = "https://example.org/suppe",
+        TriedPath = "/recipe/1#vertragen",
+        CookPath = "/recipe/1/cook",
+        CanPlan = true,
+        ShopForm = "shop-cta",
+    };
+
+    private static void AssertAppImage(string kind, string icon)
+    {
+        var image = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Resources", "Images", $"{kind}_{icon}.svg"));
+        Assert.Contains($"d=\"{IconPaths.Phosphor[icon].Line}\"", image, StringComparison.Ordinal);
     }
 
     [Fact]

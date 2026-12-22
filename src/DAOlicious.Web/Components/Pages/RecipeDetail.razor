@@ -30,6 +30,7 @@ else if (_recipe is null)
 else
 {
     var tone = VerdictText.Tone(_recipe.Verdict);
+    var chrome = Chrome(Version);
     @* Blocking ingredients first: they decide the red verdict. *@
     var flags = _recipe.Flags.OrderByDescending(FlagText.Blocks).ToList();
     var tolerated = _recipe.ToleratedFlags ?? [];
@@ -54,20 +55,21 @@ else
         <div class="recipe__bar">
             <a href="/" class="back-link"><Icon Name="chevron-left" />@T["Nav.Recipes"]</a>
             @* The compact title once the large one has scrolled away (phones, css/recipe-hero.css). *@
-            <span class="recipe__bar-title" aria-hidden="true">@_recipe.Title</span>
+            <span class="recipe__bar-title" aria-hidden="true">@chrome.Title</span>
         <div class="recipe__tools">
-            <form method="post" action="/recipes/favorite" data-enhance data-instant="pressed" class="recipe__fav">
-                <AntiforgeryToken />
-                <input type="hidden" name="recipeId" value="@_recipe.Id" />
-                <input type="hidden" name="favorite" value="@(_extras.Favorite ? "false" : "true")" data-instant-flip />
-                <button type="submit" class="icon-btn fav-btn glass-btn" aria-pressed="@(_extras.Favorite ? "true" : "false")"
-                        aria-label="@T["Recipe.Favorite"]" title="@T["Recipe.Favorite"]">
-                    <Icon Name="heart" />
-                </button>
-            </form>
-            <RecipeMoreSheet RecipeId="@_recipe.Id" Title="@_recipe.Title" ImagePath="@ShownImage" CanAddPhoto="@(_extras.PhotoCount < RecipePhotoStore.MaxPerRecipe)" CanAddVideo="@((_extras.Videos?.Count ?? 0) < RecipeVideo.MaxPerRecipe)" Minutes="_recipe.TotalTimeMinutes"
-                             Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" HasNote="@(!string.IsNullOrEmpty(_extras.Note))"
-                             SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" HasOwn="_own is not null" Deleted="_extras.DeletedAt is not null" />
+            @foreach (var item in chrome.Actions)
+            {
+                <form method="post" action="@RecipeChrome.FavoritePath" data-enhance data-instant="pressed" class="recipe__fav">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="recipeId" value="@_recipe.Id" />
+                    <input type="hidden" name="favorite" value="@(item.Pressed == true ? "false" : "true")" data-instant-flip />
+                    <button type="submit" class="icon-btn fav-btn glass-btn" aria-pressed="@(item.Pressed == true ? "true" : "false")"
+                            aria-label="@item.Label" title="@item.Label">
+                        <Icon Name="@item.Icon" />
+                    </button>
+                </form>
+            }
+            <RecipeMoreSheet Chrome="chrome" ImagePath="@ShownImage" Minutes="_recipe.TotalTimeMinutes" Verdict="_recipe.Verdict" Uncertain="_recipe.Uncertain" />
             @Share(Version)
         </div>
         </div>
@@ -400,8 +402,7 @@ else
 
     private RenderFragment Dock(string? version) => __builder =>
     {
-        <RecipeSectionDock data-version-part="dock" CookUrl="@(_recipe!.Instructions.Count > 0 ? CookUrlFor(version) : null)"
-                           CanPlan="!Swapping" PlanLabel="@PlanLabel" ShopForm="@(_recipe.Ingredients.Any() ? ShopFormId : null)" Added="AddedToList is not null" />
+        <RecipeSectionDock data-version-part="dock" Items="Chrome(version).Dock" />
     };
 
     protected override void OnParametersSet()
