@@ -34,20 +34,20 @@ public static class DiaryTestEndpoints
             var entries = diary.For(person.Id);
             if (DiaryPhases.Current(entries) is not { Phase: DietPhase.Testing } phase || Running(diary, person.Id, audiences) is not null)
             {
-                return "fehlt";
+                return DiaryEndpoints.NothingSaved;
             }
 
             var (food, status) = phase.Diet == EliminationDiet.LowFodmap
-                ? (Pick(person.Settings, form["pick"].ToString()), "fehlt")
+                ? (Pick(person.Settings, form["pick"].ToString()), DiaryEndpoints.NothingSaved)
                 : Typed(services.GetRequiredService<IIngredientCatalog>(), person.Settings, form["food"].ToString(), services.GetRequiredService<RecipeExtrasStore>().DeletedIds());
             if (food is null || Amounts(form, food) is not { } grams)
             {
-                return food is null ? status : "fehlt";
+                return food is null ? status : DiaryEndpoints.NothingSaved;
             }
 
             var at = form["start"] == Tomorrow ? audiences.FromLocal(audiences.LocalDate(now).AddDays(1).ToDateTime(new TimeOnly(6, 0))) : now;
             var test = new DiaryEntry("", person.Id, at, DiaryKind.Test, Title: food.Name, TestGroup: food.Group, DayGrams: grams);
-            return diary.Add(test, now) ? "phase" : "fehlt";
+            return diary.Add(test, now) ? "phase" : DiaryEndpoints.NothingSaved;
         });
 
         // "Gegessen": today's amount as a test meal of the running test, now.
@@ -57,7 +57,7 @@ public static class DiaryTestEndpoints
             var diary = services.GetRequiredService<DiaryStore>();
             if (RunningStep(diary, person.Id, services, form, TestStep.Eat) is not { } test)
             {
-                return "fehlt";
+                return DiaryEndpoints.NothingSaved;
             }
 
             // The title in the UI language for the timeline; the food keeps its canonical name for the counting.
@@ -65,7 +65,7 @@ public static class DiaryTestEndpoints
             var meal = new DiaryEntry(
                 "", person.Id, now, DiaryKind.Meal, Title: title, Foods: [new DiaryFood(test.Test.Title!, Grams: test.Grams)],
                 IsTest: true, TestGroup: test.Test.TestGroup, TestId: test.Test.Id);
-            return diary.Add(meal, now) ? "mahlzeit" : "fehlt";
+            return diary.Add(meal, now) ? "mahlzeit" : DiaryEndpoints.NothingSaved;
         });
 
         // "Ohne Beschwerden" in the day check: the same day mark as in the timeline, on the day of the test meal,
@@ -77,14 +77,14 @@ public static class DiaryTestEndpoints
             var audiences = services.GetRequiredService<AudienceResolver>();
             if (RunningStep(diary, person.Id, services, form, TestStep.Check) is not { EatenAt: { } eaten })
             {
-                return "fehlt";
+                return DiaryEndpoints.NothingSaved;
             }
 
             var day = audiences.LocalDate(eaten);
             var at = day == audiences.LocalDate(now) ? now : audiences.FromLocal(day.ToDateTime(new TimeOnly(21, 0)));
             if (!DiaryEndpoints.MarkNoComplaints(diary, person.Id, at, audiences, now))
             {
-                return "fehlt";
+                return DiaryEndpoints.NothingSaved;
             }
 
             DiaryDayEndpoints.FromForm(ctx, form, person, eaten, now);
@@ -92,7 +92,7 @@ public static class DiaryTestEndpoints
         });
 
         DiaryEndpoints.MapPost(app, "/diary/test/end", (ctx, form, person, now) =>
-            ctx.RequestServices.GetRequiredService<DiaryStore>().EndTest(form["testId"].ToString(), person.Id, now) ? "phase" : "fehlt");
+            ctx.RequestServices.GetRequiredService<DiaryStore>().EndTest(form["testId"].ToString(), person.Id, now) ? "phase" : DiaryEndpoints.NothingSaved);
 
         // The result at the end of a test (stage 2): only a choice that fits what happened,
         // written into the person's settings and kept on the test entry for the list of finished tests.
@@ -105,14 +105,14 @@ public static class DiaryTestEndpoints
                 || !ReintroductionResult.Fits(test, person.Settings, choice)
                 || diary.SetTestResult(test.Test.Id, person.Id, choice, ReintroductionResult.Prior(person.Settings, test.Test), now) is null)
             {
-                return "fehlt";
+                return DiaryEndpoints.NothingSaved;
             }
 
             // The diary entry is the "only once" gate; when the settings cannot be saved, take it back
             // so the diary never keeps a result the settings did not get.
             return SaveOrRollBack(services, person, ReintroductionResult.Apply(person.Settings, test.Test, choice), () => diary.ClearTestResult(test.Test.Id, person.Id, now, choice.Outcome))
                 ? "test-ergebnis"
-                : "fehlt";
+                : DiaryEndpoints.NothingSaved;
         });
 
         // "Rückgängig": while the pause runs, the result can be taken back; the settings return to what the result replaced.
@@ -124,7 +124,7 @@ public static class DiaryTestEndpoints
                 && diary.ClearTestResult(test.Test.Id, person.Id, now) is { } before
                 && SaveOrRollBack(services, person, ReintroductionResult.Undo(person.Settings, before), () => diary.PutBackTestResult(before, now))
                 ? "phase"
-                : "fehlt";
+                : DiaryEndpoints.NothingSaved;
         });
 
         return app;

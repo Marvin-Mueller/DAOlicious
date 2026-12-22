@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net;
+using DAOlicious.Web.Diary;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Pwa;
 
@@ -77,6 +79,47 @@ public sealed class InstantResultsTests : IDisposable
             ("recipeId", "gratin"), ("original", "Sahne"), ("substitute", "Mondstaub"), ("worked", "true"));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, resp.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("0", HttpStatusCode.NoContent)]
+    [InlineData("20", HttpStatusCode.NoContent)]
+    [InlineData("21", HttpStatusCode.UnprocessableEntity)]
+    [InlineData("-1", HttpStatusCode.UnprocessableEntity)]
+    [InlineData("plus", HttpStatusCode.UnprocessableEntity)]
+    public async Task Guests_FromTheScript_RememberTheCountItself(string count, HttpStatusCode expected)
+    {
+        var resp = await PostAsync("/for/guests", instant: true, ("guests", count), ("returnUrl", "/recipe/gratin"));
+
+        Assert.Equal(expected, resp.StatusCode);
+        var stored = resp.Headers.TryGetValues("Set-Cookie", out var cookies)
+            && cookies.Any(c => c.StartsWith($"{AudienceResolver.GuestCookieName}={count};", StringComparison.Ordinal));
+        Assert.Equal(expected == HttpStatusCode.NoContent, stored);
+    }
+
+    [Theory]
+    [InlineData("/recipe/gratin#zutaten", "/recipe/gratin#zutaten")]
+    [InlineData("//evil.example", "/")]
+    public async Task Guests_PlainPost_GoesBackToTheIngredients(string returnUrl, string expected)
+    {
+        var resp = await PostAsync("/for/guests", instant: false, ("guests", "1"), ("returnUrl", returnUrl));
+
+        Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
+        Assert.Equal(expected, resp.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task NoComplaints_FromTheScript_Answers204_And422WhenNothingWasStored()
+    {
+        var today = DateTimeOffset.UtcNow.ToString(DiaryEndpoints.DayFormat, CultureInfo.InvariantCulture);
+
+        var stored = await PostAsync("/diary/no-symptoms", instant: true, ("personId", ProfileStore.DefaultId), ("day", today));
+        var broken = await PostAsync("/diary/no-symptoms", instant: true, ("personId", ProfileStore.DefaultId), ("day", "2026-13-40"));
+        var stranger = await PostAsync("/diary/no-symptoms", instant: true, ("personId", "nobody"), ("day", today));
+
+        Assert.Equal(HttpStatusCode.NoContent, stored.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, broken.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, stranger.StatusCode);
     }
 
     [Fact]

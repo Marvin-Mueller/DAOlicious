@@ -19,10 +19,13 @@
         {
             <p class="vote__lead" role="status">@(_notice == VoteEndpoints.TooFew ? T["Vote.TooFew"] : T["Vote.NoWinner"])</p>
         }
-        <form method="post" action="/today/vote/start" data-enhance class="vote__actions">
-            <AntiforgeryToken />
-            <button type="submit" class="btn btn--secondary" data-tour="vote-start">@T["Vote.Start"]</button>
-        </form>
+        <div class="today-card__actions">
+            <form method="post" action="/today/vote/start" data-enhance class="vote__actions">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn--secondary" data-tour="vote-start"><Icon Name="users" />@T["Vote.Start"]</button>
+            </form>
+            @Beside
+        </div>
     </div>
 }
 else if (Vote is { IsOpen: true } open)
@@ -119,6 +122,9 @@ else if (Vote is { IsOpen: false, Outcome: null } && _notice == VoteEndpoints.Al
 
     /// <summary>Whether to offer a new vote (no dinner planned, a party of two or more).</summary>
     [Parameter] public bool Offer { get; set; }
+
+    /// <summary>What sits beside "Gemeinsam wählen" (prototype): "Mit Vorrat kochen".</summary>
+    [Parameter] public RenderFragment? Beside { get; set; }
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 

@@ -236,4 +236,53 @@ public sealed class ReintroductionResultTests
     [InlineData(TestOutcome.Retest, true, false)]
     public void Agrees_OnlyARealResultThatMatchesTheGroupState(TestOutcome outcome, bool avoided, bool agrees) =>
         Assert.Equal(agrees, ReintroductionResult.Agrees(new FinishedTest(FodmapGroup.Fructose, "Mango", outcome, null, DateTimeOffset.UnixEpoch), avoided));
+
+    [Fact]
+    public void Prior_OfAFoodOnNoList_IsOnlyTheGroupState() =>
+        Assert.Equal(new TestPrior(Avoided: true), ReintroductionResult.Prior(Testing, Entry()));
+
+    [Fact]
+    public void Prior_FindsTheFoodAmongOthers_WithoutTakingTheirAmount()
+    {
+        var settings = Testing with
+        {
+            Tolerated = ["Reis", "milch"],
+            ToleratedUpTo = new Dictionary<string, int> { ["Reis"] = 100 },
+            NotTolerated = ["Mango", "MILCH"],
+        };
+
+        Assert.Equal(new TestPrior(Avoided: true, Listed: true, Grams: null, Refused: true), ReintroductionResult.Prior(settings, Entry()));
+    }
+
+    [Fact]
+    public void UpTo_UndoKeepsTheOtherToleratedFoods()
+    {
+        var before = Testing with { Tolerated = ["Reis", "Milch"] };
+        var test = Entry();
+
+        var after = ReintroductionResult.Apply(before, test, new TestChoice(TestOutcome.UpTo, 125));
+        var undone = ReintroductionResult.Undo(after, test with { Outcome = TestOutcome.UpTo, Prior = ReintroductionResult.Prior(before, test) });
+
+        Assert.Equal(["Reis", "Milch"], undone.Tolerated);
+    }
+
+    [Theory]
+    [InlineData(FodmapGroup.None, TestOutcome.Tolerated, null)]
+    [InlineData(FodmapGroup.None, TestOutcome.UpTo, 125)]
+    [InlineData(FodmapGroup.Lactose, TestOutcome.UpTo, 125)]
+    public void ATestWithoutAFoodName_PutsNothingOnTheLists(FodmapGroup group, TestOutcome outcome, int? grams)
+    {
+        var test = Entry(group) with { Title = null };
+
+        var after = ReintroductionResult.Apply(Testing, test, new TestChoice(outcome, grams));
+        var undone = ReintroductionResult.Undo(Testing, test with { Outcome = outcome, Prior = new TestPrior(Avoided: true, Listed: true, Refused: true) });
+
+        Assert.Empty(after.Tolerated ?? []);
+        Assert.Empty(undone.Tolerated ?? []);
+        Assert.Empty(undone.NotTolerated ?? []);
+    }
+
+    [Fact]
+    public void Agrees_NeverWithAnUnknownResult() =>
+        Assert.False(ReintroductionResult.Agrees(new FinishedTest(FodmapGroup.Fructose, "Mango", (TestOutcome)99, null, DateTimeOffset.UnixEpoch), avoided: true));
 }

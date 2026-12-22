@@ -133,13 +133,6 @@ public sealed class LayerRulesTests
             "DAOlicious.Knowledge",
             "DAOlicious.Domain.RecipeScorer");
 
-    /// <summary>
-    /// Known debt, listed in docs/automation/ideas.md: Home.razor catches
-    /// SqliteException instead of a storage-neutral exception from DAOlicious.Data.
-    /// Remove the entry once fixed; never add new ones.
-    /// </summary>
-    private static readonly string[] KnownSqliteLeaks = ["DAOlicious.Web.Components.Pages.Home"];
-
     [Fact]
     public void WebDoesNotAccessSqliteDirectlyOutsideHealthCheck()
     {
@@ -150,9 +143,9 @@ public sealed class LayerRulesTests
             .HaveDependencyOn("Microsoft.Data.Sqlite")
             .GetResult();
 
-        var offenders = (result.FailingTypeNames ?? []).Except(KnownSqliteLeaks).ToList();
+        var offenders = result.FailingTypeNames ?? [];
         Assert.True(
-            offenders.Count == 0,
+            result.IsSuccessful,
             "Web reads the DB only through IRecipeQuery (DAOlicious.Data): " + string.Join(", ", offenders));
     }
 }
