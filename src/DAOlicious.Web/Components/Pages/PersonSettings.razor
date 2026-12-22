@@ -14,7 +14,7 @@
 <div class="narrow">
 <a href="/profile" class="back-link"><Icon Name="chevron-left" />@T["Nav.Settings"]</a>
 <header class="page-header person-head">
-    @if (!IsNew)
+    @if (_person is not null)
     {
         @* Your own person is marked by the accent ring, as in the overview; screen readers hear "Du". *@
         <span class="person-head__avatar@(IsMe ? " person-head__avatar--me" : "")" role="@(IsMe ? "img" : null)"

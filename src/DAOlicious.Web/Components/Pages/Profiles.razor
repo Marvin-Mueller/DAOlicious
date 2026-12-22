@@ -30,12 +30,11 @@
 }
 
 <div class="settings__col">
-    @* Household, people, groups and other households are one area ("das
-       gehört alles zusammen", as simple as possible): one section under the household's name.
-       The people come first because they are what one opens most; people who only eat along
-       now and then follow under a small label; groups and other households, rarely touched,
-       are one row each that opens its own page. Guests of one meal and access show below
-       only while something needs them. *@
+    @* Household, people, groups and other households are one area: one section under the
+       household's name. One list: the household people first because they are what one opens
+       most, then people who only eat along now and then, marked on their row, one add row,
+       and groups; other households, rarely touched, are one row that opens its own page.
+       Guests of one meal and access show below only while something needs them. *@
     <section class="section settings__first" id="leute" aria-labelledby="people-heading">
         @* The household is the default group: its heading opens it (rename, members). *@
         <div class="settings__heading">
@@ -203,7 +202,7 @@
     private RenderFragment PersonRow(PersonProfile p, string? kind = null) => __builder =>
     {
         <SettingsRow Href="@($"/profile/person/{p.Id}")" Initial="@Avatar.Of(p.Name)" Title="@p.Name"
-                     Meta="@(kind is null ? PersonSummary(p) : string.Join(" · ", new[] { kind, PersonSummary(p) }.Where(x => x.Length > 0)))"
+                     Meta="@(kind is null ? PersonSummary(p) : $"{kind} · {PersonSummary(p)}")"
                      Me="@(p.Id == _myPerson ? T["People.You.Mark"] : null)">
             <Trailing>
                 @if (_signsIn.Contains(p.Id))

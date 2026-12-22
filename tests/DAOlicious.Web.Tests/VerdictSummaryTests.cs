@@ -64,6 +64,23 @@ public sealed class VerdictSummaryTests
         Assert.Contains("popovertarget=\"why-1\"", sheet, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Sheet_NamesNothing_ForAnIngredientListedTwiceWithTwoFlags()
+    {
+        var recipe = AppRecipeContentTests.Demo("demo-3");
+        var marked = recipe.Flags[0];
+        var line = recipe.Ingredients.First(i => IngredientMarks.Normalize(i.CanonicalName) == IngredientMarks.Normalize(marked.CanonicalName ?? marked.DisplayName));
+        recipe = recipe with
+        {
+            Ingredients = [.. recipe.Ingredients, line],
+            Flags = [marked, marked with { Role = marked.Role == "side" ? "supporting" : "side" }],
+        };
+
+        var sheet = await RenderAsync(recipe, inSheet: true);
+
+        Assert.Equal("", sheet.Trim());
+    }
+
     private static async Task<string> RenderAsync(RecipeDetail recipe, bool inSheet, IReadOnlyList<IReadOnlyList<RecipeIngredientDto>>? shown = null)
     {
         await using var services = new ServiceCollection().AddSingleton(Texts.For(UiLanguage.German)).BuildServiceProvider();

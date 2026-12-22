@@ -55,13 +55,14 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow)
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
-    // A reason counts as unmarked when any list the page can show lacks its "i".
+    // A reason counts as unmarked when any list the page can show lacks its "i" (by name, so an
+    // ingredient listed twice counts once).
     private List<FlaggedIngredientDto> Unmarked()
     {
-        var marked = Shown.Prepend(Recipe.Ingredients)
-            .Select(lines => IngredientMarks.Match(lines, Flags).OfType<FlaggedIngredientDto>().ToHashSet())
-            .ToList();
-        return [.. Flags.Where(f => !marked.TrueForAll(m => m.Contains(f)))];
+        var unmarked = Shown.Prepend(Recipe.Ingredients)
+            .SelectMany(lines => IngredientMarks.Unmarked(IngredientMarks.Match(lines, Flags), Flags))
+            .ToHashSet();
+        return [.. Flags.Where(unmarked.Contains)];
     }
 
     /// <summary>
