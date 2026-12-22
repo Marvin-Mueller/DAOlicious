@@ -30,6 +30,9 @@ public sealed partial class DeviceData : IDisposable
         _sync = new DeviceSync(_store, api);
     }
 
+    /// <summary>Whose data is stored here; null before the first sync.</summary>
+    public string? AccountId => _store.Read<string>(DeviceStore.Account);
+
     /// <summary>People and groups for "Today for" and the verdicts; null before the first sync.</summary>
     public DeviceHousehold? Household =>
         _store.Read<AppHouseholdResponse>(DeviceStore.Household) is { } household ? new DeviceHousehold(household) : null;

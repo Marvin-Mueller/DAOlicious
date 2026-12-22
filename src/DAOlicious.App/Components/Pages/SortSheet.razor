@@ -13,6 +13,6 @@
     protected override void Read()
     {
         _view = RecipeListView.FromAddress(Address);
-        _season = new DeviceRecipeList(Recipes.All(), Recipes.People, Month.Current).OffersSeason(_view);
+        _season = new DeviceRecipeList(Recipes.All(), Recipes.People, Month.Current, T.Language.Content).OffersSeason(_view);
     }
 }

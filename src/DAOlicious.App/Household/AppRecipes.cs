@@ -18,7 +18,7 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
     public bool Samples => session.State != AppSessionState.SignedIn;
 
     /// <summary>Today's party; null with the samples and before the first sync.</summary>
-    public DeviceParty? Today() => Samples ? null : keeper.Data.Today();
+    public DeviceParty? Today() => Samples ? null : keeper.Data?.Today();
 
     /// <summary>Every recipe rated for the party, in the server's order.</summary>
     public IReadOnlyList<RecipeListItem> All() => Samples ? demo.All : HouseholdRecipes();
@@ -41,10 +41,10 @@ public sealed class AppRecipes(HouseholdKeeper keeper, AppSession session, DemoR
     public FlaggedIngredientDto? Flag(string recipeId, int number) => FlagsOf(recipeId).ElementAtOrDefault(number - 1);
 
     private IReadOnlyList<RecipeListItem> HouseholdRecipes() =>
-        Today() is { } today ? keeper.Data.RecipesFor(today.Party) : [];
+        keeper.Data is { } data && data.Today() is { } today ? data.RecipesFor(today.Party) : [];
 
     private IReadOnlyList<FlaggedIngredientDto> HouseholdFlags(string recipeId) =>
-        keeper.Data.Recipe(recipeId) is { } stored && Today() is { } today
+        keeper.Data is { } data && data.Recipe(recipeId) is { } stored && data.Today() is { } today
             ? DeviceHousehold.Rate(stored, today.Party).Flags
             : [];
 }

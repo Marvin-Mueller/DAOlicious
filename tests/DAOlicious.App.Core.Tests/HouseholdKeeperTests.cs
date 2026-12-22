@@ -4,6 +4,7 @@ using System.Text.Json;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Api;
+using Microsoft.Data.Sqlite;
 
 namespace DAOlicious.App.Core.Tests;
 
@@ -27,7 +28,7 @@ public sealed class HouseholdKeeperTests : IDisposable
         _ = Directory.CreateDirectory(_dir);
         _http = new HttpClient(_server) { BaseAddress = new Uri("https://dao.test/") };
         var api = new AppApiClient(_http);
-        _session = new AppSession(api, new NoDialog(), _safe, "iPhone");
+        _session = new AppSession(api, new Dialog(), _safe, "iPhone");
         _data = new DeviceData(Path.Combine(_dir, "household.db"), api, _clock);
         _keeper = new HouseholdKeeper(_data, _session);
     }
@@ -127,6 +128,50 @@ public sealed class HouseholdKeeperTests : IDisposable
         Assert.Equal(2, _data.Recipes().Count);
     }
 
+    /// <summary>A slow download of the first account is still running when the second one signs in.</summary>
+    [Fact]
+    public async Task AfterAQuickAccountChange_NobodySeesTheFirstHousehold()
+    {
+        await StartAsync();
+        Assert.NotNull(_keeper.Data);
+        var hold = new TaskCompletionSource();
+        _server.Hold = hold.Task;
+        var slow = _keeper.SyncAsync();
+
+        Assert.True(await _session.SignOutAsync());
+        Assert.Null(_keeper.Data);
+        _server.Account = new("b2", "Robin", "p-kim");
+        Assert.Equal(SignInOutcome.Done, await _session.SignInAsync());
+
+        Assert.Equal("a1", _data.AccountId);
+        Assert.Null(_keeper.Data);
+        Assert.False(_keeper.Choose("person", "p-luca"));
+
+        hold.SetResult();
+        await slow;
+        await UntilAsync(() => _keeper.Data is not null && !_keeper.Syncing);
+        Assert.Equal("b2", _data.AccountId);
+        Assert.Equal(2, _data.Recipes().Count);
+    }
+
+    [Fact]
+    public async Task AFileThatCannotBeWritten_IsAFailureAndNotACrash()
+    {
+        await StartAsync();
+        await using (var connection = new SqliteConnection($"Data Source={Path.Combine(_dir, "household.db")}"))
+        {
+            await connection.OpenAsync();
+            await using var drop = connection.CreateCommand();
+            drop.CommandText = "DROP TABLE state";
+            _ = await drop.ExecuteNonQueryAsync();
+        }
+
+        await _keeper.SyncAsync();
+
+        Assert.Equal(AppApiFailure.ServerError, _keeper.Failure);
+        Assert.False(_keeper.Syncing);
+    }
+
     private async Task StartAsync()
     {
         await _session.RestoreAsync();
@@ -168,35 +213,46 @@ public sealed class HouseholdKeeperTests : IDisposable
         public void Clear() => Content = null;
     }
 
-    private sealed class NoDialog : IPasskeyDialog
+    private sealed class Dialog : IPasskeyDialog
     {
-        public Task<string> AssertAsync(string optionsJson, CancellationToken cancel = default) => throw new NotSupportedException();
+        public Task<string> AssertAsync(string optionsJson, CancellationToken cancel = default) => Task.FromResult("{}");
     }
 
     private sealed class Server : HttpMessageHandler
     {
-        private static readonly AppAccountInfo Alex = new("a1", "Alex", "p-luca");
+        public AppAccountInfo Account { get; set; } = new("a1", "Alex", "p-luca");
+
+        /// <summary>The recipes only arrive once this is done.</summary>
+        public Task Hold { get; set; } = Task.CompletedTask;
+
+        private static readonly AppDeviceInfo Phone = new("d1", "iPhone", DateTimeOffset.UnixEpoch);
 
         public bool Offline { get; set; }
 
         public bool Refuses { get; set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             if (Offline)
             {
                 throw new HttpRequestException("offline");
             }
 
+            if (request.RequestUri!.AbsolutePath.EndsWith("/stored-recipes", StringComparison.Ordinal))
+            {
+                await Hold.WaitAsync(cancellationToken);
+            }
+
             object? body = request.RequestUri!.AbsolutePath switch
             {
-                "/api/app/v1/me" => new AppMeResponse(Alex, new AppDeviceInfo("d1", "iPhone", DateTimeOffset.UnixEpoch)),
+                "/api/app/v1/me" => new AppMeResponse(Account, Phone),
                 "/api/app/v1/household" => new AppHouseholdResponse(
-                    Alex,
+                    Account,
                     [new("p-luca", "Luca", Histamine), new("p-kim", "Kim", Nothing)],
                     [new CookingGroup("g1", "Haushalt", ["p-luca", "p-kim"], IsDefault: true)]),
                 "/api/app/v1/stored-recipes" => new AppStoredRecipesResponse("v1", [Recipe("r1", "Shakshuka", "Tomate"), Recipe("r2", "Hirse", null)]),
-                "/api/app/v1/sign-out" => new { },
+                "/api/app/v1/sign-out" or "/api/app/v1/sign-in/options" => new { },
+                "/api/app/v1/sign-in" => new AppSignInResponse("daoapp_next", Phone, Account),
                 _ => null,
             };
             var status = body is null ? HttpStatusCode.InternalServerError : HttpStatusCode.OK;
@@ -205,7 +261,7 @@ public sealed class HouseholdKeeperTests : IDisposable
                 Content = new StringContent(JsonSerializer.Serialize(body, AppApiContract.JsonOptions), Encoding.UTF8, "application/json"),
             };
             answer.Headers.Add("X-DAO-Api", "1");
-            return Task.FromResult(answer);
+            return answer;
         }
 
         private static AppStoredRecipe Recipe(string id, string title, string? avoid) => new(

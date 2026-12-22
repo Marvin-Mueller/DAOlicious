@@ -31,7 +31,7 @@
 
     protected override void Read()
     {
-        _list = Recipes.Today() is { } today ? new(Recipes.All(), today.Party.People, Month.Current) : null;
+        _list = Recipes.Today() is { } today ? new(Recipes.All(), today.Party.People, Month.Current, T.Language.Content) : null;
         Change(_view);
     }
 

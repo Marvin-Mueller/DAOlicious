@@ -12,12 +12,17 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="rated">Every recipe, also those that do not fit.</param>
 /// <param name="people">The party.</param>
 /// <param name="month">The month for "in season".</param>
-public sealed class DeviceRecipeList(IReadOnlyList<RecipeListItem> rated, IReadOnlyList<PersonProfile> people, int month)
+/// <param name="language">The language on show; null for the recipes' own.</param>
+public sealed class DeviceRecipeList(IReadOnlyList<RecipeListItem> rated, IReadOnlyList<PersonProfile> people, int month, ContentLanguage? language = null)
 {
     private static readonly Dictionary<string, RecipeExtras> NoExtras = [];
 
-    /// <summary>Someone in the party has dislikes: offer "only what everyone likes".</summary>
-    public bool OffersTastes => people.Any(p => p.Dislikes is { Count: > 0 });
+    /// <summary>
+    /// Someone in the party has dislikes: offer "only what everyone likes". Only in the recipes' own
+    /// language: a dislike typed in another one is compared with the translated ingredient names,
+    /// which the device does not have, so the filter would miss it.
+    /// </summary>
+    public bool OffersTastes => language?.IsOriginal != false && people.Any(p => p.Dislikes is { Count: > 0 });
 
     /// <summary>The recipes the view shows, in its order.</summary>
     /// <param name="view">Filters and order.</param>

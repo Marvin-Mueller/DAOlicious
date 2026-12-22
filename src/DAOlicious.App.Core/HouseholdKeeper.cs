@@ -1,3 +1,5 @@
+using Microsoft.Data.Sqlite;
+
 namespace DAOlicious.App.Core;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace DAOlicious.App.Core;
 /// </summary>
 public sealed class HouseholdKeeper : IDisposable
 {
+    private readonly DeviceData _data;
     private readonly AppSession _session;
     private readonly Lock _gate = new();
     private string? _account;
@@ -18,12 +21,16 @@ public sealed class HouseholdKeeper : IDisposable
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(session);
-        (Data, _session) = (data, session);
+        (_data, _session) = (data, session);
         _session.Changed += Follow;
     }
 
-    /// <summary>The household on this device.</summary>
-    public DeviceData Data { get; }
+    /// <summary>
+    /// The household of whoever is signed in; null while nobody is, and until the first answer after
+    /// somebody else signed in, so nobody sees another account's data.
+    /// </summary>
+    public DeviceData? Data =>
+        _session is { State: AppSessionState.SignedIn, Account: { } account } && _data.AccountId == account.Id ? _data : null;
 
     /// <summary>A sync is running.</summary>
     public bool Syncing => Volatile.Read(ref _running) > 0;
@@ -46,7 +53,13 @@ public sealed class HouseholdKeeper : IDisposable
         Notify();
         try
         {
-            Failure = await Data.SyncAsync(cancel).ConfigureAwait(false);
+            Failure = await _data.SyncAsync(cancel).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is SqliteException or IOException or InvalidOperationException or NotSupportedException)
+        {
+            // A full disk or an answer this build cannot read: most callers do not wait for this
+            // task, so the page has to say it.
+            Failure = AppApiFailure.ServerError;
         }
         finally
         {
@@ -66,15 +79,15 @@ public sealed class HouseholdKeeper : IDisposable
     /// <param name="value">Its value.</param>
     public bool Choose(string field, string value)
     {
-        if (Data.Today() is not { } before)
+        if (Data is not { } data || data.Today() is not { } before)
         {
             return false;
         }
 
-        Data.Choose(field, value);
-        var after = Data.Today() ?? before;
+        data.Choose(field, value);
+        var after = data.Today() ?? before;
         var changed = before.Party.Key != after.Party.Key
-            && !Data.RecipesFor(before.Party).Select(r => r.Verdict).SequenceEqual(Data.RecipesFor(after.Party).Select(r => r.Verdict));
+            && !data.RecipesFor(before.Party).Select(r => r.Verdict).SequenceEqual(data.RecipesFor(after.Party).Select(r => r.Verdict));
         Notify();
         return changed;
     }
@@ -100,7 +113,7 @@ public sealed class HouseholdKeeper : IDisposable
 
     private async Task ForgetAsync()
     {
-        await Data.ForgetAsync().ConfigureAwait(false);
+        await _data.ForgetAsync().ConfigureAwait(false);
         Failure = null;
         Notify();
     }

@@ -62,13 +62,18 @@
 }
 else if (Keeper.Syncing)
 {
+    <LoadingShape Shape="rows" Count="6" />
     <p class="hint" role="status">@T["App.Loading"]</p>
 }
 else if (_today is { } party)
 {
     @if (_all == 0)
     {
-        <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
+        @* After a failed load the notice above says it; "no recipes yet" would be a guess. *@
+        @if (Keeper.Failure is null)
+        {
+            <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
+        }
     }
     else if (_view.FilterCount > 0)
     {
@@ -114,6 +119,6 @@ else if (_today is { } party)
         _view = RecipeListView.FromAddress(Address);
         var all = Recipes.All();
         _all = all.Count;
-        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current).Shown(_view);
+        _recipes = _today is null ? all : new DeviceRecipeList(all, _today.Party.People, Month.Current, T.Language.Content).Shown(_view);
     }
 }

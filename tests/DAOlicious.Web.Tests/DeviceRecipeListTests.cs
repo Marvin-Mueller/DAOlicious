@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
 
@@ -42,6 +43,7 @@ public sealed class DeviceRecipeListTests
     public void OnlyWhatTheDeviceCanAnswer_IsOffered()
     {
         Assert.True(_list.OffersTastes);
+        Assert.False(new DeviceRecipeList(Rated, [Robin], month: 5, UiLanguage.English.Content).OffersTastes);
         Assert.False(_list.OffersSeason(new()));
         Assert.True(_list.OffersSeason(new(OnlyInSeason: true)));
     }
