@@ -126,6 +126,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | Pictures of the main pages (light and dark, iPhone and Android) in `app.yml` for the visual review, see "Pictures of the app" | no | done |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
+| 18c-3i `app-android-bars` | Android's status bar, toolbar icons, dock strip and sheets in the app's colours, also when the phone switches theme; see "Android bars as built" | no | done |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | The household's recipes in the app (list, recipe page, sheets) from `DeviceData`, rated for "Today for"; adapted view with its switch, our version and the original, amounts for the party, the note | UI half: yes | done (#819), see "Household's recipes as built" |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
@@ -220,10 +221,21 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
 - iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
 - Android puts the web view at its full height into a nested scroll view: a web view alone does not
   pass its scrolling on to the bottom sheet. The dialog brings its own Material 3 theme, because
-  MAUI's activity theme lacks the colours of the drag handle. Built in CI, not yet tried on a device
-  or emulator.
+  MAUI's activity theme lacks the colours of the drag handle.
 - A link tapped in a sheet that is already sliding out does nothing: the system refuses to present
   over it.
+
+**Android bars as built (18c-3i).** All colours come from `tokens.css` through `FrameColors`.
+
+- `MauiAndroidSystemBarsUseMauiChrome` (project file) lets MAUI carry the bars' colours on behind the
+  clock and the system buttons. Whether those are dark or light is set in `MainActivity`.
+- MAUI never tints toolbar pictures on Android; `Frame/AndroidBars.cs` does, whenever the items or the
+  bar's colour change.
+- A page's own background is `VisualElement.BackgroundColorProperty`: inside `AppShell` the short name
+  means the bar's colour.
+- A theme switch does not restart the app, and an open sheet keeps the Material theme it was made with,
+  so `FrameSheet` paints its frame and handle again itself. Its style (`FrameSheetDialog`) turns on edge
+  to edge, otherwise a strip of the page shows under the sheet.
 
 **Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
 bars, put together from the same parts as the web's `RecipeDetail`:
