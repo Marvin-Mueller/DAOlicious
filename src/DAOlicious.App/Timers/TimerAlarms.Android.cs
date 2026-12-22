@@ -114,6 +114,7 @@ public sealed partial class TimerAlarms
     }
 
     /// <summary>The address in the data tells the timers apart; extras do not count when intents are compared.</summary>
+    /// <param name="id">The timer.</param>
     private static Intent RingIntent(string id) =>
         new Intent(Device, typeof(TimerAlarmReceiver)).SetData(AndroidUri.Parse($"cook-timer:{id}"));
 

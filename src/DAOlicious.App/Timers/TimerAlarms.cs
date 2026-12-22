@@ -92,6 +92,7 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
     public void Dispose() => _gate.Dispose();
 
     /// <summary>None when the system may ring late: then the page must ring as well.</summary>
+    /// <param name="alarms">The alarms the device has.</param>
     private static IReadOnlyList<string> IdsOf(IReadOnlyList<CookAlarm> alarms) => RingsOnTime ? [.. alarms.Select(alarm => alarm.Id)] : [];
 
     private static partial bool RingsOnTime { get; }
