@@ -28,8 +28,8 @@ The audits above sample real recipes once; the gold set keeps a fixed yardstick 
 (Swiss, German, Mediterranean, Asian, Indian, Mexican, baking, breakfast, drinks): per line
 the canonical name, the structural role, every flag a careful person expects (including what
 depends on the product, "check label") and the line as a recipe writes it, with amounts,
-plurals, adjectives and Swiss or German names. No third-party texts; the amounts fit the line,
-not always the dish.
+plurals, adjectives and Swiss or German names, plus own short steps. No third-party texts; the
+amounts fit the line, not always the dish.
 
 `AccuracyGoldTests` runs every recipe through the real ingest with the shipped knowledge base
 and reports, per judged flag, precision (how many of its flags were expected) and recall (how
@@ -48,6 +48,16 @@ The parser's output is the generated table `accuracy-gold.parsed.tsv`; after cha
 line or the parser, regenerate it first with
 `DAO_UPDATE_GOLDEN=1 pytest tests/test_golden_canonical.py` (in `ingest/`).
 
+**Structural roles** are judged on the Python side: `ingest/tests/test_accuracy_roles.py` runs
+title, steps and written lines through `build_recipe_dict` without the LLM tie-breaker and
+compares the roles with the hand-set ones. The generated table `accuracy-gold.roles.tsv` holds
+precision and recall per role and every line that differs, marked "borderline" where the import
+would ask the LLM. After a change to the heuristic, the parser, the title or step matching or
+the gold set, regenerate it with `DAO_UPDATE_GOLDEN=1 pytest tests/test_accuracy_roles.py` (in
+`ingest/`) and read the diff: it names each line that got better or worse. A defining line
+detected as garnish always fails. The C# accuracy run keeps the hand-set roles, so a role error
+never hides a flag error.
+
 - **Judged flags:** the 14 EU allergens, meat, pork, mammal meat, honey, alcohol, legumes,
   nightshades, pine nuts, lactose (any load) and histamine (a class other than well
   tolerated). FODMAP groups, salicylates, nickel, pollen kinds and the single tree nuts are not
@@ -63,6 +73,12 @@ line or the parser, regenerate it first with
   green, recall 1.000 for every flag. One extra difference to the names: "Pita-Brote" carry the
   "check label" warnings of any bread, "Pita" does not. Found and fixed: "Cervelas" had no meat,
   "Gschwellti" no nightshades and "Vanille-Extrakt" no alcohol (`spellings.py`).
+- **Roles (2026-12-22, first baseline):** defining precision 0.687 and recall 0.525, supporting
+  0.699 and 0.796, garnish 0.645 and 0.586. No defining line is garnish, but 151 of 318 defining
+  lines are only supporting (minced meat in a chili, cheese in a fondue, flour in a bread), and the
+  LLM would be asked about 52 of them. Such a recipe can be rated too mildly: a problem without a
+  substitute is Red only on a defining line. A lower threshold alone trades one mistake for the
+  other (at 2.5: precision 0.600, recall 0.770), so the fix needs better signals.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
@@ -78,6 +94,7 @@ line or the parser, regenerate it first with
 | 2026-12-09 (c) | same 80 Betty Bossi recipes | 851 | not counted | with the German 2024 list on top: 32 unknown, 35 not on the histamine list | not counted | not counted | not counted | Histamine coverage only, details below |
 | 2026-12-10 | 105 (45 Fooby, 60 Betty Bossi, new sample) | 1193 | 0 | 63 lines unknown, 52 not on the histamine list | 2 of 50 | 2 false (egg in "Eierschwämme", molluscs in "Conchiglie"), 1 doubtful (gluten in "Lebkuchengewürz"), 1 missed (gluten in "Butterguetzli") | 2 (pesto and stock flakes behind a brand name) | First role count: 103 garnish lines of 100 g or 1 dl and more, details below |
 | 2026-12-20 | 32 Chefkoch (most-rated hits of ten searches) | 377 | 0 | 6 lines unknown, 24 not on the histamine list | 15 of 377 before the fixes (stray brackets 11, size words 4), 0 after | 3 doubtful (white pepper shown as black, thyme shown under its wild-thyme entry, plain "Eis" only may contain milk) | 0 | No Green, so no false green; details below |
+| 2026-12-22 | 102 (70 Betty Bossi, 32 Fooby, new sample) | 1034 | 0 | 40 lines unknown, 54 not on the histamine list | 14 of 416 different names | 2 false (gluten and nuts on potatoes, meat on edible flowers) | 2 (vegan yoghurt and vegan quark substitute) | Histamine too low on food preserved in oil or water; details below |
 
 ## 2026-12-09: first run
 
@@ -283,3 +300,36 @@ rating with the full list.
   named after a dish as meat. Row `false-allergens-compounds`.
 - **Gaps by spelling.** "Cheddarkäse", "Pancetta", "Cashewkerne" and others miss an entry the
   list has. Rows `everyday-names-histamine`, `unknown-names-allergens`, `everyday-gaps-plain`.
+
+## 2026-12-22 (b): fourth sample
+
+**Sample.** 102 recipes drawn at random (seed 20261222) from the recipe sitemaps of
+bettybossi.ch (70, 3 s apart) and fooby.ch (32, 10 s apart as its robots.txt asks), read with
+the import's own scraper, parsed and scored with the real ingest and the full histamine list,
+without the LLM tie-breaker, nothing stored. Rated twice: on `master`, and with eight open
+knowledge PRs (#821, #824, #827, #831, #832, #833, #836, #842) merged in, so a finding is only
+entered when none of them fixes it. The names were read through by hand once, the doubtful ones
+sent through the rating again together with about 180 similar lines of our own.
+
+| | `master` | with the open PRs |
+|---|---|---|
+| Unknown lines | 40 | 30 |
+| Not on the histamine list | 54 | 63 |
+| Allergens not checked (new kind of #821) | – | 24 |
+| Verdicts (Green / Yellow / Red, default settings) | 3 / 48 / 51 | 1 / 50 / 51 |
+
+- **Histamine too low.** On "X in Y" the lookup takes the last word: "Thon im Salzwasser" (two
+  tins, the defining line) rates as well tolerated, and so do "getrocknete Tomaten in Olivenöl"
+  and "Rohschinken in Butter" from the similar lines. Tuna under its Swiss name finds its entry
+  only as the bare word. Rows `food-before-in`, `thon-histamine-names`.
+- **Missed allergens.** "Vegan" and "pflanzlich" take the milk away and say nothing about soy,
+  nuts or gluten: at most a histamine gap, often none. Row `vegan-products-allergens`.
+- **False allergens.** Examples in brackets are read as ingredients: the potato variety
+  "Granola", the daisy "Gänseblümchen" (goose). Row `bracket-examples-traits`.
+- **Not checked, but plain.** All 24 lines of the new gap kind are plain foods (salted water 7,
+  coarse sugar, grapes, snack cucumbers, "Basmatireis oder Parfümreis"); two of the three Green
+  recipes, both rightly Green, lose their verdict to them. Row `audit4-allergen-free`.
+- **Names.** Rare fractions (⅕), "je 1 gelbe und rote", states without a comma ("entgrätet",
+  "am Stück") stay in the name. Row `parser-names-audit4`; remaining gaps in `audit4-gaps`.
+- **Roles.** No garnish line of 100 g or 1 dl and more any more (103 on 2026-12-10); 22 recipes
+  have no defining line. Row `role-defining-recall`.

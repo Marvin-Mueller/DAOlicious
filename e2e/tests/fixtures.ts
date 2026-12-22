@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 // Every test fails on console errors, uncaught exceptions and horizontal scrolling,
 // the three things a user notices first on the phone.
@@ -108,3 +108,14 @@ export function addDays(day: string, days: number): string {
 
 /** The floating "Nicht gespeichert". By class: it speaks once, so a re-render puts it back without role="alert". */
 export const notSaved = (page: Page) => page.locator('.notice--toast.notice--client', { hasText: 'Nicht gespeichert' });
+
+/** Opens a planned dish's "⋯" sheet: move, cook ahead, the freezer step and remove live there. */
+export async function openMealMenu(meal: Locator): Promise<void> {
+  await meal.locator('.plan-meal__more').first().click();
+}
+
+/** Removes a planned dish through its "⋯" sheet (the first dish when the locator matches several). */
+export async function removeMeal(meal: Locator): Promise<void> {
+  await openMealMenu(meal);
+  await meal.locator('form[action="/week/remove"] button').first().click();
+}

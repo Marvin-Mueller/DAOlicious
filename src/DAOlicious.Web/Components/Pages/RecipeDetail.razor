@@ -247,10 +247,7 @@ else
         </section>
         </div>
         @Dock(Version)
-        @* A time in a step runs here as one glass pill above the dock; a tap on it ends it
-           (js/cooking.js, the same timers as the cooking mode). *@
-        <section class="cook__timers recipe__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden
-                 data-text-done="@T["Cook.Timer.Done"]" data-text-open="@T["Cook.Timer.Cancel"]" data-text-notify="@T["Cook.Timer.Notify"]"></section>
+        <RecipeTimers />
         @if (Alternative is (true, var other))
         {
             @* The other text, ready to swap in on the device (js/version-swap.js): same parts, other version.

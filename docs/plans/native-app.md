@@ -101,10 +101,11 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
 | 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
-| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
+| 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict; see "List sheets as built" | no | done (#822) |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
-| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
+| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
+| 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | no | open |
 | 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
@@ -187,7 +188,7 @@ dialog, token) and holds who is signed in; `Accounts/` in the app has the two sy
 the safe. Decisions later stages build on:
 
 - The app starts without a wall: while nobody is signed in the list shows the samples and a
-  line with the way to sign in. 18c-4 replaces the samples with the household from the cache.
+  line with the way to sign in. Signed in, it shows the household from the cache (18c-3h).
 - A start without a connection stays signed in; only a server that refuses the token ends the
   session. Signing out needs the server, otherwise the token would stay valid there.
 - An app sends no `Origin` header, so Identity's own origin check refused every app. The server
@@ -230,15 +231,41 @@ second version for the app and 18c-4 can move pages without touching these spots
 | `<details class="confirm">` with only a button | native confirmation (action sheet on Apple, alert on Android, where a long title is cut off), then the same form is sent; without an answer from the device the page opens its own |
 | `<details class="confirm">` with a field | unchanged, a native sheet has no fields |
 
-- A tab's first page can be pulled down. It then renders again and reads its data anew; with the
-  cache (18c-2b2) the pull must sync before that.
+- A tab's first page can be pulled down. It then syncs the household (18c-3h), renders again and
+  reads its data anew.
 - The web view already shows the system's bar with "Done" above the keyboard, so there is no own
   keyboard toolbar.
 - Not yet seen on an iPad or Mac: the share popover's place. The button's rectangle is converted
   from the page to the presenting view (`AppleFrame.OnScreen`); check it with the first page that
   shares (18c-4).
-- A changed verdict has no haptic yet: nothing in the app changes one until "Today for" moves
-  (18c-3h). It then calls `DeviceBridge.Vibrate`.
+- A choice in "Today for" that changes a verdict is felt (`DeviceBridge.VerdictChanged`, 18c-3h).
+
+**List sheets as built (18c-3h).** Signed in, the app's list is the household's, rated on the
+device. "Today for" (`/for`), the filters (`/filter`) and the order (`/sort`) are sheet routes.
+Decisions later stages build on:
+
+- `HouseholdKeeper` (`DAOlicious.App.Core`) is the one place that syncs: on signing in, on start,
+  on coming back to the app and on pull to refresh. Signing out, or a server that refuses the
+  token, deletes the household from the device.
+- Pages take recipes from `AppRecipes`, which answers with the household or, signed out, with the
+  samples. A page inherits `HouseholdView` to read again when the household or the choice changes.
+- "Today for" is the device's own choice and holds until 04:00, as on the web (ADR 0006). The
+  server does not learn it, so phone and web can cook for different people on one evening.
+- The list's view travels in the address (`RecipeListView.Url` and `FromAddress`), so a sheet gets
+  it and the button hands the new one back. Closing the filter sheet otherwise changes nothing.
+- Web and app share the choices themselves (`AudienceChoices`, `RecipeFilterFields`,
+  `ActiveFilters`, `SortChoices`) and the row's facts (`RecipeListFacts`); a test holds the
+  device's row equal to the server's.
+- The keeper hands out the household only when the stored account is the one signed in; while a
+  sync of the account before still runs, there is none.
+- The file lies in a folder of its own (`HouseholdFile`): unreadable until the first unlock after a
+  start and not in backups.
+- "Only what everyone likes" is offered only in the recipes' own language: the translated
+  ingredient names a dislike in another language is compared with are not on the device.
+- Recipes in the trash are not sent to the device.
+- Not on the device yet, so not offered: search, hearts, own categories, stars, "Tolerated by
+  everyone", the pantry, "I still have", and photos (the API has none yet; the row shows the
+  initial).
 
 ### Data on the device (18c-2b2)
 
@@ -270,13 +297,13 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
 
 For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
 again after any household change (the stamp has to move with it, because the household's substitute
-picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
-app open.
+picks are part of the answer). `SyncAsync` runs on every app open and resume since 18c-3h. Measured
+with the demo recipes on a cloud machine: 1.2 ms and 8.5 KB (before compression) per recipe.
+**Open:** the same with the real DB on the server's shared CPU; without a change the version is
+compared first and no recipe is read.
 
-For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
-automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
-them). The file holds the diary, which is health data: give it the system's file protection and
-keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
+For the first stage whose screens change something: ask before signing out while changes wait
+(`SignOutAsync` deletes them). Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
 the account: the check deletes everything that waits when the account is another one, so a change a
 screen writes before it would be lost.
 
@@ -289,10 +316,27 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 - `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
   sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
 - `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
-- Times in a step are plain text in the app until cooking mode brings something that runs them
-  (`Timers="false"`), so there are no dead buttons. Ticks last as long as the page is open.
+- Ticks last as long as the page is open.
 - The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
   code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
+
+**Cooking mode as built (18c-4c).** `CookingContent` (`DAOlicious.UI`) is the whole cooking mode; the
+web page fills its slots with what needs the household (pictures, how-tos, "How was it?", voice).
+
+- The app loads the web's own scripts (`cooking.js`, `timer-hero.js`, `recipe-checks.js`). The page is
+  rendered after they ran, so it calls `daoCook.start` once. They must not come after Blazor's script.
+- `PageChrome.Focus` marks a page with one thing to do: no tab bar, screen stays on while the page
+  shows, and on iOS 26 and later no "swipe back" across the content, which would take the swipe that turns a
+  step. The swipe from the edge stays.
+- `ChromePress` lets a bar's button press a button of the page: the clock for a timer set by hand.
+- "Done" goes back to the recipe instead of opening it again (`AppShell.PushAsync`): a link to the page
+  right below is a step back.
+- Timers live in the web views' shared storage, so the recipe page shows a running one too. A web
+  view that is hidden, shows no timers or was never touched (no sound without a touch) does not
+  ring and leaves the ring to the next one; the system notification is 18c-4e.
+- Checked in the iPhone simulator (run 50964529103): screen on and off again, stack after "Done",
+  timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
+  from `app://`); open, for 18c-4b.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

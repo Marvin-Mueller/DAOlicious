@@ -2,6 +2,7 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime Js
 @inject DeviceBridge Device
+@inject HouseholdKeeper Household
 
 @* One web view's content: the route its native page asks for. A link to another page never
    navigates in here, the frame opens it (ADR 0088, point 4). *@
@@ -79,11 +80,15 @@
     });
 
     // A new key starts the page over, so it reads its data again.
-    private Task ReloadAsync() => InvokeAsync(() =>
+    private async Task ReloadAsync()
     {
-        _round++;
-        StateHasChanged();
-    });
+        await Household.SyncAsync();
+        await InvokeAsync(() =>
+        {
+            _round++;
+            StateHasChanged();
+        });
+    }
 
     private void Arrive(object? sender, LocationChangedEventArgs e)
     {
