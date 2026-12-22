@@ -212,6 +212,20 @@ test('Stored pages: the time in the diary is that of opening, not of the stored 
   await expect.poll(async () => Date.parse(await field.inputValue() + 'Z') - made).toBeGreaterThanOrEqual(5 * 3600_000);
   expect(await field.evaluate(el => (el as HTMLInputElement).validity.valid)).toBe(true);
 
+  // Opened again and again on the same page, it does not fall behind.
+  const shown = await field.evaluate(el => ({ value: (el as HTMLInputElement).value, now: Number((el as HTMLElement).dataset.now) }));
+  for (let i = 0; i < 6; i++) {
+    await page.locator('#diary-meal [popovertargetaction="hide"]').click();
+    await page.clock.fastForward(119_000);
+    await page.locator('[popovertarget="diary-meal"]').first().click();
+  }
+  await expect.poll(() => field.evaluate((el, from) => {
+    const input = el as HTMLInputElement;
+    const minutes = (Date.parse(input.value + 'Z') - Date.parse(from.value + 'Z')) / 60_000;
+    return Math.floor(Date.now() / 60_000) - Math.floor(from.now / 60_000) - minutes;
+  }, shown)).toBeLessThanOrEqual(1); // 1: the minute changed since the sheet opened
+  expect(await field.evaluate(el => (el as HTMLInputElement).validity.valid)).toBe(true);
+
   // A time someone picked stays.
   await field.fill(new Date(made).toISOString().slice(0, 16));
   await page.clock.fastForward('00:10:00');
@@ -248,7 +262,56 @@ test('Stored pages: a full load waits for the server when files of the copy are 
   await age(page, '/week', {}, ['</h1>', ' from the store</h1>']);
   await page.evaluate(async () => {
     const cache = await caches.open('dao-assets-v1');
-    for (const key of await cache.keys()) if (/\/app\.[^/]*js$/.test(new URL(key.url).pathname)) await cache.delete(key);
+    for (const key of await cache.keys()) if (/\/bundle\.[^/]*js$/.test(new URL(key.url).pathname)) await cache.delete(key);
   });
   expect(await load()).not.toContain('from the store');
+});
+
+/** Holds back what the service worker asks for at this path: the first request, the second, … */
+const delayInTurn = async (page: Page, path: string, delays: number[]) => page.context().route(`**${path}`, async route => {
+  const wait = route.request().serviceWorker() ? delays.shift() ?? 0 : 0;
+  await new Promise(done => setTimeout(done, wait));
+  await route.continue().catch(() => { /* the test is over */ });
+});
+
+const storedText = (page: Page, path: string) => page.evaluate(async p => (await (await caches.open('dao-pages-v2')).match(p))!.text(), path);
+
+test('Stored pages: an answer that comes after the old copy was shown is still stored', async ({ page }) => {
+  await start(page, '/shopping');
+  await open(page, '/week');
+  await age(page, '/shopping', { 'x-dao-stamp': 'older', 'x-dao-asked': '1000' }, ['</h1>', ' from the store</h1>']);
+  await delayInTurn(page, '/shopping', [8000]);
+
+  expect(await open(page, '/shopping')).toBeLessThan(7500);
+  await expect(page.locator('h1')).toContainText('from the store');
+  await expect.poll(() => askedAt(page, '/shopping'), { timeout: 10_000 }).toBeGreaterThan(1000);
+  expect(await storedText(page, '/shopping')).not.toContain('from the store');
+});
+
+test('Stored pages: a slow check from before a tap neither undoes it nor replaces the newer copy', async ({ page }) => {
+  test.slow();
+  await start(page, recipe);
+  await open(page, '/week');
+  await age(page, recipe, { 'x-dao-asked': String(Date.now() - 5000) });
+  const pressed = page.locator(heart);
+  // The check behind the stored page, the page after the tap (longer than the worker waits before
+  // it shows a stored copy), then a check that a later page overtakes.
+  await delayInTurn(page, recipe, [1500, 7500, 2500]);
+
+  await open(page, recipe);
+  const before = await pressed.getAttribute('aria-pressed');
+  const after = before === 'true' ? 'false' : 'true';
+  await afterInstant(page, () => pressed.click());
+  expect(await open(page, recipe)).toBeGreaterThan(7000);
+  expect(await pressed.getAttribute('aria-pressed')).toBe(after);
+
+  await open(page, '/week');
+  await age(page, recipe, { 'x-dao-asked': String(Date.now() - 5000) });
+  await open(page, recipe);
+  await afterInstant(page, () => pressed.click());
+  await open(page, recipe);
+  await expect.poll(() => askedAt(page, recipe)).toBeGreaterThan(Date.now() - 2000);
+  const newest = await askedAt(page, recipe);
+  await page.waitForTimeout(3000);
+  expect(await askedAt(page, recipe)).toBe(newest);
 });

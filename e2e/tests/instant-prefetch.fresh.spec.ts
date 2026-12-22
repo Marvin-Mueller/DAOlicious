@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 // Pages loaded ahead (ADR 0089 point 6, docs/plans/instant.md 53f): the tabs and the recipes on
 // screen are fetched while the page is idle, a pressed link before the tap is over.
@@ -65,6 +65,25 @@ async function until(page: Page, action: () => Promise<void>): Promise<number> {
   return await took.jsonValue() as number;
 }
 
+/** What the worker asks the server for at this address, in order. */
+function asksFor(page: Page, target: string): string[] {
+  const asked: string[] = [];
+  page.context().on('request', r => { if (r.serviceWorker() && r.url().endsWith(target)) asked.push(r.headers()['purpose'] ?? 'read'); });
+  return asked;
+}
+
+/** A link on the page to an address nothing has asked for yet. */
+async function pressable(page: Page, target: string): Promise<Locator> {
+  await page.evaluate(to => {
+    const a = document.createElement('a');
+    a.href = to;
+    a.id = 'pressed';
+    a.textContent = 'x';
+    document.querySelector('main')!.prepend(a);
+  }, target);
+  return page.locator('#pressed');
+}
+
 test('Loaded ahead: tabs and a recipe never opened before open at once on a slow network', async ({ page }) => {
   const seen = watch(page);
   await start(page, '/', seen);
@@ -113,23 +132,35 @@ test('Loaded ahead: the press starts the fetch and the tap takes its answer', as
   await slowNetwork(page);
   // Not among the tabs, so nothing has asked for it before the press.
   const target = '/week?from=2027-02-01';
-  await page.evaluate(to => {
-    const a = document.createElement('a');
-    a.href = to;
-    a.id = 'pressed';
-    a.textContent = 'x';
-    document.querySelector('main')!.prepend(a);
-  }, target);
-
-  const asked: string[] = [];
-  page.context().on('request', r => { if (r.serviceWorker() && r.url().endsWith(target)) asked.push(r.headers()['purpose'] ?? 'read'); });
-  const link = page.locator('#pressed');
+  const asked = asksFor(page, target);
+  const link = await pressable(page, target);
   await link.dispatchEvent('pointerdown', { isPrimary: true, button: 0, bubbles: true });
   await expect.poll(() => asked).toEqual(['prefetch']);
   await page.waitForTimeout(500);
   expect(await until(page, () => link.dispatchEvent('click'))).toBeLessThan(delayMs - 150);
   // The second request is the check behind the opened page, not the one the person waited for.
   await expect.poll(() => asked).toEqual(['prefetch', 'read']);
+});
+
+test('Loaded ahead: a pressed page that follows a running job is not asked for twice in a row', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/week', seen);
+  const target = '/week?from=2027-02-08';
+  await page.context().route('**/*', async route => {
+    if (!route.request().serviceWorker()) return route.continue();
+    await new Promise(done => setTimeout(done, delayMs));
+    if (!route.request().url().endsWith(target)) return route.continue();
+    const answer = await route.fetch();
+    const body = (await answer.text()).replace('<main', '<main data-autorefresh="60000"');
+    return route.fulfill({ response: answer, body });
+  });
+  const asked = asksFor(page, target);
+  const link = await pressable(page, target);
+  await link.dispatchEvent('pointerdown', { isPrimary: true, button: 0, bubbles: true });
+  await expect.poll(() => asked).toEqual(['prefetch']);
+  // One wait, not the prefetch's and then another one.
+  expect(await until(page, () => link.dispatchEvent('click'))).toBeLessThan(delayMs * 1.6);
+  expect(asked).toEqual(['prefetch', 'read']);
 });
 
 test('Loaded ahead: refreshing the page in place does not start the limit again', async ({ page }) => {
@@ -172,4 +203,28 @@ test('Loaded ahead: a recipe opened without a connection counts as read offline'
   // The cooking mode was never opened: the stored recipe stands in.
   await page.goto(`${href}/cook`);
   await expect(page.locator('h1')).toHaveText(title);
+});
+
+test('Loaded ahead: without a connection an outdated copy still opens and counts as read', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/', seen);
+  const href = seen.find(path => path.startsWith('/recipe/'))!;
+  await page.context().route('**/*', route => (route.request().serviceWorker() ? route.abort() : route.continue()));
+  // Any post makes every stored page outdated, also one that never arrives.
+  await page.evaluate(() => fetch('/no-such-page', { method: 'POST' }).catch(() => { /* no connection */ }));
+
+  await page.goto(href);
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  const inPages = () => page.evaluate(async path => !!await (await caches.open('dao-pages-v2')).match(path), href);
+  await expect.poll(inPages).toBe(true);
+});
+
+test('Loaded ahead: another week offline shows the week that was loaded ahead', async ({ page }) => {
+  const seen = watch(page);
+  await start(page, '/', seen);
+  expect(seen).toContain('/week');
+  await page.context().route('**/*', route => (route.request().serviceWorker() ? route.abort() : route.continue()));
+
+  await page.goto('/week?from=2027-02-01');
+  await expect(page.locator('.tabbar a[href="/week"]')).toHaveAttribute('aria-current', 'page');
 });

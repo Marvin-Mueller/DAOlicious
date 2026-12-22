@@ -1,0 +1,56 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject HomemadeView Homemade
+
+@* "Selbst gemacht" in the substitute sheet (ADR 0073, docs/plans/base-recipes-fit.md): the
+   household already has a recipe for this ingredient, so it comes before other products, with
+   how it fits today. Nothing without such a recipe (no nudge) and nothing while a link is
+   being rated. The button keeps the person on the recipe they read. *@
+@foreach (var own in _own)
+{
+    if (own == _own[0])
+    {
+        <h3 class="swap-sheet__group">@T["Homemade.Group"]</h3>
+    }
+    <div class="swap-sheet__own" data-testid="homemade-swap">
+        <span class="swap-sheet__name">
+            <a href="@RecipeEndpoints.RecipePath(own.Id)">@own.Title</a>
+            @if (_uses > 1)
+            {
+                <span class="why__detail">@T.Plural("Homemade.Uses", _uses)</span>
+            }
+        </span>
+        <VerdictBadge Verdict="own.Verdict" Uncertain="own.Uncertain" />
+        <form method="post" action="@HomemadeEndpoints.LinkPath" data-enhance data-close-sheet>
+            <AntiforgeryToken />
+            <input type="hidden" name="recipeId" value="@own.Id" />
+            <input type="hidden" name="ingredient" value="@Flag.CanonicalName" />
+            <input type="hidden" name="from" value="@RecipeId" />
+            <button type="submit" class="btn btn--secondary btn--block"><Icon Name="bowl" />@T["Homemade.Always"]</button>
+        </form>
+    </div>
+}
+
+@code {
+    /// <summary>The flagged line's flag.</summary>
+    [Parameter, EditorRequired] public FlaggedIngredientDto Flag { get; set; } = null!;
+
+    /// <summary>The recipe being read.</summary>
+    [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
+
+    /// <summary>The people of "Today for", for whom the own recipe is rated.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
+
+    private IReadOnlyList<RecipeDetail> _own = [];
+
+    private int _uses;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        _own = Homemade.Busy
+            ? []
+            : [.. Homemade.CandidatesFor(Flag, RecipeId).Select(r => r.EvaluatedFor([.. People.Select(p => p.Settings)]))];
+        _uses = _own.Count > 0 ? Homemade.Uses(Flag.CanonicalName!) : 0;
+    }
+}

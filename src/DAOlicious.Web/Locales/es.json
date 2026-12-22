@@ -4,6 +4,7 @@
   "About.Text": "Comprobamos cada ingrediente según histamina, lactosa, fructosa, sorbitol y los demás grupos FODMAP, salicilatos, níquel, solanáceas, legumbres, alérgenos, la dieta y todo lo demás que se haya elegido para cada persona. Si un ingrediente principal no va y no tiene sustituto, la receta cuenta como «No apta». Los ingredientes que no están en ninguna de nuestras listas se nombran en «¿Por qué?»: una receta así nunca es «Apta», sino «Sin comprobar».",
   "About.Text.Plain": "Revisamos cada ingrediente. Miramos todo lo que se eligió para cada persona. Por ejemplo histamina, lactosa, fructosa o alérgenos. ¿Un ingrediente importante no va y no tiene sustituto? Entonces la receta es «No apta». Si no conocemos un ingrediente, la receta queda «Sin comprobar». El ingrediente aparece en «¿Por qué?». Entonces compruébalo tú.",
   "About.Title": "Cómo valoramos",
+  "App.Coming": "Llegará en una próxima actualización.",
   "App.Description": "Recetas, plan semanal y lista de la compra para hogares con intolerancias: valoradas por persona, con sustitutos.",
   "Area.Title": "Secciones",
   "Area.Lead": "Lo que no uses desaparece de la app. Tus datos se conservan.",
@@ -2671,6 +2672,10 @@
   "Homemade.Job": "Marcando como casero",
   "Homemade.Done": "Valorado de nuevo",
   "Homemade.Failed": "Ahora no ha funcionado. Volved a intentarlo en un momento.",
+  "Homemade.Group": "Casero",
+  "Homemade.Always": "En casa siempre lo hacemos",
+  "Homemade.Uses.one": "Está en {0} de vuestras recetas",
+  "Homemade.Uses.other": "Está en {0} de vuestras recetas",
   "Help.Homemade.Q": "Hacemos el caldo nosotros: ¿cuenta?",
-  "Help.Homemade.A": "Sí. Abrid vuestra receta, por ejemplo «Nuestro caldo de verduras», y en «⋯» elegid «Casero para …» y el ingrediente al que sustituye. Vuestras otras recetas con ese ingrediente cuentan entonces lo que lleva vuestra receta en lugar del comprado; la línea lleva a vuestra receta con «Casero: …», y en «¿Por qué?» un problema dice «en …» donde está. Valorar de nuevo tarda un momento. «Ya no es casero» en la misma hoja lo deshace. Solo vale para vuestro hogar."
+  "Help.Homemade.A": "Sí. Abrid vuestra receta, por ejemplo «Nuestro caldo de verduras», y en «⋯» elegid «Casero para …» y el ingrediente al que sustituye. Vuestras otras recetas con ese ingrediente cuentan entonces lo que lleva vuestra receta en lugar del comprado; la línea lleva a vuestra receta con «Casero: …», y en «¿Por qué?» un problema dice «en …» donde está. Valorar de nuevo tarda un momento. «Ya no es casero» en la misma hoja lo deshace. Solo vale para vuestro hogar. O tocad «i» y el sustituto en un ingrediente que no va bien: si ya tenéis una receta, está ahí en «Casero»."
 }

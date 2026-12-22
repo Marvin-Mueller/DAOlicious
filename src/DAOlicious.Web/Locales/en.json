@@ -4,6 +4,7 @@
   "About.Text": "We check every ingredient for histamine, lactose, fructose, sorbitol and the other FODMAP groups, salicylates, nickel, nightshades, legumes, allergens, diet and everything else set for a person. If a key ingredient doesn't suit and has no substitute, the recipe counts as “Doesn't suit”. Ingredients that are on none of our lists are named under “Why?”: such a recipe is never “Suits”, it is “Unchecked”.",
   "About.Text.Plain": "We check every ingredient. We look at everything set for a person. For example histamine, lactose, fructose or allergens. An important ingredient doesn't suit and has no substitute? Then the recipe is “Doesn't suit”. If we do not know an ingredient, the recipe is “Unchecked”. The ingredient is named under “Why?”. Then check it yourself.",
   "About.Title": "How we rate",
+  "App.Coming": "Coming in a later update.",
   "App.Description": "Recipes, week plan and shopping list for households with food intolerances: rated per person, with substitutes.",
   "Area.Title": "Areas",
   "Area.Lead": "What you don’t use disappears from the app. Your entries are kept.",
@@ -2671,6 +2672,10 @@
   "Homemade.Job": "Setting homemade",
   "Homemade.Done": "Rated again",
   "Homemade.Failed": "That did not work just now. Try again in a moment.",
+  "Homemade.Group": "Homemade",
+  "Homemade.Always": "We always make it ourselves",
+  "Homemade.Uses.one": "In {0} of your recipes",
+  "Homemade.Uses.other": "In {0} of your recipes",
   "Help.Homemade.Q": "We make our own stock: does that count?",
-  "Help.Homemade.A": "Yes. Open your recipe, such as “Our vegetable stock”, and under “⋯” choose “Homemade for …” and the ingredient it stands for. Your other recipes with that ingredient then count what goes into your recipe instead of the bought one; the line leads to your recipe with “Homemade: …”, and under “Why?” a problem says “in …” where it sits. Rating again takes a moment. “No longer homemade” in the same sheet takes it back. It applies to your household only."
+  "Help.Homemade.A": "Yes. Open your recipe, such as “Our vegetable stock”, and under “⋯” choose “Homemade for …” and the ingredient it stands for. Your other recipes with that ingredient then count what goes into your recipe instead of the bought one; the line leads to your recipe with “Homemade: …”, and under “Why?” a problem says “in …” where it sits. Rating again takes a moment. “No longer homemade” in the same sheet takes it back. It applies to your household only. Or tap “i” and the substitute on an ingredient that does not fit: if you already have a recipe for it, it is there under “Homemade”."
 }

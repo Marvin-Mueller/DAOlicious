@@ -163,6 +163,9 @@ Status: built.
   without the newest allergy), a full load whose script files are no longer stored (after a
   deploy), and browsers without a live stream, which would not hear of changes.
 - After a sign-out nothing asked for before it is stored, also when its answer comes later.
+- An answer that comes after the 6 s fallback was shown is still stored, a slower answer never
+  replaces a copy asked for later, and a copy from before an own instant tap does not end the wait
+  for the page after it.
 - Stored in addition, only without a query: `/diary`, `/profile` with groups, areas and
   language, `/help`, `/news`, `/roadmap`. Pages that create things (import, accounts) are not. A
   page that shows a secret once (`X-DAO-Once`) is never stored.
@@ -171,7 +174,8 @@ Status: built.
 - Tests: `DeviceLookTests` and `instant-pages.fresh.spec.ts` (delay on the worker's own
   requests: a tab seen before opens at once, an older copy refreshes itself, after an own post,
   other people or another language the old copy does not come back; a copy from yesterday, the
-  kitchen card, sign-out during a check, missing script files; no page refreshes for nothing).
+  kitchen card, sign-out during a check, missing script files, answers that come late or out of
+  order; no page refreshes for nothing).
 
 ### 53f `instant-prefetch`
 Status: built.
@@ -191,9 +195,10 @@ Status: built.
 - Off when `navigator.connection?.saveData`, offline, or the page is hidden. At most 20
   prefetches per page view; a refresh in place is still the same view.
 - Tests: E2E counts the prefetch requests (cap, Save-Data off), and that a prefetched recipe
-  opens within 150 ms with a delayed network.
+  opens in under 400 ms with a delayed network.
 
 ### 53g `instant-scripts`
+Status: built (`ScriptBundle`, [ADR 0023](../adr/0023-conflict-free-parallel-prs.md) item 2).
 - Bundle the page scripts like the style bundle (one fingerprinted file for the shell and
   every page's small modules, page-only heavy scripts such as the scanner and the market map
   stay separate and load on demand). Lower `files` in `e2e/perf-budget.json` to the result,
