@@ -45,6 +45,9 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
         ChromeChanged?.Invoke();
     }
 
+    /// <summary>Raised with the element id of the button on the page that a bar's button stands for.</summary>
+    public event Action<string>? Pressed;
+
     /// <summary>Carries out a tapped button or menu entry.</summary>
     /// <param name="item">One of <see cref="Chrome"/>'s items.</param>
     public Task RunAsync(ChromeItem item)
@@ -58,6 +61,9 @@ public sealed class FrameAddress(Func<FrameAction, string, Task> open)
                 return open(action, link.Path);
             case ChromeOpen link:
                 Show(link.Path);
+                return Task.CompletedTask;
+            case ChromePress button:
+                Pressed?.Invoke(button.Id);
                 return Task.CompletedTask;
             default:
                 return Task.CompletedTask;
