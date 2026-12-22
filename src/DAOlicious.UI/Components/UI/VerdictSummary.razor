@@ -56,7 +56,8 @@ else if (!Brief || Recipe.Verdict != Verdict.Yellow)
     [Parameter] public Func<int, string>? SheetHref { get; set; }
 
     // A reason counts as unmarked when any list the page can show lacks its "i" (by name, so an
-    // ingredient listed twice counts once).
+    // ingredient listed twice counts once). One carried from an own recipe is always named here,
+    // even where its line shows the "i": a second way to its sheet, never a missing one.
     private List<FlaggedIngredientDto> Unmarked()
     {
         var unmarked = Shown.Prepend(Recipe.Ingredients)

@@ -74,7 +74,8 @@
         .segmented__item[aria-current="page"] .roadmap__count { color: inherit; }
         .nav-item__pill { background: Highlight; }
         .person-pick[aria-pressed="true"] .avatar { outline: 3px solid Highlight; }
-        .person-head__avatar--me { outline: 3px solid Highlight; outline-offset: 2px; }
+        .person-head__avatar--me,
+        .settings-row__tile--me { outline: 3px solid Highlight; outline-offset: 2px; }
         .person-pick__tick,
         .filter-group__mark {
             forced-color-adjust: none;
