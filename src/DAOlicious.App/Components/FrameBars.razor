@@ -1,3 +1,6 @@
+@implements IDisposable
+@inject IJSRuntime Js
+
 @* Hands the page's chrome to the native bars; draws nothing itself (ADR 0088, point 3). *@
 @code {
     private PageChrome? _shown;
@@ -8,6 +11,8 @@
     /// <summary>The native page around this web view.</summary>
     [CascadingParameter] private FrameAddress Address { get; set; } = null!;
 
+    protected override void OnInitialized() => Address.Pressed += Press;
+
     protected override void OnParametersSet()
     {
         if (!ReferenceEquals(Chrome, _shown))
@@ -16,4 +21,19 @@
             Address.ShowChrome(Chrome);
         }
     }
+
+    public void Dispose() => Address.Pressed -= Press;
+
+    private void Press(string id) => _ = InvokeAsync(async () =>
+    {
+        try
+        {
+            await using var button = await Js.InvokeAsync<IJSObjectReference>("document.getElementById", id);
+            await button.InvokeVoidAsync("click");
+        }
+        catch (JSException)
+        {
+            // The page changed between the tap and the press: nothing left to do.
+        }
+    });
 }

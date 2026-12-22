@@ -1,11 +1,11 @@
 @using DAOlicious.Web.Planning
-@* One quiet action on a planned meal: posts the meal's id and the shown week, then comes back
-   to that week. The button text is the child content. *@
-<form method="post" data-enhance action="@Action" class="plan-meal-prep" data-tour="@Tour">
+@* One action row in a planned meal's "⋯" sheet: posts the meal's id and the shown week, then
+   comes back to that week. The button text is the child content. *@
+<form method="post" data-enhance data-close-sheet action="@Action" data-tour="@Tour">
     <AntiforgeryToken />
     <input type="hidden" name="id" value="@MealId" />
     <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(WeekStart)" />
-    <button type="submit" class="btn btn--quiet btn--sm" aria-label="@Label">@ChildContent</button>
+    <button type="submit" class="more-row" aria-label="@Label">@ChildContent</button>
 </form>
 
 @code {
