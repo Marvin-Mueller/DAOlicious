@@ -16,6 +16,9 @@ public sealed class App(Texts texts, FrameColors colors, TimerAlarms alarms) : A
     {
         var shell = new AppShell(texts, colors);
         shell.Loaded += (_, _) => alarms.OpenWith(shell.OpenLinkAsync);
+#if IOS
+        _ = alarms.WatchAsync(shell);
+#endif
         return new Window(shell) { Title = "DAOlicious" };
     }
 }
