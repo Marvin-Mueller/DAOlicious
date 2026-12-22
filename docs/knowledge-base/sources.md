@@ -158,7 +158,7 @@ comment), and everyday spellings of listed foods (pancetta and bacon → "Speck"
 "Hartkäse", spaetzle → "Teigwaren", rolls and baguette → "Brot"; source EVD); a part word after the food in one
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat); the shape of a nut dropped
-("Haselnusskerne" → "Haselnuss", "Mandelblättchen" → "Mandeln", `NutForms.cs`, which the traits use too, so nut flour is no wheat); plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
+("Haselnusskerne" → "Haselnuss", "Mandelblättchen" → "Mandeln", `NutForms.cs`, which the traits use too, so nut flour is no wheat; nuts after "ohne" do not count); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish; the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when
 an earlier word makes another food of it ("Mandel Milch", "Kokos-Joghurt", "Käse-Spätzle") or the name says
