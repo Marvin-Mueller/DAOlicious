@@ -35,3 +35,9 @@
     .plan-meal { min-height: 0; }
     .plan-meal__link { padding: var(--space-1) 0; color: inherit; text-decoration: none; }
 }
+
+/* The nutrition label prints even while it is folded on the screen. */
+@media print {
+    .nutri .fold::details-content { content-visibility: visible; block-size: auto; }
+    .nutri :is(.fold__value, .fold__chevron) { display: none; }
+}
