@@ -49,6 +49,8 @@
     <Content Include="..\DAOlicious.Web\wwwroot\app.css" Link="wwwroot\app.css" />
     <Content Include="..\DAOlicious.Web\wwwroot\css\**\*.css" Link="wwwroot\css\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="..\DAOlicious.Web\wwwroot\fonts\*.woff2" Link="wwwroot\fonts\%(Filename)%(Extension)" />
+    <!-- The drawn ingredient icons (docs/features/ingredient-icons.md). -->
+    <Content Include="..\DAOlicious.Web\wwwroot\img\ingredients.svg" Link="wwwroot\img\ingredients.svg" />
     <!-- The native frame reads its colours from the same tokens (ADR 0088, point 6). -->
     <EmbeddedResource Include="..\DAOlicious.Web\wwwroot\css\tokens.css" LogicalName="tokens.css" />
   </ItemGroup>

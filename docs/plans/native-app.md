@@ -101,7 +101,10 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2 | no | open |
 | 18c-3f `app-native-feel` | System share sheet, haptics on tick, verdict change and timer end (MAUI `HapticFeedback`), native alerts and confirmations, pull to refresh, keyboard toolbar; a simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review | no | open |
-| 18c-4 `app-trip-cooking` | Recipe page, shopping trip (departments, tick off offline) and cooking mode (steps, timers, screen on) moved into `DAOlicious.UI` and shown in the app | no | open |
+| 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
+| 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
+| 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | open |
+| 18c-4d `app-shopping-trip` | Shopping trip moved into `DAOlicious.UI` and shown in the app: departments, tick off offline through the outbox | UI half: yes | open, after 18c-2b2 and 18c-5 |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; Android `assetlinks.json` with the app id | no | open |
 
 ### Native frame (ADR 0088)
@@ -190,6 +193,20 @@ addresses (`AppRoutes.Why`, `AppRoutes.Swap`); the web opens the same content in
 - iOS shows the system's close button in the sheet's bar, because the Mac has no swipe down.
 - Android puts the web view at its full height into a nested scroll view: a web view alone does not
   pass its scrolling on to the bottom sheet. Built in CI, not yet tried on a device or emulator.
+
+**Recipe page as built (18c-4a).** `RecipeContent` (`DAOlicious.UI`) is the page below the native
+bars, put together from the same parts as the web's `RecipeDetail`:
+
+- Shared parts: `VerdictSummary`, `RecipeLine` (one ingredient line), `RecipeSteps`, and below them
+  `AmountLine`, `CheckLine`, `AdaptedText`. The web page keeps what needs the household's stores
+  (adapted view, split portions, homemade lines, photos) and puts it into their slots.
+- `WhyOpener` is the one place that knows both ways to a reason: a popover on the web, a link to the
+  sheet's route in the app. `FlagText.BlockingFirst` gives the order both count by.
+- `DeviceMeasures` replaces the request cookie inside components, so they need no `HttpContext`.
+- Times in a step are plain text in the app until cooking mode brings something that runs them
+  (`Timers="false"`), so there are no dead buttons. Ticks last as long as the page is open.
+- The demo recipes are stored with flags and rated on the device by `RecipeEvaluation`. They are plain
+  code, so `AppRecipeContentTests` renders the page with them on Linux, without the MAUI workloads.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

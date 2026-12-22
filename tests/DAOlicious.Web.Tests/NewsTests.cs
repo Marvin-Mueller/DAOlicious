@@ -411,8 +411,9 @@ public sealed class NewsTests : IDisposable
     [Fact]
     public void Spots_PointAtExistingPagesAndTargets()
     {
-        var web = Path.Combine(FindRoot(), "src", "DAOlicious.Web", "Components");
-        var files = Directory.EnumerateFiles(web, "*.razor", SearchOption.AllDirectories)
+        // Shared components (ADR 0084) carry targets too.
+        string[] projects = ["DAOlicious.Web", "DAOlicious.UI"];
+        var files = projects.SelectMany(p => Directory.EnumerateFiles(Path.Combine(FindRoot(), "src", p, "Components"), "*.razor", SearchOption.AllDirectories))
             .ToDictionary(f => Path.GetFileNameWithoutExtension(f), File.ReadAllText, StringComparer.Ordinal);
         var spots = NewsCatalog.Shared.Versions(UiLanguage.German).SelectMany(v => v.Entries).Select(e => e.Spot).OfType<ChangeSpot>().Distinct();
 

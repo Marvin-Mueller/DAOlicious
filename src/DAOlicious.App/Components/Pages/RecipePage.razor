@@ -1,41 +1,22 @@
 @page "/recipe/{Id}"
 @inject DAOlicious.App.Demo.DemoRecipes Recipes
 
-@* Head of a demo recipe, so a tap on the list has a page to push until the shared recipe page
-   moves into DAOlicious.UI (docs/plans/native-app.md, 18c-4). *@
+@* The recipe between the native bars; the content is shared (docs/plans/native-app.md, 18c-4). *@
 @if (_recipe is { } recipe && _chrome is not null)
 {
     <FrameBars Chrome="_chrome" />
-    <article class="recipe">
-        <h1 class="recipe__title">@recipe.Title</h1>
-        <p class="recipe__meta">
-            <VerdictBadge Verdict="recipe.Verdict" Uncertain="recipe.Uncertain" />
-            @if (recipe.TotalTimeMinutes is { } minutes)
-            {
-                <span class="row__time"><Icon Name="clock" />@T.Minutes(minutes)</span>
-            }
-        </p>
-        @if (Recipes.FlagsOf(Id) is { Count: > 0 } flags)
-        {
-            <ul class="list">
-                @foreach (var (flag, number) in flags.Select((flag, index) => (flag, index + 1)))
-                {
-                    <li><a class="swap-link" href="@AppRoutes.Why(Id, number)">@T["Recipe.Why.Open", flag.DisplayName]</a></li>
-                }
-            </ul>
-        }
-    </article>
+    <RecipeContent Recipe="recipe" />
 }
 
 @code {
-    private RecipeListItem? _recipe;
+    private RecipeDetail? _recipe;
     private PageChrome? _chrome;
 
     [Parameter] public string Id { get; set; } = "";
 
     protected override void OnParametersSet()
     {
-        _recipe = Recipes.All.FirstOrDefault(r => r.Id == Id);
+        _recipe = Recipes.Find(Id);
         _chrome = _recipe is null ? null : RecipeChrome.For(T, new(_recipe.Id, _recipe.Title)
         {
             CookPath = $"/recipe/{Uri.EscapeDataString(Id)}/cook",

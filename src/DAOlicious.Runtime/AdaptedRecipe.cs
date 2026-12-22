@@ -200,6 +200,20 @@ public sealed record AdaptedRecipe(
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
+    /// <summary>
+    /// The names every line of the recipe goes by (canonical and what to buy), so a step can
+    /// tell a sentence about left-out lines only (<see cref="StepLeaveOut"/>).
+    /// </summary>
+    public static IReadOnlyList<string> LineNames(RecipeDetail recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return [.. recipe.Ingredients
+            .SelectMany(l => new[] { l.CanonicalName, l.Item })
+            .OfType<string>()
+            .Where(n => n.Length > 1)
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
     private static List<AdaptedSwap> SwapsOf(IReadOnlyList<FlaggedIngredientDto> flags) =>
         [.. flags
             .Where(f => f.SuggestedSubstitution is { LabelCheck: false, ToDisplay.Length: > 0 })
