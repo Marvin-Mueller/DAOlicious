@@ -100,7 +100,8 @@ public sealed class DeviceHouseholdTests
     [Fact]
     public void TheCoreReferencesOnlyTheDomainAndTheRuntime()
     {
-        // The app's logic must not pull in server storage or hosting (ADR 0072 point 4).
+        // The app's logic must not pull in the server's stores or hosting (ADR 0072 point 4); its own
+        // cache is SQLite.
         var own = typeof(DeviceHousehold).Assembly.GetReferencedAssemblies()
             .Select(a => a.Name!)
             .Where(n => n.StartsWith("DAOlicious.", StringComparison.Ordinal))
@@ -109,7 +110,7 @@ public sealed class DeviceHouseholdTests
 
         var foreign = typeof(DeviceHousehold).Assembly.GetReferencedAssemblies()
             .Select(a => a.Name!)
-            .Where(n => n.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) || n.StartsWith("Microsoft.Data.Sqlite", StringComparison.Ordinal));
+            .Where(n => n.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
         Assert.Empty(foreign);
     }
 }

@@ -170,6 +170,8 @@ the "Nur im Prototyp" badge) are not built.
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
+- [x] R6 Shopping head: title "Einkauf", scanner and "⋯" (print, share) on the title line, serif department headings, square tick boxes
+- [ ] R6 Shopping rows (name, then amount · recipe · "statt", price right), market card, "N von M offen · ca. CHF" with "Zusammen einkaufen", "+ Eigene Zeile", swipe to tick
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
 - [x] R5 Recipe split (photo left) from 1024 px: photo fixed left at 46 % next to the rail, one reading column on the right, dock under the text
 

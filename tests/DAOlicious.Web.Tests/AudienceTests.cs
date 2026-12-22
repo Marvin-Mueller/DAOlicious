@@ -156,6 +156,18 @@ public sealed class AudienceResolverTests : IDisposable
 
         Assert.Equal(DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), resolver.NextReset());
     }
+
+    [Theory]
+    [InlineData("2026-12-06T22:30:00Z", 30)] // 23:30 in Zurich: midnight
+    [InlineData("2026-12-06T23:30:00Z", 210)] // 00:30: the choice for "Today for" ends at 04:00
+    [InlineData("2026-12-07T03:00:00Z", 1200)] // 04:00: the whole day until midnight
+    public void UntilNextDay_EndsAtMidnightOrAtTheReset(string nowUtc, int minutes)
+    {
+        var resolver = AudienceTestData.Resolver(_people, _groups, DateTimeOffset.Parse(nowUtc, System.Globalization.CultureInfo.InvariantCulture));
+
+        Assert.Equal(TimeSpan.FromMinutes(minutes), resolver.UntilNextDay());
+    }
+
     [Fact]
     public void WithoutAChoiceItStartsWithTheSignedInPerson()
     {

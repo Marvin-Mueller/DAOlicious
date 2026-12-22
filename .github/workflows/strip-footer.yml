@@ -30,16 +30,17 @@ permissions:
   issues: write
   pull-requests: write
 
-# One group per text (comment, review, PR or issue body), not per PR: with one group per PR,
-# a burst of comments kept only the newest pending run and cancelled the others, so most
-# comments kept their footer (213 of 317 runs cancelled, measured 2026-12-08).
-concurrency:
-  group: strip-footer-${{ github.event_name }}-${{ github.event.comment.id || github.event.review.id || github.event.pull_request.number || github.event.issue.number || github.run_id }}
-
 jobs:
   strip:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Comments share one group: at most one run works and one waits, however many agents comment
+    # (they held about 130 runners an hour, measured 2026-12-22). GitHub drops the waiting run when
+    # a newer one arrives; nothing is missed, because a comment run cleans all recent comments.
+    # Everything else has one group per text: those runs clean only their own, so none may drop.
+    # On the job, not the workflow: a run that the condition below skips must not push one out.
+    concurrency:
+      group: strip-footer-${{ github.event_name }}-${{ github.event_name == 'issue_comment' && 'recent' || github.event.comment.id || github.event.review.id || github.event.pull_request.number || github.event.issue.number || github.run_id }}
     # Only start a runner when the text carries a marker (the account runs at most 20 jobs
     # at a time, shared with CI). The script below checks the exact patterns again.
     if: >-
@@ -95,7 +96,12 @@ jobs:
               const n = p.issue.number;
               await fix(`issue #${n}`, p.issue.body, b => github.rest.issues.update({ owner, repo, issue_number: n, body: b }));
             } else if (ev === 'issue_comment') {
-              await fix(`comment ${p.comment.id}`, p.comment.body, b => github.rest.issues.updateComment({ owner, repo, comment_id: p.comment.id, body: b }));
+              // Runs can wait long for a runner, so look back further than any queue.
+              const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+              const recent = await github.paginate(github.rest.issues.listCommentsForRepo, { owner, repo, since, per_page: 100 });
+              for (const c of recent) {
+                await fix(`comment ${c.id}`, c.body, b => github.rest.issues.updateComment({ owner, repo, comment_id: c.id, body: b }));
+              }
             } else if (ev === 'pull_request_review') {
               await fix(`review ${p.review.id}`, p.review.body, b => github.rest.pulls.updateReview({ owner, repo, pull_number: p.pull_request.number, review_id: p.review.id, body: b }));
             } else if (ev === 'pull_request_review_comment') {

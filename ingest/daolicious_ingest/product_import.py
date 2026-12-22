@@ -35,11 +35,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from daolicious_ingest.label_traces import TRACE_TAGS
 from daolicious_ingest.product_doses import grams_per_serving
 from daolicious_ingest.products import (
     STATE_NOT_FOUND,
     STATE_OK,
-    TRACE_TAGS,
     ParsedProduct,
     lookup_code,
     normalise_barcode,

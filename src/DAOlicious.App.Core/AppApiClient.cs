@@ -21,11 +21,20 @@ public sealed class AppApiClient(HttpClient http)
     /// <summary>How long a call may take by default before it counts as offline.</summary>
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(15);
 
+    /// <summary>How long loading all recipes may take: a large answer also has to arrive over a slow connection.</summary>
+    private static readonly TimeSpan RecipesTimeout = TimeSpan.FromMinutes(2);
+
     /// <summary>How long one call may take before it counts as <see cref="AppApiFailure.Offline"/>.</summary>
     public TimeSpan Timeout { get; init; } = DefaultTimeout;
 
     /// <summary>The device token from the sign-in, sent as <c>Authorization: Bearer</c>; null before signing in.</summary>
     public string? Token { get; set; }
+
+    /// <summary>
+    /// A client for several calls that belong to one account: it keeps today's token when a
+    /// sign-in changes <see cref="Token"/> between two of them.
+    /// </summary>
+    internal AppApiClient WithFixedToken() => new(http) { Timeout = Timeout, Token = Token };
 
     /// <summary>Who the app is signed in as, and as which device.</summary>
     public Task<AppMeResponse> MeAsync(CancellationToken cancel = default) =>
@@ -38,6 +47,15 @@ public sealed class AppApiClient(HttpClient http)
     /// <summary>The recipe list with the stored verdict for the default settings.</summary>
     public Task<AppRecipeListResponse> RecipesAsync(CancellationToken cancel = default) =>
         GetAsync<AppRecipeListResponse>("/recipes", cancel);
+
+    /// <summary>
+    /// Every stored recipe with its flags in one call, for the device's cache; without recipes
+    /// when nothing changed since <paramref name="known"/>, the version of the last answer. The
+    /// answer is large: give the client's handler automatic decompression.
+    /// </summary>
+    public Task<AppStoredRecipesResponse> StoredRecipesAsync(string? known, CancellationToken cancel = default) =>
+        GetAsync<AppStoredRecipesResponse>(
+            "/stored-recipes" + (string.IsNullOrEmpty(known) ? "" : "?known=" + Uri.EscapeDataString(known)), cancel, RecipesTimeout);
 
     /// <summary>A stored recipe with its flags, not rated for anyone (the device rates it, <see cref="DeviceHousehold"/>); null when it does not exist.</summary>
     public async Task<RecipeDetail?> RecipeAsync(string id, CancellationToken cancel = default)
@@ -85,10 +103,10 @@ public sealed class AppApiClient(HttpClient http)
         Token = null;
     }
 
-    private async Task<T> GetAsync<T>(string route, CancellationToken cancel)
+    private async Task<T> GetAsync<T>(string route, CancellationToken cancel, TimeSpan? timeout = null)
     {
         using var request = Request(HttpMethod.Get, route);
-        return await CallAsync(request, ReadAsync<T>, cancel).ConfigureAwait(false);
+        return await CallAsync(request, ReadAsync<T>, cancel, timeout).ConfigureAwait(false);
     }
 
     private async Task<TAnswer> PostAsync<TBody, TAnswer>(string route, TBody body, CancellationToken cancel)
@@ -131,10 +149,11 @@ public sealed class AppApiClient(HttpClient http)
     private async Task<T> CallAsync<T>(
         HttpRequestMessage request,
         Func<HttpResponseMessage, CancellationToken, Task<T>> read,
-        CancellationToken cancel)
+        CancellationToken cancel,
+        TimeSpan? allowed = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        timeout.CancelAfter(Timeout);
+        timeout.CancelAfter(allowed ?? Timeout);
         try
         {
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
@@ -186,8 +205,8 @@ public sealed class AppApiClient(HttpClient http)
         };
 
     /// <summary>
-    /// Maps an error answer. The rate limiter and a crash answer before the endpoint filter sets
-    /// the header, so those go by status alone. Everything else counts only from this contract:
+    /// Maps an error answer. The rate limiter and a crash answer do not reach the
+    /// route that sets the header, so those go by status alone. Everything else counts only from this contract:
     /// a 401 or 404 from a captive portal, a proxy or an older server without the route must not
     /// drop the device token or a cached recipe.
     /// </summary>
