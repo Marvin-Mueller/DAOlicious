@@ -8,15 +8,12 @@ namespace DAOlicious.Web.Diary;
 /// Every person's food and symptom diary in <c>food-diary.json</c> next to the profiles
 /// (ADR 0025). Health data: read through <see cref="DiaryAccess"/> only. All changes are
 /// serialised (under the household's gate when one is given, ADR 0027); entries older than
-/// <see cref="KeepDays"/> are dropped on the next change.
+/// <see cref="DiaryEntry.KeepDays"/> are dropped on the next change.
 /// </summary>
 public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "food-diary.json";
-
-    /// <summary>How long entries are kept (two years: enough for the doctor, not forever).</summary>
-    public const int KeepDays = 730;
 
     private readonly Lock _gate = gate ?? new();
     private readonly JsonListFile<DiaryEntry> _file = new(filePath, stamp);
@@ -159,14 +156,14 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
     /// Adds the entries of a restored ZIP: only those of <paramref name="people"/> (whose diary
     /// the restoring account may see, <see cref="DiaryAccess"/>), cleaned like new entries, and
     /// only ones not already there (same id), so a restore never removes or doubles an entry.
-    /// Entries older than <see cref="KeepDays"/> are not taken. Returns how many were added.
+    /// Entries older than <see cref="DiaryEntry.KeepDays"/> are not taken. Returns how many were added.
     /// </summary>
     public int Restore(IEnumerable<DiaryEntry> entries, IReadOnlySet<string> people, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(people);
         var candidates = entries
-            .Where(e => !string.IsNullOrWhiteSpace(e.Id) && people.Contains(e.PersonId) && e.At >= now.AddDays(-KeepDays))
+            .Where(e => !string.IsNullOrWhiteSpace(e.Id) && people.Contains(e.PersonId) && e.At >= now.AddDays(-DiaryEntry.KeepDays))
             .Select(Cleaned)
             .Where(e => e.IsValid)
             .ToList();
@@ -218,7 +215,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStam
         {
             var all = Load().ToList();
             change(all);
-            _ = all.RemoveAll(e => e.At < now.AddDays(-KeepDays));
+            _ = all.RemoveAll(e => e.At < now.AddDays(-DiaryEntry.KeepDays));
             _file.Save(all);
         }
     }

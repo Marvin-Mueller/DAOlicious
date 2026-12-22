@@ -30,7 +30,7 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
     public HealthApp App => HKHealthStore.IsHealthDataAvailable ? HealthApp.AppleHealth : HealthApp.None;
 
     /// <inheritdoc/>
-    public async Task<HealthWrite> WriteAsync(HealthMeal meal)
+    public async Task<(HealthWrite Answer, IReadOnlyList<string> Values)> AskAsync()
     {
         // Shows the system's sheet only while a value was never asked about.
         using var share = new NSSet([.. Values.Select(value => TypeOf(value.Kind))]);
@@ -38,24 +38,25 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
         if (!asked)
         {
             LogFailure(log, "ask", unasked?.LocalizedDescription);
-            return HealthWrite.Failed;
+            return (HealthWrite.Failed, []);
         }
 
-        var allowed = Values.Where(value => IsAllowed(TypeOf(value.Kind))).ToList();
-        if (allowed.Count == 0)
-        {
-            return HealthWrite.Refused;
-        }
+        List<string> allowed = [.. Values.Where(value => IsAllowed(TypeOf(value.Kind))).Select(value => value.Kind.ToString())];
+        return (allowed.Count == 0 ? HealthWrite.Refused : HealthWrite.Done, allowed);
+    }
 
+    /// <inheritdoc/>
+    public async Task<HealthWrite> WriteAsync(HealthMeal meal, IReadOnlyList<string> values)
+    {
         // What an earlier tap wrote goes first, otherwise the meal would count twice.
-        if (await RemoveAsync(meal.EntryId) != HealthWrite.Done)
+        if (await RemoveAsync(meal.EntryId, values) != HealthWrite.Done)
         {
             return HealthWrite.Failed;
         }
 
         using var at = (NSDate)meal.At.UtcDateTime;
         var about = new HKMetadata { ExternalUuid = meal.EntryId, FoodType = meal.Name };
-        HKObject[] samples = [.. allowed.Select(value => HKQuantitySample.FromType(
+        HKObject[] samples = [.. Values.Where(value => values.Contains(value.Kind.ToString())).Select(value => HKQuantitySample.FromType(
             TypeOf(value.Kind), HKQuantity.FromQuantity(value.Unit, (double)value.Amount(meal)), at, at, about))];
         var (saved, unsaved) = await _health.SaveObjectsAsync(samples);
         if (!saved)
@@ -67,13 +68,12 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
     }
 
     /// <inheritdoc/>
-    public async Task<HealthWrite> RemoveAsync(string entryId)
+    public async Task<HealthWrite> RemoveAsync(string entryId, IReadOnlyList<string> values)
     {
-        var allowed = Values.Select(value => TypeOf(value.Kind)).Where(IsAllowed).ToList();
-        if (allowed.Count == 0)
-        {
-            return HealthWrite.Refused;
-        }
+        // Apple Health lets an app delete a value only while it may write it. What is still allowed goes
+        // now; with the rest left behind the meal is not out yet.
+        var types = Values.Where(value => values.Contains(value.Kind.ToString())).Select(value => TypeOf(value.Kind)).ToList();
+        var allowed = types.Where(IsAllowed).ToList();
 
         using var id = new NSString(entryId);
         using var ofEntry = HKQuery.GetPredicateForMetadataKey(HKMetadataKey.ExternalUuid, [id]);
@@ -83,7 +83,12 @@ internal sealed partial class HealthStore(ILogger<HealthStore> log) : IHealthSto
             removed &= await DeleteAsync(type, ofEntry);
         }
 
-        return removed ? HealthWrite.Done : HealthWrite.Failed;
+        return (removed, allowed.Count == types.Count) switch
+        {
+            (false, _) => HealthWrite.Failed,
+            (true, false) => HealthWrite.Refused,
+            _ => HealthWrite.Done,
+        };
     }
 
     private static HKQuantityType TypeOf(HKQuantityTypeIdentifier kind) => HKQuantityType.Create(kind)!;

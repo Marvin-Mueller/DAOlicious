@@ -11,9 +11,13 @@ internal sealed class HealthStore : IHealthStore
     public HealthApp App => HealthApp.None;
 
     /// <inheritdoc/>
-    public Task<HealthWrite> WriteAsync(HealthMeal meal) => Task.FromResult(HealthWrite.Failed);
+    public Task<(HealthWrite Answer, IReadOnlyList<string> Values)> AskAsync() =>
+        Task.FromResult<(HealthWrite, IReadOnlyList<string>)>((HealthWrite.Failed, []));
 
     /// <inheritdoc/>
-    public Task<HealthWrite> RemoveAsync(string entryId) => Task.FromResult(HealthWrite.Failed);
+    public Task<HealthWrite> WriteAsync(HealthMeal meal, IReadOnlyList<string> values) => Task.FromResult(HealthWrite.Failed);
+
+    /// <inheritdoc/>
+    public Task<HealthWrite> RemoveAsync(string entryId, IReadOnlyList<string> values) => Task.FromResult(HealthWrite.Failed);
 }
 #endif

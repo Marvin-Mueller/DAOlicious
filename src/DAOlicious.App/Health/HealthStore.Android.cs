@@ -24,19 +24,23 @@ internal sealed class HealthStore : IHealthStore
     public HealthApp App => _system is null ? HealthApp.None : HealthApp.HealthConnect;
 
     /// <inheritdoc/>
-    public async Task<HealthWrite> WriteAsync(HealthMeal meal)
+    public async Task<(HealthWrite Answer, IReadOnlyList<string> Values)> AskAsync()
     {
-        if (OperatingSystem.IsAndroidVersionAtLeast(34) && _system is { } system)
+        if (_system is null)
         {
-            var allowed = await MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<WriteNutrition>);
-            return allowed == PermissionStatus.Granted ? await system.WriteAsync(meal) : HealthWrite.Refused;
+            return (HealthWrite.Failed, []);
         }
 
-        return HealthWrite.Failed;
+        var allowed = await MainThread.InvokeOnMainThreadAsync(Permissions.RequestAsync<WriteNutrition>);
+        return (allowed == PermissionStatus.Granted ? HealthWrite.Done : HealthWrite.Refused, []);
     }
 
     /// <inheritdoc/>
-    public async Task<HealthWrite> RemoveAsync(string entryId)
+    public async Task<HealthWrite> WriteAsync(HealthMeal meal, IReadOnlyList<string> values) =>
+        OperatingSystem.IsAndroidVersionAtLeast(34) && _system is { } system ? await system.WriteAsync(meal) : HealthWrite.Failed;
+
+    /// <inheritdoc/>
+    public async Task<HealthWrite> RemoveAsync(string entryId, IReadOnlyList<string> values)
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(34) && _system is { } system)
         {

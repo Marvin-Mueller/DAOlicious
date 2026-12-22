@@ -20,6 +20,7 @@ public sealed class HealthLogTests : IDisposable
     private readonly AppSession _session;
     private readonly DeviceData _data;
     private readonly HouseholdSync _household;
+    private readonly Clock _clock = new();
     private readonly HealthLog _health;
 
     public HealthLogTests()
@@ -29,7 +30,7 @@ public sealed class HealthLogTests : IDisposable
         _session = new AppSession(api, new NoDialog(), new Kept(), "iPhone");
         _data = new DeviceData(_path, api);
         _household = new HouseholdSync(_session, _data);
-        _health = new HealthLog(_phone, _household);
+        _health = new HealthLog(_phone, _household, _clock);
     }
 
     /// <inheritdoc/>
@@ -116,6 +117,137 @@ public sealed class HealthLogTests : IDisposable
         _ = Assert.Single(_phone.Meals);
     }
 
+    [Fact]
+    public async Task AnEntryTooOldForTheDiary_LeavesTheMealInTheHealthApp()
+    {
+        await StartAsync();
+        _ = await _health.ChangeAsync(Soup, add: true);
+
+        // The server dropped it on its own; its clock may run ahead of the phone's.
+        _clock.Now = Soup.At.AddDays(DiaryEntry.KeepDays - 1);
+        _server.Entries = [];
+        await _household.RefreshAsync();
+        await _health.TidyAsync();
+
+        _ = Assert.Single(_phone.Meals);
+        Assert.Empty(_health.Added());
+        Assert.Empty(_data.HealthNotes());
+    }
+
+    [Fact]
+    public async Task AnOldEntryStillInTheDiary_StaysNoted()
+    {
+        await StartAsync();
+        _ = await _health.ChangeAsync(Soup, add: true);
+
+        _clock.Now = Soup.At.AddDays(DiaryEntry.KeepDays + 100);
+        await _health.TidyAsync();
+
+        Assert.Equal(["m1"], _health.Added());
+    }
+
+    [Fact]
+    public async Task DeletedBeforeTheLogExisted_LeavesAsSoonAsItDoes()
+    {
+        await StartAsync();
+        _ = await _health.ChangeAsync(Soup, add: true);
+        _health.Dispose();
+        _server.Entries = [];
+        await _household.RefreshAsync();
+        _ = Assert.Single(_phone.Meals);
+
+        using var next = new HealthLog(_phone, _household, _clock);
+        await _phone.Removed.Task.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Empty(_phone.Meals);
+    }
+
+    [Fact]
+    public async Task AnAccountLinkedToSomeoneElse_KeepsTheFormerPersonsMeals()
+    {
+        await StartAsync();
+        _ = await _health.ChangeAsync(Soup, add: true);
+
+        (_server.PersonId, _server.Entries, _server.People) = ("p2", [Meal("m2", "p2")], [new("p2", "Robin")]);
+        await _household.RefreshAsync();
+        await _health.TidyAsync();
+
+        _ = Assert.Single(_phone.Meals);
+        Assert.Equal(["m1"], _health.Added());
+    }
+
+    [Fact]
+    public async Task SignedOutWhileThePhoneAsks_WritesAndNotesNothing()
+    {
+        await StartAsync();
+        _phone.WhileAsking = async () => Assert.Equal(SignOutOutcome.Done, await _household.SignOutAsync());
+
+        Assert.Equal(HealthWrite.Failed, await _health.ChangeAsync(Soup, add: true));
+
+        Assert.Empty(_phone.Meals);
+        Assert.Empty(_data.HealthNotes());
+    }
+
+    [Fact]
+    public async Task ANote_NeverLandsInAnotherAccountsFile()
+    {
+        await StartAsync();
+        var note = new HealthNote("m1", "p1", Soup.At, []);
+
+        Assert.False(_data.NoteHealth("a2", note));
+        Assert.True(_data.NoteHealth("a1", note));
+        _ = Assert.Single(_data.HealthNotes());
+    }
+
+    [Fact]
+    public async Task AnAppThatEndsWhileWriting_StillTakesTheMealOutWithItsEntry()
+    {
+        await StartAsync();
+        _phone.AfterWriting = () => throw new OperationCanceledException();
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => _health.ChangeAsync(Soup, add: true));
+        _ = Assert.Single(_phone.Meals);
+        Assert.Empty(_health.Added());
+
+        _server.Entries = [];
+        await _household.RefreshAsync();
+        await _health.TidyAsync();
+
+        Assert.Empty(_phone.Meals);
+        Assert.Empty(_data.HealthNotes());
+    }
+
+    [Fact]
+    public async Task AStorageFailure_IsAFailure_AndWritesNothing()
+    {
+        await StartAsync();
+        await using (var db = new SqliteConnection($"Data Source={_path}"))
+        {
+            await db.OpenAsync();
+            await using var full = db.CreateCommand();
+            full.CommandText = "CREATE TRIGGER full BEFORE INSERT ON state WHEN NEW.name = 'health' BEGIN SELECT RAISE(ABORT, 'full'); END";
+            _ = await full.ExecuteNonQueryAsync();
+        }
+
+        Assert.Equal(HealthWrite.Failed, await _health.ChangeAsync(Soup, add: true));
+        Assert.Empty(_phone.Meals);
+    }
+
+    [Fact]
+    public async Task RemovingAMeal_NamesEveryValueEverWrittenForIt()
+    {
+        await StartAsync();
+        _phone.Allowed = ["energy", "salt"];
+        _ = await _health.ChangeAsync(Soup, add: true);
+        _phone.Allowed = ["salt", "fat"];
+        _ = await _health.ChangeAsync(Soup, add: true);
+
+        _phone.Answer = HealthWrite.Refused;
+        Assert.Equal(HealthWrite.Refused, await _health.ChangeAsync(Soup, add: false));
+        Assert.Equal(["m1"], _health.Added());
+
+        Assert.Equal(["energy", "fat", "salt"], _phone.AskedToRemove.Order());
+    }
+
     private static DiaryEntry Meal(string id, string person) =>
         new(id, person, DateTimeOffset.UnixEpoch, DiaryKind.Meal, Title: "Suppe", Nutrition: new(Nutrients.Zero with { Salt = 1.2m }));
 
@@ -133,9 +265,38 @@ public sealed class HealthLogTests : IDisposable
 
         public HealthApp App => HealthApp.AppleHealth;
 
-        public Task<HealthWrite> WriteAsync(HealthMeal meal) => Do(() => Meals[meal.EntryId] = meal);
+        /// <summary>The values the person allows.</summary>
+        public IReadOnlyList<string> Allowed { get; set; } = [];
 
-        public Task<HealthWrite> RemoveAsync(string entryId) => Do(() => Meals.Remove(entryId));
+        public IReadOnlyList<string> AskedToRemove { get; private set; } = [];
+
+        public Func<Task> WhileAsking { get; set; } = () => Task.CompletedTask;
+
+        public Action AfterWriting { get; set; } = () => { };
+
+        public TaskCompletionSource Removed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<(HealthWrite Answer, IReadOnlyList<string> Values)> AskAsync()
+        {
+            await WhileAsking();
+            return (Answer == HealthWrite.Refused ? Answer : HealthWrite.Done, Allowed);
+        }
+
+        public Task<HealthWrite> WriteAsync(HealthMeal meal, IReadOnlyList<string> values) => Do(() =>
+        {
+            Meals[meal.EntryId] = meal;
+            AfterWriting();
+        });
+
+        public Task<HealthWrite> RemoveAsync(string entryId, IReadOnlyList<string> values)
+        {
+            AskedToRemove = values;
+            return Do(() =>
+            {
+                _ = Meals.Remove(entryId);
+                _ = Removed.TrySetResult();
+            });
+        }
 
         private Task<HealthWrite> Do(Action change)
         {
@@ -146,6 +307,13 @@ public sealed class HealthLogTests : IDisposable
 
             return Task.FromResult(Answer);
         }
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = Soup.At.AddDays(1);
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 
     private sealed class Kept : ISecretStore
@@ -166,7 +334,9 @@ public sealed class HealthLogTests : IDisposable
 
     private sealed class Server : HttpMessageHandler
     {
-        private static readonly AppAccountInfo Account = new("a1", "Alex", "p1");
+        private AppAccountInfo Account => new("a1", "Alex", PersonId);
+
+        public string PersonId { get; set; } = "p1";
 
         public IReadOnlyList<DiaryEntry> Entries { get; set; } = [Soup, Meal("m2", "p2")];
 

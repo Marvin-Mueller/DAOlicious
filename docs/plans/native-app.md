@@ -119,9 +119,13 @@ or "Add to Health Connect", and once it is there "Remove from ...". `DiaryHealth
 - **Same numbers as the web.** `HealthMeal` (`DAOlicious.Runtime`) rounds and turns salt into sodium for both.
 - **Never twice.** What is written carries the diary entry's id; writing again replaces it.
 - **Deleting an entry** takes its values out too, also when it was deleted on the web or another
-  device: `HealthLog` compares after every sync and tries again after a failure. It leaves everything alone when
-  the own diary is not in the answer. Which entries were written is kept on the device; signing
-  out forgets it, and the values then stay in the health app.
+  device: `HealthLog` starts with the app, compares then and after every sync, and tries again after a failure.
+  It leaves a meal alone when its person's diary is not in the answer, and when the entry got too old
+  for the diary (`DiaryEntry.KeepDays`, a week of margin): nobody deleted that one.
+- **What was written is noted on the device**, before the writing, so a meal is never in the health app
+  unknown to the app: entry, person, time and which values. While one of these values can no longer be deleted
+  because the person turned it off, the meal does not count as removed. Signing out forgets the notes, and
+  the values then stay in the health app.
 - **Write only.** The app asks for no permission to read. On an iPhone each value can be allowed alone; only
   the allowed ones are written. Without any, the row says where to allow it.
 - **Health Connect from Android 14**, where it is part of the system. Below that it is a separate app with a

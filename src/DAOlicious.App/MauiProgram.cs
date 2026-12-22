@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.App.Accounts;
+using DAOlicious.App.Core;
 using DAOlicious.App.Frame;
 using DAOlicious.App.Health;
 using DAOlicious.App.Household;
@@ -51,6 +52,8 @@ public static class MauiProgram
 #if IOS || MACCATALYST
         app.Services.GetRequiredService<TimerAlarms>().Listen();
 #endif
+        // Not only with the diary page: what was deleted elsewhere leaves the health app after any sync.
+        _ = app.Services.GetRequiredService<HealthLog>();
         return app;
     }
 
