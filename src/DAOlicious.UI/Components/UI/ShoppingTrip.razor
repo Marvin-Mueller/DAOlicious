@@ -3,7 +3,9 @@
    ShoppingListPage, which adds markets, prices and products from the household's stores. *@
 @if (_open.Count > 0)
 {
-    <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)</p>
+    <header class="page-header">
+        <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)</p>
+    </header>
 }
 
 <form class="shop-add" @onsubmit="AddAsync">

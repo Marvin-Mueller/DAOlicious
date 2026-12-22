@@ -18,6 +18,7 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
     private readonly AppSession _session;
     private readonly DeviceData _data;
     private readonly HouseholdSync _household;
+    private string? _device;
 
     public HouseholdSyncTests()
     {
@@ -85,7 +86,7 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
     public async Task ARevokedToken_EndsTheSession_AndTheNextAccountNeverSeesTheOldData()
     {
         await SignInAsync("alex");
-        Assert.True(Accounts.RevokeDeviceTokens("alex"));
+        Accounts.RevokeDevice("alex", _device!);
 
         await _household.RefreshAsync();
 
@@ -149,7 +150,8 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
     private void Keep(string id)
     {
         Assert.True(Accounts.TryCreate(new Account { Id = id, Name = id, SecurityStamp = "s1", CreatedAt = DateTimeOffset.UnixEpoch }));
-        var token = Accounts.CreateDeviceToken(id, "iPhone")!.Value.Token;
+        var (token, device) = Accounts.CreateDeviceToken(id, "iPhone")!.Value;
+        _device = device.Id;
         _safe.Content = JsonSerializer.Serialize(new { token, account = new AppAccountInfo(id, id, PersonId: null) }, AppApiContract.JsonOptions);
     }
 
@@ -170,6 +172,6 @@ public sealed class HouseholdSyncTests : IAsyncDisposable
 
     private sealed class NoDialog : IPasskeyDialog
     {
-        public Task<string> AssertAsync(string options, CancellationToken cancel = default) => throw new NotSupportedException();
+        public Task<string> AssertAsync(string optionsJson, CancellationToken cancel = default) => throw new NotSupportedException();
     }
 }

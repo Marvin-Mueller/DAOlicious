@@ -23,7 +23,7 @@ public static class HouseholdSetup
         // Not "complete" protection: a sync still running when the screen locks could not write any more.
         _ = Foundation.NSFileManager.DefaultManager.CreateDirectory(folder, createIntermediates: true,
             new Foundation.NSFileAttributes { ProtectionKey = Foundation.NSFileProtection.CompleteUntilFirstUserAuthentication }, out _);
-        using var url = Foundation.NSUrl.CreateFileUrl(folder, isDirectory: true, relativeToUrl: null);
+        using var url = Foundation.NSUrl.CreateFileUrl(folder, true, null);
         _ = url.SetResource(Foundation.NSUrl.IsExcludedFromBackupKey, Foundation.NSNumber.FromBoolean(true));
 #else
         _ = Directory.CreateDirectory(folder);

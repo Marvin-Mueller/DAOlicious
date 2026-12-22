@@ -252,12 +252,28 @@ again after any household change (the stamp has to move with it, because the hou
 picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
 app open.
 
-For the stage that puts `DeviceData` into the app (18c-5 only signs in): give the `HttpClient`
-automatic decompression, and ask before signing out while changes wait (`SignOutAsync` deletes
-them). The file holds the diary, which is health data: give it the system's file protection and
-keep it out of device backups. Finish a sign-in only after a `SendAsync` or `SyncAsync` has checked
-the account: the check deletes everything that waits when the account is another one, so a change a
-screen writes before it would be lost.
+**Household data in the app, as built (18c-4d).** `HouseholdSync` in `DAOlicious.App.Core` ties
+`DeviceData` to the sign-in; pages derive from `HouseholdView` and never talk to the server.
+
+- `HouseholdSync.Data` is null until the stored data belongs to the account that is signed in. So
+  nobody sees another account's data, and a change cannot be written before the check that would
+  delete it.
+- `ChangeAsync` writes on the device, tells all pages and sends; nobody waits for the sending. The
+  household is loaded at a sign-in, when the app or the connection comes back, and by pulling down.
+- Signing out sends what waits first. If the server does not take it, the page says so and a second
+  tap signs out anyway. A token the server revoked ends the session but keeps unsent changes for
+  the same account's next sign-in.
+- The file lies in a folder of its own: file protection until the first unlock and no backup on
+  Apple; Android encrypts app files itself and the manifest turns backups off.
+
+**Shopping list as built (18c-4d).** `ShoppingTrip` (`DAOlicious.UI`) is the list in the app: add
+with a department, tick off, done lines. `ShopItem` (one line) and `ShopDepartments` (headings) are
+the same components the web page uses; products, prices and restock notes come in through slots.
+
+- Departments stand in the default walking order. The app API names neither the household's markets
+  nor their learnt order, so sections per market, the trip card and aisles stay on the web until it does.
+- "Put done items away", clearing the list, moving a line and sharing are not in the sync contract yet; the
+  app shows no button for them.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

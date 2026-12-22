@@ -7,7 +7,7 @@
    (css/shop-add.css), so it is clearly part of adding. *@
 <label for="shop-add-dept" class="visually-hidden">@T["Shopping.AddDept"]</label>
 <select id="shop-add-dept" name="department" class="input select shop-add__dept" @onchange="PickAsync">
-    <option value="" selected>@T["Shopping.AddDept.Guess"]</option>
+    <option value="@Automatic" selected>@T["Shopping.AddDept.Guess"]</option>
     @foreach (var department in ShoppingDepartments.Order)
     {
         <option value="@department">@T.DepartmentName(department)</option>
@@ -15,6 +15,8 @@
 </select>
 
 @code {
+    private const string Automatic = "";
+
     /// <summary>The department picked, null for "automatic"; only the app listens, the web posts the form.</summary>
     [Parameter] public EventCallback<string?> OnPick { get; set; }
 
