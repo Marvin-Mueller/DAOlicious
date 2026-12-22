@@ -279,7 +279,7 @@ public sealed partial class KnowledgeBase(
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
             .SelectMany(e => e.Alternatives)
-            .Where(a => a.Context == context || a.Context == CookingContext.Any)
+            .Where(a => (a.Context == context || a.Context == CookingContext.Any) && !IsSameFood(a.ToDisplay, canonicalName))
             .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
             {
                 Fixes = new SubstitutionFixes(a.FixesHistamine, a.FixesLactose, a.FixesTraits,

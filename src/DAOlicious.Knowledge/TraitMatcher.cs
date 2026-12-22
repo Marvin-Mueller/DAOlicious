@@ -120,7 +120,7 @@ public sealed partial class TraitMatcher
         var (rawContent, rawWithout) = SplitAsides(rawText);
         var text = Fold($"{canonicalContent} {rawContent}");
         var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, Fold(JoinHyphens($"{canonicalContent} {rawContent}")), NameHead(canonicalContent)), text);
-        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, Fold(canonicalContent).Length));
+        _ = found.RemoveAll(f => IsSettledCut(f, found, text) || IsPurposeBake(f, text, canonicalContent, rawContent));
         if (found.Count == 0)
         {
             return TraitMatch.Empty;
@@ -155,7 +155,7 @@ public sealed partial class TraitMatcher
         var may = found.Aggregate(FoodTraits.None, (all, f) =>
         {
             var own = MayOf(f, found, text);
-            return all | StarchOf(f.Entry, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
+            return all | BakeMayOf(f, text, qualified) | Own(f.Entry, named.Contains(f.Entry) ? own & ~MeatKinds.All : own);
         });
         var loads = matched.Where(e => e.Lactose.HasValue).Select(e => e.Lactose!.Value).ToList();
         LactoseLoad? lactose = loads.Count == 0 ? null : loads.Max();
