@@ -6,6 +6,8 @@ using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Import;
 using DAOlicious.Web.Recipes;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 
@@ -157,6 +159,50 @@ public sealed partial class HomemadeUiTests : ProfileHostTestBase
         var job = Assert.Single(Jobs.Recent(10), j => j.Kind == ImportJobKind.Homemade);
         Assert.Equal("gemüsebouillon", job.Ingredient);
         Assert.Null(job.RecipeId);
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public async Task OwnVersionDeleted_RatesTheRecipesMadeWithItAgain(bool hadOwnVersion, bool linked, bool expected)
+    {
+        SetupSoupAndStock();
+        if (linked)
+        {
+            Query.Links.Add(Stock);
+        }
+
+        await using var host = Factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+            s.AddSingleton<IRecipeCommands>(new OwnVersionCommands(hadOwnVersion))));
+        using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var token = TokenPattern().Match(await client.GetStringAsync(new Uri("/recipe/stock", UriKind.Relative))).Groups[1].Value;
+        using var form = new FormUrlEncodedContent([new("__RequestVerificationToken", token), new("recipeId", "stock")]);
+
+        using var response = await client.PostAsync(new Uri(OwnVersionEndpoints.DeletePath, UriKind.Relative), form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var jobs = host.Services.GetRequiredService<IImportJobScheduler>().Recent(10).Where(j => j.Kind == ImportJobKind.Homemade);
+        Assert.Equal(expected ? [(null, null)] : [], jobs.Select(j => (j.Ingredient, j.HomemadeRecipe)));
+    }
+
+    private sealed class OwnVersionCommands(bool hadOwnVersion) : IRecipeCommands
+    {
+        public RecipeDeletion? Delete(string id) => null;
+
+        public bool DeleteOwnVersion(string id) => hadOwnVersion;
+    }
+
+    [Fact]
+    public async Task Refresh_JoinsOneStillWaiting_ButNotOneAlreadyRunning()
+    {
+        var jobs = new ImportJobScheduler(TimeProvider.System);
+        var first = jobs.EnqueueHomemadeRefresh();
+        Assert.Equal(first.Id, jobs.EnqueueHomemadeRefresh().Id);
+
+        _ = jobs.MarkRunning(await jobs.DequeueAsync(CancellationToken.None));
+
+        Assert.NotEqual(first.Id, jobs.EnqueueHomemadeRefresh().Id);
     }
 
     [Fact]
