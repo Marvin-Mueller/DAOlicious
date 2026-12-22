@@ -71,4 +71,6 @@ public sealed record TraitEntry(
     /// <summary>Starts of words that rule the entry out right after its key ("Butternuss-<b>Keks</b>e"), folded; null = none.</summary>
     IReadOnlyList<string>? NotBefore = null,
     /// <summary>Starts of the only words the entry holds before when a hyphen joins them ("Butternuss-<b>Würfel</b>"), folded; null = any.</summary>
-    IReadOnlyList<string>? HyphenBefore = null);
+    IReadOnlyList<string>? HyphenBefore = null,
+    /// <summary>true = a mixture nobody named ("Gemüse"): answers only for a recipe line that says nothing else, see KnowledgeBase.Gaps.cs.</summary>
+    bool Mixture = false);

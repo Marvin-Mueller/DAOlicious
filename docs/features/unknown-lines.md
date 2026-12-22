@@ -38,10 +38,11 @@ A compound counts only when its first part is a listed food, a describing word o
 ("Spitzkohl", "Sushi-Reis"), so "Bratreis" and "Gewürzzucker" stay open. Words that change what is
 in the product never describe: "süss-sauer" anywhere, "getrocknet" next to fruit (often sulphited).
 Drying, pickling and filling words count wherever they stand in the recipe line ("Papaya, getrocknet",
-"Oliven, gefüllt"), because the parser drops them from the name. Vegetables nobody
+"Oliven, gefüllt"), and so does a sauce or crust ("Mais, in Marinade", not "Öl für die Marinade"), because the parser drops them from the name. Vegetables nobody
 named ("gemischtes Gemüse", "Wurzelgemüse") may contain celery and the other vegetable traits
-(`traits.json`), but only as plain food: a changing word in the line ("Gemüse, paniert") leaves the
-allergens open and keeps the celery hint. Corn chips count only without a flavour.
+(`traits.json`, `mixture`), but only as plain food: every other word of the line must be an amount, a cut
+or a reviewed word such as "nach Wahl" (`addsNothing`). Any other word ("Gemüse, im Teigmantel") leaves
+the allergens open and keeps the celery hint, so a word the list lacks never makes a line Green. Corn chips count only without a flavour.
 For the FODMAP groups, salicylates and nickel the lists hold only the high sources, so for these
 "checked" means "no known high source" (`sources.md`, row AFR).
 Foods that depend on the product (flavourings, sweeteners, olive spreads) stay out on purpose.

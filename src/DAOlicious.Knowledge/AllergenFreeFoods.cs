@@ -31,6 +31,8 @@ public sealed class AllergenFreeFoods
     private readonly HashSet<string> _prefixes;
     private readonly HashSet<string> _forms;
     private readonly string[] _changing;
+    private readonly string[] _coatings;
+    private readonly HashSet<string> _addsNothing;
     private readonly string[] _endings;
     private readonly int _longestFood;
 
@@ -52,6 +54,8 @@ public sealed class AllergenFreeFoods
         _prefixes = [.. Folded(raw.Prefixes ?? [])];
         _forms = [.. Folded(raw.Forms ?? [])];
         _changing = [.. Folded(raw.Changing ?? [])];
+        _coatings = [.. Folded(raw.Coatings ?? [])];
+        _addsNothing = [.. Folded(raw.AddsNothing ?? [])];
         _endings = [.. Folded(raw.Endings ?? [])];
         _longestFood = _foods.Max(f => f.Split(' ').Length);
         _ownWords = [];
@@ -95,9 +99,40 @@ public sealed class AllergenFreeFoods
         return ChangingWords(line).Any();
     }
 
-    private IEnumerable<string> ChangingWords(string line) =>
-        TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Select(ChangingWord).OfType<string>().Distinct();
+    /// <summary>
+    /// Whether the recipe line says nothing about the food but its name, an amount and how it is
+    /// cut or sold. An allow list on purpose: a word it lacks costs an honest "not checked".
+    /// </summary>
+    public bool AddsNothing(string line, string name)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(name);
+        var own = name.Split(' ');
+        return TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .All(word => own.Contains(word) || _addsNothing.Contains(word) || Stems(word, AdjectiveEndings).Any(_describing.Contains));
+    }
+
+    private IEnumerable<string> ChangingWords(string line)
+    {
+        var words = TraitMatcher.Fold(line).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.Select((word, i) => IsDriedOff(words, i) ? null : ChangingWord(word) ?? Coating(words, i))
+            .OfType<string>().Distinct();
+    }
+
+    /// <summary>"Zucchini, trocken getupft": dried off, not a dried food.</summary>
+    private static bool IsDriedOff(string[] words, int at) =>
+        words[at] == "trocken" && at + 1 < words.Length
+        && (words[at + 1].Contains("tupf", StringComparison.Ordinal) || words[at + 1].Contains("schuettel", StringComparison.Ordinal)
+            || words[at + 1].Contains("schleuder", StringComparison.Ordinal) || words[at + 1].Contains("rieben", StringComparison.Ordinal));
+
+    /// <summary>
+    /// The sauce or crust the food comes in ("Mais, in Marinade", "in Grillsauce"), but not the one it is
+    /// bought for ("Olivenöl für die Marinade").
+    /// </summary>
+    private string? Coating(string[] words, int at) =>
+        words[Math.Max(0, at - 4)..at].Any(w => w is "fuer" or "zur" or "zum")
+            ? null
+            : _coatings.FirstOrDefault(c => words[at].EndsWith(c, StringComparison.Ordinal));
 
     /// <summary>The listed word behind an adjective, also as its last part ("sonnen|getrocknet|e").</summary>
     private string? ChangingWord(string word) =>
@@ -189,6 +224,8 @@ public sealed class AllergenFreeFoods
         IReadOnlyList<string>? Prefixes,
         IReadOnlyList<string>? Forms,
         IReadOnlyList<string>? Changing,
+        IReadOnlyList<string>? Coatings,
+        IReadOnlyList<string>? AddsNothing,
         IReadOnlyList<string>? Describing);
 
     private sealed record GroupRaw(string? Reason, IReadOnlyList<string>? Foods, IReadOnlyList<string>? Names, IReadOnlyList<string>? Describing);

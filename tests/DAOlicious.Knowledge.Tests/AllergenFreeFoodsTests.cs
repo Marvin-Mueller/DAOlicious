@@ -121,6 +121,20 @@ public class AllergenFreeFoodsTests
     [InlineData("tk-gemüse", "300 g TK-Gemüse, gewürzt")]
     [InlineData("gemüse", "Gemüse, asiatisch mariniert")]
     [InlineData("wurzelgemüse", "300 g Wurzelgemüse, mariniert")]
+    [InlineData("tk-gemüse", "300 g TK-Gemüse, im Teigmantel")]
+    [InlineData("gemüse", "300 g Gemüse, in Panade")]
+    [InlineData("gemüse", "300 g Gemüse (Tempura)")]
+    [InlineData("tk-gemüse", "300 g TK-Gemüse, mit Sauce")]
+    [InlineData("tk-gemüse", "300 g TK-Gemüse, in Marinade")]
+    [InlineData("gemüse", "300 g Gemüse, gratiniert")]
+    [InlineData("gemüse", "300 g Gemüse, überbacken")]
+    [InlineData("gemüse", "100 g Gemüse, Pulver")] // a form of listed foods, but not of a mixture
+    [InlineData("gemüse", "1 Glas Gemüse")] // jarred, often with mustard seed
+    [InlineData("mais", "Mais, in Marinade")]
+    [InlineData("zucchini", "2 Zucchini, im Teigmantel")]
+    [InlineData("zucchini", "2 Zucchini in Grillsauce")]
+    [InlineData("papaya", "Papaya, trocken")]
+    [InlineData("filet", "2 Filets, in Panade")]
     [InlineData("paniertes wurzelgemüse", "500 g paniertes Wurzelgemüse")]
     [InlineData("wurzelgemüse-gratin", "1 Wurzelgemüse-Gratin")]
     [InlineData("wurzelgemüsekuchen", "1 Wurzelgemüsekuchen")]
@@ -137,6 +151,15 @@ public class AllergenFreeFoodsTests
     [InlineData("gemüse", "300 g Gemüse, gewürfelt")]
     [InlineData("wurzelgemüse", "500 g Wurzelgemüse, gewürfelt")]
     [InlineData("kokosmilch", "400 ml Kokosmilch, cremig")]
+    [InlineData("gemüse", "300 g Gemüse nach Wahl")]
+    [InlineData("gemüse", "2 Handvoll Gemüse (je nach Saison), klein geschnitten")]
+    [InlineData("gemüse", "Gemüse zum Grillen")]
+    [InlineData("tk-gemüse", "ca. 1 Packung TK-Gemüse")]
+    [InlineData("gemüse", "500 g gemischtes Gemüse, in Würfeln")]
+    [InlineData("olivenöl", "2 EL Olivenöl für die Marinade")]
+    [InlineData("zitronensaft", "1 EL Zitronensaft (für das Dressing)")]
+    [InlineData("zucchini", "2 Zucchini, trocken getupft")]
+    [InlineData("basilikum", "1 TL Basilikum, trocken")]
     public void AWordThatAddsNothing_KeepsTheAllergensChecked(string canonical, string raw) =>
         Assert.DoesNotContain(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
 
@@ -160,6 +183,26 @@ public class AllergenFreeFoodsTests
     [InlineData("tafelmeerrettich", FoodTraits.Milk | FoodTraits.Sulphites)]
     public void ReadyMadeProducts_AskToCheckTheLabel(string name, FoodTraits expected) =>
         Assert.True(Full.LookupProfile(name, name)!.MayContain.HasFlag(expected));
+
+    [Theory]
+    [InlineData("kokosmilchpulver", "50 g Kokosmilchpulver")]
+    [InlineData("kokosmilch-pulver", "50 g Kokosmilch-Pulver")]
+    [InlineData("kokosmilch", "50 g Kokosmilch, Pulver")]
+    [InlineData("kokosmilch", "50 g Kokosmilch (Pulver)")]
+    [InlineData("kokosnussmilch", "50 g Kokosnussmilch (Pulver)")]
+    [InlineData("meerrettich", "2 EL Meerrettich (Glas)")]
+    [InlineData("meerrettich", "1 Glas Meerrettich")]
+    public void AReadyMadeProduct_IsTheSameInEverySpelling(string canonical, string raw)
+    {
+        var profile = Full.LookupProfile(canonical, raw)!;
+
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Milk));
+        Assert.Equal(LactoseLoad.Low, profile.Lactose.Load);
+    }
+
+    [Fact]
+    public void PlainCoconutMilk_StaysFreeOfLactose() =>
+        Assert.Equal(LactoseLoad.None, Full.LookupProfile("kokosmilch", "400 ml Kokosmilch")!.Lactose.Load);
 
     [Fact]
     public void ListedFoods_StateNoTraitOrLactose_InTheOtherLists()
