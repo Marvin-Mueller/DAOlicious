@@ -122,8 +122,8 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        var (canonicalContent, canonicalWithout) = SplitAsides(NutForms.Respell(canonicalName));
-        var (rawContent, rawWithout) = SplitAsides(NutForms.Respell(rawText));
+        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(NutForms.Respell(canonicalName)));
+        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(NutForms.Respell(rawText)));
         var text = Fold($"{canonicalContent} {rawContent}");
         var joined = Fold(JoinHyphens($"{canonicalContent} {rawContent}"));
         var found = WithoutMeatOfProteinCuts(FindLongestMatches(text, joined, NameHeads(canonicalContent)), text);
