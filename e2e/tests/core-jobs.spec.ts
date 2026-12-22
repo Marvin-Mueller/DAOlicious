@@ -66,10 +66,11 @@ test('Core job "why yellow": a yellow dish names its reasons and the substitute'
   await job.fromTab('/');
   await job.tap(page.locator('a[href="/recipe/yellow-kartoffelgratin"]').first());
   await expect(page).toHaveURL(/\/recipe\/yellow-kartoffelgratin$/);
-  // The verdict sentence names the ingredient; its "Why?" opens the explanation.
+  // The verdict sentence names the ingredient; the line's "i" opens the explanation.
   const verdict = page.getByRole('region', { name: 'Bewertung' });
   await expect(verdict).toContainText('Mit Anpassung');
-  await job.tap(verdict.getByRole('button', { name: 'Warum Rahm?' }));
+  await expect(verdict).toContainText('Rahm');
+  await job.tap(page.getByRole('button', { name: 'Warum Rahm?' }).first());
   const why = page.locator('[popover]:popover-open');
   await expect(why).toBeVisible();
   await expect(why).toContainText(/Laktose/);

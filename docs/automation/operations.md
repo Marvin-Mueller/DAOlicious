@@ -37,7 +37,8 @@ key, see [prod-access.md](prod-access.md)) returns JSON:
 - `timings.areas[]` (area = first path segment, `count`, `medianMs`, `p95Ms`, `maxMs` of
   the last 100 requests since the start, slowest first) and `timings.slow[]` (last
   requests over 1 s). In memory, reset by a deploy. The ops check opens a `prod-error`
-  issue when an area with 5+ requests has a p95 over 3 s.
+  issue when an area with 30+ requests has a p95 over 3 s, or one with 5+ requests a
+  median over 3 s (with few requests the p95 is just the slowest one).
 
 `*.fly.dev` is not reachable from the cloud session. Then read the last run of the
 workflow "Betrieb" in `Marvin-Mueller/DAOlicious-data` (the log shows the JSON) or start
