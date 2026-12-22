@@ -122,11 +122,10 @@ internal sealed class ProductCamera(Texts texts) : IProductCamera
             NavigationItem.LeftBarButtonItem = new UIBarButtonItem(UIBarButtonSystemItem.Close, (_, _) => _code.TrySetResult(null));
             if (_device.HasTorch)
             {
-                var light = new UIBarButtonItem(UIImage.GetSystemImage("flashlight.off.fill"), UIBarButtonItemStyle.Plain, (_, _) => SwitchLight())
+                NavigationItem.RightBarButtonItem = new UIBarButtonItem(UIImage.GetSystemImage("flashlight.off.fill"), UIBarButtonItemStyle.Plain, (_, _) => SwitchLight())
                 {
                     AccessibilityLabel = _texts["Scan.Torch"],
                 };
-                NavigationItem.RightBarButtonItem = light;
             }
         }
 
