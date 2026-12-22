@@ -23,12 +23,12 @@ internal static partial class PlantCreams
 
     private const string NoDish =
         "(?:oder|und|bzw|alternativ|ersatzweise|statt|anstatt|anstelle|zum|zur|für|mit|ohne|aus|von|vom|nach|als|wie|in|im|z|ca"
-        + @"|\p{L}+frei|vegan\p{L}*|pflanzlich\p{L}*|bio|natur|nature|light|barista|cuisine|(?:un)?gesü(?:ß|ss)t"
+        + @"|\p{L}+frei|vegan\p{L}*|pflanzlich\p{L}*|bio|natur|nature|light|barista|cuisine|(?:un)?gesü(?:ß|ss)t\p{L}*"
         + @"|kalt|warm|lauwarm|gekühlt|geschlagen|aufgeschlagen|aufschlagbar|steif)(?![\p{L}-])";
 
     [GeneratedRegex(
         $@"(?<=(?<!\p{{L}}|{Hyphen})(?:bio{Hyphen})?)(?:(?<plant>hafer|soja|reis|mandel|kokos)(?:(?<=kokos)nuss)?|(?<plant>cashew|dinkel|hanf)|pflanzen){Hyphen}?"
-        + $@"(?:(?:schlag|koch|sprüh|kaffee|saucen)?(?:sahne|rahm|obers)|(?<milk>milch))(?!\p{{L}}|{Hyphen}|\s+(?!{NoDish})\p{{L}})",
+        + $@"(?:(?:schlag|koch|sprüh|kaffee|saucen|pflanzen)?(?:sahne|rahm|obers)|(?<milk>milch))(?!\p{{L}}|{Hyphen}|\s+(?!{NoDish})\p{{L}})",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Name();
 
@@ -43,11 +43,11 @@ internal static partial class PlantCreams
 
     /// <summary>
     /// True when the name's last word is a plant cream or milk; <paramref name="plant"/> is empty
-    /// when it does not say which plant ("Pflanzenrahm").
+    /// when it does not say which plant ("Pflanzenrahm"). A number behind it ("Soja-Sahne 7%") is no word.
     /// </summary>
     public static bool IsLastWord(string name, out string plant)
     {
-        var last = Name().Matches(name).LastOrDefault(m => m.Index + m.Length == name.TrimEnd().Length);
+        var last = Name().Matches(name).LastOrDefault(m => !name.Skip(m.Index + m.Length).Any(char.IsLetter));
         plant = last?.Groups["plant"].Value ?? string.Empty;
         return last is not null;
     }

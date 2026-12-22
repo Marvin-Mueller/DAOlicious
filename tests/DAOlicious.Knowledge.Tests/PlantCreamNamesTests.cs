@@ -13,10 +13,34 @@ public class PlantCreamNamesTests
 
     public static TheoryData<string> PlantNames()
     {
-        string[] plants = ["hafer", "soja", "reis", "mandel", "kokos", "kokosnuss", "cashew", "dinkel", "hanf", "pflanzen"];
+        string[] plants = ["hafer", "soja", "reis", "kokos", "kokosnuss", "cashew", "dinkel", "hanf", "pflanzen"];
         string[] dairy = ["sahne", "rahm", "obers", "schlagsahne", "schlagrahm", "schlagobers", "kochsahne", "milch"];
-        return [.. plants.SelectMany(p => dairy.SelectMany(d => (string[])[p + d, $"{p}-{d}"]))];
+        return [.. plants.SelectMany(p => dairy.SelectMany(d => (string[])[p + d, $"{p}-{d}"])), "mandelmilch", "mandel-milch"];
     }
+
+    /// <summary>Whipped dairy cream with almonds goes by the same name, so lactose counts and the milk is on the label.</summary>
+    [Theory]
+    [InlineData("mandelsahne")]
+    [InlineData("mandel-rahm")]
+    [InlineData("mandel-schlagobers")]
+    public void AlmondCream_MayBeDairyCream_AndCanBeSwapped(string name)
+    {
+        var profile = Kb.LookupProfile(name, name);
+        Assert.NotNull(profile);
+        Assert.False(profile.Contains.HasFlag(FoodTraits.Milk));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.Milk));
+        Assert.Equal(LactoseLoad.High, profile.Lactose.Load);
+        foreach (var context in (CookingContext[])[CookingContext.Sauce, CookingContext.Baking, CookingContext.RawTopping])
+        {
+            Assert.Contains(Kb.FindAll(name, name, context), s => s.Fixes is { Lactose: true });
+        }
+    }
+
+    [Theory]
+    [InlineData("dinkel-milch")]
+    [InlineData("dinkel-sahne")]
+    public void SpeltMilkAndCream_KeepTheFructans(string name) =>
+        Assert.True(TraitMatcher.LoadEmbedded().Match(name, name).Contains.HasFlag(FoodTraits.Fructans));
 
     [Theory]
     [MemberData(nameof(PlantNames))]
@@ -25,9 +49,7 @@ public class PlantCreamNamesTests
         ArgumentNullException.ThrowIfNull(name);
         var match = TraitMatcher.LoadEmbedded().Match(name, name);
         Assert.False(match.Contains.HasFlag(FoodTraits.Milk));
-        // Whipped dairy cream with almonds goes by the same name, so the label decides there.
-        Assert.Equal(name.StartsWith("mandel", StringComparison.Ordinal) && !name.EndsWith("milch", StringComparison.Ordinal),
-            match.MayContain.HasFlag(FoodTraits.Milk));
+        Assert.False(match.MayContain.HasFlag(FoodTraits.Milk));
         Assert.Null(match.Lactose);
         Assert.DoesNotContain(Kb.FindAll(name, name, CookingContext.Sauce), s => s.Fixes is { Lactose: true });
     }
@@ -66,6 +88,7 @@ public class PlantCreamNamesTests
     [InlineData("hafer-sahne oder sojasahne")]
     [InlineData("reis-sahne (gekühlt)")]
     [InlineData("reisrahm, vegan")]
+    [InlineData("soja-milch ungesüßte")]
     [InlineData("hafer\u2011sahne")]
     public void WordsThatNameNoDish_LeaveThePlantCreamFreeOfMilk(string name) =>
         Assert.False(TraitMatcher.LoadEmbedded().Match(name, name).Contains.HasFlag(FoodTraits.Milk));
@@ -101,6 +124,10 @@ public class PlantCreamNamesTests
     [InlineData("soja-milch", "sojamilch")]
     [InlineData("bio-soja-sahne", "sojamilch")]
     [InlineData("vegane soja-kochsahne", "sojamilch")]
+    [InlineData("soja-sahne 7%", "sojamilch")]
+    [InlineData("hafersahne 15 %", "hafermilch")]
+    [InlineData("soja-milch 1,8%", "sojamilch")]
+    [InlineData("soja-pflanzensahne", "sojamilch")]
     [InlineData("cashew-sahne", "cashewnuss")]
     [InlineData("cashewrahm", "cashewnuss")]
     public void PlantCream_TakesTheHistamineOfItsPlant(string name, string plant) =>

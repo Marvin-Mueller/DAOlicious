@@ -806,7 +806,7 @@
     { "key": "sojamilch",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD]" },
     // Same drink under its shop name: "Sojadrink" took only "soja" and lost the GOS (swap-families-fodmap, [MON-D]).
     { "key": "sojadrink",   "match": "part",   "contains": ["Soy", "Nickel", "BirchPollenFoods"], "may": ["Gos"], "note": "From whole soybeans high in GOS, from soy protein low [FOD][MON-D]" },
-    { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat"] },
+    { "key": "dinkelmilch", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"] },
     { "key": "erbsenmilch", "match": "part",   "contains": ["Legumes", "Nickel"] },
     // The plant is not named and is often soy or oat, so the label decides.
     { "key": "pflanzenmilch", "match": "part", "may": ["Soy", "Gluten", "TreeNuts"] },
@@ -851,8 +851,16 @@
     { "key": "hafersahne",  "match": "part",   "contains": ["Gluten", "Nickel"] },
     // On its own the name does not say which plant, often soy or oat, so the label decides.
     { "key": "pflanzensahne","match": "word", "may": ["Soy", "Gluten", "TreeNuts"] },
-    // Also the name of whipped dairy cream with almonds, so the milk stays "depends on the product".
-    { "key": "mandelpflanzensahne", "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Milk"] },
+    // Also the name of whipped dairy cream with almonds, so the milk stays "depends on the product" and the lactose counts.
+    { "key": "mandelpflanzensahne", "match": "part", "contains": ["TreeNuts", "Almond", "Nickel"], "may": ["Milk"], "lactose": "High",
+      "alternatives": [
+        { "toDisplay": "Hafer-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bindet in Saucen, kocht nicht aus; ohne Mandelgeschmack." },
+        { "toDisplay": "Hafer-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Bäckt im Gratin gut, wird nicht ganz so cremig." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Sauce", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack." },
+        { "toDisplay": "Soja-Kochcreme", "context": "Baking", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Neutral im Geschmack, bäckt im Gratin gut." },
+        { "toDisplay": "Hafer-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; leicht süsslich, wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Soja-Schlagcreme", "context": "RawTopping", "quality": "Acceptable", "fixes": ["Milk", "Lactose", "TreeNuts"], "note": "Gut gekühlt aufschlagen; wird etwas weniger fest als Sahne." },
+        { "toDisplay": "Kokos-Schlagcreme", "context": "RawTopping", "quality": "Noticeable", "fixes": ["Milk", "Lactose", "TreeNuts", "Nickel"], "note": "Schlägt fest auf, schmeckt leicht nach Kokos." } ] },
     // Any other plant cream ("Mandel-Rahm", "Reissahne") reads as the plant plus this entry (PlantCreams.cs).
     { "key": "pflanzensahne","match": "part" },
     // "Rahm" is the Swiss word for cream: same plant alternatives as "sahne".

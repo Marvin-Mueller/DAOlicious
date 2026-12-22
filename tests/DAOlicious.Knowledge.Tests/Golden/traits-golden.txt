@@ -1125,6 +1125,7 @@ Kräuter wild                           => - ; -
 2 dl Kokosrahm                         => - ; -
 150 ml Bio-Cashew-Sahne                => TreeNuts, Cashew, Gos, Nickel ; -
 200 ml Dinkel-Sahne                    => Gluten, Wheat, Fructans ; -
+200 ml Dinkel-Milch                    => Gluten, Wheat, Fructans ; -
 200 ml Hanf-Sahne                      => - ; -
 200 ml Pflanzenrahm                    => - ; Soy, Gluten, TreeNuts, AllNutKinds, BirchPollenFoods
 500 ml Hafer-Milch                     => Gluten, Nickel ; -
