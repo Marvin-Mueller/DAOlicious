@@ -210,6 +210,52 @@ public class AllergenFreeFoodsTests
     public void EveryNameOfUnnamedVegetables_StatesTheSame(string name) =>
         Assert.Equal(Full.LookupProfile("gemüse", "gemüse")!.MayContain, Full.LookupProfile(name, name)!.MayContain);
 
+    /// <summary>The histamine list files vegetables without an entry of their own under "gemüse allgemein".</summary>
+    [Theory]
+    [InlineData("1 Zwiebel", "zwiebel")]
+    [InlineData("1 Zwiebel, gehackt", "zwiebel")]
+    [InlineData("1 Gemüsezwiebel", "zwiebel")]
+    [InlineData("2 Zucchini", "zucchini")]
+    [InlineData("300 g Zucchini (klein), in Scheiben", "zucchini")]
+    [InlineData("2 Karotten", "karotte")]
+    public void AVegetableTheLineNames_AnswersInsteadOfTheGroup(string raw, string vegetable)
+    {
+        const string group = "gemüse allgemein";
+        const FoodTraits unnamed = FoodTraits.Soy | FoodTraits.Celery | FoodTraits.Fructose;
+        var profile = Full.LookupProfile(group, raw);
+        var own = Full.LookupProfile(vegetable, vegetable);
+
+        Assert.Equal(own?.Contains ?? FoodTraits.None, profile?.Contains ?? FoodTraits.None);
+        Assert.Equal(own?.MayContain ?? FoodTraits.None, profile?.MayContain ?? FoodTraits.None);
+        Assert.Equal(FoodTraits.None, (profile?.MayContain ?? FoodTraits.None) & unnamed);
+        Assert.DoesNotContain(Full.GapOf(group, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
+        Assert.DoesNotContain(Full.FindAll(group, raw, CookingContext.Any), s => s.Fixes?.Traits.HasFlag(FoodTraits.Celery) == true);
+    }
+
+    [Theory]
+    [InlineData("300 g Gemüse")]
+    [InlineData("300 g Gemüsemischung")]
+    [InlineData("300 g Saisongemüse")]
+    [InlineData("1 Zwiebel oder anderes Gemüse")]
+    [InlineData("200 g Gemüse (Karotten, Lauch)")]
+    [InlineData("1 Bund Blubberkraut")] // named, but nobody knows it
+    [InlineData("(bunt)")]
+    [InlineData("")]
+    public void AGroupNameWithoutAKnownVegetable_KeepsEveryWarning(string raw)
+    {
+        var expected = Full.LookupProfile("gemüse", "300 g Gemüse")!.MayContain;
+        var profile = Full.LookupProfile("gemüse allgemein", raw)!;
+
+        Assert.Equal(expected, (profile.Contains | profile.MayContain) & expected);
+    }
+
+    [Theory]
+    [InlineData("2 Zucchini, paniert")]
+    [InlineData("2 Zucchini, in Marinade")]
+    [InlineData("1 Bund Blubberkraut")]
+    public void AGroupNameOnAChangedOrUnknownVegetable_LeavesTheAllergensOpen(string raw) =>
+        Assert.Contains(Full.GapOf("gemüse allgemein", raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
+
     [Fact]
     public void ChangedVegetables_StillMayContainCelery() =>
         Assert.True(Full.LookupProfile("gemüse", "300 g Gemüse, paniert")!.MayContain.HasFlag(FoodTraits.Celery));

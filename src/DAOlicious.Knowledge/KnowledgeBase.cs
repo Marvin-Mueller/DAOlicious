@@ -118,7 +118,7 @@ public sealed partial class KnowledgeBase(
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) LookupOne(string canonicalName, string? rawText)
     {
-        var match = traits.Match(canonicalName, rawText ?? string.Empty);
+        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
         // Exact SIGHI entry first, then the one alias table by whole name or a part word after
         // the food ("Parmesan" → "Hartkäse", "Knoblauchzehen" → "Knoblauch", "Sojadrink" →
         // "Sojamilch"). Alcoholic drinks are listed only as "Alkohol", so a drink with the
@@ -233,7 +233,7 @@ public sealed partial class KnowledgeBase(
 
     private IReadOnlyList<Substitution> FindAllOf(string canonicalName, string rawText, CookingContext context)
     {
-        var match = traits.Match(canonicalName, rawText ?? string.Empty);
+        var match = traits.Match(TraitNameOf(canonicalName, rawText), rawText ?? string.Empty);
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
