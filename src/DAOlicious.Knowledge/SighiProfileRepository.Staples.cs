@@ -46,7 +46,7 @@ public sealed partial class SighiProfileRepository
         "oberschenkelfilets", "oberschenkelfilet", "brustfilets", "brustfilet", "innenfilet",
         "oberschenkel", "geschnetzeltes", "schnitzel", "schenkel", "keulen", "keule", "filets",
         "filet", "brust", "brüste", "brüstli", "braten", "gulasch", "steaks", "steak", "fleisch",
-        "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hohrücken",
+        "huftsteaks", "huftsteak", "hüftsteaks", "hüftsteak", "huft", "hüfte", "hohrücken",
     ];
 
     private static readonly string[] MinceCuts = ["hackfleisch", "hack"];

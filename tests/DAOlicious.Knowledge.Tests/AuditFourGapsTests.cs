@@ -39,6 +39,7 @@ public class AuditFourGapsTests
 
     [Theory]
     [InlineData("rindshuft", ToleranceClass.WellTolerated)]
+    [InlineData("rindshüfte", ToleranceClass.WellTolerated)]
     [InlineData("entrecôtes doubles", ToleranceClass.WellTolerated)]
     [InlineData("schweinsbrust", ToleranceClass.Uncertain)]
     [InlineData("kalbsbrust", ToleranceClass.WellTolerated)]
@@ -70,6 +71,8 @@ public class AuditFourGapsTests
     [InlineData("gelato fior di latte")]
     [InlineData("shirataki")]
     [InlineData("shirataki-nudeln")]
+    [InlineData("shiratakinudeln")]
+    [InlineData("konjak-spaghetti")]
     [InlineData("sauerteigextrakt")]
     [InlineData("zuckeraugen")]
     public void NoListEntryCoversIt_StaysAHistamineGap(string canonical) =>
@@ -90,4 +93,36 @@ public class AuditFourGapsTests
     [Fact]
     public void PowderAsAWordOfItsOwn_NamesNoFood() =>
         Assert.Equal(KnowledgeGap.Unknown, Kb.GapOf("weisses pulver", "weisses pulver"));
+
+    /// <summary>
+    /// The classes are made up for the test: what counts is that the powder has a stricter entry
+    /// than its food, and that neither a hyphen nor an adjective brings back the milder one.
+    /// </summary>
+    private static readonly KnowledgeBase Powders = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+        """
+        [
+          { "name": "Milch", "canonical_name": "milch", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Milchpulver", "canonical_name": "milchpulver", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Paprika", "canonical_name": "paprika", "category": "VegetablesMushrooms", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
+          { "name": "scharfes Paprikapulver", "canonical_name": "scharfes paprikapulver", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+        ]
+        """, "[]"));
+
+    [Theory]
+    [InlineData("milchpulver")]
+    [InlineData("milch-pulver")]
+    [InlineData("feines milchpulver")]
+    [InlineData("feines milch-pulver")]
+    [InlineData("scharfes paprikapulver")]
+    [InlineData("scharfes paprika-pulver")]
+    public void PowderWithAnEntryOfItsOwn_NeverTakesTheMilderFood(string canonical) =>
+        Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
+
+    [Theory]
+    [InlineData("soja milch-pulver")]
+    [InlineData("reis-milch-pulver")]
+    [InlineData("mandel-milch-pulver")]
+    [InlineData("soja milchpulver")]
+    public void PlantMilkPowder_IsNoDairyMilk(string canonical) =>
+        Assert.True(Powders.GapOf(canonical, canonical).HasFlag(KnowledgeGap.Histamine));
 }

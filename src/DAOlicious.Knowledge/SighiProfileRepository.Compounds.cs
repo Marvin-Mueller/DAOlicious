@@ -86,10 +86,30 @@ public sealed partial class SighiProfileRepository
         }
 
         // "Hühnerbouillon-Pulver", "Schokoladen-Würfeli": the hyphen joins the ending to its food.
-        var word = words.Length > 1 && NonHeadEndings.Contains(words[^1], StringComparer.Ordinal)
-            && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal)
-                ? words[^2] + words[^1]
-                : words[^1];
+        var joins = words.Length > 1 && NonHeadEndings.Contains(words[^1], StringComparer.Ordinal)
+            && Normalize(canonicalName).EndsWith("-" + words[^1], StringComparison.Ordinal);
+        var word = joins ? words[^2] + words[^1] : words[^1];
+
+        // "Soja-Milch-Pulver" is no dairy milk: an earlier word may make another food of the last one.
+        string? IfOnlyDescribed(string? key)
+        {
+            return key is null || words[..^(joins ? 2 : 1)].All(w => DescribesOnly(w, key)) ? key : null;
+        }
+
+        // A powder or paste with an entry of its own goes by that entry, not by its milder food.
+        if (!IsNotPepper(words) && NonHeadEndings.Any(e => word.EndsWith(e, StringComparison.Ordinal)))
+        {
+            if (CommonNameKey(canonicalName) is { } listed)
+            {
+                return listed;
+            }
+
+            if (Known(word) is { } own)
+            {
+                return IfOnlyDescribed(own);
+            }
+        }
+
         var linked = false;
         foreach (var ending in NonHeadEndings)
         {
@@ -110,12 +130,14 @@ public sealed partial class SighiProfileRepository
             // The linking form drops a final e: "Gemüsebrühwürfel" is a cube of "Gemüsebrühe".
             linked ? word + "e" : word,
         ];
-        return IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
+        var key = IsNotPepper(words) || forms.Any(f => CompoundExceptions.Any(e => f.EndsWith(e, StringComparison.Ordinal)))
             ? null
             : forms.FirstOrDefault(_sighiIndex.ContainsKey) ?? _sighiIndex.Keys
             .Where(k => k.Length >= 4 && !k.Contains(' ', StringComparison.Ordinal)
                 && forms.Any(f => f.Length > k.Length && f.EndsWith(k, StringComparison.Ordinal)))
             .OrderByDescending(k => k.Length)
             .FirstOrDefault();
+
+        return joins ? IfOnlyDescribed(key) : key;
     }
 }
