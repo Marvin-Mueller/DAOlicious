@@ -87,6 +87,13 @@ never hides a flag error.
   is never asked about those.
   Known weak spots to look at there: a liquid can still count as the main food when it outweighs
   everything else (a vegetable stew in 7.5 dl wine), and so can the flour of a very thin gravy.
+- **Sides in the title (2026-12-22, `title_side.py`):** a food named only after "mit", "auf" or "in"
+  no longer counts as defining by itself when the words before it are a dish of their own. That
+  brings defining to precision 0.797 and recall 0.730, supporting to 0.761 and 0.814, and the default
+  verdict equals the one with the hand-set roles in 178 of 207 recipes (164 before, none got worse).
+  In-sample again: the frame words ("Kuchen", "Salat", "Curry") were chosen with these titles in
+  view. After pasta, rice, dough and those frames the food keeps the title's word, so
+  "Reis-Pilaw mit Mandeln" stays too strict on purpose.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
