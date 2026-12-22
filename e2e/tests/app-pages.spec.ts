@@ -112,6 +112,12 @@ test('Recipe: the note and missing portions lead to their sheets', async ({ page
   await expect(page.getByRole('heading', { name: 'Portionen im Rezept' })).toBeVisible();
 });
 
+test('Recipe: amounts as written say so, also where there is nothing to set', async ({ page }) => {
+  await openSheet(page, 'recipe?nolink=true');
+  await expect(page.getByText('Mengen wie im Rezept')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Portionen angeben' })).toHaveCount(0);
+});
+
 test('Note sheet: what is typed is saved, and an existing note can be changed or deleted', async ({ page }) => {
   await openSheet(page, 'note');
   await expect(page.getByRole('button', { name: 'Notiz löschen' })).toHaveCount(0);

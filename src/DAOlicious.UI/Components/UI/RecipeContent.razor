@@ -31,11 +31,11 @@
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
                     @if (Unscaled)
                     {
-                        @* Without portions nothing can scale: the only case worth a control on the page, as on the web. *@
                         <div class="portions">
                             <p class="portions__for"><Icon Name="users" />@T["Portions.AsWritten"]</p>
                             @if (PortionsHref is not null)
                             {
+                                @* Without portions nothing can scale: the only case worth a control on the page, as on the web. *@
                                 <a class="portions__set" href="@PortionsHref">@T["Portions.Set"]</a>
                             }
                         </div>
