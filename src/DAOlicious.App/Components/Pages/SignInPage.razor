@@ -1,0 +1,66 @@
+@page "/sign-in"
+@inherits SessionView
+
+@* The web app's sign-in page with the system's passkey dialog instead of the browser's. *@
+<div class="narrow auth">
+    <header class="page-header">
+        <h1 class="page-title">@T["SignIn.Title"]</h1>
+        @if (Session.State != AppSessionState.SignedIn)
+        {
+            <p class="page-subtitle">@T["SignIn.Lead"]</p>
+        }
+    </header>
+
+    @if (_problem is { } problem)
+    {
+        <Notice Kind="error">@problem</Notice>
+    }
+
+    @if (Session.State == AppSessionState.SignedIn)
+    {
+        <p>@T["Access.Me", Session.Account?.Name ?? ""]</p>
+        <a class="btn btn--primary btn--block" href="/">@T["Common.ToRecipes"]</a>
+        <button type="button" class="btn btn--block" disabled="@_busy" @onclick="SignOutAsync">@T["Access.SignOut"]</button>
+    }
+    else
+    {
+        <div class="auth__form">
+            <button type="button" class="btn btn--primary btn--block" disabled="@_busy" @onclick="SignInAsync">
+                <Icon Name="key" />@T["SignIn.WithPasskey"]
+            </button>
+        </div>
+        <p class="hint">@T["SignIn.NoAccess"]</p>
+    }
+    <p class="auth__alt"><a href="/privacy">@T["Privacy.Meta"]</a></p>
+</div>
+
+@code {
+    private bool _busy;
+    private string? _problem;
+
+    private Task SignInAsync() => RunAsync(async () => await Session.SignInAsync() switch
+    {
+        SignInOutcome.Done => null,
+        SignInOutcome.Cancelled => T["Passkey.Cancelled"],
+        SignInOutcome.Unreachable => Offline,
+        SignInOutcome.AppTooOld => T["App.TooOld"],
+        _ => T["SignIn.Failed"],
+    });
+
+    private Task SignOutAsync() => RunAsync(async () => await Session.SignOutAsync() ? null : Offline);
+
+    private string Offline => $"{T["Client.Offline"]}. {T["Client.Offline.Hint"]}";
+
+    private async Task RunAsync(Func<Task<string?>> action)
+    {
+        (_busy, _problem) = (true, null);
+        try
+        {
+            _problem = await action();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -27,6 +27,23 @@ public sealed class AppApiClient(HttpClient http)
     /// <summary>The device token from the sign-in, sent as <c>Authorization: Bearer</c>; null before signing in.</summary>
     public string? Token { get; set; }
 
+    /// <summary>
+    /// The passkey request options for the system dialog (JSON). The server ties them to a cookie, so
+    /// the <see cref="HttpClient"/> must keep cookies until <see cref="SignInAsync"/>.
+    /// </summary>
+    public async Task<string> SignInOptionsAsync(CancellationToken cancel = default)
+    {
+        using var request = Request(HttpMethod.Post, "/sign-in/options");
+        return await CallAsync(request, static (response, stop) => response.Content.ReadAsStringAsync(stop), cancel).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Exchanges the passkey assertion for a device token. <see cref="AppApiFailure.SignedOut"/>
+    /// means the server does not accept the passkey. <see cref="Token"/> stays as it is.
+    /// </summary>
+    public Task<AppSignInResponse> SignInAsync(AppSignInRequest assertion, CancellationToken cancel = default) =>
+        PostAsync<AppSignInRequest, AppSignInResponse>("/sign-in", assertion, cancel);
+
     /// <summary>Who the app is signed in as, and as which device.</summary>
     public Task<AppMeResponse> MeAsync(CancellationToken cancel = default) =>
         GetAsync<AppMeResponse>("/me", cancel);

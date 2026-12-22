@@ -1,3 +1,4 @@
+using DAOlicious.App.Accounts;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
 
@@ -9,9 +10,6 @@ namespace DAOlicious.App.Frame;
 /// </summary>
 public sealed class AppShell : Shell
 {
-    /// <summary>Pages the app does not render itself open here (ADR 0037, point 2).</summary>
-    private static readonly Uri WebApp = new("https://daolicious.fly.dev/");
-
     /// <summary>Long enough for a page transition to end before web views are started or thrown away.</summary>
     private static readonly TimeSpan SettleDelay = TimeSpan.FromMilliseconds(600);
 
@@ -76,7 +74,7 @@ public sealed class AppShell : Shell
             {
                 FrameAction.SwitchTab => SwitchTabAsync(path),
                 FrameAction.Push => PushAsync(path),
-                FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(WebApp, path), BrowserLaunchMode.SystemPreferred),
+                FrameAction.OpenBrowser => Browser.Default.OpenAsync(new Uri(SignInSetup.Server, path), BrowserLaunchMode.SystemPreferred),
                 FrameAction.Stay => Task.CompletedTask,
                 _ => Task.CompletedTask,
             });
