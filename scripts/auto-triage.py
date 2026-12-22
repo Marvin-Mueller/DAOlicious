@@ -275,7 +275,12 @@ def dev(passthrough: list[str]) -> list[str]:
 
     b = budget("dev", passthrough)
     auto_open = [p for p in prs if is_auto(p) and p["user"]["login"] != "dependabot[bot]"]
-    in_progress = sum(1 for p in auto_open if "auto:in-progress" in labels(p))
+    # With auto:review-requested the lock is a reviewer's, which takes no developer slot.
+    in_progress = sum(
+        1
+        for p in auto_open
+        if "auto:in-progress" in labels(p) and "auto:review-requested" not in labels(p)
+    )
     max_parallel = int(b.get("max_parallel", limit("Max developer runs in parallel")))
     max_open = limit("Max open auto PRs")
     feedback = [
