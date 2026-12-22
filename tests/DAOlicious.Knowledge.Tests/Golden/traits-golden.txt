@@ -794,6 +794,16 @@ Kaliumhydrogensulfit                   => Sulphites ; -
 1 Hefezopf                             => Gluten, Wheat, Fructans ; Milk, Egg
 500 g Zopfmehl                         => Gluten, Wheat, Fructans ; -
 4 Laugengipfeli                        => Gluten, Wheat, Fructans ; Milk, Egg
+# gluten-free croissants keep gluten-free wheat starch and chicory fibre (gf-bakery-swaps)
+4 glutenfreie Croissants               => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Croissant               => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Gipfeli                  => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Gipfeli                 => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Buttergipfeli            => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Buttergipfeli           => Milk, Egg ; Wheat, Fructans
+4 glutenfreie Buttercroissants         => Milk, Egg ; Wheat, Fructans
+1 glutenfreies Buttercroissant         => Milk, Egg ; Wheat, Fructans
+1 glutenfreier Zopf                    => - ; Milk, Egg
 # --- nut butters (nut-swap-histamine) ---
 2 EL Haselnussmus                      => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
 2 EL Haselnussbutter                   => TreeNuts, Hazelnut, Nickel, BirchPollenFoods ; -
@@ -855,3 +865,9 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
+
+# --- names from the live app's coverage list (live-gaps-mixes) ---
+2 Pck. Tortenguss, klar                => - ; -
+1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
+10 Holunderblütendolden                => - ; -
+200 g Nachos                           => - ; -

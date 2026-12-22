@@ -10,7 +10,7 @@ Design rules (ADR 0032):
   - Only percentages printed on the label count; Open Food Facts' estimates are ignored.
   - A lactose-free claim (label, name or lactase in the list) marks the dairy lines like the
     ``laktosefrei`` qualifier of a recipe line; nothing else changes.
-  - "May contain" (traces) is kept apart as trait names and never changes the light.
+  - "May contain" (traces) is kept apart as trait names, never as a line (``label_traces``).
   - A line is ``heated`` when the product's category is heated when made (compote, canned
     tomato products) or the line names such a food ("Tomatenmark"), from the same list as a
     recipe line (``heated_products.json``, ADR 0071); anything else stays ``unknown``.
@@ -24,6 +24,7 @@ from typing import Any
 
 from daolicious_ingest.heat_state import HEATED, UNKNOWN, is_heated_category, is_heated_product
 from daolicious_ingest.label_names import additive_name
+from daolicious_ingest.label_traces import split_traces, trace_traits
 from daolicious_ingest.parse_ingredients import parse_ingredient
 from daolicious_ingest.product_doses import serving_grams
 
@@ -38,29 +39,6 @@ _BARCODE_LENGTHS = (8, 12, 13, 14)
 _GTIN13 = 13
 _UPCE_LENGTH = 8
 _EAN8_PADDING = "00000"
-
-# Open Food Facts trace tags -> our trait names (FoodTraits in the domain). Tags we do not
-# rate are dropped; the label still says them.
-_TRACE_TRAITS = {
-    "en:gluten": "Gluten",
-    "en:crustaceans": "Crustaceans",
-    "en:eggs": "Egg",
-    "en:fish": "Fish",
-    "en:peanuts": "Peanut",
-    "en:soybeans": "Soy",
-    "en:milk": "Milk",
-    "en:nuts": "TreeNuts",
-    "en:celery": "Celery",
-    "en:mustard": "Mustard",
-    "en:sesame-seeds": "Sesame",
-    "en:sulphur-dioxide-and-sulphites": "Sulphites",
-    "en:lupin": "Lupin",
-    "en:molluscs": "Molluscs",
-}
-#: Open Food Facts trace tag -> trait name, for sources that name traits (label photo).
-TRACE_TAGS = dict(_TRACE_TRAITS)
-#: The trait names a "may contain" list can name, as the app reads them (label photo answer).
-TRACE_TRAIT_NAMES = sorted(set(_TRACE_TRAITS.values()))
 
 _LACTOSE_FREE_LABELS = frozenset({"en:no-lactose", "en:lactose-free"})
 # In the product name both words count; in the list only the enzyme does, because a single
@@ -222,7 +200,7 @@ def parse_product(barcode: str, payload: dict[str, Any] | None) -> ParsedProduct
         name=name,
         brand=_first_brand(product.get("brands")),
         quantity=_text(product.get("quantity")),
-        traces=traces_of(product),
+        traces=trace_traits(product.get("traces_tags")),
         source_modified=_modified(product.get("last_modified_t")),
         serving_grams=serving_grams(product),
     )
@@ -236,6 +214,9 @@ def parse_product(barcode: str, payload: dict[str, Any] | None) -> ParsedProduct
             state = STATE_OTHER_LANGUAGE if other else STATE_NO_INGREDIENTS
             return replace(base, state=state)
 
+    # The statement inside the text names more than the tags do (wheat, buckwheat).
+    german, named = split_traces(german)
+    base = replace(base, traces=trace_traits(product.get("traces_tags"), named))
     lines = split_label(german)
     if not lines:
         return base
@@ -303,12 +284,6 @@ def _is_share(line: ProductLine, percent: float, smallest: float | None) -> bool
     if smallest is not None and percent > smallest:
         return False
     return not _FAT_BEARING.search(line.raw)
-
-
-def traces_of(product: dict[str, Any]) -> list[str]:
-    """Trait names of the "may contain" list, sorted, without duplicates."""
-    tags = product.get("traces_tags") or []
-    return sorted({_TRACE_TRAITS[t] for t in tags if isinstance(t, str) and t in _TRACE_TRAITS})
 
 
 def lactose_free_claim(product: dict[str, Any], name: str, lines: list[ProductLine]) -> bool:
