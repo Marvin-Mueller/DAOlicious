@@ -15,13 +15,13 @@
 {
     <a href="/profile/person/@Uri.EscapeDataString(_origin.Id)" class="back-link"><Icon Name="chevron-left" />@_origin.Name</a>
 }
-<EatingOutTabs Subtitle="@T["EatingOut.Subtitle"]" ShowTabs="@(_origin is null)" />
+<EatingOutTabs ShowTabs="@(_origin is null)" />
 
 <CardPartyPicker Chosen="_chosen" Me="_me" Origin="@_origin?.Id" Language="@LanguageParam" />
 
-@* Declutter: the card's language as one select (sent on change) instead of six chips. *@
-<form method="get" action="/eating-out" data-enhance data-autosubmit class="eat__languages" data-tour="kitchen-card-language">
-    @* Keeps who the card is for, as the language chips did. *@
+@* The card's language as chips: each one sends the form, so who the card is for stays. *@
+<form method="get" action="/eating-out" data-enhance class="eat__languages" data-tour="kitchen-card-language"
+      role="group" aria-label="@T["EatingOut.Language"]">
     @if (_origin is not null)
     {
         <input type="hidden" name="person" value="@_origin.Id" />
@@ -33,14 +33,11 @@
             <input type="hidden" name="for" value="@p.Id" />
         }
     }
-    <label for="eat-language" class="eat__language-label"><Icon Name="languages" />@T["EatingOut.Language"]</label>
-    <select id="eat-language" name="language" class="input select eat__language-select">
-        @foreach (var lang in Templates.Languages)
-        {
-            <option value="@lang.Code" lang="@lang.Code" selected="@(lang.Code == _card.Language.Code)">@lang.Name</option>
-        }
-    </select>
-    <noscript><button type="submit" class="btn btn--quiet">@T["Common.Done"]</button></noscript>
+    @foreach (var lang in Templates.Languages)
+    {
+        <button type="submit" name="language" value="@lang.Code" lang="@lang.Code" class="chip"
+                aria-pressed="@(lang.Code == _card.Language.Code ? "true" : "false")">@lang.Name</button>
+    }
 </form>
 
 @if (_card.IsEmpty)
@@ -76,15 +73,18 @@ else
                 </ul>
             }
         }
+        @* Folded on the page; full screen and print unfold it (js/allergy-card.js), sharing sends it. *@
         @if (_card.Ask.Count > 0)
         {
-            <h3 class="allergy-card__heading">@_card.Language["ask.heading"]</h3>
-            <ul class="allergy-card__list allergy-card__list--ask">
-                @foreach (var line in _card.Ask)
-                {
-                    <li>@line</li>
-                }
-            </ul>
+            <details class="allergy-card__ask">
+                <summary class="allergy-card__heading">@_card.Language["ask.heading"]</summary>
+                <ul class="allergy-card__list allergy-card__list--ask">
+                    @foreach (var line in _card.Ask)
+                    {
+                        <li>@line</li>
+                    }
+                </ul>
+            </details>
         }
         <p class="allergy-card__thanks">@_card.Language["thanks"]</p>
         <p class="allergy-card__note">@_card.Note</p>
@@ -104,7 +104,6 @@ else
 
     <CardLabelWords Party="_party" Language="_card.Language" />
 
-    <p class="hint eat__hint">@T["EatingOut.Hint"]</p>
     @* Background to what the card asks for (ADR 0041); kept offline like the card. *@
     <ArticleLinks Topics="@DAOlicious.Web.Articles.ArticleTopics.ForSettings(_party)" Class="eat__articles" Tour="kitchen-card-articles" />
 }

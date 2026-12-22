@@ -25,6 +25,9 @@
   //          2021/882, 2021/1975, 2022/169, 2022/188, 2023/58): allergy statement on the label
   //   [KAR]  Carmine E 120: Verbraucherzentrale Hamburg and Utopia (origin, foods, not vegetarian);
   //          ingredient lists of strawberry cake glaze and food colours (see sources.md)
+  //   [GLZ]  Glazing agents: Verbraucherzentrale Hamburg, V-Label and Vegetarian Society criteria (shellac
+  //          E 904 not vegetarian, beeswax E 901 vegetarian but not vegan); labels of sprinkles, sugar
+  //          writing and fruit gums (see sources.md)
   //   [PV]   ProVeg / Vegetarierbund: rennet, gelatine, hidden animal ingredients
   //   [FM]   Fructose malabsorption / sorbitol intolerance: Monash University FODMAP
   //          groups "excess fructose" and "sorbitol"; German nutrition society (DGE) and
@@ -799,6 +802,35 @@
     { "key": "speisefarben rosa", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
     { "key": "rote gel lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
     { "key": "rote fluessige lebensmittelfarb", "match": "part", "may": ["Insects"], "note": "Food colour, some with carmine [KAR]", "alternativesOf": "karmin" },
+
+    // Shellac [GLZ]: resin of the lac scale insect, harvested with live insects in it, so like
+    // carmine no meat-free diet includes it.
+    { "key": "schellack", "match": "part", "contains": ["Insects"], "note": "Shellac, E 904 [GLZ]" },
+    { "key": "shellac", "match": "part", "contains": ["Insects"], "note": "Shellac, E 904 [GLZ]" },
+    { "key": "schellackfrei", "match": "part", "note": "Without shellac; what else a sweet holds has its own entry" },
+    // Sugar decorations [GLZ]: coloured with carmine, glazed with shellac or beeswax, or neither. A mixed
+    // decoration may also hold chocolate and cereal pearls. Whole words: "Streusel" alone is crumble dough.
+    { "key": "zuckerstreusel", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "regenbogenstreusel", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zuckerperle", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "liebesperle", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "nonpareille", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zuckerkonfetti", "match": "part", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "bunte streusel", "match": "word", "hyphenBefore": [], "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "bunten streuseln", "match": "word", "hyphenBefore": [], "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "streusel bunt", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "zucker streusel", "match": "name", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "sprinkles", "match": "word", "may": ["Insects", "Honey", "Soy"], "note": "Sugar sprinkles [GLZ]" },
+    { "key": "dekostreusel", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "dekorstreusel", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "streudekor", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "zuckerdekor", "match": "part", "may": ["Insects", "Honey", "Soy", "Milk", "Gluten", "Wheat"], "lactose": "Low", "note": "Mixed cake decoration [GLZ]" },
+    { "key": "zuckerschrift", "match": "part", "may": ["Insects", "Milk", "Soy"], "lactose": "Low", "note": "Sugar writing, some with carmine and whey powder [GLZ]" },
+    // Fruit gums [GLZ]: mostly gelatine, often glazed with beeswax, sometimes with shellac; red ones may
+    // hold carmine. Vegan ones say so on the bag.
+    { "key": "gummibaer", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
+    { "key": "fruchtgummi", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
+    { "key": "weingummi", "match": "part", "may": ["Meat", "Pork", "Insects", "Honey", "Fructose", "Sorbitol"], "note": "Fruit gums [GLZ]" },
     { "key": "indigokarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
     { "key": "indigocarmin","match": "part",   "note": "Synthetic blue, E 132 [ENR]" },
     { "key": "cochenillerot","match": "part",  "note": "Synthetic red, E 124 [ENR]" },
@@ -2501,6 +2533,13 @@
     { "key": "honig",       "match": "part",   "contains": ["Honey", "Fructose", "Salicylates"],
       "alternatives": [ { "toDisplay": "Ahornsirup", "context": "Any", "quality": "Equivalent", "fixes": ["Honey", "Fructose", "Salicylates"], "note": "Gleiche Menge, etwas flüssiger." } ] },
     { "key": "honigmelone", "match": "part" },
+    // Beeswax [GLZ]: a bee product like honey, so vegetarian but not vegan; none of the sugar of honey.
+    { "key": "bienenwachs", "match": "part",   "contains": ["Honey"], "note": "Beeswax, E 901 [GLZ]",
+      "alternatives": [ { "toDisplay": "Pflanzenbutter (Block)", "toCanonical": "pflanzenbutter", "context": "Any", "quality": "Acceptable", "fixes": ["Honey"], "note": "Zum Einfetten von Förmchen: schmelzen und dünn auspinseln." } ] },
+    { "key": "beeswax",     "match": "part",   "contains": ["Honey"], "note": "Beeswax, E 901 [GLZ]", "alternativesOf": "bienenwachs" },
+    { "key": "bienenwachsfrei", "match": "part", "note": "Without beeswax" },
+    { "key": "bienenwachstuch", "match": "part", "note": "Beeswax wrap: a kitchen cloth, not eaten" },
+    { "key": "bienenwachstuecher", "match": "part", "note": "Beeswax wraps: kitchen cloths, not eaten" },
     { "key": "met",         "match": "word",   "contains": ["Honey", "Alcohol", "Salicylates"] },
 
     // ======================= Fructose and sorbitol [FM] =======================

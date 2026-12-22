@@ -86,6 +86,39 @@ public sealed class AppRecipesTests : IDisposable
     }
 
     [Fact]
+    public async Task BothVersionsShowTheOwnPhoto_WithoutTheColourOfTheSourcePicture()
+    {
+        var source = Recipe("r1", "Suppe") with { ImagePath = "/recipe-images/r1.jpg", ImageTone = "#aa5500" };
+        _server.Recipes = [new(source with { Own = new OwnVersionNote(1, 0) }, "2026-12-01", source, Photo: "/recipes/photo/0a.jpg")];
+        await SignInAsync();
+
+        Assert.Equal(("/recipes/photo/0a.jpg", null), (_recipes.Find("r1")!.Recipe.ImagePath, _recipes.Find("r1")!.Recipe.ImageTone));
+        Assert.Equal("/recipes/photo/0a.jpg", _recipes.Find("r1", original: true)!.Recipe.ImagePath);
+
+        _server.Recipes = [new(source, "2026-12-01")];
+        await _household.RefreshAsync();
+        Assert.Equal((source.ImagePath, source.ImageTone), (_recipes.Find("r1")!.Recipe.ImagePath, _recipes.Find("r1")!.Recipe.ImageTone));
+    }
+
+    [Fact]
+    public async Task WithoutAConnection_PagesReadAgainAndLeaveOutPicturesTheDeviceLacks()
+    {
+        _server.Recipes = [new(Recipe("r1", "Suppe") with { ImagePath = "/recipe-images/r1.jpg" }, "2026-12-01")];
+        await SignInAsync();
+        Assert.Equal("/recipe-images/r1.jpg", _recipes.All()[0].ImagePath);
+        List<string?> seen = [];
+        _household.Changed += (_, _) => seen.Add(_recipes.All()[0].ImagePath);
+
+        _server.Offline = true;
+        Assert.Null(await _data.Photos.OpenAsync("/recipe-images/r1.jpg"));
+        Assert.Equal([null], seen);
+
+        _server.Offline = false;
+        await _household.RefreshAsync();
+        Assert.Equal("/recipe-images/r1.jpg", seen[^1]);
+    }
+
+    [Fact]
     public async Task BothVersionsShareTheNumberTheSheetSets()
     {
         // The original names none, our version four: the page must not offer to set what the sheet already knows.
@@ -93,7 +126,9 @@ public sealed class AppRecipesTests : IDisposable
         await SignInAsync();
 
         Assert.Equal((4, 0.5), (_recipes.Find("r1")!.Servings, _recipes.Find("r1")!.Factor));
-        // An original without a number stays as written.
+        Assert.False(_recipes.Find("r1")!.Unscaled);
+        // An original without a number stays as written, and the page says so.
+        Assert.True(_recipes.Find("r1", original: true)!.Unscaled);
         Assert.Equal((4, 1), (_recipes.Find("r1", original: true)!.Servings, _recipes.Find("r1", original: true)!.Factor));
     }
 

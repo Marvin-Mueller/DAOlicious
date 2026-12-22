@@ -11,8 +11,10 @@ namespace DAOlicious.App;
 /// <param name="colors">The frame's colours, from the web app's tokens.</param>
 /// <param name="session">The sign-in, read from the device's safe at the start.</param>
 /// <param name="household">The household's data, brought up to date whenever the app or the connection comes back.</param>
+/// <param name="photos">The recipe pictures on the device.</param>
 /// <param name="alarms">Cooking timers as notifications.</param>
-public sealed class App(Texts texts, FrameColors colors, AppSession session, HouseholdSync household, TimerAlarms alarms) : Application
+public sealed class App(Texts texts, FrameColors colors, AppSession session, HouseholdSync household, DevicePhotos photos, TimerAlarms alarms)
+    : Application
 {
     /// <inheritdoc />
     protected override void OnStart()
@@ -33,7 +35,7 @@ public sealed class App(Texts texts, FrameColors colors, AppSession session, Hou
     /// <inheritdoc />
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var shell = new AppShell(texts, colors);
+        var shell = new AppShell(texts, colors, photos);
         shell.Loaded += (_, _) => alarms.OpenWith(shell.OpenLinkAsync);
         return new Window(shell) { Title = "DAOlicious" };
     }

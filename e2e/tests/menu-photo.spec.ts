@@ -64,7 +64,7 @@ test('The menu half shows each dish with its estimate, the why on tap, and delet
   await expect(page.locator('.menu-dish')).toHaveCount(4);
 });
 
-test('A read menu is checked, a dish left out and a line fixed, then every dish is estimated', async ({ page }) => {
+test('A read menu is checked, a dish left out and a line fixed, then every dish is estimated', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/eating-out/menu/draft/0000000000000000000000000000014c');
   await expect(page.locator('h1')).toHaveText('Gerichte prüfen');

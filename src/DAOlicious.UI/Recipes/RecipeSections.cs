@@ -14,4 +14,7 @@ public static class RecipeSections
 
     /// <summary>The steps.</summary>
     public const string Steps = "zubereitung";
+
+    /// <summary>The viewer for the household's own photos, which the hero and the steps' marks open. Only the web has it.</summary>
+    public const string PhotoViewer = "photo-viewer";
 }

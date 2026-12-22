@@ -1725,6 +1725,7 @@ Butter, Schnecken                      => Milk ; -
 100 g Hülsenfruchtmehl                 => Gos, Legumes, Nickel ; Soy, Lupin
 500 g Rhabarber                        => - ; -
 300 g Turbotomaten                     => Nightshades, GrassPollenFoods ; -
+<<<<<<< /tmp/o
 
 # A pack or state behind the food, and meat by how it is kept
 400 g Tomaten aus der Dose             => Nightshades, GrassPollenFoods, Nickel ; - ; H=Avoid
@@ -1738,3 +1739,22 @@ Butter, Schnecken                      => Milk ; -
 100 g Rindfleisch getrocknet           => Meat, MammalMeat ; - ; H=Avoid
 200 g Rindfleisch aus der Dose         => Meat, MammalMeat, Nickel ; - ; H=Avoid
 200 g Pouletbrust geräuchert           => Meat ; - ; H=Avoid
+=======
+1 Msp. Schellack                       => Insects ; -
+1 TL Schellack (E 904)                 => Insects ; -
+20 g Bienenwachs                       => Honey ; -
+20 g Bienenwachs (E 901)               => Honey ; -
+1 Bienenwachstuch                      => - ; -
+2 EL Zuckerstreusel                    => - ; Insects, Honey, Soy
+2 EL bunte Zuckerstreusel              => - ; Insects, Honey, Soy
+2 EL bunte Streusel                    => - ; Insects, Honey, Soy
+1 Pck. Liebesperlen                    => - ; Insects, Honey, Soy
+2 EL Nonpareilles                      => - ; Insects, Honey, Soy
+2 EL vegane Zuckerstreusel             => - ; Soy
+1 Pck. Streudekor                      => - ; Insects, Honey, Soy, Milk, Gluten, Wheat
+1 Tube Zuckerschrift                   => - ; Insects, Milk, Soy
+100 g Gummibärchen                     => - ; Meat, MammalMeat, Pork, Insects, Honey, Fructose, Sorbitol
+100 g Weingummi                        => - ; Meat, MammalMeat, Pork, Insects, Honey, Fructose, Sorbitol
+100 g vegane Gummibärchen              => - ; Fructose, Sorbitol
+200 g Streusel                         => - ; -
+>>>>>>> /tmp/t
