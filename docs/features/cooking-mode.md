@@ -41,7 +41,7 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    step that names it keeps both. A step that names no ingredient line shows none rather
    than guessing.
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
-   they survive a reload and an enhanced navigation, and ring on any page of the app:
+   they survive a reload and an enhanced navigation, and ring on any page of the web app:
    three beeps (Web Audio, woken on every tap on the cooking page, so a timer that survived
    a reload rings too), vibration, and a notification through the service worker when the
    person allowed it (asked on the first timer); tapping it returns to the step. Only the
@@ -85,8 +85,10 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
 
 7. **In the native app** (docs/plans/native-app.md, 18c-4c) the same component and scripts run under
    the system's bar. A timer rings there only on the page on screen that shows the timers
-   (cooking mode or recipe): each page has a web view of its own, and a hidden one must not
-   use up the ring.
+   (cooking mode or recipe) and has been touched: each page has a web view of its own, which can
+   make a sound only after a touch inside it, and a hidden or silent one must not use up the ring.
+   An untouched page shows the finished timer and rings from its first touch on. A system
+   notification that needs no page is still open (18c-4e).
 
 ## Consequences
 - Moving step parsing into the ingest would need a schema change and a re-rating of every

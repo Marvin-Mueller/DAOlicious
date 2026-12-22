@@ -172,6 +172,10 @@ public sealed partial class AppFrameTests
 
         Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js"], scripts);
         Assert.All(scripts, script => Assert.Contains($"js\\{script}", project, StringComparison.Ordinal));
+        // The project links every stylesheet of the web app, so only the page can miss one.
+        Assert.All(
+            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css"],
+            style => Assert.Contains($"href=\"css/{style}\"", page, StringComparison.Ordinal));
         Assert.True(page.IndexOf("js/cooking.js", StringComparison.Ordinal) < page.IndexOf("blazor.webview.js", StringComparison.Ordinal));
     }
 

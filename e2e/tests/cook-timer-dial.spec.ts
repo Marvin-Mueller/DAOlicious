@@ -80,3 +80,31 @@ test('The clock opens at its own time at once, not at the last timer\'s', async 
   });
   expect(shown).toBe('5:00');
 });
+
+test('In the native app a page nobody touched shows a finished timer but keeps its ring', async ({ page }) => {
+  // The app's own page carries this mark (src/DAOlicious.App/wwwroot/index.html).
+  await page.addInitScript(() => {
+    new MutationObserver((_, seen) => {
+      if (!document.documentElement) return;
+      document.documentElement.setAttribute('data-app', '');
+      seen.disconnect();
+    }).observe(document, { childList: true });
+    if (localStorage.getItem('dao-cook-timers')) return;
+    const now = Date.now();
+    localStorage.setItem('dao-cook-timers', JSON.stringify([
+      { id: `${now}`, label: 'Ofen', start: now - 60_000, end: now - 1000, rung: false, clock: false, url: '/' },
+    ]));
+  });
+  const rung = () => page.evaluate(() => JSON.parse(localStorage.getItem('dao-cook-timers') ?? '[]')[0]?.rung);
+
+  await page.goto(cook);
+  await expect(page.locator('.cook-timer--done')).toHaveCount(1);
+  await page.waitForTimeout(2500); // two ticks
+  expect(await rung()).toBe(false);
+  await expect(page.locator('[data-timer-hero]')).toBeHidden();
+
+  // The first touch gives the page its sound, and the timer rings.
+  await page.locator('h1, h2').first().click();
+  await expect.poll(rung).toBe(true);
+  await expect(page.locator('[data-timer-hero]')).toBeVisible();
+});

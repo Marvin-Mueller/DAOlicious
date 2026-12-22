@@ -220,7 +220,8 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
 - "Done" goes back to the recipe instead of opening it again (`AppShell.PushAsync`): a link to the page
   right below is a step back.
 - Timers live in the web views' shared storage, so the recipe page shows a running one too. A web
-  view that is hidden or shows no timers does not ring; the system notification is 18c-4e.
+  view that is hidden, shows no timers or was never touched (no sound without a touch) does not
+  ring and leaves the ring to the next one; the system notification is 18c-4e.
 - Checked in the iPhone simulator (run 50964529103): screen on and off again, stack after "Done",
   timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
   from `app://`); open, for 18c-4b.
