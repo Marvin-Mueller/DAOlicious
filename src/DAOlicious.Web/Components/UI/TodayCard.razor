@@ -228,7 +228,7 @@
     {
         var party = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Diary) ? DAOlicious.Web.Diary.DiaryCooked.Party(HttpContext, Audiences, meal) : [];
         return party.Count == 0 ? CookedState.None
-            : CookedMeals.Open(party, Diary.For, meal.RecipeId, today, Audiences.LocalDate).Count > 0 ? CookedState.Open
+            : CookedMeals.Open(party, Diary.For, meal, Audiences.LocalDate).Count > 0 ? CookedState.Open
             : CookedState.Logged;
     }
 }

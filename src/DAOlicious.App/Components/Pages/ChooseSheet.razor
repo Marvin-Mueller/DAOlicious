@@ -9,6 +9,10 @@
     <PlanChooseSheet Day="Day" Meal="Meal" Today="Today"
                      Find="@(query => recipes.Shown(new RecipeListView(Query: query)))" />
 }
+else if (_empty)
+{
+    <Notice Title="@T["Home.Empty"]">@T["Home.Empty.Text"]</Notice>
+}
 else
 {
     <HouseholdGap IconName="calendar" />
@@ -16,8 +20,13 @@ else
 
 @code {
     private DeviceRecipeList? _recipes;
+    private bool _empty;
 
-    protected override void Read() => _recipes = Recipes.Today() is { } today && Recipes.State == AppRecipesState.Ready
-        ? new DeviceRecipeList(Recipes.All(), today.Party.People, Month.Current, T.Language.Content, Recipes.Kept())
-        : null;
+    protected override void Read()
+    {
+        _empty = Recipes.State == AppRecipesState.Empty;
+        _recipes = Recipes.Today() is { } today && Recipes.State == AppRecipesState.Ready
+            ? new DeviceRecipeList(Recipes.All(), today.Party.People, Month.Current, T.Language.Content, Recipes.Kept())
+            : null;
+    }
 }

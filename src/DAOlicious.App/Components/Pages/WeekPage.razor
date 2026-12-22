@@ -8,7 +8,7 @@
 
 @if (_meals is not null)
 {
-    <PlanWeek Meals="_meals" WeekStart="_weekStart" Today="_today" ShowEaters="_showEaters" RecipesMissing="_recipesMissing"
+    <PlanWeek Meals="_meals" WeekStart="_weekStart" Address="@Address.Split('#')[0]" Today="_today" ShowEaters="_showEaters" RecipesMissing="_recipesMissing"
               Trouble="_trouble" Unsent="_unsent" Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Plan)" />
 }
 else

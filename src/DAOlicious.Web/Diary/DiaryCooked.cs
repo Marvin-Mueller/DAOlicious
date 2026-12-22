@@ -38,7 +38,7 @@ public static class DiaryCooked
             var id = form["mealId"].ToString();
             if (plan.GetAll().FirstOrDefault(m => m.Id == id && m.Day == today) is { } meal)
             {
-                Log(ctx, audiences, meal, today, time.GetUtcNow());
+                Log(ctx, audiences, meal, time.GetUtcNow());
             }
 
             return Results.LocalRedirect(Back);
@@ -46,11 +46,11 @@ public static class DiaryCooked
         return app;
     }
 
-    private static void Log(HttpContext ctx, AudienceResolver audiences, PlannedMeal meal, DateOnly today, DateTimeOffset now)
+    private static void Log(HttpContext ctx, AudienceResolver audiences, PlannedMeal meal, DateTimeOffset now)
     {
         var services = ctx.RequestServices;
         var diary = services.GetRequiredService<DiaryStore>();
-        var open = CookedMeals.Open(Party(ctx, audiences, meal), diary.For, meal.RecipeId, today, audiences.LocalDate);
+        var open = CookedMeals.Open(Party(ctx, audiences, meal), diary.For, meal, audiences.LocalDate);
         if (open.Count == 0)
         {
             return;

@@ -118,12 +118,15 @@ public sealed class PendingChangesTests
         // Only the answer to the plan change says which id to remove.
         _ = Assert.Single(DeviceSync.Batch(Queue(new MealPlanned("local-1", Monday, MealSlot.Lunch, "r1", "Suppe", "alle"), new MealRemoved("local-1")), 100));
         Assert.Equal(2, DeviceSync.Batch(Queue(new MealRemoved("m1"), new LeftoversSet("m2", true)), 100).Count);
-        Assert.Equal(2, DeviceSync.Batch(Queue(new MealMoved("m1", Monday, MealSlot.Lunch), new MealRemoved("m2")), 100).Count);
+        // A move goes alone.
+        var move = new MealMoved("m1", Monday, MealSlot.Lunch);
+        _ = Assert.Single(DeviceSync.Batch(Queue(move, new MealRemoved("m2")), 100));
+        _ = Assert.Single(DeviceSync.Batch(Queue(new LeftoversSet("m2", true), move), 100));
 
         // Sent again after a lost answer, the plan would find its meal empty and bring the dish back.
         var planned = new MealPlanned("local-1", Monday, MealSlot.Dinner, "r1", "Suppe", "alle");
         _ = Assert.Single(DeviceSync.Batch(Queue(planned, new MealRemoved("m1")), 100));
-        _ = Assert.Single(DeviceSync.Batch(Queue(planned, new MealMoved("m1", Monday, MealSlot.Lunch)), 100));
+        _ = Assert.Single(DeviceSync.Batch(Queue(planned, move), 100));
         _ = Assert.Single(DeviceSync.Batch(Queue(new MealRemoved("m1"), new MealRemoved("m2")), 1));
     }
 }

@@ -7,14 +7,14 @@ namespace DAOlicious.App.Core;
 public sealed partial class DeviceData
 {
     /// <summary>
-    /// Whether today's dish is in the diary of everyone it was planned for; null on another day and
-    /// when this account may write nobody's diary among them.
+    /// Whether today's dish is in the diary of everyone it was planned for; null on another day, when
+    /// this account may write nobody's diary among them, and until the recipes are here: the entry would lack its foods.
     /// </summary>
     /// <param name="meal">The planned dish.</param>
     public bool? IsCooked(PlannedMeal meal)
     {
         ArgumentNullException.ThrowIfNull(meal);
-        return meal.Day == LocalToday && Eaters(meal) is { Count: > 0 } eaters ? NotLogged(meal, eaters).Count == 0 : null;
+        return meal.Day == LocalToday && HasRecipes && Eaters(meal) is { Count: > 0 } eaters ? NotLogged(meal, eaters).Count == 0 : null;
     }
 
     /// <summary>"Cooked": today's dish goes into the diary of everyone it was planned for who does not have it yet.</summary>
@@ -59,6 +59,14 @@ public sealed partial class DeviceData
         ];
     }
 
+    /// <summary>The planned dish with this id, also the id it had on this device before the server gave it one; null when it is not in the plan.</summary>
+    /// <param name="mealId">The id a page was opened with.</param>
+    public PlannedMeal? PlannedMeal(string mealId)
+    {
+        var id = _store.ServerMealId(mealId);
+        return WeekPlan()?.Meals.FirstOrDefault(m => m.Id == id);
+    }
+
     private DateOnly LocalToday => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     private IReadOnlyList<PersonProfile> Eaters(PlannedMeal meal)
@@ -73,8 +81,7 @@ public sealed partial class DeviceData
         return CookedMeals.Open(
             eaters,
             person => [.. entries.Where(e => e.PersonId == person)],
-            meal.RecipeId,
-            meal.Day,
+            meal,
             at => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, _time.LocalTimeZone).DateTime));
     }
 }

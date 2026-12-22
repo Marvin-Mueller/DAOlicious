@@ -4,7 +4,7 @@
 @* The week plan as the native app shows it: read, plan, open a dish's sheet. Same parts as the web's
    WeekPlanPage, which adds occasions, guests, meal prep, filling and costs from the household's stores. *@
 <header class="page-header">
-    <PlanWeekNav WeekStart="WeekStart" Today="Today" Address="@PlanLinks.Week(WeekStart)" />
+    <PlanWeekNav WeekStart="WeekStart" Today="Today" Address="@Address" />
 </header>
 
 <UnsentNotice Trouble="Trouble" Unsent="Unsent" />
@@ -42,6 +42,9 @@
 
     /// <summary>Monday of the shown week.</summary>
     [Parameter, EditorRequired] public DateOnly WeekStart { get; set; }
+
+    /// <summary>The page's own path and query, for jumps to a day (<see cref="PlanWeekNav.Address"/>).</summary>
+    [Parameter, EditorRequired] public string Address { get; set; } = "";
 
     /// <summary>The device's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

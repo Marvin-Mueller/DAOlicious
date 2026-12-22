@@ -41,9 +41,15 @@ internal static class PendingChanges
     }
 
     /// <summary>The week plan with planned, removed, moved and marked meals.</summary>
-    public static AppWeekPlanResponse On(AppWeekPlanResponse plan, IEnumerable<DeviceChange> changes)
+    public static AppWeekPlanResponse On(AppWeekPlanResponse plan, IEnumerable<DeviceChange> changes) =>
+        plan with { Meals = [.. Planned(plan.Meals, changes).Meals.OrderBy(m => m.Day).ThenBy(m => m.Meal)] };
+
+    /// <summary>Which meal of the shown plan an id means, after the changes.</summary>
+    public static Func<string, string> ShownIds(IReadOnlyList<PlannedMeal> stored, IEnumerable<DeviceChange> changes) => Planned(stored, changes).Shown;
+
+    private static (List<PlannedMeal> Meals, Func<string, string> Shown) Planned(IReadOnlyList<PlannedMeal> stored, IEnumerable<DeviceChange> changes)
     {
-        List<PlannedMeal> meals = [.. plan.Meals];
+        List<PlannedMeal> meals = [.. stored];
         // Planned again for the same meal or moved onto the same dish, a dish keeps the entry that is
         // there; the other id then means that one.
         Dictionary<string, string> sameAs = [with(StringComparer.Ordinal)];
@@ -81,7 +87,7 @@ internal static class PendingChanges
             }
         }
 
-        return plan with { Meals = [.. meals.OrderBy(m => m.Day).ThenBy(m => m.Meal)] };
+        return (meals, Shown);
 
         string Shown(string id)
         {

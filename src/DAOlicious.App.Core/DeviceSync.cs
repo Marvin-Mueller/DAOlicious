@@ -198,7 +198,8 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
     /// an own line whose name was just ticked off (the server adds lines first, the tick would
     /// close the new one too), and a meal the server has yet to give an id. A dish also does not leave
     /// its meal in the request that plans it there: sent again after a lost answer, the plan would
-    /// find the meal empty and bring the dish back.
+    /// find the meal empty and bring the dish back. A move goes alone: sent again after what follows it,
+    /// it would take the dish back from there or onto another one.
     /// </summary>
     internal static IReadOnlyList<OutboxEntry> Batch(IReadOnlyList<OutboxEntry> waiting, int size)
     {
@@ -210,11 +211,11 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api, TimeProvid
             {
                 LineAdded own => !ticked.Contains(ShoppingList.KeyOf(own.Name)),
                 MealRemoved removed => HasServerId(removed.MealId, batch) && !batch.Exists(e => e.Change is MealPlanned),
-                MealMoved moved => HasServerId(moved.MealId, batch) && !batch.Exists(e => e.Change is MealPlanned),
+                MealMoved => batch.Count == 0,
                 LeftoversSet set => HasServerId(set.MealId, batch),
                 _ => true,
             };
-            if (!fits)
+            if (!fits || batch is [{ Change: MealMoved }])
             {
                 break;
             }

@@ -167,6 +167,7 @@ public sealed class AppWeekPlanTests
         {
             [nameof(PlanWeek.Meals)] = Shown(plan, week ?? Monday),
             [nameof(PlanWeek.WeekStart)] = week ?? Monday,
+            [nameof(PlanWeek.Address)] = "/week",
             [nameof(PlanWeek.Today)] = Today,
             [nameof(PlanWeek.ShowEaters)] = true,
             [nameof(PlanWeek.RecipesMissing)] = recipesMissing,

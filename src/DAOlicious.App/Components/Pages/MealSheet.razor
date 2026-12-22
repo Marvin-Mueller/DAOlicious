@@ -10,9 +10,19 @@
     <PlanMealSheet Meal="meal" Title="@_title" Today="_today" Plan="_plan" FromLeftovers="_fromLeftovers"
                    Cooked="_cooked" OnMove="Move" OnCooked="Log" OnCookFresh="CookFresh" OnRemove="Remove" />
 }
+else if (_gone)
+{
+    <Notice Title="@T["Plan.Meal.Gone"]" />
+}
+else
+{
+    <HouseholdGap IconName="calendar" />
+}
 
 @code {
     private PlannedMeal? _meal;
+    private bool _gone;
+    private bool _leaving;
     private string _title = "";
     private bool _fromLeftovers;
     private IReadOnlyList<PlannedMeal> _plan = [];
@@ -23,18 +33,24 @@
 
     protected override void Read()
     {
+        // A removed dish stays in sight until the sheet is closed.
+        if (_leaving)
+        {
+            return;
+        }
+
         _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
-        _plan = Household.Data?.WeekPlan()?.Meals ?? [];
-        // Kept once it was there: a dish planned here gets the server's id while its sheet is open,
-        // and a removed one stays in sight until the sheet is closed.
-        _meal = _plan.FirstOrDefault(m => m.Id == MealId) ?? _meal;
+        var plan = Household.Data?.WeekPlan()?.Meals;
+        _plan = plan ?? [];
+        _meal = Household.Data?.PlannedMeal(MealId);
+        _gone = plan is not null && _meal is null;
         if (_meal is not { } meal)
         {
             return;
         }
 
         _title = Household.Data?.Recipe(meal.RecipeId)?.Title ?? meal.RecipeTitle;
-        _fromLeftovers = meal.Day >= _today && CookOnce.CookedIn(_plan).ContainsKey(MealId);
+        _fromLeftovers = meal.Day >= _today && CookOnce.CookedIn(_plan).ContainsKey(meal.Id);
         _cooked = Household.Data?.IsCooked(meal);
     }
 
@@ -56,6 +72,7 @@
     // Not awaited: the change counts on the device, the sending goes on behind it.
     private void Leave(DateOnly day, Action<DeviceData> change)
     {
+        _leaving = true;
         _ = Household.ChangeAsync(change);
         Navigation.NavigateTo(PlanLinks.Day(day));
     }

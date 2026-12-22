@@ -931,6 +931,7 @@
   "Plan.LoadError.Text": "Your plan is here, only traffic lights and shopping are missing for now. Please try again later.",
   "Plan.Meal.Breakfast": "Breakfast",
   "Plan.Meal.Dinner": "Dinner",
+  "Plan.Meal.Gone": "This dish is no longer in the plan",
   "Plan.Meal.Lunch": "Lunch",
   "Plan.Meal.More": "More for {0}",
   "Plan.Move.Row": "Move",

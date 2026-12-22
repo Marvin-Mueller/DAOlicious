@@ -931,6 +931,7 @@
   "Plan.LoadError.Text": "Din Plan isch da, nur Ample und Iichauf fähled grad. Probiers spöter nomal.",
   "Plan.Meal.Breakfast": "Zmorge",
   "Plan.Meal.Dinner": "Znacht",
+  "Plan.Meal.Gone": "S Gricht staht nüme im Plan",
   "Plan.Meal.Lunch": "Zmittag",
   "Plan.Meal.More": "Meh für {0}",
   "Plan.Move.Row": "Verschiebe",

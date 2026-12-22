@@ -278,6 +278,13 @@ test('Week: what was cooked today is in the diary after one tap', async ({ page 
   await expect(page.getByRole('status')).toHaveText('Im Tagebuch');
 });
 
+test('Week: the chip of a day that is over opens the fold at that day', async ({ page }) => {
+  await openWeek(page);
+  await page.getByRole('link', { name: 'Mo 21' }).click();
+  await expect(day(page, 'Montag')).toBeInViewport();
+  await expect(page.getByText('Kartoffelgratin')).toBeVisible();
+});
+
 test('Week: the days that are over are folded away, and the arrows change the week', async ({ page }) => {
   await openWeek(page);
   await expect(page.getByText('Kartoffelgratin')).toBeHidden();

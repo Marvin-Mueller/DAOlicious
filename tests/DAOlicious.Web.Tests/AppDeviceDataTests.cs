@@ -384,6 +384,68 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ADishMovedTwiceAndPlannedAgainBetweenStaysTwoDishesWhenAnswersGetLost()
+    {
+        _ = await _device.SyncAsync();
+        var first = _device.WeekPlan()!.Today;
+        _device.Plan(first, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        Assert.Null(await _device.SendAsync());
+        var id = Assert.Single(_device.WeekPlan()!.Meals).Id;
+
+        _device.MoveMeal(id, first.AddDays(1), MealSlot.Dinner);
+        _device.MoveMeal(id, first.AddDays(2), MealSlot.Dinner);
+        _device.Plan(first.AddDays(1), MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        for (var i = 0; i < 3; i++)
+        {
+            _network.LoseAnswers = true;
+            _ = await _device.SendAsync();
+            _network.LoseAnswers = false;
+            _ = await _device.SendAsync();
+        }
+
+        Assert.Equal([first.AddDays(1), first.AddDays(2)], Home.MealPlan.GetAll().Select(m => m.Day).Order());
+        Assert.Equal([first.AddDays(1), first.AddDays(2)], _device.WeekPlan()!.Meals.Select(m => m.Day));
+    }
+
+    [Theory]
+    [InlineData("r1")]
+    [InlineData("r2")]
+    public async Task ADishPlannedAgainStaysRemovedWhileAMoveWaits(string moved)
+    {
+        _ = await _device.SyncAsync();
+        var today = _device.WeekPlan()!.Today;
+        var tomorrow = today.AddDays(1);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        _device.Plan(tomorrow, MealSlot.Lunch, _device.Recipe("r2")!, "alle");
+        Assert.Null(await _device.SyncAsync());
+        string IdOf(string recipe)
+        {
+            return _device.WeekPlan()!.Meals.Single(m => m.RecipeId == recipe).Id;
+        }
+
+        Home.MealPlan.Remove(IdOf("r1"), today);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, _me);
+        _device.MoveMeal(IdOf(moved), tomorrow.AddDays(1), MealSlot.Dinner);
+        _device.RemoveMeal(IdOf("r1"));
+
+        Assert.Null(await _device.SyncAsync());
+        Assert.Equal("r2", Assert.Single(Home.MealPlan.GetAll()).RecipeId);
+        Assert.Equal("r2", Assert.Single(_device.WeekPlan()!.Meals).RecipeId);
+    }
+
+    [Fact]
+    public async Task ADishIsFoundUnderTheIdItHadBeforeTheServerGaveItOne()
+    {
+        _ = await _device.SyncAsync();
+        _device.Plan(_device.WeekPlan()!.Today, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        var local = Assert.Single(_device.WeekPlan()!.Meals).Id;
+        Assert.Null(await _device.SendAsync());
+
+        Assert.NotEqual(local, _device.PlannedMeal(local)!.Id);
+        Assert.Null(_device.PlannedMeal("weg"));
+    }
+
+    [Fact]
     public async Task AMoveTheServerRefusesNamesTheDish_WhichStaysWhereItWas()
     {
         _ = await _device.SyncAsync();
@@ -414,7 +476,12 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         _device.LogCooked(meal);
         Assert.True(_device.IsCooked(meal));
         _device.LogCooked(meal);
-        _device.LogCooked(meal with { RecipeId = "weg", RecipeTitle = "Auflauf" });
+        var deleted = meal with { RecipeId = "weg", RecipeTitle = "Auflauf" };
+        _device.LogCooked(deleted);
+        Assert.True(_device.IsCooked(deleted));
+        _device.LogCooked(deleted);
+        Assert.Null(await _device.SyncAsync());
+        Assert.True(_device.IsCooked(deleted));
 
         var people = _device.Household!.People.Count;
         Assert.True(people > 1);

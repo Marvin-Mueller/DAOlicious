@@ -931,6 +931,7 @@
   "Plan.LoadError.Text": "Dein Plan ist da, nur Ampel und Einkauf fehlen gerade. Versuch es später noch einmal.",
   "Plan.Meal.Breakfast": "Frühstück",
   "Plan.Meal.Dinner": "Abendessen",
+  "Plan.Meal.Gone": "Das Gericht steht nicht mehr im Plan",
   "Plan.Meal.Lunch": "Mittagessen",
   "Plan.Meal.More": "Mehr für {0}",
   "Plan.Move.Row": "Verschieben",

@@ -352,13 +352,14 @@ dishes (`ShownMeal.Week`: each dish for its own party, leftovers and fresh buyin
   search), `/recipe/{id}/plan` plans it (also from the recipe's bar), `/week/meal/{id}` changes one dish. Each
   leads back to the day in the week.
 - **Moving** is a change of its own in `/week-plan/sync` (`AppPlanChangeKind.Move`), with the rules of the web's
-  "Verschieben" (`MealPlanEndpoints.Move`). It names the day wanted, so sent twice it changes nothing. An
+  "Verschieben" (`MealPlanEndpoints.Move`). It names the day wanted, and it travels alone
+  (`DeviceSync.Batch`): repeated together with a later move or plan, it would undo that one or merge two dishes. An
   older server does not know it and refuses the change, which the week then says.
 - A request never plans a dish and takes one away from its meal: repeated after a lost answer, the plan would
-  find the meal empty and bring the dish back (`DeviceSync.Batch`). Once a move waits, removing the dish
-  takes nothing back but goes out last.
+  find the meal empty and bring the dish back. Once a move of a dish waits, removing it takes nothing
+  back but goes out last (`MealUndo`).
 - "Cooked" writes the diary of everyone the dish was planned for whose diary this account may write
-  (`CookedMeals`, the web's rule too), once a day.
+  (`CookedMeals`, the web's rule too), once a day; a deleted recipe counts by the dish's title.
 - The lines to buy fresh on the cooking day follow a moved dish on the server; the shopping list on the
   device shows it after the next sync.
 - On the web only, behind "⋯" in the bar: the printed menu, and the week itself for occasions, guests, meal prep,

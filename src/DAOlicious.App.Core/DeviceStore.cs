@@ -205,18 +205,20 @@ internal sealed class DeviceStore : IDisposable
         transaction.Commit();
     }
 
+    /// <summary>The server's id of a meal planned here; the id itself while there is none.</summary>
+    public string ServerMealId(string mealId)
+    {
+        using var db = Open();
+        return MealIds(db).GetValueOrDefault(mealId, mealId);
+    }
+
     /// <summary>Takes a planned meal off the plan (<see cref="MealUndo"/>).</summary>
     public void RemoveMeal(string mealId)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
         var id = MealIds(db).GetValueOrDefault(mealId, mealId);
-        var waiting = Waiting(db, OutboxLane.Plan);
-        // After a move a dish is no longer where it was planned, so its plan cannot be found by day and
-        // meal: everything goes out in order then, the removal last.
-        var undo = waiting.Exists(e => e.Change is MealMoved)
-            ? new MealUndo([], new MealRemoved(id))
-            : MealUndo.Of(id, Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], waiting);
+        var undo = MealUndo.Of(id, Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], Waiting(db, OutboxLane.Plan));
         foreach (var entry in undo.Dropped)
         {
             Delete(db, entry.Seq);

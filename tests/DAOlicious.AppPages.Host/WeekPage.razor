@@ -30,7 +30,8 @@ else if (PlanDays.Parse(DayRaw) is { } day && PlanDays.ParseMeal(MealRaw) is { }
 else
 {
     var week = MealPlan.WeekStart(PlanDays.Parse(From) ?? Today);
-    <PlanWeek Meals="@ShownMeal.Week(Shared.Plan, week, _ => MealParty.Of(Everyone), Recipes.GetValueOrDefault)" WeekStart="week" Today="Today" ShowEaters="true" />
+    <PlanWeek Meals="@ShownMeal.Week(Shared.Plan, week, _ => MealParty.Of(Everyone), Recipes.GetValueOrDefault)" WeekStart="week" Today="Today" ShowEaters="true"
+              Address="@("/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('#')[0])" />
 }
 
 @if (_ready)
