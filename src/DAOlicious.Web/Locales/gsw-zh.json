@@ -1630,6 +1630,7 @@
   "Scan.For": "Für {0}",
   "Scan.Traces": "Cha Spure enthalte: {0}",
   "Scan.Traces.Counted.Reason": "Da wärded au Spure gmide, drum passt s Produkt nöd.",
+  "Scan.Traces.Wheat": "Cha Spure vo Gluten enthalte. Das cha au Weize sii.",
   "Scan.Green": "Passt laut Liste. Jedi Zuetat uf de Etikette isch bekannt.",
   "Scan.AlsoUnknown": "Derzue nöd erkännt: {0}",
   "Scan.Unsure": "Nöd sicher bewertbar",
