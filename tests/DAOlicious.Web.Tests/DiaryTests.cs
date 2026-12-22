@@ -337,7 +337,7 @@ public sealed partial class DiaryEndpointTests : IDisposable
         Assert.Contains($"href=\"/diary/report?person={ProfileStore.DefaultId}\"", diary, StringComparison.Ordinal);
 
         var report = await _client.GetStringAsync(new Uri($"/diary/report?person={ProfileStore.DefaultId}&weeks=2", UriKind.Relative));
-        Assert.Contains("Bericht fürs Arztgespräch", report, StringComparison.Ordinal);
+        Assert.Contains("Tagebuch-Bericht", report, StringComparison.Ordinal);
         Assert.Contains("keine Diagnose", report, StringComparison.Ordinal);
         Assert.Contains("1 Mahlzeiten und 1-mal Beschwerden eingetragen.", report, StringComparison.Ordinal);
         Assert.Contains("1-mal, davon 1-mal stark", report, StringComparison.Ordinal);

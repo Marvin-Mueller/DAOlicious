@@ -888,6 +888,7 @@ Gluten mehlschwitze
 Wheat mehlschwitze
 Gluten mie
 Wheat mie
+Gluten mueesli
 Gluten muesli
 Gluten muffin
 Gluten naan
@@ -1783,6 +1784,7 @@ Nickel mandelmus
 Nickel mandelschnecke
 Nickel marzipan
 Nickel miso
+Nickel mueesli
 Nickel muesli
 Nickel natto
 Nickel nattobohne

@@ -360,7 +360,9 @@ a:hover { color: var(--color-accent-hover); }
     transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .segmented__item:hover { color: var(--color-text); }
-.segmented__item[aria-current="page"] {
+.segmented__item[aria-current="page"],
+.segmented__item[aria-pressed="true"],
+.segmented--radio .segmented__item:has(input:checked) {
     background: var(--color-control-on);
     color: var(--color-text);
     font-weight: var(--weight-strong);
@@ -1603,12 +1605,6 @@ fieldset.field > .field__label { padding: 0; }
 /* Segmented control with radios (inside forms): the label is the segment. */
 .segmented--radio { margin-bottom: 0; }
 .segmented--radio .segmented__item { cursor: pointer; text-align: center; }
-.segmented--radio .segmented__item:has(input:checked) {
-    background: var(--color-control-on);
-    color: var(--color-text);
-    font-weight: var(--weight-strong);
-    box-shadow: var(--shadow-control);
-}
 .segmented--radio .segmented__item:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 
 /* Categories on the recipe page: chips that lead to the filtered list. */

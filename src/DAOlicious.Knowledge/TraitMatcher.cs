@@ -122,8 +122,8 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(WithPlainHyphens(canonicalName)));
-        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(WithPlainHyphens(rawText)));
+        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(canonicalName))));
+        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(WithPlainHyphens(rawText))));
         var written = $"{canonicalContent} {rawContent}";
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
