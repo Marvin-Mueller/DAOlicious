@@ -62,7 +62,8 @@ Keep the groups and comment headers in the files.
   hide in other words ("Störe", "Störfilet", not "Störung"); `"beforeCut"` for names that alone
   mean something else ("Brosmen Filet" is a fish, "Brosmen" are breadcrumbs).
 - Traits: the longest word part wins. Always check a new word part against false matches
-  ("wein" in "Schwein") and add the cases to the golden set
+  ("wein" in "Schwein"; `"spansBefore"` lists the letters after a key that show it only spans two
+  parts of a compound, "senf" in "Brachsenfilet") and add the cases to the golden set
   `tests/DAOlicious.Knowledge.Tests/Golden/traits-golden.txt`.
 - Substitute gaps: every entry with a trait or a high lactose load either has a substitute
   that fixes it or is listed in `tests/DAOlicious.Knowledge.Tests/Golden/substitute-gaps.txt`

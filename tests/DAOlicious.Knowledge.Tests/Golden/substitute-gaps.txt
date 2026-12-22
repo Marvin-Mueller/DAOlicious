@@ -33,9 +33,12 @@ Crustaceans shrimp
 Fish aal
 Fish aalrutte
 Fish aesche
+Fish aitel
 Fish albacore
 Fish anchovi
 Fish bacalao
+Fish baccala
+Fish barbe
 Fish barramundi
 Fish barsch
 Fish baudroie
@@ -43,14 +46,23 @@ Fish beizlachs
 Fish blauhai
 Fish blauleng
 Fish bottarga
+Fish brachme
+Fish brachse
+Fish brachsme
 Fish branzino
 Fish brasse
 Fish brosme
 Fish bueckling
 Fish butterfisch
 Fish buttermakrele
+Fish buttfilet
 Fish cabillaud
+Fish cobia
 Fish colin
+Fish conger
+Fish congeraal
+Fish daurade
+Fish doebel
 Fish dorade
 Fish dornhai
 Fish dorsch
@@ -63,6 +75,7 @@ Fish fisch
 Fish fischleber
 Fish flunder
 Fish flussaal
+Fish flussbarbe
 Fish flusswels
 Fish fogosch
 Fish forelle
@@ -76,6 +89,7 @@ Fish gelbschwanzmakrele
 Fish geraeucherte forelle
 Fish geraeucherter fisch
 Fish geraeucherter lachs
+Fish glattbutt
 Fish goldbutt
 Fish gravad lachs
 Fish gravad lax
@@ -87,19 +101,24 @@ Fish graved lax
 Fish gravedlachs
 Fish gravlachs
 Fish gravlax
+Fish grouper
 Fish hai
 Fish hamachi
 Fish hausgebeizter lachs
 Fish hecht
 Fish heilbutt
 Fish hering
+Fish hiramasa
 Fish hoki
 Fish huchen
 Fish hundszunge
 Fish ikura
 Fish kabeljau
+Fish karausche
 Fish karpfen
 Fish kaviar
+Fish kingfish
+Fish kingklip
 Fish kliesche
 Fish knurrhahn
 Fish koehler
@@ -120,11 +139,16 @@ Fish maraene
 Fish marlin
 Fish masago
 Fish matjes
+Fish meeraal
 Fish meeraesche
 Fish meerbarbe
 Fish merlan
+Fish merluza
+Fish merluzzo
 Fish nagelrochen
+Fish omble
 Fish pangasius
+Fish ploetze
 Fish pollack
 Fish pollock
 Fish quappe
@@ -135,6 +159,7 @@ Fish raeucherforelle
 Fish raeucherlachs
 Fish raeucherstoer
 Fish raeucherwels
+Fish rapfen
 Fish raubwels
 Fish rauchlachs
 Fish reinanke
@@ -145,6 +170,7 @@ Fish rollmops
 Fish rotauge
 Fish rotbarbe
 Fish rotzunge
+Fish rouget
 Fish saibling
 Fish sardelle
 Fish sardine
@@ -152,6 +178,7 @@ Fish schleie
 Fish schnapper
 Fish scholle
 Fish schwertfisch
+Fish seeaal
 Fish seehecht
 Fish seelachs
 Fish seeteufel
@@ -163,8 +190,10 @@ Fish snapper
 Fish sprotte
 Fish steinbeisser
 Fish steinbutt
+Fish sterlet
 Fish stint
 Fish stoer
+Fish streifenbarbe
 Fish tarama
 Fish taramosalata
 Fish thon
@@ -174,6 +203,7 @@ Fish tobiko
 Fish tonno
 Fish truesche
 Fish trueschenleber
+Fish turbot
 Fish tuna
 Fish unagi
 Fish waller
@@ -932,6 +962,7 @@ Gluten mehlschwitze
 Wheat mehlschwitze
 Gluten mie
 Wheat mie
+Gluten mueesli
 Gluten muesli
 Gluten muffin
 Gluten naan
@@ -1286,6 +1317,9 @@ Gos erbsli
 Gos falafel
 Gos hommus
 Gos houmous
+Gos huelsenfrucht
+Gos huelsenfruchtmehl
+Gos huelsenfruecht
 Gos hummus
 Gos humus
 Gos kichererbse
@@ -1356,6 +1390,7 @@ Lactose schafsmilch
 Lactose schillerlocke
 Lactose schokoeis
 Lactose schokoladeneis
+Lactose sushi
 Lactose semmelknoedel
 Lactose skyr
 Lactose softeis
@@ -1406,6 +1441,9 @@ Legumes gruene bohne
 Legumes gruene bohnen
 Legumes hommus
 Legumes houmous
+Legumes huelsenfrucht
+Legumes huelsenfruchtmehl
+Legumes huelsenfruecht
 Legumes hummus
 Legumes humus
 Legumes kefe
@@ -1444,6 +1482,9 @@ MammalMeat cabanossi
 MammalMeat cervelat
 MammalMeat chorizo
 MammalMeat coppa
+MammalMeat gaems
+MammalMeat gams
+MammalMeat gems
 MammalMeat goetterspeise
 MammalMeat griebenschmalz
 MammalMeat hackepeter
@@ -1480,13 +1521,14 @@ MammalMeat schinken
 MammalMeat schwein
 MammalMeat talg
 MammalMeat wild
+MammalMeat wildbraten
 MammalMeat wildbret
 MammalMeat wildfleisch
 MammalMeat wildfond
-MammalMeat wild gulasch
+MammalMeat wildplaetzli
 MammalMeat wild ragout
-MammalMeat wildgulasch
 MammalMeat wildragout
+MammalMeat wildschulter
 MammalMeat wildschwein
 MammalMeat zicklein
 MammalMeat ziegenfleisch
@@ -1547,9 +1589,12 @@ Meat ente
 Meat fasan
 Meat fleischkaese
 Meat frikadelle
+Meat gaems
 Meat gaense
+Meat gams
 Meat gans
 Meat gefluegelschinken
+Meat gems
 Meat goetterspeise
 Meat griebenschmalz
 Meat hackbaell
@@ -1605,13 +1650,15 @@ Meat taube
 Meat tierische fette
 Meat wachtel
 Meat wild
+Meat wildbraten
 Meat wildbret
+Meat wildente
 Meat wildfleisch
 Meat wildfond
-Meat wild gulasch
+Meat wildplaetzli
 Meat wild ragout
-Meat wildgulasch
 Meat wildragout
+Meat wildschulter
 Meat wildschwein
 Meat zicklein
 Meat ziegenfleisch
@@ -1878,6 +1925,9 @@ Nickel heidensterz
 Nickel hoisin
 Nickel hommus
 Nickel houmous
+Nickel huelsenfrucht
+Nickel huelsenfruchtmehl
+Nickel huelsenfruecht
 Nickel hummus
 Nickel humus
 Nickel kakao
@@ -1905,6 +1955,7 @@ Nickel mandelmus
 Nickel mandelschnecke
 Nickel marzipan
 Nickel miso
+Nickel mueesli
 Nickel muesli
 Nickel natto
 Nickel nattobohne
@@ -2215,6 +2266,8 @@ Salicylates vin santo
 Salicylates weinbeere
 Salicylates weintraube
 Salicylates wermut
+Salicylates wild pfeffer
+Salicylates wildpfeffer
 Salicylates worcester
 Salicylates zimt
 Salicylates zimt schnecke

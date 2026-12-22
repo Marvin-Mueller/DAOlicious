@@ -58,6 +58,8 @@ public sealed partial class SighiProfileRepository
         ("stockfisch", "getrocknete fische"),
         ("klippfisch", "getrocknete fische"),
         ("bacalao", "getrocknete fische"),
+        ("baccala", "getrocknete fische"),
+        ("baccalà", "getrocknete fische"),
         ("bonitoflocken", "getrocknete fische"),
         ("dashi", "getrocknete fische"),
         ("fischstäbchen", "tiefgekühlter fisch"),
