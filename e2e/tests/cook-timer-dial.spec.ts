@@ -104,7 +104,7 @@ test('In the native app a page nobody touched shows a finished timer but keeps i
   await expect(page.locator('[data-timer-hero]')).toBeHidden();
 
   // The first touch gives the page its sound, and the timer rings.
-  await page.locator('h1, h2').first().click();
+  await page.locator('[data-step].is-current').click({ position: { x: 4, y: 4 } });
   await expect.poll(rung).toBe(true);
   await expect(page.locator('[data-timer-hero]')).toBeVisible();
 });
