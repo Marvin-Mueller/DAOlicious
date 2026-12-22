@@ -32,7 +32,9 @@ class GitHub:
         self.comments: dict[int, list[dict]] = {}
         self.conflicts: dict[int, list[bool | None]] = {}
         self.heads: dict[str, int] = {}
-        self.errors = 0
+        self.errors: list[dict] = []
+        self.red_deploy = False
+        self.issues: list[dict] = []
         self.budget = dict(BUDGET)
         self.paused = False
         monkeypatch.setattr(triage, "api", self.api)
@@ -67,11 +69,14 @@ class GitHub:
         tail = path.partition("?")[0].split("/")
         answer: Any = self.prs
         if "/DAOlicious-data/" in path:
-            answer = [{"number": 1}] * self.errors if "prod-error" in path else []
+            answer = self.errors if "prod-error" in path else []
         elif tail[-1] == "comments":
             answer = self.comments.get(int(tail[-2]), [])
         elif tail[-1] in ("runs", "check-runs"):
-            answer = {"workflow_runs": [], "check_runs": []}
+            red = [{"conclusion": "failure", "html_url": "x"}] if self.red_deploy else []
+            answer = {"workflow_runs": red, "check_runs": []}
+        elif "labels=auto:needs-human" in path:
+            answer = self.issues
         elif tail[-1] == "files":
             answer = []
         elif tail[-2] == "commits":
@@ -129,7 +134,7 @@ def test_handback_a_starting_run_takes_one(
     assert result(github, capsys) == "handback_fires=1"
     # The fired run has its PR by now, so it is no longer about to take one of the others.
     github.pr(3, "auto:changes-requested", "auto:in-progress")
-    github.comment(3, "<!-- auto-lock run=dev-b -->", 5)
+    github.comment(3, "<!-- auto-lock run=6e6a2c -->", 5)
     assert result(github, capsys) == "handback_fires=2"
 
 
@@ -142,17 +147,46 @@ def test_handback_a_fan_out_run_takes_none(
     assert result(github, capsys) == "handback_fires=1"
 
 
-@pytest.mark.parametrize("label", ["auto:in-progress", "auto:review-requested"])
-def test_production_error_with_a_fix_on_its_way_starts_nobody(
-    github: GitHub, capsys: pytest.CaptureFixture[str], label: str
+def test_production_error_with_an_open_fix_starts_nobody(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    github.errors = 1
+    github.errors = [{"number": 1, "labels": []}]
     github.budget["finish_only"] = "yes"
     assert result(github, capsys) == "handback_fires=1"
     assert result(github, capsys, "dev") == "successor=yes"
-    github.pr(1, label, ref="auto/fix-error")
+    github.pr(1, "auto:in-progress", ref="auto/fix-error")
     assert result(github, capsys) == "handback_fires=0"
     assert result(github, capsys, "dev") == "successor=no"
+
+
+def test_production_error_and_its_handed_back_fix_are_one_piece_of_work(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.errors = [{"number": 1, "labels": []}]
+    github.pr(1, "auto:changes-requested", ref="auto/fix-error")
+    assert result(github, capsys) == "handback_fires=1"
+
+
+def test_what_only_the_maintainer_can_repair_starts_nobody(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    github.errors = [{"number": 1, "labels": [{"name": "auto:needs-human"}]}]
+    github.red_deploy = True
+    assert result(github, capsys) == "handback_fires=1"
+    github.issues = [{"title": "Deploy needs a new token"}]
+    assert result(github, capsys) == "handback_fires=0"
+
+
+def test_a_fan_out_run_without_a_draft_takes_a_parallel_slot(
+    github: GitHub, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for n in range(1, 4):
+        github.pr(n, "auto:changes-requested")
+    github.budget["max_parallel"] = "3"
+    for _ in range(2):
+        github.comment(github.t.LEDGER, "<!-- auto-fanout slug=a run=dev-a until=x -->", 4)
+        github.comment(github.t.LEDGER, "<!-- auto-fire kind=dev run=dev-a -->", 4)
+    assert result(github, capsys) == "handback_fires=1"
 
 
 def test_successor_under_finish_only_leaves_the_pr_to_a_starting_run(

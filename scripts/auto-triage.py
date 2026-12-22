@@ -289,6 +289,12 @@ def dev_runs(prs: list[dict]) -> int:
     )
 
 
+def deploy_needs_human() -> bool:
+    """A run has already found that only the maintainer can repair the deploy."""
+    issues = api(f"repos/{REPO}/issues?labels=auto:needs-human&state=open&per_page=50")
+    return any("pull_request" not in i and "deploy" in i["title"].lower() for i in issues)  # type: ignore[union-attr]
+
+
 def adoptable(pr: dict) -> bool:
     """A manual thread's PR is left alone while its head is fresh (developer.md section 2)."""
     if pr["head"]["ref"].startswith("auto/"):
@@ -309,10 +315,11 @@ def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
             work.append(line)
 
     for issue in api(f"repos/{DATA_REPO}/issues?labels=prod-error&state=open&per_page=20"):  # type: ignore[union-attr]
-        work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
+        if "auto:needs-human" not in labels(issue):
+            work.append(f"prod-error: {DATA_REPO}#{issue['number']}")
     runs = api(f"repos/{REPO}/actions/workflows/deploy.yml/runs?branch=master&per_page=1")
     last = runs["workflow_runs"][:1]  # type: ignore[index]
-    if last and last[0]["conclusion"] == "failure":
+    if last and last[0]["conclusion"] == "failure" and not deploy_needs_human():
         work.append(f"red deploy: {last[0]['html_url']}")
 
     for pr in sorted(prs, key=urgent_first):
@@ -342,31 +349,28 @@ def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
 
 def unheld(work: list[str], prs: list[dict]) -> list[str]:
     """The hand-backs worth a run of their own. A production error or red deploy stays open
-    until its fix is live, so it counts only while no fix PR is being worked on or reviewed."""
-    fixing = any(
-        pr["head"]["ref"].startswith("auto/fix-")
-        and labels(pr) & {"auto:in-progress", "auto:review-requested"}
-        for pr in prs
-    )
+    until its fix is live, so an open fix PR stands for it: held, or in the list itself."""
+    fixing = any(pr["head"]["ref"].startswith("auto/fix-") for pr in prs)
     skip = ("fanout reservation:", "new work:", *(("prod-error:", "red deploy:") if fixing else ()))
     return [w for w in work if not w.startswith(skip)]
 
 
-def starting_runs(prs: list[dict]) -> int:
-    """Developer runs fired moments ago for a hand-back that have not set their lock yet."""
+def starting_runs(prs: list[dict]) -> tuple[int, int]:
+    """Developer runs fired moments ago that hold nothing yet: for a hand-back, for a fan-out."""
     ledger = [c for c in ledger_comments(10) if age_min(c["created_at"]) < 10]
     fires = sum(c["body"].startswith("<!-- auto-fire kind=dev") for c in ledger)
     if not fires:
-        return 0
+        return 0, 0
     fanouts = sum(c["body"].startswith("<!-- auto-fanout ") for c in ledger)
     # A draft younger than that is new work, not a hand-back.
-    held = [p for p in prs if "auto:in-progress" in labels(p) and age_min(p["created_at"]) >= 10]
+    drafts = sum(is_auto(p) and age_min(p["created_at"]) < 10 for p in prs)
+    older = [p for p in prs if is_auto(p) and age_min(p["created_at"]) >= 10 > age_min(p["updated_at"])]
     locks = sum(
-        c["body"].startswith("<!-- auto-lock run=dev-") and age_min(c["created_at"]) < 10
-        for pr in held
+        c["body"].startswith("<!-- auto-lock ") and "run=rev-" not in c["body"] and age_min(c["created_at"]) < 10
+        for pr in older
         for c in recent_comments(pr["number"], 10)
     )
-    return max(0, fires - fanouts - locks)
+    return max(0, fires - fanouts - locks), max(0, fanouts - drafts)
 
 
 def handback_fires(passthrough: list[str]) -> None:
@@ -380,8 +384,8 @@ def handback_fires(passthrough: list[str]) -> None:
     waiting = unheld(handbacks(prs, tries=3), prs)
     for line in waiting:
         print(f"waiting: {line}")
-    starting = starting_runs(prs)
-    slots = int(b.get("max_parallel", limit("Max developer runs in parallel"))) - dev_runs(prs)
+    starting, fanouts = starting_runs(prs)
+    slots = int(b.get("max_parallel", limit("Max developer runs in parallel"))) - dev_runs(prs) - fanouts
     fired = (re.match(r"(\d+)/(\d+)", b.get(key, "")) for key in ("fired_60m", "fired_24h"))
     left = [int(m[2]) - int(m[1]) for m in fired if m]
     n = max(0, min(len(waiting) - starting, slots - starting, *left)) if b.get("fire") == "yes" else 0
@@ -394,7 +398,7 @@ def dev(passthrough: list[str]) -> list[str]:
     passthrough = [a for a in passthrough if a != "--end"]
     prs = open_prs()
     work = handbacks(prs, tries=3 if end else 1)
-    waiting = len(unheld(work, prs)) - starting_runs(prs) if end else 0
+    waiting = len(unheld(work, prs)) - starting_runs(prs)[0] if end else 0
 
     b = budget("dev", passthrough)
     auto_open = [p for p in prs if is_auto(p) and p["user"]["login"] != "dependabot[bot]"]
@@ -519,9 +523,14 @@ def stuck_alert_posted(pr: dict) -> bool:
 
 def stuck_unanswered(pr: dict) -> bool:
     """The alert for this head is the last word: no run has looked at the PR since."""
-    comments = api(f"repos/{REPO}/issues/{pr['number']}/comments?per_page=100")
     marker = f"<!-- auto-watchdog stuck sha={pr['head']['sha']} -->"
-    return bool(comments) and comments[-1]["body"].startswith(marker)  # type: ignore[index, call-overload]
+    last = ""
+    for page in count(1):
+        comments = api(f"repos/{REPO}/issues/{pr['number']}/comments?per_page=100&page={page}")
+        last = comments[-1]["body"] if comments else last  # type: ignore[index, call-overload]
+        if len(comments) < 100:
+            break
+    return last.startswith(marker)
 
 
 def idea(passthrough: list[str]) -> list[str]:
