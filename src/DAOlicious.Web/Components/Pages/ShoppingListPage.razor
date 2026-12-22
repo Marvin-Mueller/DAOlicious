@@ -42,9 +42,16 @@
     </div>
 </header>
 <ShopViewSwitch />
+@if (_lines.Count > 0 && _trip is null && _markets.FirstOrDefault() is { } first)
+{
+    <ShopMarketCard Market="first" />
+}
 @if (_lines.Count > 0)
 {
-    <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
+    <div id="shop-together" class="shop-count-row" data-tour="shop-together">
+        <ShopCountLine Open="_open" Total="_lines.Count" Market="@_trip?.Name" Sections="@(_sections.Count > 1 ? [.. _sections.Select(s => (s, MarketName(s.MarketId)))] : null)" />
+        <TripTogether Groups="_groups" Markets="_tripMarkets" OpenByMarket="@(_sections.Where(s => s.MarketId is not null).ToDictionary(s => s.MarketId!, s => s.Open))" />
+    </div>
 }
 
 @* What the list is for comes first: the recipes, each with the people it was scaled to. *@
@@ -269,7 +276,7 @@ else
     {
         @if (_trip is not null)
         {
-            <TripMarketCard Market="_trip" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" Groups="_groups" />
+            <TripMarketCard Market="_trip" Next="@([.. _tripMarkets.Skip(1)])" Sections="_sections" Notes="@(_marketNotes.GetValueOrDefault(_trip.Id) ?? [])" ShowHints="_hasSubstitutes" WalkOrder="_walkOrder" />
             <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
         }
     };

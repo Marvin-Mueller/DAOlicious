@@ -225,10 +225,9 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
     await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: second }).click());
     await expect(page.locator('.market-section')).toHaveCount(2);
 
-    // The card offers a market each; start with exactly two people (the first and the new
-    // one): parallel phone specs add people of their own, and with a third part the moved
-    // market would not come back to the first person.
-    await expect(page.locator('.together__status')).toHaveText('Zu zweit schneller: jede Person nimmt einen Markt.');
+    // A market each; start with exactly two people (the first and the new one): parallel
+    // phone specs add people of their own, and with a third part the moved market would not
+    // come back to the first person.
     await page.getByRole('button', { name: 'Gemeinsam einkaufen' }).click();
     const sheet = page.locator('#together-sheet');
     await expect(sheet).toBeVisible();

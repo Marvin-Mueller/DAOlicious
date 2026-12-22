@@ -1,0 +1,27 @@
+@using DAOlicious.Web.Shopping
+@inject AudienceResolver Audiences
+@* The household's first market on top of the list while no trip is chosen (prototype): its name
+   and whether it is open now, one tap to the markets. Choosing the market for the trip stays in
+   "Wo kaufst du ein?" under the list. *@
+<a href="@MarketEndpoints.PagePath" class="shop-market-card" data-tour="shop-market-card">
+    <span class="shop-market-card__pin" aria-hidden="true"><Icon Name="locate" /></span>
+    <span class="shop-market-card__body">
+        <span class="shop-market-card__name">@Market.Name</span>
+        @if (Detail() is { Length: > 0 } detail)
+        {
+            <span class="shop-market-card__meta">@detail</span>
+        }
+    </span>
+    <Icon Name="chevron-right" />
+</a>
+
+@code {
+    /// <summary>The market: the household's first in trip order (open and near ones first).</summary>
+    [Parameter, EditorRequired] public Market Market { get; set; } = null!;
+
+    private string Detail() => string.Join(" · ", new[]
+    {
+        MarketRow.StatusText(T, OpeningStatus.Of(Market.Hours, Market.HoursComplete, Audiences.LocalNow())),
+        MarketRow.DistanceText(T, Market),
+    }.Where(s => !string.IsNullOrEmpty(s)));
+}

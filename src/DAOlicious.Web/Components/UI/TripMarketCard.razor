@@ -1,6 +1,6 @@
 @* The market chosen for this trip, on top of the shopping list: status, own-brand lines,
    the household's notes, the route and the walking order, so the list reads as "what to get here". *@
-<section class="trip-market" aria-labelledby="trip-market-heading" data-tour="shop-together">
+<section class="trip-market" aria-labelledby="trip-market-heading">
     <h2 id="trip-market-heading" class="trip-market__title"><Icon Name="bag" />@T["Shopping.Trip.Here"]</h2>
     <MarketRow Market="Market" IsFavourite="true" ShowHints="@ShowHints" Notes="@Notes" Back="@ShoppingEndpoints.PagePath">
         <Actions>
@@ -14,7 +14,6 @@
     </MarketRow>
     <TripNextStops Stops="Next" Open="Open" />
     <TripRouteBar Stops="@([Market, .. Next])" Sections="Sections" />
-    <TripTogether Groups="Groups" Markets="@([Market, .. Next])" OpenByMarket="Open" />
 </section>
 
 @code {
@@ -26,9 +25,6 @@
 
     /// <summary>The household's walking order through this market; null for the default order.</summary>
     [Parameter] public IReadOnlyList<string>? WalkOrder { get; set; }
-
-    /// <summary>The open lines by department, for each person's open count while shopping together.</summary>
-    [Parameter] public IReadOnlyList<(string Department, IReadOnlyList<DAOlicious.Data.ShoppingLine> Lines)> Groups { get; set; } = [];
 
     /// <summary>The trip's markets after this one, in order (48b).</summary>
     [Parameter] public IReadOnlyList<Market> Next { get; set; } = [];
