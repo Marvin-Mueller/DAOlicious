@@ -1,5 +1,6 @@
 @using DAOlicious.Data
 @using DAOlicious.Domain
+@inherits PortionsView
 
 @* The fields of the portions sheet: the same on the web, where the sheet posts them, and in the app. *@
 <label for="portions-input" class="visually-hidden">@T["Portions.Label"]</label>
@@ -15,15 +16,6 @@
 }
 
 @code {
-    /// <summary>Portions the amounts are written for; null when the recipe names none.</summary>
-    [Parameter] public int? Servings { get; set; }
-
-    /// <summary>Portions the people at the table eat together.</summary>
-    [Parameter, EditorRequired] public double Eaten { get; set; }
-
-    /// <summary>The people at the table, without guests.</summary>
-    [Parameter, EditorRequired] public IReadOnlyList<PersonProfile> People { get; set; } = [];
-
     /// <summary>Something was typed.</summary>
     [Parameter] public EventCallback<string?> Changed { get; set; }
 
