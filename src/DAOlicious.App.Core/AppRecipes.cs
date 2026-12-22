@@ -15,6 +15,7 @@ public sealed record SampleRecipes(IReadOnlyList<AppStoredRecipe> Recipes, Perso
 /// <param name="Guests">Guests who only count for the amounts.</param>
 /// <param name="Servings">Portions the household set for the recipe, else those of the version it keeps, also while the original is shown; null when neither is known.</param>
 /// <param name="Factor">What its amounts are multiplied by for everyone at the table.</param>
+/// <param name="Unscaled">The amounts are as written, because the text shown names no portions and nobody set any.</param>
 /// <param name="Each">The recipe rated for each person alone.</param>
 /// <param name="Own">What the household's own version changed, also while the original is shown; null without one.</param>
 /// <param name="Extras">The household's additions, if any.</param>
@@ -25,6 +26,7 @@ public sealed record ShownRecipe(
     int Guests,
     int? Servings,
     double Factor,
+    bool Unscaled,
     IReadOnlyList<(PersonProfile Person, RecipeDetail Recipe)> Each,
     OwnVersionNote? Own,
     AppRecipeExtras? Extras,
@@ -135,6 +137,7 @@ public sealed class AppRecipes(HouseholdSync household, AppSession session, Samp
             guests,
             servings,
             Portions.Factor(written, PortionFactors.Default.Sum(party.People, guests)),
+            written is null,
             [.. party.People.Select(p => (p, text.EvaluatedFor([p.Settings])))],
             stored.Recipe.Own,
             stored.Extras,

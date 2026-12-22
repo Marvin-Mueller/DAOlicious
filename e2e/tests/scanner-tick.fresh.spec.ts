@@ -7,7 +7,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost, openDone } from './f
 // "handy-fresh"), so it does not share the list or the scanned demo product with
 // scanner.spec.ts, and it puts the list back as it found it.
 
-test('Scan to tick off: the matching line is offered, ticked off and the product kept', async ({ page }) => {
+test('Scan to tick off: the matching line is offered, ticked off and the product kept', { tag: '@ingest' }, async ({ page }) => {
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 

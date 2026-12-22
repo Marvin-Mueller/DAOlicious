@@ -123,6 +123,12 @@ test('Recipe: the note and missing portions lead to their sheets', async ({ page
   await expect(page.getByRole('heading', { name: 'Portionen im Rezept' })).toBeVisible();
 });
 
+test('Recipe: amounts as written say so, also where there is nothing to set', async ({ page }) => {
+  await openSheet(page, 'recipe?nolink=true');
+  await expect(page.getByText('Mengen wie im Rezept')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Portionen angeben' })).toHaveCount(0);
+});
+
 test('Note sheet: what is typed is saved, and an existing note can be changed or deleted', async ({ page }) => {
   await openSheet(page, 'note');
   await expect(page.getByRole('button', { name: 'Notiz löschen' })).toHaveCount(0);
@@ -147,6 +153,14 @@ test('Note sheet: fast typing in the middle of a note loses nothing', async ({ p
   await expect(note).toHaveValue('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByTestId('saved')).toHaveText('Anfang Mehr Salz, dazu etwas frischer Dill Ende');
+});
+
+test('Recipes: refused notes are shown as they were written', async ({ page }) => {
+  await openSheet(page, 'refused');
+  const notes = page.getByRole('alert').locator('.recipe-note__text');
+  await expect(notes).toHaveCount(2);
+  expect(await notes.first().innerText()).toBe('200 g Mehl\n2 Eier\nmehr Salz');
+  await expect(notes.last()).toHaveText('Mehr Zitrone');
 });
 
 test('Portions sheet: a sync that changes the party leaves the typed number alone', async ({ page }) => {

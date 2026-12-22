@@ -1,0 +1,26 @@
+@using DAOlicious.Web.Planning
+
+@* The diary's days at a glance (prototype): one chip per listed day, today in ink, a dot on days
+   with complaints; a tap jumps to the day. *@
+<nav class="plan-strip diary-strip" aria-label="@T["Diary.Days"]">
+    @foreach (var (date, complaint) in Days)
+    {
+        <a href="#diary-day-@date.DayNumber" class="plan-strip__day@(date == Today ? " is-today" : "")"
+           aria-current="@(date == Today ? "date" : null)">
+            <span class="plan-strip__name">@PlanDates.ShortWeekday(date, T)</span>
+            <span class="plan-strip__no">@date.Day</span>
+            @if (complaint)
+            {
+                <span class="diary-strip__mark"><span class="visually-hidden">@T["Diary.Days.Complaint"]</span></span>
+            }
+        </a>
+    }
+</nav>
+
+@code {
+    /// <summary>The listed days, oldest first, and whether each has a complaint.</summary>
+    [Parameter, EditorRequired] public IEnumerable<(DateOnly Date, bool Complaint)> Days { get; set; } = [];
+
+    /// <summary>Today in the household's zone.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+}

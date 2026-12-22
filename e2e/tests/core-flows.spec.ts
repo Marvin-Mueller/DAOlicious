@@ -239,7 +239,7 @@ test('Delete recipe and undo', async ({ page }, testInfo) => {
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 });
 
-test('Edit recipe and re-score', async ({ page }, testInfo) => {
+test('Edit recipe and re-score', { tag: '@ingest' }, async ({ page }, testInfo) => {
   // Title and times only. A demo recipe counts as one from elsewhere, so the edit becomes our
   // version and the test deletes it again at the end. Saving re-scores with the
   // ingest's heuristics instead of the seed's hand-set roles (on the Shakshuka the tomato stopped

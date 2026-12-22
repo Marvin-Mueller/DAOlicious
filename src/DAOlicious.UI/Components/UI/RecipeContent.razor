@@ -30,12 +30,15 @@
                 }
                 <div class="ingredients__head">
                     <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
-                    @if (PortionsHref is not null)
+                    @if (Unscaled)
                     {
-                        @* Without portions nothing can scale: the only case worth a control on the page, as on the web. *@
                         <div class="portions">
                             <p class="portions__for"><Icon Name="users" />@T["Portions.AsWritten"]</p>
-                            <a class="portions__set" href="@PortionsHref">@T["Portions.Set"]</a>
+                            @if (PortionsHref is not null)
+                            {
+                                @* Without portions nothing can scale: the only case worth a control on the page, as on the web. *@
+                                <a class="portions__set" href="@PortionsHref">@T["Portions.Set"]</a>
+                            }
                         </div>
                     }
                 </div>
@@ -124,7 +127,10 @@
     /// <summary>Where the note is changed; null where it cannot be.</summary>
     [Parameter] public string? NoteHref { get; set; }
 
-    /// <summary>Where the recipe's portions are set; null when they are known or cannot be set.</summary>
+    /// <summary>The amounts are as written, because nobody knows for how many.</summary>
+    [Parameter] public bool Unscaled { get; set; }
+
+    /// <summary>Where the recipe's portions are set, offered while they are <see cref="Unscaled"/>; null when they are known or cannot be set.</summary>
     [Parameter] public string? PortionsHref { get; set; }
 
     /// <summary>The own recipes that stand for a line (ADR 0073).</summary>

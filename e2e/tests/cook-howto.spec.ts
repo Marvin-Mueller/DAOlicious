@@ -39,7 +39,7 @@ test('How-to opens as a sheet on the step and closes without losing the step or 
 });
 
 test('Help lists the how-tos as kitchen techniques', async ({ page }) => {
-  await page.goto('/help');
+  await page.goto('/help#techniken'); // a link into a folded group opens it
   await expect(page.getByRole('heading', { name: 'Küchentechniken' })).toBeVisible();
   await page.getByRole('link', { name: /Anschwitzen/ }).click();
   await expect(page).toHaveURL(/\/knowledge\/sweat/);

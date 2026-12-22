@@ -126,7 +126,9 @@ public sealed class AppRecipesTests : IDisposable
         await SignInAsync();
 
         Assert.Equal((4, 0.5), (_recipes.Find("r1")!.Servings, _recipes.Find("r1")!.Factor));
-        // An original without a number stays as written.
+        Assert.False(_recipes.Find("r1")!.Unscaled);
+        // An original without a number stays as written, and the page says so.
+        Assert.True(_recipes.Find("r1", original: true)!.Unscaled);
         Assert.Equal((4, 1), (_recipes.Find("r1", original: true)!.Servings, _recipes.Find("r1", original: true)!.Factor));
     }
 

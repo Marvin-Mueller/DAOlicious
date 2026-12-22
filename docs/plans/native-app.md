@@ -338,7 +338,7 @@ they count on the device at once and wait in an outbox lane of their own (`Outbo
   what is kept once, so a sync cannot replace what someone is typing.
 - The household's correction counts for both versions of a recipe. Without one, each version's amounts
   count in the portions it is written for, as on the web's recipe page.
-- A refused change (usually the recipe was deleted meanwhile) shows on the recipe list until closed,
+- A refused change (usually the recipe was deleted meanwhile, also when it can still be restored) shows on the recipe list until closed,
   with the text of a refused note so that nobody loses it (`RefusedNotice`, also on the shopping list).
 - The list's filter "Favourites" works in the app now, and its search finds words from the notes.
 

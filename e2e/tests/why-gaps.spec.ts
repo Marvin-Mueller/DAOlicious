@@ -2,7 +2,7 @@ import { test, expect, expectNoHorizontalScroll, openSavedRecipe } from './fixtu
 
 // Lines no rating list knows (ADR 0070): "Why?" names them for the people they matter to, and
 // they alone make the recipe yellow "Ungeprüft", never "Passt" or "Mit Anpassung" (ADR 0074).
-test('Recipe page: "Why?" names an ingredient that is on none of our lists', async ({ page }, testInfo) => {
+test('Recipe page: "Why?" names an ingredient that is on none of our lists', { tag: '@ingest' }, async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);
@@ -27,7 +27,7 @@ test('Recipe page: "Why?" names an ingredient that is on none of our lists', asy
 
 // "Vertrage ich" right in that row: one tap puts the line on the person's "tolerates" list, the
 // note is gone and the recipe is no longer "Ungeprüft" for them.
-test('Recipe page: tapping a line under "Why?" notes it as tolerated', async ({ page }, testInfo) => {
+test('Recipe page: tapping a line under "Why?" notes it as tolerated', { tag: '@ingest' }, async ({ page }, testInfo) => {
   await page.goto('/import');
   await page.locator('form:has(input[name="_handler"][value="own-recipe"]) button[type="submit"]').click();
   await expect(page).toHaveURL(/\/import\/draft\//);

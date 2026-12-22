@@ -9,7 +9,7 @@ test.describe.configure({ mode: 'serial' });
 // goes in at step 4, so the "why?" sheet offers to take that portion out before, with the substitute
 // that works for that person only (lactose-free; the others keep the original). Fresh household;
 // both added people are deleted at the end, because other fresh specs count the people.
-test('Recipe: the why sheet offers to take one portion out before a late line', async ({ page }, info) => {
+test('Recipe: the why sheet offers to take one portion out before a late line', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
   const suffix = Date.now() % 100000;
