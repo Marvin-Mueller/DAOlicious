@@ -85,11 +85,14 @@ public sealed partial class TraitMatcher
     private static int WordStart(string text, int position) =>
         text.AsSpan(0, position).LastIndexOf(' ') + 1;
 
+    /// <summary>First parts that only say how the food is sold.</summary>
+    private static readonly string[] SoldAs = ["bio", "mini", "tk"];
+
     /// <summary>First parts that name a shape, an occasion or how it is sold, not a filling.</summary>
     private static readonly string[] PlainFirstParts =
     [
         "marmor", "napf", "blech", "ruehr", "sand", "kasten", "topf", "tassen", "streusel", "geburtstags", "hochzeits",
-        "bio", "mini", "tk", "carb",
+        "carb", .. SoldAs,
     ];
 
     /// <summary>

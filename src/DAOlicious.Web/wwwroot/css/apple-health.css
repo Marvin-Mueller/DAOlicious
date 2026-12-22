@@ -1,17 +1,10 @@
 /* ---------------------------------------------------------------------------
-   "Add to Apple Health" in the food diary: a quiet send button next to a meal's energy
-   and one set-up hint under the timeline. Both stay hidden unless js/apple-health.js finds
+   "Add to Apple Health" in the food diary: a row in a meal's "⋯" sheet and one set-up
+   hint under the timeline. Both stay hidden unless js/apple-health.js finds
    an iPhone or iPad, the only devices with Apple Health.
 --------------------------------------------------------------------------- */
 
-.diary-item__nutrition {
-    grid-column: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-}
-.diary-item__health .icon { color: var(--color-text-2); }
-.diary-item__health[hidden], .diary__health[hidden] { display: none; }
+.diary__health[hidden] { display: none; }
 
 .diary__health { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-8); }
 .diary__health .icon { flex: none; width: 1rem; height: 1rem; margin-top: 0.15em; }
