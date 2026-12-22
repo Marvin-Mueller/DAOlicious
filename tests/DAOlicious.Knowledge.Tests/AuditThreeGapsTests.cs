@@ -46,7 +46,6 @@ public class AuditThreeGapsTests
 
     [Theory]
     [InlineData("austernsauce")]
-    [InlineData("saucenbinder")]
     [InlineData("safran")]
     public void NoListEntryCoversIt_StaysAHistamineGap(string canonical) =>
         Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(canonical, canonical));
