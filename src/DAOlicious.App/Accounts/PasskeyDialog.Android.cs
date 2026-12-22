@@ -18,7 +18,7 @@ internal sealed class PasskeyDialog : IPasskeyDialog
             using var request = new GetCredentialRequest([new GetPublicKeyCredentialOption(optionsJson)]);
             using var signal = new CancellationSignal();
             using var answer = new Callback();
-            using var stop = cancel.Register(signal.Cancel);
+            await using var stop = cancel.Register(signal.Cancel);
             ICredentialManager.Create(activity)
                 .GetCredentialAsync(activity, request, signal, ContextCompat.GetMainExecutor(activity)!, answer);
             return await answer.Json;
@@ -32,7 +32,7 @@ internal sealed class PasskeyDialog : IPasskeyDialog
         public Task<string> Json => _json.Task;
 
         public void OnResult(Java.Lang.Object? result) =>
-            _ = (result as GetCredentialResponse)?.Credential is PublicKeyCredential signed
+            _ = result is GetCredentialResponse { Credential: PublicKeyCredential signed }
                 ? _json.TrySetResult(signed.AuthenticationResponseJson)
                 : _json.TrySetException(new PasskeyException(PasskeyFailure.Failed, "other_credential"));
 

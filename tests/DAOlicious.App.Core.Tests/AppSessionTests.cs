@@ -168,6 +168,8 @@ public sealed class AppSessionTests : IDisposable
 
         public List<string> Bodies { get; } = [];
 
+        private static readonly Func<HttpResponseMessage> Options = () => Answer("""{"challenge":"AQID"}""");
+
         public Func<HttpResponseMessage> SignIn { get; set; } =
             () => Answer($$"""{"token":"daoapp_new","device":{{Device}},"account":{{Alex}}}""");
 
@@ -182,7 +184,7 @@ public sealed class AppSessionTests : IDisposable
             Bodies.Add(request.Content is { } body ? await body.ReadAsStringAsync(cancellationToken) : "");
             return path switch
             {
-                "/api/app/v1/sign-in/options" => Answer("""{"challenge":"AQID"}"""),
+                "/api/app/v1/sign-in/options" => Options(),
                 "/api/app/v1/sign-in" => SignIn(),
                 "/api/app/v1/me" => Me(),
                 "/api/app/v1/sign-out" => SignOut(),

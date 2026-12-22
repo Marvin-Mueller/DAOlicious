@@ -31,7 +31,10 @@ public sealed class PasskeyException : Exception
 {
     /// <summary>Creates the exception for a failure.</summary>
     public PasskeyException(PasskeyFailure failure, string? detail = null, Exception? inner = null)
-        : base($"Passkey dialog: {failure}{(detail is null ? "" : $" ({detail})")}", inner) => Failure = failure;
+        : base($"Passkey dialog: {failure}{(detail is null ? "" : $" ({detail})")}", inner)
+    {
+        Failure = failure;
+    }
 
     /// <summary>Creates an exception without a known reason (for serializers and analyzers).</summary>
     public PasskeyException()

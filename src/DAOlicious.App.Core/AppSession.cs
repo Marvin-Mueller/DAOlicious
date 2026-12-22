@@ -48,7 +48,7 @@ public sealed class AppSession(AppApiClient client, IPasskeyDialog dialog, ISecr
 {
     private sealed record Kept(string Token, AppAccountInfo Account);
 
-    // Start-up, sign-in and sign-out change the same token; one after the other.
+    /// <summary>Start-up, sign-in and sign-out change the same token; one after the other.</summary>
     private readonly SemaphoreSlim _turn = new(1, 1);
 
     /// <summary>Raised after <see cref="State"/> or <see cref="Account"/> changed, on any thread.</summary>

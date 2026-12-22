@@ -5,6 +5,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using DAOlicious.App.Core;
 using DAOlicious.Web.Accounts;
 using Microsoft.AspNetCore.Hosting;
@@ -18,7 +19,7 @@ namespace DAOlicious.Web.Tests;
 /// The native app's sign-in against the real server, with a passkey made in the test in place
 /// of the system's dialog: which origins count, and the files that name the app.
 /// </summary>
-public sealed class NativeAppSignInTests : IDisposable
+public sealed partial class NativeAppSignInTests : IDisposable
 {
     private const string Site = "https://dao.test";
     private const string Fingerprint =
@@ -28,7 +29,10 @@ public sealed class NativeAppSignInTests : IDisposable
 
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "dao-appsignin-" + Guid.NewGuid().ToString("N"));
 
-    public NativeAppSignInTests() => _ = Directory.CreateDirectory(_dir);
+    public NativeAppSignInTests()
+    {
+        _ = Directory.CreateDirectory(_dir);
+    }
 
     /// <inheritdoc/>
     public void Dispose()
@@ -88,7 +92,7 @@ public sealed class NativeAppSignInTests : IDisposable
     [InlineData(Site, Site, "/")]
     [InlineData(Site, null, "/sign-in?error=1")]
     [InlineData(Site, "https://evil.test", "/sign-in?error=1")]
-    public async Task TheBrowserStillNeedsItsOriginHeader(string signed, string? sent, string expected)
+    public async Task TheBrowserStillNeedsItsOriginHeader(string origin, string? sent, string expected)
     {
         await using var factory = new Factory(_dir, Fingerprint);
         using var http = factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -97,10 +101,10 @@ public sealed class NativeAppSignInTests : IDisposable
             HandleCookies = true,
             AllowAutoRedirect = false,
         });
-        using var passkey = new TestPasskey(signed);
+        using var passkey = new TestPasskey(origin);
         passkey.AddAccount(factory.Services.GetRequiredService<AccountStore>());
         var page = await http.GetStringAsync(new Uri("/sign-in", UriKind.Relative));
-        var token = System.Text.RegularExpressions.Regex.Match(page, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        var token = AntiforgeryField().Match(page).Groups[1].Value;
         using var options = await http.PostAsync(new Uri("/account/sign-in/options", UriKind.Relative), content: null);
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
@@ -150,14 +154,22 @@ public sealed class NativeAppSignInTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
     }
 
+    [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
+    private static partial Regex AntiforgeryField();
+
     private sealed class Factory(string dir, string? certificate = null, string? team = null) : WebApplicationFactory<Program>
     {
-        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-            builder
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            _ = builder
                 .UseSetting("Daolicious:DbPath", Path.Combine(dir, "recipes.db"))
                 .UseSetting("Daolicious:Auth:Password", "geheim")
-                .UseSetting("Daolicious:NativeApp:AndroidCertificates:0", certificate)
                 .UseSetting("Daolicious:NativeApp:AppleTeamId", team);
+            if (certificate is not null)
+            {
+                _ = builder.UseSetting("Daolicious:NativeApp:AndroidCertificates:0", certificate);
+            }
+        }
     }
 
     private sealed class Memory : ISecretStore

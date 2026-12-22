@@ -13,6 +13,8 @@ internal sealed class PasskeyDialog : IPasskeyDialog
     public Task<string> AssertAsync(string optionsJson, CancellationToken cancel = default) =>
         MainThread.InvokeOnMainThreadAsync(async () =>
         {
+            var window = Platform.GetCurrentUIViewController()?.View?.Window
+                ?? throw new PasskeyException(PasskeyFailure.Failed, "no_window");
             var asked = PasskeyRequest.Parse(optionsJson, SignInSetup.Server.Host);
             using var provider = new ASAuthorizationPlatformPublicKeyCredentialProvider(asked.RelyingParty);
             using var request = provider.CreateCredentialAssertionRequest(Data(asked.Challenge));
@@ -21,10 +23,10 @@ internal sealed class PasskeyDialog : IPasskeyDialog
             request.UserVerificationPreference = new NSString(asked.UserVerification);
 
             using var controller = new ASAuthorizationController([request]);
-            using var sheet = new Sheet();
+            using var sheet = new Sheet(window);
             controller.Delegate = sheet;
             controller.PresentationContextProvider = sheet;
-            using var stop = cancel.Register(() => MainThread.BeginInvokeOnMainThread(controller.Cancel));
+            await using var stop = cancel.Register(() => MainThread.BeginInvokeOnMainThread(controller.Cancel));
             controller.PerformRequests();
             return (await sheet.Answer).ToJson();
         });
@@ -32,14 +34,13 @@ internal sealed class PasskeyDialog : IPasskeyDialog
     private static NSData Data(ReadOnlyMemory<byte> bytes) => NSData.FromArray(bytes.ToArray());
 
     /// <summary>Shows the sheet over the app's window and hands over its answer.</summary>
-    private sealed class Sheet : ASAuthorizationControllerDelegate, IASAuthorizationControllerPresentationContextProviding
+    private sealed class Sheet(UIWindow window) : ASAuthorizationControllerDelegate, IASAuthorizationControllerPresentationContextProviding
     {
         private readonly TaskCompletionSource<PasskeyAssertion> _answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task<PasskeyAssertion> Answer => _answer.Task;
 
-        public UIWindow GetPresentationAnchor(ASAuthorizationController controller) =>
-            Platform.GetCurrentUIViewController()?.View?.Window ?? throw new PasskeyException(PasskeyFailure.Failed, "no_window");
+        public UIWindow GetPresentationAnchor(ASAuthorizationController controller) => window;
 
         public override void DidComplete(ASAuthorizationController controller, ASAuthorization authorization) =>
             _ = authorization.GetCredential<ASAuthorizationPlatformPublicKeyCredentialAssertion>() is { } signed
