@@ -24,7 +24,7 @@ public sealed class DiaryCookedTests
             ["robin"] = [Meal("robin", "curry", Today.AddDays(-1)), Meal("robin", "rösti", Today)],
         };
 
-        var open = DiaryCooked.Open([Robin, Kim], id => diary[id], "curry", Today, Utc);
+        var open = CookedMeals.Open([Robin, Kim], id => diary[id], "curry", Today, Utc);
 
         Assert.Equal([Robin], open);
     }
@@ -34,7 +34,7 @@ public sealed class DiaryCookedTests
     {
         IReadOnlyList<DiaryEntry> entries = [Meal("kim", null, Today), Meal("kim", "curry", Today, DiaryKind.Complaint)];
 
-        var open = DiaryCooked.Open([Kim], _ => entries, "curry", Today, Utc);
+        var open = CookedMeals.Open([Kim], _ => entries, "curry", Today, Utc);
 
         Assert.Equal([Kim], open);
     }
@@ -42,7 +42,7 @@ public sealed class DiaryCookedTests
     [Fact]
     public void Open_IsEmptyOnceEveryoneLoggedIt()
     {
-        var open = DiaryCooked.Open([Kim, Robin], id => [Meal(id, "curry", Today)], "curry", Today, Utc);
+        var open = CookedMeals.Open([Kim, Robin], id => [Meal(id, "curry", Today)], "curry", Today, Utc);
 
         Assert.Empty(open);
     }

@@ -20,31 +20,6 @@ public static class DiaryCooked
     /// <summary>Where the post returns: the recipe list with the Today card.</summary>
     public const string Back = "/#today-card";
 
-    /// <summary>
-    /// The people of <paramref name="party"/> who have no meal of <paramref name="recipeId"/> on
-    /// <paramref name="day"/> yet, in party order.
-    /// </summary>
-    /// <param name="party">The planned meal's people the request may see.</param>
-    /// <param name="entriesOf">A person's diary entries.</param>
-    /// <param name="recipeId">The planned recipe.</param>
-    /// <param name="day">The local day.</param>
-    /// <param name="localDate">Local day of a stored time.</param>
-    public static IReadOnlyList<PersonProfile> Open(
-        IEnumerable<PersonProfile> party,
-        Func<string, IReadOnlyList<DiaryEntry>> entriesOf,
-        string recipeId,
-        DateOnly day,
-        Func<DateTimeOffset, DateOnly> localDate)
-    {
-        ArgumentNullException.ThrowIfNull(party);
-        ArgumentNullException.ThrowIfNull(entriesOf);
-        ArgumentNullException.ThrowIfNull(localDate);
-        return [.. party.Where(p => !entriesOf(p.Id).Any(e =>
-            e.Kind == DiaryKind.Meal
-            && string.Equals(e.RecipeId, recipeId, StringComparison.Ordinal)
-            && localDate(e.At) == day))];
-    }
-
     /// <summary>The planned meal's people whose diary this request may see.</summary>
     public static IReadOnlyList<PersonProfile> Party(HttpContext? context, AudienceResolver audiences, PlannedMeal meal)
     {
@@ -75,7 +50,7 @@ public static class DiaryCooked
     {
         var services = ctx.RequestServices;
         var diary = services.GetRequiredService<DiaryStore>();
-        var open = Open(Party(ctx, audiences, meal), diary.For, meal.RecipeId, today, audiences.LocalDate);
+        var open = CookedMeals.Open(Party(ctx, audiences, meal), diary.For, meal.RecipeId, today, audiences.LocalDate);
         if (open.Count == 0)
         {
             return;

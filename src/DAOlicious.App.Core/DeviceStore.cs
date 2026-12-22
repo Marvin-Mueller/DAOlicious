@@ -210,8 +210,13 @@ internal sealed class DeviceStore : IDisposable
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
-        var undo = MealUndo.Of(
-            MealIds(db).GetValueOrDefault(mealId, mealId), Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], Waiting(db, OutboxLane.Plan));
+        var id = MealIds(db).GetValueOrDefault(mealId, mealId);
+        var waiting = Waiting(db, OutboxLane.Plan);
+        // After a move a dish is no longer where it was planned, so its plan cannot be found by day and
+        // meal: everything goes out in order then, the removal last.
+        var undo = waiting.Exists(e => e.Change is MealMoved)
+            ? new MealUndo([], new MealRemoved(id))
+            : MealUndo.Of(id, Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], waiting);
         foreach (var entry in undo.Dropped)
         {
             Delete(db, entry.Seq);
@@ -381,6 +386,7 @@ internal sealed class DeviceStore : IDisposable
             {
                 MealRemoved removed => removed with { MealId = ids.GetValueOrDefault(removed.MealId, removed.MealId) },
                 LeftoversSet set => set with { MealId = ids.GetValueOrDefault(set.MealId, set.MealId) },
+                MealMoved moved => moved with { MealId = ids.GetValueOrDefault(moved.MealId, moved.MealId) },
                 _ => e.Change!,
             }))];
     }
