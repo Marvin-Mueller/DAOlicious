@@ -2,8 +2,12 @@
 @* A person as their round photo, or their initial without one. Decorative: the name always stands
    beside it or in the surrounding label. The photo lies over the initial, so a photo that cannot
    load (offline) leaves the initial instead of a broken picture. *@
-<span class="avatar@(Small ? " avatar--small" : "")" aria-hidden="true">@Of(Name)@if (RecipePhotoPaths.OfPerson(Photo) is { } path)
-    {<span class="avatar__photo" style="background-image: url('@path')"></span>}</span>
+<span class="avatar@(Small ? " avatar--small" : "")" aria-hidden="true">@Of(Name)
+    @if (PhotoStyle is not null)
+    {
+        <span class="avatar__photo" style="@PhotoStyle"></span>
+    }
+</span>
 
 @code {
     /// <summary>The person's name; without a photo the avatar shows its first letter.</summary>
@@ -14,6 +18,8 @@
 
     /// <summary>The small size used in stacks (pill, group rows).</summary>
     [Parameter] public bool Small { get; set; }
+
+    private string? PhotoStyle => RecipePhotoPaths.OfPerson(Photo) is { } path ? $"background-image: url('{path}')" : null;
 
     /// <summary>First letter of a name, upper case in the page's language; "?" for an empty name.</summary>
     public static string Of(string name) =>

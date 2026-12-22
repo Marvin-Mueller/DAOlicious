@@ -13,6 +13,7 @@ public sealed class PersonPhotoStore(HouseholdFolder household)
     /// <summary>Folder name in the household's folder (also in the backup).</summary>
     public const string FolderName = "person-photos";
 
+    private readonly Lock _gate = household.Gate;
     private readonly RecipePhotoStore _files = new(household.PathOf(FolderName));
 
     /// <summary>Folder holding the photo files.</summary>
@@ -26,7 +27,7 @@ public sealed class PersonPhotoStore(HouseholdFolder household)
     public RecipePhotoStore.SaveResult? Set(ProfileStore people, string? personId, Stream content, long length)
     {
         ArgumentNullException.ThrowIfNull(people);
-        lock (household.Gate)
+        lock (_gate)
         {
             if (people.Find(personId) is not { Guest: null })
             {
@@ -48,10 +49,12 @@ public sealed class PersonPhotoStore(HouseholdFolder household)
     public void Remove(ProfileStore people, string? personId)
     {
         ArgumentNullException.ThrowIfNull(people);
-        lock (household.Gate)
+        lock (_gate)
         {
-            _ = people.SetPhoto(personId, null);
-            Sweep(people);
+            if (people.SetPhoto(personId, null))
+            {
+                Sweep(people);
+            }
         }
     }
 
@@ -62,7 +65,7 @@ public sealed class PersonPhotoStore(HouseholdFolder household)
     public void Sweep(ProfileStore people)
     {
         ArgumentNullException.ThrowIfNull(people);
-        lock (household.Gate)
+        lock (_gate)
         {
             if (!Directory.Exists(Folder))
             {

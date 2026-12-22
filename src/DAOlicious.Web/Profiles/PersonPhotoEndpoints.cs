@@ -43,16 +43,7 @@ public static class PersonPhotoEndpoints
         });
 
         _ = app.MapGet(RecipePhotoPaths.Person + "{name}", (string name, PersonPhotoStore photos, HttpContext ctx) =>
-        {
-            if (photos.Find(name) is not { } photo)
-            {
-                return Results.NotFound();
-            }
-
-            // Names are random and never reused: the file can be cached for good.
-            ctx.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
-            return Results.File(photo.Path, photo.ContentType);
-        });
+            RecipeMediaEndpoints.PhotoFile(photos.Find(name), ctx));
 
         return app;
     }
