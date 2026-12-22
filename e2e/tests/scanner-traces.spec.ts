@@ -69,3 +69,38 @@ test(`Check a product: ${trait} traces count once the person avoids traces too`,
   }
 });
 }
+
+// The demo "Reisbeilage" names no traces, only a factory that also processes grain with gluten.
+test('Check a product: a factory note counts as traces, and gluten may be wheat', async ({ page, context, baseURL }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone tool, writes the shared demo settings');
+  const name = `Werk ${Date.now() % 100000}`;
+  await page.goto('/profile/person/new');
+  await page.locator('#name').fill(name);
+  await openPersonSheet(page, 'allergies');
+  const chip = page.locator('label.chip', { has: page.locator('input[name="avoid"][value="Wheat"]') }).first();
+  if (!(await chip.isVisible())) await page.locator('details.traits__all .more__summary').click();
+  await chip.click();
+  await savePerson(page);
+  await expect(page).toHaveURL(/saved=1/);
+  const href = await page.locator('a.row[href^="/profile/person/"]', { hasText: name }).getAttribute('href');
+
+  try {
+    await context.addCookies([{ name: 'dao-fuer', value: href!.split('/').pop()!, url: baseURL! }]);
+    await page.goto('/shopping?scan=2000000000053');
+    const sheet = page.locator('#scan');
+    await expect(sheet.getByRole('heading', { name: 'Reisbeilage Demo' })).toBeVisible();
+    await expect(sheet.locator('.verdict-panel')).toHaveClass(/verdict-panel--ok/);
+    await expect(sheet.locator('.scan-answer__traces')).toHaveText('Kann Spuren von Gluten enthalten. Das kann auch Weizen sein.');
+    await expectNoHorizontalScroll(page);
+    for (const scheme of ['light', 'dark'] as const) {
+      if (!process.env.SCAN_SHOTS) break;
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.screenshot({ path: `${process.env.SCAN_SHOTS}/${scheme}.png` });
+    }
+  } finally {
+    await context.clearCookies({ name: 'dao-fuer' });
+    await page.goto(href!);
+    await page.locator('form[action="/profile/delete"] button').click();
+    await expect(page).toHaveURL(/\/profile\?deleted=1/);
+  }
+});
