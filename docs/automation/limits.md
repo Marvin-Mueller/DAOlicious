@@ -18,6 +18,7 @@ anything. To end the boost early, set the date to the past.
 |---|---|---|
 | Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
 | Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
+| Max review runs in parallel (active `auto-review-active` heartbeats) | 2 | 3 |
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
 | Max fan-out per run (developer runs fired right after reserving an entry) | 1 | 3 |
 | Fire the idea agent when free "Core track" and "Ready" entries drop below | 3 | 24 (2 × parallel) |
@@ -95,26 +96,28 @@ first line is a marker:
 | Marker | Written by | Meaning |
 |---|---|---|
 | `<!-- auto-fire kind=dev\|review\|idea run=<id> -->` | any run, right **before** `fire_trigger` | one fired run; counts against the budget |
-| `<!-- auto-review-active run=<id> until=<UTC ISO time> -->` | review run | a review run is working; edit `until` forward (now + 20 min) after every PR, set it to now at the end |
+| `<!-- auto-review-active run=<id> until=<UTC ISO time> -->` | review run | a review run is working; edit `until` forward (now + 40 min) whenever a review starts or ends, set it to now at the end |
 | `<!-- auto-fanout slug=<slug> run=<id> until=<UTC ISO time> -->` | developer run, before a fan-out | backlog entry reserved for the fired run (15 min); the fired run edits it to `auto-fanout taken slug=…` |
 
 Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
 1. Check the budget with `scripts/run-budget.sh <dev|review|idea>` (from `origin/master`).
    It reads the ledger, compares it with both "Max fired runs" rows of the throughput
    table (boost or normal by date) and prints e.g.
-   `fired_60m=3/20 fired_24h=41/300 review_active=no finish_only=no fire=yes`; exit code 1 means
-   do **not** fire. A review run doing a review fan-out passes
-   `--ignore-own-heartbeat <its run id>`.
+   `fired_60m=3/20 fired_24h=41/300 review_active=1/3 finish_only=no fire=yes`; exit code 1 means
+   do **not** fire.
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
    picks the work up. This is normal, not an error, and needs no message to the maintainer.
-3. **Review** is fired only if no `auto-review-active` comment has `until` in the future
-   (the script checks this for `review`). A review run that is already working picks up
-   newly ready PRs itself (reviewer.md section 1), so a second one would only find locked PRs.
+3. **Review** is fired only below "Max review runs in parallel", and next to review runs
+   that already work only while at least 3 unlocked PRs per such run are waiting (the script
+   checks both for `review` and also counts runs fired in the last 10 minutes without a heartbeat yet).
+   A working review run picks up newly ready PRs itself (reviewer.md section 1), so with
+   fewer PRs waiting another one would only find locked PRs.
 4. **Only fire for work that exists now and that nobody holds:** a dev run only for a
    reserved `auto-fanout` entry, a PR with `auto:changes-requested` without an active
    lock, or a red deploy; a review run only for an unlocked PR with
    `auto:review-requested` whose CI is not red. "Probably more work later" is no reason.
-5. **Finishing beats starting:** once `fired_24h` has reached three quarters of the daily
+5. **Finishing beats starting:** fan-out and successors leave three tenths of the hourly fires to
+   reviews and hand-backs (`auto-triage.py` counts this into `fanout_now` and `successor`). Once `fired_24h` has reached three quarters of the daily
    maximum (`finish_only=yes`), only hand-backs (`auto:changes-requested`, red deploy) and reviews are fired;
    no fan-out, no successor and no idea agent until the count drops again. The file
    `.automation-finish-only` on `master` forces the same and also `new_work=no`, until it is
