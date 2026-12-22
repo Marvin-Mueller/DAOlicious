@@ -1,0 +1,32 @@
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@inherits PortionsView
+
+@* The fields of the portions sheet: the same on the web, where the sheet posts them, and in the app. *@
+<label for="portions-input" class="visually-hidden">@T["Portions.Label"]</label>
+<div class="portions__row">
+    <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
+           min="1" max="@Portions.MaxServings" required value="@_kept" @oninput="@(e => Changed.InvokeAsync(e.Value as string))" />
+    <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
+</div>
+<p class="hint">@(Servings is null ? T["Portions.Set.Hint"] : T["Portions.Fix.Hint"])</p>
+@if (_unlikeHeads)
+{
+    <p class="hint" data-testid="portions-need">@T["Portions.Need", Eaten.ToString("0.##", T.Language.Culture)]</p>
+}
+
+@code {
+    /// <summary>Something was typed.</summary>
+    [Parameter] public EventCallback<string?> Changed { get; set; }
+
+    // Taken over once, like in the sheet around it: a sync that changes the party must not replace a number someone is typing.
+    private int _kept;
+
+    // A child, or someone who eats rather less or more: the portions do not match the head count, so the sheet names them.
+    private bool _unlikeHeads;
+
+    protected override void OnInitialized() => _kept = Servings ?? Portions.ToBuy(Eaten);
+
+    protected override void OnParametersSet() =>
+        _unlikeHeads = People.Any(p => p.AgeGroup != AgeGroup.Adult || p.Appetite != Appetite.Normal);
+}

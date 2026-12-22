@@ -59,12 +59,9 @@ internal static class AppApiStoredRecipes
                 .OfType<StoredHomemadeLink>()
                 .Where(l => l.RecipeId != item.Id)
                 .Distinct()];
-            return new(recipe, item.AddedAt, original, ExtrasOf(extras.Get(item.Id)), homemade.Count == 0 ? null : homemade);
+            return new(recipe, item.AddedAt, original, AppApiRecipeSync.Kept(extras.Get(item.Id)), homemade.Count == 0 ? null : homemade);
         }
     }
-
-    private static AppRecipeExtras? ExtrasOf(RecipeExtras extras) =>
-        extras is { Favorite: false, Servings: null, Note: null or "" } ? null : new(extras.Favorite, extras.Servings, extras.Note);
 
     private static async Task<string> HashAsync(List<AppStoredRecipe> recipes, CancellationToken cancel)
     {
