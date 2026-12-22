@@ -24,9 +24,9 @@ Yellow), what happens when there are fewer such dishes than open evenings, how "
 fits the determinism rule, and which words it uses.
 
 ## How it works
-1. **A second button in the "Woche füllen" form, not a page or a setting.** Below "Woche
-   füllen" (secondary button) the same form gets a quiet text button "Überrasch mich"
-   (`name="mode" value="geschmeckt"`), with its own hint line. It is shown only when the party
+1. **A second button in the "Woche füllen" form, not a page or a setting.** Next to "Woche
+   füllen" the same form has a second, equal button "Überrasch mich"
+   (`name="mode" value="geschmeckt"`), both without a hint line. It is shown only when the party
    has at least one dish that the mode could plan (decision 2) and the week has an open
    evening; otherwise it is left out, never shown disabled. Same endpoint, same redirect,
    same undo (every dish keeps its x). No new page, tab or navigation.
@@ -61,13 +61,14 @@ fits the determinism rule, and which words it uses.
    geschmeckt hat, steht schon im Plan dieser oder der letzten Woche.").
 6. **Words.** "Überrasch mich" for the button; everything else uses the [features/rating.md](rating.md) words:
    "hat allen geschmeckt", "Sterne". Never "Favoriten" or "Lieblinge" (the glossary keeps
-   "Favorit" for the heart), never "Bewertung". The hint says where the dishes come from:
-   "Nur Gerichte, denen alle 4 oder 5 Sterne gegeben haben, passend für {party}."
+   "Favorit" for the heart), never "Bewertung". The page itself does not explain the rule: the
+   notice after the tap says what was planned, and the help answer "Was macht „Überrasch mich“
+   im Wochenplan?" says where the dishes come from.
 
 ## Consequences
 - 37b: one optional parameter on `WeekFill.Suggest` (the plain mode stays the default and
   gives identical results, tested), one pure pool function next to it
-  (`WeekFillMode.Liked`), one form value on `/week/fill`, a second button and hint on
+  (`WeekFillMode.Liked`), one form value on `/week/fill`, a second button on
   `/week`, locale keys in all languages, a help answer in "Wochenplan", a tour step on the
   button, an E2E on the phone profile. No DB, contract, ingest, store or verdict change.
 - The pool reads the extras the endpoint already loads (`extras.GetAll()`) and the people

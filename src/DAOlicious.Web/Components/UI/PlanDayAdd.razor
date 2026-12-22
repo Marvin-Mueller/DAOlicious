@@ -1,13 +1,13 @@
 @using DAOlicious.Web.Planning
 
-@* One "+" per day of the week plan (declutter): recipe, occasion and guests wait in one small
+@* One "⋯" per day of the week plan (declutter): recipe, occasion and guests wait in one small
    sheet instead of three links under every day. Rows that open another sheet (occasion, guests)
    hand over to it like the recipe page's "⋯" (js/recipe-more.js); without script the second
    sheet opens on top and the recipe row is a plain link. *@
 <button type="button" class="icon-btn plan-day__plus" popovertarget="@SheetId" aria-haspopup="dialog"
         aria-label="@T["Plan.Day.Add", PlanDates.Date(Day, T)]" title="@T["Plan.Day.Add", PlanDates.Date(Day, T)]"
         data-tour="@(Day == Today ? "plan-add" : null)">
-    <Icon Name="plus" />
+    <Icon Name="more" />
 </button>
 <div id="@SheetId" popover class="sheet more-sheet" role="dialog" aria-labelledby="@($"{SheetId}-title")" data-more-sheet>
     <div class="sheet__head">
