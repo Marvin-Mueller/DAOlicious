@@ -69,10 +69,9 @@ public sealed partial class SighiProfileRepository
 
     /// <summary>
     /// Fish cured raw with salt, sugar and herbs and left to ripen [CURED] ("Graved Lachs",
-    /// "hausgebeizte Forelle", "Gravlax"). The sauce and the spice mix named after it are no cured
-    /// fish: "Lachs mit Gravlaxsauce" may be fresh.
+    /// "hausgebeizte Forelle", "Gravlax").
     /// </summary>
-    [GeneratedRegex(@"gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))(?! ?(?:lachs|lax)? ?(?:sauce|soße|sosse|gewürz|gewuerz))")]
+    [GeneratedRegex(@"gebeizt|beizlachs|\bgrav(?:(?:ed|ad)\b|(?:ed|ad)? ?(?:lachs|lax))")]
     private static partial Regex CuredFish();
 
     /// <summary>Cured fish is listed as salted fish.</summary>
@@ -97,7 +96,8 @@ public sealed partial class SighiProfileRepository
     public HistamineProfile? HistamineOfFish(string canonicalName)
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
-        var words = Normalize(canonicalName).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        // "Lachs mit Gravlaxsauce" may be fresh: the sauce of cured fish holds none.
+        var words = Normalize(CuredFishSauces.Drop(canonicalName)).Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
         if (words.Length == 0)
         {
             return null;

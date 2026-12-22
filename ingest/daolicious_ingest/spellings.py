@@ -31,16 +31,19 @@ _COLOUR_AFTER_RE = re.compile(
 # depends on the noun's gender and number, so only listed pairs are rewritten; other foods keep
 # the plain comma rule.
 _FORM_AFTER_RE = re.compile(
-    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus)[-\s]*)?"
-    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert|gebeizt|graved)"
+    r"^([^\W\d_][\w-]*)\s*,\s*(?:(?:kalt|hei(?:ß|ss)|sauer|luft|haus|selbst|frisch|mild)[-\s]*)*"
+    r"(ger(?:ä|ae)uchert|getrocknet|ged(?:ö|oe)rrt|eingelegt|gesalzen|gep(?:ö|oe)kelt|mariniert|gebeizt|grav[ae]d)"
     r"(?:e|er|es|en)?(?=[\s,;]|$)",
     re.IGNORECASE,
 )
 
 
+_FISH_CUTS = ("", "filet", "filets", "seite", "seiten", "scheiben", "rücken")
+
+
 def _fish(names: tuple[str, ...], entry: str) -> dict[str, str]:
-    """The fish, its plural and its fillets under one entry."""
-    return {f"{name}{cut}": entry for name in names for cut in ("", "filet", "filets")}
+    """The fish, its plural and its cuts under one entry."""
+    return {f"{name}{cut}": entry for name in names for cut in _FISH_CUTS}
 
 
 #: Preserving method -> food as written (lower case) -> the name the knowledge base lists.
@@ -84,13 +87,17 @@ _FORMS: dict[str, dict[str, str]] = {
         **_fish(("felchen",), "gebeizte felchen"),
         **_fish(("makrele", "makrelen"), "gebeizte makrele"),
         **_fish(("heilbutt",), "gebeizter heilbutt"),
+        **_fish(("kabeljau",), "gebeizter kabeljau"),
+        **_fish(("dorsch",), "gebeizter dorsch"),
+        **_fish(("thunfisch",), "gebeizter thunfisch"),
+        **_fish(("wolfsbarsch",), "gebeizter wolfsbarsch"),
         "fisch": "gebeizter fisch",
     },
     "gesalzen": {"fisch": "gesalzene fische"},
     "gepökelt": {"fleisch": "gepökeltes fleisch"},
     "mariniert": {"fisch": "marinierte fische", "fleisch": "mariniertes fleisch"},
 }
-_FORMS["graved"] = _FORMS["gebeizt"]
+_FORMS["graved"] = _FORMS["gravad"] = _FORMS["gebeizt"]
 _FORMS["gedörrt"] = _FORMS["getrocknet"]
 _FORM_SPELLINGS = {"geraeuchert": "geräuchert", "gedoerrt": "gedörrt", "gepoekelt": "gepökelt"}
 

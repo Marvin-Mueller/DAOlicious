@@ -139,6 +139,13 @@ class TestParseIngredientCanonicalName:
             ("200 g Lachsfilet, hausgebeizt, in Scheiben", "gebeizter lachs"),
             ("200 g Lachs, graved", "gebeizter lachs"),
             ("2 Forellenfilets, gebeizt", "gebeizte forelle"),
+            ("200 g Lachs, gravad", "gebeizter lachs"),
+            ("200 g Lachs, mild gebeizt", "gebeizter lachs"),
+            ("200 g Lachs, selbst gebeizt", "gebeizter lachs"),
+            ("200 g Lachs, frisch gebeizt", "gebeizter lachs"),
+            ("1 Lachsseite, gebeizt", "gebeizter lachs"),
+            ("200 g Kabeljau, gebeizt", "gebeizter kabeljau"),
+            ("200 g Lachs, mild geräuchert", "räucherlachs"),
         ],
     )
     def test_preserved_form_after_the_noun_names_the_food(self, line, name):
@@ -149,6 +156,7 @@ class TestParseIngredientCanonicalName:
         assert parse_ingredient("2 Zwiebeln, eingelegt").name == "zwiebel"
         assert parse_ingredient("400 g Tomaten, geschält").name == "tomate"
         assert parse_ingredient("200 g Lachs, ohne Haut").name == "lachs"
+        assert parse_ingredient("200 g Lachs, frisch").name == "lachs"
         assert parse_ingredient("600 g Hirschrücken, gebeizt").name == "hirschrücken"
 
     def test_umlauts_kept(self):

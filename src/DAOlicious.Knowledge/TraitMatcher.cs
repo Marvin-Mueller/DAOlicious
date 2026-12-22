@@ -122,8 +122,8 @@ public sealed partial class TraitMatcher
     {
         ArgumentNullException.ThrowIfNull(canonicalName);
         ArgumentNullException.ThrowIfNull(rawText);
-        var (canonicalContent, canonicalWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(canonicalName)));
-        var (rawContent, rawWithout) = SplitAsides(PlantCreams.Respell(VarietyExamples.Drop(rawText)));
+        var (canonicalContent, canonicalWithout) = SplitAsides(Respell(canonicalName));
+        var (rawContent, rawWithout) = SplitAsides(Respell(rawText));
         var written = $"{canonicalContent} {rawContent}";
         var text = Fold(written);
         var joined = Fold(JoinHyphens(written));
@@ -210,6 +210,9 @@ public sealed partial class TraitMatcher
             && (other.End == start || (other.End == start - 1 && text[other.End] == ' ')));
         return afterNamedNut ? may & ~TreeNutKinds.All : may;
     }
+
+    /// <summary>The text as the entries expect it: many names of one food folded onto one spelling.</summary>
+    private static string Respell(string text) => CuredFishSauces.Respell(PlantCreams.Respell(VarietyExamples.Drop(text)));
 
     /// <summary>Convenience overload for a single text.</summary>
     public TraitMatch Match(string text) => Match(text, string.Empty);
