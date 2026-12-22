@@ -87,6 +87,7 @@ public sealed class MenuBookletBuilder(
         recipe?.EvaluatedFor(table.Party.Settings).Verdict == Verdict.Red)
     {
         CookedOn = cookedIn?.Day,
+        Image = RecipeImage.For(recipe?.ImagePath, extras.Get(meal.RecipeId)),
         Frozen = meal.FromFreezer || (table.HistamineSensitive && cookedIn is not null && cookedIn.Day < meal.Day),
     };
 

@@ -7,14 +7,27 @@
    already in place with the original beside them, the ingredients next to the steps. Says the
    same as the recipe page: the verdict is the recipe's own, also over a written version, and
    whatever the lines do not show is named below. *@
-<article class="menu-paper menu-recipe" aria-labelledby="@($"menu-recipe-{Entry.Number}")" data-testid="menu-recipe">
-    <p class="menu-paper__running"><span>@T["Plan.DayDate", PlanDates.Weekday(Entry.First.Meal.Day, T), PlanDates.Date(Entry.First.Meal.Day, T)]</span><span>@MenuTitle</span></p>
+<article class="menu-paper menu-recipe @SizeClass" aria-labelledby="@($"menu-recipe-{Entry.Number}")" data-testid="menu-recipe">
+    <p class="menu-paper__running"><span>@T["Plan.DayDate", PlanDates.Weekday(Entry.First.Meal.Day, T), PlanDates.Date(Entry.First.Meal.Day, T)]</span><MenuOrnamentArt Ornament="Ornament" Small="true" /><span>@MenuTitle</span></p>
+    @if (Entry.OnePage && Entry.First.Image is { } large)
+    {
+        <div class="menu-recipe__photo"><img src="@large" alt="" /></div>
+    }
+    else if (Entry.OnePage && Ornament != MenuOrnament.None)
+    {
+        @* No photo: the look's drawing opens the page instead. *@
+        <div class="menu-recipe__art"><MenuOrnamentArt Ornament="Ornament" /></div>
+    }
     <header class="menu-recipe__head">
         <span class="menu-recipe__no" aria-hidden="true">@Entry.Number</span>
         <div>
             <p class="menu-paper__kicker">@MenuText.Label(Entry.First, T)</p>
             <h2 id="@($"menu-recipe-{Entry.Number}")" class="menu-recipe__title">@Entry.Recipe.Title</h2>
         </div>
+        @if (!Entry.OnePage && Entry.First.Image is { } small)
+        {
+            <img class="menu-recipe__thumb" src="@small" alt="" />
+        }
     </header>
     <ul class="menu-recipe__facts">
         <li>@(Entry.Portions is { } portions ? T.Plural("Freezer.Portions", portions) : T["Portions.AsWritten"])</li>
@@ -22,7 +35,10 @@
         {
             <li>@T.Minutes(minutes)</li>
         }
-        <li><VerdictBadge Verdict="Entry.Recipe.Verdict" Uncertain="Entry.Recipe.Uncertain" /> <span class="menu-recipe__party">@T["Portions.Party", T.Text(Entry.Party.Label)]</span></li>
+        @if (Tolerance)
+        {
+            <li><VerdictBadge Verdict="Entry.Recipe.Verdict" Uncertain="Entry.Recipe.Uncertain" /> <span class="menu-recipe__party">@T["Portions.Party", T.Text(Entry.Party.Label)]</span></li>
+        }
     </ul>
     <div class="menu-recipe__body">
         <section class="menu-recipe__ingredients">
@@ -60,6 +76,14 @@
             </ol>
         </section>
     </div>
+    @if (Tolerance && Entry.Number == 1)
+    {
+        <p class="menu-paper__foot">@T["About.Disclaimer"]</p>
+    }
+    @if (SizeClass is not null && Ornament != MenuOrnament.None && Entry.First.Image is null)
+    {
+        <div class="menu-recipe__end"><MenuOrnamentArt Ornament="Ornament" Small="true" /></div>
+    }
 </article>
 
 @code {
@@ -68,6 +92,19 @@
 
     /// <summary>The menu's name, small at the top.</summary>
     [Parameter, EditorRequired] public string MenuTitle { get; set; } = "";
+
+    /// <summary>Print the verdict. Substitutes and left-out lines always print, or someone cooks the wrong version.</summary>
+    [Parameter] public bool Tolerance { get; set; } = true;
+
+    private string? SizeClass => Entry switch
+    {
+        { Brief: true, First.Image: null } => "menu-recipe--page menu-recipe--brief",
+        { OnePage: true } => "menu-recipe--page",
+        _ => null,
+    };
+
+    /// <summary>The look's drawing.</summary>
+    [Parameter] public MenuOrnament Ornament { get; set; }
 
     private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
     private IReadOnlySet<int> _leftOut = new HashSet<int>();
@@ -93,7 +130,7 @@
     // out, flags without a line, and lines without data.
     private IEnumerable<string> Notes(RecipeDetail text)
     {
-        if (Entry.Recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(Entry.Party.Settings))
+        if (Tolerance && Entry.Recipe.HasLegacyFlags && RecipeEvaluation.NeedsFullFlags(Entry.Party.Settings))
         {
             yield return $"{T["Recipe.Legacy"]}: {T["Recipe.Legacy.Text"]}";
         }
@@ -123,7 +160,7 @@
         }
 
         var unknown = (Entry.Recipe.GapFlags ?? []).Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (unknown.Count > 0)
+        if (Tolerance && unknown.Count > 0)
         {
             yield return T["Verdict.Uncertain.Lines", string.Join(", ", unknown)];
         }

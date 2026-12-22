@@ -1,9 +1,10 @@
 @using DAOlicious.Web.Planning
 
 @* Catalogue sample of a paper sheet (docs/features/menu-booklet.md): the preview of a printed page,
-   light also in dark mode, with its running line, kicker and foot. *@
+   light also in dark mode, with its running line, kicker and foot, and the picker of its looks. *@
 <section class="section" aria-labelledby="ds-paper">
     <h2 id="ds-paper" class="section__title">@Title</h2>
+    <MenuDesignPicker Name="ds-menu-design" Chosen="MenuDesign.Festive" Suggested="MenuDesign.Festive" />
     <div class="menu-paper menu-shopping">
         <p class="menu-paper__running"><span>@_date</span><span>@T["Booklet.Name.Default"]</span></p>
         <div>

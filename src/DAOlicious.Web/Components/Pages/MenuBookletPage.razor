@@ -13,7 +13,7 @@
 @inject ILoggerFactory Logs
 
 <PageTitle>@T["Page.Title", _title]</PageTitle>
-<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /></HeadContent>
 
 @* The menu to print (docs/features/menu-booklet.md): the planned dishes of some days, or of one occasion, as
    sheets of paper. What is on it lives in the address; below it the menus kept under a name. *@
@@ -47,6 +47,10 @@
             <input id="menu-to" name="to" type="date" class="input" required value="@MealPlanEndpoints.Iso(_range.To)" />
         </div>
     }
+    @if (_booklet.Days.Count > 0)
+    {
+        <MenuDesignPicker Name="@DesignParam" Chosen="_design" Suggested="_suggested" />
+    }
     @* Always sent, so "both off" is not read as "no choice yet". *@
     <input type="hidden" name="show" value="menu" />
     <label class="toggle menu-options__part">
@@ -59,6 +63,12 @@
         <input type="checkbox" role="switch" class="switch" name="show" value="shopping" checked="@_shopping" />
     </label>
     </AreaGate>
+    @* Says which default the switch showed: only a switch moved away from it counts as a choice. *@
+    <input type="hidden" name="@ToleranceParam" value="@(_toleranceDefault ? "on" : "off")" />
+    <label class="toggle menu-options__part">
+        <span class="toggle__text">@T["Booklet.Tolerance"]</span>
+        <input type="checkbox" role="switch" class="switch" name="@ToleranceParam" value="yes" checked="@_tolerance" />
+    </label>
     <noscript><button type="submit" class="btn btn--secondary">@T["Common.Done"]</button></noscript>
 </form>
 
@@ -95,6 +105,11 @@ else
             <input type="hidden" name="from" value="@MealPlanEndpoints.Iso(_range.From)" />
             <input type="hidden" name="to" value="@MealPlanEndpoints.Iso(_range.To)" />
             <input type="hidden" name="title" value="@_typed" />
+            <input type="hidden" name="@DesignParam" value="@MenuDesign.Find(DesignRaw)?.Key" />
+            @foreach (var value in ToleranceRaw ?? [])
+            {
+                <input type="hidden" name="@ToleranceParam" value="@value" />
+            }
             @foreach (var part in _parts)
             {
                 <input type="hidden" name="@ShowParam" value="@part" />
@@ -111,19 +126,24 @@ else
     {
         <SavedMenus Menus="_menus" Today="_today" For="@_for" />
     }
+    @if (!_tolerance && Unfit is { Count: > 0 } unfit)
+    {
+        @* On screen only: the paper says nothing about it, so whoever prints it has to know. *@
+        <Notice Kind="warn">@T["Booklet.Unfit", string.Join(", ", unfit)]</Notice>
+    }
     var dates = MenuText.Dates(_range, T);
-    <div class="menu-sheets">
-        <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" />
+    <div class="menu-sheets @_design.Css">
+        <MenuCover Booklet="_booklet" Title="@_title" Dates="@dates" Occasion="_range.Occasion" Numbers="_recipes" Tolerance="_tolerance" Ornament="_design.Ornament" />
         @if (_recipes)
         {
             @foreach (var recipe in _booklet.Recipes)
             {
-                <MenuRecipeSheet Entry="recipe" MenuTitle="@_title" />
+                <MenuRecipeSheet Entry="recipe" MenuTitle="@_title" Tolerance="_tolerance" Ornament="_design.Ornament" />
             }
         }
         @if (_shopping && _booklet.Shopping.Count > 0)
         {
-            <MenuShoppingSheet Groups="_booklet.Shopping" Range="_range" Today="@Audiences.Today()" Dates="@dates" MenuTitle="@_title" />
+            <MenuShoppingSheet Groups="_booklet.Shopping" Range="_range" Today="@Audiences.Today()" Dates="@dates" MenuTitle="@_title" Ornament="_design.Ornament" />
         }
     </div>
 }
@@ -139,6 +159,12 @@ else
     /// <summary>The parts of the booklet that were chosen.</summary>
     public const string ShowParam = "show";
 
+    /// <summary>The look, when one was picked (<see cref="MenuDesign"/>).</summary>
+    public const string DesignParam = "design";
+
+    /// <summary>Whether the verdicts print: the default the switch showed ("on" or "off"), and "yes" while it is on.</summary>
+    public const string ToleranceParam = "tolerance";
+
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     // Bound as strings: a malformed value must not fail the page.
@@ -148,7 +174,13 @@ else
     [SupplyParameterFromQuery(Name = "occasion")] private string? OccasionRaw { get; set; }
     [SupplyParameterFromQuery(Name = "title")] private string? TitleRaw { get; set; }
     [SupplyParameterFromQuery(Name = ShowParam)] private string[]? ShowRaw { get; set; }
+    [SupplyParameterFromQuery(Name = DesignParam)] private string? DesignRaw { get; set; }
+    [SupplyParameterFromQuery(Name = ToleranceParam)] private string[]? ToleranceRaw { get; set; }
 
+    private bool _tolerance;
+    private bool _toleranceDefault;
+    private MenuDesign _design = MenuDesign.Plain;
+    private MenuDesign _suggested = MenuDesign.Plain;
     private IReadOnlyList<SavedMenu> _menus = [];
     private DateOnly _today;
     private string _for = "";
@@ -170,16 +202,20 @@ else
     /// <summary>The menu of a week, cut to the days that have dishes.</summary>
     public static string WeekHref(DateOnly weekStart) => $"{PagePath}?from={MealPlanEndpoints.Iso(weekStart)}";
 
-    /// <summary>The menu of a range under a typed name, with the parts chosen for it (<paramref name="show"/>), if any.</summary>
-    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null)
+    /// <summary>The menu of a range under a typed name, with the parts the look and the verdict switch chosen for it, if any.</summary>
+    public static string Href(MenuRange range, string? title, IEnumerable<string?>? show = null, string? design = null, IEnumerable<string?>? tolerance = null)
     {
         ArgumentNullException.ThrowIfNull(range);
         var what = range.Occasion is { } o
             ? OccasionHref(o.Id)
             : $"{PagePath}?from={MealPlanEndpoints.Iso(range.From)}&to={MealPlanEndpoints.Iso(range.To)}";
-        var parts = string.Concat((show ?? []).OfType<string>().Select(s => $"&{ShowParam}={Uri.EscapeDataString(s)}"));
-        return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts;
+        var parts = string.Concat((show ?? []).OfType<string>().Select(s => $"&{ShowParam}={Uri.EscapeDataString(s)}")
+            .Concat((tolerance ?? []).OfType<string>().Select(s => $"&{ToleranceParam}={Uri.EscapeDataString(s)}")));
+        return (string.IsNullOrWhiteSpace(title) ? what : $"{what}&title={Uri.EscapeDataString(title)}") + parts
+            + (MenuDesign.Find(design) is { } look ? $"&{DesignParam}={look.Key}" : "");
     }
+
+    private List<string> Unfit => [.. _booklet.Days.SelectMany(d => d.Dishes).Where(d => d.Unfit).Select(d => d.Title).Distinct()];
 
     protected override void OnParametersSet()
     {
@@ -191,6 +227,9 @@ else
         // One occasion is a card for the table; the days are a booklet for the kitchen.
         var chosen = ShowRaw is { Length: > 0 };
         _recipes = chosen ? ShowRaw!.Contains("recipes") : one is null;
+        // The kitchen needs the verdicts, a card for the table does not.
+        _toleranceDefault = _recipes;
+        _tolerance = ToleranceRaw is { Length: > 0 } sent && sent.Contains("yes") != sent.Contains("on") ? sent.Contains("yes") : _toleranceDefault;
         _shopping = Areas.Get().Shows(FeatureArea.Shopping) && (chosen ? ShowRaw!.Contains("shopping") : one is null);
         _parts = chosen ? ["menu", .. _recipes ? ["recipes"] : Array.Empty<string>(), .. _shopping ? ["shopping"] : Array.Empty<string>()] : [];
 
@@ -205,5 +244,7 @@ else
         }
         _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
+        _suggested = MenuDesign.Suggest(_title, _booklet.Days.FirstOrDefault(d => d.Dishes.Any(x => x.Occasion is not null))?.Day);
+        _design = MenuDesign.Find(DesignRaw) ?? _suggested;
     }
 }

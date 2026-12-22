@@ -79,6 +79,16 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await page.getByRole('switch', { name: 'Rezepte' }).click();
   await expect(recipe).toBeVisible();
 
+  // A look of its own, and the verdicts off the paper while the substitutes stay.
+  const sheets = page.locator('.menu-sheets');
+  await page.getByText('Sommer', { exact: true }).click();
+  await expect(sheets).toHaveClass(/menu-look--lemon/);
+  await expect(sheets).toContainText('Kein medizinisches Versprechen');
+  await page.getByRole('switch', { name: 'Verträglichkeit' }).click();
+  await expect(sheets).not.toContainText('Kein medizinisches Versprechen');
+  await expect(sheets).toHaveClass(/menu-look--lemon/);
+  await expect(recipe).toContainText('statt');
+
   // A first day after the last one takes the last one along, and back.
   const from = page.getByLabel('Von');
   const to = page.getByLabel('Bis');

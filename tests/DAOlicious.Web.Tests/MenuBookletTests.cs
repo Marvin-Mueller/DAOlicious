@@ -140,12 +140,12 @@ public sealed partial class MealPlanEndpointsTests
         _ = _people.Save(ProfileStore.DefaultId, "Luca", new IntoleranceSettings(false, false, true));
         _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
         _ = _plan.Add(_today, MealSlot.Dinner, "shakshuka", "Shakshuka", ProfileStore.DefaultId, _today);
-        Assert.DoesNotContain("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu"), StringComparison.Ordinal);
+        Assert.DoesNotContain("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu&tolerance=off&tolerance=yes"), StringComparison.Ordinal);
 
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "shakshuka", "Shakshuka", _robin.Id, _today);
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
 
-        Assert.Contains("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu"), StringComparison.Ordinal);
+        Assert.Contains("Passt nicht", await MenuPage(Days(0, 0) + "&show=menu&tolerance=off&tolerance=yes"), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -58,6 +58,11 @@
 }
 .menu-cover__icons { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-accent); }
 .menu-cover__icons .amount-line__icon { display: block; width: 2rem; height: 2rem; margin: 0; color: inherit; }
+.menu-cover__photos { display: flex; gap: var(--space-2); aspect-ratio: 21 / 9; }
+.menu-cover__photos img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+.menu-cover__photos img:first-child { border-radius: var(--radius-small) 0 0 var(--radius-small); }
+.menu-cover__photos img:last-child { border-radius: 0 var(--radius-small) var(--radius-small) 0; }
+.menu-cover__photos img:only-child { border-radius: var(--radius-small); }
 .menu-cover > .menu-paper__foot { margin-top: auto; padding-top: var(--space-4); }
 
 .menu-day {
@@ -71,7 +76,7 @@
 .menu-day__name { font: var(--type-title-3); }
 .menu-day__date { font: var(--type-footnote); color: var(--color-text-2); }
 .menu-day__occasion { font: var(--type-footnote); font-weight: var(--weight-strong); color: var(--color-accent); }
-.menu-day__meal { font-weight: var(--weight-regular); color: var(--color-text-2); }
+.menu-day__meal { margin-inline-start: var(--space-1); font-weight: var(--weight-regular); color: var(--color-text-2); }
 .menu-day__meals, .menu-day__dishes { display: grid; gap: var(--space-2); align-content: start; }
 .menu-item { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; }
 .menu-item__label { grid-column: 1; font: var(--type-footnote); color: var(--color-text-2); }
@@ -83,7 +88,10 @@
 .menu-cover--card { text-align: center; }
 .menu-cover--card .menu-cover__icons { justify-content: center; }
 .menu-cover--card .menu-day { padding: 0; background: none; }
-.menu-cover--card .menu-day__dishes { gap: var(--space-8); }
+.menu-cover--card .menu-day__dishes { gap: var(--space-6); }
+/* A short line between the courses. */
+.menu-cover--card .menu-item:not(.menu-item--same, :first-child)::before { content: ""; width: 2.5rem; margin-bottom: var(--space-5); border-top: 1px solid var(--color-accent); }
+.menu-cover--card .menu-item__label { font: var(--type-subhead); color: var(--color-accent); }
 .menu-cover--card .menu-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
 .menu-cover--card .menu-item__title { font: var(--type-title-2); text-wrap: balance; }
 
@@ -102,6 +110,22 @@
     font: var(--type-title-2);
 }
 .menu-recipe__title { font: var(--type-title-1); letter-spacing: var(--tracking-display); text-wrap: balance; overflow-wrap: anywhere; }
+/* The photo dissolves into the paper and the title stands on that edge. A veil in the look's colour
+   ties photos from many sources together. Plain layers, no mask or filter: those print as
+   a coarse bitmap. */
+.menu-recipe__photo { position: relative; aspect-ratio: 16 / 9; margin-bottom: calc(-1 * var(--space-12)); }
+.menu-recipe__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-small) var(--radius-small) 0 0; }
+.menu-recipe__photo::after {
+    content: "";
+    position: absolute;
+    inset: 0 -2px -2px;
+    background: linear-gradient(color-mix(in srgb, var(--color-accent) 8%, transparent) 50%, color-mix(in srgb, var(--color-surface) 70%, transparent) 78%, var(--color-surface) 94%);
+}
+.menu-recipe__photo ~ .menu-recipe__head { position: relative; align-items: center; }
+.menu-recipe__photo--small { flex: none; width: 8cm; max-width: 100%; margin: 0 auto; aspect-ratio: 4 / 3; min-height: 0; }
+.menu-recipe__photo--small img { border-radius: var(--radius-small); }
+.menu-recipe__photo--small::after { content: none; }
+.menu-recipe__thumb { flex: none; width: 6rem; height: 6rem; margin-left: auto; object-fit: cover; border-radius: var(--radius-small); }
 .menu-recipe__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font: var(--type-subhead); color: var(--color-text-2); }
 .menu-recipe__party::before { content: "· "; }
 .menu-recipe__body { display: grid; gap: var(--space-6); }
@@ -115,6 +139,11 @@
 .menu-recipe__note { margin-top: var(--space-3) !important; font: var(--type-footnote); color: var(--color-text-2); }
 .menu-recipe__steps ol { display: grid; gap: var(--space-4); counter-reset: menu-step; }
 .menu-recipe__steps li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); counter-increment: menu-step; break-inside: avoid; font: var(--type-body); }
+.menu-recipe__steps ol:has(li:nth-child(10)) li { grid-template-columns: 2.25rem minmax(0, 1fr); }
+/* Without a photo a brief recipe is set larger: easier to read from the stove, and the page is full. */
+.menu-recipe--brief .menu-recipe__steps li { font: var(--type-title-3); font-family: var(--font-body); font-weight: var(--weight-regular); line-height: 1.5; }
+.menu-recipe--brief .menu-recipe__steps ol { gap: var(--space-6); }
+.menu-recipe--brief .menu-recipe__ingredients ul { gap: var(--space-3); font: var(--type-body); }
 .menu-recipe__steps li::before { content: counter(menu-step); font: var(--type-title-3); color: var(--color-accent); }
 
 .menu-paper .menu-recipe__split { margin-bottom: var(--space-1); font: var(--type-callout); font-weight: var(--weight-strong); color: var(--color-accent); }
@@ -136,6 +165,9 @@
 .menu-shopping__qty { color: var(--color-text-2); white-space: nowrap; }
 
 @container (min-width: 34rem) {
+    .menu-cover--card .menu-cover__title { font: var(--type-paper-title); }
+    .menu-cover--card .menu-item__title { font: var(--type-paper-dish); }
+    .menu-cover--card .menu-item__label, .menu-cover--card .menu-paper__kicker { font: var(--type-headline); }
     .menu-day { grid-template-columns: 9rem minmax(0, 1fr); }
     .menu-cover--card .menu-day { grid-template-columns: minmax(0, 1fr); }
     .menu-recipe__body { grid-template-columns: 15rem minmax(0, 1fr); }
@@ -155,10 +187,23 @@
     .menu-sheets { display: block; margin: 0; }
     .menu-paper { padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }
-    .menu-cover--card .menu-cover__head { margin-top: auto; }
     .menu-cover__icons .amount-line__icon { display: block; }
 }
-/* Fills the page so the disclaimer sits at its foot; landscape is lower than this and would spill over. */
+/* Fills the page so the disclaimer sits at its foot; landscape is lower than this and would spill over; a browser that does not know the page height takes the lower bound. */
 @media print and (orientation: portrait) {
-    .menu-cover { min-height: 23cm; }
+    .menu-cover, .menu-recipe--page { min-height: clamp(24.4cm, 100vh - 2mm, 26.5cm); }
+    /* The photos take what the text leaves free, so no sheet ends half empty. */
+    .menu-cover__photos, .menu-recipe__photo:not(.menu-recipe__photo--small) { flex: 1 1 0; min-height: 6cm; max-height: 14cm; aspect-ratio: auto; }
+    /* Name and courses stand together in the middle of the card. */
+    .menu-cover--card .menu-cover__head { margin-top: auto; padding-bottom: 1.6cm; }
+    .menu-cover--card .menu-day { margin-bottom: auto; }
+    .menu-cover--card .menu-day__dishes { gap: 1.2cm; }
+}
+/* Low and wide: drawing and photos stay small, so the text still starts on the same page. */
+@media print and (orientation: landscape) {
+    .menu-paper > .menu-art:not(.menu-art--small), .menu-recipe__art { width: 11cm; margin-inline: auto; }
+    .menu-cover, .menu-recipe { gap: var(--space-3); }
+    .menu-cover__head { padding: 0; }
+    .menu-cover__photos, .menu-recipe__photo { aspect-ratio: auto; height: 4.5cm; }
+    .menu-recipe__photo--small { height: 4cm; width: 5.5cm; }
 }

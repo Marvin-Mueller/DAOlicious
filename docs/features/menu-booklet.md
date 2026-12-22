@@ -8,7 +8,7 @@ by day, one sheet per recipe and the shopping list.
    second list to keep. The printer button of `/week` opens the week, cut to the days that
    have dishes (from today on, while any are left). "Menu card" on an occasion
    ([occasions.md](occasions.md)) opens only that meal as a card with its courses.
-2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`). A menu
+2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`, `design`, `tolerance`). A menu
    covers at most 14 days (`MenuRange`). When the two days cross or lie too far apart, the one
    just changed stays and the other moves along (`was` carries the first day shown before).
    Without a typed name it takes the first occasion's, shown as a placeholder only, so the
@@ -21,7 +21,7 @@ by day, one sheet per recipe and the shopping list.
    lines, lines without data, an old rating. An accepted written version prints its lines and
    steps, but the verdict stays the recipe's own and a note names what was replaced. The page
    never asks for a written version. A dish that does not suit everyone eating from its
-   cooking, leftovers included, says so on the overview too. The shopping list keeps the notes of
+   cooking, leftovers included, says so on the overview too (while the verdicts print, point 9). The shopping list keeps the notes of
    `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow".
    A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
    line; a written version has its own steps, so there the line says it. A substitute that
@@ -31,8 +31,8 @@ by day, one sheet per recipe and the shopping list.
    cooking says so on the overview, and the sheet of a cooking that is partly kept says how to
    freeze and thaw it when someone eating it is histamine-sensitive.
 6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
-   preview is always light. The drawings on the overview are the menu's own ingredient
-   icons ([ingredient-icons.md](ingredient-icons.md)).
+   preview is always light. Without photos and without a design's drawing, the overview shows the
+   menu's own ingredient icons ([ingredient-icons.md](ingredient-icons.md)).
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
    week from a chosen day on, for the people cooked for right now (its sheet names them): a menu stores no people, so
@@ -42,7 +42,24 @@ by day, one sheet per recipe and the shopping list.
    day is full, is named as not planned. An occasion only comes along when one of its
    dishes was planned, so it never names a dinner that was there before. The same name replaces.
    The week's button also shows for an empty week once a menu is saved.
+8. **Designs** (`MenuDesign`): plain, festive, Christmas, birthday and summer. A design is
+   data only, picked from fixed sets: palette, ornament, frame and lettering. The layout, the
+   text, the verdict and the substitutes stay the same in every one, so nothing gets hard to
+   read, also in black and white. The name of the menu suggests the design, then the
+   occasion's day; only a design picked by hand stands in the address, so the suggestion keeps
+   following the name.
+9. **Verdicts on paper are a switch** (`tolerance`): on with the recipes, off on a card for the
+   table. The disclaimer prints once, where verdicts first appear, and only with them. Substitutes and
+   left-out lines always print, or someone cooks the wrong version. With the switch off, the
+   page (not the paper) names dishes that do not suit everyone. The address carries the
+   default that was shown, so only a switch moved by hand counts as a choice.
+10. **Photos belong to the page:** a recipe that fits one page opens with its photo, which fades
+    into the paper under the title and takes the height the text leaves free. A photo narrower
+    than 640 px stays small instead of blurring, a long recipe gets a thumbnail, one without a
+    photo the design's drawing and larger text. Printing waits up to four seconds for photos
+    still loading. The card for the table has none.
 
 ## Rejected alternatives
+- **Freely generated page layouts:** too easy to end up unreadable or cut off by the printer.
 - **A server-made PDF:** needs a browser or layout engine on the machine; the print dialog
   already saves a PDF on every platform.

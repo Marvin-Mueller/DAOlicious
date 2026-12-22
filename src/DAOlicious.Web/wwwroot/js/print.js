@@ -12,6 +12,7 @@
     // still on its way: print the page that arrives, not the one it replaces. Leaving for
     // another page meanwhile drops the print.
     const waitMs = 10000;
+    const photoMs = 4000;
     let printBy = 0;
     let printPath = '';
     const print = () => {
@@ -20,6 +21,24 @@
         window.dao?.pauseLive?.();
         window.print();
     };
+    // Photos that are still loading would leave holes on the paper; a dead one must not stop it.
+    const printWithPhotos = () => {
+        const missing = [...document.querySelectorAll('.menu-sheets img')].filter(img => !img.complete);
+        if (missing.length === 0) { print(); return; }
+        const path = location.pathname;
+        Promise.race([
+            Promise.allSettled(missing.map(img => img.decode())),
+            new Promise(done => setTimeout(done, photoMs)),
+        ]).then(() => { if (location.pathname === path) print(); });
+    };
+
+    // A small photo stretched across the sheet prints as mush: it stands on the page as a picture instead.
+    const sharpFrom = 640;
+    const sizeUp = img => {
+        if (img.matches?.('.menu-recipe__photo img') && img.naturalWidth > 0)
+            img.parentElement.classList.toggle('menu-recipe__photo--small', img.naturalWidth < sharpFrom);
+    };
+    document.addEventListener('load', e => sizeUp(e.target), true);
 
     document.addEventListener('click', e => {
         const button = e.target.closest?.('[data-print]');
@@ -29,13 +48,15 @@
         if (document.querySelector('form[data-autosubmit][aria-busy="true"]')) {
             printBy = Date.now() + waitMs;
             printPath = location.pathname;
-        } else print();
+        } else printWithPhotos();
     });
     document.addEventListener('DOMContentLoaded', reveal);
     window.Blazor?.addEventListener('enhancedload', () => {
         reveal();
-        if (Date.now() < printBy && location.pathname === printPath) print();
+        document.querySelectorAll('.menu-recipe__photo img').forEach(sizeUp);
+        if (Date.now() < printBy && location.pathname === printPath) printWithPhotos();
         printBy = 0;
     });
     reveal();
+    document.querySelectorAll('.menu-recipe__photo img').forEach(sizeUp);
 })();

@@ -20,6 +20,9 @@ public sealed record MenuDish(PlannedMeal Meal, string Title, string? Occasion, 
 
     /// <summary>It comes out of the freezer: put there for good, or because someone eating it is histamine-sensitive.</summary>
     public bool Frozen { get; init; }
+
+    /// <summary>Its photo, as the household sees it; null without one.</summary>
+    public string? Image { get; init; }
 }
 
 /// <summary>A day of the menu with at least one dish.</summary>
@@ -43,6 +46,15 @@ public sealed record MenuRecipe(
 {
     /// <summary>The text to print: lines and steps.</summary>
     public RecipeDetail Text => Written ?? Recipe;
+
+    /// <summary>Whether text and a large photo share one page.</summary>
+    public bool OnePage => Lines <= 20;
+
+    /// <summary>Little enough text to print it larger where no photo fills the page.</summary>
+    public bool Brief => Lines <= 12;
+
+    /// <summary>Rough height in lines, ingredients and steps side by side; a step runs about 58 letters to the line.</summary>
+    private double Lines => Math.Max(Text.Ingredients.Count * 1.4, Text.Instructions.Sum(s => Math.Ceiling(s.Length / 58.0) + 0.7));
 
     /// <summary>
     /// Part of it is kept for a later day or the freezer and someone who eats it is
@@ -68,6 +80,19 @@ public sealed record MenuBooklet(
 {
     /// <summary>Most pictures on the overview.</summary>
     public const int MaxIcons = 7;
+
+    /// <summary>Most photos on the overview.</summary>
+    public const int MaxPhotos = 3;
+
+    /// <summary>Photos for the overview, each once; none when the dishes need the room themselves.</summary>
+    public IReadOnlyList<string> Photos
+    {
+        get
+        {
+            var dishes = Days.SelectMany(d => d.Dishes).ToList();
+            return dishes.Count > 8 ? [] : [.. dishes.Select(d => d.Image).OfType<string>().Distinct(StringComparer.Ordinal).Take(MaxPhotos)];
+        }
+    }
 
     /// <summary>Drawn icons of the menu's own ingredients, a few from every recipe in turn.</summary>
     public IReadOnlyList<string> Icons
