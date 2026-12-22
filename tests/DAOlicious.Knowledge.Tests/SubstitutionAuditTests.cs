@@ -49,15 +49,17 @@ public class SubstitutionAuditTests
         var substitution = AllOf(from).First(s => s.ToDisplay == toDisplay && s.Context == context);
         var fixes = substitution.Fixes!;
         var original = Kb.LookupProfile(from, from);
-        var own = string.IsNullOrWhiteSpace(fixes.SubstituteKey) ? null : Kb.LookupProfile(fixes.SubstituteKey, toDisplay);
+        var own = string.IsNullOrWhiteSpace(fixes.SubstituteKey) ? null : ProfileOf(fixes.SubstituteKey, toDisplay);
         if (original is null || own is null)
         {
             return;
         }
 
         // Seeds for nuts make no nickel claim (sources.md, SEED): the rest load keeps the nickel.
-        // A gluten-free flour mix makes none either: it may hold buckwheat or legume flour.
-        var unclaimed = fixes.SubstituteKey is "sonnenblumenkerne" or "kürbiskerne" or "glutenfreie mehlmischung" ? FoodTraits.Nickel : FoodTraits.None;
+        // Gluten-free flour, bread and pasta make none either: they may hold millet, buckwheat or legume flour.
+        var unclaimed = fixes.SubstituteKey is { } key
+            && (key is "sonnenblumenkerne" or "kürbiskerne" || key.StartsWith("glutenfrei", StringComparison.Ordinal))
+                ? FoodTraits.Nickel : FoodTraits.None;
         var removed = original.Contains & ~(own.Contains | own.MayContain) & ~unclaimed;
         Assert.Equal(removed, removed & fixes.Traits);
         if (original.Lactose.Load != LactoseLoad.None && own.Lactose.Load == LactoseLoad.None)
@@ -65,6 +67,15 @@ public class SubstitutionAuditTests
             Assert.True(fixes.Lactose, $"{from} -> {toDisplay}: removes the lactose but does not say so");
         }
     }
+
+    /// <summary>
+    /// A checked food without any trait has no profile unless the histamine list knows it. The public
+    /// demo excerpt lacks most foods, so without this such substitutes were checked only with the full list.
+    /// </summary>
+    private static IntoleranceProfile? ProfileOf(string name, string text) =>
+        Kb.LookupProfile(name, text) ?? (Kb.GapOf(name, text) is KnowledgeGap.None or KnowledgeGap.Histamine
+            ? new IntoleranceProfile(new HistamineProfile(ToleranceClass.WellTolerated, HistamineMechanisms.None, false), new LactoseProfile(LactoseLoad.None))
+            : null);
 
     /// <summary>
     /// The lookup key defaults to the display text before the first parenthesis. When the noun
