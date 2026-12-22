@@ -149,3 +149,29 @@ test.describe('live', () => {
     await expect.poll(liveOpen).toBe(1);
   });
 });
+
+test('Menu: a date typed on the keyboard is sent once it is complete', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'date fields are typed on a desktop only');
+
+  const start = addDays(new Date().toISOString().slice(0, 8) + '01', 45).slice(0, 8);
+  await page.goto(`/week/menu?from=${start}12&to=${start}17`);
+  const from = page.getByLabel('Von');
+  const to = page.getByLabel('Bis');
+  const sent: string[] = [];
+  page.on('request', r => { if (r.url().includes('/week/menu?')) sent.push(r.url()); });
+
+  // The day alone is retyped: the half-typed "1" must not go out and move the last day.
+  await from.focus();
+  await page.keyboard.type('15', { delay: 700 });
+  await expect(from).toHaveValue(`${start}15`);
+  expect(sent).toHaveLength(0);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`from=${start}15`));
+  await expect(to).toHaveValue(`${start}17`);
+
+  await to.focus();
+  await page.keyboard.type('19', { delay: 700 });
+  await to.blur();
+  await expect(page).toHaveURL(new RegExp(`from=${start}15.*to=${start}19`));
+  expect(sent).toHaveLength(2);
+});

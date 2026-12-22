@@ -9,16 +9,23 @@ namespace DAOlicious.Web.Planning;
 /// <summary>A dish on the menu's overview.</summary>
 /// <param name="Meal">The planned meal.</param>
 /// <param name="Title">Title in the reader's language, else the stored one.</param>
+/// <param name="Occasion">Name of the occasion the meal is; null for an ordinary meal.</param>
 /// <param name="Course">Its course when the meal is an occasion; null for an ordinary meal.</param>
 /// <param name="Recipe">Number of its recipe in the booklet; null when nothing is cooked for it here.</param>
 /// <param name="Unfit">Red for everyone who eats from its cooking: said on the overview too, never only on the recipe.</param>
-public sealed record MenuDish(PlannedMeal Meal, string Title, MenuCourse? Course, int? Recipe, bool Unfit);
+public sealed record MenuDish(PlannedMeal Meal, string Title, string? Occasion, MenuCourse? Course, int? Recipe, bool Unfit)
+{
+    /// <summary>The day it was cooked, when it eats from an earlier cooking; null when it is cooked for this meal.</summary>
+    public DateOnly? CookedOn { get; init; }
+
+    /// <summary>It comes out of the freezer: put there for good, or because someone eating it is histamine-sensitive.</summary>
+    public bool Frozen { get; init; }
+}
 
 /// <summary>A day of the menu with at least one dish.</summary>
 /// <param name="Day">The day.</param>
-/// <param name="Occasions">Names of the day's occasions that have dishes here.</param>
 /// <param name="Dishes">Dishes by meal, an occasion's by course.</param>
-public sealed record MenuDay(DateOnly Day, IReadOnlyList<string> Occasions, IReadOnlyList<MenuDish> Dishes);
+public sealed record MenuDay(DateOnly Day, IReadOnlyList<MenuDish> Dishes);
 
 /// <summary>A recipe as the booklet prints it: evaluated for the people who eat it, in their amounts.</summary>
 /// <param name="Number">Its number, as the overview names it.</param>
@@ -36,6 +43,15 @@ public sealed record MenuRecipe(
 {
     /// <summary>The text to print: lines and steps.</summary>
     public RecipeDetail Text => Written ?? Recipe;
+
+    /// <summary>
+    /// Part of it is kept for a later day or the freezer and someone who eats it is
+    /// histamine-sensitive: the sheet says how to store it.
+    /// </summary>
+    public bool Stored { get; init; }
+
+    /// <summary>A later meal eats what was <see cref="Stored"/>: the sheet also says how to thaw it.</summary>
+    public bool EatenLater { get; init; }
 }
 
 /// <summary>The printable menu of a stretch of the week plan (docs/features/menu-booklet.md).</summary>

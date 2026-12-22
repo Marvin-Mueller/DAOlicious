@@ -85,7 +85,7 @@ else
         }
         @if (_shopping && _booklet.Shopping.Count > 0)
         {
-            <MenuShoppingSheet Groups="_booklet.Shopping" Dates="@dates" MenuTitle="@_title" />
+            <MenuShoppingSheet Groups="_booklet.Shopping" Range="_range" Today="@Audiences.Today()" Dates="@dates" MenuTitle="@_title" />
         }
     </div>
 }
@@ -143,7 +143,7 @@ else
         {
             _typed = _typed[..Occasion.MaxName].TrimEnd();
         }
-        _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Occasions).FirstOrDefault() ?? T["Booklet.Name.Default"];
+        _named = one?.Name ?? _booklet.Days.SelectMany(d => d.Dishes).Select(d => d.Occasion).OfType<string>().FirstOrDefault() ?? T["Booklet.Name.Default"];
         _title = _typed.Length > 0 ? _typed : _named;
     }
 }

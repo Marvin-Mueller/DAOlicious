@@ -6,7 +6,10 @@
 <PageTitle>Design-System — DAOlicious</PageTitle>
 @* Its own styles stay out of PageAssets (subfolders are not loaded on every page), so the
    catalogue does not count against e2e/perf-budget.json. *@
-<HeadContent><link rel="stylesheet" href="@Assets["css/pages/design-catalogue.css"]" /></HeadContent>
+<HeadContent>
+    <link rel="stylesheet" href="@Assets["css/pages/design-catalogue.css"]" />
+    <link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" />
+</HeadContent>
 
 <div class="narrow">
 <header class="page-header">
@@ -337,6 +340,19 @@
         <li class="timeline__line"><span class="timeline__time">16:30</span><span class="timeline__text"><span class="timeline__title">Rinderbraten beginnen</span><span class="timeline__meta">Hauptgang · 2 Std. 30 Min., fertig um 19:00</span></span></li>
         <li class="timeline__line"><span class="timeline__time">18:10</span><span class="timeline__text"><span class="timeline__title">Kürbissuppe beginnen</span><span class="timeline__meta">Vorspeise · 20 Min., fertig um 18:30</span></span></li>
     </ol>
+</section>
+
+<section class="section" aria-labelledby="ds-paper">
+    <h2 id="ds-paper" class="section__title">Papierblatt</h2>
+    @* The preview of a printed page (docs/features/menu-booklet.md): always light, also in dark mode. *@
+    <div class="menu-paper menu-shopping">
+        <p class="menu-paper__running"><span>24. bis 27. Dezember</span><span>Unser Menü</span></p>
+        <div>
+            <p class="menu-paper__kicker">Donnerstag, 24. Dezember</p>
+            <h3 class="menu-recipe__title">Kartoffelgratin</h3>
+        </div>
+        <p class="menu-paper__foot">Kein medizinisches Versprechen.</p>
+    </div>
 </section>
 
 <DesignDayRow Title="Tagzeile (Tagebuch)" />

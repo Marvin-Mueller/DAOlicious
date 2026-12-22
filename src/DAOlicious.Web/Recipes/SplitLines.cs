@@ -88,6 +88,25 @@ public static class SplitLines
         return t["Split.Portion.With", Names(split), amount + portion.ToDisplay, flag.DisplayName];
     }
 
+    /// <summary>
+    /// What to do so the portion stays without the line, and what goes into it instead: "Die Portion
+    /// für Robin abnehmen, bevor Crème fraîche dazukommt. Für Robin: 50 g ...". Names no step, so it
+    /// can stand at the step or at the line.
+    /// </summary>
+    public static string TakeOutText(Texts t, RecipeIngredientDto line, FlaggedIngredientDto flag, PickedSplit split, double factor)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        ArgumentNullException.ThrowIfNull(flag);
+        ArgumentNullException.ThrowIfNull(split);
+        var how = split.Point.At switch
+        {
+            SplitKind.Dish => t["Split.Take.Dish", Names(split), flag.DisplayName],
+            SplitKind.Serve => t["Split.Take.Serve", Names(split), flag.DisplayName],
+            SplitKind.Pot or _ => t["Split.Take.Pot", Names(split), flag.DisplayName],
+        };
+        return split.Portion is null ? how : $"{how} {PortionText(t, line, flag, split, factor)}";
+    }
+
     /// <summary>The affected people's names, as the split line and its portion name them.</summary>
     public static string Names(PickedSplit split)
     {

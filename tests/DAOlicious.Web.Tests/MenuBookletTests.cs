@@ -207,7 +207,23 @@ public sealed partial class MealPlanEndpointsTests
 
         // Robin eats two of the three portions.
         const string portion = "Für Robin: 200 g Kokosmilch";
-        Assert.Contains(portion, await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+        const string takeOut = "Die Portion für Robin abnehmen, bevor Crème fraîche dazukommt. " + portion;
+        var page = await MenuPage(Days(0, 1));
+        // Once at its line, and with what to do at the step that adds it.
+        Assert.Equal(2, Count(page, portion));
+        Assert.Contains(takeOut, page[page.IndexOf("menu-recipe__steps", StringComparison.Ordinal)..], StringComparison.Ordinal);
+
+        foreach (var (kind, text) in new[]
+        {
+            (SplitKind.Dish, "Die Portion für Robin in eine eigene kleine Form geben, bevor Crème fraîche dazukommt. " + portion),
+            (SplitKind.Serve, "Für Robin ohne Crème fraîche anrichten. " + portion),
+        })
+        {
+            _query.Setup("pasta", pasta with { Ingredients = [pasta.Ingredients[0] with { Split = new SplitPoint(1, kind) }, pasta.Ingredients[1]] });
+            Assert.Contains(text, await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+        }
+
+        _query.Setup("pasta", pasta);
 
         var swaps = WrittenVariants.SwapKeyOf(AdaptedRecipe.For(pasta.EvaluatedFor([_robin.Settings]))!);
         _query.WrittenVariants["pasta"] =
@@ -218,7 +234,8 @@ public sealed partial class MealPlanEndpointsTests
         ];
         var written = await MenuPage(Days(0, 1));
         Assert.Contains("nur leicht erwärmen", written, StringComparison.Ordinal);
-        Assert.Contains(portion, written, StringComparison.Ordinal);
+        // Its steps are its own, so the line says what to do.
+        Assert.Contains(takeOut, written[..written.IndexOf("menu-recipe__steps", StringComparison.Ordinal)], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -253,5 +270,86 @@ public sealed partial class MealPlanEndpointsTests
 
         Assert.Contains("placeholder=\"Geburtstag\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("value=\"Geburtstag\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_ShoppingList_NamesTheDayToBuyItFresh_NeverTomorrow()
+    {
+        _query.Setup("poulet", new RecipeDetail(
+            "poulet", "Poulet", "manual", Verdict.Yellow, false,
+            [new("400 g Poulet", "poulet", 400, "g", "Supporting")],
+            [new("Poulet", "Supporting", "ModeratelyTolerated", [], true, "High", null, CanonicalName: "poulet")],
+            []));
+        _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
+        var tomorrow = _today.AddDays(1);
+        _ = _plan.Add(tomorrow, MealSlot.Dinner, "poulet", "Poulet", _robin.Id, _today);
+        var weekday = CultureInfo.GetCultureInfo("de-CH").DateTimeFormat.GetDayName(tomorrow.DayOfWeek);
+
+        Assert.Contains($"Für {weekday}: erst am Kochtag kaufen oder tiefgekühlt", await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+        // Over a week a weekday comes twice, so the date stands with it.
+        Assert.Contains($"Für {weekday}, {tomorrow.Day}", await MenuPage(Days(0, 8)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_Leftovers_SayWhenTheyWereCooked_AndTheSheetHowToKeepThem()
+    {
+        const string freeze = "gleich nach dem Abkühlen portionsweise einfrieren";
+        var tomorrow = _today.AddDays(1);
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _ = _plan.Add(tomorrow, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
+        var cookedOn = $"Vorgekocht am {CultureInfo.GetCultureInfo("de-CH").DateTimeFormat.GetDayName(_today.DayOfWeek)}";
+
+        var page = await MenuPage(Days(0, 1));
+        Assert.Equal(1, Count(page, cookedOn));
+        Assert.DoesNotContain(freeze, page, StringComparison.Ordinal);
+
+        _ = _people.Save(_robin.Id, "Robin", new IntoleranceSettings(true, true, true));
+        page = await MenuPage(Days(0, 1));
+        Assert.Contains(cookedOn + ", aus dem Tiefkühler", page, StringComparison.Ordinal);
+        Assert.Equal(1, Count(page, freeze));
+        Assert.Equal(1, Count(page, "Am Vorabend in den Kühlschrank legen"));
+    }
+
+    [Fact]
+    public async Task Menu_TwoOccasionsOnOneDay_EachNameTheirCourses()
+    {
+        var occasions = new OccasionStore(new HouseholdFolder(_dir));
+        _ = _plan.Add(_today, MealSlot.Lunch, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _ = occasions.Set(_today, MealSlot.Lunch, "Taufe", new TimeOnly(12, 0), _today);
+        _ = occasions.Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today);
+
+        var page = await MenuPage(Days(0, 0) + "&show=menu");
+
+        Assert.Equal(2, Count(page, "class=\"menu-dish__label\">Hauptgang"));
+        Assert.Contains("menu-day__occasion\">Taufe", page, StringComparison.Ordinal);
+        Assert.Contains("menu-day__occasion\">Geburtstag", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_NamedAfterItsOccasion_StillSaysWhichDayItIs()
+    {
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        _ = new OccasionStore(new HouseholdFolder(_dir)).Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today);
+        Assert.DoesNotContain("menu-day__occasion", await MenuPage(Days(0, 0)), StringComparison.Ordinal);
+
+        _ = _plan.Add(_today.AddDays(1), MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+
+        Assert.Contains("menu-day__occasion\">Geburtstag", await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Menu_IngredientListedTwice_HasNoExtraNote()
+    {
+        var gratin = _query.GetById("gratin")!;
+        var cream = gratin.Ingredients.First(i => i.CanonicalName == "sahne");
+        _query.Setup("twice", gratin with { Id = "twice", Ingredients = [.. gratin.Ingredients, cream], Flags = [.. gratin.Flags, gratin.Flags[0] with { }] });
+        _ = _plan.Add(_today, MealSlot.Dinner, "twice", "Kartoffelgratin", _robin.Id, _today);
+
+        var page = await MenuPage(Days(0, 0));
+
+        Assert.Contains("statt Sahne", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("menu-recipe__note", page, StringComparison.Ordinal);
     }
 }

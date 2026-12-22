@@ -1,4 +1,5 @@
 @using DAOlicious.Data
+@using DAOlicious.Web.Planning
 
 @* Last sheet of the printed menu: what all its dishes need, by department, with a box to tick. *@
 <section class="menu-paper menu-shopping" aria-labelledby="menu-shopping-title" data-testid="menu-shopping">
@@ -12,7 +13,7 @@
                 <ul>
                     @foreach (var line in lines)
                     {
-                        <li>@line.Name@Quantity(line)@Hint(line)</li>
+                        <li>@line.Name@Quantity(line)@foreach (var note in Notes(line)) {<text> </text><span class="menu-recipe__swap">@note</span>}</li>
                     }
                 </ul>
             </section>
@@ -24,7 +25,13 @@
     /// <summary>The lines by department.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Groups { get; set; } = [];
 
-    /// <summary>The menu's days.</summary>
+    /// <summary>What the menu covers.</summary>
+    [Parameter, EditorRequired] public MenuRange Range { get; set; } = null!;
+
+    /// <summary>The household's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>The line naming the menu's days.</summary>
     [Parameter, EditorRequired] public string Dates { get; set; } = "";
 
     /// <summary>The menu's name.</summary>
@@ -35,8 +42,23 @@
         @(" ")<span class="menu-shopping__qty">@line.Quantity</span>
     };
 
-    private RenderFragment? Hint(ShoppingLine line) => T.ShoppingHint(line) is not { Length: > 0 } hint ? null : __builder =>
+    // The same notes as on /shopping. The days are named, never "tomorrow": paper is read later.
+    private IEnumerable<string> Notes(ShoppingLine line)
     {
-        @(" ")<span class="menu-recipe__swap">@hint</span>
-    };
+        if (T.ShoppingHint(line) is { Length: > 0 } hint)
+        {
+            yield return hint;
+        }
+
+        if (line.Hints is { Count: > 0 } hints)
+        {
+            yield return string.Join(" · ", hints);
+        }
+
+        var ahead = (line.FreshOn ?? []).Where(d => d > Today).ToList();
+        if (ahead.Count > 0)
+        {
+            yield return T["Shopping.Fresh", MenuText.Days(ahead, Range, T)];
+        }
+    }
 }

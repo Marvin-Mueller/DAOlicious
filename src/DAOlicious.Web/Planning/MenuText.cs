@@ -25,5 +25,28 @@ public static class MenuText
         };
     }
 
+    /// <summary>Days of the menu inside a sentence: weekdays, with the date once a weekday can come twice.</summary>
+    public static string Days(IEnumerable<DateOnly> days, MenuRange range, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        ArgumentNullException.ThrowIfNull(range);
+        var oneWeek = range.To.DayNumber - range.From.DayNumber < 7;
+        return string.Join(" / ", days.Select(d => oneWeek ? PlanDates.Weekday(d, t) : Day(d, t)));
+    }
+
+    /// <summary>"Vorgekocht am Mittwoch", or that it comes out of the freezer; null for a dish cooked for its meal.</summary>
+    public static string? Kept(MenuDish dish, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(dish);
+        ArgumentNullException.ThrowIfNull(t);
+        return dish switch
+        {
+            { CookedOn: { } day, Frozen: true } => t["Booklet.CookedOn.Frozen", PlanDates.Weekday(day, t)],
+            { CookedOn: { } day } => t["Booklet.CookedOn", PlanDates.Weekday(day, t)],
+            { Frozen: true } => t["Booklet.Frozen"],
+            _ => null,
+        };
+    }
+
     private static string Day(DateOnly day, Texts t) => t["Plan.DayDate", PlanDates.Weekday(day, t), PlanDates.Date(day, t)];
 }

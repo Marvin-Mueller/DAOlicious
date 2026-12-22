@@ -21,9 +21,14 @@ by day, one sheet per recipe and the shopping list.
    lines, lines without data, an old rating. An accepted written version prints its lines and
    steps, but the verdict stays the recipe's own and a note names what was replaced. The page
    never asks for a written version. A dish that does not suit everyone eating from its
-   cooking, leftovers included, says so on the overview too.
+   cooking, leftovers included, says so on the overview too. The shopping list keeps the notes of
+   `/shopping`, above all "buy it on the cooking day", with the day's name instead of "tomorrow".
+   A portion taken out for one person ([ADR 0076](../adr/0076-split-point-per-line.md)) is said at the step that adds the
+   line; a written version has its own steps, so there the line says it.
 5. **Whole portions:** a sheet names the portions its amounts make, rounded up like the
-   shopping list. Who eats twice from one cooking counts twice.
+   shopping list. Who eats twice from one cooking counts twice. A dish from an earlier
+   cooking says so on the overview, and the sheet of a cooking that is partly kept says how to
+   freeze and thaw it when someone eating it is histamine-sensitive.
 6. **Paper:** the tints print (`print-color-adjust`), but no sheet has a full-page fill. The
    preview is always light. The drawings on the overview are the menu's own ingredient
    icons ([ingredient-icons.md](ingredient-icons.md)).

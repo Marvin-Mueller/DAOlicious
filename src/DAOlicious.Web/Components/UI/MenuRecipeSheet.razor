@@ -21,7 +21,7 @@
         {
             <li>@T.Minutes(minutes)</li>
         }
-        <li><VerdictBadge Verdict="Entry.Recipe.Verdict" Uncertain="Entry.Recipe.Uncertain" /> <span>@T["Portions.Party", T.Text(Entry.Party.Label)]</span></li>
+        <li><VerdictBadge Verdict="Entry.Recipe.Verdict" Uncertain="Entry.Recipe.Uncertain" /> <span class="menu-recipe__party">@T["Portions.Party", T.Text(Entry.Party.Label)]</span></li>
     </ul>
     <div class="menu-recipe__body">
         <section class="menu-recipe__ingredients">
@@ -44,9 +44,17 @@
                 <p>@T["Recipe.NoSteps"]</p>
             }
             <ol>
-                @foreach (var step in _steps)
+                @foreach (var (index, step) in _steps.Index())
                 {
-                    <li><div><AdaptedText Segments="step" InStep="true" /></div></li>
+                    <li>
+                        <div>
+                            @foreach (var split in SplitsAt(index + 1))
+                            {
+                                <p class="menu-recipe__split">@split</p>
+                            }
+                            <AdaptedText Segments="step" InStep="true" />
+                        </div>
+                    </li>
                 }
             </ol>
         </section>
@@ -105,9 +113,9 @@
             yield return $"{T["Recipe.Adapt.LeftOut"]} {string.Join(", ", gone)}";
         }
 
-        foreach (var flag in text.Flags.Where(f => !_marks.Contains(f)))
+        foreach (var note in IngredientMarks.Unmarked(_marks, text.Flags).Select(f => $"{f.DisplayName}: {T.ShortAction(f)}").Distinct(StringComparer.Ordinal))
         {
-            yield return $"{flag.DisplayName}: {T.ShortAction(flag)}";
+            yield return note;
         }
 
         var unknown = (Entry.Recipe.GapFlags ?? []).Select(f => f.DisplayName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -115,14 +123,37 @@
         {
             yield return T["Verdict.Uncertain.Lines", string.Join(", ", unknown)];
         }
+
+        if (Entry.Stored)
+        {
+            yield return T["Plan.Leftovers.ForLater"];
+        }
+
+        if (Entry.EatenLater)
+        {
+            yield return T["Plan.Leftovers.FromBatch"];
+        }
     }
+
+    // The step adds the line for everyone, so whoever cooks from paper reads it there. A written
+    // version has its own steps, the split's step number is the original's: its line says it.
+    private bool SaidAtStep(PickedSplit split) =>
+        Entry.Written is null && split.Point.Step >= 1 && split.Point.Step <= Entry.Text.Instructions.Count;
+
+    private IEnumerable<string> SplitsAt(int step) =>
+        from marked in Entry.Text.Ingredients.Index()
+        let flag = _marks[marked.Index]
+        where flag is not null && Entry.Splits.ContainsKey(flag)
+        let split = Entry.Splits[flag]
+        where SaidAtStep(split) && split.Point.Step == step
+        select SplitLines.TakeOutText(T, marked.Item, flag, split, Entry.Factor);
 
     private RenderFragment Line(int index, RecipeIngredientDto line) => __builder =>
     {
         var flag = _marks[index];
         @if (flag is not null && Entry.Splits.GetValueOrDefault(flag) is { } split)
         {
-            <AmountLine Text="@SplitLines.OthersLine(line, split, Entry.Factor)" Unit="@line.Unit">@Note(SplitLines.PortionText(T, line, flag, split, Entry.Factor))</AmountLine>
+            <AmountLine Text="@SplitLines.OthersLine(line, split, Entry.Factor)" Unit="@line.Unit">@Note(SaidAtStep(split) ? SplitLines.PortionText(T, line, flag, split, Entry.Factor) : SplitLines.TakeOutText(T, line, flag, split, Entry.Factor))</AmountLine>
         }
         else if (InPlace?.LineAt(index) is { } adapted)
         {

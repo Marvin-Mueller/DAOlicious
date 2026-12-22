@@ -31,24 +31,27 @@ public sealed class MenuBookletBuilder(
             .Select(c => c.Leftovers.Prepend(c.Meal).ToList())
             .SelectMany(meals => meals.Select(m => (m.Id, Table: TableOf(meals))))
             .ToDictionary(t => t.Id, t => t.Table, StringComparer.Ordinal);
+        var cookedIn = CookOnce.CookedIn(all);
         var dishes = shown
-            .Select(m => Dish(m, recipes.GetById(m.RecipeId, language), named.ContainsKey((m.Day, m.Meal)),
-                tables.GetValueOrDefault(m.Id) ?? TableOf([m])))
+            .Select(m => Dish(m, recipes.GetById(m.RecipeId, language), named.GetValueOrDefault((m.Day, m.Meal))?.Name,
+                tables.GetValueOrDefault(m.Id) ?? TableOf([m]), cookedIn.GetValueOrDefault(m.Id)))
             .OrderBy(d => d.Meal.Day).ThenBy(d => d.Meal.Meal).ThenBy(d => d.Course)
             .ToList();
 
         var cookings = CookOnce.Cookings(dishes.Select(d => d.Meal), all);
         var printed = new List<MenuRecipe>();
         var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
-        var seen = new Dictionary<(string, string, int), int>();
+        var seen = new Dictionary<(string, string, int, bool, bool), int>();
         foreach (var cooking in cookings)
         {
             var meals = cooking.Leftovers.Prepend(cooking.Meal).ToList();
             var table = tables[cooking.Meal.Id];
             // Whole portions, as the shopping list buys them.
             var portions = Portions.ToBuy(MealPlanEndpoints.PortionsFor(meals, cooking.Meal.FreezerPortions, audiences));
+            var eatenLater = table.HistamineSensitive && cooking.Leftovers.Any(l => l.Day > cooking.Meal.Day);
+            var stored = eatenLater || (table.HistamineSensitive && cooking.Meal.FreezerPortions > 0);
             // The same dish for the same people twice needs its page only once.
-            var key = (cooking.Meal.RecipeId, table.Key, portions);
+            var key = (cooking.Meal.RecipeId, table.Key, portions, stored, eatenLater);
             if (!seen.TryGetValue(key, out var number))
             {
                 if (Recipe(printed.Count + 1, dishes.First(d => d.Meal.Id == cooking.Meal.Id), table, portions, recipes, language) is not { } recipe)
@@ -56,7 +59,7 @@ public sealed class MenuBookletBuilder(
                     continue;
                 }
 
-                printed.Add(recipe);
+                printed.Add(recipe with { Stored = stored, EatenLater = eatenLater });
                 seen[key] = number = recipe.Number;
             }
 
@@ -69,26 +72,31 @@ public sealed class MenuBookletBuilder(
         var days = dishes
             .Select(d => d with { Recipe = numbers.TryGetValue(d.Meal.Id, out var n) ? n : null })
             .GroupBy(d => d.Meal.Day)
-            .Select(g => new MenuDay(
-                g.Key,
-                [.. g.Select(d => named.GetValueOrDefault((d.Meal.Day, d.Meal.Meal))?.Name).OfType<string>().Distinct(StringComparer.Ordinal)],
-                [.. g]))
+            .Select(g => new MenuDay(g.Key, [.. g]))
             .ToList();
         return new MenuBooklet(days, printed, Shopping(shown, all, recipes, language));
     }
 
-    private MenuDish Dish(PlannedMeal meal, RecipeDetail? recipe, bool occasion, Table table) => new(
+    private MenuDish Dish(PlannedMeal meal, RecipeDetail? recipe, string? occasion, Table table, PlannedMeal? cookedIn) => new(
         meal,
         recipe?.Title ?? meal.RecipeTitle,
-        occasion ? GuestMenu.CourseOf(RecipeTags.Effective(recipe?.Tags, extras.Get(meal.RecipeId))) : null,
+        occasion,
+        occasion is not null ? GuestMenu.CourseOf(RecipeTags.Effective(recipe?.Tags, extras.Get(meal.RecipeId))) : null,
         null,
-        recipe?.EvaluatedFor(table.Party.Settings).Verdict == Verdict.Red);
+        recipe?.EvaluatedFor(table.Party.Settings).Verdict == Verdict.Red)
+    {
+        CookedOn = cookedIn?.Day,
+        Frozen = meal.FromFreezer || (table.HistamineSensitive && cookedIn is not null && cookedIn.Day < meal.Day),
+    };
 
     /// <summary>Everyone who eats from one cooking, with the portions each of them eats of it.</summary>
     private sealed record Table(ActiveAudience Party, IReadOnlyList<double> Weights)
     {
         /// <summary>Same people eating the same share: the same recipe sheet.</summary>
         public string Key => string.Join(',', Party.People.Zip(Weights, (p, w) => FormattableString.Invariant($"{p.Id}:{w}")));
+
+        /// <summary>Whether someone eating from it is histamine-sensitive, so what is kept belongs in the freezer.</summary>
+        public bool HistamineSensitive => Party.Settings.Any(s => s.HistamineActive);
     }
 
     /// <summary>The party of the cooked meal plus the people of its leftover meals; who eats twice counts twice, as on the shopping list.</summary>
