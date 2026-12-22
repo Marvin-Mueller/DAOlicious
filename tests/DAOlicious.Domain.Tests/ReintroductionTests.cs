@@ -61,8 +61,11 @@ public sealed class ReintroductionTests
         var tomorrow = Current(1, Test(), Eaten("m1", 0), Fine("f1", 0));
 
         Assert.Equal((TestStep.Tomorrow, 2, 250), (today!.Step, today.Day, today.Grams));
+        Assert.Equal([TestDayState.NoComplaints, TestDayState.Planned, TestDayState.Planned], today.Days.Select(d => d.State));
         Assert.Equal((TestStep.Eat, 2, 250), (tomorrow!.Step, tomorrow.Day, tomorrow.Grams));
-        Assert.Equal(TestDayState.NoComplaints, tomorrow.Days[0].State);
+        Assert.Equal(
+            [new TestDay(1, 125, TestDayState.NoComplaints), new TestDay(2, 250, TestDayState.Due), new TestDay(3, 375, TestDayState.Planned)],
+            tomorrow.Days);
     }
 
     [Fact]
@@ -140,6 +143,7 @@ public sealed class ReintroductionTests
 
     [Theory]
     [InlineData(new[] { 125, 250, 375 }, true)]
+    [InlineData(new[] { 1, 2, ToleratedAmounts.MaxGrams }, true)]
     [InlineData(new[] { 125, 250 }, false)]
     [InlineData(new[] { 0, 250, 375 }, false)]
     [InlineData(new[] { 125, 250, 5001 }, false)]
@@ -175,5 +179,54 @@ public sealed class ReintroductionTests
         Assert.True((Test() with { TestGroup = FodmapGroup.None }).IsValid); // a histamine test (stage 3)
         Assert.False((Test() with { TestGroup = (FodmapGroup)99 }).IsValid);
         Assert.False((Test() with { Title = " " }).IsValid);
+    }
+
+    [Fact]
+    public void TheStrongestComplaintDecides()
+    {
+        var test = Current(0, Test(), Eaten("m1", 0), Complaint("c1", 0, 1), Complaint("c2", 0, 3));
+
+        Assert.Equal(TestDayState.Stopped, test?.Days[0].State);
+    }
+
+    [Fact]
+    public void ComplaintsAtBothEndsOfTheWindow_AnswerTheCheck()
+    {
+        var meal = Eaten("m1", 0);
+
+        Assert.Equal(TestDayState.Mild, Current(0, Test(), meal, Complaint("c1", 0, 1) with { At = meal.At })?.Days[0].State);
+        Assert.Equal(TestDayState.Mild, Current(0, Test(), meal, Complaint("c1", 0, 1) with { At = meal.At + DiaryPatterns.Window })?.Days[0].State);
+    }
+
+    [Fact]
+    public void AfterAnEndedTest_TheNewestTestRuns()
+    {
+        var earlier = Test(-10, ended: At(-8)) with { Id = "t0" };
+
+        Assert.Equal("t1", Current(0, earlier, Test())?.Test.Id);
+    }
+
+    [Fact]
+    public void Foods_AreTheOnesOfTheLeaflet_WithTheirFirstAmount() =>
+        Assert.Equal(
+            [
+                (FodmapGroup.Fructose, "Mango", 75),
+                (FodmapGroup.Fructose, "Honig", 7),
+                (FodmapGroup.Lactose, "Milch", 125),
+                (FodmapGroup.Lactose, "Joghurt", 125),
+                (FodmapGroup.Sorbitol, "Avocado", 40),
+                (FodmapGroup.Mannitol, "Süsskartoffel", 100),
+                (FodmapGroup.Mannitol, "Blumenkohl", 60),
+                (FodmapGroup.Gos, "Kichererbsen", 80),
+                (FodmapGroup.Fructans, "Brot", 35),
+                (FodmapGroup.Fructans, "Zwiebel", 10),
+            ],
+            Reintroduction.Foods.Select(f => (f.Group, f.Name, f.FirstDayGrams)));
+
+    [Fact]
+    public void Find_NeedsTheFoodInItsOwnGroup()
+    {
+        Assert.Null(Reintroduction.Find(IntoleranceSettings.Default, FodmapGroup.Fructose, "Milch"));
+        Assert.Null(Reintroduction.Find(IntoleranceSettings.Default, FodmapGroup.Lactose, "Mango"));
     }
 }
