@@ -1,13 +1,12 @@
 @page "/week/choose"
-@inherits HouseholdView
+@inherits PlanSlotView
 @using DAOlicious.Web.Planning
-@inject TimeProvider Time
 @inject ISeasonMonth Month
 
 @* Which recipe for this meal, in a native sheet (ADR 0088); a tap leads on to the sheet that plans it. *@
 @if (_recipes is { } recipes)
 {
-    <PlanChooseSheet Day="PlanDays.Parse(DayRaw) ?? Today" Meal="@(PlanDays.ParseMeal(MealRaw) ?? MealSlot.Dinner)" Today="Today"
+    <PlanChooseSheet Day="Day" Meal="Meal" Today="Today"
                      Find="@(query => recipes.Shown(new RecipeListView(Query: query)))" />
 }
 else
@@ -17,11 +16,6 @@ else
 
 @code {
     private DeviceRecipeList? _recipes;
-
-    [SupplyParameterFromQuery(Name = "day")] private string? DayRaw { get; set; }
-    [SupplyParameterFromQuery(Name = "meal")] private string? MealRaw { get; set; }
-
-    private DateOnly Today => DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
 
     protected override void Read() => _recipes = Recipes.Today() is { } today && Recipes.State == AppRecipesState.Ready
         ? new DeviceRecipeList(Recipes.All(), today.Party.People, Month.Current, T.Language.Content, Recipes.Kept())
