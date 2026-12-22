@@ -33,8 +33,9 @@ test('Recipe: "So bewerten wir" opens the rating article', async ({ page }) => {
 
 test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await page.goto('/help');
+  await page.locator('#wissen > .fold > .fold__summary').click();
   // The background articles come first; the kitchen how-tos follow as their own group.
-  const rows = page.locator('#wissen > ul.list').first().locator('a.row');
+  const rows = page.locator('#wissen ul.list').first().locator('a.row');
   await expect(rows).toHaveCount(13);
   await expect(rows.filter({ hasText: 'Nickel im Essen' })).toHaveCount(1);
   await expect(page.locator('#techniken + ul.list a.row')).toHaveCount(3);
@@ -42,6 +43,7 @@ test('Help: "Hintergründe" lists the articles', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Was ist DAO?');
   await page.locator('a.back-link').click();
   await expect(page).toHaveURL(/\/help#wissen$/);
+  await expect(rows.first()).toBeVisible(); // the way back opens the group again
 });
 
 // The same line in more places (articles-links): under the ingredient check and the kitchen

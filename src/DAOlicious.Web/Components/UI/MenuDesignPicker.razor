@@ -1,0 +1,47 @@
+@using DAOlicious.Web.Planning
+
+@* The looks of the printed menu as small sheets (docs/features/menu-booklet.md point 8). The one that suits the
+   occasion sends an empty value, so it keeps following the menu's name until another is picked. *@
+<fieldset class="menu-designs">
+    <legend class="field__label">@T["Booklet.Design"]</legend>
+    <div class="menu-designs__options">
+        @foreach (var design in MenuDesign.All)
+        {
+            <label class="menu-designs__item">
+                <input type="radio" name="@Name" value="@(design == Suggested ? "" : design.Key)" checked="@(design == Chosen)" class="visually-hidden" />
+                <span class="menu-designs__ring" aria-hidden="true">
+                    <span class="menu-designs__sheet @design.Css">
+                        @if (design.Art is { } art)
+                        {
+                            <img src="@Assets[art]" alt="" />
+                        }
+                        <span class="menu-designs__title"></span>
+                        <span class="menu-designs__line"></span>
+                        <span class="menu-designs__line"></span>
+                    </span>
+                </span>
+                <span class="menu-designs__name">@Label(design)</span>
+            </label>
+        }
+    </div>
+</fieldset>
+
+@code {
+    /// <summary>Name of the form field.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>The design in use.</summary>
+    [Parameter, EditorRequired] public MenuDesign Chosen { get; set; } = MenuDesign.Plain;
+
+    /// <summary>The design that suits the menu.</summary>
+    [Parameter, EditorRequired] public MenuDesign Suggested { get; set; } = MenuDesign.Plain;
+
+    private string Label(MenuDesign design) => design.Key switch
+    {
+        "festive" => T["Booklet.Design.Festive"],
+        "christmas" => T["Booklet.Design.Christmas"],
+        "birthday" => T["Booklet.Design.Birthday"],
+        "summer" => T["Booklet.Design.Summer"],
+        _ => T["Booklet.Design.Simple"],
+    };
+}

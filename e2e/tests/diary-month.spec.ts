@@ -28,7 +28,7 @@ test('Diary: the monthly review counts the month and opens its share sheet', asy
     await tap(card.getByRole('button', { name: 'Teilen' }));
     const sheet = page.locator('#month-share');
     await expect(sheet).toBeVisible();
-    await expect(sheet).toContainText('Beschwerden und „Nicht vertragen“ bleiben auf dem Handy');
+    await expect(sheet).toContainText('Beschwerden und „Nicht vertragen“ kommen nicht aufs Bild');
     await expect(sheet.getByRole('button', { name: 'Als Bild teilen' })).toBeVisible();
     // The image's source never carries complaints.
     await expect(page.locator('#month-card-image')).not.toContainText('Beschwerden');

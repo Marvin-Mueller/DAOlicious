@@ -1,0 +1,348 @@
+using DAOlicious.Domain;
+
+namespace DAOlicious.Knowledge.Tests;
+
+/// <summary>
+/// Gluten-free swaps for finished bakes and breaded foods (sources.md, BSW). Most are baked or
+/// breaded at home with a gluten-free mix, which may hold wheat starch, so only the swap "ohne
+/// Weizenstärke" is offered for a wheat allergy.
+/// </summary>
+public class BakeSwapTests
+{
+    private const string WithoutStarch = " ohne Weizenstärke";
+
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
+
+    [Theory]
+    [InlineData("Kuchen", "Glutenfreier Kuchen")]
+    [InlineData("Schokoladenkuchen", "Glutenfreier Kuchen")]
+    [InlineData("Milchreiskuchen", "Glutenfreier Kuchen")]
+    [InlineData("Torte", "Glutenfreie Torte")]
+    [InlineData("Nusstorte", "Glutenfreie Torte")]
+    [InlineData("Obsttorten", "Glutenfreie Torte")]
+    [InlineData("Linzertorte", "Glutenfreie Linzertorte")]
+    [InlineData("Apfelstrudel", "Glutenfreier Strudel")]
+    [InlineData("Nussgipfel", "Glutenfreie Gipfel")]
+    [InlineData("Apfelwähe", "Glutenfreie Wähe")]
+    [InlineData("Wähen", "Glutenfreie Wähe")]
+    [InlineData("panierte Schnitzel", "Glutenfrei Paniertes")]
+    [InlineData("paniertes Fischfilet", "Glutenfrei Paniertes")]
+    [InlineData("Schnitzel, paniert", "Glutenfrei Paniertes")]
+    [InlineData("Chicken Nuggets", "Glutenfreie Nuggets")]
+    [InlineData("Tofu-Nuggets", "Glutenfreie Nuggets")]
+    [InlineData("Fischnuggets", "Glutenfreie Nuggets")]
+    [InlineData("Lachs-Nuggets", "Glutenfreie Nuggets")]
+    public void GlutenAvoider_GetsTheSwap(string ingredient, string expected)
+    {
+        var (verdict, swap) = Rate(ingredient, FoodTraits.Gluten);
+
+        Assert.Equal(Verdict.Yellow, verdict);
+        Assert.Equal(expected, swap?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("Apfelkuchen", "Glutenfreier Kuchen")]
+    [InlineData("Nusstorte", "Glutenfreie Torte")]
+    [InlineData("Apfelstrudel", "Glutenfreier Strudel")]
+    [InlineData("Nussgipfel", "Glutenfreie Gipfel")]
+    [InlineData("Apfelwähe", "Glutenfreie Wähe")]
+    [InlineData("panierte Schnitzel", "Glutenfrei Paniertes")]
+    [InlineData("Chicken Nuggets", "Glutenfreie Nuggets")]
+    public void WheatAvoider_GetsTheSwapWithoutWheatStarch(string ingredient, string swap)
+    {
+        Assert.Equal(swap + WithoutStarch, Rate(ingredient, FoodTraits.Wheat).Swap?.ToDisplay);
+        Assert.Equal(swap + WithoutStarch, Rate(ingredient, FoodTraits.Gluten | FoodTraits.Wheat).Swap?.ToDisplay);
+    }
+
+    /// <summary>A cake the recipe already calls gluten-free may hold wheat starch: only the label tells.</summary>
+    [Fact]
+    public void GlutenFreeCake_IsFineForGlutenAndALabelCheckForWheat()
+    {
+        Assert.Equal(Verdict.Green, new RecipeScorer(Kb, Kb).Score([Line("glutenfreier Apfelkuchen")], Avoiding(FoodTraits.Gluten)).Verdict);
+        Assert.True(Rate("glutenfreier Apfelkuchen", FoodTraits.Wheat).Swap?.LabelCheck);
+    }
+
+    /// <summary>The swap changes the dough or the coating, never the filling or the food inside.</summary>
+    [Theory]
+    [InlineData("Nussgipfel", FoodTraits.TreeNuts)]
+    [InlineData("Nusstorte", FoodTraits.TreeNuts)]
+    [InlineData("Pistazienkuchen", FoodTraits.Gos)]
+    [InlineData("Quarkstrudel", FoodTraits.Milk)]
+    [InlineData("Milchreiskuchen", FoodTraits.Milk)]
+    [InlineData("paniertes Fischfilet", FoodTraits.Fish)]
+    public void Filling_StaysAProblem(string ingredient, FoodTraits filling)
+    {
+        var swap = Rate(ingredient, FoodTraits.Gluten).Swap;
+
+        Assert.True(swap!.Remaining!.Contains.HasFlag(filling));
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten | filling).Swap);
+    }
+
+    /// <summary>Onion, leek or artichoke bring fructans of their own; the dough is not the only source.</summary>
+    [Theory]
+    [InlineData("Zwiebelkuchen")]
+    [InlineData("Lauchkuchen")]
+    [InlineData("Zwiebelwähe")]
+    [InlineData("Lauchwähe")]
+    [InlineData("Zwiebelstrudel")]
+    [InlineData("Lauchstrudel")]
+    [InlineData("panierte Zwiebelringe")]
+    [InlineData("panierte Artischocken")]
+    [InlineData("Zwiebelbrot")]
+    public void FillingWithFructans_IsSolvedForGlutenOnly(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.Fructans).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten | FoodTraits.Fructans).Swap);
+
+        var swap = Rate(ingredient, FoodTraits.Gluten).Swap;
+        Assert.NotNull(swap);
+        Assert.True(swap.Remaining!.Contains.HasFlag(FoodTraits.Fructans));
+        Assert.NotNull(Rate(ingredient, FoodTraits.Wheat).Swap);
+    }
+
+    /// <summary>The spring onion greens replace the onion, not its breading.</summary>
+    [Fact]
+    public void SwapForTheFood_LeavesTheFructansOfTheBreading()
+    {
+        var greens = Kb.FindAll("panierte Zwiebelringe", "panierte Zwiebelringe", CookingContext.Any)
+            .Single(s => s.ToDisplay == "Frühlingszwiebelgrün");
+
+        Assert.False(greens.Fixes!.Traits.HasFlag(FoodTraits.Fructans));
+        Assert.Equal("Frühlingszwiebelgrün", Rate("Zwiebeln", FoodTraits.Fructans).Swap?.ToDisplay);
+    }
+
+    [Theory]
+    [InlineData("Apfelkuchen")]
+    [InlineData("Quarkstrudel")]
+    [InlineData("panierte Schnitzel")]
+    [InlineData("Roggenbrot")]
+    public void FillingWithoutFructans_IsSolvedForFructans(string ingredient) =>
+        Assert.False(Rate(ingredient, FoodTraits.Fructans).Swap!.Remaining!.Contains.HasFlag(FoodTraits.Fructans));
+
+    /// <summary>A breaded food is dipped in egg, so the swap says nothing for who avoids egg too.</summary>
+    [Fact]
+    public void Breaded_IsNoSwapForGlutenAndEgg() =>
+        Assert.Null(Rate("panierte Schnitzel", FoodTraits.Gluten | FoodTraits.Egg).Swap);
+
+    /// <summary>A food inside with gluten of its own keeps it: only the dough or the breading is swapped.</summary>
+    [Theory]
+    [InlineData("panierter Seitan")]
+    [InlineData("Seitan, paniert")]
+    [InlineData("panierte Seitanschnitzel")]
+    [InlineData("panierte Tortellini")]
+    [InlineData("panierte Maultaschen")]
+    [InlineData("panierte Spätzle")]
+    [InlineData("panierte Dinkelbratlinge")]
+    [InlineData("Couscous-Nuggets")]
+    [InlineData("panierte Nudeln")]
+    [InlineData("Seitanstrudel")]
+    [InlineData("Nudelstrudel")]
+    [InlineData("Griessstrudel")]
+    [InlineData("Couscous-Kuchen")]
+    [InlineData("Strudel mit Grünkern")]
+    [InlineData("Gemüsestrudel mit Grünkern")]
+    [InlineData("Grünkern-Gemüse-Strudel")]
+    [InlineData("Grünkernwähe")]
+    [InlineData("Wähe mit Dinkel")]
+    [InlineData("Strudel mit Weizenkörnern")]
+    [InlineData("Dinkelkörner-Strudel")]
+    [InlineData("Zartweizen-Strudel")]
+    [InlineData("Emmerbratlinge, paniert")]
+    [InlineData("200 g Seitan, mit Paniermehl paniert")]
+    [InlineData("panierte Nudeln mit Paniermehl")]
+    [InlineData("Strudel mit Spinat, Dinkel und Feta")]
+    [InlineData("Strudel mit Spinat, Weizen und Feta")]
+    [InlineData("Strudel mit Feta (und Dinkel)")]
+    [InlineData("Strudel mit Linsen aus der Dose, Dinkel und Feta")]
+    [InlineData("Wähe mit Lauch, Dinkel und Käse")]
+    [InlineData("Strudel gefüllt Dinkel")]
+    [InlineData("Strudel, gefüllt: Dinkel, Lauch")]
+    [InlineData("panierte vegane Schnitzel")]
+    [InlineData("Vegane Schnitzel, paniert")]
+    [InlineData("panierte Veggie-Schnitzel")]
+    [InlineData("paniertes veganes Cordon bleu")]
+    [InlineData("Wähe mit veganem Speck")]
+    public void FoodInsideWithGluten_GetsNoSwap(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Wheat).Swap);
+    }
+
+    /// <summary>Whether a dumpling holds wheat depends on the product, also without its breading.</summary>
+    [Fact]
+    public void FoodInsideThatMayHoldGluten_IsNotSolved() =>
+        Assert.Null(Rate("panierte Knödel", FoodTraits.Gluten).Swap);
+
+    /// <summary>The swap for nuggets replaces the whole product, so nothing of the vegan one stays.</summary>
+    [Fact]
+    public void VeganNuggets_KeepTheirSwap() =>
+        Assert.Equal("Glutenfreie Nuggets", Rate("vegane Nuggets", FoodTraits.Gluten).Swap?.ToDisplay);
+
+    /// <summary>The celery, carrot or soy under the breading, or the apple in the bread, still cross-reacts.</summary>
+    [Theory]
+    [InlineData("panierter Sellerie")]
+    [InlineData("panierte Selleriescheiben")]
+    [InlineData("panierte Karotten")]
+    [InlineData("panierter Tofu")]
+    [InlineData("Tofu-Nuggets")]
+    [InlineData("Karotten-Nuggets")]
+    [InlineData("Apfelstrudel")]
+    [InlineData("Apfelbrot")]
+    public void FoodInside_KeepsItsPollenKinds(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.BirchPollenFoods).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten | FoodTraits.BirchPollenFoods).Swap);
+        Assert.NotNull(Rate(ingredient, FoodTraits.Gluten).Swap);
+    }
+
+    /// <summary>Oats count as gluten but are no wheat, so the patty inside only matters without gluten.</summary>
+    [Fact]
+    public void OatsInside_AreNoWheat()
+    {
+        Assert.Null(Rate("panierte Haferbratlinge", FoodTraits.Gluten).Swap);
+        Assert.Equal("Glutenfrei Paniertes" + WithoutStarch, Rate("panierte Haferbratlinge", FoodTraits.Wheat).Swap?.ToDisplay);
+    }
+
+    /// <summary>A word for the grain, the dough or the breading itself is no second food.</summary>
+    [Theory]
+    [InlineData("Dinkelkuchen", "Glutenfreier Kuchen")]
+    [InlineData("Kuchen aus Mürbeteig", "Glutenfreier Kuchen")]
+    [InlineData("Biskuittorte", "Glutenfreie Torte")]
+    [InlineData("Blätterteigstrudel", "Glutenfreier Strudel")]
+    [InlineData("Kuchen mit Mürbeteig", "Glutenfreier Kuchen")]
+    [InlineData("Kuchen mit Dinkelvollkornmehl", "Glutenfreier Kuchen")]
+    [InlineData("Strudel mit Äpfeln aus Dinkel", "Glutenfreier Strudel")]
+    [InlineData("Apfelstrudel mit Semmelbröseln", "Glutenfreier Strudel")]
+    [InlineData("Emmerkuchen", "Glutenfreier Kuchen")]
+    [InlineData("Schnitzel, mit Mehl paniert", "Glutenfrei Paniertes")]
+    [InlineData("Schnitzel, mit Weizenmehl paniert", "Glutenfrei Paniertes")]
+    [InlineData("paniertes Cordon bleu", "Glutenfrei Paniertes")]
+    [InlineData("Hafer-Cookies", "Glutenfreie Cookies")]
+    [InlineData("gefüllter Dinkelstrudel", "Glutenfreier Strudel")]
+    [InlineData("Strudel mit Äpfeln, Dinkelmehl", "Glutenfreier Strudel")]
+    [InlineData("Laugengipfel", "Glutenfreie Gipfel")]
+    public void WordForTheDoughOrBreading_KeepsTheSwap(string ingredient, string expected) =>
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
+
+    /// <summary>The recipe needs a dough there, so the finished bake is no swap for it.</summary>
+    [Theory]
+    [InlineData("1 Pck. Strudelteig für Apfelstrudel")]
+    [InlineData("Blätterteig für den Strudel")]
+    [InlineData("1 Kuchenteig für die Wähe")]
+    [InlineData("1 Mürbeteig für Linzertorte")]
+    public void DoughForABake_GetsNoBakeSwap(string ingredient) =>
+        Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any),
+            s => !s.LabelCheck && (s.ToDisplay.Contains("Strudel", StringComparison.Ordinal)
+                || s.ToDisplay.Contains("Wähe", StringComparison.Ordinal)
+                || s.ToDisplay.Contains("torte", StringComparison.Ordinal)));
+
+    /// <summary>What the flour is for or the crumbs are made of is no second food in the line.</summary>
+    [Theory]
+    [InlineData("200 g Mehl für den Zwiebelkuchen", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für Spätzle", "Glutenfreie Mehlmischung")]
+    [InlineData("Pizzamehl", "Glutenfreie Mehlmischung")]
+    [InlineData("Spätzle-Mehl", "Glutenfreie Mehlmischung")]
+    [InlineData("Gersten-Mehl", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für Kuchen und Spätzle", "Glutenfreie Mehlmischung")]
+    [InlineData("500 g Mehl für Pizza und Brot", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für Nudeln", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl für die Brötchen", "Glutenfreie Mehlmischung")]
+    [InlineData("200 g Mehl mit 1 TL Backpulver", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl und Backpulver", "Glutenfreie Mehlmischung")]
+    [InlineData("Gersten- und Weizenmehl", "Glutenfreie Mehlmischung")]
+    [InlineData("Mehl aus Grünkern", "Glutenfreie Mehlmischung")]
+    [InlineData("Paniermehl aus alten Brötchen", "Glutenfreies Paniermehl")]
+    [InlineData("Paniermehl aus dem alten Brot", "Glutenfreies Paniermehl")]
+    [InlineData("Semmelbrösel, selbst gemacht aus altem Brot", "Glutenfreies Paniermehl")]
+    [InlineData("Paniermehl (oder Zwieback)", "Glutenfreies Paniermehl")]
+    public void WordAboutTheFlour_KeepsItsSwap(string ingredient, string expected)
+    {
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Fructans).Swap?.ToDisplay);
+    }
+
+    /// <summary>Without flour in the line the bread it is for is the only thing to swap.</summary>
+    [Fact]
+    public void ButterForTheBread_KeepsTheSwapOfTheBread() =>
+        Assert.Equal("Glutenfreies Brot", Rate("Butter für Brot", FoodTraits.Gluten).Swap?.ToDisplay);
+
+    /// <summary>Onion flour is onion, not flour for onions.</summary>
+    [Fact]
+    public void OnionCrumbs_KeepTheirFructans() =>
+        Assert.Null(Rate("Zwiebel-Paniermehl", FoodTraits.Fructans).Swap);
+
+    /// <summary>Emmer is wheat in compounds too; "Schlemmer" only holds the letters.</summary>
+    [Theory]
+    [InlineData("Emmerbratlinge", true)]
+    [InlineData("Schlemmertopf", false)]
+    public void Emmer_CountsAtTheStartOfAWord(string ingredient, bool wheat) =>
+        Assert.Equal(wheat, TraitMatcher.LoadEmbedded().Match(ingredient, string.Empty).Contains.HasFlag(FoodTraits.Wheat));
+
+    /// <summary>"Glutenfrei" took the fructans of the grain, so the swap for the food solves the rest.</summary>
+    [Theory]
+    [InlineData("Knoblauch-Baguette, glutenfrei", "Knoblauchöl")]
+    [InlineData("glutenfreie panierte Zwiebelringe", "Frühlingszwiebelgrün")]
+    public void GlutenFreeLine_GetsTheSwapForTheFood(string ingredient, string expected) =>
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Fructans).Swap?.ToDisplay);
+
+    [Theory]
+    [InlineData("Reiskuchen")]
+    [InlineData("Butter für den Kuchen")]
+    [InlineData("unpanierte Schnitzel")]
+    public void LineWithoutGlutenOfABake_GetsNoBakeSwap(string ingredient) =>
+        Assert.DoesNotContain(Kb.FindAll(ingredient, ingredient, CookingContext.Any),
+            s => s.Fixes?.Traits.HasFlag(FoodTraits.Gluten) == true && !s.LabelCheck);
+
+    /// <summary>The soy sauce brings gluten, but no fructans: the pasta swap still settles those.</summary>
+    [Theory]
+    [InlineData("Nudeln in Sojasauce", "Glutenfreie Nudeln")]
+    [InlineData("Brot in Bier", "Glutenfreies Brot")]
+    public void MediumWithGluten_LeavesTheSwapForFructans(string ingredient, string expected)
+    {
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Fructans).Swap?.ToDisplay);
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+    }
+
+    [Theory]
+    [InlineData("Tofu-Nuggets in Tomatensauce")]
+    [InlineData("Lachs-Nuggets in Tomatensauce")]
+    [InlineData("Chicken Nuggets in Tomatensauce")]
+    public void NuggetsInASauce_KeepTheirSwap(string ingredient)
+    {
+        Assert.Equal("Glutenfreie Nuggets", Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
+        Assert.Equal("Glutenfreie Nuggets" + WithoutStarch, Rate(ingredient, FoodTraits.Wheat).Swap?.ToDisplay);
+    }
+
+    /// <summary>What an "ohne … mit" adds is a food inside: with gluten of its own it stays.</summary>
+    [Theory]
+    [InlineData("Strudel ohne Zucker mit Dinkel")]
+    [InlineData("Strudel ohne Ei mit Nudeln")]
+    [InlineData("Wähe ohne Käse mit veganem Speck")]
+    [InlineData("Strudel ohne Ei mit Nudeln und glutenfreiem Brot")]
+    public void AddedFoodWithGluten_GetsNoSwap(string ingredient)
+    {
+        Assert.Null(Rate(ingredient, FoodTraits.Gluten).Swap);
+        Assert.Null(Rate(ingredient, FoodTraits.Wheat).Swap);
+    }
+
+    /// <summary>A qualifier of the added food clears that food, so only the dough is left to swap.</summary>
+    [Theory]
+    [InlineData("Strudel ohne Ei mit glutenfreien Nudeln", "Glutenfreier Strudel")]
+    [InlineData("Kuchen ohne Zucker mit Mandeln", "Glutenfreier Kuchen")]
+    [InlineData("Kuchen ohne Zucker mit Dinkelmehl", "Glutenfreier Kuchen")]
+    public void AddedFoodWithoutGluten_KeepsTheSwap(string ingredient, string expected) =>
+        Assert.Equal(expected, Rate(ingredient, FoodTraits.Gluten).Swap?.ToDisplay);
+
+    private static RecipeIngredient Line(string ingredient) =>
+        new("4 " + ingredient, ingredient, null, StructuralRole.Supporting, CookingContext.Any);
+
+    private static IntoleranceSettings Avoiding(FoodTraits avoid) =>
+        new IntoleranceSettings(false, false, true) with { Avoid = avoid };
+
+    private static (Verdict Verdict, Substitution? Swap) Rate(string ingredient, FoodTraits avoid)
+    {
+        var settings = Avoiding(avoid);
+        var assessment = new RecipeScorer(Kb, Kb).Score([Line(ingredient)], settings);
+        return (assessment.Verdict, VerdictRule.ChooseSubstitution(assessment.Flags.Single(), [settings]));
+    }
+}

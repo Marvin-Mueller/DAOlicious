@@ -32,7 +32,7 @@ function textPdf(lines: string[]): Buffer {
   return Buffer.from(out, 'latin1');
 }
 
-test('Receipt: a PDF from the shop app is read and checked like pasted text', async ({ page }) => {
+test('Receipt: a PDF from the shop app is read and checked like pasted text', { tag: '@ingest' }, async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

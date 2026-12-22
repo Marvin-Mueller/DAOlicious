@@ -5,18 +5,18 @@ using DAOlicious.Web.Localization;
 namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
-/// The measured histamine line under a "Why?" reason (ADR 0075): what studies found in the food
-/// group, per serving when the ingest knows the grams, otherwise per kilogram. Pure text from the
+/// The measured histamine values under a "Why?" reason (ADR 0075): what studies found in the food
+/// group, per serving when the ingest knows the grams, otherwise per kilogram. Pure texts from the
 /// stored flag; a detail next to the SIGHI rating, never a reason of its own.
 /// </summary>
 public static class MeasuredText
 {
     /// <summary>
-    /// "Measured in raw milk cheese: typically 0.4 mg, at most 7.8 mg histamine per serving
-    /// (20 samples)." Null when the flag has no measured values or histamine does not matter
+    /// "Histamine in raw milk cheese, per serving" with typical and highest amount and the
+    /// number of samples as facts of their own. Null when the flag has no measured values or histamine does not matter
     /// for the audience.
     /// </summary>
-    public static string? Measured(this Texts t, FlaggedIngredientDto flag, bool histamineMatters)
+    public static MeasuredFacts? Measured(this Texts t, FlaggedIngredientDto flag, bool histamineMatters)
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(flag);
@@ -30,16 +30,18 @@ public static class MeasuredText
             ? (typical, max)
             : ((decimal, decimal)?)null;
         var (low, high) = perServing ?? (m.Typical, m.Max);
-        var (typicalText, maxText) = (Amount(t, low), Amount(t, high));
-        return (perServing is not null, IsDrink(m.Group), m.Median is not null) switch
+        var title = (perServing is not null, IsDrink(m.Group)) switch
         {
-            (true, _, true) => t["Why.Measured.Serving", group, typicalText, maxText, m.Samples],
-            (true, _, false) => t["Why.Measured.ServingMean", group, typicalText, maxText, m.Samples],
-            (false, true, true) => t["Why.Measured.Litre", group, typicalText, maxText, m.Samples],
-            (false, true, false) => t["Why.Measured.LitreMean", group, typicalText, maxText, m.Samples],
-            (false, false, true) => t["Why.Measured.Kg", group, typicalText, maxText, m.Samples],
-            (false, false, false) => t["Why.Measured.KgMean", group, typicalText, maxText, m.Samples],
+            (true, _) => t["Why.Measured.Serving", group],
+            (false, true) => t["Why.Measured.Litre", group],
+            (false, false) => t["Why.Measured.Kg", group],
         };
+        return new MeasuredFacts(title,
+        [
+            (m.Median is not null ? t["Why.Measured.Typical"] : t["Why.Measured.Mean"], Amount(t, low)),
+            (t["Why.Measured.Max"], Amount(t, high)),
+            (t["Why.Measured.Samples"], m.Samples.ToString(t.Language.Culture)),
+        ]);
     }
 
     /// <summary>
@@ -104,3 +106,8 @@ public static class MeasuredText
         };
     }
 }
+
+/// <summary>Measured values as separate facts: what was measured, then a label and a value each.</summary>
+/// <param name="Title">"Histamine in raw milk cheese, per serving".</param>
+/// <param name="Rows">Label and value, e.g. "at most" and "7.8 mg".</param>
+public sealed record MeasuredFacts(string Title, IReadOnlyList<(string Label, string Value)> Rows);

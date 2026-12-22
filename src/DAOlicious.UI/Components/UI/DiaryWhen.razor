@@ -1,0 +1,25 @@
+@using System.Globalization
+@* When it was eaten or felt: now unless somebody says otherwise, never later than now. *@
+<div class="field">
+    <label for="diary-at" class="field__label">@T["Diary.When"]</label>
+    <input id="diary-at" type="datetime-local" class="input" value="@Text(At)" max="@Text(Now)" @onchange="ChangeAsync" />
+</div>
+
+@code {
+    private const string Format = "yyyy-MM-dd'T'HH:mm";
+
+    /// <summary>The chosen local time.</summary>
+    [Parameter, EditorRequired] public DateTime At { get; set; }
+
+    /// <summary>Another time was chosen.</summary>
+    [Parameter] public EventCallback<DateTime> AtChanged { get; set; }
+
+    /// <summary>The device's local time.</summary>
+    [Parameter, EditorRequired] public DateTime Now { get; set; }
+
+    private static string Text(DateTime time) => time.ToString(Format, CultureInfo.InvariantCulture);
+
+    // A cleared field means now, as on the web.
+    private Task ChangeAsync(ChangeEventArgs e) => AtChanged.InvokeAsync(
+        DateTime.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var at) && at < Now ? at : Now);
+}

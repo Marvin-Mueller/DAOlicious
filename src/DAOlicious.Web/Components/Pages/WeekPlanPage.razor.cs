@@ -57,42 +57,13 @@ public partial class WeekPlanPage
 
     private int? AddedRecipes => int.TryParse(AddedRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
-    private sealed record ShownMeal(PlannedMeal Entry, string Title, Verdict? Verdict, TextRef Party, LeftoverRole? Leftover)
-    {
-        /// <summary>Yellow only because of lines no list knows: "Ungeprüft" (ADR 0074).</summary>
-        public bool Uncertain { get; init; }
-
-        /// <summary>Names of the party's people, for the day's avatars.</summary>
-        public IReadOnlyList<string> Eaters { get; init; } = [];
-
-        /// <summary>Fish and meat to buy on the cooking day (histamine-sensitive party only).</summary>
-        public IReadOnlyList<string> Fresh { get; init; } = [];
-
-        /// <summary>Eaten from an earlier cooking (meal prep, docs/features/meal-prep.md).</summary>
-        public bool FromLeftovers { get; init; }
-
-        /// <summary>Day of that cooking, when it is not the day before.</summary>
-        public DateOnly? CookedOn { get; init; }
-
-        /// <summary>Days the meal-prep sheet offers; null when the meal cannot be cooked ahead.</summary>
-        public IReadOnlyList<BatchDay>? BatchDays { get; init; }
-
-        /// <summary>Portions to cook when later meals or the freezer eat from it.</summary>
-        public int? CookFor { get; init; }
-
-        /// <summary>The cooking feeds only the next day and no freezer portions.</summary>
-        public bool ForTomorrow { get; init; }
-
-        /// <summary>The photo the household sees everywhere else; null without one.</summary>
-        public string? Image { get; init; }
-
-        /// <summary>The stored recipe, when it could be read (for an occasion's timeline).</summary>
-        public DAOlicious.Data.RecipeDetail? Detail { get; init; }
-    }
-
     private DateOnly _today;
     private DateOnly _weekStart;
     private List<ShownMeal> _meals = [];
+
+    /// <summary>Days the meal-prep sheet offers, for each meal that can be cooked ahead.</summary>
+    private Dictionary<string, IReadOnlyList<BatchDay>> _batchDays = [];
+
     private int _upcoming;
     private int _openEvenings;
     private DAOlicious.Web.Shopping.ShoppingCost? _cost;
@@ -111,27 +82,11 @@ public partial class WeekPlanPage
         // An unreadable recipe DB (missing, locked, broken) keeps the plan with the stored titles.
         var recipes = new FailSafeRecipeQuery(RecipeQuery, Logs.CreateLogger<WeekPlanPage>());
         var plan = Plan.GetAll();
-        // Same dish on consecutive days, eaten by someone histamine-sensitive (pairs may span weeks).
-        // Batches may reach into the week before, so the whole plan is read.
-        var leftovers = Leftovers.Roles(plan, m => Audiences.Resolve(m.AudienceKey).Settings.Any(s => s.HistamineActive));
+        _meals = [.. ShownMeal.Week(plan, _weekStart, PartyOf, id => recipes.GetById(id, language))
+            .Select(m => m.Detail is { } recipe ? m with { Image = RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id)) } : m)];
         var cookedIn = CookOnce.CookedIn(plan);
-        _meals = [.. MealPlan.InWeek(plan, _weekStart).Select(entry =>
-        {
-            var party = Audiences.Resolve(entry.AudienceKey);
-            var recipe = recipes.GetById(entry.RecipeId, language);
-            var leftover = leftovers.TryGetValue(entry.Id, out var role) ? role : (LeftoverRole?)null;
-            var rated = recipe?.EvaluatedFor(party.Settings);
-            return recipe is null || rated is null
-                ? new ShownMeal(entry, entry.RecipeTitle, null, party.Label, leftover) { Eaters = [.. party.People.Select(p => p.Name)] }
-                : new ShownMeal(entry, recipe.Title, rated.Verdict, party.Label, leftover)
-                {
-                    Eaters = [.. party.People.Select(p => p.Name)],
-                    Uncertain = rated.Uncertain,
-                    Fresh = party.Settings.Any(p => p.HistamineActive) ? FreshBuying.Items(recipe) : [],
-                    Detail = recipe,
-                    Image = RecipeImage.For(recipe.ImagePath, Extras.Get(recipe.Id)),
-                };
-        }).Select(m => WithCookOnce(m, plan, cookedIn))];
+        _batchDays = _meals.Where(m => MealPrep.CanCookAhead(m.Entry, cookedIn, _today))
+            .ToDictionary(m => m.Entry.Id, m => MealPrep.Days(m.Entry, plan, _today.AddDays(MealPlanEndpoints.DaysAhead)), StringComparer.Ordinal);
         _loadError = recipes.Failed;
         _upcoming = _meals.Count(m => m.Entry.Day >= _today && m.Verdict is not null && !m.FromLeftovers && !m.Entry.FromFreezer);
         _openEvenings = WeekFill.OpenEvenings(plan, _weekStart, _today).Count;
@@ -163,10 +118,8 @@ public partial class WeekPlanPage
         meals.Count == 0 ? MealSlot.Dinner : meals.GroupBy(m => m.Entry.Meal).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).First().Key;
 
     /// <summary>A dish of an occasion shows its course ("Vorspeise") instead of the meal.</summary>
-    private string SlotLabel(PlannedMeal entry) =>
-        _occasions.FirstOrDefault(o => o.Courses.ContainsKey(entry.Id)) is { } view
-            ? PlanOccasionText.Course(view.Courses[entry.Id], T)
-            : PlanDates.Meal(entry.Meal, T);
+    private string? CourseLabel(PlannedMeal entry) =>
+        _occasions.FirstOrDefault(o => o.Courses.ContainsKey(entry.Id)) is { } view ? PlanOccasionText.Course(view.Courses[entry.Id], T) : null;
 
     /// <summary>The list is only queried when some dish has stars from everyone of the party.</summary>
     private bool CanSurprise(FailSafeRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ActiveAudience audience, ContentLanguage? language)
@@ -201,34 +154,11 @@ public partial class WeekPlanPage
         }
     }
 
-    /// <summary>Meal prep (docs/features/meal-prep.md): eaten from an earlier cooking, or cooking for later meals and the freezer.</summary>
-    private ShownMeal WithCookOnce(ShownMeal meal, IReadOnlyList<PlannedMeal> plan, IReadOnlyDictionary<string, PlannedMeal> cookedIn)
+    private MealParty PartyOf(string key)
     {
-        var entry = meal.Entry;
-        var fed = plan.Where(l => cookedIn.TryGetValue(l.Id, out var source) && source.Id == entry.Id).ToList();
-        var batch = fed.Count > 0 || entry.FreezerPortions > 0;
-        var source = cookedIn.GetValueOrDefault(entry.Id);
-        return meal with
-        {
-            FromLeftovers = source is not null,
-            CookedOn = source is not null && source.Day != entry.Day.AddDays(-1) ? source.Day : null,
-            BatchDays = MealPrep.CanCookAhead(entry, cookedIn, _today) ? MealPrep.Days(entry, plan, _today.AddDays(MealPlanEndpoints.DaysAhead)) : null,
-            CookFor = batch ? Portions.ToBuy(MealPlanEndpoints.PortionsFor(fed.Prepend(entry), entry.FreezerPortions, Audiences)) : null,
-            ForTomorrow = fed.All(m => m.Day == entry.Day.AddDays(1)),
-        };
+        var party = Audiences.Resolve(key);
+        return new(party.People, party.Label);
     }
-
-    /// <summary>
-    /// A chip in the day strip: the same address plus the day, so the jump needs no request.
-    /// js/hash-fold.js opens the fold when the day sits in it. The path is spelled out because
-    /// the base href is the root.
-    /// </summary>
-    private string StripHref(DateOnly day) =>
-        $"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}#day-{day.DayNumber}";
-
-    /// <summary>Fill the day in the natural order: dinner first, then lunch, then breakfast.</summary>
-    private static MealSlot DefaultMeal(List<ShownMeal> meals) =>
-        new[] { MealSlot.Dinner, MealSlot.Lunch, MealSlot.Breakfast }.FirstOrDefault(s => meals.All(m => m.Entry.Meal != s), MealSlot.Dinner);
 
     /// <summary>Only the shown week that holds today folds its past days; a past week shows all of them.</summary>
     private List<DateOnly> _pastDays = [];

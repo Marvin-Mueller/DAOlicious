@@ -25,3 +25,6 @@
 .traits__none { margin-top: var(--space-2); }
 /* `display` rules above and in app.css beat the browser rule for [hidden]. */
 .traits [hidden] { display: none; }
+
+/* What the Low FODMAP shortcut ticks is said once it is chosen; until then the chip alone. */
+[data-low-fodmap]:not(:has(input[name="lowFodmap"]:checked)) > .hint { display: none; }

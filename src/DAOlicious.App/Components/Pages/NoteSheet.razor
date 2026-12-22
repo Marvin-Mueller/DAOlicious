@@ -1,0 +1,22 @@
+@page "/recipe/{Id}/note"
+@inherits HouseholdView
+
+@* The household's note, in a native sheet (ADR 0088); saving leads back to the recipe, which closes the sheet. *@
+@if (_shown is { } shown && !Recipes.Samples)
+{
+    <RecipeNoteSheet Note="@shown.Extras?.Note" OnSave="Save" />
+}
+
+@code {
+    private ShownRecipe? _shown;
+
+    [Parameter] public string Id { get; set; } = "";
+
+    protected override void Read() => _shown = Recipes.Find(Id);
+
+    private void Save(string? note)
+    {
+        _ = Household.ChangeAsync(data => data.SetNote(Id, note));
+        Navigation.NavigateTo(AppRoutes.Recipe(Id));
+    }
+}

@@ -29,7 +29,10 @@
 
     // The card's visible text in reading order: title, intro, headings with their lines,
     // thanks and the note. The close button of the full-screen mode is not part of it.
+    // The folded questions count as opened: their summary is a heading, the list follows.
     const blocks = card => [...card.children].filter(el => !el.hidden && !el.matches('button')).flatMap(el => {
+        if (el.tagName === 'DETAILS') return blocks(el);
+        if (el.tagName === 'SUMMARY') return [{ kind: 'heading', text: el.textContent.trim() }];
         if (el.tagName === 'UL') return [...el.children].map(li => ({ kind: 'item', text: li.textContent.trim() }));
         const kind = el.tagName === 'H2' ? 'title'
             : el.tagName === 'H3' ? 'heading'

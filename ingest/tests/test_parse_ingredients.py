@@ -135,6 +135,20 @@ class TestParseIngredientCanonicalName:
             ("3 Feigen, getrocknet", "getrocknete feigen"),
             ("50 g Schinken, luftgetrocknet", "luftgetrockneter schinken"),
             ("2 Gurken, sauer eingelegt", "essiggurke"),
+            ("200 g Lachs, gebeizt", "gebeizter lachs"),
+            ("200 g Lachsfilet, hausgebeizt, in Scheiben", "gebeizter lachs"),
+            ("200 g Lachs, graved", "gebeizter lachs"),
+            ("2 Forellenfilets, gebeizt", "gebeizte forelle"),
+            ("200 g Lachs, gravad", "gebeizter lachs"),
+            ("200 g Lachs, mild gebeizt", "gebeizter lachs"),
+            ("200 g Lachs, selbst gebeizt", "gebeizter lachs"),
+            ("200 g Lachs, frisch gebeizt", "gebeizter lachs"),
+            ("1 Lachsseite, gebeizt", "gebeizter lachs"),
+            ("200 g Kabeljau, gebeizt", "gebeizter kabeljau"),
+            ("200 g Lachs, mild geräuchert", "räucherlachs"),
+            ("200 g Lachs, leicht gebeizt", "gebeizter lachs"),
+            ("2 Saiblinge, gebeizt", "gebeizter saibling"),
+            ("300 g Fischfilet, gebeizt", "gebeizter fisch"),
         ],
     )
     def test_preserved_form_after_the_noun_names_the_food(self, line, name):
@@ -145,6 +159,10 @@ class TestParseIngredientCanonicalName:
         assert parse_ingredient("2 Zwiebeln, eingelegt").name == "zwiebel"
         assert parse_ingredient("400 g Tomaten, geschält").name == "tomate"
         assert parse_ingredient("200 g Lachs, ohne Haut").name == "lachs"
+        assert parse_ingredient("200 g Lachs, frisch").name == "lachs"
+        assert parse_ingredient("600 g Fisch, frisch mariniert").name == "fisch"
+        assert parse_ingredient("600 g Fisch, mild gesalzen").name == "fisch"
+        assert parse_ingredient("600 g Hirschrücken, gebeizt").name == "hirschrücken"
 
     def test_umlauts_kept(self):
         result = parse_ingredient("100 g Brühwürfel")
@@ -383,6 +401,11 @@ def test_mixed_numbers_and_slash_fractions(line: str, amount: float, unit: str |
         ("3 cm Ingwer", "ingwer", "cm"),
         ("100 g Bratspeck in Tranchen", "bratspeck", "g"),
         ("500 g Eglifilets ohne Haut", "eglifilets", "g"),
+        # The cut as a second choice takes its "oder" along.
+        ("500 g Eglifilets mit oder ohne Haut", "eglifilets", "g"),
+        ("500 g Lachs im Stück oder in Tranchen", "lachs", "g"),
+        ("500 g Lachs mit Butter oder ohne Haut", "lachs mit butter oder", "g"),
+        ("500 g Rindfleisch im Stück oder in Würfeln", "rindfleisch", "g"),
         ("50 g gesalzene, geröstete Pistazien", "geröstete pistazien", "g"),
         ("300 g Rüebli , in Würfeli", "rüebli", "g"),
         # a lower-case line keeps its first part: no noun follows

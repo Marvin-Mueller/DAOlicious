@@ -4,7 +4,10 @@
     <a href="@Href" class="row row--compact">
         <span class="row__body">
             <span class="row__title">@Title</span>
-            <span class="row__meta">@Meta</span>
+            @if (Meta is not null)
+            {
+                <span class="row__meta">@Meta</span>
+            }
         </span>
         <Icon Name="chevron-right" Class="row__chevron" />
     </a>
@@ -17,13 +20,13 @@
     /// <summary>Title of the article or course.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
-    /// <summary>Meta line, e.g. "2 Min. Lesezeit".</summary>
+    /// <summary>Meta line, e.g. "2 Min. Lesezeit"; a one-minute read says nothing.</summary>
     [Parameter] public string? Meta { get; set; }
 
     /// <summary>A row for an article in the reader's language, opening it with the way back to <paramref name="returnUrl"/>.</summary>
     public static RenderFragment For(DAOlicious.Web.Articles.Article article, string? returnUrl, Texts t)
     {
         var text = DAOlicious.Web.Articles.ArticleCatalog.Text(article, t.Language);
-        return @<ArticleRow Href="@DAOlicious.Web.Articles.ArticleTopics.Href(article.Id, returnUrl)" Title="@text.Title" Meta="@t["Articles.Minutes", text.Minutes]" />;
+        return @<ArticleRow Href="@DAOlicious.Web.Articles.ArticleTopics.Href(article.Id, returnUrl)" Title="@text.Title" Meta="@(text.Minutes > 1 ? t["Articles.Minutes", text.Minutes] : null)" />;
     }
 }

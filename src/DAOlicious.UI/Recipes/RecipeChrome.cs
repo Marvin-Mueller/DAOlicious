@@ -11,6 +11,9 @@ public sealed record RecipeChromeState(string Id, string Title)
     /// <summary>The household marked it as a favourite.</summary>
     public bool Favorite { get; init; }
 
+    /// <summary>One of the app's samples: it belongs to no household that could keep something with it.</summary>
+    public bool Sample { get; init; }
+
     /// <summary>In the trash: no edit or delete, the page offers "Restore".</summary>
     public bool Deleted { get; init; }
 
@@ -70,9 +73,13 @@ public static class RecipeChrome
         ArgumentNullException.ThrowIfNull(recipe);
         return new(recipe.Title)
         {
-            Actions =
+            Actions = recipe.Sample ? [] :
             [
-                new("favorite", "heart", t["Recipe.Favorite"], new ChromeChange(FavoritePath, recipe.Id)) { Pressed = recipe.Favorite },
+                new("favorite", "heart", t["Recipe.Favorite"], new ChromeChange(FavoritePath, recipe.Id) { OnDevice = true })
+                {
+                    Pressed = recipe.Favorite,
+                    Spoken = recipe.Favorite ? t["Recipe.Favorite.Remove"] : null,
+                },
             ],
             Menu = [.. Menu(t, recipe)],
             Dock = [.. Dock(t, recipe)],
@@ -82,8 +89,12 @@ public static class RecipeChrome
     private static IEnumerable<ChromeItem> Menu(Texts t, RecipeChromeState recipe)
     {
         yield return new("share", "share", t["Recipe.Share"], new ChromeSheet(ShareSheet));
-        yield return new("note", "notebook", recipe.HasNote ? t["Recipe.More.NoteEdit"] : t["Recipe.Note.Add"], new ChromeSheet(NoteSheet));
-        yield return new("portions", "users", t["Portions.Fix"], new ChromeSheet(PortionsSheet));
+        if (!recipe.Sample)
+        {
+            yield return new("note", "notebook", recipe.HasNote ? t["Recipe.More.NoteEdit"] : t["Recipe.Note.Add"], new ChromeSheet(NoteSheet, AppRoutes.Note(recipe.Id)));
+            yield return new("portions", "users", t["Portions.Fix"], new ChromeSheet(PortionsSheet, AppRoutes.Portions(recipe.Id)));
+        }
+
         if (recipe.CanAddPhoto)
         {
             yield return new("photo", "camera", t["Recipe.Media.AddPhoto"], new ChromeSheet(PhotoSheet));
@@ -132,7 +143,7 @@ public static class RecipeChrome
 
         if (recipe.CanPlan)
         {
-            yield return new("plan", "calendar", recipe.PlanLabel ?? t["Plan.Cta"], new ChromeSheet(PlanSheet));
+            yield return new("plan", "calendar", recipe.PlanLabel ?? t["Plan.Cta"], new ChromeSheet(PlanSheet, AppRoutes.Plan(recipe.Id)));
         }
 
         if (recipe.ShopForm is { } form)

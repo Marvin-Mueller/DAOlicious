@@ -56,6 +56,11 @@ public sealed partial class AppFrameTests
     [InlineData("/recipe/42", "/", FrameAction.SwitchTab)]
     [InlineData("/recipe/42", "/shopping?market=x", FrameAction.SwitchTab)]
     [InlineData("/", "/WEEK/", FrameAction.SwitchTab)]
+    [InlineData("/week", "/week/choose?day=2026-12-23&meal=Dinner", FrameAction.Present)]
+    [InlineData("/week/choose?day=2026-12-23&meal=Dinner", "/recipe/42/plan?day=2026-12-23&meal=Dinner", FrameAction.Present)]
+    [InlineData("/recipe/42/plan", "/week?from=2026-12-21#day-739972", FrameAction.SwitchTab)]
+    [InlineData("/week", "/week/meal/m1", FrameAction.Present)]
+    [InlineData("/week", "/week/menu?from=2026-12-21", FrameAction.OpenBrowser)]
     [InlineData("/", "/?q=reis", FrameAction.Stay)]
     [InlineData("/recipe/42", "/recipe/42#steps", FrameAction.Stay)]
     [InlineData("/recipe/42?portions=2", "/recipe/42", FrameAction.Stay)]
@@ -104,11 +109,44 @@ public sealed partial class AppFrameTests
         var texts = Texts.For(UiLanguage.German);
         var recipe = RecipeChrome.For(texts, EveryStep).ForApp();
 
-        Assert.Empty(recipe.Actions);
-        Assert.Equal(["tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
-        Assert.Equal(["cook"], recipe.Dock.Select(item => item.Id));
-        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
+        Assert.Equal(["favorite"], recipe.Actions.Select(item => item.Id));
+        Assert.Equal(["note", "portions", "tried", "source", "edit"], recipe.Menu.Select(item => item.Id));
+        Assert.Equal(["cook", "plan"], recipe.Dock.Select(item => item.Id));
+        Assert.All([.. AppRoutes.Tabs.SelectMany(tab => AppChrome.ForTab(texts, tab).Actions), .. AppChrome.ForShopping(texts).Actions, .. Week(texts).Menu, .. recipe.Actions, .. recipe.Menu, .. recipe.Dock, .. CookChrome.For(texts, "").Actions],
             item => AssertAppImage("bar", item.Icon));
+    }
+
+    [Fact]
+    public void Chrome_OfAFavourite_ShowsTheFilledHeartAndSaysWhatATapDoes()
+    {
+        var texts = Texts.For(UiLanguage.German);
+
+        var on = Assert.Single(RecipeChrome.For(texts, EveryStep with { Favorite = true }).ForApp().Actions);
+
+        Assert.True(on.Pressed);
+        Assert.Equal("Aus den Favoriten entfernen", on.Spoken);
+        AssertAppImage("bar", on.Icon, on: true);
+        Assert.Null(Assert.Single(RecipeChrome.For(texts, EveryStep).Actions).Spoken);
+    }
+
+    [Fact]
+    public void Chrome_SheetsOfTheApp_AreInTheRouteTable()
+    {
+        var chrome = RecipeChrome.For(Texts.For(UiLanguage.German), EveryStep);
+        var sheets = chrome.Menu.Concat(chrome.Dock).Select(item => item.Action).OfType<ChromeSheet>().Select(s => s.AppPath).OfType<string>().ToList();
+
+        Assert.Equal(["/recipe/1/note", "/recipe/1/portions", "/recipe/1/plan"], sheets);
+        Assert.All(sheets, sheet => Assert.Equal(FrameAction.Present, AppRoutes.Decide("/recipe/1?version=original", sheet)));
+        Assert.All(sheets, sheet => Assert.Equal(FrameAction.Push, AppRoutes.Decide(sheet, "/recipe/1")));
+    }
+
+    [Fact]
+    public void Chrome_OfASample_OffersNothingAHouseholdKeeps()
+    {
+        var chrome = RecipeChrome.For(Texts.For(UiLanguage.German), EveryStep with { Sample = true });
+
+        Assert.Empty(chrome.Actions);
+        Assert.DoesNotContain(chrome.Menu, item => item.Id is "note" or "portions");
     }
 
     [Fact]
@@ -127,6 +165,38 @@ public sealed partial class AppFrameTests
 
         Assert.Equal(["scan", "help", "settings"], actions.Select(item => item.Id));
         Assert.Equal(new ChromeOpen(AppRoutes.Scan), actions[0].Action);
+    }
+
+    [Fact]
+    public void Chrome_OfTheAppsWeek_OpensOnTheWebWhatOnlyTheWebCanDo()
+    {
+        var chrome = Week(Texts.For(UiLanguage.German)).ForApp();
+
+        Assert.Equal(["help", "settings"], chrome.Actions.Select(item => item.Id));
+        Assert.Equal([new ChromeOpen("/week/menu?from=2026-12-21"), new ChromeSource("https://example.org/week?from=2026-12-21")], chrome.Menu.Select(item => item.Action));
+    }
+
+    private static PageChrome Week(Texts texts) => AppChrome.ForWeek(texts, new DateOnly(2026, 12, 21), new Uri("https://example.org/"));
+
+    [Fact]
+    public void Chrome_OfTheAppsDiary_OpensHintsAndReportOnTheWeb()
+    {
+        var chrome = AppChrome.ForDiary(Texts.For(UiLanguage.German), "p 1").ForApp();
+
+        Assert.Equal([new ChromeWeb("/diary?person=p%201"), new ChromeOpen("/diary/report?person=p%201")], chrome.Menu.Select(item => item.Action));
+        Assert.Equal(FrameAction.OpenBrowser, AppRoutes.Decide("/diary", "/diary/report?person=p%201"));
+        Assert.All(chrome.Menu, item => AssertAppImage("bar", item.Icon));
+        Assert.Empty(AppChrome.ForDiary(Texts.For(UiLanguage.German), personId: null).Menu);
+    }
+
+    [Fact]
+    public void DiarySheets_LieOverTheDiary_AndLeadBackToIt()
+    {
+        foreach (var sheet in (string[])[AppRoutes.DiaryMeal, AppRoutes.DiaryComplaint])
+        {
+            Assert.Equal(FrameAction.Present, AppRoutes.Decide("/diary", AppRoutes.For(sheet, "p1")));
+            Assert.Equal(FrameAction.SwitchTab, AppRoutes.Decide(sheet, AppRoutes.For("/diary", "p1")));
+        }
     }
 
     /// <summary>iOS ends an app that asks for the camera without saying why.</summary>
@@ -169,10 +239,10 @@ public sealed partial class AppFrameTests
         ShopForm = "shop-cta",
     };
 
-    private static void AssertAppImage(string kind, string icon)
+    private static void AssertAppImage(string kind, string icon, bool on = false)
     {
-        var image = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Resources", "Images", $"{kind}_{icon}.svg"));
-        Assert.Contains($"d=\"{IconPaths.Phosphor[icon].Line}\"", image, StringComparison.Ordinal);
+        var image = File.ReadAllText(Path.Combine(Root, "src", "DAOlicious.App", "Resources", "Images", $"{kind}_{icon}{(on ? "_on" : "")}.svg"));
+        Assert.Contains($"d=\"{(on ? IconPaths.Phosphor[icon].Solid : IconPaths.Phosphor[icon].Line)}\"", image, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -213,12 +283,12 @@ public sealed partial class AppFrameTests
         var project = File.ReadAllText(Path.Combine(app, "DAOlicious.App.csproj"));
         var scripts = Scripts().Matches(page).Select(m => m.Groups[1].Value).ToList();
 
-        Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js"], scripts);
+        Assert.Equal(["recipe-checks.js", "cooking.js", "timer-hero.js", "hash-fold.js"], scripts);
         Assert.All(scripts, script => Assert.Contains($"js\\{script}", project, StringComparison.Ordinal));
         Assert.Contains("src=\"timer-alarms.js\"", page, StringComparison.Ordinal);
         // The project links every stylesheet of the web app, so only the page can miss one.
         Assert.All(
-            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css"],
+            ["checks-reset.css", "shop-move.css", "cooking.css", "timer-hero.css", "cook-swap.css", "plan.css", "plan-hints.css", "plan-move.css", "recipe-more.css"],
             style => Assert.Contains($"href=\"css/{style}\"", page, StringComparison.Ordinal));
         Assert.True(page.IndexOf("js/cooking.js", StringComparison.Ordinal) < page.IndexOf("blazor.webview.js", StringComparison.Ordinal));
     }

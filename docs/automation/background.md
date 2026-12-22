@@ -71,8 +71,9 @@ review slots any more. Three roles, each as its own cloud session:
   PRs a thread forgot to hand over, and raises a stuck alert after 60 min (reviewer.md 2a). PRs that a manual
   thread handed over on a `claude/…` branch are adopted onto `auto/adopt-…` after 30
   minutes without movement (developer.md section 2), because agents may only push to
-  `auto/…`. Threads that hand over a PR stay on it until it is merged. A hand-over needs both
-  labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
+  `auto/…`. Those on guardrail-protected paths cannot be adopted: they stay with their
+  thread, and the watchdog posts the stuck alert for them. Threads that hand over a PR stay
+  on it until it is merged. A hand-over needs both labels `auto` and `auto:review-requested`; the reviewer adds a missing `auto` itself.
 - **Nothing gets stuck:** in every run the reviewer goes through all open PRs (PR hygiene,
   [reviewer.md](reviewer.md), section 2a), but only PRs from the trusted circle (see "Whom
   the automation trusts").
@@ -88,7 +89,8 @@ review slots any more. Three roles, each as its own cloud session:
   full on "ready", every later push and every master push; `scripts/ci-scope.sh` leaves out
   the jobs a change cannot affect (docs and automation scripts: only the light web tests,
   which check docs links across the repo; knowledge base, `extension/` and `e2e/`: the light web
-  tests instead of all; code and texts of the app: no image build). Try a change with
+  tests instead of all; code and texts of the app: no image build; a knowledge base change that
+  leaves the demo data as it is: only the `@ingest` browser tests, [e2e/README.md](../../e2e/README.md)). Try a change with
   `git diff --name-only origin/master... | scripts/ci-scope.sh -`. PRs run the phone E2E only,
   the desktop E2E runs on every master push. Master runs are never cancelled (that turns the
   README badge red); one that is overtaken by a newer push skips its checks. E2E specs that change the shared week

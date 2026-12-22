@@ -18,7 +18,7 @@ test('Substitute worked: the answer shows, the only working substitute stays, th
   await expect(page.locator('#ersatz-geklappt')).toHaveCount(1);
 
   await page.goto('/recipe/yellow-pasta-cremefraiche');
-  await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is folded on the recipe page
+  await page.locator('#vertragen .fold__summary').click(); // "Wie war's?" is folded on the recipe page
   const card = page.locator('#vertragen');
   await expect(card.getByRole('heading', { level: 2, name: 'Wie war’s?' })).toBeVisible();
   // One list: the substitute row follows the people rows, no second heading.

@@ -34,7 +34,8 @@ public sealed partial class KnowledgeBase
             return null;
         }
 
-        var parts = canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        string[] parts = [.. FoodInMedium.Alternatives(
+            canonicalName.Split(Or, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))];
         if (parts.Length < 2)
         {
             return null;
@@ -45,6 +46,12 @@ public sealed partial class KnowledgeBase
     }
 
     private bool Known(string canonicalName) => SingleGap(canonicalName, canonicalName, canonicalName) != KnowledgeGap.Unknown;
+
+    /// <summary>The recipe's own words, or for a state that took over its food "Mais, tiefgekühlt".</summary>
+    private string AlternativeName(string canonicalName, string alternative) =>
+        SingleDisplayName(canonicalName.Contains(alternative.Split(' ')[0], StringComparison.Ordinal)
+            ? alternative
+            : FoodInMedium.StateBehind(alternative));
 
     /// <summary>Worst of the alternatives on every axis; null when none of them carries anything.</summary>
     private IntoleranceProfile? EitherOrProfile(string[] alternatives)
@@ -77,7 +84,9 @@ public sealed partial class KnowledgeBase
     {
         var known = alternatives.Where(Known).ToArray();
         var picks = known.Length < alternatives.Length ? [] : alternatives.Select(a => new Substitution(
-            canonicalName, SingleDisplayName(a), CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
+            canonicalName,
+            AlternativeName(canonicalName, a),
+            CookingContext.Any, SubstitutionQuality.Equivalent, EitherOrNote)
         {
             Fixes = new SubstitutionFixes(true, true, ~FoodTraits.None, a),
         });

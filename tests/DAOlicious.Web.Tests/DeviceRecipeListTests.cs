@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
+using DAOlicious.Web.Api;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
@@ -46,6 +47,19 @@ public sealed class DeviceRecipeListTests
         Assert.False(new DeviceRecipeList(Rated, [Robin], month: 5, UiLanguage.English.Content).OffersTastes);
         Assert.False(_list.OffersSeason(new()));
         Assert.True(_list.OffersSeason(new(OnlyInSeason: true)));
+    }
+
+    [Fact]
+    public void FavouritesAndNotes_CountAsOnTheWeb()
+    {
+        var list = new DeviceRecipeList(Rated, [Robin], month: 5, kept: new Dictionary<string, AppRecipeExtras>
+        {
+            ["2"] = new(Favorite: true, Servings: null, Note: "Mit Estragon"),
+        });
+
+        Assert.Equal(["2"], list.Shown(new(OnlyFavorites: true)).Select(r => r.Id));
+        Assert.Equal(1, list.Counts(new()).For("favorites", "1"));
+        Assert.Equal(["2"], list.Shown(new(Query: "Estragon")).Select(r => r.Id));
     }
 
     /// <summary>The sheets get the list's view in their address and hand it back the same way.</summary>

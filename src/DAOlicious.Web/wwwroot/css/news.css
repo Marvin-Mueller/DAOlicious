@@ -53,6 +53,9 @@
 /* News page */
 .news-day:first-of-type { margin-top: 0; }
 .news-group { margin: var(--space-5) 0 var(--space-1); }
+/* Groups and older days that fold, and the groups of the help page, sit close together. */
+.news-fold { margin-top: var(--space-2); }
+:is(.news-day, [data-help] > .section):has(> .fold) + .section:has(> .fold) { margin-top: var(--space-2); }
 .news-item { padding: var(--space-3) 0; }
 .news-item p { line-height: var(--leading-body); overflow-wrap: break-word; }
 .news-item__title { font-weight: var(--weight-strong); margin-right: var(--space-1); }

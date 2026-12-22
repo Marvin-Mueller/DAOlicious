@@ -105,7 +105,8 @@ public sealed partial class TraitMatcher
     /// A bare meat cut or dish ("Filetstreifen", "Steak", "Geschnetzeltes") right after a fish,
     /// seafood or plant protein in the same word or the word before ("Lachsfiletstreifen",
     /// "Tofu-Geschnetzeltes", "Thunfisch Steak") is that protein, not meat: the cut loses its
-    /// meat traits and its meat substitutes. One rule instead of a counter-entry per pair.
+    /// meat traits and its meat substitutes, but keeps those for its breading ("Fischnuggets").
+    /// One rule instead of a counter-entry per pair.
     /// </summary>
     private static List<(TraitEntry Entry, int End)> WithoutMeatOfProteinCuts(List<(TraitEntry Entry, int End)> found, string text)
     {
@@ -128,7 +129,12 @@ public sealed partial class TraitMatcher
                 && TrimOneSpace(text[p.End..start]) is var gap
                 && (CutLinks.Contains(gap, StringComparer.Ordinal) || OnlyCutsBetweenRegex().IsMatch(gap)));
             return afterProtein
-                ? (f.Entry with { Contains = f.Entry.Contains & ~meat, MayContain = f.Entry.MayContain & ~meat, Alternatives = [] }, f.End)
+                ? (f.Entry with
+                {
+                    Contains = f.Entry.Contains & ~meat,
+                    MayContain = f.Entry.MayContain & ~meat,
+                    Alternatives = [.. f.Entry.Alternatives.Where(a => a.FixesTraits != FoodTraits.None && (a.FixesTraits & meat) == FoodTraits.None)],
+                }, f.End)
                 : f;
         });
     }

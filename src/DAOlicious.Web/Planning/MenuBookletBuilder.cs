@@ -87,6 +87,7 @@ public sealed class MenuBookletBuilder(
         recipe?.EvaluatedFor(table.Party.Settings).Verdict == Verdict.Red)
     {
         CookedOn = cookedIn?.Day,
+        Image = RecipeImage.For(recipe?.ImagePath, extras.Get(meal.RecipeId)),
         Frozen = meal.FromFreezer || (table.HistamineSensitive && cookedIn is not null && cookedIn.Day < meal.Day),
     };
 
@@ -138,6 +139,10 @@ public sealed class MenuBookletBuilder(
         List<PlannedMeal> shown, IReadOnlyList<PlannedMeal> all, IRecipeQuery recipes, ContentLanguage? language) =>
         ShoppingList.ByDepartment(ShoppingList.Merge(
             MealPlan.ShoppingEntries(
-                MealPlanEndpoints.Cookings(shown, all, recipes, language, audiences), StoreText.NewId, id => extras.Get(id).Servings)
+                MealPlanEndpoints.Cookings(shown, all, recipes, language, audiences).Select(WithoutLeftOut), StoreText.NewId, id => extras.Get(id).Servings)
             .Values.SelectMany(e => e)));
+
+    /// <summary>The list lies next to the recipe sheets: nothing is on it that its sheet leaves out.</summary>
+    private static PlannedCooking WithoutLeftOut(PlannedCooking cooking) =>
+        cooking with { Recipe = LeftOutLines.Without(cooking.Recipe, cooking.People) };
 }

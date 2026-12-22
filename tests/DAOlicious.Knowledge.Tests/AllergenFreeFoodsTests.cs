@@ -41,6 +41,7 @@ public class AllergenFreeFoodsTests
     [InlineData("agar-agar")]
     [InlineData("natriumcitrat")]
     [InlineData("neutrales öl")]
+    [InlineData("frischen kräutern")] // "in Öl mit frischen Kräutern"
     [InlineData("getrocknetes basilikum")] // a word of the herbs' own
     [InlineData("morcheln, getrocknet")]
     [InlineData("salatgurke")]
@@ -52,6 +53,12 @@ public class AllergenFreeFoodsTests
     [InlineData("butternuss-kürbis")]
     [InlineData("nusskürbis")]
     [InlineData("butterkohl")]
+    [InlineData("butterrüben")]
+    [InlineData("austernseitlinge")]
+    [InlineData("eierkürbis")]
+    [InlineData("bierrettich")]
+    [InlineData("milchlattich")]
+    [InlineData("hirschhornsalz")]
     [InlineData("buttersalat")]
     [InlineData("ungesüsste kokosmilch")]
     [InlineData("paella-reis")]
@@ -59,6 +66,23 @@ public class AllergenFreeFoodsTests
     [InlineData("römersalatherzen")]
     [InlineData("hefewürfel")]
     [InlineData("nachos natur")]
+    [InlineData("snackgurken")]
+    [InlineData("snack-gurken")]
+    [InlineData("salzwasser")]
+    [InlineData("siedendes salzwasser")]
+    [InlineData("grobkörniger rohzucker")]
+    [InlineData("parfümreis")]
+    [InlineData("popcorn-mais")]
+    [InlineData("holl-rapsöl")]
+    [InlineData("kernlose trauben")]
+    [InlineData("weisse kernlose trauben")]
+    [InlineData("orangenkonfitüre")]
+    [InlineData("geschrotete leinsamen")]
+    [InlineData("rosa grapefruit")]
+    [InlineData("mittelfeiner maisgriess")]
+    [InlineData("hydrolisierte maisstärke")]
+    [InlineData("hydrolysierte maisstärke")]
+    [InlineData("nicht kaltgepresstes olivenöl")]
     public void KnowsAPlainFood_InTheSpellingsOfARecipe(string name) => Assert.True(AllergenFreeFoods.Embedded.Contains(name));
 
     [Theory]
@@ -102,6 +126,17 @@ public class AllergenFreeFoodsTests
     [InlineData("pfeffermischung")]
     [InlineData("paniertes gemüse")]
     [InlineData("scharfe nachos")] // flavoured, often with milk powder
+    [InlineData("nicht getrocknete papaya")] // "nicht" vouches for no word that is open itself
+    [InlineData("rosa pfeffer")] // cashew family
+    [InlineData("rosa kokosraspel")] // dyed, maybe with carmine
+    [InlineData("rosa kokosflocken")]
+    [InlineData("pink kokosraspel")]
+    [InlineData("salzgurken")] // pickled, often with mustard seed
+    [InlineData("nori-snack")] // roasted with soy sauce or sesame oil
+    [InlineData("snackoliven")] // often marinated
+    [InlineData("mikrowellen popcorn-mais")] // with butter or flavouring
+    [InlineData("hydrolysiertes pflanzenprotein")] // soy or wheat
+    [InlineData("oliven in salzwasser")]
     public void DoesNotVouchFor_AnythingElse(string name) => Assert.False(AllergenFreeFoods.Embedded.Contains(name));
 
     [Theory]
@@ -162,6 +197,13 @@ public class AllergenFreeFoodsTests
     [InlineData("basilikum", "1 TL Basilikum, trocken")]
     public void AWordThatAddsNothing_KeepsTheAllergensChecked(string canonical, string raw) =>
         Assert.DoesNotContain(Full.GapOf(canonical, raw), new[] { KnowledgeGap.Allergens, KnowledgeGap.Unknown });
+
+    [Theory]
+    [InlineData("basmatireis oder parfümreis", false)]
+    [InlineData("olivenöl oder holl-rapsöl", false)]
+    [InlineData("basmatireis oder gewürzreis", true)]
+    public void AnEitherOrLine_IsCheckedWhenBothFoodsAre(string name, bool open) =>
+        Assert.Equal(open, Full.GapOf(name, name) is KnowledgeGap.Allergens or KnowledgeGap.Unknown);
 
     [Theory]
     [InlineData("wurzelgemüse")]

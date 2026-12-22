@@ -24,6 +24,7 @@ test('Shopping list: prices from a pasted receipt', async ({ page }, info) => {
     await prices.getByRole('link', { name: 'Vom Kassenzettel übernehmen' }).tap({ timeout: 3_000 });
     await expect(page).toHaveURL(/\/shopping\/receipt$/);
 
+    await page.getByText('Text einfügen').click();
     await page.getByLabel('Text vom Kassenzettel').fill(`COOP\n${item} Bio   3.10 A\nTotal CHF   3.10\n`);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
 
@@ -58,6 +59,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
   const receipt = `MIGROS\n${line}   2.40 A\nTotal CHF   2.40\n`;
   const readReceipt = async () => {
     await page.goto('/shopping/receipt');
+    await page.getByText('Text einfügen').click();
     await page.getByLabel('Text vom Kassenzettel').fill(receipt);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
   };
@@ -72,7 +74,7 @@ test('Shopping list: a picked receipt line is remembered', async ({ page }, info
     // No word of the line fits the item: pick it by hand, the price field stays empty.
     const pick = page.getByLabel(`Zeile vom Kassenzettel für ${item}`);
     await expect(pick).toBeVisible({ timeout: 3_000 });
-    await expect(page.getByText('Fehlt die Zeile zu einem Artikel?')).toBeVisible();
+    await expect(page.getByText('Fehlt eine Zeile?')).toBeVisible();
     await pick.selectOption(`2.40|${line}`);
     await expectNoHorizontalScroll(page);
   }).toPass({ timeout: 60_000 });
@@ -103,6 +105,7 @@ test('Shopping list: a receipt line kept as our product', async ({ page }, info)
   const line = `${item} Bio`;
   const readReceipt = async () => {
     await page.goto('/shopping/receipt');
+    await page.getByText('Text einfügen').click();
     await page.getByLabel('Text vom Kassenzettel').fill(`COOP\n${line}   1.95 A\nTotal CHF   1.95\n`);
     await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).tap());
   };

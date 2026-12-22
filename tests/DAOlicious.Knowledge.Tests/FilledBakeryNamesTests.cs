@@ -242,6 +242,64 @@ public class FilledBakeryNamesTests
         Assert.Contains(swaps, s => s.LabelCheck);
     }
 
+    /// <summary>The filling of a pastry stick or corner is no ingredient to swap: "Käsestangen" ask for no other cheese.</summary>
+    [Theory]
+    [InlineData("käsestangen")]
+    [InlineData("käse-stange")]
+    [InlineData("walnussstangen")]
+    [InlineData("pistazien-ecken")]
+    public void SplitBake_OffersNoSwapForItsFilling(string canonical) =>
+        Assert.DoesNotContain(TraitMatcher.LoadEmbedded().Match(canonical).HeadEntries, e => !e.Bake);
+
+    /// <summary>A typo in "after" would silently drop the gluten again.</summary>
+    [Fact]
+    public void After_NamesOnlyKnownFoods()
+    {
+        var entries = TraitMatcher.LoadEmbedded().Entries;
+        var keys = entries.Select(e => e.Key).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal("", string.Join(", ", entries.SelectMany(e => e.After ?? []).Where(k => !keys.Contains(k)).Distinct()));
+    }
+
+    /// <summary>
+    /// The longest name wins, so a spelling missing in "after" would name only its nut: "Pekannussecken"
+    /// held gluten while "Pecannussecken" did not.
+    /// </summary>
+    [Theory]
+    [InlineData("ecke")]
+    [InlineData("stange")]
+    public void After_NamesEverySpellingOfEveryNut(string pastry)
+    {
+        var entries = TraitMatcher.LoadEmbedded().Entries;
+        var after = entries.Single(e => e.Key == pastry && e.After is not null).After!;
+        var missing =
+            from entry in entries
+            where !entry.Bake && entry.Mode == TraitMatchMode.Part && !entry.Key.Contains(' ', StringComparison.Ordinal)
+                && (entry.Contains & (FoodTraits.Peanut | FoodTraits.TreeNuts | FoodTraits.PineNuts)) != FoodTraits.None
+                && NutNames.Any(nut => entry.Key.EndsWith(nut, StringComparison.Ordinal))
+                && !after.Contains(entry.Key, StringComparer.Ordinal)
+            select entry.Key;
+        Assert.Equal("", string.Join(", ", missing));
+    }
+
+    private static readonly string[] NutNames =
+        ["nuss", "nuesse", "mandel", "kern", "pistazie", "cashew", "pekan", "pecan", "macadamia"];
+
+    /// <summary>Scraped text writes the hyphen in many ways: U+2010, U+2011, en dash, minus, soft hyphen.</summary>
+    [Theory]
+    [InlineData('\u2010')]
+    [InlineData('\u2011')]
+    [InlineData('\u2013')]
+    [InlineData('\u2212')]
+    [InlineData('\u00AD')]
+    public void SplitBake_ReadsEveryDashLikeAHyphen(char dash)
+    {
+        foreach (var name in new[] { "nuss-ecken", "käse-stangen", "haselnuss-ecken", "mond-schnecken" })
+        {
+            var written = name.Replace('-', dash);
+            Assert.True(Contains(written, $"4 {written}").HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), $"U+{(int)dash:X4} in {name}");
+        }
+    }
+
     private static FoodTraits Contains(string canonical, string line) =>
         Kb.LookupProfile(canonical, line)?.Contains ?? FoodTraits.None;
 }

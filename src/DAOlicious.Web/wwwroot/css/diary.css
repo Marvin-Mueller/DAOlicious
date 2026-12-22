@@ -27,15 +27,14 @@
 
 .diary__days { display: grid; gap: var(--space-6); }
 .diary-item {
-    display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    display: flex;
     align-items: center;
     gap: var(--space-3);
     min-height: var(--tap-min);
     padding: var(--space-2) 0;
 }
-.diary-item__time { font: var(--type-subhead); font-variant-numeric: tabular-nums; color: var(--color-text-2); }
-.diary-item__body { display: grid; gap: var(--space-1); min-width: 0; }
+.diary-item__time { flex: none; width: 3.25rem; font: var(--type-subhead); font-variant-numeric: tabular-nums; color: var(--color-text-2); }
+.diary-item__body { flex: 1; display: grid; gap: var(--space-1); min-width: 0; }
 .diary-item__title { font-weight: var(--weight-medium); color: var(--color-text); overflow-wrap: anywhere; }
 a.diary-item__title { text-decoration: none; }
 a.diary-item__title:hover { text-decoration: underline; }
@@ -78,15 +77,15 @@ a.diary-item__title:hover { text-decoration: underline; }
 .diary .diary-hints { margin-block: 0; }
 .diary-hints .section__title { margin: 0; }
 .diary-hints__title { font: var(--type-subhead); font-weight: var(--weight-strong); margin-top: var(--space-2); }
-.diary-hints__base { font: var(--type-footnote); }
-.diary-hints__list { list-style: none; display: grid; gap: var(--space-1); }
-.diary-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); font: var(--type-footnote); }
+.diary-hints__list { list-style: none; display: grid; gap: var(--space-3); }
+.diary-hint { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font: var(--type-footnote); }
+.diary-hint--base .diary-hint__name { font-weight: inherit; }
 .diary-hint__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .diary-hint__count { color: var(--color-text-2); font-variant-numeric: tabular-nums; }
 .diary-hints__learn { display: grid; gap: var(--space-2); justify-items: start; }
 .diary-hints__learn fieldset { display: grid; gap: var(--space-2); }
-.diary-hints__how { font: var(--type-footnote); }
-.diary-hints__more { display: grid; gap: var(--space-3); }
+.diary-hints__how { display: grid; gap: var(--space-2); font: var(--type-footnote); }
+.diary-hints__more[open] { display: grid; gap: var(--space-3); }
 .diary-hints__summary { cursor: pointer; font: var(--type-subhead); color: var(--color-accent); min-height: var(--tap-min); display: flex; align-items: center; }
 .diary-hints__more[open] > .diary-hints__summary { margin-bottom: var(--space-2); }
 
@@ -126,3 +125,26 @@ a.diary-item__title:hover { text-decoration: underline; }
     .diary-report .diary-hints__summary { display: none; }
     .diary-report__table tr { break-inside: avoid; }
 }
+
+/* The diary's days at a glance: the week strip's chips, not in the header, with a dot on days with complaints. */
+.plan-strip.diary-strip { margin: 0 0 var(--space-4); }
+.plan-strip__day { position: relative; }
+.diary-strip__mark {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--color-warn-dot);
+}
+.diary-day { scroll-margin-top: var(--space-4); }
+
+/* One entry: time, photo, what it was, its traffic light and "⋯". */
+.diary-item__photo {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-inner);
+    background: var(--color-surface-2);
+    overflow: hidden;
+}
+.diary-item__photo img { width: 100%; height: 100%; object-fit: cover; }
+.diary-item__verdict { text-decoration: none; }

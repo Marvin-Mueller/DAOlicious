@@ -47,7 +47,7 @@ public static class RecipeEndpoints
                 return Results.LocalRedirect(RecipePath(id));
             }
 
-            extras.SetServings(id, servings == recipe.Servings ? null : servings);
+            extras.SetServings(id, Portions.Correction(servings, recipe.Servings));
             return Results.LocalRedirect(RecipePath(id));
         });
 

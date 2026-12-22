@@ -96,7 +96,7 @@
                aria-label="@T["Markets.RouteLabel", Market.Name]">@T["Markets.Route"]<Icon Name="external" /></a>
         </div>
     </div>
-    @if (OwnMarket.IsOwn(Market))
+    @if (CanFavourite && OwnMarket.IsOwn(Market))
     {
         @* An own shop exists only as a favourite: taking it off deletes it, so ask once. *@
         <details class="confirm market__own-remove">
@@ -109,7 +109,7 @@
             </form>
         </details>
     }
-    else
+    else if (CanFavourite)
     {
         <form method="post" data-enhance action="/shopping/markets/favorite">
             <AntiforgeryToken />
@@ -139,6 +139,9 @@
 
     /// <summary>Whether notes can be added and removed here (the markets page).</summary>
     [Parameter] public bool CanEditNotes { get; set; }
+
+    /// <summary>Whether the heart (or, for an own shop, the bin) is offered here.</summary>
+    [Parameter] public bool CanFavourite { get; set; } = true;
 
     /// <summary>Whether the notes sheet opens with the page (after deleting a note).</summary>
     [Parameter] public bool OpenNotes { get; set; }

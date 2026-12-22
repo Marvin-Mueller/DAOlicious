@@ -1,0 +1,23 @@
+@* One share as an element of its own: name left, numbers right, the bar below. *@
+<div class="share-row">
+    <span class="share-row__name">@Name</span>
+    <span class="share-row__count">@Count</span>
+    <ShareBar Value="Value" Of="Of" From="From" />
+</div>
+
+@code {
+    /// <summary>What is counted.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>The numbers as text, e.g. "7 von 10".</summary>
+    [Parameter, EditorRequired] public string Count { get; set; } = "";
+
+    /// <summary>The part.</summary>
+    [Parameter, EditorRequired] public int Value { get; set; }
+
+    /// <summary>The whole.</summary>
+    [Parameter, EditorRequired] public int Of { get; set; }
+
+    /// <summary>Marks where a goal range starts; it ends with the bar.</summary>
+    [Parameter] public int? From { get; set; }
+}

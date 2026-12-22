@@ -22,7 +22,6 @@ else
 {
     <header class="page-header">
         <h1 class="page-title">@T["Edit.Title"]</h1>
-        <p class="page-subtitle">@T["Edit.Subtitle"]</p>
     </header>
 
     @if (!T.Language.Content.IsOriginal)
@@ -43,15 +42,12 @@ else
     <form method="post" data-enhance @formname="recipe-edit" data-live-hold @onsubmit="HandleSubmit" class="form">
         <AntiforgeryToken />
         <input type="hidden" name="Form.Sent" value="1" />
-        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.Ingredients)" Steps="@(Form?.Steps)" />
+        <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" />
 
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)" />
         <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" ShowLink="OwnRecipe" />
 
-        @if (KeepsOriginal)
-        {
-            <p class="hint edit-ours">@T["Edit.SaveOurs.Hint"]</p>
-        }
+        <p class="hint edit-ours">@(KeepsOriginal ? T["Edit.SaveOurs.Hint"] : T["Edit.Subtitle"])</p>
         <div class="actions">
             <button type="submit" class="btn btn--primary">@SaveLabel</button>
             <a href="@($"/recipe/{Uri.EscapeDataString(Id)}")" class="btn btn--quiet">@T["Common.Cancel"]</a>

@@ -45,7 +45,7 @@ public sealed partial class DiaryEndpointTests
         var test = Assert.Single(Diary.Tests(Person));
         Assert.Equal((TestOutcome.UpTo, 125), (test.Outcome, test.ResultGrams));
         page = await PageAsync();
-        Assert.Contains("Rezepte mit Milch bis 125 g pro Portion", page, StringComparison.Ordinal);
+        Assert.Contains("Milch bis 125 g pro Portion passt jetzt", page, StringComparison.Ordinal);
         Assert.Contains("Milch · bis 125 g", page, StringComparison.Ordinal);
 
         var undone = await PostAsync("/diary/test/undo", ("personId", Person), ("testId", id));

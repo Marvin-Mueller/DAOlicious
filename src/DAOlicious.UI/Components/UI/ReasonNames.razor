@@ -6,16 +6,8 @@
     @Label
     @foreach (var (i, flag) in Flags.Index())
     {
-        var reason = Reasons.IndexOf(flag);
         @(i > 0 ? ", " : " ")
-        @if (SheetHref is null)
-        {
-            <button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(reason)" aria-haspopup="dialog">@flag.DisplayName</button>
-        }
-        else
-        {
-            <a class="swap-link" href="@SheetHref(reason)">@flag.DisplayName</a>
-        }
+        <ReasonName Flag="flag" Reasons="Reasons" SheetHref="SheetHref" />
     }
 </p>
 

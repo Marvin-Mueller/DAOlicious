@@ -17,7 +17,6 @@
 <a href="@ShoppingEndpoints.PagePath" class="back-link"><Icon Name="chevron-left" />@T["Shopping.Title"]</a>
 <header class="page-header">
     <h1 class="page-title">@T["Receipt.Title"]</h1>
-    <p class="page-subtitle">@T["Receipt.Subtitle"]</p>
 </header>
 
 @if (Noted is { } noted)
@@ -147,18 +146,22 @@ else
         <Notice Kind="info">@T["Receipt.NothingRead"]</Notice>
     }
     <ReceiptFileUpload Problem="@Problem" />
-    <form method="post" data-enhance @formname="receipt-read" @onsubmit="Read" class="form receipt-paste">
-        <AntiforgeryToken />
-        <div class="field">
-            <label for="receipt-text" class="field__label">@T["Receipt.Text"]</label>
-            <textarea id="receipt-text" name="Text" class="input input--area" rows="10" required maxlength="@ReceiptText.MaxLength"
-                      aria-describedby="receipt-text-hint" placeholder="@T["Receipt.Text.Placeholder"]">@Text</textarea>
-            <p id="receipt-text-hint" class="field__hint">@T["Receipt.Text.Hint"]</p>
-        </div>
-        <div class="actions">
-            <button type="submit" class="btn btn--primary">@T["Receipt.ReadButton"]</button>
-        </div>
-    </form>
+    @* The photo or PDF is the usual way; pasting the text folds away, open again after a try. *@
+    <details class="group group--add" open="@(_reading is not null)">
+        <summary class="group__summary"><Icon Name="text" />@T["Draft.Text"]</summary>
+        <form method="post" data-enhance @formname="receipt-read" @onsubmit="Read" class="form receipt-paste">
+            <AntiforgeryToken />
+            <div class="field">
+                <label for="receipt-text" class="field__label">@T["Receipt.Text"]</label>
+                <textarea id="receipt-text" name="Text" class="input input--area" rows="10" required maxlength="@ReceiptText.MaxLength"
+                          aria-describedby="receipt-text-hint" placeholder="@T["Receipt.Text.Placeholder"]">@Text</textarea>
+                <p id="receipt-text-hint" class="field__hint">@T["Receipt.Text.Hint"]</p>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn--primary">@T["Receipt.ReadButton"]</button>
+            </div>
+        </form>
+    </details>
 }
 </div>
 

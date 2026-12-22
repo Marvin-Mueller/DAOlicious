@@ -80,5 +80,10 @@
 }
 
 .menu-restaurant {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-block: var(--space-2) var(--space-4);
 }
+.menu-restaurant__label { flex: none; font: var(--type-subhead); color: var(--color-text-2); }
+.menu-restaurant__select { flex: 1; min-width: 0; }

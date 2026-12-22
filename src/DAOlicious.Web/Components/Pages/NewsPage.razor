@@ -14,47 +14,77 @@
 @* What changed, newest first, from CHANGELOG.md in the reader's language (technical
    changes left out). Versions of the same day form one section. Entries with a tour
    come first in their group, so "Show" is right at the top instead of buried in a long
-   day; js/tour.js starts the tour from the ?tour= query. *@
-@foreach (var day in _days)
+   day; js/tour.js starts the tour from the ?tour= query. The newest day shows its first group
+   and folds the rest behind a count; older days fold as a whole, so the page stays short. *@
+@foreach (var (day, i) in _days.Select((d, i) => (d, i)))
 {
-    <section class="section news-day" aria-labelledby="@($"day-{day.Key:yyyyMMdd}")">
-        <h2 id="@($"day-{day.Key:yyyyMMdd}")" class="section__title">@day.Key.ToString(T["News.DateFormat"], T.Language.Culture)</h2>
-        @foreach (var (kind, label) in Groups())
-        {
-            var entries = day.SelectMany(v => v.Of(kind)).OrderBy(e => Tours.Find(e.Tour) is null).ToList();
-            @if (entries.Count > 0)
+    var id = $"day-{day.Key:yyyyMMdd}";
+    var date = day.Key.ToString(T["News.DateFormat"], T.Language.Culture);
+    var groups = Groups(day);
+    @if (i == 0)
+    {
+        <section class="section news-day" aria-labelledby="@id">
+            <h2 id="@id" class="section__title">@date</h2>
+            @Group(groups[0])
+            @foreach (var group in groups.Skip(1))
             {
-                <h3 class="news-group">@label</h3>
-                <ul class="list news-list">
-                    @foreach (var e in entries)
-                    {
-                        <li class="news-item">
-                            <p>
-                                @if (e.Title is not null)
-                                {
-                                    <strong class="news-item__title">@e.Title</strong>
-                                }
-                                @e.Text
-                            </p>
-                            @if (Tours.Find(e.Tour) is { } tour)
-                            {
-                                <a href="@tour.Href" class="btn btn--quiet news-item__tour"
-                                   aria-label="@T["News.ShowTour.Label", e.Title ?? T.Text(tour.Name)]">@T["News.ShowTour"]<Icon Name="chevron-right" /></a>
-                            }
-                        </li>
-                    }
-                </ul>
+                <details class="fold news-fold" data-keep-open="@group.Kind">
+                    <summary class="fold__summary"><h3>@group.Label</h3><span class="fold__value">@group.Entries.Count</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+                    @List(group.Entries)
+                </details>
             }
-        }
-    </section>
+        </section>
+    }
+    else
+    {
+        <SectionFold HeadingId="@id" Title="@date" KeepOpen="@id" Class="news-day" Value="@groups.Sum(g => g.Entries.Count).ToString(T.Language.Culture)">
+            @foreach (var group in groups)
+            {
+                @Group(group)
+            }
+        </SectionFold>
+    }
 }
 </div>
 
 @code {
     private List<IGrouping<DateOnly, ChangeVersion>> _days = [];
 
-    private (ChangeKind Kind, string Label)[] Groups() =>
-        [(ChangeKind.New, T["News.Group.New"]), (ChangeKind.Improved, T["News.Group.Improved"]), (ChangeKind.Fixed, T["News.Group.Fixed"])];
+    private sealed record NewsGroup(ChangeKind Kind, string Label, IReadOnlyList<ChangeEntry> Entries);
+
+    private RenderFragment Group(NewsGroup group) => __builder =>
+    {
+        <h3 class="news-group">@group.Label</h3>
+        @List(group.Entries)
+    };
+
+    private RenderFragment List(IReadOnlyList<ChangeEntry> entries) => __builder =>
+    {
+        <ul class="list news-list">
+            @foreach (var e in entries)
+            {
+                <li class="news-item">
+                    <p>
+                        @if (e.Title is not null)
+                        {
+                            <strong class="news-item__title">@e.Title</strong>
+                        }
+                        @e.Text
+                    </p>
+                    @if (Tours.Find(e.Tour) is { } tour)
+                    {
+                        <a href="@tour.Href" class="btn btn--quiet news-item__tour"
+                           aria-label="@T["News.ShowTour.Label", e.Title ?? T.Text(tour.Name)]">@T["News.ShowTour"]<Icon Name="chevron-right" /></a>
+                    }
+                </li>
+            }
+        </ul>
+    };
+
+    private List<NewsGroup> Groups(IEnumerable<ChangeVersion> day) =>
+        [.. new[] { (ChangeKind.New, T["News.Group.New"]), (ChangeKind.Improved, T["News.Group.Improved"]), (ChangeKind.Fixed, T["News.Group.Fixed"]) }
+            .Select(g => new NewsGroup(g.Item1, g.Item2, [.. day.SelectMany(v => v.Of(g.Item1)).OrderBy(e => Tours.Find(e.Tour) is null)]))
+            .Where(g => g.Entries.Count > 0)];
 
     // Entries about an area the household switched off are left out (ADR 0078).
     protected override void OnInitialized()

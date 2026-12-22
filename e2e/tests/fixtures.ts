@@ -119,3 +119,51 @@ export async function removeMeal(meal: Locator): Promise<void> {
   await openMealMenu(meal);
   await meal.locator('form[action="/week/remove"] button').first().click();
 }
+
+/** Opens an open line's item sheet: "⋯" > "Artikel anpassen" first shows the buttons on the rows. */
+export async function openItem(page: Page, name: string): Promise<void> {
+  const adjusting = page.locator('.shop-edit__done');
+  if (!(await adjusting.isVisible())) {
+    await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
+    await page.getByRole('button', { name: 'Artikel anpassen' }).click();
+    await expect(adjusting).toBeVisible();
+    await expect(adjusting).toBeFocused(); // the pressed row is gone, the keyboard goes on here
+  }
+  await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
+}
+
+/** Picks a market in the sheet behind the market card or, on a trip, behind "Lieber woanders?". */
+export async function pickMarket(page: Page, button: string | RegExp): Promise<void> {
+  await page.locator('button[popovertarget="shop-markets"]').first().click();
+  const sheet = page.locator('#shop-markets');
+  await afterPost(page, () => sheet.getByRole('button', { name: button }).click());
+  await expect(sheet).toBeHidden();
+}
+
+/**
+ * Replaces the recipe form's ingredient or step rows with these lines, as pasting a list into
+ * the first row does (js/recipe-rows.js).
+ */
+export async function fillRows(page: Page, kind: 'Ingredient' | 'Step', lines: string): Promise<void> {
+  const rows = page.locator(`[data-rows="${kind}"] [data-row-field]`);
+  while (await rows.count() > 1) await page.locator(`[data-rows="${kind}"] [data-row-remove]`).first().click();
+  await rows.first().fill('');
+  await rows.first().evaluate((field, text) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', text);
+    field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  }, lines.includes('\n') ? lines : `${lines}\n`);
+}
+
+/** The recipe form's ingredient or step rows as one text, one line each. */
+export async function rowsText(page: Page, kind: 'Ingredient' | 'Step'): Promise<string> {
+  const values = await page.locator(`[data-rows="${kind}"] [data-row-field]`).evaluateAll(
+    fields => fields.map(f => (f as HTMLInputElement).value.trim()).filter(v => v.length > 0));
+  return values.join('\n');
+}
+
+/** Deletes a diary entry: its "⋯" opens the sheet with "Löschen". */
+export async function deleteDiaryEntry(item: Locator): Promise<void> {
+  await item.getByRole('button', { name: /^Mehr zu / }).click();
+  await item.getByRole('button', { name: /^Eintrag löschen/ }).click();
+}

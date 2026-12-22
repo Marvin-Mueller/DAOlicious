@@ -20,9 +20,9 @@ public sealed partial class DiaryEndpointTests
         Assert.True(Fodmap.IsLowFodmap(Profiles.Find(ProfileStore.DefaultId)!.Settings));
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));
         Assert.Contains("Low FODMAP: Karenzphase", page, StringComparison.Ordinal);
-        Assert.Contains("Empfohlen sind 2 bis 6 Wochen.", page, StringComparison.Ordinal);
+        Assert.Contains("2 bis 6 Wochen", page, StringComparison.Ordinal);
         Assert.Contains("data-fodmap-watch", page, StringComparison.Ordinal);
-        Assert.Contains("Laktosefreie Milchprodukte zählen weiter.", page, StringComparison.Ordinal);
+        Assert.Contains("Milchprodukte mit Laktose fallen weg.", page, StringComparison.Ordinal);
 
         _ = await PostAsync("/diary/phase", ("personId", ProfileStore.DefaultId), ("phase", "Testing"), ("diet", "LowFodmap"));
         page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PagePath, UriKind.Relative));

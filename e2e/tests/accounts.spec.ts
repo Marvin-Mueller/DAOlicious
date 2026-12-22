@@ -107,7 +107,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await page.locator('#access-person').selectOption('standard');
   await page.locator('form[action="/account/person"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/profile\/person\/standard\?person=1/);
-  await expect(page.locator('.page-subtitle')).toBeVisible(); // "Das bist du"
+  await expect(page.locator('.person-head__avatar--me')).toBeVisible(); // your own person
 
   await remindersOnThisDevice(page);
   await page.goto('/profile/person/standard');

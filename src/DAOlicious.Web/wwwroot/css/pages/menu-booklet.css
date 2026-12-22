@@ -1,6 +1,8 @@
 /* The printed menu (/week/menu, docs/features/menu-booklet.md): on screen the sheets lie under the options as
-   paper, printed each starts a page. Paper is always light, so the preview shows what comes out
-   of the printer; tints print too (print-color-adjust), nothing is a full-page fill. */
+   paper, printed each starts a page. A sheet is laid out once, at A4 in millimetres and points; the
+   preview is the same sheet scaled to the width there is. Photos and drawings run off the
+   edge of the sheet and nothing over them is translucent: gradients and masks come out as wrong
+   colours in some PDF viewers (Apple's), so there are none. */
 
 .menu-booklet { max-width: var(--content-max); margin-inline: auto; }
 
@@ -16,149 +18,182 @@
 .menu-kept__dishes .hint { display: block; }
 .menu-booklet__print[hidden] { display: none; }
 
-.menu-sheets { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+.menu-sheets { container-type: inline-size; margin-top: var(--space-6); }
 .menu-paper {
     color-scheme: light;
-    container-type: inline-size;
+    /* The width there is, as a share of the paper's: a plain number out of two lengths. */
+    zoom: min(1, tan(atan2(100cqw, 210mm)));
+    position: relative;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    padding: var(--space-6) var(--space-5);
+    --menu-name: 0px;
+    --menu-lead: 0mm;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 8mm;
+    overflow-x: clip;
     background: var(--color-surface);
     color: var(--color-text);
-    border-radius: var(--radius-small);
+    font: var(--type-paper-body);
     box-shadow: var(--shadow-card);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
 }
 .menu-paper h2, .menu-paper h3, .menu-paper p, .menu-paper ul, .menu-paper ol { margin: 0; }
 .menu-paper ul, .menu-paper ol { padding: 0; list-style: none; }
-/* In running text on paper the swap is a coloured word, not a chip: no gaps, wraps like text. */
-.menu-paper mark.adapted { padding: 0; background: none; font: inherit; font-weight: var(--weight-strong); white-space: normal; }
-.menu-paper__kicker { font: var(--type-subhead); font-weight: var(--weight-strong); color: var(--color-accent); }
-.menu-paper__running {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--color-line);
-    font: var(--type-footnote);
-    color: var(--color-text-2);
-}
-.menu-paper__foot { font: var(--type-footnote); color: var(--color-text-2); }
+.menu-paper h3 { font: var(--type-paper-head); }
+/* On paper a swap is a strong, coloured word: no chip, arrow or line, so it reads like the text around it. */
+.menu-paper mark.adapted { padding: 0; background: none; font: inherit; font-weight: var(--weight-strong); color: var(--color-warn); text-decoration: none; white-space: normal; }
+.menu-paper .adapted__arrow { display: none; }
 
-/* Overview: name, the menu's own ingredients as drawings, then a block per day. */
-.menu-cover { gap: var(--space-4); }
-.menu-cover__head { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); }
-.menu-cover__title {
-    font: var(--type-large-title);
-    letter-spacing: var(--tracking-display);
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-}
-.menu-cover__icons { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-accent); }
-.menu-cover__icons .amount-line__icon { display: block; width: 2rem; height: 2rem; margin: 0; color: inherit; }
-.menu-cover > .menu-paper__foot { margin-top: auto; padding-top: var(--space-4); }
+/* Edge to edge at the top, taking the height the text leaves free: a sheet is always full. Its lower
+   part melts into the paper (js/menu-photos.js), so it reaches down to the text. */
+.menu-paper__photo { position: relative; flex: 1 1 0; margin: 0 -1px -8mm; min-height: 92mm; max-height: 172mm; overflow: hidden; }
+.menu-paper__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
+/* A sheet of its own only when the steps follow on the next one. */
+.menu-paper__first { display: contents; }
+.menu-recipe--spread { display: block; }
+.menu-recipe--spread .menu-paper__first { position: relative; display: flex; flex-direction: column; min-height: 297mm; }
+/* The drawing grows out of the top right corner. */
+.menu-paper__art { position: absolute; top: 0; right: 0; width: 128mm; height: auto; }
+/* Its padding comes back on every page a long sheet runs onto; the room for the drawing (the lead)
+   is a block of its own, or it would come back too. */
+.menu-paper__main { position: relative; padding: 11mm 18mm 24mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.menu-paper__main::before { content: ""; display: block; height: var(--menu-lead); }
+.menu-paper--art:not(.menu-paper--photo) { --menu-lead: 81mm; }
+.menu-paper__kicker { font: var(--type-paper-body); font-weight: var(--weight-medium); color: var(--color-accent); }
+.menu-paper__folio, .menu-paper__running { display: flex; align-items: baseline; justify-content: space-between; gap: 8mm; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-paper__folio { position: absolute; inset: auto 18mm 10mm; }
+.menu-paper__no { font: var(--type-paper-head); color: var(--color-accent); }
 
-.menu-day {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--color-surface-2);
-    border-radius: var(--radius-inner);
-    break-inside: avoid;
-}
-.menu-day__name { font: var(--type-title-3); }
-.menu-day__date { font: var(--type-footnote); color: var(--color-text-2); }
-.menu-day__occasion { font: var(--type-footnote); font-weight: var(--weight-strong); color: var(--color-accent); }
-.menu-day__meal { font-weight: var(--weight-regular); color: var(--color-text-2); }
-.menu-day__meals, .menu-day__dishes { display: grid; gap: var(--space-2); align-content: start; }
-.menu-item { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; }
-.menu-item__label { grid-column: 1; font: var(--type-footnote); color: var(--color-text-2); }
-.menu-item__title { grid-column: 2; font: var(--type-body); overflow-wrap: anywhere; }
-.menu-item__kept { display: block; font: var(--type-footnote); color: var(--color-text-2); }
-.menu-item__no { grid-column: 3; font: var(--type-card-title); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+/* Neither photo nor drawing: the number itself is the picture. */
+.menu-paper__numeral { position: absolute; top: 16mm; right: 18mm; font: var(--type-paper-numeral); font-variant-numeric: lining-nums; letter-spacing: var(--tracking-display); color: var(--color-accent); }
+.menu-paper--numeral { --menu-lead: 89mm; }
+.menu-paper--numeral .menu-paper__main::before { margin-bottom: 9mm; border-bottom: 1px solid var(--color-line-strong); }
 
-/* One occasion: a card for the table, centred, the dishes in the display face. */
-.menu-cover--card { text-align: center; }
-.menu-cover--card .menu-cover__icons { justify-content: center; }
-.menu-cover--card .menu-day { padding: 0; background: none; }
-.menu-cover--card .menu-day__dishes { gap: var(--space-8); }
-.menu-cover--card .menu-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
-.menu-cover--card .menu-item__title { font: var(--type-title-2); text-wrap: balance; }
+/* Overview: name, then a row per day. */
+.menu-cover__title { margin: 1mm 0 9mm; font: var(--type-paper-hero); letter-spacing: var(--tracking-display); text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 15 5 5; }
+.menu-cover__title:is(.menu-paper .menu-cover__title) { margin: 1mm 0 9mm; }
+.menu-day { display: grid; grid-template-columns: 44mm minmax(0, 1fr); padding: 3.4mm 0; border-top: 1px solid var(--color-line-strong); break-inside: avoid; }
+.menu-day__date, .menu-item__kept { font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-day__occasion { margin-bottom: 1mm !important; font: var(--type-paper-small); font-weight: var(--weight-strong); color: var(--color-accent); }
+.menu-day__meals, .menu-day__dishes { display: grid; gap: 1.4mm; align-content: start; }
+.menu-item { display: grid; grid-template-columns: 24mm minmax(0, 1fr) auto; gap: 4mm; align-items: baseline; }
+.menu-item__label { grid-column: 1; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-item__title { grid-column: 2; font: var(--type-paper-lead); line-height: 1.35; overflow-wrap: anywhere; }
+.menu-item__kept { display: block; }
+.menu-item__no { grid-column: 3; font: var(--type-paper-head); color: var(--color-accent); font-variant-numeric: tabular-nums; }
 
-/* A recipe: number and title, then the ingredients beside the steps where there is room. */
-.menu-recipe { gap: var(--space-5); }
-.menu-recipe__head { display: flex; align-items: flex-start; gap: var(--space-4); }
-.menu-recipe__no {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: var(--color-accent-soft);
-    color: var(--color-accent);
-    font: var(--type-title-2);
-}
-.menu-recipe__title { font: var(--type-title-1); letter-spacing: var(--tracking-display); text-wrap: balance; overflow-wrap: anywhere; }
-.menu-recipe__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font: var(--type-subhead); color: var(--color-text-2); }
+.menu-cover:not(.menu-cover--card, .menu-cover--many).menu-paper--art { --menu-lead: 107mm; }
+.menu-cover:not(.menu-cover--card, .menu-cover--many).menu-paper--art .menu-paper__main { margin-top: auto; }
+.menu-cover:not(.menu-cover--many) .menu-paper__art { width: 172mm; }
+/* One occasion: a card for the table. The name and its courses stand low, the drawing hangs above. */
+.menu-cover--card .menu-paper__main { margin-top: auto; padding-bottom: 28mm; }
+.menu-cover--card:is(.menu-paper--art, .menu-paper--numeral) { --menu-lead: 107mm; }
+.menu-cover--card .menu-cover__title { margin-bottom: 14mm !important; }
+.menu-cover--card .menu-day { display: block; padding: 0; border: 0; break-inside: auto; }
+.menu-cover--card .menu-day__dishes { display: block; }
+.menu-cover--card .menu-paper__kicker { font: var(--type-paper-lead); font-weight: var(--weight-medium); }
+.menu-cover--card .menu-item { display: block; break-inside: avoid; }
+.menu-cover--card .menu-item + .menu-item { margin-top: 8mm; }
+.menu-cover--card .menu-item__label { display: block; margin-bottom: 2.6mm; font: var(--type-paper-lead); font-weight: var(--weight-medium); color: var(--color-accent); }
+.menu-cover--card .menu-item__title { display: block; font: var(--type-paper-dish); text-wrap: balance; }
+.menu-cover--card .menu-item + .menu-item--same { margin-top: 3.5mm; }
+.menu-cover--card.menu-cover--many .menu-item__title { font: var(--type-paper-dish-s); }
+.menu-cover--card.menu-cover--many .menu-item + .menu-item { margin-top: 4.5mm; }
+.menu-cover--card.menu-cover--many .menu-item + .menu-item--same { margin-top: 2mm; }
+
+/* A recipe: the ingredients in a narrow column beside the steps. */
+.menu-recipe__title { margin: 1mm 0 4mm !important; font: var(--type-paper-title); letter-spacing: var(--tracking-display); text-wrap: balance; overflow-wrap: anywhere; }
+.menu-recipe__facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1mm 6mm; color: var(--color-text-2); }
 .menu-recipe__party::before { content: "· "; }
-.menu-recipe__body { display: grid; gap: var(--space-6); }
-.menu-recipe__body h3 { font: var(--type-title-3); margin-bottom: var(--space-3); }
-.menu-recipe__ingredients { align-self: start; padding: var(--space-5); background: var(--color-surface-2); border-radius: var(--radius-inner); }
-.menu-recipe__ingredients ul { display: grid; gap: var(--space-2); font: var(--type-callout); }
-.menu-recipe__ingredients li { break-inside: avoid; }
-.menu-recipe__ingredients .amount-line { grid-template-columns: minmax(3.75em, max-content) minmax(0, 1fr); }
+.menu-recipe__body { display: grid; grid-template-columns: 54mm minmax(0, 1fr); gap: 12mm; margin-top: 9mm; }
+.menu-recipe__body h3, .menu-paper__next h3 { margin-bottom: 2.5mm; }
+.menu-recipe__ingredients li { padding: 1.9mm 0; border-top: 1px solid var(--color-line); break-inside: avoid; }
+.menu-recipe__ingredients .amount-line { grid-template-columns: 17mm minmax(0, 1fr); gap: 0; font: inherit; }
 .menu-recipe__ingredients .amount-line__qty { justify-content: flex-start; text-align: start; font-weight: var(--weight-strong); }
-.menu-recipe__swap { display: block; font: var(--type-footnote); color: var(--color-text-2); }
-.menu-recipe__note { margin-top: var(--space-3) !important; font: var(--type-footnote); color: var(--color-text-2); }
-.menu-recipe__steps ol { display: grid; gap: var(--space-4); counter-reset: menu-step; }
-.menu-recipe__steps li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); counter-increment: menu-step; break-inside: avoid; font: var(--type-body); }
-.menu-recipe__steps li::before { content: counter(menu-step); font: var(--type-title-3); color: var(--color-accent); }
+.menu-recipe__swap { display: block; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-recipe__note { padding-top: 2mm; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-recipe__disclaimer { padding-top: 6mm; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-recipe__steps ol { counter-reset: menu-step; }
+.menu-recipe__steps li { display: grid; grid-template-columns: 9mm minmax(0, 1fr); align-items: baseline; margin-bottom: 0.5lh; counter-increment: menu-step; break-inside: avoid; }
+.menu-recipe__steps li:last-child, .menu-shopping__group:last-child { margin-bottom: 0; }
+.menu-recipe__steps li::before { content: counter(menu-step); font: var(--type-paper-head); line-height: 1; color: var(--color-accent); }
+.menu-recipe__steps ol:has(li:nth-child(10)) li { grid-template-columns: 11mm minmax(0, 1fr); }
+.menu-recipe__split { margin-bottom: 1mm; font-weight: var(--weight-strong); color: var(--color-accent); }
+/* Little text: larger, easier to read from the stove. */
+.menu-recipe--brief .menu-recipe__steps, .menu-recipe--brief .menu-recipe__ingredients { font: var(--type-paper-lead); }
+.menu-recipe--brief .menu-paper__art { width: 158mm; }
+.menu-recipe--brief.menu-paper--art:not(.menu-paper--photo) { --menu-lead: 103mm; }
+/* Much text: the ingredients across the sheet, the steps in two columns, with a photo on a sheet of their own. */
+.menu-recipe--long .menu-recipe__body { display: block; }
+.menu-recipe--long .menu-recipe__ingredients ul { columns: 2; column-gap: 12mm; }
+.menu-recipe--long .menu-recipe__steps { margin-top: 9mm; }
+.menu-recipe--long .menu-recipe__steps ol { columns: 2; column-gap: 12mm; }
+.menu-paper__next { position: relative; min-height: 297mm; padding: 14mm 18mm; border-top: 1px solid var(--color-line); }
+/* A dark photo turns to grey fog on its way to white: it runs into its own dark instead, down to
+   below the name, which stands on it in white (js/menu-photos.js measures the name's height). */
+.menu-paper--dark .menu-paper__photo { max-height: calc(172mm + var(--menu-name)); margin-bottom: calc(-1 * var(--menu-name)); }
+.menu-paper--dark .menu-paper__main { margin-top: -11mm; }
+.menu-paper--dark .menu-paper__name { padding-bottom: 9mm; }
+.menu-paper--dark .menu-paper__name * { color: var(--color-surface); }
+.menu-paper--dark :is(.menu-recipe__title, .menu-cover__title) { margin-bottom: 0 !important; }
+.menu-paper--dark :is(.menu-recipe__facts, .menu-cover__days) { margin-top: 6mm; }
+/* The photo is too small to fill the width (js/menu-photos.js): it takes the corner and melts
+   towards the name beside it and the text below. */
+.menu-paper--small .menu-paper__photo { position: absolute; top: 0; right: 0; flex: none; width: 118mm; height: 100mm; min-height: 0; margin: 0; }
+.menu-paper--small .menu-paper__main { margin-top: 0; }
+.menu-paper--small .menu-paper__name { display: flex; flex-direction: column; justify-content: flex-end; width: 84mm; min-height: 77mm; margin-bottom: 6mm; }
+.menu-paper--small .menu-recipe__title { margin-bottom: 0 !important; font: var(--type-paper-title-s); hyphens: auto; hyphenate-limit-chars: 12 4 4; }
+/* The steps start where the photo does. */
+.menu-paper--small:not(.menu-recipe--long) .menu-recipe__body { grid-template-columns: 66mm minmax(0, 1fr); margin-top: 12mm; }
+.menu-paper--small:not(.menu-recipe--long, .menu-recipe--full) :is(.menu-recipe__steps, .menu-recipe__ingredients) { font: var(--type-paper-lead); }
+.menu-paper--small.menu-paper--dark .menu-paper__photo { width: auto; max-height: none; left: 0; height: calc(11mm + var(--menu-name)); }
+.menu-paper--small.menu-paper--dark .menu-paper__name { min-height: 111mm; margin-bottom: 0; }
+.menu-paper--bare .menu-paper__main { margin-top: auto; }
+.menu-paper--bare .menu-paper__photo { display: none; }
 
-.menu-paper .menu-recipe__split { margin-bottom: var(--space-1); font: var(--type-callout); font-weight: var(--weight-strong); color: var(--color-accent); }
-
-.menu-shopping { gap: var(--space-5); }
-.menu-shopping__groups { columns: 15rem 2; column-gap: var(--space-8); }
-.menu-shopping__group { break-inside: avoid; margin-bottom: var(--space-5); }
-.menu-shopping__group h3 { font: var(--type-headline); margin-bottom: var(--space-2); }
-.menu-shopping__group li { position: relative; padding: var(--space-1) 0 var(--space-1) var(--space-6); font: var(--type-callout); break-inside: avoid; }
-.menu-shopping__group li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.5em;
-    width: 0.875rem;
-    height: 0.875rem;
-    border: 1px solid var(--color-control-line);
-}
+.menu-shopping__groups { margin-top: 9mm; columns: 2; column-gap: 14mm; }
+.menu-shopping__group { break-inside: avoid; margin-bottom: 7mm; }
+/* Longer than a column: it may break, or the page before it stays empty. */
+.menu-shopping__group--long { break-inside: auto; }
+.menu-shopping__group h3 { margin-bottom: 1.5mm; break-after: avoid; }
+.menu-shopping__group li { position: relative; padding: 1.3mm 0 1.3mm 7mm; border-top: 1px solid var(--color-line); break-inside: avoid; }
+.menu-shopping__group li::before { content: ""; position: absolute; left: 0; top: 2.2mm; width: 3.4mm; height: 3.4mm; border: 1px solid var(--color-text-2); border-radius: 50%; }
+/* Type only: no drawing takes room, so the list is larger. */
+.menu-shopping:not(.menu-paper--art) .menu-shopping__group li { padding-block: 1.8mm; font: var(--type-paper-lead); }
+.menu-shopping:not(.menu-paper--art) .menu-shopping__group li::before { top: 3.2mm; }
 .menu-shopping__qty { color: var(--color-text-2); white-space: nowrap; }
 
-@container (min-width: 34rem) {
-    .menu-day { grid-template-columns: 9rem minmax(0, 1fr); }
-    .menu-cover--card .menu-day { grid-template-columns: minmax(0, 1fr); }
-    .menu-recipe__body { grid-template-columns: 15rem minmax(0, 1fr); }
-}
 @media (min-width: 48rem) {
     .menu-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .menu-options__name { grid-column: span 2; }
     .menu-options__part { grid-column: span 2; }
     /* A menu card has no dates beside its name. */
     .menu-options--card .menu-options__name { grid-column: 1 / -1; }
-    .menu-paper { padding: var(--space-12); }
 }
 
 @media print {
+    /* The sheets bring their own margins, so photos can reach the edge. */
+    @page { size: A4 portrait; margin: 0; }
+    @page menu-flow { margin: 0 0 12mm; }
+
     .menu-booklet { max-width: none; }
     .menu-booklet > .page-header, .menu-options, .menu-booklet__actions, .menu-kept { display: none !important; }
-    .menu-sheets { display: block; margin: 0; }
-    .menu-paper { padding: 0; box-shadow: none; border-radius: 0; background: none; break-after: page; }
+    /* Empty, but it follows the last sheet and would start a blank page of its own kind. */
+    blazor-focus-on-navigate { display: none; }
+    .menu-sheets { container-type: normal; margin: 0; }
+    /* A little less than the page: a printer that insists on a margin must not start a blank one. */
+    .menu-paper { zoom: 1; width: 100%; min-height: 288mm; margin: 0; box-shadow: none; background: none; break-after: page; }
     .menu-paper:last-child { break-after: auto; }
-    .menu-cover--card .menu-cover__head { margin-top: auto; }
-    .menu-cover__icons .amount-line__icon { display: block; }
-}
-/* Fills the page so the disclaimer sits at its foot; landscape is lower than this and would spill over. */
-@media print and (orientation: portrait) {
-    .menu-cover { min-height: 23cm; }
+    .menu-recipe--spread .menu-paper__first { min-height: 288mm; }
+    /* Sheets that may run over: a table repeats its head on every page, but only a head that must not
+       break itself. The foot is a page margin. */
+    .menu-paper--flow, .menu-paper__next { page: menu-flow; display: table; min-height: 0; padding: 0; border: 0; }
+    .menu-paper--flow::before { content: ""; display: table-header-group; height: 14mm; break-inside: avoid; }
+    .menu-paper--flow .menu-paper__main { padding-bottom: 0; -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+    .menu-paper--flow .menu-paper__folio { display: none; }
+    .menu-paper__next { width: calc(100% - 36mm); margin-inline: 18mm; break-before: page; }
+    .menu-paper__top { display: table-header-group; break-inside: avoid; }
+    .menu-paper__running { padding: 12mm 0 5mm !important; }
 }

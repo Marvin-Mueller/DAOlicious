@@ -1,0 +1,30 @@
+@using System.Globalization
+@using DAOlicious.Data
+@inherits PortionsView
+
+@* Content of the app's native sheet for the recipe's portions; the web has the same fields in a popover (PortionsEditor). *@
+<h1 class="sheet__title">@T["Portions.Label"]</h1>
+<form class="portions__form" @onsubmit="SaveAsync">
+    <RecipePortionsFields Servings="_servings" Eaten="Eaten" People="People" Changed="@(text => _typed = text)" />
+</form>
+
+@code {
+    /// <summary>The person is done: the recipe's portions.</summary>
+    [Parameter] public EventCallback<int> OnSave { get; set; }
+
+    // Taken over once, like the note: a sync must not replace a number someone is changing.
+    private int? _servings;
+    private string? _typed;
+
+    protected override void OnInitialized()
+    {
+        _servings = Servings;
+        _typed = (Servings ?? Portions.ToBuy(Eaten)).ToString(CultureInfo.InvariantCulture);
+    }
+
+    // The field itself refuses a wrong number; one that gets through changes nothing, as on the web.
+    private Task SaveAsync() =>
+        int.TryParse(_typed, NumberStyles.None, CultureInfo.InvariantCulture, out var servings) && servings is >= 1 and <= Portions.MaxServings
+            ? OnSave.InvokeAsync(servings)
+            : Task.CompletedTask;
+}

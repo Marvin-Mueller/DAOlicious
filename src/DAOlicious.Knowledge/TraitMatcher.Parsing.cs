@@ -38,7 +38,8 @@ public sealed partial class TraitMatcher
                 e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
                 e.ByTitle, e.Sausage, e.Bridges, e.Fruit, e.Bake, e.Coating,
                 e.NotBefore?.ConvertAll(Fold), e.HyphenBefore?.ConvertAll(Fold), e.Mixture, e.Together, e.Component,
-                e.SpansBefore?.ConvertAll(Fold));
+                e.Grain is null ? GrainRole.None : ParseEnum<GrainRole>(e.Grain, e.Key),
+                After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold));
         });
 
         var qualifiers = (raw.Qualifiers ?? []).ConvertAll(q => new TraitQualifier(
@@ -48,12 +49,21 @@ public sealed partial class TraitMatcher
             q.RemovesLactose,
             ParseTraits(q.RemovesAlong, q.Key)));
 
-        return new TraitMatcher(InheritAlternatives(entries), qualifiers);
+        var plantSubstitutes = (raw.PlantSubstitutes ?? []).ConvertAll(p => new PlantSubstitute(
+            ParseTraits(p.Replaces, "plantSubstitutes"),
+            TreeNutKinds.WithKinds(ParseTraits(p.May, "plantSubstitutes")),
+            p.Keys?.ConvertAll(Fold),
+            p.NotKeys?.ConvertAll(Fold) ?? [],
+            ParseTraits(p.Binders, "plantSubstitutes"),
+            p.Flavoured));
+
+        return new TraitMatcher(InheritAlternatives(entries), qualifiers, plantSubstitutes);
     }
 
     /// <summary>
     /// Word variants ("vollei", "jogurt") take the alternatives of their main entry after their
-    /// own, so a swap is written once. Fail-fast on an unknown or chained main entry.
+    /// own, so a swap is written once. A second match mode of the same key ("Apfelkuchen" next to
+    /// "Kuchen") points to its own key. Fail-fast on an unknown or chained main entry.
     /// </summary>
     private static List<TraitEntry> InheritAlternatives(List<TraitEntry> entries)
     {
@@ -65,7 +75,7 @@ public sealed partial class TraitMatcher
                 return e.Bridges ? throw new InvalidOperationException($"'{e.Key}': bridges needs alternativesOf.") : e;
             }
 
-            var main = byKey[of].ToList() switch
+            var main = byKey[of].Where(m => m.AlternativesOf != of).ToList() switch
             {
                 [var only] => only,
                 [] => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry."),
@@ -114,6 +124,13 @@ public sealed partial class TraitMatcher
         return result;
     }
 
+    /// <summary>The foods an entry holds behind; other forms of the word take the list of their main entry.</summary>
+    private static List<string>? After(EntryRaw entry, List<EntryRaw> all) =>
+        entry.AfterOf is null
+            ? entry.After?.ConvertAll(Fold)
+            : all.Find(e => e.Key == entry.AfterOf && e.After is not null)?.After!.ConvertAll(Fold)
+                ?? throw new InvalidOperationException($"'{entry.Key}': afterOf '{entry.AfterOf}' has no after list.");
+
     /// <summary>
     /// Pollen kinds the entry marks as heat labile (ADR 0071). Only pollen kinds the entry
     /// carries: a typo would otherwise lift a food in stage 2 that the data never meant.
@@ -142,7 +159,16 @@ public sealed partial class TraitMatcher
 
     private sealed record TraitFileRaw(
         [property: JsonPropertyName("qualifiers")] List<QualifierRaw>? Qualifiers,
-        [property: JsonPropertyName("entries")] List<EntryRaw>? Entries);
+        [property: JsonPropertyName("entries")] List<EntryRaw>? Entries,
+        [property: JsonPropertyName("plantSubstitutes")] List<PlantSubstituteRaw>? PlantSubstitutes = null);
+
+    private sealed record PlantSubstituteRaw(
+        [property: JsonPropertyName("replaces")] List<string>? Replaces,
+        [property: JsonPropertyName("may")] List<string>? May,
+        [property: JsonPropertyName("keys")] List<string>? Keys = null,
+        [property: JsonPropertyName("notKeys")] List<string>? NotKeys = null,
+        [property: JsonPropertyName("binders")] List<string>? Binders = null,
+        [property: JsonPropertyName("flavoured")] bool Flavoured = false);
 
     private sealed record QualifierRaw(
         [property: JsonPropertyName("key")] string? Key,
@@ -172,9 +198,12 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("coating")] bool Coating = false,
         [property: JsonPropertyName("notBefore")] List<string>? NotBefore = null,
         [property: JsonPropertyName("hyphenBefore")] List<string>? HyphenBefore = null,
+        [property: JsonPropertyName("after")] List<string>? After = null,
+        [property: JsonPropertyName("afterOf")] string? AfterOf = null,
         [property: JsonPropertyName("mixture")] bool Mixture = false,
         [property: JsonPropertyName("together")] bool Together = false,
         [property: JsonPropertyName("component")] bool Component = false,
+        [property: JsonPropertyName("grain")] string? Grain = null,
         [property: JsonPropertyName("spansBefore")] List<string>? SpansBefore = null);
 
     private sealed record AlternativeRaw(

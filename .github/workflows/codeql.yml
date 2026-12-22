@@ -64,7 +64,7 @@ jobs:
               *.cs | *.razor | *.csproj | *.props | *.targets | *.slnx) echo csharp ;;
               *.js | *.cjs | *.mjs | *.ts | *.tsx | *.html | */package.json | */package-lock.json) echo javascript-typescript ;;
               *.py) echo python ;;
-              *.md | *.json | *.css | *.svg | *.png | *.jpg | *.webp | *.txt | *.sh) ;;
+              *.md | *.json | *.css | *.svg | *.png | *.jpg | *.webp | *.txt | *.tsv | *.sh | *.plist | *.strings | *.woff2 | *.wav) ;;
               *) echo actions csharp javascript-typescript python ;;
             esac
           done <<< "$files" | tr ' ' '\n' | sort -u | jq -Rnc '[inputs | select(. != "")]')

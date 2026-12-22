@@ -49,13 +49,16 @@ public enum AppPlanChangeKind
 
     /// <summary>Mark a planned meal as leftovers of the day before, or as cooked fresh.</summary>
     Leftovers = 2,
+
+    /// <summary>Move a planned meal to another day and meal; its party goes with it.</summary>
+    Move = 3,
 }
 
 /// <summary>One change to the week plan, applied in the order sent.</summary>
 /// <param name="Kind">What to do.</param>
-/// <param name="Id">The planned meal (remove, leftovers).</param>
-/// <param name="Day">Day (plan).</param>
-/// <param name="Meal">Meal of the day (plan).</param>
+/// <param name="Id">The planned meal (remove, leftovers, move).</param>
+/// <param name="Day">Day (plan, move).</param>
+/// <param name="Meal">Meal of the day (plan, move).</param>
 /// <param name="RecipeId">Recipe (plan).</param>
 /// <param name="Party">"Today for" key of the party (plan); unknown or empty means the default.</param>
 /// <param name="Leftovers">Leftovers or fresh (leftovers).</param>
@@ -73,6 +76,43 @@ public sealed record AppPlanSyncRequest(IReadOnlyList<AppPlanChange>? Changes);
 
 /// <summary>The week plan after a sync, with the positions of changes that could not be applied (day full, past or out of the window, unknown recipe).</summary>
 public sealed record AppPlanSyncResponse(AppWeekPlanResponse Plan, IReadOnlyList<int> Rejected);
+
+/// <summary>What the household can change on a recipe from the app.</summary>
+public enum AppRecipeChangeKind
+{
+    /// <summary>Mark or unmark as a favourite.</summary>
+    Favorite = 0,
+
+    /// <summary>Correct the portions the recipe is written for.</summary>
+    Servings = 1,
+
+    /// <summary>Write, change or remove the note.</summary>
+    Note = 2,
+}
+
+/// <summary>One change to a recipe, applied in the order sent. Each one names the state wanted, so sent twice it changes nothing.</summary>
+/// <param name="Kind">What to change; the other values are ignored.</param>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="Favorite">Favourite or not.</param>
+/// <param name="Servings">The household's number of portions; null goes back to the recipe's own.</param>
+/// <param name="Note">The note; null or empty removes it.</param>
+public sealed record AppRecipeChange(
+    AppRecipeChangeKind Kind,
+    string? RecipeId,
+    bool Favorite = false,
+    int? Servings = null,
+    string? Note = null);
+
+/// <summary>The device's changes to recipes, oldest first.</summary>
+public sealed record AppRecipeSyncRequest(IReadOnlyList<AppRecipeChange>? Changes);
+
+/// <summary>What the household keeps with a recipe after a sync.</summary>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="Extras">Its additions; null when there are none.</param>
+public sealed record AppRecipeKept(string RecipeId, AppRecipeExtras? Extras);
+
+/// <summary>The changed recipes after a sync, with the positions of changes that could not be applied (unknown recipe, impossible number of portions).</summary>
+public sealed record AppRecipeSyncResponse(IReadOnlyList<AppRecipeKept> Recipes, IReadOnlyList<int> Rejected);
 
 /// <summary>A person whose diary this account may read and write (ADR 0025).</summary>
 public sealed record AppDiaryPerson(string Id, string Name);

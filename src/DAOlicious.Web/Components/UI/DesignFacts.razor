@@ -1,0 +1,17 @@
+@* Catalogue sample of facts as elements of their own: label and value per row, and shares as thin
+   bars with their numbers (docs/design/README.md, "Texts"). *@
+<section class="section" aria-labelledby="ds-facts">
+    <h2 id="ds-facts" class="section__title">@Title</h2>
+    <Facts Rows="_rows" />
+    <div class="diary-hints__list">
+        <ShareRow Name="Mahlzeiten" Count="7 von 10" Value="7" Of="10" />
+        <ShareRow Name="Empfohlen" Count="10 bis 14 Tage" Value="5" Of="14" From="10" />
+    </div>
+</section>
+
+@code {
+    /// <summary>The catalogue heading (the catalogue page is German only and exempt from the locales).</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    private readonly (string Label, string Value)[] _rows = [("Ersetzt", "Laktosefreie Sahne statt Sahne"), ("Angepasst", "Schritt 3")];
+}

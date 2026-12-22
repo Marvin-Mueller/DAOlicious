@@ -37,18 +37,22 @@ const paths = [
     await p.locator('.news-hint__close').waitFor();
   }],
   ['Hint switch', '/help', p => p.locator('label[for="news-hint-toggle"]')],
-  ['Start tour', '/help', p => p.locator('a[href="/?tour=start"]')],
+  ['Start tour', '/help', p => p.locator('a[href="/?tour=start"]'), p => p.locator('#rundgaenge .fold__summary').click()],
+  // Folded sections open in place, without a jump.
+  ['Open help group', '/help', p => p.locator('#fragen > .fold > .fold__summary')],
+  ['Open older news', '/news', p => p.locator('.fold__summary').first()],
+  ['Open nutrition', '/recipe/yellow-kartoffelgratin', p => p.locator('.nutri .fold__summary')],
   ['Import status', '/import', p => p.locator('a.row--compact').first()],
   // Shopping list: put a recipe on it, then the list's own actions in order.
   ['Tab shopping', '/', p => p.locator('.tabbar a[href="/shopping"]')],
-  ['Add to list', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
+  ['Add to list', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
   ['Own entry', '/shopping', p => p.locator('.shop-add button[type=submit]'), p => p.fill('#shop-add-name', 'Brot')],
   ['Check off', '/shopping', p => p.locator('[aria-label="Noch einkaufen"] .shop-item').first()],
   ['Uncheck', '/shopping', p => p.locator('.shop-done .shop-item').first(), p => p.locator('.shop-done__summary').click()],
   ['Check off bread', '/shopping', p => p.locator('.shop-item', { hasText: 'Brot' })],
   ['Remove done', '/shopping', p => p.locator('form[action="/shopping/remove-done"] button'), p => p.locator('.shop-done__summary').click()],
-  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first()],
-  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('form[action="/shopping/recipes"] button')],
+  ['Remove recipe', '/shopping', p => p.locator('.shop-recipe form button').first(), p => p.locator('.shop-recipes .fold__summary').click()],
+  ['Add to list again', '/recipe/red-shakshuka', p => p.locator('button[form="shop-cta"]').first()],
   // Markets: favourite from the list (the map stays, no reload).
   ['Market favourite', '/shopping/markets', p => p.locator('.market__fav').first()],
   // Cooking mode: open it, page forward, tick off, start a timer (all without a reload).
@@ -57,6 +61,11 @@ const paths = [
   ['Cook next', '/recipe/yellow-kartoffelgratin/cook', p => p.locator('.cook-step.is-current a.btn--primary')],
   ['Cook timer', '/recipe/yellow-kartoffelgratin/cook#schritt-6', p => p.locator('.cook-step.is-current .timer-chip')],
   ['Clear list', '/shopping', p => p.locator('form[action="/shopping/clear"] button'), p => p.locator('summary', { hasText: 'Liste leeren' }).click()],
+  // Menu to print: another look and the verdict switch keep the page in place. A look can move the
+  // text inside the preview (photo or drawing): a small cls there is that layout, not a flicker.
+  ['Plan dish', '/recipe/yellow-kartoffelgratin', p => p.locator('form[action="/week/plan"] button[type=submit]'), p => p.locator('.section-dock [data-tour="plan"]').click()],
+  ['Menu design', '/week/menu', p => p.locator('.menu-designs__item', { hasText: 'Sommer' })],
+  ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]')],
   // Groups need two people, and the first-visit setup above needs exactly one, so these come
   // last: add a second person, add a group with both, then open and save it from the overview.
   ['Add person', '/profile/person/new', p => p.locator('form[action="/profile/save"] .person-form__footer button'), p => p.fill('#name', 'Robin')],

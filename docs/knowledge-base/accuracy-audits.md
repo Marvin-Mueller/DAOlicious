@@ -79,6 +79,25 @@ never hides a flag error.
   LLM would be asked about 52 of them. Such a recipe can be rated too mildly: a problem without a
   substitute is Red only on a defining line. A lower threshold alone trades one mistake for the
   other (at 2.5: precision 0.600, recall 0.770), so the fix needs better signals.
+- **Roles with the dish carrier (2026-12-22, `dish_carrier.py`):** comparing all lines by kind and
+  weight brings defining to precision 0.721 and recall 0.723, supporting to 0.756 and 0.777. The
+  default verdict equals the one with the hand-set roles in 164 of 207 recipes (152 before). The
+  shares were tuned on this gold set, so the numbers are in-sample; the next audit measures fresh
+  recipes, and also how often a line lifted from far below the threshold is wrong, because the LLM
+  is never asked about those.
+  Known weak spots to look at there: a liquid can still count as the main food when it outweighs
+  everything else (a vegetable stew in 7.5 dl wine), and so can the flour of a very thin gravy.
+- **Sides in the title (2026-12-22, `title_side.py`):** a food named only after "mit", "auf" or "in"
+  no longer counts as defining by itself when the words before it are known to be a dish of their
+  own: they name a line that a dish can be about (not a starch, a seasoning or an unknown word), or
+  a dish complete by its name ("Brownies"). That brings defining to precision 0.772 and recall 0.731,
+  supporting to 0.761 and 0.801, and the default verdict equals the one with the hand-set roles in
+  174 of 208 recipes (165 before, none got worse). In-sample again. Everything not known keeps the
+  title's word, so "Reis-Pilaw mit Mandeln", "Pancakes mit Ahornsirup" and "Entenbrust mit
+  Orangensauce" stay too strict on purpose. So do the filling of a stuffed dish, a food in front of
+  a starch ("Kartoffelgnocchi") and one the title says is missing ("Käsefreie Lasagne"). One line
+  got stricter: without a defining line the heaviest one takes over, as the strawberries do in
+  the meringues with cream.
 - **Fixed while building it:** "Hörnli", "Bucatini", "Grissini", "Bürli", English muffins and
   "Röstzwiebeln" had no gluten; "Thon", "Rotbarbe" and "Seeteufel" no fish; "Greyerzer" and
   "Vacherin" no milk; vanilla "Glace" was unknown; "Kalbsnuss" carried tree nuts and
@@ -331,5 +350,10 @@ sent through the rating again together with about 180 similar lines of our own.
   recipes, both rightly Green, lose their verdict to them. Row `audit4-allergen-free`.
 - **Names.** Rare fractions (⅕), "je 1 gelbe und rote", states without a comma ("entgrätet",
   "am Stück") stay in the name. Row `parser-names-audit4`; remaining gaps in `audit4-gaps`.
+- **Gaps (`audit4-gaps`).** Swiss cuts ("Rindshuft", "Kalbsbrust", "Entenbrüstli") rate as the
+  fresh meat, "-würfeli" and a hyphenated "-Pulver" as the food before them, and the other names
+  through the entry that covers them (source GAP). Left open on purpose: peanut and sesame oil
+  (the list rates both seeds unfavourably and names several oils apart), ice cream, shirataki, sugar
+  eyes, sourdough extract, and baby-leaf salad, which some shops mix with spinach and rocket.
 - **Roles.** No garnish line of 100 g or 1 dl and more any more (103 on 2026-12-10); 22 recipes
   have no defining line. Row `role-defining-recall`.

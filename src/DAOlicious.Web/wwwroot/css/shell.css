@@ -26,6 +26,12 @@ html[data-edge-title][data-scrolled] .topbar__title { opacity: 1; translate: -50
    compact bar holds the title alone (prototype). */
 body:has(> .tabbar) :is(.topbar__help, .topbar__me) { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
 html[data-edge-title][data-scrolled] body:has(> .tabbar) :is(.topbar__help, .topbar__me) { opacity: 0; visibility: hidden; }
+/* Phone sub-pages (a back button in the page, not the recipe's own bar): the compact nav bar
+   holds back and the title only, as in the prototype; "?" and the profile button belong to
+   the tab pages. */
+@media (max-width: 47.99rem) {
+    body:has(.main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link)) :is(.topbar__help, .topbar__me) { display: none; }
+}
 
 /* No logo row (prototype): the logo shows only where it means something (first start, empty
    search, the bottom of the help page). On a page that opens with its large title, the title

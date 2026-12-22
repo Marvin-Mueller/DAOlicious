@@ -71,17 +71,9 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     public void SetTags(string recipeId, IReadOnlyList<string>? tags) =>
         Change(recipeId, e => e with { Tags = tags });
 
-    /// <summary>Stores the note (trimmed, cut to <see cref="RecipeExtras.MaxNoteLength"/>); empty removes it.</summary>
-    public void SetNote(string recipeId, string? note)
-    {
-        var text = (note ?? "").Replace("\r\n", "\n", StringComparison.Ordinal).Trim();
-        if (text.Length > RecipeExtras.MaxNoteLength)
-        {
-            text = text[..RecipeExtras.MaxNoteLength].TrimEnd();
-        }
-
-        Change(recipeId, e => e with { Note = text.Length == 0 ? null : text });
-    }
+    /// <summary>Stores the note (<see cref="RecipeNotes.Clean"/>); empty removes it.</summary>
+    public void SetNote(string recipeId, string? note) =>
+        Change(recipeId, e => e with { Note = RecipeNotes.Clean(note) });
 
     /// <summary>Appends stored photo files to a recipe (the caller keeps to <see cref="RecipePhotoStore.MaxPerRecipe"/>).</summary>
     public void AddPhotos(string recipeId, IEnumerable<string> names) =>

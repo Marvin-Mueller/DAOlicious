@@ -8,7 +8,7 @@
 @if (_list is not null)
 {
     <ShoppingTrip Lines="_list.Lines" Today="_today" Me="@Session.Account?.Name" Trouble="_trouble" Unsent="_unsent"
-                  Refused="_refused" OnRefusedSeen="Household.ClearRefused" OnTick="Tick" OnAdd="Add" />
+                  Refused="_refused" OnRefusedSeen="() => Household.ClearRefused(OutboxLane.Shopping)" OnTick="Tick" OnAdd="Add" />
 }
 else
 {
@@ -34,7 +34,7 @@ else
         _list = Household.Data?.ShoppingList();
         _today = DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
         _trouble = SyncTroubles.Of(Household.Problem);
-        _unsent = Household.Data?.HasWaiting == true;
+        _unsent = Household.Data?.IsWaiting(OutboxLane.Shopping) == true;
         var refused = Household.Data?.Refused().Where(change => change.Lane == OutboxLane.Shopping).ToList();
         _refused = refused is { Count: > 0 } ? [.. refused.OfType<LineAdded>().Select(line => line.Name)] : null;
     }

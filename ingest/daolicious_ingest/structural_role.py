@@ -39,6 +39,12 @@ Signal weights for the non-title scoring path (tuned against Shakshuka fixture):
           (position_ratio > 0.67). The penalty ramps steeply (x3.0) so that
           late-list + low-amount items reliably fall below GARNISH_THRESHOLD.
 
+Carriers (second step, ``dish_carrier.carriers``, applied in ``recipe_build``)
+-----------------------------------------------------------------------------
+This module judges one line at a time. The main protein and the base of a dish ("das
+Fleisch", "der Teig") often stay below the threshold here; comparing all lines by kind and
+weight lifts them to 'defining' afterwards.
+
 Borderline cases (LLM hook)
 ---------------------------
 Only the boundary between 'defining' and the rest changes the verdict (a
@@ -60,6 +66,7 @@ from daolicious_ingest.either_or import alternatives
 from daolicious_ingest.name_mentions import head_parts, names_line, whole_words
 from daolicious_ingest.parse_ingredients import ParsedIngredient
 from daolicious_ingest.title_match import ingredient_matches_title, is_soup_base
+from daolicious_ingest.title_side import names_only_a_companion
 
 # ─── Thresholds ──────────────────────────────────────────────────────────────
 
@@ -257,7 +264,9 @@ def build_ingredient_signals(  # noqa: PLR0913, PLR0917 -- seven domain signals;
     # ("hackfleisch" in "rinderhackfleisch oder schweinehackfleisch") would name none of them.
     own_name = ingredient.name.strip().lower()
     others = [o for o in other_names if o.strip().lower() != own_name]
-    in_title = any(ingredient_matches_title(n, title, others) for n in names)
+    in_title = any(
+        ingredient_matches_title(n, title, others) for n in names
+    ) and not names_only_a_companion(names, title, others)
 
     if instructions_text and names:
         # A text ending in "." leaves an empty piece after it; counting it would cap a

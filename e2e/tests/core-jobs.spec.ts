@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, deleteDiaryEntry } from './fixtures';
 import { formPost } from './diary-person';
 
 // The five core jobs of the app, timed in taps on the phone (quality audit, chapter 2):
@@ -126,6 +126,6 @@ test('Core job "what didn\'t agree": complaints land in the diary', async ({ pag
   job.done();
   await expectNoHorizontalScroll(page);
   // Leave the shared demo diary as it was.
-  await entries.first().getByRole('button', { name: /Eintrag löschen/ }).click();
+  await deleteDiaryEntry(entries.first());
   await expect(entries).toHaveCount(before);
 });

@@ -8,6 +8,11 @@ import { test, expect, expectNoHorizontalScroll } from './fixtures';
 test('The nutrition label shows the values per serving after the steps', async ({ page }) => {
   await page.goto('/recipe/yellow-kartoffelgratin');
   const section = page.getByRole('region', { name: 'Nährwerte' });
+  // Folded: the heading with the energy per serving; a tap opens the label.
+  const summary = section.locator('.fold__summary');
+  await expect(summary).toContainText(/\d+ kcal/);
+  await expect(section.locator('.fact-label')).toBeHidden();
+  await summary.click();
   await expect(section.locator('.fact-label__title')).toHaveText('Pro Portion');
   const table = section.getByRole('table', { name: 'Nährwerte pro Person und Anteil am Tagesbedarf' });
   await expect(table).toBeVisible();
@@ -25,6 +30,11 @@ test('The nutrition label shows the values per serving after the steps', async (
   await expectNoHorizontalScroll(page);
 });
 
+test('Rough values already say so while folded', async ({ page }) => {
+  await page.goto('/recipe/yellow-pasta-cremefraiche');
+  await expect(page.locator('.nutri .fold__value')).toHaveText(/^ca\. \d+ kcal$/);
+});
+
 test('A recipe with too few counted lines shows no nutrition', async ({ page, isMobile }) => {
   // Phone only: on the desktop, core-flows "Edit recipe and re-score" re-parses the shakshuka,
   // its onion line then counts and the label rightly appears (on the phone that spec edits the gratin).
@@ -40,6 +50,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test.skip(!isMobile, 'Phone only, like the a11y gate.');
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     await page.goto('/recipe/yellow-kartoffelgratin');
+    await page.locator('.nutri .fold__summary').click();
     await expect(page.locator('.nutri__table')).toBeVisible();
     const result = await new AxeBuilder({ page }).include('.nutri')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

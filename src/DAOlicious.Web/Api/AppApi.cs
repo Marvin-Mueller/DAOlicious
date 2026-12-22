@@ -75,8 +75,8 @@ public static class AppApi
 
         _ = signedIn.MapAppProducts();
 
-        // Shopping list, week plan and diary with the outbox sync (18b part 2).
-        _ = signedIn.MapAppShopping().MapAppWeekPlan().MapAppDiary();
+        // Shopping list, week plan, diary and the household's additions to recipes with the outbox sync (18b part 2, 18c-4f).
+        _ = signedIn.MapAppShopping().MapAppWeekPlan().MapAppDiary().MapAppRecipeSync().MapAppPhotos();
 
         return app;
     }

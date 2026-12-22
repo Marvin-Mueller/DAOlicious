@@ -200,12 +200,16 @@ No open PR may be left lying around. Go through **all** open PRs:
   review the delta, approve the new SHA and turn auto-merge on again. On 2026-12-07 #70 and
   #74 sat approved with auto-merge on and a conflict, and nobody acted, because GitHub
   never merges a conflicting PR and the guard below only looked at the SHA. Not `auto/*`
-  (a `claude/…` branch): fire the developer trigger, which adopts it.
+  (a `claude/…` branch): fire the developer trigger, which adopts it, except on protected
+  paths (watchdog, next point).
 - **Watchdog (30 minutes):** a PR waits too long when it has `auto:changes-requested` or a
   conflict, no active lock and no change for 30 min, or `auto:review-requested` without a
   verdict for its head SHA for 30 min. Review the latter in this run; for the former fire
   the developer trigger (once per run). This also covers handed-over `claude/…` PRs: the
-  developer adopts them (developer.md section 2).
+  developer adopts them (developer.md section 2). Exception: a `claude/…` PR that changes
+  guardrail-protected paths (`scripts/guardrails.sh`) cannot be adopted and the developer
+  triage leaves it out. Do not fire for it; post the stuck alert below right away, saying
+  that its own thread has to finish it.
 - **Stale locks (30/60 minutes):** `auto:in-progress` without an unreleased
   `<!-- auto-lock run=… -->` comment and without activity for 30 min, or with one but no
   activity (commit, comment, label) for 60 min: remove the label, post one line

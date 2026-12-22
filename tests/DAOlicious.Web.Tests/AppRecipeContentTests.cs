@@ -45,6 +45,26 @@ public sealed partial class AppRecipeContentTests
     }
 
     [Fact]
+    public async Task NoteAndMissingPortions_LeadToTheirSheets_OnlyWhereTheyCanBeChanged()
+    {
+        var recipe = Demo("demo-5");
+        var parameters = Parameters(recipe, note: "Mehr Zitrone");
+        parameters[nameof(RecipeContent.Unscaled)] = true;
+        var asSample = await RenderAsync(recipe, parameters);
+        parameters[nameof(RecipeContent.NoteHref)] = AppRoutes.Note(recipe.Id);
+        parameters[nameof(RecipeContent.PortionsHref)] = AppRoutes.Portions(recipe.Id);
+        var asHousehold = await RenderAsync(recipe, parameters);
+
+        Assert.Contains("href=\"/recipe/demo-5/note\"", asHousehold, StringComparison.Ordinal);
+        Assert.Contains("href=\"/recipe/demo-5/portions\"", asHousehold, StringComparison.Ordinal);
+        Assert.Contains("Mehr Zitrone", asSample, StringComparison.Ordinal);
+        Assert.DoesNotContain("/recipe/demo-5/note", asSample, StringComparison.Ordinal);
+        Assert.Contains("Mengen wie im Rezept", asSample, StringComparison.Ordinal);
+        Assert.DoesNotContain("portions__set", asSample, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mengen wie im Rezept", await RenderAsync(recipe), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task MarkedLine_SaysWhatToTakeInstead()
     {
         var html = await RenderAsync(Demo("demo-3"));
@@ -227,13 +247,16 @@ public sealed partial class AppRecipeContentTests
     }
 
     private static async Task<string> RenderAsync(RecipeDetail recipe, MeasureSystem system = MeasureSystem.Metric, double factor = 1.0,
-        string? version = null, OwnVersionNote? own = null, string? note = null, IReadOnlyList<StoredHomemadeLink>? homemade = null)
+        string? version = null, OwnVersionNote? own = null, string? note = null, IReadOnlyList<StoredHomemadeLink>? homemade = null) =>
+        await RenderAsync(recipe, Parameters(recipe, factor, version, own, note, homemade), system);
+
+    private static async Task<string> RenderAsync(RecipeDetail recipe, Dictionary<string, object?> parameters, MeasureSystem system = MeasureSystem.Metric)
     {
         await using var services = Services(recipe, system);
         await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
         return await renderer.Dispatcher.InvokeAsync(async () =>
             WebUtility.HtmlDecode((await renderer.RenderComponentAsync<RecipeContent>(
-                ParameterView.FromDictionary(Parameters(recipe, factor, version, own, note, homemade)))).ToHtmlString()));
+                ParameterView.FromDictionary(parameters))).ToHtmlString()));
     }
 
     private static ServiceProvider Services(RecipeDetail recipe, MeasureSystem system)

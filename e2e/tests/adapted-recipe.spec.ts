@@ -44,9 +44,9 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(changes).toBeHidden();
   await tap(page.locator('.verdict-panel__why'));
   await expect(changes).toBeVisible();
-  await expect(changes).toContainText('1 Zutat ersetzt');
+  await expect(changes).toContainText('Ersetzt');
   await expect(changes).toContainText(/(Laktosefreie Sahne|Laktosefreier Rahm) statt (Sahne|Rahm)/);
-  await expect(changes).toContainText('Angepasst: Schritt');
+  await expect(changes).toContainText(/Angepasst\s*Schritt \d/);
   await page.keyboard.press('Escape');
   await expect(changes).toBeHidden();
 

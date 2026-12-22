@@ -14,22 +14,18 @@
 {
     return;
 }
-<section id="@(OnlyOpen ? "vertragen-jetzt" : "vertragen")" class="section tried @(OnlyOpen ? "tried--open" : "")" aria-labelledby="@HeadingId">
-    @if (OnlyOpen)
-    {
+@if (OnlyOpen)
+{
+    <section id="vertragen-jetzt" class="section tried tried--open" aria-labelledby="@HeadingId">
         <h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2>
         @Body()
-    }
-    else
-    {
-        @* On the recipe page it folds away: cooking mode asks on its last
-           step, and a link to #vertragen opens it (js/hash-fold.js). *@
-        <details class="tried__fold" data-keep-open="tried">
-            <summary class="tried__summary"><h2 id="@HeadingId" class="section__title">@T["Recipe.Tried"]</h2><Icon Name="chevron-down" Class="tried__chevron" /></summary>
-            @Body()
-        </details>
-    }
-</section>
+    </section>
+}
+else
+{
+    @* On the recipe page it folds away: cooking mode asks on its last step. *@
+    <SectionFold Id="vertragen" HeadingId="@HeadingId" Title="@T["Recipe.Tried"]" KeepOpen="tried" Class="tried">@Body()</SectionFold>
+}
 
 @code {
     private RenderFragment Body() => __builder =>

@@ -12,12 +12,7 @@
     }
     else
     {
-        <span class="day-marks__list">
-            @foreach (var factor in DiaryEntry.FactorKinds.Where(f => Marks.HasFlag(f)))
-            {
-                <span class="day-marks__mark">@DiaryText.Factor(factor, T)</span>
-            }
-        </span>
+        <DiaryDayMarks Marks="Marks" />
         <span class="day-marks__note">@T["Diary.Day.NotCounted"]</span>
         <button type="button" class="btn btn--quiet btn--sm day-marks__open" popovertarget="@SheetId" aria-label="@T["Diary.Day.Change.Label", DayName]">@T["Diary.Day.Change"]</button>
     }

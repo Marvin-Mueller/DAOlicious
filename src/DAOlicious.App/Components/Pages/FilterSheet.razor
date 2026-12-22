@@ -8,7 +8,7 @@
 {
     <h1 class="sheet__title">@T["Home.Filter"]</h1>
     <RecipeFilterFields View="_view" Categories="list.Categories(_view)" Counts="_counts" OffersSeason="list.OffersSeason(_view)"
-                        OffersTastes="list.OffersTastes" Changed="Change" />
+                        OffersTastes="list.OffersTastes" OffersFavorites Changed="Change" />
     <div class="sheet__actions filter-sheet__actions">
         @if (_view.FilterCount > 0)
         {
@@ -31,7 +31,7 @@
 
     protected override void Read()
     {
-        _list = Recipes.Today() is { } today ? new(Recipes.All(), today.Party.People, Month.Current, T.Language.Content) : null;
+        _list = Recipes.Today() is { } today ? new(Recipes.All(), today.Party.People, Month.Current, T.Language.Content, Recipes.Kept()) : null;
         Change(_view);
     }
 

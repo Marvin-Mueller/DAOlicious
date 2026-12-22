@@ -10,7 +10,8 @@ name: CI
 #   after a few seconds if not. Docs-only PRs run a few tests, and a master run overtaken by a
 #   newer push skips its checks. One scope job for all would save those seconds, but the others
 #   would queue for a runner only after it: up to 8 min more in a burst.
-# - PRs run the phone E2E only; master pushes add the desktop E2E.
+# - PRs run the phone E2E only; master pushes add the desktop E2E. A change to the knowledge base
+#   that leaves the demo data as it is runs only the E2E that rate something themselves.
 # The slow checks run side by side: as one job they took 18.5 min (median, 2026-12-22).
 # "Guardrails", ".NET", "Python ingest", "Browser extension" and "Build Docker image" are the
 # required status checks of the master ruleset: renaming one means updating the ruleset.
@@ -103,6 +104,18 @@ jobs:
         run: dotnet test tests/DAOlicious.Architecture.Tests --no-build
       - if: steps.scope.outputs.unit == 'true'
         run: python3 scripts/coverage-floor.py
+      # Lets most changes to the knowledge base do without the full browser tests (scripts/ci-scope.sh).
+      - if: steps.scope.outputs.unit == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingest/requirements.txt
+      - if: steps.scope.outputs.unit == 'true'
+        name: Demo data rated as checked in
+        run: |
+          pip install -q -c ingest/requirements.txt -e ingest/
+          python scripts/demo-data.py --check
 
   web:
     if: github.event.pull_request.draft != true
@@ -145,37 +158,55 @@ jobs:
         with:
           fetch-depth: 2 # the PR merge commit and its base
       - id: scope
-        run: bash scripts/ci-scope.sh
-      - if: steps.scope.outputs.e2e == 'true'
+        env:
+          PART: ${{ matrix.part }}
+        # The few tests for a change to the ingest's food knowledge (@ingest) run in the first part.
+        run: |
+          set -o pipefail
+          e2e=$(bash scripts/ci-scope.sh | sed -n 's/^e2e=//p')
+          case "$e2e" in
+            true) run=true ;;
+            ingest) if [ "$PART" = "phone 1/2" ]; then run=true; else run=false; fi ;;
+            false) run=false ;;
+            *) echo "::error::ci-scope.sh gave no answer for the browser tests: '$e2e'"; exit 1 ;;
+          esac
+          echo "e2e=$e2e run=$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.run == 'true'
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "11.0.x"
-      - if: steps.scope.outputs.e2e == 'true'
+      - if: steps.scope.outputs.run == 'true'
         run: |
           for project in DAOlicious.Web DAOlicious.Ingest.Cli; do
             dotnet build "src/$project" -p:RunAnalyzers=false -p:EnforceCodeStyleInBuild=false
           done
-      - if: steps.scope.outputs.e2e == 'true'
+      - if: steps.scope.outputs.run == 'true'
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: ingest/requirements.txt
-      - if: steps.scope.outputs.e2e == 'true'
+      - if: steps.scope.outputs.run == 'true'
         run: pip install -c ingest/requirements.txt -e ingest/
-      - if: steps.scope.outputs.e2e == 'true'
+      - if: steps.scope.outputs.run == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: e2e/package-lock.json
-      - if: steps.scope.outputs.e2e == 'true'
+      - if: steps.scope.outputs.run == 'true'
         env:
           PART: ${{ matrix.part }}
+          SCOPE: ${{ steps.scope.outputs.e2e }}
         # Each part starts its own app and demo households. The fresh household is one part,
         # because its projects depend on each other and Playwright would repeat that chain in
         # every shard.
         run: |
+          if [ "$SCOPE" = ingest ]; then
+            bash scripts/e2e.sh --project=handy --project=handy-fresh --no-deps --grep @ingest
+            exit
+          fi
           case "$PART" in
             "phone "*) bash scripts/e2e.sh --project=handy --project=handy-plan --shard="${PART#phone }" ;;
             "fresh household") bash scripts/e2e.sh --project=handy-fresh ;;
@@ -190,11 +221,16 @@ jobs:
           retention-days: 3
 
   # The required check for all of the above: its name is in the master ruleset, theirs are not,
-  # so they can be split or renamed freely.
+  # so they can be split or renamed freely. It only runs to report a failure: skipped counts as
+  # passed, and a run that says "all fine" would wait for a runner once more (median 4 min, up to
+  # 25, measured 2026-12-22). GitHub decides on the skip after the others are done, until then the
+  # check is missing and blocks the merge.
   dotnet:
     needs: [unit, web, e2e]
     # always(), not !cancelled(): skipped by a cancelled run, it would count as passed.
-    if: ${{ always() && github.event.pull_request.draft != true }}
+    if: >-
+      ${{ always() && github.event.pull_request.draft != true
+      && !(needs.unit.result == 'success' && needs.web.result == 'success' && needs.e2e.result == 'success') }}
     name: .NET (build, tests, E2E phone + desktop)
     runs-on: ubuntu-latest
     steps:

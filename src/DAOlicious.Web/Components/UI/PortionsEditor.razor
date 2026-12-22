@@ -45,17 +45,7 @@ else
     <form method="post" action="/recipes/servings" data-enhance class="portions__form">
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
-        <label for="portions-input" class="visually-hidden">@T["Portions.Label"]</label>
-        <div class="portions__row">
-            <input id="portions-input" name="servings" type="number" inputmode="numeric" class="input portions__input"
-                   min="1" max="@Portions.MaxServings" required value="@(Servings ?? Audience.PortionsToBuy)" />
-            <button type="submit" class="btn btn--secondary">@T["Common.Save"]</button>
-        </div>
-        <p class="hint">@(Servings is null ? T["Portions.Set.Hint"] : T["Portions.Fix.Hint"])</p>
-        @if (_kids > 0 || _appetite)
-        {
-            <p class="hint" data-testid="portions-need">@T["Portions.Need", Audience.Portions.ToString("0.##", T.Language.Culture)]</p>
-        }
+        <RecipePortionsFields Servings="Servings" Eaten="Audience.Portions" People="Audience.People" />
     </form>
 </div>
 
@@ -84,14 +74,7 @@ else
     private Dictionary<string, object> AllCounts() =>
         Enumerable.Range(0, Portions.MaxGuests + 1).ToDictionary(n => $"data-words-{n}", object (n) => Count(n));
 
-    // Someone eats rather less or more: the portions no longer match the head count, so the sheet names them.
-    private bool _appetite;
-
-    protected override void OnParametersSet()
-    {
-        _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
-        _appetite = Audience.People.Any(p => p.Appetite != Appetite.Normal);
-    }
+    protected override void OnParametersSet() => _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
 
     // Names people, not fractions (docs/plans/kids.md): "Für 2 Erwachsene und 1 Kind"; adults only as before.
     private string ForText

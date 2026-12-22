@@ -182,6 +182,14 @@ public static class MealPlan
         };
     }
 
+    /// <summary>Whether a dish still fits on a day: the day is not full, or the dish is on that meal already and only changes its party.</summary>
+    public static bool HasRoom(IEnumerable<PlannedMeal> entries, DateOnly day, MealSlot meal, string recipeId)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var onDay = entries.Where(e => e.Day == day).ToList();
+        return onDay.Count < MaxPerDay || onDay.Exists(e => e.Meal == meal && e.RecipeId == recipeId);
+    }
+
     private static List<ShoppingEntry> TotalPortions(List<ShoppingEntry> entries, int total) =>
         entries.Any(e => e.Portions is null) ? entries : [.. entries.Select(e => e with { Portions = total })];
 }
