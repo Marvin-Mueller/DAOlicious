@@ -1,7 +1,7 @@
 # Barcode reader (vendored)
 
 Fallback decoder for the product scanner on browsers without the native `BarcodeDetector`
-(iOS Safari, Firefox), ADR 0032 item 8. Loaded by `js/scanner.js` only when the scan sheet
+(iOS Safari, Firefox), ADR 0032 item 8. Loaded by `js/pages/scanner.js` only when the scan sheet
 opens; the WebAssembly file is served by the app itself, never from a CDN.
 
 | File | Source | Licence |
