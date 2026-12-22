@@ -1112,3 +1112,17 @@ Kräuter wild                           => - ; -
 3 EL Weckmehl                          => Gluten, Fructans, Wheat ; -
 1 Handvoll Rucolablätter               => - ; -
 100 g Schinkenwürfel                   => MammalMeat, Meat, Pork ; -
+
+# --- plain foods without data (everyday-gaps-plain) ---
+1 kleiner Romanesco                    => Mannitol ; -
+200 g Romanesco-Röschen                => Mannitol ; -
+1 Radicchio                            => - ; -
+200 g Okraschoten                      => - ; -
+500 g Schwarzwurzeln                   => Fructans ; -
+50 g Kokosmehl                         => - ; -
+50 g Kokosnussmehl                     => - ; -
+2 EL Reissirup                         => - ; -
+1 TL Zatar                             => - ; Sesame
+1 TL Za'atar                           => - ; Sesame
+1 TL Fünf-Gewürze-Pulver               => Salicylates, MugwortPollenFoods ; -
+1 TL Fünfgewürzpulver                  => Salicylates, MugwortPollenFoods ; -
