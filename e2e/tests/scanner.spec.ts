@@ -186,7 +186,7 @@ test('Check a product: the camera keeps working after "Next product" and after t
 test('Check a product: after a page change the camera plays in a video this page made itself', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'phone tool');
 
-  // iOS 27 leaves a camera picture black in a <video> that came out of a DOMParser document, as
+  // iOS 27 never paints a camera picture in a <video> that came out of a DOMParser document, as
   // every one does after an enhanced navigation. Chromium paints it anyway, so mark those instead.
   await page.addInitScript(fakeCamera);
   await page.addInitScript(() => {
