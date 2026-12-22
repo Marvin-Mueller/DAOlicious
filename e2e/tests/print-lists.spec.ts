@@ -68,6 +68,9 @@ test('Week plan: print button opens the dialog, paper shows the meals without co
   for (const control of await meal.locator('form, button').all()) await expect(control).toBeHidden();
   await expect(meal.locator('[data-plan-move]')).toBeHidden();
   await expect(print).toBeHidden();
+  // Nor those of the week and its days: only the dates stay on the subtitle line.
+  await expect(page.locator('.plan-week-nav')).toBeVisible();
+  for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
   // Tidy up: remove the dish again.
