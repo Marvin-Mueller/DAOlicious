@@ -106,7 +106,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-4b `app-recipe-adapted` | The household's recipes in the app (list, recipe page, sheets) from `DeviceData`, rated for "Today for"; adapted view with its switch, our version and the original, amounts for the party, the note | UI half: yes | done (#819), see "Household's recipes as built" |
 | 18c-4c `app-cooking-mode` | Cooking mode moved into `DAOlicious.UI` and shown in the app: steps, timers, screen on | UI half: yes | done, see "Cooking mode as built" |
 | 18c-4d `app-shopping-trip` | Shopping trip (departments, add, tick off offline) from `DAOlicious.UI`; the household's data on the device follows the sign-in | page: no; `ShoppingTrip` and `HouseholdSync`: yes | done (#823), see "Shopping list as built" |
-| 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | no | open |
+| 18c-4e `app-timer-alarm` | A cooking timer rings as a system notification (UserNotifications, AlarmManager), also on another page, in another app or on the lock screen; before anyone cooks with the app (18g) | rules and script: yes | done, see "Timer alarms as built" |
 | 18c-4f `app-recipe-changes` | Changing a recipe in the app: favourite, note and portions as native sheets, sent through the outbox; photos over the device token and cached | UI half: yes | open, after 18c-4b |
 | 18c-5 `app-sign-in` | Passkey sign-in (AuthenticationServices, Credential Manager) against `/api/app/v1/sign-in`, token in Keychain/Keystore; the server's `.well-known` files and its check of an app's origin | session and server: yes | done, see "Sign-in as built"; the system dialog itself can only be tried with a signed app (18g) |
 
@@ -375,10 +375,35 @@ web page fills its slots with what needs the household (pictures, how-tos, "How 
   right below is a step back.
 - Timers live in the web views' shared storage, so the recipe page shows a running one too. A web
   view that is hidden, shows no timers or was never touched (no sound without a touch) does not
-  ring and leaves the ring to the next one; the system notification is 18c-4e.
+  ring and leaves the ring to the next one; the system notification rings there (18c-4e).
 - Checked in the iPhone simulator (run 50964529103): screen on and off again, stack after "Done",
   timer on both pages. The drawn ingredient icons do not show there (an SVG sprite through `<use>`
   from `app://`); open, for 18c-4b.
+
+**Timer alarms as built (18c-4e).** The page keeps the timers (`js/cooking.js`, shared storage) and says so on
+every change (`dao-timers-changed`); `wwwroot/timer-alarms.js` hands the whole list to `Timers/TimerAlarms`.
+What to set and what to take back is decided by `CookAlarms` in `DAOlicious.UI`, tested without a device.
+
+- One ring per timer: when a timer ends, the page asks the device which timers the system rings for and beeps
+  only for the others (no permission, sound switched off, or an Android that may ring late). It asks each time,
+  because every page has a web view of its own and does not know the timers started in another one. A page nobody has touched yet cannot make a sound,
+  the notification can. On the recipe page and in cooking mode iOS plays only the sound, without a banner.
+- The sound ends when the timer is dismissed, in the app or on the notification.
+- Cancelling a timer or adding a minute also takes back its notification, before and after it rang.
+- The question for permission comes with the first timer. After a "no" the page still rings while it is on screen.
+- A tap opens the step that started the timer, also when the app has to start first or cooking mode is
+  already open on another step (`AppRoutes.NamesAPlace`, `daoDevice.jump`).
+- The sound is the page's three beeps, again after 5 and 10 seconds (`scripts/timer-sound.py`). On Android it
+  plays at the volume of the alarm clock. On an iPhone the silent switch and Focus still mute it; only
+  AlarmKit (iOS 26, Swift) gets past them, which belongs to the Live Activity of 18e.
+- Android needs exact alarms (`USE_EXACT_ALARM`, below Android 13 `SCHEDULE_EXACT_ALARM`), which Google Play only
+  allows for alarm, timer and calendar functions: declare the cooking timer at the store release (18g).
+  Android forgets alarms when the phone restarts; a timer running then only shows in the app.
+- Checked in the iPhone simulator (run 50979468228): the page hands its timers over, the sound file is in the
+  app, and while the system has not answered the page keeps ringing itself. **Not seen yet: the notification itself.**
+  The notification centre of the CI simulator did not answer within the 30 s run, and nobody taps
+  "Allow" there. Ring, tap and "Allow" need a look on a real phone, iPhone and Android, with 18g at the latest;
+  on Android also whether the banner covers the large finished timer (iOS shows none there).
 
 **Product scanner as built (18d).** The barcode button on the shopping list opens the sheet
 `/shopping/scan`; the camera comes first, the number field stays below it.

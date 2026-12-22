@@ -58,7 +58,7 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   const week = page.url();
 
   await page.getByRole('link', { name: 'Menü drucken' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Menü drucken' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Menü', exact: true })).toBeVisible();
   const cover = page.getByTestId('menu-cover');
   const recipe = page.getByTestId('menu-recipe').filter({ hasText: 'Kartoffelgratin' }).first();
   await expect(cover).toContainText('Kartoffelgratin');
@@ -99,12 +99,47 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   await print.click();
   expect(await printed(page)).toBe(1);
 
+  // Printed right after typing, without leaving the field: the paper has the new title.
+  await page.evaluate(() => {
+    const w = window as unknown as { printed: number; print: () => void };
+    w.print = () => { w.printed++; document.body.dataset.printedTitle = document.querySelector('.menu-cover__title')?.textContent ?? ''; };
+  });
+  await page.getByLabel('Titel').fill('Gleich gedruckt');
+  await print.click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed-title', 'Gleich gedruckt');
+  expect(await printed(page)).toBe(2);
+
   await page.emulateMedia({ media: 'print' });
   await expect(cover).toBeVisible();
   await expect(recipe).toBeVisible();
   await expect(page.getByLabel('Titel')).toBeHidden();
   await expect(print).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
+
+  // Kept under a name, it can be planned again from its sheet, and deleted. Tapped right after
+  // typing a title, the sheet stays open when the page with that title arrives.
+  await page.getByLabel('Titel').fill('Frisch getippt');
+  await page.getByRole('button', { name: 'Speichern' }).first().click();
+  await expect(page.locator('#menu-save').getByLabel('Name')).toHaveValue('Frisch getippt');
+  await expect(cover).toContainText('Frisch getippt');
+  await expect(page.locator('#menu-save')).toBeVisible();
+  await page.locator('#menu-save').getByLabel('Name').fill('Testmenü');
+  await afterPost(page, () => page.locator('#menu-save').getByRole('button', { name: 'Speichern' }).click());
+  const saved = page.getByTestId('menu-kept');
+  await saved.getByRole('button', { name: 'Testmenü einplanen' }).click();
+  const sheet = page.locator('.sheet:popover-open');
+  await expect(sheet).toContainText('Kartoffelgratin');
+  const again = addDays(first, 20);
+  await sheet.getByLabel('Erster Tag').fill(again);
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Einplanen' }).click());
+  await expect(page.locator('.notice', { hasText: 'eingeplant' })).toBeVisible();
+  await expect(from).toHaveValue(again);
+  await expect(cover.getByRole('heading', { name: 'Testmenü' })).toBeVisible();
+  await expect(cover).toContainText('Kartoffelgratin');
+  await saved.getByRole('button', { name: 'Testmenü einplanen' }).click();
+  await sheet.locator('summary').click();
+  await afterPost(page, () => sheet.getByRole('button', { name: 'Menü löschen' }).click());
+  await expect(saved.getByText('Testmenü')).toHaveCount(0);
 
   await page.goto(week);
   // Printed by the browser's own command, the week shows no controls either: only the dates
@@ -114,9 +149,12 @@ test('Week plan: the printer button opens the menu, paper shows its sheets witho
   for (const control of await page.locator('.plan-week-nav a, .plan-strip a, .plan-day__plus, .plan-meal__more').all()) await expect(control).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
-  // Tidy up: remove the dish again.
+  // Tidy up: remove both dishes again.
   const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
-  await afterPost(page, () => removeMeal(meal));
+  for (const address of [`/week?from=${again}`, week]) {
+    await page.goto(address);
+    await afterPost(page, () => removeMeal(meal));
+  }
 });
 
 test.describe('live', () => {
@@ -154,6 +192,55 @@ test.describe('live', () => {
     // The dialog is done: the list follows other people's changes again.
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect.poll(liveOpen).toBe(1);
+  });
+});
+
+test.describe('Menu while the changed options are still loading', () => {
+  test.use({ serviceWorkers: 'block' }); // page.route does not see what a service worker fetches
+
+  test('a name typed into the save sheet stays, and a waiting print is dropped on leaving', async ({ page }, info) => {
+    test.skip(info.project.name !== 'handy-plan', 'shared week plan, phone run only');
+
+    await page.goto('/recipe/yellow-kartoffelgratin');
+    await page.locator('.section-dock [data-tour="plan"]').click();
+    await afterPost(page, () => page.locator('form[action="/week/plan"] button[type=submit]').click());
+    await page.locator('.notice a[href^="/week"]').first().click();
+    await expect(page).toHaveURL(/\/week/);
+    const week = page.url();
+    await page.getByRole('link', { name: 'Menü drucken' }).click();
+    const cover = page.getByTestId('menu-cover');
+    await expect(cover).toBeVisible();
+
+    let answer = () => {};
+    await page.route(/\/week\/menu\?.*title=/, async route => {
+      await new Promise<void>(resolve => { answer = resolve; });
+      await route.continue().catch(() => {}); // left meanwhile: the request is gone
+    });
+
+    const title = page.getByLabel('Titel');
+    const sheet = page.locator('#menu-save');
+    const name = sheet.getByLabel('Name');
+    await title.fill('Festtage');
+    await page.getByRole('button', { name: 'Speichern' }).first().click();
+    await name.fill('Weihnachten');
+    await expect(cover).not.toContainText('Festtage');
+    answer();
+    await expect(cover).toContainText('Festtage');
+    await expect(sheet).toBeVisible();
+    await expect(name).toHaveValue('Weihnachten');
+    await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+
+    await stubPrint(page);
+    await title.fill('Doch nicht');
+    await page.getByRole('button', { name: 'Drucken oder als PDF' }).click();
+    await page.locator('.back-link').click();
+    await expect(page.locator('.plan-week-nav')).toBeVisible();
+    answer();
+    expect(await printed(page)).toBe(0);
+
+    await page.goto(week);
+    const meal = page.locator('.plan-meal').filter({ has: page.locator('a[href="/recipe/yellow-kartoffelgratin"]') }).first();
+    await afterPost(page, () => removeMeal(meal));
   });
 });
 

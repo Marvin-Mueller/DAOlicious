@@ -6,13 +6,21 @@
     const items = root => root.querySelectorAll('.list > li, .faq__item, .faq details');
     const norm = s => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
+    // What a row is found by: its text, words it no longer shows (data-help-words) and the
+    // heading of its group, so "Rundgang" lists every tour.
+    const words = item => norm([
+        item.textContent,
+        item.querySelector('[data-help-words]')?.dataset.helpWords ?? '',
+        item.closest('.fold')?.querySelector(':scope > summary')?.textContent ?? '',
+    ].join(' '));
+
     const filter = input => {
         const root = input.closest('[data-help]');
         if (!root) return;
         const q = norm(input.value.trim());
         let any = false;
         for (const item of items(root)) {
-            const hit = !q || norm(item.textContent).includes(q);
+            const hit = !q || words(item).includes(q);
             item.hidden = !hit;
             any ||= hit;
         }
@@ -32,8 +40,8 @@
         for (const fold of root.querySelectorAll('.fold')) {
             const hit = !!q && [...items(fold)].some(i => !i.hidden);
             if (hit && !fold.open) {
+                fold.dataset.searched = ''; // first: js/hash-fold.js must not keep it as opened by the person
                 fold.open = true;
-                fold.dataset.searched = '';
             } else if (!hit && 'searched' in fold.dataset) {
                 fold.open = false;
                 delete fold.dataset.searched;

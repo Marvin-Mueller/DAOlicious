@@ -335,17 +335,35 @@
     document.addEventListener('submit', e => {
         const form = e.target;
         keepSheets = [];
+        typedMeanwhile.clear();
         if (!(form instanceof HTMLFormElement) || form.matches('[popover], [data-close-sheet]')) return;
         for (let sheet = form.parentElement?.closest('[popover]'); sheet; sheet = sheet.parentElement?.closest('[popover]')) {
             if (!sheet.id || !isOpen(sheet)) break;
             keepSheets.unshift(sheet.id); // outermost first
         }
     }, true);
+    // Leaving a data-autosubmit field by tapping a button that opens a sheet sends the form first:
+    // the page that arrives keeps that sheet open and fills it with the new values, except the
+    // fields the person has typed into while it was on its way.
+    const typedMeanwhile = new Map(); // field -> its value
+    const optionsOnTheWay = () => document.querySelector('form[data-autosubmit][aria-busy="true"]') !== null;
+    document.addEventListener('click', e => {
+        const id = e.target instanceof Element ? e.target.closest('button[popovertarget]')?.getAttribute('popovertarget') : null;
+        const sheet = id && optionsOnTheWay() ? document.getElementById(id) : null;
+        if (sheet) keepSheets = isOpen(sheet) ? keepSheets.filter(k => k !== id) : [...keepSheets, id];
+    });
+    document.addEventListener('input', e => {
+        const sheet = e.target instanceof Element ? e.target.closest('[popover]') : null;
+        if (sheet && keepSheets.includes(sheet.id) && optionsOnTheWay()) typedMeanwhile.set(e.target, e.target.value);
+    });
+
     const closeSheets = () => {
         let open = [];
         try { open = [...document.querySelectorAll(':popover-open')]; } catch { return; } // no popover support
         const keep = keepSheets;
         keepSheets = [];
+        typedMeanwhile.forEach((value, field) => { if (field.value !== value) field.value = value; });
+        typedMeanwhile.clear();
         open.filter(p => !keep.includes(p.id)).forEach(p => p.hidePopover());
         keep.map(id => document.getElementById(id))
             .filter(el => el?.matches('[popover]') && !isOpen(el))

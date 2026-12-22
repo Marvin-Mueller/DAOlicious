@@ -6,7 +6,7 @@
 @* The help page's groups (/help): the tours with the set-up guides, the background articles
    and the common questions fold away under their headings, so the page reads at a glance; the
    search on top finds what is inside. Then what is about the app itself: news, the roadmap,
-   privacy and the hint switch. The switch sends its GET form on change (js/app.js,
+   privacy and the hint switch. data-help-words keeps what a row is about for the search. The switch sends its GET form on change (js/app.js,
    data-autosubmit); the redirect comes back here in place. *@
 <SectionFold Id="rundgaenge" HeadingId="tours-heading" Title="@T["Help.Tours"]" KeepOpen="tours">
     <ul class="list">
@@ -26,7 +26,7 @@
             </li>
         }
         <li>
-            <a href="@($"{ShareGuide.Path}?from=hilfe")" class="row row--compact">
+            <a href="@($"{ShareGuide.Path}?from=hilfe")" class="row row--compact" data-help-words="@T["Guide.Meta"]">
                 <span class="row__body">
                     <span class="row__title">@T["Guide.Title"]</span>
                 </span>
@@ -34,7 +34,7 @@
             </a>
         </li>
         <li>
-            <a href="@TimerGuide.Path" class="row row--compact">
+            <a href="@TimerGuide.Path" class="row row--compact" data-help-words="@T["TimerGuide.Words"]">
                 <span class="row__body">
                     <span class="row__title">@T["TimerGuide.Title"]</span>
                 </span>
@@ -63,7 +63,7 @@
     <h2 id="about-heading" class="section__title">@T["Settings.About"]</h2>
     <ul class="list">
         <li>
-            <a href="/news" class="row row--compact">
+            <a href="/news" class="row row--compact" data-help-words="@T["Help.News.Words"]">
                 <span class="row__body">
                     <span class="row__title">@T["News.Title"]</span>
                 </span>
@@ -71,7 +71,7 @@
             </a>
         </li>
         <li>
-            <a href="/roadmap" class="row row--compact">
+            <a href="/roadmap" class="row row--compact" data-help-words="@T["Help.Roadmap.Words"]">
                 <span class="row__body">
                     <span class="row__title">@T["Roadmap.Title"]</span>
                 </span>
@@ -79,7 +79,7 @@
             </a>
         </li>
         <li>
-            <a href="/privacy" class="row row--compact">
+            <a href="/privacy" class="row row--compact" data-help-words="@T["Privacy.Meta"]">
                 <span class="row__body">
                     <span class="row__title">@T["Privacy.Title"]</span>
                 </span>

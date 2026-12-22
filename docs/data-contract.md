@@ -29,7 +29,8 @@ versioned ([ADR 0026](adr/0026-versioned-db-contract.md)).
   with a pollen kind; a reader that ignores them counts the line as raw, as before. Version 9
   ([ADR 0073](adr/0073-homemade-ingredients-as-stored-flag-overlay.md)) adds `via` (the id of the
   household's homemade recipe) to flags carried from it in `recipe_homemade_flags`; a reader that
-  ignores it rates the same.
+  ignores it rates the same. Version 10 adds the `gap` kind `allergens` (the histamine list knows the
+  line, nobody checked its allergens and lactose); a reader that does not know it reads `unknown`.
   Optional fields of a substitute added without a new version, because a reader that ignores
   them shows the substitute as before: `ratio` (ADR 0034) and `units`
   (`[{"from": ["Blatt"], "per": 6, "amount": 0.75, "unit": "TL"}]`: the substitute in its own

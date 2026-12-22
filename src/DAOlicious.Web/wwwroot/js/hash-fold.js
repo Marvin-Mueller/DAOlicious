@@ -27,23 +27,28 @@
         requestAnimationFrame(() => folds.forEach(f => delete f.dataset.jump));
     };
 
-    const restore = (jumped = false) => {
+    const reopen = () => {
         for (const fold of document.querySelectorAll('details[data-keep-open]')) {
             if (sessionStorage.getItem(key(fold.dataset.keepOpen)) === '1') fold.open = true;
         }
+    };
+
+    const restore = (jumped = false) => {
+        reopen();
         openTarget(jumped);
     };
 
     // "toggle" does not bubble; capture it on the document for every fold.
     document.addEventListener('toggle', e => {
         const fold = e.target;
-        if (!(fold instanceof HTMLDetailsElement) || !fold.dataset.keepOpen) return;
+        if (!(fold instanceof HTMLDetailsElement) || !fold.dataset.keepOpen || 'searched' in fold.dataset) return;
         if (fold.open) sessionStorage.setItem(key(fold.dataset.keepOpen), '1');
         else sessionStorage.removeItem(key(fold.dataset.keepOpen));
     }, true);
 
     // Enhanced navigation swaps the page without a load event; Blazor exists only after load.
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => restore()));
+    document.addEventListener('dao-swapped', reopen); // the other text swapped in (js/version-swap.js)
     window.addEventListener('hashchange', () => restore(true));
     // Blazor handles a link to a place on the same page itself, without a hashchange.
     document.addEventListener('click', e => {

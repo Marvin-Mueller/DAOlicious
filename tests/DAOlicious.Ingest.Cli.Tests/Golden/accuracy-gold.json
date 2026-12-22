@@ -495,7 +495,7 @@
    "lines": [
     "raclettekäse|d|Milk,Lactose|800 g Raclettekäse, in Scheiben",
     "kartoffel|d|Nightshades|4 Kartoffeln",
-    "essiggurken|s||6 Essiggurken",
+    "essiggurken|s|Mustard|6 Essiggurken",
     "perlzwiebeln|s||1 Glas Perlzwiebeln",
     "paprikapulver|g|Nightshades|1 EL Paprikapulver, edelsüß"
    ]
@@ -1404,8 +1404,8 @@
     "honig|d|Honey|250 g flüssiger Honig",
     "mehl|d|Gluten|250 g Mehl, gesiebt",
     "gemahlene mandeln|s|TreeNuts|200 g gemahlene Mandeln",
-    "orangeat|s||50 g Orangeat",
-    "zitronat|s||50 g Zitronat, fein gehackt",
+    "orangeat|s|Sulphites|50 g Orangeat",
+    "zitronat|s|Sulphites|50 g Zitronat, fein gehackt",
     "kirsch|s|Alcohol|4 cl Kirsch",
     "lebkuchengewürz|g||1 EL Lebkuchengewürz"
    ]
@@ -1964,7 +1964,7 @@
    ],
    "lines": [
     "cervelat|d|Pork,MammalMeat|4 Cervelats",
-    "essiggurken|s||1 Glas Essiggurken",
+    "essiggurken|s|Mustard|1 Glas Essiggurken",
     "zwiebel|s||1 kleine Zwiebel, in Ringen",
     "emmentaler|s|Milk,Lactose|150 g Emmentaler, in Würfeln",
     "senf|s|Mustard|1 TL mittelscharfer Senf",
@@ -2351,7 +2351,7 @@
    "lines": [
     "rindsplätzli|d|MammalMeat|4 Rindsplätzli à la minute",
     "speck|s|Pork|8 Tranchen Speck",
-    "essiggurke|s||1 Essiggurke, in Scheiben",
+    "essiggurke|s|Mustard|1 Essiggurke, in Scheiben",
     "senf|s|Mustard|1 EL Senf",
     "rotwein|s|Alcohol,Sulphites|7 dl Rotwein",
     "zwiebel|s||2 mittelgroße Zwiebeln, geschält und gehackt"
@@ -2500,7 +2500,7 @@
     "tomate|s|Nightshades,Histamine|1 Tomate, entkernt",
     "eisbergsalat|s||4 Blätter Eisbergsalat",
     "ketchup|s|Nightshades|4 EL Ketchup",
-    "essiggurke|g||2 Essiggurken"
+    "essiggurke|g|Mustard|2 Essiggurken"
    ]
   },
   {
@@ -3727,7 +3727,7 @@
     "sbrinz|s|Milk,Lactose|100 g Sbrinz AOP, gehobelt",
     "grissini|s|Gluten,Sesame,Milk|1 Pack Grissini",
     "oliven|s||80 g schwarze Oliven, entsteint",
-    "essiggurken|g||100 g Essiggurken, in Scheiben"
+    "essiggurken|g|Mustard|100 g Essiggurken, in Scheiben"
    ]
   },
   {

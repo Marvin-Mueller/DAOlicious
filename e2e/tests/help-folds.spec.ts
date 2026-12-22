@@ -29,3 +29,44 @@ test('News: only the first group of the newest day is open', async ({ page }) =>
   await expect(older.locator('.news-item').first()).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test('Help: a group name finds its whole group, and the search leaves no group open', async ({ page }) => {
+  await page.goto('/help');
+  const search = page.locator('[data-help-search] input');
+  await search.fill('Rundgang');
+  await expect(page.locator('#rundgaenge a[href="/?tour=start"]')).toBeVisible();
+  // Words a row no longer shows still find it.
+  await search.fill('Geplant, in Arbeit');
+  await expect(page.locator('a[href="/roadmap"]')).toBeVisible();
+
+  await search.fill('Histamin');
+  await expect(page.locator('#wissen > .fold')).toHaveAttribute('open', '');
+  await page.goto('/help');
+  await expect(page.locator('#wissen > .fold')).not.toHaveAttribute('open', '');
+});
+
+test('A tour step inside a closed fold points at the fold\'s heading', async ({ page }) => {
+  // A one-step tour as the news build them, with its target in the closed questions.
+  await page.route('**/help?tour=start', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/(<script[^>]*id="dao-tours"[^>]*>)([\s\S]*?)(<\/script>)/, (_, open, json, close) => {
+      const data = JSON.parse(json);
+      data.tours.start = [{ path: '/help', target: 'apple-health', title: 'Test', text: 'Test' }];
+      return open + JSON.stringify(data) + close;
+    });
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/help?tour=start');
+  const spot = page.locator('.tour-spot');
+  await expect(spot).toBeVisible();
+  // Frame around the heading: 6 px on every side.
+  const heading = page.locator('#fragen > .fold > summary');
+  await expect.poll(async () => Math.round((await heading.boundingBox())!.y - (await spot.boundingBox())!.y)).toBe(6);
+});
+
+test('The nutrition label stays open when the version changes', async ({ page }) => {
+  await page.goto('/recipe/yellow-kartoffelgratin');
+  await page.locator('.nutri .fold__summary').click();
+  await page.locator('.segmented__item', { hasText: 'Original' }).first().click();
+  await expect(page.locator('.nutri .fold')).toHaveAttribute('open', '');
+});

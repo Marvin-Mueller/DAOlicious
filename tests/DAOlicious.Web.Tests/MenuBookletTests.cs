@@ -268,8 +268,11 @@ public sealed partial class MealPlanEndpointsTests
 
         var page = await MenuPage(Days(0, 0) + "&title=");
 
-        Assert.Contains("placeholder=\"Geburtstag\"", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("value=\"Geburtstag\"", page, StringComparison.Ordinal);
+        // Only the title field: the sheet that saves the menu does start with the name.
+        var field = page[page.IndexOf("id=\"menu-name\"", StringComparison.Ordinal)..];
+        field = field[..field.IndexOf("/>", StringComparison.Ordinal)];
+        Assert.Contains("placeholder=\"Geburtstag\"", field, StringComparison.Ordinal);
+        Assert.DoesNotContain("value=\"Geburtstag\"", field, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -322,7 +325,7 @@ public sealed partial class MealPlanEndpointsTests
 
         var page = await MenuPage(Days(0, 0) + "&show=menu");
 
-        Assert.Equal(2, Count(page, "class=\"menu-dish__label\">Hauptgang"));
+        Assert.Equal(2, Count(page, "class=\"menu-item__label\">Hauptgang"));
         Assert.Contains("menu-day__occasion\">Taufe", page, StringComparison.Ordinal);
         Assert.Contains("menu-day__occasion\">Geburtstag", page, StringComparison.Ordinal);
     }

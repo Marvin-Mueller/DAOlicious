@@ -48,7 +48,9 @@
         document.cookie = `dao-tours=${[...done].join('.')}; Path=/; Max-Age=34560000; SameSite=Lax${secure}`;
     };
 
-    const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    // Content of a closed <details> keeps its client rects in Chromium: checkVisibility knows better.
+    const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+        && (el.checkVisibility?.() ?? !el.closest('details:not([open]) > :not(summary)'));
     // A row inside a closed "⋯" sheet is shown through the button that opens the sheet.
     const opener = name => {
         const sheet = document.querySelector(`[data-more-sheet] [data-tour="${CSS.escape(name)}"]`)?.closest('[data-more-sheet]');
