@@ -11,7 +11,7 @@ else if (Flags.Count == 0)
 {
     <p class="verdict-panel__text">@GreenText()</p>
 }
-else
+else if (!Brief || Recipe.Verdict != Verdict.Yellow)
 {
     <VerdictLines Flags="Flags" Verdict="Recipe.Verdict" People="People" Ingredients="Recipe.Ingredients" SheetHref="SheetHref" />
 }
@@ -25,6 +25,12 @@ else
 
     /// <summary>The people eating along, each with their own verdict.</summary>
     [Parameter] public IReadOnlyList<VerdictLines.Person> People { get; set; } = [];
+
+    /// <summary>
+    /// Yellow shows only its label: the lines show each substitute inline and "Warum?" holds the rest.
+    /// Green keeps its sentence (what green promises) and red its reasons (why it does not fit).
+    /// </summary>
+    [Parameter] public bool Brief { get; set; }
 
     /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
     [Parameter] public Func<int, string>? SheetHref { get; set; }

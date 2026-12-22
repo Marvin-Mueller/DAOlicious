@@ -9,7 +9,7 @@
 
 <aside id="@RecipeSections.Ingredients" @attributes="Attributes" class="section recipe__aside" aria-labelledby="ingredients-heading">
     @* The switch's summary names the left-out lines (with substitutes and steps) when tapped. *@
-    <CascadingValue Name="@LeftOutNamesKey" Value="LeftOutNames()">@ChildContent</CascadingValue>
+    @ChildContent
     <div class="ingredients__head">
         <h2 id="ingredients-heading" class="section__title">@T["Recipe.Ingredients"]</h2>
         <PortionsEditor RecipeId="@Recipe.Id" Servings="Servings" Audience="Audience" />
@@ -84,9 +84,6 @@
 </aside>
 
 @code {
-    /// <summary>Name of the cascading value with the left-out lines (<see cref="RecipeAdaptSwitch"/>).</summary>
-    public const string LeftOutNamesKey = "RecipeLeftOutNames";
-
     /// <summary>Extra attributes on the root element (data-version-part on the recipe page).</summary>
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
@@ -117,29 +114,14 @@
     // Per line, the flag it shows (list marks and the nutrition note's substitutes).
     private IReadOnlyList<FlaggedIngredientDto?> Marks { get; set; } = [];
 
-    private List<FlaggedIngredientDto> _leftOut = [];
-
     private IReadOnlyDictionary<FlaggedIngredientDto, PickedSplit> _splits = new Dictionary<FlaggedIngredientDto, PickedSplit>();
 
     protected override void OnParametersSet()
     {
         _splits = SplitLines.Picked(Recipe, Audience);
         Marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
-        _leftOut = [.. Marks.OfType<FlaggedIngredientDto>().Where(LeftOut).Distinct()];
     }
 
-    // "Weggelassen: Ingwer, Sojasauce", each name opening its "why?" sheet; null when nothing is left out.
-    private RenderFragment? LeftOutNames() => _leftOut.Count == 0 ? null : __builder =>
-    {
-        <p class="hint adapt__changes-line" data-testid="left-out">
-            @T["Recipe.Adapt.LeftOut"]
-            @for (var i = 0; i < _leftOut.Count; i++)
-            {
-                var flag = _leftOut[i];
-                @(i > 0 ? ", " : " ")<button type="button" class="swap-link" popovertarget="@WhyOpener.SheetId(Flags.IndexOf(flag))" aria-haspopup="dialog">@flag.DisplayName</button>
-            }
-        </p>
-    };
 
     private bool LeftOut(FlaggedIngredientDto? flag) => AdaptedView && LeavesOut(flag, Flags) && !_splits.ContainsKey(flag!);
 

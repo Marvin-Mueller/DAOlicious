@@ -27,7 +27,8 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   const original = toggle.getByRole('link', { name: 'Original' });
   const adapted = toggle.getByRole('link', { name: 'Angepasst' });
   await expect(adapted).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.adapt__summary')).toContainText('1 Zutat ersetzt');
+  // Yellow shows only its label on the page; what changed sits in the "Warum?" sheet.
+  await expect(page.locator('.adapt__summary')).toHaveCount(0);
   const marks = page.locator('.ingredients mark.adapted');
   // Swiss German shows the cream as "Rahm" (ADR 0008): either name is right.
   await expect(marks).toHaveText([/Laktosefreie Sahne|Laktosefreier Rahm/]);
@@ -37,15 +38,17 @@ test('The switch toggles between the adapted and the original recipe', async ({ 
   await expect(page.locator('.steps mark.adapted').first()).toContainText(/Laktosefreie Sahne|Laktosefreier Rahm/);
   await expectNoHorizontalScroll(page);
 
-  // What changed waits behind a tap on the sentence (left-out lines: RecipePrintTests; the demo
-  // excerpt in CI leaves nothing out here, the full SIGHI list does).
+  // What changed is in the "Warum?" sheet (left-out lines: RecipePrintTests; the demo excerpt in
+  // CI leaves nothing out here, the full SIGHI list does).
   const changes = page.getByTestId('adapt-changes');
-  await expect(changes.getByText('Ersetzt:')).toBeHidden();
-  await tap(changes.locator('summary'));
-  await expect(changes.getByText('Ersetzt:')).toBeVisible();
+  await expect(changes).toBeHidden();
+  await tap(page.locator('.verdict-panel__why'));
+  await expect(changes).toBeVisible();
+  await expect(changes).toContainText('1 Zutat ersetzt');
   await expect(changes).toContainText(/(Laktosefreie Sahne|Laktosefreier Rahm) statt (Sahne|Rahm)/);
   await expect(changes).toContainText('Angepasst: Schritt');
-  await tap(changes.locator('summary'));
+  await page.keyboard.press('Escape');
+  await expect(changes).toBeHidden();
 
   const requests: string[] = [];
   page.on('request', (r) => { if (['document', 'fetch'].includes(r.resourceType())) requests.push(r.url()); });
