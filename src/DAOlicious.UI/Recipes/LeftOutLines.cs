@@ -44,6 +44,9 @@ public static class LeftOutLines
     public static IReadOnlyList<string> NamesOf(RecipeDetail recipe) =>
         [.. Marks(recipe).Distinct().SelectMany(AdaptedRecipe.NamesOf).Distinct(StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>The reasons of the left-out lines, once each, so "Warum?" can open each one's sheet; empty for Red.</summary>
+    public static IReadOnlyList<FlaggedIngredientDto> FlagsOf(RecipeDetail recipe) => [.. Marks(recipe).Distinct()];
+
     private static IEnumerable<FlaggedIngredientDto> Marks(RecipeDetail recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
