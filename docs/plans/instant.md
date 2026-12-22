@@ -288,18 +288,20 @@ first have to wake from suspend, and after a deploy the page's style and script 
     people or guests chosen for that day (`X-DAO-Day-Choice`: the expired cookie changes nothing
     the worker would hear of, and the verdicts are for other people).
   - Past its day, "today" on the copy is the day before: submit buttons marked `data-day-bound`
-    (cooked, no complaints, day marks, planning) come up disabled until the fresh page is there. A new
+    (cooked, no complaints, day marks, planning, filling the week) come up disabled until the fresh page is there. A new
     form that stores something for a fixed day marks its button the same way.
-  - Until the check has answered the copy carries `data-opening`, and `js/opening.js` keeps a tap that
+  - Until the check has answered the copy, also one with the newest stamp the device knows, carries `data-opening`, and `js/opening.js` keeps a tap that
     would open a sheet with a form: the sheet opens on the page that is right. So no sheet
     starts from yesterday's day marks or an old note, and none holds the refresh back with a button that
-    is off. A sheet needs nothing for this. `/profile…` and copies with a sheet open from the start wait.
+    is off. The tapped button (or the one that opened the sheet it was in) shows as busy with the progress
+    line until then. A sheet needs nothing for this. `/profile…` and copies with a sheet open from the start wait.
   - A copy without `X-DAO-Day-Choice` is from before this release and waits as well.
   - An own post makes the stored start page untrusted, so the worker fetches it again 1 s after
     the last post; closing the app after a tap no longer costs the next opening.
   - The check behind an opening waits for a restarting server (like a page does). When the fresh page
-    names other script files, they are stored first and the app then loads in full once it is idle,
-    on whichever page is open by then.
+    names other files than the copy, they are stored first. When its scripts are not the ones running
+    (`js/app.js` compares, for every check), the app loads in full once it is idle, on whichever page is
+    open by then; a kept tap comes along. A copy from before a deploy under current scripts refreshes in place.
   - Tests: "Opening the app" in `instant-pages.fresh.spec.ts`, `DeviceLookTests`. Not testable
     here: iOS itself; the launches on `/ops/status` show it.
 - If part 1 shows the machine's wake as the main cost, keeping it running is a cost question

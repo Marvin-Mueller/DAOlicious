@@ -38,6 +38,8 @@
     let quiet = false;
     window.dao = { remember }; // js/offline.js refreshes the shopping list in place
 
+    // Not a tap that itself waits for the refresh (js/opening.js): it must not hold it back.
+    const busy = '[aria-busy="true"]:not([data-tap-kept])';
     const clearBusy = () => {
         clearTimeout(busyTimer);
         document.querySelectorAll('[aria-busy="true"]').forEach(el => el.removeAttribute('aria-busy'));
@@ -48,7 +50,7 @@
     // The server is restarting and the service worker retries (js/connection.js): give the
     // busy form more time before "failed" shows.
     window.dao.holdBusy = ms => {
-        if (!document.querySelector('[aria-busy="true"]')) return;
+        if (!document.querySelector(busy)) return;
         clearTimeout(busyTimer);
         busyTimer = setTimeout(failed, ms);
     };
@@ -97,7 +99,7 @@
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
 
     const failed = () => {
-        if (!document.querySelector('[aria-busy="true"]')) return;
+        if (!document.querySelector(busy)) return;
         clearBusy();
         origin = null;
         showError(text('failed'), text('failedHint'), lastButton);
@@ -393,7 +395,7 @@
     // A view that lives in the page only (the full-screen kitchen card, an open map popup) says
     // so with data-live-busy while it is open; js/instant.js counts its posts on the way.
     const busyHere = (typed = typedFields().length > 0 || searching()) => typed || chosenSomewhere() || sheetOpen() || window.dao.saving > 0
-        || document.querySelector('[aria-busy="true"], [data-live-busy]') !== null;
+        || document.querySelector(`${busy}, [data-live-busy]`) !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
     let openDetails = null;
@@ -467,17 +469,19 @@
         else refreshInPlace(path);
     };
     // Since a deploy the pages have other scripts, which only start in a full load. That is about the
-    // scripts running here, so it stays due after a tab change and until the person is not busy.
+    // scripts running here, not those a stored copy names, so it stays due after a tab change and
+    // until the person is not busy.
+    const running = new Set([...document.scripts].map(el => el.getAttribute('src')));
     let fullTimer;
     const loadInFull = () => {
         clearTimeout(fullTimer);
         if (busyHere() || onHold() || leaving() || !navigator.onLine) fullTimer = setTimeout(loadInFull, 1000);
-        else location.reload();
+        else { window.dao.keepTap?.(); location.reload(); }
     };
     worker?.addEventListener('message', e => {
-        const { type, path, stamp, full, late } = e.data ?? {};
+        const { type, path, stamp, scripts = [], late } = e.data ?? {};
         if (type !== 'newer') return;
-        if (full) { loadInFull(); return; }
+        if (scripts.some(file => !running.has(file))) { loadInFull(); return; }
         // Still the stored page of an opening (js/opening.js): no post and no live refresh has
         // rendered it anew, so it takes every answer.
         if (document.querySelector('[data-opening]')) showNewer(path);

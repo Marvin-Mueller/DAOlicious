@@ -249,8 +249,9 @@ async function currentCopy(url) {
 // Opening the app -------------------------------------------------------------------------
 // A full load with no window of ours on screen yet (home screen icon). Until the first paint the
 // phone shows an empty screen, so a stored copy opens even when the device cannot tell whether it
-// is current: a new day, or someone else's change while the app was closed. The fetch behind it
-// corrects the page. Still waiting: a copy older than our own last post, from another look, of a
+// is current: a new day, or someone else's change while the app was closed. A copy with the newest
+// stamp the device knows is no exception: it heard of nothing while it was closed. The fetch behind
+// it corrects the page. Still waiting: a copy older than our own last post, from another look, of a
 // polling page, or made for people or guests chosen for a day that is over.
 const OPENING_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
 async function isOpening(event, req) {
@@ -326,8 +327,8 @@ const shownBy = html => html.split(varies).join('');
 // The fetch behind a page that opened at once: null when it was right, UNANSWERED without a usable
 // answer, otherwise what is newer and
 // since when that is known (`at`). With the same stamp the content decides: opening hours or the
-// roadmap change without one. `full`: the server has other script files since a deploy, which only
-// a full load starts. An opening often meets a machine that restarts, so there it is waited for.
+// roadmap change without one. `scripts`: the script files of the server's page, which the page on
+// screen compares with its running ones (js/app.js). An opening often meets a machine that restarts, so there it is waited for.
 // `asking` is a request already on its way for the page: page() learns from it and stores it (`noted`).
 const UNANSWERED = { unanswered: true };
 async function check(url, shown, asking, opening) {
@@ -351,14 +352,13 @@ async function check(url, shown, asking, opening) {
     const [stamp, look] = [res.headers.get('x-dao-stamp'), res.headers.get('x-dao-look')];
     const kept = await (asking?.noted ?? savePage(url, res, at)).then(() => true, () => false);
     const files = filesIn(html);
-    const full = String(files) !== String(filesOf(shown));
-    if (full) await storeFiles(files).catch(() => { /* offline or storage full: the full load asks for them */ });
+    if (String(files) !== String(filesOf(shown))) await storeFiles(files).catch(() => { /* offline or storage full: the full load asks for them */ });
     const sameLook = look === shown.headers.get('x-dao-look');
     // Past its day the copy went out without its day buttons: only a refresh brings them back.
     if (!dayIsOver(shown) && sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
     // Storage full: the refresh must not meet the old copy again.
     if (!kept) await distrust();
-    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since, full };
+    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since, scripts: files.filter(file => file.endsWith('.js')) };
 }
 
 // A page asks after it is on screen, so the answer never meets a page that is still loading.
@@ -372,7 +372,7 @@ async function answerShown(client, path) {
     if (!newer || newer.unanswered) client?.postMessage({ type: 'checked', path, answered: newer === null });
     // `late`: a check from before a post says nothing about the page after it, and a refresh would only
     // risk showing the copy from before the post on a slow connection.
-    else client?.postMessage({ type: 'newer', path, stamp: newer.stamp, full: newer.full === true, late: newer.at < known.since });
+    else client?.postMessage({ type: 'newer', path, stamp: newer.stamp, scripts: newer.scripts ?? [], late: newer.at < known.since });
     await restoreOfflinePage();
 }
 
@@ -486,11 +486,11 @@ async function page(event, req, url) {
         }
         return stored;
     };
-    const stored = opensAtOnce(req, url) ? await currentCopy(url) : undefined;
-    if (stored && (req.mode !== 'navigate' || await hasFiles(stored))) return open(stored);
-    if (!stored && opensAtOnce(req, url) && await isOpening(event, req)) {
-        const older = await openingCopy(url);
-        if (older) return asOpening(open(older, undefined, true));
+    if (opensAtOnce(req, url)) {
+        const opening = await isOpening(event, req);
+        const stored = opening ? await openingCopy(url) : await currentCopy(url);
+        if (stored && opening) return asOpening(open(stored, undefined, true));
+        if (stored && (req.mode !== 'navigate' || await hasFiles(stored))) return open(stored);
     }
 
     const state = {};
