@@ -4177,6 +4177,86 @@
     "en": "Without buckwheat and wheat; finer and without the nutty taste, cook for less time. Nickel levels vary widely; this list is less certain than the histamine list.",
     "es": "Sin trigo sarraceno ni trigo; más finos y sin el sabor a nuez, cocer menos tiempo. Nickel: los valores varían mucho; esta lista es menos segura que la de histamina."
   },
+  "Glutenfreies Paniermehl ohne Weizenstärke": {
+    "en": "Gluten-free breadcrumbs without wheat starch",
+    "es": "Pan rallado sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreies Brot ohne Weizenstärke": {
+    "en": "Gluten-free bread without wheat starch",
+    "es": "Pan sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Brötchen ohne Weizenstärke": {
+    "en": "Gluten-free bread rolls without wheat starch",
+    "es": "Panecillos sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreier Zwieback ohne Weizenstärke": {
+    "en": "Gluten-free rusks without wheat starch",
+    "es": "Biscotes sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Kekse ohne Weizenstärke": {
+    "en": "Gluten-free biscuits without wheat starch",
+    "es": "Galletas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Butterkekse ohne Weizenstärke": {
+    "en": "Gluten-free butter biscuits without wheat starch",
+    "es": "Galletas de mantequilla sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie vegane Kekse ohne Weizenstärke": {
+    "en": "Gluten-free vegan biscuits without wheat starch",
+    "es": "Galletas veganas sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Ingwerkekse ohne Weizenstärke": {
+    "en": "Gluten-free ginger biscuits without wheat starch",
+    "es": "Galletas de jengibre sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Löffelbiskuits ohne Weizenstärke": {
+    "en": "Gluten-free sponge fingers without wheat starch",
+    "es": "Bizcochos de soletilla sin gluten y sin almidón de trigo"
+  },
+  "Glutenfreie Mehlmischung ohne Weizenstärke": {
+    "en": "Gluten-free flour mix without wheat starch",
+    "es": "Mezcla de harinas sin gluten y sin almidón de trigo"
+  },
+  "Gibt es fertig; oder gemahlene Cornflakes ohne Malz. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Sold ready-made; or use ground cornflakes without malt. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Se vende ya hecho; o usa copos de maíz sin malta, molidos. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Krume und Geschmack anders. Bei FODMAP-Diät Etikett prüfen: manche Sorten enthalten Inulin, Zichorienfaser oder Hülsenfruchtmehl. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Different crumb and taste. On a low FODMAP diet, check the label: some kinds contain inulin, chicory fibre or legume flour. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Miga y sabor distintos. Con una dieta baja en FODMAP, revisa la etiqueta: algunas variedades llevan inulina, fibra de achicoria o harina de legumbres. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch oder Ei. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; may contain milk or egg depending on the kind. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; según la variedad, contiene leche o huevo. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; enthält je nach Sorte Milch, Ei oder Soja. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; may contain milk, egg or soy depending on the kind. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; según la variedad, contiene leche, huevo o soja. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; die Butter bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; the butter stays. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; la mantequilla se mantiene. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; ohne Butter, schmeckt weniger buttrig. Je nach Sorte mit Soja. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; without butter, tastes less buttery. Some kinds contain soy. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; sin mantequilla, sabe menos a mantequilla. Algunas variedades llevan soja. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; der Ingwer bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; the ginger stays. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; el jengibre se mantiene. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Als glutenfrei gekennzeichnete Ware; das Ei bleibt. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Labelled gluten-free; the egg stays. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Con la indicación «sin gluten»; el huevo se mantiene. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Backverhalten anders; Mischungen mit Bindemittel nehmen. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen.": {
+    "en": "Bakes differently; use a mix that contains a binder. Gluten-free products can contain wheat starch too: check the ingredients list.",
+    "es": "Se comporta distinto al hornear; usa una mezcla que lleve aglutinante. Los productos sin gluten también pueden llevar almidón de trigo: revisa la lista de ingredientes."
+  },
+  "Selbst gebacken: glutenfreie Mehlmischung in gleicher Menge statt Weizenmehl, etwas lockerer mit einem Teil Stärke. Das Ei bleibt. Bei Weizenallergie eine Mischung ohne Weizenstärke nehmen.": {
+    "en": "Home-baked: the same amount of gluten-free flour mix instead of wheat flour, a little lighter with some starch in it. The egg stays. For a wheat allergy, use a mix without wheat starch.",
+    "es": "Hecho en casa: la misma cantidad de mezcla de harinas sin gluten en lugar de harina de trigo, algo más esponjoso con una parte de almidón. El huevo se mantiene. En caso de alergia al trigo, usa una mezcla sin almidón de trigo."
+  },
   "Glutenfreie Croissants": {
     "en": "Gluten-free croissants",
     "es": "Cruasanes sin gluten"

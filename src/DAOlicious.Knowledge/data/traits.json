@@ -325,7 +325,7 @@
     { "key": "glutenfreie kekse", "match": "word", "may": ["Wheat", "Milk", "Egg", "Soy"] },
     { "key": "glutenfreier keks", "match": "word", "may": ["Wheat", "Milk", "Egg", "Soy"] },
     { "key": "glutenfreie vegane kekse", "match": "word", "may": ["Wheat", "Soy"] },
-    { "key": "glutenfreie butterkekse", "match": "word", "contains": ["Milk"], "may": ["Wheat", "Egg", "Soy"], "lactose": "Low" },
+    { "key": "glutenfreie butterkekse", "match": "word", "contains": ["Milk"], "may": ["Wheat", "Egg", "Soy"], "lactose": "Low", "alternativesOf": "butterkeks" },
     { "key": "glutenfreie ingwerkekse", "match": "word", "contains": ["Salicylates"], "may": ["Wheat", "Milk", "Egg", "Soy"] },
     { "key": "glutenfreie loeffelbiskuits", "match": "word", "contains": ["Egg"], "may": ["Wheat"] },
     // A gluten-free Zopf is hardly sold; Swiss recipes bake it with a gluten-free flour mix [GFB].

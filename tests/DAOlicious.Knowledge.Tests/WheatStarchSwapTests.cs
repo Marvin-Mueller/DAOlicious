@@ -48,6 +48,10 @@ public class WheatStarchSwapTests
         Assert.Equal("Glutenfreie vegane Kekse" + WithoutStarch, Choose("Butterkekse", FoodTraits.Milk | FoodTraits.Wheat)?.ToDisplay);
 
     [Fact]
+    public void GlutenFreeButterBiscuits_KeepTheSwapForMilk() =>
+        Assert.Equal("Vegane Butterkekse", Choose("Glutenfreie Butterkekse", FoodTraits.Milk)?.ToDisplay);
+
+    [Fact]
     public void WheatClaimOfAGlutenFreeSwap_IsExplained()
     {
         foreach (var swap in Matcher.Entries.SelectMany(e => e.Alternatives)
@@ -55,7 +59,7 @@ public class WheatStarchSwapTests
         {
             Assert.True(
                 swap.ToDisplay.EndsWith(WithoutStarch, StringComparison.Ordinal)
-                || swap.Note!.Contains("Weizenstärke", StringComparison.Ordinal)
+                || swap.Note.Contains("Weizenstärke", StringComparison.Ordinal)
                 || swap.Note.StartsWith("Aus Mais", StringComparison.Ordinal),
                 swap.ToDisplay);
         }
