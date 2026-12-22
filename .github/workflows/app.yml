@@ -14,8 +14,8 @@ name: App
 #   Domain and Runtime are built and tested on Linux by ci.yml on every PR.
 # - A PR that changes only the web CSS does not start it: the app links the files, so they
 #   cannot break its build, and the run on master shows them.
-# - The macOS job waits for the Android one. In a PR it runs only for the app's own files: a
-#   shared component that no longer fits the app already fails the Android build.
+# - The macOS job waits for the Android one. In a PR it runs only for the app's own code (App,
+#   App.Core): a shared component that no longer fits the app already fails the Android build.
 # - Draft PRs are skipped; "ready for review" starts the run. Agents can start it on a
 #   draft branch by hand (workflow_dispatch with the branch as ref).
 # - A newer push to the same PR cancels the running build.
@@ -39,6 +39,7 @@ on:
       - "Directory.Build.props"
       - "Directory.Packages.props"
       - ".github/workflows/app.yml"
+      - "scripts/app-screens.sh"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
@@ -51,6 +52,7 @@ on:
       - "Directory.Build.props"
       - "Directory.Packages.props"
       - ".github/workflows/app.yml"
+      - "scripts/app-screens.sh"
   schedule:
     - cron: "37 3 * * 2"
   workflow_dispatch:
@@ -84,7 +86,7 @@ jobs:
           needed=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
-            grep -Eq '^(src/DAOlicious\.App/|native/|Directory\.|\.github/workflows/app\.yml$)' <<< "$files" || needed=false
+            grep -Eq '^(src/DAOlicious\.App(\.Core)?/|native/|Directory\.|\.github/workflows/app\.yml$)' <<< "$files" || needed=false
           fi
           echo "needed=$needed" | tee -a "$GITHUB_OUTPUT"
       # One place for the .NET version (Directory.Build.props): the target framework
@@ -120,6 +122,7 @@ jobs:
         run: >
           dotnet publish "$APP_PROJECT" -f ${{ steps.app.outputs.tfm }}-android
           -c Release -o out/android
+          -p:AppScreens=true
           -p:AndroidPackageFormats=apk
           -p:AndroidSdkDirectory="$ANDROID_HOME"
           -p:JavaSdkDirectory="$JAVA_HOME_21_X64"
@@ -141,11 +144,43 @@ jobs:
           path: out/android/*-Signed.apk
           if-no-files-found: error
           retention-days: 7
+      # The same smoke run and pictures as on iOS, in the emulator. The runner has KVM, but
+      # only root may use it without the udev rule. Last, so a build is kept either way.
+      - if: steps.app.outputs.exists == 'true'
+        timeout-minutes: 12
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          command -v convert >/dev/null || { sudo apt-get update -q; sudo apt-get install -yq imagemagick; }
+          image="system-images;android-35;google_apis;x86_64"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          (yes || true) | "$sdk/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+          echo no | "$sdk/avdmanager" create avd -n screens -k "$image" -d pixel_7
+          emulator -avd screens -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect >emulator.log 2>&1 &
+          timeout 300 adb wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
+            { tail -50 emulator.log; exit 1; }
+          adb install out/android/*-Signed.apk
+          scripts/app-screens.sh android dev.daolicious.app
+      - if: always() && steps.app.outputs.exists == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-android-screens
+          path: out/screens/
+          if-no-files-found: ignore
+          retention-days: 7
 
   apple:
     name: App (iOS simulator, Mac Catalyst)
     needs: android
-    if: needs.android.outputs.apple == 'true'
+    # Outside PRs also after a failed Android build, so that one does not hide trouble on iOS.
+    if: >-
+      !cancelled() && (github.event_name != 'pull_request'
+      || (needs.android.result == 'success' && needs.android.outputs.apple == 'true'))
     # The Xcode 27 image (macOS 27, Apple silicon, standard runner, free for public repos):
     # the .NET 11 iOS workload needs Xcode 27, and macos-latest (macOS 26) tops out at
     # Xcode 26.6 (2026-12-19). Move on with the next Xcode major the workload asks for.
@@ -190,6 +225,18 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.app.outputs.sdk }}
+      # A simulator needs minutes for its first boot, so it does that while the app builds. A
+      # one-screen iPhone: two-display models (Duo, Fold) need --display for a picture.
+      - if: steps.app.outputs.exists == 'true'
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in devices if "iOS" in r), reverse=True)
+          print(next(d["udid"] for r in ios for d in devices[r]
+                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
       - if: steps.app.outputs.exists == 'true'
         run: dotnet workload install maui-ios maui-maccatalyst
       - if: steps.app.outputs.exists == 'true'
@@ -200,35 +247,17 @@ jobs:
         run: >
           dotnet build "$APP_PROJECT" -f ${{ steps.app.outputs.tfm }}-maccatalyst
           -c Debug
-      # Smoke run in the simulator: install, launch, and check that the app is still
-      # running after 30 s (a crash at start-up, a missing resource or a broken
-      # dependency injection setup fails here). The screenshot is kept for a look at the
-      # first screen. A one-screen iPhone: two-display models (Duo, Fold) need --display.
+      # Smoke run and pictures in one go: install, open the main pages in light and dark, and
+      # fail when the app is gone (a crash at start-up, a missing resource or a broken
+      # dependency injection setup).
       - if: steps.app.outputs.exists == 'true'
         run: |
           app=$(bash -c "$FIND_APP" _ ios)
           [ -n "$app" ] || { echo "::error::No iOS .app bundle in the build output"; exit 1; }
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-          udid=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
-          ios = sorted((r for r in devices if "iOS" in r), reverse=True)
-          print(next(d["udid"] for r in ios for d in devices[r]
-                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
-          echo "Simulator $udid, app $bundle"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl install "$udid" "$app"
-          xcrun simctl launch "$udid" "$bundle"
-          sleep 30
-          mkdir -p out/screens
-          xcrun simctl io "$udid" screenshot out/screens/ios-start.png
-          if ! xcrun simctl spawn "$udid" launchctl list | grep -q "$bundle"; then
-            echo "::error::The app is no longer running 30 s after launch."
-            xcrun simctl spawn "$udid" log show --last 2m --style compact \
-              --predicate "process CONTAINS \"DAOlicious\"" | tail -200 || true
-            exit 1
-          fi
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcrun simctl install "$SIMULATOR" "$app"
+          scripts/app-screens.sh ios "$SIMULATOR" "$bundle"
       - if: steps.app.outputs.exists == 'true'
         run: |
           mkdir -p out/artifacts
@@ -244,7 +273,7 @@ jobs:
       - if: always() && steps.app.outputs.exists == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: app-ios-screenshot
+          name: app-ios-screens
           path: out/screens/
           if-no-files-found: ignore
           retention-days: 7

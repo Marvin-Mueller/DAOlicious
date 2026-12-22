@@ -23,8 +23,9 @@ set -euo pipefail
 unit=false web=light e2e=false python=false extension=false docker=false desktop=false
 everything() { unit=true web=true e2e=true python=true extension=true docker=true; }
 
-# The image copies what publish makes of these files, which the .NET jobs compile and test. New
-# projects, packages and data files can break the image alone.
+# The image copies what publish makes of these files, which the .NET jobs compile and test (in
+# Debug; an error only a Release build shows would surface on master). New projects, packages
+# and data files can break the image alone.
 image() {
   case "$1" in
     *.cs | *.razor | *.css | *.js | src/DAOlicious.Web/Locales/*) ;;

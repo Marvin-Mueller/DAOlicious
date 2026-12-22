@@ -100,7 +100,7 @@ roadmap open the web app in the in-app browser (ADR 0037 point 2).
 | 18c-3d `app-page-chrome` | Chrome record in `DAOlicious.UI` (title, toolbar actions, menu entries, sheet or page); the web layout renders it as today's top bar and menus, unchanged in look; the app maps it to the navigation bar, overflow menu and context menus; the recipe dock becomes a bottom toolbar | yes for the web half | done (#786) without context menus, see "Chrome as built" |
 | 18c-3e `app-sheets` | Sheet routes as native sheets: `UISheetPresentationController` with medium and large detents and grabber on iOS, a bottom sheet on Android, each with its own web view; "why" and substitutes with their content shared in `DAOlicious.UI`; the web keeps its popovers | no (routes and content: yes) | done (#788), see "Sheets as built" |
 | 18c-3f `app-native-feel` | System share sheet, haptics, native confirmations, pull to refresh, keyboard that goes down with the finger; see "Native feel as built" | no (bridge script: yes) | done |
-| 18c-3g `app-screens` | A simulator screenshot set (light and dark, iPhone and Android) in `app.yml` for the visual review; the workflow is a protected path, so not on an `auto/` branch | no | open |
+| 18c-3g `app-screens` | Pictures of the main pages (light and dark, iPhone and Android) in `app.yml` for the visual review, see "Pictures of the app" | no | done |
 | 18c-3h `app-list-sheets` | "Today for" and the list's filters and order as sheet routes: both need the household and a real recipe list on the device, so after 18c-2b2; with a haptic when "Today for" changes a verdict | no | open |
 | 18c-4a `app-trip-cooking` | Recipe page, reading part: verdict, ingredients and steps from shared components, every reason a link to its native sheet | UI half: yes | done, see "Recipe page as built" |
 | 18c-4b `app-recipe-adapted` | Recipe page, the household's part: adapted view and its switch, amounts for "Today for", photo, own forms (favourite, note, portions) over `DeviceData` | UI half: yes | open, after 18c-2b2 and 18c-5 |
@@ -296,13 +296,21 @@ bars, put together from the same parts as the web's `RecipeDetail`:
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the
-app test projects (`tests/DAOlicious.App*.Tests`), launches the app in an iPhone simulator
-for 30 s (smoke run with a screenshot) and keeps unsigned builds as artifacts for 7 days.
+app test projects (`tests/DAOlicious.App*.Tests`), opens the main pages in an iPhone simulator
+and an Android emulator (smoke run with pictures, below) and keeps unsigned builds as artifacts for 7 days.
 It runs only when the app, `DAOlicious.UI` or (on `master`) the web CSS change, weekly, or by hand
-(`workflow_dispatch`, also on a draft branch); in a PR the macOS job runs only for the app's own files. It skips drafts, and ends with a notice while `src/DAOlicious.App` does not
+(`workflow_dispatch`, also on a draft branch); in a PR the macOS job runs only for the app's own code
+(`App`, `App.Core`). It skips drafts, and ends with a notice while `src/DAOlicious.App` does not
 exist. It reads the .NET version from `Directory.Build.props` and uses the newest
 Xcode on the runner unless `XCODE_VERSION` pins one. The app project lists its platform target frameworks
 so that `-f <tfm>-android` restores on Linux without the Apple workloads.
+
+**Pictures of the app (18c-3g).** `scripts/app-screens.sh` starts the installed app on each page of
+its list, takes a picture in light and dark and fails when the app is gone. A page that gets real
+content in the app adds one line there. The pictures are the artifacts `app-ios-screens` and
+`app-android-screens` of an `app.yml` run; `scripts/app-screens.sh fetch <run id>` gets smaller
+copies out of the job log, for sessions that cannot download artifacts. They cost a few minutes on
+top of a build that runs anyway and are not a required check.
 
 **Architecture tests** (`LayerRulesTests`): `Runtime` references only `Domain` and stays free
 of storage, HTTP and ASP.NET; `UI` references only `Domain` and `Runtime`, without storage,

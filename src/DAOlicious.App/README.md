@@ -53,8 +53,14 @@ dotnet build src/DAOlicious.App -f net11.0-maccatalyst
 
 CI builds it in [`.github/workflows/app.yml`](../../.github/workflows/app.yml) when the
 app or the shared UI changes, on `master` also for the web CSS, plus once a week. In a PR the
-macOS job runs only for the app's own files. The builds are unsigned and
-kept as short-lived artifacts; signed store builds are a later stage.
+macOS job runs only for the app's own code (`App`, `App.Core`). The builds are unsigned and
+kept as short-lived artifacts; signed store builds are a later stage. Each run also takes
+pictures of the main pages, light and dark, on iPhone and Android
+([`scripts/app-screens.sh`](../../scripts/app-screens.sh)):
+
+```bash
+scripts/app-screens.sh fetch <run id>   # into out/screens
+```
 
 ## Signing in
 
