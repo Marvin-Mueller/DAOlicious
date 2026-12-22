@@ -64,7 +64,7 @@ Each stage is useful alone, and only two of them need Swift. Order by what a coo
 
 | Stage | Scope | Waits for | State |
 |---|---|---|---|
-| 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16, in the status bar | 18c-4e | done, see "Running timers as built" |
+| 18e-1 `native-widgets-health` | Android: the time left of a running timer on the lock screen, among the notifications and, from Android 16 QPR2, in the status bar | 18c-4e | done, see "Running timers as built" |
 | 18e-2 `app-live-activity` | iPhone: Live Activity on the lock screen and in the Dynamic Island, with AlarmKit so that it also rings past the silent switch; Swift in `native/apple/` | 18c-4e | open |
 | 18e-3 `app-widgets` | Home screen widgets: today's dish and the open shopping lines, WidgetKit and an Android widget in C# | 18c-4d | open |
 | 18e-4 `app-health` | Diary nutrition written to Apple Health and Health Connect, replaces the shortcut of 12h | the diary in the app | open |

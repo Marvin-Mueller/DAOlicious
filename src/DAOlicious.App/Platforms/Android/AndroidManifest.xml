@@ -8,7 +8,7 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<!-- Cooking timers ring on time as a notification (Timers/TimerAlarms.Android.cs). -->
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-	<!-- A running timer in the status bar, from Android 16; granted without a question. -->
+	<!-- A running timer in the status bar, from Android 16 QPR2; granted without a question. -->
 	<uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 	<uses-permission android:name="android.permission.USE_EXACT_ALARM" />
