@@ -114,7 +114,14 @@ html:active-view-transition::view-transition-new(section-dock):only-child {
             display var(--dur-page) allow-discrete;
         transform: translateY(100%);
     }
-    .sheet[popover]:popover-open { transform: none; }
+    /* Opening springs into place like the prototype's sheets; closing sinks without bounce. */
+    .sheet[popover]:popover-open {
+        transform: none;
+        transition:
+            transform var(--dur-liquid) var(--ease-liquid),
+            overlay var(--dur-page) allow-discrete,
+            display var(--dur-page) allow-discrete;
+    }
     @starting-style {
         .sheet[popover]:popover-open { transform: translateY(100%); }
     }
