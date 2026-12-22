@@ -20,7 +20,7 @@ set -euo pipefail
 # empty without a signed-in household, so they wait for a made-up one.
 PAGES="
 ask /
-granted /
+second /
 "
 OUT=out/screens
 
@@ -106,6 +106,20 @@ crash_log() {
   fi
 }
 
+tap() { # text on the screen
+  local spot
+  adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1 || true
+  spot=$(adb shell cat /sdcard/w.xml | python3 -c '
+import re, sys
+for node in re.findall("<node[^>]*>", sys.stdin.read()):
+    if "text=\"" + sys.argv[1] + "\"" in node:
+        x, y, X, Y = map(int, re.search(r"bounds=.\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node).groups())
+        print((x + X) // 2, (y + Y) // 2)
+        break' "$1")
+  echo "@@tap $1: ${spot:-not there}"
+  [ -z "$spot" ] || adb shell input tap $spot
+}
+
 take() {
   mkdir -p "$OUT"
   # The first start is the slowest: the system is still busy after booting. A sheet has been
@@ -125,7 +139,18 @@ take() {
     shoot_dark "$file-dark" "$(brightness "$file-light.png")"
     small "$file-light.png" "$file-light.jpg"
     small "$file-dark.png" "$file-dark.jpg"
-    if [ "$platform" = android ]; then adb shell pm grant "$app" android.permission.health.WRITE_NUTRITION || true; fi
+    if [ "$platform" = android ]; then
+      for label in "Get started" "Allow all" "Allow"; do
+        tap "$label"; sleep 4
+        shoot "$file-$(echo "$label" | tr -d ' ' | tr 'A-Z' 'a-z').png"
+        small "$file-$(echo "$label" | tr -d ' ' | tr 'A-Z' 'a-z').png" "$file-$(echo "$label" | tr -d ' ' | tr 'A-Z' 'a-z').jpg"
+      done
+      sleep 6; shoot "$file-end.png"; small "$file-end.png" "$file-end.jpg"
+      echo "@@info"; adb logcat -d | grep -F '@@probe' || true
+      adb logcat -b crash -d | tail -60 || true
+      adb shell dumpsys activity exit-info "$app" | head -40 || true
+      adb shell dumpsys package "$app" | grep -F WRITE_NUTRITION || true
+    fi
     if ! running; then
       echo "::error::The app is no longer running after opening: $addresses"
       crash_log
