@@ -14,13 +14,17 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');
 
-  await page.locator('#eat-language').selectOption({ label: 'Italiano' });
+  await page.locator('.eat__languages').getByRole('button', { name: 'Italiano' }).click();
   await expect(page).toHaveURL(/language=it/);
   await expect(card).toHaveAttribute('lang', 'it');
   await expect(card.locator('.allergy-card__title')).toHaveText('Per favore, attenzione');
-  await expect(page.locator('#eat-language option:checked')).toHaveText('Italiano');
+  await expect(page.locator('.eat__languages').getByRole('button', { name: 'Italiano' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Diese Übersetzung ist noch nicht geprüft.')).toBeVisible();
   await expectNoHorizontalScroll(page);
+
+  // The questions are folded on the page and shown in full screen.
+  const ask = card.locator('.allergy-card__ask .allergy-card__list');
+  await expect(ask).toBeHidden();
 
   const full = page.locator('[data-card-full]');
   await expect(full).toBeVisible();
@@ -29,6 +33,7 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   const close = card.locator('[data-card-close]');
   await expect(close).toBeVisible();
   await expect(close).toBeFocused();
+  await expect(ask).toBeVisible();
   await close.click();
   await expect(card).not.toHaveClass(/allergy-card--full/);
   await expect(close).toBeHidden();
@@ -66,7 +71,7 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto('/eating-out');
-  await page.locator('#eat-language').selectOption({ label: 'Français' });
+  await page.locator('.eat__languages').getByRole('button', { name: 'Français' }).click();
   await expect(page).toHaveURL(/language=fr/);
 
   // The actions stay on one row on the phone: full screen and share, nothing wraps alone.
@@ -100,7 +105,7 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   // Next time the card opens in French without choosing again.
   await page.goto('/eating-out');
   await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'fr');
-  await expect(page.locator('#eat-language option:checked')).toHaveText('Français');
+  await expect(page.locator('.eat__languages').getByRole('button', { name: 'Français' })).toHaveAttribute('aria-pressed', 'true');
 
   expect(errors).toEqual([]);
 });
