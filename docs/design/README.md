@@ -211,8 +211,13 @@ Under Settings → Darstellung the person picks **Normal**, **Gross** (125 %) or
 
 Text ≥ 4.5:1, large text and UI elements (switch, traffic-light dot, control edge) ≥ 3:1, in both
 themes. With *Increase contrast* (`prefers-contrast: more`) glass turns solid and every line
-takes `--color-control-line`, like *Reduce transparency* does for glass. Whoever changes a color re-checks this (e.g. with a small script that computes
-relative luminance) and writes the result into the PR.
+takes `--color-control-line`, like *Reduce transparency* does for glass.
+
+`TokenContrastTests` (Web tests) computes this from `tokens.css` for every accent, light and dark,
+with and without *Increase contrast*, and names each pair that falls below. Glass is checked over
+pure black (light) and pure white (dark). A new `--color-*` token fails the test until it is listed
+there: with the surfaces it is used on, or as decorative with a reason. Not covered: colours mixed
+in a component (`color-mix()`, opacity); measure those by hand and write the result into the PR.
 
 ## Building blocks
 
