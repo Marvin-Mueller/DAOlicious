@@ -33,14 +33,10 @@ demo_n=$(grep -c '"canonical_name"' data/sighi-demo.json || true)
 [ "$demo_n" -le 30 ] || err "data/sighi-demo.json has $demo_n entries (limit 30): only a demo excerpt, no copy of the SIGHI list"
 
 # 4. No sprawl: production files at most 450 lines. Split larger files.
-#    Known legacy files are listed with a fixed cap and must not
-#    grow any further (reduction: docs/automation/ideas.md).
 max_lines=450
-declare -A legacy_cap=( ["ingest/daolicious_ingest/import_recipes.py"]=900 )
 while IFS= read -r f; do
   n=$(wc -l < "$f")
-  cap=${legacy_cap[$f]:-$max_lines}
-  [ "$n" -le "$cap" ] || err "$f has $n lines (limit $cap): split into smaller modules"
+  [ "$n" -le "$max_lines" ] || err "$f has $n lines (limit $max_lines): split into smaller modules"
 done < <(git ls-files 'src/*.cs' 'src/*.razor' 'ingest/daolicious_ingest/*.py' 'extension/src/*.ts')
 
 # 5. Every CSS token used is defined. A missing var(--x) silently drops out

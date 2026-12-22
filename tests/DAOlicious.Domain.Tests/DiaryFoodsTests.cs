@@ -72,4 +72,43 @@ public sealed class DiaryFoodsTests
         Assert.Null(DiaryEntry.Clean("  "));
         Assert.Equal(DiaryEntry.MaxTextLength, DiaryEntry.Clean(new string('x', 400))!.Length);
     }
+
+    [Theory]
+    [InlineData(DoseClass.Small, DoseClass.Small, DoseClass.Small)]
+    [InlineData(DoseClass.Small, DoseClass.Unknown, DoseClass.Unknown)]
+    [InlineData(DoseClass.Unknown, DoseClass.Large, DoseClass.Large)]
+    public void Snapshot_JoinsTheDosesOfTwoLinesOfOneFood(DoseClass first, DoseClass second, DoseClass expected)
+    {
+        var food = Assert.Single(DiaryFoods.Snapshot(["Honig"], [WithDose(first), WithDose(second)]));
+
+        Assert.Equal(expected, food.Doses![FoodTraits.Fructose]);
+
+        static FlaggedIngredient WithDose(DoseClass dose)
+        {
+            return Flag("Honig") with { Contains = FoodTraits.Fructose, Doses = new Dictionary<FoodTraits, DoseClass> { [FoodTraits.Fructose] = dose } };
+        }
+    }
+
+    [Theory]
+    [InlineData(DietPhase.Testing, EliminationDiet.LowFodmap, true)]
+    [InlineData((DietPhase)99, EliminationDiet.LowFodmap, false)]
+    [InlineData(DietPhase.Testing, (EliminationDiet)99, false)]
+    public void PhaseEntry_NeedsAKnownPhaseAndDiet(DietPhase phase, EliminationDiet diet, bool valid) =>
+        Assert.Equal(valid, new DiaryEntry("1", "kim", DateTimeOffset.UnixEpoch, DiaryKind.Phase, Phase: phase, Diet: diet).IsValid);
+
+    [Theory]
+    [InlineData("Milch", 0, true)]
+    [InlineData("Milch", -1, false)]
+    [InlineData(null, 3, false)]
+    [InlineData("", 3, false)]
+    [InlineData("  ", 3, false)]
+    public void DismissedOffer_NeedsItsNameAndACount(string? title, int count, bool valid) =>
+        Assert.Equal(valid, new DiaryEntry("1", "kim", DateTimeOffset.UnixEpoch, DiaryKind.ThresholdDismissed, Title: title, Count: count).IsValid);
+
+    [Fact]
+    public void Entry_OfAnUnknownKind_IsNotValid() =>
+        Assert.False(new DiaryEntry("1", "kim", DateTimeOffset.UnixEpoch, (DiaryKind)99, Title: "Milch").IsValid);
+
+    [Fact]
+    public void Clean_OfNothing_IsNull() => Assert.Null(DiaryEntry.Clean(null));
 }

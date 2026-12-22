@@ -52,7 +52,9 @@
     const texts = () => document.getElementById('dao-texts')?.dataset ?? {};
     const text = key => texts()['text' + key[0].toUpperCase() + key.slice(1)] ?? '';
 
-    const showError = (title, message, button) => {
+    // keep: a re-render of this page is about to follow and must not take the message away.
+    let keptNotice = null;
+    const showError = (title, message, button, keep = false) => {
         document.querySelectorAll('.notice--client').forEach(el => el.remove());
         const el = document.createElement('div');
         el.className = button ? 'notice notice--error notice--client' : 'notice notice--error notice--toast notice--client';
@@ -66,6 +68,7 @@
         el.append(body);
         if (button?.isConnected) (button.parentElement ?? button).before(el);
         else document.body.append(el);
+        keptNotice = keep ? el : null;
     };
 
     window.dao.showError = showError; // js/instant.js: "Nicht gespeichert"
@@ -319,9 +322,9 @@
         try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
     };
     // Typed text counts even without focus (a closed phone keyboard blurs the field).
-    const typedSomewhere = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
-        .some(el => el.value !== el.defaultValue);
-    const busyHere = () => typedSomewhere() || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    const typedFields = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
+        .filter(el => el.value !== el.defaultValue);
+    const busyHere = (typed = typedFields()) => typed.length > 0 || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
     let openDetails = null;
@@ -337,7 +340,26 @@
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
-    window.dao.refresh = () => refreshInPlace(location.pathname + location.search);
+    // Query keys in drop only describe an earlier action: their toast must not come back. Like a
+    // live refresh it waits while a sheet is open or text is typed, but not for text left behind in
+    // a closed sheet: nobody comes back to that, and the page would stay stale. onStart runs when
+    // the re-render really begins.
+    const visible = el => el.checkVisibility?.() ?? el.getClientRects().length > 0;
+    let refreshTimer;
+    window.dao.refresh = (drop = [], onStart = () => {}) => {
+        const path = location.pathname;
+        const whenFree = () => {
+            clearTimeout(refreshTimer);
+            if (location.pathname !== path) return; // the next page came fresh from the server
+            if (busyHere(typedFields().filter(visible))) { refreshTimer = setTimeout(whenFree, 400); return; }
+            const query = new URLSearchParams(location.search);
+            drop.forEach(key => query.delete(key));
+            const search = query.toString();
+            onStart();
+            refreshInPlace(path + (search && '?' + search));
+        };
+        whenFree();
+    };
     const liveCheck = latest => {
         clearTimeout(liveTimer);
         // A short delay lets our own post's re-render land first: then nothing is left to do.
@@ -431,7 +453,9 @@
         clearBusy();
         // Blazor patches the body only; keep <html lang> in step after a language switch.
         if (texts().lang) document.documentElement.lang = texts().lang;
-        document.querySelectorAll('.notice--client').forEach(el => el.remove());
+        document.querySelectorAll('.notice--client').forEach(el => { if (el !== keptNotice) el.remove(); });
+        if (keptNotice && !keptNotice.isConnected) document.body.append(keptNotice); // the patch drops what the server did not send
+        keptNotice = null;
         if (origin && origin.path === location.pathname && !location.hash) {
             window.scrollTo({ top: origin.y, behavior: 'instant' });
         } else if (origin && !location.hash) {

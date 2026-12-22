@@ -326,26 +326,12 @@ they move to "Ready" once it is. One line each: `slug`: title and source.
 
 ## Manual only (protected paths, the automation must not)
 
-- `quality-scorecard`, `lighthouse-budget`, `coverage-floor`, `stryker-domain`, `zap-baseline`, `glossary-lint`, `asset-count-guard`, `deploy-warmup`, `ops-hourly` (data repo), `chefkoch-audit`, `voiceover-round`: the protected half of the maintainer's 10-target (2026-12-19), built by the manual thread "App auf Spitzenniveau bringen" (finished).
-- `sqlite-out-of-home`: remove the SqliteException from `Home.razor`, delete the exception in
-  `LayerRulesTests.KnownSqliteLeaks` (architecture tests are protected).
-- `roadmap-titles-in-idea-run`: `idea-finder.md` section 4 should say that the idea agent adds
-  de and es titles to `Locales/roadmap/*.json` for new entries and drops lines of entries
-  moved to Done (idea from #214; the playbook is protected).
-- `drop-import-legacy-cap`: drop the `import_recipes.py` entry from `legacy_cap` in
-  `scripts/guardrails.sh` now that the module is split (#137; guardrails are protected).
-- `article-review-age`: `idea-finder.md` should have the idea agent list knowledge articles whose
-  `reviewed` month is older than a year (ideas from #274 and #287; the playbook is protected).
-- `coverage-in-c4`: `idea-finder.md` C4 (and C1 while it is blocked) should name `knowledgeCoverage.top_gaps` of `/ops/status` as the work list for knowledge-base rows (idea from #467; the playbook is protected).
-- `triage-wish-done-any-time`: `scripts/auto-triage.py` should treat a wish row as done when any merged PR ever had its branch, not only within 7 days and the last 100 closed PRs (it listed wishes merged days ago, e.g. 17e, 26b···, 40b, 42b; idea from #506; the triage is protected).
-
-- `ui-layer-rule`: `LayerRulesTests` should keep the shared Razor library `DAOlicious.UI` (ADR 0084) free of `Knowledge`, `Data`, `Web` and the ingest, as it does for `Runtime` (architecture check 2026-12-20; architecture tests are protected).
+Nothing open.
 
 ## Needs the maintainer
 
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under the maintainer's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on the maintainer's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). The maintainer decided 2026-12-08: later; 18a–18f run without it.
-- 2026-12-20 · **No false slow-page alarms** (`ops-alert-min-sample`): built in the data repo as Marvin-Mueller/DAOlicious-data#10, which is outside the automatic review and needs the maintainer's merge; afterwards `docs/automation/operations.md` (protected) should name the new rule.
 
 ## Done
 

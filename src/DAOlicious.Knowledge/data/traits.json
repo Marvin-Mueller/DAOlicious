@@ -68,6 +68,8 @@
   //          intolerance: isomalt, mannitol, lactitol, maltitol often tolerated badly
   //   [PTA]  PTAheute, R. Berger, "Zuckerfrei und trotzdem süß: Zuckeraustauschstoffe"
   //          (2025-11-04): sweetness of the polyols relative to sucrose, for the sugar swaps
+  //   [TFB]  Tiefenbacher, "Wafer and Waffle" (2017): sweetness of maltitol syrup
+  //   [STA]  "Starch: Chemistry and Technology", 3rd ed., table 21.17: sweetness of glucose syrup
   //
   // Fields:
   //   key       Word part, lower case. Umlauts/accents are folded on load.
@@ -1612,7 +1614,7 @@
     { "key": "isomalt",     "match": "part",   "contains": ["Sorbitol"],
       "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.5,
         "note": "Isomalt süsst nur halb so stark: halbe Menge Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
-    { "key": "maltit",      "match": "part",   "contains": ["Sorbitol"], "note": "Also Maltitsirup, E 965",
+    { "key": "maltit",      "match": "part",   "contains": ["Sorbitol"], "note": "E 965",
       "alternatives": [ { "toDisplay": "Zucker", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"], "ratio": 0.65,
         "note": "Maltit süsst etwas schwächer: rund zwei Drittel der Menge Zucker, nach Geschmack. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
     { "key": "xylit",       "match": "part",   "contains": ["Sorbitol"], "note": "Also Xylitol, birch sugar",
@@ -1626,6 +1628,19 @@
     { "key": "laktit",      "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "lactit" },
     { "key": "lactitol",    "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "lactit" },
     { "key": "maltitol",    "match": "part",   "contains": ["Sorbitol"], "alternativesOf": "maltit" },
+    // Maltitol syrup [TFB] is 60-80 % as sweet as sugar. Swap: a syrup, because dry sugar would
+    // leave out its water. Two parts sugar in one part water are 67 % sugar, so the same amount
+    // is as sweet; glucose syrup keeps the body (chewy sweets) but is only half as sweet as
+    // sugar [STA], so the amount stays and the note says so.
+    { "key": "maltitsirup", "match": "part",   "contains": ["Sorbitol"], "note": "E 965(ii)",
+      "alternatives": [
+        { "toDisplay": "Zuckersirup", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"],
+          "note": "Gleiche Menge, süsst etwa gleich stark: zwei Teile Zucker in einem Teil Wasser aufkochen und abkühlen lassen. Das Rezept ist dann nicht mehr zuckerfrei." },
+        { "toDisplay": "Glukosesirup", "toCanonical": "glukosesirup", "context": "Any", "quality": "Noticeable", "fixes": ["Sorbitol"],
+          "note": "Gleiche Menge, ähnlich zähflüssig, gut für Riegel und Konfekt. Süsst nur halb so stark wie Zucker. Das Rezept ist dann nicht mehr zuckerfrei." } ] },
+    { "key": "maltit sirup",   "match": "part", "contains": ["Sorbitol"], "alternativesOf": "maltitsirup" },
+    { "key": "maltitolsirup",  "match": "part", "contains": ["Sorbitol"], "alternativesOf": "maltitsirup" },
+    { "key": "maltitol sirup", "match": "part", "contains": ["Sorbitol"], "alternativesOf": "maltitsirup" },
 
     // ======================= FODMAP groups: fructans, GOS, mannitol [FOD] =======================
     // Only the published group membership of clearly high sources (Monash University FODMAP
@@ -1974,6 +1989,28 @@
     { "key": "sherry",      "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "sherryessig", "match": "part",   "may": ["Sulphites"], "note": "Vinegar, not sherry" },
     { "key": "sherry essig", "match": "word",  "may": ["Sulphites"], "alternativesOf": "sherryessig" },
+    // The other vinegars named after a drink: the alcohol is fermented to acid, so they carry the
+    // vinegar's "may contain sulphites", not the drink's traits. The hyphenated form needs its own
+    // entry, else the drink's name wins. Cider vinegars also lose the apple traits, like "apfelessig".
+    { "key": "champagneressig",  "match": "part", "may": ["Sulphites"], "note": "Vinegar, not champagne" },
+    { "key": "champagner essig", "match": "word", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "sektessig",        "match": "part", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "sekt essig",       "match": "word", "may": ["Sulphites"], "alternativesOf": "champagneressig" },
+    { "key": "proseccoessig",    "match": "part", "may": ["Sulphites"], "note": "Vinegar, not prosecco" },
+    { "key": "prosecco essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "proseccoessig" },
+    { "key": "marsalaessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "marsala essig",    "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "madeiraessig",     "match": "part", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "madeira essig",    "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "portwein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "reiswein essig",   "match": "word", "may": ["Sulphites"], "alternativesOf": "weinessig" },
+    { "key": "cidreessig",       "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "cidre essig",      "match": "word", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelweinessig",   "match": "part", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    { "key": "apfelwein essig",  "match": "word", "may": ["Sulphites"], "alternativesOf": "apfelessig" },
+    // Beer vinegar is not distilled, so the barley's gluten stays.
+    { "key": "bieressig",        "match": "part", "contains": ["Gluten"], "may": ["Wheat"] },
+    { "key": "bier essig",       "match": "word", "contains": ["Gluten"], "may": ["Wheat"], "alternativesOf": "bieressig" },
     { "key": "vin santo",   "match": "word",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "marsala",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },
     { "key": "madeira",     "match": "part",   "contains": ["Alcohol", "Sulphites", "Salicylates"] },

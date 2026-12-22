@@ -20,6 +20,9 @@
 /* An instant action that could not be saved (js/instant.js) shakes once as its old state comes
    back, next to the "Nicht gespeichert" toast. With reduced motion only the toast remains. */
 .instant-shake { animation: instant-shake var(--dur-slow) var(--ease) both; }
+/* Texts only the server can write (the scaled amounts) fade in when they follow an instant tap. */
+.instant-fade { animation: instant-fade var(--dur) var(--ease) both; }
+@keyframes instant-fade { from { opacity: 0; } }
 @keyframes instant-shake { 20%, 60% { translate: -4px 0; } 40%, 80% { translate: 4px 0; } }
 
 /* Collapsed sections (FAQ, "More", add forms, done items) glide open and shut instead of
