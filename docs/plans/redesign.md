@@ -163,15 +163,15 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R5 "Warum?" opens a sheet with a fact label: the recipe as title, one row per person eating along (avatar, name, the marked ingredients or the verdict in its colour), then gaps, own experience, small amounts and articles. The prototype's extra "Allergene" and "Ernährung" rows are left out: the person rows already carry every concern
 - [x] R5 Nutrition after the steps as a fact label "Pro Portion" (diary report "Pro Tag"). No person segment: one pot is cooked with the party's substitutes, so the values per serving are the same for everyone at the table
 - [x] R5 Fixes after the 12-20 comparison: a time in a step starts a glass timer pill above the dock (tap ends it); compact serif title on the scroll edge once the title is gone; photo parallax at 0.65 of the scroll; ingredients and steps on the paper (no card, no check-off hint, no "Schritt für Schritt kochen"); struck original + yellow swap chip; grey round step numbers with hairlines; the party as the line under "Zutaten" (opens "Heute für"), no pill
-- [ ] R5 Comparison leftovers: verdict card with one line per person, adapt summary under the switch (not in the prototype), people/portions stepper (Marvin decides)
-- [ ] R5 Recipe page: amounts column, no-photo pot
-- [ ] R5 Cooking mode (`kochen`) with step progress line and timer pill
+- [x] R5 Comparison leftovers: verdict card with one line per person (PR 762); people stepper stays "Personen" (Marvin, 2026-12-20); adapt summary under the switch stays (names what was left out)
+- [x] R5 Recipe page: amounts column (left-aligned, secondary colour, no dot on the recipe page), no-photo pot
+- [x] R5 Cooking mode (`kochen`) with step progress line (one segment per screen, ink) and back/next on a floating glass pill; the timer pill was live before
 - [ ] R6 Week (`woche`), shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)
 - [ ] R6 Sub-pages with back bar: edit recipe, print, roadmap, article, households, passkeys, onboarding, guest form, occasion, receipt, leftovers (`bearbeiten` … `reste`)
 - [x] R3 Wide layout: glass rail (from 48rem, the app's one wide breakpoint, not 700 px)
-- [ ] R5 Recipe split (photo left) from 1024 px
+- [x] R5 Recipe split (photo left) from 1024 px: photo fixed left at 46 % next to the rail, one reading column on the right, dock under the text
 
 **Shell and glass**
 

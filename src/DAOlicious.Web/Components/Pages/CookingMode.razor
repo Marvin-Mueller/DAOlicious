@@ -60,14 +60,17 @@ else
         <template data-icon="x"><Icon Name="x" /></template>
         @* Bar and progress stay on top while the steps change below. *@
         <div class="cook__top">
+            @* Redesign: close, one segment per screen, then voice and timer; the title stays for
+               screen readers and the tab. *@
             <header class="cook__bar">
                 <a href="@recipeUrl" class="icon-btn" data-swipe-close aria-label="@T["Cook.Close"]" title="@T["Cook.Close"]"><Icon Name="x" /></a>
-                <h1 class="cook__title">@_recipe.Title</h1>
+                <h1 class="cook__title visually-hidden">@_recipe.Title</h1>
+                @* Past about two dozen screens the segments get too thin: one continuous line instead. *@
+                <div class="cook__progress" style="@(last + 1 <= MaxSegments ? $"--cook-screens: {last + 1}" : null)" aria-hidden="true"><span data-cook-bar></span></div>
                 <CookVoice />
                 @* A timer without a time in the step: opens the large timer to set by hand (js/timer-hero.js). *@
                 <button type="button" class="icon-btn" data-timer-new aria-label="@T["Cook.Timer.New"]" title="@T["Cook.Timer.New"]"><Icon Name="clock" /></button>
             </header>
-            <div class="cook__progress" aria-hidden="true"><span data-cook-bar></span></div>
         </div>
 
         <ol class="cook__steps">
@@ -410,6 +413,9 @@ else
     };
 
     /// <summary>Back and next as anchors, so they work without JavaScript; the last step leads back to the recipe.</summary>
+    /// <summary>Most screens the progress line still shows as segments.</summary>
+    private const int MaxSegments = 24;
+
     private RenderFragment Nav(int n, int last, string recipeUrl, string cookUrl) => __builder =>
     {
         <nav class="cook-step__nav" aria-label="@T["Cook.Nav"]">

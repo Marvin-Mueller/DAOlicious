@@ -2,9 +2,9 @@
 """Coverage floor for the core (quality audit, chapter 7).
 
 Reads the Cobertura files that `dotnet test --collect:"XPlat Code Coverage"` writes under
-`tests/*/TestResults/`, takes the best line and branch rate per core assembly and fails when
-one is below `tests/coverage-floor.json`. The floor is a ratchet: raise it when coverage
-grows, never lower it without a reason in the PR.
+`tests/*/TestResults/`, takes the best line and branch rate per core assembly (generated
+code left out) and fails when one is below `tests/coverage-floor.json`. The floor is a
+ratchet: raise it when coverage grows, never lower it without a reason in the PR.
 
   scripts/coverage-floor.py            check against the floor
   scripts/coverage-floor.py --print    only print the measured rates
@@ -13,6 +13,7 @@ grows, never lower it without a reason in the PR.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -21,15 +22,38 @@ ROOT = Path(__file__).resolve().parent.parent
 FLOOR = ROOT / "tests/coverage-floor.json"
 
 
+def covered(package: ET.Element) -> dict[str, float]:
+    """Line and branch rate of the hand-written files, in percent.
+
+    The report's own rates also count what source generators emit under `obj/`: one more
+    `[GeneratedRegex]` adds hundreds of matcher lines that no test aims at and would push
+    an unrelated change below the floor.
+    """
+    lines: dict[tuple[str, str], int] = {}
+    branches: dict[tuple[str, str], tuple[int, int]] = {}
+    for cls in package.iter("class"):
+        file = cls.get("filename", "").replace("\\", "/")
+        if "/obj/" in f"/{file}":
+            continue
+        for line in cls.iterfind("lines/line"):
+            key = (file, line.get("number", ""))
+            lines[key] = max(lines.get(key, 0), int(line.get("hits", 0)))
+            if counts := re.search(r"\((\d+)/(\d+)\)", line.get("condition-coverage", "")):
+                branches[key] = max(branches.get(key, (0, 0)), (int(counts[1]), int(counts[2])))
+    return {
+        "line": 100 * sum(hits > 0 for hits in lines.values()) / max(len(lines), 1),
+        "branch": 100 * sum(hit for hit, _ in branches.values()) / max(sum(n for _, n in branches.values()), 1),
+    }
+
+
 def measured() -> dict[str, dict[str, float]]:
     rates: dict[str, dict[str, float]] = {}
     for report in ROOT.glob("tests/*/TestResults/*/coverage.cobertura.xml"):
         for package in ET.parse(report).getroot().iter("package"):  # noqa: S314 - own CI output
-            name = package.get("name", "")
-            line = float(package.get("line-rate", 0)) * 100
-            branch = float(package.get("branch-rate", 0)) * 100
-            best = rates.setdefault(name, {"line": 0.0, "branch": 0.0})
-            best["line"], best["branch"] = max(best["line"], line), max(best["branch"], branch)
+            got = covered(package)
+            best = rates.setdefault(package.get("name", ""), {"line": 0.0, "branch": 0.0})
+            for kind, rate in got.items():
+                best[kind] = max(best[kind], rate)
     return rates
 
 
