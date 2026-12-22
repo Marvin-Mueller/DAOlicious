@@ -27,7 +27,7 @@ test('Recipe: use an own recipe as homemade and take it back', async ({ page }, 
 
   await page.goto(recipe);
   let sheet = await openSheet(page);
-  await expect(sheet).toContainText('zählt bei euch, was in diesem Rezept steckt');
+  await expect(sheet).toContainText('zählt dann, was in diesem steckt');
   await sheet.locator('input[name=other]').fill(ingredient);
   await expectNoHorizontalScroll(page);
   await afterPost(page, () => sheet.getByRole('button', { name: 'Als selbst gemacht nutzen' }).click());

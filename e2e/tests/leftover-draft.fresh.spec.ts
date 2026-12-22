@@ -10,7 +10,7 @@ test('Ich habe noch: nothing fits, draft a recipe, check it and save it', async 
   await page.goto('/?showRed=true&have=Pastinake&have=Hirse');
   await expect(page.locator('.empty__title')).toHaveText('Kein Rezept braucht das');
   const draft = page.locator('form.leftover-draft');
-  await expect(draft.locator('.leftover-draft__hint')).toContainText('Du prüfst ihn');
+  await expect(draft.locator('.leftover-draft__hint')).toContainText('du prüfst ihn');
   await expectNoHorizontalScroll(page);
   await draft.getByRole('button', { name: 'Rezept daraus entwerfen' }).click();
 

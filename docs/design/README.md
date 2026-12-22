@@ -589,8 +589,17 @@ The UI is German; the examples below are the German UI strings, with English glo
   „Histaminintoleranz berücksichtigen“ ("take histamine intolerance into account":
   what does the app do with it?).
 - **As short as possible.** Switches and labels 1 to 3 words. Hints at most one
-  short line. Explanatory texts at most two sentences. Every word must do something; „bitte“
+  short line. Explanatory texts at most two sentences and 140 characters in every
+  language, help answers 660 (`LocalizationTests.Texts_StayShort_InEveryLanguage`). Every word must do something; „bitte“
   ("please"), „einfach“ ("simply"), „hier“ ("here"), „jetzt“ ("now") can usually go.
+- **One piece of information per element.** Several facts in one text are slow to take in. Give
+  each its own element: a row with label and value (`Facts`), a chip, an icon with a word, one
+  person or ingredient per row; tappable where there is more to see. Running text is for one
+  thought only; longer explanations (help answers) are one short paragraph per thought.
+  Separate elements need space, not more boxes: no extra borders or cards around them.
+- **Show it when that is faster than reading it.** A share or progress is a thin neutral bar
+  (`ShareRow`, `ShareBar`) next to its numbers and replaces the sentence. Never colour or shape alone;
+  verdicts and allergens keep their words.
 - **Buttons say what happens:** a verb, with an object if needed („Importieren“, „Neu bewerten“,
   „Gruppe anlegen“, „Alex löschen“: import, re-assess, create group, delete Alex).
   Never „OK“, „Absenden“ ("Submit"), „Klicken Sie hier“ ("Click here").

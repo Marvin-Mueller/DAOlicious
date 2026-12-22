@@ -119,3 +119,22 @@ export async function removeMeal(meal: Locator): Promise<void> {
   await openMealMenu(meal);
   await meal.locator('form[action="/week/remove"] button').first().click();
 }
+
+/** Opens an open line's item sheet: "⋯" > "Artikel anpassen" first shows the buttons on the rows. */
+export async function openItem(page: Page, name: string): Promise<void> {
+  const adjusting = page.locator('.shop-edit__done');
+  if (!(await adjusting.isVisible())) {
+    await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
+    await page.getByRole('button', { name: 'Artikel anpassen' }).click();
+    await expect(adjusting).toBeVisible();
+  }
+  await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
+}
+
+/** Picks a market in the sheet behind the market card or, on a trip, behind "Lieber woanders?". */
+export async function pickMarket(page: Page, button: string | RegExp): Promise<void> {
+  await page.locator('button[popovertarget="shop-markets"]').first().click();
+  const sheet = page.locator('#shop-markets');
+  await afterPost(page, () => sheet.getByRole('button', { name: button }).click());
+  await expect(sheet).toBeHidden();
+}

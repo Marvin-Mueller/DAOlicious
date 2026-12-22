@@ -135,6 +135,7 @@ test('Shopping list: fish or meat from the week plan names its cooking day', asy
   await expect(page.locator('.shop-item--done', { hasText: 'schenkel' }).locator('[data-tour=shop-fresh]')).toHaveCount(0);
 
   // Tidy up: take off what the week put on the list, then the dish.
+  await page.locator('.shop-recipes summary').click();
   for (const id of (await recipeIds()).filter(id => !before.has(id))) {
     await afterPost(page, () => page.locator(`.shop-recipe:has(input[value="${id}"]) button`).click());
   }

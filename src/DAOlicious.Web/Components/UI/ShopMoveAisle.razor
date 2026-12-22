@@ -1,7 +1,7 @@
 @using DAOlicious.Data
 @using DAOlicious.Web.Shopping
-@* The item sheet of the shopping list: one sheet for the whole list, opened by the small
-   button next to an open line (js/shop-move.js puts that line's key and name in). It holds
+@* The item sheet of the shopping list: one sheet for the whole list, opened by the
+   button next to an open line while the list is being adjusted (js/shop-move.js puts that line's key and name in). It holds
    what the household remembers per item: the department ("Move to another aisle": a tap moves
    the line, the page re-renders in place and the sheet closes; the departments follow the
    walking order of the chosen market; a remembered department can be forgotten) and, above
@@ -12,6 +12,8 @@
         <h2 id="shop-move-title" class="sheet__title" data-move-title="{0}">@T["Shopping.Item.TitlePlain"]</h2>
         <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
     </div>
+    @* The whole shelf hint: the row on the list shows one line of it. *@
+    <p class="hint" data-move-hints-text hidden></p>
     <ShopLineMarket Trip="Trip" />
     @* The product first: one short form; the long department list below moves the line on tap. *@
     <ShopItemProduct Markets="Markets" TripMarketId="@TripMarketId" />

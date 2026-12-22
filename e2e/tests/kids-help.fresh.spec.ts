@@ -44,7 +44,7 @@ test('Cooking mode: a child in the party sees the steps kids can help with', asy
   const tagged = page.locator('[data-step]').filter({ has: page.locator('[data-kids-help]') });
   await expect(tagged.first()).toContainText('waschen');
   await expect(tagged.first().locator('.step-tag')).toHaveText('Kinder können mithelfen');
-  await expect(tagged.first()).toContainText('entscheidest du');
+  await expect(tagged.first()).toContainText('Du entscheidest');
   await expectNoHorizontalScroll(page);
 
   // A recipe with an oven and a knife step gets no tag at all, not even on its mixing step.

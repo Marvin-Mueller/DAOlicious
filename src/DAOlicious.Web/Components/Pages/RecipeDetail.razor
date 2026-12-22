@@ -226,12 +226,6 @@ else
         @Ingredients(flags, Version)
         @Steps(Version)
 
-        @* Yellow can still be cooked with substitutes, so the alternatives wait below the recipe. *@
-        @if (_recipe.Verdict == Verdict.Yellow)
-        {
-            <TolerableAlternatives Recipe="_recipe" Tags="EffectiveTags" Audience="_audience" />
-        }
-
         <RecipeSharedFrom From="@_extras.SharedFrom" />
         <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
 

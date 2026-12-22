@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { test, expect, expectNoHorizontalScroll, afterPost , savePerson } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost , savePerson, openItem, pickMarket } from './fixtures';
 
 // "Our walking order" at the chosen market (scripts/e2e.sh seeds one made-up favourite):
 // moving a department in the sheet keeps the sheet open, moves the row and reorders the list.
@@ -19,7 +19,7 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
 
   // Choose the market for this trip.
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
   const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
   await expect(open).toBeVisible();
 
@@ -54,9 +54,11 @@ test('Walking order: a department moves up and the list follows', async ({ page 
   await afterPost(page, () => page.getByRole('button', { name: 'Nicht mehr hier' }).click());
   await expect(open).toBeHidden();
   // Same market again: the market of the last trip leads the list and says so.
+  await page.locator('.shop-market-card').click();
   const again = page.locator('.market__trip').first();
   await expect(again).toHaveText(/^Wieder hier einkaufen/);
   await expect(again).toHaveAccessibleName(`Wieder hier einkaufen (${market})`);
+  await expectNoHorizontalScroll(page);
 });
 
 // Shopping together (docs/features/shopping-together.md): in the same file as the walking order, so the two
@@ -76,7 +78,7 @@ test('Shopping together: split by department, give one away, stop', async ({ pag
   await page.goto('/shopping');
   await page.locator('#shop-add-name').fill(`Zusammen-Test ${Date.now()}`);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
 
   // The sheet: pick both people, start.
   await page.getByRole('button', { name: 'Gemeinsam einkaufen' }).click();
@@ -131,8 +133,8 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   const own = `Mehrmarkt-Test ${Date.now()}`;
   await page.locator('#shop-add-name').fill(own);
   await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
-  await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
+  await pickMarket(page, `Auch hier (${second})`);
 
   // The trip card names the next stop; with nothing to buy there yet the list stays as it was.
   const stops = page.locator('.trip-stops');
@@ -145,7 +147,7 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await expect(page.getByRole('button', { name: 'Nach Öffnungszeiten ordnen' })).toHaveCount(0);
 
   // "Wo kaufen?" in the item sheet moves the line to the second market's section.
-  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await openItem(page, own);
   const sheet = page.locator('#shop-move');
   await expect(sheet.getByRole('button', { name: 'Egal wo' })).toHaveAttribute('aria-pressed', 'true');
   await afterPost(page, () => sheet.getByRole('button', { name: second }).click());
@@ -159,12 +161,12 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   // Offline (48b2): moving the line back to "Egal wo" waits on the phone, the sheet shows the
   // new choice, and once online the move syncs and the list is one section again.
   await context.setOffline(true);
-  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await openItem(page, own);
   await expect(sheet.getByRole('button', { name: second })).toHaveAttribute('aria-pressed', 'true');
   await sheet.getByRole('button', { name: 'Egal wo' }).click();
   await expect(sheet).toBeHidden();
   await expect(page.locator('[data-shop-pending]')).toBeVisible();
-  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await openItem(page, own);
   await expect(sheet.getByRole('button', { name: 'Egal wo' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
@@ -172,7 +174,7 @@ test('Several markets: a second stop, a line moved there (also offline), "Jetzt 
   await expect(page.locator('[data-shop-pending]')).toBeHidden();
   await expect(page.locator('.market-section')).toHaveCount(0);
   await expect(page.locator('.shop-item__name', { hasText: own })).toBeVisible();
-  await page.getByRole('button', { name: `${own}: Abteilung und Produkt` }).click();
+  await openItem(page, own);
   await afterPost(page, () => sheet.getByRole('button', { name: second }).click());
   await expect(section.locator('.shop-item__name', { hasText: own })).toBeVisible();
 
@@ -219,9 +221,9 @@ test('Shopping together: split by market, give one away, stop', async ({ page },
       await page.locator('#shop-add-name').fill(name);
       await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
     }
-    await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
-    await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
-    await page.getByRole('button', { name: `${there}: Abteilung und Produkt` }).click();
+    await pickMarket(page, `Hier einkaufen (${market})`);
+    await pickMarket(page, `Auch hier (${second})`);
+    await openItem(page, there);
     await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: second }).click());
     await expect(page.locator('.market-section')).toHaveCount(2);
 
@@ -301,9 +303,9 @@ test('Suggested market: free-from items go to the drugstore on the round', async
     await page.locator('#shop-add-name').fill(name);
     await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
   await expect(page.locator('.shop-suggest')).toHaveCount(0); // one market: nothing to suggest
-  await afterPost(page, () => page.getByRole('button', { name: `Auch hier (${second})` }).click());
+  await pickMarket(page, `Auch hier (${second})`);
 
   // Folded below the trip card; opened, each line names the market and why.
   const suggest = page.locator('.shop-suggest');
@@ -352,14 +354,14 @@ test('Aisle: written down in the item sheet, kept on reopening, lines of one ais
     await page.getByLabel('Abteilung', { exact: true }).selectOption('other');
     await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
 
   try {
     // The first and the last line are in the same aisle; the one between is not.
     const sheet = page.locator('#shop-move');
     const field = sheet.getByLabel(`Gang bei ${market}`);
     for (const name of [lines[0], lines[2]]) {
-      await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).click();
+      await openItem(page, name);
       await expect(sheet).toBeVisible();
       await expect(field).toHaveValue('');
       await field.fill('7');
@@ -368,11 +370,11 @@ test('Aisle: written down in the item sheet, kept on reopening, lines of one ais
     }
 
     // Reopened, the sheet shows the aisle written down; the other line has none.
-    await page.getByRole('button', { name: `${lines[2]}: Abteilung und Produkt` }).click();
+    await openItem(page, lines[2]);
     await expect(field).toHaveValue('7');
     await expect(sheet.locator('input[name="key"][data-move-key]').first()).not.toHaveValue('');
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: `${lines[1]}: Abteilung und Produkt` }).click();
+    await openItem(page, lines[1]);
     await expect(field).toHaveValue('');
     await page.keyboard.press('Escape');
     await expectNoHorizontalScroll(page);
@@ -406,7 +408,7 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
     await page.locator('#shop-add-name').fill(name);
     await afterPost(page, () => page.locator('form[action="/shopping/own"] button[type=submit]').click());
   }
-  await afterPost(page, () => page.getByRole('button', { name: `Hier einkaufen (${market})` }).click());
+  await pickMarket(page, `Hier einkaufen (${market})`);
   const open = page.getByRole('button', { name: `Laufweg bei ${market} anpassen` });
   const sheet = page.locator('#walk-order');
   const learned = sheet.locator('.walk-order__learned');
@@ -415,7 +417,7 @@ test('Learnt walk: the sheet says it learnt from a trip, "Gelerntes vergessen" d
     // One trip: three lines ticked off over four minutes, in the order C, A, B.
     const keys: string[] = [];
     for (const name of [lines[2], lines[0], lines[1]]) {
-      const key = await page.getByRole('button', { name: `${name}: Abteilung und Produkt` }).getAttribute('data-move-key');
+      const key = await page.getByLabel(`${name}: Abteilung und Produkt`).getAttribute('data-move-key');
       expect(key).toBeTruthy();
       keys.push(key!);
     }

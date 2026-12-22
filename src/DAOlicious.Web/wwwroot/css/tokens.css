@@ -131,7 +131,7 @@
     --rail-space:  calc(var(--rail-w) + 2 * var(--space-4));
     --tap-min:     2.75rem; /* 44px minimum touch target */
     --tap-floor:   44px;    /* the same minimum when it must not grow with the text size */
-    --map-h:       min(55vh, 26rem); /* market map on the phone */
+    --map-h:       min(36vh, 18rem); /* market map on the phone: the list starts on the first screen */
     --map-h-wide:  calc(100vh - var(--topbar-h) - var(--space-10)); /* next to the list */
 
     /* ---- Color -------------------------------------------------------- */

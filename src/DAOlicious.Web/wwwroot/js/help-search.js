@@ -6,13 +6,15 @@
     const items = root => root.querySelectorAll('.list > li, .faq__item, .faq details');
     const norm = s => s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
-    // What a row is found by: its text, words it no longer shows (data-help-words) and the
-    // heading of its group, so "Rundgang" lists every tour.
-    const words = item => norm([
-        item.textContent,
-        item.querySelector('[data-help-words]')?.dataset.helpWords ?? '',
-        item.closest('.fold')?.querySelector(':scope > summary')?.textContent ?? '',
-    ].join(' '));
+    // What a row is found by: its text and words it no longer shows (data-help-words).
+    const words = item => norm(`${item.textContent} ${item.querySelector('[data-help-words]')?.dataset.helpWords ?? ''}`);
+
+    // Naming a group lists all of it ("Rundgang" lists every tour). Only for a word of its heading
+    // typed almost to the end: "Hint" or "Grund" must not bring everything under "Hintergründe".
+    const namesGroup = (item, q) => q.length >= 4
+        && norm(item.closest('.fold')?.querySelector(':scope > summary')?.textContent ?? '')
+            .split(/[^\p{L}\p{N}]+/u)
+            .some(word => word.startsWith(q) && word.length - q.length <= 2);
 
     const filter = input => {
         const root = input.closest('[data-help]');
@@ -20,7 +22,7 @@
         const q = norm(input.value.trim());
         let any = false;
         for (const item of items(root)) {
-            const hit = !q || words(item).includes(q);
+            const hit = !q || words(item).includes(q) || namesGroup(item, q);
             item.hidden = !hit;
             any ||= hit;
         }

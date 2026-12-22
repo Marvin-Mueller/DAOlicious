@@ -1,7 +1,25 @@
 // The item sheet on the shopping list (Components/UI/ShopMoveAisle.razor): the small button
 // next to a line opens the one shared sheet; this fills in which line it is about, marks the
 // department the line sits in now and puts in the household's product for it. Delegated, so it survives enhanced re-renders.
+//
+// Those buttons show only while the list is being adjusted ("⋯" > "Artikel anpassen" until "Fertig",
+// css/shop-move.css), so the list in the shop is just the items. The state lives in the page: a
+// patch after a save keeps it, leaving the list or a reload ends it.
 (() => {
+    let editing = false;
+    const showEditing = () => document.documentElement.toggleAttribute('data-shop-edit', editing);
+    document.addEventListener('click', e => {
+        const toggle = e.target.closest?.('button[data-shop-edit]');
+        if (!toggle) return;
+        editing = toggle.dataset.shopEdit === 'on';
+        showEditing();
+    });
+    window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => {
+        // Nothing left to adjust (or another page): the way out of the mode is gone with it.
+        editing &&= !!document.querySelector('.shop-edit__done');
+        showEditing();
+    }));
+
     document.addEventListener('click', e => {
         const opener = e.target.closest?.('[data-move-key]');
         const sheet = opener ? document.getElementById(opener.getAttribute('popovertarget')) : null;
@@ -16,6 +34,12 @@
             if (here) option.setAttribute('aria-current', 'true');
             else option.removeAttribute('aria-current');
         });
+
+        const hints = sheet.querySelector('[data-move-hints-text]');
+        if (hints) {
+            hints.textContent = opener.dataset.moveHints ?? '';
+            hints.hidden = !hints.textContent;
+        }
 
         // "Our product" (ShopItemProduct): the line's name and the product it shows now, with
         // its market; without one the field is empty and the trip's market stays preselected.

@@ -29,7 +29,7 @@ public sealed partial class DiaryEndpointTests
         // The tap shows the state at once (js/instant.js); an earlier action's toast stays gone in the re-render.
         Assert.Matches("action=\"/diary/no-symptoms\"[^>]*data-instant=\"done\"[^>]*data-instant-refresh=\"added\"", page);
         Assert.Matches("<span class=\"tried__state tried__state--ok\" hidden data-instant-done", page);
-        Assert.Contains("1 Mahlzeit zählt nicht mit", page, StringComparison.Ordinal);
+        Assert.Contains("1 Mahlzeit fehlt noch", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -46,8 +46,8 @@ public sealed partial class DiaryEndpointTests
         var page = await _client.GetStringAsync(new Uri(DiaryEndpoints.PageHref(ProfileStore.DefaultId, "ohne-beschwerden"), UriKind.Relative));
         Assert.Contains("Tag ohne Beschwerden eingetragen.", page, StringComparison.Ordinal);
         Assert.DoesNotContain("action=\"/diary/no-symptoms\" data-enhance data-instant=\"done\"", page, StringComparison.Ordinal);
-        Assert.DoesNotContain("zählt nicht mit", page, StringComparison.Ordinal);
-        Assert.Contains("Bisher: 1 Mahlzeiten, 0 mit Beschwerden.", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mahlzeit fehlt noch", page, StringComparison.Ordinal);
+        Assert.Contains(">1 von 10<", page, StringComparison.Ordinal);
     }
 
     [Theory]

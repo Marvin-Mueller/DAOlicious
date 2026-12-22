@@ -1,5 +1,5 @@
 /* "Move to another aisle" (ShopMoveAisle):
-   a quiet signpost button at the end of each open line, and a sheet with the departments.
+   a quiet button at the end of each open line while the list is being adjusted, and a sheet with the departments.
    The line keeps its full-width tick-off target; the button only takes its own tap area. */
 .shop-row { display: flex; align-items: flex-start; gap: var(--space-2); }
 /* Next to the first text line of a long line (with notes), not floating in its middle. */
@@ -7,6 +7,13 @@
 .shop-row > form { flex: 1; min-width: 0; }
 .shop-move__open { color: var(--color-text-2); background: transparent; }
 .shop-move__open svg { width: 1.125rem; height: 1.125rem; }
+
+/* Only while adjusting (js/shop-move.js); "Fertig" then stands in for the header's tools. */
+@media (scripting: enabled) {
+    html:not([data-shop-edit]) .shop-move__open { display: none; }
+}
+.shop-edit__done, html[data-shop-edit] .page-header__tools > .icon-btn { display: none; }
+html[data-shop-edit] .shop-edit__done { display: inline-flex; }
 
 .shop-move__list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-1); }
 .shop-move__option {
@@ -70,7 +77,7 @@
 }
 
 .shop-swipe::-webkit-scrollbar { display: none; }
-.shop-swipe > .shop-row { flex: 0 0 100%; scroll-snap-align: end; background: var(--color-bg); }
+.shop-swipe > .shop-row { flex: 0 0 100%; min-width: 0; scroll-snap-align: end; background: var(--color-bg); }
 
 .shop-swipe__under {
     display: flex;

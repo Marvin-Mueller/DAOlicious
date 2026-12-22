@@ -1,8 +1,8 @@
 // Folded sections (<details>) that should not snap shut:
 // - a link or redirect to "#id" inside a fold opens it and every fold around it (e.g. "Wie war's?" after answering);
 // - a fold marked data-keep-open="<name>" stays as the person left it on that page for the
-//   browser session: enhanced form posts patch the page with the server's closed state, so the
-//   open ones are opened again in the same task, before anything is painted (no flicker).
+//   browser session: enhanced form posts patch the page with the server's state, so the
+//   person's own is put back in the same task, before anything is painted (no flicker).
 (() => {
     'use strict';
 
@@ -27,14 +27,15 @@
         requestAnimationFrame(() => folds.forEach(f => delete f.dataset.jump));
     };
 
-    const reopen = () => {
+    const putBack = () => {
         for (const fold of document.querySelectorAll('details[data-keep-open]')) {
-            if (sessionStorage.getItem(key(fold.dataset.keepOpen)) === '1') fold.open = true;
+            const kept = sessionStorage.getItem(key(fold.dataset.keepOpen));
+            if (kept !== null && !('searched' in fold.dataset)) fold.open = kept === '1';
         }
     };
 
     const restore = (jumped = false) => {
-        reopen();
+        putBack();
         openTarget(jumped);
     };
 
@@ -42,13 +43,12 @@
     document.addEventListener('toggle', e => {
         const fold = e.target;
         if (!(fold instanceof HTMLDetailsElement) || !fold.dataset.keepOpen || 'searched' in fold.dataset) return;
-        if (fold.open) sessionStorage.setItem(key(fold.dataset.keepOpen), '1');
-        else sessionStorage.removeItem(key(fold.dataset.keepOpen));
+        sessionStorage.setItem(key(fold.dataset.keepOpen), fold.open ? '1' : '0');
     }, true);
 
     // Enhanced navigation swaps the page without a load event; Blazor exists only after load.
     window.addEventListener('load', () => window.Blazor?.addEventListener('enhancedload', () => restore()));
-    document.addEventListener('dao-swapped', reopen); // the other text swapped in (js/version-swap.js)
+    document.addEventListener('dao-swapped', putBack); // the other text swapped in (js/version-swap.js)
     window.addEventListener('hashchange', () => restore(true));
     // Blazor handles a link to a place on the same page itself, without a hashchange.
     document.addEventListener('click', e => {
