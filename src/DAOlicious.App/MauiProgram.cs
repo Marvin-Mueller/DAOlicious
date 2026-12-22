@@ -33,6 +33,7 @@ public static class MauiProgram
         // Metric like the web's default; the choice comes with the settings.
         _ = builder.Services.AddSingleton(DeviceMeasures.For(texts, MeasureSystem.Metric));
         _ = builder.Services.AddSingleton(ReadFrameColors());
+        _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton<DemoRecipes>();
         return builder.Build();
