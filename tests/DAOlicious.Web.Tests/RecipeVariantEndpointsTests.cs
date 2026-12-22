@@ -114,6 +114,12 @@ public sealed partial class ShoppingEndpointsTests
         using var client = app.CreateClient();
         var jobs = app.Services.GetRequiredService<IImportJobScheduler>();
 
+        // Loaded ahead while the list is on screen: nobody opened it, so nothing is written yet.
+        using var ahead = new HttpRequestMessage(HttpMethod.Get, new Uri($"/recipe/{id}", UriKind.Relative)) { Headers = { { "Purpose", "prefetch" } } };
+        using var guess = await client.SendAsync(ahead);
+        Assert.Contains("data-autorefresh=", await guess.Content.ReadAsStringAsync(), StringComparison.Ordinal); // sw.js keeps no such page
+        Assert.DoesNotContain(jobs.Recent(50), j => j.Kind == ImportJobKind.Variant);
+
         _ = await client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative));
         _ = await client.GetStringAsync(new Uri($"/recipe/{id}", UriKind.Relative));
 
