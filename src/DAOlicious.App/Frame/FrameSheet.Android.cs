@@ -1,11 +1,11 @@
 #if ANDROID
-using Android.Content.Res;
 using Android.Views;
 using Android.Widget;
 using AndroidX.Core.Widget;
 using Google.Android.Material.BottomSheet;
 using Microsoft.Maui.Platform;
 using DAOlicious.Web.Navigation;
+using ColorStateList = Android.Content.Res.ColorStateList;
 
 namespace DAOlicious.App.Frame;
 
@@ -100,10 +100,7 @@ public sealed class FrameSheet
         _handle.ImageTintList = ColorStateList.ValueOf(AndroidBars.Now(_colors.TextQuiet));
 
         // A tint keeps Material's own rounded corners; the system's strip below is part of the frame.
-        if (_frame is not null)
-        {
-            _frame.BackgroundTintList = ColorStateList.ValueOf(AndroidBars.Now(_colors.Background));
-        }
+        _frame?.BackgroundTintList = ColorStateList.ValueOf(AndroidBars.Now(_colors.Background));
     }
 
     private static ViewGroup.LayoutParams Size(int height) => new(ViewGroup.LayoutParams.MatchParent, height);

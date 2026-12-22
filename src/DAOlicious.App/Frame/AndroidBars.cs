@@ -32,7 +32,8 @@ internal static class AndroidBars
             return;
         }
 
-        var light = ((configuration?.UiMode ?? UiMode.NightNo) & UiMode.NightMask) != UiMode.NightYes;
+        var night = (int)(configuration?.UiMode ?? UiMode.NightNo) & (int)UiMode.NightMask;
+        var light = night != (int)UiMode.NightYes;
         bars.AppearanceLightStatusBars = light;
         bars.AppearanceLightNavigationBars = light;
     }
