@@ -634,6 +634,7 @@
     { "key": "tortilla chip", "match": "word", "note": "Corn chips" },
     { "key": "tortillachip", "match": "part" },
     { "key": "muesli",      "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"] },
+    { "key": "mueesli",     "match": "part",   "contains": ["Gluten", "Nickel"], "may": ["Wheat", "TreeNuts", "Peanut", "Milk", "Soy", "Fructose"], "note": "Müesli (Switzerland)" },
     { "key": "cornflakes",  "match": "part",   "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice crispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },
     { "key": "rice krispies", "match": "word", "may": ["Gluten"], "note": "May contain barley malt" },

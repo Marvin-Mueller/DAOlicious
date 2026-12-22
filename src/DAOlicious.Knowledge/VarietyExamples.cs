@@ -9,7 +9,8 @@ namespace DAOlicious.Knowledge;
 /// before the traits are read.
 ///
 /// Only the names listed here go, and only behind their own food; every other word of the line
-/// stays and counts ("Kartoffeln (z. B. Charlotte, Butter)", "Müesli (z. B. Granola)"). A variety
+/// stays and counts ("Kartoffeln (z. B. Charlotte, Butter)", "Müesli (z. B. Granola)"). So does
+/// everything from a word like "mit" or "zu" on: that is served with the food. A variety
 /// belongs in the list when its name matches an entry in traits.json; the others need nothing.
 /// </summary>
 internal static partial class VarietyExamples
@@ -36,6 +37,12 @@ internal static partial class VarietyExamples
         var examples = m.Groups["bracket"].Success ? parts.Length : 1;
         for (var i = 0; i < examples; i += 2)
         {
+            // "z. B. mit Joghurt, Granola" names what goes with the food, up to the end of the list.
+            if (CompanyRegex().IsMatch(parts[i]))
+            {
+                break;
+            }
+
             parts[i] = variety.IsMatch(parts[i]) ? string.Empty : parts[i];
         }
 
@@ -46,12 +53,17 @@ internal static partial class VarietyExamples
     [GeneratedRegex(
         @"(?<lead>(?<!\p{L})(?:(?:speise|tafel|koch|back|salat|raclette|pell|früh|sommer|herbst|winter|lager)-?)?"
         + @"(?:(?<potato>kartoffel(?:n|\(n\))?|erdäpfel|erdapfel)|(?<apple>äpfel|apfel)|birnen?)(?!\p{L})"
-        + Described + @"\s*(?:(?<bracket>\()\s*" + Described + @"[,\s]*|[,\s]\s*)" + Marker + @")(?<names>[^()]*)",
+        + Described + @"(?:\s*(?<bracket>\()" + Described + @"[,\s]*|[,\s]+)" + Marker + @")(?<names>[^()]*)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex ExamplesRegex();
 
     [GeneratedRegex(@"([,;/]|\s(?:und|oder|bzw\.?|sowie)\s)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SeparatorRegex();
+
+    [GeneratedRegex(
+        @"(?<!\p{L})(?:mit|samt|nebst|neben|dazu|zu|zum|zur|für|fürs|auf|aufs|in|im|ins|an|am|bei|beim|als|statt)(?!\p{L})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex CompanyRegex();
 
     [GeneratedRegex(@"^\s*granola\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PotatoRegex();

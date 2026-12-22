@@ -1459,6 +1459,8 @@ Backmischung für Linzertorte           => Fructans, Gluten, Nickel, TreeNuts, W
 2 Birnen (z. B. Williams, Forelle)     => BirchPollenFoods, Fructose, Sorbitol ; -
 Kartoffeln (z. B. Kroketten)           => Gluten, Nightshades, Wheat ; Egg, Fructans, Milk
 Essbare Blüten (z. B. Gänseblümchen)   => - ; -
+Birnen (z. B. mit Käse, Forelle)       => BirchPollenFoods, Fish, Fructose, Milk, Sorbitol ; AnimalRennet
+80 g Birchermüesli                     => Gluten, Nickel ; AllNutKinds, BirchPollenFoods, Fructose, GrassPollenFoods, Milk, Peanut, Soy, TreeNuts, Wheat
 Käse (z. B. Tofu)                      => BirchPollenFoods, Milk, Nickel, Soy ; AnimalRennet
 
 # --- everyday spellings of listed foods (everyday-names-histamine) ---

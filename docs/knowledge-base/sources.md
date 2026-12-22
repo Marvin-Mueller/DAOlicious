@@ -83,7 +83,8 @@
 - An example counts like an ingredient ("Käse (z. B. Tofu)"), with one exception: varieties of
   potato, apple and pear named like another food ("Kartoffeln (z. B. Granola)", "Birnen (z. B.
   Forelle)") are dropped behind their own food. They are listed in `VarietyExamples`; a variety
-  whose name matches no entry needs nothing.
+  whose name matches no entry needs nothing. From a word like "mit" or "zu" on, the list names
+  what goes with the food, so everything counts.
 - A substitute names in `fixes` what it solves. What it brings along itself (Haferdrink:
   gluten), the knowledge base finds via the name or `toCanonical`.
 - A substitute must not bring back anything it names in `fixes` (test

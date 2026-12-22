@@ -67,6 +67,12 @@ public class VarietyExampleTests
     [InlineData("kartoffel", "Kartoffeln (z. B. Charlotte) und Granola", FoodTraits.Gluten)]
     [InlineData("kartoffel", "Kartoffeln (und Müesli, z. B. Granola)", FoodTraits.Gluten)]
     [InlineData("kartoffel", "Kartoffeln (z. B. mit Granola)", FoodTraits.Gluten)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. mit Joghurt, Granola)", FoodTraits.Gluten)]
+    [InlineData("kartoffel", "Kartoffeln (z. B. mit Joghurt und Granola)", FoodTraits.Gluten)]
+    [InlineData("birne", "Birnen (z. B. mit Käse, Forelle)", FoodTraits.Fish)]
+    [InlineData("birne", "Birnen (z. B. zu Käse oder Forelle)", FoodTraits.Fish)]
+    [InlineData("birne", "Birnen (z. B. für Salat mit Käse, Forelle)", FoodTraits.Fish)]
+    [InlineData("birne", "Birnen (z. B. Williams, dazu Käse, Forelle)", FoodTraits.Fish)]
     [InlineData("birne", "Birnen (z. B. Williams) und Forelle", FoodTraits.Fish)]
     [InlineData("birne", "Birnen, z. B. Williams und Forelle", FoodTraits.Fish)]
     [InlineData("birne", "Birnen (z. B. Forellenfilet)", FoodTraits.Fish)]
@@ -75,6 +81,12 @@ public class VarietyExampleTests
     [InlineData("apfel", "Äpfel (z. B. Apfelwein)", FoodTraits.Alcohol)]
     public void AnythingElseGivenAsAnExampleCounts(string canonical, string line, FoodTraits expected) =>
         Assert.True(Traits.Match(canonical, line).Contains.HasFlag(expected), line);
+
+    [Theory]
+    [InlineData("müesli")]
+    [InlineData("birchermüesli")]
+    public void TheSwissSpellingOfMuesliBringsTheSame(string name) =>
+        AssertSameAs("müsli", name, name);
 
     [Theory]
     [InlineData("gänseblümchen", FoodTraits.None)]
