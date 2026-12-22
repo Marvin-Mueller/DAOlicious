@@ -82,7 +82,7 @@ public sealed partial class TraitMatcher
     /// Scraped lines carry typographic dashes ("Nuss–Ecken") and soft hyphens; each reads like the
     /// hyphen it stands for, so the word counts both split and joined.
     /// </summary>
-    private static string WithPlainHyphens(string text) => AnyDashRegex().Replace(text, "-");
+    internal static string WithPlainHyphens(string text) => AnyDashRegex().Replace(text, "-");
 
     [GeneratedRegex(@"[\p{Pd}\u2212\u00AD]", RegexOptions.CultureInvariant)]
     private static partial Regex AnyDashRegex();

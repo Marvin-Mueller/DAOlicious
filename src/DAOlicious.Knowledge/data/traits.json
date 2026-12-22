@@ -1754,13 +1754,18 @@
     // when loaded (TreeNutKinds.Normalize), so they need no list here.
     { "key": "baumnuesse",  "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     // Kernels, pieces, slivers and flour of any nut read as the nut itself (NutForms.cs), so they
-    // need no entry. Walnut halves have their own amount.
+    // need no entry of their own. Walnut halves have their own amount.
     { "key": "walnusshaelfte", "match": "part",   "contains": ["TreeNuts", "Walnut", "Nickel"],
       "alternatives": [
         { "toDisplay": "Gemahlene Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "g" } ], "context": "Baking", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Fein gemahlen statt gemahlener, grob gehackt statt gehackter Nüsse. Das Gebäck wird innen leicht grünlich und schmeckt kräftiger, das ist harmlos." },
         { "toDisplay": "Geröstete Kürbiskerne", "toCanonical": "kürbiskerne", "perUnit": [ { "from": ["Stück", "Stk"], "per": 1, "amount": 2, "unit": "g" } ], "context": "RawTopping", "quality": "Noticeable", "fixes": ["TreeNuts", "Histamine"], "notWhenDefining": true, "note": "Ohne Fett in der Pfanne rösten, bis sie zu knacken beginnen; knusprig und nussig wie die Nüsse obendrauf." },
         { "toDisplay": "Macadamianüsse", "toCanonical": "macadamia", "context": "Any", "quality": "Noticeable", "fixes": ["Walnut", "Histamine"], "notWhenDefining": true, "note": "Bleiben Nüsse, also nur für alle, die Nüsse vertragen: mild und buttrig, gehackt oder gemahlen wie die Nüsse verwenden." } ] },
-    // Only for names that go on after the flour ("Walnussmehl-Mischung"), like almond and hazelnut flour.
+    // Only for names that go on after the shape ("Walnusskern-Butter", "Walnussmehl-Mischung").
+    { "key": "walnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnussstueck", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "walnusskern", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "baumnusskern", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
+    { "key": "cashewkern", "match": "part", "contains": ["TreeNuts", "Cashew", "Gos", "Nickel"], "alternativesOf": "cashew" },
     { "key": "walnussmehl", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnuss" },
     { "key": "baumnusshaelfte","match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },
     { "key": "halbe walnuesse", "match": "part", "contains": ["TreeNuts", "Walnut", "Nickel"], "alternativesOf": "walnusshaelfte" },

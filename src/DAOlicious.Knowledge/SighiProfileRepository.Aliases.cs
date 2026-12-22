@@ -366,8 +366,8 @@ public sealed partial class SighiProfileRepository
         && !IsShapeOfAStricterNut(word, lastKey);
 
     /// <summary>
-    /// "Walnusskern-Nudeln": the pasta alone would hide the walnut. A nut that is no stricter than the
-    /// food behind it changes nothing, so "Pistazienkern-Pesto" keeps the warning of the pesto.
+    /// "Walnusskern-Nudeln": the pasta alone would hide the walnut, also when the walnut's own rating is
+    /// not combined with it. A nut no stricter than the food ("Pistazienkern-Pesto") changes nothing.
     /// </summary>
     private bool IsShapeOfAStricterNut(string word, string lastKey) =>
         NutForms.RatedName(word) is { } name && Known(name) is { } nut

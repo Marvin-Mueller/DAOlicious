@@ -1762,6 +1762,8 @@ Nickel amaretti
 Nickel baumnuesse
 Nickel baumnuss
 Nickel baumnusshaelfte
+Nickel baumnusskern
+Nickel baumnussstueck
 Nickel bohne
 Nickel borlotti
 Nickel brechbohne
@@ -1771,6 +1773,7 @@ Nickel butterbohne
 Nickel cannellini
 Nickel cantucci
 Nickel cashew
+Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewmus
@@ -1914,7 +1917,9 @@ Nickel walnuesse
 Nickel walnuss
 Nickel walnusseis
 Nickel walnusshaelfte
+Nickel walnusskern
 Nickel walnussmehl
+Nickel walnussstueck
 Nickel zimtstern
 Nickel linzertorte
 Nickel vollkornreiskuchen

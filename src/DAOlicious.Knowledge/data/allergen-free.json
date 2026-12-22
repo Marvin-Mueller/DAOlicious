@@ -73,7 +73,7 @@
         "maracuja", "melone", "cantaloupe", "granatapfel", "quitte", "rhabarber", "traube", "hagebutte", "sanddorn",
         "acerola", "cassis", "jostabeere", "maulbeere", "stachelbeere", "holunderbeere", "holunderblüte",
         "holunderdolde", "holunderblütendolde", "moosbeere", "kokosnuss", "kokos", "kokosraspel", "kokosflocke",
-        "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "marone", "maroni",
+        "kokoswasser", "kokossahne", "kokosobers", "kokoscreme", "erdmandel", "tigernuss", "tigernüsse", "marone", "maroni",
         "marroni", "kastanie"
       ],
       // Coconut milk only by its whole name: "Kokosmilchpulver" often holds milk protein (traits.json).

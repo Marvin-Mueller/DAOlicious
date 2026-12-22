@@ -177,8 +177,8 @@ comment), and everyday spellings of listed foods (pancetta and bacon → "Speck"
 compound word ("Knoblauchzehen" → "Knoblauch", "Hähnchenbrustfilet" → fresh poultry,
 "Rinderhack" → minced meat, "Rehschulter" → "Rehfleisch"; source GAM); the shape of a nut dropped ("Haselnusskerne" → "Haselnuss",
 "Mandelblättchen" → "Mandeln", `NutForms.cs`, which the traits use too, so nut flour is no wheat;
-nuts after "ohne" do not count, a food in front of the nut is rated too, and a stricter
-nut in front of a food, "Walnusskern-Nudeln", leaves no data); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
+nuts after "ohne" do not count, a food in front of the nut is rated too, and a nut
+in front of a food, "Walnusskern-Nudeln", too); plain "Nuss" → "Nüsse"; plant drinks and creams → "…milch"; then "Alkohol" for alcoholic
 ingredients; fish by the fish, by any of its names and also as what a dish is made of when the
 fish itself is to be avoided ("Thonfilet", "Tunasteak", "Thonsalat" → "Thunfisch"), smoked fish as such ("Rauchforelle"); the head of the compound ("Gemüsebrühe" → "Brühe"); last, the
 last word of a longer name through the same table ("rote Zwiebeln", "Bio-Zitrone"), not when

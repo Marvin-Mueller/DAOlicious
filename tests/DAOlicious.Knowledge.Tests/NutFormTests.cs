@@ -42,6 +42,10 @@ public class NutFormTests
     [InlineData("walnusskerne natur", "walnuss")]
     [InlineData("cashewkerne natur", "cashew")]
     [InlineData("mandelblättchen natur", "mandel")]
+    [InlineData("mandel - blättchen", "mandel")]
+    [InlineData("mandel- blättchen", "mandel")]
+    [InlineData("haselnuss - kerne", "haselnuss")]
+    [InlineData("cashew – kerne", "cashew")]
     public void Shape_HasTheSwapsTraitsAndRatingOfItsNut(string shape, string nut)
     {
         foreach (var context in new[] { CookingContext.Baking, CookingContext.RawTopping, CookingContext.Any })
@@ -90,8 +94,23 @@ public class NutFormTests
     [InlineData("butternusskerne")]
     [InlineData("tigernussmehl")]
     [InlineData("tigernüsse")]
+    [InlineData("tigernuss")]
     public void WhatOnlySoundsLikeANut_CarriesNone(string name) =>
         Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains);
+
+    [Theory]
+    [InlineData("tigernüsse")]
+    [InlineData("tigernussmehl")]
+    [InlineData("erdmandelmehl")]
+    public void TigerNuts_HaveCheckedAllergens(string name) =>
+        Assert.False(Kb.GapOf(name, name) is KnowledgeGap.Allergens or KnowledgeGap.Unknown, Kb.GapOf(name, name).ToString());
+
+    [Theory]
+    [InlineData("walnusskern-butter", "walnuss-butter")]
+    [InlineData("baumnusskern-joghurt", "walnuss-joghurt")]
+    [InlineData("cashewkern-sahne", "cashew-sahne")]
+    public void AFoodNamedAfterTheKernel_KeepsTheSwapsOfTheFood(string name, string withoutKernel) =>
+        Assert.Superset(Swaps(withoutKernel, CookingContext.Any).ToHashSet(), Swaps(name, CookingContext.Any).ToHashSet());
 
     [Theory]
     [InlineData("50 g Mehl und Mandelstifte", "mehl und mandelstifte")]
@@ -150,6 +169,10 @@ public class NutFormTests
     [InlineData("mandel-paranusskerne", "mandel")]
     [InlineData("brot mit salami-pistazienkernen", "salami")]
     [InlineData("brot mit mortadella pistazienkernen", "mortadella")]
+    [InlineData("salami mit mandelkernen", "salami")]
+    [InlineData("salami mit nusskernen", "salami")]
+    [InlineData("parmesan mit mandelblättchen", "parmesan")]
+    [InlineData("schokolade mit mandelsplittern", "mandel")]
     public void AFoodWithNutsInIt_IsNeverMilderThanTheFood(string name, string food)
     {
         if (!TestSighi.HasFullList)
@@ -194,6 +217,15 @@ public class NutFormTests
     [InlineData("muskatnuss mehl und butter")]
     [InlineData("kalbsnuss mehl")]
     [InlineData("butternuss griess")]
+    [InlineData("muskatnuss - mehl")]
+    [InlineData("muskat nuss mehl")]
+    [InlineData("kalbs nuss mehl")]
+    [InlineData("butter nuss mehl")]
+    [InlineData("vollkorn-nussmehl")]
+    [InlineData("vollkorn nuss mehl")]
+    [InlineData("vollkorn haselnuss mehl")]
+    [InlineData("ruch-nussmehl")]
+    [InlineData("mandeln - mehl")]
     public void WheatAfterWhatOnlyEndsInNuss_Stays(string name) =>
         Assert.True(TraitMatcher.LoadEmbedded().Match(name).Contains.HasFlag(Wheat), name);
 
@@ -203,6 +235,8 @@ public class NutFormTests
     [InlineData("nuss mehl")]
     [InlineData("mandelgriess geschält")]
     [InlineData("pistaziengriess ungesalzen")]
+    [InlineData("butter mandel mehl")]
+    [InlineData("vollkorn mandelmehl")]
     public void GroundNutWithASpaceOrADescription_HasNoWheat(string name) =>
         Assert.Equal(FoodTraits.None, TraitMatcher.LoadEmbedded().Match(name).Contains & Wheat);
 
@@ -247,6 +281,7 @@ public class NutFormTests
     [InlineData("soja-joghurt ohne mandeln", "soja-joghurt")]
     [InlineData("vollkorn-brot ohne nüsse", "vollkorn-brot")]
     [InlineData("mandel mehl", "mandeln")]
+    [InlineData("mandel - mehl", "mandeln")]
     [InlineData("brot ohne zucker mit walnuss", "walnuss")]
     public void Histamine_GoesByTheFoodTheNameMeans(string name, string food)
     {
@@ -264,14 +299,17 @@ public class NutFormTests
     [InlineData("walnusskern-nudeln")]
     [InlineData("walnusskern ciabatta")]
     [InlineData("baumnusskern-brötchen")]
-    public void AFoodWithAStricterNutInFront_IsNotRatedWithoutTheNut(string name)
+    [InlineData("walnussstücke-kekse")]
+    [InlineData("walnussmehl kekse")]
+    public void AFoodWithAStricterNutInFront_TakesTheRatingOfTheNut(string name)
     {
         if (!TestSighi.HasFullList)
         {
             return;
         }
 
-        Assert.Equal(KnowledgeGap.Histamine, Kb.GapOf(name, name));
+        Assert.Equal(Kb.LookupProfile("walnuss", "")!.Histamine.Class, Kb.LookupProfile(name, name)!.Histamine.Class);
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(name, name));
     }
 
     [Theory]

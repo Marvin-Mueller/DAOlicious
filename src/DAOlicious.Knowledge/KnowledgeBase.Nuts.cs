@@ -7,9 +7,21 @@ public sealed partial class KnowledgeBase
     /// <summary>The rating of a name without an entry of its own, by the nut, the plant or the last word in it.</summary>
     private HistamineProfile? HistamineOfPart(string name) =>
         (NutForms.RatedName(name) is { } nut ? HistamineOfNut(nut) : null)
+            ?? HistamineOfNutBeforeFood(name)
             ?? (PlantCreams.IsLastWord(name, out var plant)
                 ? sighi.HistamineOfPlantCream(plant)
                 : sighi.HistamineOfCompoundHead(name) ?? sighi.HistamineOfCommonName(name));
+
+    /// <summary>
+    /// A food with a nut shape in front ("walnusskern-nudeln"): the worst of both. The
+    /// lookup by the last word would see only the food. null when one of them is not rated.
+    /// </summary>
+    private HistamineProfile? HistamineOfNutBeforeFood(string name) =>
+        NutForms.BeforeFood(name) is { } parts
+            && HistamineOfNut(parts.Nut) is { } nut
+            && LookupOne(parts.Food, parts.Food).Histamine is { } food
+                ? Worst([nut, food])
+                : null;
 
     /// <summary>
     /// The rating of a nut, or the worst one of the nut and the food it is in ("mortadella mit
@@ -18,10 +30,7 @@ public sealed partial class KnowledgeBase
     /// </summary>
     private HistamineProfile? HistamineOfNut(string name)
     {
-        var nut = sighi.HistamineOf(name)
-            ?? sighi.HistamineOfAlias(name)
-            ?? sighi.HistamineOfCompoundHead(name)
-            ?? sighi.HistamineOfCommonName(name);
+        var nut = HistamineOfListed(name) ?? (NutForms.NutItself(name) is { } itself ? HistamineOfListed(itself) : null);
         if (nut is null)
         {
             return null;
@@ -33,6 +42,12 @@ public sealed partial class KnowledgeBase
             ? null
             : Worst([.. rated, nut]);
     }
+
+    private HistamineProfile? HistamineOfListed(string name) =>
+        sighi.HistamineOf(name)
+            ?? sighi.HistamineOfAlias(name)
+            ?? sighi.HistamineOfCompoundHead(name)
+            ?? sighi.HistamineOfCommonName(name);
 
     /// <summary>
     /// The ratings of the foods in front of a nut; null = a food without one. A word before a hyphen
