@@ -28,6 +28,7 @@ _ = builder.Services
     .AddPeople(data, audienceZone)
     // Accounts with passkeys (ADR 0015): the global account index in the data root (ADR 0036).
     .AddAccounts(data.Home.PathOf(AccountStore.FileName), builder.Environment.IsDevelopment(), data.Home.Gate)
+    .AddNativeAppIdentity(builder.Configuration)
     .AddShopping()
     .AddRoadmap(builder.Configuration)
     .AddPlanning()
@@ -78,6 +79,8 @@ _ = app.UseNewsBaseline();
 _ = app.UseAntiforgery();
 // The data stamp on every page (ADR 0089): after the access gate, so it is the household's own.
 _ = app.UseDataStamp();
+// Taps sent again from a device's outbox run once (ADR 0089).
+_ = app.UseInstantReplays();
 
 // CSS, scripts and fonts are open: the sign-in page needs them, they hold no data.
 _ = app.MapStaticAssets().AllowAnonymous();
@@ -95,6 +98,7 @@ app.MapAccountEndpoints();
 // Verdict API for the browser extension, and the native app's API.
 app.MapVerdictApi();
 app.MapAppApi();
+_ = app.MapNativeAppIdentity();
 _ = app.MapOperationsArea();
 app.MapReminderEndpoints();
 
