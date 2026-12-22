@@ -1,0 +1,30 @@
+@* Opens the reason of one marked ingredient: on the web its popover sheet (RecipeWhySheet), in
+   the native app a link to the sheet's route (ADR 0088). *@
+@if (Href is { Length: > 0 } href)
+{
+    <a class="@Class" href="@href" aria-label="@T["Recipe.Why.Open", Name]">@ChildContent</a>
+}
+else
+{
+    <button type="button" class="@Class" popovertarget="@SheetId(Index)" aria-haspopup="dialog"
+            aria-label="@T["Recipe.Why.Open", Name]">@ChildContent</button>
+}
+
+@code {
+    /// <summary>Position of the reason in the page's "why?" order, from 0.</summary>
+    [Parameter, EditorRequired] public int Index { get; set; }
+
+    /// <summary>The ingredient, for the spoken label.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Address of the sheet's route; null = the sheet is on this page.</summary>
+    [Parameter] public string? Href { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Id of the web's sheet for a reason.</summary>
+    /// <param name="index">Its position, from 0.</param>
+    public static string SheetId(int index) => $"why-{index + 1}";
+}

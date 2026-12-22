@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Web.Profiles;
+using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Security;
 
 namespace DAOlicious.Web.Localization;
@@ -45,7 +46,7 @@ public static class LanguagePreference
 
     /// <summary>
     /// Sets the request culture so dates and numbers follow the UI language, and registers
-    /// <see cref="Texts"/> per request (with the device's plain language switch).
+    /// <see cref="Texts"/> (with the device's plain language switch) and <see cref="DeviceMeasures"/> per request.
     /// </summary>
     public static IServiceCollection AddUiTexts(this IServiceCollection services)
     {
@@ -56,6 +57,8 @@ public static class LanguagePreference
             var ctx = sp.GetRequiredService<IHttpContextAccessor>().HttpContext;
             return new Texts(Resolve(ctx), sp.GetRequiredService<TextCatalog>(), Appearance.PlainLanguagePreference.Resolve(ctx));
         });
+        _ = services.AddScoped(sp => DeviceMeasures.For(
+            sp.GetRequiredService<Texts>(), Appearance.MeasurePreference.Resolve(sp.GetRequiredService<IHttpContextAccessor>().HttpContext)));
         return services;
     }
 

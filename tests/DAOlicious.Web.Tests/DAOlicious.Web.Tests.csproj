@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The app itself needs the MAUI workloads; its made-up recipes are plain code and get checked here. -->
+    <Compile Include="..\..\src\DAOlicious.App\Demo\DemoRecipes.cs" Link="App\DemoRecipes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DAOlicious.App.Core\DAOlicious.App.Core.csproj" />
     <ProjectReference Include="..\..\src\DAOlicious.Web\DAOlicious.Web.csproj" />
   </ItemGroup>

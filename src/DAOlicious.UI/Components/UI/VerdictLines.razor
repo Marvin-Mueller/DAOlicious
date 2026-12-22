@@ -8,12 +8,12 @@
 {
     @foreach (var person in People.Where(p => p.Verdict != DAOlicious.Domain.Verdict.Green))
     {
-        <VerdictSentence Flags="person.Flags" Verdict="person.Verdict" Who="@person.Name" Sheets="_sheets" />
+        <VerdictSentence Flags="person.Flags" Verdict="person.Verdict" Who="@person.Name" Sheets="_sheets" SheetHref="SheetHref" />
     }
 }
 else
 {
-    <VerdictSentence Flags="Flags" Verdict="Verdict" Sheets="_sheets" />
+    <VerdictSentence Flags="Flags" Verdict="Verdict" Sheets="_sheets" SheetHref="SheetHref" />
 }
 
 @code {
@@ -31,6 +31,9 @@ else
 
     /// <summary>The recipe's lines, to tell whether they carry the "i" for each reason.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<RecipeIngredientDto> Ingredients { get; set; } = [];
+
+    /// <summary>Address of a reason's sheet route by its position; null = the sheets are on this page.</summary>
+    [Parameter] public Func<int, string>? SheetHref { get; set; }
 
     private IReadOnlyList<FlaggedIngredientDto>? _sheets;
 
