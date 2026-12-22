@@ -84,7 +84,7 @@ const settled = (page: Page) => expect.poll(() => page.evaluate(() =>
 
 test('Instant budget: heart, stars and people count', async ({ page }) => {
   await start(page, recipe);
-  await page.locator('#vertragen .tried__summary').click(); // "Wie war's?" is folded
+  await page.locator('#vertragen .fold__summary').click(); // "Wie war's?" is folded
   await slowNetwork(page);
 
   const heart = page.locator('form[action="/recipes/favorite"] button');

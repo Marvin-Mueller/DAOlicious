@@ -1,0 +1,44 @@
+@* A section of a page that folds away: its heading is the toggle, with an optional value on
+   the right that says the gist while it is closed. For parts that are looked up now and then
+   (nutrition, "Wie war's?", the groups of the help page). Native <details>, no JS; a link to
+   the section or to anything in it opens it, and it stays as the person left it for the
+   browser session (js/hash-fold.js). *@
+<section id="@Id" class="@($"section {Class}".TrimEnd())" aria-labelledby="@HeadingId" data-tour="@Tour">
+    <details class="fold" data-keep-open="@KeepOpen">
+        <summary class="fold__summary">
+            <h2 id="@HeadingId" class="section__title">@Title</h2>
+            @if (Value is not null)
+            {
+                <span class="fold__value">@Value</span>
+            }
+            <Icon Name="chevron-down" Class="fold__chevron" />
+        </summary>
+        @ChildContent
+    </details>
+</section>
+
+@code {
+    /// <summary>Id of the section, the target of links to it.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>Id of the heading that names the section.</summary>
+    [Parameter, EditorRequired] public string HeadingId { get; set; } = "";
+
+    /// <summary>The heading.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The gist while closed, e.g. "411 kcal".</summary>
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>Name under which the open state is kept, unique on the page.</summary>
+    [Parameter, EditorRequired] public string KeepOpen { get; set; } = "";
+
+    /// <summary>Extra classes on the section.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>Name for tours and news spots (data-tour).</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>What folds away.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

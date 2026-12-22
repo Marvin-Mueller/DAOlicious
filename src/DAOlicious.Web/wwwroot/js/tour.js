@@ -54,8 +54,16 @@
         const sheet = document.querySelector(`[data-more-sheet] [data-tour="${CSS.escape(name)}"]`)?.closest('[data-more-sheet]');
         return sheet?.id ? [...document.querySelectorAll(`[popovertarget="${CSS.escape(sheet.id)}"]`)].find(visible) ?? null : null;
     };
+    // Something inside a closed fold is shown through the fold's heading.
+    const foldOf = name => {
+        let heading = null;
+        for (let n = document.querySelector(`[data-tour="${CSS.escape(name)}"]`); n; n = n.parentElement) {
+            if (n instanceof HTMLDetailsElement && !n.open) heading = n.querySelector(':scope > summary');
+        }
+        return heading && visible(heading) ? heading : null;
+    };
     const findTarget = name => name
-        ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? opener(name)
+        ? [...document.querySelectorAll(`[data-tour="${CSS.escape(name)}"]`)].find(visible) ?? opener(name) ?? foldOf(name)
         : [...document.querySelectorAll('main h1, h1')].find(visible) ?? null;
     // "/recipe/*" matches /recipe/<id> (one more segment), not /recipe/<id>/cook.
     const matches = (path, pathname) => path.endsWith('/*')

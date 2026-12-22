@@ -1621,13 +1621,15 @@ fieldset.field > .field__label { padding: 0; }
 .recipe-note__text { white-space: pre-line; overflow-wrap: anywhere; line-height: var(--leading-body); }
 
 /* "Tolerated it?" per person: name with answer on the left, yes/no or "Change" on the right. */
-/* On the recipe page "Wie war's?" folds away; the heading is the toggle. */
-.tried__summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
-.tried__summary::-webkit-details-marker { display: none; }
-.tried__summary .section__title { margin: 0; }
-.tried__chevron { width: 1.125rem; height: 1.125rem; margin-left: auto; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
-.tried__fold[open] .tried__chevron { transform: rotate(180deg); }
-.tried__fold[open] > .tried__summary { margin-bottom: var(--space-2); }
+/* A section that folds away under its heading (SectionFold.razor). */
+.fold__summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); cursor: pointer; list-style: none; }
+.fold__summary::-webkit-details-marker { display: none; }
+.fold__summary .section__title { margin: 0; }
+.fold__value { margin-left: auto; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.fold__chevron { flex: none; width: 1.125rem; height: 1.125rem; margin-left: auto; color: var(--color-text-2); transition: transform var(--dur) var(--ease); }
+.fold__value + .fold__chevron { margin-left: 0; }
+.fold[open] > .fold__summary { margin-bottom: var(--space-2); }
+.fold[open] > .fold__summary .fold__chevron { transform: rotate(180deg); }
 .tried__hint { margin-bottom: var(--space-3); }
 .tried__list { list-style: none; display: grid; gap: var(--space-2); }
 .tried__row {

@@ -3,8 +3,7 @@
 @* "Hintergründe" on the help page (ADR 0041; the plan said "Gut zu wissen", which is already the title of the disclaimer note): the only list of all knowledge articles,
    between the tours and the common questions. No feed, no dates, no new tab. Kitchen how-tos
    (docs/features/techniques.md) follow as a second group. *@
-<section class="section" id="wissen" aria-labelledby="knowledge-heading">
-    <h2 id="knowledge-heading" class="section__title">@T["Articles.Section"]</h2>
+<SectionFold Id="wissen" HeadingId="knowledge-heading" Title="@T["Articles.Section"]" KeepOpen="articles">
     @List(ArticleCatalog.Shared.All.Where(a => a.Kind == Article.Knowledge))
     @if (ArticleCatalog.Shared.All.Any(a => a.Kind == Article.Technique))
     {
@@ -23,7 +22,7 @@
             }
         </ul>
     }
-</section>
+</SectionFold>
 
 @code {
     private RenderFragment List(IEnumerable<Article> articles) => __builder =>

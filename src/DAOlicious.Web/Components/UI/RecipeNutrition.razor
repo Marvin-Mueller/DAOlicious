@@ -3,7 +3,8 @@
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
 @* "Nährwerte" after the steps (ADR 0031): the eight values per serving with the share of the
-   reference intake as a fact label, and one note on what was counted. Values per serving for
+   reference intake as a fact label, and one note on what was counted, folded away behind the
+   energy per serving. Values per serving for
    "Today for": the substitutes it picks are counted (one pot for everyone at the table), the
    number of people never scales them. Nothing shows below 80 % coverage. *@
 
@@ -11,10 +12,10 @@
 <div @attributes="Attributes">
     @if (Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s)
     {
-        <section class="nutri" aria-labelledby="nutrition-heading" data-tour="nutrition">
-            <h2 id="nutrition-heading" class="section__title">@T["Nutrition.Title"]</h2>
+        <SectionFold HeadingId="nutrition-heading" Title="@T["Nutrition.Title"]" KeepOpen="nutrition" Class="nutri" Tour="nutrition"
+                     Value="@T["Nutrition.Kcal", NutritionTable.Whole(s.Values.EnergyKcal)]">
             <NutritionTable Values="s.Values" Title="@T["Nutrition.PerServing"]" Caption="@T["Nutrition.Caption"]" Foot="@Note(s)" />
-        </section>
+        </SectionFold>
     }
 </div>
 
