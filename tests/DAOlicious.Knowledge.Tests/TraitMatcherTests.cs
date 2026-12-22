@@ -89,6 +89,39 @@ public class TraitMatcherTests
         Assert.Contains(apart.HeadEntries, e => e.Alternatives.Count > 0);
     }
 
+    [Theory]
+    [InlineData("Gyros-Gewürzmischung")]
+    [InlineData("Schweinebratengewürz")]
+    [InlineData("Hackfleisch-Gewürz")]
+    [InlineData("Geflügelgewürzsalz")]
+    public void SpiceMix_NamedAfterMeat_HasNoMeatAndNoMeatSubstitutes(string text)
+    {
+        var mix = Matcher.Match(string.Empty, text);
+        Assert.Equal(FoodTraits.None, (mix.Contains | mix.MayContain) & (FoodTraits.Meat | MeatKinds.All));
+        Assert.DoesNotContain(mix.HeadEntries, e => e.Alternatives.Count > 0);
+    }
+
+    [Theory]
+    [InlineData("Hackfleisch, Gewürze")]
+    [InlineData("Hackfleisch (Gewürz)")]
+    [InlineData("Hackfleischgewürzt")]
+    [InlineData("Hackfleisch gewürzt")]
+    [InlineData("Hähnchen-Gewürz und Hackfleisch")]
+    public void MeatNextToSpices_StaysMeat(string text)
+    {
+        var match = Matcher.Match(string.Empty, text);
+        Assert.True(match.Contains.HasFlag(FoodTraits.Meat));
+        // The species of the spice mix does not settle the mince either.
+        Assert.True(match.MayContain.HasFlag(FoodTraits.Pork));
+    }
+
+    [Fact]
+    public void SpiceMix_KeepsOtherTraits_AndNamesNoSpeciesInTheTitle()
+    {
+        Assert.True(Matcher.Match("frikadellengewürz").Contains.HasFlag(FoodTraits.Gluten));
+        Assert.Null(Matcher.SpeciesOfTitle("Hackpfanne mit Hähnchen-Gewürz"));
+    }
+
     [Fact]
     public void Suffix_RequiresCompound_VerbBratenIsNoMeat()
     {

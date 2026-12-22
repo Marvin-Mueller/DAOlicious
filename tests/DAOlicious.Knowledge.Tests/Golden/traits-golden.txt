@@ -855,3 +855,27 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 100 g Tomaten, getrocknet, in Öl       => Nightshades, GrassPollenFoods ; - ; H=Avoid
 2 Gurken, sauer eingelegt              => - ; - ; H=Avoid
 50 g Schinken, luftgetrocknet          => MammalMeat, Meat, Pork ; - ; H=Avoid
+#
+# --- named after butter, eggs, nuts or a meat dish, but none of it inside ---
+1 Butternusskürbis                     => - ; -
+500 g Butternuss-Kürbis                => - ; -
+1 Nusskürbis                           => - ; -
+3 Eiertomaten                          => Nightshades, GrassPollenFoods ; -
+500 g Eierpflaumen                     => Sorbitol, BirchPollenFoods ; -
+200 g Butterpilze                      => Mannitol ; -
+2 Butterbirnen                         => Fructose, Sorbitol, BirchPollenFoods ; -
+1 Buttersalat                          => - ; -
+1 Butterkohl                           => - ; -
+300 g Butterfisch                      => Fish ; -
+4 Butterkrebse                         => Crustaceans ; -
+2 EL Gyrosgewürz                       => - ; Nightshades
+1 EL Gyros-Gewürz                      => - ; Nightshades
+1 EL Gyros Gewürz                      => - ; Nightshades
+1 TL Hähnchengewürz                    => - ; Nightshades
+1 TL Hähnchen-Gewürz                   => - ; -
+1 TL Hackfleischgewürz                 => - ; Nightshades
+1 TL Gulaschgewürz                     => - ; Nightshades
+1 TL Steakgewürz                       => - ; -
+400 g Gyros                            => Meat ; Pork, MammalMeat
+500 g Hackfleisch, Gewürze             => Meat ; Pork, MammalMeat
+50 g Kräuterbutter                     => Milk ; -

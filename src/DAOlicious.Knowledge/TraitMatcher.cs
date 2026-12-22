@@ -228,7 +228,7 @@ public sealed partial class TraitMatcher
             }
 
             accepted.Add((start, end));
-            result.Add((entry, end));
+            result.Add(WithoutMeatOfSpiceMix((entry, end), text, joined));
         }
 
         return result;
