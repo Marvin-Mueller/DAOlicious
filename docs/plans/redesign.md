@@ -169,7 +169,8 @@ the "Nur im Prototyp" badge) are not built.
 - [x] R6 Week top (`woche`): title, bag button, week between arrows, day strip with today in ink, "Woche füllen" and "Überrasch mich" side by side without hints
 - [x] R6 Week days: serif "Dienstag, 22.", "⋯" opens the day's sheet, 56px photo per dish, dashed "+ Abendessen"
 - [x] R6 Week: one "⋯" per dish (move, cook ahead or fresh, freezer step, remove); a spot on a row in a closed "⋯" sheet points at its opener
-- [ ] R6 Week: party avatars beside the day, budget box "Rest der Woche"
+- [x] R6 Week: party avatars beside the day (a meal names its party only when the day's meals differ)
+- [ ] R6 Week: budget box "Rest der Woche"
 - [ ] R6 Shopping list with departments and swipe rows (`einkauf`), scanner, markets (`maerkte`)
 - [ ] R6 Eating out (`auswaerts`), diary with "Gut · Mit Beschwerden" and "Tagebuch-Bericht" (`tagebuch`)
 - [ ] R6 Person page (`profil`), settings with "Unverträglichkeiten" (Histamin, Laktose, Fruktose, Sorbit) and "Allergien und mehr" (`einstellungen`), help (`hilfe`; search, "Auf dieser Seite", tours and logo with version are live since R3; a "Hintergründe" group needs an article index page first)

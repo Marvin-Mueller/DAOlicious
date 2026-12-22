@@ -171,8 +171,12 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     {
         var meals = _meals.Where(m => m.Entry.Day == day).ToList();
         var past = day < _today;
+        // Who eats shows once beside the day; a meal names its party only when the day's meals differ.
+        var oneParty = meals.Select(m => m.Entry.AudienceKey).Distinct(StringComparer.Ordinal).Count() == 1;
+        var eaters = oneParty && (Audiences.People.Count > 1 || meals[0].Eaters.Count > 1) ? meals[0].Eaters : [];
         return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="day-@day.DayNumber">
-            <h2 id="day-@day.DayNumber" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]</h2>
+            <h2 id="day-@day.DayNumber" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
+                {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack Names="eaters" />}</h2>
             @if (MealPlanEndpoints.CanPlan(day, _today))
             {
                 @* One "⋯" per day: recipe, occasion and guests in its sheet. *@
@@ -198,7 +202,7 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                 </span>
                                 <span class="plan-meal__slot">@SlotLabel(meal.Entry)</span>
                                 <span class="plan-meal__title row__title">@meal.Title</span>
-                                <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1)" />
+                                <PlanMealMeta Verdict="meal.Verdict" Uncertain="meal.Uncertain" LoadError="_loadError" Party="meal.Party" ShowParty="@(Audiences.People.Count > 1 && !oneParty)" />
                                 @if (!past && (meal.FromLeftovers || meal.CookFor is not null))
                                 {
                                     <PlanCookOnceHint Portions="meal.CookFor" Freezer="meal.Entry.FreezerPortions" ForTomorrow="meal.ForTomorrow" CookedOn="meal.CookedOn" />

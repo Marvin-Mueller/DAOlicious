@@ -59,7 +59,9 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   const strip = dayBox.locator('[data-testid=plan-guests]');
   await expect(strip).toContainText('Gäste zum Abendessen');
   await expect(strip).toContainText('Lena');
-  await expect(dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) })).toContainText('Lena');
+  // Who eats stands once beside the day.
+  const dayTitle = dayBox.locator('.plan-day__title');
+  await expect(dayTitle).toContainText('Lena');
 
   // Menu for everyone: with the dish removed, the suggestion plans the courses that
   // suit host and guest. The demo recipes are main dishes; other specs may import a starter or
@@ -76,7 +78,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await expect(suggest).toBeInViewport();
   const courses = await meals.count();
   expect(courses).toBeGreaterThan(0);
-  await expect(meals.first()).toContainText('Lena');
+  await expect(dayTitle).toContainText('Lena');
   await expectNoHorizontalScroll(page);
   // Again: every course that fits is planned already, so nothing new comes in.
   await afterPost(page, () => suggest.click());
@@ -90,7 +92,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
   await guestContext.close();
   await page.reload();
   await expect(strip).toContainText('Noch keine Antwort.');
-  await expect(meals.first()).not.toContainText('Lena');
+  await expect(dayTitle).not.toContainText('Lena');
 
   // Clean up: end the link (it then opens nothing) and remove the dish.
   await afterPost(page, () => strip.getByRole('button', { name: 'Link beenden' }).click());
@@ -160,7 +162,7 @@ test('Week plan: the host removes a guest with × in the guest strip', async ({ 
 
   await page.goto(`/week?from=${day}`);
   const strip = dayBox.locator('[data-testid=plan-guests]');
-  const dish = dayBox.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });
+  const dish = dayBox.locator('.plan-day__title');
   await expect(strip).toContainText('Kim');
   await expect(dish).toContainText('Kim');
 
