@@ -136,7 +136,7 @@ component writes one line and cannot mix them up:
 | `body` | running text (the `body` default) | a step |
 | `callout` | ingredient lines | „250 g Laktosefreier Joghurt“ |
 | `subhead` | meta, chips, buttons | „35 Min · 4 Personen“ |
-| `footnote` | hints, plain `<small>` | „Pfeffer: keine Daten“ |
+| `footnote` | hints, plain `<small>` | „Pfeffer: nicht vollständig geprüft“ |
 | `caption` | verdict on a photo | „Passt nicht“ |
 | `tab` | tab bar labels only | „Woche“ |
 
@@ -617,7 +617,7 @@ The "Say" and "Don't say" columns are the German UI words. `GlossaryTests` fails
 |---|---|---|
 | Bewertung, Ampel | Urteil, Verdict, Score | result per recipe (assessment, traffic light) |
 | Passt / Mit Anpassung / Passt nicht | Grün / Gelb / Rot, verträglich | the three levels ("fits / with adjustment / doesn't fit", from `VerdictText`); „passt“ covers intolerances **and** diets |
-| Ungeprüft (Rezept) · „Pfeffer: keine Daten“ | Mit Anpassung, Selbst prüfen (als Label) | a yellow recipe whose only reason is a line no list knows (ADR 0074): same colour as „Mit Anpassung“, nothing to replace |
+| Ungeprüft (Rezept) · „Pfeffer: nicht vollständig geprüft“ | Mit Anpassung, Selbst prüfen (als Label) | a yellow recipe whose only reason is a line no list knows, or only one of them (ADR 0074): same colour as „Mit Anpassung“, nothing to replace |
 | Menükarte | Speisekarte | the printed card of one occasion's courses; a restaurant's menu is a „Speisekarte“ |
 | Ersatz, ersetzen | Substitution, Alternative | swapping an ingredient (substitute, substitute for) |
 | Ohne Ersatz: weglassen oder sparsam verwenden | kein geeigneter Ersatz bekannt | no swap ingredient in the list ("no substitute: leave out or use sparingly") |
