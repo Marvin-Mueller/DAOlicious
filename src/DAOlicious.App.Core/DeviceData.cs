@@ -60,11 +60,14 @@ public sealed class DeviceData : IDisposable
     /// <summary>Ticks a shopping line off or opens it again.</summary>
     public void Tick(string key, bool done) => _store.Add(new LineTicked(key, done));
 
-    /// <summary>Adds an own shopping line; without a department the server guesses one.</summary>
+    /// <summary>
+    /// Adds an own shopping line; without a department the server guesses one. The name is cut
+    /// here as the server cuts it, so a tick made before the first answer names the same line.
+    /// </summary>
     public void AddLine(string name, string? department = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        _store.Add(new LineAdded(NewId(), name, department));
+        _store.Add(new LineAdded(NewId(), Data.ShoppingList.CleanName(name), department));
     }
 
     /// <summary>Switches "Immer im Haus" for a line.</summary>
@@ -78,10 +81,7 @@ public sealed class DeviceData : IDisposable
     }
 
     /// <summary>Removes a planned meal.</summary>
-    public void RemoveMeal(string mealId) => _store.AddUndo(
-        new MealRemoved(mealId),
-        change => change is MealPlanned planned && planned.LocalId == mealId,
-        change => change is LeftoversSet set && set.MealId == mealId);
+    public void RemoveMeal(string mealId) => _store.RemoveMeal(mealId);
 
     /// <summary>Marks a planned meal as leftovers or as cooked fresh.</summary>
     public void SetLeftovers(string mealId, bool leftovers) => _store.Add(new LeftoversSet(mealId, leftovers));
@@ -100,7 +100,7 @@ public sealed class DeviceData : IDisposable
 
     /// <summary>Removes a diary entry.</summary>
     public void RemoveDiaryEntry(string entryId) => _store.AddUndo(
-        new DiaryRemoved(entryId), change => change is DiaryAdded added && added.EntryId == entryId, _ => false);
+        new DiaryRemoved(entryId), change => change is DiaryAdded added && added.EntryId == entryId);
 
     /// <summary>Sends the waiting changes; null when all arrived, else why not (they stay and go with the next call).</summary>
     public Task<AppApiFailure?> SendAsync(CancellationToken cancel = default) => _sync.RunAsync(refresh: false, cancel);

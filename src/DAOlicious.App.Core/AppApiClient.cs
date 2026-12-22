@@ -30,6 +30,12 @@ public sealed class AppApiClient(HttpClient http)
     /// <summary>The device token from the sign-in, sent as <c>Authorization: Bearer</c>; null before signing in.</summary>
     public string? Token { get; set; }
 
+    /// <summary>
+    /// A client for several calls that belong to one account: it keeps today's token when a
+    /// sign-in changes <see cref="Token"/> between two of them.
+    /// </summary>
+    internal AppApiClient WithFixedToken() => new(http) { Timeout = Timeout, Token = Token };
+
     /// <summary>Who the app is signed in as, and as which device.</summary>
     public Task<AppMeResponse> MeAsync(CancellationToken cancel = default) =>
         GetAsync<AppMeResponse>("/me", cancel);
@@ -199,8 +205,8 @@ public sealed class AppApiClient(HttpClient http)
         };
 
     /// <summary>
-    /// Maps an error answer. The rate limiter and a crash answer before the endpoint filter sets
-    /// the header, so those go by status alone. Everything else counts only from this contract:
+    /// Maps an error answer. The rate limiter and a crash answer do not reach the
+    /// route that sets the header, so those go by status alone. Everything else counts only from this contract:
     /// a 401 or 404 from a captive portal, a proxy or an older server without the route must not
     /// drop the device token or a cached recipe.
     /// </summary>

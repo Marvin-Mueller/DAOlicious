@@ -147,28 +147,44 @@ internal sealed class DeviceStore : IDisposable
     public void Add(DeviceChange change)
     {
         using var db = Open();
-        _ = Run(db, "INSERT INTO outbox (lane, json) VALUES ($lane, $json)", ("$lane", (int)change.Lane), ("$json", Json(change)));
+        Add(db, change);
     }
 
     /// <summary>
     /// Adds a change that takes back <paramref name="undone"/>. When that was never sent, both
-    /// just disappear with what else named it; otherwise the server may have it, so the change waits in line.
+    /// just disappear; otherwise the server may have it, so the change waits in line.
     /// </summary>
-    public void AddUndo(DeviceChange change, Func<DeviceChange, bool> undone, Func<DeviceChange, bool> follows)
+    public void AddUndo(DeviceChange change, Func<DeviceChange, bool> undone)
     {
         using var db = Open();
         using var transaction = db.BeginTransaction();
-        var waiting = Waiting(db, change.Lane);
-        if (waiting.FirstOrDefault(e => undone(e.Change)) is { Sent: false })
+        if (Waiting(db, change.Lane).FirstOrDefault(e => undone(e.Change)) is { Sent: false } unsent)
         {
-            foreach (var entry in waiting.Where(e => undone(e.Change) || follows(e.Change)))
-            {
-                Delete(db, entry.Seq);
-            }
+            Delete(db, unsent.Seq);
         }
         else
         {
-            _ = Run(db, "INSERT INTO outbox (lane, json) VALUES ($lane, $json)", ("$lane", (int)change.Lane), ("$json", Json(change)));
+            Add(db, change);
+        }
+
+        transaction.Commit();
+    }
+
+    /// <summary>Takes a planned meal off the plan (<see cref="MealUndo"/>).</summary>
+    public void RemoveMeal(string mealId)
+    {
+        using var db = Open();
+        using var transaction = db.BeginTransaction();
+        var undo = MealUndo.Of(
+            MealIds(db).GetValueOrDefault(mealId, mealId), Read<AppWeekPlanResponse>(db, Plan)?.Meals ?? [], Waiting(db, OutboxLane.Plan));
+        foreach (var entry in undo.Dropped)
+        {
+            Delete(db, entry.Seq);
+        }
+
+        if (undo.Removal is { } removal)
+        {
+            Add(db, removal);
         }
 
         transaction.Commit();
@@ -238,6 +254,9 @@ internal sealed class DeviceStore : IDisposable
         return db;
     }
 
+    private static void Add(SqliteConnection db, DeviceChange change) =>
+        _ = Run(db, "INSERT INTO outbox (lane, json) VALUES ($lane, $json)", ("$lane", (int)change.Lane), ("$json", Json(change)));
+
     private static void Drop(SqliteConnection db, IReadOnlyList<OutboxEntry> batch, IEnumerable<DeviceChange> refused)
     {
         foreach (var entry in batch)
@@ -256,12 +275,17 @@ internal sealed class DeviceStore : IDisposable
     private static void Clear(SqliteConnection db) =>
         _ = Run(db, "DELETE FROM state; DELETE FROM recipe; DELETE FROM outbox; DELETE FROM meal_id; DELETE FROM refused;");
 
-    /// <summary>The lane's changes in order, meals named by the server's id where it is known.</summary>
+    /// <summary>The server's ids of the meals planned on this device.</summary>
+    private static Dictionary<string, string> MealIds(SqliteConnection db) =>
+        Rows(db, "SELECT local, id FROM meal_id", r => (Local: r.GetString(0), Id: r.GetString(1))).ToDictionary(m => m.Local, m => m.Id, StringComparer.Ordinal);
+
+    /// <summary>
+    /// The lane's changes in order, meals named by the server's id where it is known. A row this
+    /// version cannot read (written by a newer one before going back) stays for the version that can.
+    /// </summary>
     private static List<OutboxEntry> Waiting(SqliteConnection db, OutboxLane lane)
     {
-        var ids = lane == OutboxLane.Plan
-            ? Rows(db, "SELECT local, id FROM meal_id", r => (Local: r.GetString(0), Id: r.GetString(1))).ToDictionary(m => m.Local, m => m.Id, StringComparer.Ordinal)
-            : [];
+        var ids = lane == OutboxLane.Plan ? MealIds(db) : [];
         return [.. Rows(db, "SELECT seq, sent, json FROM outbox WHERE lane = $lane ORDER BY seq",
                 r => (Seq: r.GetInt64(0), Sent: r.GetBoolean(1), Change: Parse<DeviceChange>(r.GetString(2))), ("$lane", (int)lane))
             .Where(e => e.Change is not null)

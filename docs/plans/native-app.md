@@ -173,16 +173,24 @@ Screens read and change the household only through `DeviceData`; `SendAsync` aft
   batch is halved until the one change it cannot read is alone. For that, every answer of a
   route names the contract version, also when the body could not be parsed.
 - **Meals planned offline** have an id starting with `local-`; the outbox replaces it with the
-  server's in later changes, also when a screen still shows the old one.
+  server's in later changes, also when a screen still shows the old one. A dish planned twice
+  for a meal shows once; removing it takes back every waiting plan it stands for (`MealUndo`).
 - **Recipes** come in one compressed answer with a version; without a change the answer is empty.
   An app update loads them again, because a flag detail the old app did not know is missing in
   what it stored.
 - **Accounts.** Before a token's first request the file is checked against its account; another
-  account's data and unsent changes are deleted.
+  account's data and unsent changes are deleted. A run keeps the token it started with, also
+  when a sign-in happens meanwhile.
+
+For 18c-4: recipe photos are not cached yet, and `/stored-recipes` reads and hashes every recipe
+again after any household change (the stamp has to move with it, because the household's substitute
+picks are part of the answer). Measure that with the real DB before `SyncAsync` runs on every
+app open.
 
 For 18c-5: give the `HttpClient` automatic decompression, keep the token in the system's
-keychain, and ask before signing out while changes wait (`SignOutAsync` deletes them).
-Recipe photos are not cached yet (18c-4).
+keychain, and ask before signing out while changes wait (`SignOutAsync` deletes them). The
+file holds the diary, which is health data: give it the system's file protection and keep it
+out of device backups.
 
 **CI workflow** `.github/workflows/app.yml` (protected path for the automation) builds the
 Android APK on Linux, the iOS simulator and Mac Catalyst apps on the `xcode-27` runner, runs the

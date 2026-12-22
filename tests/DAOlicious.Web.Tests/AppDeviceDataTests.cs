@@ -192,6 +192,44 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         Assert.Empty(Home.MealPlan.GetAll());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ADishPlannedTwiceOfflineIsRemovedOnce(bool firstPlanReachedTheServer)
+    {
+        _ = await _device.SyncAsync();
+        var tomorrow = _device.WeekPlan()!.Today.AddDays(1);
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, "alle");
+        if (firstPlanReachedTheServer)
+        {
+            _network.LoseAnswers = true;
+            _ = await _device.SendAsync();
+            _network.LoseAnswers = false;
+            _ = Assert.Single(Home.MealPlan.GetAll());
+        }
+
+        _device.Plan(tomorrow, MealSlot.Dinner, _device.Recipe("r1")!, _me);
+        _device.RemoveMeal(Assert.Single(_device.WeekPlan()!.Meals).Id);
+        Assert.Empty(_device.WeekPlan()!.Meals);
+
+        Assert.Null(await _device.SyncAsync());
+        Assert.Empty(_device.WeekPlan()!.Meals);
+        Assert.Empty(Home.MealPlan.GetAll());
+    }
+
+    [Fact]
+    public async Task ALongOwnLineKeepsTheTickMadeBeforeTheFirstAnswer()
+    {
+        _ = await _device.SyncAsync();
+        _device.AddLine("  " + new string('x', 300));
+        _device.Tick(Assert.Single(_device.ShoppingList()!.Lines).Key, true);
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.True(Assert.Single(Home.ShoppingList.GetAll()).Done);
+        Assert.True(Assert.Single(_device.ShoppingList()!.Lines).Done);
+    }
+
     [Fact]
     public async Task AChangeTheServerRefusesIsNamedAndTheOthersArrive()
     {
@@ -255,6 +293,22 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ASignInDuringARunDoesNotSendTheRestForTheNewAccount()
+    {
+        _ = await _device.SyncAsync();
+        var (first, second) = (_api.Token, SignIn("a2", personId: null));
+        _device.AddLine("Brot");
+        _device.LogNoComplaints(_me, DateTimeOffset.UtcNow);
+        _network.Tokens.Clear();
+        _network.OnRequest = path => _api.Token = path.Contains("/shopping-list", StringComparison.Ordinal) ? second : _api.Token;
+
+        Assert.Null(await _device.SendAsync());
+
+        Assert.Equal(second, _api.Token);
+        Assert.Equal([first, first], _network.Tokens);
+    }
+
+    [Fact]
     public async Task SigningOutDeletesEverythingButOnlyOnceTheTokenIsEnded()
     {
         _ = await _device.SyncAsync();
@@ -305,10 +359,16 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
 
         public List<string> Requests { get; } = [];
 
+        public List<string?> Tokens { get; } = [];
+
+        public Action<string>? OnRequest { get; set; }
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var path = request.RequestUri!.AbsolutePath;
             Requests.Add(path);
+            Tokens.Add(request.Headers.Authorization?.Parameter);
+            OnRequest?.Invoke(path);
             if (Offline)
             {
                 throw new HttpRequestException("offline");

@@ -1,0 +1,52 @@
+using DAOlicious.Data;
+
+namespace DAOlicious.App.Core;
+
+/// <summary>
+/// What removing a planned meal does to the outbox. The plan holds a dish once per day and meal,
+/// so the one meal on the screen can stand for several waiting plan changes; all of them go, or
+/// the next one would bring the meal back.
+/// </summary>
+/// <param name="Dropped">Waiting changes the server never saw: they just disappear.</param>
+/// <param name="Removal">The change that takes the meal off the server's plan; null when the server cannot have it.</param>
+internal sealed record MealUndo(IReadOnlyList<OutboxEntry> Dropped, MealRemoved? Removal)
+{
+    /// <summary>Removes the meal shown as <paramref name="mealId"/>, given the server's last plan and what waits on top of it. Pure.</summary>
+    public static MealUndo Of(string mealId, IReadOnlyList<PlannedMeal> stored, IReadOnlyList<OutboxEntry> waiting)
+    {
+        if (DishOf(mealId, stored, waiting) is not { } dish)
+        {
+            return new MealUndo([], new MealRemoved(mealId));
+        }
+
+        var onServer = stored.FirstOrDefault(m => (m.Day, m.Meal, m.RecipeId) == dish)?.Id;
+        var plans = waiting.Where(e => IsPlanOf(e, dish)).ToList();
+        HashSet<string> names = [with(StringComparer.Ordinal), .. plans.Select(e => ((MealPlanned)e.Change).LocalId)];
+        if (onServer is not null)
+        {
+            _ = names.Add(onServer);
+        }
+
+        // Before an earlier removal the dish was another meal, and that removal already waits.
+        var removedBefore = waiting.LastOrDefault(e => e.Change is MealRemoved removed && names.Contains(removed.MealId))?.Seq;
+        var since = waiting.Where(e => removedBefore is null || e.Seq > removedBefore).ToList();
+        var id = (removedBefore is null ? onServer : null)
+            ?? (since.LastOrDefault(e => e.Sent && IsPlanOf(e, dish))?.Change as MealPlanned)?.LocalId;
+        return new MealUndo(
+            [.. since.Where(e => !e.Sent && (IsPlanOf(e, dish) || (e.Change is LeftoversSet set && names.Contains(set.MealId))))],
+            id is null ? null : new MealRemoved(id));
+    }
+
+    private static (DateOnly Day, MealSlot Meal, string RecipeId)? DishOf(string mealId, IReadOnlyList<PlannedMeal> stored, IReadOnlyList<OutboxEntry> waiting)
+    {
+        if (waiting.Select(e => e.Change).OfType<MealPlanned>().FirstOrDefault(p => p.LocalId == mealId) is { } planned)
+        {
+            return (planned.Day, planned.Meal, planned.RecipeId);
+        }
+
+        return stored.FirstOrDefault(m => m.Id == mealId) is { } meal ? (meal.Day, meal.Meal, meal.RecipeId) : null;
+    }
+
+    private static bool IsPlanOf(OutboxEntry entry, (DateOnly Day, MealSlot Meal, string RecipeId) dish) =>
+        entry.Change is MealPlanned planned && (planned.Day, planned.Meal, planned.RecipeId) == dish;
+}

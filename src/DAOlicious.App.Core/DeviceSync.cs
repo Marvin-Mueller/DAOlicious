@@ -33,18 +33,20 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         try
         {
             // First of all whose token this is: changes of one account are never sent for another.
-            if (refresh || _checkedToken is null || _checkedToken != api.Token)
+            // The whole run keeps that token, a sign-in meanwhile counts from the next run on.
+            var account = api.WithFixedToken();
+            if (refresh || _checkedToken is null || _checkedToken != account.Token)
             {
-                await CheckAccountAsync(cancel).ConfigureAwait(false);
+                await CheckAccountAsync(account, cancel).ConfigureAwait(false);
             }
 
             AppApiFailure? first = null;
             foreach (var lane in Lanes)
             {
-                first = await TryAsync(() => LaneAsync(lane, refresh, cancel)).ConfigureAwait(false) ?? first;
+                first = await TryAsync(() => LaneAsync(account, lane, refresh, cancel)).ConfigureAwait(false) ?? first;
             }
 
-            return refresh ? await TryAsync(() => RecipesAsync(cancel)).ConfigureAwait(false) ?? first : first;
+            return refresh ? await TryAsync(() => RecipesAsync(account, cancel)).ConfigureAwait(false) ?? first : first;
         }
         catch (AppApiException e)
         {
@@ -94,18 +96,17 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         }
     }
 
-    private async Task CheckAccountAsync(CancellationToken cancel)
+    private async Task CheckAccountAsync(AppApiClient account, CancellationToken cancel)
     {
-        var token = api.Token;
-        var household = await api.HouseholdAsync(cancel).ConfigureAwait(false);
+        var household = await account.HouseholdAsync(cancel).ConfigureAwait(false);
         store.UseAccount(household.Me.Id);
         store.Write(DeviceStore.Household, household);
-        _checkedToken = token;
+        _checkedToken = account.Token;
     }
 
-    private async Task RecipesAsync(CancellationToken cancel)
+    private async Task RecipesAsync(AppApiClient account, CancellationToken cancel)
     {
-        var answer = await api.StoredRecipesAsync(store.KnownRecipes(), cancel).ConfigureAwait(false);
+        var answer = await account.StoredRecipesAsync(store.KnownRecipes(), cancel).ConfigureAwait(false);
         if (answer.Recipes is { } recipes)
         {
             store.WriteRecipes(answer.Version, recipes);
@@ -116,7 +117,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         }
     }
 
-    private async Task LaneAsync(OutboxLane lane, bool refresh, CancellationToken cancel)
+    private async Task LaneAsync(AppApiClient account, OutboxLane lane, bool refresh, CancellationToken cancel)
     {
         var size = BatchSize;
         var sent = false;
@@ -124,7 +125,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
         {
             try
             {
-                await SendAsync(lane, batch, cancel).ConfigureAwait(false);
+                await SendAsync(account, lane, batch, cancel).ConfigureAwait(false);
                 sent = true;
             }
             catch (AppApiException e) when (e.Failure == AppApiFailure.Rejected)
@@ -145,22 +146,22 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
 
         if (refresh && !sent)
         {
-            await LoadAsync(lane, cancel).ConfigureAwait(false);
+            await LoadAsync(account, lane, cancel).ConfigureAwait(false);
         }
     }
 
-    private async Task LoadAsync(OutboxLane lane, CancellationToken cancel)
+    private async Task LoadAsync(AppApiClient account, OutboxLane lane, CancellationToken cancel)
     {
         switch (lane)
         {
             case OutboxLane.Shopping:
-                store.Write(DeviceStore.Shopping, await api.ShoppingListAsync(cancel).ConfigureAwait(false));
+                store.Write(DeviceStore.Shopping, await account.ShoppingListAsync(cancel).ConfigureAwait(false));
                 break;
             case OutboxLane.Plan:
-                store.Write(DeviceStore.Plan, await api.WeekPlanAsync(cancel).ConfigureAwait(false));
+                store.Write(DeviceStore.Plan, await account.WeekPlanAsync(cancel).ConfigureAwait(false));
                 break;
             case OutboxLane.Diary:
-                store.Write(DeviceStore.Diary, await api.DiaryAsync(cancel).ConfigureAwait(false));
+                store.Write(DeviceStore.Diary, await account.DiaryAsync(cancel).ConfigureAwait(false));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(lane), lane, null);
@@ -206,14 +207,14 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
     private static bool HasServerId(string mealId, List<OutboxEntry> batch) =>
         batch.Count == 0 || !mealId.StartsWith(LocalMealPrefix, StringComparison.Ordinal);
 
-    private async Task SendAsync(OutboxLane lane, IReadOnlyList<OutboxEntry> batch, CancellationToken cancel)
+    private async Task SendAsync(AppApiClient account, OutboxLane lane, IReadOnlyList<OutboxEntry> batch, CancellationToken cancel)
     {
         DeviceChange[] changes = [.. batch.Select(e => e.Change)];
         Dictionary<string, string> mealIds = [with(StringComparer.Ordinal)];
         switch (lane)
         {
             case OutboxLane.Shopping:
-                var list = await api.SyncShoppingListAsync(
+                var list = await account.SyncShoppingListAsync(
                     new AppShoppingSyncRequest(
                         [.. changes.OfType<LineTicked>().Select(t => new AppShoppingTick(t.Key, t.Done))],
                         [.. changes.OfType<LineAdded>().Select(l => new AppShoppingOwn(l.Id, l.Name, l.Department))],
@@ -222,7 +223,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
                 store.Complete(DeviceStore.Shopping, list, batch, [], mealIds);
                 break;
             case OutboxLane.Plan:
-                var plan = await api.SyncWeekPlanAsync(new AppPlanSyncRequest([.. changes.Select(ToPlanChange)]), cancel).ConfigureAwait(false);
+                var plan = await account.SyncWeekPlanAsync(new AppPlanSyncRequest([.. changes.Select(ToPlanChange)]), cancel).ConfigureAwait(false);
                 foreach (var planned in changes.OfType<MealPlanned>())
                 {
                     if (plan.Plan.Meals.FirstOrDefault(planned.IsSameDish) is { } meal)
@@ -234,7 +235,7 @@ internal sealed class DeviceSync(DeviceStore store, AppApiClient api) : IDisposa
                 store.Complete(DeviceStore.Plan, plan.Plan, batch, plan.Rejected.Where(i => i >= 0 && i < changes.Length).Select(i => changes[i]), mealIds);
                 break;
             case OutboxLane.Diary:
-                var diary = await api.SyncDiaryAsync(
+                var diary = await account.SyncDiaryAsync(
                     new AppDiarySyncRequest(
                         [.. changes.OfType<DiaryAdded>().Select(a => a.Entry)], [.. changes.OfType<DiaryRemoved>().Select(r => r.EntryId)]),
                     cancel).ConfigureAwait(false);
