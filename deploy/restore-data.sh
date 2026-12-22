@@ -1,6 +1,6 @@
 #!/bin/sh
 # Restores a data bundle onto the Fly volume: one uploaded with scripts/upload-data.sh
-# or a backup from /ops/backup (workflow "Betrieb", operations, in DAOlicious-data).
+# or a backup from /ops/backup (workflow "Operations" in DAOlicious-data).
 # Runs on the machine, called via `fly ssh console`; the CI uses it to check
 # every backup against a throwaway directory (Daolicious__DbPath).
 #
