@@ -5,15 +5,23 @@
 --------------------------------------------------------------------------- */
 
 .diary__people { margin-bottom: var(--space-4); }
-.diary__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
-.diary__actions .btn { flex: 1 1 8rem; }
-/* Report and month review behind "⋯" (declutter): one round button at the row's end. */
-.diary__more-wrap { display: contents; }
-.diary__more { color: var(--color-accent); background: var(--color-accent-soft); }
-.diary__more:hover { background: var(--color-surface-2); }
-@media (min-width: 48rem) {
-    .diary__actions .btn { flex: 0 0 auto; }
+.diary__people .segmented__item { gap: var(--space-2); }
+
+/* "Wie geht es dir heute?" (prototype): a quiet card with two answers; the one given today stays marked. */
+.diary-today {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
 }
+
+.diary-today__title { margin: 0; font: var(--type-headline); }
+.diary-today__mood { margin: 0; background: var(--color-bg); }
+.diary-today__mood > form { display: contents; }
+.diary-today__mood .segmented__item { flex: 1; border: 0; background: none; cursor: pointer; }
+
+.diary__add-meal { margin: var(--space-3) 0 var(--space-6); }
 
 .diary__days { display: grid; gap: var(--space-6); }
 .diary-item {

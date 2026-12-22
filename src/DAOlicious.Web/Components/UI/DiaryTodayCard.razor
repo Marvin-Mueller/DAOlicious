@@ -1,0 +1,40 @@
+@using DAOlicious.Domain
+@using DAOlicious.Web.Diary
+@* "Wie geht es dir heute?" on top of the diary (prototype): one tap says today went well
+   ("Ohne Beschwerden" for today, so its meals count), the other opens the complaint sheet. The
+   answer given today stays marked. *@
+<section class="box diary-today" aria-labelledby="diary-today-title" data-tour="diary-add">
+    <h2 id="diary-today-title" class="diary-today__title">@T["Diary.Today.Ask", Name]</h2>
+    <div class="segmented segmented--fill diary-today__mood">
+        <form method="post" action="/diary/no-symptoms" data-enhance class="segmented__item-form">
+            <AntiforgeryToken />
+            <input type="hidden" name="personId" value="@PersonId" />
+            <input type="hidden" name="day" value="@Day" />
+            <button type="submit" class="segmented__item" aria-pressed="@(Mood == DiaryMood.Good ? "true" : "false")">@T["Diary.Today.Good"]</button>
+        </form>
+        <button type="button" class="segmented__item" popovertarget="diary-complaint" aria-pressed="@(Mood == DiaryMood.Complaints ? "true" : "false")">@T["Diary.Today.Complaints"]</button>
+    </div>
+</section>
+
+@code {
+    /// <summary>Whose diary it is.</summary>
+    [Parameter, EditorRequired] public string PersonId { get; set; } = "";
+
+    /// <summary>The person's name in the question.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Today in the household's time zone, as the no-symptoms endpoint reads it.</summary>
+    [Parameter, EditorRequired] public string Day { get; set; } = "";
+
+    /// <summary>What today's entries already say.</summary>
+    [Parameter] public DiaryMood Mood { get; set; }
+
+    /// <summary>A complaint that day wins over "Ohne Beschwerden" logged earlier the same day.</summary>
+    public static DiaryMood MoodOf(IEnumerable<DiaryEntry> entries, DateOnly day, Func<DateTimeOffset, DateOnly> localDate)
+    {
+        var kinds = entries.Where(e => localDate(e.At) == day).Select(e => e.Kind).ToHashSet();
+        return kinds.Contains(DiaryKind.Complaint) ? DiaryMood.Complaints
+            : kinds.Contains(DiaryKind.NoComplaints) ? DiaryMood.Good
+            : DiaryMood.Unknown;
+    }
+}

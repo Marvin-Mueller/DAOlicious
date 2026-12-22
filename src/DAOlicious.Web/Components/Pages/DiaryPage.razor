@@ -18,8 +18,17 @@
    never a diagnosis. Plain form posts with data-enhance. *@
 <div class="diary">
 <header class="page-header">
-    <h1 class="page-title">@T["Diary.Title"]</h1>
-    <p class="page-subtitle">@T["Diary.Lead"]</p>
+    <div class="page-header__row">
+        <h1 class="page-title">@T["Diary.Title"]</h1>
+        @* The report on the title line (prototype). *@
+        @if (_person is not null)
+        {
+            <div class="page-header__tools">
+                <a class="icon-btn diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")"
+                   aria-label="@T["Diary.Report"]" title="@T["Diary.Report"]" data-tour="diary-report"><Icon Name="printer" /></a>
+            </div>
+        }
+    </div>
 </header>
 
 @if (_person is null)
@@ -82,31 +91,13 @@
     <nav class="segmented diary__people" aria-label="@T["Diary.Whose"]">
         @foreach (var p in _visible)
         {
-            <a href="@DiaryEndpoints.PageHref(p.Id)" class="segmented__item" aria-current="@(p.Id == _person.Id ? "page" : null)">@p.Name</a>
+            <a href="@DiaryEndpoints.PageHref(p.Id)" class="segmented__item" aria-current="@(p.Id == _person.Id ? "page" : null)"><Avatar Name="@p.Name" Small />@p.Name</a>
         }
     </nav>
 }
 
-<div class="diary__actions" data-tour="diary-add">
-    <button type="button" class="btn btn--primary" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
-    <button type="button" class="btn btn--secondary" popovertarget="diary-complaint"><Icon Name="plus" />@T["Diary.Complaint"]</button>
-    @* Declutter: report and month review, used now and then, wait behind "⋯". *@
-    <span class="diary__more-wrap" data-tour="diary-month">
-        <button type="button" class="icon-btn diary__more" popovertarget="diary-more" aria-haspopup="dialog"
-                aria-label="@T["Diary.More"]" title="@T["Diary.More"]" data-tour="diary-report"><Icon Name="more" /></button>
-    </span>
-</div>
-
-<div id="diary-more" popover class="sheet more-sheet" role="dialog" aria-labelledby="diary-more-title" data-more-sheet>
-    <div class="sheet__head">
-        <h2 id="diary-more-title" class="sheet__title">@T["Diary.More"]</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="diary-more" popovertargetaction="hide">@T["Common.Done"]</button>
-    </div>
-    <ul class="more-sheet__list" aria-label="@T["Diary.More"]">
-        <li><a class="more-row diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")" data-more-close><Icon Name="printer" /><span>@T["Diary.Report"]</span></a></li>
-        <li><a class="more-row diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-more-close><Icon Name="calendar" /><span>@T["Diary.Month.Open"]</span></a></li>
-    </ul>
-</div>
+<DiaryTodayCard PersonId="@_person.Id" Name="@_person.Name" Day="@_today.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" Mood="_mood" />
+<button type="button" class="btn btn--secondary btn--block diary__add-meal" popovertarget="diary-meal"><Icon Name="plus" />@T["Diary.Meal"]</button>
 
 <DiaryMealSheet Person="_person" Planned="_planned" Titles="_titles" RecipesFailed="_recipesFailed" PhotoEnabled="Reading.Enabled"
                 Phase="_phase" Now="@_now.Field" NowMs="_now.Ms" PlateId="@PlateParam" JobId="PlateJob" Problem="@PlateProblem" TitleOf="_titleOf" />
@@ -154,6 +145,7 @@
     </div>
 </form>
 
+<a class="btn btn--quiet btn--sm diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-tour="diary-month"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 <DiaryMonthCard Person="_person" Private="_private" />
 
 <DiaryPhaseCard Suspects="_learnable" Current="_phase" Gaps="_gaps" Tests="_tests" Results="_fodmap" Today="_today" LocalDate="Audiences.LocalDate" PersonId="@_person.Id" />
@@ -334,6 +326,7 @@ else
     private bool _health;
     private bool _healthHint;
     private DateOnly _today;
+    private DiaryMood _mood;
     private DayFactors _todayMarks;
     private List<DayGroup> _days = [];
     private bool _hasOlder;
@@ -407,6 +400,7 @@ else
         // can be marked before or without logging a meal.
         var marks = DiaryDays.Marked(entries, Audiences.LocalDate);
         _todayMarks = marks.GetValueOrDefault(_today);
+        _mood = DiaryTodayCard.MoodOf(entries, _today, Audiences.LocalDate);
         var dates = items.Select(i => i.Day).Concat(marks.Keys).ToHashSet();
         if (entries.Count > 0 || items.Count > 0)
         {
