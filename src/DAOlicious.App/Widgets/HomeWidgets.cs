@@ -124,6 +124,7 @@ public sealed class HomeWidgets(HouseholdSync household, AppSession session, Tex
     }
 
     /// <summary>Null until all of the household that the widgets show has arrived.</summary>
+    /// <param name="data">The household on the device.</param>
     private HomeGlance? Glance(DeviceData data) =>
         data.Household is { } home && data.WeekPlan() is { } plan && data.ShoppingList() is { } list
             ? HomeGlance.Of(plan.Meals, list.Lines, Today, home.Party, data.Recipe, texts)
