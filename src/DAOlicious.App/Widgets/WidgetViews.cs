@@ -102,6 +102,8 @@ internal sealed class WidgetViews(Context context, Texts texts)
     }
 
     /// <summary>Only whole rows: a widget does not scroll, and half a line looks broken. Rows grow with the person's text size.</summary>
+    /// <param name="height">The widget's height in dp, 0 when the launcher does not say.</param>
+    /// <param name="row">A row's height in dp.</param>
     private int Rows(int height, int row)
     {
         var scale = Math.Max(1, context.Resources?.Configuration?.FontScale ?? 1);
@@ -109,6 +111,7 @@ internal sealed class WidgetViews(Context context, Texts texts)
     }
 
     /// <summary>The address tells the taps apart; extras do not count when intents are compared.</summary>
+    /// <param name="path">The page a tap opens.</param>
     private static Android.App.PendingIntent? Open(string path) => TimerAlarms.OpenIntent(AndroidUri.Parse($"home-widget:{path}"), path);
 }
 #endif
