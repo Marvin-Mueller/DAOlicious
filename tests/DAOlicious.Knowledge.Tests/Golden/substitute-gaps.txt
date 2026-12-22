@@ -416,7 +416,6 @@ Fructans backwaren
 Fructans baguette
 Fructans blini
 Fructans brezel
-Fructans broesel
 Fructans butter blaetterteig
 Fructans butter kuchenteig
 Fructans butter muerbeteig
@@ -431,7 +430,7 @@ Fructans conchiglie
 Fructans cracker
 Fructans crepe
 Fructans croissant
-Fructans croutons
+Fructans crouton
 Fructans dinkel
 Fructans dunst
 Fructans eierteigwaren
@@ -565,8 +564,6 @@ Gluten blini
 Wheat blini
 Gluten brezel
 Wheat brezel
-Gluten broesel
-Wheat broesel
 Wheat buttergipfeli
 Gluten cannelloni
 Wheat cannelloni
@@ -581,8 +578,8 @@ Wheat cracker
 Gluten crepe
 Wheat crepe
 Wheat croissant
-Gluten croutons
-Wheat croutons
+Gluten crouton
+Wheat crouton
 Gluten dinkel
 Wheat dinkel
 Gluten dinkelmilch
@@ -895,7 +892,6 @@ Macadamia macadamiaoel
 
 ## open: No substitute fixes MammalMeat for these entries yet (alpha-gal: poultry or fish would fit many of them).
 MammalMeat aspik
-MammalMeat bacon
 MammalMeat beef
 MammalMeat bresaola
 MammalMeat buendnerfleisch
@@ -905,7 +901,6 @@ MammalMeat chorizo
 MammalMeat coppa
 MammalMeat goetterspeise
 MammalMeat griebenschmalz
-MammalMeat guanciale
 MammalMeat hackepeter
 MammalMeat hammel
 MammalMeat hase
@@ -922,13 +917,11 @@ MammalMeat lachsschinken
 MammalMeat lamm
 MammalMeat lammfleisch
 MammalMeat landjaeger
-MammalMeat lardo
 MammalMeat mett
 MammalMeat milchlamm
 MammalMeat mortadella
 MammalMeat nduja
 MammalMeat ochse
-MammalMeat pancetta
 MammalMeat pastrami
 MammalMeat pferd
 MammalMeat reh
@@ -944,7 +937,10 @@ MammalMeat wild
 MammalMeat wildbret
 MammalMeat wildfleisch
 MammalMeat wildfond
+MammalMeat wild gulasch
+MammalMeat wild ragout
 MammalMeat wildgulasch
+MammalMeat wildragout
 MammalMeat wildschwein
 MammalMeat zicklein
 MammalMeat ziegenfleisch
@@ -971,7 +967,6 @@ Mannitol zuckerschote
 ## open: No substitute fixes Meat for these entries yet.
 Meat aspik
 Meat aufschnitt
-Meat bacon
 Meat beef
 Meat bierschinken
 Meat braet
@@ -998,7 +993,6 @@ Meat gans
 Meat gefluegelschinken
 Meat goetterspeise
 Meat griebenschmalz
-Meat guanciale
 Meat hackbaell
 Meat hackepeter
 Meat hammel
@@ -1017,14 +1011,12 @@ Meat lachsschinken
 Meat lamm
 Meat lammfleisch
 Meat landjaeger
-Meat lardo
 Meat leberkaese
 Meat mett
 Meat milchlamm
 Meat mortadella
 Meat nduja
 Meat ochse
-Meat pancetta
 Meat pastrami
 Meat pferd
 Meat prosciutto
@@ -1056,7 +1048,10 @@ Meat wild
 Meat wildbret
 Meat wildfleisch
 Meat wildfond
+Meat wild gulasch
+Meat wild ragout
 Meat wildgulasch
+Meat wildragout
 Meat wildschwein
 Meat zicklein
 Meat ziegenfleisch
@@ -1097,6 +1092,7 @@ Milk lactose
 Milk laktose
 Milk laktosepulver
 Milk manchego
+Milk manchegokaese
 Milk milcheis
 Milk milchschokolade
 Milk molke
@@ -1127,6 +1123,7 @@ Milk skyr
 Milk softeis
 Milk taleggio
 Milk tilsiter
+Milk tilsiterkaese
 Milk tsatsiki
 Milk tzatziki
 Milk vacherin
@@ -1181,6 +1178,7 @@ Nickel butterbohne
 Nickel cannellini
 Nickel cantucci
 Nickel cashew
+Nickel cashewkern
 Nickel cashewbutter
 Nickel cashewmilch
 Nickel cashewmus
@@ -1388,22 +1386,18 @@ PineNuts zirbennuss
 Pistachio pistazienoel
 
 ## open: No substitute fixes Pork for these entries yet.
-Pork bacon
 Pork cabanossi
 Pork chorizo
 Pork coppa
 Pork griebenschmalz
-Pork guanciale
 Pork hackepeter
 Pork kasseler
 Pork kassler
 Pork rippli
 Pork lachsschinken
-Pork lardo
 Pork mett
 Pork mortadella
 Pork nduja
-Pork pancetta
 Pork salsiccia
 Pork schinken
 Pork schwein
