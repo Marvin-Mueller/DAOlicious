@@ -95,4 +95,41 @@
     <ProjectReference Include="..\DAOlicious.UI\DAOlicious.UI.csproj" />
   </ItemGroup>
 
+  <!--
+    The iPhone's own parts in Swift (18e): AlarmKit has no Objective-C side, and a widget extension is Swift
+    only (ADR 0037). Xcode builds both; the SDK then embeds and signs them like its own. Always Release: a
+    debug build of Xcode's brings extra libraries the SDK does not know.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <!-- For the C functions of the Swift side (Timers/LockScreenTimers.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PhoneParts>$(MSBuildThisFileDirectory)../../native/apple/Phone</PhoneParts>
+    <PhoneSdk>iphoneos</PhoneSdk>
+    <PhoneSigning>CODE_SIGNING_ALLOWED=NO</PhoneSigning>
+    <PhoneSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">iphonesimulator</PhoneSdk>
+    <PhoneSigning Condition="'$(PhoneSdk)' == 'iphonesimulator'">CODE_SIGN_IDENTITY=-</PhoneSigning>
+    <PhoneArch>arm64</PhoneArch>
+    <PhoneArch Condition="$(RuntimeIdentifier.EndsWith('-x64'))">x86_64</PhoneArch>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PhoneParts)' != ''">
+    <PhonePartsSource Include="$(PhoneParts)/**/*.swift;$(PhoneParts)/**/*.plist;$(PhoneParts)/**/*.pbxproj" />
+  </ItemGroup>
+  <Target Name="FindPhoneParts" Condition="'$(PhoneParts)' != ''">
+    <PropertyGroup>
+      <PhoneBuildDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)phone</PhoneBuildDir>
+    </PropertyGroup>
+  </Target>
+  <Target Name="BuildPhoneParts" Condition="'$(PhoneParts)' != ''" DependsOnTargets="FindPhoneParts"
+          Inputs="@(PhonePartsSource);$(MSBuildProjectFullPath)" Outputs="$(PhoneBuildDir)/built.stamp">
+    <Exec Command="xcodebuild -quiet -project &quot;$(PhoneParts)/DAOliciousPhone.xcodeproj&quot; -alltargets -configuration Release -sdk $(PhoneSdk) ARCHS=$(PhoneArch) ONLY_ACTIVE_ARCH=NO &quot;SYMROOT=$(PhoneBuildDir)&quot; &quot;OBJROOT=$(PhoneBuildDir)/obj&quot; MARKETING_VERSION=$(ApplicationDisplayVersion) CURRENT_PROJECT_VERSION=$(ApplicationVersion) $(PhoneSigning)" />
+    <Touch Files="$(PhoneBuildDir)/built.stamp" AlwaysCreate="true" />
+  </Target>
+  <Target Name="AddPhoneParts" Condition="'$(PhoneParts)' != ''" DependsOnTargets="BuildPhoneParts"
+          BeforeTargets="_SanitizeNativeReferences;_ResolveAppExtensionReferences">
+    <ItemGroup>
+      <NativeReference Include="$(PhoneBuildDir)/Release-$(PhoneSdk)/DAOliciousAlarms.framework" Kind="Framework" />
+      <AdditionalAppExtensions Include="$(PhoneBuildDir)" Name="DAOliciousWidgets" BuildOutput="Release-$(PhoneSdk)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

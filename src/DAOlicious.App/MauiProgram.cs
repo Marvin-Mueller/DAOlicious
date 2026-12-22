@@ -25,6 +25,9 @@ public static class MauiProgram
 #if IOS || MACCATALYST
         _ = builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<AppShell, AppleShellRenderer>());
 #endif
+#if IOS
+        _ = builder.OpenTappedTimers();
+#endif
         _ = builder.Services.AddMauiBlazorWebView();
 #if DEBUG
         _ = builder.Services.AddBlazorWebViewDeveloperTools();

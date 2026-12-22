@@ -6,6 +6,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Reads the barcode of a product. The picture stays on your phone.</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Rings when a cooking timer ends, also while your phone is silent, and shows the time left on the lock screen.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>

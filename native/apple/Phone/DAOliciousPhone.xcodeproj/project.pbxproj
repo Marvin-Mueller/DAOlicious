@@ -1,0 +1,202 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		DB0000000000000000000004 /* DAOliciousAlarms.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = DAOliciousAlarms.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB0000000000000000000005 /* DAOliciousWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DAOliciousWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB0000000000000000000006 /* Widgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widgets-Info.plist"; sourceTree = "<group>"; };
+		DB0000000000000000000007 /* Alarms */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Alarms;
+			sourceTree = "<group>";
+		};
+		DB0000000000000000000008 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		DB0000000000000000000009 /* Widgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		DB0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				DB0000000000000000000007 /* Alarms */,
+				DB0000000000000000000008 /* Shared */,
+				DB0000000000000000000009 /* Widgets */,
+				DB0000000000000000000006 /* Widgets-Info.plist */,
+				DB0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DB0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DB0000000000000000000004 /* DAOliciousAlarms.framework */,
+				DB0000000000000000000005 /* DAOliciousWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DB0000000000000000000010 /* DAOliciousAlarms */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB0000000000000000000013;
+			buildPhases = (
+				DB0000000000000000000011,
+				DB0000000000000000000012,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DB0000000000000000000007 /* Alarms */,
+				DB0000000000000000000008 /* Shared */,
+			);
+			name = DAOliciousAlarms;
+			productName = DAOliciousAlarms;
+			productReference = DB0000000000000000000004 /* DAOliciousAlarms.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		DB0000000000000000000020 /* DAOliciousWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB0000000000000000000023;
+			buildPhases = (
+				DB0000000000000000000021,
+				DB0000000000000000000022,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DB0000000000000000000008 /* Shared */,
+				DB0000000000000000000009 /* Widgets */,
+			);
+			name = DAOliciousWidgets;
+			productName = DAOliciousWidgets;
+			productReference = DB0000000000000000000005 /* DAOliciousWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		DB0000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000021 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+			};
+			buildConfigurationList = DB000000000000000000000A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DB0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DB0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DB0000000000000000000010 /* DAOliciousAlarms */,
+				DB0000000000000000000020 /* DAOliciousWidgets */,
+			);
+		};
+		DB000000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DB0000000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.5;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.daolicious.app.alarms;
+			};
+			name = Release;
+		};
+		DB0000000000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = "Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = DAOlicious;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.daolicious.app.widgets;
+			};
+			name = Release;
+		};
+		DB000000000000000000000A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB000000000000000000000B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DB0000000000000000000013 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB0000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DB0000000000000000000023 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB0000000000000000000024 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = DB0000000000000000000001 /* Project object */;
+}

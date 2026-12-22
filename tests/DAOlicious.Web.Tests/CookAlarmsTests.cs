@@ -24,7 +24,7 @@ public sealed class CookAlarmsTests
     {
         var changes = CookAlarms.Plan([Pasta, Sauce], [Sauce], Now);
 
-        Assert.Equal(["1"], changes.Cancel);
+        Assert.Equal([Pasta], changes.Cancel);
         Assert.Empty(changes.Set);
         Assert.Equal([Sauce], changes.Known);
     }
@@ -36,7 +36,7 @@ public sealed class CookAlarmsTests
 
         var changes = CookAlarms.Plan([Pasta], [longer], Now);
 
-        Assert.Equal(["1"], changes.Cancel);
+        Assert.Equal([Pasta], changes.Cancel);
         Assert.Equal([longer], changes.Set);
         Assert.Equal([longer], changes.Known);
     }
@@ -51,7 +51,7 @@ public sealed class CookAlarmsTests
 
         Assert.Empty(stillOpen.Cancel);
         Assert.Empty(stillOpen.Set);
-        Assert.Equal(["1"], dismissed.Cancel);
+        Assert.Equal([Pasta], dismissed.Cancel);
     }
 
     [Fact]
@@ -71,6 +71,16 @@ public sealed class CookAlarmsTests
     [InlineData("/", false)]
     [InlineData(null, false)]
     public void OnlyRecipeAndCookingMode_ShowTheTimer(string? path, bool shown) => Assert.Equal(shown, CookAlarms.ShownOn(path));
+
+    [Fact]
+    public void ARingsKey_StaysTheSame_UntilTheTimeChanges()
+    {
+        var sameAfterARestart = CookAlarms.Read(CookAlarms.Write([Pasta]))[0];
+
+        Assert.Equal(CookAlarms.Key(Pasta), CookAlarms.Key(sameAfterARestart));
+        Assert.NotEqual(CookAlarms.Key(Pasta), CookAlarms.Key(Pasta with { End = Pasta.End + 60_000 }));
+        Assert.NotEqual(CookAlarms.Key(Pasta), CookAlarms.Key(Pasta with { Id = "2" }));
+    }
 
     [Fact]
     public void AList_SurvivesWritingAndReading() =>

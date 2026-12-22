@@ -1,4 +1,5 @@
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Recipes;
 using Microsoft.JSInterop;
 
@@ -10,7 +11,8 @@ namespace DAOlicious.App.Timers;
 /// what changes is decided by <see cref="CookAlarms"/>.
 /// </summary>
 /// <param name="texts">The notification's words in the device's language.</param>
-public sealed partial class TimerAlarms(Texts texts) : IDisposable
+/// <param name="colors">The app's accent colour, for the timer on the lock screen.</param>
+public sealed partial class TimerAlarms(Texts texts, FrameColors colors) : IDisposable
 {
     /// <summary>Kept beyond the app's life: Android cannot be asked which alarms are set.</summary>
     private const string StoreKey = "cook-alarms";
@@ -29,9 +31,9 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
         try
         {
             var changes = CookAlarms.Plan(Known(), CookAlarms.Read(timers), Now);
-            foreach (var id in changes.Cancel)
+            foreach (var alarm in changes.Cancel)
             {
-                Cancel(id);
+                Cancel(alarm);
             }
 
             List<CookAlarm> set = [.. changes.Known.Except(changes.Set)];
@@ -105,7 +107,7 @@ public sealed partial class TimerAlarms(Texts texts) : IDisposable
 
     private static partial bool RingsOnTime { get; }
 
-    private static partial void Cancel(string id);
+    private static partial void Cancel(CookAlarm alarm);
 
     private static partial Task<bool> AskAsync();
 
