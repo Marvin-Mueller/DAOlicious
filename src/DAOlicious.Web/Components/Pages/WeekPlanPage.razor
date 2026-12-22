@@ -53,7 +53,7 @@
     <nav class="plan-strip" aria-label="@PlanDates.Week(_weekStart, T)">
         @foreach (var day in MealPlan.Days(_weekStart))
         {
-            <a href="@($"{MealPlanEndpoints.WeekUrl(_weekStart)}#day-{day.DayNumber}")" class="plan-strip__day@(day == _today ? " is-today" : "")"
+            <a href="@StripHref(day)" class="plan-strip__day@(day == _today ? " is-today" : "")"
                aria-current="@(day == _today ? "date" : null)">
                 <span class="plan-strip__name">@PlanDates.ShortWeekday(day, T)</span>
                 <span class="plan-strip__no">@day.Day</span>
@@ -124,6 +124,14 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         }
     </form>
 }
+
+@* What the week's shopping costs, from the household's own price notes (docs/features/budget.md). *@
+<AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
+@if (_cost is { } cost)
+{
+    <ShoppingCostLine Cost="cost" />
+}
+</AreaGate>
 
 @* The budget belongs to its area (ADR 0078). *@
 <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget">
