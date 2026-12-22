@@ -228,18 +228,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ steps.app.outputs.sdk }}
-      # A simulator needs minutes for its first boot, so it does that while the app builds. A
-      # one-screen iPhone: two-display models (Duo, Fold) need --display for a picture.
-      - if: steps.app.outputs.exists == 'true'
-        run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
-          ios = sorted((r for r in devices if "iOS" in r), reverse=True)
-          print(next(d["udid"] for r in ios for d in devices[r]
-                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
-          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
       - if: steps.app.outputs.exists == 'true'
         run: dotnet workload install maui-ios maui-maccatalyst
       - if: steps.app.outputs.exists == 'true'
@@ -252,15 +240,24 @@ jobs:
           -c Debug
       # Smoke run and pictures in one go: install, open the main pages in light and dark, and
       # fail when the app is gone (a crash at start-up, a missing resource or a broken
-      # dependency injection setup).
+      # dependency injection setup). A one-screen iPhone: two-display models (Duo, Fold)
+      # need --display. Booting it during the builds is no gain: it slows them down as much.
       - if: steps.app.outputs.exists == 'true'
         run: |
           app=$(bash -c "$FIND_APP" _ ios)
           [ -n "$app" ] || { echo "::error::No iOS .app bundle in the build output"; exit 1; }
           bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-          xcrun simctl bootstatus "$SIMULATOR" -b
-          xcrun simctl install "$SIMULATOR" "$app"
-          scripts/app-screens.sh ios "$SIMULATOR" "$bundle"
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in devices if "iOS" in r), reverse=True)
+          print(next(d["udid"] for r in ios for d in devices[r]
+                     if d["name"].startswith("iPhone") and not any(w in d["name"] for w in ("Duo", "Fold"))))')
+          echo "Simulator $udid, app $bundle"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$app"
+          scripts/app-screens.sh ios "$udid" "$bundle"
       - if: steps.app.outputs.exists == 'true'
         run: |
           mkdir -p out/artifacts
