@@ -22,7 +22,7 @@ else if (DayFull)
         <input type="hidden" name="recipeId" value="@RecipeId" />
         <PlanSlotFields Today="_today" Day="_day" Meal="_meal" />
         <p class="hint">@T["Plan.For", Audience.Label]</p>
-        <button type="submit" class="btn btn--primary btn--block">@T["Plan.Submit"]</button>
+        <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Plan.Submit"]</button>
     </form>
 </SettingsSheet>
 

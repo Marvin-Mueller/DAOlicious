@@ -19,6 +19,10 @@ script cover both cases in the browser and in the installed app on iOS and Andro
      list, shopping list and offline page are pinned).
      *Amended 2026-12-21:* a stored page that is still current opens at once and is checked
      behind it ([ADR 0089](0089-instant-by-default.md) point 5); older ones as described here.
+     *Amended 2026-12-22:* opening the app shows an older stored page at once as well, within
+     the limits named there.
+     Pages loaded ahead of a tap (point 6) live in a second store of at most 30, so a guess
+     never pushes out a page someone read; opening one moves it to the first store.
    - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
      refreshed in the background, fingerprinted files are never refreshed. At most 200.
    - A page that was never stored falls back to `/offline`: link to the shopping list
@@ -44,6 +48,9 @@ script cover both cases in the browser and in the installed app on iOS and Andro
    *Amended 2026-12-10:* each tick also notes when it was made (`dao-shop-walk`); the sync
    sends how long ago (`walkKey[i]`/`walkAgo[i]`), so trips ticked offline teach the walking
    order too ([ADR 0079](0079-learned-walking-order.md)).
+   *Amended 2026-12-21:* these changes are entries of the one outbox for every instant
+   action (`dao-outbox`, [ADR 0089](0089-instant-by-default.md) point 3); the fields of the sync
+   post stay the same.
 4. **Privacy**: stored pages stay on the device. Signing out must clear them
    (`Clear-Site-Data: "cache", "storage"` on the sign-out response, or the service
    worker message `{ type: 'clear' }`), so a shared device does not keep a household's

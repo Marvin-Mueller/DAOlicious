@@ -47,6 +47,14 @@ server, always after the tap. The fix is to answer on the device and let the ser
    newest the device knows, and revalidates in the background. When a newer stamp arrives,
    the open page refreshes itself in place, the way the shopping list already does. Pages
    with an older stamp, other versions or another party go to the network first, as today.
+   *Amended 2026-12-22:* **opening the app** is the exception. Until the first paint iOS shows
+   an empty screen, so a full load with no window of the app on screen shows a stored page
+   also with an older stamp or version, and the check behind it corrects the page (after a
+   deploy with a full load, because old scripts must not run on new markup). Accepted for that
+   moment, and without a connection until there is one: someone else's change to settings or
+   recipes made while the app was closed is not in the verdicts yet. Limits: never a page made
+   for people or guests chosen for a day that is over, another look, older than an own post or
+   than a week; and buttons that store something for "today" stay off on a copy from an earlier day.
 6. **Prefetch.** After a page settles and the device is idle, the service worker warms the
    tab pages and the recipes visible on screen, and a press on a link starts its fetch before
    the finger lifts. Prefetches are capped per page view, marked `Purpose: prefetch` (the

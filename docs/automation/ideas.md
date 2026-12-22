@@ -81,7 +81,6 @@ add per-person options (decided 2026-12-08: features are not bolted on, the app 
 | 18c-4c | `app-cooking-mode` | **Cooking mode in the app**: steps, timers and screen on from shared components; stage 18c-4c, no paid account needed | `app-trip-cooking` |
 | 18c-4d | `app-shopping-trip` | **Shopping trip in the app**: departments and ticking off offline through the outbox; stage 18c-4d, no paid account needed | `app-sign-in` |
 | 18c-3h | `app-list-sheets` | **Today for and filters as native sheets**: the list's filters, order and "Today for" as sheet routes over the household on the device; stage 18c-3h of the plan (#788), no paid account needed | `app-sheets`, `app-sign-in` |
-| 18c-3g | `app-screens` | **Pictures of the app in every build**: simulator screenshots of the main pages, light and dark, from `app.yml`, for the visual review; stage 18c-3g (#785), no paid account needed | `app-trip-cooking` |
 | 18c-5 | `app-sign-in` | **Passkey sign-in in the app**: AuthenticationServices and Credential Manager against `/api/app/v1/sign-in`, token in Keychain or Keystore; stage 18c-5 of [plans/native-app.md](../plans/native-app.md), no paid account needed | |
 | 18d | `native-scanner` | **Scanner in the app**: native camera barcode scanning with torch for the product scanner | `app-shopping-trip`, `scanner-ingest` |
 | 18e | `native-widgets-health` | **Widgets and health apps**: iOS widgets and Live Activity for cooking timers (Swift extensions), Android widget, diary nutrition written to Apple Health and Health Connect (replaces the shortcut of 12h) | `app-cooking-mode` |
@@ -95,7 +94,7 @@ Every backlog slug named here in backticks is not free (`auto-triage.py` skips i
 thread's last PR is merged; the idea agent then drops what the thread already did and takes
 the slug out of this list for the rest.
 
-- None with reserved slugs.
+- Thread "App ohne Wartezeiten machen" (wish 53, 2026-12-22): `instant-launch` (plan stage 53j).
 
 ## Core track (about 70 % of the feature work, 30 % while "Wishes first" applies)
 
@@ -347,6 +346,7 @@ Nothing open.
 
 - 2026-12-08 · **Ask the chains for product data**: once the app is public, ask Migros and Coop for access to their product data (the only way per `docs/product/shop-sites-research.md`); the request goes out under the maintainer's name (idea from #206).
 - 2026-12-08 · **Apple developer account**: needed only when the native app should run on the maintainer's iPhone through TestFlight (wish 18g; 99 USD per year; Google Play 25 USD once for the store). The maintainer decided 2026-12-08: later; 18a–18f run without it.
+- 2026-12-22 · **Pictures of the app in every build** (stage 18c-3g of [plans/native-app.md](../plans/native-app.md)): simulator screenshots of the main pages, light and dark, from `app.yml`. The whole change is in that workflow, a protected path for the automation, so it needs a manual thread.
 
 ## Done
 

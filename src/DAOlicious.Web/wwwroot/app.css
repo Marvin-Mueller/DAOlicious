@@ -1285,6 +1285,8 @@ fieldset.field > .field__label { padding: 0; }
 .shop-item__body { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
 .shop-item__name { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .shop-item__qty { color: var(--color-text-2); font-size: var(--text-sm); }
+/* A line of the shopping list: the name alone, amount and dish on a quiet line below (prototype). */
+.shop-item--line :is(.shop-item__name, .shop-item__qty) { flex-basis: 100%; overflow-wrap: anywhere; }
 .shop-item--done .shop-item__name { color: var(--color-text-2); text-decoration: line-through; }
 .shop-item__note {
     display: inline-flex;
@@ -1534,9 +1536,8 @@ fieldset.field > .field__label { padding: 0; }
 }
 /* A toast with an action (undo a delete) can be tapped, stays longer and holds while touched: css/calm-loading.css. */
 .notice__action .btn { min-height: var(--tap-min); padding-inline: var(--space-3); }
-/* Client-side errors (js/app.js) stay until the next successful page update. */
+/* Client-side errors (js/app.js) next to a button stay until the next successful page update. */
 .notice--client { margin-bottom: var(--space-3); }
-.notice--toast.notice--client { animation: toast-in var(--dur-slow) var(--ease) both; }
 @keyframes toast-in { from { opacity: 0; transform: translate(var(--toast-x), var(--space-3)); } }
 @keyframes toast-out { to { opacity: 0; visibility: hidden; } }
 /* Desktop: no tab bar and a left-aligned content column, so the toast sits bottom right. */
@@ -1550,8 +1551,7 @@ fieldset.field > .field__label { padding: 0; }
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .notice--toast { animation-name: none, toast-out; }
-    .notice--toast.notice--client { animation: none; }
+    .notice.notice--toast { animation-name: none, toast-out; } /* also over the error and warning rule above */
 }
 
 /* ---------------------------------------------------------------------------

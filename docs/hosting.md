@@ -51,6 +51,20 @@ key from it). Never replace it: a new key ends every device's subscription. The 
 `reminders.yml` wakes the app every 30 minutes with `POST /ops/reminders` and the same
 `SITE_PASSWORD`; `/ops/status` shows `reminders.lastRunAt`, so a stopped workflow is visible.
 
+### Native app
+
+Passkeys work in the native app (ADR 0037, point 5) once the site names the signed app. Set
+in `appsettings.json` under `Daolicious:NativeApp` (public values, no secrets):
+
+- `AndroidCertificates`: SHA-256 fingerprints of the signing certificates, as `keytool -list -v`
+  or the Play Console print them (`AB:CD:…`). Served as `/.well-known/assetlinks.json`, and
+  the only Android builds whose passkey answers the sign-in accepts.
+- `AppleTeamId`: the team id of the Apple Developer account. Served as
+  `/.well-known/apple-app-site-association`.
+
+Without a value the file is a 404 and that platform cannot sign in. A fingerprint that is not
+32 bytes stops the app at the start.
+
 ## LLM for edge cases during import
 
 Whether an ingredient carries a dish (`defining`) is first decided by a

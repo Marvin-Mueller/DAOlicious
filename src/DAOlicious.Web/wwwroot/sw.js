@@ -4,7 +4,9 @@
 //   from the network first and stored; without a connection the stored copy is shown,
 //   with a slow connection (supermarket basement) after a few seconds as well.
 // - A stored page that is still current opens at once, without waiting for the network, and is
-//   fetched again behind it (ADR 0089 point 5, "Current pages" below).
+//   fetched again behind it (ADR 0089 point 5, "Current pages" below). At an opening of the app
+//   that also goes for one that may be older ("Opening the app").
+// - Tab pages, visible recipes and a pressed link are fetched ahead ("Pages loaded ahead").
 // - Static files (CSS, JS, fonts, icons, recipe photos) come from the cache and are
 //   refreshed in the background; fingerprinted files never change and are not refreshed.
 // - A page that was never stored falls back to /offline, which lists the stored recipes.
@@ -20,12 +22,14 @@
 
 const PAGES = 'dao-pages-v2'; // v2: page addresses went English (ADR 0082), old pages hold dead links
 const ASSETS = 'dao-assets-v1';
+const AHEAD = 'dao-ahead-v1'; // apart from PAGES: a guess never pushes out a page someone read
 const META = 'dao-meta-v1';
 const OFFLINE_URL = '/offline';
 const INDEX_URL = '/offline/index.json'; // answered here, never by the server
 const KNOWN_URL = '/offline/known.json'; // what survives the worker being stopped (Current pages)
 const MAX_PAGES = 80;
 const MAX_ASSETS = 200;
+const MAX_AHEAD = 30;
 // Tab icons: browsers may ask for them at any time, offline too, so they are stored on install.
 const ICONS = ['/favicon.svg', '/favicon.png'];
 // All styles and all scripts of the app, one file each: every stored page needs them, so they are
@@ -62,7 +66,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-    const current = [PAGES, ASSETS, META];
+    const current = [PAGES, AHEAD, ASSETS, META];
     event.waitUntil((async () => {
         for (const name of await caches.keys()) if (!current.includes(name)) await caches.delete(name);
         await self.clients.claim();
@@ -73,6 +77,7 @@ self.addEventListener('message', event => {
     const data = event.data ?? {};
     if (data.type === 'keep' && Array.isArray(data.links)) event.waitUntil(keep(data.links));
     if (data.type === 'title' && typeof data.path === 'string') event.waitUntil(remember(data.path, data.title));
+    if (data.type === 'ahead' && Array.isArray(data.paths)) event.waitUntil(loadAhead(data.paths, data.press === true));
     if (data.type === 'clear') event.waitUntil(clearAll());
     if (data.type === 'shown' && typeof data.path === 'string') event.waitUntil(answerShown(event.source, data.path));
     if (data.type === 'stamp' && typeof data.stamp === 'string') event.waitUntil(hear(data.stamp, data.own === true));
@@ -134,8 +139,8 @@ self.addEventListener('fetch', event => {
 const isFormPost = (req, url) => !bypass(url.pathname)
     && (req.headers.get('content-type') ?? '').startsWith('application/x-www-form-urlencoded');
 
-// Pages whose stored copy is older than an instant tap the server has stored (js/instant.js), with
-// the moment that tap was known to be stored.
+// Pages whose stored copy is older than a tap the server has stored (js/instant.js, js/outbox.js),
+// with the moment that tap was known to be stored.
 const outdated = new Map();
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -224,7 +229,8 @@ async function hear(stamp, own) {
 // Not the cooking mode and the edit forms: they never refresh themselves (data-live-hold), so an
 // old copy would stay. Not the kitchen card: in full screen it holds a refresh back, and a waiter
 // must not read a card without the newest allergy. A reload asks for the server's page.
-const opensAtOnce = (req, url) => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname) && url.pathname !== '/eating-out'
+const followsChanges = url => keepUrl(url) && !/^\/recipe\/[^/]+\/./.test(url.pathname) && url.pathname !== '/eating-out';
+const opensAtOnce = (req, url) => followsChanges(url)
     && !(req.mode === 'navigate' && ['reload', 'no-cache'].includes(req.cache));
 
 const askedAt = res => Number(res.headers.get('x-dao-asked') ?? 0);
@@ -232,28 +238,76 @@ const until = res => Number(res.headers.get('x-dao-until') ?? 0);
 const isCurrent = res => known.follows && known.stamp !== null && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since && Date.now() < until(res)
     && res.headers.get('x-dao-stamp') === known.stamp && res.headers.get('x-dao-look') === known.look;
 
-// Opening the app (home screen icon, a new window) is a full load with no page of ours on
-// screen yet. Until the first paint the phone shows an empty screen, so a stored copy is shown
-// even when the device cannot tell yet whether it is current: a new day, or someone else's change
-// while the app was closed. The fetch behind it refreshes the page in place when it differs. A
-// copy older than our own last post, from another look or of a polling page still waits.
+async function currentCopy(url) {
+    for (const name of [PAGES, AHEAD]) {
+        const copy = await caches.open(name).then(c => c.match(pageKey(url)));
+        if (copy && isCurrent(copy)) return copy;
+    }
+    return undefined;
+}
+
+// Opening the app -------------------------------------------------------------------------
+// A full load with no window of ours on screen yet (home screen icon). Until the first paint the
+// phone shows an empty screen, so a stored copy opens even when the device cannot tell whether it
+// is current: a new day, or someone else's change while the app was closed. The fetch behind it
+// corrects the page. Still waiting: a copy older than our own last post, from another look, of a
+// polling page, or made for people or guests chosen for a day that is over.
 const OPENING_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
-async function opening(event, req) {
+async function isOpening(event, req) {
     if (req.mode !== 'navigate') return false;
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     return windows.every(client => client.id === event.resultingClientId);
 }
 
-const opensOnOpening = res => known.follows && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
-    && Date.now() - askedAt(res) < OPENING_MAX_AGE_MS && res.headers.get('x-dao-look') === known.look;
+const dayIsOver = res => Date.now() >= until(res);
+// The expired choice is gone from the cookies, which `known.look` cannot notice.
+const opensTheApp = res => known.follows && !res.headers.has('x-dao-polls') && askedAt(res) >= known.since
+    && Date.now() - askedAt(res) < OPENING_MAX_AGE_MS && res.headers.get('x-dao-look') === known.look
+    && !(res.headers.has('x-dao-day-choice') && dayIsOver(res));
+
+async function openingCopy(url) {
+    for (const name of [PAGES, AHEAD]) {
+        const copy = await caches.open(name).then(c => c.match(pageKey(url)));
+        if (copy && opensTheApp(copy) && await hasFiles(copy)) return copy;
+    }
+    return undefined;
+}
+
+// On a copy from an earlier day, "today" is that day: buttons that would store something for it
+// stay off until the fresh page is there.
+async function withoutDayButtons(res) {
+    if (!dayIsOver(res)) return res;
+    const html = (await res.text()).replaceAll(' data-day-bound', ' disabled data-day-bound');
+    return new Response(html, { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
+// The app always starts on this page, and an own post makes its copy untrusted: it is fetched
+// again once no further post follows, so the next opening finds one.
+const START = new URL('/', self.location.origin);
+const START_CALM_MS = 1000;
+let posts = 0;
+async function renewStart() {
+    const post = ++posts;
+    await sleep(START_CALM_MS);
+    if (post === posts && known.follows) await aheadCopy(START);
+}
 
 // A full load of a copy from before a deploy names the script files of that time. Without them the
 // page would be dead, so it only opens when they are still here; a tab change keeps its scripts.
 async function hasFiles(res) {
     const cache = await caches.open(ASSETS);
-    const files = JSON.parse(res.headers.get('x-dao-files') ?? '[]');
-    const held = await Promise.all(files.map(file => cache.match(new URL(file, self.location.origin))));
+    const held = await Promise.all(filesOf(res).map(file => cache.match(new URL(file, self.location.origin))));
     return held.every(Boolean);
+}
+
+const filesOf = res => JSON.parse(res.headers.get('x-dao-files') ?? '[]');
+
+async function storeFiles(files) {
+    const cache = await caches.open(ASSETS);
+    await Promise.all(files.map(async file => {
+        const url = new URL(file, self.location.origin);
+        if (url.origin === self.location.origin && !await cache.match(url)) await fetchAsset(cache, new Request(url), url);
+    }));
 }
 
 // What a page shows, without what differs in every answer: the form key, fields that carry the
@@ -263,31 +317,37 @@ const shownBy = html => html.split(varies).join('');
 
 // The fetch behind a page that opened at once: null when it was right, otherwise what is newer and
 // since when that is known (`at`). With the same stamp the content decides: opening hours or the
-// roadmap change without one.
-async function check(url, shown) {
-    const at = Date.now();
+// roadmap change without one. `full`: the server has other script files since a deploy, which only
+// a full load starts. An opening often meets a machine that restarts, so there it is waited for.
+// `asking` is a request already on its way for the page: page() learns from it and stores it (`noted`).
+async function check(url, shown, asking, opening) {
+    const at = asking?.at ?? Date.now();
     let res, html;
     try {
-        res = await fetch(pageKey(url), { credentials: 'same-origin', headers: { accept: 'text/html' } });
+        const req = new Request(pageKey(url), { credentials: 'same-origin', headers: { accept: 'text/html' } });
+        res = await (asking?.answer ?? (opening ? throughRestart(req) : fetch(req)));
         html = await res.clone().text();
     } catch { return null; } // no connection: the copy stays
     if (signInEnded(res, url)) {
         await clearAll();
         return { stamp: null, at: known.since };
     }
-    if (res.redirected || [403, 404].includes(res.status)) { // recipe gone
+    if (redirects(res) || [403, 404].includes(res.status)) { // recipe gone
         await distrust();
         return { stamp: null, at: known.since };
     }
     if (!worthKeeping(res, url)) return null;
-    await learn(res, at);
+    if (!asking) await learn(res, at);
     const [stamp, look] = [res.headers.get('x-dao-stamp'), res.headers.get('x-dao-look')];
-    const kept = await savePage(url, res, at).then(() => true, () => false);
+    const kept = await (asking?.noted ?? savePage(url, res, at)).then(() => true, () => false);
+    const files = filesIn(html);
+    const full = String(files) !== String(filesOf(shown));
+    if (full) await storeFiles(files).catch(() => { /* offline or storage full: the full load asks for them */ });
     const sameLook = look === shown.headers.get('x-dao-look');
     if (sameLook && stamp === shown.headers.get('x-dao-stamp') && shownBy(html) === shownBy(await shown.text())) return null;
     // Storage full: the refresh must not meet the old copy again.
     if (!kept) await distrust();
-    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since };
+    return { stamp: sameLook && stamp !== shown.headers.get('x-dao-stamp') ? stamp : null, at: kept ? at : known.since, full };
 }
 
 // A page asks after it is on screen, so the answer never meets a page that is still loading.
@@ -300,7 +360,7 @@ async function answerShown(client, path) {
     const newer = await checks.get(path);
     // A check from before a post says nothing about the page after it: a refresh would only risk
     // showing the copy from before the post on a slow connection.
-    if (newer && newer.at >= known.since) client?.postMessage({ type: 'newer', path, stamp: newer.stamp });
+    if (newer && newer.at >= known.since) client?.postMessage({ type: 'newer', path, stamp: newer.stamp, full: newer.full === true });
     await restoreOfflinePage();
 }
 
@@ -318,6 +378,65 @@ const SIGN_IN_PATH = '/sign-in';
 const signInEnded = (res, url) => res.status === 401
     || (res.ok && (url.pathname === SIGN_IN_PATH || (res.redirected && new URL(res.url).pathname === SIGN_IN_PATH)));
 
+// Pages loaded ahead (js/ahead.js decides which) ------------------------------------------
+const AHEAD_AT_ONCE = 2;
+const ahead = new Map(); // address -> its fetch: the copy, or null when there is none to use
+let waiting = [];
+let lanes = 0;
+
+// Only addresses whose GET changes nothing: a menu draft or a scan in the query stores something.
+const loadsAhead = url => url.origin === self.location.origin && followsChanges(url)
+    && (url.search === '' || url.pathname === '/' || url.pathname === '/week' || url.pathname.startsWith('/recipe/'));
+
+async function loadAhead(paths, press) {
+    const urls = paths.slice(0, MAX_AHEAD).map(path => new URL(String(path), self.location.origin)).filter(loadsAhead);
+    if (press) { // the finger is on it: do not queue
+        await Promise.all(urls.map(aheadCopy));
+        return;
+    }
+    waiting = [...urls, ...waiting].slice(0, MAX_AHEAD); // the page on screen goes first
+    const lane = async () => {
+        lanes++;
+        for (let url = waiting.shift(); url; url = waiting.shift()) await aheadCopy(url);
+        lanes--;
+    };
+    const started = [];
+    while (lanes < AHEAD_AT_ONCE && started.length < urls.length) started.push(lane());
+    await Promise.all(started);
+}
+
+function aheadCopy(url) {
+    const path = url.pathname + url.search;
+    if (!ahead.has(path)) ahead.set(path, fetchAhead(url).catch(() => null).finally(() => ahead.delete(path)));
+    return ahead.get(path);
+}
+
+// Marked as a prefetch like storePage; the check behind the opened copy counts as the reading.
+async function fetchAhead(url) {
+    await ready;
+    const held = await currentCopy(url);
+    if (held) return held;
+    const at = Date.now();
+    const res = await fetch(url.pathname + url.search, { credentials: 'same-origin', headers: { accept: 'text/html', purpose: 'prefetch' } });
+    // Something was posted or the person signed out meanwhile: this may be the time before it.
+    if (!worthKeeping(res, url) || at < known.since) return null;
+    await learn(res, at);
+    const copy = await storedCopy(res, at);
+    // Follows a running job: the real view asks for itself, and may start what a prefetch must not.
+    if (copy.headers.has('x-dao-polls')) return null;
+    copy.headers.set('x-dao-ahead', '1');
+    return await inTurn(() => putAhead(url, copy.clone())) ? copy : null;
+}
+
+async function putAhead(url, copy) {
+    const pages = await caches.open(PAGES);
+    const kept = await pages.match(pageKey(url)) !== undefined;
+    const cache = kept ? pages : await caches.open(AHEAD);
+    if (!await put(cache, pageKey(url), copy)) return false;
+    if (!kept) await trim(cache, MAX_AHEAD);
+    return true;
+}
+
 // Sign-out and the deletion of an account or household all post here; the server then empties the
 // caches (Clear-Site-Data). A page asked for before that must not be put back afterwards.
 const endsSignIn = url => url.pathname.startsWith('/account/');
@@ -326,10 +445,13 @@ let signedOutAt = 0;
 async function formPost(event, req, url) {
     const res = await throughRestart(req);
     if (endsSignIn(url)) signedOutAt = Date.now();
-    if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.set(new URL(req.referrer).pathname, Date.now());
+    // The shopping sync may go out from any page; it changes the list, not that page.
+    if (res.ok && url.pathname === '/shopping/sync') outdated.set('/shopping', Date.now());
+    else if (res.ok && req.headers.has('x-dao-instant') && req.referrer) outdated.set(new URL(req.referrer).pathname, Date.now());
     // Pages asked for while it ran may show the time before it.
     event.waitUntil(distrust());
     event.waitUntil(learn(res, Date.now()));
+    if (!endsSignIn(url)) event.waitUntil(renewStart());
     return res;
 }
 
@@ -338,42 +460,82 @@ async function page(event, req, url) {
     await ready;
     const path = url.pathname + url.search;
     checks.delete(path);
-    const stored = opensAtOnce(req, url) ? await caches.open(PAGES).then(c => c.match(pageKey(url))) : undefined;
-    const current = stored && (isCurrent(stored) || (await opening(event, req) && opensOnOpening(stored)));
-    if (current && (req.mode !== 'navigate' || await hasFiles(stored))) {
-        if (!isCurrent(stored) || at - askedAt(stored) > RECENT_MS) {
-            const behind = check(url, stored.clone());
+    // A copy loaded ahead is always fetched again (`asking`: already on its way): that request counts as the reading and
+    // moves the page into the store of read ones.
+    const open = (stored, asking, opening = false) => {
+        const guess = stored.headers.has('x-dao-ahead');
+        if (guess || opening || at - askedAt(stored) > RECENT_MS) {
+            // Moved first, so the page counts as read offline even when the check fails.
+            const moved = guess ? moveToRead(url).catch(() => { /* storage full */ }) : Promise.resolve();
+            const shown = stored.clone();
+            const behind = moved.then(() => check(url, shown, asking, opening));
             checks.set(path, behind);
             event.waitUntil(behind);
         }
         return stored;
+    };
+    const stored = opensAtOnce(req, url) ? await currentCopy(url) : undefined;
+    if (stored && (req.mode !== 'navigate' || await hasFiles(stored))) return open(stored);
+    if (!stored && opensAtOnce(req, url) && await isOpening(event, req)) {
+        const older = await openingCopy(url);
+        if (older) return withoutDayButtons(open(older, undefined, true));
     }
 
     const state = {};
-    const network = throughRestart(req, state);
+    const asking = throughRestart(req, state);
     // Registered now: once the slow-connection copy below has answered, the event is over and takes
     // nothing more, but the answer that still arrives has to be stored.
-    event.waitUntil(network.then(res => {
+    const noted = asking.then(res => {
         if (signInEnded(res, url)) return clearAll();
         // An address that only redirects did something first (chose the people, the language).
-        const acted = res.redirected || res.type === 'opaqueredirect';
+        const acted = redirects(res);
         return Promise.all([
             acted && distrust(),
             learn(res, acted ? Date.now() : at),
             worthKeeping(res, url) && savePage(url, res.clone(), at),
         ]);
-    }).catch(() => { /* offline or storage full: the older copy stays */ }));
+    });
+    event.waitUntil(noted.catch(() => { /* offline or storage full: the older copy stays */ }));
+    // On its way already since the press: whichever answer is here first is shown. The page is asked
+    // for beside it, not after it: that request is the reading and the check behind the early
+    // answer, and the only one to show when the early one follows a running job.
+    const early = opensAtOnce(req, url) ? ahead.get(path) : undefined;
+    let pressed;
+    const usable = early?.then(async copy => {
+        if (!copy || askedAt(copy) < known.since || (req.mode === 'navigate' && !await hasFiles(copy))) throw new Error('not usable');
+        return pressed = copy;
+    });
+    const network = !early ? asking
+        : Promise.any([usable, asking]).then(res => (res === pressed ? open(res.clone(), { answer: asking, at, noted }) : res));
     const cached = keepUrl(url) ? await matchPage(url) : undefined;
     if (!cached) return network.catch(() => fallback(url));
     // A slow connection shows the stored copy after a few seconds; a restarting server is
     // waited for instead (the copy would hide that a tap did nothing). So is a re-render in place
     // after an instant tap: the page already shows more than the copy.
     const inPlace = () => outdated.has(url.pathname) && (req.headers.get('accept') ?? '').includes('blazor-enhanced-nav');
-    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting && !inPlace()) resolve(cached); }, NETWORK_WAIT_MS));
+    const showCached = () => {
+        // Read now, so a later guess must not push it out.
+        if (cached.headers.has('x-dao-ahead')) event.waitUntil(moveToRead(url, true).catch(() => { /* storage full */ }));
+        return cached;
+    };
+    const slow = new Promise(resolve => setTimeout(() => { if (!state.restarting && !inPlace()) resolve(null); }, NETWORK_WAIT_MS));
     // A server error that outlasts the wait shows the stored copy as well.
-    return Promise.race([network.then(res => (res.status >= 500 ? cached : res)), slow]).catch(() => cached);
+    return Promise.race([network.then(res => (res.status >= 500 ? null : res)), slow])
+        .catch(() => null).then(res => res ?? showCached());
 }
 
+// `loose`: the copy shown may be another week's (matchPage); it moves under its own address.
+const moveToRead = (url, loose = false) => inTurn(async () => {
+    const [pages, guesses] = [await caches.open(PAGES), await caches.open(AHEAD)];
+    let [key] = await guesses.keys(pageKey(url));
+    if (!key && loose) [key] = await guesses.keys(url.pathname, { ignoreSearch: true });
+    const copy = key && await guesses.match(key);
+    if (!copy || !await put(pages, key, copy)) return;
+    await guesses.delete(key);
+    await trim(pages, MAX_PAGES, key => pinned(new URL(key.url).pathname), forget);
+});
+
+const redirects = res => res.redirected || res.type === 'opaqueredirect';
 const worthKeeping = (res, url) => res.ok && !res.headers.has('x-dao-once') && res.type === 'basic' && !res.redirected && keepUrl(url)
     && (res.headers.get('content-type') ?? '').includes('text/html');
 
@@ -381,13 +543,15 @@ async function matchPage(url) {
     const cache = await caches.open(PAGES);
     // "/?filter=..." or another week offline: the list or week as last seen is better than nothing.
     const loose = url.pathname === '/' || url.pathname === '/week';
-    const exact = await cache.match(pageKey(url));
+    const exact = await cache.match(pageKey(url)) ?? await caches.open(AHEAD).then(c => c.match(pageKey(url)));
     if (exact) return exact;
     // The kitchen card never matches loosely like the list: another person's card would
     // look the same in full screen. Only a stored card of the same person (or the same
     // "Today for" card) in another language stands in (ADR 0033).
     if (url.pathname === '/eating-out') return samePersonCard(cache, url);
-    return loose ? cache.match(url.pathname, { ignoreSearch: true }) : undefined;
+    if (!loose) return undefined;
+    return await cache.match(url.pathname, { ignoreSearch: true })
+        ?? caches.open(AHEAD).then(c => c.match(url.pathname, { ignoreSearch: true }));
 }
 
 async function samePersonCard(cache, url) {
@@ -402,7 +566,7 @@ async function samePersonCard(cache, url) {
 // The cooking mode of a recipe that was read but never cooked offline: the stored recipe.
 async function fallback(url) {
     const recipe = url.pathname.match(/^(\/recipe\/[^/]+)\/cook$/)?.[1];
-    const stored = recipe ? await caches.open(PAGES).then(c => c.match(recipe + url.search)) : undefined;
+    const stored = recipe ? await matchPage(new URL(recipe + url.search, url)) : undefined;
     return stored ?? offlinePage();
 }
 
@@ -421,25 +585,37 @@ async function storePage(url) {
 
 // One write at a time, so that two answers for the same page cannot overtake each other.
 let saved = Promise.resolve();
+function inTurn(write) {
+    const turn = saved.then(write);
+    saved = turn.catch(() => { /* reported to the caller */ });
+    return turn;
+}
+
+// Only inside inTurn. False when the copy was not kept.
+async function put(cache, key, copy) {
+    const at = askedAt(copy);
+    const held = await cache.match(key);
+    // A slow answer never replaces one asked for later; a moment in the future is a clock set back.
+    if (held && askedAt(held) > at && askedAt(held) <= Date.now()) return false;
+    if (at <= signedOutAt) return false;
+    await cache.delete(key); // re-insert: the most recent page is kept longest
+    await cache.put(key, copy);
+    if (at > signedOutAt) return true;
+    await cache.delete(key); // signed out while it was written
+    return false;
+}
 
 async function savePage(url, res, at) {
     const copy = await storedCopy(res, at);
-    const turn = saved.then(() => putPage(url, copy, at));
-    saved = turn.catch(() => { /* reported to the caller */ });
-    return turn;
+    return inTurn(() => putPage(url, copy, at));
 }
 
 async function putPage(url, copy, at) {
     const cache = await caches.open(PAGES);
     const key = pageKey(url);
-    const held = await cache.match(key);
-    // A slow answer never replaces one asked for later; a moment in the future is a clock set back.
-    if (held && askedAt(held) > at && askedAt(held) <= Date.now()) return;
-    if (at <= signedOutAt) return;
+    if (!await put(cache, key, copy)) return;
     if (at >= (outdated.get(url.pathname) ?? 0)) outdated.delete(url.pathname);
-    await cache.delete(key); // re-insert: the most recent page is kept longest
-    await cache.put(key, copy);
-    if (at <= signedOutAt) { await cache.delete(key); return; } // signed out while it was written
+    await caches.open(AHEAD).then(c => c.delete(key));
     await trim(cache, MAX_PAGES, key => pinned(new URL(key.url).pathname), forget);
 }
 
@@ -458,27 +634,18 @@ async function storedCopy(res, at) {
     headers.delete('content-length');
     if (html.includes('data-autorefresh="')) headers.set('x-dao-polls', '1');
     headers.set('x-dao-until', String(at + 1000 * Number(headers.get('x-dao-stamp-seconds') ?? 0)));
-    headers.set('x-dao-files', JSON.stringify([...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+\.(?:css|js))"/g)].map(m => m[1])));
+    headers.set('x-dao-files', JSON.stringify(filesIn(html)));
     return new Response(html, { status: res.status, statusText: res.statusText, headers });
 }
+
+const filesIn = html => [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"]+\.(?:css|js))"/g)].map(m => m[1]);
 
 async function asset(event, req, url) {
     const cache = await caches.open(ASSETS);
     const cached = await cache.match(req);
     const isBundle = BUNDLE.test(url.pathname);
     if (cached && isBundle) return cached;
-    // Past the browser's HTTP cache: it would answer an older bundle with the immutable header from
-    // the days when that one was current, and it would replace the newest.
-    const refresh = fetch(req, isBundle ? { cache: 'reload' } : undefined).then(async res => {
-        // An old bundle address answers with today's content, not immutable: never stored as the old one.
-        const current = !isBundle || (res.headers.get('cache-control') ?? '').includes('immutable');
-        if (res.ok && res.type === 'basic' && current) {
-            await cache.put(req, res.clone());
-            if (isBundle) await dropOtherBundles(cache, url.pathname);
-            await trim(cache, MAX_ASSETS, key => BUNDLE.test(new URL(key.url).pathname));
-        }
-        return res;
-    });
+    const refresh = fetchAsset(cache, req, url);
     if (isBundle) {
         event.waitUntil(refresh.catch(() => { /* offline */ })); // may arrive after the stored one was shown
         return bundleOrStored(cache, url.pathname, refresh);
@@ -486,6 +653,21 @@ async function asset(event, req, url) {
     if (!cached) return refresh;
     if (!fingerprinted(url.pathname)) event.waitUntil(refresh.catch(() => { /* offline: keep the copy */ }));
     return cached;
+}
+
+async function fetchAsset(cache, req, url) {
+    const isBundle = BUNDLE.test(url.pathname);
+    // Past the browser's HTTP cache: it would answer an older bundle with the immutable header from
+    // the days when that one was current, and it would replace the newest.
+    const res = await fetch(req, isBundle ? { cache: 'reload' } : undefined);
+    // An old bundle address answers with today's content, not immutable: never stored as the old one.
+    const current = !isBundle || (res.headers.get('cache-control') ?? '').includes('immutable');
+    if (res.ok && res.type === 'basic' && current) {
+        await cache.put(req, res.clone());
+        if (isBundle) await dropOtherBundles(cache, url.pathname);
+        await trim(cache, MAX_ASSETS, key => BUNDLE.test(new URL(key.url).pathname));
+    }
+    return res;
 }
 
 const bundlesLike = async (cache, path) => (await cache.keys())
@@ -557,8 +739,8 @@ async function forget(path) {
 
 async function readIndexResponse() {
     const index = await readIndex();
-    const pages = await caches.open(PAGES);
-    const stored = new Set((await pages.keys()).map(k => new URL(k.url).pathname));
+    const keys = await Promise.all([PAGES, AHEAD].map(async name => (await caches.open(name)).keys()));
+    const stored = new Set(keys.flat().map(k => new URL(k.url).pathname));
     const recipes = Object.entries(index)
         .filter(([path]) => stored.has(path))
         .map(([path, { title, at }]) => ({ path, title, at }))
@@ -568,6 +750,7 @@ async function readIndexResponse() {
 
 // Only what this worker stored: shopping ticks waiting in localStorage (js/offline.js) stay.
 async function clearAll() {
+    waiting = [];
     signedOutAt = Date.now();
     Object.assign(known, { stamp: null, look: null, since: Date.now(), heard: Date.now(), follows: false });
     for (const name of await caches.keys()) if (name.startsWith('dao-')) await caches.delete(name);

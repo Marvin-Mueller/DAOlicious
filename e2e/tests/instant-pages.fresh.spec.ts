@@ -17,6 +17,8 @@ const test = base.extend({
       class Silent extends EventTarget { readyState = 1; url = location.origin + '/live'; close() { this.readyState = 2; } }
       Object.assign(Silent, { CONNECTING: 0, OPEN: 1, CLOSED: 2 });
       Object.assign(window, { EventSource: Silent });
+      // No page is loaded ahead: these tests are about pages seen before.
+      Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } });
     });
     await use(context);
   },
@@ -265,21 +267,102 @@ test('Stored pages: a full load waits for the server when files of the copy are 
   expect(await load()).not.toContain('from the store');
 });
 
-test('Stored pages: opening the app shows a stored page at once, also one from yesterday, then the fresh one', async ({ page }) => {
-  await start(page, '/week');
-  await page.goto('/shopping');
-  await age(page, '/week', { 'x-dao-until': String(Date.now() - 1000) }, ['</h1>', ' from the store</h1>']);
-  // Opening the app: a full load with no other window of ours on screen.
+/** Opens the app anew at this path: a full load with no other window of ours on screen. */
+async function reopen(page: Page, path: string): Promise<{ app: Page; html: string }> {
   const app = await page.context().newPage();
   await page.close();
-  expect(await (await app.goto('/week'))!.text()).toContain('from the store');
+  return { app, html: await (await app.goto(path))!.text() };
+}
+const yesterday = () => ({ 'x-dao-until': String(Date.now() - 1000) });
+const marked: [string, string] = ['</h1>', ' from the store</h1>'];
+
+test('Opening the app: a stored page from yesterday shows at once, then the fresh one', async ({ page }) => {
+  await start(page, recipe);
+  await page.goto('/shopping');
+  await age(page, recipe, yesterday(), marked);
+  const { app, html } = await reopen(page, recipe);
+  expect(html).toContain('from the store');
+  // "Today" on this copy is yesterday: nothing is stored for it until the fresh page is there.
+  expect(html).toContain(' disabled data-day-bound');
   await expect(app.locator('h1')).not.toContainText('from the store', { timeout: 10_000 });
+  await expect(app.locator('main [data-day-bound]').first()).toHaveJSProperty('disabled', false);
 
   // A full load while a window is open is no opening: a copy from yesterday waits for the server.
   await app.goto('/shopping');
-  await age(app, '/week', { 'x-dao-until': String(Date.now() - 1000) }, ['</h1>', ' from the store</h1>']);
+  await age(app, recipe, yesterday(), marked);
   const second = await app.context().newPage();
-  expect(await (await second.goto('/week'))!.text()).not.toContain('from the store');
+  expect(await (await second.goto(recipe))!.text()).not.toContain('from the store');
+});
+
+for (const [what, headers] of Object.entries({
+  'older than a week': () => ({ ...yesterday(), 'x-dao-asked': String(Date.now() - 8 * 24 * 3600 * 1000) }),
+  'of a running job': () => ({ ...yesterday(), 'x-dao-polls': '1' }),
+  'in another look': () => ({ ...yesterday(), 'x-dao-look': 'other' }),
+  'from before the last own post': () => ({ 'x-dao-asked': '1' }),
+})) {
+  test(`Opening the app: a copy ${what} waits for the server`, async ({ page }) => {
+    await start(page, '/week');
+    await page.goto('/shopping');
+    if (what.includes('own post')) await page.evaluate(() => fetch('/none', { method: 'POST', body: new URLSearchParams({ x: '1' }) }));
+    await age(page, '/week', headers(), marked);
+    expect((await reopen(page, '/week')).html).not.toContain('from the store');
+  });
+}
+
+test('Opening the app: a copy for guests of a day that is over waits for the server', async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: 'dao-gaeste', value: '2', url: baseURL! }]);
+  await start(page, '/week');
+  await page.goto('/shopping');
+  await age(page, '/week', {}, marked);
+  const today = await reopen(page, '/week');
+  expect(today.html).toContain('from the store');
+
+  await today.app.goto('/shopping');
+  await age(today.app, '/week', yesterday(), marked);
+  await page.context().clearCookies({ name: 'dao-gaeste' });
+  expect((await reopen(today.app, '/week')).html).not.toContain('from the store');
+});
+
+test('Opening the app: the start page opens at once also after an own tap elsewhere', async ({ page }) => {
+  await start(page, '/');
+  await page.goto(recipe);
+  const before = Date.now();
+  await afterInstant(page, () => page.locator(heart).click());
+  await expect.poll(() => askedAt(page, '/')).toBeGreaterThan(before);
+  await age(page, '/', {}, marked);
+  const { app, html } = await reopen(page, '/');
+  expect(html).toContain('from the store');
+  await app.goto(recipe);
+  await afterInstant(app, () => app.locator(heart).click()); // as it was
+});
+
+test('Opening the app: a page from before a deploy is loaded in full once the new files are there', async ({ page }) => {
+  await start(page, '/week');
+  await page.goto('/shopping');
+  await age(page, '/week', { ...yesterday(), 'x-dao-files': '[]' }, marked);
+  const app = await page.context().newPage();
+  await page.close();
+  const opened = (await app.goto('/week', { waitUntil: 'commit' }))!;
+  expect(opened.fromServiceWorker()).toBe(true);
+  await expect.poll(() => app.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type)
+    .catch(() => 'loading')).toBe('reload');
+  await expect(app.locator('h1')).not.toContainText('from the store');
+});
+
+test('Opening the app: the check behind the page waits for a server that restarts', async ({ page }) => {
+  await start(page, '/week');
+  await page.goto('/shopping');
+  await age(page, '/week', yesterday(), marked);
+  // In the worker, because Playwright's routes make a full load count as a reload.
+  await page.context().serviceWorkers()[0].evaluate(() => {
+    const real = self.fetch.bind(self);
+    let refused = 0;
+    self.fetch = (...args) => (new Request(...args).url.endsWith('/week') && refused++ === 0
+      ? Promise.resolve(new Response('', { status: 503 })) : real(...args));
+  });
+  const { app, html } = await reopen(page, '/week');
+  expect(html).toContain('from the store');
+  await expect(app.locator('h1')).not.toContainText('from the store', { timeout: 10_000 });
 });
 
 /** Holds back what the service worker asks for at this path: the first request, the second, … */
@@ -372,7 +455,8 @@ for (const answer of [{ name: 'is refused', status: 401 }, { name: 'leads to the
       await expect.poll(() => isStored(page, '/diary')).toBe(true);
       const behind = way === 'behind the stored page';
       await age(page, '/diary', behind ? { 'x-dao-asked': String(Date.now() - 5000) } : { 'x-dao-until': '1' });
-      await page.evaluate(() => localStorage.setItem('dao-shop-walk', '{"kept":1}'));
+      // Stands for everything a device keeps outside the page store, such as taps not sent yet.
+      await page.evaluate(() => localStorage.setItem('e2e-kept', '1'));
       await page.context().route('**/diary', route => (route.request().serviceWorker()
         ? route.fulfill({ status: answer.status, headers: answer.headers ?? {}, body: '' }) : route.continue()));
 
@@ -382,7 +466,7 @@ for (const answer of [{ name: 'is refused', status: 401 }, { name: 'leads to the
       await other.goto('/privacy');
       await expect.poll(() => isStored(other, '/diary')).toBe(false);
       expect(await isStored(other, '/week')).toBe(false);
-      expect(await other.evaluate(() => localStorage.getItem('dao-shop-walk'))).toBe('{"kept":1}');
+      expect(await other.evaluate(() => localStorage.getItem('e2e-kept'))).toBe('1');
     });
   }
 }
