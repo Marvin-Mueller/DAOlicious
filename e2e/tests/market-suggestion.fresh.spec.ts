@@ -8,7 +8,7 @@ import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
 
 const market = 'Migros Beispielplatz';
 
-test('Market suggestion: without favourites the chosen chain is suggested and becomes a favourite', async ({ page, context, baseURL }) => {
+test('Market suggestion: without favourites the chosen chain is suggested and becomes a favourite', { tag: '@ingest' }, async ({ page, context, baseURL }) => {
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await context.addCookies([{ name: 'maerkte-ketten', value: 'migros', url: baseURL! }]);
 

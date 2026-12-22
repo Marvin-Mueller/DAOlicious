@@ -1,0 +1,41 @@
+@using DAOlicious.Web.Diary
+@* "Wie geht es dir heute?" on top of the diary: one tap says today went well ("Ohne Beschwerden"
+   for today, so its meals count), the other asks for the complaints. The answer given today stays
+   marked. The web posts a form and opens its popover, in the app OnGood and OnComplaints answer. *@
+<section class="box diary-today" aria-labelledby="diary-today-title" data-tour="diary-add">
+    <h2 id="diary-today-title" class="diary-today__title">@T["Diary.Today.Ask", Name]</h2>
+    <div class="segmented segmented--fill diary-today__mood">
+        @if (GoodForm is null)
+        {
+            @GoodButton
+        }
+        else
+        {
+            @GoodForm(GoodButton)
+        }
+        <button type="button" class="segmented__item" popovertarget="@(OnComplaints.HasDelegate ? null : "diary-complaint")" @onclick="OnComplaints"
+                aria-pressed="@(Mood == DiaryMood.Complaints ? "true" : "false")">@T["Diary.Today.Complaints"]</button>
+    </div>
+</section>
+
+@code {
+    /// <summary>The person's name in the question.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>What today's entries already say.</summary>
+    [Parameter] public DiaryMood Mood { get; set; }
+
+    /// <summary>The form around the button "Gut" (web).</summary>
+    [Parameter] public RenderFragment<RenderFragment>? GoodForm { get; set; }
+
+    /// <summary>"Gut" was tapped (app).</summary>
+    [Parameter] public EventCallback OnGood { get; set; }
+
+    /// <summary>"Mit Beschwerden" was tapped (app).</summary>
+    [Parameter] public EventCallback OnComplaints { get; set; }
+
+    // A day with complaints is no good day: "Gut" stays visible but cannot contradict them.
+    private RenderFragment GoodButton =>
+        @<button type="@(OnGood.HasDelegate ? "button" : "submit")" class="segmented__item" @onclick="OnGood"
+                 aria-pressed="@(Mood == DiaryMood.Good ? "true" : "false")" disabled="@(Mood == DiaryMood.Complaints)">@T["Diary.Today.Good"]</button>;
+}

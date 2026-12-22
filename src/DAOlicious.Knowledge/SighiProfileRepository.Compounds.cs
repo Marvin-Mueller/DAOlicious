@@ -65,10 +65,20 @@ public sealed partial class SighiProfileRepository
     }
 
     /// <summary>
-    /// Foods that lose their last "e" before the ending: "Gemüsebrühwürfel", "Kirschkonzentrat". Not
-    /// any food: "Pimente" would end in "Ente".
+    /// Foods that lose their last "e" before the ending, although the short form is listed or part of
+    /// a listed word too: "Gemüsebrühwürfel", "Kirschkonzentrat" ("Kirsch" alone is the spirit).
     /// </summary>
     private static readonly string[] ShortenedStems = ["brüh", "brueh", "kirsch"];
+
+    /// <summary>
+    /// The word lost its last "e" before the ending ("Himbeerpulver", "Walderdbeerpulver",
+    /// "Minzpaste"): only with it does it name a food. A four-letter head counts only as the whole
+    /// word, it hits by chance: "Pimente" ends in "Ente".
+    /// </summary>
+    private bool LostItsE(string word) =>
+        ShortenedStems.Any(s => word.EndsWith(s, StringComparison.Ordinal))
+        || (Known(word) is null && CompoundHeadKey(word) is null
+            && (Known(word + "e") is not null || CompoundHeadKey(word + "e") is { Length: > 4 }));
 
     /// <summary>
     /// The food a powder, paste or cube is made of, however it is joined: "erdnussbutter" for
@@ -87,8 +97,7 @@ public sealed partial class SighiProfileRepository
         var food = name[..^ending.Length].TrimEnd('-');
         var last = food.Split([' ', '-'])[^1];
         var hasOwnEntry = CommonNameKey(name) is not null || Known(last + ending) is not null;
-        var linking = ShortenedStems.Any(s => last.EndsWith(s, StringComparison.Ordinal)) ? "e" : string.Empty;
-        return last.Length > 3 && !hasOwnEntry ? food + linking : null;
+        return last.Length > 3 && !hasOwnEntry ? food + (LostItsE(last) ? "e" : string.Empty) : null;
     }
 
     /// <summary>

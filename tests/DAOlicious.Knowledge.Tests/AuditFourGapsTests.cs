@@ -141,7 +141,11 @@ public class AuditFourGapsTests
           { "name": "Sahne", "canonical_name": "sahne", "category": "Dairy", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "saure Sahne", "canonical_name": "saure sahne", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
           { "name": "Sojamilch", "canonical_name": "sojamilch", "category": "Dairy", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Brühe", "canonical_name": "brühe", "category": "Other", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }
+          { "name": "Brühe", "canonical_name": "brühe", "category": "Other", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Himbeere", "canonical_name": "himbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Erdbeere", "canonical_name": "erdbeere", "category": "FruitsNutsSeeds", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Minze", "canonical_name": "minze", "category": "Spices", "class": "Avoid", "mechanisms": [], "freshness_dependent": false },
+          { "name": "Ente", "canonical_name": "ente", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """, "[]"));
 
@@ -166,6 +170,13 @@ public class AuditFourGapsTests
     [InlineData("sojasahnepulver")]
     [InlineData("gemüsebrühwürfel")]
     [InlineData("gemüsebrüh-würfel")]
+    [InlineData("himbeerpulver")]
+    [InlineData("himbeer-pulver")]
+    [InlineData("gefriergetrocknetes himbeerpulver")]
+    [InlineData("erdbeerpulver")]
+    [InlineData("erdbeerkonzentrat")]
+    [InlineData("walderdbeerpulver")]
+    [InlineData("minzpaste")]
     public void PowderWithoutAnEntry_IsRatedLikeItsWholeFood(string canonical) =>
         Assert.Equal(ToleranceClass.Avoid, Powders.LookupProfile(canonical, canonical)?.Histamine.Class);
 
@@ -176,4 +187,9 @@ public class AuditFourGapsTests
     [InlineData("soja milchpulver")]
     public void PlantMilkPowder_IsNoDairyMilk(string canonical) =>
         Assert.True(Powders.GapOf(canonical, canonical) is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
+
+    /// <summary>The "e" is only put back for a food of its own: "Pimente" would end in "Ente".</summary>
+    [Fact]
+    public void AllspicePowder_IsNoDuck() =>
+        Assert.True(Powders.GapOf("pimentpulver", "pimentpulver") is KnowledgeGap.Histamine or KnowledgeGap.Unknown);
 }

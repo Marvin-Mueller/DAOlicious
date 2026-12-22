@@ -41,6 +41,7 @@
     { "name": "trinkwasser", "reason": "Drinking water [EU][CMP]" },
     { "name": "kohlensäure", "reason": "Carbon dioxide, E 290 [EU][ADD]" },
     { "name": "natron", "reason": "Sodium bicarbonate, E 500 [EU][ADD]" },
+    { "name": "hirschhornsalz", "reason": "Ammonium carbonates, E 503 [EU][ADD]" },
     { "name": "natriumhydrogencarbonat", "reason": "Sodium bicarbonate, E 500 [EU][ADD]" },
     { "name": "natriumcarbonat", "reason": "Sodium carbonate, E 500 [EU][ADD]" },
     { "name": "ascorbinsäure", "reason": "Vitamin C, E 300 [EU][ADD]" },

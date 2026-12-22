@@ -1,0 +1,49 @@
+@* "Mahlzeit eintragen" in the native app: today's dishes with one tap, or what somebody types. The
+   web's DiaryMealSheet adds the plate photo and the test phase. *@
+<div class="diary-form">
+    <h1 class="sheet__title">@T["Diary.Meal.Title"]</h1>
+    @if (Dishes.Count > 0)
+    {
+        <fieldset class="field">
+            <legend class="field__label">@T["Diary.Meal.PlannedToday"]</legend>
+            <div class="chip-choices">
+                @foreach (var (id, title) in Dishes)
+                {
+                    <button type="button" class="chip diary__planned" @onclick="() => OnLog.InvokeAsync(new(id, title, _at ?? Now))">@title</button>
+                }
+            </div>
+        </fieldset>
+    }
+    <form class="diary-form" @onsubmit="LogAsync">
+        <DiaryWhatField Titles="Titles" @bind-Value="_what" />
+        <DiaryWhen At="_at ?? Now" AtChanged="at => _at = at" Now="Now" />
+        <div class="sheet__actions">
+            <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    private string? _what;
+    private DateTime? _at;
+
+    /// <summary>What was eaten and when.</summary>
+    /// <param name="RecipeId">The tapped dish; null for a typed text.</param>
+    /// <param name="Text">The dish's title or the typed text.</param>
+    /// <param name="At">Local time.</param>
+    public sealed record Meal(string? RecipeId, string Text, DateTime At);
+
+    /// <summary>Today's planned dishes.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<(string Id, string Title)> Dishes { get; set; } = [];
+
+    /// <summary>Titles of the collection to complete what is typed.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Titles { get; set; } = [];
+
+    /// <summary>The device's local time.</summary>
+    [Parameter, EditorRequired] public DateTime Now { get; set; }
+
+    /// <summary>The meal to log.</summary>
+    [Parameter, EditorRequired] public EventCallback<Meal> OnLog { get; set; }
+
+    private Task LogAsync() => DiaryEntry.Clean(_what) is { } what ? OnLog.InvokeAsync(new(null, what, _at ?? Now)) : Task.CompletedTask;
+}

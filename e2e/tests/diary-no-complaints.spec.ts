@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, deleteDiaryEntry } from './fixtures';
 import { ownPerson } from './diary-person';
 
 // "Ohne Beschwerden" (diary-symptom-free-days): a day with meals but nothing about complaints
@@ -27,7 +27,7 @@ test('Diary: a day is confirmed as without complaints with one tap and taken bac
     await expect(hints).not.toContainText('zählt nicht mit');
     await expect(hints).toContainText('Bisher: 1 Mahlzeiten, 0 mit Beschwerden.');
 
-    await tap(entry.getByRole('button', { name: 'Eintrag löschen: Ohne Beschwerden' }));
+    await deleteDiaryEntry(entry);
     await expect(page.locator('.diary-item', { hasText: 'Ohne Beschwerden' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /ohne Beschwerden eintragen$/ })).toBeVisible();
   } finally {

@@ -54,8 +54,19 @@ public static class RecipeFormNumbers
 public class RecipeFormInput
 {
     public string? Title { get; set; }
+
+    /// <summary>All ingredients as one text, one per line (posted by clients without the rows).</summary>
     public string? Ingredients { get; set; }
+
+    /// <summary>All steps as one text, one per line.</summary>
     public string? Steps { get; set; }
+
+    /// <summary>One ingredient per row (RecipeDraftFields); wins over <see cref="Ingredients"/> when posted.</summary>
+    public IReadOnlyList<string?>? IngredientRows { get; set; }
+
+    /// <summary>One step per row; wins over <see cref="Steps"/> when posted.</summary>
+    public IReadOnlyList<string?>? StepRows { get; set; }
+
     public string? Prep { get; set; }
     public string? Cook { get; set; }
     public string? Total { get; set; }
@@ -100,10 +111,10 @@ public class RecipeFormInput
     }
 
     /// <summary>Ingredients, one per non-empty line.</summary>
-    public IReadOnlyList<string> IngredientLines => Lines(Ingredients);
+    public IReadOnlyList<string> IngredientLines => IngredientRows is { } rows ? Rows(rows) : Lines(Ingredients);
 
     /// <summary>Steps, one per non-empty line.</summary>
-    public IReadOnlyList<string> StepLines => Lines(Steps);
+    public IReadOnlyList<string> StepLines => StepRows is { } rows ? Rows(rows) : Lines(Steps);
 
     /// <summary>The first problem as a text, or null with the parsed numbers.</summary>
     public TextRef? Check(out RecipeNumbers numbers)
@@ -133,6 +144,10 @@ public class RecipeFormInput
         numbers = new RecipeNumbers(prep, cook, total, servings);
         return null;
     }
+
+    /// <summary>A row is one ingredient or step, even when its text box got a line break.</summary>
+    private static List<string> Rows(IReadOnlyList<string?> rows) =>
+        [.. rows.Select(r => (r ?? string.Empty).ReplaceLineEndings(" ").Trim()).Where(r => r.Length > 0)];
 
     private static List<string> Lines(string? text) =>
         [.. (text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];

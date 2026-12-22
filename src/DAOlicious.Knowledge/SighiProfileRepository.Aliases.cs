@@ -166,7 +166,7 @@ public sealed partial class SighiProfileRepository
             ("gemüse allgemein", ["lauchzwiebel"]),
             ("walnuss", ["baumnusshälfte", "walnusskern", "walnusshälfte"]),
             ("nüsse", ["mandelstift", "mandelsplitter", "mandelmehl", "mandelmus", "mandelkern", "rauchmandel", "haselnusskern", "haselnussmus"]),
-            ("pilze", ["shiitake", "austernpilz", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
+            ("pilze", ["shiitake", "austernpilz", "austernseitling", "kräuterseitling", "pfifferling", "eierschwämmli", "eierschwamm", "waldpilz", "mischpilz", "enoki", "pilz"]),
             ("tierische fette", ["butterschmalz", "bratbutter", "ghee"]),
             ("schwarztee", ["schwarzer tee", "earl grey tee", "earl grey", "assam", "darjeeling"]),
             ("mate-tee", ["mate", "mate tee"]),
@@ -280,7 +280,7 @@ public sealed partial class SighiProfileRepository
             // variety, radicchio the same chicory variety as Chicorée, coconut flour ground dried
             // coconut. Bamboo shoots and jackfruit stay a gap: they come canned in brine, and the
             // group entry is for fresh and frozen vegetables only.
-            ("blumenkohl", ["romanesco", "romanescoröschen"]),
+            ("blumenkohl", ["romanesco", "romanescoröschen", "käsekohl"]),
             ("chicorée", ["radicchio", "radicchio rosso", "radicchio di treviso", "radicchiosalat", "cicorino rosso"]),
             ("okra", ["okraschote", "okraschoten"]),
             ("gemüse allgemein", ["schwarzwurzel", "schwarzwurzeln"]),

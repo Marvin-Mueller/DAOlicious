@@ -32,6 +32,10 @@
         }
     };
     const clearInert = () => { inerted.forEach(el => { el.inert = false; }); inerted = []; };
+    // The folded questions open for the waiter and for paper, and fold again afterwards.
+    const unfold = () => card()?.querySelectorAll('details:not([open])').forEach(d => { d.open = true; d.dataset.unfolded = ''; });
+    const refold = () => card()?.querySelectorAll('details[data-unfolded]').forEach(d => { d.open = false; delete d.dataset.unfolded; });
+
     const letSleep = () => { lock?.release().catch(() => {}); lock = null; };
 
     const open = async button => {
@@ -39,6 +43,7 @@
         if (!el || el.classList.contains('allergy-card--full')) return;
         opener = button;
         el.classList.add('allergy-card--full');
+        unfold();
         el.setAttribute('data-live-busy', ''); // a live refresh would close it in the waiter's hand
         el.setAttribute('role', 'dialog');
         el.setAttribute('aria-modal', 'true');
@@ -53,6 +58,7 @@
         const el = card();
         if (!el || !el.classList.contains('allergy-card--full')) return;
         el.classList.remove('allergy-card--full');
+        refold();
         el.removeAttribute('data-live-busy');
         el.removeAttribute('role');
         el.removeAttribute('aria-modal');
@@ -78,6 +84,8 @@
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && isFull()) keepAwake();
     });
+    window.addEventListener('beforeprint', unfold);
+    window.addEventListener('afterprint', () => { if (!isFull()) refold(); });
     document.addEventListener('DOMContentLoaded', reveal);
     window.Blazor?.addEventListener('enhancedload', () => { letSleep(); clearInert(); reveal(); });
     reveal();
