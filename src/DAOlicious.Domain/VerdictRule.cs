@@ -183,8 +183,22 @@ public static class VerdictRule
         var personal = audience.Any(settings => settings.DoesNotTolerate(NameOf(flag)));
         return flag.Candidates.FirstOrDefault(s =>
             !(personal && s.LabelCheck)
-            && !audience.Any(settings => settings.DoesNotTolerate(s.ToDisplay))
+            && !audience.Any(settings => IsRefused(s, settings))
             && !audience.Any(settings => TraitHeatRule.LeavesProblem(s, flag, settings)));
+    }
+
+    /// <summary>
+    /// Whether the person does not tolerate the substitute by their own experience. The German name
+    /// is matched broadly, names in other languages strictly (<see cref="TasteRule.MatchesTranslated"/>):
+    /// "Butter" must not refuse "Sunflower seed butter". Every name counts whatever language is
+    /// shown, so the choice and the verdict are the same in all of them.
+    /// </summary>
+    public static bool IsRefused(Substitution substitute, IntoleranceSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(substitute);
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings.DoesNotTolerate(substitute.ToDisplay)
+            || (settings.NotTolerated ?? []).Any(word => substitute.TranslatedNames.Any(name => TasteRule.MatchesTranslated(word, name)));
     }
 
     /// <summary>

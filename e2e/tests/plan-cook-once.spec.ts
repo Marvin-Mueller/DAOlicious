@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal, openMealMenu } from './fixtures';
 import type { Page } from '@playwright/test';
 
 // Meal prep (docs/features/meal-prep.md): a dish cooked ahead for the next day and the freezer, from the
@@ -28,7 +28,8 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
 
   // Open the sheet like a person: tick the next day, two portions more for the freezer, save.
   await page.goto(`/week?from=${first}`);
-  await mealOn(first).locator('[data-tour=plan-meal-prep] > button').click();
+  await openMealMenu(mealOn(first));
+  await mealOn(first).locator('[data-tour=plan-meal-prep]').click();
   const sheet = mealOn(first).locator('form[action="/week/prep"]');
   await expect(sheet).toBeVisible();
   // Seven days on, the chip names the date too, so it is not taken for the cooking day.
@@ -52,14 +53,16 @@ test('Week plan: cook ahead for the next day and the freezer, then cook fresh ag
   // The next day eats from it; "Doch frisch kochen" ends that.
   await page.goto(`/week?from=${second}`);
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toContainText('Gekocht wird am Vortag');
+  await openMealMenu(mealOn(second));
   await afterPost(page, () => mealOn(second).locator('[data-tour=plan-cook-fresh] button').click());
   await expect(mealOn(second).locator('[data-tour=plan-cook-once-hint]')).toHaveCount(0);
-  await expect(mealOn(second).locator('[data-tour=plan-meal-prep] > button')).toBeVisible();
+  await openMealMenu(mealOn(second));
+  await expect(mealOn(second).locator('[data-tour=plan-meal-prep]')).toBeVisible();
 
   // Tidy up: remove both dishes.
   for (const day of [first, second]) {
     await page.goto(`/week?from=${day}`);
-    await afterPost(page, () => mealOn(day).locator('form[action="/week/remove"] button').first().click());
+    await afterPost(page, () => removeMeal(mealOn(day)));
     await expect(mealOn(day)).toHaveCount(0);
   }
 });

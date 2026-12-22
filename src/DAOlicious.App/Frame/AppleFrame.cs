@@ -121,6 +121,21 @@ internal static class AppleFrame
         navigation.SetToolbarHidden(items.Count == 0, animated: true);
     }
 
+    /// <summary>
+    /// Going back by a swipe anywhere on the page would take the swipe that turns a cooking step;
+    /// the swipe from the edge stays.
+    /// </summary>
+    /// <param name="page">The page on top of its stack.</param>
+    public static void ShareSwipes(FramePage page)
+    {
+        if ((OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26))
+            && OnStack(page) is { NavigationController: { } navigation } controller && navigation.TopViewController == controller
+            && navigation.InteractiveContentPopGestureRecognizer is { } swipe)
+        {
+            swipe.Enabled = page.WebView.Address.Chrome is not { Focus: true };
+        }
+    }
+
     /// <summary>The page's controller directly on its navigation stack: itself, or Shell's wrapper around it.</summary>
     private static UIViewController? OnStack(FramePage page)
     {

@@ -13,11 +13,15 @@ Crustaceans butterkrebs
 Crustaceans crevette
 Crustaceans gamba
 Crustaceans garnele
+Crustaceans garnelenrogen
 Crustaceans hummer
+Crustaceans hummerrogen
 Crustaceans kaisergranat
 Crustaceans krabbe
 Crustaceans krabben
+Crustaceans krabbenrogen
 Crustaceans krebs
+Crustaceans krebsrogen
 Crustaceans krevette
 Crustaceans krustentier
 Crustaceans languste
@@ -27,61 +31,133 @@ Crustaceans scampi
 Crustaceans schalentier
 Crustaceans shrimp
 Fish aal
+Fish aalrutte
+Fish aesche
 Fish anchovi
+Fish bacalao
+Fish barramundi
 Fish barsch
+Fish baudroie
+Fish blauhai
+Fish blauleng
 Fish bottarga
+Fish branzino
 Fish brasse
+Fish brosme
 Fish bueckling
 Fish butterfisch
+Fish buttermakrele
+Fish cabillaud
+Fish colin
 Fish dorade
+Fish dornhai
 Fish dorsch
+Fish dorschleber
+Fish drachenkopf
 Fish egli
+Fish escolar
 Fish felchen
 Fish fisch
+Fish fischleber
+Fish flunder
+Fish flussaal
+Fish flusswels
+Fish fogosch
 Fish forelle
+Fish gelbschwanzmakrele
 Fish geraeucherte forelle
 Fish geraeucherter fisch
 Fish geraeucherter lachs
+Fish goldbutt
+Fish hai
+Fish hamachi
 Fish hecht
 Fish heilbutt
 Fish hering
+Fish hoki
+Fish huchen
+Fish hundszunge
+Fish ikura
 Fish kabeljau
 Fish karpfen
 Fish kaviar
+Fish kliesche
+Fish knurrhahn
+Fish koehler
+Fish kretzer
 Fish lachs
 Fish lachsforelle
+Fish leng
+Fish limande
+Fish lodde
+Fish lotte
 Fish loup de mer
+Fish lumb
 Fish mahi mahi
 Fish mahimahi
 Fish makrele
+Fish maraene
+Fish marlin
+Fish masago
 Fish matjes
+Fish meeraesche
+Fish meerbarbe
+Fish merlan
+Fish nagelrochen
 Fish pangasius
+Fish pollack
+Fish pollock
+Fish quappe
+Fish quappenleber
 Fish raeucheraal
 Fish raeucherfisch
 Fish raeucherforelle
 Fish raeucherlachs
+Fish raeucherstoer
+Fish raeucherwels
+Fish raubwels
 Fish rauchlachs
+Fish reinanke
+Fish renke
+Fish rochen
 Fish rogen
 Fish rollmops
+Fish rotauge
 Fish rotbarbe
+Fish rotzunge
 Fish saibling
 Fish sardelle
 Fish sardine
+Fish schleie
+Fish schnapper
 Fish scholle
 Fish schwertfisch
 Fish seehecht
 Fish seelachs
 Fish seeteufel
+Fish seewolf
 Fish seezunge
+Fish silberwels
 Fish skrei
+Fish snapper
 Fish sprotte
+Fish steinbeisser
 Fish steinbutt
+Fish stint
+Fish stoer
+Fish tarama
+Fish taramosalata
 Fish thon
 Fish thunfisch
 Fish tilapia
+Fish tobiko
+Fish truesche
+Fish trueschenleber
+Fish unagi
 Fish waller
 Fish wels
 Fish welsfilet
+Fish wittling
 Fish wolfsbarsch
 Fish zander
 Molluscs auster
@@ -89,6 +165,7 @@ Molluscs calamar
 Molluscs kalmar
 Molluscs krake
 Molluscs muschel
+Molluscs muschelrogen
 Molluscs oktopus
 Molluscs pulpo
 Molluscs schalentier
@@ -107,6 +184,7 @@ Molluscs sepia
 Molluscs tintenfisch
 Molluscs tintenfisch kuchen
 Molluscs tintenfischkuchen
+Molluscs tintenfischrogen
 Molluscs vongole
 Molluscs weinberg schnecke
 Molluscs weinbergschnecke
@@ -509,6 +587,7 @@ Fructans schoko schnecke
 Fructans schokoladen schnecke
 Fructans schokoladenschnecke
 Fructans schokoschnecke
+Fructans schwarzwurzel
 Fructans semmel
 Fructans semmelknoedel
 Fructans spaetzle
@@ -562,6 +641,7 @@ Fructans haselnuss stangen
 Fructans haselnussecke
 Fructans kaese stangen
 Fructans linzer torte
+Fructans mettorte
 Fructans mandel stangen
 Fructans milchreis kuchen
 Fructans milchreiskuchen
@@ -591,6 +671,7 @@ Fructans boerek
 Fructans brownie
 Fructans burek
 Fructans cordon bleu
+Fructans tonkatsu
 Fructans donut
 Fructans doughnut
 Fructans eclair
@@ -1001,6 +1082,7 @@ Gluten haselnuss stangen
 Gluten haselnussecke
 Gluten kaese stangen
 Gluten linzer torte
+Gluten mettorte
 Gluten mandel stangen
 Gluten milchreis kuchen
 Gluten milchreiskuchen
@@ -1011,6 +1093,7 @@ Wheat haselnuss stangen
 Wheat haselnussecke
 Wheat kaese stangen
 Wheat linzer torte
+Wheat mettorte
 Wheat mandel stangen
 Wheat milchreis kuchen
 Wheat milchreiskuchen
@@ -1058,6 +1141,7 @@ Gluten boerek
 Gluten brownie
 Gluten burek
 Gluten cordon bleu
+Gluten tonkatsu
 Gluten donut
 Gluten doughnut
 Gluten eclair
@@ -1114,6 +1198,7 @@ Wheat boerek
 Wheat brownie
 Wheat burek
 Wheat cordon bleu
+Wheat tonkatsu
 Wheat donut
 Wheat doughnut
 Wheat eclair
@@ -1245,6 +1330,7 @@ Lactose raita
 Lactose sahneeis
 Lactose schafsjoghurt
 Lactose schafsmilch
+Lactose schillerlocke
 Lactose schokoeis
 Lactose schokoladeneis
 Lactose semmelknoedel
@@ -1354,6 +1440,7 @@ MammalMeat lamm
 MammalMeat lammfleisch
 MammalMeat landjaeger
 MammalMeat mett
+MammalMeat mettorte
 MammalMeat milchlamm
 MammalMeat mortadella
 MammalMeat nduja
@@ -1400,6 +1487,7 @@ Mannitol champignon
 Mannitol egerling
 Mannitol kaiserschote
 Mannitol karfiol
+Mannitol romanesco
 Mannitol kefe
 Mannitol mannit
 Mannitol pilz
@@ -1461,6 +1549,7 @@ Meat lammfleisch
 Meat landjaeger
 Meat leberkaese
 Meat mett
+Meat mettorte
 Meat milchlamm
 Meat mortadella
 Meat nduja
@@ -1505,6 +1594,7 @@ Meat zicklein
 Meat ziegenfleisch
 Meat bison
 Meat cordon bleu
+Meat tonkatsu
 Meat foie gras
 Meat gitzi
 Meat hacktaetschli
@@ -1645,6 +1735,9 @@ MugwortPollenFoods anis
 MugwortPollenFoods cumin
 MugwortPollenFoods dill
 MugwortPollenFoods fenchel
+MugwortPollenFoods five spice
+MugwortPollenFoods fuenf gewuerz
+MugwortPollenFoods fuenfgewuerz
 MugwortPollenFoods karotte
 MugwortPollenFoods koriander
 MugwortPollenFoods kreuzkuemmel
@@ -1820,6 +1913,7 @@ Nickel walnussstueck
 Nickel zimtstern
 Nickel haselnussstange
 Nickel linzertorte
+Nickel vollkornreiskuchen
 Nickel mandelhoernchen
 Nickel mandelstange
 Nickel nussecke
@@ -1917,14 +2011,8 @@ Nightshades tabasco
 Nightshades tamarillo
 Nightshades tomatenmark
 Nightshades tomatillo
-Nightshades bamberger hoernchen
 Nightshades reibe kuchen
 Nightshades reibekuchen
-Nightshades hoernchen kartoffel
-Nightshades hoernchenkartoffel
-Nightshades kartoffel hoernchen
-Nightshades kartoffelhoernchen
-Nightshades kartoffeln hoernchen
 Nightshades tonkatsu sauce
 Nightshades tonkatsu sosse
 Nightshades tonkatsusauce
@@ -1975,6 +2063,7 @@ Pork kassler
 Pork rippli
 Pork lachsschinken
 Pork mett
+Pork mettorte
 Pork mortadella
 Pork nduja
 Pork salsiccia
@@ -2005,6 +2094,9 @@ Salicylates dattel
 Salicylates doerrpflaume
 Salicylates edelsuess
 Salicylates feigen getrocknet
+Salicylates five spice
+Salicylates fuenf gewuerz
+Salicylates fuenfgewuerz
 Salicylates garam masala
 Salicylates getrocknete aprikose
 Salicylates getrocknete feige
@@ -2276,6 +2368,19 @@ Crustaceans insektenmehl
 Crustaceans mealworm
 Crustaceans mehlwuerm
 Crustaceans mehlwurm
+Insects buffalowuerm
+Insects buffalowurm
+Insects cricket
+Insects grillenmehl
+Insects grillenpulver
+Insects hausgrille
+Insects heimchen
+Insects heuschrecke
+Insects insekt
+Insects insektenmehl
+Insects mealworm
+Insects mehlwuerm
+Insects mehlwurm
 Molluscs cricket
 Molluscs grillenmehl
 Molluscs grillenpulver

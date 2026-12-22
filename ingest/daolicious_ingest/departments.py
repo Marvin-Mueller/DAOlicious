@@ -4,7 +4,8 @@ Ingest-side, deterministic and offline: the ingredient's canonical name (or its 
 when there is none) is matched against the hand-kept vocabulary in ``departments.json``.
 A stem matches at the end of a word, so the head of a German compound decides
 ("Schlagsahne" -> dairy, "Kokosmilch" -> pantry because the longer stem wins), with the
-usual plural endings. Stems of one or two letters match whole words only ("Ei"). Frozen
+usual plural endings. Stems of one or two letters match whole words only ("Ei"); a longer stem
+that hides in other words does so with a leading "=" ("=hai" is not in "Thai"). Frozen
 markers ("TK", "tiefgekühlt") win over everything and also match at the start of a word.
 Unknown ingredients land in ``other``.
 
@@ -27,6 +28,8 @@ OTHER = "other"
 FROZEN = "frozen"
 #: Stems this short match whole words only ("ei" must not catch "Brei").
 _WHOLE_WORD_MAX = 2
+#: Marks a longer stem that matches whole words (and their plurals) only.
+_WHOLE_WORD = "="
 _VOCABULARY = Path(__file__).with_name("departments.json")
 _PLURAL_ENDINGS = ("", "n", "en", "e", "s", "es", "er", "nen")
 _FREE_ADJECTIVE = re.compile(r"frei(e|er|es|en|em)?$")
@@ -62,6 +65,8 @@ def normalize(text: str) -> str:
 
 def word_matches(word: str, stem: str) -> bool:
     """A stem matches at the end of a word with the usual plural endings; short stems whole only."""
+    if stem.startswith(_WHOLE_WORD):
+        return any(word == stem[1:] + ending for ending in _PLURAL_ENDINGS)
     if len(stem) <= _WHOLE_WORD_MAX:
         return word == stem
     return any(word.endswith(stem + ending) for ending in _PLURAL_ENDINGS)

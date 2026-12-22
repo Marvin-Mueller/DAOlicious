@@ -13,6 +13,11 @@ public class FilledBakeryNamesTests
     private static readonly string[] Pastries =
         ["ecken", "stangen", "gipfel", "hoernchen", "schnecken", "kuchen", "strudel", "kipferl", "cookies"];
 
+    private const FoodTraits Stated =
+        FoodTraits.Peanut | FoodTraits.TreeNuts | TreeNutKinds.All | FoodTraits.Milk | FoodTraits.Egg
+            | FoodTraits.Soy | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Celery | FoodTraits.Mustard
+            | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Meat | MeatKinds.All;
+
     [Theory]
     [InlineData("butter", "100 g Butter für den Kuchen")]
     [InlineData("butter", "100 g Butter (für die Torte)")]
@@ -50,6 +55,8 @@ public class FilledBakeryNamesTests
     [InlineData("grillschnecke", "1 Grillschnecke")]
     [InlineData("torten-guss", "1 Pck. Torten-Guss")]
     [InlineData("kuchen-glasur", "Kuchen-Glasur")]
+    [InlineData("torten-creme", "Torten-Creme")]
+    [InlineData("butter für den teig und boden", "Butter für den Teig und Boden")]
     public void Bake_NamedAsThePurpose_IsNoIngredient(string canonical, string line) =>
         Assert.False(Contains(canonical, line).HasFlag(FoodTraits.Gluten), line);
 
@@ -67,6 +74,9 @@ public class FilledBakeryNamesTests
     [InlineData("backmischung", "Backmischung (hell) für den Schokokuchen")]
     [InlineData("schnitzel", "4 Schnitzel für 4 Personen paniert")]
     [InlineData("kuchen-reste", "200 g Kuchen-Reste")]
+    [InlineData("schnitzel", "4 Schnitzel für 4 Personen paniert und gebraten")]
+    [InlineData("teig und butter", "Teig und Butter")]
+    [InlineData("boden und butter", "1 Boden und Butter")]
     public void Bake_NamedAsTheProduct_Counts(string canonical, string line) =>
         Assert.True(Contains(canonical, line).HasFlag(FoodTraits.Gluten | FoodTraits.Wheat), line);
 
@@ -86,6 +96,69 @@ public class FilledBakeryNamesTests
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Wheat));
     }
 
+    [Theory]
+    [InlineData("teig", "1 Teig (glutenfrei)")]
+    [InlineData("boden", "1 Boden (glutenfrei)")]
+    public void GlutenFreeDough_MayStillContainWheat(string canonical, string line) =>
+        Assert.True(Kb.LookupProfile(canonical, line)!.MayContain.HasFlag(FoodTraits.Wheat));
+
+    /// <summary>A dough says what it is made for, but need not hold that bake's nuts.</summary>
+    [Fact]
+    public void DoughForABake_HoldsItsFillingOnlyAsMay()
+    {
+        var profile = Kb.LookupProfile("mürbeteig", "1 Mürbeteig für Linzertorte")!;
+        Assert.False(profile.Contains.HasFlag(FoodTraits.TreeNuts));
+        Assert.True(profile.MayContain.HasFlag(FoodTraits.TreeNuts));
+        Assert.True(Contains("backmischung", "Backmischung für Linzertorte").HasFlag(FoodTraits.TreeNuts));
+    }
+
+    /// <summary>Entries that hold only as a whole word still count as the filling of a joined bake.</summary>
+    [Theory]
+    [InlineData("hackstrudel", FoodTraits.Meat)]
+    [InlineData("hackkuchen", FoodTraits.Meat)]
+    [InlineData("rotweinkuchen", FoodTraits.Alcohol)]
+    [InlineData("rumkuchen", FoodTraits.Alcohol)]
+    [InlineData("rumtorte", FoodTraits.Alcohol)]
+    [InlineData("weintorte", FoodTraits.Alcohol)]
+    [InlineData("aalkuchen", FoodTraits.Fish)]
+    public void Filling_KnownAsAWholeWord_Counts(string canonical, FoodTraits trait) =>
+        Assert.True(Contains(canonical, canonical).HasFlag(trait | FoodTraits.Gluten));
+
+    [Theory]
+    [InlineData("blubberstrudel", true)]
+    [InlineData("blubber-kuchen", true)]
+    [InlineData("blubbercookies", true)]
+    [InlineData("kuchen", false)]
+    [InlineData("marmorkuchen", false)]
+    [InlineData("apfelstrudel", false)]
+    [InlineData("himbeereiskuchen", false)]
+    [InlineData("mini-kuchen", false)]
+    public void Bake_WithAFillingNobodyKnows_StaysUnknown(string canonical, bool unknown)
+    {
+        Assert.Equal(unknown, Kb.GapOf(canonical, canonical) == KnowledgeGap.Unknown);
+        Assert.True(Contains(canonical, canonical).HasFlag(FoodTraits.Gluten));
+    }
+
+    /// <summary>"Teig" is known only as the name, so in a joined line it must bring its traits too.</summary>
+    [Fact]
+    public void JoinedLine_CarriesTheTraitsOfEveryPart()
+    {
+        var lost =
+            from entry in TraitMatcher.LoadEmbedded().Entries
+            where entry.Mode == TraitMatchMode.Name && entry.Contains != FoodTraits.None
+            from line in new[] { $"{entry.Key} und salz", $"salz und {entry.Key}" }
+            where (entry.Contains & ~Contains(line, line)) != FoodTraits.None && Kb.GapOf(line, line) != KnowledgeGap.Unknown
+            select line;
+        Assert.Equal("", string.Join(", ", lost));
+    }
+
+    [Theory]
+    [InlineData("kartoffel-hörnchen", "Kartoffel-Hörnchen")]
+    [InlineData("hörnchen-kartoffeln", "Hörnchen-Kartoffeln")]
+    [InlineData("bamberger hörnchen", "Bamberger Hörnchen")]
+    public void PotatoVariety_KeepsTheSwapsOfThePotato(string canonical, string line) =>
+        Assert.Contains(Kb.FindAll(canonical, line, CookingContext.Any), s => s.ToDisplay.StartsWith("Süsskartoffel", StringComparison.Ordinal));
+
     /// <summary>The coating is known, the food in it is not: the line must stay a gap.</summary>
     [Fact]
     public void BreadedUnknownFood_StaysUnknown()
@@ -103,22 +176,42 @@ public class FilledBakeryNamesTests
     [Fact]
     public void Pastry_KeepsTheAllergensAndMeatOfItsFilling()
     {
-        const FoodTraits stated = FoodTraits.Peanut | FoodTraits.TreeNuts | TreeNutKinds.All | FoodTraits.Milk | FoodTraits.Egg
-            | FoodTraits.Soy | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs | FoodTraits.Celery | FoodTraits.Mustard
-            | FoodTraits.Sesame | FoodTraits.Lupin | FoodTraits.Meat | MeatKinds.All;
         var matcher = TraitMatcher.LoadEmbedded();
         var lost =
             from entry in matcher.Entries
-            where ((entry.Contains | entry.MayContain) & stated) != FoodTraits.None && !entry.Bake
+            where ((entry.Contains | entry.MayContain) & Stated) != FoodTraits.None && !entry.Bake
             from start in new[] { entry.Key, $"{entry.Key}-" }
             let alone = matcher.Match(start + "xxx") // what the filling says in front of a word nobody knows
             from pastry in Pastries
             let name = start + pastry
             let filled = matcher.Match(name)
-            where (alone.Contains & stated & ~filled.Contains) != FoodTraits.None
-                || (alone.MayContain & stated & ~(filled.Contains | filled.MayContain)) != FoodTraits.None
+            where (alone.Contains & Stated & ~filled.Contains) != FoodTraits.None
+                || (alone.MayContain & Stated & ~(filled.Contains | filled.MayContain)) != FoodTraits.None
             select name;
-        Assert.Equal("", string.Join(" ", lost.Distinct()));
+        var names = string.Join(" ", lost.Distinct());
+        Assert.True(names.Length == 0, names);
+    }
+
+    /// <summary>
+    /// The joined name of every entry that states an allergen, meat or alcohol must carry it, or
+    /// the line must stay unchecked: otherwise "Rumkuchen" would show as fine without alcohol.
+    /// </summary>
+    [Fact]
+    public void Pastry_CarriesItsFilling_OrStaysUnknown()
+    {
+        const FoodTraits stated = Stated | FoodTraits.Alcohol;
+        var lost =
+            from entry in TraitMatcher.LoadEmbedded().Entries
+            where (entry.Contains & stated) != FoodTraits.None && !entry.Bake && !entry.Key.Contains(' ', StringComparison.Ordinal)
+                && entry.Key != "kirsch" // alone the spirit, in a joined name the cherry
+            // Such a name is the animal only with its cut: "Brosmenkuchen" holds breadcrumbs.
+            let filling = entry.Mode == TraitMatchMode.BeforeCut ? entry.Key + "filet" : entry.Key
+            from pastry in Pastries.Except(["ecken", "stangen"])
+            from name in new[] { filling + pastry, $"{filling}-{pastry}" }
+            where (entry.Contains & stated & ~Contains(name, name)) != FoodTraits.None && Kb.GapOf(name, name) != KnowledgeGap.Unknown
+            select name;
+        var names = string.Join(" ", lost.Distinct());
+        Assert.True(names.Length == 0, names);
     }
 
     [Theory]

@@ -108,6 +108,9 @@ public sealed record Substitution(
     /// </summary>
     public string? Product { get; init; }
 
+    /// <summary>Names in other languages next to the German one, for <see cref="VerdictRule.IsRefused"/>.</summary>
+    public IReadOnlyList<string> TranslatedNames { get; init; } = [];
+
     /// <summary>
     /// Amount of the substitute per amount of the original (0.5 = half as much); null = 1:1.
     /// From the knowledge base, persisted in the flags; the adapted recipe view (ADR 0034)

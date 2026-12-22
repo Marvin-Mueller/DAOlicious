@@ -32,8 +32,7 @@
 
 .label-words__heading {
     margin: 0 0 var(--space-2);
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
 }
 
 .label-words__heading::first-letter { text-transform: uppercase; }
@@ -43,7 +42,7 @@
     align-items: center;
     gap: var(--space-1);
     margin: var(--space-2) 0 var(--space-1);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
     color: var(--color-text-2);
 }
 
@@ -68,7 +67,7 @@
     border-radius: var(--radius-pill);
     background: var(--color-surface-2);
     color: var(--color-text);
-    font-size: var(--text-sm);
+    font: var(--type-subhead);
 }
 
 .word-tag__gloss { color: var(--color-text-2); }

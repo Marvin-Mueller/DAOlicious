@@ -1,0 +1,158 @@
+@using DAOlicious.Data
+@* The shopping list as the native app shows it: add, tick off, done. Same parts as the web's
+   ShoppingListPage, which adds markets, prices and products from the household's stores. *@
+@if (_open.Count > 0)
+{
+    <header class="page-header">
+        <p class="page-subtitle">@T.Plural("Shopping.Open", _open.Count)</p>
+    </header>
+}
+
+<form class="shop-add" @onsubmit="AddAsync">
+    <label for="shop-add-name" class="visually-hidden">@T["Shopping.AddLabel"]</label>
+    <input id="shop-add-name" class="input" maxlength="@ShoppingList.MaxNameLength" enterkeyhint="done"
+           placeholder="@T["Shopping.AddPlaceholder"]" autocomplete="off" required @bind="_name" @bind:event="oninput" />
+    <ShopAddDepartment @key="_added" OnPick="department => _department = department" />
+    <button type="submit" class="btn btn--secondary shop-add__btn" aria-label="@T["Shopping.Add"]"><Icon Name="plus" /></button>
+</form>
+
+@if (Trouble == SyncTrouble.AppTooOld)
+{
+    <Notice Kind="warn" Title="@(Unsent ? T["Shopping.Offline.Pending"] : null)">@T["App.TooOld"]</Notice>
+}
+else if (Unsent && Trouble is { } trouble)
+{
+    <Notice Title="@T["Shopping.Offline.Pending"]">
+        @(trouble == SyncTrouble.Offline ? T["App.Offline.Pending"] : T["App.ServerFailed.Pending"])
+    </Notice>
+}
+
+@if (Refused is { } refused)
+{
+    <Notice Kind="warn" Title="@T["App.Refused"]">
+        @if (refused.Count > 0)
+        {
+            <p>@string.Join(", ", refused)</p>
+        }
+        <p>@T["App.Refused.Text"]</p>
+        <span class="notice__action"><button type="button" class="btn btn--quiet" @onclick="OnRefusedSeen">@T["Common.Close"]</button></span>
+    </Notice>
+}
+
+@if (Lines.Count == 0)
+{
+    <EmptyState Title="@T["Shopping.Empty"]" IconName="bag">
+        <Actions><a href="/" class="btn btn--secondary">@T["Common.ToRecipes"]</a></Actions>
+    </EmptyState>
+}
+else if (_open.Count == 0)
+{
+    <Notice Kind="success" Title="@T["Shopping.AllDone"]" />
+}
+else
+{
+    <ShopDepartments Groups="_groups" Line="Row" />
+}
+
+@if (_done.Count > 0)
+{
+    <details class="section shop-done">
+        <summary class="shop-done__summary" @ref="_doneSummary">@T["Shopping.Done", _done.Count]<Icon Name="chevron-down" Class="shop-done__chevron" /></summary>
+        <ShopLines Lines="_done" Line="Row" Label="@T["Shopping.DoneList"]" />
+    </details>
+}
+
+@code {
+    private List<ShoppingLine> _open = [];
+    private List<ShoppingLine> _done = [];
+    private IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> _groups = [];
+    private bool _showAddedBy;
+    private bool _showRecipes;
+    private string _name = "";
+    private string? _department;
+    private int _added;
+    private ElementReference _doneSummary;
+    private (string? Key, int Turn) _focus;
+    private bool _focusDone;
+
+    /// <summary>The list's lines, open and done.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Lines { get; set; } = [];
+
+    /// <summary>The device's today.</summary>
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    /// <summary>Name of the signed-in account: lines only say who added them when it was somebody else.</summary>
+    [Parameter] public string? Me { get; set; }
+
+    /// <summary>Why the list is not in step with the server; null when it is.</summary>
+    [Parameter] public SyncTrouble? Trouble { get; set; }
+
+    /// <summary>Changes wait on the device for the server.</summary>
+    [Parameter] public bool Unsent { get; set; }
+
+    /// <summary>Names of lines the server did not take, empty when only other changes were refused; null when it took all.</summary>
+    [Parameter] public IReadOnlyList<string>? Refused { get; set; }
+
+    /// <summary>The person closed the notice about <see cref="Refused"/>.</summary>
+    [Parameter] public EventCallback OnRefusedSeen { get; set; }
+
+    /// <summary>A line was ticked off or opened again; carries the line as it was.</summary>
+    [Parameter, EditorRequired] public EventCallback<ShoppingLine> OnTick { get; set; }
+
+    /// <summary>An own line was typed in, with the department picked for it (null: guess).</summary>
+    [Parameter, EditorRequired] public EventCallback<(string Name, string? Department)> OnAdd { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var lines = ShoppingList.InWalkingOrder(Lines, walkingOrder: null);
+        _open = [.. lines.Where(l => !l.Done)];
+        _done = [.. lines.Where(l => l.Done)];
+        _groups = ShoppingList.ByDepartment(_open);
+        _showAddedBy = lines.Any(l => l.AddedBy?.Any(name => name != Me) == true);
+        _showRecipes = lines.SelectMany(l => l.Recipes).Distinct().Skip(1).Any();
+    }
+
+    // Each request holds for one render only: a row that is created anew later must not take the
+    // focus out of the field while somebody types.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var focusDone = _focusDone;
+        ForgetFocus();
+        if (focusDone && _done.Count > 0)
+        {
+            await _doneSummary.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private void ForgetFocus() => (_focus.Key, _focusDone) = (null, false);
+
+    private RenderFragment Row(ShoppingLine line) =>
+        @<ShopItem Line="line" Today="Today" ShowAddedBy="_showAddedBy" ShowRecipes="_showRecipes" OnTick="() => TickAsync(line)"
+                   FocusTurn="line.Key == _focus.Key ? _focus.Turn : 0" />;
+
+    // The tapped line moves to the other list; without this the focus would fall back to the page's start.
+    private Task TickAsync(ShoppingLine line)
+    {
+        List<ShoppingLine> shown = line.Done ? _done : [.. _groups.SelectMany(group => group.Lines)];
+        var at = shown.FindIndex(l => l.Key == line.Key);
+        var next = shown.ElementAtOrDefault(at + 1) ?? shown.ElementAtOrDefault(at - 1);
+        // The last open line leaves only the done ones, the last done line only itself among the open ones.
+        _focus = (next?.Key ?? (line.Done ? line.Key : null), _focus.Turn + 1);
+        _focusDone = next is null && !line.Done;
+        return OnTick.InvokeAsync(line);
+    }
+
+    private async Task AddAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            return;
+        }
+
+        ForgetFocus();
+        var line = (_name, _department);
+        // A new key gives the picker back its first choice.
+        (_name, _department, _added) = ("", null, _added + 1);
+        await OnAdd.InvokeAsync(line);
+    }
+}

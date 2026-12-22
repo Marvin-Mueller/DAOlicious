@@ -3,3 +3,13 @@
 .shop-item__price-other {
   white-space: nowrap;
 }
+
+/* The last price at the row's end, quiet and in tabular figures (prototype). */
+.shop-item__price {
+  flex: none;
+  margin-inline-start: auto;
+  padding-top: 0.125rem;
+  color: var(--color-text-2);
+  font: var(--type-subhead);
+  font-variant-numeric: tabular-nums;
+}

@@ -15,7 +15,7 @@
     gap: var(--space-2);
     margin: var(--space-3) 0 0;
     color: var(--color-text-2);
-    font-size: var(--text-sm);
+    font: var(--type-footnote);
 }
 
 .recipe-book__line .icon { flex: none; width: 18px; height: 18px; }

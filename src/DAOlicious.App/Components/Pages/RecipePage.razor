@@ -1,5 +1,5 @@
 @page "/recipe/{Id}"
-@inject DAOlicious.App.Demo.DemoRecipes Recipes
+@inherits HouseholdView
 
 @* The recipe between the native bars; the content is shared (docs/plans/native-app.md, 18c-4). *@
 @if (_recipe is { } recipe && _chrome is not null)
@@ -15,6 +15,12 @@
     [Parameter] public string Id { get; set; } = "";
 
     protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Read();
+    }
+
+    protected override void Read()
     {
         _recipe = Recipes.Find(Id);
         _chrome = _recipe is null ? null : RecipeChrome.For(T, new(_recipe.Id, _recipe.Title)

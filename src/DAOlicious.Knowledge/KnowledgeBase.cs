@@ -124,14 +124,11 @@ public sealed partial class KnowledgeBase(
 
         // Allergens and lactose count as checked only through a trait entry that states something.
         // Trait-less entries only guard against a wrong match ("drink", "brotaufstrich"), and a
-        // lactose value alone says nothing about allergens: both stay unknown.
-        var checkedOtherwise = match.Entries.Any(States);
+        // lactose value alone says nothing about allergens: both stay unknown. So does a bake
+        // whose filling nobody knows ("Blubberstrudel").
+        var checkedOtherwise = match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling));
         return checkedOtherwise ? KnowledgeGap.Histamine : KnowledgeGap.Unknown;
     }
-
-    private static bool States(TraitEntry entry) =>
-        !entry.Coating
-        && (entry.Contains != FoodTraits.None || entry.MayContain != FoodTraits.None || entry.Lactose is not null);
 
     private (TraitMatch Match, HistamineProfile? Histamine, LactoseLoad? Lactose) Lookup(string canonicalName, string? rawText)
     {

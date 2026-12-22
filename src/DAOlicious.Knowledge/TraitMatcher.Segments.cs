@@ -125,7 +125,8 @@ public sealed partial class TraitMatcher
 
             var start = f.End - f.Entry.Key.Length;
             var afterProtein = found.Any(p => IsProtein(p.Entry) && p.End <= start
-                && CutLinks.Contains(TrimOneSpace(text[p.End..start]), StringComparer.Ordinal));
+                && TrimOneSpace(text[p.End..start]) is var gap
+                && (CutLinks.Contains(gap, StringComparer.Ordinal) || OnlyCutsBetweenRegex().IsMatch(gap)));
             return afterProtein
                 ? (f.Entry with { Contains = f.Entry.Contains & ~meat, MayContain = f.Entry.MayContain & ~meat, Alternatives = [] }, f.End)
                 : f;

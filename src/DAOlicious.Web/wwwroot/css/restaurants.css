@@ -54,8 +54,7 @@
 
 .restaurant-person__name {
     margin: 0 0 var(--space-2);
-    font-size: var(--text-md);
-    font-weight: var(--weight-strong);
+    font: var(--type-headline);
 }
 
 .restaurant-order {

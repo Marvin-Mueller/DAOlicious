@@ -1,0 +1,239 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject DeviceMeasures Device
+
+@* The cooking mode (docs/features/cooking-mode.md): one step per screen, timers from the step text. Shared by
+   the web page and the native app; js/cooking.js pages through the steps and runs the timers.
+   What needs the household's stores or an own sheet on the page comes in through the slots. *@
+<div class="cook" data-live-hold data-cook="@Recipe.Id"
+     data-text-done="@T["Cook.Timer.Done"]" data-text-cancel="@T["Cook.Timer.Cancel"]"
+     data-text-dismiss="@T["Cook.Timer.Dismiss"]" data-text-notify="@T["Cook.Timer.Notify"]"
+     data-text-clock="@T["Cook.Timer.InClock"]" data-text-open="@T["Cook.Timer.Open"]" data-page-title="@T["Page.Title", T["Cook.Title", Recipe.Title]]">
+    @* The timer's cancel icon, cloned by js/cooking.js (one icon set, Icon.razor). *@
+    <template data-icon="x"><Icon Name="x" /></template>
+    @* Bar and progress stay on top while the steps change below. *@
+    <div class="cook__top">
+        @* One segment per screen; the title stays for screen readers and the tab. *@
+        <header class="cook__bar">
+            @Close
+            <h1 class="cook__title visually-hidden">@Recipe.Title</h1>
+            @* Past about two dozen screens the segments get too thin: one continuous line instead. *@
+            <div class="cook__progress" style="@(Last + 1 <= MaxSegments ? $"--cook-screens: {Last + 1}" : null)" aria-hidden="true"><span data-cook-bar></span></div>
+            @Tools
+        </header>
+    </div>
+
+    <ol class="cook__steps">
+        <li class="cook-step is-current" id="schritt-0" data-step>
+            <p class="cook-step__label">@T["Cook.Prepare"]@LabelTools</p>
+            <p class="cook-step__verdict"><VerdictBadge Verdict="Recipe.Verdict" Uncertain="Recipe.Uncertain" /></p>
+            @* Lines carry their substitute only when every flag found its line (IngredientMarks); flags
+               without a line, also those inside a homemade ingredient, are listed here. *@
+            @if (_unmarked.Count > 0)
+            {
+                <p class="cook-step__sub">@T["Cook.WatchOut"]</p>
+                <ul class="list cook-step__list cook-step__watch">
+                    @foreach (var flag in _unmarked)
+                    {
+                        <li><CookLine Text="@flag.DisplayName" Flag="flag" SwapSheet="@SwapSheet?.Invoke(flag)" SwapHref="@SwapHref?.Invoke(flag)" /></li>
+                    }
+                </ul>
+            }
+            @if (Recipe.Ingredients.Count > 0)
+            {
+                <p class="hint">@T["Cook.Prepare.Hint"]</p>
+                <ul class="list cook-step__list">
+                    @foreach (var i in Enumerable.Range(0, Recipe.Ingredients.Count).Where(i => !LeftOutLines.Contains(i)))
+                    {
+                        <li>@Line(i)</li>
+                    }
+                </ul>
+                @if (LeftOutLines.Count > 0)
+                {
+                    @* Named like the recipe page's summary, so nobody wonders where the line went. *@
+                    <p class="hint" data-testid="cook-left-out">@T["Recipe.Adapt.LeftOut"] @string.Join(", ", LeftOutLines.Order().Select(i => _marks[i]!.DisplayName).Distinct(StringComparer.OrdinalIgnoreCase))</p>
+                }
+                <ChecksReset RecipeId="@Recipe.Id" />
+            }
+            @if (Last == 0)
+            {
+                @End
+            }
+            @Nav(0)
+        </li>
+        @foreach (var screen in _screens)
+        {
+            var used = _used[screen.Number - 1].Where(i => !LeftOutLines.Contains(i)).ToList();
+            <li class="cook-step" id="schritt-@screen.Number" data-step>
+                <p class="cook-step__label">
+                    @T["Cook.Step", screen.Step, Recipe.Instructions.Count]
+                    @if (screen.PartCount > 1)
+                    {
+                        <span class="cook-step__part">@T["Cook.Part", screen.Part, screen.PartCount]</span>
+                    }
+                    @LabelTools
+                </p>
+                <p class="cook-step__text">
+                    @foreach (var part in StepTimers.Split(screen.Text))
+                    {
+                        @if (part.Seconds is { } seconds)
+                        {
+                            <button type="button" class="timer-chip" data-timer="@seconds"
+                                    data-label="@T["Cook.Timer.Label", screen.Step, part.Text]"
+                                    data-step-no="@screen.Step" aria-label="@T["Cook.Timer.SetTo", part.Text]"><Icon Name="clock" />@part.Text</button>
+                        }
+                        else if (Adapted is not null || LeftOut.Count > 0)
+                        {
+                            <AdaptedText Segments="AdaptedRecipe.MarkStep(Device.Step(part.Text), Adapted, LeftOut, _lineNames)" InStep="true" />
+                        }
+                        else
+                        {
+                            @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
+                            @Device.Step(part.Text)
+                        }
+                    }
+                </p>
+                @(StepExtras is null ? null : StepExtras(screen))
+                @if (screen.Note is { } note)
+                {
+                    <p class="cook-step__note"><Icon Name="info" /><span>@note</span></p>
+                }
+                @if (used.Count > 0)
+                {
+                    <section class="cook-step__uses" aria-label="@T["Cook.Uses"]">
+                        <p class="cook-step__sub">@T["Cook.Uses"]</p>
+                        <ul class="list cook-step__list">
+                            @foreach (var i in used)
+                            {
+                                <li>@Line(i)</li>
+                            }
+                        </ul>
+                    </section>
+                }
+                @if (screen.Number == Last)
+                {
+                    @End
+                }
+                @Nav(screen.Number)
+            </li>
+        }
+    </ol>
+
+    @Sheets
+
+    @* Running timers, filled by js/cooking.js; fixed above back/next, so nothing moves. *@
+    <section class="cook__timers" data-cook-timers aria-label="@T["Cook.Timers"]" hidden>
+        @if (ClockHref is not null)
+        {
+            @* iPhone only, until set up (js/cooking.js): run timers in the Clock app, on the lock screen. *@
+            <a href="@ClockHref" class="cook__clock" data-cook-clock hidden>@T["Cook.Timer.ToClock"]</a>
+        }
+    </section>
+    <CookTimerHero />
+    @* Only a finished timer is announced, not the countdown. *@
+    <p class="visually-hidden" data-cook-announce aria-live="assertive"></p>
+
+    @if (Last == 0)
+    {
+        <p class="hint">@T["Recipe.NoSteps"]</p>
+    }
+</div>
+
+@code {
+    /// <summary>Most screens the progress line still shows as segments.</summary>
+    private const int MaxSegments = 24;
+
+    /// <summary>The recipe, evaluated for "Today for".</summary>
+    [Parameter, EditorRequired] public RecipeDetail Recipe { get; set; } = null!;
+
+    /// <summary>What the amounts are multiplied by for the people eating along.</summary>
+    [Parameter] public double Factor { get; set; } = 1.0;
+
+    /// <summary>The adapted view the recipe page showed; null = as written.</summary>
+    [Parameter] public AdaptedRecipe? Adapted { get; set; }
+
+    /// <summary>Names of the lines the adapted view leaves out, marked in the steps as on the recipe page.</summary>
+    [Parameter] public IReadOnlyList<string> LeftOut { get; set; } = [];
+
+    /// <summary>Positions of those lines: not to lay out or tick off here either.</summary>
+    [Parameter] public IReadOnlySet<int> LeftOutLines { get; set; } = new HashSet<int>();
+
+    /// <summary>The recipe page, where the last screen leads back to.</summary>
+    [Parameter, EditorRequired] public string RecipeUrl { get; set; } = "";
+
+    /// <summary>This page's full path: with a base address a bare "#schritt-1" would point to the start page.</summary>
+    [Parameter, EditorRequired] public string CookUrl { get; set; } = "";
+
+    /// <summary>Id of the sheet about a flag's substitute, null when it has none (web).</summary>
+    [Parameter] public Func<FlaggedIngredientDto, string?>? SwapSheet { get; set; }
+
+    /// <summary>Address of the sheet about a flag's substitute, null when it has none (native app).</summary>
+    [Parameter] public Func<FlaggedIngredientDto, string?>? SwapHref { get; set; }
+
+    /// <summary>The guide that runs timers in the Clock app; null where the page cannot use it.</summary>
+    [Parameter] public string? ClockHref { get; set; }
+
+    /// <summary>The way out at the start of the bar; the native app has its own bar for that.</summary>
+    [Parameter] public RenderFragment? Close { get; set; }
+
+    /// <summary>Buttons at the end of the bar.</summary>
+    [Parameter] public RenderFragment? Tools { get; set; }
+
+    /// <summary>Buttons beside every screen's label.</summary>
+    [Parameter] public RenderFragment? LabelTools { get; set; }
+
+    /// <summary>What follows a step's text: pictures, how-tos, a hint for kids.</summary>
+    [Parameter] public RenderFragment<CookScreen>? StepExtras { get; set; }
+
+    /// <summary>The end of the last screen, e.g. "How was it?".</summary>
+    [Parameter] public RenderFragment? End { get; set; }
+
+    /// <summary>The page's own sheets.</summary>
+    [Parameter] public RenderFragment? Sheets { get; set; }
+
+    private IReadOnlyList<CookScreen> _screens = [];
+    private IReadOnlyList<IReadOnlyList<int>> _used = [];
+    private IReadOnlyList<FlaggedIngredientDto?> _marks = [];
+    private List<FlaggedIngredientDto> _unmarked = [];
+    private IReadOnlyList<string> _lineNames = [];
+
+    private int Last => _screens.Count;
+
+    protected override void OnParametersSet()
+    {
+        _screens = CookScreen.Of(Recipe.Instructions);
+        // A name listed twice (dough and filling) goes to one screen each, in list order.
+        _used = StepIngredients.ForAll([.. _screens.Select(screen => screen.Text)], Recipe.Ingredients);
+        _marks = IngredientMarks.Match(Recipe.Ingredients, Recipe.Flags);
+        _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).OrderByDescending(FlagText.Blocks)];
+        _lineNames = AdaptedRecipe.LineNames(Recipe);
+    }
+
+    /// <summary>An ingredient line that can be ticked off; its position is shared by every screen and the recipe page.</summary>
+    private RenderFragment Line(int index) => __builder =>
+    {
+        var line = Recipe.Ingredients[index];
+        var flag = _marks[index];
+        <CookLine Index="index" Line="line" Text="@Portions.ScaleLine(line.RawText, line.Amount, line.Unit, Factor)" Flag="flag" Adapted="Adapted?.LineAt(index)"
+                  SwapSheet="@(flag is null ? null : SwapSheet?.Invoke(flag))" SwapHref="@(flag is null ? null : SwapHref?.Invoke(flag))" />
+    };
+
+    /// <summary>Back and next as anchors, so they work without JavaScript; the last screen leads back to the recipe.</summary>
+    private RenderFragment Nav(int n) => __builder =>
+    {
+        <nav class="cook-step__nav" aria-label="@T["Cook.Nav"]">
+            @if (n > 0)
+            {
+                <a href="@CookUrl#schritt-@(n - 1)" class="btn btn--secondary" data-cook-go="@(n - 1)"><Icon Name="chevron-left" />@T["Cook.Back"]</a>
+            }
+            @if (n < Last)
+            {
+                <a href="@CookUrl#schritt-@(n + 1)" class="btn btn--primary" data-cook-go="@(n + 1)">@T["Cook.Next"]<Icon Name="chevron-right" /></a>
+            }
+            else
+            {
+                <a href="@RecipeUrl" class="btn btn--primary"><Icon Name="check" />@T["Cook.Finish"]</a>
+            }
+        </nav>
+    };
+}
