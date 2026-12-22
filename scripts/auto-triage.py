@@ -275,7 +275,12 @@ def dev(passthrough: list[str]) -> list[str]:
 
     b = budget("dev", passthrough)
     auto_open = [p for p in prs if is_auto(p) and p["user"]["login"] != "dependabot[bot]"]
-    in_progress = sum(1 for p in auto_open if "auto:in-progress" in labels(p))
+    # With auto:review-requested the lock is a reviewer's, which takes no developer slot.
+    in_progress = sum(
+        1
+        for p in auto_open
+        if "auto:in-progress" in labels(p) and "auto:review-requested" not in labels(p)
+    )
     max_parallel = int(b.get("max_parallel", limit("Max developer runs in parallel")))
     max_open = limit("Max open auto PRs")
     feedback = [
@@ -327,7 +332,9 @@ def chain(
     if conflicts >= 4:
         brake.append(f"conflict brake ({conflicts} conflicts)")
     fired = re.match(r"(\d+)/(\d+)", b.get("fired_60m", "0/0"))
-    hour_left = int(fired.group(2)) - int(fired.group(1)) if fired else 0
+    # Three tenths of the hourly fires stay free for reviews and hand-backs, so that new work
+    # does not starve what is already open.
+    hour_left = int(fired.group(2)) * 7 // 10 - int(fired.group(1)) if fired else 0
     if end:
         ok = not brake and bool(work) and hour_left > 0
         why = ", ".join(brake) or ("no work left" if not work else "hourly fire cap" if hour_left <= 0 else "work left")
@@ -347,11 +354,10 @@ def chain(
 
 
 def review(passthrough: list[str]) -> list[str]:
-    fired = any(c["body"].startswith("<!-- auto-fire kind=review") for c in ledger_comments(15))
-    if budget("review", passthrough).get("review_active") == "yes" and not fired:
-        # The active review run picks up newly ready PRs and does the hygiene itself;
-        # only a review fan-out (an auto-fire in the last 15 minutes) runs next to it.
-        print("another review run is active (heartbeat in the ledger)")
+    active = re.match(r"(\d+)/(\d+)", budget("review", passthrough).get("review_active", "0/1"))
+    if active and int(active.group(1)) >= int(active.group(2)):
+        # The active review runs pick up newly ready PRs and do the hygiene themselves.
+        print("enough review runs are active (heartbeats in the ledger)")
         return []
     work = []
     for pr in sorted(open_prs(), key=lambda p: p["created_at"]):

@@ -1,4 +1,5 @@
 using DAOlicious.Domain;
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Diary;
@@ -9,7 +10,7 @@ namespace DAOlicious.Web.Diary;
 /// serialised (under the household's gate when one is given, ADR 0027); entries older than
 /// <see cref="KeepDays"/> are dropped on the next change.
 /// </summary>
-public sealed class DiaryStore(string filePath, Lock? gate = null)
+public sealed class DiaryStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name next to the profiles.</summary>
     public const string FileName = "food-diary.json";
@@ -18,7 +19,7 @@ public sealed class DiaryStore(string filePath, Lock? gate = null)
     public const int KeepDays = 730;
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<DiaryEntry> _file = new(filePath);
+    private readonly JsonListFile<DiaryEntry> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

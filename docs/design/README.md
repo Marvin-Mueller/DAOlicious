@@ -274,8 +274,8 @@ relative luminance) and writes the result into the PR.
 | Photos and videos | `<RecipeMedia>`: `.media__photos` (square tiles, remove button top right), `.media__videos` (`details.media__player` loads the player only when opened, otherwise `.media__link`), upload as `.upload` with `input[data-resize]` | recipe page below the note |
 | Toast with an action | `<Notice Toast>` holding one `.notice__action` form (`<UndoNotice>` for undo, class `notice--undo`) | one follow-up such as „Rückgängig“ after deleting: tappable, stays 10 s and holds while a finger, the pointer or the focus is on it (`css/calm-loading.css`); replaces confirmation dialogs |
 | Favorite | `.icon-btn.fav-btn` with `aria-pressed`, heart filled when on; in the list `.row__fav` | one tap on the recipe page; the list only displays it |
-| Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
-| Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
+| Camera viewport | `.scan-view` (`__video`, `__frame`, `__hint`, `__torch` with `aria-pressed`) in `css/scanner.css`, tokens `--color-media`, `--color-on-media` | live camera image in a sheet (product scanner, `<ProductScanSheet>`, `js/pages/scanner.js`; later the pantry scan): 4:3, rounded, a wide frame where the code goes, the hint on the image, the torch only when the camera offers one; hidden until the camera runs, so without a camera only the number field below shows |
+| Market map | `<MarketMap>`: `.market-map` (`__canvas`, `__search` floating at the bottom), popups `.market-pop`, `js/pages/market-map.js` loads Leaflet only on this page | markets page: markers from the server, "Search this area" after moving the map; dark tiles via `--map-tiles-filter` |
 | Day row | `li.diary-day__row` (css/diary-no-complaints.css, css/diary-day.css) at the top of a day's list, `<DiaryDayRow>` (`.day-marks`, `__mark`, `__note`, `__open`) with its sheet and `<DiaryDayChips>` | day-level marks of the diary: "Ohne Beschwerden" on the left, "Spielte noch etwas mit?" or the marks as quiet chips with "Zählt nicht für Hinweise" and "Ändern" on the right; later day-level marks go here too |
 | Timeline list | `ol.timeline`, `.timeline__line` (`__time`, `__text`, `__title`, `__meta`) in `css/plan-occasion.css` | steps against the clock: a fixed time column with tabular figures and the text beside it, grouped by short headings ("Am Vortag", "Am Tag"); a line without a clock time keeps the column empty; first used by an occasion's "Ablauf" ([features/occasions.md](../features/occasions.md)), reuse for meal prep or the cooking mode |
 | Notice | `<Notice Kind="info|success|warn|error">` | feedback after actions, warnings |
@@ -460,6 +460,7 @@ One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn 
 
 - **Add one:** a line in `scripts/phosphor/map.json` (our name → Phosphor name), then
   `scripts/phosphor.sh` regenerates `IconPaths.cs`. No SVG copied by hand, no second set.
+  `"tab": true` also writes the icon as an image for the native app's tab bar.
 
 ```json
 "heart": { "icon": "heart", "fill": true },
@@ -475,7 +476,7 @@ One set: [Phosphor](https://phosphoricons.com) (MIT), weight **Regular**, drawn 
 ```
 
 - **Icons a script inserts** come from a `<template data-icon="x"><Icon Name="x" /></template>`
-  in the component and are cloned (`js/market-map.js`, `js/cooking.js`), never SVG strings.
+  in the component and are cloned (`js/pages/market-map.js`, `js/cooking.js`), never SVG strings.
 - Food marks Phosphor lacks (milk, peanut, bean) are drawn in `Icon.razor` on a 24 grid with
   Phosphor's stroke (1.5). The ingredient sprite (`img/ingredients.svg`) is a separate,
   illustrative set and stays as it is.

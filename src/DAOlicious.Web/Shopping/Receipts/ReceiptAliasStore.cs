@@ -1,3 +1,4 @@
+using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping.Receipts;
@@ -16,7 +17,7 @@ public sealed record ReceiptAlias(string Text, string Item, DateTimeOffset At);
 /// the backup and the export, ADR 0027). Holds no receipt, only the folded words of a line and
 /// the item it was assigned to. Runtime path: file reads and writes only.
 /// </summary>
-public sealed class ReceiptAliasStore(string filePath, Lock? gate = null)
+public sealed class ReceiptAliasStore(string filePath, Lock? gate = null, HouseholdStamp? stamp = null)
 {
     /// <summary>File name in the household folder.</summary>
     public const string FileName = "receipt-aliases.json";
@@ -25,7 +26,7 @@ public sealed class ReceiptAliasStore(string filePath, Lock? gate = null)
     public const int MaxItems = 500;
 
     private readonly Lock _gate = gate ?? new();
-    private readonly JsonListFile<ReceiptAlias> _file = new(filePath);
+    private readonly JsonListFile<ReceiptAlias> _file = new(filePath, stamp);
 
     /// <summary>Path of the JSON file.</summary>
     public string FilePath => _file.FilePath;

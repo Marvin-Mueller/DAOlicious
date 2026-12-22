@@ -261,3 +261,25 @@ ginger), Kaffir-Limettenblätter (leaves, not the fruit), Sprossen (the sprout i
 gemischte Kerne (a mix: sunflower seeds avoid, pumpkin seeds well tolerated), Austernsauce
 (the oyster entry is fresh oysters) and Saucenbinder (recipes differ by brand).
 
+## 2026-12-22: everyday names (source C4)
+
+No recipe sample: 483 everyday ingredient lines and 192 regional or ready-made names, written
+for this check, plus every name and alias of the histamine list, sent through parser and
+rating with the full list.
+
+| | Count |
+|---|---|
+| Everyday lines | 483 |
+| with a histamine gap ("Ungeprüft") | 65 |
+| known to no list | 21 |
+| Names of the histamine list and its aliases without any allergen or lactose entry | 1,023 |
+
+- **Missed allergens, rated as checked.** Most of the 1,023 names are plain foods, oils and
+  additives, but about 45 carry an allergen or meat: "Spätzli" and "Knöpfli" (gluten, egg), "Obers" and
+  "Topfen" (milk, lactose), "spanische Nüssli" (peanut), "Humus", "Krevetten", "Mahi Mahi",
+  "Coppa". `GapOf` treats a histamine entry as proof that the allergens were looked at, so
+  such a line can be Green. Rows `silent-allergens` and `allergen-checked-gap`.
+- **False allergens.** "Butternusskürbis" as milk and nuts, "Eiertomaten" as egg, spice mixes
+  named after a dish as meat. Row `false-allergens-compounds`.
+- **Gaps by spelling.** "Cheddarkäse", "Pancetta", "Cashewkerne" and others miss an entry the
+  list has. Rows `everyday-names-histamine`, `unknown-names-allergens`, `everyday-gaps-plain`.

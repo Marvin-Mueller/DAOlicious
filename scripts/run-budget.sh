@@ -3,7 +3,7 @@
 # and run ledger" and "Weekly usage budget"). Reads the run ledger (issue #322) and prints
 # one line, for example:
 #   usage=53% rate=3.6%/h pace=1.0%/h factor=0.28 max_parallel=3 new_work=yes
-#   fired_60m=1/2 fired_24h=41/44 review_active=no finish_only=yes fire=yes
+#   fired_60m=1/2 fired_24h=41/44 review_active=1/3 finish_only=yes fire=yes
 # factor: 1 below the weekly usage cap (100 % minus the reserve), 0 at the cap; there is no
 #   pacing towards the reset (decided 2026-12-09). new_work=no: the cap is reached, start no new backlog work.
 # finish_only=yes (3/4 of the daily fires used, less than 3 points below the usage cap, or the
@@ -14,7 +14,8 @@
 # notice=redeem: near the cap, once per exception; tell the maintainer right away
 #   (limits.md, "Reserve exception").
 # Exit code 0: a run may be fired. Exit code 1: budget used up (or ledger unreadable),
-# do not fire. With "review" as the first argument an active review run also blocks.
+# do not fire. With "review" as the first argument the parallel review limit also blocks, and
+# another review run next to active ones needs 3 waiting PRs per run that already works.
 # Usage: scripts/run-budget.sh [dev|review|idea] [--ignore-own-heartbeat <run-id>]
 #          [--usage <utilization 0..1 or percent> --resets-at <epoch seconds>] [--no-record]
 # --usage/--resets-at: the seven_day utilization and resetsAt of the calling session's newest
@@ -55,6 +56,7 @@ limit() { # $1 = start of the row label in the throughput table
 max_hour=$(limit "Max fired runs per rolling 60 minutes")
 max_day=$(limit "Max fired runs per rolling 24 hours")
 max_parallel_table=$(limit "Max developer runs in parallel")
+max_review=$(limit "Max review runs in parallel")
 reserve=$(limit "Weekly Claude usage kept free for the maintainer" || true)
 reserve=${reserve:-10}
 # Dated exception, for example "**Reserve exception from 2026-12-21 21:00 until 2026-12-24 12:00 UTC: 2**".
@@ -172,7 +174,12 @@ review_active=$(jq -r --argjson now "$now" --arg own "$own_run" '
         | select(startswith("<!-- auto-review-active "))
         | select(($own == "") or (contains("run=" + $own + " ") | not))
         | capture("until=(?<u>[0-9TZ:-]+)").u
-        | select((sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) > $now) ] | if length > 0 then "yes" else "no" end' <<<"$comments")
+        | select((sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) > $now) ] | length' <<<"$comments")
+# A fired review run needs a few minutes until its heartbeat shows; count it from the start.
+review_starting=$(jq -r --argjson now "$now" '
+  def recent(p): [ .[] | select(.body | startswith(p))
+    | select((.created_at | fromdateiso8601) > ($now - 600)) ] | length;
+  [recent("<!-- auto-fire kind=review") - recent("<!-- auto-review-active "), 0] | max' <<<"$comments")
 
 finish_only=no
 [ $((fired_day * 4)) -lt $((max_day * 3)) ] || finish_only=yes
@@ -194,7 +201,18 @@ fi
 fire=yes
 [ "$fired_hour" -lt "$max_hour" ] || fire=no
 [ "$fired_day" -lt "$max_day" ] || fire=no
-if [ "$kind" = "review" ] && [ "$review_active" = "yes" ]; then fire=no; fi
+review_runs=$((review_active + review_starting))
+if [ "$kind" = "review" ] && [ "$review_runs" -gt 0 ]; then
+  if [ "$review_runs" -ge "$max_review" ]; then
+    fire=no
+  else
+    waiting=${RUN_BUDGET_WAITING:-$(gh api "repos/$repo/pulls?state=open&per_page=100" --jq '
+      [ .[] | select(.draft | not) | select(.auto_merge == null) | [.labels[].name]
+        | select(index("auto:review-requested") and (index("auto:in-progress") | not)
+                 and (index("auto:needs-human") | not)) ] | length')} || waiting=0
+    [ "$waiting" -ge $((review_runs * 3)) ] || fire=no
+  fi
+fi
 if [ "$kind" = "idea" ] && [ "$finish_only" = "yes" ]; then fire=no; fi
 [ "$new_work" = "yes" ] || fire=no
 # The maintainer's finish-only switch: open PRs still get finished, reviewed and merged.
@@ -204,5 +222,5 @@ if git -C "$(dirname "$0")/.." cat-file -e origin/master:.automation-finish-only
   if [ "$kind" = "idea" ]; then fire=no; fi
 fi
 
-echo "$usage_info$extra max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active finish_only=$finish_only fire=$fire"
+echo "$usage_info$extra max_parallel=$max_parallel new_work=$new_work fired_60m=$fired_hour/$max_hour fired_24h=$fired_day/$max_day review_active=$review_active/$max_review finish_only=$finish_only fire=$fire"
 [ "$fire" = "yes" ]

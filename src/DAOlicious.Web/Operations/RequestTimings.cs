@@ -187,7 +187,7 @@ public sealed record AreaStats(string Area, int Count, long MedianMs, long P95Ms
 
 /// <summary>
 /// Times every page request into <see cref="RequestTimings"/> and counts it in
-/// <see cref="UsageCounters"/>; live streams (the shopping list's <c>/shopping/live</c>)
+/// <see cref="UsageCounters"/>; live streams (<c>/live</c>)
 /// count as use but not as server time.
 /// </summary>
 public static class RequestTimingMiddleware

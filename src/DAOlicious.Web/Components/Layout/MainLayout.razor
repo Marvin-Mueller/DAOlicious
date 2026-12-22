@@ -43,6 +43,13 @@
      data-text-offline="@T["Client.Offline"]" data-text-offline-hint="@T["Client.Offline.Hint"]"
      data-text-not-saved="@T["Client.NotSaved"]"></div>
 
+@* Live pages (ADR 0089): js/app.js refreshes the page in place when the stream's stamp differs
+   from this one. Nothing on pages that are open without signing in. *@
+@if (DAOlicious.Web.Pwa.DataStamp.OfPage(Http) is { } stamp)
+{
+    <div hidden data-live="@DAOlicious.Web.Pwa.LiveEndpoints.LivePath" data-live-version="@stamp"></div>
+}
+
 @* Guided tours in the reader's language for js/tour.js (a few KB, no extra request). *@
 <script type="application/json" id="dao-tours">@((MarkupString)DAOlicious.Web.News.Tours.Json(T, Http?.Request.Query["tour"]))</script>
 

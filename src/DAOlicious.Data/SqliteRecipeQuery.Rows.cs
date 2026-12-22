@@ -49,27 +49,7 @@ public sealed partial class SqliteRecipeQuery
         bool HasOwnTitle = false,
         bool DefaultUncertain = false);
 
-    private sealed record RowsSnapshot(FileStamp Stamp, IReadOnlyList<ListRow> Rows);
-
-    /// <summary>
-    /// Size and last write time of the database file and its WAL, taken with <c>stat</c> only.
-    /// Every commit writes the main file (rollback mode) or appends to or rewrites the -wal file
-    /// (WAL mode), so one of the two write times moves; a write in the same coarse kernel tick
-    /// as the stamp is covered by the racy-clean rule (<see cref="RacyWindow"/>). Replacing the
-    /// file (restore) changes the main file's stamp. A missing and an empty WAL count the same:
-    /// SQLite creates and deletes an empty one as connections open and close.
-    /// Never open the database files themselves here (e.g. to read the header change counter):
-    /// on POSIX, closing any descriptor of a file drops every lock this process holds on it,
-    /// SQLite's included, so a parallel ingest process could checkpoint and reset the WAL under
-    /// the app's open connections, which then keep serving the old state (recipe page showed
-    /// the title from before an edit in CI). <c>PRAGMA data_version</c> was the alternative, but
-    /// it only compares within one connection that would have to stay open and does not notice
-    /// a file that was swapped by a rename.
-    /// </summary>
-    private readonly record struct FileStamp(long Length, DateTime Written, long WalLength, DateTime WalWritten)
-    {
-        public DateTime Newest => Written > WalWritten ? Written : WalWritten;
-    }
+    private sealed record RowsSnapshot(RecipeDbFileStamp Stamp, IReadOnlyList<ListRow> Rows);
 
     /// <summary>
     /// The parsed rows, from memory while the file is unchanged. Databases without a file
@@ -79,7 +59,7 @@ public sealed partial class SqliteRecipeQuery
     private IReadOnlyList<ListRow> ListRows()
     {
         var takenAt = DateTime.UtcNow;
-        var stamp = StampOf(_databaseFile);
+        var stamp = RecipeDbFileStamp.Of(_databaseFile);
         if (stamp is { } current && Volatile.Read(ref _rows) is { } cached && cached.Stamp == current)
         {
             return cached.Rows;
@@ -92,25 +72,6 @@ public sealed partial class SqliteRecipeQuery
             ? new RowsSnapshot(s, rows)
             : null);
         return rows;
-    }
-
-    private static FileStamp? StampOf(string? file)
-    {
-        if (file is null)
-        {
-            return null;
-        }
-
-        var db = new FileInfo(file);
-        if (!db.Exists)
-        {
-            return null;
-        }
-
-        var wal = new FileInfo(file + "-wal");
-        return wal.Exists && wal.Length > 0
-            ? new FileStamp(db.Length, db.LastWriteTimeUtc, wal.Length, wal.LastWriteTimeUtc)
-            : new FileStamp(db.Length, db.LastWriteTimeUtc, 0, default);
     }
 
     /// <summary>The database file behind a connection string; null for in-memory databases.</summary>

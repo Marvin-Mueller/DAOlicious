@@ -98,7 +98,7 @@ public sealed partial class RecipePrintTests : IDisposable
         var html = await PageAsync(TestData.MakeDetail("gratin", Verdict.Green));
 
         Assert.Matches("<button type=\"button\" class=\"more-row\" data-print hidden", html);
-        Assert.Contains("js/print", html, StringComparison.Ordinal);
+        Assert.Contains("js/bundle.", html, StringComparison.Ordinal); // print.js is part of it (ScriptBundleTests)
         Assert.Contains("css/bundle.", html, StringComparison.Ordinal); // print.css is part of it (StyleBundleTests)
     }
 

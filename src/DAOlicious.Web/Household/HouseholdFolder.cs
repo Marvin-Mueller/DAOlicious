@@ -27,6 +27,9 @@ public sealed class HouseholdFolder
     /// </summary>
     public Lock Gate { get; } = new();
 
+    /// <summary>Raised by every write of a store in this folder; open pages follow it (ADR 0089).</summary>
+    public HouseholdStamp Stamp { get; } = new();
+
     /// <summary>Full path of a data file of this household.</summary>
     /// <param name="fileName">File name without directory, e.g. <c>meal-plan.json</c>.</param>
     public string PathOf(string fileName)
@@ -43,5 +46,5 @@ public sealed class HouseholdFolder
         && fileName.IndexOfAny(['/', '\\', .. Path.GetInvalidFileNameChars()]) < 0;
 
     /// <summary>A JSON list file of this household (the caller holds <see cref="Gate"/> around every use).</summary>
-    internal JsonListFile<T> ListFile<T>(string fileName) => new(PathOf(fileName));
+    internal JsonListFile<T> ListFile<T>(string fileName) => new(PathOf(fileName), Stamp);
 }

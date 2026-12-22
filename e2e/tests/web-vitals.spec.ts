@@ -20,3 +20,29 @@ test('a page view reports its browser measures per area', async ({ page }, info)
     return status.vitals.areas.find(a => a.area === '/diary')?.lcp?.p75 ?? 0;
   }).toBeGreaterThan(0);
 });
+
+test('a view whose taps were all fast counts as fast, not as unmeasured', async ({ page }, info) => {
+  test.skip(info.project.name !== 'handy', 'phone run only');
+  await page.addInitScript(() => {
+    const sent: Promise<string>[] = [];
+    Object.assign(window, { sentVitals: sent });
+    const send = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = (url, data) => {
+      if (data instanceof Blob) sent.push(data.text());
+      return send(url, data);
+    };
+    // No tap reaches the reporting threshold, however busy the test machine is.
+    const observe = PerformanceObserver.prototype.observe;
+    PerformanceObserver.prototype.observe = function (options) {
+      if (options?.type !== 'event') observe.call(this, options);
+    };
+  });
+  await page.goto('/diary', { waitUntil: 'load' });
+  await page.locator('h1').first().click();
+  await page.locator('a[href="/shopping"]').first().click();
+  await expect(page).toHaveURL(/\/shopping$/);
+
+  const reports = () => page.evaluate(async () =>
+    (await Promise.all((window as unknown as { sentVitals: Promise<string>[] }).sentVitals)).map(t => JSON.parse(t) as { path: string; inp: number | null }));
+  await expect.poll(async () => (await reports()).find(r => r.path === '/diary')?.inp).toBe(40);
+});

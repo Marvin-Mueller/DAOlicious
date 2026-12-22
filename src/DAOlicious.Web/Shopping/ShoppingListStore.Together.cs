@@ -22,7 +22,7 @@ public sealed partial class ShoppingListStore
     public const int MinShoppersTogether = 2;
 
     private JsonListFile<ShoppingTogether> TogetherFile =>
-        field ??= new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(FilePath))!, TogetherFileName));
+        field ??= new(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(FilePath))!, TogetherFileName), stamp);
 
     /// <summary>The running split, or null when there is none or it is older than <see cref="TogetherLifetime"/>.</summary>
     public ShoppingTogether? Together(DateTimeOffset now)

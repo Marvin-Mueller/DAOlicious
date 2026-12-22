@@ -23,12 +23,18 @@
     const busyTimeoutMs = 10000;
     let origin = null;
     let timer;
+    let liveTimer;
     let busyTimer;
 
     const remember = () => {
         clearTimeout(timer); // a pending auto-refresh must not overtake this navigation
+        clearTimeout(liveTimer); // nor a live one: the page that arrives is compared again
         origin = { path: location.pathname, y: window.scrollY };
+        quiet = false;
     };
+    // The next patch only refreshes the page, nothing the person did: it must not open the
+    // sheet again that the address once opened, scroll to a marked place or replay a toast.
+    let quiet = false;
     window.dao = { remember }; // js/offline.js refreshes the shopping list in place
 
     const clearBusy = () => {
@@ -311,23 +317,50 @@
             .forEach(el => el.showPopover());
     };
 
-    // Live pages: the stream sends the current version; a different one means someone else
-    // changed the data. Only while the page is visible and someone used it in the last
+    // Live pages (ADR 0089): one stream for every page sends the household's data stamp; one that
+    // differs from the page's own means the page would look different now, usually because
+    // someone else changed something. Pages marked data-live-hold (cooking mode, long edit
+    // forms) never follow: a refresh would take away what the person has on screen. Only while the page is visible and someone used it in the last
     // minutes: an open connection keeps the Fly machine awake (ADR 0003), so an idle tab lets go
     // and picks up again (with one version check) on the next tap, key or focus.
     const liveIdleMs = 10 * 60 * 1000;
     let source = null;
-    let liveTimer;
     let idleTimer;
     let lastUse = Date.now();
-    const liveEl = () => document.querySelector('[data-live]');
+    let latestStamp = null;
+    let passed = new Set(); // stamps this page was at before its own instant actions
+    let tried = null; // the stamp the last refresh was made for
+    const liveEl = () => document.querySelector('[data-live-hold]') ? null : document.querySelector('[data-live]');
     const sheetOpen = () => {
         try { return document.querySelector(':popover-open') !== null; } catch { return false; } // no popover support
     };
     // Typed text counts even without focus (a closed phone keyboard blurs the field).
     const typedFields = () => [...document.querySelectorAll('main textarea, main input:not([type]), main input[type="text"], main input[type="search"], main input[type="number"], main input[type="url"], main input[type="email"]')]
         .filter(el => el.value !== el.defaultValue);
-    const busyHere = (typed = typedFields()) => typed.length > 0 || sheetOpen() || document.querySelector('[aria-busy="true"]') !== null;
+    const searching = () => !!document.querySelector('[data-fsearch] input:focus')?.value;
+    // So does a choice in a form that is not sent yet (a select, a switch, a picked file), until
+    // it is undone or its sheet is closed. A form that already shows its done state has sent it.
+    const touched = new Set();
+    const isDefault = el => {
+        if (el instanceof HTMLSelectElement) {
+            const start = [...el.options].findIndex(o => o.defaultSelected);
+            return el.selectedIndex === Math.max(0, start);
+        }
+        if (el.type === 'checkbox' || el.type === 'radio') return el.checked === el.defaultChecked;
+        return el.type === 'file' ? el.files.length === 0 : el.value === el.defaultValue;
+    };
+    const chosenSomewhere = () => [...touched].some(el => {
+        const sheet = el.closest('[popover]');
+        const done = el.closest('form')?.querySelector('[data-instant-done]:not([hidden])');
+        return el.isConnected && !done && (!sheet || isOpen(sheet)) && !isDefault(el);
+    });
+    document.addEventListener('change', e => {
+        if (e.target instanceof Element && e.target.matches('main form[method="post"] :is(select, [type="checkbox"], [type="radio"], [type="range"], [type="date"], [type="time"], [type="file"])')) touched.add(e.target);
+    });
+    // A view that lives in the page only (the full-screen kitchen card, an open map popup) says
+    // so with data-live-busy while it is open; js/instant.js counts its posts on the way.
+    const busyHere = (typed = typedFields().length > 0 || searching()) => typed || chosenSomewhere() || sheetOpen() || window.dao.saving > 0
+        || document.querySelector('[aria-busy="true"], [data-live-busy]') !== null;
     // Open <details> (done items, "clear list") are not in the server HTML: reopen them after
     // a live re-render, matched by class and position.
     let openDetails = null;
@@ -340,6 +373,7 @@
     const refreshInPlace = path => {
         openDetails = new Set([...document.querySelectorAll('main details[open]')].map(detailsKey));
         remember();
+        quiet = true;
         Blazor.navigateTo(path, { replaceHistoryEntry: true });
     };
     // js/instant.js: what only the server can show after an instant action.
@@ -354,7 +388,7 @@
         const whenFree = () => {
             clearTimeout(refreshTimer);
             if (location.pathname !== path) return; // the next page came fresh from the server
-            if (busyHere(typedFields().filter(visible))) { refreshTimer = setTimeout(whenFree, 400); return; }
+            if (busyHere(typedFields().some(visible))) { refreshTimer = setTimeout(whenFree, 400); return; }
             const query = new URLSearchParams(location.search);
             drop.forEach(key => query.delete(key));
             const search = query.toString();
@@ -363,14 +397,28 @@
         };
         whenFree();
     };
+    // js/instant.js: the answer to an instant action names the stamp before and after it. A page
+    // that was up to date before shows the action already, so it takes over the new stamp.
+    window.dao.adoptStamp = (before, after) => {
+        const el = liveEl();
+        if (!el || !before || !after || el.dataset.liveVersion !== before) return;
+        passed.add(before);
+        el.dataset.liveVersion = after;
+    };
     const liveCheck = latest => {
         clearTimeout(liveTimer);
+        latestStamp = latest;
         // A short delay lets our own post's re-render land first: then nothing is left to do.
         liveTimer = setTimeout(() => {
             const el = liveEl();
-            if (!el || latest === el.dataset.liveVersion) return;
+            // A stamp the page has passed comes late, and one a refresh did not reach (another
+            // device chose other people meanwhile) would only refresh again.
+            if (!el || latest === el.dataset.liveVersion || passed.has(latest) || latest === tried) return;
             if (busyHere()) { liveCheck(latest); return; }
-            refreshInPlace(location.pathname);
+            // The page answers a form post, so it was rendered with the change that raised the stamp.
+            if (!el.dataset.liveVersion) { el.dataset.liveVersion = latest; return; }
+            tried = latest;
+            refreshInPlace(location.pathname + location.search);
         }, busyHere() ? 2000 : 400);
     };
     // An HTTP error on reconnect (a deploy's 502, a 401) closes an EventSource for good:
@@ -406,6 +454,7 @@
         if (source && source.readyState !== EventSource.CLOSED && source.url.endsWith(url ?? '\u0000')) return;
         source?.close();
         source = null;
+        latestStamp = null;
         clearTimeout(liveTimer);
         if (!url || typeof EventSource !== 'function') return;
         const live = source = new EventSource(url);
@@ -454,6 +503,11 @@
 
     Blazor.addEventListener('enhancedload', () => {
         clearBusy();
+        touched.clear();
+        passed = new Set();
+        const refreshed = quiet;
+        if (!refreshed) tried = null;
+        quiet = false;
         // Blazor patches the body only; keep <html lang> in step after a language switch.
         if (texts().lang) document.documentElement.lang = texts().lang;
         document.querySelectorAll('.notice--client').forEach(el => { if (el !== keptNotice) el.remove(); });
@@ -467,20 +521,29 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
         origin = null;
-        scrollToMarked();
+        if (!refreshed) scrollToMarked();
         // Enhanced form posts patch the page in place; close the sheets, except the one the
         // person is still working in.
         closeSheets();
         armShare();
-        openMarkedSheet();
+        if (!refreshed) openMarkedSheet();
         // A repeated action (save twice) keeps the same toast element: play it again.
-        document.querySelectorAll('.notice--toast').forEach(el => {
+        if (!refreshed) document.querySelectorAll('.notice--toast').forEach(el => {
             el.getAnimations().forEach(a => { a.cancel(); a.play(); });
         });
         keepTyped();
         keepDetails();
         armAutoRefresh();
         armLive();
+        // The stream speaks for the cookies it was opened with ("Today for"): once a page of its
+        // own differs from what it last sent, a new stream says what is current. Comparing with
+        // the old one would refresh the page over and over after choosing other people.
+        const el = liveEl();
+        if (source && latestStamp !== null && el && el.dataset.liveVersion !== latestStamp) {
+            source.close();
+            source = null;
+            armLive();
+        }
     });
 
     // Back/forward cache: never show a page frozen in its busy state.
