@@ -17,7 +17,7 @@ anything. To end the boost early, set the date to the past.
 | Value | Normal | Boost |
 |---|---|---|
 | Max open auto PRs (drafts included; `auto/ideas-…` and Dependabot do not count) | 10 | 20 |
-| Max developer runs in parallel (open auto PRs with `auto:in-progress`) | 6 | 12 |
+| Max developer runs in parallel (open auto PRs with `auto:in-progress`, without those a reviewer holds: `auto:review-requested`) | 6 | 12 |
 | Max review runs in parallel (active `auto-review-active` heartbeats) | 2 | 5 |
 | Fan-out only while at least this many more free entries remain | 2 | 1 |
 | Max fan-out per run (developer runs fired right after reserving an entry) | 1 | 3 |
