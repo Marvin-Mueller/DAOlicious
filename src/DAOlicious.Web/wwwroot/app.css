@@ -584,7 +584,7 @@ fieldset.field > .field__label { padding: 0; }
 .row__meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-1) var(--space-2);
     font: var(--type-subhead);
 }

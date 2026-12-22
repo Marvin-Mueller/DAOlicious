@@ -12,7 +12,7 @@
 </form>
 @if (Found is { Count: > 0 } found)
 {
-    <ul class="list section" aria-label="@T["Home.List"]">
+    <ul class="list" aria-label="@T["Home.List"]">
         @foreach (var recipe in found)
         {
             <li @key="recipe.Id"><RecipeRow Recipe="recipe" Season="false" Href="@($"{AppRoutes.Plan(recipe.Id)}?{PlanLinks.Slot(Day, Meal)}")" /></li>

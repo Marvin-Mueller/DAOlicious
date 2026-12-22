@@ -235,3 +235,56 @@ test('Scan: an unknown product and a missing connection say so', async ({ page }
   await expect(page.getByText('Ohne Verbindung kann ich keine Produkte nachschlagen.')).toBeVisible();
   await expect(page.getByLabel('Oder Nummer eintippen')).toHaveValue('4006381333931');
 });
+
+const openWeek = async (page: Page, path = '/week') => {
+  await page.goto(path);
+  await expect(page.locator('[data-ready]')).toBeAttached();
+};
+const day = (page: Page, name: string) => page.getByRole('region', { name: new RegExp(`^${name}`) });
+
+test('Week: a free evening asks for a recipe, which lands on that day', async ({ page }) => {
+  await openWeek(page);
+  await day(page, 'Samstag').getByRole('link', { name: 'Abendessen' }).click();
+  await expect(page.getByRole('heading', { name: 'Für Samstag' })).toBeVisible();
+  await page.getByRole('searchbox').fill('gratin');
+  await expect(page.locator('.row')).toHaveCount(1);
+  await page.locator('.row', { hasText: 'Kartoffelgratin' }).click();
+  await page.getByRole('button', { name: 'Einplanen' }).click();
+  await expect(day(page, 'Samstag')).toContainText('Kartoffelgratin');
+  await expect(day(page, 'Samstag').getByRole('link', { name: 'Abendessen' })).toHaveCount(0);
+});
+
+test('Week: a dish moves to another day and meal, and can be removed', async ({ page }) => {
+  await openWeek(page);
+  await page.getByRole('link', { name: 'Mehr für Forelle aus dem Ofen' }).click();
+  await expect(page.getByRole('button', { name: 'Verschieben' })).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Tag', exact: true }).selectOption('2026-12-26');
+  await page.getByRole('combobox', { name: 'Mahlzeit' }).selectOption('Lunch');
+  await page.getByRole('button', { name: 'Verschieben' }).click();
+  await expect(day(page, 'Samstag')).toContainText('Forelle aus dem Ofen');
+  await expect(day(page, 'Samstag')).toContainText('Mittagessen');
+  await expect(day(page, 'Freitag')).not.toContainText('Forelle');
+
+  await page.getByRole('link', { name: 'Mehr für Forelle aus dem Ofen' }).click();
+  await page.getByRole('button', { name: 'Forelle aus dem Ofen aus dem Plan entfernen' }).click();
+  await expect(day(page, 'Samstag')).toBeVisible();
+  await expect(page.getByText('Forelle aus dem Ofen')).toHaveCount(0);
+});
+
+test('Week: what was cooked today is in the diary after one tap', async ({ page }) => {
+  await openWeek(page);
+  await day(page, 'Mittwoch').getByRole('link', { name: 'Mehr für Karottensuppe' }).click();
+  await page.getByRole('button', { name: 'Gekocht: Karottensuppe ins Tagebuch eintragen' }).click();
+  await expect(page.getByRole('status')).toHaveText('Im Tagebuch');
+});
+
+test('Week: the days that are over are folded away, and the arrows change the week', async ({ page }) => {
+  await openWeek(page);
+  await expect(page.getByText('Kartoffelgratin')).toBeHidden();
+  await page.getByText('2 Tage vorbei').click();
+  await expect(page.getByText('Kartoffelgratin')).toBeVisible();
+  await page.getByRole('link', { name: 'Nächste Woche' }).click();
+  await expect(page.getByText('Diese Woche ist noch frei')).toBeVisible();
+  await page.getByRole('link', { name: 'Zu dieser Woche' }).click();
+  await expect(page.getByText('Forelle aus dem Ofen')).toBeVisible();
+});
