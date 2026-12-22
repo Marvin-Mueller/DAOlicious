@@ -185,14 +185,18 @@ public sealed partial class MealPlanEndpointsTests
     [Fact]
     public async Task Menu_PortionTakenOut_CountsWhoEatsTwice_AlsoInAWrittenVersion()
     {
+        _ = _people.Save(ProfileStore.DefaultId, "Luca", new IntoleranceSettings(false, false, true));
         var coconut = new SubstitutionDto("Kokosmilch", "Any", "Acceptable", "", Remaining: new LoadDto("WellTolerated", false, "None", [], []));
         var pasta = new RecipeDetail(
             "pasta", "Pasta", "manual", Verdict.Yellow, false,
             [
                 new("300 g Crème fraîche", "crème fraîche", 300, "g", "Supporting", Split: new SplitPoint(1, SplitKind.Pot)),
-                new("250 g Pasta", "pasta", 250, "g", "Defining"),
+                new("200 ml Sahne", "sahne", 200, "ml", "Supporting"),
             ],
-            [new("Crème fraîche", "Supporting", "WellTolerated", [], false, "High", coconut, Contains: ["Milk"], Alternatives: [coconut], CanonicalName: "crème fraîche")],
+            [
+                new("Crème fraîche", "Supporting", "WellTolerated", [], false, "High", coconut, Contains: ["Milk"], Alternatives: [coconut], CanonicalName: "crème fraîche"),
+                .. _query.GetById("gratin")!.Flags,
+            ],
             ["Pasta kochen."])
         { Servings = 3, SplitPicks = ["crème fraîche"] };
         _query.Setup("pasta", pasta);
@@ -201,10 +205,20 @@ public sealed partial class MealPlanEndpointsTests
         _ = _plan.Add(tomorrow, MealSlot.Dinner, "pasta", "Pasta", _robin.Id, _today);
         _ = await MarkLeftoversAsync(Assert.Single(_plan.GetAll(), m => m.Day == tomorrow).Id, tomorrow);
 
-        var page = await MenuPage(Days(0, 1));
-
         // Robin eats two of the three portions.
-        Assert.Contains("Für Robin: 200 g Kokosmilch", page, StringComparison.Ordinal);
+        const string portion = "Für Robin: 200 g Kokosmilch";
+        Assert.Contains(portion, await MenuPage(Days(0, 1)), StringComparison.Ordinal);
+
+        var swaps = WrittenVariants.SwapKeyOf(AdaptedRecipe.For(pasta.EvaluatedFor([_robin.Settings]))!);
+        _query.WrittenVariants["pasta"] =
+        [
+            new(StoredVariant.OriginalBase, swaps, Verdict.Yellow,
+                [new(pasta.Ingredients[0], 0), new(new("200 ml Laktosefreie Sahne", "laktosefreie sahne", 200, "ml", "Supporting"), 1)],
+                [pasta.Flags[0]], ["Laktosefreie Sahne nur leicht erwärmen."], [], null, null, null, null, false, "hash", "2026-12-08T10:00:00Z"),
+        ];
+        var written = await MenuPage(Days(0, 1));
+        Assert.Contains("nur leicht erwärmen", written, StringComparison.Ordinal);
+        Assert.Contains(portion, written, StringComparison.Ordinal);
     }
 
     [Fact]
