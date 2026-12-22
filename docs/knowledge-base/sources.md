@@ -102,7 +102,9 @@
   entry never comes from an excluded word ("Tomatensauce ohne Zucker" is rated as tomato sauce,
   not as sugar). A qualifier behind that "mit" describes only the food it stands with ("Quiche ohne
   Speck mit veganer Sahne" keeps the milk of the quiche), and so does a species there ("Schnitzel
-  ohne Panade mit Hühnerbrühe" may still be pork). Qualifiers ("vegan") never apply in an
+  ohne Panade mit Hühnerbrühe" may still be pork). Leaving out one product settles nothing for the
+  added food ("ohne Schinken mit Hackfleisch" may still be pork); only the allergen itself does
+  ("ohne Milch", "ohne Schweinefleisch", `AllergenWords` in `TraitMatcher.Exclusions.cs`). Qualifiers ("vegan") never apply in an
   alternative ("Hackfleisch oder veganes Hack" stays meat).
 - A qualifier that takes the milk, meat, fish or egg away leaves a substitute whose plant the name
   does not say ("veganer Rahm", "vegetarische Wurst"): what such products are commonly made of depends

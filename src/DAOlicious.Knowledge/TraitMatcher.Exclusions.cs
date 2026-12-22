@@ -12,6 +12,31 @@ public sealed partial class TraitMatcher
 {
     private const string With = @"(?<![\p{L}])mit(?![\p{L}])";
 
+    /// <summary>Words that introduce an alternative, folded; qualifiers after them do not count.</summary>
+    private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb"];
+
+    /// <summary>What separates the foods of a list as written: every alternative, "und", "mit" and signs.</summary>
+    private static readonly Regex ListWordRegex = new(
+        @"(?<![\p{L}])(?:und|sowie|mit|"
+        + string.Join('|', AlternativeMarkers.Select(m => m.Replace(" ", @"[^\p{L}]+", StringComparison.Ordinal)))
+        + @")(?![\p{L}])|[;&+/]",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// Words that exclude an allergen as such, folded. Any other excluded word is one product with it:
+    /// "ohne Butter" says nothing about the milk in a chocolate, "ohne Milch" does.
+    /// </summary>
+    private static readonly HashSet<string> AllergenWords =
+    [
+        "milch", "kuhmilch", "milchprodukt", "milchprodukte", "ei", "eier", "huehnerei", "huehnereier",
+        "weizen", "soja", "sellerie", "senf", "sesam", "lupine", "lupinen", "fisch", "fische",
+        "krebstiere", "krustentiere", "weichtiere", "muscheln", "meeresfruechte", "sulfit", "sulfite", "schwefeldioxid", "alkohol",
+        "erdnuss", "erdnuesse", "nuss", "nuesse", "schalenfruechte", "mandel", "mandeln", "haselnuss", "haselnuesse",
+        "walnuss", "walnuesse", "cashew", "cashews", "cashewnuesse", "cashewkerne", "pekannuss", "pekannuesse",
+        "paranuss", "paranuesse", "pistazie", "pistazien", "macadamia", "macadamias", "macadamianuesse",
+        "fleisch", "schwein", "schweinefleisch",
+    ];
+
     private const string AsideWord = @"(?<![\p{L}])(?:zum|zur|statt|anstatt|anstelle)(?![\p{L}])";
 
     /// <summary>"ohne …" up to the next comma, parenthesis, other aside or "mit" ("und mit", "dafür mit").</summary>
@@ -79,15 +104,28 @@ public sealed partial class TraitMatcher
     /// meat that names no kind also brings back what it may be: "ohne Fleisch mit Wurst" may be pork.
     /// "ohne Mandeln mit Nüssen" still holds no almonds, because only that kind was excluded, and
     /// "ohne Butter mit veganer Butter" no milk, because a qualifier took it from the added food.
+    /// What an added food may contain is settled only by an allergen that is excluded as such
+    /// (<paramref name="settled"/>): "ohne Schinken mit Hackfleisch" may still be pork.
     /// </summary>
-    private static FoodTraits WithoutAddedBack(FoodTraits excluded, IEnumerable<TraitEntry> added, FoodTraits removed)
+    private static FoodTraits WithoutAddedBack(
+        FoodTraits excluded, FoodTraits settled, IEnumerable<TraitEntry> added, FoodTraits removed)
     {
         const FoodTraits groups = FoodTraits.TreeNuts | FoodTraits.Meat;
         return added.Aggregate(excluded, (left, entry) =>
         {
             var contains = entry.Contains & ~removed;
-            return left & ~((contains & excluded & groups) != FoodTraits.None ? contains | entry.MayContain : contains);
+            return left & ~((contains & excluded & groups) != FoodTraits.None
+                ? contains | entry.MayContain
+                : contains | (entry.MayContain & ~settled));
         });
+    }
+
+    /// <summary>True when the excluded word is the allergen itself ("Milch"), not a product with it ("Butter").</summary>
+    private static bool NamesTheAllergen((TraitEntry Entry, int End) match, string without)
+    {
+        var start = without.LastIndexOf(' ', match.End - match.Entry.Key.Length, StringComparison.Ordinal) + 1;
+        var end = without.IndexOf(' ', match.End, StringComparison.Ordinal);
+        return AllergenWords.Contains(without[start..(end < 0 ? without.Length : end)]);
     }
 
     /// <summary>
@@ -124,9 +162,13 @@ public sealed partial class TraitMatcher
     /// <summary>
     /// The text without what an "ohne … mit" adds, up to the next comma or parenthesis: a
     /// qualifier there describes the added food only ("Schnitzel ohne Panade mit veganer Sauce").
+    /// An alternative among the added foods stays marked, because a qualifier behind it counts for
+    /// that alternative only ("ohne Ei, mit Butter oder Margarine (vegan)").
     /// </summary>
     private static string WithoutAdded(AsideSplit part) =>
-        part.ExcludedAt is { } from ? AddedRegex().Replace(part.Content, " ", -1, from) : part.Content;
+        part.ExcludedAt is { } from
+            ? AddedRegex().Replace(part.Content, m => HasAlternativeMarker(Fold(m.Value)) ? $" {AlternativeMarkers[0]} " : " ", -1, from)
+            : part.Content;
 
     /// <summary>
     /// The matches, with a qualifier behind the "mit" that follows an "ohne" applied to the food it
@@ -167,7 +209,7 @@ public sealed partial class TraitMatcher
         foreach (Match match in AddedRegex().Matches(part.Content, from))
         {
             var added = match.Groups["added"];
-            foreach (var food in ListWordRegex().EnumerateSplits(added.Value))
+            foreach (var food in ListWordRegex.EnumerateSplits(added.Value))
             {
                 var before = Fold(part.Content[..(added.Index + food.Start.Value)]).Length;
                 var length = Fold(added.Value[food]).Length;
@@ -186,7 +228,4 @@ public sealed partial class TraitMatcher
 
     [GeneratedRegex(With + "(?<added>[^,()]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddedRegex();
-
-    [GeneratedRegex(@"(?<![\p{L}])(?:und|oder|sowie|bzw|mit)(?![\p{L}])|[;&+/]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex ListWordRegex();
 }

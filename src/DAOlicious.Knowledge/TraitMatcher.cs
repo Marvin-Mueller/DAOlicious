@@ -81,9 +81,6 @@ public sealed partial class TraitMatcher
         ReadCommentHandling = JsonCommentHandling.Skip,
     };
 
-    /// <summary>Words that introduce an alternative; qualifiers after them do not count.</summary>
-    private static readonly string[] AlternativeMarkers = ["oder", "alternativ", "bzw", "ersatzweise", "statt", "z b", "zb"];
-
     /// <summary>
     /// Word endings after a matched key that still make it the head of the word:
     /// plural and linking forms ("Band<b>nudel</b>n"), product forms ("Hühner<b>brühe</b>pulver") and
@@ -148,10 +145,14 @@ public sealed partial class TraitMatcher
         var foods = IngredientLine.Of(text, foodStarts, canonicalContent);
 
         var without = $"{name.Without} {line.Without}";
-        var leftOut = Excludes(FindInText(without));
-        if (Occurrences(Fold(without), "gluten", TraitMatchMode.Word).Any())
+        var foldedWithout = Fold(without);
+        var leftOutFoods = FindInText(without);
+        var leftOut = Excludes(leftOutFoods);
+        var settledForAdded = Excludes(leftOutFoods.FindAll(f => NamesTheAllergen(f, foldedWithout)));
+        if (Occurrences(foldedWithout, "gluten", TraitMatchMode.Word).Any())
         {
             leftOut |= FoodTraits.Gluten;
+            settledForAdded |= FoodTraits.Gluten;
         }
 
         // A substitute without gluten is not made of spelt or wheat protein either.
@@ -196,7 +197,7 @@ public sealed partial class TraitMatcher
         // because several foods share it ("Vollkornbrot ohne Nüsse" keeps the nickel of the
         // whole grain, "Nüsse ohne Mandeln" the nickel of the other nuts).
         var addedToTheEnd = counted.Where(f => IsAddedToTheEnd(f, name, 0) || IsAddedToTheEnd(f, line, lineStart));
-        var excluded = WithoutAddedBack(leftOut, addedToTheEnd.Select(f => f.Entry), removes);
+        var excluded = WithoutAddedBack(leftOut, settledForAdded, addedToTheEnd.Select(f => f.Entry), removes);
         removes |= excluded & (FoodTraits.TreeNuts | TreeNutKinds.All);
 
         contains &= ~removes;

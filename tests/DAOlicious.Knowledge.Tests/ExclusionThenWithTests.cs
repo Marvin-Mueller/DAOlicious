@@ -250,4 +250,43 @@ public sealed class ExclusionThenWithTests
     [Fact]
     public void OnlyTheLeftOutFoodIsKnown_TheLineStaysUnknown() =>
         Assert.Equal(KnowledgeGap.Unknown, KnowledgeBase.Create(TestSighi.Load()).GapOf("blubber ohne zucker", "Blubber ohne Zucker"));
+
+    /// <summary>A qualifier behind an alternative among the added foods describes that alternative, not the line.</summary>
+    [Theory]
+    [InlineData("Kuchen ohne Ei, mit Butter oder Margarine (vegan)", FoodTraits.Milk)]
+    [InlineData("Kuchen ohne Ei mit Butter bzw. Margarine, vegan", FoodTraits.Milk)]
+    [InlineData("Schnitzel ohne Panade, mit Käse oder Tofu (vegan)", FoodTraits.Meat | FoodTraits.Milk | FoodTraits.Pork | FoodTraits.MammalMeat)]
+    [InlineData("Hackfleisch ohne Zusätze, mit Zwiebeln oder Tofu (vegan)", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Brot ohne Zucker, mit Weizen oder Hafer (glutenfrei)", FoodTraits.Gluten | FoodTraits.Wheat)]
+    [InlineData("Quiche ohne Speck, mit Sahne oder Sojasahne (vegan)", FoodTraits.Egg | FoodTraits.Milk)]
+    [InlineData("Suppe ohne Ei mit Speck alternativ veganer Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Suppe ohne Ei mit Speck ersatzweise veganer Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    [InlineData("Suppe ohne Ei mit Speck z. B. veganer Speck", FoodTraits.Meat | FoodTraits.Pork)]
+    public void QualifierBehindAnAddedAlternative_LeavesTheLineAlone(string line, FoodTraits expected)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(expected, (match.Contains | match.MayContain) & expected);
+        Assert.False(match.LactoseFree);
+    }
+
+    /// <summary>Leaving out one product settles nothing for another food that may hold the same.</summary>
+    [Theory]
+    [InlineData("Pizza ohne Schinken mit Hackfleisch", FoodTraits.Pork)]
+    [InlineData("Suppe ohne Speck mit Wurst", FoodTraits.Pork | FoodTraits.MammalMeat)]
+    [InlineData("Reis ohne Butter mit Schokolade", FoodTraits.Milk)]
+    public void ProductLeftOut_KeepsWhatTheAddedFoodMayContain(string line, FoodTraits open) =>
+        Assert.Equal(open, MatchWithName(line).MayContain & open);
+
+    [Theory]
+    [InlineData("Reis ohne Milch mit Schokolade", FoodTraits.Milk)]
+    [InlineData("Reis ohne Milchprodukte mit Schokolade", FoodTraits.Milk)]
+    [InlineData("Suppe ohne Schwein mit Wurst", FoodTraits.Pork)]
+    [InlineData("Müsli ohne Haselnüsse mit Nüssen", FoodTraits.Hazelnut)]
+    public void AllergenLeftOut_SettlesTheAddedFoodToo(string line, FoodTraits gone)
+    {
+        var match = MatchWithName(line);
+
+        Assert.Equal(FoodTraits.None, (match.Contains | match.MayContain) & gone);
+    }
 }
