@@ -38,6 +38,7 @@ public sealed partial class TraitMatcher
                 e.AlternativesOf is null ? null : Fold(e.AlternativesOf),
                 e.ByTitle, e.Sausage, e.Bridges, e.Fruit, e.Bake, e.Coating,
                 e.NotBefore?.ConvertAll(Fold), e.HyphenBefore?.ConvertAll(Fold), e.Mixture, e.Together, e.Component,
+                e.Grain is null ? GrainRole.None : ParseEnum<GrainRole>(e.Grain, e.Key),
                 After(e, raw.Entries ?? []), e.SpansBefore?.ConvertAll(Fold));
         });
 
@@ -61,7 +62,8 @@ public sealed partial class TraitMatcher
 
     /// <summary>
     /// Word variants ("vollei", "jogurt") take the alternatives of their main entry after their
-    /// own, so a swap is written once. Fail-fast on an unknown or chained main entry.
+    /// own, so a swap is written once. A second match mode of the same key ("Apfelkuchen" next to
+    /// "Kuchen") points to its own key. Fail-fast on an unknown or chained main entry.
     /// </summary>
     private static List<TraitEntry> InheritAlternatives(List<TraitEntry> entries)
     {
@@ -73,7 +75,7 @@ public sealed partial class TraitMatcher
                 return e.Bridges ? throw new InvalidOperationException($"'{e.Key}': bridges needs alternativesOf.") : e;
             }
 
-            var main = byKey[of].ToList() switch
+            var main = byKey[of].Where(m => m.AlternativesOf != of).ToList() switch
             {
                 [var only] => only,
                 [] => throw new InvalidOperationException($"'{e.Key}': alternativesOf '{of}' is no entry."),
@@ -201,6 +203,7 @@ public sealed partial class TraitMatcher
         [property: JsonPropertyName("mixture")] bool Mixture = false,
         [property: JsonPropertyName("together")] bool Together = false,
         [property: JsonPropertyName("component")] bool Component = false,
+        [property: JsonPropertyName("grain")] string? Grain = null,
         [property: JsonPropertyName("spansBefore")] List<string>? SpansBefore = null);
 
     private sealed record AlternativeRaw(

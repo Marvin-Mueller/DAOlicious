@@ -662,11 +662,7 @@ Fructans zimtschnecke
 Fructans zweikorn
 Fructans boden
 Fructans eierkuchen
-Fructans gipfel
 Fructans hoernchen
-Fructans kuchen
-Fructans linzertorte
-Fructans nugget
 Fructans eckchen
 Fructans ecklein
 Fructans eckli
@@ -676,17 +672,8 @@ Fructans staenglein
 Fructans ecke
 Fructans stange
 Fructans palatschinke
-Fructans paniert
-Fructans strudel
 Fructans strudelblaetter
-Fructans torte
-Fructans torten
-Fructans waehe
-Fructans waehen
-Fructans linzer torte
 Fructans mettorte
-Fructans milchreis kuchen
-Fructans milchreiskuchen
 Fructans berliner
 Fructans berliner mit
 Fructans boerek
@@ -1074,11 +1061,7 @@ Wheat vitalgluten
 Wheat zweikorn
 Gluten boden
 Gluten eierkuchen
-Gluten gipfel
 Gluten hoernchen
-Gluten kuchen
-Gluten linzertorte
-Gluten nugget
 Gluten eckchen
 Gluten ecklein
 Gluten eckli
@@ -1088,20 +1071,10 @@ Gluten staenglein
 Gluten ecke
 Gluten stange
 Gluten palatschinke
-Gluten paniert
-Gluten strudel
 Gluten strudelblaetter
-Gluten torte
-Gluten torten
-Gluten waehe
-Gluten waehen
 Wheat boden
 Wheat eierkuchen
-Wheat gipfel
 Wheat hoernchen
-Wheat kuchen
-Wheat linzertorte
-Wheat nugget
 Wheat eckchen
 Wheat ecklein
 Wheat eckli
@@ -1111,21 +1084,9 @@ Wheat staenglein
 Wheat ecke
 Wheat stange
 Wheat palatschinke
-Wheat paniert
-Wheat strudel
 Wheat strudelblaetter
-Wheat torte
-Wheat torten
-Wheat waehe
-Wheat waehen
-Gluten linzer torte
 Gluten mettorte
-Gluten milchreis kuchen
-Gluten milchreiskuchen
-Wheat linzer torte
 Wheat mettorte
-Wheat milchreis kuchen
-Wheat milchreiskuchen
 Gluten berliner
 Gluten berliner mit
 Gluten boerek

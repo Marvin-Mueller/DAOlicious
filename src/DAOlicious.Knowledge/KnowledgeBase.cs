@@ -239,10 +239,11 @@ public sealed partial class KnowledgeBase(
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: a))
+            .SelectMany(e => e.Alternatives, (e, a) => (Entry: e, Swap: FixesOwnPart(e, a, match)))
             .Where(x => (x.Swap.Context == context || x.Swap.Context == CookingContext.Any) && !IsAlreadyDone(x.Swap, match, canonicalName))
-            .Select(x => (x.Entry, Swap: ToSubstitution(x.Swap, canonicalName)))
-            .Select(x => foods.Count < 2 ? x.Swap : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Contains(x.Entry)))
+            // Before the other foods take the gluten off the swap, which tells here that it changes the grain.
+            .Select(x => (x.Entry, Swap: WithFructansOfTheOtherSide(ToSubstitution(x.Swap, canonicalName), match)))
+            .Select(x => foods.Count < 2 ? x.Swap : SettlingOnlyItsFood(x.Swap, foods, f => traits.Match(f).HeadEntries.Any(e => e.Key == x.Entry.Key)))
             .OfType<Substitution>();
 
         var labelCheck = match.MayContain == FoodTraits.None
@@ -267,7 +268,7 @@ public sealed partial class KnowledgeBase(
         }
 
         return [.. curated
-            .Select(s => s with { FromCanonical = canonicalName })
+            .Select(s => WithFructansOfTheOtherSide(s with { FromCanonical = canonicalName }, match))
             .Concat(fromTraits)
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
@@ -284,7 +285,10 @@ public sealed partial class KnowledgeBase(
         new(canonicalName, swap.ToDisplay, swap.Context, swap.Quality, swap.Note)
         {
             Fixes = new SubstitutionFixes(swap.FixesHistamine, swap.FixesLactose, swap.FixesTraits,
-                swap.ToCanonical ?? SubstituteKey(swap.ToDisplay)),
+                swap.ToCanonical ?? SubstituteKey(swap.ToDisplay))
+            {
+                KeptPollen = swap.KeptPollen,
+            },
             Ratio = swap.Ratio,
             Units = swap.Units ?? [],
             NotWhenDefining = swap.NotWhenDefining,

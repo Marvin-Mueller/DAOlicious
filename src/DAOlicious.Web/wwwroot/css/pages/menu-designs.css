@@ -1,0 +1,48 @@
+/* Looks of the printed menu (docs/features/menu-booklet.md point 8, MenuDesign.cs). A design only sets the
+   accent, the drawing and the face of the title: text, verdict and swaps keep their own
+   colours, so every look reads the same, also in black and white. */
+
+.menu-look--gold { --color-accent: var(--paper-gold); }
+.menu-look--fir { --color-accent: var(--paper-fir); }
+.menu-look--party { --color-accent: var(--paper-petrol); }
+.menu-look--lemon { --color-accent: var(--paper-leaf); }
+.menu-lettering--italic :is(.menu-cover__title, .menu-recipe__title) { font-style: italic; }
+
+/* The picker: each look as a small sheet of paper. */
+.menu-designs { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+.menu-designs legend { padding: 0; }
+.menu-designs + .menu-sheets { margin-top: var(--space-5); }
+.menu-designs__options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); max-width: 30rem; margin-top: var(--space-2); }
+.menu-designs__item { display: grid; align-content: start; gap: var(--space-2); cursor: pointer; }
+/* The ring sits outside the sheet, which is light in dark mode too and would lose it. */
+.menu-designs__ring { display: block; border-radius: var(--radius-small); }
+.menu-designs__sheet {
+    color-scheme: light;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    aspect-ratio: 3 / 4;
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-card);
+    outline: 1px solid var(--color-control-line);
+    overflow: hidden;
+}
+.menu-designs__sheet img { position: absolute; top: 0; right: 0; width: 92%; height: auto; }
+.menu-designs__title, .menu-designs__line { display: block; height: 2px; width: 55%; background: var(--color-line-strong); }
+.menu-designs__title { height: 5px; width: 75%; margin-bottom: var(--space-1); background: var(--color-accent); border-radius: var(--radius-pill); }
+/* A little wider than its sheet: "Weihnachten" fits on one line on a phone. */
+.menu-designs__name { margin-inline: calc(-1 * var(--space-1)); font: var(--type-caption); font-weight: var(--weight-regular); color: var(--color-text-2); text-align: center; hyphens: auto; overflow-wrap: anywhere; }
+.menu-designs__item:has(input:checked) .menu-designs__ring { outline: 3px solid var(--color-text); outline-offset: 2px; }
+.menu-designs__item:has(input:checked) .menu-designs__name { color: var(--color-text); font-weight: var(--weight-strong); }
+.menu-designs__item:has(input:focus-visible) .menu-designs__ring { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+/* With larger text the names need the width: three in a row. */
+:root[data-text] .menu-designs__options { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 18rem; }
+
+@media (forced-colors: active) {
+    .menu-designs__sheet { forced-color-adjust: none; }
+    .menu-designs__item:has(input:checked) .menu-designs__ring { outline-color: Highlight; }
+}

@@ -83,6 +83,25 @@ def test_marked_stems_match_whole_words_and_plurals_only() -> None:
     assert department_of("Rhabarber") == "produce"
 
 
+def test_a_finished_bake_counts_only_without_another_food() -> None:
+    assert department_of("Glutenfreier Kuchen ohne Weizenstärke") == "bakery"
+    assert department_of("Glutenfrei Paniertes") == "meat-fish"
+    assert department_of("Butter für Kuchen") == "dairy"
+    assert department_of("Öl für die Nuggets") == "pantry"
+    assert department_of("Reiskuchen") == "other"
+
+
+def test_a_frozen_bake_is_found_by_the_written_line() -> None:
+    recipe = {
+        "ingredients": [
+            {"canonical_name": "strudel", "raw": "1 Strudel, tiefgekühlt"},
+            {"canonical_name": "strudel", "raw": "1 Strudel mit Sahne"},
+        ]
+    }
+    annotate(recipe)
+    assert [line["department"] for line in recipe["ingredients"]] == ["frozen", "bakery"]
+
+
 def test_a_cut_makes_a_fish_of_the_breadcrumb_word() -> None:
     assert department_of("Brosmen") == "pantry"
     for name in ("Brosmen Filet", "Brosmen-Filets", "Brosmen Rückenfilet", "Brosmen Steaks"):
