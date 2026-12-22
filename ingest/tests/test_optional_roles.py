@@ -130,3 +130,15 @@ def test_broth_prefix_needs_the_broth_word(name: str, title: str, expected: bool
 )
 def test_broth_powder_and_cubes_carry_a_soup(name: str, title: str, expected: bool) -> None:
     assert is_soup_base(name, title) is expected
+
+
+@pytest.mark.parametrize("fruit", ["Klementinen", "Clementinen", "Mandarinen"])
+@pytest.mark.parametrize("dish", ["kuchen", "marmelade", "-Tiramisu"])
+def test_citrus_in_the_title_carries_the_dish(fruit: str, dish: str) -> None:
+    lines = ["250 g Mehl", "200 g Zucker", "3 Eier", f"4 {fruit}"]
+    parsed = [parse_ingredient(line) for line in lines]
+    signals = build_ingredient_signals(
+        parsed[3], 3, 4, 450.0, fruit + dish, f"{fruit} schälen und unterheben."
+    )
+    assert signals.in_title
+    assert assign_role(signals) == "defining"

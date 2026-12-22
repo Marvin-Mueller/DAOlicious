@@ -152,7 +152,9 @@ choice per device (`dao-masse`, `Measures`, [ADR 0080](adr/0080-german-metric-re
 Every page sits behind `SitePasswordMiddleware`: a passkey sign-in (cookie `dao-auth`,
 Identity with an own store on `accounts.json`, [ADR 0015](adr/0015-accounts-with-passkeys.md)).
 The site password (Basic auth, secret `SITE_PASSWORD`) only opens `/ops/*` for machines
-(ops check, deploy, backups). Endpoints marked `AllowAnonymous` (sign-in, invitation links,
+(ops check, deploy, backups). With a passkey, `/ops/*` opens only for accounts of household
+one, the operator household ([ADR 0036](adr/0036-households-as-tenants.md)); every signed-in
+browser may post its page timings to `/ops/vitals`. Endpoints marked `AllowAnonymous` (sign-in, invitation links,
 passkey steps, static files) and `/api` (`X-DAO-Token`), `/healthz`, `/share/…` stay open;
 they check for themselves. `POST /share/image` takes only the account's share key in
 `X-DAO-Share` and can only add a photo draft ([ADR 0081](adr/0081-share-key-for-the-image-shortcut.md)).
