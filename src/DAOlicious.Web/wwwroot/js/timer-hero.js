@@ -39,16 +39,16 @@
         if (!dialog() || !cook()) return;
         draft = null;
         selected = id ?? selected;
+        show(); // first: render() leaves a closed view alone
         render();
-        show();
     };
 
     // Opens the large timer already set to `seconds` (a chip's time or a default), to adjust and start.
     const set = timer => {
         if (!dialog() || !cook()) return;
         draft = { ...timer, preset: timer.seconds };
+        show(); // first: render() leaves a closed view alone
         render();
-        show();
     };
 
     const close = () => {
