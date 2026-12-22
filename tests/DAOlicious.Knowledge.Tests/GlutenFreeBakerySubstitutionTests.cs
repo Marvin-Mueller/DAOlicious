@@ -10,8 +10,8 @@ namespace DAOlicious.Knowledge.Tests;
 public class GlutenFreeBakerySubstitutionTests
 {
     private const string Croissants = "Glutenfreie Croissants";
-    private const string Zopf = "Zopf aus glutenfreier Mehlmischung";
-    private const string ButterZopf = "Butterzopf aus glutenfreier Mehlmischung";
+    private const string Zopf = "Glutenfreier Zopf";
+    private const string ButterZopf = "Glutenfreier Butterzopf";
 
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(TestSighi.Load());
 
