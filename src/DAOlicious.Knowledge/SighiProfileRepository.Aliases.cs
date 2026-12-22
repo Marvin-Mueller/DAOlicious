@@ -71,7 +71,12 @@ public sealed partial class SighiProfileRepository
             ("kakao", ["kakaobohne", "kakaobohnen", "kakaonibs"]),
             // Soy sauce under other spellings: all brewed like the listed "Sojasauce".
             ("sojasauce", ["sojasoße", "sojasosse", "soja-sauce", "shoyu", "tamari", "kecap manis", "teriyaki-sauce",
-                "teriyakisauce", "teriyaki"]),
+                "teriyakisauce", "teriyaki",
+                .. from eel in (string[])["unagi", "aal"]
+                   from link in (string[])["", " ", "-"]
+                   from sauce in (string[])["sauce", "sosse", "soße"]
+                   select eel + link + sauce,
+                "unagi tare", "unagi-tare"]),
             // Group entries ("all other vegetables", "kitchen herbs", "citrus fruits", "vegetable oils"):
             // only foods the list does not name on their own (an exact entry is looked up first).
             // Nut oils differ ("Walnussöl" is its own entry); seed oils other than rapeseed, sunflower and
@@ -124,7 +129,7 @@ public sealed partial class SighiProfileRepository
             // Not egg white: the full list rates raw egg white as a liberator, the leaflet has no entry for it.
             ("ei", ["eier", "eigelb"]),
             ("knoblauch", ["knoblauchzehe"]),
-            ("backwaren", ["paniermehl", "panko", "brösmeli", "semmelbrösel"]),
+            ("backwaren", ["paniermehl", "panko", "brösmeli", "brosmen", "brotbrosmen", "semmelbrösel"]),
             ("maisstärke", ["maizena"]),
             ("erbse", ["erbsli"]),
             ("scharfe gewürze", ["chili", "peperoncino", "cayennepfeffer", "chiliflocken", "chilipulver"]),
@@ -237,7 +242,8 @@ public sealed partial class SighiProfileRepository
             // sauce binder is starch with maltodextrin and milk sugar, all three well tolerated (product
             // labels, sources.md TGL and SBI); the elderflower is what the list rates as its syrup;
             // plain nachos are maize, oil and salt (NAC), and a flavoured one does not take it (SighiProfileRepository.Snacks.cs).
-            ("carrageen", ["tortenguss", "tortenguss klar", "tortenguss rot", "tortengusspulver"]),
+            ("carrageen", ["tortenguss", "tortenguss klar", "tortenguss rot", "tortengusspulver",
+                "tortenguss erdbeer", "erdbeertortenguss", "erdbeer tortenguss", "erdbeer-tortenguss"]),
             ("stärke", ["saucenbinder", "saucenbinder hell", "saucenbinder dunkel", "soßenbinder", "sossenbinder",
                 "soßenbinder hell", "soßenbinder dunkel", "sossenbinder hell", "sossenbinder dunkel"]),
             ("holunderblütensirup", ["holunderblüte", "holunderblütendolde", "holunderdolde"]),
@@ -261,6 +267,15 @@ public sealed partial class SighiProfileRepository
                 "laugenbrötchen", "fladenbrote", "crouton", "croûton", "brötchen vom vortag", "baguette vom vortag",
                 "brot vom vortag"]),
             ("backwaren", ["brösel", "weckmehl"]),
+            // Plain foods under the entry of the same plant (sources.md PLN): romanesco is a cauliflower
+            // variety, radicchio the same chicory variety as Chicorée, coconut flour ground dried
+            // coconut. Bamboo shoots and jackfruit stay a gap: they come canned in brine, and the
+            // group entry is for fresh and frozen vegetables only.
+            ("blumenkohl", ["romanesco", "romanescoröschen"]),
+            ("chicorée", ["radicchio", "radicchio rosso", "radicchio di treviso", "radicchiosalat", "cicorino rosso"]),
+            ("okra", ["okraschote", "okraschoten"]),
+            ("gemüse allgemein", ["schwarzwurzel", "schwarzwurzeln"]),
+            ("kokosnuss", ["kokosmehl", "kokosnussmehl"]),
         };
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (target, names) in groups)

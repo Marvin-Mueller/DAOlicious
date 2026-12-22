@@ -46,8 +46,8 @@ public class TraitVerdictTests
 
     [Theory]
     [InlineData(Diet.Omnivore, FoodTraits.None)]
-    [InlineData(Diet.Pescetarian, FoodTraits.Meat | FoodTraits.Pork | FoodTraits.AnimalRennet)]
-    [InlineData(Diet.Vegetarian, FoodTraits.Meat | FoodTraits.Pork | FoodTraits.AnimalRennet | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs)]
+    [InlineData(Diet.Pescetarian, FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Insects | FoodTraits.AnimalRennet)]
+    [InlineData(Diet.Vegetarian, FoodTraits.Meat | FoodTraits.Pork | FoodTraits.Insects | FoodTraits.AnimalRennet | FoodTraits.Fish | FoodTraits.Crustaceans | FoodTraits.Molluscs)]
     public void Diet_ExpandsToTraits(Diet diet, FoodTraits expected) =>
         Assert.Equal(expected, DietRules.Excludes(diet));
 

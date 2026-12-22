@@ -39,6 +39,7 @@ public static class MauiProgram
         _ = builder.Services.AddSingleton<DeviceBridge>();
         _ = builder.Services.AddSingleton<ISeasonMonth, DeviceSeasonMonth>();
         _ = builder.Services.AddSingleton<DemoRecipes>();
+        _ = builder.Services.AddSingleton(TimeProvider.System);
         _ = builder.Services.AddSignIn().AddHousehold();
         _ = builder.Services.AddSingleton<TimerAlarms>();
         var app = builder.Build();

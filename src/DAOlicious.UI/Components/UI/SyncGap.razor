@@ -1,0 +1,26 @@
+@* Stands in for a page of the native app whose data is not on the device yet: the shape of what
+   is loading, or why it could not be loaded and what to do. *@
+@if (Trouble is not { } trouble)
+{
+    <LoadingShape Shape="rows" Count="5" />
+    <p class="visually-hidden" role="status">@T["App.Loading"]</p>
+}
+else if (trouble == SyncTrouble.AppTooOld)
+{
+    <EmptyState Title="@T["App.TooOld"]" Error="true" />
+}
+else
+{
+    <EmptyState Title="@(trouble == SyncTrouble.Offline ? T["Client.Offline"] : T["App.ServerFailed"])" Error="true">
+        <ChildContent><p>@(trouble == SyncTrouble.Offline ? T["Client.Failed.Hint"] : T["App.ServerFailed.Hint"])</p></ChildContent>
+        <Actions><button type="button" class="btn btn--primary" @onclick="OnRetry">@T["Status.Retry"]</button></Actions>
+    </EmptyState>
+}
+
+@code {
+    /// <summary>Why the last try failed; null while loading.</summary>
+    [Parameter, EditorRequired] public SyncTrouble? Trouble { get; set; }
+
+    /// <summary>Loads again.</summary>
+    [Parameter, EditorRequired] public EventCallback OnRetry { get; set; }
+}

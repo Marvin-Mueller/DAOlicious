@@ -1,5 +1,5 @@
 @page "/sign-in"
-@inherits SessionView
+@inherits HouseholdView
 
 @* The web app's sign-in page with the system's passkey dialog instead of the browser's. *@
 <FrameBars Chrome="_chrome" />
@@ -13,6 +13,10 @@
     @if (_problem is { } problem)
     {
         <Notice Kind="error">@problem</Notice>
+    }
+    else if (_changesKept)
+    {
+        <Notice>@T["App.SignOut.Kept"]</Notice>
     }
 
     @if (Session.State == AppSessionState.SignedIn)
@@ -38,12 +42,23 @@
 @code {
     private PageChrome _chrome = null!;
     private bool _busy;
+    private bool _loseChanges;
+    private bool _changesKept;
     private string? _problem;
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
         _chrome = new(T["SignIn.Title"]);
+    }
+
+    // A warning about unsent changes only holds for what was there when it was given.
+    protected override void Read()
+    {
+        if (_loseChanges && !_busy)
+        {
+            (_loseChanges, _problem) = (false, null);
+        }
     }
 
     private Task SignInAsync() => RunAsync(async () => await Session.SignInAsync() switch
@@ -56,13 +71,26 @@
         _ => T["SignIn.Failed"],
     });
 
-    private Task SignOutAsync() => RunAsync(async () => await Session.SignOutAsync() ? null : Offline);
+    private Task SignOutAsync() => RunAsync(async () =>
+    {
+        var outcome = await Household.SignOutAsync(_loseChanges);
+        _loseChanges = outcome == SignOutOutcome.ChangesWait;
+        _changesKept = outcome == SignOutOutcome.ChangesKept;
+        return outcome switch
+        {
+            SignOutOutcome.Done or SignOutOutcome.ChangesKept => null,
+            SignOutOutcome.ChangesWait => T["App.SignOut.Unsent"],
+            SignOutOutcome.AppTooOld => T["App.TooOld"],
+            SignOutOutcome.ServerFailed => $"{T["App.ServerFailed"]}. {T["App.ServerFailed.Hint"]}",
+            _ => Offline,
+        };
+    });
 
     private string Offline => $"{T["Client.Offline"]}. {T["Client.Offline.Hint"]}";
 
     private async Task RunAsync(Func<Task<string?>> action)
     {
-        (_busy, _problem) = (true, null);
+        (_busy, _problem, _changesKept) = (true, null, false);
         try
         {
             _problem = await action();

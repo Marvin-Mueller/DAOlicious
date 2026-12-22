@@ -23,7 +23,7 @@
 
     private void Pick((string Field, string Value) tap)
     {
-        if (Keeper.Choose(tap.Field, tap.Value))
+        if (Household.Choose(tap.Field, tap.Value))
         {
             Device.VerdictChanged();
         }

@@ -9,6 +9,6 @@ public static class HouseholdSetup
     /// <param name="services">The app's services.</param>
     public static IServiceCollection AddHousehold(this IServiceCollection services) => services
         .AddSingleton(sp => new DeviceData(HouseholdFile.Path(), sp.GetRequiredService<AppApiClient>()))
-        .AddSingleton<HouseholdKeeper>()
+        .AddSingleton<HouseholdSync>()
         .AddSingleton<AppRecipes>();
 }
