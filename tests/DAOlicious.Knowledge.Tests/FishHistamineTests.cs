@@ -14,6 +14,8 @@ public class FishHistamineTests
           { "name": "Filet", "canonical_name": "filet", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
           { "name": "Thunfisch", "canonical_name": "thunfisch", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Makrele", "canonical_name": "makrele", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Mahi Mahi", "canonical_name": "mahi mahi", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
+          { "name": "Pflanzenöle", "canonical_name": "pflanzenöle", "category": "FatsOils", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Hering", "canonical_name": "hering", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Sardelle", "canonical_name": "sardelle", "category": "Fish", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": true },
           { "name": "Seelachs", "canonical_name": "seelachs", "category": "Fish", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": true },
@@ -63,6 +65,50 @@ public class FishHistamineTests
     public void ListedHighHistamineFish_StaysAvoid_WhateverTheCut(string name) =>
         Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
 
+    /// <summary>Recipes write tuna as "Thon", "Tuna" or "Tonno"; every form is the listed "Thunfisch".</summary>
+    [Theory]
+    [InlineData("Thon")]
+    [InlineData("frischer Thon")]
+    [InlineData("Thonfilet")]
+    [InlineData("Thonfilets")]
+    [InlineData("Thonsteak")]
+    [InlineData("Thon-Steak")]
+    [InlineData("Thon nature")]
+    [InlineData("rosa Thon")]
+    [InlineData("Gelbflossenthon")]
+    [InlineData("Thon in Öl")]
+    [InlineData("Thon im eigenen Saft")]
+    [InlineData("Tunasteak")]
+    [InlineData("Tuna-Filet")]
+    [InlineData("Tonno")]
+    [InlineData("Albacore")]
+    [InlineData("Mahimahi")]
+    [InlineData("Mahi-Mahi-Filet")]
+    public void OtherNamesOfAListedFish_TakeItsEntry(string name)
+    {
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+        Assert.True(Kb.LookupProfile(name, name)!.Contains.HasFlag(FoodTraits.Fish));
+    }
+
+    [Theory]
+    [InlineData("Thonsalat")]
+    [InlineData("Thunfischsalat")]
+    [InlineData("Thon-Sandwich")]
+    [InlineData("Thontatar")]
+    [InlineData("Heringssalat")]
+    [InlineData("Makrelensalat")]
+    [InlineData("Sardellenbutter")]
+    [InlineData("Seelachs-Heringssalat")]
+    public void DishOfAFishToAvoid_IsRatedByTheFish(string name) =>
+        Assert.Equal(ToleranceClass.Avoid, Histamine(name).Class);
+
+    [Theory]
+    [InlineData("Heringskönig")]
+    [InlineData("Forellenmousse")]
+    [InlineData("Lachssalat")]
+    public void OtherFishDish_StaysFreshFishFromTheShop(string name) =>
+        Assert.Equal(ToleranceClass.Uncertain, Histamine(name).Class);
+
     [Theory]
     [InlineData("Seelachsfilet")]
     [InlineData("Forellenfilets")]
@@ -77,6 +123,9 @@ public class FishHistamineTests
     [InlineData("Räucherlachs")]
     [InlineData("Räucherforelle")]
     [InlineData("geräucherter Lachs")]
+    [InlineData("Rauchforelle")]
+    [InlineData("Rauchfelchen")]
+    [InlineData("heissgeräucherte Forelle")]
     [InlineData("Matjesfilet")]
     [InlineData("Rollmops")]
     [InlineData("Anchovis")]

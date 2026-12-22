@@ -87,7 +87,7 @@ else if (_uses.Count > 0)
 
     protected override void OnParametersSet()
     {
-        var recipe = RecipeVersion.Load(RecipeQuery, RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content, Version);
+        var recipe = RecipeVersionText.Load(RecipeQuery, RecipeId, Original == "1" ? ContentLanguage.Original : T.Language.Content, Version);
         var cooked = recipe is null ? [] : PantryCookedEndpoints.Cooked(recipe, Audiences.Resolve(HttpContext), Extras.Get(RecipeId).Servings, Version);
         _uses = Changed is null && cooked.Count > 0 ? PantryCookedEndpoints.Uses(cooked, PantryRows) : [];
         _restocked = Changed is null ? [] : PantryCookedEndpoints.Restocked(cooked, Staples.All(), List.GetAll());

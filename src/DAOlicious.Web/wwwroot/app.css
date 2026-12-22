@@ -308,6 +308,8 @@ a:hover { color: var(--color-accent-hover); }
 /* `display` above beats the browser rule for [hidden]: keep hidden buttons hidden
    (e.g. the print button, which only its script shows). */
 .btn[hidden] { display: none; }
+/* Off until the fresh page is there (sw.js, withoutDayButtons). */
+:is(.btn, .icon-btn)[data-day-bound]:disabled { opacity: 0.5; cursor: default; }
 
 .btn--primary { background: var(--color-ink); color: var(--color-on-ink); }
 .btn--primary:hover { background: var(--color-ink-hover); color: var(--color-on-ink); }
@@ -1507,7 +1509,8 @@ fieldset.field > .field__label { padding: 0; }
     @view-transition { navigation: none; }
 }
 /* Busy feedback only appears if the action takes noticeably long. */
-.btn[aria-busy="true"] {
+.btn[aria-busy="true"],
+[data-tap-kept] {
     cursor: progress;
     animation: busy-fade var(--dur) var(--ease) 300ms both;
 }

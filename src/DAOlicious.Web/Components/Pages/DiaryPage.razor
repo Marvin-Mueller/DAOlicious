@@ -141,7 +141,7 @@
                placeholder="@T["Diary.Note.Placeholder"]" />
     </div>
     <div class="sheet__actions">
-        <button type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
+        <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Diary.Save"]</button>
     </div>
 </form>
 
@@ -185,7 +185,7 @@ else
                                 <AntiforgeryToken />
                                 <input type="hidden" name="personId" value="@_person.Id" />
                                 <input type="hidden" name="day" value="@day.Date.ToString(DiaryEndpoints.DayFormat, System.Globalization.CultureInfo.InvariantCulture)" />
-                                <button type="submit" class="btn btn--secondary btn--sm" aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, _today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
+                                <button data-day-bound type="submit" class="btn btn--secondary btn--sm" aria-label="@T["Diary.NoComplaints.Add", PlanDates.Relative(day.Date, _today, T)]"><Icon Name="plus" />@T["Diary.NoComplaints.Button"]</button>
                                 <DiaryNoComplaintsDone />
                             </form>
                         }

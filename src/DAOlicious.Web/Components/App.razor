@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="@T.Language.HtmlLang" data-theme="@ThemePreference.DataAttribute(_theme)"
-      data-accent="@AccentPreference.DataAttribute(_accent)" data-text="@TextSizePreference.DataAttribute(_text)">
+      data-accent="@AccentPreference.DataAttribute(_accent)" data-text="@TextSizePreference.DataAttribute(_text)" data-text-auto="@(_textAuto ? "" : null)">
 
 <head>
     <meta charset="utf-8" />
@@ -55,11 +55,13 @@
     private ThemeMode _theme;
     private AccentColor _accent;
     private TextSize _text;
+    private bool _textAuto;
 
     protected override void OnInitialized()
     {
         _theme = ThemePreference.Resolve(HttpContext);
         _accent = AccentPreference.Resolve(HttpContext);
         _text = TextSizePreference.Resolve(HttpContext);
+        _textAuto = TextSizePreference.Choice(HttpContext) is null;
     }
 }

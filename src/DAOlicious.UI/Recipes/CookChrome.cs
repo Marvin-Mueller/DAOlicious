@@ -27,11 +27,12 @@ public static class CookChrome
     /// <summary>Address of the native sheet about a flag's substitute, null when it has none.</summary>
     /// <param name="recipe">The recipe being cooked.</param>
     /// <param name="flag">One of its flags.</param>
-    public static string? SwapHref(RecipeDetail recipe, FlaggedIngredientDto flag)
+    /// <param name="version">The text being cooked (<see cref="RecipeVersion"/>).</param>
+    public static string? SwapHref(RecipeDetail recipe, FlaggedIngredientDto flag, string? version = null)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         return FlagText.HasSwap(flag)
-            ? AppRoutes.Swap(recipe.Id, FlagText.BlockingFirst(recipe.Flags).ToList().IndexOf(flag) + 1)
+            ? AppRoutes.Swap(recipe.Id, FlagText.BlockingFirst(recipe.Flags).ToList().IndexOf(flag) + 1, version)
             : null;
     }
 }
