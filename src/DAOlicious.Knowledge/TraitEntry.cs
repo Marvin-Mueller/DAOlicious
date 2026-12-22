@@ -38,6 +38,26 @@ public enum TraitMatchMode
     BeforeCut = 6,
 }
 
+/// <summary>
+/// What a word with gluten stands for next to a bake or a coating. Default is a food of its own, so an
+/// entry nobody marked keeps its gluten when only the dough or the breading is swapped.
+/// </summary>
+[Flags]
+public enum GrainRole
+{
+    /// <summary>A food with its own gluten: seitan, pasta, couscous, another bake.</summary>
+    None = 0,
+
+    /// <summary>The grain or the dough a bake is made of ("Dinkel", "Mürbeteig").</summary>
+    Dough = 1,
+
+    /// <summary>A breading, or a food whose gluten is its breading ("Cordon bleu").</summary>
+    Breading = 2,
+
+    /// <summary>Flour and crumbs, in a dough as well as in a breading.</summary>
+    Flour = Dough | Breading,
+}
+
 /// <summary>A substitution attached to a trait entry: it resolves exactly <see cref="Fixes"/>.</summary>
 public sealed record TraitAlternative(
     string ToDisplay,
@@ -94,7 +114,9 @@ public sealed record TraitEntry(
     /// <summary>true = the words of the key count only as one name ("Pulled-Pork-Sauce", not "Pulled Pork + Sauce"), see TraitMatcher.Together.cs.</summary>
     bool Together = false,
     /// <summary>true = only a part of the food its trait names: "ohne Kasein" does not exclude milk, whey may remain.</summary>
-    bool Component = false)
+    bool Component = false,
+    /// <summary>Which part of a bake or a breaded food the word names, see KnowledgeBase.GrainSwaps.cs.</summary>
+    GrainRole Grain = GrainRole.None)
 {
     /// <summary>true = says something about the food itself; a guard entry and a coating do not.</summary>
     public bool States =>

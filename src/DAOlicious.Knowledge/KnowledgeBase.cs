@@ -239,7 +239,7 @@ public sealed partial class KnowledgeBase(
 
         // Only alternatives of the ingredient itself: "Haferdrink" gets none of the oat entry's.
         var fromTraits = match.HeadEntries
-            .SelectMany(e => e.Alternatives)
+            .SelectMany(e => e.Alternatives.Select(a => FixesOwnPart(e, a, match)))
             .Where(a => (a.Context == context || a.Context == CookingContext.Any) && !IsAlreadyDone(a, match, canonicalName))
             .Select(a => new Substitution(canonicalName, a.ToDisplay, a.Context, a.Quality, a.Note)
             {
@@ -266,31 +266,12 @@ public sealed partial class KnowledgeBase(
         return [.. own
             .Concat(own.Count == 0 ? Inherited(canonicalName, context) : [])
             .Concat(fromTraits)
-            .Select(s => WithFructansOfTheRest(s, match))
+            .Select(s => WithFructansOfTheOtherSide(s, match))
             .Concat(labelCheck)
             .DistinctBy(s => s.ToDisplay, StringComparer.OrdinalIgnoreCase)
             .OrderBy(s => (int)s.Quality)
             .ThenBy(s => s.Context == context ? 0 : 1)
             .ThenBy(s => s.LabelCheck ? 1 : 0)];
-    }
-
-    /// <summary>
-    /// Fructans come from the grain or from a food like onion, and a swap changes only one of the two:
-    /// a gluten-free one the dough or the coating ("<b>Zwiebel</b>kuchen" keeps its onion), any other
-    /// one the food ("<b>panierte</b> Zwiebelringe" keep their breading). It does not solve fructans
-    /// the other side of the line still brings.
-    /// </summary>
-    private static Substitution WithFructansOfTheRest(Substitution swap, TraitMatch line)
-    {
-        if (swap.LabelCheck || swap.Fixes is not { } fixes || !fixes.Traits.HasFlag(FoodTraits.Fructans))
-        {
-            return swap;
-        }
-
-        var changesGrain = fixes.Traits.HasFlag(FoodTraits.Gluten);
-        return line.Entries.Any(e => e.Contains.HasFlag(FoodTraits.Fructans) && e.Contains.HasFlag(FoodTraits.Gluten) != changesGrain)
-            ? swap with { Fixes = fixes with { Traits = fixes.Traits & ~FoodTraits.Fructans } }
-            : swap;
     }
 
     /// <summary>
