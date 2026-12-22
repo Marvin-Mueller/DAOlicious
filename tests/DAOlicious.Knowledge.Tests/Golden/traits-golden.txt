@@ -879,3 +879,9 @@ Roggen, Mehl                           => Gluten, Fructans, Wheat ; -
 400 g Gyros                            => Meat ; Pork, MammalMeat
 500 g Hackfleisch, Gewürze             => Meat ; Pork, MammalMeat
 50 g Kräuterbutter                     => Milk ; -
+
+# --- names from the live app's coverage list (live-gaps-mixes) ---
+2 Pck. Tortenguss, klar                => - ; -
+1 EL Soßenbinder, hell                 => - ; Gluten, Milk, Wheat
+10 Holunderblütendolden                => - ; -
+200 g Nachos                           => - ; -
