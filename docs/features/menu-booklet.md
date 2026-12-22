@@ -33,7 +33,8 @@ by day, one sheet per recipe and the shopping list.
    freeze and thaw it when someone eating it is histamine-sensitive.
 6. **Paper:** a sheet is laid out once, at A4 in millimetres and points, and the preview is that
    sheet scaled to the screen, always light. The page has no margins of its own (`@page`), so photos and
-   drawings run to the edge; a printer that cannot print there crops them. No sheet has a full-page fill, and
+   drawings run to the edge; a printer that cannot print there crops or shrinks the
+   sheet, which only leaves a white frame: text keeps 10 mm from every edge. No sheet has a full-page fill, and
    nothing uses gradients, masks or transparency: Apple's PDF viewer showed a photo's fade as solid pink.
 7. **Saved menus** (`saved-menus.json`, `SavedMenuStore`): "Save" keeps the shown dishes under a name,
    as days after the first one, with the occasions' names and times. "Plan" puts them into the
@@ -57,8 +58,8 @@ by day, one sheet per recipe and the shopping list.
    default that was shown, so only a switch moved by hand counts as a choice.
 10. **One picture per sheet, and it leads:** a recipe opens with its photo, edge to edge at the top,
     taking the height the text leaves free. A long recipe (over 20 lines) has photo and ingredients on
-    one sheet and the steps on the next. A photo narrower than 800 px stands in the corner beside the
-    name instead of blurring. Without a photo the design's drawing takes the corner, in the plain
+    one sheet and the steps on the next. A photo narrower than 800 px shares the top with the
+    name on a field in the design's colour instead of blurring. Without a photo the design's drawing takes the corner, in the plain
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
     in the plain design the first dish's photo. The card for the table has no photo, in the plain
     design its day as the number. Printing waits up to four seconds for photos still loading.

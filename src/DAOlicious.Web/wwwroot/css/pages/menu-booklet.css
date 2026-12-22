@@ -122,11 +122,13 @@
 .menu-recipe--long .menu-recipe__steps { margin-top: 9mm; }
 .menu-recipe--long .menu-recipe__steps ol { columns: 2; column-gap: 12mm; }
 .menu-paper__next { position: relative; min-height: 297mm; padding: 14mm 18mm; border-top: 1px solid var(--color-line); }
-/* The photo is too small to fill the width (js/print.js): it takes the corner, and the name stands beside it. */
+/* The photo is too small to fill the width (js/print.js): it takes the corner, and the
+   name stands beside it on the look's colour, so the two fill the width together. */
 .menu-paper--small .menu-paper__photo { position: absolute; top: 0; right: 0; flex: none; width: 114mm; height: 96mm; min-height: 0; }
 .menu-paper--small .menu-paper__main { padding-top: 0; }
-.menu-paper--small .menu-recipe__head { display: flex; flex-direction: column; justify-content: flex-end; width: 72mm; min-height: 96mm; }
-.menu-paper--small .menu-recipe__title { font: var(--type-paper-title-s); hyphens: auto; }
+.menu-paper--small .menu-recipe__name { display: flex; flex-direction: column; justify-content: flex-end; width: 96.4mm; min-height: 96mm; margin: 0 0 8mm -18mm; padding: 12mm 9mm 9mm 18mm; background: var(--color-accent); }
+.menu-paper--small .menu-recipe__name * { color: var(--color-surface); }
+.menu-paper--small .menu-recipe__title { margin-bottom: 0 !important; font: var(--type-paper-title-s); hyphens: auto; }
 /* The steps start where the photo does. */
 .menu-paper--small:not(.menu-recipe--long) .menu-recipe__body { grid-template-columns: 66mm minmax(0, 1fr); margin-top: 12mm; }
 .menu-paper--small:not(.menu-recipe--long) :is(.menu-recipe__steps, .menu-recipe__ingredients) { font: var(--type-paper-lead); }
