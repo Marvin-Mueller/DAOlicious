@@ -218,7 +218,7 @@ public sealed partial class SighiProfileRepository
             // Names from the live app's coverage list. Cake glaze is starch set with carrageenan and
             // sauce binder is starch with maltodextrin and milk sugar, all three well tolerated (product
             // labels, sources.md TGL and SBI); the elderflower is what the list rates as its syrup;
-            // plain nachos are maize, oil and salt (NAC), so a flavoured name keeps its own lookup.
+            // plain nachos are maize, oil and salt (NAC), and a flavoured one does not take it (SighiProfileRepository.Snacks.cs).
             ("carrageen", ["tortenguss", "tortenguss klar", "tortenguss rot", "tortengusspulver"]),
             ("stärke", ["saucenbinder", "saucenbinder hell", "saucenbinder dunkel", "soßenbinder", "sossenbinder",
                 "soßenbinder hell", "soßenbinder dunkel", "sossenbinder hell", "sossenbinder dunkel"]),
@@ -242,7 +242,7 @@ public sealed partial class SighiProfileRepository
     /// "Sojamilch"), else its last word ("rote Zwiebeln", "glattblättrige Petersilie",
     /// "Bio-Zitrone") with simple plural endings, unless the name says the food was pickled,
     /// marinated or smoked, or an earlier word makes another food of it ("Mandel Milch",
-    /// "Kokos-Joghurt"). Null when none applies (exposed for tests).
+    /// "Kokos-Joghurt") or flavours a maize snack ("Käse-Nachos"). Null when none applies (exposed for tests).
     /// </summary>
     public string? CommonNameKey(string canonicalName)
     {
@@ -271,7 +271,7 @@ public sealed partial class SighiProfileRepository
         }
 
         var last = Known(words[^1]);
-        if (last is not null && words[..^1].All(w => DescribesOnly(w, last)))
+        if (last is not null && words[..^1].All(w => DescribesOnly(w, last) && (!MaizeSnacks.Contains(words[^1], StringComparer.Ordinal) || IsUnflavoured(w))))
         {
             return last;
         }

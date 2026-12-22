@@ -15,7 +15,6 @@ public sealed class LiveGapMixesTests
           { "name": "Carrageen (E 407)", "canonical_name": "carrageen", "category": "Other", "class": "Avoid", "mechanisms": ["HistamineLiberator"], "freshness_dependent": false },
           { "name": "Stärke", "canonical_name": "stärke", "category": "Other", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
           { "name": "Holunderblütensirup", "canonical_name": "holunderblütensirup", "category": "Beverages", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false },
-          { "name": "Käse", "canonical_name": "käse", "category": "Dairy", "class": "Avoid", "mechanisms": ["HighHistamineContent"], "freshness_dependent": false },
           { "name": "Mais", "canonical_name": "mais", "category": "Grains", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }
         ]
         """;
@@ -36,15 +35,55 @@ public sealed class LiveGapMixesTests
     [InlineData("nacho", "mais")]
     [InlineData("nachos", "mais")]
     [InlineData("tortilla-chips", "mais")]
+    [InlineData("gesalzene nachos", "mais")]
+    [InlineData("bio-nachos", "mais")]
+    [InlineData("mais-tortillachips", "mais")]
     public void Name_TakesTheListEntryItsLabelNames(string canonical, string key)
     {
         Assert.Equal(key, Sighi.CommonNameKey(canonical));
         Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
     }
 
-    [Fact]
-    public void FlavouredNachos_DoNotTakeTheMaizeRating() =>
-        Assert.Null(Sighi.CommonNameKey("käse-nachos"));
+    [Theory]
+    [InlineData("käse-nachos")]
+    [InlineData("käse nachos")]
+    [InlineData("käsenachos")]
+    [InlineData("bbq-nachos")]
+    [InlineData("jalapeño-nachos")]
+    [InlineData("sour cream nachos")]
+    [InlineData("würzige nachos")]
+    [InlineData("paprika-tortillachips")]
+    [InlineData("chili tortilla chips")]
+    public void FlavouredNachos_StayAHistamineGap(string canonical)
+    {
+        Assert.Null(Sighi.CommonNameKey(canonical));
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(canonical, canonical));
+    }
+
+    [Theory]
+    [InlineData("nachos", "1 Pck. Nachos, Käse")]
+    [InlineData("nachos", "200 g Nachos (Käse)")]
+    [InlineData("nachos", "200 g Nachos (BBQ)")]
+    [InlineData("nachos", "1,5 Pck. Nachos - Chili")]
+    [InlineData("tortilla-chips", "1 Tüte Tortilla-Chips, Paprika")]
+    [InlineData("tortilla chips", "1 Tüte Tortilla Chips (Paprika)")]
+    public void FlavourBehindTheName_StaysAHistamineGap(string canonical, string raw) =>
+        Assert.NotEqual(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("nachos", "1,5 Pck. Nachos")]
+    [InlineData("nachos", "1 Pck. (200 g) Nachos")]
+    [InlineData("nachos", "200 g Nachos, gesalzen")]
+    [InlineData("tortilla chips", "1 Tüte Tortilla Chips (Mais)")]
+    public void AmountsAndPlainWords_AreNoFlavour(string canonical, string raw) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf(canonical, raw));
+
+    [Theory]
+    [InlineData("tortillachip")]
+    [InlineData("tortilla chip")]
+    [InlineData("tortillachips")]
+    public void ACornChip_IsNoWheatTortilla(string canonical) =>
+        Assert.Equal(FoodTraits.None, Kb.LookupProfile(canonical, canonical)?.Contains);
 
     [Theory]
     [InlineData("tortenguss")]
